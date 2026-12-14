@@ -1,0 +1,19 @@
+Brisbane credits
+================
+
+Bristol and Brighton (synthesizer engine, emulations, graphics engine)
+    Nick Copeland <nickycopeland@hotmail.com>, 1996-2013
+    https://bristol.sourceforge.net/   https://sourceforge.net/projects/bristol/
+    GPLv3 or later. Contributors listed in bristol-0.60.11/AUTHORS and ChangeLog.
+
+VST3 port of the Bristol emulations ("Bristol - VST3/")
+    Retromelon's TOYZ, made with Muse (https://muse.ai)
+    https://payhip.com/RetromelonsTOYZ
+    GPLv3, JUCE 7.0.12 (GPLv3 option).
+
+LMW-Synth (patch matrix, 9P remote access, MCP ideas for phase 6)
+    https://github.com/maarten-boot/software-synth-LMW
+
+Brisbane modernisation (2026)
+    Maarten Boot, with Claude (Anthropic)
+    https://github.com/maarten-boot/brisbane

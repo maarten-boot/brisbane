@@ -3,6 +3,9 @@
  *  full function prototypes (required by C23 / gcc >= 15) without depending
  *  on the include order. C11 allows repeating an identical typedef.
  *
+ *  Copyright (c) 2026 Brisbane contributors (modernisation of Bristol 0.60.11
+ *  by Nick Copeland).
+ *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
  *  the Free Software Foundation; either version 3 of the License, or

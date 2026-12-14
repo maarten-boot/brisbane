@@ -1,0 +1,51 @@
+# Brisbane
+
+Brisbane is a continuation of **Bristol/Brighton** 0.60.11, the synthesizer
+emulation package by Nick Copeland, and of the **VST3 port** of its emulations by
+Retromelon's TOYZ. The name is a play on Bristol and Brighton.
+
+Status: work in progress, no release yet.
+
+## Goals
+1. The original Bristol builds and runs on a current Linux (gcc 15 / C23, PipeWire, JACK). **Done** (phases 1–2).
+2. Linux VST3 builds of the synths (phases 3–4).
+3. macOS, later.
+4. A "super synth": documented modules and one dynamically configured engine holding all synths (phase 6).
+5. Finish the emulations Bristol left unfinished (phase 7).
+
+## Layout
+| Path | Content |
+|---|---|
+| `bristol-0.60.11/` | Bristol 0.60.11 as released, untouched reference |
+| `bristol-0.60.11-modern/` | the working tree: Bristol, modernised |
+| `Bristol - VST3/` | the VST3 port by Retromelon's TOYZ, as delivered |
+| `project-bristol/` | plan, specification, tests, logs and helper tools |
+
+Branch `main` holds the upstream imports only (tags `upstream-bristol-0.60.11`,
+`upstream-vst3-2026-12-13`); work happens on `modernise`.
+
+## Build (Linux)
+```sh
+cd bristol-0.60.11-modern
+./configure --prefix=$HOME/.local
+make && make install
+startBristol -mini -jack          # under PipeWire: pw-jack startBristol -mini -jack
+```
+Optional: `--enable-jack-session` (deprecated JACK API), `--without-rtkit`.
+
+Program names, environment variables, file formats and the VST3 plugin IDs of
+the originals are kept, so existing setups and host projects keep working.
+
+## Credits
+See [CREDITS](CREDITS).
+- Bristol and Brighton: Nick Copeland, https://bristol.sourceforge.net/
+- VST3 port: Retromelon's TOYZ, https://payhip.com/RetromelonsTOYZ
+- Ideas for the module matrix and remote control: LMW-Synth, https://github.com/maarten-boot/software-synth-LMW
+
+Brisbane is not associated with any manufacturer of the emulated instruments.
+All names and trademarks belong to their owners.
+
+## License
+GNU General Public License version 3 or later, see [COPYING](COPYING), as for
+Bristol and the VST3 port. Original copyright headers are kept; files changed by
+Brisbane carry a dated modification notice, and the full history is in git.

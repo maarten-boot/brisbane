@@ -1,3 +1,21 @@
+    Brisbane modernisation of 0.60.11, 2026 (unreleased)
+
+Modified 2026 by the Brisbane project (github.com/maarten-boot/brisbane), a
+continuation of Bristol/Brighton. Files changed against 0.60.11 carry a
+"Modified 2026 by the Brisbane project" line; the full history is in git.
+
+- Builds with gcc 15 default flags (C23, -fno-common): real prototypes, typed
+  K&R definitions, single definitions of globals.
+- Fixed: JACK MIDI open passed a struct by value; wrong JACK MIDI callback
+  parameter; freeSoundAlgo misuse; out-of-tree install of the bitmaps.
+- Autotools modernised (autoconf 2.72, automake 1.18); iatomic.h removed;
+  JACK Session is opt-in (--enable-jack-session).
+- Realtime: SCHED_FIFO, then rtkit (D-Bus), then one clear log line.
+- startBristol works under pw-jack and detects JACK reliably.
+- ALSA default device is "default" (was plughw:0,0); -audiodev overrides.
+- brighton waits for the engine control socket, BRIGHTON_CONNECT_TIMEOUT
+  seconds (default 10).
+
 ﻿
     0.60.11 23 Jan 2013 Maintenance release
 

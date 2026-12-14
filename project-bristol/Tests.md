@@ -3,6 +3,10 @@
 Each test traces to Spec items. Result column updated as phases complete.
 Scripts live in `project-bristol/tools/`.
 
+## Names and credits
+- T-N1 [S-N4] `tools/modnotice.py --check` → 0 files need a notice. Result: PASS 2026-12-15 (126 files)
+- T-N2 [S-N4] Top-level README.md, CREDITS, COPYING exist and name Nick Copeland and Retromelon's TOYZ. Result: PASS 2026-12-15
+
 ## Build (phase 1)
 - T-B1 [S-B1, S-B2] `./configure && make` with default CFLAGS on gcc 15 → exit 0. Result: PASS 2026-12-14 (out-of-tree, JACK on)
 - T-B2 [S-B3] Build log contains none of: implicit-int, implicit-function-declaration, incompatible-pointer-types, int-conversion, return-mismatch. Result: PASS 2026-12-14

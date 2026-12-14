@@ -65,6 +65,10 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
 - [x] P2.7 Headless test runner over all emulations [S-R8]
   - full rerun on final Phase 2 build (02d80dc): 38/43, summary identical to Phase 1 (`tmp/p2.7/`); 5 FAIL = Phase 7
 
+## Credits and notices (crosscheck G1/G2, 2026-12-15)
+- [x] PN.1 Modification notice in every changed original .c/.h: `tools/modnotice.py` (idempotent; `--check` before each release, re-run after each phase) [S-N4]
+- [x] PN.2 Top-level README.md, CREDITS, COPYING (GPLv3); ChangeLog entry in the modern tree [S-N4]
+
 ## Phase 2b — Code style normalisation, clang check build (confirmed 2026-12-15)
 No functional change. Bristol C code only (not the VST3/JUCE tree, not generated autotools files).
 - [ ] P2b.1 `.clang-format` following the majority custom (user decision): braces on their own line (Allman: ~5940 own-line vs ~1095 same-line),
@@ -101,6 +105,7 @@ Inspiration: LMW-Synth (github.com/maarten-boot/software-synth-LMW): normalled p
 - [ ] P6.5 Runtime re-patching: cable/operator changes via lock-free queue, audio thread without locks/alloc [S-X5]
 - [ ] P6.6 Remote control: 9P server exposing patch + parameters as files (alongside Bristol's own TCP control protocol); optional MCP bridge [S-X6]
 - [ ] P6.7 Generic matrix / schematic GUI (new UI: white background, WCAG contrast presets) [S-X7]
+- [ ] P6.8 `brisbane` launcher for the new components (parked here 2026-12-15) [S-N1]
 
 ## Phase 7 — Unfinished emulations (todo list, decide later what to finish)
 Marked unfinished in Bristol's own help text; smoke test 2026-12-14: engine+GUI start, but the five marked * register no JACK audio ports (same in the original build, not a regression).

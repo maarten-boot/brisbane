@@ -13,3 +13,4 @@
 - Open gaps: G1 modification notices (129 files), G2 top-level README/CREDITS/COPYING (repo public), G3 `brisbane` launcher unplanned.
 - User: add a no-functional-change phase to normalise code style ("k&k" read as K&R, line length 120, clang-format) and a clang check build. Drafted as Phase 2b, pending confirmation.
 - User: standardise on braces on their own line (the majority), keep tabs. Measured: own-line braces ~84%, else own line majority, return type own line. Phase 2b confirmed, P2b.1 updated. G1–G3 still open.
+- User: do G1 and G2, park the launcher in Phase 6. Done: modnotice.py (126 files), ChangeLog entry, README.md/CREDITS/COPYING, P6.8. T-N1, T-N2 PASS.

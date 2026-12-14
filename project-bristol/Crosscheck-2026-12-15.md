@@ -20,3 +20,8 @@
   (what Brisbane is, credits Nick Copeland / Retromelon's TOYZ / LMW-Synth, layout, build), CREDITS, COPYING (GPLv3).
 - G3 S-N1 launcher `brisbane` is in Spec but in no Plan phase. Proposal: park under Phase 6 (super synth) or drop.
 - G4 T-R3b (rtkit from local desktop session) and T-R4 (bare metal FF) still open: user / later.
+
+## Resolution (2026-12-15)
+- G1 done: tools/modnotice.py added the notice to 126 files (T-N1); bristolfwd.h got its own Brisbane copyright; ChangeLog entry.
+- G2 done: README.md, CREDITS, COPYING at top level (T-N2).
+- G3: launcher parked as P6.8.

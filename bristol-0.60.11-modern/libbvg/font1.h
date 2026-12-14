@@ -1,3 +1,4 @@
+/* Bristol (c) Nick Copeland, GPLv3+. Modified 2026 by the Brisbane project; see git history. */
 
 bvgCoords boxCoords[5] = {
 	{0, 0},
