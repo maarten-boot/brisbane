@@ -15,7 +15,7 @@ install-man:
 
 installdb:
 	mkdir -p -m 0755 $(DESTDIR)$(bristoldir)
-	tar cfp - $(srcdir)/bitmaps $(srcdir)/memory | (cd $(DESTDIR)$(bristoldir) ; tar xfp -)
+	(cd $(srcdir) && tar cfp - bitmaps memory) | (cd $(DESTDIR)$(bristoldir) ; tar xfp -)
 	find $(DESTDIR)$(bristoldir)/. -type d -exec chmod 0755 {} \; -o -type f -exec chmod 0644 {} \;
 
 uninstalldb:

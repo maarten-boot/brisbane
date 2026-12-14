@@ -23,7 +23,7 @@
 #include <stdio.h>
 
 int
-bristolPhysWrite(int fd, unsigned char *message, int size)
+bristolPhysWrite(int fd, const void *message, int size)
 {
 	//printf("bristolPhysWrite(%i, %i): %x\n", fd, size, message[0]);
 

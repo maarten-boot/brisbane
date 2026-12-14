@@ -1,3 +1,6 @@
+# Shared temporary files (session output, test runs)
+/tmp/
+
 # Prebuilt plugin bundles: publish via GitHub Releases, not in history
 *.vst3/
 

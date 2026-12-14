@@ -37,7 +37,7 @@ extern int configureGlobals (guiSynth *synth);
 extern int initConnection (guimain *global, guiSynth *synth);
 
 extern void cleanupBristol (void);
-extern void cleanupBristolQuietly (void);
+extern void cleanupBristolQuietly (int sig);
 
 extern int bristolMidiSendControlMsg (int handle, int channel, int ctrl, int value);
 extern int bristolMidiSendNRP (int handle, int channel, int nrp, int value);

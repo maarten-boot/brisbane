@@ -11,11 +11,11 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
   - Default gcc 15 start: 4286 errors
 
 ## Phase 1 — Original builds on gcc 15 / C23
-- [~] P1.1 Prototypes for empty-parameter declarations (bristolmalloc*, bristolfree, bristolbzero, bristolOPinit, cleanup, bristolAlgo, bristolMidiSend*) [S-B3, S-B4]
-- [ ] P1.2 Typed K&R parameters (audioGUI*, audioEngine*, bRoutines, bristolcdefs, midiRoutines, socketToolKit, inetClient) [S-B3]
-- [ ] P1.3 Missing declarations (doPitchWheel, others found) [S-B3]
-- [ ] P1.4 Remaining type errors in brighton*/bristol* files [S-B1]
-- [ ] P1.5 Single definition of globals, build with default `-fno-common` [S-B5]
+- [x] P1.1 Prototypes for empty-parameter declarations (bristolmalloc*, bristolfree, bristolbzero, bristolOPinit, cleanup, bristolAlgo, bristolMidiSend*) [S-B3, S-B4]
+- [x] P1.2 Typed K&R parameters (audioGUI*, audioEngine*, bRoutines, bristolcdefs, midiRoutines, socketToolKit, inetClient) [S-B3]
+- [x] P1.3 Missing declarations (doPitchWheel, others found) [S-B3]
+- [x] P1.4 Remaining type errors in brighton*/bristol* files [S-B1]
+- [x] P1.5 Single definition of globals, build with default `-fno-common` [S-B5]
 - [ ] P1.6 `autoreconf -fi`, configure.ac refresh [S-B8]
 - [ ] P1.7 Verify gnu17, JACK/no-JACK builds, warning count [S-B6, S-B7, S-B9]
 
@@ -27,7 +27,16 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
 - `bristolmalloc/0` K&R → typed; `bristolbzero(void *, int)`.
 - Real bug fixed: `struct brightonDevice` (non-existent tag) → `struct BrightonDevice`.
 - Panel template `configure` slot is never called (libbrighton installs configurePanel); typed as app routine, panel files untouched.
-- Errors: 4286 → 113.
+- Errors: 4286 → 113 → 53 → 0. Default gcc 15 build: rc=0, 233 warnings (baseline 261), no type-safety warnings.
+- krfix.py: 73 K&R definitions converted. Typed MIDI callbacks (bristolMidiCallback/Forwarder, midiHandlerRoutine),
+  signal handlers take int (wrappers where also called directly), pthread entry adapters.
+- Real bugs fixed (behaviour change, runtime-test these):
+  - bristol.c: JACK dual MIDI open passed the audiomain struct by value instead of &audiomain.
+  - interface.c: bristolMidiJackOpen got devnum as callback param (now param, like all other backends).
+  - soundManager.c initSoundAlgo: freeSoundAlgo got one element instead of the array; now frees only that slot.
+  - Makefile.am/.in: out-of-tree `make install` put bitmaps under share/bristol/home/...; now relative tar.
+- Common symbols (-fno-common): note_diff, samplecount, pidsr, wave1/2, event → static per file;
+  granulardco samplerate → extern (it relied on the engine rate from midihandlers.c); blo → extern + one definition in blo.c.
 
 ## Phase 2 — Realtime and audio runtime
 - [x] P2.1 Remove `alsa/iatomic.h` [S-R1] (done early: blocked compile)
@@ -64,6 +73,18 @@ Inspiration: LMW-Synth (github.com/maarten-boot/software-synth-LMW): normalled p
 - [ ] P6.5 Runtime re-patching: cable/operator changes via lock-free queue, audio thread without locks/alloc [S-X5]
 - [ ] P6.6 Remote control: 9P server exposing patch + parameters as files (alongside Bristol's own TCP control protocol); optional MCP bridge [S-X6]
 - [ ] P6.7 Generic matrix / schematic GUI (new UI: white background, WCAG contrast presets) [S-X7]
+
+## Phase 7 — Unfinished emulations (todo list, decide later what to finish)
+Marked unfinished in Bristol's own help text; smoke test 2026-12-14: engine+GUI start, but the five marked * register no JACK audio ports (same in the original build, not a regression).
+The VST3 port claims to have completed MS-20, BassMaker, Mixer, Granular, Synthi AKS and CS-80 in its C++ voices: useful reference.
+- [ ] P7.1 `-ms20` Korg MS-20 * ("unfinished: -libtest only")
+- [ ] P7.2 `-cs80` Yamaha CS-80 *
+- [ ] P7.3 `-granular` granular synthesiser *
+- [ ] P7.4 `-aks` EMS Synthi-A / AKS *
+- [ ] P7.5 `-mixer` 16-track mixer * ("unfinished: -libtest only")
+- [ ] P7.6 `-melbourne` C64 SID polyphonic (runs, ports OK, marked unfinished)
+- [ ] P7.7 `-bm` BassMaker sequencer (runs; VST3 port lists it as completed by them)
+- [ ] P7.8 `-osc` OSC control interface (marked unfinished)
 
 ## Open points
 - VST3 sound: keep C++ re-implementations for now (assumed yes).

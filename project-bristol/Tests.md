@@ -4,15 +4,15 @@ Each test traces to Spec items. Result column updated as phases complete.
 Scripts live in `project-bristol/tools/` and `project-bristol/tests/`.
 
 ## Build (phase 1)
-- T-B1 [S-B1, S-B2] `./configure && make` with default CFLAGS on gcc 15 → exit 0. Result: —
-- T-B2 [S-B3] Build log contains none of: implicit-int, implicit-function-declaration, incompatible-pointer-types, int-conversion, return-mismatch. Result: —
+- T-B1 [S-B1, S-B2] `./configure && make` with default CFLAGS on gcc 15 → exit 0. Result: PASS 2026-12-14 (out-of-tree, JACK on)
+- T-B2 [S-B3] Build log contains none of: implicit-int, implicit-function-declaration, incompatible-pointer-types, int-conversion, return-mismatch. Result: PASS 2026-12-14
 - T-B3 [S-B4] Build with `-Werror=strict-prototypes -Werror=old-style-definition` on library code. Result: —
-- T-B4 [S-B5] Build with `-fno-common` (default) links; `nm` shows no duplicate data symbols across libs. Result: —
+- T-B4 [S-B5] Build with `-fno-common` (default) links; `nm` shows no duplicate data symbols across libs. Result: PASS (bufferInfo duplicate in libbristolaudio made static)
 - T-B5 [S-B6] Build with `CFLAGS=-std=gnu17` → exit 0. Result: —
-- T-B6 [S-B7] Warning count ≤ baseline (P0.3). Result: —
+- T-B6 [S-B7] Warning count ≤ baseline (P0.3). Result: PASS 233 ≤ 261
 - T-B7 [S-B8] `autoreconf -fi && ./configure && make` → exit 0. Result: —
 - T-B8 [S-B9] Build with JACK headers hidden (`--disable-jack`) → exit 0. Result: —
-- T-B9 [S-B1] `make install DESTDIR=…` installs bristol, brighton, startBristol, libs, bitmaps, memory. Result: —
+- T-B9 [S-B1] `make install DESTDIR=…` installs bristol, brighton, startBristol, libs, bitmaps, memory. Result: PASS after Makefile.am fix (out-of-tree install was broken)
 
 ## Runtime (phase 2)
 - T-R1 [S-R1] `grep -r iatomic` in source → no hits; JACK build OK. Result: —
@@ -22,7 +22,7 @@ Scripts live in `project-bristol/tools/` and `project-bristol/tests/`.
 - T-R5 [S-R5] `pw-jack startBristol -mini -jack` → ports `bristol:out_left/out_right` appear (pw-link). Result: —
 - T-R6 [S-R6] startBristol from build tree and from install prefix detects JACK; no "Illegal number". Result: —
 - T-R7 [S-R7] `-alsa` without `-audiodev` opens `default`. Result: —
-- T-R8 [S-R8] Headless runner over every emulation: engine+GUI alive after 10 s, JACK ports registered, clean SIGINT exit. Result: —
+- T-R8 [S-R8] `tools/smoke-all.sh` headless runner over every emulation: engine+GUI alive, JACK ports registered, clean SIGINT exit. Result after phase 1: 38/43 PASS; FAIL ms20, cs80, granular, aks, mixer (no ports, identical in original build → Phase 7). Output `tmp/smoke-p1/`.
 - T-R9 [S-R9] GUI started 3 s before engine still connects. Result: —
 
 ## VST3 (phases 3–4)

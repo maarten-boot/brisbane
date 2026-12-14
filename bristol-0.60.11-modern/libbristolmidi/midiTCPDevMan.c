@@ -32,8 +32,8 @@
 struct sockaddr address;
 
 extern bristolMidiMain bmidi;
-extern int bristolMidiTCPPassive (char *devname, int conntype, int chan, int msgs, int (*callback) (), void *param, int dev, int handle);
-int bristolMidiTCPActive (char *host, int conntype, int chan, int msgs, int (*callback) (), void *param, int dev, int handle);
+extern int bristolMidiTCPPassive (char *devname, int conntype, int chan, int msgs, bristolMidiCallback callback, void *param, int dev, int handle);
+int bristolMidiTCPActive (char *host, int conntype, int chan, int msgs, bristolMidiCallback callback, void *param, int dev, int handle);
 extern int bristolMidiFindDev (char *name);
 extern int initControlPort (char *host, int port);
 extern int bristolFreeHandle (int handle);
@@ -75,7 +75,7 @@ bristolMidiTCPClose(int handle)
 
 int
 bristolMidiTCPOpen(char *host, int flags, int chan, int msgs,
-int (*callback)(), void *param, int dev, int handle)
+bristolMidiCallback callback, void *param, int dev, int handle)
 {
 /* printf("bristolMidiTCPOpen(%s, %i, %i)\n", host, chan, dev); */
 	/*
@@ -102,7 +102,7 @@ int (*callback)(), void *param, int dev, int handle)
 
 int
 bristolMidiTCPActive(char *host, int conntype, int chan, int msgs,
-int (*callback)(), void *param, int dev, int handle)
+bristolMidiCallback callback, void *param, int dev, int handle)
 {
 	struct linger blinger;
 

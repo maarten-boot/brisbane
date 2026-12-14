@@ -1718,6 +1718,14 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 	}
 }
 
+/* Typed bristolMidiCallback wrapper (C23): brightonMidiInput returns void. */
+int
+brightonMidiCallback(bristolMidiMsg *msg, void *param)
+{
+	brightonMidiInput(msg, (guimain *) param);
+	return(0);
+}
+
 /*
  * Common dispatch routine for Event selection to controller events.
  */

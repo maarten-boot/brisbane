@@ -38,8 +38,8 @@
 #include "bristol.h"
 #include "granulardco.h"
 
-float note_diff;
-float samplerate;
+static float note_diff;
+extern float samplerate; /* engine rate, defined in midihandlers.c (was a common symbol) */
 
 #define BRISTOL_SQR 4
 

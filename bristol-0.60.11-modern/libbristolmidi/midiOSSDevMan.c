@@ -41,7 +41,7 @@ extern bristolMidiMain bmidi;
  */
 int
 bristolMidiOSSOpen(char *devname, int flags, int chan, int messages,
-int (*callback)(), void *param, int dev, int handle)
+bristolMidiCallback callback, void *param, int dev, int handle)
 {
 #ifdef DEBUG
 	printf("bristolMidiOSSOpen(%i, %i)\n", dev, handle);

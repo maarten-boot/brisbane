@@ -47,7 +47,7 @@
 #include "bit1osc.h"
 
 static float note_diff;
-int samplecount;
+static int samplecount; /* was a shared common symbol, never assigned */
 
 static void fillWave(float *, int, int);
 static void buildBitoneSound(bristolOP *, bristolOPParams *);

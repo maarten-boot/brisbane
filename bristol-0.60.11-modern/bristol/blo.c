@@ -31,6 +31,8 @@
 
 #include "bristolblo.h"
 
+struct bristolBlo blo;
+
 static int init = 1;
 
 float blosine[BRISTOL_BLO_SIZE];

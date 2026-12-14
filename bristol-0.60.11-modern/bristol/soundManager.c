@@ -137,6 +137,8 @@ printSoundList(Baudio *baudio, bristolSound *sound[])
  * configuration. It may be the responsiblity of the MIDI handler to init any
  * voices we use.
  */
+static void freeOneSound(bristolSound **slot);
+
 void
 initSoundAlgo(int algo, int index, Baudio *baudio, audioMain *audiomain,
 bristolSound *sound[])
@@ -146,7 +148,9 @@ bristolSound *sound[])
 		if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG3)
 			printf("freeing existing sound structure\n");
 
-		freeSoundAlgo(baudio, index, sound[index]);
+		/* was freeSoundAlgo(baudio, index, sound[index]): passed one
+		 * element where the array was expected. Free only this slot. */
+		freeOneSound(&sound[index]);
 	}
 
 	sound[index] = dropBristolOp(algo, audiomain->palette);
@@ -172,10 +176,24 @@ freeSoundAlgo(Baudio *baudio, int algo, bristolSound *sound[])
 /*	if (sound[algo] == NULL) */
 /*		return; */
 
+	freeOneSound(&sound[algo]);
+}
+
+/*
+ * Free one sound and its parameter memory, and clear the slot.
+ */
+static void
+freeOneSound(bristolSound **slot)
+{
+	bristolSound *s = *slot;
+
+	if (s == NULL)
+		return;
+
 	/*
 	 * See if we have assigned parameters, which is normal.
 	 */
-	if (sound[algo]->param != NULL)
+	if (s->param != NULL)
 	{
 		int j;
 
@@ -185,15 +203,15 @@ freeSoundAlgo(Baudio *baudio, int algo, bristolSound *sound[])
 		 */
 		for (j = 0; j < BRISTOL_PARAM_COUNT; j++)
 		{
-			if (sound[algo]->param->param[j].mem != NULL)
-				bristolfree(sound[algo]->param->param[j].mem);
-			sound[algo]->param->param[j].mem = NULL;
+			if (s->param->param[j].mem != NULL)
+				bristolfree(s->param->param[j].mem);
+			s->param->param[j].mem = NULL;
 		}
 
-		bristolfree(sound[algo]->param);
+		bristolfree(s->param);
 	}
 
-	bristolfree(sound[algo]);
-	sound[algo] = NULL;
+	bristolfree(s);
+	*slot = NULL;
 }
 

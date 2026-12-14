@@ -142,7 +142,7 @@ void jack_midi_shutdown(void *arg)
 
 int
 bristolMidiJackOpen(char *devname, int flags, int chan, int messages,
-int (*callback)(), void *param, int dev, int handle)
+bristolMidiCallback callback, void *param, int dev, int handle)
 {
 	printf("bristolMidiJackOpen(%s, %i, %x)\n", devname, dev, flags);
 
@@ -199,7 +199,7 @@ bristolMidiJackClose(int handle)
  */
 int
 bristolMidiJackOpen(char *devname, int flags, int chan, int messages,
-int (*callback)(), void *param, int dev, int handle)
+bristolMidiCallback callback, void *param, int dev, int handle)
 {
 	printf("Jack MIDI requested but not linked into the library\n");
 	return(BRISTOL_MIDI_DRIVER);

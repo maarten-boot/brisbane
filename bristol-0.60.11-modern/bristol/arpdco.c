@@ -39,7 +39,7 @@
 #include "bristolblo.h"
 #include "arpdco.h"
 
-float note_diff, *zbuf;
+static float note_diff, *zbuf;
 
 #define BRISTOL_SQR 4
 

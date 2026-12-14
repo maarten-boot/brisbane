@@ -102,7 +102,7 @@ typedef struct BristolMidiHandle {
 	int dev;
 	unsigned int flags;
 	int messagemask;
-	int (*callback)();
+	bristolMidiCallback callback;
 	void *param;
 } bristolMidiHandle;
 
@@ -153,7 +153,7 @@ typedef struct BristolMidiMain {
 	unsigned int SysID;
 	bristolMidiDev dev[BRISTOL_MIDI_DEVCOUNT];
 	bristolMidiHandle handle[BRISTOL_MIDI_HANDLES];
-	int (*msgforwarder)();
+	bristolMidiForwarder msgforwarder;
 /*	int GM2values[128][16]; // Values all controllers by channel */
 /*	int mapping[128][16]; // default midi conntroller mapping table. */
 } bristolMidiMain;
@@ -170,7 +170,7 @@ extern int bristolMidiSendKeyMsg(int, int, int, int, int);
 extern int bristolMidiControl(int, int, int, int, int);
 
 extern int bristolMidiOption(int, int, int);
-extern void bristolMidiRegisterForwarder(int (*)());
+extern void bristolMidiRegisterForwarder(bristolMidiForwarder);
 
 
 extern char *getBristolCache(char *);
@@ -186,7 +186,7 @@ extern pthread_t bristolOpenStdio(int);
 extern void bristolMidiValueMappingTable(u_char [128][128], int [128], char *);
 extern void bristolMidiToGM2(int [128], int [128], u_char [128][128], bristolMidiMsg *);
 extern int bristolMidiRawToMsg(unsigned char *, int, int, int, bristolMidiMsg *);
-extern int midiMsgHandler(bristolMidiMsg *, audioMain *);
+extern int midiMsgHandler(bristolMidiMsg *, void *);
 
 extern int buildCurrentTable(Baudio *, float);
 

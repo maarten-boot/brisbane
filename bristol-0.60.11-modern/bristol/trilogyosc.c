@@ -40,8 +40,8 @@
 #include "bristolblo.h"
 #include "trilogyosc.h"
 
-float note_diff;
-int samplecount;
+static float note_diff;
+static int samplecount; /* was a shared common symbol, never assigned */
 
 static void fillWave(float *, int, int);
 static void buildTrilogySound(bristolOP *, bristolOPParams *);

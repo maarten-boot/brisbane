@@ -42,7 +42,7 @@ extern void checkcallbacks (bristolMidiMsg *msg);
  */
 int
 bristolMidiSeqOpen(char *devname, int flags, int chan, int messages,
-int (*callback)(), void *param, int dev, int handle)
+bristolMidiCallback callback, void *param, int dev, int handle)
 {
 #if (BRISTOL_HAS_ALSA == 1)
 	int nfds, err, caps = 0, polldir = 0;

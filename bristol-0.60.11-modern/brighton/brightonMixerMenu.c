@@ -125,26 +125,30 @@ typedef struct Menu {
 int currentMenu = -1;
 int currentTrack = 0;
 
-char *setInt0(void)
+char *setInt0(guiSynth *synth)
 {
+	(void) synth;
 	vuInterval = 0;
 	return(NULL);
 }
 
-char *setInt50(void)
+char *setInt50(guiSynth *synth)
 {
+	(void) synth;
 	vuInterval = 50000;
 	return(NULL);
 }
 
-char *setInt100(void)
+char *setInt100(guiSynth *synth)
 {
+	(void) synth;
 	vuInterval = 100000;
 	return(NULL);
 }
 
-char *setInt200(void)
+char *setInt200(guiSynth *synth)
 {
+	(void) synth;
 	vuInterval = 200000;
 	return(NULL);
 }
@@ -1179,7 +1183,7 @@ removeInterface(guiSynth *synth)
 	return(NULL);
 }
 
-brightonEvent event;
+static brightonEvent event;
 
 int
 doAlarm(void)

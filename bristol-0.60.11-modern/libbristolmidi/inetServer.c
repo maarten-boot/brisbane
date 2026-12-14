@@ -42,7 +42,7 @@ static char bristol_sockname[128];
 
 int
 bristolMidiTCPPassive(char *devname, int conntype, int chan, int msgs,
-int (*callback)(), void *param, int dev, int handle)
+bristolMidiCallback callback, void *param, int dev, int handle)
 {
 	struct sockaddr address;
 

@@ -339,8 +339,9 @@ audioShim(jack_nframes_t nframes, void *jd)
 }
 
 static void
-bristolIntJackClose(void)
+bristolIntJackClose(int sig)
 {
+	(void) sig;
 	int i;
 
 	--closedown;

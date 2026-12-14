@@ -28,12 +28,16 @@
 #define _BRISTOL_MIDI_API_H
 #include "bristolfwd.h"
 
+/* Typed MIDI callbacks (C23 needs real prototypes). */
+typedef int (*bristolMidiCallback)(bristolMidiMsg *, void *);
+typedef int (*bristolMidiForwarder)(bristolMidiMsg *);
+
 #include <time.h>
 #include <string.h>
 
 #include "bristolmessages.h"
 
-extern int bristolMidiOpen (char *dev, int flags, int chan, int msgs, int (*callback) (), void *param);
+extern int bristolMidiOpen (char *dev, int flags, int chan, int msgs, bristolMidiCallback callback, void *param);
 extern int bristolMidiClose (int handle);
 extern int bristolMidiRead (int handle, bristolMidiMsg *msg);
 extern int bristolMidiRawWrite (int dev, bristolMidiMsg *msg, int size);
@@ -256,7 +260,7 @@ typedef struct TableEntry {
 extern tableEntry defaultTable[DEF_TAB_SIZE];
 extern tableEntry gainTable[CONTROLLER_RANGE];
 
-typedef int (*midiHandlerRoutine)();
+typedef int (*midiHandlerRoutine)(audioMain *, bristolMidiMsg *);
 
 typedef struct fTab {
 	float step;

@@ -26,7 +26,7 @@
 
 #include "bristol.h"
 
-extern void bristolfree(char *);
+/* bristolfree() is declared in bristol.h */
 
 void
 bristolOPfree(bristolOP *operator)

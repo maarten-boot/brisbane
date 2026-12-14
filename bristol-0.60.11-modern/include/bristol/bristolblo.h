@@ -39,7 +39,7 @@
 #define BLO_COSINE	6
 #define BLO_PULSE	7
 
-struct {
+struct bristolBlo {
 	int flags;
 	int harmonics;
 	int cutin;
@@ -47,7 +47,8 @@ struct {
 	int min;
 	float fraction;
 	float samplerate;
-} blo;
+};
+extern struct bristolBlo blo; /* defined once in bristol/blo.c */
 
 extern float blosine[BRISTOL_BLO_SIZE];
 extern float blosquare[BRISTOL_BLO_SIZE];

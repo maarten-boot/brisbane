@@ -10,6 +10,12 @@ Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 - C5 Reference platform: Ubuntu 26.04, gcc 15, PipeWire 1.6 + JACK2 1.9.22 headers, X11 (Xvfb for tests).
 - C6 Git layout deferred; until then changes are tracked by `diff -ru` against the reference tree.
 
+## S-N: Name and credits
+- S-N1 Project name **Brisbane** (a play on Bristol and Brighton): repository, new components (patch engine, super synth, 9P service), launcher `brisbane`.
+- S-N2 Original program names stay for compatibility: `bristol`, `brighton`, `startBristol`, `BRISTOL`/`BRIGHTON` env vars, memory file formats, control protocol.
+- S-N3 VST3 display names may become "Brisbane - <synth>"; PLUGIN_CODE and manufacturer code stay unchanged so saved host projects still resolve.
+- S-N4 Credits in README and CREDITS: Bristol/Brighton by Nick Copeland (bristol.sf.net), VST3 port by Retromelon's TOYZ, matrix/9P ideas from LMW-Synth. Original copyright headers kept; modified files carry a dated modification notice (GPLv3 §5a).
+
 ## S-B: Build of the original (phase 1)
 - S-B1 `./configure && make` succeeds with gcc 15 default flags (C23), no extra CFLAGS.
 - S-B2 No use of `-fcommon`, `-std=gnu17` or `-Wno-error=*` to make it compile.

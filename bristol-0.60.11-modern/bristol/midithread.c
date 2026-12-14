@@ -163,8 +163,9 @@ midiMsgForwarder(bristolMidiMsg *msg)
 #endif
 
 int
-midiMsgHandler(bristolMidiMsg *msg, audioMain *audiomain)
+midiMsgHandler(bristolMidiMsg *msg, void *param)
 {
+	audioMain *audiomain = (audioMain *) param;
 	int event = (msg->command & ~MIDI_STATUS_MASK) >> 4;
 
 #ifdef DEBUG

@@ -44,7 +44,7 @@ extern int bristolMidiRawToMsg (unsigned char *buff, int count, int index, int d
  */
 int
 bristolMidiALSAOpen(char *devname, int flags, int chan, int messages,
-int (*callback)(), void *param, int dev, int handle)
+bristolMidiCallback callback, void *param, int dev, int handle)
 {
 #if (BRISTOL_HAS_ALSA == 1)
 #if (SND_LIB_MAJOR == 1)

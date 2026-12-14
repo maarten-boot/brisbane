@@ -37,7 +37,7 @@
 
 extern guimain global;
 
-extern void brightonMidiInput(bristolMidiMsg *, guimain *);
+extern int brightonMidiCallback(bristolMidiMsg *, void *);
 
 struct sockaddr address;
 
@@ -46,8 +46,9 @@ struct sockaddr address;
  * potentially sending a disconnect request.
  */
 void
-cleanupBristolQuietly(void)
+cleanupBristolQuietly(int sig)
 {
+	(void) sig;
 	/*
 	 * This comes from a sigpipe only. This means we have lost our socket to
 	 * to the engine OR our socket to the X server, which is a bit of a bummer
@@ -874,11 +875,11 @@ connectengine(guimain *global)
 		(global->flags & BRISTOL_CONN_FORCE);
 
 	if ((global->controlfd = bristolMidiOpen(global->host,
-		flags, global->port, -1, brightonMidiInput, global)) < 0)
+		flags, global->port, -1, brightonMidiCallback, global)) < 0)
 	{
 		printf("opening link to engine: %i\n", global->port);
 		if ((global->controlfd = bristolMidiOpen(global->host,
-			flags, global->port, -1, brightonMidiInput, global)) < 0)
+			flags, global->port, -1, brightonMidiCallback, global)) < 0)
 			cleanupBristol();
 	} else
 		printf("%s already active (%i)\n", BRISTOL_ENGINE, global->controlfd);

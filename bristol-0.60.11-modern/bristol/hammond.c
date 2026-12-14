@@ -45,8 +45,8 @@ int clickset[128];
 #include "bristol.h"
 #include "hammond.h"
 
-float note_diff;
-int samplecount;
+static float note_diff;
+static int samplecount; /* was a shared common symbol, never assigned */
 
 static void fillWave(float *, int, int);
 static void buildHammondSound(bristolOP *, unsigned char);
@@ -70,8 +70,8 @@ static int *wavelevel;
 static int *waveindex;
 static int *percussion;
 
-float *wave1;
-float *wave2;
+static float *wave1;
+static float *wave2;
 
 /*
  * This can be a single list, it is used to generate the different pipes.

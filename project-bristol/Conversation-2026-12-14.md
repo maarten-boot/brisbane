@@ -85,3 +85,12 @@ User: write findings to `project-bristol/` in the current directory. Git handled
 - User idea: name the project "Brisbane", a play on Bristol and Brighton, crediting the origins clearly.
 - GitHub search for "brisbane synth/vst" found no clash.
 - Proposal sent to the user.
+
+- Decision: project name Brisbane recorded as S-N1–S-N4 in Spec.md. Phase 1 continues.
+
+## 15. Phase 1 compile done, remote, unfinished synths
+- The default gcc 15 build passes: 0 errors, 233 warnings. Real bugs fixed are listed in Plan.md.
+- User added the remote git@github.com:maarten-boot/brisbane.git. Claude cannot push and gives push commands instead. Temp files go in ./tmp (gitignored).
+- smoke-all.sh: 38 of 43 pass. ms20, cs80, granular, aks and mixer register no JACK ports, the same as in the original build.
+- User: add all unfinished synths to the todo plan. Added as Phase 7.
+- User: continue with Phase 2 after the commit.

@@ -41,16 +41,16 @@ bristolMidiMain bmidi;
 extern int bristolMidiFindDev (char *name);
 extern int bristolMidiFindFreeHandle (void);
 
-extern int bristolMidiTCPOpen (char *host, int flags, int chan, int msgs, int (*callback) (), void *param, int dev, int handle);
-extern int bristolMidiOSSOpen (char *devname, int flags, int chan, int messages, int (*callback) (), void *param, int dev, int handle);
-extern int bristolMidiALSAOpen (char *devname, int flags, int chan, int messages, int (*callback) (), void *param, int dev, int handle);
-extern int bristolMidiSeqOpen (char *devname, int flags, int chan, int messages, int (*callback) (), void *param, int dev, int handle);
+extern int bristolMidiTCPOpen (char *host, int flags, int chan, int msgs, bristolMidiCallback callback, void *param, int dev, int handle);
+extern int bristolMidiOSSOpen (char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle);
+extern int bristolMidiALSAOpen (char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle);
+extern int bristolMidiSeqOpen (char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle);
 extern int bristolMidiSeqKeyEvent (int dev, int op, int ch, int key, int velocity);
 extern int bristolMidiSeqPressureEvent (int dev, int op, int ch, int p);
 extern int bristolMidiSeqPPressureEvent (int dev, int op, int ch, int k, int p);
 extern int bristolMidiSeqCCEvent (int dev, int op, int ch, int CC, int CV);
 #ifdef _BRISTOL_JACK_MIDI
-extern int bristolMidiJackOpen (char *devname, int flags, int chan, int messages, int (*callback) (), void *param, int dev, int handle);
+extern int bristolMidiJackOpen (char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle);
 #endif
 
 extern int bristolMidiTCPClose (int handle);
@@ -65,7 +65,7 @@ extern int bristolMidiSanity (int handle);
 extern int bristolMidiDevSanity (int dev);
 extern int bristolMidiALSARead (int dev, bristolMidiMsg *msg);
 extern int bristolMidiSeqRead (int dev, bristolMidiMsg *msg);
-extern int bristolPhysWrite (int fd, unsigned char *message, int size);
+extern int bristolPhysWrite (int fd, const void *message, int size);
 
 extern void initMidiLib (int flags);
 
@@ -75,7 +75,7 @@ static char devname[64] = "localhost";
  * This is the generic code. Calls the desired (configured) drivers.
  */
 int
-bristolMidiOpen(char *dev, int flags, int chan, int msgs, int (*callback)(),
+bristolMidiOpen(char *dev, int flags, int chan, int msgs, bristolMidiCallback callback,
 void *param)
 {
 	int handle, devnum;
@@ -200,7 +200,7 @@ printf("reusing connection %x\n", bmidi.dev[devnum].flags);
 		case BRISTOL_CONN_JACK:
 #ifdef _BRISTOL_JACK_MIDI
 			if (handle != bristolMidiJackOpen(dev, flags,
-				chan, msgs, callback, devnum, devnum, handle))
+				chan, msgs, callback, param, devnum, handle))
 			{
 				bmidi.dev[devnum].state = -1;
 				bmidi.handle[handle].state = -1;
@@ -234,7 +234,7 @@ printf("returning handle %i, flags %x, fd %i\n", handle, bmidi.dev[devnum].flags
 }
 
 void
-bristolMidiRegisterForwarder(int (*msgforwarder)())
+bristolMidiRegisterForwarder(bristolMidiForwarder msgforwarder)
 {
 	if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
 		printf("register message forwarder\n");

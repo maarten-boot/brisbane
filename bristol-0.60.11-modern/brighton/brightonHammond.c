@@ -584,8 +584,9 @@ hammondCallback(brightonWindow * win, int panel, int index, float value)
 }
 
 static int
-hammondNull(void)
+hammondNull(void *synth, int fd, int chan, int c, int o, int v)
 {
+	(void) synth; (void) fd; (void) chan; (void) c; (void) o; (void) v;
 	return(0);
 }
 

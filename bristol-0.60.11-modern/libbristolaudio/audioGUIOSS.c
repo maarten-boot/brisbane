@@ -60,7 +60,7 @@ static int setAudioOSS(int, duplexDev *, int, int, int);
  * purchased the 4Front drivers?
  */
 #include <sys/soundcard.h>
-audio_buf_info bufferInfo;
+static audio_buf_info bufferInfo; /* unused; was a duplicate global */
 mixer_info mInfo;
 
 static char *SLAB_SND_LABELS[SLAB_NRDEVICES] =	SOUND_DEVICE_LABELS;

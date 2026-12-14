@@ -42,6 +42,8 @@ static char defaultcdev[16];
 
 extern int dupfd;
 void inthandler (void);
+/* signal() needs void (*)(int); inthandler() is also called directly */
+static void inthandlerSignal(int sig) { (void) sig; inthandler(); }
 
 int exitReq = 0;
 static int jh = -1, execreq = 1;
@@ -54,6 +56,10 @@ extern void doNoteChanges (bristolVoice *voice);
 extern int bristolMidiTerminate (void);
 
 pthread_t spawnThread (void *(*threadcode) (void *), int priority);
+
+/* pthread entry adapters: thread code takes audioMain *, pthread wants void * */
+static void *audioThreadEntry(void *p) { audioThread((audioMain *) p); return(NULL); }
+static void *midiThreadEntry(void *p) { return(midiThread((audioMain *) p)); }
 
 audioMain audiomain;
 static char sessionfile[1024];
@@ -84,8 +90,9 @@ int sessmgrmode = 1;
 volatile sig_atomic_t ladiRequest = 0;
 
 static void
-savehandler(void)
+savehandler(int sig)
 {
+	(void) sig;
 	if (sessmgrmode)
 		ladiRequest = 1;
 	else
@@ -96,8 +103,9 @@ savehandler(void)
  * LADI does not support this, neither is it likely to
  */
 static void
-loadhandler(void)
+loadhandler(int sig)
 {
+	(void) sig;
 	if (sessmgrmode)
 		ladiRequest = 2;
 	else
@@ -659,12 +667,12 @@ main(int argc, char **argv)
 	 */
 	if (audiomain.debuglevel)
 		printf("spawning midi thread\n");
-	midithread = spawnThread(midiThread,
+	midithread = spawnThread(midiThreadEntry,
 		audiomain.priority == 0? 0:
 			audiomain.priority > 25? audiomain.priority - 25:
 				audiomain.priority - 1);
 
-	signal(SIGINT, inthandler);
+	signal(SIGINT, inthandlerSignal);
 	signal(SIGPIPE, SIG_IGN);
 /*	signal(SIGSEGV, inthandler); */
 	signal(SIGUSR1, savehandler);
@@ -723,7 +731,7 @@ main(int argc, char **argv)
 
 				if (audiomain.debuglevel)
 					printf("spawning audio thread\n");
-				audiothread = spawnThread(audioThread, audiomain.priority);
+				audiothread = spawnThread(audioThreadEntry, audiomain.priority);
 
 				while (audiomain.atStatus != BRISTOL_OK)
 				{
@@ -771,7 +779,7 @@ main(int argc, char **argv)
 					if ((jh = bristolMidiOpen(regname,
 						(audiomain.flags & BRISTOL_JACK_DUAL)|
 						BRISTOL_CONN_JACK|BRISTOL_DUPLEX, -1,
-						BRISTOL_REQ_NSX, midiMsgHandler, audiomain)) < 0)
+						BRISTOL_REQ_NSX, midiMsgHandler, &audiomain)) < 0)
 						printf("requested jack midi did not link up\n");
 					else {
 						if (audiomain.debuglevel)

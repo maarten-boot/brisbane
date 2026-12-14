@@ -98,7 +98,7 @@ brightonApp *synthesisers[BRISTOL_SYNTHCOUNT];
 
 static char *defname = "bristol";
 
-void *eventMgr (void);
+void *eventMgr (void *param);
 
 static int readMe = 0;
 static int gmc = 0;
@@ -130,7 +130,7 @@ extern int vuInterval;
 void printBrightonHelp(int);
 void printBrightonReadme (void);
 
-extern int brightonMidiInput(bristolMidiMsg *);
+extern int brightonMidiCallback(bristolMidiMsg *, void *);
 extern void brightonControlKeyInput(brightonWindow *, int, int);
 
 /*
@@ -143,9 +143,13 @@ static int asc, emStart = 0, midiHandle = -1;
 
 volatile sig_atomic_t ladiRequest = 0;
 
+/* signal() needs void (*)(int); cleanupBristol() is also called directly */
+static void cleanupBristolSignal(int sig) { (void) sig; cleanupBristol(); }
+
 static void
-savehandler(void)
+savehandler(int sig)
 {
+	(void) sig;
 	if (global.synths->flags & LADI_ENABLE && global.synths->ladimode)
 		ladiRequest = 1;
 	else
@@ -153,8 +157,9 @@ savehandler(void)
 }
 
 static void
-loadhandler(void)
+loadhandler(int sig)
 {
+	(void) sig;
 	if (global.synths->flags & LADI_ENABLE && global.synths->ladimode)
 		ladiRequest = 2;
 	else
@@ -282,9 +287,9 @@ main(int argc, char **argv)
 	char appname[65], *devname = defname;
 	int reqW = 0, reqH = 0, reqX = 0, reqY = 0;
 
-	signal(SIGINT, cleanupBristol);
+	signal(SIGINT, cleanupBristolSignal);
 	signal(SIGPIPE, cleanupBristolQuietly);
-	signal(SIGHUP, cleanupBristol);
+	signal(SIGHUP, cleanupBristolSignal);
 	signal(SIGUSR1, savehandler);
 	signal(SIGUSR2, loadhandler);
 
@@ -1822,7 +1827,7 @@ main(int argc, char **argv)
 }
 
 void *
-eventMgr(void)
+eventMgr(void *param)
 {
 	bristolMidiMsg msg;
 	int i = 50, r;
@@ -1856,7 +1861,7 @@ eventMgr(void)
 		{
 			if ((midiHandle = bristolMidiOpen("brighton",
 				BRISTOL_CONN_SEQ|BRISTOL_RDONLY,
-				-1, -1, brightonMidiInput, &global)) < 0)
+				-1, -1, brightonMidiCallback, &global)) < 0)
 				printf("Error opening midi device %s\n", "0.0");
 		}
 	}

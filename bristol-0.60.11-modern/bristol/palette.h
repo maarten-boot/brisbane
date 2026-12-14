@@ -266,7 +266,7 @@ newPalette(void)
 }
 
 struct bristolEffects {
-	bristolOP * (*initialise)(audioMain *, Baudio *);
+	bristolOP * (*initialise)(bristolOP **, int, int, int);
 } bristolEffects[BRISTOL_SYNTHCOUNT] = {
 	{leslieinit},
 	{NULL},
