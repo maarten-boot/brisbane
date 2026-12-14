@@ -1,7 +1,7 @@
-# Brisbane: session handover (2026-12-14)
+# Brisbane: session handover (updated 2026-12-15)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
-Conversation-2026-12-14.md, all in this folder.
+the latest Conversation-YYYY-MM-DD.md and Crosscheck-2026-12-15.md, all in this folder.
 
 ## What the project is
 - **Brisbane** is a continuation of Bristol/Brighton 0.60.11 (Nick Copeland, GPLv3+) and of the
@@ -34,59 +34,40 @@ Conversation-2026-12-14.md, all in this folder.
 - The user does not plan commercial use.
 
 ## Repository
-- Remote: `origin = git@github.com:maarten-boot/brisbane.git`. Public and still empty.
-  The repo description has a typo: "a continuation of bristol an brighton" should be "and".
+- Remote: `origin = git@github.com:maarten-boot/brisbane.git`, public. User pushes; Claude's shell has no SSH key (verify with read-only `gh api`).
 - Branches:
   - `main`: upstream imports only. Tags `upstream-bristol-0.60.11` and `upstream-vst3-2026-12-13`.
-  - `modernise`: all the work. Last commit ec61ca2 (P2.4).
+  - `modernise`: all the work. See `git log`.
 - Layout:
   - `bristol-0.60.11/`: pristine reference.
   - `bristol-0.60.11-modern/`: the working tree.
   - `Bristol - VST3/`: the Windows port as delivered.
   - `project-bristol/`: docs and tools.
-- First push, by the user, after the move:
-  ```
-  git push -u origin main
-  git push -u origin modernise
-  git push origin upstream-bristol-0.60.11 upstream-vst3-2026-12-13
-  ```
 
-## After moving the folder
-- Delete and rebuild any builds: the configure output and RUNPATHs contain absolute paths. `./tmp` now holds only smoke-test results.
-- New Claude memory lives under a new project key. The memories from this session, condensed:
-  - **Project name:** Brisbane; keep the original names and IDs.
-  - **Git workflow:** no pushing by Claude; temp files in `./tmp`.
-  - **Docs location:** `project-bristol/`.
-  - **Related projects:** mini-daw and LMW-Synth (see above).
+## Memory
+Claude memory (this project key) holds: project name, git workflow, docs location, related repos,
+and "suggest /clear with an updated Handover.md at break points".
 
 ## Tools (project-bristol/tools)
 - `build-modern.sh <builddir> [configure args]`: out-of-tree configure, `make -k`, error/warning summary. Install prefix is `<builddir>/inst`.
   Typical: `project-bristol/tools/build-modern.sh $PWD/tmp/bm && (cd tmp/bm && make install)`.
 - `smoke-all.sh <prefix> <outdir> [emus...]`: headless Xvfb test. Starts the engine, then the GUI; checks JACK ports and a clean SIGINT exit; writes `summary.txt`.
-  Env vars: WAIT, AUDIO. Run without emus for all 43.
+  Env vars: WAIT, AUDIO, ENGARGS. Run without emus for all 43.
 - `mkdiff.sh`: diff of the modern tree against the pristine reference.
+- `connect-wait.sh <prefix> <outdir> [emu]`: T-R9, GUI before engine and no-engine timeout.
+- `modnotice.py [--check]`: S-N4 modification notices; re-run after each phase, `--check` before a release.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
 ## Status
-- **Phase 1 is done.**
-  - gcc 15 default build: 0 errors, 225 warnings, none of them type safety.
-  - gnu17, no-JACK and JACK-session builds pass.
-  - Autotools are modernised and regenerate with `autoreconf -fi`. Generated files are committed.
-  - Real bugs fixed: JACK MIDI struct passed by value, wrong JACK MIDI callback parameter, `freeSoundAlgo` misuse, out-of-tree install of the bitmaps.
-- **Smoke test:** 38 of 43 emulations pass. ms20, cs80, granular, aks and mixer register no JACK ports, the same as in the original build (Phase 7).
-- **Phase 2:**
-  - Done:
-    - P2.1: iatomic removed.
-    - P2.2: JACK Session is opt-in.
-    - P2.3: realtime helper `libbristol/bristolrt.c`: SCHED_FIFO, then rtkit, then one log line.
-    - P2.4: `startBristol` under pw-jack, JACK detection, exit codes.
-  - Open:
-    - **P2.5:** ALSA opens `plughw:0,0` directly. It should default to `default`, so PipeWire/ALSA routing works (T-R7).
-    - **P2.6:** brighton exits when the engine socket isn't listening yet. It should retry with a timeout (T-R9).
-    - **P2.7:** `smoke-all.sh` exists. Mark it done after a full rerun on the final Phase 2 build.
-    - T-R3b: user test from a local desktop session. In SSH sessions polkit denies rtkit, which is correct.
-- **Next phase:** Phase 3, Linux VST3 build infrastructure (Plan P3.1–P3.6).
-  Packaging decision: one shared static core plus thin per-synth targets (40 bundles), keeping the existing CIDs.
-  A multi-class module or a single super-synth plugin is revisited in Phase 6. See "Open points" in Plan.md.
-- After Phase 2, suggest a crosscheck of Spec.md, Plan.md and the code.
-- Once CI and releases exist, run the CLAUDE.md CI/release cleanup check. Currently there are none.
+- **Phase 1 done. Phase 2 done** (P2.1–P2.7). Smoke 38/43, identical to Phase 1; ms20, cs80, granular, aks, mixer → Phase 7.
+  Default build: 0 errors, 225 warnings. Builds live in `tmp/bm` (prefix `tmp/bm/inst`).
+- Open for the user: T-R3b (rtkit from a local desktop session). Later: T-R4 (bare metal).
+- Crosscheck at end of Phase 2 done (`Crosscheck-2026-12-15.md`); G1/G2 done (notices, README/CREDITS/COPYING), launcher parked as P6.8.
+- **Next: Phase 2b**, style normalisation, no functional change (Plan.md):
+  - user decision: braces on their own line (majority custom), `else` on own line, return type on own line, tabs, 120 columns.
+  - clang-format 21 and clang 21 are installed. Pick details by trial on samples (least churn).
+  - prove no change: identical object code (`-g0`), smoke 38/43; `.git-blame-ignore-revs`; mkdiff option to format both trees.
+  - clang check build (P2b.2): fix real warnings only.
+  - after 2b: re-run `modnotice.py` (reformat touches every file → many more "modified" files).
+- **Then Phase 3**, Linux VST3 build infrastructure (P3.1–P3.6): shared static core plus 40 thin per-synth targets, keep CIDs.
+- Once CI and releases exist, run the CLAUDE.md CI/release cleanup check. Currently none.
