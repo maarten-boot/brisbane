@@ -20,8 +20,8 @@ Scripts live in `project-bristol/tools/` and `project-bristol/tests/`.
 - T-R3 [S-R3, S-R4] With `ulimit -r 0`: engine logs one realtime-refused/rtkit message and keeps running. Result: PASS (one `realtime: <thread>: refused (...)` line per thread; engine, GUI and ports OK; smoke 5/5 in `tmp/smoke-p2.3`)
 - T-R3b [S-R4] From a local desktop session (not SSH) with rtkit running: `ps -L -o tid,cls,rtprio` shows `RR` for audio/midi threads, log says `via rtkit`. Result: — (needs user, local session)
 - T-R4 [S-R4] With rtprio allowed (bare metal, later): audio/MIDI threads show `FF` class in `ps -L`. Result: —
-- T-R5 [S-R5] `pw-jack startBristol -mini -jack` → ports `bristol:out_left/out_right` appear (pw-link). Result: —
-- T-R6 [S-R6] startBristol from build tree and from install prefix detects JACK; no "Illegal number". Result: —
+- T-R5 [S-R5] `pw-jack startBristol -mini -jack` → ports `bristol:out_left/out_right` appear (pw-link). Result: PASS
+- T-R6 [S-R6] startBristol from build tree and from install prefix detects JACK; no "Illegal number". Result: PASS (no-JACK build-tree wrapper → "not compiled into bristol", rc=1)
 - T-R7 [S-R7] `-alsa` without `-audiodev` opens `default`. Result: —
 - T-R8 [S-R8] `tools/smoke-all.sh` headless runner over every emulation: engine+GUI alive, JACK ports registered, clean SIGINT exit. Result after phase 1: 38/43 PASS; FAIL ms20, cs80, granular, aks, mixer (no ports, identical in original build → Phase 7). Output `tmp/smoke-p1/`.
 - T-R9 [S-R9] GUI started 3 s before engine still connects. Result: —

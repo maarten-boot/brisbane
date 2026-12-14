@@ -51,7 +51,8 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
   - `spawnThread` starts threads via a trampoline that calls it from inside the thread (rtkit needs the kernel tid); jack-midi block uses it too
   - `--without-rtkit` / `--with-rtkit` (default auto, needs dbus-1 dev files)
   - rtkit success path untested here: SSH session is remote, polkit says "Not authorized" (correct). Test from a local desktop session.
-- [ ] P2.4 startBristol LD_LIBRARY_PATH, JACK detection, exit code [S-R5, S-R6]
+- [x] P2.4 startBristol LD_LIBRARY_PATH, JACK detection, exit code [S-R5, S-R6]
+  - keeps caller's LD_LIBRARY_PATH (binaries have RUNPATH); JACK check greps the binary (follows libtool .libs/); `exit 1` (dash: `exit -1` = "Illegal number"); port probe exact-match, ss or netstat
 - [ ] P2.5 ALSA default device [S-R7]
 - [ ] P2.6 brighton waits for engine socket [S-R9]
 - [ ] P2.7 Headless test runner over all emulations [S-R8]
@@ -96,5 +97,9 @@ The VST3 port claims to have completed MS-20, BassMaker, Mixer, Granular, Synthi
 - [ ] P7.8 `-osc` OSC control interface (marked unfinished)
 
 ## Open points
+- VST3 packaging (user question 2026-12-14): one binary per synth vs one binary self-configuring by its file name vs one module exposing all synths.
+  Decision for Phase 3: shared static core + thin per-synth targets (40 bundles, keeps existing CIDs/PLUGIN_CODEs).
+  Name-based self-configuration: possible on Linux (symlink/hardlink, dladdr), awkward on macOS (each bundle needs its own Info.plist + signature) and Windows (no practical symlinks; copies).
+  Multi-class factory (one .vst3, 40 entries) is the VST3-native way, but JUCE 7 wraps one plugin per module. Revisit together with Phase 6 (the super synth is itself a single plugin).
 - VST3 sound: keep C++ re-implementations for now (assumed yes).
 - Realtime tests: VM now; bare metal later.

@@ -99,3 +99,5 @@ User: write findings to `project-bristol/` in the current directory. Git handled
 - P1.6/P1.7: configure.ac modernised, autoreconf OK. Builds pass with gnu17, no-JACK and with JACK session.
 - P2.2: JACK Session is now opt-in.
 - P2.3: realtime helper tries SCHED_FIFO first, then rtkit, otherwise logs one clear line. rtkit refuses over SSH (polkit, remote session). That is correct; a local-session test is left to the user (T-R3b).
+- P2.4: startBristol keeps LD_LIBRARY_PATH (pw-jack works now), detects JACK by grepping the binary, uses exit 1 and an exact port probe.
+- User asked: VST3 as separate binaries, or one binary that configures itself by its file name (symlinks), including on Windows/mac? Answer and decision are under Plan.md "Open points".

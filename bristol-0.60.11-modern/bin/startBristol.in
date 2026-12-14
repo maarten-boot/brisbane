@@ -445,7 +445,9 @@ fi
 export SLAB_HOME=$BRISTOL
 export BRIGHTON=$BRISTOL
 
-export LD_LIBRARY_PATH=@BRISTOL_DIR@/lib:/usr/local/lib:/usr/lib:/lib
+# Keep the caller's LD_LIBRARY_PATH: 'pw-jack startBristol' relies on it to
+# load PipeWire's libjack. The binaries find their own libraries by RUNPATH.
+export LD_LIBRARY_PATH=@BRISTOL_DIR@/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 
 export PATH=$BRISTOL/bin:/usr/local/bin:${PATH}
 
@@ -460,11 +462,21 @@ if [ ${liblist} != 0 ]; then
 	echo
 fi
 
+# Does this bristol binary contain the JACK driver? Look in the binary itself
+# (ldd fails on a libtool wrapper script in a build tree).
+bristolHasJack()
+{
+	_b=`command -v bristol` || return 1
+	if [ -f "`dirname $_b`/.libs/bristol" ]; then
+		_b="`dirname $_b`/.libs/bristol"
+	fi
+	LC_ALL=C grep -aq jack_client_open "$_b"
+}
+
 if [ $jack -eq 1 ]; then
-	ldd `which bristol` | grep jack > /dev/null 2>&1
-	if [ $? -ne 0 ]; then
+	if ! bristolHasJack; then
 		echo Requested Jack drivers, not compiled into bristol
-		exit -1
+		exit 1
 	fi
 fi
 
@@ -497,12 +509,18 @@ if [ $engine = 1 ]; then
 		fi
 	else
 		echo checking availability of TCP port $PORT
-		netstat -taln | awk '{print $4}' | grep $PORT > /dev/null
-		while [ $? -eq 0 ]; do
-			echo -n "port looked busy, trying "
+		# exact match on the local port; ss (iproute2) or netstat (net-tools)
+		portBusy()
+		{
+			if command -v ss > /dev/null 2>&1; then
+				ss -taln | awk '{print $4}' | grep -q ":$1\$"
+			else
+				netstat -taln | awk '{print $4}' | grep -q ":$1\$"
+			fi
+		}
+		while portBusy $PORT; do
 			PORT=`expr $PORT + 1`
-			echo $PORT
-			netstat -taln | grep $PORT > /dev/null
+			echo "port looked busy, trying $PORT"
 		done
 		if [ ${PORT} -lt 1024 -a ${USER} != "root" ]; then
 				echo you may not have permissions for ports less than 1024
