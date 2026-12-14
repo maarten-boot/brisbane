@@ -36,7 +36,7 @@ bristolmalloc(int size)
 	printf("bristolmalloc: %x, %i\n", mem, size);
 #endif
 
-	return(mem);
+	return (mem);
 }
 
 void *
@@ -52,7 +52,7 @@ bristolmalloc0(int size)
 
 	bzero(mem, size);
 
-	return(mem);
+	return (mem);
 }
 
 void

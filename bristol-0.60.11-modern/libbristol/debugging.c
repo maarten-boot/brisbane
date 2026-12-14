@@ -26,7 +26,8 @@
 
 #include "bristol.h"
 
-int bristolParamPrint(bristolOPParam *param)
+int
+bristolParamPrint(bristolOPParam *param)
 {
 #ifdef DEBUG
 	printf("bristolParamPrint(0x%08x)\n", param);
@@ -39,10 +40,11 @@ int bristolParamPrint(bristolOPParam *param)
 	printf("		high	%i\n", param->high);
 	printf("		flags	%i\n", param->flags);
 
-	return(0);
+	return (0);
 }
 
-int bristolIOprint(bristolOPIO *io)
+int
+bristolIOprint(bristolOPIO *io)
 {
 #ifdef DEBUG
 	printf("bristolIOprint(0x%08x)\n", io);
@@ -55,10 +57,11 @@ int bristolIOprint(bristolOPIO *io)
 	printf("		flags	%x\n", io->flags);
 	printf("		buf	%p\n", io->buf);
 
-	return(0);
+	return (0);
 }
 
-int bristolSpecPrint(bristolOPSpec *specs)
+int
+bristolSpecPrint(bristolOPSpec *specs)
 {
 	int i;
 
@@ -80,7 +83,7 @@ int bristolSpecPrint(bristolOPSpec *specs)
 	for (i = 0; i < specs->pcount; i++)
 		bristolParamPrint(&specs->param[i]);
 
-	return(0);
+	return (0);
 }
 
 int
@@ -104,6 +107,6 @@ bristolOPprint(bristolOP *operator)
 
 	bristolSpecPrint(operator->specs);
 
-	return(0);
+	return (0);
 }
 

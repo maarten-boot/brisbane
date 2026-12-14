@@ -51,15 +51,14 @@ cleanup(bristolOP *operator)
 
 	bristolOPfree(operator);
 
-	return(0);
+	return (0);
 }
 
 bristolIO *
 bristolIOinit(bristolIO **io, int index, char *name, int rate, int samplecount)
 {
 #ifdef DEBUG
-	printf("bristolIOinit(%x, %i, %s, %i, %i)\n",
-		io, index, name, rate, samplecount);
+	printf("bristolIOinit(%x, %i, %s, %i, %i)\n", io, index, name, rate, samplecount);
 #endif
 
 	*io = (bristolIO *) bristolmalloc(sizeof(bristolIO));
@@ -81,7 +80,7 @@ bristolIOinit(bristolIO **io, int index, char *name, int rate, int samplecount)
 	 */
 	(*io)->bufmem = (float *) bristolmalloc((*io)->samplecnt * sizeof(float));
 
-	return(*io);
+	return (*io);
 }
 
 /*
@@ -105,6 +104,6 @@ bristolOPinit(bristolOP **operator, int index, int samplecount)
 	(*operator)->last = (struct BristolOP *) NULL; /* filled in by parent */
 	(*operator)->next = (struct BristolOP *) NULL; /* filled in by parent */
 
-	return(*operator);
+	return (*operator);
 }
 
