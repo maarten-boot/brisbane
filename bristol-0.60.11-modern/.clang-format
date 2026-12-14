@@ -1,0 +1,35 @@
+# Brisbane code style (Phase 2b, P2b.1). Follows the majority custom of the
+# Bristol 0.60.11 sources: Allman braces, tabs (width 4), cast space, 120 cols.
+# Chosen by least-churn trial; see project-bristol/Plan.md.
+BasedOnStyle: LLVM
+Language: C   # not Cpp: C++ mode mangles identifiers operator, new, template
+IndentWidth: 4
+TabWidth: 4
+UseTab: ForContinuationAndIndentation
+ColumnLimit: 120
+ContinuationIndentWidth: 4
+BreakBeforeBraces: Allman
+AlwaysBreakAfterDefinitionReturnType: All
+IndentCaseLabels: true
+ReflowComments: false
+SortIncludes: Never
+IncludeBlocks: Preserve
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+PointerAlignment: Right
+SpaceBeforeParens: ControlStatements
+SpaceAfterCStyleCast: true
+AlignAfterOpenBracket: DontAlign
+AlignOperands: DontAlign
+BreakBeforeBinaryOperators: All
+AlignConsecutiveMacros: Consecutive
+AlignTrailingComments: false
+AlignEscapedNewlines: DontAlign
+KeepEmptyLines:
+  AtEndOfFile: true
+  AtStartOfBlock: true
+  AtStartOfFile: true
+MaxEmptyLinesToKeep: 3

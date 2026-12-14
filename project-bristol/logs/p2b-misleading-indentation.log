@@ -1,0 +1,429 @@
+libbristolmidi/midiParse.c:511:41: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  511 |                                         if (bmidi.dev[dev].sysex.count < 12)
+      |                                         ^~
+libbristolmidi/midiParse.c:514:49: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  514 |                                                 bmidi.dev[dev].sysex.count++;
+      |                                                 ^~~~~
+mv -f .deps/midiOSSDevMan.Tpo .deps/midiOSSDevMan.Plo
+--
+brighton/brightonJuno.c:541:9: warning: this ‘else’ clause does not guard... [-Wmisleading-indentation]
+  541 |         else
+      |         ^~~~
+brighton/brightonJuno.c:544:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘else’
+  544 |                 synth->mem.param[index] = value;
+      |                 ^~~~~
+mv -f .deps/brightonJuno.Tpo .deps/brightonJuno.Po
+--
+brighton/brightonMemoryMoog.c:753:9: warning: this ‘else’ clause does not guard... [-Wmisleading-indentation]
+  753 |         else
+      |         ^~~~
+brighton/brightonMemoryMoog.c:756:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘else’
+  756 |                 synth->mem.param[index] = value;
+      |                 ^~~~~
+mv -f .deps/brightonHammondB3.Tpo .deps/brightonHammondB3.Po
+--
+brighton/brightonOBXa.c:1008:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1008 |                                 if (synth->mem.param[MOD_START + 11] == 0)
+      |                                 ^~
+brighton/brightonOBXa.c:1015:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1015 |                                         bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0,
+      |                                         ^~~~~~~~~~~~~~~~~~
+brighton/brightonOBXa.c:1034:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1034 |                                 if (synth->mem.param[MOD_START + 10] == 0)
+      |                                 ^~
+brighton/brightonOBXa.c:1038:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1038 |                                         bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0,
+      |                                         ^~~~~~~~~~~~~~~~~~
+mv -f .deps/brightonMS20.Tpo .deps/brightonMS20.Po
+--
+brighton/brightonPoly6.c:625:9: warning: this ‘else’ clause does not guard... [-Wmisleading-indentation]
+  625 |         else
+      |         ^~~~
+brighton/brightonPoly6.c:628:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘else’
+  628 |                 synth->mem.param[index] = value;
+      |                 ^~~~~
+mv -f .deps/brightonOBXa.Tpo .deps/brightonOBXa.Po
+--
+brighton/brightonSAks.c:622:9: warning: this ‘else’ clause does not guard... [-Wmisleading-indentation]
+  622 |         else
+      |         ^~~~
+brighton/brightonSAks.c:625:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘else’
+  625 |                 synth->mem.param[index] = value;
+      |                 ^~~~~
+brighton/brightonSAks.c: In function ‘sAksConfigure’:
+--
+brighton/brightonBitOne.c:2753:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 2753 |         if (b1debug(synth, 5))
+      |         ^~
+brighton/brightonBitOne.c:2755:17: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 2755 |                 if (mode == MODE_SINGLE)
+      |                 ^~
+brighton/brightonJupiter.c: In function ‘jupiterSeqMode’:
+--
+brighton/brightonCLI.c:1392:25: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1392 |                         if ((o = atoi(argv[2])) < 0) return(3); if (o > 127) return(3);
+      |                         ^~
+brighton/brightonCLI.c:1392:65: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1392 |                         if ((o = atoi(argv[2])) < 0) return(3); if (o > 127) return(3);
+      |                                                                 ^~
+brighton/brightonCLI.c:1393:25: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1393 |                         if ((p = atoi(argv[3])) < 0) return(3); if (p > 127) return(3);
+      |                         ^~
+brighton/brightonCLI.c:1393:65: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1393 |                         if ((p = atoi(argv[3])) < 0) return(3); if (p > 127) return(3);
+      |                                                                 ^~
+brighton/brightonCLI.c:1394:25: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1394 |                         if ((v = atof(argv[4])) < 0.0f) return(3); if (v > 1.0f) return(3);
+      |                         ^~
+brighton/brightonCLI.c:1394:68: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1394 |                         if ((v = atof(argv[4])) < 0.0f) return(3); if (v > 1.0f) return(3);
+      |                                                                    ^~
+brighton/brightonCLI.c:1390:29: warning: variable ‘sid’ set but not used [-Wunused-but-set-variable]
+--
+brighton/brightonCLI.c:1493:25: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1493 |                         if ((k = atoi(v[2])) < 0) return(3); if (k > 127) return(3);
+      |                         ^~
+brighton/brightonCLI.c:1493:62: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1493 |                         if ((k = atoi(v[2])) < 0) return(3); if (k > 127) return(3);
+      |                                                              ^~
+brighton/brightonCLI.c:1494:25: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1494 |                         if ((p = atoi(v[3])) < 0) return(3); if (p > 127) return(3);
+      |                         ^~
+brighton/brightonCLI.c:1494:62: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1494 |                         if ((p = atoi(v[3])) < 0) return(3); if (p > 127) return(3);
+      |                                                              ^~
+brighton/brightonCLI.c:1574:25: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1574 |                         if ((k = atoi(v[2])) < 0) return(3); if (k > 127) return(3);
+      |                         ^~
+brighton/brightonCLI.c:1574:62: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1574 |                         if ((k = atoi(v[2])) < 0) return(3); if (k > 127) return(3);
+      |                                                              ^~
+brighton/brightonCLI.c:1582:25: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1582 |                         if ((k = atoi(v[2])) < 0) return(3); if (k > 127) return(3);
+      |                         ^~
+brighton/brightonCLI.c:1582:62: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1582 |                         if ((k = atoi(v[2])) < 0) return(3); if (k > 127) return(3);
+      |                                                              ^~
+brighton/brightonCLI.c:1600:25: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1600 |                         if ((k = atoi(v[2])) < 0) return(3); if (k > 16383) return(3);
+      |                         ^~
+brighton/brightonCLI.c:1600:62: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1600 |                         if ((k = atoi(v[2])) < 0) return(3); if (k > 16383) return(3);
+      |                                                              ^~
+brighton/brightonCLI.c:1605:25: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1605 |                         if ((k = atoi(v[2])) < 0) return(3); if (k > 16383) return(3);
+      |                         ^~
+brighton/brightonCLI.c:1605:62: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1605 |                         if ((k = atoi(v[2])) < 0) return(3); if (k > 16383) return(3);
+      |                                                              ^~
+brighton/brightonCLI.c:1610:25: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1610 |                         if ((k = atoi(v[2])) < 0) return(3); if (k > 16383) return(3);
+      |                         ^~
+brighton/brightonCLI.c:1610:62: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1610 |                         if ((k = atoi(v[2])) < 0) return(3); if (k > 16383) return(3);
+      |                                                              ^~
+brighton/brightonCLI.c:1615:25: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1615 |                         if ((k = atoi(v[2])) < 0) return(3); if (k > 16383) return(3);
+      |                         ^~
+brighton/brightonCLI.c:1615:62: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1615 |                         if ((k = atoi(v[2])) < 0) return(3); if (k > 16383) return(3);
+      |                                                              ^~
+brighton/brightonCLI.c:1620:25: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1620 |                         if ((k = atoi(v[2])) < 0) return(3); if (k > 16383) return(3);
+      |                         ^~
+brighton/brightonCLI.c:1620:62: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1620 |                         if ((k = atoi(v[2])) < 0) return(3); if (k > 16383) return(3);
+      |                                                              ^~
+brighton/brightonCLI.c: In function ‘execParamChange’:
+--
+brighton/brightonCLI.c:3998:33: warning: this ‘else’ clause does not guard... [-Wmisleading-indentation]
+ 3998 |                                 else
+      |                                 ^~~~
+brighton/brightonCLI.c:4000:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘else’
+ 4000 |                                         v = write(btty.fd[1], pbuf, strlen(pbuf));
+      |                                         ^
+brighton/brightonCLI.c:4011:33: warning: this ‘else’ clause does not guard... [-Wmisleading-indentation]
+ 4011 |                                 else
+      |                                 ^~~~
+brighton/brightonCLI.c:4013:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘else’
+ 4013 |                                         v = write(btty.fd[1], pbuf, strlen(pbuf));
+      |                                         ^
+brighton/brightonCLI.c:3731:20: warning: variable ‘v’ set but not used [-Wunused-but-set-variable]
+--
+bristol/arpdco.c:786:33: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+  786 |                                 for (i = 0;i < count; i++)
+      |                                 ^~~
+bristol/arpdco.c:788:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+  788 |                                         return;
+      |                                         ^~~~~~
+bristol/arpdco.c:824:33: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+  824 |                                 for (i = 0;i < count; i++)
+      |                                 ^~~
+bristol/arpdco.c:826:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+  826 |                                         return;
+      |                                         ^~~~~~
+bristol/arpdco.c:837:33: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+  837 |                                 for (i = 0;i < count; i++)
+      |                                 ^~~
+bristol/arpdco.c:839:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+  839 |                                         return;
+      |                                         ^~~~~~
+mv -f .deps/aksfilter.Tpo .deps/aksfilter.Po
+--
+bristol/bristolarp2600.c:1054:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1054 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                 ^~
+bristol/bristolarp2600.c:1054:84: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1054 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                                                                    ^
+bristol/bristolarp2600.c:1055:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1055 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                 ^~
+bristol/bristolarp2600.c:1055:84: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1055 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                                                                    ^
+bristol/bristolarp2600.c:1056:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1056 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                 ^~
+bristol/bristolarp2600.c:1056:84: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1056 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                                                                    ^
+bristol/bristolarp2600.c:1057:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1057 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                 ^~
+bristol/bristolarp2600.c:1057:84: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1057 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                                                                    ^
+bristol/bristolarp2600.c:1058:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1058 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                 ^~
+bristol/bristolarp2600.c:1058:84: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1058 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                                                                    ^
+bristol/bristolarp2600.c:1059:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1059 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                 ^~
+bristol/bristolarp2600.c:1059:84: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1059 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                                                                    ^
+bristol/bristolarp2600.c:1060:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1060 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                 ^~
+bristol/bristolarp2600.c:1060:84: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1060 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                                                                    ^
+bristol/bristolarp2600.c:1061:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1061 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                 ^~
+bristol/bristolarp2600.c:1061:84: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1061 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                                                                    ^
+bristol/bristolarp2600.c:1073:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1073 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                 ^~
+bristol/bristolarp2600.c:1073:84: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1073 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                                                                    ^
+bristol/bristolarp2600.c:1074:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1074 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                 ^~
+bristol/bristolarp2600.c:1074:84: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1074 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                                                                    ^
+bristol/bristolarp2600.c:1075:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1075 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                 ^~
+bristol/bristolarp2600.c:1075:84: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1075 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                                                                    ^
+bristol/bristolarp2600.c:1076:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1076 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                 ^~
+bristol/bristolarp2600.c:1076:84: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1076 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                                                                    ^
+bristol/bristolarp2600.c:1077:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1077 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                 ^~
+bristol/bristolarp2600.c:1077:84: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1077 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                                                                    ^
+bristol/bristolarp2600.c:1078:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1078 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                 ^~
+bristol/bristolarp2600.c:1078:84: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1078 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                                                                    ^
+bristol/bristolarp2600.c:1079:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1079 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                 ^~
+bristol/bristolarp2600.c:1079:84: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1079 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                                                                    ^
+bristol/bristolarp2600.c:1080:33: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+ 1080 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                 ^~
+bristol/bristolarp2600.c:1080:84: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+ 1080 |                                 if ((*d += *s * 0.04166667f + 0.5f) < 0) *d = 0.0f;s++;d++;
+      |                                                                                    ^
+mv -f .deps/audioEngine.Tpo .deps/audioEngine.Po
+--
+bristol/bristol.c:550:25: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  550 |                         if ((audiomain.iocount = atoi(argv[argCount + 1]))
+      |                         ^~
+bristol/bristol.c:553:33: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  553 |                                 argCount++;
+      |                                 ^~~~~~~~
+mv -f .deps/bristoljuno.Tpo .deps/bristoljuno.Po
+--
+bristol/expdco.c:662:33: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+  662 |                                 for (i = 0;i < count; i++)
+      |                                 ^~~
+bristol/expdco.c:664:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+  664 |                                         return;
+      |                                         ^~~~~~
+bristol/expdco.c:698:33: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+  698 |                                 for (i = 0;i < count; i++)
+      |                                 ^~~
+bristol/expdco.c:700:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+  700 |                                         return;
+      |                                         ^~~~~~
+bristol/expdco.c:713:33: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+  713 |                                 for (i = 0;i < count; i++)
+      |                                 ^~~
+bristol/expdco.c:715:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+  715 |                                         return;
+      |                                         ^~~~~~
+bristol/filter2.c: In function ‘param’:
+--
+bristol/prophetdco.c:859:33: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+  859 |                                 for (i = 0;i < count; i++)
+      |                                 ^~~
+bristol/prophetdco.c:861:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+  861 |                                         return;
+      |                                         ^~~~~~
+bristol/prophetdco.c:897:33: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+  897 |                                 for (i = 0;i < count; i++)
+      |                                 ^~~
+bristol/prophetdco.c:899:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+  899 |                                         return;
+      |                                         ^~~~~~
+bristol/prophetdco.c:910:33: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+  910 |                                 for (i = 0;i < count; i++)
+      |                                 ^~~
+bristol/prophetdco.c:912:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+  912 |                                         return;
+      |                                         ^~~~~~
+mv -f .deps/resonator.Tpo .deps/resonator.Po
+--
+bristol/bristolsonic6.c:447:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  447 |                 if ((SONICLOCAL->xtrigstate < 0.5) &&
+      |                 ^~
+In file included from bristol/bristolsonic6.c:41:
+bristol/bristolsonic6.h:22:20: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   22 | #define SONICLOCAL ((bSonic6 *) baudio->mixlocals)
+      |                    ^
+--
+bristol/bristolsonic6.c:455:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  455 |                 if ((SONICLOCAL->ytrigstate < 0.5) &&
+      |                 ^~
+bristol/bristolsonic6.h:22:20: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   22 | #define SONICLOCAL ((bSonic6 *) baudio->mixlocals)
+      |                    ^
+bristol/bristolsonic6.c:458:25: note: in expansion of macro ‘SONICLOCAL’
+--
+bristol/trilogyosc.c:683:33: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+  683 |                                 for (i = 0;i < count; i++)
+      |                                 ^~~
+bristol/trilogyosc.c:685:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+  685 |                                         return;
+      |                                         ^~~~~~
+bristol/trilogyosc.c:699:33: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+  699 |                                 for (i = 0;i < count; i++)
+      |                                 ^~~
+bristol/trilogyosc.c:701:41: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+  701 |                                         return;
+      |                                         ^~~~~~
+bristol/trilogyosc.c:716:41: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+  716 |                                         for (i = 0;i < count; i++)
+      |                                         ^~~
+bristol/trilogyosc.c:718:49: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+  718 |                                                 return;
+      |                                                 ^~~~~~
+bristol/trilogyosc.c:657:25: warning: variable ‘Count’ set but not used [-Wunused-but-set-variable]
+--
+bristol/bristolpoly800.c:165:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  165 |                 if ((current += slope) > target) current = target; *buf++ = current;
+      |                 ^~
+bristol/bristolpoly800.c:165:68: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  165 |                 if ((current += slope) > target) current = target; *buf++ = current;
+      |                                                                    ^
+bristol/bristolpoly800.c:166:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  166 |                 if ((current += slope) > target) current = target; *buf++ = current;
+      |                 ^~
+bristol/bristolpoly800.c:166:68: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  166 |                 if ((current += slope) > target) current = target; *buf++ = current;
+      |                                                                    ^
+bristol/bristolpoly800.c:167:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  167 |                 if ((current += slope) > target) current = target; *buf++ = current;
+      |                 ^~
+bristol/bristolpoly800.c:167:68: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  167 |                 if ((current += slope) > target) current = target; *buf++ = current;
+      |                                                                    ^
+bristol/bristolpoly800.c:168:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  168 |                 if ((current += slope) > target) current = target; *buf++ = current;
+      |                 ^~
+bristol/bristolpoly800.c:168:68: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  168 |                 if ((current += slope) > target) current = target; *buf++ = current;
+      |                                                                    ^
+mv -f .deps/bristolsonic6.Tpo .deps/bristolsonic6.Po
+--
+bristol/nro.c:381:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  381 |                 if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+      |                 ^~
+bristol/nro.c:381:64: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  381 |                 if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+      |                                                                ^~~
+bristol/nro.c:382:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  382 |                 if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+      |                 ^~
+bristol/nro.c:382:64: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  382 |                 if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+      |                                                                ^~~
+bristol/nro.c:383:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  383 |                 if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+      |                 ^~
+bristol/nro.c:383:64: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  383 |                 if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+      |                                                                ^~~
+bristol/nro.c:384:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  384 |                 if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+      |                 ^~
+bristol/nro.c:384:64: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  384 |                 if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+      |                                                                ^~~
+bristol/nro.c:385:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  385 |                 if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+      |                 ^~
+bristol/nro.c:385:64: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  385 |                 if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+      |                                                                ^~~
+bristol/nro.c:386:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  386 |                 if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+      |                 ^~
+bristol/nro.c:386:64: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  386 |                 if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+      |                                                                ^~~
+bristol/nro.c:387:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  387 |                 if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+      |                 ^~
+bristol/nro.c:387:64: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  387 |                 if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+      |                                                                ^~~
+bristol/nro.c:388:17: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  388 |                 if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+      |                 ^~
+bristol/nro.c:388:64: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  388 |                 if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+      |                                                                ^~~
+mv -f .deps/env5stage.Tpo .deps/env5stage.Po
