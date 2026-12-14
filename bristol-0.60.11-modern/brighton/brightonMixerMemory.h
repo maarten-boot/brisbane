@@ -24,7 +24,8 @@
 #include "brightonMini.h"
 
 typedef float cOpaque[18];
-typedef struct cClear {
+typedef struct cClear
+{
 	float gain;
 	float preSend;
 	float dynSens;
@@ -44,12 +45,14 @@ typedef struct cClear {
 	float pan;
 	float vol;
 } cClear;
-typedef union CParams {
+typedef union CParams
+{
 	cOpaque opaque;
 	cClear clear;
 } cparams;
 
-typedef struct ChanMem {
+typedef struct ChanMem
+{
 	char scratch[20];
 	int inputSelect;
 	int preSend[4];
@@ -67,7 +70,8 @@ typedef struct ChanMem {
 } chanMem;
 
 typedef float bOpaque[FXP_COUNT];
-typedef struct BClear {
+typedef struct BClear
+{
 	float igain;
 	float speed;
 	float depth;
@@ -78,27 +82,32 @@ typedef struct BClear {
 	float outputSelect[16];
 	float pad[FXP_COUNT - 7 - 16];
 } bClear;
-typedef union BParams {
+typedef union BParams
+{
 	bClear clear;
 	bOpaque opaque;
 } bparams;
-typedef struct BusMem {
+typedef struct BusMem
+{
 	char name[32]; // For eventual FX attachments.
 	bparams b;
 } busMem;
 
 typedef float vbOpaque[3];
-typedef struct VBClear {
+typedef struct VBClear
+{
 	float vol;
 	float left;
 	float right;
 } vbClear;
-typedef union VBus {
+typedef union VBus
+{
 	vbClear clear;
 	vbOpaque opaque;
 } vBus;
 
-typedef struct MixerMemV1 {
+typedef struct MixerMemV1
+{
 	char name[20];
 	int version;
 	int chancount;
@@ -111,7 +120,7 @@ extern int saveMixerMemory(guiSynth *synth, char *name);
 extern int loadMixerMemory(guiSynth *synth, char *name, int param);
 extern void *initMixerMemory(int count);
 extern int setMixerMemory(mixerMem *, int, int, float *, char *);
-extern char* getMixerMemory(mixerMem *m, int op, int param);
+extern char *getMixerMemory(mixerMem *m, int op, int param);
 
 
 #endif

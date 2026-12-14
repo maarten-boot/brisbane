@@ -48,28 +48,28 @@ static float lp = -1;
 
 struct termios resetattr;
 
-#define B_TTY_ACT_COUNT	80
-#define B_TTY_LINE_LEN	256
+#define B_TTY_ACT_COUNT 80
+#define B_TTY_LINE_LEN  256
 
-#define B_TTY_RAW		0x00000001
-#define B_TTY_RAW_P		0x00000002
-#define B_TTY_RAW_P2	0x00000004
-#define B_TTY_COOKED	0x00000008
-#define B_TTY_RAW_ESC	0x00000010
-#define B_TTY_RAW_ESC2	0x00000020
-#define B_TTY_SEARCH	0x00000040
-#define B_TTY_PLAY		0x00000080
-#define B_TTY_MMASK		0x00000fff
+#define B_TTY_RAW      0x00000001
+#define B_TTY_RAW_P    0x00000002
+#define B_TTY_RAW_P2   0x00000004
+#define B_TTY_COOKED   0x00000008
+#define B_TTY_RAW_ESC  0x00000010
+#define B_TTY_RAW_ESC2 0x00000020
+#define B_TTY_SEARCH   0x00000040
+#define B_TTY_PLAY     0x00000080
+#define B_TTY_MMASK    0x00000fff
 
-#define B_TTY_INIT		0x00001000
-#define B_TTY_DEBUG		0x00002000
-#define B_TTY_AWV		0x00004000
-#define B_TTY_AUV		0x00008000
-#define B_TTY_ALIASING	0x00010000
-#define B_TTY_SAVE_HIST	0x00020000
-#define B_TTY_PLAY_LINE	0x00040000
-#define B_TTY_CLEAR_KEY	0x00080000
-#define B_TTY_SEQ		0x00100000
+#define B_TTY_INIT      0x00001000
+#define B_TTY_DEBUG     0x00002000
+#define B_TTY_AWV       0x00004000
+#define B_TTY_AUV       0x00008000
+#define B_TTY_ALIASING  0x00010000
+#define B_TTY_SAVE_HIST 0x00020000
+#define B_TTY_PLAY_LINE 0x00040000
+#define B_TTY_CLEAR_KEY 0x00080000
+#define B_TTY_SEQ       0x00100000
 
 #define B_TTY_ARGC 32
 
@@ -79,7 +79,8 @@ static char cbuf[B_TTY_LINE_LEN];
 
 #define B_SEQ_COUNT 16
 
-static struct {
+static struct
+{
 	int count, rate, step[B_SEQ_COUNT];
 } sequences[B_SEQ_COUNT] = {
 	{8, 30, {52 + 0, 52 + 7, 52 + 3, 52 + 7, 52 + 0, 52 + 5, 52 + 9, 52 + 5}},
@@ -103,34 +104,34 @@ static struct {
 static char *unknown = "unnamed parameter";
 static char *b_blank = "                                                                            ";
 
-#define B_TTY_A_LEFT	0
-#define B_TTY_A_RIGHT	1
-#define B_TTY_A_INCMIN	2
-#define B_TTY_A_INC		3
-#define B_TTY_A_INCMAX	4
-#define B_TTY_A_DECMIN	5
-#define B_TTY_A_DEC		6
-#define B_TTY_A_DECMAX	7
-#define B_TTY_A_M_UP	8
-#define B_TTY_A_M_DOWN	9
-#define B_TTY_A_M_READ	10
-#define B_TTY_A_M_WRITE	11
-#define B_TTY_A_M_TOG	12
-#define B_TTY_A_INSERT	13
-#define B_TTY_A_INC1	14
-#define B_TTY_A_INC4	15
-#define B_TTY_A_DEC1	16
-#define B_TTY_A_DEC4	17
-#define B_TTY_A_UPDATE	18
-#define B_TTY_A_FIND	19
-#define B_TTY_A_NULL	-1
+#define B_TTY_A_LEFT    0
+#define B_TTY_A_RIGHT   1
+#define B_TTY_A_INCMIN  2
+#define B_TTY_A_INC     3
+#define B_TTY_A_INCMAX  4
+#define B_TTY_A_DECMIN  5
+#define B_TTY_A_DEC     6
+#define B_TTY_A_DECMAX  7
+#define B_TTY_A_M_UP    8
+#define B_TTY_A_M_DOWN  9
+#define B_TTY_A_M_READ  10
+#define B_TTY_A_M_WRITE 11
+#define B_TTY_A_M_TOG   12
+#define B_TTY_A_INSERT  13
+#define B_TTY_A_INC1    14
+#define B_TTY_A_INC4    15
+#define B_TTY_A_DEC1    16
+#define B_TTY_A_DEC4    17
+#define B_TTY_A_UPDATE  18
+#define B_TTY_A_FIND    19
+#define B_TTY_A_NULL    -1
 
-#define RESOURCES global->synths->resources
-#define SYNTHS global->synths
+#define RESOURCES    global->synths->resources
+#define SYNTHS       global->synths
 #define paramname(x) RESOURCES->resources[btty.p].devlocn[x].name
 //#define DEVICE(x) RESOURCES->resources[btty.p].devlocn[x]
 #define DEVICE(x) global->synths->win->app->resources[btty.p].devlocn[x]
-#define PDEV(x) ((brightonDevice *) global->synths->win->app->resources[btty.p].devlocn[x].dev)
+#define PDEV(x)   ((brightonDevice *) global->synths->win->app->resources[btty.p].devlocn[x].dev)
 
 #define unnamed(x) ((paramname(x)[0] == '\0') || (DEVICE(x).flags & BRIGHTON_WITHDRAWN))
 
@@ -158,28 +159,29 @@ static int execQuit(guimain *, int, char **);
 static void bttyMemSave(guimain *);
 
 /* Error codes */
-#define B_ERR_EXIT		-1
-#define B_ERR_OK		0
-#define B_ERR_NOT_FOUND	1
-#define B_ERR_PARAM		2
-#define B_ERR_VALUE		3
-#define B_ERR_INV_ARG	4
-#define B_ERR_EARLY		5
+#define B_ERR_EXIT      -1
+#define B_ERR_OK        0
+#define B_ERR_NOT_FOUND 1
+#define B_ERR_PARAM     2
+#define B_ERR_VALUE     3
+#define B_ERR_INV_ARG   4
+#define B_ERR_EARLY     5
 
 /* global command codes */
-#define B_COM_LAST		-1
-#define B_COM_NOT_USED	0
-#define B_COM_FREE		128
+#define B_COM_LAST     -1
+#define B_COM_NOT_USED 0
+#define B_COM_FREE     128
 
 /* 'set memory' commands */
-#define B_COM_FIND		1
-#define B_COM_READ		2
-#define B_COM_WRITE		3
-#define B_COM_IMPORT	4
-#define B_COM_EXPORT	5
-#define B_COM_FORCE		6
+#define B_COM_FIND   1
+#define B_COM_READ   2
+#define B_COM_WRITE  3
+#define B_COM_IMPORT 4
+#define B_COM_EXPORT 5
+#define B_COM_FORCE  6
 
-typedef struct CommSet {
+typedef struct CommSet
+{
 	char name[12];
 	int map;
 	char help[B_TTY_LINE_LEN];
@@ -188,147 +190,71 @@ typedef struct CommSet {
 } comSet;
 
 comSet brightoncom[4] = {
-	{"",		B_COM_NOT_USED, "", 0, 0},
-	{"panel",	B_COM_FIND,
-		"<n> Set the active emulator parameter panel",
-		0, 0},
-	{"device",	B_COM_FIND,
-		"<panel> <dev> <value> send parameter change message",
-		0, 0},
+	{"", B_COM_NOT_USED, "", 0, 0},
+	{"panel", B_COM_FIND, "<n> Set the active emulator parameter panel", 0, 0},
+	{"device", B_COM_FIND, "<panel> <dev> <value> send parameter change message", 0, 0},
 	{"", B_COM_LAST, "", 0, 0},
 };
 
 comSet debugcomm[6] = {
-	{"",		B_COM_NOT_USED, "", 0, 0},
-	{"cli",	B_COM_FIND,
-		"Command Line Debuging on/off",
-		0, 0},
-	{"midi",	B_COM_FIND,
-		"debug level midi interface libraries 0..3",
-		0, 0},
-	{"frontend",	B_COM_FIND,
-		"debug engine interface libraries on/off",
-		0, 0},
-	{"engine",	B_COM_FIND,
-		"engine debuging level 0..15 (0 = off, >9 = verbose)",
-		0, 0},
+	{"", B_COM_NOT_USED, "", 0, 0},
+	{"cli", B_COM_FIND, "Command Line Debuging on/off", 0, 0},
+	{"midi", B_COM_FIND, "debug level midi interface libraries 0..3", 0, 0},
+	{"frontend", B_COM_FIND, "debug engine interface libraries on/off", 0, 0},
+	{"engine", B_COM_FIND, "engine debuging level 0..15 (0 = off, >9 = verbose)", 0, 0},
 	{"", B_COM_LAST, "", 0, 0},
 };
 
 comSet bristolcom[4] = {
-	{"",		B_COM_NOT_USED, "", 0, 0},
-	{"register",	B_COM_FIND,
-		"send MIDI surface controller registration request",
-		0, 0},
-	{"control",	B_COM_FIND,
-		"<op> <cont> <value> send parameter change message to engine",
-		0, 0},
+	{"", B_COM_NOT_USED, "", 0, 0},
+	{"register", B_COM_FIND, "send MIDI surface controller registration request", 0, 0},
+	{"control", B_COM_FIND, "<op> <cont> <value> send parameter change message to engine", 0, 0},
 	{"", B_COM_LAST, "", 0, 0},
 };
 
 comSet midicomm[24] = {
-	{"",		B_COM_NOT_USED, "", 0, 0},
-	{"channel",	B_COM_FIND,
-		"configure engine midi channel 1..16",
-		0, 0},
-	{"sid",	B_COM_FIND,
-		"select internal messaging id",
-		0, 0},
-	{"debug",	B_COM_FIND,
-		"engine debuging level 0..16",
-		0, 0},
-	{"lowkey",	B_COM_FIND,
-		"lower midi keyboard split point 0..127",
-		0, 0},
-	{"highkey",	B_COM_FIND,
-		"higher midi keyboard split point 0..127",
-		0, 0},
-	{"chanpress",	B_COM_FIND,
-		"send a channel pressure event value p=0..127",
-		0, 0},
-	{"polypress",	B_COM_FIND,
-		"send a key pressure event k=0..127 p=0..127",
-		0, 0},
-	{"filter",	B_COM_FIND,
-		"engine filters: lwf/nwf/wwf/hwf",
-		0, 0},
-	{"notepref",	B_COM_FIND,
-		"monophonic note preference logic: hnp/lnp/nnp",
-		0, 0},
-	{"velocity",	B_COM_FIND,
-		"midi velocity curve 0..1000",
-		0, 0},
-	{"detune",	B_COM_FIND,
-		"engine 'temperature sensitivity' detuning",
-		0, 0},
-	{"glide",	B_COM_FIND,
-		"maximum glide rate (5s)",
-		0, 0},
-	{"legato",	B_COM_FIND,
-		"monophonic legato velocity logic on/off",
-		0, 0},
-	{"trigger",	B_COM_FIND,
-		"monophonic trig/retrig logic on/off",
-		0, 0},
-	{"gain",	B_COM_FIND,
-		"emulator global gain control",
-		0, 0},
-	{"pwd",	B_COM_FIND,
-		"midi pitch wheel depth semitones",
-		0, 0},
-	{"nrp", B_COM_FIND,
-		"enable user interface NRP response on/off",
-		0, 0},
-	{"enginenrp",	B_COM_FIND,
-		"enable engine NRP response on/off",
-		0, 0},
-	{"forwarding",	B_COM_FIND,
-		"enable engine midi message forwarding on/off",
-		0, 0},
-	{"tuning",	B_COM_FIND,
-		"coarse/fine: global tuning 0..1.0",
-		0, 0},
-	{"controller",	B_COM_FIND,
-		"send a value to a continuous controller value",
-		0, 0},
-	{"panic",	B_COM_FIND,
-		"midi all-notes-off, etc",
-		0, 0},
+	{"", B_COM_NOT_USED, "", 0, 0},
+	{"channel", B_COM_FIND, "configure engine midi channel 1..16", 0, 0},
+	{"sid", B_COM_FIND, "select internal messaging id", 0, 0},
+	{"debug", B_COM_FIND, "engine debuging level 0..16", 0, 0},
+	{"lowkey", B_COM_FIND, "lower midi keyboard split point 0..127", 0, 0},
+	{"highkey", B_COM_FIND, "higher midi keyboard split point 0..127", 0, 0},
+	{"chanpress", B_COM_FIND, "send a channel pressure event value p=0..127", 0, 0},
+	{"polypress", B_COM_FIND, "send a key pressure event k=0..127 p=0..127", 0, 0},
+	{"filter", B_COM_FIND, "engine filters: lwf/nwf/wwf/hwf", 0, 0},
+	{"notepref", B_COM_FIND, "monophonic note preference logic: hnp/lnp/nnp", 0, 0},
+	{"velocity", B_COM_FIND, "midi velocity curve 0..1000", 0, 0},
+	{"detune", B_COM_FIND, "engine 'temperature sensitivity' detuning", 0, 0},
+	{"glide", B_COM_FIND, "maximum glide rate (5s)", 0, 0},
+	{"legato", B_COM_FIND, "monophonic legato velocity logic on/off", 0, 0},
+	{"trigger", B_COM_FIND, "monophonic trig/retrig logic on/off", 0, 0},
+	{"gain", B_COM_FIND, "emulator global gain control", 0, 0},
+	{"pwd", B_COM_FIND, "midi pitch wheel depth semitones", 0, 0},
+	{"nrp", B_COM_FIND, "enable user interface NRP response on/off", 0, 0},
+	{"enginenrp", B_COM_FIND, "enable engine NRP response on/off", 0, 0},
+	{"forwarding", B_COM_FIND, "enable engine midi message forwarding on/off", 0, 0},
+	{"tuning", B_COM_FIND, "coarse/fine: global tuning 0..1.0", 0, 0},
+	{"controller", B_COM_FIND, "send a value to a continuous controller value", 0, 0},
+	{"panic", B_COM_FIND, "midi all-notes-off, etc", 0, 0},
 	{"", B_COM_LAST, "", 0, 0},
 };
 
 comSet cliComm[4] = {
-	{"",		B_COM_NOT_USED, "", 0, 0},
-	{"cycle",	B_COM_FIND,
-		"CLI cycle response time (ms)",
-		0, 0},
-	{"list",	B_COM_FIND,
-		"list the CLI ESC command key templates",
-		0, 0},
+	{"", B_COM_NOT_USED, "", 0, 0},
+	{"cycle", B_COM_FIND, "CLI cycle response time (ms)", 0, 0},
+	{"list", B_COM_FIND, "list the CLI ESC command key templates", 0, 0},
 	{"", B_COM_LAST, "", 0, 0},
 };
 
 comSet memcomm[8] = {
 	/* Find/read/write/import/export should move to set memory */
-	{"",		B_COM_NOT_USED, "", 0, 0},
-	{"find",	B_COM_FIND,
-		"'find', 'find free', 'find load' synth memory search",
-		execLoad, 0},
-	{"read",	B_COM_FIND,
-		"[<n>|undo] load synth memory at the configured index",
-		execLoad, 0},
-	{"write",	B_COM_FIND,
-		"[<n>] save current synth settings to memory",
-		execLoad, 0},
-	{"import",	B_COM_FIND,
-		"[path [mem]] read a file and save to memory",
-		execImport, 0},
-	{"export",	B_COM_FIND,
-		"[path [mem]] save memory to external file",
-		execImport, 0},
-	{"force",	B_COM_FIND,
-		"force the loading of an otherwise erroneous memory, on/off",
-		execLoad, 0},
+	{"", B_COM_NOT_USED, "", 0, 0},
+	{"find", B_COM_FIND, "'find', 'find free', 'find load' synth memory search", execLoad, 0},
+	{"read", B_COM_FIND, "[<n>|undo] load synth memory at the configured index", execLoad, 0},
+	{"write", B_COM_FIND, "[<n>] save current synth settings to memory", execLoad, 0},
+	{"import", B_COM_FIND, "[path [mem]] read a file and save to memory", execImport, 0},
+	{"export", B_COM_FIND, "[path [mem]] save memory to external file", execImport, 0},
+	{"force", B_COM_FIND, "force the loading of an otherwise erroneous memory, on/off", execLoad, 0},
 	{"", B_COM_LAST, "", 0, 0},
 };
 
@@ -345,137 +271,89 @@ static struct {
  */
 
 /* 'set <comm> and top level interpretation */
-#define B_COM_SET		1
-#define B_COM_MEMORY	2
-#define B_COM_MIDI		3
-#define B_COM_DEBUG		4
-#define B_COM_BRISTOL	5
-#define B_COM_BRIGHTON	6
-#define B_COM_CLI		7
-#define B_COM_ALIAS		8
-#define B_COM_SETALIAS	9
-#define B_COM_HELP		10
-#define B_COM_QUIT		11
-#define B_COM_PLAY		12
+#define B_COM_SET      1
+#define B_COM_MEMORY   2
+#define B_COM_MIDI     3
+#define B_COM_DEBUG    4
+#define B_COM_BRISTOL  5
+#define B_COM_BRIGHTON 6
+#define B_COM_CLI      7
+#define B_COM_ALIAS    8
+#define B_COM_SETALIAS 9
+#define B_COM_HELP     10
+#define B_COM_QUIT     11
+#define B_COM_PLAY     12
 
 comSet setcomm[B_TTY_ACT_COUNT + 1] = {
-	{"",		B_COM_NOT_USED, "", 0, 0},
+	{"", B_COM_NOT_USED, "", 0, 0},
 	/* Find/read/write/import/export should move to set memory */
-	{"memory",	B_COM_MEMORY,
-		"'set memory [find|read|write|import|export]",
-		execMemory, memcomm},
-	{"midi",	B_COM_MIDI,
-		"[channel|debug|help] midi control commands",
-		execMidi, midicomm},
-	{"debug",	B_COM_DEBUG,
-		"[on|off|engine [0..15]] debug settings",
-		execDebug, debugcomm},
-	{"bristol",	B_COM_BRISTOL,
-		"[cont/op/value|register] - operator commands",
-		execBristol, bristolcom},
-	{"brighton",B_COM_BRIGHTON,
-		"[panel|p/d/v] - GUI management commands",
-		execBrighton, brightoncom},
-	{"cli",	    B_COM_CLI,
-		"[list|<key> action|cycle] navigation key management",
-		execCLI, cliComm},
-	{"alias",	B_COM_SETALIAS,
-		"command aliases, %/$ signs will be remapped parameters",
-		execAlias, 0},
-	{"play",	B_COM_PLAY,
-		"set play mode|stop, set play sequence <id>, to test synth patches",
-		execAlias, 0},
-	{"noalias",	B_COM_SETALIAS,
-		"noalias <name>: remove an alias called 'name'",
-		execAlias, 0},
-	{"line",	B_COM_NOT_USED,
-		"command line length",
-		0, 0},
-	{"history",	B_COM_NOT_USED,
-		"history table size (max 50)",
-		0, 0},
-	{"savehistory",	B_COM_NOT_USED,
-		"autosave history and parameters on exit",
-		0, 0},
-	{"prompt",	B_COM_NOT_USED,
-		"CLI Prompt",
-		0, 0},
-	{"accelerator",	B_COM_NOT_USED,
-		"Default ESC mode Up/Down parameter change value",
-		0, 0},
-	{"awv",	B_COM_NOT_USED,
-		"access withdrawn variables",
-		0, 0},
+	{"memory", B_COM_MEMORY, "'set memory [find|read|write|import|export]", execMemory, memcomm},
+	{"midi", B_COM_MIDI, "[channel|debug|help] midi control commands", execMidi, midicomm},
+	{"debug", B_COM_DEBUG, "[on|off|engine [0..15]] debug settings", execDebug, debugcomm},
+	{"bristol", B_COM_BRISTOL, "[cont/op/value|register] - operator commands", execBristol, bristolcom},
+	{"brighton", B_COM_BRIGHTON, "[panel|p/d/v] - GUI management commands", execBrighton, brightoncom},
+	{"cli", B_COM_CLI, "[list|<key> action|cycle] navigation key management", execCLI, cliComm},
+	{"alias", B_COM_SETALIAS, "command aliases, %/$ signs will be remapped parameters", execAlias, 0},
+	{"play", B_COM_PLAY, "set play mode|stop, set play sequence <id>, to test synth patches", execAlias, 0},
+	{"noalias", B_COM_SETALIAS, "noalias <name>: remove an alias called 'name'", execAlias, 0},
+	{"line", B_COM_NOT_USED, "command line length", 0, 0},
+	{"history", B_COM_NOT_USED, "history table size (max 50)", 0, 0},
+	{"savehistory", B_COM_NOT_USED, "autosave history and parameters on exit", 0, 0},
+	{"prompt", B_COM_NOT_USED, "CLI Prompt", 0, 0},
+	{"accelerator", B_COM_NOT_USED, "Default ESC mode Up/Down parameter change value", 0, 0},
+	{"awv", B_COM_NOT_USED, "access withdrawn variables", 0, 0},
 	{"", B_COM_LAST, "", 0, 0},
 };
 
 comSet commands[B_TTY_ACT_COUNT + 1] = {
-	{"",		B_COM_NOT_USED, "", 0, 0},
+	{"", B_COM_NOT_USED, "", 0, 0},
 	/* Find/read/write/import/export should move to set memory */
-	{"set",		B_COM_SET,
-		"[line|panel|awv|cli|noalias|hist|prompt]",
-		execSet, setcomm},
-	{"memory",	B_COM_MEMORY,
-		"'set memory [find|read|write|import|export]",
-		execMemory, memcomm},
-	{"midi",	B_COM_MIDI,
-		"[channel|debug|help] midi control commands",
-		execMidi, midicomm},
-	{"debug",	B_COM_DEBUG,
-		"[on|off|engine [0..15]] debug settings",
-		execDebug, debugcomm},
-	{"bristol",	B_COM_BRISTOL,
-		"[cont/op/value|register] - operator commands",
-		execBristol, bristolcom},
-	{"brighton",B_COM_BRIGHTON,
-		"[panel|p/d/v] - GUI management commands",
-		execBrighton, brightoncom},
-	{"cli",	    B_COM_CLI,
-		"[list|<key> action|cycle] navigation key management",
-		execCLI, cliComm},
-	{"alias",	B_COM_SETALIAS,
-		"command aliases, %/$ signs will be remapped parameters",
-		execAlias, 0},
-	{"help",	B_COM_HELP,
-		"'set <command> help', 'help <command>, this screen",
-		execHelp, 0},
-	{"quit",	B_COM_QUIT,
-		"exit application, terminate the emulator",
-		execQuit, NULL},
+	{"set", B_COM_SET, "[line|panel|awv|cli|noalias|hist|prompt]", execSet, setcomm},
+	{"memory", B_COM_MEMORY, "'set memory [find|read|write|import|export]", execMemory, memcomm},
+	{"midi", B_COM_MIDI, "[channel|debug|help] midi control commands", execMidi, midicomm},
+	{"debug", B_COM_DEBUG, "[on|off|engine [0..15]] debug settings", execDebug, debugcomm},
+	{"bristol", B_COM_BRISTOL, "[cont/op/value|register] - operator commands", execBristol, bristolcom},
+	{"brighton", B_COM_BRIGHTON, "[panel|p/d/v] - GUI management commands", execBrighton, brightoncom},
+	{"cli", B_COM_CLI, "[list|<key> action|cycle] navigation key management", execCLI, cliComm},
+	{"alias", B_COM_SETALIAS, "command aliases, %/$ signs will be remapped parameters", execAlias, 0},
+	{"help", B_COM_HELP, "'set <command> help', 'help <command>, this screen", execHelp, 0},
+	{"quit", B_COM_QUIT, "exit application, terminate the emulator", execQuit, NULL},
 	{"", B_COM_LAST, "", 0, 0},
 };
 
 #define B_TTY_A_PREDEF 20
 
-static struct {
+static struct
+{
 	char opname[12];
 	int imap;
 } templates[B_TTY_ACT_COUNT + 1] = {
-	{"left",	B_TTY_A_LEFT},
-	{"right",	B_TTY_A_RIGHT},
-	{"incmin",	B_TTY_A_INCMIN},
-	{"inc",		B_TTY_A_INC},
-	{"incmax",	B_TTY_A_INCMAX},
-	{"decmin",	B_TTY_A_DECMIN},
-	{"dec",		B_TTY_A_DEC},
-	{"decmax",	B_TTY_A_DECMAX},
-	{"memUp",	B_TTY_A_M_UP},
-	{"memDown",	B_TTY_A_M_DOWN},
-	{"read",	B_TTY_A_M_READ},
-	{"write",	B_TTY_A_M_WRITE},
-	{"toggle",	B_TTY_A_M_TOG},
-	{"insert",	B_TTY_A_INSERT},
-	{"fineup",	B_TTY_A_INC4},
-	{"up",		B_TTY_A_INC1},
-	{"finedown",B_TTY_A_DEC4},
-	{"down",	B_TTY_A_DEC1},
-	{"update",	B_TTY_A_UPDATE},
-	{"search",	B_TTY_A_FIND},
-	{"off",		B_TTY_A_NULL},
+	{"left", B_TTY_A_LEFT},
+	{"right", B_TTY_A_RIGHT},
+	{"incmin", B_TTY_A_INCMIN},
+	{"inc", B_TTY_A_INC},
+	{"incmax", B_TTY_A_INCMAX},
+	{"decmin", B_TTY_A_DECMIN},
+	{"dec", B_TTY_A_DEC},
+	{"decmax", B_TTY_A_DECMAX},
+	{"memUp", B_TTY_A_M_UP},
+	{"memDown", B_TTY_A_M_DOWN},
+	{"read", B_TTY_A_M_READ},
+	{"write", B_TTY_A_M_WRITE},
+	{"toggle", B_TTY_A_M_TOG},
+	{"insert", B_TTY_A_INSERT},
+	{"fineup", B_TTY_A_INC4},
+	{"up", B_TTY_A_INC1},
+	{"finedown", B_TTY_A_DEC4},
+	{"down", B_TTY_A_DEC1},
+	{"update", B_TTY_A_UPDATE},
+	{"search", B_TTY_A_FIND},
+	{"off", B_TTY_A_NULL},
 	{"", -1},
 };
 
-static struct {
+static struct
+{
 	char map;
 	int imap;
 } action[B_TTY_ACT_COUNT + 1] = {
@@ -502,7 +380,8 @@ static struct {
 	{'\0', -1},
 };
 
-static struct {
+static struct
+{
 	unsigned int flags;
 	guimain *global;
 	int cycle;
@@ -531,46 +410,28 @@ static struct {
 	unsigned int key;
 	int pcycle;
 	int acycle;
-	struct {
+	struct
+	{
 		int id;
 		int step;
 		int count;
 		int transpose;
 		unsigned int flags;
 	} sequence;
-} btty = {
-	B_TTY_INIT|B_TTY_COOKED|B_TTY_PLAY_LINE,
-	NULL,
-	500,
-	0,
-	0,
-	"%algo% (m %memory% ch %channel%): ",
-	"%algo%: ",
-	{hist[0], hist[1], hist[2], hist[3], hist[4],
-	hist[5], hist[6], hist[7], hist[8], hist[9], 
-	hist[10], hist[11], hist[12], hist[13], hist[14],
-	hist[15], hist[16], hist[17], hist[18], hist[19], 
-	hist[20], hist[21], hist[22], hist[23], hist[24],
-	hist[25], hist[26], hist[27], hist[28], hist[29], 
-	hist[30], hist[31], hist[32], hist[33], hist[34],
-	hist[35], hist[36], hist[37], hist[38], hist[39], 
-	hist[40], hist[41], hist[42], hist[43], hist[44],
-	hist[45], hist[46], hist[47], hist[48], hist[49], hist[50]}, 
-	0, 50, 0,
-	'\0',
-	':',
-	80,
-	{0, 0},
-	0,
-	/* These all default to zero, the MIDI options */
-	0, 0, 0, 0, 127, 0,
-	/* Default Cursor key accelerator */
-	0.05f,
-	0,
-	0,
-	/* Keystroke management */
-	0, 500, 500
-};
+} btty
+	= {B_TTY_INIT | B_TTY_COOKED | B_TTY_PLAY_LINE, NULL, 500, 0, 0, "%algo% (m %memory% ch %channel%): ", "%algo%: ",
+		{hist[0], hist[1], hist[2], hist[3], hist[4], hist[5], hist[6], hist[7], hist[8], hist[9], hist[10], hist[11],
+			hist[12], hist[13], hist[14], hist[15], hist[16], hist[17], hist[18], hist[19], hist[20], hist[21],
+			hist[22], hist[23], hist[24], hist[25], hist[26], hist[27], hist[28], hist[29], hist[30], hist[31],
+			hist[32], hist[33], hist[34], hist[35], hist[36], hist[37], hist[38], hist[39], hist[40], hist[41],
+			hist[42], hist[43], hist[44], hist[45], hist[46], hist[47], hist[48], hist[49], hist[50]},
+		0, 50, 0, '\0', ':', 80, {0, 0}, 0,
+		/* These all default to zero, the MIDI options */
+		0, 0, 0, 0, 127, 0,
+		/* Default Cursor key accelerator */
+		0.05f, 0, 0,
+		/* Keystroke management */
+		0, 500, 500};
 
 static void
 print(char *str)
@@ -604,12 +465,9 @@ seqStop(guimain *global)
 
 	if (btty.flags & B_TTY_SEQ)
 	{
-		bristolMidiSendMsg(global->controlfd, SYNTHS->midichannel,
-			BRISTOL_EVENT_KEYOFF, 0,
-			sequences[btty.sequence.id].step[btty.sequence.step]
-			+ btty.sequence.transpose);
-		bristolMidiSendMsg(global->controlfd, SYNTHS->sid, 127, 0,
-			BRISTOL_ALL_NOTES_OFF);
+		bristolMidiSendMsg(global->controlfd, SYNTHS->midichannel, BRISTOL_EVENT_KEYOFF, 0,
+			sequences[btty.sequence.id].step[btty.sequence.step] + btty.sequence.transpose);
+		bristolMidiSendMsg(global->controlfd, SYNTHS->sid, 127, 0, BRISTOL_ALL_NOTES_OFF);
 	}
 
 	btty.flags &= ~B_TTY_SEQ;
@@ -680,8 +538,7 @@ brightonGetCLIcodes(int fd)
 	{
 		if (commands[i].map == B_COM_ALIAS)
 		{
-			snprintf(pbuf, btty.len, "CLI: set alias %s %s\n",
-				commands[i].name, commands[i].help);
+			snprintf(pbuf, btty.len, "CLI: set alias %s %s\n", commands[i].name, commands[i].help);
 			n = write(fd, pbuf, strlen(pbuf));
 		}
 	}
@@ -693,12 +550,12 @@ brightonGetCLIcodes(int fd)
 
 		if (action[i].map < 26)
 		{
-			snprintf(pbuf, btty.len,
-				"CLI: set cli ^X %s\n", templates[action[i].imap].opname);
+			snprintf(pbuf, btty.len, "CLI: set cli ^X %s\n", templates[action[i].imap].opname);
 			pbuf[14] = action[i].map + 96;
-		} else {
-			snprintf(pbuf, btty.len,
-				"CLI: set cli X %s\n", templates[action[i].imap].opname);
+		}
+		else
+		{
+			snprintf(pbuf, btty.len, "CLI: set cli X %s\n", templates[action[i].imap].opname);
 			pbuf[13] = action[i].map;
 		}
 
@@ -714,12 +571,10 @@ brightonGetCLIcodes(int fd)
 		{
 			if (btty.hist[i][0] == '\0')
 				continue;
-			snprintf(pbuf, btty.len, "CLI: set history comm %s\n",
-				btty.hist[i]);
+			snprintf(pbuf, btty.len, "CLI: set history comm %s\n", btty.hist[i]);
 			n = write(fd, pbuf, strlen(pbuf));
 		}
 	}
-
 }
 
 void
@@ -735,9 +590,8 @@ brightonSetCLIcode(char *input)
 
 	print("SetCLIcode");
 
-	if ((input[strlen(input) -1] == '\n')
-		|| (input[strlen(input) -1] == '\r'))
-		input[strlen(input) -1] = '\0';
+	if ((input[strlen(input) - 1] == '\n') || (input[strlen(input) - 1] == '\r'))
+		input[strlen(input) - 1] = '\0';
 
 	if (strncmp("set", input, 3) == 0)
 	{
@@ -774,9 +628,7 @@ brightonSetCLIcode(char *input)
 		/*
 		 * Search the ommmand table, add entry to templates
 		 */
-		for (i = 0 ;
-			(commands[i].map != B_COM_LAST) && (i < B_TTY_ACT_COUNT);
-			i++)
+		for (i = 0; (commands[i].map != B_COM_LAST) && (i < B_TTY_ACT_COUNT); i++)
 		{
 			if (strcasecmp(comm, commands[i].name) == 0)
 			{
@@ -827,9 +679,10 @@ brightonSetCLIcode(char *input)
 		{
 			snprintf(pbuf, btty.len, "^X is %s\n\r", templates[act].opname);
 			pbuf[1] = c + 96;
-		} else {
-			snprintf(pbuf, btty.len, "X is %s %i %i\n\r", templates[act].opname,
-				map, action[map].imap);
+		}
+		else
+		{
+			snprintf(pbuf, btty.len, "X is %s %i %i\n\r", templates[act].opname, map, action[map].imap);
 			pbuf[0] = action[map].map;
 		}
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
@@ -849,36 +702,35 @@ execHelpCheck(int c, char **v)
 			{
 				if (commands[i].subcom == 0)
 				{
-					snprintf(pbuf, B_TTY_LINE_LEN, "%12s: %s\n\r",
-						commands[i].name, commands[i].help);
+					snprintf(pbuf, B_TTY_LINE_LEN, "%12s: %s\n\r", commands[i].name, commands[i].help);
 					n = write(btty.fd[1], pbuf, strlen(pbuf));
-					return(1);
-				} else {
+					return (1);
+				}
+				else
+				{
 					for (j = 0; commands[i].subcom[j].map != B_COM_LAST; j++)
 					{
-						if ((commands[i].subcom[j].name[0] == '\0')
-							|| (commands[i].subcom[j].help[0] == '\0'))
+						if ((commands[i].subcom[j].name[0] == '\0') || (commands[i].subcom[j].help[0] == '\0'))
 							continue;
-						snprintf(pbuf, B_TTY_LINE_LEN, "%13s: %s\n\r",
-							commands[i].subcom[j].name,
+						snprintf(pbuf, B_TTY_LINE_LEN, "%13s: %s\n\r", commands[i].subcom[j].name,
 							commands[i].subcom[j].help);
 						n = write(btty.fd[1], pbuf, strlen(pbuf));
 					}
-					return(1);
+					return (1);
 				}
 			}
 		}
 	}
 
-	return(0);
+	return (0);
 }
 
 static int
 isparam(int set, int comm, char *name)
 {
 	if (strncmp(commands[set].subcom[comm].name, name, strlen(name)) == 0)
-		return(1);
-	return(0);
+		return (1);
+	return (0);
 }
 
 static void
@@ -888,12 +740,9 @@ bttyMemSave(guimain *global)
 
 	SYNTHS->cmem = SYNTHS->lmem;
 	if (SYNTHS->saveMemory != NULL)
-		SYNTHS->saveMemory(SYNTHS,
-			RESOURCES->name, 0,
-			SYNTHS->location, 0);
+		SYNTHS->saveMemory(SYNTHS, RESOURCES->name, 0, SYNTHS->location, 0);
 	else
-		saveMemory(SYNTHS, RESOURCES->name,
-			0, SYNTHS->location, 0);
+		saveMemory(SYNTHS, RESOURCES->name, 0, SYNTHS->location, 0);
 	if (btty.flags & B_TTY_DEBUG)
 	{
 		snprintf(pbuf, btty.len, "write: %i\n\r", SYNTHS->location);
@@ -908,21 +757,18 @@ bttyMemLoad(guimain *global)
 
 	SYNTHS->lmem = SYNTHS->cmem;
 	if (SYNTHS->loadMemory != NULL)
-		SYNTHS->loadMemory(SYNTHS,
-			RESOURCES->name,
-			0, SYNTHS->location, SYNTHS->mem.active,
-			0, btty.fl);
+		SYNTHS->loadMemory(SYNTHS, RESOURCES->name, 0, SYNTHS->location, SYNTHS->mem.active, 0, btty.fl);
 	else
-		loadMemory(SYNTHS, RESOURCES->name,
-			0, SYNTHS->location, SYNTHS->mem.active,
-			0, btty.fl);
+		loadMemory(SYNTHS, RESOURCES->name, 0, SYNTHS->location, SYNTHS->mem.active, 0, btty.fl);
 	SYNTHS->cmem = SYNTHS->location;
 
 	if (SYNTHS->location != 9999)
 	{
 		snprintf(pbuf, btty.len, "read: %i\r\n", SYNTHS->location);
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
-	} else {
+	}
+	else
+	{
 		snprintf(pbuf, btty.len, "read: unread\r\n");
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
 	}
@@ -934,9 +780,10 @@ execMemory(guimain *global, int c, char **argv)
 	int n;
 
 	if (c == 1)
-		return(B_ERR_PARAM);
+		return (B_ERR_PARAM);
 
-	if (execHelpCheck(c, argv)) return(0);
+	if (execHelpCheck(c, argv))
+		return (0);
 
 	if (c == 2)
 	{
@@ -945,8 +792,7 @@ execMemory(guimain *global, int c, char **argv)
 		{
 			int location = SYNTHS->location + 1;
 			/* find mem */
-			while (loadMemory(SYNTHS, RESOURCES->name, 0,
-				location, SYNTHS->mem.active, 0, BRISTOL_STAT) != 0)
+			while (loadMemory(SYNTHS, RESOURCES->name, 0, location, SYNTHS->mem.active, 0, BRISTOL_STAT) != 0)
 			{
 				if (++location >= 1024)
 					location = 0;
@@ -958,46 +804,47 @@ execMemory(guimain *global, int c, char **argv)
 				SYNTHS->location = location;
 				snprintf(pbuf, btty.len, "mem: %i\r\n", SYNTHS->location);
 				n = write(btty.fd[1], pbuf, strlen(pbuf));
-			} else {
+			}
+			else
+			{
 				snprintf(pbuf, btty.len, "no memories\r\n");
 				n = write(btty.fd[1], pbuf, strlen(pbuf));
 			}
-			return(B_ERR_OK);
+			return (B_ERR_OK);
 		}
 		if (isparam(B_COM_MEMORY, B_COM_READ, argv[1]))
 		{
 			bttyMemLoad(global);
-			return(B_ERR_OK);
+			return (B_ERR_OK);
 		}
 		if (isparam(B_COM_MEMORY, B_COM_WRITE, argv[1]))
 		{
 			bttyMemSave(global);
-			return(B_ERR_OK);
+			return (B_ERR_OK);
 		}
 		if (isdigit(argv[1][0]))
 		{
 			if ((n = atoi(argv[1])) < 0)
-				return(B_ERR_VALUE);
+				return (B_ERR_VALUE);
 			if (n > 1023)
-				return(B_ERR_VALUE);
+				return (B_ERR_VALUE);
 
 			SYNTHS->location = n;
-			return(B_ERR_OK);
+			return (B_ERR_OK);
 		}
-		return(B_ERR_PARAM);
+		return (B_ERR_PARAM);
 	}
 
 	if (c == 3)
 	{
-		/* find free, find read, read undo, read n, write n */ 
+		/* find free, find read, read undo, read n, write n */
 		if (isparam(B_COM_MEMORY, B_COM_FIND, argv[1]))
 		{
 			if (strncmp("free", argv[2], strlen(argv[2])) == 0)
 			{
 				int location = SYNTHS->location + 1;
 				/* find mem */
-				while (loadMemory(SYNTHS, RESOURCES->name, 0,
-					location, SYNTHS->mem.active, 0, BRISTOL_STAT) == 0)
+				while (loadMemory(SYNTHS, RESOURCES->name, 0, location, SYNTHS->mem.active, 0, BRISTOL_STAT) == 0)
 				{
 					if (++location >= 1024)
 						location = 0;
@@ -1009,20 +856,20 @@ execMemory(guimain *global, int c, char **argv)
 					SYNTHS->location = location;
 					snprintf(pbuf, btty.len, "mem: %i\r\n", SYNTHS->location);
 					n = write(btty.fd[1], pbuf, strlen(pbuf));
-				} else {
+				}
+				else
+				{
 					snprintf(pbuf, btty.len, "no memories\r\n");
 					n = write(btty.fd[1], pbuf, strlen(pbuf));
-					return(B_ERR_VALUE);
+					return (B_ERR_VALUE);
 				}
-				return(B_ERR_OK);
+				return (B_ERR_OK);
 			}
-			if ((strncmp("load", argv[2], strlen(argv[2])) == 0)
-				||(strncmp("read", argv[2], strlen(argv[2])) == 0))
+			if ((strncmp("load", argv[2], strlen(argv[2])) == 0) || (strncmp("read", argv[2], strlen(argv[2])) == 0))
 			{
 				int location = SYNTHS->location + 1;
 				/* find mem */
-				while (loadMemory(SYNTHS, RESOURCES->name, 0,
-					location, SYNTHS->mem.active, 0, BRISTOL_STAT) != 0)
+				while (loadMemory(SYNTHS, RESOURCES->name, 0, location, SYNTHS->mem.active, 0, BRISTOL_STAT) != 0)
 				{
 					if (++location >= 1024)
 						location = 0;
@@ -1033,52 +880,62 @@ execMemory(guimain *global, int c, char **argv)
 				{
 					SYNTHS->location = location;
 					bttyMemLoad(global);
-					return(B_ERR_OK);
-				} else {
+					return (B_ERR_OK);
+				}
+				else
+				{
 					snprintf(pbuf, btty.len, "no memories\r\n");
 					n = write(btty.fd[1], pbuf, strlen(pbuf));
-					return(B_ERR_VALUE);
+					return (B_ERR_VALUE);
 				}
 			}
-		} else if (isparam(B_COM_MEMORY, B_COM_READ, argv[1])) {
+		}
+		else if (isparam(B_COM_MEMORY, B_COM_READ, argv[1]))
+		{
 			if (strncmp("undo", argv[2], strlen(argv[2])) == 0)
 			{
 				n = SYNTHS->location;
 				SYNTHS->location = 9999;
 				bttyMemLoad(global);
 				SYNTHS->location = n;
-				return(B_ERR_OK);
+				return (B_ERR_OK);
 			}
 
 			if ((n = atoi(argv[2])) < 0)
-				return(B_ERR_VALUE);
+				return (B_ERR_VALUE);
 			if (n > 1023)
-				return(B_ERR_VALUE);
+				return (B_ERR_VALUE);
 
 			SYNTHS->location = n;
 			bttyMemLoad(global);
-			return(B_ERR_OK);
-		} else if (isparam(B_COM_MEMORY, B_COM_FORCE, argv[1])) {
+			return (B_ERR_OK);
+		}
+		else if (isparam(B_COM_MEMORY, B_COM_FORCE, argv[1]))
+		{
 			if (strcmp(argv[2], "on") == 0)
 			{
 				btty.fl = BRISTOL_FORCE;
-				return(B_ERR_OK);
-			} else if (strcmp(argv[2], "off") == 0) {
-				btty.fl = 0;
-				return(B_ERR_OK);
+				return (B_ERR_OK);
 			}
-			return(B_ERR_PARAM);
-		} else if (isparam(B_COM_MEMORY, B_COM_WRITE, argv[1])) {
+			else if (strcmp(argv[2], "off") == 0)
+			{
+				btty.fl = 0;
+				return (B_ERR_OK);
+			}
+			return (B_ERR_PARAM);
+		}
+		else if (isparam(B_COM_MEMORY, B_COM_WRITE, argv[1]))
+		{
 			if ((n = atoi(argv[2])) < 0)
-				return(B_ERR_VALUE);
+				return (B_ERR_VALUE);
 			if (n > 1023)
-				return(B_ERR_VALUE);
+				return (B_ERR_VALUE);
 
 			SYNTHS->location = n;
 			bttyMemSave(global);
-			return(B_ERR_OK);
+			return (B_ERR_OK);
 		}
-		return(B_ERR_PARAM);
+		return (B_ERR_PARAM);
 	}
 
 	if (c == 4)
@@ -1090,16 +947,18 @@ execMemory(guimain *global, int c, char **argv)
 		{
 			loc = atoi(argv[3]);
 			bristolMemoryImport(loc, argv[2], RESOURCES->name);
-			return(B_ERR_OK);
-		} else if (isparam(B_COM_MEMORY, B_COM_EXPORT, argv[1])) {
+			return (B_ERR_OK);
+		}
+		else if (isparam(B_COM_MEMORY, B_COM_EXPORT, argv[1]))
+		{
 			loc = atoi(argv[2]);
 			bristolMemoryExport(loc, argv[1], RESOURCES->name);
-			return(B_ERR_OK);
+			return (B_ERR_OK);
 		}
-		return(B_ERR_PARAM);
+		return (B_ERR_PARAM);
 	}
 
-	return(B_ERR_PARAM);
+	return (B_ERR_PARAM);
 }
 
 static int
@@ -1119,28 +978,29 @@ execCLI(guimain *global, int c, char **argv)
 
 		for (i = 0; action[i].imap != -1; i++)
 		{
-			snprintf(pbuf, btty.len, "%2i    : %s\n\r",
-				i,
-				templates[action[i].imap].opname);
+			snprintf(pbuf, btty.len, "%2i    : %s\n\r", i, templates[action[i].imap].opname);
 			if (action[i].map <= 27)
 			{
 				pbuf[3] = '^';
 				pbuf[4] = action[i].map + 96;
-			} else
+			}
+			else
 				pbuf[4] = action[i].map;
 			n = write(btty.fd[1], pbuf, strlen(pbuf));
 		}
-		return(0);
+		return (0);
 	}
 
 	if (c == 2)
 	{
-		if (strncmp("cycle", argv[1], strlen(argv[1])) == 0) {
-			snprintf(pbuf, btty.len, "cycle:                      %i\r\n",
-				btty.cycle);
+		if (strncmp("cycle", argv[1], strlen(argv[1])) == 0)
+		{
+			snprintf(pbuf, btty.len, "cycle:                      %i\r\n", btty.cycle);
 			n = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(0);
-		} else if (strncmp("listcommands", argv[1], strlen(argv[1])) == 0) {
+			return (0);
+		}
+		else if (strncmp("listcommands", argv[1], strlen(argv[1])) == 0)
+		{
 			int i;
 
 			for (i = 0; templates[i].imap != -1; i++)
@@ -1148,29 +1008,31 @@ execCLI(guimain *global, int c, char **argv)
 				snprintf(pbuf, btty.len, "    %s\n\r", templates[i].opname);
 				n = write(btty.fd[1], pbuf, strlen(pbuf));
 			}
-			return(0);
+			return (0);
 		}
 	}
 
 	if (c == 3)
 	{
-		if (strncmp("cycle", argv[1], strlen(argv[1])) == 0) {
+		if (strncmp("cycle", argv[1], strlen(argv[1])) == 0)
+		{
 			if ((btty.cycle = atoi(argv[2])) < 50)
 				btty.cycle = 50;
 			else if (btty.cycle > 1000)
 				btty.cycle = 1000;
-			snprintf(pbuf, btty.len, "cycle:                      %i\r\n",
-				btty.cycle);
+			snprintf(pbuf, btty.len, "cycle:                      %i\r\n", btty.cycle);
 			n = write(btty.fd[1], pbuf, strlen(pbuf));
-		} else {
+		}
+		else
+		{
 			char comm[B_TTY_LINE_LEN];
 			snprintf(comm, B_TTY_LINE_LEN, "%s %s\n", argv[1], argv[2]);
-print(comm);
+			print(comm);
 			brightonSetCLIcode(comm);
 		}
-		return(0);
+		return (0);
 	}
-	return(2);
+	return (2);
 }
 
 static int
@@ -1188,12 +1050,11 @@ execAlias(guimain *global, int c, char **argv)
 		{
 			if (commands[i].map == B_COM_ALIAS)
 			{
-				snprintf(pbuf, B_TTY_LINE_LEN, "%12s: %s\n\r",
-					commands[i].name, commands[i].help);
+				snprintf(pbuf, B_TTY_LINE_LEN, "%12s: %s\n\r", commands[i].name, commands[i].help);
 				n = write(btty.fd[1], pbuf, strlen(pbuf));
 			}
 		}
-		return(0);
+		return (0);
 	}
 
 	/*
@@ -1203,42 +1064,45 @@ execAlias(guimain *global, int c, char **argv)
 	if (strncmp("alias", argv[0], strlen(argv[0])) == 0)
 	{
 		if (c < 3)
-			return(2);
+			return (2);
 		/*
 		 * the alias is in our cbuf, we just have to find it.
 		 */
 		if (cbuf[0] == 's')
 		{
 			if ((comm = index(cbuf, ' ')) == NULL)
-				return(3);
+				return (3);
 			comm++;
 			if ((comm = index(comm, ' ')) == NULL)
-				return(3);
+				return (3);
 			comm++;
 			if ((comm = index(comm, ' ')) == NULL)
-				return(3);
+				return (3);
 			comm++;
 			if (comm[0] == '\0')
-				return(3);
+				return (3);
 			snprintf(alias, btty.len, "%s", comm);
-		} else if (cbuf[0] == 'a') {
+		}
+		else if (cbuf[0] == 'a')
+		{
 			if ((comm = index(cbuf, ' ')) == NULL)
-				return(3);
+				return (3);
 			comm++;
 			if ((comm = index(comm, ' ')) == NULL)
-				return(3);
+				return (3);
 			comm++;
 			if (comm[0] == '\0')
-				return(3);
+				return (3);
 			snprintf(alias, btty.len, "%s", comm);
-		} else
-			return(2);
+		}
+		else
+			return (2);
 
 		comm = argv[1];
 		if (strncmp(comm, alias, strlen(comm)) == 0)
 		{
 			print("cannot apply alias: recursive");
-			return(2);
+			return (2);
 		}
 
 		/* Find free command */
@@ -1248,7 +1112,7 @@ execAlias(guimain *global, int c, char **argv)
 			{
 				snprintf(pbuf, btty.len, "command table full\r\n");
 				i = write(btty.fd[1], pbuf, strlen(pbuf));
-				return(4);
+				return (4);
 			}
 
 			if (strcmp(commands[i].name, comm) == 0)
@@ -1256,13 +1120,13 @@ execAlias(guimain *global, int c, char **argv)
 				if (commands[i].map != B_COM_ALIAS)
 				{
 					print("cannot apply alias: name in use");
-					return(2);
+					return (2);
 				}
 				print("remapping alias");
 				snprintf(commands[i].name, 11, "%s", comm);
 				snprintf(commands[i].help, B_TTY_LINE_LEN, "%s", alias);
 				commands[i].exec = execAlias;
-				return(0);
+				return (0);
 			}
 			if (commands[i].map == B_COM_FREE)
 				break;
@@ -1282,8 +1146,10 @@ execAlias(guimain *global, int c, char **argv)
 		snprintf(commands[i].help, B_TTY_LINE_LEN, "%s", alias);
 		commands[i].map = B_COM_ALIAS;
 		commands[i].exec = execAlias;
-		return(0);
-	} else {
+		return (0);
+	}
+	else
+	{
 		int j = 1, k = 0;
 
 		print("searchAlias");
@@ -1299,7 +1165,7 @@ execAlias(guimain *global, int c, char **argv)
 				break;
 		}
 		if (commands[i].map != B_COM_ALIAS)
-			return(B_ERR_PARAM);
+			return (B_ERR_PARAM);
 		comm = commands[i].help;
 
 		print(comm);
@@ -1307,7 +1173,7 @@ execAlias(guimain *global, int c, char **argv)
 		btty.flags |= B_TTY_ALIASING;
 		for (i = 0; comm[i] != '\0'; i++)
 		{
-			if  (comm[i] == '$')
+			if (comm[i] == '$')
 			{
 				int l, m;
 
@@ -1317,7 +1183,7 @@ execAlias(guimain *global, int c, char **argv)
 				{
 					print("alias failed: too few arguments");
 					btty.flags &= ~B_TTY_ALIASING;
-					return(B_ERR_INV_ARG);
+					return (B_ERR_INV_ARG);
 				}
 				for (l = 0; argv[m][l] != '\0'; l++)
 					alias[k++] = argv[m][l];
@@ -1330,7 +1196,7 @@ execAlias(guimain *global, int c, char **argv)
 				{
 					print("alias failed: too few arguments");
 					btty.flags &= ~B_TTY_ALIASING;
-					return(B_ERR_INV_ARG);
+					return (B_ERR_INV_ARG);
 				}
 				for (l = 0; argv[j][l] != '\0'; l++)
 					alias[k++] = argv[j][l];
@@ -1345,16 +1211,17 @@ execAlias(guimain *global, int c, char **argv)
 				bttyInterpret(global, alias);
 				memset(alias, 0, B_TTY_LINE_LEN);
 				k = 0;
-			} else
+			}
+			else
 				alias[k++] = comm[i];
 		}
 		alias[k++] = '\0';
 		print(alias);
 		bttyInterpret(global, alias);
 		btty.flags &= ~B_TTY_ALIASING;
-		return(0);
+		return (0);
 	}
-	return(2);
+	return (2);
 }
 
 /*
@@ -1368,18 +1235,17 @@ execBristol(guimain *global, int c, char **argv)
 
 	print("execBristol");
 
-	if (execHelpCheck(c, argv)) return(0);
+	if (execHelpCheck(c, argv))
+		return (0);
 
 	if (c == 2)
 	{
 		if (strncmp(bristolcom[1].name, argv[1], strlen(argv[1])) == 0)
 		{
-			snprintf(pbuf, btty.len, "register request %i %p\n\r",
-				btty.i, DEVICE(btty.i).dev);
+			snprintf(pbuf, btty.len, "register request %i %p\n\r", btty.i, DEVICE(btty.i).dev);
 			o = write(btty.fd[1], pbuf, strlen(pbuf));
-			brightonRegisterController((brightonDevice *)
-				DEVICE(btty.i).dev);
-			return(0);
+			brightonRegisterController((brightonDevice *) DEVICE(btty.i).dev);
+			return (0);
 		}
 	}
 
@@ -1389,21 +1255,29 @@ execBristol(guimain *global, int c, char **argv)
 		{
 			int sid;
 
-			if ((o = atoi(argv[2])) < 0) return(3); if (o > 127) return(3);
-			if ((p = atoi(argv[3])) < 0) return(3); if (p > 127) return(3);
-			if ((v = atof(argv[4])) < 0.0f) return(3); if (v > 1.0f) return(3); 
+			if ((o = atoi(argv[2])) < 0)
+				return (3);
+			if (o > 127)
+				return (3);
+			if ((p = atoi(argv[3])) < 0)
+				return (3);
+			if (p > 127)
+				return (3);
+			if ((v = atof(argv[4])) < 0.0f)
+				return (3);
+			if (v > 1.0f)
+				return (3);
 
 			if (btty.ichan == 0)
 				sid = SYNTHS->sid;
 			else
 				sid = SYNTHS->sid2;
-			bristolMidiSendMsg(global->controlfd, btty.ichan,
-				o, p, (int) (v * C_RANGE_MIN_1));
-			return(0);
+			bristolMidiSendMsg(global->controlfd, btty.ichan, o, p, (int) (v * C_RANGE_MIN_1));
+			return (0);
 		}
 	}
 
-	return(B_ERR_PARAM);
+	return (B_ERR_PARAM);
 }
 
 extern int bristolPressureEvent(int, int, int, int);
@@ -1439,7 +1313,8 @@ execMidi(guimain *global, int c, char **v)
 {
 	int i, n, k;
 
-	if (execHelpCheck(c, v)) return(0);
+	if (execHelpCheck(c, v))
+		return (0);
 	//if (midiHelpCheck(c, v)) return(0);
 
 	for (i = 0; i < c; i++)
@@ -1447,22 +1322,17 @@ execMidi(guimain *global, int c, char **v)
 
 	if (c == 1)
 	{
-		snprintf(pbuf, btty.len, "MIDI channel:               %i\r\n",
-			SYNTHS->midichannel+1);
+		snprintf(pbuf, btty.len, "MIDI channel:               %i\r\n", SYNTHS->midichannel + 1);
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
-		snprintf(pbuf, btty.len, "SID channel:                %i\r\n",
-			btty.ichan);
+		snprintf(pbuf, btty.len, "SID channel:                %i\r\n", btty.ichan);
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
-		snprintf(pbuf, btty.len, "MIDI debug:                 %i\r\n",
-			btty.mdbg);
+		snprintf(pbuf, btty.len, "MIDI debug:                 %i\r\n", btty.mdbg);
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
-		snprintf(pbuf, btty.len, "MIDI lowkey                 %i\r\n",
-			btty.lowkey);
+		snprintf(pbuf, btty.len, "MIDI lowkey                 %i\r\n", btty.lowkey);
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
-		snprintf(pbuf, btty.len, "MIDI highkey:               %i\r\n",
-			btty.highkey);
+		snprintf(pbuf, btty.len, "MIDI highkey:               %i\r\n", btty.highkey);
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
-		return(B_ERR_OK);
+		return (B_ERR_OK);
 	}
 
 	if (c == 4)
@@ -1474,75 +1344,92 @@ execMidi(guimain *global, int c, char **v)
 			{
 				i = MIDI_RP_FINETUNE;
 
-				if ((tune = atof(v[3])) < 0.0f) return(3);
-				if (tune > 1.0f) return(3); 
-			} else if (strncmp("coarse", v[2], strlen(v[3])) == 0) {
+				if ((tune = atof(v[3])) < 0.0f)
+					return (3);
+				if (tune > 1.0f)
+					return (3);
+			}
+			else if (strncmp("coarse", v[2], strlen(v[3])) == 0)
+			{
 				i = MIDI_RP_COARSETUNE;
 
-				if ((tune = atof(v[3])) < 0.0f) return(3);
-				if (tune > 1.0f) return(3); 
+				if ((tune = atof(v[3])) < 0.0f)
+					return (3);
+				if (tune > 1.0f)
+					return (3);
 			}
 			tune *= C_RANGE_MIN_1;
 			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel, i, tune);
-			return(B_ERR_OK);
+			return (B_ERR_OK);
 		}
 		if (strncmp("polypressure", v[1], strlen(v[1])) == 0)
 		{
 			int k, p;
 
-			if ((k = atoi(v[2])) < 0) return(3); if (k > 127) return(3); 
-			if ((p = atoi(v[3])) < 0) return(3); if (p > 127) return(3); 
+			if ((k = atoi(v[2])) < 0)
+				return (3);
+			if (k > 127)
+				return (3);
+			if ((p = atoi(v[3])) < 0)
+				return (3);
+			if (p > 127)
+				return (3);
 
-			bristolPolyPressureEvent(global->controlfd, 0, SYNTHS->midichannel,
-				k, p);
+			bristolPolyPressureEvent(global->controlfd, 0, SYNTHS->midichannel, k, p);
 
-			return(B_ERR_OK);
+			return (B_ERR_OK);
 		}
 		if (strncmp("controller", v[1], strlen(v[1])) == 0)
 		{
 			int id, value;
 
-			if ((id = atoi(v[2])) < 0) return(B_ERR_VALUE);
-			if (id > 127) return(B_ERR_VALUE);
-			if ((value = atoi(v[3])) < 0) return(B_ERR_VALUE);
-			if (value > 127) return(B_ERR_VALUE);
-			bristolMidiSendControlMsg(global->controlfd,
-				SYNTHS->midichannel, id, value);
-			return(B_ERR_OK);
+			if ((id = atoi(v[2])) < 0)
+				return (B_ERR_VALUE);
+			if (id > 127)
+				return (B_ERR_VALUE);
+			if ((value = atoi(v[3])) < 0)
+				return (B_ERR_VALUE);
+			if (value > 127)
+				return (B_ERR_VALUE);
+			bristolMidiSendControlMsg(global->controlfd, SYNTHS->midichannel, id, value);
+			return (B_ERR_OK);
 		}
-		return(B_ERR_PARAM);
+		return (B_ERR_PARAM);
 	}
 
 	if (c == 2)
 	{
-		if (strncmp(v[1], "panic", strlen(v[1])) == 0) {
-			bristolMidiSendMsg(global->controlfd, SYNTHS->sid2, 127, 0,
-				BRISTOL_ALL_NOTES_OFF);
-			bristolMidiSendMsg(global->controlfd, SYNTHS->sid, 127, 0,
-				BRISTOL_ALL_NOTES_OFF);
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "sid", strlen(v[1])) == 0) {
-			snprintf(pbuf, btty.len, "SID channel :               %i\r\n",
-				btty.ichan);
-			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "channel", strlen(v[1])) == 0) {
-			snprintf(pbuf, btty.len, "MIDI channel:               %i\r\n",
-				SYNTHS->midichannel+1);
-			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "debug", strlen(v[1])) == 0) {
-			snprintf(pbuf, btty.len, "MIDI debug:                 %i\r\n",
-				btty.mdbg);
-			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
+		if (strncmp(v[1], "panic", strlen(v[1])) == 0)
+		{
+			bristolMidiSendMsg(global->controlfd, SYNTHS->sid2, 127, 0, BRISTOL_ALL_NOTES_OFF);
+			bristolMidiSendMsg(global->controlfd, SYNTHS->sid, 127, 0, BRISTOL_ALL_NOTES_OFF);
+			return (B_ERR_OK);
 		}
-		return(B_ERR_PARAM);
+		else if (strncmp(v[1], "sid", strlen(v[1])) == 0)
+		{
+			snprintf(pbuf, btty.len, "SID channel :               %i\r\n", btty.ichan);
+			i = write(btty.fd[1], pbuf, strlen(pbuf));
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "channel", strlen(v[1])) == 0)
+		{
+			snprintf(pbuf, btty.len, "MIDI channel:               %i\r\n", SYNTHS->midichannel + 1);
+			i = write(btty.fd[1], pbuf, strlen(pbuf));
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "debug", strlen(v[1])) == 0)
+		{
+			snprintf(pbuf, btty.len, "MIDI debug:                 %i\r\n", btty.mdbg);
+			i = write(btty.fd[1], pbuf, strlen(pbuf));
+			return (B_ERR_OK);
+		}
+		return (B_ERR_PARAM);
 	}
 
 	if (c == 3)
 	{
-		if (strncmp(v[1], "sid", strlen(v[1])) == 0) {
+		if (strncmp(v[1], "sid", strlen(v[1])) == 0)
+		{
 			if ((n = atoi(v[2])) < 1)
 				n = 0;
 			else
@@ -1550,123 +1437,180 @@ execMidi(guimain *global, int c, char **v)
 			btty.ichan = n;
 			snprintf(pbuf, btty.len, "SID channel:                %i\r\n", btty.ichan);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "charpressure", strlen(v[1])) == 0) {
-			if ((n = atoi(v[2])) < 0) return(B_ERR_VALUE);
-			if (n > 127) return(B_ERR_VALUE);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "charpressure", strlen(v[1])) == 0)
+		{
+			if ((n = atoi(v[2])) < 0)
+				return (B_ERR_VALUE);
+			if (n > 127)
+				return (B_ERR_VALUE);
 
 			bristolPressureEvent(global->controlfd, 0, SYNTHS->midichannel, n);
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "channel", strlen(v[1])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "channel", strlen(v[1])) == 0)
+		{
 			if ((n = atoi(v[2])) < 1)
-				return(3);
+				return (3);
 			else if (n > 16)
-				return(3);
+				return (3);
 			SYNTHS->midichannel = n - 1;
-			snprintf(pbuf, btty.len, "MIDI channel:               %i\r\n",
-				SYNTHS->midichannel+1);
+			snprintf(pbuf, btty.len, "MIDI channel:               %i\r\n", SYNTHS->midichannel + 1);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
 
 			SYNTHS->midichannel = SYNTHS->midichannel;
 			if (global->libtest == 0)
-				bristolMidiSendMsg(global->controlfd, SYNTHS->sid,
-		            127, 0, BRISTOL_MIDICHANNEL|SYNTHS->midichannel);
-			if ((k = atoi(v[2])) < 0) return(3); if (k > 127) return(3);
+				bristolMidiSendMsg(global->controlfd, SYNTHS->sid, 127, 0, BRISTOL_MIDICHANNEL | SYNTHS->midichannel);
+			if ((k = atoi(v[2])) < 0)
+				return (3);
+			if (k > 127)
+				return (3);
 
 			SYNTHS->highkey = btty.highkey = k;
 
-			bristolMidiSendMsg(global->controlfd, SYNTHS->sid, 127, 0,
-				BRISTOL_HIGHKEY|SYNTHS->highkey);
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "lowkey", strlen(v[1])) == 0) {
-			if ((k = atoi(v[2])) < 0) return(3); if (k > 127) return(3);
+			bristolMidiSendMsg(global->controlfd, SYNTHS->sid, 127, 0, BRISTOL_HIGHKEY | SYNTHS->highkey);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "lowkey", strlen(v[1])) == 0)
+		{
+			if ((k = atoi(v[2])) < 0)
+				return (3);
+			if (k > 127)
+				return (3);
 
 			SYNTHS->lowkey = btty.lowkey = k;
 
-			bristolMidiSendMsg(global->controlfd, SYNTHS->sid, 127, 0,
-				BRISTOL_LOWKEY|SYNTHS->lowkey);
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "filter", strlen(v[1])) == 0) {
+			bristolMidiSendMsg(global->controlfd, SYNTHS->sid, 127, 0, BRISTOL_LOWKEY | SYNTHS->lowkey);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "filter", strlen(v[1])) == 0)
+		{
 			k = 0;
-			if (strcmp(v[2], "lwf") == 0) k = 1;
-			else if (strcmp(v[2], "nwf") == 0) k = 0;
-			else if (strcmp(v[2], "wwf") == 0) k = 2;
-			else if (strcmp(v[2], "hwf") == 0) k = 3;
-			else return(B_ERR_INV_ARG);
-			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel,
-				BRISTOL_NRP_LWF, k);
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "detune", strlen(v[1])) == 0) {
-			if ((k = atoi(v[2])) < 0) return(3); if (k > 16383) return(3);
-			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel,
-				BRISTOL_NRP_DETUNE, k);
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "velocity", strlen(v[1])) == 0) {
-			if ((k = atoi(v[2])) < 0) return(3); if (k > 16383) return(3);
-			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel,
-				BRISTOL_NRP_VELOCITY, k);
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "glide", strlen(v[1])) == 0) {
-			if ((k = atoi(v[2])) < 0) return(3); if (k > 16383) return(3);
-			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel,
-				BRISTOL_NRP_GLIDE, k);
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "pwd", strlen(v[1])) == 0) {
-			if ((k = atoi(v[2])) < 0) return(3); if (k > 16383) return(3);
-			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel,
-				MIDI_RP_PW, k);
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "gain", strlen(v[1])) == 0) {
-			if ((k = atoi(v[2])) < 0) return(3); if (k > 16383) return(3);
-			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel,
-				BRISTOL_NRP_GAIN, k);
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "forwarding", strlen(v[1])) == 0) {
+			if (strcmp(v[2], "lwf") == 0)
+				k = 1;
+			else if (strcmp(v[2], "nwf") == 0)
+				k = 0;
+			else if (strcmp(v[2], "wwf") == 0)
+				k = 2;
+			else if (strcmp(v[2], "hwf") == 0)
+				k = 3;
+			else
+				return (B_ERR_INV_ARG);
+			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel, BRISTOL_NRP_LWF, k);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "detune", strlen(v[1])) == 0)
+		{
+			if ((k = atoi(v[2])) < 0)
+				return (3);
+			if (k > 16383)
+				return (3);
+			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel, BRISTOL_NRP_DETUNE, k);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "velocity", strlen(v[1])) == 0)
+		{
+			if ((k = atoi(v[2])) < 0)
+				return (3);
+			if (k > 16383)
+				return (3);
+			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel, BRISTOL_NRP_VELOCITY, k);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "glide", strlen(v[1])) == 0)
+		{
+			if ((k = atoi(v[2])) < 0)
+				return (3);
+			if (k > 16383)
+				return (3);
+			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel, BRISTOL_NRP_GLIDE, k);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "pwd", strlen(v[1])) == 0)
+		{
+			if ((k = atoi(v[2])) < 0)
+				return (3);
+			if (k > 16383)
+				return (3);
+			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel, MIDI_RP_PW, k);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "gain", strlen(v[1])) == 0)
+		{
+			if ((k = atoi(v[2])) < 0)
+				return (3);
+			if (k > 16383)
+				return (3);
+			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel, BRISTOL_NRP_GAIN, k);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "forwarding", strlen(v[1])) == 0)
+		{
 			k = 1;
-			if (strcmp(v[2], "on") == 0) k = 1;
-			if (strcmp(v[2], "off") == 0) k = 0;
-			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel,
-				BRISTOL_NRP_FORWARD, k);
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "nrp", strlen(v[1])) == 0) {
+			if (strcmp(v[2], "on") == 0)
+				k = 1;
+			if (strcmp(v[2], "off") == 0)
+				k = 0;
+			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel, BRISTOL_NRP_FORWARD, k);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "nrp", strlen(v[1])) == 0)
+		{
 			if (strcmp(v[2], "on") == 0)
 				SYNTHS->flags |= GUI_NRP;
 			else if (strcmp(v[2], "off") == 0)
 				SYNTHS->flags &= ~GUI_NRP;
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "enginenrp", strlen(v[1])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "enginenrp", strlen(v[1])) == 0)
+		{
 			k = 0;
-			if (strcmp(v[2], "on") == 0) k = 1;
-			if (strcmp(v[2], "off") == 0) k = 0;
-			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel,
-				BRISTOL_NRP_ENABLE_NRP, k);
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "legato", strlen(v[1])) == 0) {
+			if (strcmp(v[2], "on") == 0)
+				k = 1;
+			if (strcmp(v[2], "off") == 0)
+				k = 0;
+			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel, BRISTOL_NRP_ENABLE_NRP, k);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "legato", strlen(v[1])) == 0)
+		{
 			k = 1;
-			if (strcmp(v[2], "on") == 0) k = 1;
-			if (strcmp(v[2], "off") == 0) k = 0;
-			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel,
-				BRISTOL_NRP_MNL_VELOC, k);
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "trigger", strlen(v[1])) == 0) {
+			if (strcmp(v[2], "on") == 0)
+				k = 1;
+			if (strcmp(v[2], "off") == 0)
+				k = 0;
+			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel, BRISTOL_NRP_MNL_VELOC, k);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "trigger", strlen(v[1])) == 0)
+		{
 			k = 1;
-			if (strcmp(v[2], "on") == 0) k = 1;
-			if (strcmp(v[2], "off") == 0) k = 0;
-			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel,
-				BRISTOL_NRP_MNL_TRIG, k);
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "precedence", strlen(v[1])) == 0) {
+			if (strcmp(v[2], "on") == 0)
+				k = 1;
+			if (strcmp(v[2], "off") == 0)
+				k = 0;
+			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel, BRISTOL_NRP_MNL_TRIG, k);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "precedence", strlen(v[1])) == 0)
+		{
 			k = BRIGHTON_LNP;
-			if (strcmp(v[2], "hnp") == 0) k = BRIGHTON_HNP;
-			if (strcmp(v[2], "lnp") == 0) k = BRIGHTON_LNP;
-			if (strcmp(v[2], "nnp") == 0) k = BRIGHTON_POLYPHONIC;
-			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel,
-				BRISTOL_NRP_MNL_PREF, k);
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "debug", strlen(v[1])) == 0) {
+			if (strcmp(v[2], "hnp") == 0)
+				k = BRIGHTON_HNP;
+			if (strcmp(v[2], "lnp") == 0)
+				k = BRIGHTON_LNP;
+			if (strcmp(v[2], "nnp") == 0)
+				k = BRIGHTON_POLYPHONIC;
+			bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel, BRISTOL_NRP_MNL_PREF, k);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "debug", strlen(v[1])) == 0)
+		{
 			n = atoi(v[2]);
 
-			switch (n) {
+			switch (n)
+			{
 				default:
 				case 0:
 					n = 0;
@@ -1680,17 +1624,15 @@ execMidi(guimain *global, int c, char **v)
 			}
 			btty.mdbg = n;
 			if (global->libtest == 0)
-				bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel,
-		            BRISTOL_NRP_DEBUG, n);
-			snprintf(pbuf, btty.len, "MIDI debug:                   %i\r\n",
-				btty.mdbg);
+				bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel, BRISTOL_NRP_DEBUG, n);
+			snprintf(pbuf, btty.len, "MIDI debug:                   %i\r\n", btty.mdbg);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
+			return (B_ERR_OK);
 		}
-		return(B_ERR_PARAM);
+		return (B_ERR_PARAM);
 	}
 
-	return(B_ERR_PARAM);
+	return (B_ERR_PARAM);
 }
 
 /*
@@ -1701,7 +1643,8 @@ execSet(guimain *global, int c, char **v)
 {
 	int i, n;
 
-	if (execHelpCheck(c, v)) return(0);
+	if (execHelpCheck(c, v))
+		return (0);
 
 	for (i = 0; i < c; i++)
 		print(v[i]);
@@ -1709,31 +1652,29 @@ execSet(guimain *global, int c, char **v)
 	if (c > 1)
 	{
 		if (strncmp("memory", v[1], strlen(v[1])) == 0)
-			return(execMemory(global, c - 1, v += 1));
+			return (execMemory(global, c - 1, v += 1));
 		if (strncmp("midi", v[1], strlen(v[1])) == 0)
-			return(execMidi(global, c - 1, v += 1));
+			return (execMidi(global, c - 1, v += 1));
 		if (strncmp("debug", v[1], strlen(v[1])) == 0)
-			return(execDebug(global, c - 1, v += 1));
+			return (execDebug(global, c - 1, v += 1));
 		if (strncmp("bristol", v[1], strlen(v[1])) == 0)
-			return(execBristol(global, c - 1, v += 1));
+			return (execBristol(global, c - 1, v += 1));
 		if (strncmp("control", v[1], strlen(v[1])) == 0)
-			return(execBristol(global, c - 1, v += 1));
+			return (execBristol(global, c - 1, v += 1));
 		if (strncmp("brighton", v[1], strlen(v[1])) == 0)
-			return(execBrighton(global, c - 1, v += 1));
+			return (execBrighton(global, c - 1, v += 1));
 		if (strncmp("alias", v[1], strlen(v[1])) == 0)
-			return(execAlias(global, c - 1, v += 1));
+			return (execAlias(global, c - 1, v += 1));
 		if (strncmp("cli", v[1], strlen(v[1])) == 0)
-			return(execCLI(global, c - 1, v += 1));
+			return (execCLI(global, c - 1, v += 1));
 	}
 
 
 	if (c == 1)
 	{
-		snprintf(pbuf, btty.len, "line width:                 %i\r\n",
-			btty.len);
+		snprintf(pbuf, btty.len, "line width:                 %i\r\n", btty.len);
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
-		snprintf(pbuf, btty.len, "history:                    %i\r\n",
-			btty.hist_c);
+		snprintf(pbuf, btty.len, "history:                    %i\r\n", btty.hist_c);
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
 		if (btty.flags & B_TTY_SAVE_HIST)
 			snprintf(pbuf, btty.len, "savehistory:                on\r\n");
@@ -1741,20 +1682,16 @@ execSet(guimain *global, int c, char **v)
 			snprintf(pbuf, btty.len, "savehistory:                off\r\n");
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
 
-		snprintf(pbuf, btty.len, "prompt:                     %s\r\n",
-			btty.prompt);
+		snprintf(pbuf, btty.len, "prompt:                     %s\r\n", btty.prompt);
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
 
-		snprintf(pbuf, btty.len, "prompttext:                 %s\r\n",
-			btty.promptText);
+		snprintf(pbuf, btty.len, "prompttext:                 %s\r\n", btty.promptText);
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
 
-		snprintf(pbuf, btty.len, "accelerator:                %0.3f\r\n",
-			btty.accel);
+		snprintf(pbuf, btty.len, "accelerator:                %0.3f\r\n", btty.accel);
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
 
-		snprintf(pbuf, btty.len, "active panel:               %i\r\n",
-			btty.p);
+		snprintf(pbuf, btty.len, "active panel:               %i\r\n", btty.p);
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
 
 		if (btty.flags & B_TTY_DEBUG)
@@ -1772,89 +1709,108 @@ execSet(guimain *global, int c, char **v)
 		else
 			snprintf(pbuf, btty.len, "access unnamed var          off\r\n");
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
-		return(B_ERR_OK);
+		return (B_ERR_OK);
 	}
 
 	if (c == 2)
 	{
 		if (strncmp(v[1], "line", strlen(v[1])) == 0)
 		{
-			snprintf(pbuf, btty.len, "line width:                 %i\r\n",
-				btty.len);
+			snprintf(pbuf, btty.len, "line width:                 %i\r\n", btty.len);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "prompt", strlen(v[1])) == 0) {
-			snprintf(pbuf, btty.len, "prompt:                     %s\r\n",
-				btty.prompt);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "prompt", strlen(v[1])) == 0)
+		{
+			snprintf(pbuf, btty.len, "prompt:                     %s\r\n", btty.prompt);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "prompttext", strlen(v[1])) == 0) {
-			snprintf(pbuf, btty.len, "prompttext:          %s\r\n",
-				btty.promptText);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "prompttext", strlen(v[1])) == 0)
+		{
+			snprintf(pbuf, btty.len, "prompttext:          %s\r\n", btty.promptText);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "panel", strlen(v[1])) == 0) {
-			snprintf(pbuf, btty.len, "active panel:               %i\r\n",
-				btty.p);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "panel", strlen(v[1])) == 0)
+		{
+			snprintf(pbuf, btty.len, "active panel:               %i\r\n", btty.p);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "accelerator", strlen(v[1])) == 0) {
-			snprintf(pbuf, btty.len, "accelerator:                %0.3f\r\n",
-				btty.accel);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "accelerator", strlen(v[1])) == 0)
+		{
+			snprintf(pbuf, btty.len, "accelerator:                %0.3f\r\n", btty.accel);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "awv", strlen(v[1])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "awv", strlen(v[1])) == 0)
+		{
 			if (btty.flags & B_TTY_AWV)
 				snprintf(pbuf, btty.len, "access withdrawn var on\r\n");
 			else
 				snprintf(pbuf, btty.len, "access withdrawn var off\r\n");
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "prompt", strlen(v[1])) == 0) {
-			snprintf(pbuf, btty.len, "prompt:                     %s\r\n",
-				btty.prompt);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "prompt", strlen(v[1])) == 0)
+		{
+			snprintf(pbuf, btty.len, "prompt:                     %s\r\n", btty.prompt);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "prompttext", strlen(v[1])) == 0) {
-			snprintf(pbuf, btty.len, "prompttext:          %s\r\n",
-				btty.promptText);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "prompttext", strlen(v[1])) == 0)
+		{
+			snprintf(pbuf, btty.len, "prompttext:          %s\r\n", btty.promptText);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "panel", strlen(v[1])) == 0) {
-			snprintf(pbuf, btty.len, "active panel:               %i\r\n",
-				btty.p);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "panel", strlen(v[1])) == 0)
+		{
+			snprintf(pbuf, btty.len, "active panel:               %i\r\n", btty.p);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "accelerator", strlen(v[1])) == 0) {
-			snprintf(pbuf, btty.len, "accelerator:                %0.3f\r\n",
-				btty.accel);
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "accelerator", strlen(v[1])) == 0)
+		{
+			snprintf(pbuf, btty.len, "accelerator:                %0.3f\r\n", btty.accel);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "awv", strlen(v[1])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "awv", strlen(v[1])) == 0)
+		{
 			if (btty.flags & B_TTY_AWV)
 				snprintf(pbuf, btty.len, "access withdrawn var on\r\n");
 			else
 				snprintf(pbuf, btty.len, "access withdrawn var off\r\n");
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "debug", strlen(v[1])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "debug", strlen(v[1])) == 0)
+		{
 			if (btty.flags & B_TTY_DEBUG)
 				snprintf(pbuf, btty.len, "debug (cli):                on\r\n");
 			else
 				snprintf(pbuf, btty.len, "debug (cli):                off\r\n");
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "save", strlen(v[1])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "save", strlen(v[1])) == 0)
+		{
 			snprintf(pbuf, btty.len, "save set not implemented\r\n");
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "savehistory", strlen(v[1])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "savehistory", strlen(v[1])) == 0)
+		{
 			if (btty.flags & B_TTY_SAVE_HIST)
 				snprintf(pbuf, btty.len, "savehistory:                on\r\n");
 			else
 				snprintf(pbuf, btty.len, "savehistory:                off\r\n");
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "history", strlen(v[1])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "history", strlen(v[1])) == 0)
+		{
 			for (i = btty.hist_c; i > 0; i--)
 			{
 				if (btty.hist[i][0] != '\0')
@@ -1863,9 +1819,9 @@ execSet(guimain *global, int c, char **v)
 					n = write(btty.fd[1], pbuf, strlen(pbuf));
 				}
 			}
-			return(B_ERR_OK);
+			return (B_ERR_OK);
 		}
-		return(2);
+		return (2);
 	}
 
 	if (c == 3)
@@ -1873,37 +1829,42 @@ execSet(guimain *global, int c, char **v)
 		if (strncmp(v[1], "line", strlen(v[1])) == 0)
 		{
 			if ((n = atoi(v[2])) < 0)
-				return(3);
+				return (3);
 			else if (n > B_TTY_LINE_LEN)
-				return(3);
+				return (3);
 			else
 				btty.len = n;
-			snprintf(pbuf, btty.len, "line width:                 %i\r\n",
-				btty.len);
+			snprintf(pbuf, btty.len, "line width:                 %i\r\n", btty.len);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "prompttext", strlen(v[1])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "prompttext", strlen(v[1])) == 0)
+		{
 			snprintf(btty.promptText, 64, "%s", v[2]);
-			snprintf(pbuf, btty.len, "prompttext:                 %s\r\n",
-				btty.promptText);
+			snprintf(pbuf, btty.len, "prompttext:                 %s\r\n", btty.promptText);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "play", strlen(v[1])) == 0) {
-			if (strncmp(v[2], "mode", strlen(v[2])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "play", strlen(v[1])) == 0)
+		{
+			if (strncmp(v[2], "mode", strlen(v[2])) == 0)
+			{
 				btty.flags &= ~B_TTY_MMASK;
 				btty.flags |= B_TTY_PLAY;
-				snprintf(pbuf, btty.len,
-					"Play mode: type ':' or <ESC> to exit\n\r");
+				snprintf(pbuf, btty.len, "Play mode: type ':' or <ESC> to exit\n\r");
 				i = write(btty.fd[1], pbuf, strlen(pbuf));
-				 return(B_ERR_EARLY);
+				return (B_ERR_EARLY);
 			}
-		} else if (strncmp(v[1], "accelerator", strlen(v[1])) == 0) {
+		}
+		else if (strncmp(v[1], "accelerator", strlen(v[1])) == 0)
+		{
 			btty.accel = atof(v[2]);
-			snprintf(pbuf, btty.len, "accelerator:                %0.3f\r\n",
-				btty.accel);
+			snprintf(pbuf, btty.len, "accelerator:                %0.3f\r\n", btty.accel);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "panel", strlen(v[1])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "panel", strlen(v[1])) == 0)
+		{
 			int x = -1;
 			if ((x = atoi(v[2])) < 0)
 				x = -1;
@@ -1920,12 +1881,13 @@ execSet(guimain *global, int c, char **v)
 					btty.i = SYNTHS->win->app->resources[x].ndevices - 1;
 			}
 			else
-				return(3);
-			snprintf(pbuf, btty.len, "active panel:               %i\r\n",
-				btty.p);
+				return (3);
+			snprintf(pbuf, btty.len, "active panel:               %i\r\n", btty.p);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "auv", strlen(v[1])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "auv", strlen(v[1])) == 0)
+		{
 			btty.flags &= ~B_TTY_AUV;
 			if (strcmp("on", v[2]) == 0)
 				btty.flags |= B_TTY_AWV;
@@ -1934,8 +1896,10 @@ execSet(guimain *global, int c, char **v)
 			else
 				snprintf(pbuf, btty.len, "access unnamed var          off\r\n");
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "awv", strlen(v[1])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "awv", strlen(v[1])) == 0)
+		{
 			btty.flags &= ~B_TTY_AWV;
 			if (strcmp("on", v[2]) == 0)
 				btty.flags |= B_TTY_AWV;
@@ -1944,8 +1908,10 @@ execSet(guimain *global, int c, char **v)
 			else
 				snprintf(pbuf, btty.len, "access withdrawn var        off\r\n");
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "savehistory", strlen(v[1])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "savehistory", strlen(v[1])) == 0)
+		{
 			if (strcmp(v[2], "on") == 0)
 				btty.flags |= B_TTY_SAVE_HIST;
 			else if (strcmp(v[2], "off") == 0)
@@ -1955,14 +1921,18 @@ execSet(guimain *global, int c, char **v)
 			else
 				snprintf(pbuf, btty.len, "savehistory:                off\r\n");
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "history", strlen(v[1])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "history", strlen(v[1])) == 0)
+		{
 			if ((btty.hist_c = atoi(v[2])) <= 0)
 				btty.hist_c = 50;
 			else if (btty.hist_c > 50)
 				btty.hist_c = 50;
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "noalias", strlen(v[1])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "noalias", strlen(v[1])) == 0)
+		{
 			for (i = 0; commands[i].map != -1; i++)
 			{
 				if (commands[i].map != B_COM_ALIAS)
@@ -1976,8 +1946,10 @@ execSet(guimain *global, int c, char **v)
 					break;
 				}
 			}
-			return(B_ERR_OK);
-		} else if (strncmp(v[1], "debug", strlen(v[1])) == 0) {
+			return (B_ERR_OK);
+		}
+		else if (strncmp(v[1], "debug", strlen(v[1])) == 0)
+		{
 			btty.flags &= ~B_TTY_DEBUG;
 			if (strcmp(v[2], "on") == 0)
 				btty.flags |= B_TTY_DEBUG;
@@ -1986,23 +1958,25 @@ execSet(guimain *global, int c, char **v)
 			else
 				snprintf(pbuf, btty.len, "debug (cli):                off\r\n");
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
+			return (B_ERR_OK);
 		}
 	}
 
 	if (c > 3)
 	{
-		if (strncmp(v[1], "play", strlen(v[1])) == 0) {
+		if (strncmp(v[1], "play", strlen(v[1])) == 0)
+		{
 			print("set play");
 			if (c != 4)
-				return(B_ERR_PARAM);
+				return (B_ERR_PARAM);
 			if (strncmp(v[2], "rate", strlen(v[2])) == 0)
 			{
 				int rate;
 
-				if ((rate = atoi(v[3])) < 0) return(B_ERR_VALUE);
+				if ((rate = atoi(v[3])) < 0)
+					return (B_ERR_VALUE);
 				sequences[btty.sequence.id].rate = rate;
-				return(B_ERR_OK);
+				return (B_ERR_OK);
 			}
 			if (strncmp(v[2], "transpose", strlen(v[2])) == 0)
 			{
@@ -2010,41 +1984,43 @@ execSet(guimain *global, int c, char **v)
 
 				transpose = atoi(v[3]);
 				btty.sequence.transpose = transpose;
-				return(B_ERR_OK);
+				return (B_ERR_OK);
 			}
 			if (strncmp(v[2], "sequence", strlen(v[2])) == 0)
 			{
 				int seq;
 
 				print("sequence");
-				if ((seq = atoi(v[3])) < 0) return(B_ERR_VALUE);
-				if (seq >= B_SEQ_COUNT) return(B_ERR_VALUE);
-				if (sequences[seq].count <= 0) return(B_ERR_VALUE);
+				if ((seq = atoi(v[3])) < 0)
+					return (B_ERR_VALUE);
+				if (seq >= B_SEQ_COUNT)
+					return (B_ERR_VALUE);
+				if (sequences[seq].count <= 0)
+					return (B_ERR_VALUE);
 
 				btty.sequence.step = -1;
-				btty.sequence.count =
-					250 * 60 / sequences[btty.sequence.id].rate;
+				btty.sequence.count = 250 * 60 / sequences[btty.sequence.id].rate;
 
 				btty.flags &= ~B_TTY_MMASK;
-				btty.flags |= B_TTY_SEQ|B_TTY_RAW;
+				btty.flags |= B_TTY_SEQ | B_TTY_RAW;
 
-				return(B_ERR_EARLY);
+				return (B_ERR_EARLY);
 			}
-		} else if ((strncmp(v[1], "history", strlen(v[1])) == 0)
-			&& (strncmp(v[2], "comm", strlen(v[2])) == 0))
+		}
+		else if ((strncmp(v[1], "history", strlen(v[1])) == 0) && (strncmp(v[2], "comm", strlen(v[2])) == 0))
 		{
 			char *comm;
 
 			/* rotate history, add this one */
 			if ((comm = strstr(cbuf, "comm")) == NULL)
-				return(2);
+				return (2);
 			comm += 5;
 			snprintf(btty.hist[1], B_TTY_LINE_LEN, "%s", comm);
-			return(B_ERR_OK);
+			return (B_ERR_OK);
 		}
 	}
 
-	return(2);
+	return (2);
 }
 
 static int
@@ -2052,17 +2028,19 @@ execImport(guimain *global, int c, char **v)
 {
 	int loc;
 
-	if (execHelpCheck(c, v)) return(0);
+	if (execHelpCheck(c, v))
+		return (0);
 
 	loc = SYNTHS->location;
 
 	if (c == 1)
-		return(2);
+		return (2);
 
-	if (c == 2) {
+	if (c == 2)
+	{
 		loc = SYNTHS->location;
 		if ((v[1] == NULL) || (v[1][0] == '\0'))
-			return(3);
+			return (3);
 	}
 
 	print(v[1]);
@@ -2072,15 +2050,17 @@ execImport(guimain *global, int c, char **v)
 		if (c == 3)
 			loc = atoi(v[2]);
 		bristolMemoryImport(loc, v[1], RESOURCES->name);
-		return(0);
-	} else if (strncmp("export", v[0], strlen(v[0])) == 0) {
+		return (0);
+	}
+	else if (strncmp("export", v[0], strlen(v[0])) == 0)
+	{
 		if (c == 3)
 			loc = atoi(v[2]);
 		bristolMemoryExport(loc, v[1], RESOURCES->name);
-		return(0);
+		return (0);
 	}
 
-	return(0);
+	return (0);
 }
 
 static void
@@ -2094,7 +2074,7 @@ execParamChange(guimain *global, float v)
 	else
 		name = paramname(btty.i);
 
-/*
+	/*
 	if ((SYNTHS->win->app->resources[btty.p].devlocn[btty.i].type == 1)
 		|| (SYNTHS->win->app->resources[btty.p].devlocn[btty.i].type == 7))
 		brightonChangeParam(SYNTHS, btty.p, btty.i, v);
@@ -2107,30 +2087,29 @@ execParamChange(guimain *global, float v)
 	if (DEVICE(btty.i).to == 1.0f)
 	{
 		if (DEVICE(btty.i).type == 1)
-			snprintf(pbuf, btty.len, "%02i %-25s: %4.0f\r\n", btty.i,
-				name, (1.0 - PDEV(btty.i)->value) * 1000.0f);
+			snprintf(pbuf, btty.len, "%02i %-25s: %4.0f\r\n", btty.i, name, (1.0 - PDEV(btty.i)->value) * 1000.0f);
 		else if (DEVICE(btty.i).type == 2)
-			snprintf(pbuf, btty.len, "%02i %-25s: %1.0f\r\n", btty.i,
-				name, PDEV(btty.i)->value);
+			snprintf(pbuf, btty.len, "%02i %-25s: %1.0f\r\n", btty.i, name, PDEV(btty.i)->value);
 		else
-			snprintf(pbuf, btty.len, "%02i %-25s: %4.0f\r\n", btty.i,
-				name, PDEV(btty.i)->value * 1000.0f);
-	} else {
+			snprintf(pbuf, btty.len, "%02i %-25s: %4.0f\r\n", btty.i, name, PDEV(btty.i)->value * 1000.0f);
+	}
+	else
+	{
 		if (DEVICE(btty.i).type == 1)
 		{
 			if (DEVICE(btty.i).flags & BRIGHTON_REVERSE)
-				snprintf(pbuf, btty.len, "%02i %-25s: %4.0f\r\n", btty.i,
-					name, PDEV(btty.i)->value * DEVICE(btty.i).to);
+				snprintf(
+					pbuf, btty.len, "%02i %-25s: %4.0f\r\n", btty.i, name, PDEV(btty.i)->value * DEVICE(btty.i).to);
 			else
-				snprintf(pbuf, btty.len, "%02i %-25s: %4.0f\r\n", btty.i,
-					name, (1.0 - PDEV(btty.i)->value)
-						* DEVICE(btty.i).to);
-		} else if (DEVICE(btty.i).type == 2) {
-			snprintf(pbuf, btty.len, "%02i %-25s: %4.0f\r\n", btty.i,
-				name, PDEV(btty.i)->value);
-		} else
-			snprintf(pbuf, btty.len, "%02i %-25s: %4.0f\r\n", btty.i,
-				name, PDEV(btty.i)->value * DEVICE(btty.i).to);
+				snprintf(pbuf, btty.len, "%02i %-25s: %4.0f\r\n", btty.i, name,
+					(1.0 - PDEV(btty.i)->value) * DEVICE(btty.i).to);
+		}
+		else if (DEVICE(btty.i).type == 2)
+		{
+			snprintf(pbuf, btty.len, "%02i %-25s: %4.0f\r\n", btty.i, name, PDEV(btty.i)->value);
+		}
+		else
+			snprintf(pbuf, btty.len, "%02i %-25s: %4.0f\r\n", btty.i, name, PDEV(btty.i)->value * DEVICE(btty.i).to);
 		//	snprintf(pbuf, btty.len, "%02i %-25s: %3.0f\n\r", btty.i,
 		//		name, ((brightonDevice *) DEVICE(btty.i).dev)->value);
 	}
@@ -2146,7 +2125,8 @@ execBrighton(guimain *global, int c, char **argv)
 
 	print("execBrighton");
 
-	if (execHelpCheck(c, argv)) return(0);
+	if (execHelpCheck(c, argv))
+		return (0);
 
 	if (c == 2)
 	{
@@ -2154,9 +2134,9 @@ execBrighton(guimain *global, int c, char **argv)
 		{
 			snprintf(pbuf, btty.len, "active panel:        %i\r\n", btty.p);
 			p = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(0);
+			return (0);
 		}
-		return(1);
+		return (1);
 	}
 
 	if (c == 3)
@@ -2166,17 +2146,17 @@ execBrighton(guimain *global, int c, char **argv)
 			int x;
 
 			if ((x = atoi(argv[2])) < 0)
-				return(3);
+				return (3);
 			if (btty.p > SYNTHS->win->app->nresources)
-				return(3);
+				return (3);
 			if (SYNTHS->win->app->resources[x].ndevices == 0)
-				return(3);
+				return (3);
 			btty.p = x;
 			snprintf(pbuf, btty.len, "active panel:        %i\r\n", btty.p);
 			p = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(0);
+			return (0);
 		}
-		return(2);
+		return (2);
 	}
 
 	if (c == 5)
@@ -2185,22 +2165,22 @@ execBrighton(guimain *global, int c, char **argv)
 		{
 			/* Device settings */
 			if ((p = atoi(argv[2])) < 0)
-				return(B_ERR_PARAM);
+				return (B_ERR_PARAM);
 			if (p >= SYNTHS->win->app->nresources)
-				return(B_ERR_PARAM);
+				return (B_ERR_PARAM);
 			if (SYNTHS->win->app->resources[p].ndevices <= 0)
-				return(B_ERR_PARAM);
+				return (B_ERR_PARAM);
 			if ((d = atoi(argv[3])) < 0)
-				return(B_ERR_PARAM);
+				return (B_ERR_PARAM);
 			if (d >= SYNTHS->win->app->resources[p].ndevices)
-				return(B_ERR_PARAM);
+				return (B_ERR_PARAM);
 
 			tp = btty.p;
 			ti = btty.i;
 
 			btty.p = p;
 			btty.i = d;
-	
+
 			if (argv[4][1] == '=')
 			{
 				if (argv[4][0] == '+')
@@ -2208,21 +2188,23 @@ execBrighton(guimain *global, int c, char **argv)
 				else if (argv[4][0] == '-')
 					v = PDEV(d)->value - atof(&argv[4][2]);
 				else
-					return(B_ERR_VALUE);
-			} else if ((v = atof(argv[4])) < 0.0f)
-				return(B_ERR_VALUE);
+					return (B_ERR_VALUE);
+			}
+			else if ((v = atof(argv[4])) < 0.0f)
+				return (B_ERR_VALUE);
 
-			if (v < 0) v = 0.0f;
+			if (v < 0)
+				v = 0.0f;
 
 			execParamChange(global, v);
 
 			btty.p = tp;
 			btty.i = ti;
 
-			return(B_ERR_OK);
+			return (B_ERR_OK);
 		}
 	}
-	return(B_ERR_PARAM);
+	return (B_ERR_PARAM);
 }
 
 static void
@@ -2243,77 +2225,75 @@ cliParamChange(guimain *global, float v)
 		{
 			if (DEVICE(btty.i).type == 1)
 			{
-				if (DEVICE(btty.i).flags & BRIGHTON_VERTICAL) {
+				if (DEVICE(btty.i).flags & BRIGHTON_VERTICAL)
+				{
 					if (v > 0)
-						brightonChangeParam(SYNTHS, btty.p, btty.i,
-							PDEV(btty.i)->value * DEVICE(btty.i).to + 1);
+						brightonChangeParam(SYNTHS, btty.p, btty.i, PDEV(btty.i)->value * DEVICE(btty.i).to + 1);
 					else
-						brightonChangeParam(SYNTHS, btty.p, btty.i,
-							PDEV(btty.i)->value * DEVICE(btty.i).to - 1);
-				} else if (DEVICE(btty.i).flags & BRIGHTON_REVERSE) {
-					if (v > 0)
-						brightonChangeParam(SYNTHS, btty.p, btty.i,
-							PDEV(btty.i)->value * DEVICE(btty.i).to - 1);
-					else
-						brightonChangeParam(SYNTHS, btty.p, btty.i,
-							PDEV(btty.i)->value * DEVICE(btty.i).to + 1);
-				} else {
-					if (v > 0)
-						brightonChangeParam(SYNTHS, btty.p, btty.i,
-							(1.0 - PDEV(btty.i)->value) 
-							* DEVICE(btty.i).to + 1);
-					else
-						brightonChangeParam(SYNTHS, btty.p, btty.i,
-							(1.0 - PDEV(btty.i)->value) 
-							* DEVICE(btty.i).to - 1);
+						brightonChangeParam(SYNTHS, btty.p, btty.i, PDEV(btty.i)->value * DEVICE(btty.i).to - 1);
 				}
-			} else if (DEVICE(btty.i).type == 7) {
-				if (v > 0)
-					brightonChangeParam(SYNTHS, btty.p, btty.i,
-						PDEV(btty.i)->value
-						* DEVICE(btty.i).to + 1);
+				else if (DEVICE(btty.i).flags & BRIGHTON_REVERSE)
+				{
+					if (v > 0)
+						brightonChangeParam(SYNTHS, btty.p, btty.i, PDEV(btty.i)->value * DEVICE(btty.i).to - 1);
+					else
+						brightonChangeParam(SYNTHS, btty.p, btty.i, PDEV(btty.i)->value * DEVICE(btty.i).to + 1);
+				}
 				else
-					brightonChangeParam(SYNTHS, btty.p, btty.i,
-						PDEV(btty.i)->value 
-						* DEVICE(btty.i).to - 1);
-			} else if (DEVICE(btty.i).type == 2) {
-				if (v > 0)
-					brightonChangeParam(SYNTHS, btty.p, btty.i,
-						PDEV(btty.i)->value + 1);
-				else
-					brightonChangeParam(SYNTHS, btty.p, btty.i,
-						PDEV(btty.i)->value - 1);
-			} else {
-				if (v > 0)
-					brightonChangeParam(SYNTHS, btty.p, btty.i,
-						PDEV(btty.i)->value * DEVICE(btty.i).to + 1);
-				else
-					brightonChangeParam(SYNTHS, btty.p, btty.i,
-						PDEV(btty.i)->value * DEVICE(btty.i).to - 1);
+				{
+					if (v > 0)
+						brightonChangeParam(
+							SYNTHS, btty.p, btty.i, (1.0 - PDEV(btty.i)->value) * DEVICE(btty.i).to + 1);
+					else
+						brightonChangeParam(
+							SYNTHS, btty.p, btty.i, (1.0 - PDEV(btty.i)->value) * DEVICE(btty.i).to - 1);
+				}
 			}
-		} else {
+			else if (DEVICE(btty.i).type == 7)
+			{
+				if (v > 0)
+					brightonChangeParam(SYNTHS, btty.p, btty.i, PDEV(btty.i)->value * DEVICE(btty.i).to + 1);
+				else
+					brightonChangeParam(SYNTHS, btty.p, btty.i, PDEV(btty.i)->value * DEVICE(btty.i).to - 1);
+			}
+			else if (DEVICE(btty.i).type == 2)
+			{
+				if (v > 0)
+					brightonChangeParam(SYNTHS, btty.p, btty.i, PDEV(btty.i)->value + 1);
+				else
+					brightonChangeParam(SYNTHS, btty.p, btty.i, PDEV(btty.i)->value - 1);
+			}
+			else
+			{
+				if (v > 0)
+					brightonChangeParam(SYNTHS, btty.p, btty.i, PDEV(btty.i)->value * DEVICE(btty.i).to + 1);
+				else
+					brightonChangeParam(SYNTHS, btty.p, btty.i, PDEV(btty.i)->value * DEVICE(btty.i).to - 1);
+			}
+		}
+		else
+		{
 			if (DEVICE(btty.i).type == 1)
 			{
 				if (DEVICE(btty.i).flags & BRIGHTON_VERTICAL)
-					brightonChangeParam(SYNTHS, btty.p, btty.i,
-						PDEV(btty.i)->value + v);
+					brightonChangeParam(SYNTHS, btty.p, btty.i, PDEV(btty.i)->value + v);
 				else if (DEVICE(btty.i).flags & BRIGHTON_REVERSE)
-					brightonChangeParam(SYNTHS, btty.p, btty.i,
-						PDEV(btty.i)->value - v);
+					brightonChangeParam(SYNTHS, btty.p, btty.i, PDEV(btty.i)->value - v);
 				else
-					brightonChangeParam(SYNTHS, btty.p, btty.i,
-						(1.0 - PDEV(btty.i)->value) + v);
-			} else
-				brightonChangeParam(SYNTHS, btty.p, btty.i,
-					PDEV(btty.i)->value + v);
+					brightonChangeParam(SYNTHS, btty.p, btty.i, (1.0 - PDEV(btty.i)->value) + v);
+			}
+			else
+				brightonChangeParam(SYNTHS, btty.p, btty.i, PDEV(btty.i)->value + v);
 		}
 	}
 
 	if (btty.flags & B_TTY_COOKED)
 	{
 		print("post return");
-		c1 = c2; c2 = crlf;
-	} else
+		c1 = c2;
+		c2 = crlf;
+	}
+	else
 		print("pre return");
 
 	if (DEVICE(btty.i).to == 1.0f)
@@ -2321,33 +2301,34 @@ cliParamChange(guimain *global, float v)
 		if (DEVICE(btty.i).type == 1)
 		{
 			if (DEVICE(btty.i).flags & BRIGHTON_VERTICAL)
-				snprintf(pbuf, btty.len, "%s%02i %-25s: %4.0f%s", c1, btty.i,
-					name, PDEV(btty.i)->value * 1000.0f, c2);
+				snprintf(pbuf, btty.len, "%s%02i %-25s: %4.0f%s", c1, btty.i, name, PDEV(btty.i)->value * 1000.0f, c2);
 			else
-				snprintf(pbuf, btty.len, "%s%02i %-25s: %4.0f%s", c1, btty.i,
-					name, (1.0 - PDEV(btty.i)->value) * 1000.0f, c2);
-		} else if (DEVICE(btty.i).type == 2)
-			snprintf(pbuf, btty.len, "%s%02i %-25s: %4.0f%s", c1, btty.i,
-				name, PDEV(btty.i)->value, c2);
+				snprintf(pbuf, btty.len, "%s%02i %-25s: %4.0f%s", c1, btty.i, name,
+					(1.0 - PDEV(btty.i)->value) * 1000.0f, c2);
+		}
+		else if (DEVICE(btty.i).type == 2)
+			snprintf(pbuf, btty.len, "%s%02i %-25s: %4.0f%s", c1, btty.i, name, PDEV(btty.i)->value, c2);
 		else
-			snprintf(pbuf, btty.len, "%s%02i %-25s: %4.0f%s", c1, btty.i,
-				name, PDEV(btty.i)->value * 1000.0f, c2);
-	} else {
+			snprintf(pbuf, btty.len, "%s%02i %-25s: %4.0f%s", c1, btty.i, name, PDEV(btty.i)->value * 1000.0f, c2);
+	}
+	else
+	{
 		if (DEVICE(btty.i).type == 1)
 		{
 			if (DEVICE(btty.i).flags & BRIGHTON_REVERSE)
-				snprintf(pbuf, btty.len, "%s%02i %-25s: %4.0f%s", c1, btty.i,
-					name, PDEV(btty.i)->value * DEVICE(btty.i).to, c2);
+				snprintf(pbuf, btty.len, "%s%02i %-25s: %4.0f%s", c1, btty.i, name,
+					PDEV(btty.i)->value * DEVICE(btty.i).to, c2);
 			else
-				snprintf(pbuf, btty.len, "%s%02i %-25s: %4.0f%s", c1, btty.i,
-					name, (1.0 - PDEV(btty.i)->value)
-						* DEVICE(btty.i).to, c2);
-		} else if (DEVICE(btty.i).type == 2) {
-			snprintf(pbuf, btty.len, "%s%02i %-25s: %4.0f%s", c1, btty.i,
-				name, PDEV(btty.i)->value, c2);
-		} else
-			snprintf(pbuf, btty.len, "%s%02i %-25s: %4.0f%s", c1, btty.i,
-				name, PDEV(btty.i)->value * DEVICE(btty.i).to, c2);
+				snprintf(pbuf, btty.len, "%s%02i %-25s: %4.0f%s", c1, btty.i, name,
+					(1.0 - PDEV(btty.i)->value) * DEVICE(btty.i).to, c2);
+		}
+		else if (DEVICE(btty.i).type == 2)
+		{
+			snprintf(pbuf, btty.len, "%s%02i %-25s: %4.0f%s", c1, btty.i, name, PDEV(btty.i)->value, c2);
+		}
+		else
+			snprintf(
+				pbuf, btty.len, "%s%02i %-25s: %4.0f%s", c1, btty.i, name, PDEV(btty.i)->value * DEVICE(btty.i).to, c2);
 		//	snprintf(pbuf, btty.len, "%02i %-25s: %3.0f\n\r", btty.i,
 		//		name, ((brightonDevice *) DEVICE(btty.i).dev)->value);
 	}
@@ -2367,7 +2348,7 @@ brightonCLIinit(guimain *global, int fd[])
 	snprintf(btty.prompt, 64, "nicky");
 
 	btty.global = global;
-	btty.flags |= B_TTY_COOKED|B_TTY_INIT;
+	btty.flags |= B_TTY_COOKED | B_TTY_INIT;
 }
 
 #define B_MATCHES 64
@@ -2387,7 +2368,7 @@ bttyCookedCompletion(char *line, comSet *coms)
 	print("Complete");
 
 	if (coms == NULL)
-		return(0);
+		return (0);
 
 	print(line);
 
@@ -2395,7 +2376,7 @@ bttyCookedCompletion(char *line, comSet *coms)
 	memset(src, 0, B_TTY_LINE_LEN);
 	memset(dst, 0, B_TTY_LINE_LEN);
 
-	for (i = 0; 1 ; i++)
+	for (i = 0; 1; i++)
 	{
 		if (((src[i] = line[i]) == ' ') || (src[i] == '\0'))
 		{
@@ -2413,13 +2394,15 @@ bttyCookedCompletion(char *line, comSet *coms)
 			matches[count] = brightonmalloc(64);
 			snprintf(matches[count], 64, "%s", coms[v].name);
 
-			if (first < 0) first = v;
+			if (first < 0)
+				first = v;
 			if (++count >= B_MATCHES)
 				break;
 		}
 	}
 
-	if (count == 1) {
+	if (count == 1)
+	{
 		/*
 		 * We now have one word filled out, see if we can continue
 		 */
@@ -2434,10 +2417,13 @@ bttyCookedCompletion(char *line, comSet *coms)
 				snprintf(line, B_TTY_LINE_LEN, "%s %s", src, dst);
 			else
 				snprintf(line, B_TTY_LINE_LEN, "%s %s", src, &line[i + 1]);
-		} else
+		}
+		else
 			snprintf(line, B_TTY_LINE_LEN, "%s ", src);
 		//btty.edit_p = strlen(src);
-	} else if (count != 0) {
+	}
+	else if (count != 0)
+	{
 		int y, x, ch, cont = 1;
 
 		/* Many hits - see how we can match them, display the result */
@@ -2479,9 +2465,9 @@ bttyCookedCompletion(char *line, comSet *coms)
 			{
 				snprintf(line, x, "%s", matches[0]);
 				btty.edit_p = strlen(line);
-			} 
-//			snprintf(pbuf, B_TTY_LINE_LEN, "%i %s\r\n", x, line);
-//			t = write(btty.fd[1], pbuf, strlen(pbuf));
+			}
+			//			snprintf(pbuf, B_TTY_LINE_LEN, "%i %s\r\n", x, line);
+			//			t = write(btty.fd[1], pbuf, strlen(pbuf));
 		}
 	}
 
@@ -2490,7 +2476,7 @@ bttyCookedCompletion(char *line, comSet *coms)
 	for (i = 0; matches[i] != NULL; i++)
 		brightonfree(matches[i]);
 
-	return(count);
+	return (count);
 }
 
 /*
@@ -2499,7 +2485,7 @@ bttyCookedCompletion(char *line, comSet *coms)
 static int
 bttyComplete(guimain *global)
 {
-	int v, first = -1, count = 0, c, t;//, mi = 0;
+	int v, first = -1, count = 0, c, t; //, mi = 0;
 	char *matches[B_MATCHES];
 
 	memset(matches, 0, sizeof(matches));
@@ -2510,11 +2496,13 @@ bttyComplete(guimain *global)
 		t = write(btty.fd[1], pbuf, strlen(pbuf));
 	}
 
-	if (btty.flags & B_TTY_COOKED) {
+	if (btty.flags & B_TTY_COOKED)
+	{
 		/* Complete then edit */
 		if (isdigit(cbuf[0]))
 		{
-			switch (strlen(cbuf)) {
+			switch (strlen(cbuf))
+			{
 				case 1:
 				case 2:
 					v = atoi(cbuf);
@@ -2522,7 +2510,7 @@ bttyComplete(guimain *global)
 						break;
 					snprintf(cbuf, btty.len, "%s", btty.hist[v]);
 					btty.edit_p = strlen(cbuf);
-					return(1);
+					return (1);
 				default:
 					break;
 			}
@@ -2531,7 +2519,8 @@ bttyComplete(guimain *global)
 		/* Complete then edit */
 		if ((cbuf[0] == '!') && (isdigit(cbuf[1])))
 		{
-			switch (strlen(&cbuf[1])) {
+			switch (strlen(&cbuf[1]))
+			{
 				case 1:
 				case 2:
 					v = atoi(&cbuf[1]);
@@ -2539,7 +2528,7 @@ bttyComplete(guimain *global)
 						break;
 					snprintf(cbuf, btty.len, "%s", btty.hist[v]);
 					btty.edit_p = strlen(cbuf);
-					return(1);
+					return (1);
 				default:
 					break;
 			}
@@ -2554,34 +2543,42 @@ bttyComplete(guimain *global)
 	memset(matches, 0, sizeof(matches));
 
 	if (count != 0)
-		return(0);
+		return (0);
 
 	c = SYNTHS->win->app->resources[btty.p].ndevices;
 
 	for (v = 0; v != c; v++)
 	{
-		if (cbuf[0] == '^') {
+		if (cbuf[0] == '^')
+		{
 			if (strncasecmp(paramname(v), &cbuf[1], strlen(cbuf) - 1) == 0)
 			{
-				if (first < 0) first = v;
+				if (first < 0)
+					first = v;
 				matches[count] = brightonmalloc(64);
 				snprintf(matches[count], 64, "%s", paramname(v));
 				if (++count >= B_MATCHES)
 					break;
 			}
-		} else if (strcasestr(paramname(v), cbuf) != NULL) {
-			if (first < 0) first = v;
+		}
+		else if (strcasestr(paramname(v), cbuf) != NULL)
+		{
+			if (first < 0)
+				first = v;
 			matches[count] = brightonmalloc(64);
 			snprintf(matches[count], 64, "%s", paramname(v));
 			if (++count >= B_MATCHES)
 				break;
 		}
 	}
-	if (count == 1) {
+	if (count == 1)
+	{
 		snprintf(cbuf, btty.len, "%s", paramname(first));
 		btty.i = first;
 		btty.edit_p = strlen(cbuf);
-	} else if (count != 0) {
+	}
+	else if (count != 0)
+	{
 		int y, x, ch, cont = 1;
 
 		/* Many hits - see how far we can match them, display the result */
@@ -2589,7 +2586,7 @@ bttyComplete(guimain *global)
 		{
 			ch = matches[0][x];
 			for (y = 1; y < count; y++)
-				{
+			{
 				if (matches[y][x] == '\0')
 					cont = 0;
 				if (matches[y][x] != ch)
@@ -2627,7 +2624,7 @@ bttyComplete(guimain *global)
 	for (v = 0; ((matches[v] != NULL) && (v < B_MATCHES)); v++)
 		brightonfree(matches[v]);
 
-	return(count);
+	return (count);
 }
 
 /*
@@ -2638,11 +2635,11 @@ bttySearch(guimain *global)
 {
 	int v, first = -1, count = 0;
 
-//	snprintf(pbuf, btty.len, "bttySearch\n\r");
-//	t = write(btty.fd[1], pbuf, strlen(pbuf));
+	//	snprintf(pbuf, btty.len, "bttySearch\n\r");
+	//	t = write(btty.fd[1], pbuf, strlen(pbuf));
 
 	if (cbuf[0] == '\0')
-		return(1);
+		return (1);
 
 	if (btty.flags & B_TTY_DEBUG)
 	{
@@ -2658,20 +2655,22 @@ bttySearch(guimain *global)
 	{
 		btty.i = SYNTHS->win->app->resources[btty.p].ndevices - 1;
 		v = 0;
-	} else
+	}
+	else
 		v = btty.i + 1;
 
 	for (; v != btty.i; v++)
 	{
 		if (v >= SYNTHS->win->app->resources[btty.p].ndevices)
 			v = -1;
-//snprintf(pbuf, btty.len, "%s %s %i %i\n\r", paramname(v), cbuf, btty.i, v);
-//t = write(btty.fd[1], pbuf, strlen(pbuf));
+		//snprintf(pbuf, btty.len, "%s %s %i %i\n\r", paramname(v), cbuf, btty.i, v);
+		//t = write(btty.fd[1], pbuf, strlen(pbuf));
 		if (paramname(v) == NULL)
 			continue;
 		if (unnamed(v))
 			continue;
-		if (cbuf[0] == '^') {
+		if (cbuf[0] == '^')
+		{
 			if (strncasecmp(paramname(v), &cbuf[1], strlen(cbuf) - 1) == 0)
 			{
 				if (first == -1)
@@ -2679,7 +2678,9 @@ bttySearch(guimain *global)
 				count++;
 				break;
 			}
-		} else if (strcasestr(paramname(v), cbuf) != NULL) {
+		}
+		else if (strcasestr(paramname(v), cbuf) != NULL)
+		{
 			if (first == -1)
 				first = v;
 			count++;
@@ -2699,7 +2700,7 @@ bttySearch(guimain *global)
 	btty.hist_tmp = 0;
 	memset(cbuf, 0, B_TTY_LINE_LEN);
 
-	return(count);
+	return (count);
 }
 
 static int
@@ -2707,16 +2708,18 @@ execDebug(guimain *global, int c, char **v)
 {
 	int i;
 
-	if (execHelpCheck(c, v)) return(0);
+	if (execHelpCheck(c, v))
+		return (0);
 
-	if (c == 2) {
+	if (c == 2)
+	{
 		if (strncmp("off", v[1], strlen(v[1])) == 0)
 			btty.flags &= ~B_TTY_DEBUG;
 		else if (strncmp("on", v[1], strlen(v[1])) == 0)
 			btty.flags |= B_TTY_DEBUG;
 		else
 			btty.flags &= ~B_TTY_DEBUG;
-		return(0);
+		return (0);
 	}
 
 	if (c == 3)
@@ -2729,7 +2732,7 @@ execDebug(guimain *global, int c, char **v)
 				btty.flags |= B_TTY_DEBUG;
 			else
 				btty.flags &= ~B_TTY_DEBUG;
-			return(0);
+			return (0);
 		}
 		if (strncmp(debugcomm[2].name, v[1], strlen(v[1])) == 0)
 		{
@@ -2737,7 +2740,9 @@ execDebug(guimain *global, int c, char **v)
 			{
 				SYNTHS->flags &= ~REQ_DEBUG_MASK;
 				SYNTHS->win->flags &= ~BRIGHTON_DEBUG;
-			} else if (strncmp("on", v[2], strlen(v[2])) == 0) {
+			}
+			else if (strncmp("on", v[2], strlen(v[2])) == 0)
+			{
 				SYNTHS->flags |= REQ_DEBUG_MASK;
 				SYNTHS->win->flags |= BRIGHTON_DEBUG;
 			}
@@ -2749,17 +2754,18 @@ execDebug(guimain *global, int c, char **v)
 			if (btty.edbg > 15)
 				btty.edbg = 15;
 
-			bristolMidiSendMsg(global->controlfd, SYNTHS->sid,
-				BRISTOL_SYSTEM, 0, BRISTOL_REQ_DEBUG|btty.edbg);
+			bristolMidiSendMsg(global->controlfd, SYNTHS->sid, BRISTOL_SYSTEM, 0, BRISTOL_REQ_DEBUG | btty.edbg);
 
-			snprintf(pbuf, btty.len, "debug (engine):             %i\r\n",
-				btty.edbg);
+			snprintf(pbuf, btty.len, "debug (engine):             %i\r\n", btty.edbg);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
 
-			return(0);
-		} if (strncmp("midi", v[1], strlen(v[1])) == 0) {
+			return (0);
+		}
+		if (strncmp("midi", v[1], strlen(v[1])) == 0)
+		{
 			int n = atoi(v[2]);
-			switch (n) {
+			switch (n)
+			{
 				default:
 				case 0:
 					n = 0;
@@ -2773,12 +2779,10 @@ execDebug(guimain *global, int c, char **v)
 			}
 			btty.mdbg = n;
 			if (global->libtest == 0)
-				bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel,
-		            BRISTOL_NRP_DEBUG, n);
-			snprintf(pbuf, btty.len, "MIDI debug:                   %i\r\n",
-				btty.mdbg);
+				bristolMidiSendNRP(global->controlfd, SYNTHS->midichannel, BRISTOL_NRP_DEBUG, n);
+			snprintf(pbuf, btty.len, "MIDI debug:                   %i\r\n", btty.mdbg);
 			i = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(B_ERR_OK);
+			return (B_ERR_OK);
 		}
 	}
 
@@ -2793,10 +2797,10 @@ execDebug(guimain *global, int c, char **v)
 		snprintf(pbuf, btty.len, "debug (engine):             %i\r\n", btty.edbg);
 		i = write(btty.fd[1], pbuf, strlen(pbuf));
 
-		return(0);
+		return (0);
 	}
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -2804,7 +2808,8 @@ execLoad(guimain *global, int c, char **v)
 {
 	int n = 0, undo = 0;
 
-	if (execHelpCheck(c, v)) return(0);
+	if (execHelpCheck(c, v))
+		return (0);
 
 	print(v[0]);
 
@@ -2813,23 +2818,27 @@ execLoad(guimain *global, int c, char **v)
 		if (strncmp("undo", v[1], strlen(v[1])) == 0)
 			undo = 1;
 		else if ((n = atoi(v[1])) < 0)
-			return(0);
+			return (0);
 	}
 
-	if ((strncmp(v[0], "load", strlen(v[0])) == 0)
-		|| (strncmp(v[0], "read", strlen(v[0])) == 0))
+	if ((strncmp(v[0], "load", strlen(v[0])) == 0) || (strncmp(v[0], "read", strlen(v[0])) == 0))
 	{
-		if (undo) {
+		if (undo)
+		{
 			SYNTHS->location = 9999;
 			bttyMemLoad(global);
 			SYNTHS->location = btty.lastmem;
-		} else if (c == 1) {
+		}
+		else if (c == 1)
+		{
 			/* load current mem */
 			btty.lastmem = SYNTHS->location;
 			bttyMemLoad(global);
 			SYNTHS->location = btty.lastmem;
-			return(0);
-		} else {
+			return (0);
+		}
+		else
+		{
 			/* load named memory */
 			btty.lastmem = SYNTHS->location;
 			SYNTHS->location = n;
@@ -2837,15 +2846,16 @@ execLoad(guimain *global, int c, char **v)
 		}
 	}
 
-	if ((strncmp(v[0], "save", strlen(v[0])) == 0)
-		|| (strncmp(v[0], "write", strlen(v[0])) == 0))
+	if ((strncmp(v[0], "save", strlen(v[0])) == 0) || (strncmp(v[0], "write", strlen(v[0])) == 0))
 	{
 		if (c == 1)
 		{
 			/* save current mem */
 			bttyMemSave(global);
-			return(0);
-		} else {
+			return (0);
+		}
+		else
+		{
 			SYNTHS->location = n;
 			bttyMemSave(global);
 		}
@@ -2861,8 +2871,7 @@ execLoad(guimain *global, int c, char **v)
 		if ((c == 2) && (strncmp(v[1], "free", strlen(v[1])) == 0))
 		{
 			/* find free mem */
-			while (loadMemory(SYNTHS, RESOURCES->name, 0,
-				location, SYNTHS->mem.active, 0, BRISTOL_STAT) == 0)
+			while (loadMemory(SYNTHS, RESOURCES->name, 0, location, SYNTHS->mem.active, 0, BRISTOL_STAT) == 0)
 			{
 				if (++location > 1024)
 					location = 0;
@@ -2874,18 +2883,18 @@ execLoad(guimain *global, int c, char **v)
 				SYNTHS->location = location;
 				snprintf(pbuf, btty.len, "free: %i\r\n", SYNTHS->location);
 				n = write(btty.fd[1], pbuf, strlen(pbuf));
-			} else {
+			}
+			else
+			{
 				snprintf(pbuf, btty.len, "no free memories\r\n");
 				n = write(btty.fd[1], pbuf, strlen(pbuf));
 			}
 		}
 
-		if ((c == 2) && ((strncmp(v[1], "load", strlen(v[1])) == 0)
-			|| (strncmp(v[1], "read", strlen(v[1])) == 0)))
+		if ((c == 2) && ((strncmp(v[1], "load", strlen(v[1])) == 0) || (strncmp(v[1], "read", strlen(v[1])) == 0)))
 		{
 			/* find mem */
-			while (loadMemory(SYNTHS, RESOURCES->name, 0,
-				location, SYNTHS->mem.active, 0, BRISTOL_STAT) != 0)
+			while (loadMemory(SYNTHS, RESOURCES->name, 0, location, SYNTHS->mem.active, 0, BRISTOL_STAT) != 0)
 			{
 				if (++location > 1024)
 					location = 0;
@@ -2900,8 +2909,7 @@ execLoad(guimain *global, int c, char **v)
 		if (c == 1)
 		{
 			/* find mem */
-			while (loadMemory(SYNTHS, RESOURCES->name, 0,
-				location, SYNTHS->mem.active, 0, BRISTOL_STAT) != 0)
+			while (loadMemory(SYNTHS, RESOURCES->name, 0, location, SYNTHS->mem.active, 0, BRISTOL_STAT) != 0)
 			{
 				if (++location > 1024)
 					location = 0;
@@ -2913,16 +2921,18 @@ execLoad(guimain *global, int c, char **v)
 				SYNTHS->location = location;
 				snprintf(pbuf, btty.len, "mem: %i\r\n", SYNTHS->location);
 				n = write(btty.fd[1], pbuf, strlen(pbuf));
-			} else {
+			}
+			else
+			{
 				snprintf(pbuf, btty.len, "no memories\r\n");
 				n = write(btty.fd[1], pbuf, strlen(pbuf));
 			}
 
-			return(0);
+			return (0);
 		}
 	}
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -2930,7 +2940,8 @@ execHelp(guimain *global, int c, char **v)
 {
 	int i, n;
 
-	if (execHelpCheck(c, v)) return(0);
+	if (execHelpCheck(c, v))
+		return (0);
 
 	print(v[0]);
 
@@ -2943,15 +2954,14 @@ execHelp(guimain *global, int c, char **v)
 		{
 			if (commands[i].map == B_COM_NOT_USED)
 				continue;
-			snprintf(pbuf, B_TTY_LINE_LEN, "%12s (:) %s\n\r",
-				commands[i].name, commands[i].help);
+			snprintf(pbuf, B_TTY_LINE_LEN, "%12s (:) %s\n\r", commands[i].name, commands[i].help);
 			if (commands[i].map == B_COM_ALIAS)
 				pbuf[14] = 'a';
 			else
 				pbuf[14] = 'c';
 			n = write(btty.fd[1], pbuf, strlen(pbuf));
 		}
-		return(0);
+		return (0);
 	}
 
 	for (i = 0; commands[i].map != B_COM_LAST; i++)
@@ -2960,8 +2970,7 @@ execHelp(guimain *global, int c, char **v)
 			continue;
 		if (strncmp(commands[i].name, v[1], strlen(v[1])) == 0)
 		{
-			snprintf(pbuf, B_TTY_LINE_LEN, "%12s: %s\n\r",
-				commands[i].name, commands[i].help);
+			snprintf(pbuf, B_TTY_LINE_LEN, "%12s: %s\n\r", commands[i].name, commands[i].help);
 			n = write(btty.fd[1], pbuf, strlen(pbuf));
 			break;
 		}
@@ -2973,14 +2982,14 @@ execHelp(guimain *global, int c, char **v)
 		n = write(btty.fd[1], pbuf, strlen(pbuf));
 	}
 
-	return(0);
+	return (0);
 }
 static int
 execQuit(guimain *global, int c, char **v)
 {
 	if ((c == 1) && (strlen(v[0]) == 4) && (strcmp(v[0], "quit") == 0))
-		return(B_ERR_EXIT);
-	return(B_ERR_PARAM);
+		return (B_ERR_EXIT);
+	return (B_ERR_PARAM);
 }
 
 static int
@@ -3005,14 +3014,13 @@ bttyExecute(guimain *global, int c, char **v)
 			continue;
 		if (commands[i].map == B_COM_FREE)
 			continue;
-		if ((strncmp(v[0], commands[i].name, strlen(v[0])) == 0)
-			&& (commands[i].exec != NULL))
+		if ((strncmp(v[0], commands[i].name, strlen(v[0])) == 0) && (commands[i].exec != NULL))
 		{
 			n = commands[i].exec(global, c, v);
 			if (btty.flags & B_TTY_ALIASING)
-				return(n);
+				return (n);
 			memset(pbuf, 0, B_TTY_LINE_LEN);
-			return(n);
+			return (n);
 		}
 	}
 
@@ -3021,7 +3029,8 @@ bttyExecute(guimain *global, int c, char **v)
 	 */
 	for (i = 0, j = 0, k = 0, n = -1; j < c; i++)
 	{
-		switch (v[j][i]) {
+		switch (v[j][i])
+		{
 			case '\0':
 				i = -1;
 				if (++j < c)
@@ -3036,26 +3045,36 @@ bttyExecute(guimain *global, int c, char **v)
 				n = 1;
 				break;
 			case '+':
-				if (v[j][i+1] == '+') {
+				if (v[j][i + 1] == '+')
+				{
 					n = 3;
-				} else if (v[j][i+1] == '=') {
+				}
+				else if (v[j][i + 1] == '=')
+				{
 					n = 4;
 					++i;
 					value = atof(&v[j][++i]);
-				} else {
+				}
+				else
+				{
 					n = 2;
 				}
 				var[k] = '\0';
 				print("found");
 				break;
 			case '-':
-				if (v[j][i+1] == '-') {
+				if (v[j][i + 1] == '-')
+				{
 					n = 6;
-				} else if (v[j][i+1] == '=') {
+				}
+				else if (v[j][i + 1] == '=')
+				{
 					n = 7;
 					++i;
 					value = atof(&v[j][++i]);
-				} else {
+				}
+				else
+				{
 					n = 5;
 				}
 				var[k] = '\0';
@@ -3065,7 +3084,8 @@ bttyExecute(guimain *global, int c, char **v)
 				var[k++] = v[j][i];
 				break;
 		}
-		if (n != -1) break;
+		if (n != -1)
+			break;
 	}
 
 	for (i = 0; i < SYNTHS->win->app->resources[btty.p].ndevices; i++)
@@ -3077,7 +3097,8 @@ bttyExecute(guimain *global, int c, char **v)
 			print(paramname(i));
 			btty.i = i;
 
-			switch (n) {
+			switch (n)
+			{
 				case 1: /* Value was set explicity */
 					break;
 				case 2: /* + */
@@ -3108,13 +3129,13 @@ bttyExecute(guimain *global, int c, char **v)
 			else
 				cliParamChange(global, 0.0f);
 			n = 0;
-			return(0);
+			return (0);
 		}
 	}
 
 	memset(pbuf, 0, B_TTY_LINE_LEN);
 
-	return(1);
+	return (1);
 }
 
 static char resvar[64];
@@ -3127,25 +3148,25 @@ getprintvar(guimain *global, char *var)
 	if (strcmp(var, "panelid") == 0)
 	{
 		snprintf(resvar, 64, "%s", RESOURCES->resources[btty.p].name);
-		return(resvar);
+		return (resvar);
 	}
 	if (strcmp(var, "algo") == 0)
 	{
 		snprintf(resvar, 64, "%s", RESOURCES->name);
-		return(resvar);
+		return (resvar);
 	}
 	if (strcmp(var, "channel") == 0)
 	{
 		snprintf(resvar, 64, "%i", SYNTHS->midichannel + 1);
-		return(resvar);
+		return (resvar);
 	}
 	if (strcmp(var, "memory") == 0)
 	{
 		snprintf(resvar, 64, "%i", SYNTHS->location);
-		return(resvar);
+		return (resvar);
 	}
 
-	for (i = 0 ; i < SYNTHS->win->app->resources[btty.p].ndevices; i++)
+	for (i = 0; i < SYNTHS->win->app->resources[btty.p].ndevices; i++)
 	{
 		if (strcasecmp(paramname(i), var) == 0)
 			break;
@@ -3154,7 +3175,7 @@ getprintvar(guimain *global, char *var)
 	if (i >= SYNTHS->win->app->resources[btty.p].ndevices)
 	{
 		snprintf(resvar, 64, "%s", var);
-		return(resvar);
+		return (resvar);
 	}
 
 	/*
@@ -3165,11 +3186,12 @@ getprintvar(guimain *global, char *var)
 		if (DEVICE(i).type == 2)
 			snprintf(resvar, 64, "%1.0f", PDEV(i)->value);
 		else
-			snprintf(resvar, 64, "%-3.0f", PDEV(i)->value*1000.0f);
-	} else
+			snprintf(resvar, 64, "%-3.0f", PDEV(i)->value * 1000.0f);
+	}
+	else
 		snprintf(resvar, 64, "%1.0f", PDEV(btty.i)->value);
 
-	return(resvar);
+	return (resvar);
 }
 
 /*
@@ -3179,7 +3201,8 @@ getprintvar(guimain *global, char *var)
 char *
 printprompt(guimain *global)
 {
-	int i = 0, j = 0, aliasing = 0;;
+	int i = 0, j = 0, aliasing = 0;
+	;
 	char var[64], *s = btty.promptText, *d = btty.prompt, *alias;
 
 	/*
@@ -3204,13 +3227,16 @@ printprompt(guimain *global)
 				for (; *alias != 0;)
 					*d++ = *alias++;
 				aliasing = 0;
-			} else {
+			}
+			else
+			{
 				aliasing = 1;
 				memset(var, 0, 64);
 				j = 0;
 			}
 			s++;
-		} else if (aliasing)
+		}
+		else if (aliasing)
 			var[j++] = *s++;
 		else
 			*d++ = *s++;
@@ -3222,7 +3248,7 @@ printprompt(guimain *global)
 		btty.prompt[1] = '\0';
 	}
 
-	return(btty.prompt);
+	return (btty.prompt);
 }
 
 static int
@@ -3249,7 +3275,7 @@ bttyInterpret(guimain *global, char *tbuf)
 			btty.hist_tmp = 0;
 			btty.edit_p = 0;
 			memset(tbuf, 0, B_TTY_LINE_LEN);
-			return(0);
+			return (0);
 		}
 		memset(zbuf, 0, B_TTY_LINE_LEN);
 		snprintf(zbuf, B_TTY_LINE_LEN, "%s", btty.hist[i]);
@@ -3265,7 +3291,7 @@ bttyInterpret(guimain *global, char *tbuf)
 		btty.edit_p = 0;
 		memset(cbuf, 0, B_TTY_LINE_LEN);
 		memset(btty.hist[0], 0, B_TTY_LINE_LEN);
-		return(1);
+		return (1);
 	}
 
 	if (strncmp("history", comm, strlen(comm)) == 0)
@@ -3281,17 +3307,16 @@ bttyInterpret(guimain *global, char *tbuf)
 		v = write(btty.fd[1], pbuf, strlen(pbuf));
 		btty.edit_p = 0;
 		memset(cbuf, 0, B_TTY_LINE_LEN);
-		return(0);
+		return (0);
 	}
 
-	if (((strncmp("quit", comm, 4) == 0) || (strncmp("exit", comm, 4) == 0))
-		&& (strlen(comm) == 4))
+	if (((strncmp("quit", comm, 4) == 0) || (strncmp("exit", comm, 4) == 0)) && (strlen(comm) == 4))
 	{
 		memset(pbuf, 0, B_TTY_LINE_LEN);
 		snprintf(pbuf, btty.len, "quiting\n\r");
 		v = write(btty.fd[1], pbuf, strlen(pbuf));
 		brightonCLIcleanup();
-		return(-1);
+		return (-1);
 	}
 
 	if (strlen(comm) == 0)
@@ -3300,7 +3325,7 @@ bttyInterpret(guimain *global, char *tbuf)
 		v = write(btty.fd[1], pbuf, strlen(pbuf));
 		btty.edit_p = 0;
 		memset(cbuf, 0, B_TTY_LINE_LEN);
-		return(1);
+		return (1);
 	}
 
 	if (~btty.flags & B_TTY_RAW)
@@ -3339,22 +3364,27 @@ bttyInterpret(guimain *global, char *tbuf)
 				if (++i >= B_TTY_ARGC)
 					break;
 				j = 0;
-			} else
+			}
+			else
 				quoted = 1;
-		} else if ((comm[k] == ' ') & (quoted == 0)) {
+		}
+		else if ((comm[k] == ' ') & (quoted == 0))
+		{
 			vargs[i][j] = '\0';
 			if (j == 0)
 				break;
 			if (++i >= B_TTY_ARGC)
 				break;
 			j = 0;
-		} else
+		}
+		else
 			vargs[i][j++] = comm[k];
 	}
 
 	k = bttyExecute(global, i, vargs);
 
-	switch (k) {
+	switch (k)
+	{
 		case 0:
 			if (btty.flags & B_TTY_DEBUG)
 			{
@@ -3406,7 +3436,7 @@ bttyInterpret(guimain *global, char *tbuf)
 	memset(cbuf, 0, B_TTY_LINE_LEN);
 	memset(btty.hist[0], 0, B_TTY_LINE_LEN);
 
-	return(k);
+	return (k);
 }
 
 static int
@@ -3429,15 +3459,17 @@ bttyPlayMode(guimain *global, char ch)
 		brightonKeyInput(SYNTHS->win, btty.key, 0);
 		cliParamChange(global, 0.0f);
 		btty.acycle = btty.cycle;
-		return(B_ERR_OK);
-	} else if (ch == ':') {
+		return (B_ERR_OK);
+	}
+	else if (ch == ':')
+	{
 		btty.flags &= ~B_TTY_MMASK;
 		btty.flags |= B_TTY_COOKED;
 		brightonKeyInput(SYNTHS->win, btty.key, 0);
 		snprintf(pbuf, btty.len, "%s", btty.prompt);
 		v = write(btty.fd[1], pbuf, strlen(pbuf));
 		btty.acycle = btty.cycle;
-		return(B_ERR_OK);
+		return (B_ERR_OK);
 	}
 
 	/* They were the two escape codes, now we have to play keys */
@@ -3449,7 +3481,7 @@ bttyPlayMode(guimain *global, char ch)
 		btty.flags &= ~B_TTY_CLEAR_KEY;
 	}
 
-	return(B_ERR_OK);
+	return (B_ERR_OK);
 }
 
 static int
@@ -3468,14 +3500,16 @@ bttyCookedMode(guimain *global, char ch)
 	 * Start with escape, this will later become interpretted as it could
 	 * also by arrows for history functions.
 	 */
-	if (btty.flags & B_TTY_RAW_P2) {
+	if (btty.flags & B_TTY_RAW_P2)
+	{
 		btty.flags &= ~B_TTY_MMASK;
 		btty.flags |= B_TTY_COOKED;
 		/*
 		 * If we get back here with P2 then we have an arrow escape. Start with
 		 * up and down arrow for history, then command line editing later.
 		 */
-		switch (ch) {
+		switch (ch)
+		{
 			case 0x43: /* Right */
 			{
 				if (cbuf[btty.edit_p] != '\0')
@@ -3491,8 +3525,7 @@ bttyCookedMode(guimain *global, char ch)
 				break;
 			}
 			case 0x41: /* Up */
-				if ((btty.hist_tmp < 50)
-					&& (btty.hist[btty.hist_tmp + 1] != NULL)
+				if ((btty.hist_tmp < 50) && (btty.hist[btty.hist_tmp + 1] != NULL)
 					&& (btty.hist[btty.hist_tmp + 1][0] != '\0'))
 				{
 					btty.hist_tmp++;
@@ -3501,20 +3534,25 @@ bttyCookedMode(guimain *global, char ch)
 					snprintf(cbuf, btty.len, "%s", btty.hist[btty.hist_tmp]);
 					snprintf(pbuf, btty.len, "%s%s", btty.prompt, cbuf);
 					v = write(btty.fd[1], pbuf, strlen(pbuf));
-				} else
+				}
+				else
 					snprintf(cbuf, btty.len, "%s", btty.hist[btty.hist_tmp]);
-				btty.edit_p = strlen(cbuf);;
+				btty.edit_p = strlen(cbuf);
+				;
 				break;
 			case 0x42: /* Down */
 				if (btty.hist_tmp > 0)
 					btty.hist_tmp--;
 				snprintf(cbuf, btty.len, "%s", btty.hist[btty.hist_tmp]);
 				snprintf(pbuf, btty.len, "\r%s%s", btty.prompt, cbuf);
-				btty.edit_p = strlen(cbuf);;
+				btty.edit_p = strlen(cbuf);
+				;
 				v = write(btty.fd[1], pbuf, strlen(pbuf));
 				break;
 		}
-	} else if (ch == 0x03) {
+	}
+	else if (ch == 0x03)
+	{
 		/* ^C kill line
 		btty.edit_p = 0;
 		btty.hist_tmp = 0;
@@ -3533,7 +3571,9 @@ bttyCookedMode(guimain *global, char ch)
 		btty.edit_p = 0;
 		snprintf(pbuf, btty.len, "\r%s%s", printprompt(global), cbuf);
 		v = write(btty.fd[1], pbuf, strlen(pbuf));
-	} else if ((ch == 0x08) || (ch == 0x7f)) {
+	}
+	else if ((ch == 0x08) || (ch == 0x7f))
+	{
 		int c;
 		/* BS/DEL */
 		if (btty.edit_p == 0)
@@ -3545,13 +3585,13 @@ bttyCookedMode(guimain *global, char ch)
 				snprintf(pbuf, btty.len, "\r/");
 				v = write(btty.fd[1], pbuf, strlen(pbuf));
 				cliParamChange(global, 0.0f);
-				return(1);
+				return (1);
 			}
 			//snprintf(pbuf, btty.len, "\r:");
 			snprintf(pbuf, btty.len, "\r%s%s", btty.prompt, cbuf);
 			//pbuf[1] = btty.delim;
 			v = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(0);
+			return (0);
 		}
 
 		btty.edit_p--;
@@ -3567,38 +3607,50 @@ bttyCookedMode(guimain *global, char ch)
 		if (strlen(cbuf) == btty.len)
 		{
 			cbuf[strlen(cbuf) - 1] = '\0';
-			btty.edit_p = strlen(cbuf);;
+			btty.edit_p = strlen(cbuf);
+			;
 		}
-	} else if ((ch == 0x0c) || (ch == 0x12)) {
+	}
+	else if ((ch == 0x0c) || (ch == 0x12))
+	{
 		/* ^L ^R - redraw */
 		snprintf(pbuf, btty.len, "\r%s%s", btty.prompt, cbuf);
 		pbuf[1] = btty.delim;
-	} else if (ch == 0x09) {
+	}
+	else if (ch == 0x09)
+	{
 		/* tab */
 		bttyComplete(global);
-	} else if (ch == 0x01) {
+	}
+	else if (ch == 0x01)
+	{
 		/* ^A start of line */
 		snprintf(pbuf, btty.len, "\r%s%s", btty.prompt, cbuf);
 		btty.edit_p = 0;
 		v = write(btty.fd[1], pbuf, strlen(pbuf));
-	} else if (ch == 0x05) {
+	}
+	else if (ch == 0x05)
+	{
 		/* ^E end of line */
 		snprintf(pbuf, btty.len, "\r%s%s", btty.prompt, cbuf);
 		btty.edit_p = strlen(cbuf);
 		v = write(btty.fd[1], pbuf, strlen(pbuf));
-	} else if (ch == 0x0e) {
+	}
+	else if (ch == 0x0e)
+	{
 		/* Down hist ^n */
 		if (btty.hist_tmp > 0)
 			btty.hist_tmp--;
 		snprintf(cbuf, btty.len, "%s", btty.hist[btty.hist_tmp]);
 		snprintf(pbuf, btty.len, "\r%s%s", btty.prompt, cbuf);
-		btty.edit_p = strlen(cbuf);;
+		btty.edit_p = strlen(cbuf);
+		;
 		v = write(btty.fd[1], pbuf, strlen(pbuf));
-	} else if (ch == 0x10) {
+	}
+	else if (ch == 0x10)
+	{
 		/* Up hist ^p */
-		if ((btty.hist_tmp < 50)
-			&& (btty.hist[btty.hist_tmp + 1] != NULL)
-			&& (btty.hist[btty.hist_tmp + 1][0] != '\0'))
+		if ((btty.hist_tmp < 50) && (btty.hist[btty.hist_tmp + 1] != NULL) && (btty.hist[btty.hist_tmp + 1][0] != '\0'))
 		{
 			btty.hist_tmp++;
 			//memset(cbuf, 0, B_TTY_LINE_LEN);
@@ -3606,16 +3658,22 @@ bttyCookedMode(guimain *global, char ch)
 			snprintf(cbuf, btty.len, "%s", btty.hist[btty.hist_tmp]);
 			snprintf(pbuf, btty.len, "\r%s%s", btty.prompt, cbuf);
 			v = write(btty.fd[1], pbuf, strlen(pbuf));
-		} else
+		}
+		else
 			snprintf(cbuf, btty.len, "%s", btty.hist[btty.hist_tmp]);
-		btty.edit_p = strlen(cbuf);;
-	} else if (ch == 0x15) {
+		btty.edit_p = strlen(cbuf);
+		;
+	}
+	else if (ch == 0x15)
+	{
 		/* ^U kill  line */
 		memset(cbuf, 0, B_TTY_LINE_LEN);
 		memset(btty.hist[0], 0, B_TTY_LINE_LEN);
 		btty.edit_p = 0;
 		btty.hist_tmp = 0;
-	} else if (ch == 0x17) {
+	}
+	else if (ch == 0x17)
+	{
 		int t = btty.edit_p - 1;
 		int o = btty.edit_p;
 		/* ^W kill word - current edit point to start of previous word */
@@ -3646,13 +3704,17 @@ bttyCookedMode(guimain *global, char ch)
 				snprintf(pbuf, btty.len, "\r/%s", cbuf);
 			v = write(btty.fd[1], pbuf, strlen(pbuf));
 		}
-	} else if (ch == 0x1b) {
+	}
+	else if (ch == 0x1b)
+	{
 		/* Esc - we should not actually get this */
 		btty.flags &= ~B_TTY_MMASK;
 		btty.flags |= B_TTY_RAW_P;
 		cliParamChange(global, 0.0f);
-		return(1);
-	} else if ((ch == 0x0a) || (ch == 0x0d)) {
+		return (1);
+	}
+	else if ((ch == 0x0a) || (ch == 0x0d))
+	{
 		/*
 		 * Enter
 		if (cbuf[0] == '\0')
@@ -3674,14 +3736,14 @@ bttyCookedMode(guimain *global, char ch)
 			if ((i = bttyInterpret(global, cbuf)) < 0)
 			{
 				brightonCLIcleanup();
-				return(i);
+				return (i);
 			}
 			if (i != B_ERR_EARLY)
 			{
 				snprintf(pbuf, btty.len, "\r%s%s", printprompt(global), cbuf);
 				v = write(btty.fd[1], pbuf, strlen(pbuf));
 			}
-			return(i);
+			return (i);
 		}
 		if (btty.flags & B_TTY_SEARCH)
 		{
@@ -3692,13 +3754,15 @@ bttyCookedMode(guimain *global, char ch)
 				snprintf(pbuf, btty.len, "\r/");
 				v = write(btty.fd[1], pbuf, strlen(pbuf));
 				cliParamChange(global, 0.0f);
-				return(1);
+				return (1);
 			}
 			snprintf(pbuf, btty.len, "/%s", cbuf);
 			v = write(btty.fd[1], pbuf, strlen(pbuf));
-			return(bttySearch(global));
+			return (bttySearch(global));
 		}
-	} else {
+	}
+	else
+	{
 		/* Insert char at edit point */
 		for (i = strlen(cbuf) + 1; i >= btty.edit_p; i--)
 			cbuf[i] = cbuf[i - 1];
@@ -3709,9 +3773,11 @@ bttyCookedMode(guimain *global, char ch)
 	{
 		snprintf(pbuf, btty.len, "\r/%s", cbuf);
 		v = write(btty.fd[1], pbuf, strlen(pbuf));
-	} else if (btty.flags & B_TTY_COOKED) {
+	}
+	else if (btty.flags & B_TTY_COOKED)
+	{
 		if (strlen(cbuf) >= 79)
-			return(bttyInterpret(global, cbuf));
+			return (bttyInterpret(global, cbuf));
 		snprintf(pbuf, btty.len, "\r%s%s", btty.prompt, cbuf);
 		v = write(btty.fd[1], pbuf, strlen(pbuf));
 	}
@@ -3721,7 +3787,7 @@ bttyCookedMode(guimain *global, char ch)
 	for (i = strlen(cbuf); i > btty.edit_p; i--)
 		v = write(btty.fd[1], pbuf, 1);
 
-	return(1);
+	return (1);
 }
 
 int
@@ -3782,18 +3848,19 @@ brightonCLIcheck(guimain *global)
 	{
 		r = read(btty.fd[0], &ch, 1);
 
-//		pbuf[0] = ch + 96;
-//		pbuf[1] = '\0';
-//		print(pbuf);
+		//		pbuf[0] = ch + 96;
+		//		pbuf[1] = '\0';
+		//		print(pbuf);
 		printChar(ch);
 
 		if (ch == 0x04)
 		{
 			brightonCLIcleanup();
-			return(-1);
+			return (-1);
 		}
 
-		switch (btty.flags & B_TTY_MMASK) {
+		switch (btty.flags & B_TTY_MMASK)
+		{
 			default:
 			case B_TTY_RAW:
 				if (ch == 0x1b)
@@ -3801,7 +3868,7 @@ brightonCLIcheck(guimain *global)
 					/* Esc */
 					btty.flags &= ~B_TTY_MMASK;
 					btty.flags |= B_TTY_RAW_ESC;
-					return(1);
+					return (1);
 				}
 				if (ch == 0x0c)
 				{
@@ -3809,19 +3876,19 @@ brightonCLIcheck(guimain *global)
 						break;
 
 					cliParamChange(global, 0.0f);
-					return(0);
+					return (0);
 				}
 				break;
 				if (ch == 0x0d)
 				{
 					if (btty.i >= SYNTHS->win->app->resources[btty.p].ndevices)
-						btty.i = SYNTHS->win->app->resources[btty.p].ndevices-1;
+						btty.i = SYNTHS->win->app->resources[btty.p].ndevices - 1;
 
 					if ((unnamed(btty.i)) && (~btty.flags & B_TTY_AWV))
 						break;
 
 					cliParamChange(global, 0.0f);
-					return(0);
+					return (0);
 				}
 				break;
 			case B_TTY_RAW_ESC:
@@ -3829,22 +3896,22 @@ brightonCLIcheck(guimain *global)
 				{
 					btty.flags &= ~B_TTY_MMASK;
 					btty.flags |= B_TTY_RAW_ESC2;
-					return(1);
+					return (1);
 				}
 				break;
 			case B_TTY_RAW_P:
 				/* If we get 'O' go to P2 else RAW */
 				btty.flags &= ~B_TTY_MMASK;
-				if (ch == '[') {
+				if (ch == '[')
+				{
 					btty.flags |= B_TTY_RAW_P2;
-					return(1);
+					return (1);
 				}
 				btty.flags |= B_TTY_RAW;
 				break;
 			case B_TTY_RAW_P2:
-				if ((ch == 0x41) || (ch == 0x42)
-					|| (ch == 0x43) || (ch == 0x44))
-					return(bttyCookedMode(global, ch));
+				if ((ch == 0x41) || (ch == 0x42) || (ch == 0x43) || (ch == 0x44))
+					return (bttyCookedMode(global, ch));
 				btty.flags &= ~B_TTY_MMASK;
 				btty.flags |= B_TTY_RAW;
 				break;
@@ -3853,19 +3920,20 @@ brightonCLIcheck(guimain *global)
 				{
 					btty.flags &= ~B_TTY_MMASK;
 					btty.flags |= B_TTY_RAW_P;
-					return(1);
+					return (1);
 				}
 			case B_TTY_SEARCH:
-				return(bttyCookedMode(global, ch));
+				return (bttyCookedMode(global, ch));
 			case B_TTY_PLAY:
-				return(bttyPlayMode(global, ch));
+				return (bttyPlayMode(global, ch));
 		}
 
 		if (btty.flags & B_TTY_RAW_ESC2)
 		{
 			btty.flags &= ~B_TTY_MMASK;
 			btty.flags |= B_TTY_RAW;
-			switch (ch) {
+			switch (ch)
+			{
 				case 0x41:
 					ch = 'k';
 					break;
@@ -3886,15 +3954,16 @@ brightonCLIcheck(guimain *global)
 		}
 		if (btty.flags & B_TTY_RAW_ESC2)
 		{
-			switch (ch) {
+			switch (ch)
+			{
 				case 0x5b:
 				case 0x1b:
 					btty.flags &= ~B_TTY_MMASK;
 					btty.flags |= B_TTY_RAW_P;
-					return(i);
+					return (i);
 			}
 		}
-/*
+		/*
 		switch (ch) {
 			case 0x0d:
 				if (++btty.i >= SYNTHS->mem.active)
@@ -3924,36 +3993,31 @@ brightonCLIcheck(guimain *global)
 					i = chmap;
 					print(templates[i].opname);
 					snprintf(cbuf, B_TTY_LINE_LEN, "%s", templates[i].opname);
-					return(bttyInterpret(global, cbuf));
+					return (bttyInterpret(global, cbuf));
 				}
 				break;
 			}
 		}
 
 		if ((chmap == B_TTY_A_NULL) || (i == B_TTY_ACT_COUNT))
-			return(1);
+			return (1);
 
-		switch (chmap) {
+		switch (chmap)
+		{
 			case B_TTY_A_M_TOG:
 			{
 				int cmem;
 
 				if ((SYNTHS->flags & REQ_DEBUG_MASK) > REQ_DEBUG_2)
-					snprintf(pbuf, btty.len,
-						"excepted Control switch memory: %s\r\n",
-						RESOURCES->name);
+					snprintf(pbuf, btty.len, "excepted Control switch memory: %s\r\n", RESOURCES->name);
 				v = write(btty.fd[1], pbuf, strlen(pbuf));
 
 				cmem = SYNTHS->cmem;
 
 				if (SYNTHS->loadMemory != NULL)
-					SYNTHS->loadMemory(SYNTHS,
-						RESOURCES->name, 0,
-						SYNTHS->lmem, SYNTHS->mem.active, 0, btty.fl);
+					SYNTHS->loadMemory(SYNTHS, RESOURCES->name, 0, SYNTHS->lmem, SYNTHS->mem.active, 0, btty.fl);
 				else
-					loadMemory(SYNTHS, RESOURCES->name,
-						0, SYNTHS->lmem, SYNTHS->mem.active,
-						0, btty.fl);
+					loadMemory(SYNTHS, RESOURCES->name, 0, SYNTHS->lmem, SYNTHS->mem.active, 0, btty.fl);
 				SYNTHS->lmem = cmem;
 				break;
 			}
@@ -3961,12 +4025,9 @@ brightonCLIcheck(guimain *global)
 				/* Save */
 				SYNTHS->cmem = SYNTHS->lmem;
 				if (SYNTHS->saveMemory != NULL)
-					SYNTHS->saveMemory(SYNTHS,
-						RESOURCES->name, 0,
-						SYNTHS->location, 0);
+					SYNTHS->saveMemory(SYNTHS, RESOURCES->name, 0, SYNTHS->location, 0);
 				else
-					saveMemory(SYNTHS, RESOURCES->name,
-						0, SYNTHS->location, 0);
+					saveMemory(SYNTHS, RESOURCES->name, 0, SYNTHS->location, 0);
 				snprintf(pbuf, btty.len, "\r\nwrite: %i", SYNTHS->location);
 				v = write(btty.fd[1], pbuf, strlen(pbuf));
 				break;
@@ -3974,14 +4035,9 @@ brightonCLIcheck(guimain *global)
 				/* Open */
 				SYNTHS->lmem = SYNTHS->cmem;
 				if (SYNTHS->loadMemory != NULL)
-					SYNTHS->loadMemory(SYNTHS,
-						RESOURCES->name,
-						0, SYNTHS->location, SYNTHS->mem.active,
-						0, btty.fl);
+					SYNTHS->loadMemory(SYNTHS, RESOURCES->name, 0, SYNTHS->location, SYNTHS->mem.active, 0, btty.fl);
 				else
-					loadMemory(SYNTHS, RESOURCES->name,
-						0, SYNTHS->location, SYNTHS->mem.active,
-						0, btty.fl);
+					loadMemory(SYNTHS, RESOURCES->name, 0, SYNTHS->location, SYNTHS->mem.active, 0, btty.fl);
 				SYNTHS->cmem = SYNTHS->location;
 				snprintf(pbuf, btty.len, "read: %i\r\n", SYNTHS->location);
 				v = write(btty.fd[1], pbuf, strlen(pbuf));
@@ -3990,27 +4046,21 @@ brightonCLIcheck(guimain *global)
 				/* Mem down */
 				if (--SYNTHS->location < 0)
 					SYNTHS->location = 99;
-				if (loadMemory(SYNTHS, RESOURCES->name,
-						0, SYNTHS->location, SYNTHS->mem.active,
-						0, BRISTOL_STAT) < 0)
-					snprintf(pbuf, btty.len, "free mem: %i\r\n",
-						SYNTHS->location);
+				if (loadMemory(SYNTHS, RESOURCES->name, 0, SYNTHS->location, SYNTHS->mem.active, 0, BRISTOL_STAT) < 0)
+					snprintf(pbuf, btty.len, "free mem: %i\r\n", SYNTHS->location);
 				else
 					snprintf(pbuf, btty.len, "mem: %i\r\n", SYNTHS->location);
-					v = write(btty.fd[1], pbuf, strlen(pbuf));
+				v = write(btty.fd[1], pbuf, strlen(pbuf));
 				break;
 			case B_TTY_A_M_UP:
 				/* Mem up */
 				if (++SYNTHS->location > 99)
 					SYNTHS->location = 0;
-				if (loadMemory(SYNTHS, RESOURCES->name,
-						0, SYNTHS->location, SYNTHS->mem.active,
-						0, BRISTOL_STAT) < 0)
-					snprintf(pbuf, btty.len, "free mem: %i\r\n",
-						SYNTHS->location);
+				if (loadMemory(SYNTHS, RESOURCES->name, 0, SYNTHS->location, SYNTHS->mem.active, 0, BRISTOL_STAT) < 0)
+					snprintf(pbuf, btty.len, "free mem: %i\r\n", SYNTHS->location);
 				else
 					snprintf(pbuf, btty.len, "mem: %i\r\n", SYNTHS->location);
-					v = write(btty.fd[1], pbuf, strlen(pbuf));
+				v = write(btty.fd[1], pbuf, strlen(pbuf));
 				break;
 			case B_TTY_A_LEFT:
 				if (--btty.i < 0)
@@ -4027,7 +4077,7 @@ brightonCLIcheck(guimain *global)
 						if (btty.i < 0)
 						{
 							btty.i = 0;
-							return(1);
+							return (1);
 						}
 					}
 				}
@@ -4050,12 +4100,11 @@ brightonCLIcheck(guimain *global)
 					//while (DEVICE(btty.i).flags & BRIGHTON_WITHDRAWN)
 					while (paramname(btty.i)[0] == '\0')
 					{
-						if (++btty.i
-							>= SYNTHS->win->app->resources[btty.p].ndevices)
+						if (++btty.i >= SYNTHS->win->app->resources[btty.p].ndevices)
 						{
 							if ((btty.i = h) < 0)
 								btty.i = 0;
-							return(1);
+							return (1);
 						}
 					}
 				}
@@ -4078,10 +4127,10 @@ brightonCLIcheck(guimain *global)
 				 * Param down
 				 */
 			case B_TTY_A_DEC1:
-				cliParamChange(global, -1.0f/16383);
+				cliParamChange(global, -1.0f / 16383);
 				break;
 			case B_TTY_A_DEC4:
-				cliParamChange(global, -4.0f/16383);
+				cliParamChange(global, -4.0f / 16383);
 				break;
 			case B_TTY_A_DECMIN:
 				cliParamChange(global, -0.001f);
@@ -4101,14 +4150,14 @@ brightonCLIcheck(guimain *global)
 				cliParamChange(global, 0.001f);
 				break;
 			case B_TTY_A_INC1:
-				cliParamChange(global, 1.0f/16383.001f);
+				cliParamChange(global, 1.0f / 16383.001f);
 				break;
 			case B_TTY_A_INC4:
-				cliParamChange(global, 4.0f/16383.001f);
+				cliParamChange(global, 4.0f / 16383.001f);
 				break;
 			case B_TTY_A_INSERT:
 				seqStop(global);
-				btty.flags &= ~(B_TTY_MMASK|B_TTY_SEQ);
+				btty.flags &= ~(B_TTY_MMASK | B_TTY_SEQ);
 				btty.flags |= B_TTY_COOKED;
 				btty.edit_p = 0;
 				memset(cbuf, 0, B_TTY_LINE_LEN);
@@ -4157,41 +4206,33 @@ brightonCLIcheck(guimain *global)
 				print("note off");
 				if (btty.sequence.step < 0)
 					btty.sequence.step = sequences[btty.sequence.id].count;
-				else if (sequences[btty.sequence.id].step[btty.sequence.step]
-					> 0)
-					bristolMidiSendMsg(global->controlfd, SYNTHS->midichannel,
-						BRISTOL_EVENT_KEYOFF, 0,
-						sequences[btty.sequence.id].step[btty.sequence.step]
-						+ btty.sequence.transpose);
+				else if (sequences[btty.sequence.id].step[btty.sequence.step] > 0)
+					bristolMidiSendMsg(global->controlfd, SYNTHS->midichannel, BRISTOL_EVENT_KEYOFF, 0,
+						sequences[btty.sequence.id].step[btty.sequence.step] + btty.sequence.transpose);
 
-				if (++btty.sequence.step
-					>= sequences[btty.sequence.id].count)
+				if (++btty.sequence.step >= sequences[btty.sequence.id].count)
 					btty.sequence.step = 0;
 
 				print("note on");
 				if (sequences[btty.sequence.id].step[btty.sequence.step] > 0)
-					bristolMidiSendMsg(global->controlfd, SYNTHS->midichannel,
-						BRISTOL_EVENT_KEYON, 0,
-						sequences[btty.sequence.id].step[btty.sequence.step]
-						+ btty.sequence.transpose);
+					bristolMidiSendMsg(global->controlfd, SYNTHS->midichannel, BRISTOL_EVENT_KEYON, 0,
+						sequences[btty.sequence.id].step[btty.sequence.step] + btty.sequence.transpose);
 
-				btty.sequence.count =
-					250 * 60 / sequences[btty.sequence.id].rate;
+				btty.sequence.count = 250 * 60 / sequences[btty.sequence.id].rate;
 
-				snprintf(pbuf, btty.len, "rate %i, count %i(%i), step %i\n\r",
-					sequences[0].rate, btty.sequence.count, btty.acycle,
-					btty.sequence.step);
+				snprintf(pbuf, btty.len, "rate %i, count %i(%i), step %i\n\r", sequences[0].rate, btty.sequence.count,
+					btty.acycle, btty.sequence.step);
 				v = write(btty.fd[1], pbuf, strlen(pbuf));
 			}
-		} else {
+		}
+		else
+		{
 			btty.flags &= ~B_TTY_SEQ;
 			seqStop(global);
 		}
 	}
 
-	if ((btty.flags & B_TTY_RAW)
-		&& (s == 0) && (r == 0)
-		&& (lp != PDEV(btty.i)->value))
+	if ((btty.flags & B_TTY_RAW) && (s == 0) && (r == 0) && (lp != PDEV(btty.i)->value))
 	{
 		lp = PDEV(btty.i)->value;
 		cliParamChange(global, 0.0f);
@@ -4204,6 +4245,6 @@ brightonCLIcheck(guimain *global)
 		cliParamChange(global, 0.0f);
 	}
 
-	return(r);
+	return (r);
 }
 

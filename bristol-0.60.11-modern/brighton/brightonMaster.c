@@ -27,10 +27,10 @@
 #include "brightonMini.h"
 #include "brightoninternals.h"
 
-static int masterInit (brightonWindow *win);
-static int masterConfigure (brightonWindow *win);
-static int masterCallback(brightonWindow * , int, int, float);
-static int masterMidiCallback(brightonWindow * , int, int, float);
+static int masterInit(brightonWindow *win);
+static int masterConfigure(brightonWindow *win);
+static int masterCallback(brightonWindow *, int, int, float);
+static int masterMidiCallback(brightonWindow *, int, int, float);
 
 extern guimain global;
 
@@ -38,29 +38,29 @@ extern guimain global;
 
 #define BLUEPRINT "bitmaps/blueprints/master7.xpm"
 
-#define OP_COUNT 6
-#define FIRST_DEV 0
+#define OP_COUNT    6
+#define FIRST_DEV   0
 #define PARAM_COUNT 20
 #define ALGOS_COUNT 29
-#define MEM_COUNT 17
+#define MEM_COUNT   17
 #define ACTIVE_DEVS (PARAM_COUNT * OP_COUNT + ALGOS_COUNT + FIRST_DEV)
 
-#define DISPLAY_DEV (MEM_COUNT - 3)
+#define DISPLAY_DEV   (MEM_COUNT - 3)
 #define DISPLAY_PANEL 7
 
-#define OP_START FIRST_DEV
-#define OP1_START FIRST_DEV
-#define OP2_START (OP1_START + PARAM_COUNT)
-#define OP3_START (OP2_START + PARAM_COUNT)
-#define OP4_START (OP3_START + PARAM_COUNT)
-#define OP5_START (OP4_START + PARAM_COUNT)
-#define OP6_START (OP5_START + PARAM_COUNT)
+#define OP_START   FIRST_DEV
+#define OP1_START  FIRST_DEV
+#define OP2_START  (OP1_START + PARAM_COUNT)
+#define OP3_START  (OP2_START + PARAM_COUNT)
+#define OP4_START  (OP3_START + PARAM_COUNT)
+#define OP5_START  (OP4_START + PARAM_COUNT)
+#define OP6_START  (OP5_START + PARAM_COUNT)
 #define ALGO_START (PARAM_COUNT * OP_COUNT + FIRST_DEV)
-#define MEM_START ACTIVE_DEVS
+#define MEM_START  ACTIVE_DEVS
 
-#define OP_PANEL 0
+#define OP_PANEL    0
 #define ALGOS_PANEL OP_COUNT
-#define MEM_PANEL (ALGOS_PANEL + 1)
+#define MEM_PANEL   (ALGOS_PANEL + 1)
 
 #define KEY_PANEL 1
 
@@ -101,93 +101,45 @@ extern guimain global;
 #define AR2 425
 #define AR3 700
 
-#define AC0 50
-#define AC1 (AC0 + D2)
-#define AC2 (AC1 + D2)
-#define AC3 (AC2 + D2)
-#define AC4 (AC3 + D2)
-#define AC5 (AC4 + D2)
-#define AC6 (AC5 + D2)
-#define AC7 (AC6 + D2)
-#define AC8 (AC7 + D2 + 253)
-#define AC9 (AC8 + D2 + 142)
+#define AC0  50
+#define AC1  (AC0 + D2)
+#define AC2  (AC1 + D2)
+#define AC3  (AC2 + D2)
+#define AC4  (AC3 + D2)
+#define AC5  (AC4 + D2)
+#define AC6  (AC5 + D2)
+#define AC7  (AC6 + D2)
+#define AC8  (AC7 + D2 + 253)
+#define AC9  (AC8 + D2 + 142)
 #define AC10 (AC9 + D2 + 10)
 
 static brightonLocations algopanel[ALGOS_COUNT] = {
-	{"", 2, AC0, AR1, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC1, AR1, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC2, AR1, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC3, AR1, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC4, AR1, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC5, AR1, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC6, AR1, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC7, AR1, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC0, AR2, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC1, AR2, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC2, AR2, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC3, AR2, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC4, AR2, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC5, AR2, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC6, AR2, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC7, AR2, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC0, AR3, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC1, AR3, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC2, AR3, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC3, AR3, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC4, AR3, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC5, AR3, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC6, AR3, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC7, AR3, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, AC9, R1 + 40, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm",
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, AC0, AR1, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC1, AR1, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC2, AR1, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC3, AR1, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC4, AR1, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC5, AR1, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC6, AR1, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC7, AR1, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC0, AR2, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC1, AR2, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC2, AR2, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC3, AR2, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC4, AR2, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC5, AR2, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC6, AR2, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC7, AR2, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC0, AR3, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC1, AR3, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC2, AR3, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC3, AR3, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC4, AR3, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC5, AR3, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC6, AR3, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC7, AR3, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, AC9, R1 + 40, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
 	{"", 4, AC7 + 90, AR1, 190, 800, 0, 1, 0, 0, 0, 0},
 };
 
@@ -195,132 +147,38 @@ static brightonLocations algopanel[ALGOS_COUNT] = {
  * This is a set of globals for the main window rendering. Again taken from
  * include/brighton.h
  */
-brightonApp masterApp = {
-	"master",
-	0, /* no blueprint on wood background. */
-	"bitmaps/textures/metal6.xpm",
-	BRIGHTON_STRETCH,
-	masterInit,
-	masterConfigure, /* 3 callbacks, unused? */
-	masterMidiCallback,
-	destroySynth,
-	{8, 0, 2, 2, 5, 520, 0, 0},
-	1000, 300, 0, 0,
-	8,
+brightonApp masterApp = {"master", 0, /* no blueprint on wood background. */
+	"bitmaps/textures/metal6.xpm", BRIGHTON_STRETCH, masterInit, masterConfigure, /* 3 callbacks, unused? */
+	masterMidiCallback, destroySynth, {8, 0, 2, 2, 5, 520, 0, 0}, 1000, 300, 0, 0, 8,
 	{
-		{
-			"MASTER",
-			"bitmaps/blueprints/masteralgo.xpm",
-			"bitmaps/textures/metal5.xpm",
-			0, /* flags */
-			0,
-			0,
-			masterCallback,
-			25, 40, 310, 530,
-			ALGOS_COUNT,
-			algopanel
-		},
-		{
-			"Keyboard",
-			0,
-			"bitmaps/newkeys/dkbg.xpm", /* flags */
-			0x020|BRIGHTON_STRETCH,
-			0,
-			0,
-			keyCallback,
-			110, 615, 870, 380,
-			KEY_COUNT_6_OCTAVE,
-			keys6octave
-		},
-		{
-			"MASTER",
-			"bitmaps/blueprints/masteralgo.xpm",
-			"bitmaps/textures/metal5.xpm",
-			0, /* flags */
-			0,
-			0,
-			masterCallback,
-			350, 40, 310, 530,
-			ALGOS_COUNT,
-			algopanel
-		},
-		{
-			"Mods",
-			"bitmaps/blueprints/mods.xpm",
+		{"MASTER", "bitmaps/blueprints/masteralgo.xpm", "bitmaps/textures/metal5.xpm", 0, /* flags */
+			0, 0, masterCallback, 25, 40, 310, 530, ALGOS_COUNT, algopanel},
+		{"Keyboard", 0, "bitmaps/newkeys/dkbg.xpm", /* flags */
+			0x020 | BRIGHTON_STRETCH, 0, 0, keyCallback, 110, 615, 870, 380, KEY_COUNT_6_OCTAVE, keys6octave},
+		{"MASTER", "bitmaps/blueprints/masteralgo.xpm", "bitmaps/textures/metal5.xpm", 0, /* flags */
+			0, 0, masterCallback, 350, 40, 310, 530, ALGOS_COUNT, algopanel},
+		{"Mods", "bitmaps/blueprints/mods.xpm",
 			"bitmaps/textures/metal5.xpm", // flags */
-			0,
-			0,
-			0,
-			modCallback,
-			15, 615, 95, 380,
-			2,
-			mods
-		},
+			0, 0, 0, modCallback, 15, 615, 95, 380, 2, mods},
 		/* Wood rim */
-		{
-			"Wood",
-			0,
-			"bitmaps/textures/wood2.xpm",
-			0,
-			0,
-			0,
-			0,
-			0, 0, 15, 1000,
-			0,
-			0
-		},
-		{
-			"Wood",
-			0,
-			"bitmaps/textures/wood2.xpm",
-			0,
-			0,
-			0,
-			0,
-			985, 0, 15, 1000,
-			0,
-			0
-		},
-		{
-			"Wood",
-			0,
-			"bitmaps/textures/wood.xpm",
-			0,
-			0,
-			0,
-			0,
-			1, 5, 13, 980,
-			0,
-			0
-		},
-		{
-			"Wood",
-			0,
-			"bitmaps/textures/wood.xpm",
-			0,
-			0,
-			0,
-			0,
-			986, 5, 13, 980,
-			0,
-			0
-		},
-	}
-};
+		{"Wood", 0, "bitmaps/textures/wood2.xpm", 0, 0, 0, 0, 0, 0, 15, 1000, 0, 0},
+		{"Wood", 0, "bitmaps/textures/wood2.xpm", 0, 0, 0, 0, 985, 0, 15, 1000, 0, 0},
+		{"Wood", 0, "bitmaps/textures/wood.xpm", 0, 0, 0, 0, 1, 5, 13, 980, 0, 0},
+		{"Wood", 0, "bitmaps/textures/wood.xpm", 0, 0, 0, 0, 986, 5, 13, 980, 0, 0},
+	}};
 
 /*static dispatcher dispatch[DEVICE_COUNT]; */
 
 static int
 masterMidiSendMsg(void *synth, int fd, int chan, int c, int o, int v)
 {
-/*printf("%i, %i, %i\n", c, o, v); */
+	/*printf("%i, %i, %i\n", c, o, v); */
 	bristolMidiSendMsg(fd, chan, c, o, v);
-	return(0);
+	return (0);
 }
 
 int
-masterLoadMem(guiSynth *synth, char *algo, char *name, int location, int active,
-int skip, int flags)
+masterLoadMem(guiSynth *synth, char *algo, char *name, int location, int active, int skip, int flags)
 {
 	brightonEvent event;
 	int op;
@@ -333,10 +191,10 @@ int skip, int flags)
 	op = loadMemory(synth, algo, name, location, active, skip, BRISTOL_STAT);
 
 	if (flags == 2)
-		return(op);
+		return (op);
 
 	if (op < 0)
-		return(op);
+		return (op);
 
 	event.type = BRIGHTON_FLOAT;
 	event.value = 0.0;
@@ -369,7 +227,7 @@ int skip, int flags)
 	}
 
 	if (loadMemory(synth, algo, name, location, active, skip, flags) == 0)
-		return(0);
+		return (0);
 
 	/*
 	 * Load failed, return the gain parameters to their previous values.
@@ -390,7 +248,7 @@ int skip, int flags)
 		event.value = fmop[op][1];
 		brightonParamChange(synth->win, op, 3, &event);
 	}
-	return(-1);
+	return (-1);
 }
 
 static int
@@ -400,73 +258,62 @@ masterMidiCallback(brightonWindow *win, int command, int value, float v)
 
 	printf("midi callback: %x, %i\n", command, value);
 
-	switch(command)
+	switch (command)
 	{
 		case MIDI_PROGRAM:
 			printf("midi program: %x, %i\n", command, value);
 			synth->location = value;
-			masterLoadMem(synth, "master", 0, synth->location,
-				synth->mem.active, FIRST_DEV, 0);
+			masterLoadMem(synth, "master", 0, synth->location, synth->mem.active, FIRST_DEV, 0);
 			break;
 		case MIDI_BANK_SELECT:
 			printf("midi banksel: %x, %i\n", command, value);
 			synth->bank = value;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 static void
 masterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
-	switch (c) {
+	switch (c)
+	{
 		default:
 		case 0:
 			synth->location = synth->location * 10 + o;
 
 			if (synth->location >= 1000)
 				synth->location = o;
-			if (masterLoadMem(synth, "master", 0, synth->location,
-				synth->mem.active, FIRST_DEV, BRISTOL_STAT) < 0)
-				displayPanelText(synth, "FRE", synth->location,
-					DISPLAY_PANEL, DISPLAY_DEV);
+			if (masterLoadMem(synth, "master", 0, synth->location, synth->mem.active, FIRST_DEV, BRISTOL_STAT) < 0)
+				displayPanelText(synth, "FRE", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
 			else
-				displayPanelText(synth, "PRG", synth->location,
-					DISPLAY_PANEL, DISPLAY_DEV);
+				displayPanelText(synth, "PRG", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
 			break;
 		case 1:
-			if (masterLoadMem(synth, "master", 0, synth->location,
-				synth->mem.active, FIRST_DEV, 0) < 0)
-				displayPanelText(synth, "FRE", synth->location,
-					DISPLAY_PANEL, DISPLAY_DEV);
+			if (masterLoadMem(synth, "master", 0, synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
+				displayPanelText(synth, "FRE", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
 			else
-				displayPanelText(synth, "PRG", synth->location,
-					DISPLAY_PANEL, DISPLAY_DEV);
+				displayPanelText(synth, "PRG", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
 			break;
 		case 2:
 			saveMemory(synth, "master", 0, synth->location, FIRST_DEV);
-			displayPanelText(synth, "PRG", synth->location,
-				DISPLAY_PANEL, DISPLAY_DEV);
+			displayPanelText(synth, "PRG", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
 			break;
 		case 3:
-			while (masterLoadMem(synth, "master", 0, --synth->location,
-				synth->mem.active, FIRST_DEV, 0) < 0)
+			while (masterLoadMem(synth, "master", 0, --synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
 			{
 				if (synth->location < 0)
 					synth->location = 999;
 			}
-			displayPanelText(synth, "PRG", synth->location,
-				DISPLAY_PANEL, DISPLAY_DEV);
+			displayPanelText(synth, "PRG", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
 			break;
 		case 4:
-			while (masterLoadMem(synth, "master", 0, ++synth->location,
-				synth->mem.active, FIRST_DEV, 0) < 0)
+			while (masterLoadMem(synth, "master", 0, ++synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
 			{
 				if (synth->location > 999)
 					synth->location = -1;
 			}
-			displayPanelText(synth, "PRG", synth->location,
-				DISPLAY_PANEL, DISPLAY_DEV);
+			displayPanelText(synth, "PRG", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
 			break;
 	}
 }
@@ -477,34 +324,35 @@ masterMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
-		return(0);
+		return (0);
 
-	if (c == 1) {
+	if (c == 1)
+	{
 		if ((newchan = synth->midichannel - 1) < 0)
 		{
 			synth->midichannel = 0;
-			return(0);
+			return (0);
 		}
-	} else {
+	}
+	else
+	{
 		if ((newchan = synth->midichannel + 1) >= 16)
 		{
 			synth->midichannel = 15;
-			return(0);
+			return (0);
 		}
 	}
 
 	if (global.libtest == 0)
 	{
-		bristolMidiSendMsg(global.controlfd, synth->sid,
-			127, 0, BRISTOL_MIDICHANNEL|newchan);
+		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
 	}
 
 	synth->midichannel = newchan;
 
-	displayPanelText(synth, "MIDI", synth->midichannel + 1,
-		DISPLAY_PANEL, DISPLAY_DEV);
+	displayPanelText(synth, "MIDI", synth->midichannel + 1, DISPLAY_PANEL, DISPLAY_DEV);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -515,20 +363,21 @@ masterMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
  * Param refers to the device index in the locations table given below.
  */
 static int
-masterCallback(brightonWindow * win, int panel, int index, float value)
+masterCallback(brightonWindow *win, int panel, int index, float value)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 	int sendvalue;
 
 	if (synth == 0)
-		return(0);
+		return (0);
 
 	if (masterApp.resources[panel].devlocn[index].to == 1)
 		sendvalue = value * C_RANGE_MIN_1;
 	else
 		sendvalue = value;
 
-	switch (panel) {
+	switch (panel)
+	{
 		case OP_PANEL:
 		case OP_PANEL + 1:
 		case OP_PANEL + 2:
@@ -549,27 +398,20 @@ masterCallback(brightonWindow * win, int panel, int index, float value)
 	}
 
 	if ((synth->flags & OPERATIONAL) == 0)
-		return(0);
+		return (0);
 
-/*	printf("masterCallback(%i, %f): %x\n", index, value, synth); */
+	/*	printf("masterCallback(%i, %f): %x\n", index, value, synth); */
 
 	synth->mem.param[index] = value;
 
-	synth->dispatch[index].routine(synth,
-		global.controlfd, synth->sid,
-		synth->dispatch[index].controller,
-		synth->dispatch[index].operator,
-		sendvalue);
+	synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
+		synth->dispatch[index].operator, sendvalue);
 #ifdef DEBUG
-	else
-		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+	else printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
+		synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
 #endif
 
-	return(0);
+	return (0);
 }
 
 static void
@@ -577,8 +419,8 @@ masterAlgo(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	brightonEvent event;
 
-/*	printf("masterAlgo(%x, %i, %i, %i, %i, %i): %i\n", */
-/*		synth, fd, chan, c, o, v, synth->mem.param[v - 1]); */
+	/*	printf("masterAlgo(%x, %i, %i, %i, %i, %i): %i\n", */
+	/*		synth, fd, chan, c, o, v, synth->mem.param[v - 1]); */
 
 	/*
 	 * These will be radio buttons
@@ -601,9 +443,8 @@ masterAlgo(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		else
 			event.value = 1;
 
-/*printf("other one is %i\n", synth->dispatch[ALGO_START].other1); */
-		brightonParamChange(synth->win, ALGOS_PANEL,
-			synth->dispatch[ALGO_START].other1, &event);
+		/*printf("other one is %i\n", synth->dispatch[ALGO_START].other1); */
+		brightonParamChange(synth->win, ALGOS_PANEL, synth->dispatch[ALGO_START].other1, &event);
 	}
 
 	if (v != 0)
@@ -615,13 +456,11 @@ masterAlgo(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		sprintf(bitmap, "bitmaps/images/algo%i.xpm", o);
 		event.m = bitmap;
 
-/*printf("%i %i: RECONFIGURING BITMAP\n", v, synth->mem.param[ALGO_START + o]); */
-		brightonParamChange(synth->win,
-			ALGOS_PANEL, ALGOS_COUNT - 1, &event);
+		/*printf("%i %i: RECONFIGURING BITMAP\n", v, synth->mem.param[ALGO_START + o]); */
+		brightonParamChange(synth->win, ALGOS_PANEL, ALGOS_COUNT - 1, &event);
 	}
 
-	bristolMidiSendMsg(global.controlfd, synth->sid,
-		126, 101, o);
+	bristolMidiSendMsg(global.controlfd, synth->sid, 126, 101, o);
 
 	synth->dispatch[ALGO_START].other1 = o;
 }
@@ -655,7 +494,7 @@ masterInit(brightonWindow *win)
 	guiSynth *synth = findSynth(global.synths, win);
 	dispatcher *dispatch;
 	int i;
-/*
+	/*
 	brightonEvent event;
 	char bitmap[128];
 
@@ -671,7 +510,7 @@ masterInit(brightonWindow *win)
 		if (synth == 0)
 		{
 			printf("cannot init\n");
-			return(0);
+			return (0);
 		}
 	}
 
@@ -682,8 +521,7 @@ masterInit(brightonWindow *win)
 	synth->mem.param = (float *) brightonmalloc(DEVICE_COUNT * sizeof(float));
 	synth->mem.count = DEVICE_COUNT;
 	synth->mem.active = ACTIVE_DEVS;
-	synth->dispatch = (dispatcher *)
-		brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
+	synth->dispatch = (dispatcher *) brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
 	dispatch = synth->dispatch;
 
 	/*
@@ -694,7 +532,7 @@ masterInit(brightonWindow *win)
 	 */
 	if (!global.libtest)
 		if ((synth->sid = initConnection(&global, synth)) < 0)
-			return(-1);
+			return (-1);
 
 	for (i = 0; i < DEVICE_COUNT; i++)
 		synth->dispatch[i].routine = masterMidiSendMsg;
@@ -724,19 +562,15 @@ masterInit(brightonWindow *win)
 	dispatch[ALGO_START + 21].operator = 21;
 	dispatch[ALGO_START + 22].operator = 22;
 	dispatch[ALGO_START + 23].operator = 23;
-	dispatch[ALGO_START].routine = dispatch[ALGO_START + 1].routine =
-		dispatch[ALGO_START + 2].routine = dispatch[ALGO_START + 3].routine =
-		dispatch[ALGO_START + 4].routine = dispatch[ALGO_START + 5].routine =
-		dispatch[ALGO_START + 6].routine = dispatch[ALGO_START + 7].routine =
-		dispatch[ALGO_START + 8].routine = dispatch[ALGO_START + 9].routine =
-		dispatch[ALGO_START + 10].routine = dispatch[ALGO_START + 11].routine =
-		dispatch[ALGO_START + 12].routine = dispatch[ALGO_START + 13].routine =
-		dispatch[ALGO_START + 14].routine = dispatch[ALGO_START + 15].routine =
-		dispatch[ALGO_START + 16].routine = dispatch[ALGO_START + 17].routine =
-		dispatch[ALGO_START + 18].routine = dispatch[ALGO_START + 19].routine =
-		dispatch[ALGO_START + 20].routine = dispatch[ALGO_START + 21].routine =
-		dispatch[ALGO_START + 22].routine = dispatch[ALGO_START + 23].routine =
-		(synthRoutine) masterAlgo;
+	dispatch[ALGO_START].routine = dispatch[ALGO_START + 1].routine = dispatch[ALGO_START + 2].routine
+		= dispatch[ALGO_START + 3].routine = dispatch[ALGO_START + 4].routine = dispatch[ALGO_START + 5].routine
+		= dispatch[ALGO_START + 6].routine = dispatch[ALGO_START + 7].routine = dispatch[ALGO_START + 8].routine
+		= dispatch[ALGO_START + 9].routine = dispatch[ALGO_START + 10].routine = dispatch[ALGO_START + 11].routine
+		= dispatch[ALGO_START + 12].routine = dispatch[ALGO_START + 13].routine = dispatch[ALGO_START + 14].routine
+		= dispatch[ALGO_START + 15].routine = dispatch[ALGO_START + 16].routine = dispatch[ALGO_START + 17].routine
+		= dispatch[ALGO_START + 18].routine = dispatch[ALGO_START + 19].routine = dispatch[ALGO_START + 20].routine
+		= dispatch[ALGO_START + 21].routine = dispatch[ALGO_START + 22].routine = dispatch[ALGO_START + 23].routine
+		= (synthRoutine) masterAlgo;
 
 	dispatch[ALGO_START + 24].controller = 126;
 	dispatch[ALGO_START + 24].operator = 99;
@@ -975,14 +809,11 @@ masterInit(brightonWindow *win)
 	dispatch[MEM_START + 7].operator = 7;
 	dispatch[MEM_START + 8].operator = 8;
 	dispatch[MEM_START + 9].operator = 9;
-	dispatch[MEM_START].routine = dispatch[MEM_START + 1].routine =
-		dispatch[MEM_START + 2].routine = dispatch[MEM_START + 3].routine =
-		dispatch[MEM_START + 4].routine = dispatch[MEM_START + 5].routine =
-		dispatch[MEM_START + 6].routine = dispatch[MEM_START + 7].routine =
-		dispatch[MEM_START + 8].routine = dispatch[MEM_START + 9].routine =
-		dispatch[MEM_START + 10].routine = dispatch[MEM_START + 11].routine =
-		dispatch[MEM_START + 15].routine = dispatch[MEM_START + 16].routine =
-		(synthRoutine) masterMemory;
+	dispatch[MEM_START].routine = dispatch[MEM_START + 1].routine = dispatch[MEM_START + 2].routine
+		= dispatch[MEM_START + 3].routine = dispatch[MEM_START + 4].routine = dispatch[MEM_START + 5].routine
+		= dispatch[MEM_START + 6].routine = dispatch[MEM_START + 7].routine = dispatch[MEM_START + 8].routine
+		= dispatch[MEM_START + 9].routine = dispatch[MEM_START + 10].routine = dispatch[MEM_START + 11].routine
+		= dispatch[MEM_START + 15].routine = dispatch[MEM_START + 16].routine = (synthRoutine) masterMemory;
 	dispatch[MEM_START + 10].controller = 1;
 	dispatch[MEM_START + 11].controller = 2;
 	dispatch[MEM_START + 15].controller = 3;
@@ -991,10 +822,9 @@ masterInit(brightonWindow *win)
 	/* Midi */
 	dispatch[MEM_START + 12].controller = 2;
 	dispatch[MEM_START + 13].controller = 1;
-	dispatch[MEM_START + 12].routine = dispatch[MEM_START + 13].routine =
-		(synthRoutine) masterMidi;
+	dispatch[MEM_START + 12].routine = dispatch[MEM_START + 13].routine = (synthRoutine) masterMidi;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -1009,13 +839,13 @@ masterConfigure(brightonWindow *win)
 	if (synth == 0)
 	{
 		printf("problems going operational\n");
-		return(-1);
+		return (-1);
 	}
 
 	if (synth->flags & OPERATIONAL)
-		return(0);
+		return (0);
 
-printf("going operational %p %p\n", synth, synth->win);
+	printf("going operational %p %p\n", synth, synth->win);
 
 	synth->flags |= OPERATIONAL;
 	synth->keypanel = KEY_PANEL;
@@ -1024,11 +854,9 @@ printf("going operational %p %p\n", synth, synth->win);
 	synth->dispatch[ALGO_START].other2 = 0;
 	synth->dispatch[ALGO_START].other1 = -1;
 
-	masterLoadMem(synth, "master", 0, synth->location, synth->mem.active,
-		FIRST_DEV, 0);
+	masterLoadMem(synth, "master", 0, synth->location, synth->mem.active, FIRST_DEV, 0);
 
-	brightonPut(win,
-		"bitmaps/blueprints/mastershade.xpm", 0, 0, win->width, win->height);
+	brightonPut(win, "bitmaps/blueprints/mastershade.xpm", 0, 0, win->width, win->height);
 
 	/*
 	 * Hm. This is a hack for a few bits of bad rendering of a keyboard. Only
@@ -1040,6 +868,6 @@ printf("going operational %p %p\n", synth, synth->win);
 	brightonParamChange(synth->win, KEY_PANEL, -1, &event);
 	configureGlobals(synth);
 
-	return(0);
+	return (0);
 }
 

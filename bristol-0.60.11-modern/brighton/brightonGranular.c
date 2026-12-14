@@ -34,8 +34,8 @@
 #include "brightonMini.h"
 #include "brightoninternals.h"
 
-static int granularInit (brightonWindow *win);
-static int granularConfigure (brightonWindow *win);
+static int granularInit(brightonWindow *win);
+static int granularConfigure(brightonWindow *win);
 static int granularCallback(brightonWindow *, int, int, float);
 static int midiCallback(brightonWindow *, int, int, float);
 
@@ -54,7 +54,7 @@ static int dc1, dc2;
 #define MOD_START 0
 #define MEM_START (MOD_COUNT - MEM_COUNT)
 
-#define ACTIVE_DEVS (MOD_COUNT - MEM_COUNT)
+#define ACTIVE_DEVS  (MOD_COUNT - MEM_COUNT)
 #define DEVICE_COUNT MOD_COUNT
 
 /*
@@ -82,24 +82,24 @@ static int dc1, dc2;
 #define SBYD 50
 
 #define SELECTBUS(x, y) \
-	{"", 2, x + 0 * SBXD, y + 0 * SBYD, SBXS, SBYS, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}, \
-	{"", 2, x + 0 * SBXD, y + 1 * SBYD, SBXS, SBYS, 0, 4, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}, \
-	{"", 2, x + 0 * SBXD, y + 2 * SBYD, SBXS, SBYS, 0, 7, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}, \
-	{"", 2, x + 1 * SBXD, y + 0 * SBYD, SBXS, SBYS, 0, 2, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}, \
-	{"", 2, x + 1 * SBXD, y + 1 * SBYD, SBXS, SBYS, 0, 5, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}, \
-	{"", 2, x + 1 * SBXD, y + 2 * SBYD, SBXS, SBYS, 0, 8, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}, \
-	{"", 2, x + 2 * SBXD, y + 0 * SBYD, SBXS, SBYS, 0, 3, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}, \
-	{"", 2, x + 2 * SBXD, y + 1 * SBYD, SBXS, SBYS, 0, 6, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}, \
-	{"", 2, x + 2 * SBXD, y + 2 * SBYD, SBXS, SBYS, 0, 9, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}
+	{"", 2, x + 0 * SBXD, y + 0 * SBYD, SBXS, SBYS, 0, 1.01, 0, "bitmaps/buttons/pressoff.xpm", \
+		"bitmaps/buttons/presson.xpm", 0}, \
+		{"", 2, x + 0 * SBXD, y + 1 * SBYD, SBXS, SBYS, 0, 4, 0, "bitmaps/buttons/pressoff.xpm", \
+			"bitmaps/buttons/presson.xpm", 0}, \
+		{"", 2, x + 0 * SBXD, y + 2 * SBYD, SBXS, SBYS, 0, 7, 0, "bitmaps/buttons/pressoff.xpm", \
+			"bitmaps/buttons/presson.xpm", 0}, \
+		{"", 2, x + 1 * SBXD, y + 0 * SBYD, SBXS, SBYS, 0, 2, 0, "bitmaps/buttons/pressoff.xpm", \
+			"bitmaps/buttons/presson.xpm", 0}, \
+		{"", 2, x + 1 * SBXD, y + 1 * SBYD, SBXS, SBYS, 0, 5, 0, "bitmaps/buttons/pressoff.xpm", \
+			"bitmaps/buttons/presson.xpm", 0}, \
+		{"", 2, x + 1 * SBXD, y + 2 * SBYD, SBXS, SBYS, 0, 8, 0, "bitmaps/buttons/pressoff.xpm", \
+			"bitmaps/buttons/presson.xpm", 0}, \
+		{"", 2, x + 2 * SBXD, y + 0 * SBYD, SBXS, SBYS, 0, 3, 0, "bitmaps/buttons/pressoff.xpm", \
+			"bitmaps/buttons/presson.xpm", 0}, \
+		{"", 2, x + 2 * SBXD, y + 1 * SBYD, SBXS, SBYS, 0, 6, 0, "bitmaps/buttons/pressoff.xpm", \
+			"bitmaps/buttons/presson.xpm", 0}, \
+		{"", 2, x + 2 * SBXD, y + 2 * SBYD, SBXS, SBYS, 0, 9, 0, "bitmaps/buttons/pressoff.xpm", \
+			"bitmaps/buttons/presson.xpm", 0}
 
 #define MRXS 15
 #define MRYS 50
@@ -107,25 +107,26 @@ static int dc1, dc2;
 #define MRYD 54
 
 #define MODROUTING(x, y) \
-	{"", 2, x + 0 * MRXD, y + 0 * MRYD, MRXS, MRYS, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}, \
-	{"", 2, x + 0 * MRXD, y + 1 * MRYD, MRXS, MRYS, 0, 4, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}, \
-	{"", 2, x + 1 * MRXD, y + 0 * MRYD, MRXS, MRYS, 0, 7, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}, \
-	{"", 2, x + 1 * MRXD, y + 1 * MRYD, MRXS, MRYS, 0, 2, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}, \
-	{"", 2, x + 2 * MRXD, y + 0 * MRYD, MRXS, MRYS, 0, 5, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}, \
-	{"", 2, x + 2 * MRXD, y + 1 * MRYD, MRXS, MRYS, 0, 8, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}, \
-	{"", 2, x + 3 * MRXD, y + 0 * MRYD, MRXS, MRYS, 0, 3, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}, \
-	{"", 2, x + 3 * MRXD, y + 1 * MRYD, MRXS, MRYS, 0, 6, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}, \
-	{"", 2, 0 + 2 * MRXD, 0 + 2 * MRYD, MRXS, MRYS, 0, 9, 0, \
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", \
-		BRIGHTON_WITHDRAWN}
+	{"", 2, x + 0 * MRXD, y + 0 * MRYD, MRXS, MRYS, 0, 1.01, 0, "bitmaps/buttons/pressoff.xpm", \
+		"bitmaps/buttons/presson.xpm", 0}, \
+		{"", 2, x + 0 * MRXD, y + 1 * MRYD, MRXS, MRYS, 0, 4, 0, "bitmaps/buttons/pressoff.xpm", \
+			"bitmaps/buttons/presson.xpm", 0}, \
+		{"", 2, x + 1 * MRXD, y + 0 * MRYD, MRXS, MRYS, 0, 7, 0, "bitmaps/buttons/pressoff.xpm", \
+			"bitmaps/buttons/presson.xpm", 0}, \
+		{"", 2, x + 1 * MRXD, y + 1 * MRYD, MRXS, MRYS, 0, 2, 0, "bitmaps/buttons/pressoff.xpm", \
+			"bitmaps/buttons/presson.xpm", 0}, \
+		{"", 2, x + 2 * MRXD, y + 0 * MRYD, MRXS, MRYS, 0, 5, 0, "bitmaps/buttons/pressoff.xpm", \
+			"bitmaps/buttons/presson.xpm", 0}, \
+		{"", 2, x + 2 * MRXD, y + 1 * MRYD, MRXS, MRYS, 0, 8, 0, "bitmaps/buttons/pressoff.xpm", \
+			"bitmaps/buttons/presson.xpm", 0}, \
+		{"", 2, x + 3 * MRXD, y + 0 * MRYD, MRXS, MRYS, 0, 3, 0, "bitmaps/buttons/pressoff.xpm", \
+			"bitmaps/buttons/presson.xpm", 0}, \
+		{"", 2, x + 3 * MRXD, y + 1 * MRYD, MRXS, MRYS, 0, 6, 0, "bitmaps/buttons/pressoff.xpm", \
+			"bitmaps/buttons/presson.xpm", 0}, \
+	{ \
+		"", 2, 0 + 2 * MRXD, 0 + 2 * MRYD, MRXS, MRYS, 0, 9, 0, "bitmaps/buttons/pressoff.xpm", \
+			"bitmaps/buttons/presson.xpm", BRIGHTON_WITHDRAWN \
+	}
 
 #define S1 200
 
@@ -136,16 +137,16 @@ static int dc1, dc2;
 
 #define oC1 39
 
-#define oC2 180
-#define oC3 (oC2 + D1)
-#define oC4 (oC3 + D1)
-#define oC5 (oC4 + D1)
-#define oC6 (oC5 + D1)
+#define oC2  180
+#define oC3  (oC2 + D1)
+#define oC4  (oC3 + D1)
+#define oC5  (oC4 + D1)
+#define oC6  (oC5 + D1)
 #define oC62 (oC6 + D1 - 5)
 
-#define oC7 600
-#define oC8 (oC7 + D1)
-#define oC9 (oC8 + D1)
+#define oC7  600
+#define oC8  (oC7 + D1)
+#define oC9  (oC8 + D1)
 #define oC10 (oC9 + D1)
 
 #define oC15 900
@@ -160,18 +161,18 @@ static int dc1, dc2;
 
 static brightonLocations options[MOD_COUNT] = {
 	/* Env ADSRG 0 */
-	{"", 0, oC2,  oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, oC3,  oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, oC4,  oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, oC5,  oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, oC6,  oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC2, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC3, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC4, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC5, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC6, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
 
 	/* Second env 5 */
-	{"", 0, oC2,  oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, oC3,  oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, oC4,  oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, oC5,  oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, oC6,  oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC2, oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC3, oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC4, oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC5, oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC6, oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
 
 	/* Third Env 10 */
 	{"", 0, oC2, oR3, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
@@ -181,19 +182,19 @@ static brightonLocations options[MOD_COUNT] = {
 	{"", 0, oC6, oR3, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
 
 	/* Osc Depth 15 */
-	{"", 0, oC7,  oR1, oW1, oL1, 0, 1, 0,  "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, oC8,  oR1, oW1, oL1, 0, 1, 0,  "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_NOTCH},
-	{"", 0, oC9,  oR1, oW1, oL1, 0, 1, 0,  "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, oC10,  oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC7, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC8, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_NOTCH},
+	{"", 0, oC9, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC10, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
 	/* Osc Scatter */
-	{"", 0, oC7,  oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, oC8,  oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, oC9,  oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC7, oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC8, oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC9, oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
 	{"", 0, oC10, oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
 	/* Osc params, Fine tune, glide 23/24/25 */
-	{"", 0, oC7,  oR3, oW1, oL1, 0, 9, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, oC8,  oR3, oW1, oL1, 0, 8, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, oC9,  oR3, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC7, oR3, oW1, oL1, 0, 9, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC8, oR3, oW1, oL1, 0, 8, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC9, oR3, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
 
 	MODROUTING(oC62, oR1 + 12), /* 26 - Env */
 	MODROUTING(oC62, oR2 + 12), /* 35 - Env */
@@ -201,122 +202,72 @@ static brightonLocations options[MOD_COUNT] = {
 	SELECTBUS(oC10 - 2, oR3), /* 53 */
 
 	/* LFO - 62 */
-	{"", 0, oC1,  oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, oC1, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
 	MODROUTING(85, oR1 + 12),
 	/* Noise 72 */
 	{"", 0, oC1, oR2, oW1, oL1, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
 	MODROUTING(85, oR2 + 12),
 
 	/* Dummies for later implementation */
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
-	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm",
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
+	{"", 0, 0, 0, 25, 25, 0, 1, 0, "bitmaps/knobs/grotary.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_WITHDRAWN},
 
 	/* Memories */
 	SELECTBUS(900, oR1),
 	SELECTBUS(900, oR2),
 
 	/* Midi up/down, save */
-	{"", 2, 900, oR3, MRXS, MRYS, 0, 1, 0,
-		"bitmaps/buttons/pressoffg.xpm", 
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 900 + MRXD, oR3, MRXS, MRYS, 0, 1, 0,
-		"bitmaps/buttons/pressoffg.xpm", 
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 900 + 2 * MRXD, oR3, MRXS, MRYS, 0, 1, 0,
-		"bitmaps/buttons/pressoffo.xpm", 
-		"bitmaps/buttons/pressono.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, 900, oR3, MRXS, MRYS, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 900 + MRXD, oR3, MRXS, MRYS, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 900 + 2 * MRXD, oR3, MRXS, MRYS, 0, 1, 0, "bitmaps/buttons/pressoffo.xpm", "bitmaps/buttons/pressono.xpm",
+		BRIGHTON_CHECKBUTTON},
 };
 
 #define mR1 200
@@ -346,12 +297,12 @@ static brightonLocations options[MOD_COUNT] = {
  * a general memory routine. has Midi u/d, mem u/d, load/save and a display.
  */
 static int
-memCallback(brightonWindow* win, int panel, int index, float value)
+memCallback(brightonWindow *win, int panel, int index, float value)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 
 	if (synth->flags & SUPPRESS)
-		return(0);
+		return (0);
 
 	/*
 	 * The first ten buttons are exclusive highlighting, we use the first mem
@@ -360,24 +311,23 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 	if (synth->dispatch[MEM_START].other2)
 	{
 		synth->dispatch[MEM_START].other2 = 0;
-		return(0);
+		return (0);
 	}
 	if (synth->dispatch[MEM_START + 1].other2)
 	{
 		synth->dispatch[MEM_START + 1].other2 = 0;
-		return(0);
+		return (0);
 	}
 
-printf("memCallback(%i, %i, %f) %i, %s\n", panel, index, value,
-synth->mem.active, synth->resources->name);
+	printf("memCallback(%i, %i, %f) %i, %s\n", panel, index, value, synth->mem.active, synth->resources->name);
 
 	if (index == (DEVICE_COUNT - 1))
 	{
-		if (brightonDoubleClick(dc1)) {
-			saveMemory(synth, "granular", 0, synth->bank * 10
-				+ synth->location, 0);
+		if (brightonDoubleClick(dc1))
+		{
+			saveMemory(synth, "granular", 0, synth->bank * 10 + synth->location, 0);
 		}
-		return(0);
+		return (0);
 	}
 
 	/* First bank selections */
@@ -401,20 +351,21 @@ synth->mem.active, synth->resources->name);
 			else
 				event.value = 1;
 
-			brightonParamChange(synth->win, panel,
-				synth->dispatch[MEM_START].other1, &event);
+			brightonParamChange(synth->win, panel, synth->dispatch[MEM_START].other1, &event);
 		}
 
 		synth->bank = index - MEM_START;
 
-		if (brightonDoubleClick(dc2)) {
-printf("bank %i, mem %i\n", synth->bank, synth->location);
-			loadMemory(synth, "granular", 0, synth->bank * 10 + synth->location,
-				synth->mem.active, 0, BRISTOL_FORCE);
+		if (brightonDoubleClick(dc2))
+		{
+			printf("bank %i, mem %i\n", synth->bank, synth->location);
+			loadMemory(synth, "granular", 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_FORCE);
 		}
 
 		synth->dispatch[MEM_START].other1 = index;
-	} else if (index < (MEM_START + 18)) {
+	}
+	else if (index < (MEM_START + 18))
+	{
 		brightonEvent event;
 
 		event.command = BRIGHTON_PARAMCHANGE;
@@ -433,26 +384,28 @@ printf("bank %i, mem %i\n", synth->bank, synth->location);
 			else
 				event.value = 1;
 
-			brightonParamChange(synth->win, panel,
-				synth->dispatch[MEM_START + 1].other1, &event);
+			brightonParamChange(synth->win, panel, synth->dispatch[MEM_START + 1].other1, &event);
 		}
 
 		synth->location = index - MEM_START - 9;
 
-		if (brightonDoubleClick(dc2)) {
-printf("bank %i, mem %i\n", synth->bank, synth->location);
-			loadMemory(synth, "granular", 0, synth->bank * 10 + synth->location,
-				synth->mem.active, 0, BRISTOL_FORCE);
+		if (brightonDoubleClick(dc2))
+		{
+			printf("bank %i, mem %i\n", synth->bank, synth->location);
+			loadMemory(synth, "granular", 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_FORCE);
 		}
 
 		synth->dispatch[MEM_START + 1].other1 = index;
-	} else {
+	}
+	else
+	{
 		int newchan;
 
 		/*
 		 * This is a control button.
 		 */
-		switch(index) {
+		switch (index)
+		{
 			case MOD_COUNT - 3:
 				/*
 				 * Midi Down
@@ -460,18 +413,17 @@ printf("bank %i, mem %i\n", synth->bank, synth->location);
 				if ((newchan = synth->midichannel - 1) < 0)
 				{
 					synth->midichannel = 0;
-					return(0);
+					return (0);
 				}
 
 				if (global.libtest)
 				{
 					printf("midi chan %i\n", newchan);
 					synth->midichannel = newchan;
-					return(0);
+					return (0);
 				}
 
-				bristolMidiSendMsg(global.controlfd, synth->sid,
-					127, 0, BRISTOL_MIDICHANNEL|newchan);
+				bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
 
 				synth->midichannel = newchan;
 				break;
@@ -482,83 +434,43 @@ printf("bank %i, mem %i\n", synth->bank, synth->location);
 				if ((newchan = synth->midichannel + 1) > 15)
 				{
 					synth->midichannel = 15;
-					return(0);
+					return (0);
 				}
 
 				if (global.libtest)
 				{
 					printf("midi chan %i\n", newchan);
 					synth->midichannel = newchan;
-					return(0);
+					return (0);
 				}
 
-				bristolMidiSendMsg(global.controlfd, synth->sid,
-					127, 0, BRISTOL_MIDICHANNEL|newchan);
+				bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
 
 				synth->midichannel = newchan;
 				break;
 		}
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
  * This is a set of globals for the main window rendering. Again taken from
  * include/brighton.h
  */
-brightonApp granularApp = {
-	"granular",
-	0, /* no blueprint on wood background. */
-	"bitmaps/textures/granular.xpm",
-	BRIGHTON_STRETCH,
-	granularInit,
-	granularConfigure, /* 3 callbacks */
-	midiCallback,
-	destroySynth,
-	{16, 0, 2, 2, 5, 520, 0, 0},
-	740, 400, 0, 0,
-	4, /* panel count */
+brightonApp granularApp = {"granular", 0, /* no blueprint on wood background. */
+	"bitmaps/textures/granular.xpm", BRIGHTON_STRETCH, granularInit, granularConfigure, /* 3 callbacks */
+	midiCallback, destroySynth, {16, 0, 2, 2, 5, 520, 0, 0}, 740, 400, 0, 0, 4, /* panel count */
 	{
-		{
-			"Mods",
-			0,
-			0, /* flags */
-			0,
-			0,
-			0,
-			granularCallback,
+		{"Mods", 0, 0, /* flags */
+			0, 0, 0, granularCallback,
 			//30, 50, 940, 365,
-			5, 5, 990, 560,
-			MOD_COUNT,
-			options
-		},
-		{
-			"Keyboard",
-			0,
-			"bitmaps/newkeys/kbg.xpm", /* flags */
-			BRIGHTON_STRETCH,
-			0,
-			0,
-			keyCallback,
-			100, 710, 900, 250,
-			KEY_COUNT,
-			keysprofile
-		},
-		{
-			"Mods",
-			"bitmaps/blueprints/mods.xpm",
-			0, /* flags */
-			BRIGHTON_STRETCH,
-			0,
-			0,
-			modCallback,
-			0, 710, 100, 250,
-			2,
-			mods
-		},
-	}
-};
+			5, 5, 990, 560, MOD_COUNT, options},
+		{"Keyboard", 0, "bitmaps/newkeys/kbg.xpm", /* flags */
+			BRIGHTON_STRETCH, 0, 0, keyCallback, 100, 710, 900, 250, KEY_COUNT, keysprofile},
+		{"Mods", "bitmaps/blueprints/mods.xpm", 0, /* flags */
+			BRIGHTON_STRETCH, 0, 0, modCallback, 0, 710, 100, 250, 2, mods},
+	}};
 
 static int
 midiCallback(brightonWindow *win, int controller, int value, float n)
@@ -567,20 +479,19 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 
 	printf("midi callback: %x, %i\n", controller, value);
 
-	switch(controller)
+	switch (controller)
 	{
 		case MIDI_PROGRAM:
 			printf("midi program: %x, %i\n", controller, value);
 			synth->location = value;
-			loadMemory(synth, synth->resources->name, 0,
-				synth->bank + synth->location, synth->mem.active, 0, 0);
+			loadMemory(synth, synth->resources->name, 0, synth->bank + synth->location, synth->mem.active, 0, 0);
 			break;
 		case MIDI_BANK_SELECT:
 			printf("midi banksel: %x, %i\n", controller, value);
 			synth->bank = value;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 static int
@@ -599,7 +510,7 @@ granularMods(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	else
 		bristolMidiSendMsg(fd, chan, 126, c, flags);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -641,9 +552,9 @@ granularOscWaveform(guiSynth *synth, int fd, int chan, int c, int o, int v)
 static int
 granularMidiSendMsg(void *synth, int fd, int chan, int c, int o, int v)
 {
-/*	printf("%i, %i, %i\n", c, o, v); */
+	/*	printf("%i, %i, %i\n", c, o, v); */
 	bristolMidiSendMsg(fd, chan, c, o, v);
-	return(0);
+	return (0);
 }
 
 /*
@@ -660,10 +571,10 @@ granularCallback(brightonWindow *win, int panel, int index, float value)
 	int sendvalue;
 
 	if (synth == 0)
-		return(0);
+		return (0);
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
-		return(0);
+		return (0);
 
 	if (granularApp.resources[panel].devlocn[index].to == 1)
 		sendvalue = value * C_RANGE_MIN_1;
@@ -671,26 +582,20 @@ granularCallback(brightonWindow *win, int panel, int index, float value)
 		sendvalue = value;
 
 	if (index >= MEM_START)
-		return(memCallback(win, panel, index, value));
+		return (memCallback(win, panel, index, value));
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
-		synth->dispatch[index].routine(synth,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
+			synth->dispatch[index].operator, sendvalue);
 #ifdef DEBUG
 	else
-		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
+			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
 #endif
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -701,7 +606,7 @@ granularCallback(brightonWindow *win, int panel, int index, float value)
  * rendering.
  */
 static int
-granularInit(brightonWindow* win)
+granularInit(brightonWindow *win)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 	dispatcher *dispatch;
@@ -713,7 +618,7 @@ granularInit(brightonWindow* win)
 		if (synth == 0)
 		{
 			printf("cannot init\n");
-			return(0);
+			return (0);
 		}
 	}
 
@@ -724,8 +629,7 @@ granularInit(brightonWindow* win)
 	synth->mem.param = (float *) brightonmalloc(DEVICE_COUNT * sizeof(float));
 	synth->mem.count = DEVICE_COUNT;
 	synth->mem.active = ACTIVE_DEVS;
-	synth->dispatch = (dispatcher *)
-		brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
+	synth->dispatch = (dispatcher *) brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
 	dispatch = synth->dispatch;
 
 	/*
@@ -736,7 +640,7 @@ granularInit(brightonWindow* win)
 	 */
 	if (!global.libtest)
 		if ((synth->sid = initConnection(&global, synth)) < 0)
-			return(-1);
+			return (-1);
 
 	for (i = 0; i < DEVICE_COUNT; i++)
 	{
@@ -807,22 +711,19 @@ granularInit(brightonWindow* win)
 	{
 		synth->dispatch[MOD_START + 26 + i].controller = 10; /* Mod */
 		synth->dispatch[MOD_START + 26 + i].operator = 26;
-		synth->dispatch[MOD_START + 26 + i].routine =
-			(synthRoutine) granularMods;
+		synth->dispatch[MOD_START + 26 + i].routine = (synthRoutine) granularMods;
 	}
 	for (i = 0; i < 9; i++)
 	{
 		synth->dispatch[MOD_START + 35 + i].controller = 11; /* Mod */
 		synth->dispatch[MOD_START + 35 + i].operator = 35;
-		synth->dispatch[MOD_START + 35 + i].routine =
-			(synthRoutine) granularMods;
+		synth->dispatch[MOD_START + 35 + i].routine = (synthRoutine) granularMods;
 	}
 	for (i = 0; i < 9; i++)
 	{
 		synth->dispatch[MOD_START + 44 + i].controller = 12; /* Mod */
 		synth->dispatch[MOD_START + 44 + i].operator = 44;
-		synth->dispatch[MOD_START + 44 + i].routine =
-			(synthRoutine) granularMods;
+		synth->dispatch[MOD_START + 44 + i].routine = (synthRoutine) granularMods;
 	}
 
 	/* Waveform
@@ -859,8 +760,7 @@ granularInit(brightonWindow* win)
 	{
 		synth->dispatch[MOD_START + 53 + i].controller = 15; /* Mod */
 		synth->dispatch[MOD_START + 53 + i].operator = 53;
-		synth->dispatch[MOD_START + 53 + i].routine =
-			(synthRoutine) granularMods;
+		synth->dispatch[MOD_START + 53 + i].routine = (synthRoutine) granularMods;
 	}
 
 
@@ -870,8 +770,7 @@ granularInit(brightonWindow* win)
 	{
 		synth->dispatch[MOD_START + 63 + i].controller = 13; /* LFO */
 		synth->dispatch[MOD_START + 63 + i].operator = 63;
-		synth->dispatch[MOD_START + 63 + i].routine =
-			(synthRoutine) granularMods;
+		synth->dispatch[MOD_START + 63 + i].routine = (synthRoutine) granularMods;
 	}
 
 	synth->dispatch[MOD_START + 72].controller = 5; /* Noise */
@@ -880,8 +779,7 @@ granularInit(brightonWindow* win)
 	{
 		synth->dispatch[MOD_START + 73 + i].controller = 14; /* NOISE */
 		synth->dispatch[MOD_START + 73 + i].operator = 73;
-		synth->dispatch[MOD_START + 73 + i].routine =
-			(synthRoutine) granularMods;
+		synth->dispatch[MOD_START + 73 + i].routine = (synthRoutine) granularMods;
 	}
 
 	/* 
@@ -899,7 +797,7 @@ granularInit(brightonWindow* win)
 	bristolMidiSendMsg(global.controlfd, synth->sid, 126, 4, 1);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 4, 1, 1);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -914,11 +812,11 @@ granularConfigure(brightonWindow *win)
 	if (synth == 0)
 	{
 		printf("problems going operational\n");
-		return(-1);
+		return (-1);
 	}
 
 	if (synth->flags & OPERATIONAL)
-		return(0);
+		return (0);
 
 	printf("going operational\n");
 
@@ -933,8 +831,7 @@ granularConfigure(brightonWindow *win)
 	 * occurs on first paint, so we suppress the first paint, and then request
 	 * an expose here.
 	 */
-	brightonPut(win,
-		"bitmaps/blueprints/granular.xpm", 0, 0, win->width, win->height);
+	brightonPut(win, "bitmaps/blueprints/granular.xpm", 0, 0, win->width, win->height);
 	event.type = BRIGHTON_EXPOSE;
 	event.intvalue = 1;
 	brightonParamChange(synth->win, KEY_PANEL, -1, &event);
@@ -949,6 +846,6 @@ granularConfigure(brightonWindow *win)
 	dc1 = brightonGetDCTimer(win->dcTimeout);
 	dc2 = brightonGetDCTimer(win->dcTimeout);
 
-	return(0);
+	return (0);
 }
 

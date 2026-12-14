@@ -27,8 +27,8 @@
 #include "brightonMini.h"
 #include "brightoninternals.h"
 
-static int voxInit (brightonWindow *win);
-static int voxConfigure (brightonWindow *win);
+static int voxInit(brightonWindow *win);
+static int voxConfigure(brightonWindow *win);
 static int voxCallback(brightonWindow *, int, int, float);
 static int midiCallback(brightonWindow *, int, int, float);
 
@@ -37,24 +37,24 @@ extern guimain global;
 #include "brightonKeys.h"
 
 #define OPTS_PANEL 0
-#define MOD_PANEL 1
-#define MEM_PANEL 2
-#define KEY_PANEL 3
+#define MOD_PANEL  1
+#define MEM_PANEL  2
+#define KEY_PANEL  3
 
 #define FIRST_DEV 0
 
-#define MOD_COUNT 8
+#define MOD_COUNT  8
 #define OPTS_COUNT 4
-#define MEM_COUNT 17
+#define MEM_COUNT  17
 
 #define OPTS_START 0
-#define MOD_START OPTS_COUNT
-#define MEM_START (MOD_COUNT + MOD_START)
+#define MOD_START  OPTS_COUNT
+#define MEM_START  (MOD_COUNT + MOD_START)
 
-#define ACTIVE_DEVS (OPTS_COUNT + 7 + FIRST_DEV)
+#define ACTIVE_DEVS  (OPTS_COUNT + 7 + FIRST_DEV)
 #define DEVICE_COUNT (MOD_COUNT + OPTS_COUNT + MEM_COUNT)
-#define DISPLAY_DEV (DEVICE_COUNT - 1)
-#define MEM_MGT ACTIVE_DEVS
+#define DISPLAY_DEV  (DEVICE_COUNT - 1)
+#define MEM_MGT      ACTIVE_DEVS
 
 #define MIDI_MGT (MEM_MGT + 12)
 
@@ -91,22 +91,16 @@ extern guimain global;
 #define C6 850
 
 static brightonLocations locations[DEVICE_COUNT] = {
-	{"Drawbar 16", 1, C1, R1, W1, L1, 0, 8, 0,
-		"bitmaps/knobs/hammondwhite.xpm", 0, BRIGHTON_REVERSE|BRIGHTON_HSCALE},
-	{"Drawbar 8", 1, C2, R1, W1, L1, 0, 8, 0,
-		"bitmaps/knobs/hammondwhite.xpm", 0, BRIGHTON_REVERSE|BRIGHTON_HSCALE},
-	{"Drawbar 4", 1, C3, R1, W1, L1, 0, 8, 0,
-		"bitmaps/knobs/hammondwhite.xpm", 0, BRIGHTON_REVERSE|BRIGHTON_HSCALE},
-	{"Drawbar IV", 1, C4, R1, W1, L1, 0, 8, 0,
-		"bitmaps/knobs/hammondwhite.xpm", 0, BRIGHTON_REVERSE|BRIGHTON_HSCALE},
-	{"Drawbar Sine", 1, C5, R1, W1, L1, 0, 8, 0,
-		"bitmaps/knobs/hammondbrown.xpm", 0, BRIGHTON_REVERSE|BRIGHTON_HSCALE},
-	{"Drawbar Ramp", 1, C6, R1, W1, L1, 0, 8, 0,
-		"bitmaps/knobs/hammondbrown.xpm", 0, BRIGHTON_REVERSE|BRIGHTON_HSCALE},
-	{"Opts", 2, 650, 775, 75, 200, 0, 1, 0,
-		"bitmaps/buttons/rockerwhite.xpm", 0, BRIGHTON_VERTICAL},
-	{"Vibrato", 2, 250, 775, 75, 200, 0, 1, 0,
-		"bitmaps/buttons/rockerwhite.xpm", 0, BRIGHTON_VERTICAL},
+	{"Drawbar 16", 1, C1, R1, W1, L1, 0, 8, 0, "bitmaps/knobs/hammondwhite.xpm", 0, BRIGHTON_REVERSE | BRIGHTON_HSCALE},
+	{"Drawbar 8", 1, C2, R1, W1, L1, 0, 8, 0, "bitmaps/knobs/hammondwhite.xpm", 0, BRIGHTON_REVERSE | BRIGHTON_HSCALE},
+	{"Drawbar 4", 1, C3, R1, W1, L1, 0, 8, 0, "bitmaps/knobs/hammondwhite.xpm", 0, BRIGHTON_REVERSE | BRIGHTON_HSCALE},
+	{"Drawbar IV", 1, C4, R1, W1, L1, 0, 8, 0, "bitmaps/knobs/hammondwhite.xpm", 0, BRIGHTON_REVERSE | BRIGHTON_HSCALE},
+	{"Drawbar Sine", 1, C5, R1, W1, L1, 0, 8, 0, "bitmaps/knobs/hammondbrown.xpm", 0,
+		BRIGHTON_REVERSE | BRIGHTON_HSCALE},
+	{"Drawbar Ramp", 1, C6, R1, W1, L1, 0, 8, 0, "bitmaps/knobs/hammondbrown.xpm", 0,
+		BRIGHTON_REVERSE | BRIGHTON_HSCALE},
+	{"Opts", 2, 650, 775, 75, 200, 0, 1, 0, "bitmaps/buttons/rockerwhite.xpm", 0, BRIGHTON_VERTICAL},
+	{"Vibrato", 2, 250, 775, 75, 200, 0, 1, 0, "bitmaps/buttons/rockerwhite.xpm", 0, BRIGHTON_VERTICAL},
 };
 
 #define S1 200
@@ -115,8 +109,7 @@ static brightonLocations options[OPTS_COUNT] = {
 	{"", 0, 500, 100, S1, S1, 0, 1, 0, 0, 0, 0},
 	{"", 0, 200, 500, S1, S1, 0, 1, 0, 0, 0, 0},
 	{"", 0, 500, 500, S1, S1, 0, 1, 0, 0, 0, 0},
-	{"", 2, 800, 500, 75, 200, 0, 1, 0,
-		"bitmaps/buttons/rockerwhite.xpm", 0, BRIGHTON_VERTICAL},
+	{"", 2, 800, 500, 75, 200, 0, 1, 0, "bitmaps/buttons/rockerwhite.xpm", 0, BRIGHTON_VERTICAL},
 };
 
 #define mR1 100
@@ -142,55 +135,29 @@ static brightonLocations options[OPTS_COUNT] = {
 
 brightonLocations mem[MEM_COUNT] = {
 	/* memories */
-	{"", 2, mC1, mR3, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", 
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, mC2, mR3, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", 
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, mC3, mR3, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", 
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, mC4, mR3, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", 
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, mC5, mR3, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", 
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, mC1, mR4, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", 
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, mC2, mR4, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", 
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, mC3, mR4, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", 
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, mC4, mR4, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", 
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, mC5, mR4, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", 
-		"bitmaps/buttons/presson.xpm", 0},
+	{"", 2, mC1, mR3, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, mC2, mR3, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, mC3, mR3, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, mC4, mR3, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, mC5, mR3, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, mC1, mR4, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, mC2, mR4, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, mC3, mR4, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, mC4, mR4, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, mC5, mR4, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
 	/* mem U/D, midi U/D, Load + Save */
-	{"", 2, mC11, mR2, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoffg.xpm", 
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, mC12, mR2, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoffg.xpm", 
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, mC13, mR2, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoffo.xpm", 
-		"bitmaps/buttons/pressono.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, mC14, mR2, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", 
-		"bitmaps/buttons/presson.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, mC15, mR2, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoffg.xpm", 
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, mC16, mR2, S4, S5, 0, 1, 0,
-		"bitmaps/buttons/pressoffg.xpm", 
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, mC11, mR2, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, mC12, mR2, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, mC13, mR2, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoffo.xpm", "bitmaps/buttons/pressono.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, mC14, mR2, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, mC15, mR2, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, mC16, mR2, S4, S5, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
 	/* display */
 	{"", 3, mC1, mR1, 875, 125, 0, 1, 0, 0, 0, 0},
 };
@@ -200,16 +167,16 @@ brightonLocations mem[MEM_COUNT] = {
  * a general memory routine. has Midi u/d, mem u/d, load/save and a display.
  */
 int
-memCallback(brightonWindow* win, int panel, int index, float value)
+memCallback(brightonWindow *win, int panel, int index, float value)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 	int i, memindex = 0;
 
-/*	printf("memCallback(%i, %i, %f) %i, %s\n", panel, index, value, */
-/*		synth->mem.active, synth->resources->name); */
+	/*	printf("memCallback(%i, %i, %f) %i, %s\n", panel, index, value, */
+	/*		synth->mem.active, synth->resources->name); */
 
 	if (synth->flags & SUPPRESS)
-		return(0);
+		return (0);
 
 	/*
 	 * We need to convert the index into an offset into the mem structure.
@@ -218,7 +185,7 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 	for (i = 0; i < panel; i++)
 		memindex += synth->resources->resources[i].ndevices;
 
-/*	printf("memindex is %i\n", memindex); */
+	/*	printf("memindex is %i\n", memindex); */
 
 	/*
 	 * The first ten buttons are exclusive highlighting, we use the first mem
@@ -227,7 +194,7 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 	if (synth->dispatch[memindex].other2)
 	{
 		synth->dispatch[memindex].other2 = 0;
-		return(0);
+		return (0);
 	}
 
 	if (index < 10)
@@ -246,28 +213,28 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 			else
 				event.value = 1;
 
-			brightonParamChange(synth->win, panel,
-				synth->dispatch[memindex].other1, &event);
+			brightonParamChange(synth->win, panel, synth->dispatch[memindex].other1, &event);
 		}
 		synth->dispatch[memindex].other1 = index;
 
 		if ((synth->location = synth->location * 10 + index) >= 1000)
 			synth->location = index;
 
-		if (loadMemory(synth, synth->resources->name, 0, synth->location,
-					synth->mem.active, FIRST_DEV, BRISTOL_STAT) < 0)
-			displayPanelText(synth, "FREE", synth->location, panel,
-				MEM_COUNT - 1);
+		if (loadMemory(synth, synth->resources->name, 0, synth->location, synth->mem.active, FIRST_DEV, BRISTOL_STAT)
+			< 0)
+			displayPanelText(synth, "FREE", synth->location, panel, MEM_COUNT - 1);
 		else
-			displayPanelText(synth, "PROG", synth->location, panel,
-				MEM_COUNT - 1);
-	} else {
+			displayPanelText(synth, "PROG", synth->location, panel, MEM_COUNT - 1);
+	}
+	else
+	{
 		int newchan;
 
 		/*
 		 * This is a control button.
 		 */
-		switch(index) {
+		switch (index)
+		{
 			case 10:
 				/*
 				 * Midi Down
@@ -275,16 +242,14 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 				if ((newchan = synth->midichannel - 1) < 0)
 				{
 					synth->midichannel = 0;
-					return(0);
+					return (0);
 				}
 
-				bristolMidiSendMsg(global.controlfd, synth->sid,
-					127, 0, BRISTOL_MIDICHANNEL|newchan);
+				bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
 
 				synth->midichannel = newchan;
 
-				displayPanelText(synth, "MIDI", synth->midichannel + 1,
-					panel, MEM_COUNT - 1);
+				displayPanelText(synth, "MIDI", synth->midichannel + 1, panel, MEM_COUNT - 1);
 				break;
 			case 11:
 				/*
@@ -293,25 +258,21 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 				if ((newchan = synth->midichannel + 1) > 15)
 				{
 					synth->midichannel = 15;
-					return(0);
+					return (0);
 				}
 
-				bristolMidiSendMsg(global.controlfd, synth->sid,
-					127, 0, BRISTOL_MIDICHANNEL|newchan);
+				bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
 
 				synth->midichannel = newchan;
 
-				displayPanelText(synth, "MIDI", synth->midichannel + 1,
-					panel, MEM_COUNT - 1);
+				displayPanelText(synth, "MIDI", synth->midichannel + 1, panel, MEM_COUNT - 1);
 				break;
 			case 12:
 				/*
 				 * Save
 				 */
-				saveMemory(synth, synth->resources->name, 0, synth->location,
-					FIRST_DEV);
-				displayPanelText(synth, "PROG", synth->location,
-					panel, MEM_COUNT - 1);
+				saveMemory(synth, synth->resources->name, 0, synth->location, FIRST_DEV);
+				displayPanelText(synth, "PROG", synth->location, panel, MEM_COUNT - 1);
 				break;
 			case 13:
 			default:
@@ -319,12 +280,10 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 				 * Load
 				 */
 				synth->flags |= MEM_LOADING;
-				loadMemory(synth, synth->resources->name, 0, synth->location,
-					synth->mem.active, FIRST_DEV, 0);
+				loadMemory(synth, synth->resources->name, 0, synth->location, synth->mem.active, FIRST_DEV, 0);
 				synth->flags &= ~MEM_LOADING;
-				displayPanelText(synth, "PROG", synth->location,
-					panel, MEM_COUNT - 1);
-					break;
+				displayPanelText(synth, "PROG", synth->location, panel, MEM_COUNT - 1);
+				break;
 			case 14:
 				/*
 				 * Mem Down - these are going to be seek routines - find the
@@ -333,15 +292,14 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 				if (--synth->location < 0)
 					synth->location = 999;
 				synth->flags |= MEM_LOADING;
-				while (loadMemory(synth, synth->resources->name, 0,
-					synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
+				while (
+					loadMemory(synth, synth->resources->name, 0, synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
 				{
 					if (--synth->location < 0)
 						synth->location = 999;
 				}
 				synth->flags &= ~MEM_LOADING;
-				displayPanelText(synth, "PROG", synth->location,
-					panel, MEM_COUNT - 1);
+				displayPanelText(synth, "PROG", synth->location, panel, MEM_COUNT - 1);
 				break;
 			case 15:
 				/*
@@ -350,125 +308,45 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 				if (++synth->location >= 1000)
 					synth->location = 0;
 				synth->flags |= MEM_LOADING;
-				while (loadMemory(synth, synth->resources->name, 0,
-					synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
+				while (
+					loadMemory(synth, synth->resources->name, 0, synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
 				{
 					if (++synth->location >= 1000)
 						synth->location = 0;
 				}
 				synth->flags &= ~MEM_LOADING;
-				displayPanelText(synth, "PROG", synth->location,
-					panel, MEM_COUNT - 1);
+				displayPanelText(synth, "PROG", synth->location, panel, MEM_COUNT - 1);
 				break;
 		}
 	}
-	return(0);
+	return (0);
 }
 
 /*
  * This is a set of globals for the main window rendering. Again taken from
  * include/brighton.h
  */
-brightonApp voxApp = {
-	"vox",
-	0, /* no blueprint on wood background. */
-	"bitmaps/textures/leather.xpm",
-	0,
-	voxInit,
-	voxConfigure, /* 3 callbacks */
-	midiCallback,
-	destroySynth,
-	{-1, 0, 2, 2, 5, 520, 0, 1},
-	550, 250, 0, 0,
-	7, /* panel count */
+brightonApp voxApp = {"vox", 0, /* no blueprint on wood background. */
+	"bitmaps/textures/leather.xpm", 0, voxInit, voxConfigure, /* 3 callbacks */
+	midiCallback, destroySynth, {-1, 0, 2, 2, 5, 520, 0, 1}, 550, 250, 0, 0, 7, /* panel count */
 	{
-		{
-			"Opts",
-			"bitmaps/blueprints/voxopts.xpm",
-			"bitmaps/textures/metal5.xpm", /* flags */
-			0x020,
-			0,
-			0,
-			voxCallback,
-			19, 40, 500, 570,
-			OPTS_COUNT,
-			options
-		},
-		{
-			"Mods",
-			"bitmaps/blueprints/vox.xpm",
-			"bitmaps/textures/metal6.xpm", /* flags */
-			BRIGHTON_STRETCH,
-			0,
-			0,
-			voxCallback,
-			15, 662, 150, 310,
-			MOD_COUNT,
-			locations
-		},
-		{
-			"Mem",
-			"bitmaps/blueprints/genmem.xpm",
-			"bitmaps/textures/metal5.xpm", /* flags */
-			0x020,
-			0,
-			0,
-			memCallback,
-			519, 40, 462, 570,
-			MEM_COUNT,
-			mem
-		},
-		{
-			"Keyboard",
-			0,
-			"bitmaps/keys/vkbg.xpm", /* flags */
-			0x020|BRIGHTON_STRETCH,
-			0,
-			0,
-			keyCallback,
-			200, 662, 780, 305,
-			VKEY_COUNT,
-			vkeys
-		},
-		{
-			"Vox",
-			0,
-			"bitmaps/textures/redleather.xpm",
-			0, /* flags */
-			0,
-			0,
-			0,
+		{"Opts", "bitmaps/blueprints/voxopts.xpm", "bitmaps/textures/metal5.xpm", /* flags */
+			0x020, 0, 0, voxCallback, 19, 40, 500, 570, OPTS_COUNT, options},
+		{"Mods", "bitmaps/blueprints/vox.xpm", "bitmaps/textures/metal6.xpm", /* flags */
+			BRIGHTON_STRETCH, 0, 0, voxCallback, 15, 662, 150, 310, MOD_COUNT, locations},
+		{"Mem", "bitmaps/blueprints/genmem.xpm", "bitmaps/textures/metal5.xpm", /* flags */
+			0x020, 0, 0, memCallback, 519, 40, 462, 570, MEM_COUNT, mem},
+		{"Keyboard", 0, "bitmaps/keys/vkbg.xpm", /* flags */
+			0x020 | BRIGHTON_STRETCH, 0, 0, keyCallback, 200, 662, 780, 305, VKEY_COUNT, vkeys},
+		{"Vox", 0, "bitmaps/textures/redleather.xpm", 0, /* flags */
+			0, 0, 0,
 			/*15, 600, 970, 50, */
-			15, 35, 970, 625,
-			0,
-			0
-		},
-		{
-			"Vox",
-			0,
-			"bitmaps/textures/orangeleather.xpm",
-			0, /* flags */
-			0,
-			0,
-			0,
-			19, 40, 962, 570,
-			0,
-			0
-		},
-		{
-			"backing",
-			0,
-			"bitmaps/textures/metal5.xpm", /* flags */
-			BRIGHTON_STRETCH,
-			0,
-			0,
-			0,
-			170, 662, 30, 305,
-			0,
-			0
-		},
-	}
-};
+			15, 35, 970, 625, 0, 0},
+		{"Vox", 0, "bitmaps/textures/orangeleather.xpm", 0, /* flags */
+			0, 0, 0, 19, 40, 962, 570, 0, 0},
+		{"backing", 0, "bitmaps/textures/metal5.xpm", /* flags */
+			BRIGHTON_STRETCH, 0, 0, 0, 170, 662, 30, 305, 0, 0},
+	}};
 
 /*static dispatcher dispatch[DEVICE_COUNT]; */
 
@@ -479,28 +357,28 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 
 	printf("midi callback: %x, %i\n", controller, value);
 
-	switch(controller)
+	switch (controller)
 	{
 		case MIDI_PROGRAM:
 			printf("midi program: %x, %i\n", controller, value);
 			synth->location = value;
-			loadMemory(synth, synth->resources->name, 0, synth->bank + synth->location,
-				synth->mem.active, FIRST_DEV, 0);
+			loadMemory(
+				synth, synth->resources->name, 0, synth->bank + synth->location, synth->mem.active, FIRST_DEV, 0);
 			break;
 		case MIDI_BANK_SELECT:
 			printf("midi banksel: %x, %i\n", controller, value);
 			synth->bank = value;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 static int
 voxMidiSendMsg(void *synth, int fd, int chan, int c, int o, int v)
 {
-/*	printf("%i, %i, %i\n", c, o, v); */
+	/*	printf("%i, %i, %i\n", c, o, v); */
 	bristolMidiSendMsg(fd, chan, c, o, v);
-	return(0);
+	return (0);
 }
 
 /*
@@ -516,20 +394,21 @@ voxCallback(brightonWindow *win, int panel, int index, float value)
 	guiSynth *synth = findSynth(global.synths, win);
 	int sendvalue;
 
-/*	printf("voxCallback(%i, %i, %f): %x\n", panel, index, value, synth); */
+	/*	printf("voxCallback(%i, %i, %f): %x\n", panel, index, value, synth); */
 
 	if (synth == 0)
-		return(0);
+		return (0);
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
-		return(0);
+		return (0);
 
 	if (voxApp.resources[panel].devlocn[index].to == 1)
 		sendvalue = value * C_RANGE_MIN_1;
 	else
 		sendvalue = value;
 
-	switch (panel) {
+	switch (panel)
+	{
 		case OPTS_PANEL:
 			index += OPTS_START;
 			break;
@@ -541,26 +420,20 @@ voxCallback(brightonWindow *win, int panel, int index, float value)
 			break;
 	}
 
-/* printf("index is now %i\n", index); */
+	/* printf("index is now %i\n", index); */
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
-		synth->dispatch[index].routine(synth,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
+			synth->dispatch[index].operator, sendvalue);
 #define DEBUG
 #ifdef DEBUG
 	else
-		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
+			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
 #endif
 
-	return(0);
+	return (0);
 }
 
 static void
@@ -568,15 +441,14 @@ voxDrawbar(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 {
 	int slidervalue;
 
-/*
+	/*
 	printf("voxDrawbar(%x, %i, %i, %i, %i, %i)\n",
 		(size_t) synth, fd, chan, cont, op, value);
 */
 
 	slidervalue = cont * 16 + value;
 
-	bristolMidiSendMsg(global.controlfd, synth->sid, 0, 0,
-		slidervalue);
+	bristolMidiSendMsg(global.controlfd, synth->sid, 0, 0, slidervalue);
 }
 
 static void
@@ -597,7 +469,9 @@ panelSwitch(guiSynth *id, int fd, int chan, int cont, int op, int value)
 		brightonParamChange(id->win, 2, -1, &event);
 		event.intvalue = 1;
 		brightonParamChange(id->win, 5, -1, &event);
-	} else {
+	}
+	else
+	{
 		event.type = BRIGHTON_EXPOSE;
 		event.intvalue = 0;
 		brightonParamChange(id->win, 5, -1, &event);
@@ -611,14 +485,14 @@ panelSwitch(guiSynth *id, int fd, int chan, int cont, int op, int value)
 static void
 voxVolume(guiSynth *id, int fd, int chan, int cont, int op, int value)
 {
-/*	printf("voxVolume\n"); */
+	/*	printf("voxVolume\n"); */
 	bristolMidiSendMsg(global.controlfd, chan, 0, 1, value);
 }
 
 static void
 voxOption(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 {
-/*	printf("voxOption(%i, %i, %i)\n", cont, op, value); */
+	/*	printf("voxOption(%i, %i, %i)\n", cont, op, value); */
 	bristolMidiSendMsg(global.controlfd, synth->sid, 1, cont, value);
 }
 
@@ -630,7 +504,7 @@ voxOption(guiSynth *synth, int fd, int chan, int cont, int op, int value)
  * rendering.
  */
 static int
-voxInit(brightonWindow* win)
+voxInit(brightonWindow *win)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 	dispatcher *dispatch;
@@ -642,7 +516,7 @@ voxInit(brightonWindow* win)
 		if (synth == 0)
 		{
 			printf("cannot init\n");
-			return(0);
+			return (0);
 		}
 	}
 
@@ -653,8 +527,7 @@ voxInit(brightonWindow* win)
 	synth->mem.param = (float *) brightonmalloc(DEVICE_COUNT * sizeof(float));
 	synth->mem.count = DEVICE_COUNT;
 	synth->mem.active = ACTIVE_DEVS;
-	synth->dispatch = (dispatcher *)
-		brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
+	synth->dispatch = (dispatcher *) brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
 	dispatch = synth->dispatch;
 
 	/*
@@ -665,7 +538,7 @@ voxInit(brightonWindow* win)
 	 */
 	if (!global.libtest)
 		if ((synth->sid = initConnection(&global, synth)) < 0)
-			return(-1);
+			return (-1);
 
 	for (i = 0; i < DEVICE_COUNT; i++)
 		synth->dispatch[i].routine = voxMidiSendMsg;
@@ -680,22 +553,16 @@ voxInit(brightonWindow* win)
 
 	synth->dispatch[OPTS_START + 0].routine = (synthRoutine) voxVolume;
 
-	synth->dispatch[OPTS_START + 1].routine
-		= synth->dispatch[OPTS_START + 2].routine
-			= (synthRoutine) voxOption;
+	synth->dispatch[OPTS_START + 1].routine = synth->dispatch[OPTS_START + 2].routine = (synthRoutine) voxOption;
 	synth->dispatch[OPTS_START + 1].controller = 0;
 	synth->dispatch[OPTS_START + 2].controller = 1;
 
 	synth->dispatch[OPTS_START + 3].controller = 0;
 	synth->dispatch[OPTS_START + 3].operator = 5;
 
-	synth->dispatch[MOD_START + 0].routine
-		= synth->dispatch[MOD_START + 1].routine
-		= synth->dispatch[MOD_START + 2].routine
-		= synth->dispatch[MOD_START + 3].routine
-		= synth->dispatch[MOD_START + 4].routine
-		= synth->dispatch[MOD_START + 5].routine
-			= (synthRoutine) voxDrawbar;
+	synth->dispatch[MOD_START + 0].routine = synth->dispatch[MOD_START + 1].routine
+		= synth->dispatch[MOD_START + 2].routine = synth->dispatch[MOD_START + 3].routine
+		= synth->dispatch[MOD_START + 4].routine = synth->dispatch[MOD_START + 5].routine = (synthRoutine) voxDrawbar;
 
 	synth->dispatch[MOD_START + 0].operator = 0;
 	synth->dispatch[MOD_START + 0].controller = 0;
@@ -730,7 +597,7 @@ voxInit(brightonWindow* win)
 	bristolMidiSendMsg(global.controlfd, synth->sid, 1, 1, 1600);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 1, 2, 0);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -745,20 +612,19 @@ voxConfigure(brightonWindow *win)
 	if (synth == 0)
 	{
 		printf("problems going operational\n");
-		return(-1);
+		return (-1);
 	}
 
 	if (synth->flags & OPERATIONAL)
-		return(0);
+		return (0);
 
-printf("going operational\n");
+	printf("going operational\n");
 
 	synth->flags |= OPERATIONAL;
 	synth->keypanel = 3;
 	synth->keypanel2 = -1;
 	synth->transpose = 36;
-	loadMemory(synth, "vox", 0, synth->location, synth->mem.active,
-		FIRST_DEV, 0);
+	loadMemory(synth, "vox", 0, synth->location, synth->mem.active, FIRST_DEV, 0);
 	displayPanelText(synth, "PROG", synth->location, MEM_PANEL, MEM_COUNT - 1);
 
 	/*
@@ -770,6 +636,6 @@ printf("going operational\n");
 	event.intvalue = 1;
 	brightonParamChange(synth->win, KEY_PANEL, -1, &event);
 	configureGlobals(synth);
-	return(0);
+	return (0);
 }
 

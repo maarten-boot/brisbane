@@ -28,8 +28,8 @@
 #include "brightonMini.h"
 #include "brightoninternals.h"
 
-static int memMoogInit (brightonWindow *win);
-static int memMoogConfigure (brightonWindow *win);
+static int memMoogInit(brightonWindow *win);
+static int memMoogConfigure(brightonWindow *win);
 static int memMoogCallback(brightonWindow *, int, int, float);
 static int memMoogModCallback(brightonWindow *, int, int, float);
 static int MMmidiCallback(brightonWindow *, int, int, float);
@@ -39,10 +39,10 @@ extern guimain global;
 #include "brightonKeys.h"
 
 #define DEVICE_COUNT 113
-#define ACTIVE_DEVS 91
-#define DISPLAY (DEVICE_COUNT - 1)
+#define ACTIVE_DEVS  91
+#define DISPLAY      (DEVICE_COUNT - 1)
 
-#define MEM_START (ACTIVE_DEVS + 4)
+#define MEM_START  (ACTIVE_DEVS + 4)
 #define MIDI_START (MEM_START + 14)
 
 #define KEY_PANEL 1
@@ -70,7 +70,7 @@ extern guimain global;
  * This example is for a memMoogBristol type synth interface.
  */
 
-#define RD1 210
+#define RD1  210
 #define C4D0 30
 #define C4D1 27
 #define C4D2 44
@@ -133,65 +133,65 @@ extern guimain global;
 
 static brightonLocations locations[DEVICE_COUNT] = {
 	/* Oscillators - 0 */
-	{"Osc1-16", 2, C50, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc1-8", 2, C51, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc1-4", 2, C52, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc1-2", 2, C53, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc1-Sync", 2, C54, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+	{"Osc1-16", 2, C50, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc1-8", 2, C51, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc1-4", 2, C52, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc1-2", 2, C53, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc1-Sync", 2, C54, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 	{"Osc1-PW", 0, C56, R0, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
-	{"Osc1-Square", 2, C57, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc1-Ramp", 2, C58, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc1-Tri", 2, C59, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+	{"Osc1-Square", 2, C57, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc1-Ramp", 2, C58, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc1-Tri", 2, C59, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 
 	/* Osc-2 9 */
-	{"Osc2-16", 2, C50, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc2-8", 2, C51, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc2-4", 2, C52, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc2-2", 2, C53, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+	{"Osc2-16", 2, C50, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc2-8", 2, C51, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc2-4", 2, C52, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc2-2", 2, C53, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 	{"Osc2-Tuning", 0, C54 - 5, R1, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, BRIGHTON_NOTCH},
 	{"Osc2-PW", 0, C56, R1, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
-	{"Osc2-Square", 2, C57, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc2-Ramp", 2, C58, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc2-Tri", 2, C59, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+	{"Osc2-Square", 2, C57, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc2-Ramp", 2, C58, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc2-Tri", 2, C59, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 
 	/* Osc-3 - 18 */
-	{"Osc3-16", 2, C50, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc3-8", 2, C51, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc3-4", 2, C52, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc3-2", 2, C53, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+	{"Osc3-16", 2, C50, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc3-8", 2, C51, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc3-4", 2, C52, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc3-2", 2, C53, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 	{"Osc3-Tuning", 0, C54 - 5, R2, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, BRIGHTON_NOTCH},
 	{"Osc3-PW", 0, C56, R2, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
-	{"Osc3-Square", 2, C57, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc3-Ramp", 2, C58, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc3-Tri", 2, C59, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+	{"Osc3-Square", 2, C57, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc3-Ramp", 2, C58, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc3-Tri", 2, C59, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 
 	/* Osc-3 options - 27 */
-	{"Osc3-LFO", 2, C51, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Osc3-KBD", 2, C53, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+	{"Osc3-LFO", 2, C51, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Osc3-KBD", 2, C53, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 
 	/* Mixer - 29 */
 	{"Mix-Osc1", 0, C60, R0, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
@@ -207,24 +207,24 @@ static brightonLocations locations[DEVICE_COUNT] = {
 	{"VCF-Decay", 0, C71, R1, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
 	{"VCF-Sustain", 0, C72, R1, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
 	{"VCF-Release", 0, C73, R1, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
-	{"VCF-KBD-1/3", 2, C70 - 5, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"VCF-KBD-2/3", 2, C70 + 15, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+	{"VCF-KBD-1/3", 2, C70 - 5, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"VCF-KBD-2/3", 2, C70 + 15, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 
 	/* Env - 42 */
 	{"VCA-Attack", 0, C70, R3, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
 	{"VCA-Decay", 0, C71, R3, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
 	{"VCA-Sustain", 0, C72, R3, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
 	{"VCA-Release", 0, C73, R3, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
-	{"Env-ReZero", 2, C70, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Env-Conditional", 2, C71, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Env-KBD", 2, C72, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Env-Release", 2, C73, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+	{"Env-ReZero", 2, C70, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Env-Conditional", 2, C71, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Env-KBD", 2, C72, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Env-Release", 2, C73, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 
 	/* Outputs - 50 */
 	{"ProgVolume", 0, C80, R1, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
@@ -232,80 +232,80 @@ static brightonLocations locations[DEVICE_COUNT] = {
 
 	/* Mods - 52 */
 	{"LFO-Freq", 0, C40 + 10, R0, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
-	{"LFO-Tri", 2, C42, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm",
-		"bitmaps/buttons/touchg.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"LFO-Saw", 2, C43, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm",
-		"bitmaps/buttons/touchg.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"LFO-Ramp", 2, C44, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm",
-		"bitmaps/buttons/touchg.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"LFO-Square", 2, C45, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm",
-		"bitmaps/buttons/touchg.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"LFO-S/H", 2, C46, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm",
-		"bitmaps/buttons/touchg.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+	{"LFO-Tri", 2, C42, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm", "bitmaps/buttons/touchg.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"LFO-Saw", 2, C43, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm", "bitmaps/buttons/touchg.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"LFO-Ramp", 2, C44, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm", "bitmaps/buttons/touchg.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"LFO-Square", 2, C45, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm", "bitmaps/buttons/touchg.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"LFO-S/H", 2, C46, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm", "bitmaps/buttons/touchg.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 
-	{"Mod-FM1", 2, C40, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm",
-		"bitmaps/buttons/touchg.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Mod-FM2", 2, C41, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm",
-		"bitmaps/buttons/touchg.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Mod-FM3", 2, C42, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm",
-		"bitmaps/buttons/touchg.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Mod-PW1", 2, C43, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm",
-		"bitmaps/buttons/touchg.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Mod-PW2", 2, C44, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm",
-		"bitmaps/buttons/touchg.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Mod-PW3", 2, C45, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm",
-		"bitmaps/buttons/touchg.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Mod-Filter", 2, C46, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm",
-		"bitmaps/buttons/touchg.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+	{"Mod-FM1", 2, C40, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm", "bitmaps/buttons/touchg.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Mod-FM2", 2, C41, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm", "bitmaps/buttons/touchg.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Mod-FM3", 2, C42, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm", "bitmaps/buttons/touchg.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Mod-PW1", 2, C43, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm", "bitmaps/buttons/touchg.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Mod-PW2", 2, C44, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm", "bitmaps/buttons/touchg.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Mod-PW3", 2, C45, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm", "bitmaps/buttons/touchg.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Mod-Filter", 2, C46, R1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchog.xpm", "bitmaps/buttons/touchg.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 
 	{"PolyMod-Osc3", 0, C40 + 10, R2, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
 	{"PolyMod-Env", 0, C41 + 30, R2, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
-	{"PolyMod-Cont", 2, C44, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"PolyMod-Inv", 2, C46, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+	{"PolyMod-Cont", 2, C44, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"PolyMod-Inv", 2, C46, R2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 
-	{"PolyMod-FM1", 2, C41, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"PolyMod-FM2", 2, C42, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"PolyMod-PM1", 2, C43, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"PolyMod-PM2", 2, C44, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"PolyMod-Filt", 2, C45, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+	{"PolyMod-FM1", 2, C41, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"PolyMod-FM2", 2, C42, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"PolyMod-PM1", 2, C43, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"PolyMod-PM2", 2, C44, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"PolyMod-Filt", 2, C45, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 
 	/* Pedals - 74 */
 	{"Pedal1-AMT", 0, C30, R0 + 45, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
 	{"Pedal1-Pitch", 2, C30 - 7, R1_0 - 20, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 	{"Pedal1-Filt", 2, C30 + 13, R1_0 - 20, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Pedal1-Vol", 2, C30 + 3, R1_1 - 30, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Pedal1-Vol", 2, C30 + 3, R1_1 - 30, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 	{"Pedal2-AMT", 0, C30, R1_2 + 60, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
-	{"Pedal2-Mod", 2, C30 - 7, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Pedal2-Osc2", 2, C30 + 13, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+	{"Pedal2-Mod", 2, C30 - 7, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Pedal2-Osc2", 2, C30 + 13, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 
 	/* Main - 81 */
-	{"G-Mono", 2, C10 - 10, R1_0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"G-Hold", 2, C10 + 10, R1_0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"G-Multi", 2, C11, R1_0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+	{"G-Mono", 2, C10 - 10, R1_0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"G-Hold", 2, C10 + 10, R1_0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"G-Multi", 2, C11, R1_0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 	{"Glide", 0, C10 - 10, R1_1, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
-	{"Glide-On", 2, C11, R1_1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Transpose1", 2, C10 - 10, R1_2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Transpose2", 2, C10 + 10, R1_2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
-	{"Transpose3", 2, C11, R1_2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_RADIOBUTTON|BRIGHTON_NOSHADOW},
+	{"Glide-On", 2, C11, R1_1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Transpose1", 2, C10 - 10, R1_2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Transpose2", 2, C10 + 10, R1_2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
+	{"Transpose3", 2, C11, R1_2, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_RADIOBUTTON | BRIGHTON_NOSHADOW},
 	{"Tuning", 0, C10 - 10, R3, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
 	{"ModDepth", 0, C11 - 5, R3, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
 
@@ -315,59 +315,58 @@ static brightonLocations locations[DEVICE_COUNT] = {
 	/* Master vol - 92 */
 	{"", 0, C80, R0, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, 0},
 	/* Tuning */
-	{"", 2, C10 - 10, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm",
-		"bitmaps/buttons/touch.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
+	{"", 2, C10 - 10, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchoff.xpm", "bitmaps/buttons/touch.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
 	{"", 0, C11 - 5, R0, S3, S4, 0, 1, 0, "bitmaps/knobs/knob6.xpm", 0, BRIGHTON_NOTCH},
 
 	/* Memory/Midi - 94 */
 	/* Load/Save */
-	{"", 2, C20 - 4, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm",
-		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
-	{"", 2, C23 + 3, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm",
-		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
+	{"", 2, C20 - 4, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", "bitmaps/buttons/touchgb.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
+	{"", 2, C23 + 3, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", "bitmaps/buttons/touchgb.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
 	/* 1 - 3 */
-	{"", 2, C20 - 4, R1_1 - 70, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm",
-		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
-	{"", 2, C21 + S2, R1_1 - 70, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm",
-		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
-	{"", 2, C23 + 3, R1_1 - 70, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm",
-		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
+	{"", 2, C20 - 4, R1_1 - 70, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", "bitmaps/buttons/touchgb.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
+	{"", 2, C21 + S2, R1_1 - 70, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", "bitmaps/buttons/touchgb.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
+	{"", 2, C23 + 3, R1_1 - 70, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", "bitmaps/buttons/touchgb.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
 	/* 4 - 6 */
-	{"", 2, C20 - 4, R21_0 - 46, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm",
-		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
-	{"", 2, C21 + S2, R21_0 - 46, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm",
-		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
-	{"", 2, C23 + 3, R21_0 - 46, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm",
-		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
+	{"", 2, C20 - 4, R21_0 - 46, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", "bitmaps/buttons/touchgb.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
+	{"", 2, C21 + S2, R21_0 - 46, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", "bitmaps/buttons/touchgb.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
+	{"", 2, C23 + 3, R21_0 - 46, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", "bitmaps/buttons/touchgb.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
 	/* 7 - 9 */
-	{"", 2, C20 - 4, R21_1 - 23, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm",
-		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
-	{"", 2, C21 + S2, R21_1 - 23, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm",
-		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
-	{"", 2, C23 + 3, R21_1 - 23, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm",
-		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
+	{"", 2, C20 - 4, R21_1 - 23, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", "bitmaps/buttons/touchgb.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
+	{"", 2, C21 + S2, R21_1 - 23, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", "bitmaps/buttons/touchgb.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
+	{"", 2, C23 + 3, R21_1 - 23, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", "bitmaps/buttons/touchgb.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
 	/* 0 */
-	{"", 2, C21  + S2, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm",
-		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
+	{"", 2, C21 + S2, R3, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", "bitmaps/buttons/touchgb.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
 
-/*	{"", 2, C23, R1_1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", */
-/*		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW}, */
-/*	{"", 2, C23, R21_0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", */
-/*		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW}, */
-	{"", 2, C23 + 3, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm",
-		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
-	{"", 2, C20 - 4, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm",
-		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
+	/*	{"", 2, C23, R1_1, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", */
+	/*		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW}, */
+	/*	{"", 2, C23, R21_0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", */
+	/*		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW}, */
+	{"", 2, C23 + 3, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", "bitmaps/buttons/touchgb.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
+	{"", 2, C20 - 4, R0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", "bitmaps/buttons/touchgb.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
 
-	{"", 2, 0, 0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm",
-		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_WITHDRAWN},
-	{"", 2, 0, 0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm",
-		"bitmaps/buttons/touchgb.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_WITHDRAWN},
+	{"", 2, 0, 0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", "bitmaps/buttons/touchgb.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_WITHDRAWN},
+	{"", 2, 0, 0, S2, S1, 0, 1, 0, "bitmaps/buttons/touchogb.xpm", "bitmaps/buttons/touchgb.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_WITHDRAWN},
 
-	{"", 4, 790, 1020, 180, 140, 0, 1, 0, "bitmaps/images/memorymoog.xpm",0, 0},
+	{"", 4, 790, 1020, 180, 140, 0, 1, 0, "bitmaps/images/memorymoog.xpm", 0, 0},
 
-	{"", 3, C20 - 6, R1_0, 106, S1 - 10, 0, 1, 0, 0,
-		"bitmaps/images/alphadisplay3.xpm", 0},
+	{"", 3, C20 - 6, R1_0, 106, S1 - 10, 0, 1, 0, 0, "bitmaps/images/alphadisplay3.xpm", 0},
 };
 
 /*
@@ -377,117 +376,27 @@ static brightonLocations locations[DEVICE_COUNT] = {
  * This is a set of globals for the main window rendering. Again taken from
  * include/brighton.h
  */
-brightonApp memMoogApp = {
-	"memoryMoog",
-	0, /* no blueprint on wood background. */
-	"bitmaps/textures/metal6.xpm",
-	0,
-	memMoogInit,
-	memMoogConfigure, /* 3 callbacks, unused? */
-	MMmidiCallback,
-	destroySynth,
-	{6, 100, 4, 2, 5, 520, 0, 0},
-	817, 310, 0, 0,
-	8, /* Panels */
+brightonApp memMoogApp = {"memoryMoog", 0, /* no blueprint on wood background. */
+	"bitmaps/textures/metal6.xpm", 0, memMoogInit, memMoogConfigure, /* 3 callbacks, unused? */
+	MMmidiCallback, destroySynth, {6, 100, 4, 2, 5, 520, 0, 0}, 817, 310, 0, 0, 8, /* Panels */
 	{
-		{
-			"MemoryMoog",
-			"bitmaps/blueprints/memMoog.xpm",
-			"bitmaps/textures/metal4.xpm",
-			BRIGHTON_STRETCH, /* flags */
-			0,
-			0,
-			memMoogCallback,
-			12, 0, 980, 550,
-			DEVICE_COUNT,
-			locations
-		},
-		{
-			"Keyboard",
-			0,
-			"bitmaps/newkeys/nkbg.xpm", /* flags */
-			0x020|BRIGHTON_STRETCH,
-			0,
-			0,
-			keyCallback,
-			100, 650, 913, 340,
-			KEY_COUNT_5OCTAVE,
-			keysprofile2
-		},
-		{
-			"Mods",
-			"bitmaps/blueprints/mmmods.xpm",
-			"bitmaps/textures/metal6.xpm", /* flags */
-			BRIGHTON_STRETCH,
-			0,
-			0,
-			memMoogModCallback,
-			14, 656, 86, 334,
-			2,
-			mods
-		},
-		{
-			"Edge",
-			0,
-			"bitmaps/textures/wood4.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			988, 0, 13, 1000,
-			0,
-			0
-		},
-		{
-			"Bar",
-			0,
-			"bitmaps/textures/wood6.xpm",
-			BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			13, 550, 975, 100,
-			0,
-			0
-		},
-		{
-			"Edge",
-			0,
-			"bitmaps/textures/wood4.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			0, 0, 12, 1000,
-			0,
-			0
-		},
-		{
-			"Edge",
-			0,
-			"bitmaps/textures/wood.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			2, 4, 9, 988,
-			0,
-			0
-		},
-		{
-			"Edge",
-			0,
-			"bitmaps/textures/wood.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			990, 4, 10, 988,
-			0,
-			0
-		},
-	}
-};
+		{"MemoryMoog", "bitmaps/blueprints/memMoog.xpm", "bitmaps/textures/metal4.xpm", BRIGHTON_STRETCH, /* flags */
+			0, 0, memMoogCallback, 12, 0, 980, 550, DEVICE_COUNT, locations},
+		{"Keyboard", 0, "bitmaps/newkeys/nkbg.xpm", /* flags */
+			0x020 | BRIGHTON_STRETCH, 0, 0, keyCallback, 100, 650, 913, 340, KEY_COUNT_5OCTAVE, keysprofile2},
+		{"Mods", "bitmaps/blueprints/mmmods.xpm", "bitmaps/textures/metal6.xpm", /* flags */
+			BRIGHTON_STRETCH, 0, 0, memMoogModCallback, 14, 656, 86, 334, 2, mods},
+		{"Edge", 0, "bitmaps/textures/wood4.xpm", BRIGHTON_STRETCH | BRIGHTON_VERTICAL, /* flags */
+			0, 0, 0, 988, 0, 13, 1000, 0, 0},
+		{"Bar", 0, "bitmaps/textures/wood6.xpm", BRIGHTON_VERTICAL, /* flags */
+			0, 0, 0, 13, 550, 975, 100, 0, 0},
+		{"Edge", 0, "bitmaps/textures/wood4.xpm", BRIGHTON_STRETCH | BRIGHTON_VERTICAL, /* flags */
+			0, 0, 0, 0, 0, 12, 1000, 0, 0},
+		{"Edge", 0, "bitmaps/textures/wood.xpm", BRIGHTON_STRETCH | BRIGHTON_VERTICAL, /* flags */
+			0, 0, 0, 2, 4, 9, 988, 0, 0},
+		{"Edge", 0, "bitmaps/textures/wood.xpm", BRIGHTON_STRETCH | BRIGHTON_VERTICAL, /* flags */
+			0, 0, 0, 990, 4, 10, 988, 0, 0},
+	}};
 
 /*static dispatcher dispatch[DEVICE_COUNT]; */
 
@@ -558,13 +467,12 @@ postMemory(guiSynth *synth)
 }
 
 int
-memoogloadMemory(guiSynth *synth, char *algo, char *name, int location,
-int active, int skip, int flags)
+memoogloadMemory(guiSynth *synth, char *algo, char *name, int location, int active, int skip, int flags)
 {
 	loadMemory(synth, "memoryMoog", 0, location, synth->mem.active, 0, 0);
 	postMemory(synth);
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -574,25 +482,23 @@ MMmidiCallback(brightonWindow *win, int controller, int value, float n)
 
 	printf("midi callback: %x, %i\n", controller, value);
 
-	switch(controller)
+	switch (controller)
 	{
 		case MIDI_PROGRAM:
 			printf("midi program: %x, %i\n", controller, value);
 			synth->location = value + synth->bank;
-			loadMemory(synth, "memoryMoog", 0, synth->location,
-				synth->mem.active, 0, 0);
+			loadMemory(synth, "memoryMoog", 0, synth->location, synth->mem.active, 0, 0);
 			break;
 		case MIDI_BANK_SELECT:
 			printf("midi banksel: %x, %i\n", controller, value);
 			synth->bank = value + 10;
 			synth->location = (synth->location % 10) + synth->bank;
-			loadMemory(synth, "memoryMoog", 0, synth->location,
-				synth->mem.active, 0, 0);
+			loadMemory(synth, "memoryMoog", 0, synth->location, synth->mem.active, 0, 0);
 			break;
 	}
 	postMemory(synth);
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -600,7 +506,7 @@ memMoogModCallback(brightonWindow *win, int panel, int index, float value)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 
-/*printf("memMoogModCallback(%x, %i, %i, %f)\n", synth, panel, index, value); */
+	/*printf("memMoogModCallback(%x, %i, %i, %f)\n", synth, panel, index, value); */
 
 	/*
 	 * If this is controller 0 it is the frequency control, otherwise a 
@@ -614,22 +520,22 @@ memMoogModCallback(brightonWindow *win, int panel, int index, float value)
 		 * Value is between 0 and 1 latching at 0.5. Have to scale the value
 		 * and subtrace if from the mid point
 		 */
-		bristolMidiSendMsg(global.controlfd, synth->midichannel,
-			BRISTOL_EVENT_PITCH, 0,
+		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_PITCH, 0,
 			(int) (((0.5 - bend / 2) + (value * bend)) * C_RANGE_MIN_1));
-	} else {
-		bristolMidiControl(global.controlfd, synth->midichannel,
-			0, 1, ((int) (value * C_RANGE_MIN_1)) >> 7);
 	}
-	return(0);
+	else
+	{
+		bristolMidiControl(global.controlfd, synth->midichannel, 0, 1, ((int) (value * C_RANGE_MIN_1)) >> 7);
+	}
+	return (0);
 }
 
 static int
 memMoogMidiSendMsg(void *synth, int fd, int chan, int c, int o, int v)
 {
-/*printf("%i, %i, %i\n", c, o, v); */
+	/*printf("%i, %i, %i\n", c, o, v); */
 	bristolMidiSendMsg(fd, chan, c, o, v);
-	return(0);
+	return (0);
 }
 
 static void
@@ -640,22 +546,21 @@ memMoogMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (synth->flags & MEM_LOADING)
 		return;
 
-	switch (c) {
+	switch (c)
+	{
 		default:
 		case 0:
 			synth->location = synth->location * 10 + o;
 
 			if (synth->location >= 1000)
 				synth->location = o;
-			if (loadMemory(synth, "memoryMoog", 0, synth->location,
-				synth->mem.active, 0, BRISTOL_STAT) < 0)
+			if (loadMemory(synth, "memoryMoog", 0, synth->location, synth->mem.active, 0, BRISTOL_STAT) < 0)
 				displayPanelText(synth, "FRE", synth->location, 0, DISPLAY);
 			else
 				displayPanelText(synth, "PRG", synth->location, 0, DISPLAY);
 			break;
 		case 1:
-			loadMemory(synth, "memoryMoog", 0, synth->location,
-				synth->mem.active, 0, 0);
+			loadMemory(synth, "memoryMoog", 0, synth->location, synth->mem.active, 0, 0);
 			postMemory(synth);
 			displayPanelText(synth, "PRG", synth->location, 0, DISPLAY);
 			synth->location = 0;
@@ -666,8 +571,7 @@ memMoogMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			synth->location = 0;
 			break;
 		case 3:
-			while (loadMemory(synth, "memoryMoog", 0, --synth->location,
-				synth->mem.active, 0, 0) < 0)
+			while (loadMemory(synth, "memoryMoog", 0, --synth->location, synth->mem.active, 0, 0) < 0)
 			{
 				if (synth->location < 0)
 					synth->location = 1000;
@@ -678,8 +582,7 @@ memMoogMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			displayPanelText(synth, "PRG", synth->location, 0, DISPLAY);
 			break;
 		case 4:
-			while (loadMemory(synth, "memoryMoog", 0, ++synth->location,
-				synth->mem.active, 0, 0) < 0)
+			while (loadMemory(synth, "memoryMoog", 0, ++synth->location, synth->mem.active, 0, 0) < 0)
 			{
 				if (synth->location > 999)
 					synth->location = -1;
@@ -700,14 +603,17 @@ memMoogMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if ((synth->flags & OPERATIONAL) == 0)
 		return;
 
-	if (c == 1) {
+	if (c == 1)
+	{
 		if ((newchan = synth->midichannel - 1) < 0)
 		{
 			synth->midichannel = 0;
 			displayPanelText(synth, "MIDI", synth->midichannel + 1, 0, DISPLAY);
 			return;
 		}
-	} else {
+	}
+	else
+	{
 		if ((newchan = synth->midichannel + 1) >= 15)
 		{
 			synth->midichannel = 15;
@@ -718,8 +624,7 @@ memMoogMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 	if (global.libtest == 0)
 	{
-		bristolMidiSendMsg(global.controlfd, synth->sid,
-			127, 0, BRISTOL_MIDICHANNEL|newchan);
+		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
 	}
 
 	synth->midichannel = newchan;
@@ -735,42 +640,36 @@ memMoogMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
  * Param refers to the device index in the locations table given below.
  */
 static int
-memMoogCallback(brightonWindow * win, int panel, int index, float value)
+memMoogCallback(brightonWindow *win, int panel, int index, float value)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 	int sendvalue;
 
-/*printf("memMoogCallback(%i, %f): %x\n", index, value, synth); */
+	/*printf("memMoogCallback(%i, %f): %x\n", index, value, synth); */
 
 	if (synth == 0)
-		return(0);
+		return (0);
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
-		return(0);
+		return (0);
 
 	if (memMoogApp.resources[panel].devlocn[index].to == 1)
 		sendvalue = value * C_RANGE_MIN_1;
 	else
 		sendvalue = value;
 
-		synth->mem.param[index] = value;
+	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
-		synth->dispatch[index].routine(synth,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
+			synth->dispatch[index].operator, sendvalue);
 #ifdef DEBUG
 	else
-		printf("dispatch[%x,%i](%i, %i, %i, %i, %i)\n", synth, index,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		printf("dispatch[%x,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
+			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
 #endif
 
-	return(0);
+	return (0);
 }
 
 static void
@@ -779,7 +678,7 @@ memMoogOsc3LFO(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int value = 0;
 
 	if (v == 0)
-	{ 
+	{
 		/*
 		 * LFO off, find the desired transpose
 		 */
@@ -791,7 +690,9 @@ memMoogOsc3LFO(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			value = 2;
 		else if (synth->mem.param[21])
 			value = 3;
-	} else {
+	}
+	else
+	{
 		/*
 		 * LFO on
 		 */
@@ -830,12 +731,12 @@ memMoogOscTranspose(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		else
 			event.value = 1;
 
-		brightonParamChange(synth->win, synth->panel,
-			synth->dispatch[c].other1, &event);
+		brightonParamChange(synth->win, synth->panel, synth->dispatch[c].other1, &event);
 	}
 	synth->dispatch[c].other1 = o;
 
-	if (o > 17) {
+	if (o > 17)
+	{
 		/*
 		 * Osc 3 - tranpose depends on mem[27]
 		 */
@@ -843,7 +744,8 @@ memMoogOscTranspose(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			return;
 		else
 			value = o - 18;
-	} else if (o > 4)
+	}
+	else if (o > 4)
 		value = o - 9;
 	else
 		value = o;
@@ -879,8 +781,7 @@ memMoogLFOWave(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		else
 			event.value = 1;
 
-		brightonParamChange(synth->win, synth->panel,
-			synth->dispatch[c].other1, &event);
+		brightonParamChange(synth->win, synth->panel, synth->dispatch[c].other1, &event);
 	}
 	synth->dispatch[c].other1 = o;
 
@@ -915,8 +816,7 @@ memMoogTranspose(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		else
 			event.value = 1;
 
-		brightonParamChange(synth->win, synth->panel,
-			synth->dispatch[c].other1, &event);
+		brightonParamChange(synth->win, synth->panel, synth->dispatch[c].other1, &event);
 	}
 	synth->dispatch[c].other1 = o;
 
@@ -932,7 +832,7 @@ multiTune(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * Configures all the tune settings to zero (ie, 0.5). Do the Osc-A first,
 	 * since it is not visible, and then request the GUI to configure Osc-B.
 	 */
-/*	bristolMidiSendMsg(fd, synth->sid, 0, 2, 8192); */
+	/*	bristolMidiSendMsg(fd, synth->sid, 0, 2, 8192); */
 	event.type = BRIGHTON_FLOAT;
 	event.value = 0.5;
 	brightonParamChange(synth->win, synth->panel, 13, &event);
@@ -947,11 +847,9 @@ keyHold(guiSynth *synth)
 		return;
 
 	if (synth->mem.param[82])
-		bristolMidiSendMsg(global.controlfd, synth->sid,
-			127, 0, BRISTOL_HOLD|1);
+		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 1);
 	else
-		bristolMidiSendMsg(global.controlfd, synth->sid,
-			127, 0, BRISTOL_HOLD|0);
+		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 0);
 }
 
 static void
@@ -967,8 +865,7 @@ memoryGlide(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		return;
 	}
 	if (v != 0)
-		bristolMidiSendMsg(fd, chan, 126, 0,
-			(int) (synth->mem.param[84] * C_RANGE_MIN_1));
+		bristolMidiSendMsg(fd, chan, 126, 0, (int) (synth->mem.param[84] * C_RANGE_MIN_1));
 	else
 		bristolMidiSendMsg(fd, chan, 126, 0, 0);
 }
@@ -978,8 +875,7 @@ filterTrack(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	float value;
 
-	value = (synth->mem.param[40] + synth->mem.param[41] * 2)
-		* C_RANGE_MIN_1 / 3;
+	value = (synth->mem.param[40] + synth->mem.param[41] * 2) * C_RANGE_MIN_1 / 3;
 
 	bristolMidiSendMsg(fd, chan, 3, 3, (int) value);
 }
@@ -994,8 +890,7 @@ jointRelease(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		return;
 	}
 	if (v == 0)
-		bristolMidiSendMsg(fd, chan, 6, 3,
-			(int) (synth->mem.param[45] * C_RANGE_MIN_1));
+		bristolMidiSendMsg(fd, chan, 6, 3, (int) (synth->mem.param[45] * C_RANGE_MIN_1));
 	else
 		bristolMidiSendMsg(fd, chan, 6, 3, 10);
 }
@@ -1020,7 +915,7 @@ memMoogInit(brightonWindow *win)
 		if (synth == 0)
 		{
 			printf("cannot init\n");
-			return(0);
+			return (0);
 		}
 	}
 
@@ -1031,8 +926,7 @@ memMoogInit(brightonWindow *win)
 	synth->mem.param = (float *) brightonmalloc(DEVICE_COUNT * sizeof(float));
 	synth->mem.count = DEVICE_COUNT;
 	synth->mem.active = ACTIVE_DEVS;
-	synth->dispatch = (dispatcher *)
-		brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
+	synth->dispatch = (dispatcher *) brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
 	dispatch = synth->dispatch;
 
 	/*
@@ -1044,7 +938,7 @@ memMoogInit(brightonWindow *win)
 	synth->voices = 6;
 	if (!global.libtest)
 		if ((synth->sid = initConnection(&global, synth)) < 0)
-			return(-1);
+			return (-1);
 
 	for (i = 0; i < DEVICE_COUNT; i++)
 		synth->dispatch[i].routine = memMoogMidiSendMsg;
@@ -1074,13 +968,9 @@ memMoogInit(brightonWindow *win)
 	dispatch[20].operator = 20;
 	dispatch[21].controller = 2;
 	dispatch[21].operator = 21;
-	dispatch[0].routine = dispatch[1].routine =
-	dispatch[2].routine = dispatch[3].routine =
-	dispatch[9].routine = dispatch[10].routine =
-	dispatch[11].routine = dispatch[12].routine =
-	dispatch[18].routine = dispatch[19].routine =
-	dispatch[20].routine = dispatch[21].routine =
-		(synthRoutine) memMoogOscTranspose;
+	dispatch[0].routine = dispatch[1].routine = dispatch[2].routine = dispatch[3].routine = dispatch[9].routine
+		= dispatch[10].routine = dispatch[11].routine = dispatch[12].routine = dispatch[18].routine
+		= dispatch[19].routine = dispatch[20].routine = dispatch[21].routine = (synthRoutine) memMoogOscTranspose;
 	/* Osc Options. */
 	dispatch[4].controller = 1;
 	dispatch[4].operator = 7;
@@ -1194,9 +1084,8 @@ memMoogInit(brightonWindow *win)
 	dispatch[56].operator = 56;
 	dispatch[57].controller = 3;
 	dispatch[57].operator = 57;
-	dispatch[53].routine = dispatch[54].routine =
-		dispatch[55].routine = dispatch[56].routine =
-		dispatch[57].routine = (synthRoutine) memMoogLFOWave;
+	dispatch[53].routine = dispatch[54].routine = dispatch[55].routine = dispatch[56].routine = dispatch[57].routine
+		= (synthRoutine) memMoogLFOWave;
 	/* LFO Routing: */
 	dispatch[58].controller = 126;
 	dispatch[58].operator = 8;
@@ -1270,8 +1159,7 @@ memMoogInit(brightonWindow *win)
 	dispatch[87].operator = 87;
 	dispatch[88].controller = 4;
 	dispatch[88].operator = 88;
-	dispatch[86].routine = dispatch[87].routine = dispatch[88].routine
-		= (synthRoutine) memMoogTranspose;
+	dispatch[86].routine = dispatch[87].routine = dispatch[88].routine = (synthRoutine) memMoogTranspose;
 
 	/* Depth controls */
 	dispatch[89].controller = 126;
@@ -1290,14 +1178,11 @@ memMoogInit(brightonWindow *win)
 	dispatch[94].controller = 126;
 	dispatch[94].operator = 1;
 
-	dispatch[MEM_START +0].routine = dispatch[MEM_START +1].routine =
-		dispatch[MEM_START +2].routine = dispatch[MEM_START +3].routine =
-		dispatch[MEM_START +4].routine = dispatch[MEM_START +5].routine =
-		dispatch[MEM_START +6].routine = dispatch[MEM_START +7].routine =
-		dispatch[MEM_START +8].routine = dispatch[MEM_START +9].routine =
-		dispatch[MEM_START +10].routine = dispatch[MEM_START +11].routine =
-		dispatch[MEM_START +12].routine = dispatch[MEM_START +13].routine
-			= (synthRoutine) memMoogMemory;
+	dispatch[MEM_START + 0].routine = dispatch[MEM_START + 1].routine = dispatch[MEM_START + 2].routine
+		= dispatch[MEM_START + 3].routine = dispatch[MEM_START + 4].routine = dispatch[MEM_START + 5].routine
+		= dispatch[MEM_START + 6].routine = dispatch[MEM_START + 7].routine = dispatch[MEM_START + 8].routine
+		= dispatch[MEM_START + 9].routine = dispatch[MEM_START + 10].routine = dispatch[MEM_START + 11].routine
+		= dispatch[MEM_START + 12].routine = dispatch[MEM_START + 13].routine = (synthRoutine) memMoogMemory;
 
 	dispatch[MEM_START + 0].controller = 1;
 	dispatch[MEM_START + 1].controller = 2;
@@ -1317,8 +1202,7 @@ memMoogInit(brightonWindow *win)
 
 	dispatch[MIDI_START].controller = 1;
 	dispatch[MIDI_START + 1].controller = 2;
-	dispatch[MIDI_START].routine = dispatch[MIDI_START + 1].routine =
-		(synthRoutine) memMoogMidi;
+	dispatch[MIDI_START].routine = dispatch[MIDI_START + 1].routine = (synthRoutine) memMoogMidi;
 
 	dispatch[OSC_1_RADIO].other1 = -1;
 	dispatch[OSC_2_RADIO].other1 = -1;
@@ -1336,16 +1220,16 @@ memMoogInit(brightonWindow *win)
 	/* Filter env does not track velocity */
 	bristolMidiSendMsg(global.controlfd, synth->sid, 4, 5, 0);
 	/* Waveform subosc */
-/*	bristolMidiSendMsg(global.controlfd, synth->sid, 1, 0, C_RANGE_MIN_1); */
-/*	bristolMidiSendMsg(global.controlfd, synth->sid, 1, 6, C_RANGE_MIN_1); */
+	/*	bristolMidiSendMsg(global.controlfd, synth->sid, 1, 0, C_RANGE_MIN_1); */
+	/*	bristolMidiSendMsg(global.controlfd, synth->sid, 1, 6, C_RANGE_MIN_1); */
 	/* LFO Env parameters. */
-/*	bristolMidiSendMsg(global.controlfd, synth->sid, 8, 1, 12000); */
-/*	bristolMidiSendMsg(global.controlfd, synth->sid, 8, 2, 16383); */
-/*	bristolMidiSendMsg(global.controlfd, synth->sid, 8, 3, 0); */
-/*	bristolMidiSendMsg(global.controlfd, synth->sid, 8, 4, 16383); */
-/*	bristolMidiSendMsg(global.controlfd, synth->sid, 8, 5, 0); */
+	/*	bristolMidiSendMsg(global.controlfd, synth->sid, 8, 1, 12000); */
+	/*	bristolMidiSendMsg(global.controlfd, synth->sid, 8, 2, 16383); */
+	/*	bristolMidiSendMsg(global.controlfd, synth->sid, 8, 3, 0); */
+	/*	bristolMidiSendMsg(global.controlfd, synth->sid, 8, 4, 16383); */
+	/*	bristolMidiSendMsg(global.controlfd, synth->sid, 8, 5, 0); */
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -1360,11 +1244,11 @@ memMoogConfigure(brightonWindow *win)
 	if (synth == 0)
 	{
 		printf("problems going operational\n");
-		return(-1);
+		return (-1);
 	}
 
 	if (synth->flags & OPERATIONAL)
-		return(0);
+		return (0);
 
 	printf("going operational\n");
 
@@ -1376,12 +1260,10 @@ memMoogConfigure(brightonWindow *win)
 	synth->bank = 0;
 	event.value = 1;
 	/* Poly */
-	loadMemory(synth, "memoryMoog", 0,
-		synth->location, synth->mem.active, 0, 0);
+	loadMemory(synth, "memoryMoog", 0, synth->location, synth->mem.active, 0, 0);
 	postMemory(synth);
 
-	brightonPut(win,
-		"bitmaps/blueprints/memMoogshade.xpm", 0, 0, win->width, win->height);
+	brightonPut(win, "bitmaps/blueprints/memMoogshade.xpm", 0, 0, win->width, win->height);
 
 	/*
 	 * Hm. This is a hack for a few bits of bad rendering of a keyboard. Only
@@ -1402,6 +1284,6 @@ memMoogConfigure(brightonWindow *win)
 
 	synth->loadMemory = (loadRoutine) memoogloadMemory;
 
-	return(0);
+	return (0);
 }
 

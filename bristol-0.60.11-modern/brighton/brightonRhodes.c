@@ -27,8 +27,8 @@
 #include "brightonMini.h"
 #include "brightoninternals.h"
 
-static int rhodesInit (brightonWindow *win);
-static int rhodesConfigure (brightonWindow *win);
+static int rhodesInit(brightonWindow *win);
+static int rhodesConfigure(brightonWindow *win);
 static int rhodesCallback(brightonWindow *, int, int, float);
 static int rhodesMidiCallback(brightonWindow *, int, int, float);
 
@@ -37,28 +37,28 @@ extern guimain global;
 #include "brightonKeys.h"
 
 #define OPTS_PANEL 0
-#define MOD_PANEL 1
-#define MEM_PANEL 2
-#define KEY_PANEL 3
+#define MOD_PANEL  1
+#define MEM_PANEL  2
+#define KEY_PANEL  3
 
 #define FIRST_DEV 0
 
-#define MOD_COUNT 4
+#define MOD_COUNT  4
 #define OPTS_COUNT 12
-#define MEM_COUNT 17
+#define MEM_COUNT  17
 
 #define OPTS_START 0
-#define MOD_START OPTS_COUNT
-#define MEM_START (MOD_COUNT + MOD_START)
+#define MOD_START  OPTS_COUNT
+#define MEM_START  (MOD_COUNT + MOD_START)
 
-#define ACTIVE_DEVS (OPTS_COUNT + MOD_COUNT - 1)
+#define ACTIVE_DEVS  (OPTS_COUNT + MOD_COUNT - 1)
 #define DEVICE_COUNT (MOD_COUNT + OPTS_COUNT + MEM_COUNT)
-#define DISPLAY_DEV (MEM_COUNT - 1)
-#define MEM_MGT ACTIVE_DEVS
+#define DISPLAY_DEV  (MEM_COUNT - 1)
+#define MEM_MGT      ACTIVE_DEVS
 
 #define MIDI_MGT (MEM_MGT + 12)
 
-extern int memCallback(brightonWindow * , int, int, float);
+extern int memCallback(brightonWindow *, int, int, float);
 extern brightonLocations mem[];
 
 /*
@@ -95,8 +95,7 @@ extern brightonLocations mem[];
 static brightonLocations locations[MOD_COUNT] = {
 	{"Bass", 0, 90, 100, 300, 600, 0, 1, 0, 0, 0, 0},
 	{"Volume", 0, 123, 100, 300, 600, 0, 1, 0, 0, 0, 0},
-	{"", 2, 50, 200, 30, 400, 0, 1, 0,
-		"bitmaps/buttons/rockerwhite.xpm", 0, 0},
+	{"", 2, 50, 200, 30, 400, 0, 1, 0, "bitmaps/buttons/rockerwhite.xpm", 0, 0},
 	{"Chorus", 0, 156, 100, 300, 600, 0, 1, 0, 0, 0, 0},
 };
 
@@ -104,144 +103,52 @@ static brightonLocations locations[MOD_COUNT] = {
 
 /* Options should only be a few piano selectors, no programmers. */
 static brightonLocations options[OPTS_COUNT] = {
-	{"", 2, 100, 500, 50, 200, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"", 2, 200, 500, 50, 200, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"", 2, 300, 500, 50, 200, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"", 2, 400, 500, 50, 200, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"", 2, 500, 500, 50, 200, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"", 2, 600, 500, 50, 200, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"", 2, 700, 500, 50, 200, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"", 2, 800, 500, 50, 200, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"", 0, 100, 200, 60, 300, 0, 1, 0, "bitmaps/knobs/knobrednew.xpm",
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, 200, 200, 60, 300, 0, 1, 0, "bitmaps/knobs/knobyellownew.xpm",
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, 300, 200, 60, 300, 0, 1, 0, "bitmaps/knobs/knobgreennew.xpm",
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"", 0, 400, 200, 60, 300, 0, 1, 0, "bitmaps/knobs/knobbluenew.xpm",
-		"bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 2, 100, 500, 50, 200, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, 200, 500, 50, 200, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, 300, 500, 50, 200, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, 400, 500, 50, 200, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, 500, 500, 50, 200, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, 600, 500, 50, 200, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, 700, 500, 50, 200, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, 800, 500, 50, 200, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 0, 100, 200, 60, 300, 0, 1, 0, "bitmaps/knobs/knobrednew.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, 200, 200, 60, 300, 0, 1, 0, "bitmaps/knobs/knobyellownew.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, 300, 200, 60, 300, 0, 1, 0, "bitmaps/knobs/knobgreennew.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"", 0, 400, 200, 60, 300, 0, 1, 0, "bitmaps/knobs/knobbluenew.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
 };
 
 /*
  * This is a set of globals for the main window rendering. Again taken from
  * include/brighton.h
  */
-brightonApp rhodesApp = {
-	"rhodes",
-	0, /* no blueprint on wood background. */
-	"bitmaps/textures/leather.xpm",
-	0,
-	rhodesInit,
-	rhodesConfigure, /* 3 callbacks */
-	rhodesMidiCallback,
-	0,
-	{16, 0, 2, 2, 5, 520, 0, 1},
-	750, 250, 0, 0,
-	7, /* panel count */
+brightonApp rhodesApp = {"rhodes", 0, /* no blueprint on wood background. */
+	"bitmaps/textures/leather.xpm", 0, rhodesInit, rhodesConfigure, /* 3 callbacks */
+	rhodesMidiCallback, 0, {16, 0, 2, 2, 5, 520, 0, 1}, 750, 250, 0, 0, 7, /* panel count */
 	{
-		{
-			"Opts",
-			"bitmaps/blueprints/rhodesopts.xpm",
-			"bitmaps/textures/metal5.xpm", /* flags */
-			0x020,
-			0,
-			0,
-			rhodesCallback,
-			19, 40, 600, 510,
-			OPTS_COUNT,
-			options
-		},
-		{
-			"Mods",
-			"bitmaps/blueprints/rhodes.xpm",
-			"bitmaps/images/rhodesplate.xpm",
-			BRIGHTON_STRETCH,
-			0,
-			0,
-			rhodesCallback,
-			12, 559, 976, 100,
-			MOD_COUNT,
-			locations
-		},
-		{
-			"Mem",
-			"bitmaps/blueprints/genmem.xpm",
-			"bitmaps/textures/metal5.xpm", /* flags */
-			0x020,
-			0,
-			0,
-			memCallback,
-			619, 40, 362, 510,
-			MEM_COUNT,
-			mem
-		},
-		{
-			"Keyboard",
-			0,
-			"bitmaps/newkeys/dkbg.xpm", /* flags */
-			0x020|BRIGHTON_STRETCH,
-			0,
-			0,
-			keyCallback,
-			52, 662, 900, 305,
-			KEY_COUNT_6_OCTAVE,
-			keys6octave
-		},
-		{
-			"Rhodes",
-			0,
-			"bitmaps/images/rhodes.xpm",
-			BRIGHTON_STRETCH, /* flags */
-			0,
-			0,
-			0,
-			12, 30, 976, 530,
-			0,
-			0
-		},
-		{
-			"backing",
-			0,
-			"bitmaps/textures/metal6.xpm", /* flags */
-			BRIGHTON_STRETCH,
-			0,
-			0,
-			0,
-			953, 662, 35, 310,
-			0,
-			0
-		},
-		{
-			"backing",
-			0,
-			"bitmaps/textures/metal6.xpm", /* flags */
-			BRIGHTON_STRETCH,
-			0,
-			0,
-			0,
-			12, 662, 40, 310,
-			0,
-			0
-		},
-	}
-};
+		{"Opts", "bitmaps/blueprints/rhodesopts.xpm", "bitmaps/textures/metal5.xpm", /* flags */
+			0x020, 0, 0, rhodesCallback, 19, 40, 600, 510, OPTS_COUNT, options},
+		{"Mods", "bitmaps/blueprints/rhodes.xpm", "bitmaps/images/rhodesplate.xpm", BRIGHTON_STRETCH, 0, 0,
+			rhodesCallback, 12, 559, 976, 100, MOD_COUNT, locations},
+		{"Mem", "bitmaps/blueprints/genmem.xpm", "bitmaps/textures/metal5.xpm", /* flags */
+			0x020, 0, 0, memCallback, 619, 40, 362, 510, MEM_COUNT, mem},
+		{"Keyboard", 0, "bitmaps/newkeys/dkbg.xpm", /* flags */
+			0x020 | BRIGHTON_STRETCH, 0, 0, keyCallback, 52, 662, 900, 305, KEY_COUNT_6_OCTAVE, keys6octave},
+		{"Rhodes", 0, "bitmaps/images/rhodes.xpm", BRIGHTON_STRETCH, /* flags */
+			0, 0, 0, 12, 30, 976, 530, 0, 0},
+		{"backing", 0, "bitmaps/textures/metal6.xpm", /* flags */
+			BRIGHTON_STRETCH, 0, 0, 0, 953, 662, 35, 310, 0, 0},
+		{"backing", 0, "bitmaps/textures/metal6.xpm", /* flags */
+			BRIGHTON_STRETCH, 0, 0, 0, 12, 662, 40, 310, 0, 0},
+	}};
 
 /*static dispatcher dispatch[DEVICE_COUNT]; */
 
 static int
 rhodesMidiSendMsg(void *synth, int fd, int chan, int c, int o, int v)
 {
-/*printf("rhodesMidiSendMsg(%i, %i, %i)\n", c, o, v); */
+	/*printf("rhodesMidiSendMsg(%i, %i, %i)\n", c, o, v); */
 	bristolMidiSendMsg(fd, chan, c, o, v);
-	return(0);
+	return (0);
 }
 
 /*
@@ -252,25 +159,26 @@ rhodesMidiSendMsg(void *synth, int fd, int chan, int c, int o, int v)
  * Param refers to the device index in the locations table given below.
  */
 static int
-rhodesCallback(brightonWindow * win, int panel, int index, float value)
+rhodesCallback(brightonWindow *win, int panel, int index, float value)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 	int sendvalue;
 
-/*	printf("rhodesCallback(%i, %i, %f): %x\n", panel, index, value, synth); */
+	/*	printf("rhodesCallback(%i, %i, %f): %x\n", panel, index, value, synth); */
 
 	if (synth == 0)
-		return(0);
+		return (0);
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
-		return(0);
+		return (0);
 
 	if (rhodesApp.resources[panel].devlocn[index].to == 1)
 		sendvalue = value * C_RANGE_MIN_1;
 	else
 		sendvalue = value;
 
-	switch (panel) {
+	switch (panel)
+	{
 		case OPTS_PANEL:
 			index += OPTS_START;
 			break;
@@ -285,21 +193,15 @@ rhodesCallback(brightonWindow * win, int panel, int index, float value)
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
-		synth->dispatch[index].routine(synth,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
+			synth->dispatch[index].operator, sendvalue);
 #ifdef DEBUG
 	else
-		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
+			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
 #endif
 
-	return(0);
+	return (0);
 }
 
 static void
@@ -325,12 +227,12 @@ rhodesProgramme(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 			else
 				event.value = 1;
 
-			brightonParamChange(synth->win, OPTS_PANEL,
-				synth->dispatch[OPTS_START].other1, &event);
+			brightonParamChange(synth->win, OPTS_PANEL, synth->dispatch[OPTS_START].other1, &event);
 		}
 		synth->dispatch[OPTS_START].other1 = op;
 		synth->mem.param[op] = 1;
-	} else
+	}
+	else
 		return;
 
 	if (synth->flags & SUPPRESS)
@@ -342,8 +244,8 @@ rhodesProgramme(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 		float mem[256];
 		int optr, ind;
 
-/*		printf("rhodesProgramme(%x, %i, %i, %i, %i, %i)\n", */
-/*			synth, fd, chan, cont, op, value); */
+		/*		printf("rhodesProgramme(%x, %i, %i, %i, %i, %i)\n", */
+		/*			synth, fd, chan, cont, op, value); */
 
 		/*
 		 * Each of the 8 voices has an associated set of DX parameters. We
@@ -366,8 +268,7 @@ rhodesProgramme(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 		 * loading since we are using 'rhodes' as our type, but the memories
 		 * are actually typed as DX.
 		 */
-		if (loadMemory(synth, "rhodes", 0, ind, 148, 0,
-			BRISTOL_NOCALLS|BRISTOL_FORCE) < 0)
+		if (loadMemory(synth, "rhodes", 0, ind, 148, 0, BRISTOL_NOCALLS | BRISTOL_FORCE) < 0)
 		{
 			printf("Memory not found, returning\n");
 			synth->mem.param = memhold;
@@ -377,38 +278,25 @@ rhodesProgramme(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 
 		for (optr = 0; optr < 6; optr++)
 		{
-			rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-				126, optr * 10, mem[optr * 20] * C_RANGE_MIN_1);
-			rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-				optr, 1, mem[optr * 20 + 1] * C_RANGE_MIN_1);
-			rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-				optr, 0, mem[optr * 20 + 2]);
-			rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-				optr, 6, mem[optr * 20 + 3] * C_RANGE_MIN_1);
-			rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-				126, optr * 10 + 1, mem[optr * 20 + 4] * C_RANGE_MIN_1);
-			rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-				optr, 2, mem[optr * 20 + 5] * C_RANGE_MIN_1);
-			rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-				optr, 3, mem[optr * 20 + 6] * C_RANGE_MIN_1);
-			rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-				optr, 4, mem[optr * 20 + 7] * C_RANGE_MIN_1);
-			rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-				optr, 5, mem[optr * 20 + 8] * C_RANGE_MIN_1);
-			rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-				optr, 7, mem[optr * 20 + 9] * C_RANGE_MIN_1);
-			rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-				126, optr * 10 + 2, mem[optr * 20 + 10] * C_RANGE_MIN_1);
-			rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-				126, optr * 10 + 3, mem[optr * 20 + 11] * C_RANGE_MIN_1);
-			rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-				optr, 9, mem[optr * 20 + 12] * C_RANGE_MIN_1);
-			rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-				optr, 10, mem[optr * 20 + 13] * C_RANGE_MIN_1);
-			rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-				optr, 11, mem[optr * 20 + 14] * C_RANGE_MIN_1);
-			rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-				optr, 12, mem[optr * 20 + 15] * C_RANGE_MIN_1);
+			rhodesMidiSendMsg(synth, global.controlfd, synth->sid, 126, optr * 10, mem[optr * 20] * C_RANGE_MIN_1);
+			rhodesMidiSendMsg(synth, global.controlfd, synth->sid, optr, 1, mem[optr * 20 + 1] * C_RANGE_MIN_1);
+			rhodesMidiSendMsg(synth, global.controlfd, synth->sid, optr, 0, mem[optr * 20 + 2]);
+			rhodesMidiSendMsg(synth, global.controlfd, synth->sid, optr, 6, mem[optr * 20 + 3] * C_RANGE_MIN_1);
+			rhodesMidiSendMsg(
+				synth, global.controlfd, synth->sid, 126, optr * 10 + 1, mem[optr * 20 + 4] * C_RANGE_MIN_1);
+			rhodesMidiSendMsg(synth, global.controlfd, synth->sid, optr, 2, mem[optr * 20 + 5] * C_RANGE_MIN_1);
+			rhodesMidiSendMsg(synth, global.controlfd, synth->sid, optr, 3, mem[optr * 20 + 6] * C_RANGE_MIN_1);
+			rhodesMidiSendMsg(synth, global.controlfd, synth->sid, optr, 4, mem[optr * 20 + 7] * C_RANGE_MIN_1);
+			rhodesMidiSendMsg(synth, global.controlfd, synth->sid, optr, 5, mem[optr * 20 + 8] * C_RANGE_MIN_1);
+			rhodesMidiSendMsg(synth, global.controlfd, synth->sid, optr, 7, mem[optr * 20 + 9] * C_RANGE_MIN_1);
+			rhodesMidiSendMsg(
+				synth, global.controlfd, synth->sid, 126, optr * 10 + 2, mem[optr * 20 + 10] * C_RANGE_MIN_1);
+			rhodesMidiSendMsg(
+				synth, global.controlfd, synth->sid, 126, optr * 10 + 3, mem[optr * 20 + 11] * C_RANGE_MIN_1);
+			rhodesMidiSendMsg(synth, global.controlfd, synth->sid, optr, 9, mem[optr * 20 + 12] * C_RANGE_MIN_1);
+			rhodesMidiSendMsg(synth, global.controlfd, synth->sid, optr, 10, mem[optr * 20 + 13] * C_RANGE_MIN_1);
+			rhodesMidiSendMsg(synth, global.controlfd, synth->sid, optr, 11, mem[optr * 20 + 14] * C_RANGE_MIN_1);
+			rhodesMidiSendMsg(synth, global.controlfd, synth->sid, optr, 12, mem[optr * 20 + 15] * C_RANGE_MIN_1);
 		}
 
 		/*
@@ -423,12 +311,9 @@ rhodesProgramme(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 			}
 		}
 
-		rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-			126, 99, 0);
-		rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-			126, 100, 0);
-		rhodesMidiSendMsg(synth, global.controlfd, synth->sid,
-			126, 102, C_RANGE_MIN_1);
+		rhodesMidiSendMsg(synth, global.controlfd, synth->sid, 126, 99, 0);
+		rhodesMidiSendMsg(synth, global.controlfd, synth->sid, 126, 100, 0);
+		rhodesMidiSendMsg(synth, global.controlfd, synth->sid, 126, 102, C_RANGE_MIN_1);
 
 		synth->mem.param = memhold;
 		synth->dispatch[OPTS_START].other1 = op;
@@ -442,14 +327,13 @@ rhodesMidiCallback(brightonWindow *win, int command, int value, float v)
 
 	printf("midi callback: %x, %i\n", command, value);
 
-	switch(command)
+	switch (command)
 	{
 		case MIDI_PROGRAM:
 			printf("midi program: %x, %i\n", command, value);
 			synth->location = value;
 
-			rhodesProgramme(synth, global.controlfd, synth->sid,
-				synth->dispatch[OPTS_START].controller,
+			rhodesProgramme(synth, global.controlfd, synth->sid, synth->dispatch[OPTS_START].controller,
 				synth->dispatch[OPTS_START].operator, 1.0f);
 
 			break;
@@ -458,7 +342,7 @@ rhodesMidiCallback(brightonWindow *win, int command, int value, float v)
 			synth->bank = value;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 static void
@@ -467,7 +351,7 @@ rhodesPanelSwitch(guiSynth *id, int fd, int chan, int cont, int op, int value)
 	brightonEvent event;
 
 	id->flags |= SUPPRESS;
-/*printf("rhodesPanelSwitch()\n"); */
+	/*printf("rhodesPanelSwitch()\n"); */
 	/* 
 	 * If the sendvalue is zero, then withdraw the opts window, draw the
 	 * slider window, and vice versa.
@@ -481,7 +365,9 @@ rhodesPanelSwitch(guiSynth *id, int fd, int chan, int cont, int op, int value)
 		brightonParamChange(id->win, 2, -1, &event);
 		event.intvalue = 1;
 		brightonParamChange(id->win, 4, -1, &event);
-	} else {
+	}
+	else
+	{
 		event.type = BRIGHTON_EXPOSE;
 		event.intvalue = 0;
 		brightonParamChange(id->win, 4, -1, &event);
@@ -496,21 +382,21 @@ rhodesPanelSwitch(guiSynth *id, int fd, int chan, int cont, int op, int value)
 static void
 rhodesVolume(guiSynth *id, int fd, int chan, int cont, int op, int value)
 {
-/*printf("rhodesVolume(%i)\n", value); */
+	/*printf("rhodesVolume(%i)\n", value); */
 	bristolMidiSendMsg(global.controlfd, chan, 126, 102, value);
 }
 
 static void
 rhodesBoost(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 {
-/*printf("rhodesBoost(%i)\n", value); */
+	/*printf("rhodesBoost(%i)\n", value); */
 	bristolMidiControl(global.controlfd, synth->sid, 0, 1, value >> 7);
 }
 
 static void
 rhodesChorus(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 {
-/*printf("Rhodes chorus: %i\n", value); */
+	/*printf("Rhodes chorus: %i\n", value); */
 	bristolMidiSendMsg(global.controlfd, synth->sid, 123, 0, value);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 123, 3, value);
 }
@@ -535,7 +421,7 @@ rhodesInit(brightonWindow *win)
 		if (synth == 0)
 		{
 			printf("cannot init\n");
-			return(0);
+			return (0);
 		}
 	}
 
@@ -546,8 +432,7 @@ rhodesInit(brightonWindow *win)
 	synth->mem.param = (float *) brightonmalloc(DEVICE_COUNT * sizeof(float));
 	synth->mem.count = DEVICE_COUNT;
 	synth->mem.active = ACTIVE_DEVS;
-	synth->dispatch = (dispatcher *)
-		brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
+	synth->dispatch = (dispatcher *) brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
 	dispatch = synth->dispatch;
 
 	/*
@@ -564,7 +449,7 @@ rhodesInit(brightonWindow *win)
 	 */
 	if (!global.libtest)
 		if ((synth->sid = initConnection(&global, synth)) < 0)
-			return(-1);
+			return (-1);
 
 	for (i = 0; i < DEVICE_COUNT; i++)
 		synth->dispatch[i].routine = rhodesMidiSendMsg;
@@ -576,14 +461,10 @@ rhodesInit(brightonWindow *win)
 	synth->dispatch[MOD_START + 3].operator = 0;
 	synth->dispatch[MOD_START + 3].routine = (synthRoutine) rhodesChorus;
 
-	synth->dispatch[OPTS_START + 0].routine
-		= synth->dispatch[OPTS_START + 1].routine
-		= synth->dispatch[OPTS_START + 2].routine
-		= synth->dispatch[OPTS_START + 3].routine
-		= synth->dispatch[OPTS_START + 4].routine
-		= synth->dispatch[OPTS_START + 5].routine
-		= synth->dispatch[OPTS_START + 6].routine
-		= synth->dispatch[OPTS_START + 7].routine
+	synth->dispatch[OPTS_START + 0].routine = synth->dispatch[OPTS_START + 1].routine
+		= synth->dispatch[OPTS_START + 2].routine = synth->dispatch[OPTS_START + 3].routine
+		= synth->dispatch[OPTS_START + 4].routine = synth->dispatch[OPTS_START + 5].routine
+		= synth->dispatch[OPTS_START + 6].routine = synth->dispatch[OPTS_START + 7].routine
 		= (synthRoutine) rhodesProgramme;
 	synth->dispatch[OPTS_START + 0].operator = 0;
 	synth->dispatch[OPTS_START + 1].operator = 1;
@@ -594,16 +475,14 @@ rhodesInit(brightonWindow *win)
 	synth->dispatch[OPTS_START + 6].operator = 6;
 	synth->dispatch[OPTS_START + 7].operator = 7;
 
-	synth->dispatch[OPTS_START + 8].controller
-		= synth->dispatch[OPTS_START + 9].controller
-		= synth->dispatch[OPTS_START + 10].controller
-		= synth->dispatch[OPTS_START + 11].controller = 123;
+	synth->dispatch[OPTS_START + 8].controller = synth->dispatch[OPTS_START + 9].controller
+		= synth->dispatch[OPTS_START + 10].controller = synth->dispatch[OPTS_START + 11].controller = 123;
 	synth->dispatch[OPTS_START + 8].operator = 0;
 	synth->dispatch[OPTS_START + 9].operator = 1;
 	synth->dispatch[OPTS_START + 10].operator = 2;
 	synth->dispatch[OPTS_START + 11].operator = 3;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -618,23 +497,22 @@ rhodesConfigure(brightonWindow *win)
 	if (synth == 0)
 	{
 		printf("problems going operational\n");
-		return(-1);
+		return (-1);
 	}
 
 	if (synth->flags & OPERATIONAL)
-		return(0);
+		return (0);
 
-printf("going operational\n");
+	printf("going operational\n");
 
 	synth->flags |= OPERATIONAL;
 	synth->keypanel = 3;
 	synth->keypanel2 = -1;
 	synth->transpose = 36;
-/*	loadMemory(synth, "rhodes", 0, synth->location, synth->mem.active, */
-/*		FIRST_DEV, BRISTOL_NOCALLS|BRISTOL_FORCE); */
+	/*	loadMemory(synth, "rhodes", 0, synth->location, synth->mem.active, */
+	/*		FIRST_DEV, BRISTOL_NOCALLS|BRISTOL_FORCE); */
 
-	rhodesProgramme(synth, global.controlfd, synth->sid,
-		synth->dispatch[OPTS_START].controller,
+	rhodesProgramme(synth, global.controlfd, synth->sid, synth->dispatch[OPTS_START].controller,
 		synth->dispatch[OPTS_START].operator, 1.0f);
 
 	displayPanelText(synth, "PRG", synth->location, MEM_PANEL, MEM_COUNT - 1);
@@ -660,9 +538,8 @@ printf("going operational\n");
 	event.value = 0.5;
 	brightonParamChange(synth->win, OPTS_PANEL, 11, &event);
 
-	brightonPut(synth->win, "bitmaps/blueprints/rhodesshade.xpm",
-		0, 0, synth->win->width, synth->win->height);
+	brightonPut(synth->win, "bitmaps/blueprints/rhodesshade.xpm", 0, 0, synth->win->width, synth->win->height);
 
-	return(0);
+	return (0);
 }
 

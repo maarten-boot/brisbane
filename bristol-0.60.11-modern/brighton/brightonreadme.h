@@ -111,7 +111,7 @@ char *readmetrailer = "For the sake of being complete, given below is the verbos
 
 char *readme[BRISTOL_SYNTHCOUNT] = {
 
-"    Moog Mini\n\
+	"    Moog Mini\n\
     ---------\n\
 \n\
 It is perhaps not possible to write up who used this synth, the list is endless.\n\
@@ -280,9 +280,9 @@ List of programs:\n\
     85 - Bird Tweet\n\
     86 - Birds Tweet\n\n",
 
-NULL,
+	NULL,
 
-"    Sequential Circuits Prophet-5\n\
+	"    Sequential Circuits Prophet-5\n\
     Sequential Circuits Prophet-52 (the '5' with chorus)\n\
     ----------------------------------------------------\n\
 \n\
@@ -396,7 +396,7 @@ from the bank can be loaded by pressing another memory select and pressing\n\
 load. The display will show free memories (FRE) or programmed (PRG).\n\
 \n",
 
-"    Yamaha DX-7\n\
+	"    Yamaha DX-7\n\
     -----------\n\
 \n\
 Released in the '80s this synth quickly became the most popular of all time.\n\
@@ -479,7 +479,7 @@ applied to input signals. This is due to loose bounds checking that will be\n\
 extended in a present release.\n\
 \n",
 
-"    Roland Juno-60\n\
+	"    Roland Juno-60\n\
     --------------\n\
 \n\
 Roland was one of the main pacemakers in analogue synthesis, also competing\n\
@@ -593,7 +593,7 @@ It would require a second oscillator for the sub frequency, but the prophet DCO\
 can do all the Juno does with better resampling and PWM generation.\n\
 \n",
 
-"    Moog Voyager (Bristol \"Explorer\")\n\
+	"    Moog Voyager (Bristol \"Explorer\")\n\
     ---------------------------------\n\
 \n\
 This was Robert Moog's last synth, similar in build to the Mini but created\n\
@@ -732,9 +732,9 @@ Memories are available via two grey up/down selector buttons, or a three digit\n
 number can be entered. There are two rows of black buttons where the top row\n\
 is 0 to 4 and the second is 5 to 9. When a memory is selected the LCD display\n\
 will show whether it is is free (FRE) or programmed already (PRG).\n\
-\n" ,
+\n",
 
-"   Hammond B3 (dual manual)\n\
+	"   Hammond B3 (dual manual)\n\
     ------------------------\n\
 \n\
 The author first implemented the Hammond module, then extended it to the B3\n\
@@ -1014,7 +1014,7 @@ are pressed (upper/lower manual). Options drop shadow is taken from the wrong\n\
 background bitmap so appears in an inconsistent grey.\n\
 \n",
 
-"    Vox Continental\n\
+	"    Vox Continental\n\
     ---------------\n\
 \n\
 This emulates the original mark-1 Continental, popular in its time with the\n\
@@ -1056,7 +1056,7 @@ available. You are directed to their website for further information of true\n\
 Korg products.\n\
 \n",
 
-"    Fender Rhodes\n\
+	"    Fender Rhodes\n\
     -------------\n\
 \n\
 Again not an instrument that requires much introduction. This emulation is\n\
@@ -1090,7 +1090,7 @@ needed somebody playing the bass. Rather than audition for the part Manzarek\n\
 went out and bought a Rhodes Bass and used it for the next couple of years.\n\
 \n",
 
-"    Sequential Circuits Prophet-10\n\
+	"    Sequential Circuits Prophet-10\n\
     ------------------------------\n\
 \n\
 The prophet 10 was the troublesome brother of the Pro-5. It is almost two\n\
@@ -1123,13 +1123,13 @@ In Poly and Layer mode, each keyboard plays the same sounds.\n\
     Mods: Select which of the Mod and Freq wheels control which layers.\n\
 \n",
 
-NULL, /* Mixer */
-NULL, /* Sampler */
-NULL, /* Bristol */
-NULL, /* DDD */
-NULL, /* Pro-52 - stuff later */
+	NULL, /* Mixer */
+	NULL, /* Sampler */
+	NULL, /* Bristol */
+	NULL, /* DDD */
+	NULL, /* Pro-52 - stuff later */
 
-"    Oberheim OB-X\n\
+	"    Oberheim OB-X\n\
     -------------\n\
 \n\
 Oberheim was the biggest competitor of Sequential Circuits, having their OB\n\
@@ -1258,7 +1258,7 @@ but is reasonably true to the original. If you want more than 64 memories let\n\
 me know.\n\
 \n",
 
-"    Oberheim OB-Xa\n\
+	"    Oberheim OB-Xa\n\
     --------------\n\
 \n\
 This is almost two OB-X in a single unit. With one keyboard they could provide\n\
@@ -1451,9 +1451,9 @@ The Arpeggiator was first integrated into the OBXa in release 0.20.4 but not\n\
 widely tested.\n\
 \n",
 
-NULL, /* Rhodes Bass */
+	NULL, /* Rhodes Bass */
 
-"    KORG MONOPOLY\n\
+	"    KORG MONOPOLY\n\
     -------------\n\
 \n\
 A synth suite would not be complete without some example of a Korg instrument,\n\
@@ -1695,7 +1695,7 @@ issues with Tune and Detune that need to be fixed, and some of the poly key\n\
 assignment may be wrong.\n\
 \n",
 
-"    KORG POLY 6\n\
+	"    KORG POLY 6\n\
     -----------\n\
 \n\
 Korg in no way endorses this emulation of their classic synthesiser and have\n\
@@ -1838,7 +1838,7 @@ Mono/Poly, Poly-6, MS-20, Vox and Continental are all registered names or  \n\
 trademarks of Korg Inc of Japan.\n\
 \n",
 
-"    ARP AXXE\n\
+	"    ARP AXXE\n\
     --------\n\
 \n\
 TBD\n\
@@ -1852,7 +1852,7 @@ Athens to keep me busy in the hotel. Its design lead on to the Odyssey and that\
 was the step towards the final big brother, the ARP 2600.\n\
 \n",
 
-"    ARP ODYSSEY\n\
+	"    ARP ODYSSEY\n\
     -----------\n\
 \n\
 Ring modulation is correct here, it is a multiplier. This deviates from the\n\
@@ -1865,7 +1865,7 @@ the original.\n\
 TBD\n\
 \n",
 
-"    Memory Moog\n\
+	"    Memory Moog\n\
     -----------\n\
 \n\
 TBD.\n\
@@ -1877,7 +1877,7 @@ Houvilainen filters and bandwidth limited oscillators to produce a far richer\n\
 sound. Also incorporate a number of fixes to the emulation stages.].\n\
 \n",
 
-"    ARP 2600\n\
+	"    ARP 2600\n\
     --------\n\
 \n\
 This synth will probably never get a writeup, it is kind of beyond the scope of\n\
@@ -1906,13 +1906,13 @@ the pipeline: the 0.10 stream implemented color caching and XImage graphics\n\
 interface which massively improved GUI performance.\n\
 \n",
 
-NULL, /* SAKs */
-NULL, /* MS-20 */
-NULL, /* Solina */
-NULL, /* RoadRunner */
-NULL, /* Granular */
+	NULL, /* SAKs */
+	NULL, /* MS-20 */
+	NULL, /* Solina */
+	NULL, /* RoadRunner */
+	NULL, /* Granular */
 
-"    REALISTIC MG-1 CONCERTMATE\n\
+	"    REALISTIC MG-1 CONCERTMATE\n\
     --------------------------\n\
 \n\
 This is a pimpy little synth. It was sold through the Realistic electronics \n\
@@ -2034,7 +2034,7 @@ on eBay you can get a respectable polyphonic unit.\n\
 So here is an emulator, for free, for those who want to see how they worked.\n\
 \n",
 
-"    Vox Continental 300\n\
+	"    Vox Continental 300\n\
     -------------------\n\
 \n\
 There is an additional emulator for the later Mark-II, Super, 300 or whatever\n\
@@ -2089,7 +2089,7 @@ available. You are directed to their website for further information of true\n\
 Korg products.\n\
 \n",
 
-"    Roland Jupiter 8\n\
+	"    Roland Jupiter 8\n\
     ----------------\n\
 \n\
 This emulator is anticipated in 0.20.4.\n\
@@ -2411,7 +2411,7 @@ base frequency and allow both syncing and synchronised waveform outputs to be\n\
 arbitrary.\n\
 \n",
 
-"    CRUMAR BIT-1, BIT-99, BIT-100\n\
+	"    CRUMAR BIT-1, BIT-99, BIT-100\n\
     -----------------------------\n\
 \n\
 I was considering the implementation of the Korg-800, a synth I used to borrow\n\
@@ -2829,10 +2829,10 @@ sync wave which is then fed to a sideband sync input on the oscillator, the\n\
 results are far better\n\
 \n",
 
-NULL, /* Master */
-NULL, /* CS-80 */
+	NULL, /* Master */
+	NULL, /* CS-80 */
 
-"    Sequential Circuits Prophet Pro-One\n\
+	"    Sequential Circuits Prophet Pro-One\n\
     -----------------------------------\n\
 \n\
 Sequential circuits released amongst the first truly polyphonic synthesisers\n\
@@ -2964,9 +2964,9 @@ computationally expensive lightweight Chamberlain filters which have a colder\n\
 response but require zonks fewer CPU cycles.\n\
 \n",
 
-NULL, /* Voyager = explorer, stuff later */
+	NULL, /* Voyager = explorer, stuff later */
 
-"    Moog Sonic-6\n\
+	"    Moog Sonic-6\n\
     ------------\n\
 \n\
 This original design was made by an engineer who had previously worked with \n\
@@ -3172,7 +3172,7 @@ called 'Find' which will select the next available free memory.\n\
 Midi options include channel, channel down and, er, thats it.\n\
 \n",
 
-"    CRUMAR TRILOGY\n\
+	"    CRUMAR TRILOGY\n\
     --------------\n\
 \n\
 This text is primarily that of the Stratus since the two synths were very \n\
@@ -3444,9 +3444,9 @@ automatically by the Sync switch, this means the synchronised output sounds\n\
 correct but the overall waveform may be simpler.\n\
 \n",
 
-NULL, /* Trilogy ODC */
+	NULL, /* Trilogy ODC */
 
-"    CRUMAR STRATUS\n\
+	"    CRUMAR STRATUS\n\
     --------------\n\
 \n\
 This unit is a hybrid synth/organ combo, an early polyphonic synth using an\n\
@@ -3696,7 +3696,7 @@ automatically by the Sync switch, this means the synchronised output sounds\n\
 correct but the overall waveform may be simpler.\n\
 \n",
 
-"    KORG POLY 800\n\
+	"    KORG POLY 800\n\
     -------------\n\
 \n\
 This is a low cost hybrid synth, somewhere between the Korg PolySix and their\n\
@@ -3906,7 +3906,7 @@ and double will give you half that amount.\n\
 The Bristol Poly-800 is dedicated to Mark.\n\
 \n",
 
-"    Baumann BME-700\n\
+	"    Baumann BME-700\n\
     ---------------\n\
 \n\
 This unusual German synth had a build volume of about 500 units and only one\n\
@@ -4062,7 +4062,7 @@ a DoubleClick. All other memory load functions will inherrit the settings that\n
 are currently active.\n\
 \n",
 
-"    Bristol BassMaker\n\
+	"    Bristol BassMaker\n\
     -----------------\n\
 \n\
 The BassMaker is not actually an emulator, it is a bespoke sequencer design but\n\
@@ -4183,7 +4183,7 @@ was only lightly tested. If you do not get the results you anticipate you may\n\
 require a fix.\n\
 \n",
 
-"    Bristol SID\n\
+	"    Bristol SID\n\
     -----------\n\
 \n\
 In release 0.40 bristol introduced a piece of code that emulated the Commodore\n\
@@ -4255,24 +4255,24 @@ Bristol again thanks Andrew Coughlan, here for proposing the implementation of\n
 a SID chip which turned out to be a very interesting project.\n\
 \n",
 
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
-NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
+	NULL, /* Not used */
 
 };

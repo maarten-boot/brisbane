@@ -19,12 +19,14 @@
  *
  */
 
-typedef struct Sid2mod {
+typedef struct Sid2mod
+{
 	float param[6];
 	float touch;
 } sid2mod;
 
-typedef struct Sid2dest {
+typedef struct Sid2dest
+{
 	float osc1PWM;
 	float osc1Freq;
 	float osc2PWM;
@@ -34,11 +36,13 @@ typedef struct Sid2dest {
 	float filter;
 } sid2dest;
 
-typedef struct Sid2Osc {
+typedef struct Sid2Osc
+{
 	float param[16];
 } sid2Osc;
 
-typedef struct Sid2Pmod {
+typedef struct Sid2Pmod
+{
 	float opt1;
 	float opt2;
 	float opt3;
@@ -53,7 +57,8 @@ typedef struct Sid2Pmod {
 	sid2dest destbus[6];
 } sid2Pmod;
 
-typedef struct Sid2Voice {
+typedef struct Sid2Voice
+{
 	sid2Osc osc[3];
 	float filter[8];
 	float pan;
@@ -66,7 +71,8 @@ typedef struct Sid2Voice {
  * separate set of structures for the poly voice programming.
 58 + 9 + 27 + 29 + 7 + 28 + 42 + 24 + 5 + 8 + 16 + 1
  */
-typedef struct Sid2Mem {
+typedef struct Sid2Mem
+{
 	sid2Voice guivoice;
 	float mode[9]; // Break these out
 	float mmods1[27];

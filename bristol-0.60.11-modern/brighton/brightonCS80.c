@@ -54,8 +54,8 @@
 
 #include "bristolarpeggiation.h"
 
-static int cs80Init (brightonWindow *win);
-static int cs80Configure (brightonWindow *win);
+static int cs80Init(brightonWindow *win);
+static int cs80Configure(brightonWindow *win);
 static int cs80Callback(brightonWindow *, int, int, float);
 static int cs80panelswitch(brightonWindow *, int, int, float);
 static int midiCallback(brightonWindow *, int, int, float);
@@ -85,14 +85,14 @@ static float *scratch = NULL;
  * Need to split up active into the two layers, mods and opts.
  */
 #define ACTIVE_DEVS 145
-#define MEM_MGT (ACTIVE_DEVS + 2)
-#define LAYER_DEVS 120
+#define MEM_MGT     (ACTIVE_DEVS + 2)
+#define LAYER_DEVS  120
 
 #define PATCH_BUTTONS MEM_MGT
-#define BANK_BUTTONS (MEM_MGT + 9)
-#define LOAD_BUTTON (MEM_MGT + 8)
+#define BANK_BUTTONS  (MEM_MGT + 9)
+#define LOAD_BUTTON   (MEM_MGT + 8)
 
-#define KEY_PANEL 2
+#define KEY_PANEL  2
 #define MODS_PANEL 2
 
 #define RADIO_UB 147
@@ -128,29 +128,29 @@ static float *scratch = NULL;
 #define L3 100
 #define L4 120
 
-#define R1 53
+#define R1  53
 #define R1a 100
-#define R2 346
+#define R2  346
 #define R2a 396
-#define R3 618
+#define R3  618
 #define R3a (R3 + 45)
-#define R4 (R3 + L2)
-#define R5 (R4 + L2)
+#define R4  (R3 + L2)
+#define R5  (R4 + L2)
 
 #define D1 25
 #define D2 (W2)
 #define D3 20
 #define D4 24
 
-#define C1 270
-#define C2 (C1 + D1)
-#define C3 (C2 + D1)
-#define C4 (C3 + D1 + 5)
-#define C5 (C4 + D1)
-#define C6 (C5 + D1)
-#define C7 (C6 + D1  +D3)
-#define C8 (C7 + D1)
-#define C9 (C8 + D1)
+#define C1  270
+#define C2  (C1 + D1)
+#define C3  (C2 + D1)
+#define C4  (C3 + D1 + 5)
+#define C5  (C4 + D1)
+#define C6  (C5 + D1)
+#define C7  (C6 + D1 + D3)
+#define C8  (C7 + D1)
+#define C9  (C8 + D1)
 #define C10 (C9 + D1)
 #define C11 (C10 + D1)
 #define C12 (C11 + D1)
@@ -169,15 +169,15 @@ static float *scratch = NULL;
 #define C25 (C24 + D1)
 #define C26 (C25 + D1)
 
-#define CB1 14
-#define CB2 (CB1 + D4 + 8)
-#define CB3 (CB2 + D4 + 7)
-#define CB4 (CB3 + D4)
-#define CB5 (CB4 + D4)
-#define CB6 (CB5 + D4)
-#define CB7 (CB6 + D4)
-#define CB8 (CB7 + D4 + 4)
-#define CB9 (CB8 + D4 + 16)
+#define CB1  14
+#define CB2  (CB1 + D4 + 8)
+#define CB3  (CB2 + D4 + 7)
+#define CB4  (CB3 + D4)
+#define CB5  (CB4 + D4)
+#define CB6  (CB5 + D4)
+#define CB7  (CB6 + D4)
+#define CB8  (CB7 + D4 + 4)
+#define CB9  (CB8 + D4 + 16)
 #define CB10 (CB9 + D4)
 #define CB11 (CB10 + D4)
 #define CB12 (CB11 + D4)
@@ -197,15 +197,15 @@ static float *scratch = NULL;
 #define CB25 (CB24 + D4)
 #define CB26 (CB25 + D4 + 10)
 
-#define BC1 405
-#define BC2 (BC1 + D2)
-#define BC3 (BC2 + D2)
-#define BC4 (BC3 + D2)
-#define BC5 (BC4 + D2)
-#define BC6 (BC5 + D2)
-#define BC7 (BC6 + D2)
-#define BC8 (BC7 + D2)
-#define BC9 (BC8 + D2)
+#define BC1  405
+#define BC2  (BC1 + D2)
+#define BC3  (BC2 + D2)
+#define BC4  (BC3 + D2)
+#define BC5  (BC4 + D2)
+#define BC6  (BC5 + D2)
+#define BC7  (BC6 + D2)
+#define BC8  (BC7 + D2)
+#define BC9  (BC8 + D2)
 #define BC10 (BC9 + D2)
 #define BC11 (BC10 + D2)
 #define BC12 (BC11 + D2)
@@ -220,112 +220,60 @@ static float *scratch = NULL;
  */
 static brightonLocations locations[DEVICE_COUNT] = {
 	/* First 26 controls for upper layer - 0 */
-	{"", 1, C1, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderwhite2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C2, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C3, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 2, C4, R1a, W3, L3, 0, 1, 0, "bitmaps/buttons/rockerblack.xpm", 0, 
-		BRIGHTON_NOSHADOW|BRIGHTON_VERTICAL},
-	{"", 2, C5, R1a, W3, L3, 0, 1, 0, "bitmaps/buttons/rockerblack.xpm", 0, 
-		BRIGHTON_NOSHADOW|BRIGHTON_VERTICAL},
-	{"", 1, C6, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C7, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C8, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderred2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C9, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C10, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderred2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C11, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C12, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C13, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C14, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C15, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slideryellow.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C16, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C17, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C18, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C19, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C20, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C21, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slideryellow.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C22, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C23, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C24, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C25, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C26, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
+	{"", 1, C1, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderwhite2.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C2, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C3, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 2, C4, R1a, W3, L3, 0, 1, 0, "bitmaps/buttons/rockerblack.xpm", 0, BRIGHTON_NOSHADOW | BRIGHTON_VERTICAL},
+	{"", 2, C5, R1a, W3, L3, 0, 1, 0, "bitmaps/buttons/rockerblack.xpm", 0, BRIGHTON_NOSHADOW | BRIGHTON_VERTICAL},
+	{"", 1, C6, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C7, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C8, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderred2.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C9, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C10, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderred2.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C11, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C12, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C13, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C14, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C15, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slideryellow.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C16, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C17, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C18, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C19, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C20, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C21, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slideryellow.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C22, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C23, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C24, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C25, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C26, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
 
 	/* Second 25 controls for lower layer - 26 */
-	{"", 1, C1, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderwhite2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C2, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C3, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 2, C4, R2a, W3, L3, 0, 1, 0, "bitmaps/buttons/rockerblack.xpm", 0, 
-		BRIGHTON_NOSHADOW|BRIGHTON_VERTICAL},
-	{"", 2, C5, R2a, W3, L3, 0, 1, 0, "bitmaps/buttons/rockerblack.xpm", 0, 
-		BRIGHTON_NOSHADOW|BRIGHTON_VERTICAL},
-	{"", 1, C6, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C7, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C8, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderred2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C9, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C10, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderred2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C11, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C12, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C13, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C14, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C15, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slideryellow.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C16, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C17, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C18, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C19, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C20, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C21, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slideryellow.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C22, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C23, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C24, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C25, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, C26, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
+	{"", 1, C1, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderwhite2.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C2, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C3, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 2, C4, R2a, W3, L3, 0, 1, 0, "bitmaps/buttons/rockerblack.xpm", 0, BRIGHTON_NOSHADOW | BRIGHTON_VERTICAL},
+	{"", 2, C5, R2a, W3, L3, 0, 1, 0, "bitmaps/buttons/rockerblack.xpm", 0, BRIGHTON_NOSHADOW | BRIGHTON_VERTICAL},
+	{"", 1, C6, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C7, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C8, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderred2.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C9, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C10, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderred2.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C11, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C12, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C13, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C14, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C15, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slideryellow.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C16, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C17, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C18, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C19, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C20, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C21, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slideryellow.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C22, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C23, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C24, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C25, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, C26, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
 
 	/*
 	 * Global controls 1 - 52
@@ -333,84 +281,60 @@ static brightonLocations locations[DEVICE_COUNT] = {
 	 * global tune and volume control. We will also install about 16 dummies
 	 * to cover for the  control panel and a rake more for diverse parameters
 	 */
-	{"", 10, CB2, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderwhite7_3.xpm", 
-		"bitmaps/knobs/sliderwhite7_2.xpm", 
-		BRIGHTON_HALFSHADOW|BRIGHTON_NOTCH},
-	{"", 10, CB3, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderblack7_1.xpm", 
-		"bitmaps/knobs/sliderblack7_2.xpm", 
+	{"", 10, CB2, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderwhite7_3.xpm", "bitmaps/knobs/sliderwhite7_2.xpm",
+		BRIGHTON_HALFSHADOW | BRIGHTON_NOTCH},
+	{"", 10, CB3, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderblack7_1.xpm", "bitmaps/knobs/sliderblack7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB4, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderblack7_1.xpm", 
-		"bitmaps/knobs/sliderblack7_2.xpm", 
+	{"", 10, CB4, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderblack7_1.xpm", "bitmaps/knobs/sliderblack7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB5, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergrey7_1.xpm", 
-		"bitmaps/knobs/slidergrey7_2.xpm", 
+	{"", 10, CB5, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergrey7_1.xpm", "bitmaps/knobs/slidergrey7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB6, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderwhite7_3.xpm",
-		"bitmaps/knobs/sliderwhite7_2.xpm", 
+	{"", 10, CB6, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderwhite7_3.xpm", "bitmaps/knobs/sliderwhite7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB7, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergrey7_1.xpm", 
-		"bitmaps/knobs/slidergrey7_2.xpm", 
+	{"", 10, CB7, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergrey7_1.xpm", "bitmaps/knobs/slidergrey7_2.xpm",
 		BRIGHTON_HALFSHADOW},
 
-	{"", 1, CB8, R3, W1, L1, 0, 5, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
+	{"", 1, CB8, R3, W1, L1, 0, 5, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 10, CB9, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderwhite7_3.xpm", "bitmaps/knobs/sliderwhite7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB9, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderwhite7_3.xpm",
-		"bitmaps/knobs/sliderwhite7_2.xpm", 
+	{"", 10, CB10, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderwhite7_3.xpm", "bitmaps/knobs/sliderwhite7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB10, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderwhite7_3.xpm",
-		"bitmaps/knobs/sliderwhite7_2.xpm", 
+	{"", 10, CB11, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergreen7_1.xpm", "bitmaps/knobs/slidergreen7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB11, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergreen7_1.xpm", 
-		"bitmaps/knobs/slidergreen7_2.xpm", 
+	{"", 10, CB12, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergrey7_1.xpm", "bitmaps/knobs/slidergrey7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB12, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergrey7_1.xpm", 
-		"bitmaps/knobs/slidergrey7_2.xpm", 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, CB13    , R3, W1, L1, 0, 5, 0, "bitmaps/knobs/sliderwhite2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, CB14 + 8, R3, W1, L1, 0, 5, 0, "bitmaps/knobs/sliderwhite2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
+	{"", 1, CB13, R3, W1, L1, 0, 5, 0, "bitmaps/knobs/sliderwhite2.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, CB14 + 8, R3, W1, L1, 0, 5, 0, "bitmaps/knobs/sliderwhite2.xpm", 0, BRIGHTON_HALFSHADOW},
 
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
 
 	/*
 	 * Global controls 2 - 69
 	 */
-	{"", 10, CB15, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderblack7_1.xpm",
-		"bitmaps/knobs/sliderblack7_2.xpm", 
+	{"", 10, CB15, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderblack7_1.xpm", "bitmaps/knobs/sliderblack7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB16, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergreen7_1.xpm", 
-		"bitmaps/knobs/slidergreen7_2.xpm", 
+	{"", 10, CB16, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergreen7_1.xpm", "bitmaps/knobs/slidergreen7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB17, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderred7_1.xpm", 
-		"bitmaps/knobs/sliderred7_2.xpm", 
+	{"", 10, CB17, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderred7_1.xpm", "bitmaps/knobs/sliderred7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB18, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderwhite7_3.xpm",
-		"bitmaps/knobs/sliderwhite7_2.xpm", 
+	{"", 10, CB18, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderwhite7_3.xpm", "bitmaps/knobs/sliderwhite7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB19, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderwhite7_3.xpm",
-		"bitmaps/knobs/sliderwhite7_2.xpm", 
+	{"", 10, CB19, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderwhite7_3.xpm", "bitmaps/knobs/sliderwhite7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB20, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderwhite7_3.xpm",
-		"bitmaps/knobs/sliderwhite7_2.xpm", 
+	{"", 10, CB20, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/sliderwhite7_3.xpm", "bitmaps/knobs/sliderwhite7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB21, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergreen7_1.xpm", 
-		"bitmaps/knobs/slidergreen7_2.xpm", 
+	{"", 10, CB21, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergreen7_1.xpm", "bitmaps/knobs/slidergreen7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB22, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergreen7_1.xpm", 
-		"bitmaps/knobs/slidergreen7_2.xpm", 
+	{"", 10, CB22, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergreen7_1.xpm", "bitmaps/knobs/slidergreen7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB23, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergreen7_1.xpm", 
-		"bitmaps/knobs/slidergreen7_2.xpm", 
+	{"", 10, CB23, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergreen7_1.xpm", "bitmaps/knobs/slidergreen7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB24, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergrey7_1.xpm", 
-		"bitmaps/knobs/slidergrey7_2.xpm", 
+	{"", 10, CB24, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergrey7_1.xpm", "bitmaps/knobs/slidergrey7_2.xpm",
 		BRIGHTON_HALFSHADOW},
-	{"", 10, CB25, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergrey7_1.xpm", 
-		"bitmaps/knobs/slidergrey7_2.xpm", 
+	{"", 10, CB25, R3a, W1, L4, 0, 1, 0, "bitmaps/knobs/slidergrey7_1.xpm", "bitmaps/knobs/slidergrey7_2.xpm",
 		BRIGHTON_HALFSHADOW},
 
 	/*
@@ -418,154 +342,122 @@ static brightonLocations locations[DEVICE_COUNT] = {
 	 *
 	 * First 53 for the opts panel, 36 used, final 12 for the opts.
 	 */
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
 
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
 
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
 
 	/* Free 13 May turn into global options so channels can have 20 each */
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
 
 	/* Mods panel, 12 from 133 */
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
 
 	/* Vol and Tune - 145 */
-	{"", 0, CB1, R4 + 15, W1 + 8, L1, 0, 1, 0, "bitmaps/knobs/knob2.xpm", 0, 
-		BRIGHTON_HALFSHADOW|BRIGHTON_NOTCH},
-	{"", 0, CB26, R4 + 15, W1 + 8, L1, 0, 1, 0, "bitmaps/knobs/knob2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	
-	/* Memory Buttons */
-	{"", 2, BC1, R4, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
-	{"", 2, BC2, R4, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
-	{"", 2, BC3, R4, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
-	{"", 2, BC4, R4, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
-	{"", 2, BC5, R4, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlr.xpm", "bitmaps/buttons/touchnlR.xpm", 0},
-	{"", 2, BC6, R4, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlr.xpm", "bitmaps/buttons/touchnlR.xpm", 0},
-	{"", 2, BC7, R4, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
-	{"", 2, BC8, R4, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
-	{"", 2, BC9, R4, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
-	{"", 2, BC10, R4, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlg.xpm", "bitmaps/buttons/touchnlG.xpm", 0},
-	{"", 2, BC11, R4, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlg.xpm", "bitmaps/buttons/touchnlG.xpm", 0},
-	{"", 2, BC12, R4, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
-	{"", 2, BC13, R4, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
-	{"", 2, BC14, R4, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
-	{"", 2, BC15, R4, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 
-		BRIGHTON_CHECKBUTTON},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
+	{"", 0, CB1, R4 + 15, W1 + 8, L1, 0, 1, 0, "bitmaps/knobs/knob2.xpm", 0, BRIGHTON_HALFSHADOW | BRIGHTON_NOTCH},
+	{"", 0, CB26, R4 + 15, W1 + 8, L1, 0, 1, 0, "bitmaps/knobs/knob2.xpm", 0, BRIGHTON_HALFSHADOW},
 
-	{"", 2, BC1, R5, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
-	{"", 2, BC2, R5, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
-	{"", 2, BC3, R5, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
-	{"", 2, BC4, R5, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
-	{"", 2, BC5, R5, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlr.xpm", "bitmaps/buttons/touchnlR.xpm", 0},
-	{"", 2, BC6, R5, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlr.xpm", "bitmaps/buttons/touchnlR.xpm", 0},
-	{"", 2, BC7, R5, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
-	{"", 2, BC8, R5, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
-	{"", 2, BC9, R5, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
-	{"", 2, BC10, R5, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlg.xpm", "bitmaps/buttons/touchnlG.xpm", 0},
-	{"", 2, BC11, R5, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlg.xpm", "bitmaps/buttons/touchnlG.xpm", 0},
-	{"", 2, BC12, R5, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
-	{"", 2, BC13, R5, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
-	{"", 2, BC14, R5, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
-	{"", 2, BC15, R5, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/touchnlr.xpm", "bitmaps/buttons/touchnlR.xpm", 
+	/* Memory Buttons */
+	{"", 2, BC1, R4, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
+	{"", 2, BC2, R4, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
+	{"", 2, BC3, R4, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
+	{"", 2, BC4, R4, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
+	{"", 2, BC5, R4, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlr.xpm", "bitmaps/buttons/touchnlR.xpm", 0},
+	{"", 2, BC6, R4, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlr.xpm", "bitmaps/buttons/touchnlR.xpm", 0},
+	{"", 2, BC7, R4, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
+	{"", 2, BC8, R4, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
+	{"", 2, BC9, R4, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
+	{"", 2, BC10, R4, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlg.xpm", "bitmaps/buttons/touchnlG.xpm", 0},
+	{"", 2, BC11, R4, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlg.xpm", "bitmaps/buttons/touchnlG.xpm", 0},
+	{"", 2, BC12, R4, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
+	{"", 2, BC13, R4, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
+	{"", 2, BC14, R4, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
+	{"", 2, BC15, R4, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm",
 		BRIGHTON_CHECKBUTTON},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+
+	{"", 2, BC1, R5, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
+	{"", 2, BC2, R5, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
+	{"", 2, BC3, R5, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
+	{"", 2, BC4, R5, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
+	{"", 2, BC5, R5, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlr.xpm", "bitmaps/buttons/touchnlR.xpm", 0},
+	{"", 2, BC6, R5, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlr.xpm", "bitmaps/buttons/touchnlR.xpm", 0},
+	{"", 2, BC7, R5, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
+	{"", 2, BC8, R5, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
+	{"", 2, BC9, R5, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
+	{"", 2, BC10, R5, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlg.xpm", "bitmaps/buttons/touchnlG.xpm", 0},
+	{"", 2, BC11, R5, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlg.xpm", "bitmaps/buttons/touchnlG.xpm", 0},
+	{"", 2, BC12, R5, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
+	{"", 2, BC13, R5, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
+	{"", 2, BC14, R5, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
+	{"", 2, BC15, R5, W2, L2, 0, 1, 0, "bitmaps/buttons/touchnlr.xpm", "bitmaps/buttons/touchnlR.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
 
 	/* Touch strip - hide the controller */
 	{"", 1, 135, 920, 560, 41, 0, 1, 0, "bitmaps/buttons/blue.xpm", 0,
-		BRIGHTON_VERTICAL|BRIGHTON_NOSHADOW|BRIGHTON_CENTER|BRIGHTON_REVERSE},
+		BRIGHTON_VERTICAL | BRIGHTON_NOSHADOW | BRIGHTON_CENTER | BRIGHTON_REVERSE},
 
 };
 
@@ -573,39 +465,27 @@ static brightonLocations locations[DEVICE_COUNT] = {
  * Mod panel
  */
 static brightonLocations csmods[15] = {
-	{"", 2, 50, 100, 70, 300, 0, 1, 0, "bitmaps/buttons/dualpushgrey.xpm", 0, 
-		BRIGHTON_VERTICAL},
+	{"", 2, 50, 100, 70, 300, 0, 1, 0, "bitmaps/buttons/dualpushgrey.xpm", 0, BRIGHTON_VERTICAL},
 
-	{"", 1, 305, 50, 80, 400, 0, 1, 0, "bitmaps/knobs/slideryellow.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, 430, 50, 80, 400, 0, 1, 0, "bitmaps/knobs/sliderwhite2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
+	{"", 1, 305, 50, 80, 400, 0, 1, 0, "bitmaps/knobs/slideryellow.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, 430, 50, 80, 400, 0, 1, 0, "bitmaps/knobs/sliderwhite2.xpm", 0, BRIGHTON_HALFSHADOW},
 
-	{"", 0, 630, 100, 115, 200, 0, 1, 0, "bitmaps/knobs/knob2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 0, 820, 100, 115, 200, 0, 1, 0, "bitmaps/knobs/knob2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
+	{"", 0, 630, 100, 115, 200, 0, 1, 0, "bitmaps/knobs/knob2.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 0, 820, 100, 115, 200, 0, 1, 0, "bitmaps/knobs/knob2.xpm", 0, BRIGHTON_HALFSHADOW},
 
-	{"", 2, 50, 550, 70, 300, 0, 1, 0, "bitmaps/buttons/rockerblack.xpm", 0, 
-		BRIGHTON_VERTICAL},
-	{"", 2, 175, 550, 70, 300, 0, 1, 0, "bitmaps/buttons/rockerblack.xpm", 0, 
-		BRIGHTON_VERTICAL},
-	{"", 2, 300, 550, 70, 300, 0, 1, 0, "bitmaps/buttons/rockerblack.xpm", 0, 
-		BRIGHTON_VERTICAL},
-	{"", 2, 425, 550, 70, 300, 0, 1, 0, "bitmaps/buttons/rockerblack.xpm", 0, 
-		BRIGHTON_VERTICAL},
+	{"", 2, 50, 550, 70, 300, 0, 1, 0, "bitmaps/buttons/rockerblack.xpm", 0, BRIGHTON_VERTICAL},
+	{"", 2, 175, 550, 70, 300, 0, 1, 0, "bitmaps/buttons/rockerblack.xpm", 0, BRIGHTON_VERTICAL},
+	{"", 2, 300, 550, 70, 300, 0, 1, 0, "bitmaps/buttons/rockerblack.xpm", 0, BRIGHTON_VERTICAL},
+	{"", 2, 425, 550, 70, 300, 0, 1, 0, "bitmaps/buttons/rockerblack.xpm", 0, BRIGHTON_VERTICAL},
 
-	{"", 2, 640, 410, 90, 420, 0, 1, 0, "bitmaps/buttons/rockersmoothBB.xpm",
-		"bitmaps/buttons/rockersmoothBBd.xpm", 0},
-	{"", 2, 740, 410, 90, 420, 0, 1, 0, "bitmaps/buttons/rockersmoothBB.xpm",
-		"bitmaps/buttons/rockersmoothBBd.xpm", 0},
-	{"", 2, 840, 410, 90, 420, 0, 1, 0, "bitmaps/buttons/rockersmoothBB.xpm",
-		"bitmaps/buttons/rockersmoothBBd.xpm", 0},
+	{"", 2, 640, 410, 90, 420, 0, 1, 0, "bitmaps/buttons/rockersmoothBB.xpm", "bitmaps/buttons/rockersmoothBBd.xpm", 0},
+	{"", 2, 740, 410, 90, 420, 0, 1, 0, "bitmaps/buttons/rockersmoothBB.xpm", "bitmaps/buttons/rockersmoothBBd.xpm", 0},
+	{"", 2, 840, 410, 90, 420, 0, 1, 0, "bitmaps/buttons/rockersmoothBB.xpm", "bitmaps/buttons/rockersmoothBBd.xpm", 0},
 };
 
 static brightonLocations csmods2[1] = {
-	{"", 2, 250, 450, 600, 300, 0, 1, 0, "bitmaps/buttons/rockersmoothBWR.xpm",
-		"bitmaps/buttons/rockersmoothBWRd.xpm", 0},
+	{"", 2, 250, 450, 600, 300, 0, 1, 0, "bitmaps/buttons/rockersmoothBWR.xpm", "bitmaps/buttons/rockersmoothBWRd.xpm",
+		0},
 };
 
 #define OPTS_COUNT 48
@@ -620,107 +500,71 @@ static brightonLocations csmods2[1] = {
 
 #define OD1 73
 
-#define OC1 104
-#define OC2 (OC1 + OD1)
-#define OC3 (OC2 + OD1)
-#define OC4 (OC3 + OD1)
-#define OC5 (OC4 + OD1)
-#define OC6 (OC5 + OD1)
-#define OC7 (OC6 + OD1)
-#define OC8 (OC7 + OD1)
-#define OC9 (OC8 + OD1)
+#define OC1  104
+#define OC2  (OC1 + OD1)
+#define OC3  (OC2 + OD1)
+#define OC4  (OC3 + OD1)
+#define OC5  (OC4 + OD1)
+#define OC6  (OC5 + OD1)
+#define OC7  (OC6 + OD1)
+#define OC8  (OC7 + OD1)
+#define OC9  (OC8 + OD1)
 #define OC10 (OC9 + OD1)
 #define OC11 (OC10 + OD1)
 #define OC12 (OC11 + OD1)
 
 static brightonLocations csopts[OPTS_COUNT] = {
 
-	{"", 1, OC1, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC2, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC3, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC4, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC5, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderred2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC6, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC7, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC8, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC9, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC10, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC11, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slideryellow.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC12, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
+	{"", 1, OC1, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC2, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC3, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC4, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC5, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderred2.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC6, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC7, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC8, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC9, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC10, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC11, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slideryellow.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC12, OR1, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
 
-	{"", 1, OC1, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC2, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC3, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC4, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC5, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderred2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC6, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC7, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC8, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC9, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC10, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC11, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slideryellow.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC12, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
+	{"", 1, OC1, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC2, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC3, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC4, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC5, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderred2.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC6, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC7, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC8, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC9, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC10, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC11, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slideryellow.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC12, OR2, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
 
-	{"", 1, OC1, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderwhite2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC2, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC3, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC4, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC5, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC6, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC7, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderwhite2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC8, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderwhite2.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC9, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC10, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC11, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slideryellow.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 1, OC12, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
+	{"", 1, OC1, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderwhite2.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC2, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC3, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC4, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC5, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC6, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergrey.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC7, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderwhite2.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC8, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderwhite2.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC9, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC10, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slidergreen.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC11, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/slideryellow.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 1, OC12, OR3, OW1, OL1, 0, 1, 0, "bitmaps/knobs/sliderblack6.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 900, 900, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
 
 };
 
@@ -734,160 +578,42 @@ cs80DestroySynth(brightonWindow *win)
 	 * manual.
 	 */
 	bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_EXIT_ALGO);
-	return(0);
+	return (0);
 }
 
 /*
  * This is a set of globals for the main window rendering. Again taken from
  * include/brighton.h
  */
-brightonApp cs80App = {
-	"cs80",
-	0,
-	"bitmaps/textures/wood4.xpm",
-	BRIGHTON_VERTICAL,
-	cs80Init,
-	cs80Configure, /* 3 callbacks, unused? */
-	midiCallback,
-	cs80DestroySynth,
-	{8, 150, 8, 2, 5, 520, 0, 0},
-	940, 435, 0, 0,
-	11,
-	{
+brightonApp cs80App
+	= {"cs80", 0, "bitmaps/textures/wood4.xpm", BRIGHTON_VERTICAL, cs80Init, cs80Configure, /* 3 callbacks, unused? */
+		midiCallback, cs80DestroySynth, {8, 150, 8, 2, 5, 520, 0, 0}, 940, 435, 0, 0, 11,
 		{
-			"Opts",
-			"bitmaps/blueprints/cs80opts.xpm", /* flags */
-			"bitmaps/textures/cs80opts.xpm", /* flags */
-			BRIGHTON_WITHDRAWN|BRIGHTON_STRETCH,
-			0,
-			0,
-			cs80Callback,
-			28, 58, 235, 382,
-			OPTS_COUNT,
-			csopts
-		},
-		{
-			"CS80",
-			"bitmaps/blueprints/cs80.xpm",
-			"bitmaps/textures/metal7.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_REVERSE, /* flags */
-			0,
-			0,
-			cs80Callback,
-			23, 47, 957, 677,
-			DEVICE_COUNT,
-			locations
-		},
-		{
-			"Keyboard",
-			0,
-			"bitmaps/newkeys/nkbg.xpm", /* flags */
-			0x020|BRIGHTON_STRETCH,
-			0,
-			0,
-			keyCallback,
-			208, 724, 758, 248,
-			KEY_COUNT,
-			keysprofile2
-		},
-		{
-			"Mods",
-			"bitmaps/blueprints/cs80mods.xpm",
-			"bitmaps/textures/metal5.xpm", /* flags */
-			BRIGHTON_VERTICAL,
-			0,
-			0,
-			cs80Callback,
-			23, 724, 186, 248,
-			MODS_COUNT,
-			csmods
-		},
-		{
-			"Mods2",
-			0,
-			"bitmaps/textures/metal5.xpm", /* flags */
-			BRIGHTON_VERTICAL,
-			0,
-			0,
-			cs80panelswitch,
-			943, 724, 38, 248,
-			1,
-			csmods2
-		},
-		{
-			"Leather Edge",
-			0,
-			"bitmaps/textures/leather.xpm",
-			BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			0, 0, 10, 1000,
-			0,
-			0
-		},
-		{
-			"Leather Cover",
-			0,
-			"bitmaps/textures/leather.xpm",
-			BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			10, 830, 13, 160,
-			0,
-			0
-		},
-		{
-			"Leather Edge",
-			0,
-			"bitmaps/textures/leather.xpm",
-			BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			991, 0, 10, 1000,
-			0,
-			0
-		},
-		{
-			"Leather Cover",
-			0,
-			"bitmaps/textures/leather.xpm",
-			BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			979, 830, 13, 160,
-			0,
-			0
-		},
-		{
-			"Leather Top",
-			0,
-			"bitmaps/textures/leather.xpm",
-			BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			0, 0, 1000, 22,
-			0,
-			0
-		},
-		{
-			"Leather bottom",
-			0,
-			"bitmaps/textures/leather.xpm",
-			BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			0, 970, 1000, 33,
-			0,
-			0
-		},
-	}
-};
+			{"Opts", "bitmaps/blueprints/cs80opts.xpm", /* flags */
+				"bitmaps/textures/cs80opts.xpm", /* flags */
+				BRIGHTON_WITHDRAWN | BRIGHTON_STRETCH, 0, 0, cs80Callback, 28, 58, 235, 382, OPTS_COUNT, csopts},
+			{"CS80", "bitmaps/blueprints/cs80.xpm", "bitmaps/textures/metal7.xpm",
+				BRIGHTON_STRETCH | BRIGHTON_REVERSE, /* flags */
+				0, 0, cs80Callback, 23, 47, 957, 677, DEVICE_COUNT, locations},
+			{"Keyboard", 0, "bitmaps/newkeys/nkbg.xpm", /* flags */
+				0x020 | BRIGHTON_STRETCH, 0, 0, keyCallback, 208, 724, 758, 248, KEY_COUNT, keysprofile2},
+			{"Mods", "bitmaps/blueprints/cs80mods.xpm", "bitmaps/textures/metal5.xpm", /* flags */
+				BRIGHTON_VERTICAL, 0, 0, cs80Callback, 23, 724, 186, 248, MODS_COUNT, csmods},
+			{"Mods2", 0, "bitmaps/textures/metal5.xpm", /* flags */
+				BRIGHTON_VERTICAL, 0, 0, cs80panelswitch, 943, 724, 38, 248, 1, csmods2},
+			{"Leather Edge", 0, "bitmaps/textures/leather.xpm", BRIGHTON_VERTICAL, /* flags */
+				0, 0, 0, 0, 0, 10, 1000, 0, 0},
+			{"Leather Cover", 0, "bitmaps/textures/leather.xpm", BRIGHTON_VERTICAL, /* flags */
+				0, 0, 0, 10, 830, 13, 160, 0, 0},
+			{"Leather Edge", 0, "bitmaps/textures/leather.xpm", BRIGHTON_VERTICAL, /* flags */
+				0, 0, 0, 991, 0, 10, 1000, 0, 0},
+			{"Leather Cover", 0, "bitmaps/textures/leather.xpm", BRIGHTON_VERTICAL, /* flags */
+				0, 0, 0, 979, 830, 13, 160, 0, 0},
+			{"Leather Top", 0, "bitmaps/textures/leather.xpm", BRIGHTON_VERTICAL, /* flags */
+				0, 0, 0, 0, 0, 1000, 22, 0, 0},
+			{"Leather bottom", 0, "bitmaps/textures/leather.xpm", BRIGHTON_VERTICAL, /* flags */
+				0, 0, 0, 0, 970, 1000, 33, 0, 0},
+		}};
 
 static int
 cs80panelswitch(brightonWindow *win, int panel, int index, float value)
@@ -896,39 +622,41 @@ cs80panelswitch(brightonWindow *win, int panel, int index, float value)
 
 	event.type = BRIGHTON_EXPOSE;
 
-printf("panel swithc %f\n", value);
-	if (value > 0) {
+	printf("panel swithc %f\n", value);
+	if (value > 0)
+	{
 		event.intvalue = 0;
 		brightonParamChange(win, 0, -1, &event);
 		event.intvalue = 1;
 		brightonParamChange(win, 1, -1, &event);
-	} else {
+	}
+	else
+	{
 		event.intvalue = 1;
 		brightonParamChange(win, 0, -1, &event);
 	}
 
 	if (width != win->width)
-		brightonPut(win,
-			"bitmaps/blueprints/cs80shade.xpm", 0, 0, win->width, win->height);
+		brightonPut(win, "bitmaps/blueprints/cs80shade.xpm", 0, 0, win->width, win->height);
 
 	width = win->width;
 
-	return(0);
+	return (0);
 }
 
 static int
 cs80Debug(guiSynth *synth, int level)
 {
 	if (debuglevel >= level)
-		return(1);
-	return(0);
+		return (1);
+	return (0);
 }
 
 static int
 cs80MidiSendMsg(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	bristolMidiSendMsg(fd, synth->sid2, c, o, v);
-	return(0);
+	return (0);
 }
 
 static void
@@ -954,14 +682,13 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 	if (cs80Debug(synth, 1))
 		printf("midi callback: %x, %i\n", controller, value);
 
-	switch(controller)
+	switch (controller)
 	{
 		case MIDI_PROGRAM:
 			if (cs80Debug(synth, 2))
 				printf("midi program: %x, %i\n", controller, value);
 			synth->location = value;
-			loadMemory(synth, "cs80", 0, synth->bank + synth->location + mw,
-				synth->mem.active, 0, 0);
+			loadMemory(synth, "cs80", 0, synth->bank + synth->location + mw, synth->mem.active, 0, 0);
 			modPanelFix(win, synth);
 			break;
 		case MIDI_BANK_SELECT:
@@ -970,7 +697,7 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 			synth->bank = value;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 static void
@@ -983,7 +710,8 @@ cs80ButtonPanel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (cs80Debug(synth, 1))
 		printf("cs80ButtonPanel(%i, %i, %i)\n", c, o, v);
 
-	switch (c) {
+	switch (c)
+	{
 		case 0:
 			/* patch selector */
 			if (cs80Debug(synth, 2))
@@ -1005,8 +733,7 @@ cs80ButtonPanel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				else
 					event.value = 1;
 
-				brightonParamChange(synth->win, synth->panel,
-					synth->dispatch[MEM_MGT + c].other1, &event);
+				brightonParamChange(synth->win, synth->panel, synth->dispatch[MEM_MGT + c].other1, &event);
 			}
 			synth->dispatch[MEM_MGT + c].other1 = MEM_MGT + o;
 
@@ -1034,8 +761,7 @@ cs80ButtonPanel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				else
 					event.value = 1;
 
-				brightonParamChange(synth->win, synth->panel,
-					synth->dispatch[MEM_MGT + c].other1, &event);
+				brightonParamChange(synth->win, synth->panel, synth->dispatch[MEM_MGT + c].other1, &event);
 			}
 			synth->dispatch[MEM_MGT + c].other1 = MEM_MGT + o + 9;
 
@@ -1046,15 +772,15 @@ cs80ButtonPanel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 }
 
 #define CS_LOAD 0
-#define CS_UB 1
-#define CS_LB 2
-#define CS_UP 3
-#define CS_LP 4
+#define CS_UB   1
+#define CS_LB   2
+#define CS_UP   3
+#define CS_LP   4
 #define CS_SAVE 5
 
 #define UPPER_BANK 0
 #define LOWER_BANK 1
-#define NO_BANK -1
+#define NO_BANK    -1
 static int currentLayer = NO_BANK;
 
 /*
@@ -1089,7 +815,6 @@ cs80MemoryShim(guiSynth *synth)
 		event.value = synth->mem.param[i + 133];
 		brightonParamChange(synth->win, 3, i, &event);
 	}
-
 }
 
 /*
@@ -1100,8 +825,7 @@ cs80MemoryLoad(guiSynth *synth, int layer, int bank, int patch)
 {
 	printf("load %i %i %i %i\n", mw, layer, bank, patch);
 
-	loadMemory(synth, "cs80", 0, bank * 10 + patch + mw,
-		synth->mem.active, 0, BRISTOL_FORCE|BRISTOL_NOCALLS);
+	loadMemory(synth, "cs80", 0, bank * 10 + patch + mw, synth->mem.active, 0, BRISTOL_FORCE | BRISTOL_NOCALLS);
 	cs80MemoryShim(synth);
 }
 
@@ -1121,8 +845,7 @@ cs80MemoryLoadLayer(guiSynth *synth, int layer, int bank, int patch)
 	event.type = BRIGHTON_FLOAT;
 
 	synth->mem.param = scratch;
-	loadMemory(synth, "cs80", 0, bank * 10 + patch + mw,
-		synth->mem.active, 0, BRISTOL_FORCE|BRISTOL_NOCALLS);
+	loadMemory(synth, "cs80", 0, bank * 10 + patch + mw, synth->mem.active, 0, BRISTOL_FORCE | BRISTOL_NOCALLS);
 	synth->mem.param = hold;
 
 	/*
@@ -1134,7 +857,8 @@ cs80MemoryLoadLayer(guiSynth *synth, int layer, int bank, int patch)
 	{
 		printf("load into channel-II\n");
 		offset = 26;
-	} else
+	}
+	else
 		printf("load into channel-I\n");
 
 	for (i = 0; i < 26; i++)
@@ -1146,10 +870,13 @@ cs80MemoryLoadLayer(guiSynth *synth, int layer, int bank, int patch)
 	/*
 	 * Then work on the channel opts
 	 */
-	if (layer == LOWER_BANK) {
+	if (layer == LOWER_BANK)
+	{
 		offset = 92;
 		layer = 12;
-	} else {
+	}
+	else
+	{
 		offset = 80;
 		layer = 0;
 	}
@@ -1183,7 +910,7 @@ cs80Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 	if (cs80Debug(synth, 1))
 		printf("cs80Memory(%i, %i, %i)\n", c, o, v);
-printf("cs80Memory(%i, %i, %i)\n", c, o, v);
+	printf("cs80Memory(%i, %i, %i)\n", c, o, v);
 
 	/*
 	 * Six ways here, we need to do button exclusions here, probably in the
@@ -1197,14 +924,15 @@ printf("cs80Memory(%i, %i, %i)\n", c, o, v);
 	 *	CS_UP - select upper bank, double load it.
 	 *	CS_LP - select lower bank, double load it.
 	 */
-	switch (c) {
+	switch (c)
+	{
 		case CS_LOAD:
 			printf("cs80Memory(load)\n");
 
 			if (currentLayer == LOWER_BANK)
 				off = 163;
 
-			for (i = 0; i < 4;i++)
+			for (i = 0; i < 4; i++)
 			{
 				if (synth->mem.param[i + off] != 0)
 				{
@@ -1218,7 +946,7 @@ printf("cs80Memory(%i, %i, %i)\n", c, o, v);
 			else
 				off = 151;
 
-			for (i = 0; i < 10;i++)
+			for (i = 0; i < 10; i++)
 			{
 				if (synth->mem.param[i + off] != 0)
 				{
@@ -1232,7 +960,7 @@ printf("cs80Memory(%i, %i, %i)\n", c, o, v);
 			else
 				cs80MemoryLoadLayer(synth, currentLayer, b, p);
 			break;
-	 	case CS_SAVE:
+		case CS_SAVE:
 			if (currentLayer == NO_BANK)
 				return;
 
@@ -1243,7 +971,7 @@ printf("cs80Memory(%i, %i, %i)\n", c, o, v);
 				if (currentLayer == LOWER_BANK)
 					off = 163;
 
-				for (i = 0; i < 4;i++)
+				for (i = 0; i < 4; i++)
 				{
 					if (synth->mem.param[i + off] != 0)
 					{
@@ -1257,7 +985,7 @@ printf("cs80Memory(%i, %i, %i)\n", c, o, v);
 				else
 					off = 151;
 
-				for (i = 0; i < 10;i++)
+				for (i = 0; i < 10; i++)
 				{
 					if (synth->mem.param[i + off] != 0)
 					{
@@ -1269,7 +997,7 @@ printf("cs80Memory(%i, %i, %i)\n", c, o, v);
 				cs80MemorySave(synth, currentLayer, b, p);
 			}
 			break;
-	 	case CS_UB:
+		case CS_UB:
 			printf("cs80Memory(ub, %i, %i)\n", c, o);
 			currentLayer = UPPER_BANK;
 
@@ -1303,13 +1031,12 @@ printf("cs80Memory(%i, %i, %i)\n", c, o, v);
 				else
 					event.value = 1;
 
-				brightonParamChange(synth->win, 1,
-					synth->dispatch[RADIO_UB].other1, &event);
+				brightonParamChange(synth->win, 1, synth->dispatch[RADIO_UB].other1, &event);
 			}
 			synth->dispatch[RADIO_UB].other1 = o;
 
 			break;
-	 	case CS_LB:
+		case CS_LB:
 			currentLayer = LOWER_BANK;
 			printf("cs80Memory(lb)\n");
 
@@ -1343,13 +1070,12 @@ printf("cs80Memory(%i, %i, %i)\n", c, o, v);
 				else
 					event.value = 1;
 
-				brightonParamChange(synth->win, 1,
-					synth->dispatch[RADIO_LB].other1, &event);
+				brightonParamChange(synth->win, 1, synth->dispatch[RADIO_LB].other1, &event);
 			}
 			synth->dispatch[RADIO_LB].other1 = o;
 
 			break;
-	 	case CS_UP:
+		case CS_UP:
 			currentLayer = UPPER_BANK;
 			printf("cs80Memory(up)\n");
 
@@ -1383,13 +1109,12 @@ printf("cs80Memory(%i, %i, %i)\n", c, o, v);
 				else
 					event.value = 1;
 
-				brightonParamChange(synth->win, 1,
-					synth->dispatch[RADIO_UP].other1, &event);
+				brightonParamChange(synth->win, 1, synth->dispatch[RADIO_UP].other1, &event);
 			}
 			synth->dispatch[RADIO_UP].other1 = o;
 
 			break;
-	 	case CS_LP:
+		case CS_LP:
 			currentLayer = LOWER_BANK;
 			printf("cs80Memory(lp)\n");
 
@@ -1423,12 +1148,11 @@ printf("cs80Memory(%i, %i, %i)\n", c, o, v);
 				else
 					event.value = 1;
 
-				brightonParamChange(synth->win, 1,
-					synth->dispatch[RADIO_LP].other1, &event);
+				brightonParamChange(synth->win, 1, synth->dispatch[RADIO_LP].other1, &event);
 			}
 			synth->dispatch[RADIO_LP].other1 = o;
 			break;
-	 	default:
+		default:
 			currentLayer = NO_BANK;
 			printf("cs80Memory(?)\n");
 			break;
@@ -1443,10 +1167,13 @@ cs80Midi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if ((synth->flags & OPERATIONAL) == 0)
 		return;
 
-	if (c == 1) {
+	if (c == 1)
+	{
 		if ((newchan = synth->midichannel - 1) < 0)
 			newchan = synth->midichannel = 0;
-	} else {
+	}
+	else
+	{
 		/*
 		 * This is a little incorrect - if we are layered then we can go to
 		 * midi channel 15.
@@ -1457,10 +1184,8 @@ cs80Midi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 	if (global.libtest == 0)
 	{
-		bristolMidiSendMsg(global.controlfd, synth->sid2,
-			127, 0, (BRISTOL_MIDICHANNEL|newchan) + 1);
-		bristolMidiSendMsg(global.controlfd, synth->sid,
-			127, 0, BRISTOL_MIDICHANNEL|newchan);
+		bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, (BRISTOL_MIDICHANNEL | newchan) + 1);
+		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
 	}
 
 	synth->midichannel = newchan;
@@ -1474,25 +1199,30 @@ cs80Midi(guiSynth *synth, int fd, int chan, int c, int o, int v)
  * Param refers to the device index in the locations table given below.
  */
 static int
-cs80Callback(brightonWindow * win, int panel, int index, float value)
+cs80Callback(brightonWindow *win, int panel, int index, float value)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 	int sendvalue;
 
 	if ((synth == 0) || (synth->flags & SUPPRESS))
-		return(0);
+		return (0);
 
 	if (cs80Debug(synth, 2))
 		printf("cs80Callback(%i, %i, %f)\n", panel, index, value);
-printf("cs80Callback(%i, %i, %f)\n", panel, index, value);
+	printf("cs80Callback(%i, %i, %f)\n", panel, index, value);
 
-	if (panel == 0) {
+	if (panel == 0)
+	{
 		index += 80;
 		sendvalue = value * C_RANGE_MIN_1;
-	} else if (panel == 3) {
+	}
+	else if (panel == 3)
+	{
 		index += 133;
 		sendvalue = value * C_RANGE_MIN_1;
-	} else {
+	}
+	else
+	{
 		if (cs80App.resources[panel].devlocn[index].to == 1.0)
 			sendvalue = value * C_RANGE_MIN_1;
 		else
@@ -1505,18 +1235,15 @@ printf("cs80Callback(%i, %i, %f)\n", panel, index, value);
 	 */
 	synth->mem.param[index] = value;
 
-/*
+	/*
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
 		return(0);
 */
 
-	synth->dispatch[index].routine(synth,
-		global.controlfd, synth->sid,
-		synth->dispatch[index].controller,
-		synth->dispatch[index].operator,
-		sendvalue);
+	synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
+		synth->dispatch[index].operator, sendvalue);
 
-	return(0);
+	return (0);
 }
 
 static void
@@ -1527,25 +1254,33 @@ cs80WaveLevel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if (c == 1)
 		{
 			/* CH-I */
-			if (o == 0) {
+			if (o == 0)
+			{
 				if (synth->mem.param[3] == 0)
 					v = 0;
 				else
 					v = synth->mem.param[80] * C_RANGE_MIN_1;
-			} else {
+			}
+			else
+			{
 				if (synth->mem.param[4] == 0)
 					v = 0;
 				else
 					v = synth->mem.param[81] * C_RANGE_MIN_1;
 			}
-		} else {
+		}
+		else
+		{
 			/* CH-II */
-			if (o == 0) {
+			if (o == 0)
+			{
 				if (synth->mem.param[29] == 0)
 					v = 0;
 				else
 					v = synth->mem.param[96] * C_RANGE_MIN_1;
-			} else {
+			}
+			else
+			{
 				if (synth->mem.param[30] == 0)
 					v = 0;
 				else
@@ -1554,14 +1289,15 @@ cs80WaveLevel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		}
 	}
 
-printf("%i %i %i\n", c, o, v);
+	printf("%i %i %i\n", c, o, v);
 	bristolMidiSendMsg(global.controlfd, synth->sid, c, o, v);
 }
 
 static void
 cs80Release(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
-	switch (c) {
+	switch (c)
+	{
 		case 4:
 			v = synth->mem.param[134] * synth->mem.param[14] * C_RANGE_MIN_1;
 			break;
@@ -1575,14 +1311,14 @@ cs80Release(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			v = synth->mem.param[134] * synth->mem.param[46] * C_RANGE_MIN_1;
 			break;
 		case 126:
-			bristolMidiSendMsg(global.controlfd, synth->sid, 4, 4, (int)
-				(synth->mem.param[134] * synth->mem.param[14] * C_RANGE_MIN_1));
-			bristolMidiSendMsg(global.controlfd, synth->sid, 5, 3, (int)
-				(synth->mem.param[134] * synth->mem.param[20] * C_RANGE_MIN_1));
-			bristolMidiSendMsg(global.controlfd, synth->sid, 10, 4, (int)
-				(synth->mem.param[134] * synth->mem.param[40] * C_RANGE_MIN_1));
-			bristolMidiSendMsg(global.controlfd, synth->sid, 11, 3, (int)
-				(synth->mem.param[134] * synth->mem.param[46] * C_RANGE_MIN_1));
+			bristolMidiSendMsg(global.controlfd, synth->sid, 4, 4,
+				(int) (synth->mem.param[134] * synth->mem.param[14] * C_RANGE_MIN_1));
+			bristolMidiSendMsg(global.controlfd, synth->sid, 5, 3,
+				(int) (synth->mem.param[134] * synth->mem.param[20] * C_RANGE_MIN_1));
+			bristolMidiSendMsg(global.controlfd, synth->sid, 10, 4,
+				(int) (synth->mem.param[134] * synth->mem.param[40] * C_RANGE_MIN_1));
+			bristolMidiSendMsg(global.controlfd, synth->sid, 11, 3,
+				(int) (synth->mem.param[134] * synth->mem.param[46] * C_RANGE_MIN_1));
 			return;
 	}
 
@@ -1592,7 +1328,8 @@ cs80Release(guiSynth *synth, int fd, int chan, int c, int o, int v)
 static void
 cs80Resonance(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
-	switch (c) {
+	switch (c)
+	{
 		case 2:
 			v = synth->mem.param[71] * synth->mem.param[7] * C_RANGE_MIN_1;
 			break;
@@ -1606,14 +1343,14 @@ cs80Resonance(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			v = synth->mem.param[71] * synth->mem.param[35] * C_RANGE_MIN_1;
 			break;
 		case 126:
-			bristolMidiSendMsg(global.controlfd, synth->sid, 2, 1, (int)
-				(synth->mem.param[71] * synth->mem.param[7] * C_RANGE_MIN_1));
-			bristolMidiSendMsg(global.controlfd, synth->sid, 3, 1, (int)
-				(synth->mem.param[71] * synth->mem.param[9] * C_RANGE_MIN_1));
-			bristolMidiSendMsg(global.controlfd, synth->sid, 8, 1, (int)
-				(synth->mem.param[71] * synth->mem.param[33] * C_RANGE_MIN_1));
-			bristolMidiSendMsg(global.controlfd, synth->sid, 9, 1, (int)
-				(synth->mem.param[71] * synth->mem.param[35] * C_RANGE_MIN_1));
+			bristolMidiSendMsg(
+				global.controlfd, synth->sid, 2, 1, (int) (synth->mem.param[71] * synth->mem.param[7] * C_RANGE_MIN_1));
+			bristolMidiSendMsg(
+				global.controlfd, synth->sid, 3, 1, (int) (synth->mem.param[71] * synth->mem.param[9] * C_RANGE_MIN_1));
+			bristolMidiSendMsg(global.controlfd, synth->sid, 8, 1,
+				(int) (synth->mem.param[71] * synth->mem.param[33] * C_RANGE_MIN_1));
+			bristolMidiSendMsg(global.controlfd, synth->sid, 9, 1,
+				(int) (synth->mem.param[71] * synth->mem.param[35] * C_RANGE_MIN_1));
 			return;
 	}
 
@@ -1634,12 +1371,15 @@ cs80Detune(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	int value = v / 50;
 
-	if (o == 101) {
-		if (!global.libtest) {
-			bristolMidiSendNRP(global.controlfd, synth->sid,
-				BRISTOL_NRP_DETUNE, value);
+	if (o == 101)
+	{
+		if (!global.libtest)
+		{
+			bristolMidiSendNRP(global.controlfd, synth->sid, BRISTOL_NRP_DETUNE, value);
 		}
-	} else {
+	}
+	else
+	{
 		/*
 		 * Channel 2 detune
 		 */
@@ -1666,7 +1406,7 @@ cs80Init(brightonWindow *win)
 		if (synth == 0)
 		{
 			printf("cannot init\n");
-			return(0);
+			return (0);
 		}
 	}
 
@@ -1678,8 +1418,7 @@ cs80Init(brightonWindow *win)
 	synth->mem.param = (float *) brightonmalloc(DEVICE_COUNT * sizeof(float));
 	synth->mem.count = DEVICE_COUNT;
 	synth->mem.active = ACTIVE_DEVS;
-	synth->dispatch = (dispatcher *)
-		brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
+	synth->dispatch = (dispatcher *) brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
 
 	/*
 	 * We really want to have three connection mechanisms. These should be
@@ -1690,9 +1429,9 @@ cs80Init(brightonWindow *win)
 	if (!global.libtest)
 	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
-			return(-1);
+			return (-1);
 	}
-printf("	The SID are %i and %i\n", synth->sid, synth->sid2);
+	printf("	The SID are %i and %i\n", synth->sid, synth->sid2);
 
 	for (i = 0; i < DEVICE_COUNT; i++)
 	{
@@ -2155,8 +1894,8 @@ printf("	The SID are %i and %i\n", synth->sid, synth->sid2);
 	synth->dispatch[179].routine = (synthRoutine) cs80Pitchbend;
 
 	/* Tune CH-1 */
-	bristolMidiSendMsg(global.controlfd, synth->sid, 1, 6, CONTROLLER_RANGE/2);
-	bristolMidiSendMsg(global.controlfd, synth->sid, 7, 6, CONTROLLER_RANGE/2);
+	bristolMidiSendMsg(global.controlfd, synth->sid, 1, 6, CONTROLLER_RANGE / 2);
+	bristolMidiSendMsg(global.controlfd, synth->sid, 7, 6, CONTROLLER_RANGE / 2);
 	/* PWM LFO Key Sync */
 	bristolMidiSendMsg(global.controlfd, synth->sid, 0, 1, 1);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 6, 1, 1);
@@ -2174,7 +1913,7 @@ printf("	The SID are %i and %i\n", synth->sid, synth->sid2);
 	/* Noise gain */
 	bristolMidiSendMsg(global.controlfd, synth->sid, 15, 0, 8192);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -2189,11 +1928,11 @@ cs80Configure(brightonWindow *win)
 	if (synth == 0)
 	{
 		printf("problems going operational\n");
-		return(-1);
+		return (-1);
 	}
 
 	if (synth->flags & OPERATIONAL)
-		return(0);
+		return (0);
 
 	printf("going operational\n");
 
@@ -2203,10 +1942,13 @@ cs80Configure(brightonWindow *win)
 	{
 		synth->bank = 10;
 		synth->location = 1;
-	} else if (synth->location > 0) {
+	}
+	else if (synth->location > 0)
+	{
 		if ((mw = synth->location / 10) == 0)
 			synth->bank = 10;
-		else {
+		else
+		{
 			synth->bank = mw % 10;
 			mw -= synth->bank;
 			mw *= 10;
@@ -2217,7 +1959,7 @@ cs80Configure(brightonWindow *win)
 	}
 
 	if (cs80Debug(synth, 2))
-		printf("weight %i, bank %i, mem %i\n", mw, synth->bank,synth->location);
+		printf("weight %i, bank %i, mem %i\n", mw, synth->bank, synth->location);
 
 	configureGlobals(synth);
 
@@ -2249,8 +1991,7 @@ cs80Configure(brightonWindow *win)
 	brightonParamChange(synth->win, 1, RADIO_UP, &event);
 	brightonParamChange(synth->win, 1, RADIO_LP, &event);
 
-	brightonPut(win,
-		"bitmaps/blueprints/cs80shade.xpm", 0, 0, win->width, win->height);
+	brightonPut(win, "bitmaps/blueprints/cs80shade.xpm", 0, 0, win->width, win->height);
 	width = win->width;
 
 	/* Then set some defaults for volume, balance and tuning */
@@ -2268,6 +2009,6 @@ cs80Configure(brightonWindow *win)
 	if (cs80Debug(synth, 3))
 		printf("dct = %i\n", win->dcTimeout);
 
-	return(0);
+	return (0);
 }
 

@@ -1,9 +1,9 @@
 
-#define POLY_WHITE 0x00b8bab7
-#define BLUE_WHITE 0x00d0d0ff
+#define POLY_WHITE  0x00b8bab7
+#define BLUE_WHITE  0x00d0d0ff
 #define BLUE_WHITE2 0x00c4e4ff
-#define OFF_WHITE 0x00d0d0d0
-#define OFF_WHITER 0x00eeeeee
+#define OFF_WHITE   0x00d0d0d0
+#define OFF_WHITER  0x00eeeeee
 
 bvgCoords potCoords[17] = {
 	{28, 5},
@@ -24,10 +24,7 @@ bvgCoords potCoords[17] = {
 	{50, 0},
 	{50, 50},
 };
-bvgVect pot = {
-	17,
-	potCoords
-};
+bvgVect pot = {17, potCoords};
 
 bvgCoords sharpCoords[11] = {
 	{30, 10},
@@ -42,10 +39,7 @@ bvgCoords sharpCoords[11] = {
 	{0, 80},
 	{90, 80},
 };
-bvgVect sharp = {
-	11,
-	sharpCoords
-};
+bvgVect sharp = {11, sharpCoords};
 
 bvgCoords flatCoords[6] = {
 	{0, 0},
@@ -55,10 +49,7 @@ bvgCoords flatCoords[6] = {
 	{40, 40},
 	{0, 60},
 };
-bvgVect flat = {
-	6,
-	flatCoords
-};
+bvgVect flat = {6, flatCoords};
 
 bvgCoords invenvCoords[5] = {
 	{0, 0},
@@ -67,10 +58,7 @@ bvgCoords invenvCoords[5] = {
 	{80, 0},
 	{100, 0},
 };
-bvgVect invenv = {
-	5,
-	invenvCoords
-};
+bvgVect invenv = {5, invenvCoords};
 
 bvgCoords envCoords[5] = {
 	{0, 100},
@@ -79,10 +67,7 @@ bvgCoords envCoords[5] = {
 	{80, 100},
 	{100, 100},
 };
-bvgVect env = {
-	5,
-	envCoords
-};
+bvgVect env = {5, envCoords};
 
 bvgCoords gateCoords[6] = {
 	{0, 100},
@@ -92,10 +77,7 @@ bvgCoords gateCoords[6] = {
 	{80, 100},
 	{100, 100},
 };
-bvgVect gate = {
-	6,
-	gateCoords
-};
+bvgVect gate = {6, gateCoords};
 
 bvgCoords pulseWaveCoords[10] = {
 	{0, 100},
@@ -109,10 +91,7 @@ bvgCoords pulseWaveCoords[10] = {
 	{70, 0},
 	{70, 60},
 };
-bvgVect pulseWave = {
-	10,
-	pulseWaveCoords
-};
+bvgVect pulseWave = {10, pulseWaveCoords};
 
 bvgCoords pWaveCoords[6] = {
 	{0, 100},
@@ -122,10 +101,7 @@ bvgCoords pWaveCoords[6] = {
 	{100, 100},
 	{100, 0},
 };
-bvgVect pWave = {
-	6,
-	pWaveCoords
-};
+bvgVect pWave = {6, pWaveCoords};
 
 bvgCoords sineWaveCoords[12] = {
 	{0, 60},
@@ -136,15 +112,12 @@ bvgCoords sineWaveCoords[12] = {
 	{48, 40}, // 16
 	{48, 60},
 	{64, 94}, // 16
-	{72, 100},//8
-	{80, 94},//8
+	{72, 100}, //8
+	{80, 94}, //8
 	{96, 60},
 	{96, 30},
 };
-bvgVect sineWave = {
-	12,
-	sineWaveCoords
-};
+bvgVect sineWave = {12, sineWaveCoords};
 
 bvgCoords squareWaveCoords[6] = {
 	{0, 100},
@@ -154,20 +127,14 @@ bvgCoords squareWaveCoords[6] = {
 	{100, 100},
 	{100, 0},
 };
-bvgVect squareWave = {
-	6,
-	squareWaveCoords
-};
+bvgVect squareWave = {6, squareWaveCoords};
 
 bvgCoords triWaveCoords[3] = {
 	{0, 100},
 	{50, 0},
 	{100, 100},
 };
-bvgVect triWave = {
-	3,
-	triWaveCoords
-};
+bvgVect triWave = {3, triWaveCoords};
 
 bvgCoords biRampWaveCoords[5] = {
 	{0, 100},
@@ -176,10 +143,7 @@ bvgCoords biRampWaveCoords[5] = {
 	{100, 0},
 	{100, 100},
 };
-bvgVect biRampWave = {
-	5,
-	biRampWaveCoords
-};
+bvgVect biRampWave = {5, biRampWaveCoords};
 
 bvgCoords sawWaveCoords[4] = {
 	{0, 0},
@@ -187,10 +151,7 @@ bvgCoords sawWaveCoords[4] = {
 	{100, 0},
 	{100, 100},
 };
-bvgVect sawWave = {
-	4,
-	sawWaveCoords
-};
+bvgVect sawWave = {4, sawWaveCoords};
 
 bvgCoords rampWaveCoords[4] = {
 	{0, 100},
@@ -198,10 +159,7 @@ bvgCoords rampWaveCoords[4] = {
 	{100, 100},
 	{100, 0},
 };
-bvgVect rampWave = {
-	4,
-	rampWaveCoords
-};
+bvgVect rampWave = {4, rampWaveCoords};
 
 /*
  * Stuff for the ARP. There will be lots, might break it out
@@ -314,10 +272,7 @@ bvgCoords arpPABoxCoords[aPAC] = {
 	{85, 407},
 	{84, 407},
 };
-bvgVect arpPABox = {
-	aPAC,
-	arpPABoxCoords
-};
+bvgVect arpPABox = {aPAC, arpPABoxCoords};
 
 /*
  * Stuff for the ARP. There will be lots, might break it out
@@ -430,10 +385,7 @@ bvgCoords arpVCO1BoxCoords[aVCO1] = {
 	{26, 167},
 	{36, 167},
 };
-bvgVect arpVCO1Box = {
-	aVCO1,
-	arpVCO1BoxCoords
-};
+bvgVect arpVCO1Box = {aVCO1, arpVCO1BoxCoords};
 
 #define aVCO1a 19
 bvgCoords arpVCO1aBoxCoords[aVCO1a] = {
@@ -457,48 +409,186 @@ bvgCoords arpVCO1aBoxCoords[aVCO1a] = {
 	{180, 92},
 	{185, 95},
 };
-bvgVect arpVCO1aBox = {
-	aVCO1a,
-	arpVCO1aBoxCoords
-};
+bvgVect arpVCO1aBox = {aVCO1a, arpVCO1aBoxCoords};
 
 #define aMOD 241
 bvgCoords arpMODBoxCoords[aMOD] = {
 	// NOISE
-	{109, 4}, {109, 22}, {253, 22}, {253, 4}, {109, 4},
-	{-1, -1}, {270, 0}, {270, 290}, {-1, -1}, // VOLTAGE PROCESSING
-	{385, 4}, {385, 22}, {554, 22}, {554, 4}, {385, 4}, {-1, -1},
-	{340, 65}, {386, 65}, {386, 62}, {394, 65}, {386, 68}, {386, 65}, {-1, -1},
-	{340, 123}, {386, 123}, {386, 120}, {394, 123}, {386, 126}, {386, 123}, {-1, -1},
-	{340, 180}, {386, 180}, {386, 177}, {394, 180}, {386, 183}, {386, 180}, {-1, -1},
-	{340, 235}, {386, 235}, {386, 232}, {394, 235}, {386, 238}, {386, 235}, {-1, -1},
-	{552, 65}, {655, 65}, {655, 42}, {633, 42}, {-1, -1},
-	{655, 65}, {655, 96}, {633, 96}, {-1, -1},
-	{655, 96}, {655, 123}, {552, 123}, {-1, -1},
-	{655, 80}, {665, 80}, {665, 75}, {675, 80}, {665, 85}, {665, 80}, {-1, -1},
-	{675, 80}, {685, 80}, {-1, -1},
-	{552, 180}, {635, 180}, {635, 175}, {645, 180}, {635, 185}, {635, 180}, {-1, -1},
-	{610, 180}, {610, 170}, {-1, -1},
-	{645, 180}, {675, 180}, {-1, -1},
-	{655, 180}, {655, 140}, {675, 140}, {-1, -1},
-	{552, 235}, {594, 235}, {594, 225}, {628, 225}, {628, 245}, {594, 245}, {594, 235}, {-1, -1},
-	{628, 235}, {675, 235}, {-1, -1},
-	{745, 0}, {745, 290}, {-1, -1}, // S&H
-	{808, 12}, {812, 12}, {812, 9}, {819, 12}, {812, 15}, {812, 12}, {-1, -1},
-	{930, 12}, {936, 12}, {936, 9}, {943, 12}, {936, 15}, {936, 12}, {-1, -1},
-	{820, 4}, {820, 22}, {930, 22}, {930, 4}, {820, 4}, {-1, -1},
-	{755, 37}, {755, 68}, {815, 68}, {815, 37}, {755, 37}, {790, 37}, {790, 34}, {-1, -1},
-	{780, 155}, {770, 165}, {770, 285}, {936, 285}, {936, 233}, {-1, -1},
-	{780, 245}, {770, 255}, {-1, -1},
-	{790, 249}, {790, 260}, {872, 260}, {872, 30}, {869, 30}, {872, 25}, {875, 30}, {872, 30}, {-1, -1},
+	{109, 4},
+	{109, 22},
+	{253, 22},
+	{253, 4},
+	{109, 4},
+	{-1, -1},
+	{270, 0},
+	{270, 290},
+	{-1, -1}, // VOLTAGE PROCESSING
+	{385, 4},
+	{385, 22},
+	{554, 22},
+	{554, 4},
+	{385, 4},
+	{-1, -1},
+	{340, 65},
+	{386, 65},
+	{386, 62},
+	{394, 65},
+	{386, 68},
+	{386, 65},
+	{-1, -1},
+	{340, 123},
+	{386, 123},
+	{386, 120},
+	{394, 123},
+	{386, 126},
+	{386, 123},
+	{-1, -1},
+	{340, 180},
+	{386, 180},
+	{386, 177},
+	{394, 180},
+	{386, 183},
+	{386, 180},
+	{-1, -1},
+	{340, 235},
+	{386, 235},
+	{386, 232},
+	{394, 235},
+	{386, 238},
+	{386, 235},
+	{-1, -1},
+	{552, 65},
+	{655, 65},
+	{655, 42},
+	{633, 42},
+	{-1, -1},
+	{655, 65},
+	{655, 96},
+	{633, 96},
+	{-1, -1},
+	{655, 96},
+	{655, 123},
+	{552, 123},
+	{-1, -1},
+	{655, 80},
+	{665, 80},
+	{665, 75},
+	{675, 80},
+	{665, 85},
+	{665, 80},
+	{-1, -1},
+	{675, 80},
+	{685, 80},
+	{-1, -1},
+	{552, 180},
+	{635, 180},
+	{635, 175},
+	{645, 180},
+	{635, 185},
+	{635, 180},
+	{-1, -1},
+	{610, 180},
+	{610, 170},
+	{-1, -1},
+	{645, 180},
+	{675, 180},
+	{-1, -1},
+	{655, 180},
+	{655, 140},
+	{675, 140},
+	{-1, -1},
+	{552, 235},
+	{594, 235},
+	{594, 225},
+	{628, 225},
+	{628, 245},
+	{594, 245},
+	{594, 235},
+	{-1, -1},
+	{628, 235},
+	{675, 235},
+	{-1, -1},
+	{745, 0},
+	{745, 290},
+	{-1, -1}, // S&H
+	{808, 12},
+	{812, 12},
+	{812, 9},
+	{819, 12},
+	{812, 15},
+	{812, 12},
+	{-1, -1},
+	{930, 12},
+	{936, 12},
+	{936, 9},
+	{943, 12},
+	{936, 15},
+	{936, 12},
+	{-1, -1},
+	{820, 4},
+	{820, 22},
+	{930, 22},
+	{930, 4},
+	{820, 4},
+	{-1, -1},
+	{755, 37},
+	{755, 68},
+	{815, 68},
+	{815, 37},
+	{755, 37},
+	{790, 37},
+	{790, 34},
+	{-1, -1},
+	{780, 155},
+	{770, 165},
+	{770, 285},
+	{936, 285},
+	{936, 233},
+	{-1, -1},
+	{780, 245},
+	{770, 255},
+	{-1, -1},
+	{790, 249},
+	{790, 260},
+	{872, 260},
+	{872, 30},
+	{869, 30},
+	{872, 25},
+	{875, 30},
+	{872, 30},
+	{-1, -1},
 	// The Electroswitch and connections
-	{943, 100}, {940, 100}, {940, 187}, {955, 187}, {-1, -1},
-	{977, 143}, {983, 143}, {983, 187}, {970, 187}, {-1, -1},
-	{963, 182}, {963, 234}, {-1, -1},
-	{950, 198}, {946, 202}, {-1, -1},
-	{1004, 0}, {1004, 290}, {-1, -1}, // FX
-	{1046, 4}, {1046, 22}, {1130, 22}, {1130, 4}, {1046, 4}, {-1, -1},
-	{1200, 4}, {1200, 22}, {1285, 22}, {1285, 4}, {1200, 4}, {-1, -1},
+	{943, 100},
+	{940, 100},
+	{940, 187},
+	{955, 187},
+	{-1, -1},
+	{977, 143},
+	{983, 143},
+	{983, 187},
+	{970, 187},
+	{-1, -1},
+	{963, 182},
+	{963, 234},
+	{-1, -1},
+	{950, 198},
+	{946, 202},
+	{-1, -1},
+	{1004, 0},
+	{1004, 290},
+	{-1, -1}, // FX
+	{1046, 4},
+	{1046, 22},
+	{1130, 22},
+	{1130, 4},
+	{1046, 4},
+	{-1, -1},
+	{1200, 4},
+	{1200, 22},
+	{1285, 22},
+	{1285, 4},
+	{1200, 4},
+	{-1, -1},
 	{1037, 70},
 	{1050, 45},
 	{1050, 28},
@@ -564,40 +654,124 @@ bvgCoords arpMODBoxCoords[aMOD] = {
 	{158 + 1123, 28},
 	{-1, -1},
 
-	{1334, 0}, {1334, 290}, {-1, -1},// PROG 
+	{1334, 0},
+	{1334, 290},
+	{-1, -1}, // PROG
 	// IN/OUT
 };
-bvgVect arpMODBox = {
-	aMOD,
-	arpMODBoxCoords
-};
+bvgVect arpMODBox = {aMOD, arpMODBoxCoords};
 
 #define aMIX 158
 bvgCoords arpMIXBoxCoords[aMIX] = {
 	{0, 10},
 	{0, 200},
 	// Main Box
-	{-1, -1}, {11, 83}, {11, 95}, {80, 95}, {80, 83}, {11, 83},
+	{-1, -1},
+	{11, 83},
+	{11, 95},
+	{80, 95},
+	{80, 83},
+	{11, 83},
 	// Mix Arrows
-	{-1, -1}, {26, 116}, {26, 114}, {24, 114}, {26, 112}, {28, 114}, {24, 114},
-	{-1, -1}, {68, 116}, {68, 114}, {66, 114}, {68, 112}, {70, 114}, {66, 114},
-	{-1, -1}, {26, 95}, {26, 98}, {24, 98}, {26, 100}, {28, 98}, {24, 98},
-	{-1, -1}, {68, 95}, {68, 98}, {66, 98}, {68, 100}, {70, 98}, {66, 98},
+	{-1, -1},
+	{26, 116},
+	{26, 114},
+	{24, 114},
+	{26, 112},
+	{28, 114},
+	{24, 114},
+	{-1, -1},
+	{68, 116},
+	{68, 114},
+	{66, 114},
+	{68, 112},
+	{70, 114},
+	{66, 114},
+	{-1, -1},
+	{26, 95},
+	{26, 98},
+	{24, 98},
+	{26, 100},
+	{28, 98},
+	{24, 98},
+	{-1, -1},
+	{68, 95},
+	{68, 98},
+	{66, 98},
+	{68, 100},
+	{70, 98},
+	{66, 98},
 	// Diverse lines
-	{-1, -1}, {47, 83}, {47, 79},
-	{-1, -1}, {47, 68}, {47, 66}, {56, 61},
-	{-1, -1}, {76, 52}, {85, 47},
-	{-1, -1}, {110, 69}, {110, 64}, {73, 47}, {6, 47}, {6, 25}, {13, 25}, {13, 20}, {29, 25}, {13, 30}, {13, 22},
-	{-1, -1}, {6, 41}, {16, 41},
-	{-1, -1}, {6, 47}, {16, 52},
+	{-1, -1},
+	{47, 83},
+	{47, 79},
+	{-1, -1},
+	{47, 68},
+	{47, 66},
+	{56, 61},
+	{-1, -1},
+	{76, 52},
+	{85, 47},
+	{-1, -1},
+	{110, 69},
+	{110, 64},
+	{73, 47},
+	{6, 47},
+	{6, 25},
+	{13, 25},
+	{13, 20},
+	{29, 25},
+	{13, 30},
+	{13, 22},
+	{-1, -1},
+	{6, 41},
+	{16, 41},
+	{-1, -1},
+	{6, 47},
+	{16, 52},
 	// Pan lines
-	{-1, -1}, {77, 35}, {30, 35}, {30, 34}, {24, 35}, {30, 36}, {30, 35},
-	{-1, -1}, {110, 35}, {150, 35}, {150, 34}, {156, 35}, {150, 36}, {150, 35},
+	{-1, -1},
+	{77, 35},
+	{30, 35},
+	{30, 34},
+	{24, 35},
+	{30, 36},
+	{30, 35},
+	{-1, -1},
+	{110, 35},
+	{150, 35},
+	{150, 34},
+	{156, 35},
+	{150, 36},
+	{150, 35},
 	// Delay lines and box
-	{-1, -1}, {95, 134}, {95, 143}, {165, 143}, {165, 134}, {95, 134},
-	{-1, -1}, {110, 134}, {110, 121}, {108, 121}, {110, 118}, {112, 121}, {110, 121},
-	{-1, -1}, {152, 134}, {152, 121}, {150, 121}, {152, 118}, {154, 121}, {152, 121},
-	{-1, -1}, {110, 170}, {110, 147}, {108, 147}, {110, 144}, {112, 147}, {110, 147},
+	{-1, -1},
+	{95, 134},
+	{95, 143},
+	{165, 143},
+	{165, 134},
+	{95, 134},
+	{-1, -1},
+	{110, 134},
+	{110, 121},
+	{108, 121},
+	{110, 118},
+	{112, 121},
+	{110, 121},
+	{-1, -1},
+	{152, 134},
+	{152, 121},
+	{150, 121},
+	{152, 118},
+	{154, 121},
+	{152, 121},
+	{-1, -1},
+	{110, 170},
+	{110, 147},
+	{108, 147},
+	{110, 144},
+	{112, 147},
+	{110, 147},
 	// Outer line
 	{-1, -1},
 	{163, 155},
@@ -655,10 +829,7 @@ bvgCoords arpMIXBoxCoords[aMIX] = {
 	{112, 184},
 	{108, 184},
 };
-bvgVect arpMIXBox = {
-	aMIX,
-	arpMIXBoxCoords
-};
+bvgVect arpMIXBox = {aMIX, arpMIXBoxCoords};
 
 #define aVCA 97
 bvgCoords arpVCABoxCoords[aVCA] = {
@@ -762,10 +933,7 @@ bvgCoords arpVCABoxCoords[aVCA] = {
 	{154, 184},
 	{153, 184},
 };
-bvgVect arpVCABox = {
-	aVCA,
-	arpVCABoxCoords
-};
+bvgVect arpVCABox = {aVCA, arpVCABoxCoords};
 
 /*
  * Stuff for the ARP. There will be lots, might break it out
@@ -972,10 +1140,7 @@ bvgCoords arpVCFBoxCoords[aVCF] = {
 	{323, 184},
 	{321, 184},
 };
-bvgVect arpVCFBox = {
-	aVCF,
-	arpVCFBoxCoords
-};
+bvgVect arpVCFBox = {aVCF, arpVCFBoxCoords};
 
 #define aADSR 85
 bvgCoords arpADSRBoxCoords[aADSR] = {
@@ -1066,15 +1231,9 @@ bvgCoords arpADSRBoxCoords[aADSR] = {
 	{73, 184},
 	{69, 184},
 };
-bvgVect arpADSRBox = {
-	aADSR,
-	arpADSRBoxCoords
-};
+bvgVect arpADSRBox = {aADSR, arpADSRBoxCoords};
 
-bvgImage arpImage = {
-	1771, 1000,
-	0x00000000,
-	204,
+bvgImage arpImage = {1771, 1000, 0x00000000, 204,
 	{
 		{{BVG_STRING, BLUE_WHITE2, 47, 74, 20, 8, "on"}}, // ODD MODS
 		{{BVG_STRING, BLUE_WHITE2, 113, 135, 130, 8, "MAX        GLIDE"}},
@@ -1093,8 +1252,8 @@ bvgImage arpImage = {
 		{{BVG_STRING, BLUE_WHITE2, 44, 621, 28, 8, "AMP"}},
 		{{BVG_STRING, BLUE_WHITE2, 115, 607, 36, 8, "VCO1"}},
 		{{BVG_STRING, BLUE_WHITE2, 190, 607, 36, 8, "VCO2"}},
-		{{BVG_VECT|2, BLUE_WHITE2, 116, 620, 24, 9, (char *) &rampWave}},
-		{{BVG_VECT|2, BLUE_WHITE2, 195, 620, 24, 9, (char *) &sineWave}},
+		{{BVG_VECT | 2, BLUE_WHITE2, 116, 620, 24, 9, (char *) &rampWave}},
+		{{BVG_VECT | 2, BLUE_WHITE2, 195, 620, 24, 9, (char *) &sineWave}},
 		{{BVG_STRING, BLUE_WHITE2, 240, 45, 200, 8, "INITIAL OSC FREQUENCY"}},
 		{{BVG_STRING, BLUE_WHITE2, 240, 63, 200, 8, "  -7             +7  "}},
 		{{BVG_STRING, BLUE_WHITE2, 240, 74, 200, 8, " .03   0.3  3.0  30  "}},
@@ -1110,7 +1269,7 @@ bvgImage arpImage = {
 		{{BVG_STRING, BLUE_WHITE2, 372, 288, 30, 6, "OUT"}},
 		{{BVG_STRING, BLUE_WHITE2, 358, 346, 60, 6, "SQUARE"}},
 		{{BVG_VECT, BLUE_WHITE2, 232, 10, 100, 315, (char *) &arpVCO1Box}},
-		{{BVG_STRING|3, BLUE_WHITE2, 278, 280, 85, 20, "VCO1"}},
+		{{BVG_STRING | 3, BLUE_WHITE2, 278, 280, 85, 20, "VCO1"}},
 		{{BVG_STRING, BLUE_WHITE2, 258, 430, 30, 8, "LFO"}},
 		{{BVG_STRING, BLUE_WHITE2, 258, 445, 40, 8, "AUDIO"}},
 		{{BVG_STRING, BLUE_WHITE2, 258, 460, 30, 8, "KBD"}},
@@ -1121,9 +1280,9 @@ bvgImage arpImage = {
 		{{BVG_STRING, BLUE_WHITE2, 290, 621, 28, 8, "OUT"}},
 		{{BVG_STRING, BLUE_WHITE2, 326, 612, 36, 8, "ADSR"}},
 		{{BVG_STRING, BLUE_WHITE2, 372, 607, 36, 8, "VCO2"}},
-		{{BVG_VECT|2, BLUE_WHITE2, 374, 620, 24, 9, (char *) &sineWave}},
+		{{BVG_VECT | 2, BLUE_WHITE2, 374, 620, 24, 9, (char *) &sineWave}},
 		{{BVG_VECT, BLUE_WHITE2, 413, 10, 100, 315, (char *) &arpVCO1Box}},
-		{{BVG_STRING|3, BLUE_WHITE2, 454, 280, 85, 20, "VCO2"}},
+		{{BVG_STRING | 3, BLUE_WHITE2, 454, 280, 85, 20, "VCO2"}},
 		{{BVG_STRING, BLUE_WHITE2, 440, 45, 200, 8, "INITIAL OSC FREQUENCY"}},
 		{{BVG_STRING, BLUE_WHITE2, 440, 63, 200, 8, "  -7             +7  "}},
 		{{BVG_STRING, BLUE_WHITE2, 440, 74, 200, 8, " .03   0.3  3.0  30  "}},
@@ -1149,12 +1308,12 @@ bvgImage arpImage = {
 		{{BVG_STRING, BLUE_WHITE2, 470, 621, 28, 8, "OUT"}},
 		{{BVG_STRING, BLUE_WHITE2, 506, 612, 36, 8, "ADSR"}},
 		{{BVG_STRING, BLUE_WHITE2, 553, 607, 36, 8, "VCO1"}},
-		{{BVG_VECT|2, BLUE_WHITE2, 554, 620, 24, 9, (char *) &squareWave}},
+		{{BVG_VECT | 2, BLUE_WHITE2, 554, 620, 24, 9, (char *) &squareWave}},
 		{{BVG_STRING, BLUE_WHITE2, 596, 607, 36, 8, "NOISE"}},
 		{{BVG_STRING, BLUE_WHITE2, 596, 621, 36, 8, " GEN "}},
 		{{BVG_VECT, BLUE_WHITE2, 413, 10, 100, 315, (char *) &arpVCO1aBox}},
 		{{BVG_VECT, BLUE_WHITE2, 635, 10, 100, 315, (char *) &arpVCO1Box}},
-		{{BVG_STRING|3, BLUE_WHITE2, 222 + 454, 280, 85, 20, "VCO3"}},
+		{{BVG_STRING | 3, BLUE_WHITE2, 222 + 454, 280, 85, 20, "VCO3"}},
 		{{BVG_STRING, BLUE_WHITE2, 222 + 440, 45, 200, 8, "INITIAL OSC FREQUENCY"}},
 		{{BVG_STRING, BLUE_WHITE2, 222 + 440, 63, 200, 8, "  -7             +7  "}},
 		{{BVG_STRING, BLUE_WHITE2, 222 + 440, 74, 200, 8, " .03   0.3  3.0  30  "}},
@@ -1180,40 +1339,40 @@ bvgImage arpImage = {
 		{{BVG_STRING, BLUE_WHITE2, 222 + 471, 621, 28, 8, "GEN"}},
 		{{BVG_STRING, BLUE_WHITE2, 222 + 506, 612, 36, 8, "ADSR"}},
 		{{BVG_STRING, BLUE_WHITE2, 222 + 553, 607, 36, 8, "VCO2"}},
-		{{BVG_VECT|2, BLUE_WHITE2, 222 + 554, 620, 24, 9, (char *) &sineWave}},
+		{{BVG_VECT | 2, BLUE_WHITE2, 222 + 554, 620, 24, 9, (char *) &sineWave}},
 		{{BVG_STRING, BLUE_WHITE2, 222 + 596, 607, 36, 8, "VCO2"}},
-		{{BVG_VECT|2, BLUE_WHITE2, 222 + 596, 620, 24, 9, (char *) &triWave}},
+		{{BVG_VECT | 2, BLUE_WHITE2, 222 + 596, 620, 24, 9, (char *) &triWave}},
 		{{BVG_VECT, BLUE_WHITE2, 222 + 413, 10, 100, 315, (char *) &arpVCO1aBox}},
 		{{BVG_VECT, BLUE_WHITE2, 857, 10, 100, 315, (char *) &arpVCFBox}},
 		{{BVG_STRING, BLUE_WHITE2, 950, 45, 200, 8, "INITIAL FILT FREQUENCY"}},
 		{{BVG_STRING, BLUE_WHITE2, 950, 74, 200, 8, "10HZ 100HZ 1KHZ 10KHZ"}},
 		{{BVG_STRING, BLUE_WHITE2, 950, 115, 200, 8, "      RESONANCE      "}},
-		{{BVG_STRING|3, BLUE_WHITE2, 1038, 280, 85, 20, "VCF"}},
+		{{BVG_STRING | 3, BLUE_WHITE2, 1038, 280, 85, 20, "VCF"}},
 		{{BVG_STRING, BLUE_WHITE2, 1168, 315, 30, 6, "OUT"}},
 		{{BVG_STRING, BLUE_WHITE2, 946, 530, 250, 8, "AUDIO             CONTROL"}},
 		{{BVG_STRING, BLUE_WHITE2, 869, 607, 36, 8, "RING"}}, // 180
 		{{BVG_STRING, BLUE_WHITE2, 872, 621, 28, 8, "MOD"}},
 		{{BVG_STRING, BLUE_WHITE2, 913, 607, 36, 8, "VCO1"}},
-		{{BVG_VECT|2, BLUE_WHITE2, 913, 620, 24, 9, (char *) &squareWave}},
+		{{BVG_VECT | 2, BLUE_WHITE2, 913, 620, 24, 9, (char *) &squareWave}},
 		{{BVG_STRING, BLUE_WHITE2, 951, 607, 36, 8, "VCO2"}},
-		{{BVG_VECT|2, BLUE_WHITE2, 951, 620, 24, 9, (char *) &squareWave}},
+		{{BVG_VECT | 2, BLUE_WHITE2, 951, 620, 24, 9, (char *) &squareWave}},
 		{{BVG_STRING, BLUE_WHITE2, 995, 607, 36, 8, "VCO3"}},
-		{{BVG_VECT|2, BLUE_WHITE2, 996, 620, 24, 9, (char *) &triWave}},
+		{{BVG_VECT | 2, BLUE_WHITE2, 996, 620, 24, 9, (char *) &triWave}},
 		{{BVG_STRING, BLUE_WHITE2, 1036, 607, 36, 8, "NOISE"}},
 		{{BVG_STRING, BLUE_WHITE2, 1038, 621, 28, 8, "GEN"}},
 		{{BVG_STRING, BLUE_WHITE2, 1083, 607, 28, 8, "KBD"}},
 		{{BVG_STRING, BLUE_WHITE2, 1087, 621, 20, 8, "CV"}},
 		{{BVG_STRING, BLUE_WHITE2, 1122, 612, 36, 8, "ADSR"}},
 		{{BVG_STRING, BLUE_WHITE2, 1166, 607, 36, 8, "VCO2"}},
-		{{BVG_VECT|2, BLUE_WHITE2, 1168, 620, 24, 9, (char *) &sineWave}},
+		{{BVG_VECT | 2, BLUE_WHITE2, 1168, 620, 24, 9, (char *) &sineWave}},
 		{{BVG_VECT, BLUE_WHITE2, 1205, 10, 100, 315, (char *) &arpADSRBox}},
 		{{BVG_STRING, BLUE_WHITE2, 1210, 52, 200, 8, "  A     D    S    R  "}},
 		{{BVG_STRING, BLUE_WHITE2, 1210, 74, 200, 8, "TIME  TIME VOLT  TIME"}},
-		{{BVG_STRING|3, BLUE_WHITE2, 1225, 280, 85, 20, "ADSR"}},
+		{{BVG_STRING | 3, BLUE_WHITE2, 1225, 280, 85, 20, "ADSR"}},
 		{{BVG_STRING, BLUE_WHITE2, 1348, 315, 30, 6, "OUT"}},
 		{{BVG_STRING, BLUE_WHITE2, 1210, 342, 200, 8, "  A  MANUAL       R  "}},
 		{{BVG_STRING, BLUE_WHITE2, 1210, 360, 200, 8, "TIME START  OUT  TIME"}},
-		{{BVG_STRING|3, BLUE_WHITE2, 1275, 425, 45, 16, "AR"}},
+		{{BVG_STRING | 3, BLUE_WHITE2, 1275, 425, 45, 16, "AR"}},
 		{{BVG_STRING, BLUE_WHITE2, 1283, 498, 70, 8, "KEYBOARD"}},
 		{{BVG_STRING, BLUE_WHITE2, 1284, 513, 70, 8, "GATE/TRIG"}},
 		{{BVG_STRING, BLUE_WHITE2, 1295, 583, 90, 8, "GATE TRIG"}},
@@ -1224,7 +1383,7 @@ bvgImage arpImage = {
 		{{BVG_STRING, BLUE_WHITE2, 1400, 115, 200, 8, "PROGRAM VOLUME  "}},
 		{{BVG_STRING, BLUE_WHITE2, 1400, 160, 200, 8, "INITIAL VOLUME  "}},
 		{{BVG_STRING, BLUE_WHITE2, 1530, 315, 30, 6, "OUT"}},
-		{{BVG_STRING|3, BLUE_WHITE2, 1430, 280, 70, 20, "VCA"}},
+		{{BVG_STRING | 3, BLUE_WHITE2, 1430, 280, 70, 20, "VCA"}},
 		{{BVG_STRING, BLUE_WHITE2, 1410, 530, 50, 8, "AUDIO"}},
 		{{BVG_STRING, BLUE_WHITE2, 1396, 612, 28, 8, "VCF"}},
 		{{BVG_STRING, BLUE_WHITE2, 1432, 607, 36, 8, "RING"}},
@@ -1236,8 +1395,8 @@ bvgImage arpImage = {
 		{{BVG_STRING, BLUE_WHITE2, 1585, 62, 160, 8, " OUT    OUT  "}},
 		{{BVG_STRING, BLUE_WHITE2, 1645, 115, 28, 8, "PAN"}},
 		{{BVG_STRING, BLUE_WHITE2, 1575, 207, 190, 8, "LEFT        RIGHT "}},
-		{{BVG_STRING|2, BLUE_WHITE2, 1580, 285, 60, 10, "MIXER"}},
-		{{BVG_STRING|2, BLUE_WHITE2, 1667, 440, 60, 10, "DELAY"}},
+		{{BVG_STRING | 2, BLUE_WHITE2, 1580, 285, 60, 10, "MIXER"}},
+		{{BVG_STRING | 2, BLUE_WHITE2, 1667, 440, 60, 10, "DELAY"}},
 		{{BVG_STRING, BLUE_WHITE2, 1584, 530, 50, 8, "AUDIO"}},
 		{{BVG_STRING, BLUE_WHITE2, 1574, 612, 28, 8, "VCF"}},
 		{{BVG_STRING, BLUE_WHITE2, 1618, 612, 28, 8, "VCA"}},
@@ -1280,25 +1439,17 @@ bvgImage arpImage = {
 		{{BVG_STRING, BLUE_WHITE2, 1220, 885, 160, 8, "TIME FEED CROSS GAIN"}},
 		{{BVG_STRING, BLUE_WHITE2, 1480, 885, 50, 8, "PROG"}},
 		{{BVG_STRING, BLUE_WHITE2, 1480, 910, 50, 8, "MIDI"}},
-	}
-};
+	}};
 
-bvgImage odysseyMemImage = {
-	1200, 100,
-	0x00000000,
-	4,
+bvgImage odysseyMemImage = {1200, 100, 0x00000000, 4,
 	{
 		{{BVG_STRING, BVG_WHITE, 20, 80, 200, 12, "MARK I/II  DOWN   UP"}},
 		{{BVG_STRING, BVG_WHITE, 148, 45, 35, 12, "MIDI"}},
 		{{BVG_STRING, BVG_WHITE, 225, 80, 440, 12, "LOAD     1    2    3    4    5    6    7    8"}},
 		{{BVG_STRING, BVG_WHITE, 643, 80, 440, 12, "1    2    3    4    5    6    7    8     SAVE"}},
-	}
-};
+	}};
 
-bvgImage odysseyImage = {
-	1200, 600,
-	0x00000000,
-	68,
+bvgImage odysseyImage = {1200, 600, 0x00000000, 68,
 	{
 		{{BVG_STRING, BVG_WHITE, 150, 22, 360, 8, "FREQUENCY              FREQUENCY       "}},
 		{{BVG_STRING, BVG_WHITE, 94, 35, 420, 8, "NOISE  COARSE FINE KBD        COARSE FINE SYNC"}},
@@ -1311,102 +1462,100 @@ bvgImage odysseyImage = {
 		{{BVG_STRING, BVG_WHITE, 96, 254, 420, 8, "        OSCILLATOR             OSCILLATOR     "}},
 		{{BVG_STRING, BVG_WHITE, 96, 266, 420, 8, "            1                      2          "}},
 		{{BVG_STRING, BVG_WHITE, 240, 307, 360, 8, "PW PWM            PW PWM        "}},
-		{{BVG_VECT|2, OFF_WHITE, 280, 230, 24, 10, (char *) &sawWave}},
-		{{BVG_VECT|2, OFF_WHITE, 280, 270, 24, 10, (char *) &squareWave}},
-		{{BVG_VECT|2, OFF_WHITE, 460, 230, 24, 10, (char *) &sawWave}},
-		{{BVG_VECT|2, OFF_WHITE, 460, 270, 24, 10, (char *) &squareWave}},
-		{{BVG_VECT|2, OFF_WHITE, 617, 100, 16, 10, (char *) &sineWave}},
-		{{BVG_VECT|2, OFF_WHITE, 617, 140, 16, 10, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 280, 230, 24, 10, (char *) &sawWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 280, 270, 24, 10, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 460, 230, 24, 10, (char *) &sawWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 460, 270, 24, 10, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 617, 100, 16, 10, (char *) &sineWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 617, 140, 16, 10, (char *) &squareWave}},
 		{{BVG_STRING, BVG_WHITE, 63, 307, 90, 8, "TRANSPOSE"}},
 		{{BVG_STRING, BVG_WHITE, 100, 345, 20, 8, "+1"}},
 		{{BVG_STRING, BVG_WHITE, 100, 445, 20, 8, "-1"}},
 		{{BVG_STRING, BVG_WHITE, 25, 463, 50, 8, "GLIDE"}},
 		{{BVG_STRING, BVG_WHITE, 25, 560, 130, 8, "PITCH CONTROL"}},
-		{{BVG_STRING, BVG_WHITE, 507, 19, 800, 8, "                   LFO   VCF   VCF                    HPF           VCA   ENV                       "}},
-		{{BVG_STRING, BVG_WHITE, 507, 35, 800, 8, "                  FREQ   FREQ  RES                    FREQ          GAIN   A     R                  "}},
-		{{BVG_STRING, BVG_WHITE, 510, 290, 800, 8, "                                                                                ENV                 "}},
-		{{BVG_STRING, BVG_WHITE, 510, 109, 800, 8, "    LOW                                                                                             "}},
-		{{BVG_STRING, BVG_WHITE, 512, 123, 800, 8, " FREQUENCY                                                                                          "}},
-		{{BVG_STRING, BVG_WHITE, 510, 137, 800, 8, " OSCILLATOR                                                                                         "}},
-		{{BVG_STRING, BVG_WHITE, 510, 236, 800, 8, "                                       VOLTAGE     HIGH      VOLTAGE                                "}},
-		{{BVG_STRING, BVG_WHITE, 510, 250, 800, 8, "    SH          SH         AUDIO     CONTROLLED    PASS     CONTROLLED                              "}},
-		{{BVG_STRING, BVG_WHITE, 510, 264, 800, 8, "   MIXER                   MIXER       FILTER     FILTER    AMPLIFIER                               "}},
-		{{BVG_STRING, BVG_WHITE, 510, 307, 800, 8, "                 OUTPUT                                                    A    D     S     R       "}},
+		{{BVG_STRING, BVG_WHITE, 507, 19, 800, 8,
+			"                   LFO   VCF   VCF                    HPF           VCA   ENV                       "}},
+		{{BVG_STRING, BVG_WHITE, 507, 35, 800, 8,
+			"                  FREQ   FREQ  RES                    FREQ          GAIN   A     R                  "}},
+		{{BVG_STRING, BVG_WHITE, 510, 290, 800, 8,
+			"                                                                                ENV                 "}},
+		{{BVG_STRING, BVG_WHITE, 510, 109, 800, 8,
+			"    LOW                                                                                             "}},
+		{{BVG_STRING, BVG_WHITE, 512, 123, 800, 8,
+			" FREQUENCY                                                                                          "}},
+		{{BVG_STRING, BVG_WHITE, 510, 137, 800, 8,
+			" OSCILLATOR                                                                                         "}},
+		{{BVG_STRING, BVG_WHITE, 510, 236, 800, 8,
+			"                                       VOLTAGE     HIGH      VOLTAGE                                "}},
+		{{BVG_STRING, BVG_WHITE, 510, 250, 800, 8,
+			"    SH          SH         AUDIO     CONTROLLED    PASS     CONTROLLED                              "}},
+		{{BVG_STRING, BVG_WHITE, 510, 264, 800, 8,
+			"   MIXER                   MIXER       FILTER     FILTER    AMPLIFIER                               "}},
+		{{BVG_STRING, BVG_WHITE, 510, 307, 800, 8,
+			"                 OUTPUT                                                    A    D     S     R       "}},
 		{{BVG_STRING, BVG_WHITE, 155, 465, 420, 8, "   FM                        FM                   "}},
 		{{BVG_STRING, BVG_WHITE, 153, 481, 420, 8, " LFO   SH         LFO      LFO   SH         LFO   "}},
-		{{BVG_VECT|2, OFF_WHITE, 158, 495, 20, 10, (char *) &sineWave}},
-		{{BVG_VECT|2, OFF_WHITE, 280, 495, 20, 10, (char *) &sineWave}},
-		{{BVG_VECT|2, OFF_WHITE, 342, 495, 20, 10, (char *) &sineWave}},
-		{{BVG_VECT|2, OFF_WHITE, 462, 495, 20, 10, (char *) &sineWave}},
-		{{BVG_VECT|2, OFF_WHITE, 522, 495, 20, 10, (char *) &sawWave}},
-		{{BVG_VECT|2, OFF_WHITE, 726, 495, 20, 10, (char *) &sawWave}},
-		{{BVG_VECT|2, OFF_WHITE, 766, 495, 20, 10, (char *) &sawWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 158, 495, 20, 10, (char *) &sineWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 280, 495, 20, 10, (char *) &sineWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 342, 495, 20, 10, (char *) &sineWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 462, 495, 20, 10, (char *) &sineWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 522, 495, 20, 10, (char *) &sawWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 726, 495, 20, 10, (char *) &sawWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 766, 495, 20, 10, (char *) &sawWave}},
 		{{BVG_STRING, BVG_WHITE, 155, 560, 420, 8, " LFO  ADSR        ADSR     SH   ADSR        ADSR  "}},
-		{{BVG_VECT|2, OFF_WHITE, 158, 574, 20, 10, (char *) &squareWave}},
-		{{BVG_VECT|2, OFF_WHITE, 198, 574, 20, 10, (char *) &env}},
-		{{BVG_VECT|2, OFF_WHITE, 282, 574, 20, 10, (char *) &env}},
-		{{BVG_VECT|2, OFF_WHITE, 376, 574, 20, 10, (char *) &env}},
-		{{BVG_VECT|2, OFF_WHITE, 465, 574, 20, 10, (char *) &env}},
-		{{BVG_VECT|2, OFF_WHITE, 524, 574, 20, 10, (char *) &squareWave}},
-		{{BVG_VECT|2, OFF_WHITE, 562, 574, 20, 10, (char *) &squareWave}},
-		{{BVG_VECT|2, OFF_WHITE, 727, 574, 20, 10, (char *) &squareWave}},
-		{{BVG_VECT|2, OFF_WHITE, 768, 574, 20, 10, (char *) &squareWave}},
-		{{BVG_VECT|2, OFF_WHITE, 850, 574, 20, 10, (char *) &sineWave}},
-		{{BVG_VECT|2, OFF_WHITE, 889, 495, 20, 10, (char *) &env}},
-		{{BVG_VECT|2, OFF_WHITE, 985, 495, 20, 10, (char *) &env}},
-		{{BVG_VECT|2, OFF_WHITE, 889, 574, 20, 10, (char *) &env}},
-		{{BVG_VECT|2, OFF_WHITE, 985, 574, 20, 10, (char *) &env}},
-		{{BVG_VECT|2, OFF_WHITE, 1028, 574, 20, 10, (char *) &squareWave}},
-		{{BVG_VECT|2, OFF_WHITE, 1150, 574, 20, 10, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 158, 574, 20, 10, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 198, 574, 20, 10, (char *) &env}},
+		{{BVG_VECT | 2, OFF_WHITE, 282, 574, 20, 10, (char *) &env}},
+		{{BVG_VECT | 2, OFF_WHITE, 376, 574, 20, 10, (char *) &env}},
+		{{BVG_VECT | 2, OFF_WHITE, 465, 574, 20, 10, (char *) &env}},
+		{{BVG_VECT | 2, OFF_WHITE, 524, 574, 20, 10, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 562, 574, 20, 10, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 727, 574, 20, 10, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 768, 574, 20, 10, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 850, 574, 20, 10, (char *) &sineWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 889, 495, 20, 10, (char *) &env}},
+		{{BVG_VECT | 2, OFF_WHITE, 985, 495, 20, 10, (char *) &env}},
+		{{BVG_VECT | 2, OFF_WHITE, 889, 574, 20, 10, (char *) &env}},
+		{{BVG_VECT | 2, OFF_WHITE, 985, 574, 20, 10, (char *) &env}},
+		{{BVG_VECT | 2, OFF_WHITE, 1028, 574, 20, 10, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 1150, 574, 20, 10, (char *) &squareWave}},
 		{{BVG_STRING, BVG_WHITE, 155, 574, 420, 8, "                          MIX                     "}},
-		{{BVG_STRING, BVG_WHITE, 510, 481, 800, 8, " VCO1 NOISE  TRIG       NOISE  VCO1 VCO2  KBD   SH   ADSR           AR         ADSR         AR      "}},
-		{{BVG_STRING, BVG_WHITE, 510, 495, 800, 8, "             KBD                                                          KBD         KBD   KBD     "}},
-		{{BVG_STRING, BVG_WHITE, 507, 560, 800, 8, "                         RING  VCO1  VCO2   SH   LFO   AR           ADSR REPEAT       AUTO REPEAT   "}},
-		{{BVG_STRING, BVG_WHITE, 507, 574, 800, 8, "                         MOD               MIX                                                      "}},
-		{{BVG_VECT|2, OFF_WHITE, 1060, 16, 20, 10, (char *) &env}},
-		{{BVG_VECT|2, OFF_WHITE, 1100, 285, 20, 10, (char *) &env}},
+		{{BVG_STRING, BVG_WHITE, 510, 481, 800, 8,
+			" VCO1 NOISE  TRIG       NOISE  VCO1 VCO2  KBD   SH   ADSR           AR         ADSR         AR      "}},
+		{{BVG_STRING, BVG_WHITE, 510, 495, 800, 8,
+			"             KBD                                                          KBD         KBD   KBD     "}},
+		{{BVG_STRING, BVG_WHITE, 507, 560, 800, 8,
+			"                         RING  VCO1  VCO2   SH   LFO   AR           ADSR REPEAT       AUTO REPEAT   "}},
+		{{BVG_STRING, BVG_WHITE, 507, 574, 800, 8,
+			"                         MOD               MIX                                                      "}},
+		{{BVG_VECT | 2, OFF_WHITE, 1060, 16, 20, 10, (char *) &env}},
+		{{BVG_VECT | 2, OFF_WHITE, 1100, 285, 20, 10, (char *) &env}},
 		{{BVG_VECT, OFF_WHITE, 40, 495, 12, 10, (char *) &flat}},
 		{{BVG_VECT, OFF_WHITE, 73, 495, 16, 10, (char *) &sineWave}},
 		{{BVG_VECT, OFF_WHITE, 106, 495, 10, 10, (char *) &sharp}},
-	}
-};
+	}};
 
-bvgImage subMiniImage = {
-	680, 400,
-	0x00000000,
-	2,
+bvgImage subMiniImage = {680, 400, 0x00000000, 2,
 	{
 		{{BVG_VECT, OFF_WHITE, 0, 0, 34, 53, (char *) &pot}},
 		{{BVG_STRING, OFF_WHITE, 4, 55, 35, 8, "O    1O"}},
-	}
-};
+	}};
 
-bvgImage subMiniImage2 = {
-	680, 400,
-	0x00000000,
-	3,
+bvgImage subMiniImage2 = {680, 400, 0x00000000, 3,
 	{
 		{{BVG_VECT, BVG_WHITE, 0, 0, 46, 70, (char *) &pot}},
 		{{BVG_STRING, OFF_WHITE, 0, 4, 57, 8, "-3       3"}},
 		{{BVG_STRING, OFF_WHITE, 0, 75, 55, 8, "-7     7"}},
-	}
-};
+	}};
 
-bvgImage subMiniImage3 = {
-	680, 400,
-	0x00000000,
-	3,
+bvgImage subMiniImage3 = {680, 400, 0x00000000, 3,
 	{
-		{{BVG_STRING, OFF_WHITE, 8, 0, 38, 8,   "8    4"}},
+		{{BVG_STRING, OFF_WHITE, 8, 0, 38, 8, "8    4"}},
 		{{BVG_STRING, OFF_WHITE, 0, 25, 55, 8, "16      2"}},
 		{{BVG_STRING, OFF_WHITE, 7, 50, 45, 8, "32     1"}},
-	}
-};
+	}};
 
-bvgImage subMiniImage4 = {
-	680, 400,
-	0x00000000,
-	6,
+bvgImage subMiniImage4 = {680, 400, 0x00000000, 6,
 	{
 		{{BVG_VECT, OFF_WHITE, 5, 48, 7, 8, (char *) &sineWave}},
 		{{BVG_VECT, OFF_WHITE, 0, 23, 7, 8, (char *) &squareWave}},
@@ -1414,61 +1563,44 @@ bvgImage subMiniImage4 = {
 		{{BVG_VECT, OFF_WHITE, 30, 0, 7, 8, (char *) &rampWave}},
 		{{BVG_VECT, OFF_WHITE, 37, 23, 7, 8, (char *) &triWave}},
 		{{BVG_VECT, BVG_WHITE, 34, 48, 7, 8, (char *) &biRampWave}},
-	}
-};
+	}};
 
-bvgImage pro1Pot = {
-	1000, 600,
-	0x00000000,
-	6,
+bvgImage pro1Pot = {1000, 600, 0x00000000, 6,
 	{
-		{{BVG_STRING, BVG_WHITE, 45, 17, 8, 9,   "5"}},
-		{{BVG_STRING, BVG_WHITE, 29, 21, 60, 9,   " 4   6  "}},
-		{{BVG_STRING, BVG_WHITE, 20, 36, 80, 9,   " 3      7 "}},
-		{{BVG_STRING, BVG_WHITE, 15, 56, 90, 9,   "  2         8  "}},
-		{{BVG_STRING, BVG_WHITE, 21, 78, 80, 9,   " 1      9  "}},
-		{{BVG_STRING, BVG_WHITE, 32, 93, 50, 9,   " O    1O"}},
-	}
-};
+		{{BVG_STRING, BVG_WHITE, 45, 17, 8, 9, "5"}},
+		{{BVG_STRING, BVG_WHITE, 29, 21, 60, 9, " 4   6  "}},
+		{{BVG_STRING, BVG_WHITE, 20, 36, 80, 9, " 3      7 "}},
+		{{BVG_STRING, BVG_WHITE, 15, 56, 90, 9, "  2         8  "}},
+		{{BVG_STRING, BVG_WHITE, 21, 78, 80, 9, " 1      9  "}},
+		{{BVG_STRING, BVG_WHITE, 32, 93, 50, 9, " O    1O"}},
+	}};
 
-bvgImage pro1ModPot = {
-	1000, 600,
-	0x00000000,
-	10,
+bvgImage pro1ModPot = {1000, 600, 0x00000000, 10,
 	{
-		{{BVG_STRING, BVG_WHITE, 45, 17, 8, 9,   "5"}},
-		{{BVG_STRING, BVG_WHITE, 29, 21, 60, 9,   " 4   6  "}},
-		{{BVG_STRING, BVG_WHITE, 20, 36, 80, 9,   " 3      7 "}},
-		{{BVG_STRING, BVG_WHITE, 15, 56, 90, 9,   "  2         8  "}},
-		{{BVG_STRING, BVG_WHITE, 21, 78, 80, 9,   " 1      9  "}},
-		{{BVG_STRING, BVG_WHITE, 32, 93, 50, 9,   " O    1O"}},
-		{{BVG_STRING, BVG_WHITE, 30, 117, 55, 10,   "AMOUNT"}},
-		{{BVG_STRING, BVG_WHITE, 84, 16, 45, 9,   "WHEEL"}},
-		{{BVG_STRING, BVG_WHITE, 85, 100, 45, 9,   "DIRECT"}},
-		{{BVG_STRING, BVG_WHITE, 85, 117, 45, 9,   "ROUTE"}},
-	}
-};
+		{{BVG_STRING, BVG_WHITE, 45, 17, 8, 9, "5"}},
+		{{BVG_STRING, BVG_WHITE, 29, 21, 60, 9, " 4   6  "}},
+		{{BVG_STRING, BVG_WHITE, 20, 36, 80, 9, " 3      7 "}},
+		{{BVG_STRING, BVG_WHITE, 15, 56, 90, 9, "  2         8  "}},
+		{{BVG_STRING, BVG_WHITE, 21, 78, 80, 9, " 1      9  "}},
+		{{BVG_STRING, BVG_WHITE, 32, 93, 50, 9, " O    1O"}},
+		{{BVG_STRING, BVG_WHITE, 30, 117, 55, 10, "AMOUNT"}},
+		{{BVG_STRING, BVG_WHITE, 84, 16, 45, 9, "WHEEL"}},
+		{{BVG_STRING, BVG_WHITE, 85, 100, 45, 9, "DIRECT"}},
+		{{BVG_STRING, BVG_WHITE, 85, 117, 45, 9, "ROUTE"}},
+	}};
 
-bvgImage pro1ModSwitch = {
-	1000, 600,
-	0x00000000,
-	3,
+bvgImage pro1ModSwitch = {1000, 600, 0x00000000, 3,
 	{
 		{{BVG_STRING, BVG_WHITE, 0, 0, 40, 9, "WHEEL"}},
-		{{BVG_STRING, BVG_WHITE, 0, 25, 40, 9," OFF "}},
-		{{BVG_STRING, BVG_WHITE, 0, 50, 40, 9,"ROUTE"}},
-	}
-};
+		{{BVG_STRING, BVG_WHITE, 0, 25, 40, 9, " OFF "}},
+		{{BVG_STRING, BVG_WHITE, 0, 50, 40, 9, "ROUTE"}},
+	}};
 
-bvgImage bmeEnvSel = {
-	1000, 400,
-	0x00000000,
-	2,
+bvgImage bmeEnvSel = {1000, 400, 0x00000000, 2,
 	{
-		{{BVG_VECT|2, OFF_WHITE, 1, 0, 30, 12, (char *) &triWave}},
-		{{BVG_VECT|2, OFF_WHITE, 1, 74, 30, 12, (char *) &squareWave}},
-	}
-};
+		{{BVG_VECT | 2, OFF_WHITE, 1, 0, 30, 12, (char *) &triWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 1, 74, 30, 12, (char *) &squareWave}},
+	}};
 
 bvgCoords obxLogoCoords[31] = {
 	{0, 0},
@@ -1503,10 +1635,7 @@ bvgCoords obxLogoCoords[31] = {
 	{28, 92},
 	{28, 52},
 };
-bvgVect obxLogo = {
-	31,
-	obxLogoCoords
-};
+bvgVect obxLogo = {31, obxLogoCoords};
 
 bvgCoords obxXCoords[21] = {
 	{0, 0},
@@ -1531,10 +1660,7 @@ bvgCoords obxXCoords[21] = {
 	{15, 10},
 	{0, 0},
 };
-bvgVect obxX = {
-	21,
-	obxXCoords
-};
+bvgVect obxX = {21, obxXCoords};
 
 bvgCoords obxHiphenCoords[7] = {
 	{30, 40},
@@ -1545,40 +1671,30 @@ bvgCoords obxHiphenCoords[7] = {
 	{20, 55},
 	{30, 40},
 };
-bvgVect obxHiphen = {
-	7,
-	obxHiphenCoords
-};
+bvgVect obxHiphen = {7, obxHiphenCoords};
 
-bvgImage obxLogoImage = {
-	900, 150,
-	0x00000000,
-	4,
+bvgImage obxLogoImage = {900, 150, 0x00000000, 4,
 	{
 		{{BVG_VECT, OFF_WHITE, 200, 5, 45, 120, (char *) &obxLogo}},
 		{{BVG_VECT, OFF_WHITE, 230, 5, 45, 120, (char *) &obxLogo}},
 		{{BVG_VECT, OFF_WHITE, 265, 5, 35, 120, (char *) &obxHiphen}},
 		{{BVG_VECT, OFF_WHITE, 278, 5, 45, 120, (char *) &obxX}},
-	}
-};
+	}};
 
-bvgImage obxModImage = {
-	200, 200,
-	0x00000000,
-	1,
+bvgImage obxModImage = {200, 200, 0x00000000, 1,
 	{
 		{{BVG_STRING, BVG_WHITE, 15, 140, 190, 10, "NARROW OSC2 TRANS"}},
-	}
-};
+	}};
 
 #define obxText(x, y, w, h, W, text) \
 	{{BVG_SQUARE, BVG_BLACK, x - 1, y - 1, x + W + 1, y + h + 1}}, \
-	{{BVG_STRING, BVG_WHITE, x, y, w, h, text}}
+	{ \
+		{ \
+			BVG_STRING, BVG_WHITE, x, y, w, h, text \
+		} \
+	}
 
-bvgImage obxImage = {
-	750, 200,
-	0x00000000,
-	81,
+bvgImage obxImage = {750, 200, 0x00000000, 81,
 	{
 		{{BVG_STRING, BVG_WHITE, 54, 10, 40, 5, "MANUAL"}},
 		obxText(54, 30, 40, 5, 28, "VOLUME"),
@@ -1625,28 +1741,20 @@ bvgImage obxImage = {
 		obxText(628, 144, 25, 5, 18, "SAVE"),
 		{{BVG_STRING, BVG_WHITE, 692, 135, 25, 5, "MIDI"}},
 		obxText(686, 144, 45, 5, 34, "DOWN UP"),
-	}
-};
+	}};
 
-bvgImage BME700ModImage = {
-	100, 100,
-	0x00000000,
-	4,
+bvgImage BME700ModImage = {100, 100, 0x00000000, 4,
 	{
-		{{BVG_STRING|2, BVG_WHITE, 28, 8, 55, 6, "MEMORY"}},
+		{{BVG_STRING | 2, BVG_WHITE, 28, 8, 55, 6, "MEMORY"}},
 		{{BVG_STRING, BVG_WHITE, 15, 33, 110, 3, "  1    2    3    4 "}},
 		{{BVG_STRING, BVG_WHITE, 15, 58, 110, 3, "  5    6    7    8 "}},
 		{{BVG_STRING, BVG_WHITE, 18, 83, 110, 3, "LOAD SAVE  UP  MOD "}},
-	}
-};
+	}};
 
-bvgImage BME700Image = {
-	1000, 400,
-	0x00000000,
-	51,
+bvgImage BME700Image = {1000, 400, 0x00000000, 51,
 	{
-		{{BVG_STRING|2, BVG_WHITE, 59, 5, 60, 15, "MOD1"}},
-		{{BVG_STRING|2, BVG_WHITE, 193, 5, 60, 15, "MOD2"}},
+		{{BVG_STRING | 2, BVG_WHITE, 59, 5, 60, 15, "MOD1"}},
+		{{BVG_STRING | 2, BVG_WHITE, 193, 5, 60, 15, "MOD2"}},
 		{{BVG_IMAGE, BVG_WHITE, 48, 36, 48, 70, (char *) &bmeEnvSel}},
 		{{BVG_IMAGE, BVG_WHITE, 243, 36, 48, 70, (char *) &bmeEnvSel}},
 		{{BVG_STRING, BVG_WHITE, 102, 25, 120, 8, "CYCLE   CYCLE"}},
@@ -1656,63 +1764,59 @@ bvgImage BME700Image = {
 		{{BVG_STRING, BVG_WHITE, 220, 122, 40, 8, "SINGLE"}},
 		{{BVG_IMAGE, BVG_WHITE, 256, 122, 48, 70, (char *) &bmeEnvSel}},
 		{{BVG_STRING, BVG_WHITE, 78, 176, 210, 8, "ENV1  MOD2 MOD2    DOUBLE"}},
-		{{BVG_STRING|2, BVG_WHITE, 391, 5, 70, 15, "MIXER"}},
+		{{BVG_STRING | 2, BVG_WHITE, 391, 5, 70, 15, "MIXER"}},
 		{{BVG_STRING, BVG_WHITE, 395, 28, 70, 8, "S/N RATIO"}},
 		{{BVG_STRING, BVG_WHITE, 356, 87, 180, 8, "WHITE NOISE      VCO OUTPUT"}},
-		{{BVG_STRING|2, BVG_WHITE, 630, 5, 60, 15, "ENV1"}},
+		{{BVG_STRING | 2, BVG_WHITE, 630, 5, 60, 15, "ENV1"}},
 		{{BVG_STRING, BVG_WHITE, 578, 25, 200, 7, "MODE       RISE      FALL  "}},
 		{{BVG_STRING, BVG_WHITE, 630, 90, 140, 7, "2ms  2Os  2Oms  2s"}},
 		{{BVG_STRING, BVG_WHITE, 630, 112, 70, 8, "ENV MIX VCF"}},
 		{{BVG_STRING, BVG_WHITE, 630, 177, 70, 8, "ENV1/ENV2"}},
-		{{BVG_STRING|2, BVG_WHITE, 865, 5, 60, 15, "ENV2"}},
+		{{BVG_STRING | 2, BVG_WHITE, 865, 5, 60, 15, "ENV2"}},
 		{{BVG_STRING, BVG_WHITE, 820, 25, 200, 7, "MODE       RISE      FALL  "}},
 		{{BVG_STRING, BVG_WHITE, 872, 90, 140, 7, "2ms  2Os  2Oms  2s"}},
 		{{BVG_STRING, BVG_WHITE, 865, 112, 70, 8, "ENV MIX VCF"}},
 		{{BVG_STRING, BVG_WHITE, 866, 177, 70, 8, "ENV1/ENV2"}},
-		{{BVG_STRING|2, BVG_WHITE, 131, 189, 50, 15, "VCO"}},
+		{{BVG_STRING | 2, BVG_WHITE, 131, 189, 50, 15, "VCO"}},
 		{{BVG_STRING, BVG_WHITE, 40, 208, 280, 8, "SPEED    RATIO    VIBRA     -  + "}},
 		{{BVG_STRING, BVG_WHITE, 40, 297, 280, 8, "GLIDE    PULSE    SHAPE     TUNE "}},
 		{{BVG_STRING, BVG_WHITE, 40, 310, 280, 7, " ON     MAN  ENV            8  16"}},
 		{{BVG_STRING, BVG_WHITE, 40, 362, 280, 7, " OFF   AUTO  MOD                4"}},
-		{{BVG_VECT|2, OFF_WHITE, 160, 360, 10, 8, (char *) &squareWave}},
-		{{BVG_VECT|2, OFF_WHITE, 200, 360, 10, 8, (char *) &triWave}},
-		{{BVG_STRING|2, BVG_WHITE, 388, 189, 80, 15, "RES FILT"}},
+		{{BVG_VECT | 2, OFF_WHITE, 160, 360, 10, 8, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 200, 360, 10, 8, (char *) &triWave}},
+		{{BVG_STRING | 2, BVG_WHITE, 388, 189, 80, 15, "RES FILT"}},
 		{{BVG_STRING, BVG_WHITE, 410, 208, 30, 8, "MODE"}},
 		{{BVG_STRING, BVG_WHITE, 408, 221, 36, 8, "SHARP"}},
 		{{BVG_STRING, BVG_WHITE, 410, 276, 30, 8, "FLAT"}},
 		{{BVG_STRING, BVG_WHITE, 395, 295, 70, 8, "FREQUENCY"}},
 		{{BVG_STRING, BVG_WHITE, 360, 310, 160, 7, "1    2    4    8   16 "}},
 		{{BVG_STRING, BVG_WHITE, 360, 362, 160, 7, "O    O    O    O    O "}},
-		{{BVG_STRING|2, BVG_WHITE, 631, 189, 50, 15, "VCF"}},
+		{{BVG_STRING | 2, BVG_WHITE, 631, 189, 50, 15, "VCF"}},
 		{{BVG_STRING, BVG_WHITE, 563, 208, 200, 7, "RESONANCE    BASIS      ENV"}},
 		{{BVG_STRING, BVG_WHITE, 561, 272, 220, 7, " O    6    O   6   MOD ENV "}},
 		{{BVG_STRING, BVG_WHITE, 561, 296, 220, 7, "                   MOD MIX "}},
 		{{BVG_IMAGE, BVG_WHITE, 582, 310, 48, 70, (char *) &bmeEnvSel}},
 		{{BVG_STRING, BVG_WHITE, 561, 310, 220, 7, "        MOD1  KBD          "}},
 		{{BVG_STRING, BVG_WHITE, 561, 362, 220, 7, "        MOD2  MOD  MOD ENV "}},
-		{{BVG_STRING|2, BVG_WHITE, 868, 189, 50, 15, "VCA"}},
+		{{BVG_STRING | 2, BVG_WHITE, 868, 189, 50, 15, "VCA"}},
 		{{BVG_STRING, BVG_WHITE, 805, 208, 220, 7, "FILTER-MIX  OUTPUT   MOD-MIX"}},
 		{{BVG_STRING, BVG_WHITE, 803, 272, 220, 7, "VCF  RES   O   6   MOD ENV "}},
 		{{BVG_STRING, BVG_WHITE, 803, 310, 220, 7, "       MOD1                "}},
 		{{BVG_STRING, BVG_WHITE, 803, 362, 220, 7, "       MOD2                "}},
 		{{BVG_IMAGE, BVG_WHITE, 923, 310, 48, 70, (char *) &bmeEnvSel}},
-		{{BVG_STRING|2, BVG_RED, 290, 110, 60, 15, "MOD2"}},
-		{{BVG_STRING|2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
-		{{BVG_STRING|2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
-		{{BVG_STRING|2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
-		{{BVG_STRING|2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
-		{{BVG_STRING|2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
-		{{BVG_STRING|2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
-		{{BVG_STRING|2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
-		{{BVG_STRING|2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
-		{{BVG_STRING|2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
-	}
-};
+		{{BVG_STRING | 2, BVG_RED, 290, 110, 60, 15, "MOD2"}},
+		{{BVG_STRING | 2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
+		{{BVG_STRING | 2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
+		{{BVG_STRING | 2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
+		{{BVG_STRING | 2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
+		{{BVG_STRING | 2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
+		{{BVG_STRING | 2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
+		{{BVG_STRING | 2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
+		{{BVG_STRING | 2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
+		{{BVG_STRING | 2, BVG_GREEN, 290, 110, 60, 15, "MOD2"}},
+	}};
 
-bvgImage Prophet1Image = {
-	1000, 600,
-	0x00000000,
-	100,
+bvgImage Prophet1Image = {1000, 600, 0x00000000, 100,
 	{
 		{{BVG_STRING, BVG_WHITE, 61, 34, 70, 10, "MODULATION"}},
 		{{BVG_STRING, BVG_WHITE, 54, 53, 30, 8, "FROM"}},
@@ -1736,22 +1840,22 @@ bvgImage Prophet1Image = {
 		{{BVG_STRING, BVG_WHITE, 287, 53, 76, 10, "OSCILLATOR A"}},
 		{{BVG_STRING, BVG_WHITE, 245, 75, 76, 8, "   1   2   "}},
 		{{BVG_STRING, BVG_WHITE, 245, 89, 76, 8, "O         3"}},
-		{{BVG_VECT|2, OFF_WHITE, 310, 80, 12, 12, (char *) &sawWave}},
-		{{BVG_VECT|2, OFF_WHITE, 340, 80, 12, 12, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 310, 80, 12, 12, (char *) &sawWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 340, 80, 12, 12, (char *) &squareWave}},
 		{{BVG_STRING, BVG_WHITE, 185, 170, 60, 9, "FREQUENCY"}},
 		{{BVG_STRING, BVG_WHITE, 368, 170, 66, 9, "PULSE WIDTH"}},
 		{{BVG_STRING, BVG_WHITE, 258, 150, 40, 8, "OCTAVE"}},
 		{{BVG_STRING, BVG_WHITE, 321, 150, 27, 8, "SHAPE"}},
 		{{BVG_STRING, BVG_WHITE, 430, 88, 25, 8, "SYNC"}},
 		{{BVG_STRING, BVG_WHITE, 433, 150, 20, 8, "OFF"}},
-		{{BVG_STRING, BVG_WHITE, 550, 53, 30, 10, "MIXER"}}, 
+		{{BVG_STRING, BVG_WHITE, 550, 53, 30, 10, "MIXER"}},
 		{{BVG_STRING, BVG_WHITE, 480, 170, 210, 9, "OSC A    OSC B    NOISE "}},
 		{{BVG_STRING, BVG_WHITE, 317, 200, 76, 10, "OSCILLATOR B"}},
 		{{BVG_STRING, BVG_WHITE, 245, 222, 76, 8, "   1   2   "}},
 		{{BVG_STRING, BVG_WHITE, 245, 237, 76, 8, "O         3"}},
-		{{BVG_VECT|2, OFF_WHITE, 310, 227, 12, 12, (char *) &sawWave}},
-		{{BVG_VECT|2, OFF_WHITE, 340, 227, 12, 12, (char *) &triWave}},
-		{{BVG_VECT|2, OFF_WHITE, 370, 227, 12, 12, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 310, 227, 12, 12, (char *) &sawWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 340, 227, 12, 12, (char *) &triWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 370, 227, 12, 12, (char *) &squareWave}},
 		{{BVG_STRING, BVG_WHITE, 185, 317, 60, 9, "FREQUENCY"}},
 		{{BVG_STRING, BVG_WHITE, 400, 317, 66, 9, "PULSE WIDTH"}},
 		{{BVG_STRING, BVG_WHITE, 258, 297, 40, 8, "OCTAVE"}},
@@ -1762,27 +1866,27 @@ bvgImage Prophet1Image = {
 		{{BVG_STRING, BVG_WHITE, 610, 234, 40, 8, " KEY  "}},
 		{{BVG_STRING, BVG_WHITE, 605, 297, 44, 8, "NORMAL"}},
 		{{BVG_STRING, BVG_WHITE, 565, 317, 30, 9, "RATE"}},
-		{{BVG_STRING, BVG_WHITE, 780, 53, 36, 10, "FILTER"}}, 
+		{{BVG_STRING, BVG_WHITE, 780, 53, 36, 10, "FILTER"}},
 		{{BVG_STRING, BVG_WHITE, 680, 170, 300, 9, "CUTOFF RESONANCE ENVELOPE KEYBOARD "}},
 		{{BVG_STRING, BVG_WHITE, 680, 183, 300, 9, "                  AMOUNT   AMOUNT  "}},
 		{{BVG_STRING, BVG_WHITE, 680, 318, 350, 9, "ATTACK   DECAY   SUSTAIN  RELEASE     TUNE "}},
-		{{BVG_STRING, BVG_WHITE, 245, 350, 18, 10, "LFO"}}, 
-		{{BVG_VECT|2, OFF_WHITE, 247, 374, 12, 12, (char *) &sawWave}},
-		{{BVG_VECT|2, OFF_WHITE, 276, 374, 12, 12, (char *) &triWave}},
-		{{BVG_VECT|2, OFF_WHITE, 307, 374, 12, 12, (char *) &squareWave}},
+		{{BVG_STRING, BVG_WHITE, 245, 350, 18, 10, "LFO"}},
+		{{BVG_VECT | 2, OFF_WHITE, 247, 374, 12, 12, (char *) &sawWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 276, 374, 12, 12, (char *) &triWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 307, 374, 12, 12, (char *) &squareWave}},
 		{{BVG_STRING, BVG_WHITE, 185, 467, 60, 9, "FREQUENCY"}},
 		{{BVG_STRING, BVG_WHITE, 274, 444, 27, 8, "SHAPE"}},
-		{{BVG_STRING, BVG_WHITE, 371, 350, 64, 10, "SEQUENCER"}}, 
+		{{BVG_STRING, BVG_WHITE, 371, 350, 64, 10, "SEQUENCER"}},
 		{{BVG_STRING, BVG_WHITE, 370, 375, 80, 8, "ON    RECORD"}},
 		{{BVG_STRING, BVG_WHITE, 370, 450, 80, 8, "OFF   PLAY "}},
-		{{BVG_STRING, BVG_WHITE, 451, 350, 60, 10, "ARPEGGIATE"}}, 
+		{{BVG_STRING, BVG_WHITE, 451, 350, 60, 10, "ARPEGGIATE"}},
 		{{BVG_STRING, BVG_WHITE, 460, 375, 50, 8, "  UP   "}},
 		{{BVG_STRING, BVG_WHITE, 490, 415, 50, 8, "OFF    "}},
 		{{BVG_STRING, BVG_WHITE, 460, 460, 50, 8, "UP/DOWN"}},
-		{{BVG_STRING, BVG_WHITE, 577, 350, 30, 10, "MODE"}}, 
+		{{BVG_STRING, BVG_WHITE, 577, 350, 30, 10, "MODE"}},
 		{{BVG_STRING, BVG_WHITE, 536, 375, 140, 8, "RETRIG  REPEAT  DRONE"}},
 		{{BVG_STRING, BVG_WHITE, 536, 450, 140, 8, "NORMAL  NORMAL   OFF "}},
-		{{BVG_STRING, BVG_WHITE, 774, 350, 56, 10, "AMPLIFIER"}}, 
+		{{BVG_STRING, BVG_WHITE, 774, 350, 56, 10, "AMPLIFIER"}},
 		{{BVG_STRING, BVG_WHITE, 680, 467, 350, 9, "ATTACK   DECAY   SUSTAIN  RELEASE    VOLUME"}},
 		{{BVG_STRING, BVG_WHITE, 28, 530, 100, 9, "DOWN        UP"}},
 		{{BVG_STRING, BVG_WHITE, 59, 550, 30, 9, "MIDI"}},
@@ -1824,13 +1928,9 @@ bvgImage Prophet1Image = {
 		{{BVG_VECT, BVG_GREEN, 500, 300, 20, 10, (char *) &biRampWave}},
 		{{BVG_VECT, BVG_GREEN, 500, 300, 20, 10, (char *) &biRampWave}},
 		{{BVG_VECT, BVG_GREEN, 500, 300, 20, 10, (char *) &biRampWave}},
-	}
-};
+	}};
 
-bvgImage Prophet52Image = {
-	1024, 400,
-	0x00000000,
-	39,
+bvgImage Prophet52Image = {1024, 400, 0x00000000, 39,
 	{
 		{{BVG_STRING, OFF_WHITE, 70, 34, 85, 10, "POLY  MOD"}},
 		{{BVG_STRING, OFF_WHITE, 115, 50, 100, 10, "FREQA PWA FILT"}},
@@ -1871,13 +1971,9 @@ bvgImage Prophet52Image = {
 		{{BVG_STRING, OFF_WHITE, 847, 256, 50, 10, "CHORUS"}},
 		{{BVG_STRING, OFF_WHITE, 775, 340, 230, 10, "SPEED  DEPTH PHASE  GAIN"}},
 		{{BVG_STRING, OFF_WHITE, 980, 340, 50, 10, "VOLUME"}},
-	}
-};
+	}};
 
-bvgImage ProphetImage = {
-	1024, 400,
-	0x00000000,
-	37,
+bvgImage ProphetImage = {1024, 400, 0x00000000, 37,
 	{
 		{{BVG_STRING, OFF_WHITE, 75, 34, 85, 10, "POLY  MOD"}},
 		{{BVG_STRING, OFF_WHITE, 120, 50, 100, 10, "FREQA PWA FILT"}},
@@ -1916,12 +2012,9 @@ bvgImage ProphetImage = {
 		{{BVG_STRING, OFF_WHITE, 396, 340, 110, 10, "LOAD SAVE BANK"}},
 		{{BVG_STRING, OFF_WHITE, 687, 340, 50, 10, "SELECT"}},
 		{{BVG_STRING, OFF_WHITE, 808, 340, 250, 10, "RELEASE     VOLUME      TUNE   "}},
-	}
-};
+	}};
 
-bvgImage AxxePhatImage = {
-	800, 400, 0x00000000,
-	61,
+bvgImage AxxePhatImage = {800, 400, 0x00000000, 61,
 	{
 		{{BVG_STRING, BVG_WHITE, 60, 56, 40, 8, "NOISE"}},
 		{{BVG_STRING, BVG_WHITE, 50, 70, 70, 8, "GENERATOR"}},
@@ -1929,13 +2022,13 @@ bvgImage AxxePhatImage = {
 		{{BVG_STRING, BVG_WHITE, 143, 72, 30, 8, "PINK"}},
 		{{BVG_STRING, BVG_WHITE, 178, 56, 140, 8, "VOLTAGE CONTROLLED"}},
 		{{BVG_STRING, BVG_WHITE, 206, 70, 70, 8, "OSCILLATOR"}},
-		{{BVG_VECT|2, OFF_WHITE, 300, 40, 17, 10, (char *) &sawWave}},
-		{{BVG_VECT|2, OFF_WHITE, 300, 77, 17, 10, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 300, 40, 17, 10, (char *) &sawWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 300, 77, 17, 10, (char *) &squareWave}},
 		{{BVG_STRING, BVG_WHITE, 347, 42, 26, 8, "LOW"}},
 		{{BVG_STRING, BVG_WHITE, 326, 56, 75, 8, "FREQUENCY"}},
 		{{BVG_STRING, BVG_WHITE, 327, 70, 75, 8, "OSCILLATOR"}},
-		{{BVG_VECT|2, OFF_WHITE, 400, 40, 19, 14, (char *) &sineWave}},
-		{{BVG_VECT|2, OFF_WHITE, 400, 77, 17, 10, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 400, 40, 19, 14, (char *) &sineWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 400, 77, 17, 10, (char *) &squareWave}},
 		{{BVG_STRING, BVG_WHITE, 424, 56, 40, 8, "AUDIO"}},
 		{{BVG_STRING, BVG_WHITE, 424, 70, 40, 8, "MIXER"}},
 		{{BVG_STRING, BVG_WHITE, 476, 56, 140, 8, "VOLTAGE CONTROLLED"}},
@@ -1982,15 +2075,11 @@ bvgImage AxxePhatImage = {
 		{{BVG_STRING, BVG_WHITE, 176, 384, 250, 8, "1   2   3   4   5   6   7   8  "}},
 		{{BVG_STRING, BVG_WHITE, 405, 384, 250, 8, "1   2   3   4   5   6   7   8  "}},
 		{{BVG_STRING, BVG_WHITE, 627, 384, 32, 8, "SAVE"}},
-		{{BVG_STRING|3, BVG_WHITE, 670, 364, 55, 18, "ARP"}},
-		{{BVG_STRING|3, 0x00ff6900, 723, 364, 70, 18, "AXXE"}},
-	}
-};
+		{{BVG_STRING | 3, BVG_WHITE, 670, 364, 55, 18, "ARP"}},
+		{{BVG_STRING | 3, 0x00ff6900, 723, 364, 70, 18, "AXXE"}},
+	}};
 
-bvgImage AxxeImage = {
-	800, 400,
-	0x00000000,
-	61,
+bvgImage AxxeImage = {800, 400, 0x00000000, 61,
 	{
 		{{BVG_STRING, BVG_WHITE, 60, 100, 40, 8, "NOISE"}},
 		{{BVG_STRING, BVG_WHITE, 50, 112, 70, 8, "GENERATOR"}},
@@ -1998,13 +2087,13 @@ bvgImage AxxeImage = {
 		{{BVG_STRING, BVG_WHITE, 143, 116, 30, 8, "PINK"}},
 		{{BVG_STRING, BVG_WHITE, 178, 100, 140, 8, "VOLTAGE CONTROLLED"}},
 		{{BVG_STRING, BVG_WHITE, 206, 112, 70, 8, "OSCILLATOR"}},
-		{{BVG_VECT|2, OFF_WHITE, 300, 84, 17, 10, (char *) &sawWave}},
-		{{BVG_VECT|2, OFF_WHITE, 300, 117, 17, 10, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 300, 84, 17, 10, (char *) &sawWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 300, 117, 17, 10, (char *) &squareWave}},
 		{{BVG_STRING, BVG_WHITE, 347, 89, 26, 8, "LOW"}},
 		{{BVG_STRING, BVG_WHITE, 326, 100, 75, 8, "FREQUENCY"}},
 		{{BVG_STRING, BVG_WHITE, 327, 112, 75, 8, "OSCILLATOR"}},
-		{{BVG_VECT|2, OFF_WHITE, 400, 84, 19, 14, (char *) &sineWave}},
-		{{BVG_VECT|2, OFF_WHITE, 400, 117, 17, 10, (char *) &squareWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 400, 84, 19, 14, (char *) &sineWave}},
+		{{BVG_VECT | 2, OFF_WHITE, 400, 117, 17, 10, (char *) &squareWave}},
 		{{BVG_STRING, BVG_WHITE, 424, 100, 40, 8, "AUDIO"}},
 		{{BVG_STRING, BVG_WHITE, 424, 112, 40, 8, "MIXER"}},
 		{{BVG_STRING, BVG_WHITE, 476, 100, 140, 8, "VOLTAGE CONTROLLED"}},
@@ -2051,15 +2140,11 @@ bvgImage AxxeImage = {
 		{{BVG_STRING, BVG_WHITE, 176, 386, 250, 8, "1   2   3   4   5   6   7   8  "}},
 		{{BVG_STRING, BVG_WHITE, 405, 386, 250, 8, "1   2   3   4   5   6   7   8  "}},
 		{{BVG_STRING, BVG_WHITE, 627, 386, 32, 8, "SAVE"}},
-		{{BVG_STRING|3, BVG_WHITE, 670, 367, 55, 18, "ARP"}},
-		{{BVG_STRING|3, 0x00ff6900, 723, 367, 70, 18, "AXXE"}},
-	}
-};
+		{{BVG_STRING | 3, BVG_WHITE, 670, 367, 55, 18, "ARP"}},
+		{{BVG_STRING | 3, 0x00ff6900, 723, 367, 70, 18, "AXXE"}},
+	}};
 
-bvgImage MemoryMoogImage = {
-	800, 180,
-	0x00000000,
-	62,
+bvgImage MemoryMoogImage = {800, 180, 0x00000000, 62,
 	{
 		{{BVG_STRING, OFF_WHITE, 25, 14, 40, 6, "GLOBAL"}},
 		{{BVG_STRING, OFF_WHITE, 12, 47, 30, 6, "AUTO"}},
@@ -2130,13 +2215,9 @@ bvgImage MemoryMoogImage = {
 		{{BVG_STRING, OFF_WHITE, 763, 89, 36, 6, "CHORUS"}},
 		{{BVG_STRING, OFF_WHITE, 763, 121, 36, 6, " GAIN "}},
 		{{BVG_STRING, OFF_WHITE, 764, 132, 32, 6, "DEPTH"}},
-	}
-};
+	}};
 
-bvgImage Sonic6Image = {
-	900, 800,
-	0x00000000,
-	102,
+bvgImage Sonic6Image = {900, 800, 0x00000000, 102,
 	{
 		{{BVG_VECT, BVG_BLACK, 92, 65, 27, 60, (char *) &pot}},
 		{{BVG_STRING, BVG_WHITE, 98, 58, 22, 10, "LFO"}},
@@ -2235,18 +2316,14 @@ bvgImage Sonic6Image = {
 		{{BVG_STRING, BVG_WHITE, 760, 475, 60, 10, "BANK FIND"}},
 		{{BVG_STRING, BVG_WHITE, 835, 378, 8, 10, "U"}},
 		{{BVG_STRING, BVG_WHITE, 835, 450, 8, 10, "D"}},
-		{{BVG_STRING|2, BVG_BLACK, 779, 500, 70, 23, "bristol"}},
+		{{BVG_STRING | 2, BVG_BLACK, 779, 500, 70, 23, "bristol"}},
 		{{BVG_STRING, BVG_WHITE, 781, 532, 70, 14, "SONIC VX"}},
 		{{BVG_STRING, BVG_WHITE, 776, 554, 80, 10, "SYNTHESIZER"}},
 		{{BVG_STRING, OFF_WHITE, 56, 767, 130, 10, "TUNE        X  Y"}},
 		{{BVG_STRING, OFF_WHITE, 779, 767, 32, 10, "REVERB"}},
-	}
-};
+	}};
 
-bvgImage PolyImage = {
-	1500, 400,
-	0x00000000,
-	50,
+bvgImage PolyImage = {1500, 400, 0x00000000, 50,
 	{
 		{{BVG_STRING, POLY_WHITE, 15, 15, 130, 14, "OUTPUT PHONES"}},
 		{{BVG_STRING, POLY_WHITE, 140, 15, 80, 14, "IN   OUT"}},
@@ -2307,15 +2384,11 @@ bvgImage PolyImage = {
 		{{BVG_STRING, POLY_WHITE, 1448, 255, 40, 16, " D "}},
 
 		{{BVG_STRING, POLY_WHITE, 1435, 16, 60, 14, "POWER"}},
-	}
-};
+	}};
 
-bvgImage MiniPhatImage = {
-	680, 400,
-	0x00000000,
-	78,
+bvgImage MiniPhatImage = {680, 400, 0x00000000, 78,
 	{
-		{{BVG_STRING|2, OFF_WHITER, 5, 370, 100, 13, "CONTROLLERS"}},
+		{{BVG_STRING | 2, OFF_WHITER, 5, 370, 100, 13, "CONTROLLERS"}},
 		{{BVG_STRING, OFF_WHITE, 36, 80, 25, 11, "TUNE"}},
 		{{BVG_STRING, OFF_WHITE, 44, 94, 7, 10, "O"}},
 		{{BVG_STRING, OFF_WHITE, 30, 157, 45, 10, "-1     1"}},
@@ -2328,12 +2401,12 @@ bvgImage MiniPhatImage = {
 		{{BVG_STRING, OFF_WHITE, 86, 127, 24, 11, "MOD"}},
 		{{BVG_STRING, OFF_WHITE, 88, 268, 24, 11, "LFO"}},
 
-		{{BVG_STRING|2, OFF_WHITER, 120, 370, 140, 13, "OSCILLATOR BANK"}},
+		{{BVG_STRING | 2, OFF_WHITER, 120, 370, 140, 13, "OSCILLATOR BANK"}},
 		{{BVG_STRING, OFF_WHITE, 115, 23, 175, 11, "RANGE OSCILLATOR-1 WAVEFORM"}},
 		{{BVG_STRING, OFF_WHITE, 145, 123, 90, 11, "OSCILLATOR-2"}},
 		{{BVG_STRING, OFF_WHITE, 145, 238, 90, 11, "OSCILLATOR-3"}},
 
-		{{BVG_STRING|2, OFF_WHITER, 325, 370, 50, 13, "MIXER"}},
+		{{BVG_STRING | 2, OFF_WHITER, 325, 370, 50, 13, "MIXER"}},
 		{{BVG_STRING, OFF_WHITE, 270, 23, 38, 11, "VOLUME"}},
 		{{BVG_STRING, OFF_WHITE, 365, 85, 60, 11, "EXTERNAL"}},
 		{{BVG_STRING, OFF_WHITE, 370, 194, 40, 11, "NOISE"}},
@@ -2344,7 +2417,7 @@ bvgImage MiniPhatImage = {
 		{{BVG_STRING, OFF_WHITE, 340, 262, 12, 8, "ON"}},
 		{{BVG_STRING, OFF_WHITE, 340, 318, 12, 8, "ON"}},
 
-		{{BVG_STRING|2, OFF_WHITER, 470, 370, 100, 13, "MODIFIERS"}},
+		{{BVG_STRING | 2, OFF_WHITER, 470, 370, 100, 13, "MODIFIERS"}},
 		{{BVG_STRING, OFF_WHITER, 500, 6, 55, 12, "FILTER"}},
 		{{BVG_STRING, OFF_WHITE, 442, 23, 190, 11, "FREQUENCY EMPHASIS CONTOUR"}},
 		{{BVG_STRING, OFF_WHITE, 422, 46, 24, 11, "MOD"}},
@@ -2353,22 +2426,22 @@ bvgImage MiniPhatImage = {
 		{{BVG_STRING, OFF_WHITE, 470, 240, 130, 11, "LOUDNESS CONTOUR"}},
 		{{BVG_STRING, OFF_WHITE, 455, 254, 170, 9, "ATTACK   DECAY   SUSTAIN"}},
 
-		{{BVG_STRING|2, OFF_WHITER, 620, 370, 55, 13, "OUTPUT"}},
+		{{BVG_STRING | 2, OFF_WHITER, 620, 370, 55, 13, "OUTPUT"}},
 		{{BVG_STRING, OFF_WHITE, 620, 34, 38, 9, "VOLUME"}},
 		{{BVG_STRING, OFF_WHITE, 654, 22, 12, 9, "ON"}},
 		{{BVG_STRING, OFF_WHITE, 630, 345, 25, 9, "MEM"}},
 
-		{{BVG_LINE|2, OFF_WHITE, 95, 6, 95, 90}},
-		{{BVG_LINE|2, OFF_WHITE, 95, 175, 95, 255}},
-		{{BVG_LINE|2, OFF_WHITE, 95, 340, 95, 390}},
+		{{BVG_LINE | 2, OFF_WHITE, 95, 6, 95, 90}},
+		{{BVG_LINE | 2, OFF_WHITE, 95, 175, 95, 255}},
+		{{BVG_LINE | 2, OFF_WHITE, 95, 340, 95, 390}},
 
-		{{BVG_LINE|2, OFF_WHITE, 258, 6, 258, 390}},
+		{{BVG_LINE | 2, OFF_WHITE, 258, 6, 258, 390}},
 
-		{{BVG_LINE|2, OFF_WHITE, 435, 6, 435, 35}},
-		{{BVG_LINE|2, OFF_WHITE, 435, 86, 435, 110}},
-		{{BVG_LINE|2, OFF_WHITE, 435, 190, 435, 390}},
-		{{BVG_LINE|2, OFF_WHITE, 436, 232, 599, 232}},
-		{{BVG_LINE|2, OFF_WHITE, 600, 6, 600, 390}},
+		{{BVG_LINE | 2, OFF_WHITE, 435, 6, 435, 35}},
+		{{BVG_LINE | 2, OFF_WHITE, 435, 86, 435, 110}},
+		{{BVG_LINE | 2, OFF_WHITE, 435, 190, 435, 390}},
+		{{BVG_LINE | 2, OFF_WHITE, 436, 232, 599, 232}},
+		{{BVG_LINE | 2, OFF_WHITE, 600, 6, 600, 390}},
 
 		{{BVG_LINE, OFF_WHITE, 310, 75, 320, 75}},
 		{{BVG_LINE, OFF_WHITE, 310, 190, 320, 190}},
@@ -2408,15 +2481,11 @@ bvgImage MiniPhatImage = {
 		{{BVG_IMAGE, BVG_GREEN, 559, 276, 100, 100, (char *) &subMiniImage}},
 
 		{{BVG_IMAGE, BVG_GREEN, 612, 47, 142, 142, (char *) &subMiniImage}},
-	}
-};
+	}};
 
-bvgImage MiniImage = {
-	680, 400,
-	0x00000000,
-	80,
+bvgImage MiniImage = {680, 400, 0x00000000, 80,
 	{
-		{{BVG_STRING|2, OFF_WHITER, 5, 370, 100, 13, "CONTROLLERS"}},
+		{{BVG_STRING | 2, OFF_WHITER, 5, 370, 100, 13, "CONTROLLERS"}},
 		{{BVG_STRING, OFF_WHITE, 36, 80, 25, 11, "TUNE"}},
 		{{BVG_STRING, OFF_WHITE, 44, 94, 7, 10, "O"}},
 		{{BVG_STRING, OFF_WHITE, 30, 157, 45, 10, "-1     1"}},
@@ -2429,12 +2498,12 @@ bvgImage MiniImage = {
 		{{BVG_STRING, OFF_WHITE, 86, 127, 24, 11, "MOD"}},
 		{{BVG_STRING, OFF_WHITE, 88, 268, 24, 11, "LFO"}},
 
-		{{BVG_STRING|2, OFF_WHITER, 120, 370, 140, 13, "OSCILLATOR BANK"}},
+		{{BVG_STRING | 2, OFF_WHITER, 120, 370, 140, 13, "OSCILLATOR BANK"}},
 		{{BVG_STRING, OFF_WHITE, 115, 23, 175, 11, "RANGE OSCILLATOR-1 WAVEFORM"}},
 		{{BVG_STRING, OFF_WHITE, 145, 123, 90, 11, "OSCILLATOR-2"}},
 		{{BVG_STRING, OFF_WHITE, 145, 238, 90, 11, "OSCILLATOR-3"}},
 
-		{{BVG_STRING|2, OFF_WHITER, 325, 370, 50, 13, "MIXER"}},
+		{{BVG_STRING | 2, OFF_WHITER, 325, 370, 50, 13, "MIXER"}},
 		{{BVG_STRING, OFF_WHITE, 270, 23, 38, 11, "VOLUME"}},
 		{{BVG_STRING, OFF_WHITE, 365, 85, 60, 11, "EXTERNAL"}},
 		{{BVG_STRING, OFF_WHITE, 370, 194, 40, 11, "NOISE"}},
@@ -2445,7 +2514,7 @@ bvgImage MiniImage = {
 		{{BVG_STRING, OFF_WHITE, 340, 262, 12, 8, "ON"}},
 		{{BVG_STRING, OFF_WHITE, 340, 318, 12, 8, "ON"}},
 
-		{{BVG_STRING|2, OFF_WHITER, 470, 370, 100, 13, "MODIFIERS"}},
+		{{BVG_STRING | 2, OFF_WHITER, 470, 370, 100, 13, "MODIFIERS"}},
 		{{BVG_STRING, OFF_WHITER, 500, 6, 55, 12, "FILTER"}},
 		{{BVG_STRING, OFF_WHITE, 442, 23, 190, 11, "FREQUENCY EMPHASIS CONTOUR"}},
 		{{BVG_STRING, OFF_WHITE, 422, 46, 24, 11, "MOD"}},
@@ -2454,24 +2523,24 @@ bvgImage MiniImage = {
 		{{BVG_STRING, OFF_WHITE, 470, 240, 130, 11, "LOUDNESS CONTOUR"}},
 		{{BVG_STRING, OFF_WHITE, 455, 254, 170, 9, "ATTACK   DECAY   SUSTAIN"}},
 
-		{{BVG_STRING|2, OFF_WHITER, 620, 370, 55, 13, "OUTPUT"}},
+		{{BVG_STRING | 2, OFF_WHITER, 620, 370, 55, 13, "OUTPUT"}},
 		{{BVG_STRING, OFF_WHITE, 620, 34, 38, 9, "VOLUME"}},
 		{{BVG_STRING, OFF_WHITE, 654, 22, 12, 9, "ON"}},
 		{{BVG_STRING, OFF_WHITE, 653, 140, 28, 11, "A440"}},
 		{{BVG_STRING, OFF_WHITE, 605, 175, 28, 11, "MIDI"}},
 		{{BVG_STRING, OFF_WHITE, 630, 345, 25, 9, "MEM"}},
 
-		{{BVG_LINE|2, OFF_WHITE, 95, 6, 95, 90}},
-		{{BVG_LINE|2, OFF_WHITE, 95, 175, 95, 255}},
-		{{BVG_LINE|2, OFF_WHITE, 95, 340, 95, 390}},
+		{{BVG_LINE | 2, OFF_WHITE, 95, 6, 95, 90}},
+		{{BVG_LINE | 2, OFF_WHITE, 95, 175, 95, 255}},
+		{{BVG_LINE | 2, OFF_WHITE, 95, 340, 95, 390}},
 
-		{{BVG_LINE|2, OFF_WHITE, 258, 6, 258, 390}},
+		{{BVG_LINE | 2, OFF_WHITE, 258, 6, 258, 390}},
 
-		{{BVG_LINE|2, OFF_WHITE, 435, 6, 435, 35}},
-		{{BVG_LINE|2, OFF_WHITE, 435, 86, 435, 110}},
-		{{BVG_LINE|2, OFF_WHITE, 435, 190, 435, 390}},
-		{{BVG_LINE|2, OFF_WHITE, 436, 232, 599, 232}},
-		{{BVG_LINE|2, OFF_WHITE, 600, 6, 600, 390}},
+		{{BVG_LINE | 2, OFF_WHITE, 435, 6, 435, 35}},
+		{{BVG_LINE | 2, OFF_WHITE, 435, 86, 435, 110}},
+		{{BVG_LINE | 2, OFF_WHITE, 435, 190, 435, 390}},
+		{{BVG_LINE | 2, OFF_WHITE, 436, 232, 599, 232}},
+		{{BVG_LINE | 2, OFF_WHITE, 600, 6, 600, 390}},
 
 		{{BVG_LINE, OFF_WHITE, 310, 75, 320, 75}},
 		{{BVG_LINE, OFF_WHITE, 310, 190, 320, 190}},
@@ -2511,13 +2580,9 @@ bvgImage MiniImage = {
 		{{BVG_IMAGE, BVG_GREEN, 559, 276, 100, 100, (char *) &subMiniImage}},
 
 		{{BVG_IMAGE, BVG_GREEN, 612, 47, 142, 142, (char *) &subMiniImage}},
-	}
-};
+	}};
 
-bvgImage JunoPhatImage = {
-	788, 244,
-	0x00000000,
-	48,
+bvgImage JunoPhatImage = {788, 244, 0x00000000, 48,
 	{
 		{{BVG_STRING, BVG_BLACK, 3, 19, 30, 10, "power"}},
 		{{BVG_STRING, BVG_BLACK, 61, 19, 25, 10, "tune"}},
@@ -2567,13 +2632,9 @@ bvgImage JunoPhatImage = {
 		{{BVG_VECT, OFF_WHITE, 482, 145, 12, 8, (char *) &invenv}},
 		{{BVG_VECT, OFF_WHITE, 545, 96, 15, 8, (char *) &env}},
 		{{BVG_VECT, OFF_WHITE, 545, 147, 15, 8, (char *) &gate}},
-	}
-};
+	}};
 
-bvgImage JunoImage = {
-	788, 244,
-	0x00000000,
-	50,
+bvgImage JunoImage = {788, 244, 0x00000000, 50,
 	{
 		{{BVG_STRING, BVG_BLACK, 3, 19, 30, 10, "power"}},
 		{{BVG_STRING, BVG_BLACK, 61, 19, 25, 10, "tune"}},
@@ -2627,7 +2688,7 @@ bvgImage JunoImage = {
 
 		{{BVG_VECT, OFF_WHITE, 545, 96, 15, 8, (char *) &env}},
 		{{BVG_VECT, OFF_WHITE, 545, 147, 15, 8, (char *) &gate}},
-/*
+		/*
 		{{BVG_LINE, BVG_BLUE, 20, 100, 10, 10}},
 		{{BVG_SQUARE, BVG_GREEN, 500, 40, 590, 200}},
 		{{BVG_LINE, BVG_BLUE, 20, 100, 10, 10}},
@@ -2635,8 +2696,7 @@ bvgImage JunoImage = {
 		{{BVG_IMAGE, BVG_WHITE, 10, 10, 100, 100, (char *) &myImage}},
 		{{BVG_VECT|0, BVG_RED, 100, 10, 30, 50, (char *) &boxTest}},
 */
-	}
-};
+	}};
 
 iMap imageMap[64] = {
 	{"/juno.xpm", &JunoImage},

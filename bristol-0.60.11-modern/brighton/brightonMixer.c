@@ -29,8 +29,8 @@
 #include "brightonMixer.h"
 #include "brightonMixerMemory.h"
 
-static int mixInit (brightonWindow *win);
-static int mixConfigure (brightonWindow *win);
+static int mixInit(brightonWindow *win);
+static int mixConfigure(brightonWindow *win);
 static int mixCallback(brightonWindow *, int, int, float);
 
 extern guimain global;
@@ -45,7 +45,7 @@ static void mixSendMsg(guiSynth *, int, int, int, int, int);
 
 /* brightonMixerMemory.c */
 extern void *initMixerMemory(int count);
-	
+
 /*
  * The last parameter, device count, was used to define a memory structure.
  * This is used by the GUI parameter changes to store the parameter values. From
@@ -76,15 +76,15 @@ extern void *initMixerMemory(int count);
  * This example is for a mixBristol type synth interface.
  */
 #define CD1 37
-#define R1 46
-#define R2 (R1 + CD1)
-#define R3 (R2 + CD1)
-#define R4 (R3 + CD1)
-#define R5 (R4 + CD1)
-#define R6 (R5 + CD1)
-#define R7 (R6 + CD1)
-#define R8 (R7 + CD1)
-#define R9 (R8 + CD1)
+#define R1  46
+#define R2  (R1 + CD1)
+#define R3  (R2 + CD1)
+#define R4  (R3 + CD1)
+#define R5  (R4 + CD1)
+#define R6  (R5 + CD1)
+#define R7  (R6 + CD1)
+#define R8  (R7 + CD1)
+#define R9  (R8 + CD1)
 #define R10 (R9 + CD1)
 #define R11 (R10 + CD1)
 #define R12 (R11 + CD1)
@@ -110,22 +110,22 @@ extern void *initMixerMemory(int count);
 #define C6 400
 #define C7 725
 
-#define C8 30
-#define C9 275
+#define C8  30
+#define C9  275
 #define C10 525
 #define C11 760
 
 #define C12 770
 
-#define S1 450
-#define S2 40
+#define S1  450
+#define S2  40
 #define SB3 225
 #define SB4 11
 #define SB5 20
 #define SB6 200
 #define SB7 9
 
-#define BH 10
+#define BH  10
 #define BH1 9
 
 #define BB1 2
@@ -150,104 +150,104 @@ static brightonLocations locations[MEM_COUNT] = {
 	/*
 	 * Input channel select buttons
 	 */
-	{"", 2, C8, BB1, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C9, BB1, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C10, BB1, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C11, BB1, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C8, BB2, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C9, BB2, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C10, BB2, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C11, BB2, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C8, BB3, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C9, BB3, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C10, BB3, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C11, BB3, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C8, BB4, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C9, BB4, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C10, BB4, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C11, BB4, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, C8, BB1, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C9, BB1, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C10, BB1, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C11, BB1, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C8, BB2, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C9, BB2, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C10, BB2, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C11, BB2, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C8, BB3, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C9, BB3, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C10, BB3, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C11, BB3, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C8, BB4, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C9, BB4, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C10, BB4, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C11, BB4, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
 
 	/*
 	 * presend select
 	 */
-	{"", 2, C12, R2, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R2 + 10, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R2 + 19, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R2 + 29, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, C12, R2, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R2 + 10, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R2 + 19, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R2 + 29, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm",
+		BRIGHTON_NOSHADOW},
 
 	/*
 	 * Dynamics select
 	{"", 2, C12, R3, SB3, SB7, 0, 1.01, 0,
 		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
 	 */
-	{"", 2, C12, R5 + 0, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R5 + 10, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R5 + 20, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, C12, R5 + 0, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R5 + 10, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R5 + 20, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
 
 	/*
 	 * Filter select
 	 */
-	{"", 2, C12, R10 + 1, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R10 + 11, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R10 + 21, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R10 + 31, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, C12, R10 + 1, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R10 + 11, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R10 + 21, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R10 + 31, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
 
 	/*
 	 * postsend select
 	 */
-	{"", 2, C12, R13 + 0, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R13 + 9, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R13 + 19, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R13 + 29, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, C12, R13 + 0, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R13 + 9, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R13 + 19, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R13 + 29, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm",
+		BRIGHTON_NOSHADOW},
 
 	/*
 	 * Effects select: reverb, echo, chorus, flanger, tremelo, vibrato, delay
 	 */
-	{"", 2, C12, R14 + 6, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R14 + 16, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R14 + 26, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R14 + 35, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R14 + 45, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R14 + 55, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C12, R14 + 65, SB3, SB7, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, C12, R14 + 6, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R14 + 16, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R14 + 26, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R14 + 35, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R14 + 45, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R14 + 55, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C12, R14 + 65, SB3, SB7, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
 
 	{"", 0, C1, R1, S1, S2, 0, 1, 0, "bitmaps/knobs/knobred.xpm", 0, 0},
 	{"", 0, C0, R2, S1, S2, 0, 1, 0, "bitmaps/knobs/knobyellow.xpm", 0, 0},
@@ -270,65 +270,64 @@ static brightonLocations locations[MEM_COUNT] = {
 	/*
 	 * Mute/Solo/Boost
 	 */
-	{"", 2, C5, R18, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C6, R18, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C7, R18, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, C5, R18, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C6, R18, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C7, R18, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffS.xpm", "bitmaps/buttons/pressonS.xpm",
+		BRIGHTON_NOSHADOW},
 
 	/*
 	 * Output channel select buttons
 	 */
-	{"", 2, C8, BBR1, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C9, BBR1, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C10, BBR1, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C11, BBR1, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C8, BBR2, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C9, BBR2, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C10, BBR2, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C11, BBR2, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C8, BBR3, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C9, BBR3, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C10, BBR3, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C11, BBR3, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C8, BBR4, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C9, BBR4, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C10, BBR4, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C11, BBR4, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, C8, BBR1, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C9, BBR1, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C10, BBR1, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C11, BBR1, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C8, BBR2, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C9, BBR2, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C10, BBR2, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C11, BBR2, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C8, BBR3, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C9, BBR3, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C10, BBR3, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C11, BBR3, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C8, BBR4, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C9, BBR4, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C10, BBR4, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C11, BBR4, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm",
+		BRIGHTON_NOSHADOW},
 
 	/*
 	 * Bus select buttons
 	 */
-	{"", 2, C8, BBR5, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSb.xpm", "bitmaps/buttons/pressonSb.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C9, BBR5, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSb.xpm", "bitmaps/buttons/pressonSb.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C10, BBR5, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSb.xpm", "bitmaps/buttons/pressonSb.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, C11, BBR5, SB3, SB4, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffSb.xpm", "bitmaps/buttons/pressonSb.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, C8, BBR5, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSb.xpm", "bitmaps/buttons/pressonSb.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C9, BBR5, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSb.xpm", "bitmaps/buttons/pressonSb.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C10, BBR5, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSb.xpm", "bitmaps/buttons/pressonSb.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, C11, BBR5, SB3, SB4, 0, 1.01, 0, "bitmaps/buttons/pressoffSb.xpm", "bitmaps/buttons/pressonSb.xpm",
+		BRIGHTON_NOSHADOW},
 
 	{"", 1, C4 - 25, RSL, 360, 226, 0, 1, 0, "bitmaps/knobs/sliderblack2.xpm", 0, 0},
 	/* Finally the display. This is the 80th location (0..79). */
-	{"", 3, 0, 977, 1000, 13, 0, 1, 0, "bitmaps/digits/display2.xpm", 0, 0}
-};
+	{"", 3, 0, 977, 1000, 13, 0, 1, 0, "bitmaps/digits/display2.xpm", 0, 0}};
 
 #define BS1 80
 #define BS2 70
@@ -358,9 +357,9 @@ static brightonLocations locations[MEM_COUNT] = {
 #define BC5 700
 #define BC6 850
 
-#define BC7 (BC1 + BCD2)
-#define BC8 (BC7 + BCD2)
-#define BC9 (BC8 + BCD2)
+#define BC7  (BC1 + BCD2)
+#define BC8  (BC7 + BCD2)
+#define BC9  (BC8 + BCD2)
 #define BC10 (BC9 + BCD2)
 #define BC11 (BC10 + BCD2)
 #define BC12 (BC11 + BCD2)
@@ -389,67 +388,63 @@ static brightonLocations locations[MEM_COUNT] = {
  */
 
 #define FXBUS(off) \
-	{"", 0, FBC1, off, FBS1, FBS1, 0, 1, 0, \
-		"bitmaps/knobs/knobgreen.xpm", 0, 0}, \
-	{"", 0, FBC2, off, FBS1, FBS1, 0, 1, 0, \
-		"bitmaps/knobs/knoborange.xpm", 0, 0}, \
-	{"", 0, FBC3, off, FBS1, FBS1, 0, 1, 0, \
-		"bitmaps/knobs/knoborange.xpm", 0, 0}, \
-	{"", 0, FBC4, off, FBS1, FBS1, 0, 1, 0, \
-		"bitmaps/knobs/knoborange.xpm", 0, 0}, \
-	{"", 0, FBC5, off, FBS1, FBS1, 0, 1, 0, \
-		"bitmaps/knobs/knobyellow.xpm", 0, BRIGHTON_NOTCH}, \
-	{"", 0, FBC6, off, FBS1, FBS1, 0, 1, 0, \
-		"bitmaps/knobs/knobred.xpm", 0, 0}, \
-	{"", 2, FBC0, off + 0, FBW1, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC0, off + 13, FBW1, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC0, off + 26, FBW1, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC0, off + 39, FBW1, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC0 + FBW1 + 5, off + 0, FBW1, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC0 + FBW1 + 5, off + 13, FBW1, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC0 + FBW1 + 5, off + 26, FBW1, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC0 + FBW1 + 5, off + 39, FBW1, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSy.xpm", "bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW}, \
-	\
-	{"", 2, FBC7 + FBW1 * 0 + 3, off + 0, FBW2, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC7 + FBW1 * 1 + 1, off + 0, FBW2, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC7 + FBW1 * 2, off + 0, FBW2, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC7 + FBW1 * 3, off + 0, FBW2, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC7 + FBW1 * 0 + 3, off + 13, FBW2, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC7 + FBW1 * 1 + 1, off + 13, FBW2, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC7 + FBW1 * 2, off + 13, FBW2, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC7 + FBW1 * 3, off + 13, FBW2, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC7 + FBW1 * 0 + 3, off + 26, FBW2, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC7 + FBW1 * 1 + 1, off + 26, FBW2, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC7 + FBW1 * 2, off + 26, FBW2, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC7 + FBW1 * 3, off + 26, FBW2, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC7 + FBW1 * 0 + 3, off + 39, FBW2, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC7 + FBW1 * 1 + 1, off + 39, FBW2, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC7 + FBW1 * 2, off + 39, FBW2, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
-	{"", 2, FBC7 + FBW1 * 3, off + 39, FBW2, FBH1, 0, 1.01, 0, \
-		"bitmaps/buttons/pressoffSg.xpm", "bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}
+	{"", 0, FBC1, off, FBS1, FBS1, 0, 1, 0, "bitmaps/knobs/knobgreen.xpm", 0, 0}, \
+		{"", 0, FBC2, off, FBS1, FBS1, 0, 1, 0, "bitmaps/knobs/knoborange.xpm", 0, 0}, \
+		{"", 0, FBC3, off, FBS1, FBS1, 0, 1, 0, "bitmaps/knobs/knoborange.xpm", 0, 0}, \
+		{"", 0, FBC4, off, FBS1, FBS1, 0, 1, 0, "bitmaps/knobs/knoborange.xpm", 0, 0}, \
+		{"", 0, FBC5, off, FBS1, FBS1, 0, 1, 0, "bitmaps/knobs/knobyellow.xpm", 0, BRIGHTON_NOTCH}, \
+		{"", 0, FBC6, off, FBS1, FBS1, 0, 1, 0, "bitmaps/knobs/knobred.xpm", 0, 0}, \
+		{"", 2, FBC0, off + 0, FBW1, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSy.xpm", \
+			"bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC0, off + 13, FBW1, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSy.xpm", \
+			"bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC0, off + 26, FBW1, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSy.xpm", \
+			"bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC0, off + 39, FBW1, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSy.xpm", \
+			"bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC0 + FBW1 + 5, off + 0, FBW1, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSy.xpm", \
+			"bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC0 + FBW1 + 5, off + 13, FBW1, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSy.xpm", \
+			"bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC0 + FBW1 + 5, off + 26, FBW1, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSy.xpm", \
+			"bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC0 + FBW1 + 5, off + 39, FBW1, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSy.xpm", \
+			"bitmaps/buttons/pressonSy.xpm", BRIGHTON_NOSHADOW}, \
+\
+		{"", 2, FBC7 + FBW1 * 0 + 3, off + 0, FBW2, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", \
+			"bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC7 + FBW1 * 1 + 1, off + 0, FBW2, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", \
+			"bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC7 + FBW1 * 2, off + 0, FBW2, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", \
+			"bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC7 + FBW1 * 3, off + 0, FBW2, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", \
+			"bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC7 + FBW1 * 0 + 3, off + 13, FBW2, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", \
+			"bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC7 + FBW1 * 1 + 1, off + 13, FBW2, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", \
+			"bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC7 + FBW1 * 2, off + 13, FBW2, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", \
+			"bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC7 + FBW1 * 3, off + 13, FBW2, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", \
+			"bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC7 + FBW1 * 0 + 3, off + 26, FBW2, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", \
+			"bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC7 + FBW1 * 1 + 1, off + 26, FBW2, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", \
+			"bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC7 + FBW1 * 2, off + 26, FBW2, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", \
+			"bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC7 + FBW1 * 3, off + 26, FBW2, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", \
+			"bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC7 + FBW1 * 0 + 3, off + 39, FBW2, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", \
+			"bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC7 + FBW1 * 1 + 1, off + 39, FBW2, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", \
+			"bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
+		{"", 2, FBC7 + FBW1 * 2, off + 39, FBW2, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", \
+			"bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW}, \
+	{ \
+		"", 2, FBC7 + FBW1 * 3, off + 39, FBW2, FBH1, 0, 1.01, 0, "bitmaps/buttons/pressoffSg.xpm", \
+			"bitmaps/buttons/pressonSg.xpm", BRIGHTON_NOSHADOW \
+	}
 /*16 = 30 */
 
 /* FX Bus definitions: */
@@ -466,26 +461,18 @@ static brightonLocations busses[BUS_COUNT] = {
 /* 40 * 8 = 320 */
 #define BSL 299
 	{"", 0, BC1 + 40, BR9, BS1, BS2, 0, 1, 0, "bitmaps/knobs/knob2.xpm", 0, BRIGHTON_NOTCH},
-	{"", 1, BC1, BR10, 55, BSL, 0, 1, 0,
-		"bitmaps/knobs/sliderblack2.xpm", 0, 0},
-	{"", 1, BC7, BR10, 55, BSL, 0, 1, 0,
-		"bitmaps/knobs/sliderblack2.xpm", 0, 0},
+	{"", 1, BC1, BR10, 55, BSL, 0, 1, 0, "bitmaps/knobs/sliderblack2.xpm", 0, 0},
+	{"", 1, BC7, BR10, 55, BSL, 0, 1, 0, "bitmaps/knobs/sliderblack2.xpm", 0, 0},
 	{"", 0, BC8 + 40, BR9, BS1, BS2, 0, 1, 0, "bitmaps/knobs/knob2.xpm", 0, BRIGHTON_NOTCH},
-	{"", 1, BC8, BR10, 55, BSL, 0, 1, 0,
-		"bitmaps/knobs/sliderblack2.xpm", 0, 0},
-	{"", 1, BC9, BR10, 55, BSL, 0, 1, 0,
-		"bitmaps/knobs/sliderblack2.xpm", 0, 0},
+	{"", 1, BC8, BR10, 55, BSL, 0, 1, 0, "bitmaps/knobs/sliderblack2.xpm", 0, 0},
+	{"", 1, BC9, BR10, 55, BSL, 0, 1, 0, "bitmaps/knobs/sliderblack2.xpm", 0, 0},
 	{"", 0, BC10 + 40, BR9, BS1, BS2, 0, 1, 0, "bitmaps/knobs/knob2.xpm", 0, BRIGHTON_NOTCH},
-	{"", 1, BC10, BR10, 55, BSL, 0, 1, 0,
-		"bitmaps/knobs/sliderblack2.xpm", 0, 0},
-	{"", 1, BC11, BR10, 55, BSL, 0, 1, 0,
-		"bitmaps/knobs/sliderblack2.xpm", 0, 0},
+	{"", 1, BC10, BR10, 55, BSL, 0, 1, 0, "bitmaps/knobs/sliderblack2.xpm", 0, 0},
+	{"", 1, BC11, BR10, 55, BSL, 0, 1, 0, "bitmaps/knobs/sliderblack2.xpm", 0, 0},
 	{"", 0, BC12 + 40, BR9, BS1, BS2, 0, 1, 0, "bitmaps/knobs/knob2.xpm", 0, BRIGHTON_NOTCH},
-	{"", 1, BC12, BR10, 55, BSL, 0, 1, 0,
-		"bitmaps/knobs/sliderblack2.xpm", 0, 0},
-	{"", 1, BC13, BR10, 55, BSL, 0, 1, 0,
-		"bitmaps/knobs/sliderblack2.xpm", 0, 0},
-/* total = 12 + 320 = 332 */
+	{"", 1, BC12, BR10, 55, BSL, 0, 1, 0, "bitmaps/knobs/sliderblack2.xpm", 0, 0},
+	{"", 1, BC13, BR10, 55, BSL, 0, 1, 0, "bitmaps/knobs/sliderblack2.xpm", 0, 0},
+	/* total = 12 + 320 = 332 */
 };
 
 #define MC1 150
@@ -540,14 +527,14 @@ static brightonLocations master[MASTER_COUNT] = {
 
 #define FC1 10
 
-#define FC2 (FC1 + FC1 + FD2)
-#define FC3 (FC2 + FD2)
-#define FC4 (FC3 + FD2)
-#define FC5 (FC4 + FD2)
-#define FC6 (FC5 + FD2)
-#define FC7 (FC6 + FD2)
-#define FC8 (FC7 + FD2)
-#define FC9 (FC8 + FD2)
+#define FC2  (FC1 + FC1 + FD2)
+#define FC3  (FC2 + FD2)
+#define FC4  (FC3 + FD2)
+#define FC5  (FC4 + FD2)
+#define FC6  (FC5 + FD2)
+#define FC7  (FC6 + FD2)
+#define FC8  (FC7 + FD2)
+#define FC9  (FC8 + FD2)
 #define FC10 (FC9 + FD2)
 #define FC11 (FC10 + FD2)
 #define FC12 (FC11 + FD2)
@@ -574,93 +561,78 @@ static brightonLocations functions[FUNCTION_COUNT] = {
 	/* Master gain */
 	{"", 0, 750, 75, 250, 250, 0, 1, 0, 0, 0, 0},
 	/* Page left and right */
-	{"", 2, FC1, FR2 - 5, FBBW, FBBH, 0, 1.01, 0,
-		"bitmaps/buttons/touchnlb.xpm", "bitmaps/buttons/touchnlb.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, FC15, FR2 - 5, FBBW, FBBH, 0, 1.01, 0,
-		"bitmaps/buttons/touchnrb.xpm", "bitmaps/buttons/touchnrb.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, FC1, FR2 - 5, FBBW, FBBH, 0, 1.01, 0, "bitmaps/buttons/touchnlb.xpm", "bitmaps/buttons/touchnlb.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, FC15, FR2 - 5, FBBW, FBBH, 0, 1.01, 0, "bitmaps/buttons/touchnrb.xpm", "bitmaps/buttons/touchnrb.xpm",
+		BRIGHTON_NOSHADOW},
 	/* left functions */
-	{"", 2, FC1, FR3, FBBW, FBBH, 0, 1.01, 0,
-		"bitmaps/buttons/touchnrb.xpm", "bitmaps/buttons/touchnrb.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, FC1, FR4, FBBW, FBBH, 0, 1.01, 0,
-		"bitmaps/buttons/touchnrb.xpm", "bitmaps/buttons/touchnrb.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, FC1, FR5, FBBW, FBBH, 0, 1.01, 0,
-		"bitmaps/buttons/touchnrb.xpm", "bitmaps/buttons/touchnrb.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, FC1, FR6, FBBW, FBBH, 0, 1.01, 0,
-		"bitmaps/buttons/touchnrb.xpm", "bitmaps/buttons/touchnrb.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, FC1, FR7, FBBW, FBBH, 0, 1.01, 0,
-		"bitmaps/buttons/touchnrb.xpm", "bitmaps/buttons/touchnrb.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, FC1, FR3, FBBW, FBBH, 0, 1.01, 0, "bitmaps/buttons/touchnrb.xpm", "bitmaps/buttons/touchnrb.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, FC1, FR4, FBBW, FBBH, 0, 1.01, 0, "bitmaps/buttons/touchnrb.xpm", "bitmaps/buttons/touchnrb.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, FC1, FR5, FBBW, FBBH, 0, 1.01, 0, "bitmaps/buttons/touchnrb.xpm", "bitmaps/buttons/touchnrb.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, FC1, FR6, FBBW, FBBH, 0, 1.01, 0, "bitmaps/buttons/touchnrb.xpm", "bitmaps/buttons/touchnrb.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, FC1, FR7, FBBW, FBBH, 0, 1.01, 0, "bitmaps/buttons/touchnrb.xpm", "bitmaps/buttons/touchnrb.xpm",
+		BRIGHTON_NOSHADOW},
 	/* right functions */
-	{"", 2, FC15, FR3, FBBW, FBBH, 0, 1.01, 0,
-		"bitmaps/buttons/touchnlb.xpm", "bitmaps/buttons/touchnlb.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, FC15, FR4, FBBW, FBBH, 0, 1.01, 0,
-		"bitmaps/buttons/touchnlb.xpm", "bitmaps/buttons/touchnlb.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, FC15, FR5, FBBW, FBBH, 0, 1.01, 0,
-		"bitmaps/buttons/touchnlb.xpm", "bitmaps/buttons/touchnlb.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, FC15, FR6, FBBW, FBBH, 0, 1.01, 0,
-		"bitmaps/buttons/touchnlb.xpm", "bitmaps/buttons/touchnlb.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, FC15, FR7, FBBW, FBBH, 0, 1.01, 0,
-		"bitmaps/buttons/touchnlb.xpm", "bitmaps/buttons/touchnlb.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, FC15, FR3, FBBW, FBBH, 0, 1.01, 0, "bitmaps/buttons/touchnlb.xpm", "bitmaps/buttons/touchnlb.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, FC15, FR4, FBBW, FBBH, 0, 1.01, 0, "bitmaps/buttons/touchnlb.xpm", "bitmaps/buttons/touchnlb.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, FC15, FR5, FBBW, FBBH, 0, 1.01, 0, "bitmaps/buttons/touchnlb.xpm", "bitmaps/buttons/touchnlb.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, FC15, FR6, FBBW, FBBH, 0, 1.01, 0, "bitmaps/buttons/touchnlb.xpm", "bitmaps/buttons/touchnlb.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, FC15, FR7, FBBW, FBBH, 0, 1.01, 0, "bitmaps/buttons/touchnlb.xpm", "bitmaps/buttons/touchnlb.xpm",
+		BRIGHTON_NOSHADOW},
 	/*
 	 * Some more buttons for base, 0-9, up/down, etc.
 	 *
 	 * First the load function
 	 */
-	{"", 2, FC1, FR8, 40, 75, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffo.xpm",
-			"bitmaps/buttons/pressono.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, FC1, FR8, 40, 75, 0, 1.01, 0, "bitmaps/buttons/pressoffo.xpm", "bitmaps/buttons/pressono.xpm",
+		BRIGHTON_CHECKBUTTON},
 	/* 0 to nine */
-	{"", 2, FC3, FR8, 40, 75, 0, 1.01, 0, "bitmaps/buttons/pressoffg.xpm",
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, FC4, FR8, 40, 75, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffg.xpm",
-			"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, FC5, FR8, 40, 75, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffg.xpm",
-			"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, FC6, FR8, 40, 75, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffg.xpm",
-			"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, FC7, FR8, 40, 75, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffg.xpm",
-			"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, FC8, FR8, 40, 75, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffg.xpm",
-			"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, FC9, FR8, 40, 75, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffg.xpm",
-			"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, FC10, FR8, 40, 75, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffg.xpm",
-			"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, FC11, FR8, 40, 75, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffg.xpm",
-			"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, FC12, FR8, 40, 75, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffg.xpm",
-			"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, FC3, FR8, 40, 75, 0, 1.01, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, FC4, FR8, 40, 75, 0, 1.01, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, FC5, FR8, 40, 75, 0, 1.01, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, FC6, FR8, 40, 75, 0, 1.01, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, FC7, FR8, 40, 75, 0, 1.01, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, FC8, FR8, 40, 75, 0, 1.01, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, FC9, FR8, 40, 75, 0, 1.01, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, FC10, FR8, 40, 75, 0, 1.01, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, FC11, FR8, 40, 75, 0, 1.01, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, FC12, FR8, 40, 75, 0, 1.01, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
 	/* Memory load/save */
-	{"", 2, FC14, FR8, 40, 75, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffo.xpm",
-			"bitmaps/buttons/pressono.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, FC15, FR8, 40, 75, 0, 1.01, 0,
-		"bitmaps/buttons/pressoffo.xpm",
-			"bitmaps/buttons/pressono.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, FC14, FR8, 40, 75, 0, 1.01, 0, "bitmaps/buttons/pressoffo.xpm", "bitmaps/buttons/pressono.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, FC15, FR8, 40, 75, 0, 1.01, 0, "bitmaps/buttons/pressoffo.xpm", "bitmaps/buttons/pressono.xpm",
+		BRIGHTON_CHECKBUTTON},
 
-/*	{"", 3, FC1, FR1, FPS2, FPS1 * 5 - 25, 0, 1, 0, */
-	{"", 6, FC1 + 25, FR1 + 20, FPS2 - 14, FPS1 * 4 - 26, 0, 1, 0,
-		"bitmaps/images/vu.xpm", "bitmaps/images/vumask.xpm", 0},
+	/*	{"", 3, FC1, FR1, FPS2, FPS1 * 5 - 25, 0, 1, 0, */
+	{"", 6, FC1 + 25, FR1 + 20, FPS2 - 14, FPS1 * 4 - 26, 0, 1, 0, "bitmaps/images/vu.xpm", "bitmaps/images/vumask.xpm",
+		0},
 
-	{"", 3, FC2 - FD1 * 2, FR2, FPS3, FPS1 - 10, 0, 1, 0, 0, 
-		"bitmaps/images/alphadisplay3.xpm", 0},
+	{"", 3, FC2 - FD1 * 2, FR2, FPS3, FPS1 - 10, 0, 1, 0, 0, "bitmaps/images/alphadisplay3.xpm", 0},
 
-	{"", 3, FC2 - FD1 * 2, FR3, FPS3, FPS1 - 1, 0, 1, 0, 0,
-		"bitmaps/images/alphadisplay4.xpm", 0},
-	{"", 3, FC2 - FD1 * 2, FR4, FPS3, FPS1, 0, 1, 0, 0,
-		"bitmaps/images/alphadisplay5.xpm", 0},
+	{"", 3, FC2 - FD1 * 2, FR3, FPS3, FPS1 - 1, 0, 1, 0, 0, "bitmaps/images/alphadisplay4.xpm", 0},
+	{"", 3, FC2 - FD1 * 2, FR4, FPS3, FPS1, 0, 1, 0, 0, "bitmaps/images/alphadisplay5.xpm", 0},
 	{"", 3, FC2 - FD1 * 2, FR5, FPS3, FPS1, 0, 1, 0, 0, 0, 0},
 	{"", 3, FC2 - FD1 * 2, FR6, FPS3, FPS1, 0, 1, 0, 0, 0, 0},
 	{"", 3, FC2 - FD1 * 2, FR7, FPS3, FPS1, 0, 1, 0, 0, 0, 0},
-/*		"bitmaps/images/alphadisplay2.xpm", 0}, */
+	/*		"bitmaps/images/alphadisplay2.xpm", 0}, */
 };
 
 /*
@@ -668,8 +640,8 @@ static brightonLocations functions[FUNCTION_COUNT] = {
  * is equivalent to 16 + 5.5 tracks - this is used to scale to different widths.
  */
 #define WIDTH (965 * (CHAN_COUNT + 5.5) / 21.5)
-#define PS1 ((int) (4 * 965 / WIDTH))
-#define PV1 4
+#define PS1   ((int) (4 * 965 / WIDTH))
+#define PV1   4
 
 #define PWB ((int) (20 * 965 / WIDTH))
 
@@ -679,108 +651,89 @@ static brightonLocations functions[FUNCTION_COUNT] = {
 #define PBH 760
 
 #define M1CHAN(offset) \
-	{\
-		"Mix",\
-		"bitmaps/blueprints/m1chan.xpm",\
-		"bitmaps/textures/metal5.xpm",\
-		0,\
-		0,\
-		0,\
-		mixCallback,\
-		PWB + PS1 + PW2 * offset, PV1, PW1, 1000 - PV1 * 2,\
-		PARAM_COUNT,\
-		locations\
-	}
+	{"Mix", "bitmaps/blueprints/m1chan.xpm", "bitmaps/textures/metal5.xpm", 0, 0, 0, mixCallback, \
+		PWB + PS1 + PW2 * offset, PV1, PW1, 1000 - PV1 * 2, PARAM_COUNT, locations}
 
 /*
  * This is a set of globals for the main window rendering. Again taken from
  * include/brighton.h
  */
-brightonApp mixApp = {
-	"mixer",
-	0, /* no blueprint on wood background. */
-	"bitmaps/textures/metal6.xpm",
-	BRIGHTON_STRETCH,
-	mixInit,
-	mixConfigure, /* 3 callbacks, unused? */
-	0,
-	destroySynth,
-	{1, 0, 2, 1, 5, 520, 0, 0},
-	WIDTH,
-	720, 0, 0,
-	CHAN_COUNT + 4, /* panel count == CHAN_COUNT + 4 */
+brightonApp mixApp = {"mixer", 0, /* no blueprint on wood background. */
+	"bitmaps/textures/metal6.xpm", BRIGHTON_STRETCH, mixInit, mixConfigure, /* 3 callbacks, unused? */
+	0, destroySynth, {1, 0, 2, 1, 5, 520, 0, 0}, WIDTH, 720, 0, 0, CHAN_COUNT + 4, /* panel count == CHAN_COUNT + 4 */
 	{
-		{
-			"Border Left",
-			0,
-			"bitmaps/textures/wood2.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			0, 0, PWB, 1000,
-			0,
-			0
-		},
-		{
-			"Border Right",
-			0,
-			"bitmaps/textures/wood2.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			1000 - PWB, 0, PWB, 1000,
-			0,
-			0
-		},
-		{
-			"Function Panel",
-			"bitmaps/blueprints/display5.xpm",
-			"bitmaps/textures/metal5.xpm",
-			0, /* flags */
-			0,
-			0,
-			mixCallback,
-				PWB + PS1 + PW2 * CHAN_COUNT,
-				PV1, /*PS1, */
-				1000 - PWB - PS1 * 2 - PWB - PW2 * CHAN_COUNT,
-				1000 - PBH - PV1,
-			FUNCTION_COUNT,
-			functions
-		},
-		{
-			"Bussing",
-			"bitmaps/blueprints/m1bus.xpm",
-			"bitmaps/textures/metal5.xpm",
-			0, /* flags */
-			0,
-			0,
-			mixCallback,
-				PWB + PS1 + PW2 * CHAN_COUNT,
-				1000 - PBH + PV1, /*PS1, */
-				1000 - PWB - PS1 * 2 - PWB - PW2 * CHAN_COUNT,
-				PBH - PV1 * 2,/*1000 - PS1 * 2, */
-			BUS_COUNT,
-			busses
-		},
-		M1CHAN(0), M1CHAN(1), M1CHAN(2), M1CHAN(3),
-		M1CHAN(4), M1CHAN(5), M1CHAN(6), M1CHAN(7),
-		M1CHAN(8), M1CHAN(9), M1CHAN(10), M1CHAN(11),
-		M1CHAN(12), M1CHAN(13), M1CHAN(14), M1CHAN(15),
-		M1CHAN(16), M1CHAN(17), M1CHAN(18), M1CHAN(19),
-		M1CHAN(20), M1CHAN(21), M1CHAN(22), M1CHAN(23),
-		M1CHAN(24), M1CHAN(25), M1CHAN(26), M1CHAN(27),
-		M1CHAN(28), M1CHAN(29), M1CHAN(30), M1CHAN(31),
-		M1CHAN(32), M1CHAN(33), M1CHAN(34), M1CHAN(35),
-		M1CHAN(36), M1CHAN(37), M1CHAN(38), M1CHAN(39),
-		M1CHAN(40), M1CHAN(41), M1CHAN(42), M1CHAN(43),
-		M1CHAN(44), M1CHAN(45), M1CHAN(46), M1CHAN(47),
-		M1CHAN(48), M1CHAN(49), M1CHAN(50), M1CHAN(51),
-		M1CHAN(52), M1CHAN(53), M1CHAN(54), M1CHAN(55),
-		M1CHAN(56), M1CHAN(57), M1CHAN(58), M1CHAN(59),
-	}
-};
+		{"Border Left", 0, "bitmaps/textures/wood2.xpm", BRIGHTON_STRETCH | BRIGHTON_VERTICAL, /* flags */
+			0, 0, 0, 0, 0, PWB, 1000, 0, 0},
+		{"Border Right", 0, "bitmaps/textures/wood2.xpm", BRIGHTON_STRETCH | BRIGHTON_VERTICAL, /* flags */
+			0, 0, 0, 1000 - PWB, 0, PWB, 1000, 0, 0},
+		{"Function Panel", "bitmaps/blueprints/display5.xpm", "bitmaps/textures/metal5.xpm", 0, /* flags */
+			0, 0, mixCallback, PWB + PS1 + PW2 *CHAN_COUNT, PV1, /*PS1, */
+			1000 - PWB - PS1 * 2 - PWB - PW2 *CHAN_COUNT, 1000 - PBH - PV1, FUNCTION_COUNT, functions},
+		{"Bussing", "bitmaps/blueprints/m1bus.xpm", "bitmaps/textures/metal5.xpm", 0, /* flags */
+			0, 0, mixCallback, PWB + PS1 + PW2 *CHAN_COUNT, 1000 - PBH + PV1, /*PS1, */
+			1000 - PWB - PS1 * 2 - PWB - PW2 *CHAN_COUNT, PBH - PV1 * 2, /*1000 - PS1 * 2, */
+			BUS_COUNT, busses},
+		M1CHAN(0),
+		M1CHAN(1),
+		M1CHAN(2),
+		M1CHAN(3),
+		M1CHAN(4),
+		M1CHAN(5),
+		M1CHAN(6),
+		M1CHAN(7),
+		M1CHAN(8),
+		M1CHAN(9),
+		M1CHAN(10),
+		M1CHAN(11),
+		M1CHAN(12),
+		M1CHAN(13),
+		M1CHAN(14),
+		M1CHAN(15),
+		M1CHAN(16),
+		M1CHAN(17),
+		M1CHAN(18),
+		M1CHAN(19),
+		M1CHAN(20),
+		M1CHAN(21),
+		M1CHAN(22),
+		M1CHAN(23),
+		M1CHAN(24),
+		M1CHAN(25),
+		M1CHAN(26),
+		M1CHAN(27),
+		M1CHAN(28),
+		M1CHAN(29),
+		M1CHAN(30),
+		M1CHAN(31),
+		M1CHAN(32),
+		M1CHAN(33),
+		M1CHAN(34),
+		M1CHAN(35),
+		M1CHAN(36),
+		M1CHAN(37),
+		M1CHAN(38),
+		M1CHAN(39),
+		M1CHAN(40),
+		M1CHAN(41),
+		M1CHAN(42),
+		M1CHAN(43),
+		M1CHAN(44),
+		M1CHAN(45),
+		M1CHAN(46),
+		M1CHAN(47),
+		M1CHAN(48),
+		M1CHAN(49),
+		M1CHAN(50),
+		M1CHAN(51),
+		M1CHAN(52),
+		M1CHAN(53),
+		M1CHAN(54),
+		M1CHAN(55),
+		M1CHAN(56),
+		M1CHAN(57),
+		M1CHAN(58),
+		M1CHAN(59),
+	}};
 
 /*static dispatcher dispatch[DEVICE_COUNT];
 
@@ -849,30 +802,12 @@ mixMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
  * memory subsystem are not in agreament.
 MARK
  */
-int currentInSelect[MAX_CHAN_COUNT] = {
-	-1, -1, -1, -1, -1, -1, -1, -1,
-	-1, -1, -1, -1, -1, -1, -1, -1
-};
-int currentDynSelect[MAX_CHAN_COUNT] = {
-	-1, -1, -1, -1, -1, -1, -1, -1,
-	-1, -1, -1, -1, -1, -1, -1, -1
-};
-int currentFiltSelect[MAX_CHAN_COUNT] = {
-	-1, -1, -1, -1, -1, -1, -1, -1,
-	-1, -1, -1, -1, -1, -1, -1, -1
-};
-int currentFXSelect[MAX_CHAN_COUNT] = {
-	-1, -1, -1, -1, -1, -1, -1, -1,
-	-1, -1, -1, -1, -1, -1, -1, -1
-};
-int currentBusSelect[MAX_CHAN_COUNT] = {
-	-1, -1, -1, -1, -1, -1, -1, -1,
-	-1, -1, -1, -1, -1, -1, -1, -1
-};
-int currentBusFXSelect[MAX_CHAN_COUNT] = {
-	-1, -1, -1, -1, -1, -1, -1, -1,
-	-1, -1, -1, -1, -1, -1, -1, -1
-};
+int currentInSelect[MAX_CHAN_COUNT] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+int currentDynSelect[MAX_CHAN_COUNT] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+int currentFiltSelect[MAX_CHAN_COUNT] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+int currentFXSelect[MAX_CHAN_COUNT] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+int currentBusSelect[MAX_CHAN_COUNT] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+int currentBusFXSelect[MAX_CHAN_COUNT] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 
 /*
  * May pull all this track/bus/function logic into a separate file, along with
@@ -891,10 +826,10 @@ busOp(guiSynth *synth, int panel, int track, int operator, float value)
 	int param = operator % 30;
 
 	if ((synth->flags & OPERATIONAL) == 0)
-		return(-1);
+		return (-1);
 
-/*	printf("busOp(%x, %i, %i, %i, (%i) %f)\n", */
-/*		synth, panel, track, operator, param, value); */
+	/*	printf("busOp(%x, %i, %i, %i, (%i) %f)\n", */
+	/*		synth, panel, track, operator, param, value); */
 
 	/*
 	 * For now just try and get the first 16 devices to operate as radio
@@ -911,9 +846,13 @@ busOp(guiSynth *synth, int panel, int track, int operator, float value)
 		if (currentBusFXSelect[track] == -1)
 		{
 			currentBusFXSelect[track] = operator;
-		} else if (currentBusFXSelect[track] == operator) {
+		}
+		else if (currentBusFXSelect[track] == operator)
+		{
 			currentBusFXSelect[track] = -1;
-		} else {
+		}
+		else
+		{
 			brightonEvent event;
 
 			/*
@@ -930,25 +869,24 @@ busOp(guiSynth *synth, int panel, int track, int operator, float value)
 			event.type = BRIGHTON_FLOAT;
 			event.value = 0.0;
 
-			brightonParamChange(synth->win, panel,
-				currentBusFXSelect[track], &event);
+			brightonParamChange(synth->win, panel, currentBusFXSelect[track], &event);
 
 			currentBusFXSelect[track] = operator;
 		}
 
-		return(0);
+		return (0);
 	}
-	return(0);
+	return (0);
 }
 
-#define DYN_START (CHAN_COUNT + 4)
-#define DYN_END (DYN_START + 3)
+#define DYN_START  (CHAN_COUNT + 4)
+#define DYN_END    (DYN_START + 3)
 #define FILT_START (DYN_START + 3)
-#define FILT_END (FILT_START + 4)
-#define FX_START (FILT_START + 8)
-#define FX_END (FX_START + 7)
-#define BUS_START (FX_START + 43)
-#define BUS_END (BUS_START + 4)
+#define FILT_END   (FILT_START + 4)
+#define FX_START   (FILT_START + 8)
+#define FX_END     (FX_START + 7)
+#define BUS_START  (FX_START + 43)
+#define BUS_END    (BUS_START + 4)
 
 /*
  * May pull all this track/bus/function logic into a separate file, along with
@@ -971,8 +909,8 @@ trackOp(guiSynth *synth, int panel, int track, int operator, float value)
 	if ((synth->flags & OPERATIONAL) == 0)
 		return;
 
-/*	printf("trackOp(%x, %i, %i, %i, %f)\n", */
-/*		synth, panel, track, operator, value); */
+	/*	printf("trackOp(%x, %i, %i, %i, %f)\n", */
+	/*		synth, panel, track, operator, value); */
 
 	/*
 	 * For now just try and get the first 16 devices to operate as radio
@@ -986,11 +924,16 @@ trackOp(guiSynth *synth, int panel, int track, int operator, float value)
 		 *	last value = other -> clear other bitmap, request this track.
 		 *	last value = this -> clear this bitmap, clear track request.
 		 */
-		if (currentInSelect[track] == -1) {
+		if (currentInSelect[track] == -1)
+		{
 			currentInSelect[track] = operator;
-		} else if (currentInSelect[track] == operator) {
+		}
+		else if (currentInSelect[track] == operator)
+		{
 			currentInSelect[track] = -1;
-		} else {
+		}
+		else
+		{
 			brightonEvent event;
 
 			/*
@@ -1007,8 +950,7 @@ trackOp(guiSynth *synth, int panel, int track, int operator, float value)
 			event.type = BRIGHTON_FLOAT;
 			event.value = 0.0;
 
-			brightonParamChange(synth->win, panel,
-				currentInSelect[track], &event);
+			brightonParamChange(synth->win, panel, currentInSelect[track], &event);
 
 			currentInSelect[track] = operator;
 		}
@@ -1024,9 +966,13 @@ trackOp(guiSynth *synth, int panel, int track, int operator, float value)
 		if (currentDynSelect[track] == -1)
 		{
 			currentDynSelect[track] = operator;
-		} else if (currentDynSelect[track] == operator) {
+		}
+		else if (currentDynSelect[track] == operator)
+		{
 			currentDynSelect[track] = -1;
-		} else {
+		}
+		else
+		{
 			brightonEvent event;
 
 			/*
@@ -1043,8 +989,7 @@ trackOp(guiSynth *synth, int panel, int track, int operator, float value)
 			event.type = BRIGHTON_FLOAT;
 			event.value = 0.0;
 
-			brightonParamChange(synth->win, panel,
-				currentDynSelect[track], &event);
+			brightonParamChange(synth->win, panel, currentDynSelect[track], &event);
 
 			currentDynSelect[track] = operator;
 		}
@@ -1059,9 +1004,13 @@ trackOp(guiSynth *synth, int panel, int track, int operator, float value)
 		if (currentFiltSelect[track] == -1)
 		{
 			currentFiltSelect[track] = operator;
-		} else if (currentFiltSelect[track] == operator) {
+		}
+		else if (currentFiltSelect[track] == operator)
+		{
 			currentFiltSelect[track] = -1;
-		} else {
+		}
+		else
+		{
 			brightonEvent event;
 
 			/*
@@ -1078,8 +1027,7 @@ trackOp(guiSynth *synth, int panel, int track, int operator, float value)
 			event.type = BRIGHTON_FLOAT;
 			event.value = 0.0;
 
-			brightonParamChange(synth->win, panel,
-				currentFiltSelect[track], &event);
+			brightonParamChange(synth->win, panel, currentFiltSelect[track], &event);
 
 			currentFiltSelect[track] = operator;
 		}
@@ -1094,9 +1042,13 @@ trackOp(guiSynth *synth, int panel, int track, int operator, float value)
 		if (currentFXSelect[track] == -1)
 		{
 			currentFXSelect[track] = operator;
-		} else if (currentFXSelect[track] == operator) {
+		}
+		else if (currentFXSelect[track] == operator)
+		{
 			currentFXSelect[track] = -1;
-		} else {
+		}
+		else
+		{
 			brightonEvent event;
 
 			/*
@@ -1113,8 +1065,7 @@ trackOp(guiSynth *synth, int panel, int track, int operator, float value)
 			event.type = BRIGHTON_FLOAT;
 			event.value = 0.0;
 
-			brightonParamChange(synth->win, panel,
-				currentFXSelect[track], &event);
+			brightonParamChange(synth->win, panel, currentFXSelect[track], &event);
 
 			currentFXSelect[track] = operator;
 		}
@@ -1128,9 +1079,13 @@ trackOp(guiSynth *synth, int panel, int track, int operator, float value)
 		if (currentBusSelect[track] == -1)
 		{
 			currentBusSelect[track] = operator;
-		} else if (currentBusSelect[track] == operator) {
+		}
+		else if (currentBusSelect[track] == operator)
+		{
 			currentBusSelect[track] = -1;
-		} else {
+		}
+		else
+		{
 			brightonEvent event;
 
 			/*
@@ -1147,8 +1102,7 @@ trackOp(guiSynth *synth, int panel, int track, int operator, float value)
 			event.type = BRIGHTON_FLOAT;
 			event.value = 0.0;
 
-			brightonParamChange(synth->win, panel,
-				currentBusSelect[track], &event);
+			brightonParamChange(synth->win, panel, currentBusSelect[track], &event);
 
 			currentBusSelect[track] = operator;
 		}
@@ -1169,28 +1123,30 @@ trackOp(guiSynth *synth, int panel, int track, int operator, float value)
  * compatability of memories over releases.
  */
 static int
-mixCallback(brightonWindow * win, int panel, int index, float value)
+mixCallback(brightonWindow *win, int panel, int index, float value)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 	int sendvalue;
 
 	if (synth == 0)
-		return(0);
+		return (0);
 
-/* printf("1: mixCallback(%i, %i, %f): %x\n", panel, index, value, synth); */
+	/* printf("1: mixCallback(%i, %i, %f): %x\n", panel, index, value, synth); */
 
 	if (mixApp.resources[panel].devlocn[index].to == 1)
 		sendvalue = value * C_RANGE_MIN_1;
 	else
 		sendvalue = value;
 
-	switch (panel) {
+	switch (panel)
+	{
 		case FUNCTION_PANEL:
 			functionOp(synth, panel, index, index - 1, value);
 
 			break;
 		case BUS_PANEL:
-			if (index < 240) {
+			if (index < 240)
+			{
 				int chan, op;
 
 				chan = index / 30;
@@ -1199,16 +1155,16 @@ mixCallback(brightonWindow * win, int panel, int index, float value)
 				busOp(synth, panel, chan, index, value);
 				mixerMemory(synth, MM_GET, BUS_PANEL, index, &value);
 
-				mixSendMsg(synth, global.controlfd, synth->sid,
-					64 + chan, op, sendvalue);
-			} else {
+				mixSendMsg(synth, global.controlfd, synth->sid, 64 + chan, op, sendvalue);
+			}
+			else
+			{
 				/* WTF is VBUS_PANEL?  not an op... */
 				mixerMemory(synth, MM_GET, VBUS_PANEL, index - 240, &value);
 
-				mixSendMsg(synth, global.controlfd, synth->sid,
-					80, index - 240, sendvalue);
+				mixSendMsg(synth, global.controlfd, synth->sid, 80, index - 240, sendvalue);
 			}
-/*			index += panel * PARAM_COUNT; */
+			/*			index += panel * PARAM_COUNT; */
 			/*
 			 * Corrected to:
 			 */
@@ -1225,16 +1181,15 @@ mixCallback(brightonWindow * win, int panel, int index, float value)
 			trackOp(synth, panel, panel - 4, index, value);
 			setMixerMemory((mixerMem *) synth->mem.param, panel, index, &value, NULL);
 
-			mixSendMsg(synth,
-				global.controlfd, synth->sid, panel - 4, index, sendvalue);
+			mixSendMsg(synth, global.controlfd, synth->sid, panel - 4, index, sendvalue);
 
 			break;
 	}
 
 	if ((synth->flags & OPERATIONAL) == 0)
-		return(0);
+		return (0);
 
-/* printf("2: mixCallback(%i, %f): %x\n", index, value, synth); */
+	/* printf("2: mixCallback(%i, %f): %x\n", index, value, synth); */
 
 	/*
 	 * Parameters are now handled through brightonMixerMemory.c
@@ -1258,16 +1213,16 @@ mixCallback(brightonWindow * win, int panel, int index, float value)
 #endif
 	 */
 
-	return(0);
+	return (0);
 }
 
 static void
 mixSendMsg(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
-/*printf("mixSendMsg(%i, %i, %i, %i, %f\n", fd, chan, c, o, v); */
-/*	int value; */
-/*	 */
-/*	value = v < 1.0? v * 16383: v; */
+	/*printf("mixSendMsg(%i, %i, %i, %i, %f\n", fd, chan, c, o, v); */
+	/*	int value; */
+	/*	 */
+	/*	value = v < 1.0? v * 16383: v; */
 	bristolMidiSendMsg(fd, chan, c, o, v);
 }
 
@@ -1285,8 +1240,8 @@ static int
 mixInit(brightonWindow *win)
 {
 	guiSynth *synth = findSynth(global.synths, win);
-/*	dispatcher *dispatch; */
-/*
+	/*	dispatcher *dispatch; */
+	/*
 	brightonEvent event;
 	char bitmap[128];
 
@@ -1302,7 +1257,7 @@ mixInit(brightonWindow *win)
 		if (synth == 0)
 		{
 			printf("cannot init\n");
-			return(0);
+			return (0);
 		}
 	}
 
@@ -1310,13 +1265,13 @@ mixInit(brightonWindow *win)
 
 	printf("Initialise the mix link to bristol: %p\n", synth->win);
 
-/* Alloc device_count. This is wrong, should be 'abs max'. */
+	/* Alloc device_count. This is wrong, should be 'abs max'. */
 	synth->mem.param = (float *) initMixerMemory(16);
 	synth->mem.count = DEVICE_COUNT;
 	synth->mem.active = ACTIVE_DEVS;
-/*	synth->dispatch = (dispatcher *) */
-/*		brightonmalloc(DEVICE_COUNT * sizeof(dispatcher)); */
-/*	dispatch = synth->dispatch; */
+	/*	synth->dispatch = (dispatcher *) */
+	/*		brightonmalloc(DEVICE_COUNT * sizeof(dispatcher)); */
+	/*	dispatch = synth->dispatch; */
 
 	/*
 	 * We really want to have three connection mechanisms. These should be
@@ -1326,12 +1281,12 @@ mixInit(brightonWindow *win)
 	 */
 	if (!global.libtest)
 		if ((synth->sid = initConnection(&global, synth)) < 0)
-			return(-1);
+			return (-1);
 
-/*	for (i = 0; i < DEVICE_COUNT; i++) */
-/*		synth->dispatch[i].routine = (synthRoutine) mixSendMsg; */
+	/*	for (i = 0; i < DEVICE_COUNT; i++) */
+	/*		synth->dispatch[i].routine = (synthRoutine) mixSendMsg; */
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -1346,11 +1301,11 @@ mixConfigure(brightonWindow *win)
 	if (synth == 0)
 	{
 		printf("problems going operational\n");
-		return(-1);
+		return (-1);
 	}
 
 	if (synth->flags & OPERATIONAL)
-		return(0);
+		return (0);
 
 	printf("going operational %p %p\n", synth, synth->win);
 
@@ -1387,6 +1342,6 @@ mixConfigure(brightonWindow *win)
 	event.value = 0.5;
 	brightonParamChange(synth->win, 2, 0, &event);
 
-	return(0);
+	return (0);
 }
 

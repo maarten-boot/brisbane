@@ -47,8 +47,8 @@
 #include "brightonMini.h"
 #include "brightoninternals.h"
 
-static int BME700Init (brightonWindow *win);
-static int BME700Configure (brightonWindow *win);
+static int BME700Init(brightonWindow *win);
+static int BME700Configure(brightonWindow *win);
 static int BME700Callback(brightonWindow *, int, int, float);
 static int BME700ModCallback(brightonWindow *, int, int, float);
 static int midiCallback(brightonWindow *, int, int, float);
@@ -60,18 +60,18 @@ extern guimain global;
 
 #define SYNTH_NAME synth->resources->name
 
-#define OPTS_START 43
-#define OPTS_COUNT 32
+#define OPTS_START  43
+#define OPTS_COUNT  32
 #define ACTIVE_DEVS (OPTS_START + OPTS_COUNT)
-#define MEM_MGT ACTIVE_DEVS
-#define MIDI_MGT (MEM_MGT + 12)
+#define MEM_MGT     ACTIVE_DEVS
+#define MIDI_MGT    (MEM_MGT + 12)
 
 #define MODS_COUNT 12
 
 #define DEVICE_COUNT (ACTIVE_DEVS + 2)
 
-#define KEY_PANEL 1
-#define MODS_PANEL 2
+#define KEY_PANEL   1
+#define MODS_PANEL  2
 #define DISPLAY_DEV (OPTS_COUNT - 6)
 
 static int dc;
@@ -99,373 +99,247 @@ static int shade_id;
 #define SPW 50
 #define SPH 110
 
-#define R1 110
+#define R1  110
 #define R1b (R1 + SPH / 4)
-#define R2 330
+#define R2  330
 #define R2b (R2 + SPH / 4)
-#define R3 575
+#define R3  575
 #define R3b (R3 + SPH / 4)
-#define R4 795
+#define R4  795
 #define R4b (R4 + SPH / 4)
 
 #define D1 65
 
-#define C1 36
-#define C1b (C1 + SPW/3)
-#define C2 (C1 + D1)
+#define C1  36
+#define C1b (C1 + SPW / 3)
+#define C2  (C1 + D1)
 #define C2b (C2 + D1 / 2)
-#define C3 (C2 + D1)
-#define C3b (C3 + SPW/3)
-#define C4 (C3 + D1)
-#define C4b (C4 + SPW/3)
+#define C3  (C2 + D1)
+#define C3b (C3 + SPW / 3)
+#define C4  (C3 + D1)
+#define C4b (C4 + SPW / 3)
 
-#define C10 401
-#define C10b (C10 + SPW/3)
+#define C10  401
+#define C10b (C10 + SPW / 3)
 
-#define C20 570
-#define C20b (C20 + SPW/3)
-#define C21 (C20 + D1)
-#define C21b (C21 + SPW/3)
-#define C22 (C21 + D1)
+#define C20  570
+#define C20b (C20 + SPW / 3)
+#define C21  (C20 + D1)
+#define C21b (C21 + SPW / 3)
+#define C22  (C21 + D1)
 
-#define C30 810
-#define C30b (C30 + SPW/3)
-#define C31 (C30 + D1)
-#define C32 (C31 + D1)
+#define C30  810
+#define C30b (C30 + SPW / 3)
+#define C31  (C30 + D1)
+#define C32  (C31 + D1)
 
-static
-brightonLocations locations[DEVICE_COUNT] = {
+static brightonLocations locations[DEVICE_COUNT] = {
 	/* 0 */
-	{"Mod1 Tri/Square", 2, C1b, R1b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"Mod1 Tri/Square", 2, C1b, R1b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
 	{"Mod1 Rate", 0, C2, R1, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
 	{"Mod2 Rate", 0, C3, R1, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"Mod2 Tri/Square", 2, C4b, R1b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"Mod2 Tri/Square", 2, C4b, R1b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
 
 	/* 4 */
-	{"Mod1/Env", 2, C1b + 35, R2b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"ModMix", 0, C2b, R2, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"Single/Double", 2, C4, R2b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"Tri/Square", 2, C4b + 12, R2b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"Mod1/Env", 2, C1b + 35, R2b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"ModMix", 0, C2b, R2, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"Single/Double", 2, C4, R2b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"Tri/Square", 2, C4b + 12, R2b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
 
 	/* 8 */
 	{"VCO Glide", 0, C1, R3, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
 	{"VCO PW", 0, C2, R3, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
 	{"VCO Vibrato", 0, C3, R3, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
 	{"VCO Shape", 0, C3, R4, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"Glide On/Off", 2, C1b, R4b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"PW Man/Auto", 2, C2 - 1, R4b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"PW Env/Mod", 2, C2b, R4b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"VCO 8'", 2, C4, R4b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"VCO 16'/4'", 2, C4b + 12, R4b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"Glide On/Off", 2, C1b, R4b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"PW Man/Auto", 2, C2 - 1, R4b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"PW Env/Mod", 2, C2b, R4b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"VCO 8'", 2, C4, R4b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"VCO 16'/4'", 2, C4b + 12, R4b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
 
 	/* 17 */
-	{"Mix Noise/VCO", 0, C10, R1, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"Mix Noise/VCO", 0, C10, R1, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
 
-	{"Res #/b", 2, C10b, R3b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"Res #/b", 2, C10b, R3b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
 
 	/* 19 */
-	{"Res 1", 2, C10b - 60, R4b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"Res 2", 2, C10b - 30, R4b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"Res 4", 2, C10b, R4b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"Res 8", 2, C10b + 30, R4b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"Res 16", 2, C10b + 60, R4b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"Res 1", 2, C10b - 60, R4b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"Res 2", 2, C10b - 30, R4b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"Res 4", 2, C10b, R4b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"Res 8", 2, C10b + 30, R4b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"Res 16", 2, C10b + 60, R4b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
 
 	/* 24 */
-	{"Env1 ASR/AR", 2, C20b, R1b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"Attack", 0, C21, R1, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"Decay", 0, C22, R1, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"Env2 ASR/AR", 2, C30b, R1b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"Attack", 0, C31, R1, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"Decay", 0, C32, R1, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"Env1 ASR/AR", 2, C20b, R1b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"Attack", 0, C21, R1, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"Decay", 0, C22, R1, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"Env2 ASR/AR", 2, C30b, R1b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"Attack", 0, C31, R1, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"Decay", 0, C32, R1, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
 
 	/* 30 */
-	{"VCF Env Mix", 0, C21, R2, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"VCA Env Mix", 0, C31, R2, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"VCF Env Mix", 0, C21, R2, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"VCA Env Mix", 0, C31, R2, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
 
 	/* 32 */
-	{"Filt Resonace", 0, C20, R3, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"Filt Cutoff", 0, C21, R3, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"Filt Env", 0, C22, R3, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"Filt ModMix", 0, C22, R4, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"F-Mod Tri/Sqr", 2, C20b, R4b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"F-Mod1/Mod2", 2, C21 - 7, R4b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"F-KBD/Mod", 2, C21b + 12, R4b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"Filt Resonace", 0, C20, R3, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"Filt Cutoff", 0, C21, R3, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"Filt Env", 0, C22, R3, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"Filt ModMix", 0, C22, R4, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"F-Mod Tri/Sqr", 2, C20b, R4b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"F-Mod1/Mod2", 2, C21 - 7, R4b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"F-KBD/Mod", 2, C21b + 12, R4b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
 
 	/* 39 */
-	{"Mix VCF/Res", 0, C30, R3, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"VCA ModMix", 0, C32, R3, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"VCA Mod Mod1/Mod2", 2, C30b + 36, R4b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"VCA Mod Tri/Sqr", 2, C30b + 101, R4b, 10, 60, 0, 1.01, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"Mix VCF/Res", 0, C30, R3, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"VCA ModMix", 0, C32, R3, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"VCA Mod Mod1/Mod2", 2, C30b + 36, R4b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"VCA Mod Tri/Sqr", 2, C30b + 101, R4b, 10, 60, 0, 1.01, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
 
 	/* 43 - 32 dummies masking opts */
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
 
 	/* 59 Tuning, moved out of active devs */
-	{"Tuning", 0, C4, R3, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 
-		BRIGHTON_NOTCH},
+	{"Tuning", 0, C4, R3, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, BRIGHTON_NOTCH},
 	/* 60 Global volume, moved out of active devs */
-	{"Volume", 0, C31, R3, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"Volume", 0, C31, R3, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
 	/* Done */
 };
 
 /*
  * Memory panel, keep it simple - 8 memories, load save, up, down. Uses cs80 backlit buttons
  */
-static
-brightonLocations bme700mods[MODS_COUNT] = {
+static brightonLocations bme700mods[MODS_COUNT] = {
 	/* LOAD */
-	{"", 2, 190, 700, 100, 100, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm",
-		"bitmaps/buttons/touchnlO.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, 190, 700, 100, 100, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm",
+		BRIGHTON_CHECKBUTTON},
 
 	/* MEMORY SELECT */
-	{"", 2, 190, 200, 100, 100, 0, 1, 0,
-		"bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
-	{"", 2, 390, 200, 100, 100, 0, 1, 0,
-		"bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
-	{"", 2, 590, 200, 100, 100, 0, 1, 0,
-		"bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
-	{"", 2, 790, 200, 100, 100, 0, 1, 0,
-		"bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
+	{"", 2, 190, 200, 100, 100, 0, 1, 0, "bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
+	{"", 2, 390, 200, 100, 100, 0, 1, 0, "bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
+	{"", 2, 590, 200, 100, 100, 0, 1, 0, "bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
+	{"", 2, 790, 200, 100, 100, 0, 1, 0, "bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
 
-	{"", 2, 190, 450, 100, 100, 0, 1, 0,
-		"bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
-	{"", 2, 390, 450, 100, 100, 0, 1, 0,
-		"bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
-	{"", 2, 590, 450, 100, 100, 0, 1, 0,
-		"bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
-	{"", 2, 790, 450, 100, 100, 0, 1, 0,
-		"bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
+	{"", 2, 190, 450, 100, 100, 0, 1, 0, "bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
+	{"", 2, 390, 450, 100, 100, 0, 1, 0, "bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
+	{"", 2, 590, 450, 100, 100, 0, 1, 0, "bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
+	{"", 2, 790, 450, 100, 100, 0, 1, 0, "bitmaps/buttons/touchnlw.xpm", "bitmaps/buttons/touchnlW.xpm", 0},
 
 	/* SAVE */
-	{"", 2, 390, 700, 100, 100, 0, 1, 0, "bitmaps/buttons/touchnlr.xpm",
-		"bitmaps/buttons/touchnlR.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, 390, 700, 100, 100, 0, 1, 0, "bitmaps/buttons/touchnlr.xpm", "bitmaps/buttons/touchnlR.xpm",
+		BRIGHTON_CHECKBUTTON},
 
 	/*
 	 * UP/DOWN was memory but could be midi channel. Withdrawn for now since I want to keep
 	 * this panel uncluttered
 	 */
-	{"", 2, 590, 700, 100, 100, 0, 1, 0, "bitmaps/buttons/touchnlg.xpm",
-		"bitmaps/buttons/touchnlG.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 790, 700, 100, 100, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm",
-		"bitmaps/buttons/touchnlO.xpm", 0},
+	{"", 2, 590, 700, 100, 100, 0, 1, 0, "bitmaps/buttons/touchnlg.xpm", "bitmaps/buttons/touchnlG.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 790, 700, 100, 100, 0, 1, 0, "bitmaps/buttons/touchnlo.xpm", "bitmaps/buttons/touchnlO.xpm", 0},
 };
 
-static
-brightonLocations bme700opts[OPTS_COUNT] = {
-	{"", 2, C1b, R1b, 10, 60, 0, 1.00, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"", 2, C1b + 50, R1b, 10, 60, 0, 1.0, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+static brightonLocations bme700opts[OPTS_COUNT] = {
+	{"", 2, C1b, R1b, 10, 60, 0, 1.00, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"", 2, C1b + 50, R1b, 10, 60, 0, 1.0, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
 
-	{"", 2, C4b - 50, R1b, 10, 60, 0, 1.0, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"", 2, C4b, R1b, 10, 60, 0, 1.00, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"", 2, C4b - 50, R1b, 10, 60, 0, 1.0, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"", 2, C4b, R1b, 10, 60, 0, 1.00, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
 
-	{"", 0, 0, 0, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 
-		BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
 	{"", 0, C2, R3, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"", 2, C1b, R3b, 10, 60, 0, 1.00, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"", 2, C1b, R3b, 10, 60, 0, 1.00, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
 
 	/* Noise Pink + filter */
-	{"", 2, C10-5, R1b, 10, 60, 0, 1.00, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"", 0, C10+40, R1, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"", 2, C10 - 5, R1b, 10, 60, 0, 1.00, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"", 0, C10 + 40, R1, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
 
-	{"", 0, C10-40, R3, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"", 0, C10+40, R3, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"", 0, C10-40, R4, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"", 0, C10+40, R4, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"", 0, C10 - 40, R3, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"", 0, C10 + 40, R3, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"", 0, C10 - 40, R4, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"", 0, C10 + 40, R4, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
 
-	{"", 2, C20b, R1b, 10, 60, 0, 1.00, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"", 2, C21+12, R1b, 10, 60, 0, 1.00, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"", 0, C22, R1, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"", 2, C20b, R1b, 10, 60, 0, 1.00, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"", 2, C21 + 12, R1b, 10, 60, 0, 1.00, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"", 0, C22, R1, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
 
-	{"", 2, C30b, R1b, 10, 60, 0, 1.00, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"", 2, C31+12, R1b, 10, 60, 0, 1.00, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
-	{"", 0, C32, R1, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"", 2, C30b, R1b, 10, 60, 0, 1.00, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"", 2, C31 + 12, R1b, 10, 60, 0, 1.00, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"", 0, C32, R1, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
 
-	{"", 0, C20, R3, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
-	{"", 0, C21, R3, SPW, SPH, 0, 1, 0,"bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"", 0, C20, R3, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
+	{"", 0, C21, R3, SPW, SPH, 0, 1, 0, "bitmaps/knobs/yellowknob.xpm", 0, 0},
 
 	/* Noise Multi */
-	{"", 2, C10-45, R1b, 10, 60, 0, 1.00, 0,
-		"bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
+	{"", 2, C10 - 45, R1b, 10, 60, 0, 1.00, 0, "bitmaps/buttons/klunk4.xpm", 0, BRIGHTON_VERTICAL},
 
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW},
 };
 
 /*
  * This is a set of globals for the main window rendering. Again taken from
  * include/brighton.h
  */
-brightonApp bme700App = {
-	"BME700",
-	0, /* no blueprint on wood background. */
-	"bitmaps/textures/metal6.xpm",
-	BRIGHTON_STRETCH,
-	BME700Init,
-	BME700Configure, /* 3 callbacks, unused? */
-	midiCallback,
-	destroySynth,
-	{1, 100, 2, 2, 5, 520, 0, 0},
-	800, 417, 0, 0,
-	7,
+brightonApp bme700App = {"BME700", 0, /* no blueprint on wood background. */
+	"bitmaps/textures/metal6.xpm", BRIGHTON_STRETCH, BME700Init, BME700Configure, /* 3 callbacks, unused? */
+	midiCallback, destroySynth, {1, 100, 2, 2, 5, 520, 0, 0}, 800, 417, 0, 0, 7,
 	{
-		{
-			"Bme700",
-			"bitmaps/blueprints/BME700.xpm",
-			"bitmaps/textures/metal5.xpm",
-			0, /* flags */
-			0,
-			0,
-			BME700Callback,
-			22, 0, 956, 600,
-			DEVICE_COUNT,
-			locations
-		},
-		{
-			"Keyboard",
-			0,
-			"bitmaps/newkeys/tkbg.xpm",
-			0x020|BRIGHTON_STRETCH,
-			0,
-			0,
-			BME700KeyCallback,
-			172, 600, 800, 350,
-			KEY_COUNT_3_OCTAVE,
-			keys3_octave
-		},
-		{
-			"Bme700Mods",
-			"bitmaps/blueprints/BME700mods.xpm",
-			"bitmaps/textures/bme700bg.xpm",
+		{"Bme700", "bitmaps/blueprints/BME700.xpm", "bitmaps/textures/metal5.xpm", 0, /* flags */
+			0, 0, BME700Callback, 22, 0, 956, 600, DEVICE_COUNT, locations},
+		{"Keyboard", 0, "bitmaps/newkeys/tkbg.xpm", 0x020 | BRIGHTON_STRETCH, 0, 0, BME700KeyCallback, 172, 600, 800,
+			350, KEY_COUNT_3_OCTAVE, keys3_octave},
+		{"Bme700Mods", "bitmaps/blueprints/BME700mods.xpm", "bitmaps/textures/bme700bg.xpm",
 			BRIGHTON_STRETCH, /* flags */
-			0,
-			0,
-			BME700ModCallback,
-			22, 600, 150, 350,
-			MODS_COUNT,
-			bme700mods
-		},
-		{
-			"Bme700Opts",
-			"bitmaps/blueprints/BME700opts.xpm",
-			"bitmaps/textures/metal5.xpm",
+			0, 0, BME700ModCallback, 22, 600, 150, 350, MODS_COUNT, bme700mods},
+		{"Bme700Opts", "bitmaps/blueprints/BME700opts.xpm", "bitmaps/textures/metal5.xpm",
 			BRIGHTON_WITHDRAWN, /* flags */
-			0,
-			0,
-			BME700Callback,
-			22, 0, 956, 600,
-			OPTS_COUNT,
-			bme700opts
-		},
-		{
-			"SP2",
-			0,
-			"bitmaps/textures/wood.xpm",
-			BRIGHTON_STRETCH, /* flags */
-			0,
-			0,
-			0,
-			23, 955, 954, 44,
-			0,
-			0
-		},
-		{
-			"SP2",
-			0,
-			"bitmaps/textures/wood.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			0, 0, 22, 1000,
-			0,
-			0
-		},
-		{
-			"SP2",
-			0,
-			"bitmaps/textures/wood.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			978, 0, 22, 1000,
-			0,
-			0
-		},
-	}
-};
+			0, 0, BME700Callback, 22, 0, 956, 600, OPTS_COUNT, bme700opts},
+		{"SP2", 0, "bitmaps/textures/wood.xpm", BRIGHTON_STRETCH, /* flags */
+			0, 0, 0, 23, 955, 954, 44, 0, 0},
+		{"SP2", 0, "bitmaps/textures/wood.xpm", BRIGHTON_STRETCH | BRIGHTON_VERTICAL, /* flags */
+			0, 0, 0, 0, 0, 22, 1000, 0, 0},
+		{"SP2", 0, "bitmaps/textures/wood.xpm", BRIGHTON_STRETCH | BRIGHTON_VERTICAL, /* flags */
+			0, 0, 0, 978, 0, 22, 1000, 0, 0},
+	}};
 
 /*
  * We really want to just use one midi channel and let the midi library decide
@@ -479,22 +353,23 @@ BME700KeyCallback(brightonWindow *win, int panel, int index, float value)
 	guiSynth *synth = findSynth(global.synths, win);
 
 	if (global.libtest)
-		return(0);
+		return (0);
 
 	/*
 	 * So we have a single key event and two MIDI channels. Just send the
 	 * event on both channels, no need to be difficult about it since if this
 	 * was a split configuration the library filters out the events.
 	 */
-	if (value) {
-		bristolMidiSendMsg(global.controlfd, synth->midichannel,
-			BRISTOL_EVENT_KEYON, 0, index + synth->transpose);
-	} else {
-		bristolMidiSendMsg(global.controlfd, synth->midichannel,
-			BRISTOL_EVENT_KEYOFF, 0, index + synth->transpose);
+	if (value)
+	{
+		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYON, 0, index + synth->transpose);
+	}
+	else
+	{
+		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYOFF, 0, index + synth->transpose);
 	}
 
-	return(0);
+	return (0);
 }
 
 static void
@@ -529,9 +404,11 @@ panelSwitch(brightonWindow *win, guiSynth *synth, float value)
 		event.intvalue = 1;
 		brightonParamChange(synth->win, 0, -1, &event);
 
-		shade_id = brightonPut(synth->win, "bitmaps/blueprints/BME700shade.xpm",
-			0, 0, synth->win->width, synth->win->height);
-	} else {
+		shade_id = brightonPut(
+			synth->win, "bitmaps/blueprints/BME700shade.xpm", 0, 0, synth->win->width, synth->win->height);
+	}
+	else
+	{
 		event.type = BRIGHTON_EXPOSE;
 		event.intvalue = 0;
 		brightonParamChange(synth->win, 0, -1, &event);
@@ -547,30 +424,28 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 
-	switch(controller)
+	switch (controller)
 	{
 		case MIDI_PROGRAM:
 			if (synth->mem.param[87] == 0)
-				return(0);
+				return (0);
 			/*
 			 * We should accept 0..74 as lower layer and above that as dual
 			 * loading requests.
 			 */
 			printf("midi program: %x, %i\n", controller, value);
 			synth->location = value;
-			loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location,
-				OPTS_START, 0, BRISTOL_FORCE);
+			loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location, OPTS_START, 0, BRISTOL_FORCE);
 			optsShim(synth);
 			break;
 		case MIDI_BANK_SELECT:
 			printf("midi banksel: %x, %i\n", controller, value);
 			synth->bank = value;
 			synth->location = value;
-			loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location,
-				OPTS_START, 0, BRISTOL_FORCE);
+			loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location, OPTS_START, 0, BRISTOL_FORCE);
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 static void
@@ -592,20 +467,21 @@ BME700ModCallback(brightonWindow *win, int panel, int index, float value)
 	if (synth->dispatch[ACTIVE_DEVS].other2)
 	{
 		synth->dispatch[ACTIVE_DEVS].other2 = 0;
-		return(0);
+		return (0);
 	}
 
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 			/* Load */
-			if (brightonDoubleClick(dc) != 0) {
-				loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location,
-					synth->mem.active, 0, BRISTOL_FORCE);
+			if (brightonDoubleClick(dc) != 0)
+			{
+				loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location, synth->mem.active, 0, BRISTOL_FORCE);
 				optsShim(synth);
-			} else
-printf("%i %i\n", synth->bank, synth->location);
-				loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location,
-					OPTS_START, 0, BRISTOL_FORCE);
+			}
+			else
+				printf("%i %i\n", synth->bank, synth->location);
+			loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location, OPTS_START, 0, BRISTOL_FORCE);
 			break;
 		case 1:
 		case 2:
@@ -627,16 +503,15 @@ printf("%i %i\n", synth->bank, synth->location);
 				else
 					event.value = 1;
 
-				brightonParamChange(synth->win, panel,
-					synth->dispatch[ACTIVE_DEVS].other1, &event);
+				brightonParamChange(synth->win, panel, synth->dispatch[ACTIVE_DEVS].other1, &event);
 			}
 			synth->dispatch[ACTIVE_DEVS].other1 = index;
 
 			synth->location = index;
 
-			if (brightonDoubleClick(dc) != 0) {
-				loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location,
-					OPTS_START, 0, BRISTOL_FORCE);
+			if (brightonDoubleClick(dc) != 0)
+			{
+				loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location, OPTS_START, 0, BRISTOL_FORCE);
 				/* optsShim(synth); */
 			}
 			break;
@@ -656,19 +531,17 @@ printf("%i %i\n", synth->bank, synth->location);
 				if (synth->location > 8)
 					synth->location = 1;
 
-				if (loadMemory(synth, synth->resources->name, 0,
-					synth->bank + synth->location, synth->mem.active,
-						0, BRISTOL_STAT) >= 0)
+				if (loadMemory(synth, synth->resources->name, 0, synth->bank + synth->location, synth->mem.active, 0,
+						BRISTOL_STAT)
+					>= 0)
 					break;
 			}
 
-			loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location,
-				synth->mem.active, 0, BRISTOL_FORCE);
+			loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location, synth->mem.active, 0, BRISTOL_FORCE);
 			/* optsShim(synth); */
 			event.type = BRISTOL_FLOAT;
 			event.value = 1;
-			brightonParamChange(synth->win, MODS_PANEL, synth->location,
-				&event);
+			brightonParamChange(synth->win, MODS_PANEL, synth->location, &event);
 			break;
 		case 12:
 			/*
@@ -679,19 +552,17 @@ printf("%i %i\n", synth->bank, synth->location);
 				if (synth->location < 1)
 					synth->location = 8;
 
-				if (loadMemory(synth, synth->resources->name, 0,
-					synth->bank + synth->location, synth->mem.active,
-						0, BRISTOL_STAT) >= 0)
+				if (loadMemory(synth, synth->resources->name, 0, synth->bank + synth->location, synth->mem.active, 0,
+						BRISTOL_STAT)
+					>= 0)
 					break;
 			}
 
-			loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location,
-				OPTS_START, 0, BRISTOL_FORCE);
+			loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location, OPTS_START, 0, BRISTOL_FORCE);
 			/* optsShim(synth); */
 			event.type = BRISTOL_FLOAT;
 			event.value = 1;
-			brightonParamChange(synth->win, MODS_PANEL, synth->location,
-				&event);
+			brightonParamChange(synth->win, MODS_PANEL, synth->location, &event);
 			break;
 		case 11:
 			/*
@@ -701,7 +572,7 @@ printf("%i %i\n", synth->bank, synth->location);
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -721,17 +592,17 @@ BME700Callback(brightonWindow *win, int panel, int index, float value)
 		printf("BME700Callback(%i, %f)\n", index, value);
 
 	if (synth == 0)
-		return(0);
+		return (0);
 
 	if ((index >= OPTS_START) && (index < ACTIVE_DEVS))
-		return(0);
+		return (0);
 
 	if (panel == 3)
 		index += OPTS_START;
 
-//	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	//	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
 	if (index >= DEVICE_COUNT)
-		return(0);
+		return (0);
 
 	if (bme700App.resources[0].devlocn[index].to == 1)
 		sendvalue = value * C_RANGE_MIN_1;
@@ -740,23 +611,21 @@ BME700Callback(brightonWindow *win, int panel, int index, float value)
 
 	synth->mem.param[index] = value;
 
-//	if ((!global.libtest) || (index >= ACTIVE_DEVS))
-		synth->dispatch[index].routine(synth,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].operator,
-			synth->dispatch[index].controller,
-			sendvalue);
+	//	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].operator,
+		synth->dispatch[index].controller, sendvalue);
 
-	return(0);
+	return (0);
 }
 
 static void
 envelope(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
-	switch (o) {
+	switch (o)
+	{
 		case 0:
 			/* Mode selector - sustain level */
-			bristolMidiSendMsg(fd, synth->sid, c, 2, v == 0? 0:C_RANGE_MIN_1);
+			bristolMidiSendMsg(fd, synth->sid, c, 2, v == 0 ? 0 : C_RANGE_MIN_1);
 			break;
 		case 1:
 			/* Attack */
@@ -793,8 +662,7 @@ pwm(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		source = 1;
 
 	bristolMidiSendMsg(fd, synth->sid, 2, 13, (int) (pw * C_RANGE_MIN_1));
-	bristolMidiSendMsg(fd, synth->sid, 126, 29,
-		(int) (synth->mem.param[9] * 0.9 * C_RANGE_MIN_1));
+	bristolMidiSendMsg(fd, synth->sid, 126, 29, (int) (synth->mem.param[9] * 0.9 * C_RANGE_MIN_1));
 	bristolMidiSendMsg(fd, synth->sid, 126, 16, man);
 	bristolMidiSendMsg(fd, synth->sid, 126, 17, source);
 }
@@ -808,8 +676,7 @@ lfofreq(guiSynth *synth, int fd, int chan, int c, int o, int v)
 static void
 filterTracking(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
-	bristolMidiSendMsg(fd, synth->sid, 4, 3,
-		v == 0? 0: (int) (synth->mem.param[62] * C_RANGE_MIN_1));
+	bristolMidiSendMsg(fd, synth->sid, 4, 3, v == 0 ? 0 : (int) (synth->mem.param[62] * C_RANGE_MIN_1));
 	bristolMidiSendMsg(fd, synth->sid, 126, 22, v);
 }
 
@@ -820,9 +687,9 @@ footage(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	{
 		int f16 = 0, f8 = C_RANGE_MIN_1, f4 = 0, detune = 0;
 
-		if (synth->mem.param[15] == 0) {
-			detune =
-				(synth->mem.param[48] * synth->mem.param[48] * C_RANGE_MIN_1);
+		if (synth->mem.param[15] == 0)
+		{
+			detune = (synth->mem.param[48] * synth->mem.param[48] * C_RANGE_MIN_1);
 			if (synth->mem.param[16] == 0)
 				/* 4' */
 				f4 = f8;
@@ -837,11 +704,14 @@ footage(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		bristolMidiSendMsg(fd, synth->sid, 2, 4, f16);
 		bristolMidiSendMsg(fd, synth->sid, 2, 5, f8);
 		bristolMidiSendMsg(fd, synth->sid, 2, 6, f4);
-	} else {
+	}
+	else
+	{
 		/* Transpose the oscillator */
 		int transp = 12;
 
-		if (synth->mem.param[15] == 0) {
+		if (synth->mem.param[15] == 0)
+		{
 			if (synth->mem.param[16] == 0)
 				/* 4' */
 				transp = 24;
@@ -871,7 +741,9 @@ resFilter(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		algorithm = 4;
 		res = synth->mem.param[52];
 		mix = synth->mem.param[53];
-	} else {
+	}
+	else
+	{
 		res = synth->mem.param[54];
 		mix = synth->mem.param[55];
 	}
@@ -891,11 +763,9 @@ resFilter(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		+ (synth->mem.param[23] == 0? 0: 0.500)) > 1.0)
 		cutoff = 1.0;
 	 */
-	cutoff = (synth->mem.param[19] == 0? 0: 0.0312500)
-		+ (synth->mem.param[20] == 0? 0: 0.062500)
-		+ (synth->mem.param[21] == 0? 0: 0.12500)
-		+ (synth->mem.param[22] == 0? 0: 0.2500)
-		+ (synth->mem.param[23] == 0? 0: 0.500);
+	cutoff = (synth->mem.param[19] == 0 ? 0 : 0.0312500) + (synth->mem.param[20] == 0 ? 0 : 0.062500)
+		+ (synth->mem.param[21] == 0 ? 0 : 0.12500) + (synth->mem.param[22] == 0 ? 0 : 0.2500)
+		+ (synth->mem.param[23] == 0 ? 0 : 0.500);
 
 	cutoff = lower + (upper - lower) * cutoff;
 
@@ -924,7 +794,7 @@ BME700Init(brightonWindow *win)
 		if (synth == 0)
 		{
 			printf("cannot init\n");
-			return(0);
+			return (0);
 		}
 	}
 
@@ -935,8 +805,7 @@ BME700Init(brightonWindow *win)
 	synth->mem.param = (float *) brightonmalloc(DEVICE_COUNT * sizeof(float));
 	synth->mem.count = DEVICE_COUNT;
 	synth->mem.active = ACTIVE_DEVS;
-	synth->dispatch = (dispatcher *)
-		brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
+	synth->dispatch = (dispatcher *) brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
 	dispatch = synth->dispatch;
 
 	/*
@@ -948,7 +817,7 @@ BME700Init(brightonWindow *win)
 	if (!global.libtest)
 	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
-			return(-1);
+			return (-1);
 	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
@@ -965,8 +834,7 @@ BME700Init(brightonWindow *win)
 	synth->dispatch[1].controller = 0;
 	synth->dispatch[2].operator = 1;
 	synth->dispatch[2].controller = 0;
-	synth->dispatch[1].routine = synth->dispatch[2].routine
-		= (synthRoutine) lfofreq;
+	synth->dispatch[1].routine = synth->dispatch[2].routine = (synthRoutine) lfofreq;
 	synth->dispatch[3].operator = 126;
 	synth->dispatch[3].controller = 12;
 
@@ -1003,16 +871,14 @@ BME700Init(brightonWindow *win)
 	synth->dispatch[13].controller = 102;
 	synth->dispatch[14].operator = 126;
 	synth->dispatch[14].controller = 103;
-	synth->dispatch[9].routine = synth->dispatch[13].routine
-		= synth->dispatch[14].routine = (synthRoutine) pwm;
+	synth->dispatch[9].routine = synth->dispatch[13].routine = synth->dispatch[14].routine = (synthRoutine) pwm;
 
 	/* Footage */
 	synth->dispatch[15].operator = 126;
 	synth->dispatch[15].controller = 18;
 	synth->dispatch[16].operator = 126;
 	synth->dispatch[16].controller = 19;
-	synth->dispatch[15].routine = synth->dispatch[16].routine
-		= (synthRoutine) footage;
+	synth->dispatch[15].routine = synth->dispatch[16].routine = (synthRoutine) footage;
 
 	/* Noise/VCO mix */
 	synth->dispatch[17].operator = 126;
@@ -1031,10 +897,9 @@ BME700Init(brightonWindow *win)
 	synth->dispatch[22].controller = 4;
 	synth->dispatch[23].operator = 3;
 	synth->dispatch[23].controller = 5;
-	synth->dispatch[18].routine = synth->dispatch[19].routine
-		= synth->dispatch[20].routine = synth->dispatch[21].routine
-		= synth->dispatch[22].routine = synth->dispatch[23].routine
-			= (synthRoutine) resFilter;
+	synth->dispatch[18].routine = synth->dispatch[19].routine = synth->dispatch[20].routine
+		= synth->dispatch[21].routine = synth->dispatch[22].routine = synth->dispatch[23].routine
+		= (synthRoutine) resFilter;
 
 	/* Env-1 */
 	synth->dispatch[24].operator = 6;
@@ -1050,10 +915,9 @@ BME700Init(brightonWindow *win)
 	synth->dispatch[28].controller = 1;
 	synth->dispatch[29].operator = 7;
 	synth->dispatch[29].controller = 2;
-	synth->dispatch[24].routine = synth->dispatch[25].routine
-		= synth->dispatch[26].routine = synth->dispatch[27].routine
-		= synth->dispatch[28].routine = synth->dispatch[29].routine
-			= (synthRoutine) envelope;
+	synth->dispatch[24].routine = synth->dispatch[25].routine = synth->dispatch[26].routine
+		= synth->dispatch[27].routine = synth->dispatch[28].routine = synth->dispatch[29].routine
+		= (synthRoutine) envelope;
 
 	/* Env Mix */
 	synth->dispatch[30].operator = 126;
@@ -1111,8 +975,7 @@ BME700Init(brightonWindow *win)
 	/* Footage */
 	synth->dispatch[49].operator = 126;
 	synth->dispatch[49].controller = 101;
-	synth->dispatch[49].routine = synth->dispatch[48].routine
-		= (synthRoutine) footage;
+	synth->dispatch[49].routine = synth->dispatch[48].routine = (synthRoutine) footage;
 
 	/* Noise */
 	synth->dispatch[50].operator = 5;
@@ -1131,9 +994,8 @@ BME700Init(brightonWindow *win)
 	synth->dispatch[54].controller = 1;
 	synth->dispatch[55].operator = 3;
 	synth->dispatch[55].controller = 7;
-	synth->dispatch[52].routine = synth->dispatch[53].routine
-		= synth->dispatch[54].routine = synth->dispatch[55].routine
-			= (synthRoutine) resFilter;
+	synth->dispatch[52].routine = synth->dispatch[53].routine = synth->dispatch[54].routine
+		= synth->dispatch[55].routine = (synthRoutine) resFilter;
 
 	/* Env */
 	synth->dispatch[56].operator = 6;
@@ -1192,7 +1054,7 @@ BME700Init(brightonWindow *win)
 
 	dispatch[ACTIVE_DEVS].other1 = -1;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -1207,21 +1069,23 @@ BME700Configure(brightonWindow *win)
 	if (synth == 0)
 	{
 		printf("problems going operational\n");
-		return(-1);
+		return (-1);
 	}
 
-	else if (synth->location == 0) {
+	else if (synth->location == 0)
+	{
 		synth->bank = 0;
 		synth->location = 1;
-	} else if (synth->location > 0) {
+	}
+	else if (synth->location > 0)
+	{
 		synth->bank = ((synth->location / 10) * 10) % 100;
-		if (((synth->location = synth->location % 10) == 0)
-			|| (synth->location > 8))
+		if (((synth->location = synth->location % 10) == 0) || (synth->location > 8))
 			synth->location = 1;
 	}
 
 	if (synth->flags & OPERATIONAL)
-		return(0);
+		return (0);
 
 	printf("going operational\n");
 
@@ -1230,8 +1094,7 @@ BME700Configure(brightonWindow *win)
 	synth->keypanel2 = -1;
 	synth->transpose = 36;
 
-	shade_id = brightonPut(win,
-		"bitmaps/blueprints/BME700shade.xpm", 0, 0, win->width, win->height);
+	shade_id = brightonPut(win, "bitmaps/blueprints/BME700shade.xpm", 0, 0, win->width, win->height);
 
 	/*
 	 * Hm. This is a hack for a few bits of bad rendering of a keyboard. Only
@@ -1245,8 +1108,7 @@ BME700Configure(brightonWindow *win)
 
 	brightonParamChange(synth->win, MODS_PANEL, synth->location, &event);
 
-	loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location,
-		synth->mem.active, 0, BRISTOL_FORCE);
+	loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location, synth->mem.active, 0, BRISTOL_FORCE);
 	optsShim(synth);
 
 	/*
@@ -1262,6 +1124,6 @@ BME700Configure(brightonWindow *win)
 
 	dc = brightonGetDCTimer(synth->win->dcTimeout);
 
-	return(0);
+	return (0);
 }
 

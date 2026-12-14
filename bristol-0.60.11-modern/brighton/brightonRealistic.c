@@ -26,8 +26,8 @@
 #include "brightonMini.h"
 #include "brightoninternals.h"
 
-static int realisticInit (brightonWindow *win);
-static int realisticConfigure (brightonWindow *win);
+static int realisticInit(brightonWindow *win);
+static int realisticConfigure(brightonWindow *win);
 static int realisticCallback(brightonWindow *, int, int, float);
 static int realisticMidiCallback(brightonWindow *, int, int, float);
 
@@ -36,8 +36,8 @@ extern guimain global;
 #include "brightonKeys.h"
 
 #define OPTS_PANEL 0
-#define MOD_PANEL 1
-#define KEY_PANEL 1
+#define MOD_PANEL  1
+#define KEY_PANEL  1
 
 #define FIRST_DEV 0
 
@@ -45,10 +45,10 @@ extern guimain global;
 
 #define OPTS_START 0
 
-#define ACTIVE_DEVS (MOD_COUNT - 3)
+#define ACTIVE_DEVS  (MOD_COUNT - 3)
 #define DEVICE_COUNT (MOD_COUNT)
 
-extern int memCallback(brightonWindow * , int, int, float);
+extern int memCallback(brightonWindow *, int, int, float);
 extern brightonLocations mem[];
 
 /*
@@ -85,17 +85,17 @@ extern brightonLocations mem[];
 #define L2 55
 #define L3 150
 
-#define D1 48
-#define D2 12
-#define C1 40
-#define C2 (C1 + D1)
-#define C3 (C2 + D1)
-#define C4 (C3 + D1 + D1)
-#define C5 (C4 + D1 + D1)
-#define C6 (C5 + D1)
-#define C7 (C6 + D1)
-#define C8 (C7 + D1 + D1)
-#define C9 (C8 + D1 + D1)
+#define D1  48
+#define D2  12
+#define C1  40
+#define C2  (C1 + D1)
+#define C3  (C2 + D1)
+#define C4  (C3 + D1 + D1)
+#define C5  (C4 + D1 + D1)
+#define C6  (C5 + D1)
+#define C7  (C6 + D1)
+#define C8  (C7 + D1 + D1)
+#define C9  (C8 + D1 + D1)
 #define C10 (C9 + D1)
 #define C11 (C10 + D1 + 30)
 #define C12 (C11 + D1)
@@ -105,87 +105,61 @@ extern brightonLocations mem[];
 
 static brightonLocations locations[MOD_COUNT] = {
 	/* Tune 0 */
-	{"SynthTuning", 0, C1 - 10, R0 + 50, W3, W3, 0, 1, 0, "bitmaps/knobs/knob3.xpm", 0, 
-		BRIGHTON_NOTCH},
-	{"PolyTuning", 0, C3 - 15, R0 + 50, W3, W3, 0, 1, 0, "bitmaps/knobs/knob3.xpm", 0, 
-		BRIGHTON_NOTCH},
+	{"SynthTuning", 0, C1 - 10, R0 + 50, W3, W3, 0, 1, 0, "bitmaps/knobs/knob3.xpm", 0, BRIGHTON_NOTCH},
+	{"PolyTuning", 0, C3 - 15, R0 + 50, W3, W3, 0, 1, 0, "bitmaps/knobs/knob3.xpm", 0, BRIGHTON_NOTCH},
 
 	/* Mods 2 */
-	{"Mod-Tone", 1, C1, R3, W1, L1, 0, 1, 0,
-		"bitmaps/knobs/knob7.xpm", 0, 0},
-	{"Mod-Filter", 1, C2, R3, W1, L1, 0, 1, 0,
-		"bitmaps/knobs/knob7.xpm", 0, 0},
-	{"Mod-Glide", 1, C3, R3, W1, L1, 0, 1, 0,
-		"bitmaps/knobs/knob7.xpm", 0, 0},
-	{"Mod-LFO-Rate", 1, C4, R3, W1, L1, 0, 1, 0,
-		"bitmaps/knobs/knob7.xpm", 0, 0},
-	{"Mod-Shape", 2, C4 - D2, R0, W2, L2, 0, 2, 0, 0, 0,
-		BRIGHTON_THREEWAY|BRIGHTON_NOSHADOW|BRIGHTON_VERTICAL},
-	{"Mod-EnvTrig", 2, C4 - D2, R2 + 50, W2, L2, 0, 1, 0, "bitmaps/buttons/sw3.xpm",
-		"bitmaps/buttons/sw5.xpm", BRIGHTON_NOSHADOW|BRIGHTON_VERTICAL},
+	{"Mod-Tone", 1, C1, R3, W1, L1, 0, 1, 0, "bitmaps/knobs/knob7.xpm", 0, 0},
+	{"Mod-Filter", 1, C2, R3, W1, L1, 0, 1, 0, "bitmaps/knobs/knob7.xpm", 0, 0},
+	{"Mod-Glide", 1, C3, R3, W1, L1, 0, 1, 0, "bitmaps/knobs/knob7.xpm", 0, 0},
+	{"Mod-LFO-Rate", 1, C4, R3, W1, L1, 0, 1, 0, "bitmaps/knobs/knob7.xpm", 0, 0},
+	{"Mod-Shape", 2, C4 - D2, R0, W2, L2, 0, 2, 0, 0, 0, BRIGHTON_THREEWAY | BRIGHTON_NOSHADOW | BRIGHTON_VERTICAL},
+	{"Mod-EnvTrig", 2, C4 - D2, R2 + 50, W2, L2, 0, 1, 0, "bitmaps/buttons/sw3.xpm", "bitmaps/buttons/sw5.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_VERTICAL},
 
 	/* Osc-1 8 */
-	{"Osc1-Sync", 2, C5, R1, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/sw3.xpm", "bitmaps/buttons/sw5.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_VERTICAL},
-	{"Osc1-Transpose", 2, C6 + 20, R0 + 40, W4, L3, 0, 2, 0,
-		0, 0, BRIGHTON_THREEWAY|BRIGHTON_NOSHADOW},
-	{"Osc1-Waveform", 2, C7 + 15, R1, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/sw3.xpm", "bitmaps/buttons/sw5.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_VERTICAL},
+	{"Osc1-Sync", 2, C5, R1, W2, L2, 0, 1, 0, "bitmaps/buttons/sw3.xpm", "bitmaps/buttons/sw5.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_VERTICAL},
+	{"Osc1-Transpose", 2, C6 + 20, R0 + 40, W4, L3, 0, 2, 0, 0, 0, BRIGHTON_THREEWAY | BRIGHTON_NOSHADOW},
+	{"Osc1-Waveform", 2, C7 + 15, R1, W2, L2, 0, 1, 0, "bitmaps/buttons/sw3.xpm", "bitmaps/buttons/sw5.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_VERTICAL},
 
 	/* Osc-2 11 */
-	{"Osc2-Detune", 1, C5, R3, W1, L1, 0, 1, 0,
-		"bitmaps/knobs/knob7.xpm", 0, BRIGHTON_NOTCH},
-	{"Osc2-Transpose", 2, C6 + 20, R4 + 40, W4, L3, 0, 2, 0,
-		0, 0, BRIGHTON_THREEWAY|BRIGHTON_NOSHADOW},
-	{"Osc2-Waveform", 2, C7 + 15, R5, W2, L2, 0, 1, 0,
-		"bitmaps/buttons/sw3.xpm", "bitmaps/buttons/sw5.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_VERTICAL},
+	{"Osc2-Detune", 1, C5, R3, W1, L1, 0, 1, 0, "bitmaps/knobs/knob7.xpm", 0, BRIGHTON_NOTCH},
+	{"Osc2-Transpose", 2, C6 + 20, R4 + 40, W4, L3, 0, 2, 0, 0, 0, BRIGHTON_THREEWAY | BRIGHTON_NOSHADOW},
+	{"Osc2-Waveform", 2, C7 + 15, R5, W2, L2, 0, 1, 0, "bitmaps/buttons/sw3.xpm", "bitmaps/buttons/sw5.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_VERTICAL},
 
 	/* Contour 14 */
-	{"Env-AR/ASR", 2, C8 + 6, R0, W2, L2, 0, 2, 0,
-		"bitmaps/buttons/sw3.xpm", "bitmaps/buttons/sw5.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_VERTICAL},
-	{"Env-Trigger", 2, C8 + 6, R2, W2, L2, 0, 2, 0,
-		0, 0, BRIGHTON_THREEWAY|BRIGHTON_NOSHADOW|BRIGHTON_VERTICAL},
-	{"Env-Attack", 1, C9, R0, W1, L1, 0, 1, 0,
-		"bitmaps/knobs/knob7.xpm", 0, 0},
-	{"Env-Release", 1, C10, R0, W1, L1, 0, 1, 0,
-		"bitmaps/knobs/knob7.xpm", 0, 0},
+	{"Env-AR/ASR", 2, C8 + 6, R0, W2, L2, 0, 2, 0, "bitmaps/buttons/sw3.xpm", "bitmaps/buttons/sw5.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_VERTICAL},
+	{"Env-Trigger", 2, C8 + 6, R2, W2, L2, 0, 2, 0, 0, 0, BRIGHTON_THREEWAY | BRIGHTON_NOSHADOW | BRIGHTON_VERTICAL},
+	{"Env-Attack", 1, C9, R0, W1, L1, 0, 1, 0, "bitmaps/knobs/knob7.xpm", 0, 0},
+	{"Env-Release", 1, C10, R0, W1, L1, 0, 1, 0, "bitmaps/knobs/knob7.xpm", 0, 0},
 
 	/* Filter 18 */
-	{"VCF-KeyTrack", 2, C8 + 6, R5, W2, L2, 0, 2, 0,
-		0, 0, BRIGHTON_THREEWAY|BRIGHTON_NOSHADOW|BRIGHTON_VERTICAL},
-	{"VCF-Cutoff", 1, C9 - 25, R3, W1, L1, 0, 1, 0,
-		"bitmaps/knobs/knob7.xpm", 0, 0},
-	{"VCF-Emphasis", 1, C9 + 25, R3, W1, L1, 0, 1, 0,
-		"bitmaps/knobs/knob7.xpm", 0, 0},
-	{"VCF-Env", 1, C10 + 20, R3, W1, L1, 0, 1, 0,
-		"bitmaps/knobs/knob7.xpm", 0, 0},
+	{"VCF-KeyTrack", 2, C8 + 6, R5, W2, L2, 0, 2, 0, 0, 0, BRIGHTON_THREEWAY | BRIGHTON_NOSHADOW | BRIGHTON_VERTICAL},
+	{"VCF-Cutoff", 1, C9 - 25, R3, W1, L1, 0, 1, 0, "bitmaps/knobs/knob7.xpm", 0, 0},
+	{"VCF-Emphasis", 1, C9 + 25, R3, W1, L1, 0, 1, 0, "bitmaps/knobs/knob7.xpm", 0, 0},
+	{"VCF-Env", 1, C10 + 20, R3, W1, L1, 0, 1, 0, "bitmaps/knobs/knob7.xpm", 0, 0},
 
 	/* Mixer 22 */
-	{"Mix-Osc1", 1, C11, R3, W1, L1, 0, 1, 0,
-		"bitmaps/knobs/knob7.xpm", 0, 0},
-	{"Mix-Osc2", 1, C12, R3, W1, L1, 0, 1, 0,
-		"bitmaps/knobs/knob7.xpm", 0, 0},
-	{"Mix-Noise", 1, C13, R3, W1, L1, 0, 1, 0,
-		"bitmaps/knobs/knob7.xpm", 0, 0},
-	{"Mix-Bell", 1, C14, R3, W1, L1, 0, 1, 0,
-		"bitmaps/knobs/knob7.xpm", 0, 0},
-	{"Mix-Poly", 1, C15, R3, W1, L1, 0, 1, 0,
-		"bitmaps/knobs/knob7.xpm", 0, 0},
+	{"Mix-Osc1", 1, C11, R3, W1, L1, 0, 1, 0, "bitmaps/knobs/knob7.xpm", 0, 0},
+	{"Mix-Osc2", 1, C12, R3, W1, L1, 0, 1, 0, "bitmaps/knobs/knob7.xpm", 0, 0},
+	{"Mix-Noise", 1, C13, R3, W1, L1, 0, 1, 0, "bitmaps/knobs/knob7.xpm", 0, 0},
+	{"Mix-Bell", 1, C14, R3, W1, L1, 0, 1, 0, "bitmaps/knobs/knob7.xpm", 0, 0},
+	{"Mix-Poly", 1, C15, R3, W1, L1, 0, 1, 0, "bitmaps/knobs/knob7.xpm", 0, 0},
 
 	/* Volume 27 */
 	{"MasterVolume", 0, C13 - 15, R0 + 50, W3, W3, 0, 1, 0, "bitmaps/knobs/knob3.xpm", 0, 0},
 
 	/* Midi Up/Down, save */
-	{"", 2, C15, R0, W1, 100, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_WITHDRAWN},
-	{"", 2, C15, R2, W1, 100, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_WITHDRAWN},
-	{"", 2, C15, R2 + 120, W1, 100, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm",
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, C15, R0, W1, 100, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_WITHDRAWN},
+	{"", 2, C15, R2, W1, 100, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_WITHDRAWN},
+	{"", 2, C15, R2 + 120, W1, 100, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
 };
 
 #define S1 200
@@ -194,55 +168,26 @@ static brightonLocations locations[MOD_COUNT] = {
  * This is a set of globals for the main window rendering. Again taken from
  * include/brighton.h
  */
-brightonApp realisticApp = {
-	"realistic",
-	0, /* no blueprint on wood background. */
-	"bitmaps/textures/metal6.xpm",
-	BRIGHTON_STRETCH,
-	realisticInit,
-	realisticConfigure, /* 3 callbacks */
-	realisticMidiCallback,
-	0,
+brightonApp realisticApp = {"realistic", 0, /* no blueprint on wood background. */
+	"bitmaps/textures/metal6.xpm", BRIGHTON_STRETCH, realisticInit, realisticConfigure, /* 3 callbacks */
+	realisticMidiCallback, 0,
 	/* This looks like 32 voices however the synth is single voice in preops */
-	{32, 100, 2, 2, 5, 520, 0, 0},
-	600, 320, 0, 0,
-	2, /* panel count */
+	{32, 100, 2, 2, 5, 520, 0, 0}, 600, 320, 0, 0, 2, /* panel count */
 	{
-		{
-			"Mods",
-			"bitmaps/blueprints/realistic.xpm",
-			0,
-			BRIGHTON_STRETCH,
-			0,
-			0,
-			realisticCallback,
-			22, 0, 975, 500,
-			MOD_COUNT,
-			locations
-		},
-		{
-			"Keyboard",
-			0,
-			"bitmaps/newkeys/ekbg.xpm", /* flags */
-			0x020|BRIGHTON_STRETCH,
-			0,
-			0,
-			keyCallback,
-			100, 570, 810, 430,
-			KEY_COUNT_2OCTAVE2,
-			keys2octave2
-		},
-	}
-};
+		{"Mods", "bitmaps/blueprints/realistic.xpm", 0, BRIGHTON_STRETCH, 0, 0, realisticCallback, 22, 0, 975, 500,
+			MOD_COUNT, locations},
+		{"Keyboard", 0, "bitmaps/newkeys/ekbg.xpm", /* flags */
+			0x020 | BRIGHTON_STRETCH, 0, 0, keyCallback, 100, 570, 810, 430, KEY_COUNT_2OCTAVE2, keys2octave2},
+	}};
 
 /*static dispatcher dispatch[DEVICE_COUNT]; */
 
 static int
 realisticMidiSendMsg(void *synth, int fd, int chan, int c, int o, int v)
 {
-/* printf("realisticMidiSendMsg(%i, %i, %i)\n", c, o, v); */
+	/* printf("realisticMidiSendMsg(%i, %i, %i)\n", c, o, v); */
 	bristolMidiSendMsg(fd, chan, c, o, v);
-	return(0);
+	return (0);
 }
 
 /*
@@ -253,25 +198,26 @@ realisticMidiSendMsg(void *synth, int fd, int chan, int c, int o, int v)
  * Param refers to the device index in the locations table given below.
  */
 static int
-realisticCallback(brightonWindow * win, int panel, int index, float value)
+realisticCallback(brightonWindow *win, int panel, int index, float value)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 	int sendvalue;
 
-/*	printf("realisticCallback(%i, %i, %f): %x\n", panel, index, value, synth); */
+	/*	printf("realisticCallback(%i, %i, %f): %x\n", panel, index, value, synth); */
 
 	if (synth == 0)
-		return(0);
+		return (0);
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
-		return(0);
+		return (0);
 
 	if (realisticApp.resources[panel].devlocn[index].to == 1)
 		sendvalue = value * C_RANGE_MIN_1;
 	else
 		sendvalue = value;
 
-	switch (panel) {
+	switch (panel)
+	{
 		case OPTS_PANEL:
 			index += OPTS_START;
 			break;
@@ -280,30 +226,26 @@ realisticCallback(brightonWindow * win, int panel, int index, float value)
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
-		synth->dispatch[index].routine(synth,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
+			synth->dispatch[index].operator, sendvalue);
 #define DEBUG
 #ifdef DEBUG
 	else
-		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
+			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
 #endif
 
-	return(0);
+	return (0);
 }
 
 static void
 realisticOscTransp(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 {
-printf("transp %i %i\n", cont, value);
-	if (cont == 0) {
-		switch (value) {
+	printf("transp %i %i\n", cont, value);
+	if (cont == 0)
+	{
+		switch (value)
+		{
 			case 0:
 				value = 2;
 				break;
@@ -315,8 +257,11 @@ printf("transp %i %i\n", cont, value);
 				break;
 		}
 		bristolMidiSendMsg(global.controlfd, synth->sid, cont, 1, value);
-	} else {
-		switch (value) {
+	}
+	else
+	{
+		switch (value)
+		{
 			case 0:
 				value = 3;
 				break;
@@ -334,7 +279,7 @@ printf("transp %i %i\n", cont, value);
 static void
 realisticGate(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 {
-printf("gate %i %i\n", cont, value);
+	printf("gate %i %i\n", cont, value);
 	/*
 	 * Whatever we do we have to send the gate value to the engine
 	 */
@@ -350,11 +295,14 @@ printf("gate %i %i\n", cont, value);
 static void
 realisticOscWave(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 {
-printf("wave %i %i\n", cont, value);
-	if (value == 0) {
+	printf("wave %i %i\n", cont, value);
+	if (value == 0)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, cont, 5, 0);
 		bristolMidiSendMsg(global.controlfd, synth->sid, cont, 6, 1);
-	} else {
+	}
+	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, cont, 5, 1);
 		bristolMidiSendMsg(global.controlfd, synth->sid, cont, 6, 0);
 	}
@@ -374,35 +322,46 @@ realisticDecay(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 	else
 		bristolMidiSendMsg(global.controlfd, synth->sid, 4, 2, 0);
 
-return;
+	return;
 	/*
 	 * Couple of oddities here. Firstly this is AR or ASR so we need to check
 	 * the value of the sustain switch. Also, if we have autotrigger its just
 	 * going to set sustain to 0.
 	 */
-	if (synth->mem.param[14] == 0) {
+	if (synth->mem.param[14] == 0)
+	{
 		/* Sustain is on, see if trigger allows it */
-		if (synth->mem.param[7] != 0) {
-printf("1: sustain on, trigger off\n");
+		if (synth->mem.param[7] != 0)
+		{
+			printf("1: sustain on, trigger off\n");
 			bristolMidiSendMsg(global.controlfd, synth->sid, 4, 2, 16383);
-		} else {
-printf("2: sustain on, trigger on\n");
+		}
+		else
+		{
+			printf("2: sustain on, trigger on\n");
 			bristolMidiSendMsg(global.controlfd, synth->sid, 4, 2, 0);
 		}
-	} else {
+	}
+	else
+	{
 		/* Sustain is off, turn it off */
-printf("3: sustain off\n");
+		printf("3: sustain off\n");
 		bristolMidiSendMsg(global.controlfd, synth->sid, 4, 2, 0);
 	}
 
 	/* And set the trigger if desired */
-	if (cont == 126) {
-		if (value == 1) {
-			if (synth->mem.param[14] == 0) {
-printf("4: sustain on, trigger off\n");
+	if (cont == 126)
+	{
+		if (value == 1)
+		{
+			if (synth->mem.param[14] == 0)
+			{
+				printf("4: sustain on, trigger off\n");
 				bristolMidiSendMsg(global.controlfd, synth->sid, 4, 2, 16383);
-			} else {
-printf("5: sustain off, trigger off\n");
+			}
+			else
+			{
+				printf("5: sustain off, trigger off\n");
 				bristolMidiSendMsg(global.controlfd, synth->sid, 4, 2, 0);
 			}
 		}
@@ -416,9 +375,10 @@ realisticFiltKey(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 {
 	int v;
 
-printf("filter key %i\n", value);
+	printf("filter key %i\n", value);
 
-	switch (value) {
+	switch (value)
+	{
 		default:
 		case 0:
 			v = 16383;
@@ -443,7 +403,7 @@ realisticMonoTuning(guiSynth *synth, int fd, int chan, int cont, int op, int val
 static void
 realisticMemory(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 {
-printf("Memory: %i, %i\n", synth->location, value);
+	printf("Memory: %i, %i\n", synth->location, value);
 
 	if (synth->flags & SUPPRESS)
 		return;
@@ -458,14 +418,13 @@ realisticMidiCallback(brightonWindow *win, int command, int value, float v)
 
 	printf("midi callback: %x, %i\n", command, value);
 
-	switch(command)
+	switch (command)
 	{
 		case MIDI_PROGRAM:
 			printf("midi program: %x, %i\n", command, value);
 			synth->location = value;
 
-			realisticMemory(synth, global.controlfd, synth->sid,
-				synth->dispatch[OPTS_START].controller,
+			realisticMemory(synth, global.controlfd, synth->sid, synth->dispatch[OPTS_START].controller,
 				synth->dispatch[OPTS_START].operator, 1.0f);
 
 			break;
@@ -474,7 +433,7 @@ realisticMidiCallback(brightonWindow *win, int command, int value, float v)
 			synth->bank = value;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 /*
@@ -497,7 +456,7 @@ realisticInit(brightonWindow *win)
 		if (synth == 0)
 		{
 			printf("cannot init\n");
-			return(0);
+			return (0);
 		}
 	}
 
@@ -508,8 +467,7 @@ realisticInit(brightonWindow *win)
 	synth->mem.param = (float *) brightonmalloc(DEVICE_COUNT * sizeof(float));
 	synth->mem.count = DEVICE_COUNT;
 	synth->mem.active = ACTIVE_DEVS;
-	synth->dispatch = (dispatcher *)
-		brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
+	synth->dispatch = (dispatcher *) brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
 	dispatch = synth->dispatch;
 
 	/*
@@ -520,13 +478,12 @@ realisticInit(brightonWindow *win)
 	 */
 	if (!global.libtest)
 		if ((synth->sid = initConnection(&global, synth)) < 0)
-			return(-1);
+			return (-1);
 
 	for (i = 0; i < DEVICE_COUNT; i++)
 		synth->dispatch[i].routine = realisticMidiSendMsg;
 
-	synth->dispatch[MOD_COUNT - 1].routine
-			= (synthRoutine) realisticMemory;
+	synth->dispatch[MOD_COUNT - 1].routine = (synthRoutine) realisticMemory;
 
 	/* Mono tuning */
 	dispatch[0].controller = 7;
@@ -648,7 +605,7 @@ realisticInit(brightonWindow *win)
 	/* Filter Type */
 	bristolMidiSendMsg(global.controlfd, synth->sid, 3, 4, 4);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -663,11 +620,11 @@ realisticConfigure(brightonWindow *win)
 	if (synth == 0)
 	{
 		printf("problems going operational\n");
-		return(-1);
+		return (-1);
 	}
 
 	if (synth->flags & OPERATIONAL)
-		return(0);
+		return (0);
 
 	printf("going operational\n");
 
@@ -675,14 +632,12 @@ realisticConfigure(brightonWindow *win)
 	synth->keypanel = KEY_PANEL;
 	synth->keypanel2 = -1;
 	synth->transpose = 41;
-/*	loadMemory(synth, "realistic", 0, synth->location, synth->mem.active, */
-/*		FIRST_DEV, 0); */
+	/*	loadMemory(synth, "realistic", 0, synth->location, synth->mem.active, */
+	/*		FIRST_DEV, 0); */
 
-	loadMemory(synth, "realistic", 0, synth->location, ACTIVE_DEVS, 0,
-		BRISTOL_FORCE);
+	loadMemory(synth, "realistic", 0, synth->location, ACTIVE_DEVS, 0, BRISTOL_FORCE);
 
-	brightonPut(win,
-		"bitmaps/blueprints/realshade.xpm", 0, 0, win->width, win->height);
+	brightonPut(win, "bitmaps/blueprints/realshade.xpm", 0, 0, win->width, win->height);
 
 	/*
 	 * Hm. This is a hack for a few bits of bad rendering of a keyboard. Only
@@ -699,6 +654,6 @@ realisticConfigure(brightonWindow *win)
 	*/
 	configureGlobals(synth);
 
-	return(0);
+	return (0);
 }
 

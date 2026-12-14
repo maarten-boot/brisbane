@@ -103,7 +103,8 @@ u_long vuInterval = 100000;
  */
 typedef char *(*MenuFunc)(guiSynth *);
 
-typedef struct mLine {
+typedef struct mLine
+{
 	char title[32];
 	int last, next;
 	MenuFunc lmenuFunc;
@@ -116,7 +117,8 @@ typedef struct mLine {
 #define line4 line[3]
 #define line5 line[4]
 
-typedef struct Menu {
+typedef struct Menu
+{
 	mLine title;
 	mLine line[5];
 } Menu;
@@ -126,244 +128,196 @@ typedef struct Menu {
 int currentMenu = -1;
 int currentTrack = 0;
 
-char *setInt0(guiSynth *synth)
+char *
+setInt0(guiSynth *synth)
 {
 	(void) synth;
 	vuInterval = 0;
-	return(NULL);
+	return (NULL);
 }
 
-char *setInt50(guiSynth *synth)
+char *
+setInt50(guiSynth *synth)
 {
 	(void) synth;
 	vuInterval = 50000;
-	return(NULL);
+	return (NULL);
 }
 
-char *setInt100(guiSynth *synth)
+char *
+setInt100(guiSynth *synth)
 {
 	(void) synth;
 	vuInterval = 100000;
-	return(NULL);
+	return (NULL);
 }
 
-char *setInt200(guiSynth *synth)
+char *
+setInt200(guiSynth *synth)
 {
 	(void) synth;
 	vuInterval = 200000;
-	return(NULL);
+	return (NULL);
 }
 
-static char * loadShim(guiSynth *synth)
+static char *
+loadShim(guiSynth *synth)
 {
 	loadMixerMemory(synth, memscratch, 0);
-	return(NULL);
+	return (NULL);
 }
 
-static char * saveShim(guiSynth *synth)
+static char *
+saveShim(guiSynth *synth)
 {
 	saveMixerMemory(synth, memscratch);
-	return(NULL);
+	return (NULL);
 }
-static char * undoShim(guiSynth *synth)
+static char *
+undoShim(guiSynth *synth)
 {
 	loadMixerMemory(synth, "revert", 0);
-	return(NULL);
+	return (NULL);
 }
 
 Menu functionMenu[MENU_COUNT] = {
 	{
 		{"       Main Menu            ", 3, 1, 0, 0},
-		{{"Effects             Bus     ", 1, 2, 0, 0},
-		{"Track                VU      ", 3, 12, 0, 0},
-		{"Audio                Mem     ", 13, 14, 0, 0},
-		{"Stats             Print     ", 15, -1, 0, printInterface},
-		{"Midi                 Quit   ", 17, 16, 0, 0}},
+		{{"Effects             Bus     ", 1, 2, 0, 0}, {"Track                VU      ", 3, 12, 0, 0},
+			{"Audio                Mem     ", 13, 14, 0, 0},
+			{"Stats             Print     ", 15, -1, 0, printInterface},
+			{"Midi                 Quit   ", 17, 16, 0, 0}},
 	},
 	{
 		{"     Effects Menu           ", 0, 2, 0, 0},
-		{{"Pre 1             Post 1    ", 4, 8, 0, 0},
-		{"Pre 2            Post 2     ", 5, 9, 0, 0},
-		{"Pre 3            Post 3     ", 6, 10, 0, 0},
-		{"Pre 4            Post 4     ", 7, 11, 0, 0},
-		{"                    Main       ", -1, 0, 0, 0}},
+		{{"Pre 1             Post 1    ", 4, 8, 0, 0}, {"Pre 2            Post 2     ", 5, 9, 0, 0},
+			{"Pre 3            Post 3     ", 6, 10, 0, 0}, {"Pre 4            Post 4     ", 7, 11, 0, 0},
+			{"                    Main       ", -1, 0, 0, 0}},
 	},
 	{
 		{"       Bus Menu             ", 1, 3, 0, 0},
-		{{"Effects             Bus     ", 1, 2, 0, 0},
-		{"Stats                       ", 3, -1, 0, 0},
-		{"                            ", -1, -1, 0, 0},
-		{"                            ", -1, -1, 0, 0},
-		{"                     Main    ", -1, 0, 0, 0}},
+		{{"Effects             Bus     ", 1, 2, 0, 0}, {"Stats                       ", 3, -1, 0, 0},
+			{"                            ", -1, -1, 0, 0}, {"                            ", -1, -1, 0, 0},
+			{"                     Main    ", -1, 0, 0, 0}},
 	},
 	{
 		{"       Track Menu           ", 2, 12, printTrackMenu, 0},
-		{{"                            ", -1, -1, 0, 0},
-		{"Text:                       ", -1, -1, 0, 0},
-		{"Down                  UP    ", -1, -1, trackDown, trackUp},
-		{"                            ", -1, -1, 0, 0},
-		{"                     MAIN   ", -1, 0, setTrackText, 0}},
+		{{"                            ", -1, -1, 0, 0}, {"Text:                       ", -1, -1, 0, 0},
+			{"Down                  UP    ", -1, -1, trackDown, trackUp},
+			{"                            ", -1, -1, 0, 0}, {"                     MAIN   ", -1, 0, setTrackText, 0}},
 	},
-/* 4: */
+	/* 4: */
 	{
 		{"       Pre 1 Menu           ", 1, 1, 0, 0},
-		{{"P 1                  P 4  ", -1, -1, 0, 0},
-		{"P 2                  P 5  ", -1, -1, 0, 0},
-		{"P 3                  P 6    ", -1, -1, 0, 0},
-		{"Prev               Next    ", 11, 5, 0, 0},
-		{"                    Main    ", -1, 0, 0, 0}},
+		{{"P 1                  P 4  ", -1, -1, 0, 0}, {"P 2                  P 5  ", -1, -1, 0, 0},
+			{"P 3                  P 6    ", -1, -1, 0, 0}, {"Prev               Next    ", 11, 5, 0, 0},
+			{"                    Main    ", -1, 0, 0, 0}},
 	},
 	{
 		{"       Pre 2 Menu           ", 1, 1, 0, 0},
-		{{"P 1                  P 4  ", -1, -1, 0, 0},
-		{"P 2                  P 5  ", -1, -1, 0, 0},
-		{"P 3                  P 6    ", -1, -1, 0, 0},
-		{"Prev               next    ", 4, 6, 0, 0},
-		{"                    Main    ", -1, 0, 0, 0}},
+		{{"P 1                  P 4  ", -1, -1, 0, 0}, {"P 2                  P 5  ", -1, -1, 0, 0},
+			{"P 3                  P 6    ", -1, -1, 0, 0}, {"Prev               next    ", 4, 6, 0, 0},
+			{"                    Main    ", -1, 0, 0, 0}},
 	},
 	{
 		{"       Pre 3 Menu           ", 1, 1, 0, 0},
-		{{"P 1                  P 4  ", -1, -1, 0, 0},
-		{"P 2                  P 5  ", -1, -1, 0, 0},
-		{"P 3                  P 6    ", -1, -1, 0, 0},
-		{"Prev               next    ", 5, 7, 0, 0},
-		{"                    Main    ", -1, 0, 0, 0}},
+		{{"P 1                  P 4  ", -1, -1, 0, 0}, {"P 2                  P 5  ", -1, -1, 0, 0},
+			{"P 3                  P 6    ", -1, -1, 0, 0}, {"Prev               next    ", 5, 7, 0, 0},
+			{"                    Main    ", -1, 0, 0, 0}},
 	},
 	{
 		{"       Pre 4 Menu           ", 1, 1, 0, 0},
-		{{"P 1                  P 4  ", -1, -1, 0, 0},
-		{"P 2                  P 5  ", -1, -1, 0, 0},
-		{"P 3                  P 6    ", -1, -1, 0, 0},
-		{"Prev               next    ", 6, 8, 0, 0},
-		{"                    Main    ", -1, 0, 0, 0}},
+		{{"P 1                  P 4  ", -1, -1, 0, 0}, {"P 2                  P 5  ", -1, -1, 0, 0},
+			{"P 3                  P 6    ", -1, -1, 0, 0}, {"Prev               next    ", 6, 8, 0, 0},
+			{"                    Main    ", -1, 0, 0, 0}},
 	},
-/* 8: */
+	/* 8: */
 	{
 		{"       Post 1 Menu          ", 1, 1, 0, 0},
-		{{"P 1                  P 4  ", -1, -1, 0, 0},
-		{"P 2                  P 5  ", -1, -1, 0, 0},
-		{"P 3                  P 6    ", -1, -1, 0, 0},
-		{"Prev               next    ", 7, 9, 0, 0},
-		{"                    Main    ", -1, 0, 0, 0}},
+		{{"P 1                  P 4  ", -1, -1, 0, 0}, {"P 2                  P 5  ", -1, -1, 0, 0},
+			{"P 3                  P 6    ", -1, -1, 0, 0}, {"Prev               next    ", 7, 9, 0, 0},
+			{"                    Main    ", -1, 0, 0, 0}},
 	},
 	{
 		{"       Post 2 Menu          ", 1, 1, 0, 0},
-		{{"P 1                  P 4  ", -1, -1, 0, 0},
-		{"P 2                  P 5  ", -1, -1, 0, 0},
-		{"P 3                  P 6    ", -1, -1, 0, 0},
-		{"Prev               next    ", 8, 10, 0, 0},
-		{"                    Main    ", -1, 0, 0, 0}},
+		{{"P 1                  P 4  ", -1, -1, 0, 0}, {"P 2                  P 5  ", -1, -1, 0, 0},
+			{"P 3                  P 6    ", -1, -1, 0, 0}, {"Prev               next    ", 8, 10, 0, 0},
+			{"                    Main    ", -1, 0, 0, 0}},
 	},
 	{
 		{"       Post 3 Menu          ", 1, 1, 0, 0},
-		{{"P 1                  P 4  ", -1, -1, 0, 0},
-		{"P 2                  P 5  ", -1, -1, 0, 0},
-		{"P 3                  P 6    ", -1, -1, 0, 0},
-		{"Prev               next    ", 9, 11, 0, 0},
-		{"                    Main    ", -1, 0, 0, 0}},
+		{{"P 1                  P 4  ", -1, -1, 0, 0}, {"P 2                  P 5  ", -1, -1, 0, 0},
+			{"P 3                  P 6    ", -1, -1, 0, 0}, {"Prev               next    ", 9, 11, 0, 0},
+			{"                    Main    ", -1, 0, 0, 0}},
 	},
 	{
 		{"       Post 4 Menu          ", 1, 1, 0, 0},
-		{{"P 1                  P 4  ", -1, -1, 0, 0},
-		{"P 2                  P 5  ", -1, -1, 0, 0},
-		{"P 3                  P 6    ", -1, -1, 0, 0},
-		{"Prev               next    ", 10, 4, 0, 0},
-		{"                    Main    ", -1, 0, 0, 0}},
+		{{"P 1                  P 4  ", -1, -1, 0, 0}, {"P 2                  P 5  ", -1, -1, 0, 0},
+			{"P 3                  P 6    ", -1, -1, 0, 0}, {"Prev               next    ", 10, 4, 0, 0},
+			{"                    Main    ", -1, 0, 0, 0}},
 	},
-/* 12: */
+	/* 12: */
 	{
 		{"       VU Menu             ", 3, 13, 0, 0},
-		{{"Interval 50ms              ", -1, -1, setInt50, 0},
-		{"Interval 100ms             ", -1, -1, setInt100, 0},
-		{"Interval 200ms              ", -1, -1, setInt200, 0},
-		{"                            ", -1, -1, 0, 0},
-		{"Off                 MAIN    ", -1, 0, setInt0, 0}},
+		{{"Interval 50ms              ", -1, -1, setInt50, 0}, {"Interval 100ms             ", -1, -1, setInt100, 0},
+			{"Interval 200ms              ", -1, -1, setInt200, 0}, {"                            ", -1, -1, 0, 0},
+			{"Off                 MAIN    ", -1, 0, setInt0, 0}},
 	},
 	{
 		{"       Audio Menu           ", 12, 14, 0, 0},
-		{{"Effects             Bus     ", 0, 2, 0, 0},
-		{"Stats                       ", 0, -1, 0, 0},
-		{"                            ", -1, -1, 0, 0},
-		{"                            ", -1, -1, 0, 0},
-		{"                     MAIN    ", -1, 0, 0, 0}},
+		{{"Effects             Bus     ", 0, 2, 0, 0}, {"Stats                       ", 0, -1, 0, 0},
+			{"                            ", -1, -1, 0, 0}, {"                            ", -1, -1, 0, 0},
+			{"                     MAIN    ", -1, 0, 0, 0}},
 	},
 	{
 		{"       MEM Menu             ", 13, 15, printMemMenu, 0},
-		{{"Name:                        ", -1, -1, 0, 0},
-		{"Create Song                 ", -1, -1, createSongDir, 0},
-		{"Load            Search   ", -1, 20, loadShim, memoryList},
-		{"Save               Undo     ", -1, -1, saveShim, undoShim},
-		{"Songs               MAIN   ", 21, 0, songList, 0}},
+		{{"Name:                        ", -1, -1, 0, 0}, {"Create Song                 ", -1, -1, createSongDir, 0},
+			{"Load            Search   ", -1, 20, loadShim, memoryList},
+			{"Save               Undo     ", -1, -1, saveShim, undoShim},
+			{"Songs               MAIN   ", 21, 0, songList, 0}},
 	},
 	{
 		{"       Stats Menu           ", 14, 0, 0, 0},
-		{{"Effects             Bus     ", 0, 2, 0, 0},
-		{"Stats                       ", 0, -1, 0, 0},
-		{"                            ", -1, -1, 0, 0},
-		{"                            ", -1, -1, 0, 0},
-		{"                     MAIN    ", -1, 0, 0, 0}},
+		{{"Effects             Bus     ", 0, 2, 0, 0}, {"Stats                       ", 0, -1, 0, 0},
+			{"                            ", -1, -1, 0, 0}, {"                            ", -1, -1, 0, 0},
+			{"                     MAIN    ", -1, 0, 0, 0}},
 	},
-/* 16: */
+	/* 16: */
 	{
 		{"       Quit Menu         ", 0, 0, 0, 0},
-		{{"                            ", -1, -1, 0, 0},
-		{"                            ", -1, -1, 0, 0},
-		{"      Really quit?          ", -1, -1, 0, 0},
-		{"                            ", -1, -1, 0, 0},
-		{"No                   Yes    ", 0, 3, 0, removeInterface}},
+		{{"                            ", -1, -1, 0, 0}, {"                            ", -1, -1, 0, 0},
+			{"      Really quit?          ", -1, -1, 0, 0}, {"                            ", -1, -1, 0, 0},
+			{"No                   Yes    ", 0, 3, 0, removeInterface}},
 	},
 	{
 		{"       Midi Menu         ", 0, 0, printMidiMenu, 0},
-		{{"                            ", -1, -1, 0, 0},
-		{"Channel:                    ", -1, -1, 0, 0},
-		{"                      Up    ", -1, -1, 0, midiUp},
-		{"                      Down  ", -1, -1, 0, midiDown},
-		{"                     Main   ", -1, 0, 0, 0}},
+		{{"                            ", -1, -1, 0, 0}, {"Channel:                    ", -1, -1, 0, 0},
+			{"                      Up    ", -1, -1, 0, midiUp}, {"                      Down  ", -1, -1, 0, midiDown},
+			{"                     Main   ", -1, 0, 0, 0}},
 	},
-	{
-	},
-	{
-	},
-/* 20: */
+	{}, {},
+	/* 20: */
 	{
 		{"Back    Search    Main      ", 14, 0, 0, 0},
 		{{"                            ", 14, 14, memorySel1, memorySel1},
-		{"                            ", 14, 14, memorySel2, memorySel2},
-		{"                            ", 14, 14, memorySel3, memorySel3},
-		{"                            ", 14, 14, memorySel4, memorySel4},
-		{"Down                  UP    ", 20, 20, memoryListUp, memoryListDown}},
+			{"                            ", 14, 14, memorySel2, memorySel2},
+			{"                            ", 14, 14, memorySel3, memorySel3},
+			{"                            ", 14, 14, memorySel4, memorySel4},
+			{"Down                  UP    ", 20, 20, memoryListUp, memoryListDown}},
 	},
 	{
 		{"Back    Songs     Main      ", 14, 0, 0, 0},
 		{{"                            ", 20, 20, songSel1, songSel1},
-		{"                            ", 20, 20, songSel2, songSel2},
-		{"                            ", 20, 20, songSel3, songSel3},
-		{"                            ", 20, 20, songSel4, songSel4},
-		{"Down                  UP    ", 21, 21, memoryListUp, memoryListDown}},
+			{"                            ", 20, 20, songSel2, songSel2},
+			{"                            ", 20, 20, songSel3, songSel3},
+			{"                            ", 20, 20, songSel4, songSel4},
+			{"Down                  UP    ", 21, 21, memoryListUp, memoryListDown}},
 	},
-	{
-	},
-	{
-	},
-/* 24: */
-	{
-	},
-	{
-	},
-	{
-	},
-	{
-	},
-/* 28: */
-	{
-	},
-	{
-	},
-	{
-	},
-	{
-	}
-};
+	{}, {},
+	/* 24: */
+	{}, {}, {}, {},
+	/* 28: */
+	{}, {}, {}, {}};
 
 static void
 displayMenu(guiSynth *synth, int panel, int menu)
@@ -376,35 +330,31 @@ displayMenu(guiSynth *synth, int panel, int menu)
 		 */
 		functionMenu[menu].title.lmenuFunc(synth);
 		return;
-	} else if (functionMenu[currentMenu].title.rmenuFunc != 0) {
-		displayPanel(synth,
-			functionMenu[menu].title.rmenuFunc(synth),
-			0, FUNCTION_PANEL, DISPLAY1);
-	} else {
-		displayPanel(synth,
-			functionMenu[menu].title.title, 0, FUNCTION_PANEL, DISPLAY1);
+	}
+	else if (functionMenu[currentMenu].title.rmenuFunc != 0)
+	{
+		displayPanel(synth, functionMenu[menu].title.rmenuFunc(synth), 0, FUNCTION_PANEL, DISPLAY1);
+	}
+	else
+	{
+		displayPanel(synth, functionMenu[menu].title.title, 0, FUNCTION_PANEL, DISPLAY1);
 	}
 
-	displayPanel(synth,
-		functionMenu[menu].line1.title, 0, FUNCTION_PANEL, DISPLAY2);
-	displayPanel(synth,
-		functionMenu[menu].line2.title, 0, FUNCTION_PANEL, DISPLAY3);
-	displayPanel(synth,
-		functionMenu[menu].line3.title, 0, FUNCTION_PANEL, DISPLAY4);
-	displayPanel(synth,
-		functionMenu[menu].line4.title, 0, FUNCTION_PANEL, DISPLAY5);
-	displayPanel(synth,
-		functionMenu[menu].line5.title, 0, FUNCTION_PANEL, DISPLAY6);
+	displayPanel(synth, functionMenu[menu].line1.title, 0, FUNCTION_PANEL, DISPLAY2);
+	displayPanel(synth, functionMenu[menu].line2.title, 0, FUNCTION_PANEL, DISPLAY3);
+	displayPanel(synth, functionMenu[menu].line3.title, 0, FUNCTION_PANEL, DISPLAY4);
+	displayPanel(synth, functionMenu[menu].line4.title, 0, FUNCTION_PANEL, DISPLAY5);
+	displayPanel(synth, functionMenu[menu].line5.title, 0, FUNCTION_PANEL, DISPLAY6);
 }
 
 int
 functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 {
 	if ((synth->flags && OPERATIONAL) == 0)
-		return(0);
+		return (0);
 
-/*	printf("functionOp(%x, %i, %i, %i, %f)\n", */
-/*		synth, panel, index, operator, value); */
+	/*	printf("functionOp(%x, %i, %i, %i, %f)\n", */
+	/*		synth, panel, index, operator, value); */
 
 	if (currentMenu == -1)
 	{
@@ -419,7 +369,7 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 		 */
 		theSynth = synth;
 
-		return(0);
+		return (0);
 	}
 
 	if ((index == 13) || (index == 24) || (index == 25))
@@ -443,7 +393,7 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 			currentMenu = 14;
 			printMemMenu(synth);
 
-			return(0);
+			return (0);
 		}
 		if (index == 24)
 		{
@@ -458,12 +408,12 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 			currentMenu = 14;
 			printMemMenu(synth);
 
-			return(0);
+			return (0);
 		}
 		if (index == 13)
 		{
 			loadMixerMemory(synth, "revert", 0);
-			return(0);
+			return (0);
 		}
 	}
 
@@ -484,9 +434,7 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 			 *
 			 * Then print it on line2. 
 			 */
-			sprintf(scratch, "%s",
-				getMixerMemory((mixerMem *) synth->mem.param,
-					currentTrack + 4, 79));
+			sprintf(scratch, "%s", getMixerMemory((mixerMem *) synth->mem.param, currentTrack + 4, 79));
 			i = strlen(scratch);
 
 			if ((value == 0xff08) || (value == -1))
@@ -496,22 +444,23 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 				 */
 				if (i > 0)
 					scratch[i - 1] = '\0';
-			} else if (i == 15)
+			}
+			else if (i == 15)
 				/*
 				 * If max length then return now
 				 */
-				return(0);
-			else {
+				return (0);
+			else
+			{
 				scratch[i] = value;
 				scratch[i + 1] = '\0';
 			}
-			setMixerMemory((mixerMem *) synth->mem.param,
-				currentTrack + 4, 79, 0, scratch);
+			setMixerMemory((mixerMem *) synth->mem.param, currentTrack + 4, 79, 0, scratch);
 			sprintf(text, "Text: %s               ", scratch);
 			displayPanel(synth, text, 0, FUNCTION_PANEL, DISPLAY3);
 			setTrackText(synth);
 
-			return(0);
+			return (0);
 		}
 		/*
 		 * See if we are in the memory menu;
@@ -532,23 +481,27 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 			{
 				if (i > 0)
 					memscratch[i - 1] = '\0';
-			} else if (i == 15)
-				return(0);
-			else {
+			}
+			else if (i == 15)
+				return (0);
+			else
+			{
 				memscratch[i] = value;
 				memscratch[i + 1] = '\0';
 			}
 			sprintf(text, "Name: %s                 ", memscratch);
 			displayPanel(synth, text, 0, FUNCTION_PANEL, DISPLAY2);
 
-			return(0);
-		} else if ((currentMenu == 20) || (currentMenu == 21)) {
+			return (0);
+		}
+		else if ((currentMenu == 20) || (currentMenu == 21))
+		{
 			int k, j, i = memIndex;
 			/*
 			 * This is the search window. Go through the memList looking for
 			 * the next entry that starts with the given letter.
 			 */
-			for (j = 0; j <= memCount; j ++)
+			for (j = 0; j <= memCount; j++)
 			{
 				if (++i > memCount)
 					i = 0;
@@ -557,7 +510,7 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 				{
 					memIndex = i;
 					memoryShowList(synth);
-					return(0);
+					return (0);
 				}
 			}
 			/*
@@ -566,7 +519,7 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 			 * it really makes sense
 			 */
 			i = memIndex;
-			for (j = 0; j <= memCount; j ++)
+			for (j = 0; j <= memCount; j++)
 			{
 				if (++i > memCount)
 					i = 0;
@@ -575,7 +528,7 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 				{
 					memIndex = i;
 					memoryShowList(synth);
-					return(0);
+					return (0);
 				}
 			}
 			/*
@@ -595,13 +548,13 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 					{
 						memIndex = i;
 						memoryShowList(synth);
-						return(0);
+						return (0);
 					}
 				}
 			}
 		}
 
-		return(0);
+		return (0);
 	}
 
 	/*
@@ -620,7 +573,9 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 			currentMenu = functionMenu[currentMenu].title.last;
 			displayMenu(synth, panel, currentMenu);
 		}
-	} else if (operator == 1) {
+	}
+	else if (operator == 1)
+	{
 		/*
 		 * Title forward
 		 */
@@ -629,7 +584,9 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 			currentMenu = functionMenu[currentMenu].title.next;
 			displayMenu(synth, panel, currentMenu);
 		}
-	} else if (operator == 2) {
+	}
+	else if (operator == 2)
+	{
 		/*
 		 * Line 1 back
 		 */
@@ -637,14 +594,16 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 		{
 			functionMenu[currentMenu].line1.lmenuFunc(synth);
 
-			return(0);
+			return (0);
 		}
 		if (functionMenu[currentMenu].line1.last != -1)
 		{
 			currentMenu = functionMenu[currentMenu].line1.last;
 			displayMenu(synth, panel, currentMenu);
 		}
-	} else if (operator == 7) {
+	}
+	else if (operator == 7)
+	{
 		/*
 		 * Line 1 forward
 		 */
@@ -652,14 +611,16 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 		{
 			functionMenu[currentMenu].line1.rmenuFunc(synth);
 
-			return(0);
+			return (0);
 		}
 		if (functionMenu[currentMenu].line1.next != -1)
 		{
 			currentMenu = functionMenu[currentMenu].line1.next;
 			displayMenu(synth, panel, currentMenu);
 		}
-	} else if (operator == 3) {
+	}
+	else if (operator == 3)
+	{
 		/*
 		 * Line 2 back
 		 */
@@ -667,14 +628,16 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 		{
 			functionMenu[currentMenu].line2.lmenuFunc(synth);
 
-			return(0);
+			return (0);
 		}
 		if (functionMenu[currentMenu].line2.last != -1)
 		{
 			currentMenu = functionMenu[currentMenu].line2.last;
 			displayMenu(synth, panel, currentMenu);
 		}
-	} else if (operator == 8) {
+	}
+	else if (operator == 8)
+	{
 		/*
 		 * Line 2 forward
 		 */
@@ -682,14 +645,16 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 		{
 			functionMenu[currentMenu].line2.rmenuFunc(synth);
 
-			return(0);
+			return (0);
 		}
 		if (functionMenu[currentMenu].line2.next != -1)
 		{
 			currentMenu = functionMenu[currentMenu].line2.next;
 			displayMenu(synth, panel, currentMenu);
 		}
-	} else if (operator == 4) {
+	}
+	else if (operator == 4)
+	{
 		/*
 		 * Line 3 back
 		 */
@@ -697,14 +662,16 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 		{
 			functionMenu[currentMenu].line3.lmenuFunc(synth);
 
-			return(0);
+			return (0);
 		}
 		if (functionMenu[currentMenu].line3.last != -1)
 		{
 			currentMenu = functionMenu[currentMenu].line3.last;
 			displayMenu(synth, panel, currentMenu);
 		}
-	} else if (operator == 9) {
+	}
+	else if (operator == 9)
+	{
 		/*
 		 * Line 3 forward
 		 */
@@ -712,14 +679,16 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 		{
 			functionMenu[currentMenu].line3.rmenuFunc(synth);
 
-			return(0);
+			return (0);
 		}
 		if (functionMenu[currentMenu].line3.next != -1)
 		{
 			currentMenu = functionMenu[currentMenu].line3.next;
 			displayMenu(synth, panel, currentMenu);
 		}
-	} else if (operator == 5) {
+	}
+	else if (operator == 5)
+	{
 		/*
 		 * Line 4 back
 		 */
@@ -727,19 +696,21 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 		{
 			functionMenu[currentMenu].line4.lmenuFunc(synth);
 
-			return(0);
+			return (0);
 		}
 		if (functionMenu[currentMenu].line4.last != -1)
 		{
 			currentMenu = functionMenu[currentMenu].line4.last;
 			displayMenu(synth, panel, currentMenu);
 		}
-	} else if (operator == 10) {
+	}
+	else if (operator == 10)
+	{
 		if (functionMenu[currentMenu].line4.rmenuFunc != 0)
 		{
 			functionMenu[currentMenu].line4.rmenuFunc(synth);
 
-			return(0);
+			return (0);
 		}
 		/*
 		 * Line 4 forward
@@ -749,7 +720,9 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 			currentMenu = functionMenu[currentMenu].line4.next;
 			displayMenu(synth, panel, currentMenu);
 		}
-	} else if (operator == 6) {
+	}
+	else if (operator == 6)
+	{
 		/*
 		 * Line 5 back
 		 */
@@ -757,19 +730,21 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 		{
 			functionMenu[currentMenu].line5.lmenuFunc(synth);
 
-			return(0);
+			return (0);
 		}
 		if (functionMenu[currentMenu].line5.last != -1)
 		{
 			currentMenu = functionMenu[currentMenu].line5.last;
 			displayMenu(synth, panel, currentMenu);
 		}
-	} else if (operator == 11) {
+	}
+	else if (operator == 11)
+	{
 		if (functionMenu[currentMenu].line5.rmenuFunc != 0)
 		{
 			functionMenu[currentMenu].line5.rmenuFunc(synth);
 
-			return(0);
+			return (0);
 		}
 		/*
 		 * Line 5 forward
@@ -780,7 +755,7 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 			displayMenu(synth, panel, currentMenu);
 		}
 	}
-	return(0);
+	return (0);
 }
 
 static char *
@@ -791,7 +766,7 @@ printInterface(guiSynth *synth)
 	 */
 	brightonXpmWrite(synth->win, "/tmp/mixer.xpm");
 
-	return(NULL);
+	return (NULL);
 }
 
 #warning - fixed track configuration at 16 tracks.
@@ -802,7 +777,7 @@ trackDown(guiSynth *synth)
 		currentTrack = 15;
 
 	printTrackMenu(synth);
-	return(NULL);
+	return (NULL);
 }
 
 static char *
@@ -812,7 +787,7 @@ trackUp(guiSynth *synth)
 		currentTrack = 0;
 
 	printTrackMenu(synth);
-	return(NULL);
+	return (NULL);
 }
 
 static char *
@@ -822,7 +797,7 @@ midiUp(guiSynth *synth)
 		synth->midichannel = 15;
 
 	printMidiMenu(synth);
-	return(NULL);
+	return (NULL);
 }
 
 static char *
@@ -832,7 +807,7 @@ midiDown(guiSynth *synth)
 		synth->midichannel = 0;
 
 	printMidiMenu(synth);
-	return(NULL);
+	return (NULL);
 }
 
 static char *
@@ -848,7 +823,7 @@ setTrackText(guiSynth *synth)
 	 * gui, but I have to separate this into the memories.
 	 */
 	setMixerMemory((mixerMem *) synth->mem.param, CHAN_PANEL, 79 + (currentTrack * 80), 0, scratch);
-	return(NULL);
+	return (NULL);
 }
 
 static char *
@@ -857,7 +832,7 @@ printTrackMenu(guiSynth *synth)
 	char scratch[32];
 
 	if ((currentTrack + 4) < 0)
-		return(NULL);
+		return (NULL);
 
 	sprintf(scratch, "%s", getMixerMemory((mixerMem *) synth->mem.param, currentTrack + 4, 79));
 
@@ -867,19 +842,15 @@ printTrackMenu(guiSynth *synth)
 	sprintf(text, "       Track %i Menu           ", currentTrack + 1);
 	displayPanel(synth, text, 0, FUNCTION_PANEL, DISPLAY1);
 
-	displayPanel(synth,
-		functionMenu[3].line[0].title, 0, FUNCTION_PANEL, DISPLAY2);
+	displayPanel(synth, functionMenu[3].line[0].title, 0, FUNCTION_PANEL, DISPLAY2);
 
 	sprintf(text, "Text: %s                         ", scratch);
 	displayPanel(synth, text, 0, FUNCTION_PANEL, DISPLAY3);
 
-	displayPanel(synth,
-		functionMenu[3].line[2].title, 0, FUNCTION_PANEL, DISPLAY4);
-	displayPanel(synth,
-		functionMenu[3].line[3].title, 0, FUNCTION_PANEL, DISPLAY5);
-	displayPanel(synth,
-		functionMenu[3].line[4].title, 0, FUNCTION_PANEL, DISPLAY6);
-	return(NULL);
+	displayPanel(synth, functionMenu[3].line[2].title, 0, FUNCTION_PANEL, DISPLAY4);
+	displayPanel(synth, functionMenu[3].line[3].title, 0, FUNCTION_PANEL, DISPLAY5);
+	displayPanel(synth, functionMenu[3].line[4].title, 0, FUNCTION_PANEL, DISPLAY6);
+	return (NULL);
 }
 
 
@@ -893,7 +864,7 @@ songSel1(guiSynth *synth)
 	 */
 	loadMixerMemory(synth, memList[memIndex], 1);
 	memoryList(synth);
-	return(NULL);
+	return (NULL);
 }
 static char *
 songSel2(guiSynth *synth)
@@ -901,37 +872,40 @@ songSel2(guiSynth *synth)
 	currentMenu = 20;
 
 	memIndex += 1;
-	if (memIndex > memCount) memIndex -= memCount + 1;
+	if (memIndex > memCount)
+		memIndex -= memCount + 1;
 	loadMixerMemory(synth, memList[memIndex], 1);
 	memoryList(synth);
-	return(NULL);
+	return (NULL);
 }
 static char *
 songSel3(guiSynth *synth)
 {
 	currentMenu = 20;
 	memIndex += 2;
-	if (memIndex > memCount) memIndex -= memCount + 1;
+	if (memIndex > memCount)
+		memIndex -= memCount + 1;
 	loadMixerMemory(synth, memList[memIndex], 1);
 	memoryList(synth);
-	return(NULL);
+	return (NULL);
 }
 static char *
 songSel4(guiSynth *synth)
 {
 	currentMenu = 20;
 	memIndex += 3;
-	if (memIndex > memCount) memIndex -= memCount + 1;
+	if (memIndex > memCount)
+		memIndex -= memCount + 1;
 	loadMixerMemory(synth, memList[memIndex], 1);
 	memoryList(synth);
-	return(NULL);
+	return (NULL);
 }
 
 static char *
 createSongDir(guiSynth *synth)
 {
 	loadMixerMemory(synth, memscratch, 2);
-	return(NULL);
+	return (NULL);
 }
 
 static char *
@@ -942,7 +916,7 @@ memorySel1(guiSynth *synth)
 	sprintf(memscratch, "%s", memList[memIndex]);
 
 	printMemMenu(synth);
-	return(NULL);
+	return (NULL);
 }
 static char *
 memorySel2(guiSynth *synth)
@@ -950,11 +924,12 @@ memorySel2(guiSynth *synth)
 	currentMenu = 14;
 
 	memIndex += 1;
-	if (memIndex > memCount) memIndex -= memCount + 1;
+	if (memIndex > memCount)
+		memIndex -= memCount + 1;
 	sprintf(memscratch, "%s", memList[memIndex]);
 
 	printMemMenu(synth);
-	return(NULL);
+	return (NULL);
 }
 static char *
 memorySel3(guiSynth *synth)
@@ -962,11 +937,12 @@ memorySel3(guiSynth *synth)
 	currentMenu = 14;
 
 	memIndex += 2;
-	if (memIndex > memCount) memIndex -= memCount + 1;
+	if (memIndex > memCount)
+		memIndex -= memCount + 1;
 	sprintf(memscratch, "%s", memList[memIndex]);
 
 	printMemMenu(synth);
-	return(NULL);
+	return (NULL);
 }
 static char *
 memorySel4(guiSynth *synth)
@@ -974,11 +950,12 @@ memorySel4(guiSynth *synth)
 	currentMenu = 14;
 
 	memIndex += 3;
-	if (memIndex > memCount) memIndex -= memCount + 1;
+	if (memIndex > memCount)
+		memIndex -= memCount + 1;
 	sprintf(memscratch, "%s", memList[memIndex]);
 
 	printMemMenu(synth);
-	return(NULL);
+	return (NULL);
 }
 
 static char *
@@ -993,7 +970,7 @@ songBuildList(guiSynth *synth)
 	/*while ((entry = ((char *) mixerMemory(synth, MM_GET, MM_GETLIST, 1, 0)))
 		!= 0)
 		sprintf(memList[++memCount], "%s", entry); */
-	return(NULL);
+	return (NULL);
 }
 
 static char *
@@ -1005,7 +982,7 @@ memoryBuildList(guiSynth *synth)
 
 	while ((entry = (getMixerMemory((mixerMem *) synth->mem.param, MM_GETLIST, 0))) != 0)
 		sprintf(memList[++memCount], "%s", entry);
-	return(NULL);
+	return (NULL);
 }
 
 static char *
@@ -1024,16 +1001,18 @@ songShowList(guiSynth *synth)
 	displayPanel(synth, text, 0, FUNCTION_PANEL, DISPLAY1);
 
 	displayPanel(synth, memList[mi], 0, FUNCTION_PANEL, DISPLAY2);
-	if (mi++ >= memCount) mi = 0;
+	if (mi++ >= memCount)
+		mi = 0;
 	displayPanel(synth, memList[mi], 0, FUNCTION_PANEL, DISPLAY3);
-	if (mi++ >= memCount) mi = 0;
+	if (mi++ >= memCount)
+		mi = 0;
 	displayPanel(synth, memList[mi], 0, FUNCTION_PANEL, DISPLAY4);
-	if (mi++ >= memCount) mi = 0;
+	if (mi++ >= memCount)
+		mi = 0;
 	displayPanel(synth, memList[mi], 0, FUNCTION_PANEL, DISPLAY5);
 
-	displayPanel(synth,
-		functionMenu[21].line[4].title, 0, FUNCTION_PANEL, DISPLAY6);
-	return(NULL);
+	displayPanel(synth, functionMenu[21].line[4].title, 0, FUNCTION_PANEL, DISPLAY6);
+	return (NULL);
 }
 
 static char *
@@ -1052,16 +1031,18 @@ memoryShowList(guiSynth *synth)
 	displayPanel(synth, text, 0, FUNCTION_PANEL, DISPLAY1);
 
 	displayPanel(synth, memList[mi], 0, FUNCTION_PANEL, DISPLAY2);
-	if (mi++ >= memCount) mi = 0;
+	if (mi++ >= memCount)
+		mi = 0;
 	displayPanel(synth, memList[mi], 0, FUNCTION_PANEL, DISPLAY3);
-	if (mi++ >= memCount) mi = 0;
+	if (mi++ >= memCount)
+		mi = 0;
 	displayPanel(synth, memList[mi], 0, FUNCTION_PANEL, DISPLAY4);
-	if (mi++ >= memCount) mi = 0;
+	if (mi++ >= memCount)
+		mi = 0;
 	displayPanel(synth, memList[mi], 0, FUNCTION_PANEL, DISPLAY5);
 
-	displayPanel(synth,
-		functionMenu[20].line[4].title, 0, FUNCTION_PANEL, DISPLAY6);
-	return(NULL);
+	displayPanel(synth, functionMenu[20].line[4].title, 0, FUNCTION_PANEL, DISPLAY6);
+	return (NULL);
 }
 
 static char *
@@ -1077,7 +1058,7 @@ songList(guiSynth *synth)
 	songShowList(synth);
 
 	currentMenu = 21;
-	return(NULL);
+	return (NULL);
 }
 
 static char *
@@ -1093,7 +1074,7 @@ memoryList(guiSynth *synth)
 	memoryShowList(synth);
 
 	currentMenu = 20;
-	return(NULL);
+	return (NULL);
 }
 
 static char *
@@ -1107,7 +1088,7 @@ memoryListDown(guiSynth *synth)
 
 	memoryShowList(synth);
 
-	return(NULL);
+	return (NULL);
 }
 
 static char *
@@ -1121,7 +1102,7 @@ memoryListUp(guiSynth *synth)
 
 	memoryShowList(synth);
 
-	return(0);
+	return (0);
 }
 
 static char *
@@ -1132,21 +1113,16 @@ printMemMenu(guiSynth *synth)
 	displayPanel(synth, "        Mem Menu              ",
 		0, FUNCTION_PANEL, DISPLAY1);
 	 */
-	displayPanel(synth, functionMenu[14].title.title,
-		0, FUNCTION_PANEL, DISPLAY1);
+	displayPanel(synth, functionMenu[14].title.title, 0, FUNCTION_PANEL, DISPLAY1);
 
 	sprintf(text, "Name: %s                         ", memscratch);
 	displayPanel(synth, text, 0, FUNCTION_PANEL, DISPLAY2);
 
-	displayPanel(synth,
-		functionMenu[14].line[1].title, 0, FUNCTION_PANEL, DISPLAY3);
-	displayPanel(synth,
-		functionMenu[14].line[2].title, 0, FUNCTION_PANEL, DISPLAY4);
-	displayPanel(synth,
-		functionMenu[14].line[3].title, 0, FUNCTION_PANEL, DISPLAY5);
-	displayPanel(synth,
-		functionMenu[14].line[4].title, 0, FUNCTION_PANEL, DISPLAY6);
-	return(NULL);
+	displayPanel(synth, functionMenu[14].line[1].title, 0, FUNCTION_PANEL, DISPLAY3);
+	displayPanel(synth, functionMenu[14].line[2].title, 0, FUNCTION_PANEL, DISPLAY4);
+	displayPanel(synth, functionMenu[14].line[3].title, 0, FUNCTION_PANEL, DISPLAY5);
+	displayPanel(synth, functionMenu[14].line[4].title, 0, FUNCTION_PANEL, DISPLAY6);
+	return (NULL);
 }
 
 static char *
@@ -1155,23 +1131,17 @@ printMidiMenu(guiSynth *synth)
 	/*
 	 * Create text for track display
 	 */
-	displayPanel(synth, "       Midi Menu              ",
-		0, FUNCTION_PANEL, DISPLAY1);
+	displayPanel(synth, "       Midi Menu              ", 0, FUNCTION_PANEL, DISPLAY1);
 
-	displayPanel(synth,
-		functionMenu[17].line[0].title,
-		0, FUNCTION_PANEL, DISPLAY2);
+	displayPanel(synth, functionMenu[17].line[0].title, 0, FUNCTION_PANEL, DISPLAY2);
 
 	sprintf(text, "Channel: %i                       ", synth->midichannel + 1);
 	displayPanel(synth, text, 0, FUNCTION_PANEL, DISPLAY3);
 
-	displayPanel(synth,
-		functionMenu[17].line[2].title, 0, FUNCTION_PANEL, DISPLAY4);
-	displayPanel(synth,
-		functionMenu[17].line[3].title, 0, FUNCTION_PANEL, DISPLAY5);
-	displayPanel(synth,
-		functionMenu[17].line[4].title, 0, FUNCTION_PANEL, DISPLAY6);
-	return(NULL);
+	displayPanel(synth, functionMenu[17].line[2].title, 0, FUNCTION_PANEL, DISPLAY4);
+	displayPanel(synth, functionMenu[17].line[3].title, 0, FUNCTION_PANEL, DISPLAY5);
+	displayPanel(synth, functionMenu[17].line[4].title, 0, FUNCTION_PANEL, DISPLAY6);
+	return (NULL);
 }
 
 static char *
@@ -1181,7 +1151,7 @@ removeInterface(guiSynth *synth)
 	 * Exit application, completely.
 	 */
 	brightonRemoveInterface(synth->win);
-	return(NULL);
+	return (NULL);
 }
 
 static brightonEvent event;
@@ -1192,7 +1162,7 @@ doAlarm(void)
 	event.type = BRIGHTON_FLOAT;
 	event.value = 0.0;
 
-/*	brightonSendEvent((void *) theSynth->win, 2, DISPLAY1 - 1, &event); */
-	return(0);
+	/*	brightonSendEvent((void *) theSynth->win, 2, DISPLAY1 - 1, &event); */
+	return (0);
 }
 

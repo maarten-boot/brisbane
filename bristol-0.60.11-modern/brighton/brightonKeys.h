@@ -28,15 +28,15 @@
 #ifndef BRIGHTONKEYS_H
 #define BRIGHTONKEYS_H
 
-#define KEY_COUNT 61
+#define KEY_COUNT          61
 #define KEY_COUNT_2OCTAVE2 32
-#define KEY_COUNT_2OCTAVE 29
-#define KEY_COUNT_3OCTAVE 44
+#define KEY_COUNT_2OCTAVE  29
+#define KEY_COUNT_3OCTAVE  44
 #define KEY_COUNT_3_OCTAVE 37
-#define KEY_COUNT_4OCTAVE 49
-#define KEY_COUNT_PEDAL 24
-#define VKEY_COUNT 48
-#define KEY_COUNT_5OCTAVE KEY_COUNT
+#define KEY_COUNT_4OCTAVE  49
+#define KEY_COUNT_PEDAL    24
+#define VKEY_COUNT         48
+#define KEY_COUNT_5OCTAVE  KEY_COUNT
 #define KEY_COUNT_6_OCTAVE 73
 
 extern guimain global;

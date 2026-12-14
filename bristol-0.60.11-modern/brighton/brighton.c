@@ -99,7 +99,7 @@ brightonApp *synthesisers[BRISTOL_SYNTHCOUNT];
 
 static char *defname = "bristol";
 
-void *eventMgr (void *param);
+void *eventMgr(void *param);
 
 static int readMe = 0;
 static int gmc = 0;
@@ -120,7 +120,7 @@ static int mwt = 50000;
 static int activeSense = 2000;
 static int activeSensePeriod = 15000;
 static int bwflags = BRIGHTON_POST_WINDOW;
-static int rlflags = BRIGHTON_SET_RAISE|BRIGHTON_SET_LOWER;
+static int rlflags = BRIGHTON_SET_RAISE | BRIGHTON_SET_LOWER;
 static int nrpcc = BRIGHTON_NRP_COUNT;
 static int cli = 0;
 static int cli_fd[2];
@@ -129,7 +129,7 @@ static char defaultcdev[16];
 
 extern int vuInterval;
 void printBrightonHelp(int);
-void printBrightonReadme (void);
+void printBrightonReadme(void);
 
 extern int brightonMidiCallback(bristolMidiMsg *, void *);
 extern void brightonControlKeyInput(brightonWindow *, int, int);
@@ -145,7 +145,12 @@ static int asc, emStart = 0, midiHandle = -1;
 volatile sig_atomic_t ladiRequest = 0;
 
 /* signal() needs void (*)(int); cleanupBristol() is also called directly */
-static void cleanupBristolSignal(int sig) { (void) sig; cleanupBristol(); }
+static void
+cleanupBristolSignal(int sig)
+{
+	(void) sig;
+	cleanupBristol();
+}
 
 static void
 savehandler(int sig)
@@ -172,11 +177,9 @@ printSummaryText(void)
 {
 	int i;
 
-	for (i = 0 ; i < BRISTOL_SYNTHCOUNT; i++)
+	for (i = 0; i < BRISTOL_SYNTHCOUNT; i++)
 	{
-		if ((synthesisers[i] != NULL)
-			&& (synthesisers[i]->name != NULL)
-			&& (synthesisers[i]->name[0] != '\0'))
+		if ((synthesisers[i] != NULL) && (synthesisers[i]->name != NULL) && (synthesisers[i]->name[0] != '\0'))
 			printf("%s ", synthesisers[i]->name);
 	}
 	printf("\n");
@@ -192,7 +195,7 @@ brightonFindEmulation(int argc, char **argv)
 		if (argv[argCount][0] != '-')
 			continue;
 
-		for (i = 0 ; i < BRISTOL_SYNTHCOUNT; i++)
+		for (i = 0; i < BRISTOL_SYNTHCOUNT; i++)
 		{
 			if (synthesisers[i] == NULL)
 				continue;
@@ -208,19 +211,18 @@ brightonFindEmulation(int argc, char **argv)
 				found = global.synths->synthtype = BRISTOL_PROPHET10;
 			if (strcmp("-pro52", argv[argCount]) == 0)
 				found = global.synths->synthtype = BRISTOL_PRO52;
-			if ((strcmp("-poly6", argv[argCount]) == 0)
-				|| (strcmp("-polysix", argv[argCount]) == 0))
+			if ((strcmp("-poly6", argv[argCount]) == 0) || (strcmp("-polysix", argv[argCount]) == 0))
 				found = global.synths->synthtype = BRISTOL_POLY6;
-			if ((strcmp("-memmoog", argv[argCount]) == 0)
-				|| (strcmp("-memorymoog", argv[argCount]) == 0))
+			if ((strcmp("-memmoog", argv[argCount]) == 0) || (strcmp("-memorymoog", argv[argCount]) == 0))
 				found = global.synths->synthtype = BRISTOL_MEMMOOG;
 
-			if ((strcmp("-emulate", argv[argCount]) == 0)
-				&& (argCount < (argc - 1)))
+			if ((strcmp("-emulate", argv[argCount]) == 0) && (argCount < (argc - 1)))
 			{
 				if (strcmp(synthesisers[i]->name, argv[argCount + 1]) == 0)
 					found = global.synths->synthtype = i;
-			} else {
+			}
+			else
+			{
 				if (strcmp(synthesisers[i]->name, &argv[argCount][1]) == 0)
 					found = global.synths->synthtype = i;
 			}
@@ -236,7 +238,8 @@ brightonFindEmulation(int argc, char **argv)
 
 	if (found > 0)
 		printf("%s emulation defaults:\n", synthesisers[i]->name);
-	else {
+	else
+	{
 		printf("emulation defaults:\n");
 	}
 
@@ -244,8 +247,9 @@ brightonFindEmulation(int argc, char **argv)
 	{
 		printf("    -voices  %i\n", BRISTOL_VOICECOUNT);
 		global.synths->voices = BRISTOL_VOICECOUNT;
-	} else
-		printf("    -voices  %i\n",synthesisers[i]->emulate.voices);
+	}
+	else
+		printf("    -voices  %i\n", synthesisers[i]->emulate.voices);
 
 	if (global.synths->voices == 1)
 	{
@@ -262,10 +266,10 @@ brightonFindEmulation(int argc, char **argv)
 	if (i == BRISTOL_2600)
 		printf("    -multi   4\n");
 	printf("    -detune  %i\n", synthesisers[i]->emulate.detune);
-	printf("    -gain    %i\n",	synthesisers[i]->emulate.gain);
-	printf("    -pwd     %i\n",	synthesisers[i]->emulate.pwd);
-	printf("    -glide   %i\n",	synthesisers[i]->emulate.glide);
-	printf("    -curve   %i\n",	synthesisers[i]->emulate.velocity);
+	printf("    -gain    %i\n", synthesisers[i]->emulate.gain);
+	printf("    -pwd     %i\n", synthesisers[i]->emulate.pwd);
+	printf("    -glide   %i\n", synthesisers[i]->emulate.glide);
+	printf("    -curve   %i\n", synthesisers[i]->emulate.velocity);
 
 	global.synths->detune = synthesisers[i]->emulate.detune;
 	global.synths->gain = synthesisers[i]->emulate.gain * 16;
@@ -273,8 +277,7 @@ brightonFindEmulation(int argc, char **argv)
 	global.synths->glide = synthesisers[i]->emulate.glide;
 	global.synths->velocity = synthesisers[i]->emulate.velocity;
 	if (synthesisers[i]->emulate.opacity != 0)
-		printf("    -opacity %i\n",
-			opacity = synthesisers[i]->emulate.opacity);
+		printf("    -opacity %i\n", opacity = synthesisers[i]->emulate.opacity);
 }
 
 /*
@@ -305,8 +308,8 @@ main(int argc, char **argv)
 	global.synths->gain = 32;
 	global.synths->ladimem = 1024;
 	global.synths->synthtype = BRISTOL_HAMMONDB3;
-	global.synths->velocity = 510;  /* linear tracking */
-	global.synths->glide = 5;  /* maximum glide delay - up to 30s */
+	global.synths->velocity = 510; /* linear tracking */
+	global.synths->glide = 5; /* maximum glide delay - up to 30s */
 	global.synths->detune = 40;
 	global.synths->lowkey = 0;
 	global.synths->highkey = 127;
@@ -315,8 +318,7 @@ main(int argc, char **argv)
 	global.synths->notepref = BRIGHTON_POLYPHONIC;
 	global.synths->notetrig = 0;
 	global.synths->win = NULL;
-	global.synths->flags =
-		REQ_FORWARD|REQ_LOCAL_FORWARD|REQ_REMOTE_FORWARD|NO_LATCHING_KEYS;
+	global.synths->flags = REQ_FORWARD | REQ_LOCAL_FORWARD | REQ_REMOTE_FORWARD | NO_LATCHING_KEYS;
 	global.port = 5028;
 	snprintf(defaultcdev, 16, "localhost");
 	global.host = defaultcdev;
@@ -389,8 +391,7 @@ main(int argc, char **argv)
 		}
 	}
 
-	if (((strcmp(argv[argCount], "-V") == 0)
-		|| (strcmp(argv[argCount], "-version") == 0))
+	if (((strcmp(argv[argCount], "-V") == 0) || (strcmp(argv[argCount], "-version") == 0))
 		&& (strlen(argv[argCount]) == 2))
 	{
 		printf("Version %s\n", VERSION);
@@ -408,26 +409,23 @@ main(int argc, char **argv)
 		exit(0);
 	}
 
-	if (argc < 2) {
+	if (argc < 2)
+	{
 		printf("You probably prefer to use the startBristol script.\n");
 		exit(1);
 	}
 
-	if ((argc == 2) 
-		&& ((strcmp(argv[argCount], "--help") == 0)
-		|| (strcmp(argv[argCount], "-help") == 0)
-		|| (strcmp(argv[argCount], "-h") == 0)
-		|| (strcmp(argv[argCount], "--h") == 0)))
+	if ((argc == 2)
+		&& ((strcmp(argv[argCount], "--help") == 0) || (strcmp(argv[argCount], "-help") == 0)
+			|| (strcmp(argv[argCount], "-h") == 0) || (strcmp(argv[argCount], "--h") == 0)))
 	{
 #ifdef BRISTOL_BUILD
 		if (BRISTOL_BUILD == 0)
-			printf("bristol %i.%i.%i: ",
-				BRISTOL_MAJOR, BRISTOL_MINOR, BRISTOL_PATCH);
+			printf("bristol %i.%i.%i: ", BRISTOL_MAJOR, BRISTOL_MINOR, BRISTOL_PATCH);
 		else
-			printf("bristol %i.%i.%i-%i: ",
-				BRISTOL_MAJOR, BRISTOL_MINOR, BRISTOL_PATCH, BRISTOL_BUILD);
+			printf("bristol %i.%i.%i-%i: ", BRISTOL_MAJOR, BRISTOL_MINOR, BRISTOL_PATCH, BRISTOL_BUILD);
 #else
-			printf("bristol %s\n", VERSION);
+		printf("bristol %s\n", VERSION);
 #endif
 		printf("%s", helptext);
 		exit(0);
@@ -438,12 +436,11 @@ main(int argc, char **argv)
 
 	global.synths->location = 0;
 
-	if ((getenv("BRISTOL_LOG_CONSOLE") != NULL)
-		&& (strcmp(getenv("BRISTOL_LOG_CONSOLE"), "true") == 0))
+	if ((getenv("BRISTOL_LOG_CONSOLE") != NULL) && (strcmp(getenv("BRISTOL_LOG_CONSOLE"), "true") == 0))
 		logtype = BRISTOL_LOG_CONSOLE;
 
-	cli_fd[0] = 0;//dup(0);
-	cli_fd[1] = 1;//dup(1);
+	cli_fd[0] = 0; //dup(0);
+	cli_fd[1] = 1; //dup(1);
 
 	logthread = bristolOpenStdio(logtype);
 
@@ -458,24 +455,19 @@ main(int argc, char **argv)
 	 */
 	while (argc > argCount)
 	{
-		if ((strcmp(argv[argCount], "-log") == 0)
-			&& (logtype != BRISTOL_LOG_CONSOLE))
+		if ((strcmp(argv[argCount], "-log") == 0) && (logtype != BRISTOL_LOG_CONSOLE))
 			bristolOpenStdio(BRISTOL_LOG_DAEMON);
 
-		if ((strcmp(argv[argCount], "-syslog") == 0)
-			&& (logtype != BRISTOL_LOG_CONSOLE))
+		if ((strcmp(argv[argCount], "-syslog") == 0) && (logtype != BRISTOL_LOG_CONSOLE))
 			bristolOpenStdio(BRISTOL_LOG_SYSLOG);
 
-		if ((strcmp(argv[argCount], "-V") == 0)
-			&& (strlen(argv[argCount]) == 2))
+		if ((strcmp(argv[argCount], "-V") == 0) && (strlen(argv[argCount]) == 2))
 		{
 #ifdef BRISTOL_BUILD
 			if (BRISTOL_BUILD == 0)
-				printf("brighton version %i.%i.%i\n",
-					BRISTOL_MAJOR, BRISTOL_MINOR, BRISTOL_PATCH);
+				printf("brighton version %i.%i.%i\n", BRISTOL_MAJOR, BRISTOL_MINOR, BRISTOL_PATCH);
 			else
-				printf("brighton version %i.%i.%i-%i\n",
-					BRISTOL_MAJOR, BRISTOL_MINOR, BRISTOL_PATCH, BRISTOL_BUILD);
+				printf("brighton version %i.%i.%i-%i\n", BRISTOL_MAJOR, BRISTOL_MINOR, BRISTOL_PATCH, BRISTOL_BUILD);
 #endif
 			exit(0);
 		}
@@ -486,12 +478,11 @@ main(int argc, char **argv)
 		if (strcmp(argv[argCount], "-pixmap") == 0)
 			library = 0;
 
-		if ((strcmp(argv[argCount], "-synth") == 0)
-			&& (argCount < argc))
+		if ((strcmp(argv[argCount], "-synth") == 0) && (argCount < argc))
 		{
 			int i;
 
-			for (i = 0 ; i < BRISTOL_SYNTHCOUNT; i++)
+			for (i = 0; i < BRISTOL_SYNTHCOUNT; i++)
 			{
 				if (synthesisers[i] == NULL)
 					continue;
@@ -504,11 +495,13 @@ main(int argc, char **argv)
 				}
 			}
 
-			if (i == BRISTOL_SYNTHCOUNT) {
-				printf("Could not find synth named \"%s\"\n",
-					argv[argCount + 1]);
+			if (i == BRISTOL_SYNTHCOUNT)
+			{
+				printf("Could not find synth named \"%s\"\n", argv[argCount + 1]);
 				exit(-1);
-			} else {
+			}
+			else
+			{
 				/*
 				 * We found the emulation, now we should put in the default
 				 * from its application definition.
@@ -516,13 +509,12 @@ main(int argc, char **argv)
 				printf("emulation defaults:\n");
 				printf("	-voices  %i\n", synthesisers[i]->emulate.voices);
 				printf("	-detune: %i\n", synthesisers[i]->emulate.detune);
-				printf("	-gain:   %i\n",	synthesisers[i]->emulate.gain);
-				printf("	-pwd:    %i\n",	synthesisers[i]->emulate.pwd);
-				printf("	-glide:  %i\n",	synthesisers[i]->emulate.glide);
-				printf("	-curve:  %i\n",	synthesisers[i]->emulate.velocity);
+				printf("	-gain:   %i\n", synthesisers[i]->emulate.gain);
+				printf("	-pwd:    %i\n", synthesisers[i]->emulate.pwd);
+				printf("	-glide:  %i\n", synthesisers[i]->emulate.glide);
+				printf("	-curve:  %i\n", synthesisers[i]->emulate.velocity);
 
-				if ((global.synths->voices = synthesisers[i]->emulate.voices)
-					< 0)
+				if ((global.synths->voices = synthesisers[i]->emulate.voices) < 0)
 					global.synths->voices = BRISTOL_VOICECOUNT;
 				global.synths->detune = synthesisers[i]->emulate.detune;
 				global.synths->gain = synthesisers[i]->emulate.gain * 128;
@@ -530,8 +522,7 @@ main(int argc, char **argv)
 				global.synths->glide = synthesisers[i]->emulate.glide;
 				global.synths->velocity = synthesisers[i]->emulate.velocity;
 				if (synthesisers[i]->emulate.opacity != 0)
-					printf("    -opacity:%i\n",
-						opacity = synthesisers[i]->emulate.opacity);
+					printf("    -opacity:%i\n", opacity = synthesisers[i]->emulate.opacity);
 				if (global.synths->voices == 1)
 					global.synths->notepref = BRIGHTON_HNP;
 				devname = argv[argCount + 1];
@@ -540,9 +531,7 @@ main(int argc, char **argv)
 			continue;
 		}
 
-		if (((strcmp(argv[argCount], "-geometry") == 0)
-			|| (strcmp(argv[argCount], "-geom") == 0))
-			&& (argCount < argc))
+		if (((strcmp(argv[argCount], "-geometry") == 0) || (strcmp(argv[argCount], "-geom") == 0)) && (argCount < argc))
 		{
 			int i = 0;
 			char *yp;
@@ -560,9 +549,7 @@ main(int argc, char **argv)
 			/*
 			 * Start looking for width
 			 */
-			while ((argv[argCount][i] != '-')
-				&& (argv[argCount][i] != '+')
-				&& (argv[argCount][i] != '\0')
+			while ((argv[argCount][i] != '-') && (argv[argCount][i] != '+') && (argv[argCount][i] != '\0')
 				&& (argv[argCount][i] != 'x'))
 			{
 				reqW = reqW * 10 + argv[argCount][i] - 48;
@@ -573,9 +560,7 @@ main(int argc, char **argv)
 				i++;
 
 			/* Look for height */
-			while ((argv[argCount][i] != '-')
-				&& (argv[argCount][i] != '+')
-				&& (argv[argCount][i] != '\0')
+			while ((argv[argCount][i] != '-') && (argv[argCount][i] != '+') && (argv[argCount][i] != '\0')
 				&& (argv[argCount][i] != 'x'))
 			{
 				reqH = reqH * 10 + argv[argCount][i] - 48;
@@ -615,28 +600,37 @@ main(int argc, char **argv)
 			 * I want this to take a text value and if not recognised then
 			 * an integer. Text will be 'texture' or 'all'.
 			 */
-			if (strcmp(argv[argCount + 1], "texture") == 0) {
+			if (strcmp(argv[argCount + 1], "texture") == 0)
+			{
 				aliastype = 1;
 				argCount++;
 				if (antialias == 0.0)
 					antialias = 0.3;
 				continue;
-			} else if (strcmp(argv[argCount + 1], "pre") == 0) {
+			}
+			else if (strcmp(argv[argCount + 1], "pre") == 0)
+			{
 				aliastype = 5;
 				argCount++;
 				if (antialias == 0.0)
 					antialias = 0.3;
 				continue;
-			} else if (strcmp(argv[argCount + 1], "all") == 0) {
+			}
+			else if (strcmp(argv[argCount + 1], "all") == 0)
+			{
 				aliastype = 3;
 				argCount++;
 				if (antialias == 0.0)
 					antialias = 0.3;
 				continue;
-			} else if ((aliastype = atoi(argv[argCount + 1])) < 0) {
+			}
+			else if ((aliastype = atoi(argv[argCount + 1])) < 0)
+			{
 				aliastype = 0;
 				continue;
-			} else if (aliastype > 4) {
+			}
+			else if (aliastype > 4)
+			{
 				aliastype = 0;
 				continue;
 			}
@@ -680,7 +674,8 @@ main(int argc, char **argv)
 				global.synths->ladimode = 0;
 			else if (strcmp(argv[argCount + 1], "brighton") == 0)
 				global.synths->ladimode = 1;
-			else {
+			else
+			{
 				if ((global.synths->ladimem = atoi(argv[argCount + 1])) <= 0)
 				{
 					global.synths->ladimem = 1024;
@@ -707,9 +702,7 @@ main(int argc, char **argv)
 			argCount++;
 			devname = argv[argCount];
 		}
-		if ((strcmp(argv[argCount], "-register") == 0)
-			&& (argCount < argc)
-			&& (argv[argCount + 1][0] != '-'))
+		if ((strcmp(argv[argCount], "-register") == 0) && (argCount < argc) && (argv[argCount + 1][0] != '-'))
 		{
 			argCount++;
 			devname = argv[argCount];
@@ -746,8 +739,7 @@ main(int argc, char **argv)
 			continue;
 		}
 
-		if (((strcmp(argv[argCount], "-activesense") == 0)
-			|| (strcmp(argv[argCount], "-as") == 0))
+		if (((strcmp(argv[argCount], "-activesense") == 0) || (strcmp(argv[argCount], "-as") == 0))
 			&& (argCount < argc))
 		{
 			activeSense = atoi(argv[argCount + 1]);
@@ -770,8 +762,7 @@ main(int argc, char **argv)
 			argCount++;
 		}
 
-		if ((strcmp(argv[argCount], "-ast") == 0)
-			&& (argCount < argc))
+		if ((strcmp(argv[argCount], "-ast") == 0) && (argCount < argc))
 		{
 			if ((activeSensePeriod = atoi(argv[argCount + 1])) < 50)
 				activeSensePeriod = 50;
@@ -794,16 +785,14 @@ main(int argc, char **argv)
 		if (strcmp(argv[argCount], "-gmc") == 0)
 			gmc = 1;
 
-		if ((strcmp(argv[argCount], "-mct") == 0)
-			&& (argCount < argc))
+		if ((strcmp(argv[argCount], "-mct") == 0) && (argCount < argc))
 		{
 			if ((mwt = atoi(argv[argCount + 1]) * 1000) < 0)
 				mwt = 50000;
 			argCount++;
 		}
 
-		if ((strcmp(argv[argCount], "-dct") == 0)
-			&& (argCount < argc))
+		if ((strcmp(argv[argCount], "-dct") == 0) && (argCount < argc))
 		{
 			if ((dcTimeout = atoi(argv[argCount + 1]) * 1000) < 10000)
 				dcTimeout = 250000;
@@ -829,8 +818,7 @@ main(int argc, char **argv)
 
 		if ((strcmp(argv[argCount], "-scale") == 0) && (argCount < argc))
 		{
-			if ((strcmp(argv[argCount + 1], "fs") == 0)
-				|| (strcmp(argv[argCount + 1], "fullscreen") == 0))
+			if ((strcmp(argv[argCount + 1], "fs") == 0) || (strcmp(argv[argCount + 1], "fullscreen") == 0))
 			{
 				aliastype = 5;
 				scale = 100.0;
@@ -854,8 +842,7 @@ main(int argc, char **argv)
 		if (strcmp(argv[argCount], "-lower") == 0)
 			rlflags &= ~BRIGHTON_SET_LOWER;
 
-		if ((strcmp(argv[argCount], "-rotaryUD") == 0)
-			|| (strcmp(argv[argCount], "-rud") == 0))
+		if ((strcmp(argv[argCount], "-rotaryUD") == 0) || (strcmp(argv[argCount], "-rud") == 0))
 			rlflags |= BRIGHTON_ROTARY_UD;
 
 		if (strcmp(argv[argCount], "-autozoom") == 0)
@@ -865,14 +852,13 @@ main(int argc, char **argv)
 				deswidth = 100;
 		}
 
-		if ((strcmp(argv[argCount], "-ar") == 0) ||
-			(strcmp(argv[argCount], "-nar") == 0) ||
-			(strcmp(argv[argCount], "-aspect") == 0))
+		if ((strcmp(argv[argCount], "-ar") == 0) || (strcmp(argv[argCount], "-nar") == 0)
+			|| (strcmp(argv[argCount], "-aspect") == 0))
 			nar = 1;
 
-		if (((strcmp(argv[argCount], "-gs") == 0) ||
-			(strcmp(argv[argCount], "-grayscale") == 0) ||
-			(strcmp(argv[argCount], "-greyscale") == 0)) && (argCount < argc))
+		if (((strcmp(argv[argCount], "-gs") == 0) || (strcmp(argv[argCount], "-grayscale") == 0)
+				|| (strcmp(argv[argCount], "-greyscale") == 0))
+			&& (argCount < argc))
 		{
 			gs = atoi(argv[argCount + 1]);
 			argCount++;
@@ -898,7 +884,7 @@ main(int argc, char **argv)
 				global.synths->pwd = atoi(argv[argCount + 1]);
 			argCount++;
 		}
-/* Need to add in PitchWheel Depth (done), Find and Coarse tuning*/
+		/* Need to add in PitchWheel Depth (done), Find and Coarse tuning*/
 
 		if (strcmp(argv[argCount], "-neutral") == 0)
 			global.synths->location = -1;
@@ -922,8 +908,7 @@ main(int argc, char **argv)
 			/*
 			 * We will get 0x534C6162 for example
 			 */
-			if ((argv[o][0] == '0') || (argv[o][1] == 'x')
-				|| (strlen(argv[o]) == 10))
+			if ((argv[o][0] == '0') || (argv[o][1] == 'x') || (strlen(argv[o]) == 10))
 			{
 				sscanf(argv[o], "0x%x", &sysid);
 				sysid &= 0x7f7f7f7f;
@@ -949,8 +934,7 @@ main(int argc, char **argv)
 				mbi = atoi(argv[argCount + 1]) * 1000;
 
 			if ((global.synths->mbi != 0) && (global.synths->mbi != mbi))
-				printf("Master bank index and loaded memory conflict (%i/%i)\n",
-					mbi/1000, global.synths->mbi/1000);
+				printf("Master bank index and loaded memory conflict (%i/%i)\n", mbi / 1000, global.synths->mbi / 1000);
 
 			global.synths->mbi = mbi;
 
@@ -970,8 +954,7 @@ main(int argc, char **argv)
 
 		if ((strcmp(argv[argCount], "-voices") == 0) && (argCount < argc))
 		{
-			if ((atoi(argv[argCount + 1]) > 0)
-				&& ((global.synths->voices = atoi(argv[argCount + 1])) == 1)
+			if ((atoi(argv[argCount + 1]) > 0) && ((global.synths->voices = atoi(argv[argCount + 1])) == 1)
 				&& (global.synths->notepref == BRIGHTON_POLYPHONIC))
 				global.synths->notepref = BRIGHTON_HNP;
 			else if (atoi(argv[argCount + 1]) == 0)
@@ -990,13 +973,11 @@ main(int argc, char **argv)
 		if (strcmp(argv[argCount], "-remoteforward") == 0)
 			global.synths->flags &= ~REQ_REMOTE_FORWARD;
 		if (strcmp(argv[argCount], "-forward") == 0)
-			global.synths->flags
-				&= ~(REQ_FORWARD|REQ_LOCAL_FORWARD|REQ_REMOTE_FORWARD);
+			global.synths->flags &= ~(REQ_FORWARD | REQ_LOCAL_FORWARD | REQ_REMOTE_FORWARD);
 
 		if (strcmp(argv[argCount], "-mididbg2") == 0)
 			global.synths->flags |= REQ_MIDI_DEBUG2;
-		if ((strcmp(argv[argCount], "-mididbg") == 0)
-			|| (strcmp(argv[argCount], "-mididbg1") == 0))
+		if ((strcmp(argv[argCount], "-mididbg") == 0) || (strcmp(argv[argCount], "-mididbg1") == 0))
 			global.synths->flags |= REQ_MIDI_DEBUG;
 
 		if (strcmp(argv[argCount], "-debug") == 0)
@@ -1007,23 +988,24 @@ main(int argc, char **argv)
 
 				if ((i = atoi(argv[argCount + 1])) > 15)
 					global.synths->flags |= REQ_DEBUG_MASK;
-				else {
+				else
+				{
 					global.synths->flags &= ~REQ_DEBUG_MASK;
 					global.synths->flags |= (i << 12);
 				}
-			} else {
+			}
+			else
+			{
 				/*
 				 * If we only have -debug and no value then increment the debug 
 				 * level.
 				 */
 				global.synths->flags = (global.synths->flags & ~REQ_DEBUG_MASK)
-					| (((global.synths->flags & REQ_DEBUG_MASK) + REQ_DEBUG_1)
-						& REQ_DEBUG_MASK);
+					| (((global.synths->flags & REQ_DEBUG_MASK) + REQ_DEBUG_1) & REQ_DEBUG_MASK);
 			}
 
 			if (global.synths->flags & REQ_DEBUG_MASK)
-				printf("debuging level set to %i\n",
-					(global.synths->flags&REQ_DEBUG_MASK)>>12);
+				printf("debuging level set to %i\n", (global.synths->flags & REQ_DEBUG_MASK) >> 12);
 		}
 
 		if (strcmp(argv[argCount], "-gnrp") == 0)
@@ -1031,7 +1013,7 @@ main(int argc, char **argv)
 		if (strcmp(argv[argCount], "-enrp") == 0)
 			global.synths->flags ^= MIDI_NRP;
 		if (strcmp(argv[argCount], "-nrp") == 0)
-			global.synths->flags |= MIDI_NRP|GUI_NRP;
+			global.synths->flags |= MIDI_NRP | GUI_NRP;
 
 		if ((strcmp(argv[argCount], "-channel") == 0) && (argCount < argc))
 		{
@@ -1040,9 +1022,8 @@ main(int argc, char **argv)
 			argCount++;
 		}
 
-		if (((strcmp(argv[argCount], "-velocity") == 0)
-			|| (strcmp(argv[argCount], "-curve") == 0)
-			|| (strcmp(argv[argCount], "-mvc") == 0))
+		if (((strcmp(argv[argCount], "-velocity") == 0) || (strcmp(argv[argCount], "-curve") == 0)
+				|| (strcmp(argv[argCount], "-mvc") == 0))
 			&& (argCount < argc))
 		{
 			if (argCount < argc)
@@ -1103,8 +1084,7 @@ main(int argc, char **argv)
 		/*
 		 * And finally all the different synths
 		 */
-		if ((strcmp(argv[argCount], "-mini") == 0)
-			||(strcmp(argv[argCount], "-minimoog") == 0))
+		if ((strcmp(argv[argCount], "-mini") == 0) || (strcmp(argv[argCount], "-minimoog") == 0))
 			global.synths->synthtype = BRISTOL_MINI;
 
 		if (strcmp(argv[argCount], "-hammond") == 0)
@@ -1113,22 +1093,18 @@ main(int argc, char **argv)
 		if (strcmp(argv[argCount], "-prophet10") == 0)
 			global.synths->synthtype = BRISTOL_PROPHET10;
 
-		if ((strcmp(argv[argCount], "-pro1") == 0)
-			|| (strcmp(argv[argCount], "-proone") == 0)
+		if ((strcmp(argv[argCount], "-pro1") == 0) || (strcmp(argv[argCount], "-proone") == 0)
 			|| (strcmp(argv[argCount], "-prophet1") == 0))
 		{
 			global.synths->synthtype = BRISTOL_PRO1;
 			opacity = 60;
 		}
 
-		if ((strcmp(argv[argCount], "-pro52") == 0)
-			|| (strcmp(argv[argCount], "-prophet52") == 0))
+		if ((strcmp(argv[argCount], "-pro52") == 0) || (strcmp(argv[argCount], "-prophet52") == 0))
 			global.synths->synthtype = BRISTOL_PRO52;
 
-		if ((strcmp(argv[argCount], "-prophet") == 0)
-			|| (strcmp(argv[argCount], "-sequential") == 0)
-			|| (strcmp(argv[argCount], "-sequentialcircuits") == 0)
-			|| (strcmp(argv[argCount], "-prophet5") == 0))
+		if ((strcmp(argv[argCount], "-prophet") == 0) || (strcmp(argv[argCount], "-sequential") == 0)
+			|| (strcmp(argv[argCount], "-sequentialcircuits") == 0) || (strcmp(argv[argCount], "-prophet5") == 0))
 			global.synths->synthtype = BRISTOL_PROPHET;
 
 		if (strcmp(argv[argCount], "-prophet10") == 0)
@@ -1157,9 +1133,8 @@ main(int argc, char **argv)
 			global.libtest = 1;
 		}
 
-		if ((strcmp(argv[argCount], "-jupiter8") == 0) ||
-			(strcmp(argv[argCount], "-uranus") == 0) ||
-			(strcmp(argv[argCount], "-jupiter") == 0))
+		if ((strcmp(argv[argCount], "-jupiter8") == 0) || (strcmp(argv[argCount], "-uranus") == 0)
+			|| (strcmp(argv[argCount], "-jupiter") == 0))
 		{
 			if (global.synths->voices == BRISTOL_VOICECOUNT)
 				global.synths->voices = 8; /* Two 4 voice Jupiters */
@@ -1205,8 +1180,7 @@ main(int argc, char **argv)
 		if (strcmp(argv[argCount], "-vox") == 0)
 			global.synths->synthtype = BRISTOL_VOX;
 
-		if ((strcmp(argv[argCount], "-voxm2") == 0)
-			|| (strcmp(argv[argCount], "-voxM2") == 0)
+		if ((strcmp(argv[argCount], "-voxm2") == 0) || (strcmp(argv[argCount], "-voxM2") == 0)
 			|| (strcmp(argv[argCount], "-vox300") == 0))
 			global.synths->synthtype = BRISTOL_VOXM2;
 
@@ -1223,7 +1197,9 @@ main(int argc, char **argv)
 			global.synths->synthtype = BRISTOL_OBXA;
 			if (opacity == 40)
 				opacity = 60;
-		} else if (strcmp(argv[argCount], "-obx") == 0) {
+		}
+		else if (strcmp(argv[argCount], "-obx") == 0)
+		{
 			if (global.synths->detune == 0)
 				global.synths->detune = NON_DEF_DETUNE;
 			global.synths->synthtype = BRISTOL_OBX;
@@ -1241,10 +1217,8 @@ main(int argc, char **argv)
 		if (strcmp(argv[argCount], "-oberheim") == 0)
 			global.synths->synthtype = BRISTOL_OBXA;
 
-		if ((strcmp(argv[argCount], "-polysix") == 0)
-			|| (strcmp(argv[argCount], "-korg") == 0)
-			|| (strcmp(argv[argCount], "-poly6") == 0)
-			|| (strcmp(argv[argCount], "-poly") == 0))
+		if ((strcmp(argv[argCount], "-polysix") == 0) || (strcmp(argv[argCount], "-korg") == 0)
+			|| (strcmp(argv[argCount], "-poly6") == 0) || (strcmp(argv[argCount], "-poly") == 0))
 			global.synths->synthtype = BRISTOL_POLY6;
 
 		if (strcmp(argv[argCount], "-monopoly") == 0)
@@ -1270,15 +1244,13 @@ main(int argc, char **argv)
 			global.synths->notepref = BRIGHTON_HNP;
 		}
 
-		if ((strcmp(argv[argCount], "-bassmaker") == 0)
-			|| (strcmp(argv[argCount], "-bm") == 0))
+		if ((strcmp(argv[argCount], "-bassmaker") == 0) || (strcmp(argv[argCount], "-bm") == 0))
 		{
 			global.synths->synthtype = BRISTOL_BASSMAKER;
 			global.synths->voices = 1;
 		}
 
-		if ((strcmp(argv[argCount], "-sid") == 0)
-			|| (strcmp(argv[argCount], "-sidney") == 0))
+		if ((strcmp(argv[argCount], "-sid") == 0) || (strcmp(argv[argCount], "-sidney") == 0))
 		{
 			global.synths->synthtype = BRISTOL_SID_M1;
 			global.synths->voices = 1;
@@ -1289,12 +1261,9 @@ main(int argc, char **argv)
 			opacity = 50;
 		}
 
-		if ((strcmp(argv[argCount], "-sid2") == 0)
-			|| (strcmp(argv[argCount], "-melbourne") == 0)
-			|| (strcmp(argv[argCount], "-canberra") == 0)
-			|| (strcmp(argv[argCount], "-perth") == 0)
-			|| (strcmp(argv[argCount], "-resid") == 0)
-			|| (strcmp(argv[argCount], "-asid") == 0)
+		if ((strcmp(argv[argCount], "-sid2") == 0) || (strcmp(argv[argCount], "-melbourne") == 0)
+			|| (strcmp(argv[argCount], "-canberra") == 0) || (strcmp(argv[argCount], "-perth") == 0)
+			|| (strcmp(argv[argCount], "-resid") == 0) || (strcmp(argv[argCount], "-asid") == 0)
 			|| (strcmp(argv[argCount], "-acid") == 0))
 		{
 			global.synths->synthtype = BRISTOL_SID_M2;
@@ -1323,13 +1292,11 @@ main(int argc, char **argv)
 		if (strcmp(argv[argCount], "-roadrunner") == 0)
 			global.synths->synthtype = BRISTOL_ROADRUNNER;
 
-		if ((strcmp(argv[argCount], "-memory") == 0)
-			|| (strcmp(argv[argCount], "-memmoog") == 0)
+		if ((strcmp(argv[argCount], "-memory") == 0) || (strcmp(argv[argCount], "-memmoog") == 0)
 			|| (strcmp(argv[argCount], "-memorymoog") == 0))
 			global.synths->synthtype = BRISTOL_MEMMOOG;
 
-		if ((strcmp(argv[argCount], "-mas") == 0)
-			|| (strcmp(argv[argCount], "-ems") == 0)
+		if ((strcmp(argv[argCount], "-mas") == 0) || (strcmp(argv[argCount], "-ems") == 0)
 			|| (strcmp(argv[argCount], "-aks") == 0))
 		{
 			global.synths->synthtype = BRISTOL_SAKS;
@@ -1337,16 +1304,14 @@ main(int argc, char **argv)
 			global.libtest = 1;
 		}
 
-		if ((strcmp(argv[argCount], "-granular") == 0)
-			|| (strcmp(argv[argCount], "-quantum") == 0))
+		if ((strcmp(argv[argCount], "-granular") == 0) || (strcmp(argv[argCount], "-quantum") == 0))
 		{
 			global.synths->synthtype = BRISTOL_GRANULAR;
 			printf("The granular is not an operational emulator\n");
 			global.libtest = 1;
 		}
 
-		if ((strcmp(argv[argCount], "-realistic") == 0)
-			|| (strcmp(argv[argCount], "-mg1") == 0))
+		if ((strcmp(argv[argCount], "-realistic") == 0) || (strcmp(argv[argCount], "-mg1") == 0))
 			global.synths->synthtype = BRISTOL_REALISTIC;
 
 #define BIT1_ACTIVE 200
@@ -1354,10 +1319,8 @@ main(int argc, char **argv)
 		 * Also add some hacks for a bit-99, same algorithm but different
 		 * GUI template
 		 */
-		if ((strcmp(argv[argCount], "-bitone") == 0)
-			|| (strcmp(argv[argCount], "-crumar") == 0)
-			|| (strcmp(argv[argCount], "-bit01") == 0)
-			|| (strcmp(argv[argCount], "-bit1") == 0))
+		if ((strcmp(argv[argCount], "-bitone") == 0) || (strcmp(argv[argCount], "-crumar") == 0)
+			|| (strcmp(argv[argCount], "-bit01") == 0) || (strcmp(argv[argCount], "-bit1") == 0))
 		{
 			int i;
 
@@ -1375,13 +1338,11 @@ main(int argc, char **argv)
 			/*
 			 * Hide the stereo button
 			 */
-			bit99App.resources[0].devlocn[BIT1_ACTIVE + 2].flags
-				|= BRIGHTON_WITHDRAWN;
+			bit99App.resources[0].devlocn[BIT1_ACTIVE + 2].flags |= BRIGHTON_WITHDRAWN;
 			bit99App.resources[0].devlocn[BIT1_ACTIVE + 2].x = 50;
 			bit99App.resources[0].devlocn[BIT1_ACTIVE + 2].y = 50;
 			/* And add the unison button */
-			bit99App.resources[0].devlocn[BIT1_ACTIVE + 38].flags
-				&= ~BRIGHTON_WITHDRAWN;
+			bit99App.resources[0].devlocn[BIT1_ACTIVE + 38].flags &= ~BRIGHTON_WITHDRAWN;
 		}
 
 		/*
@@ -1404,21 +1365,17 @@ main(int argc, char **argv)
 			bit99App.resources[0].devlocn[80].flags &= ~BRIGHTON_WITHDRAWN;
 			 */
 			bit99App.resources[0].devlocn[12].flags &= ~BRIGHTON_WITHDRAWN;
-			bit99App.resources[0].devlocn[BIT1_ACTIVE - 1].flags
-				&= ~BRIGHTON_WITHDRAWN;
+			bit99App.resources[0].devlocn[BIT1_ACTIVE - 1].flags &= ~BRIGHTON_WITHDRAWN;
 			/* Show the stereo button */
-			bit99App.resources[0].devlocn[BIT1_ACTIVE + 2].flags
-				&= ~BRIGHTON_WITHDRAWN;
+			bit99App.resources[0].devlocn[BIT1_ACTIVE + 2].flags &= ~BRIGHTON_WITHDRAWN;
 			/* And remove the unison button */
-			bit99App.resources[0].devlocn[BIT1_ACTIVE + 38].flags
-				|= BRIGHTON_WITHDRAWN;
+			bit99App.resources[0].devlocn[BIT1_ACTIVE + 38].flags |= BRIGHTON_WITHDRAWN;
 		}
 
 		/*
 		 * The bit-99 black hack, same algorithm but different GUI template
 		 */
-		if ((strcmp(argv[argCount], "-bit99m2") == 0)
-			|| (strcmp(argv[argCount], "-bit100") == 0))
+		if ((strcmp(argv[argCount], "-bit99m2") == 0) || (strcmp(argv[argCount], "-bit100") == 0))
 		{
 			synthesisers[BRISTOL_BIT_ONE] = &bit100App;
 			global.synths->synthtype = BRISTOL_BIT_ONE;
@@ -1431,22 +1388,19 @@ main(int argc, char **argv)
 			 * Enable a few extra parameters.
 			 */
 			bit100App.resources[0].devlocn[88].flags &= ~BRIGHTON_WITHDRAWN;
-//			bit100App.resources[0].devlocn[74].flags |= BRIGHTON_WITHDRAWN;
-//			bit100App.resources[0].devlocn[75].flags |= BRIGHTON_WITHDRAWN;
-//			bit100App.resources[0].devlocn[76].flags |= BRIGHTON_WITHDRAWN;
+			//			bit100App.resources[0].devlocn[74].flags |= BRIGHTON_WITHDRAWN;
+			//			bit100App.resources[0].devlocn[75].flags |= BRIGHTON_WITHDRAWN;
+			//			bit100App.resources[0].devlocn[76].flags |= BRIGHTON_WITHDRAWN;
 			bit100App.resources[0].devlocn[78].flags &= ~BRIGHTON_WITHDRAWN;
 			bit100App.resources[0].devlocn[79].flags &= ~BRIGHTON_WITHDRAWN;
 			bit100App.resources[0].devlocn[80].flags &= ~BRIGHTON_WITHDRAWN;
 			bit100App.resources[0].devlocn[12].flags &= ~BRIGHTON_WITHDRAWN;
 			bit100App.resources[0].devlocn[199].flags &= ~BRIGHTON_WITHDRAWN;
 			/* Show the stereo button */
-			bit100App.resources[0].devlocn[BIT1_ACTIVE + 2].flags
-				&= ~BRIGHTON_WITHDRAWN;
+			bit100App.resources[0].devlocn[BIT1_ACTIVE + 2].flags &= ~BRIGHTON_WITHDRAWN;
 			/* And remove the unison button */
-			bit100App.resources[0].devlocn[BIT1_ACTIVE + 38].flags
-				|= BRIGHTON_WITHDRAWN;
-			bit100App.resources[0].devlocn[BIT1_ACTIVE - 5].flags
-				|= BRIGHTON_CHECKBUTTON;
+			bit100App.resources[0].devlocn[BIT1_ACTIVE + 38].flags |= BRIGHTON_WITHDRAWN;
+			bit100App.resources[0].devlocn[BIT1_ACTIVE - 5].flags |= BRIGHTON_CHECKBUTTON;
 		}
 
 		if (strcmp(argv[argCount], "-trilogy") == 0)
@@ -1492,7 +1446,9 @@ main(int argc, char **argv)
 			nar = 1;
 			synthesisers[global.synths->synthtype]->width = reqW;
 			synthesisers[global.synths->synthtype]->height = reqH;
-		} else {
+		}
+		else
+		{
 			synthesisers[global.synths->synthtype]->width = reqW;
 			synthesisers[global.synths->synthtype]->height *= scale;
 		}
@@ -1507,14 +1463,11 @@ main(int argc, char **argv)
 		char statfile[1024];
 		struct stat statres;
 
-		sprintf(statfile, "%s/%s.gz", getenv("BRISTOL"),
-			synthesisers[global.synths->synthtype]->resources[0].image);
+		sprintf(statfile, "%s/%s.gz", getenv("BRISTOL"), synthesisers[global.synths->synthtype]->resources[0].image);
 
-		if ((synthesisers[global.synths->synthtype]->resources[0].image != 0) &&
-			(stat(statfile, &statres) != 0))
+		if ((synthesisers[global.synths->synthtype]->resources[0].image != 0) && (stat(statfile, &statres) != 0))
 		{
-			sprintf(statfile, "%s/%s", getenv("BRISTOL"),
-				synthesisers[global.synths->synthtype]->resources[0].image);
+			sprintf(statfile, "%s/%s", getenv("BRISTOL"), synthesisers[global.synths->synthtype]->resources[0].image);
 
 			if (stat(statfile, &statres) != 0)
 			{
@@ -1525,7 +1478,8 @@ main(int argc, char **argv)
 		}
 	}
 
-	if (readMe) {
+	if (readMe)
+	{
 		printBrightonHelp(global.synths->synthtype);
 		exit(0);
 	}
@@ -1535,7 +1489,8 @@ main(int argc, char **argv)
 	sleep(1);
 
 	printf("  %s", argv[0]);
-	for (i = 1; i < argc; i++) {
+	for (i = 1; i < argc; i++)
+	{
 		if (argv[i][0] == '-')
 			printf("\n    %s", argv[i]);
 		else
@@ -1561,11 +1516,9 @@ main(int argc, char **argv)
 		for (i = 0; i < 6; i++)
 		{
 			cont = rand() & 0x01f;
-			if (synthesisers[BRISTOL_REALISTIC]->resources[0].devlocn[cont].device
-				== 1)
+			if (synthesisers[BRISTOL_REALISTIC]->resources[0].devlocn[cont].device == 1)
 			{
-				synthesisers[BRISTOL_REALISTIC]->resources[0].devlocn[cont].image
-					= "bitmaps/knobs/knob8.xpm";
+				synthesisers[BRISTOL_REALISTIC]->resources[0].devlocn[cont].image = "bitmaps/knobs/knob8.xpm";
 			}
 		}
 	}
@@ -1597,7 +1550,7 @@ main(int argc, char **argv)
 	 * here anyway. The configuration options are a structure, they were a
 	 * list of parameters however that became unwieldy.
 	 */
-	if ((global.synths->flags & REQ_DEBUG_MASK) >= (REQ_DEBUG_4|REQ_DEBUG_1))
+	if ((global.synths->flags & REQ_DEBUG_MASK) >= (REQ_DEBUG_4 | REQ_DEBUG_1))
 		aliastype |= BRIGHTON_LIB_DEBUG;
 	synthesisers[global.synths->synthtype]->flags |= bwflags;
 
@@ -1609,13 +1562,12 @@ main(int argc, char **argv)
 	 * both have the same title bar but different names in Jack. What we do here
 	 * is add the Jack registration name to the title bar.
 	 */
-	snprintf(appname, 64, "%s (%s)",
-		synthesisers[global.synths->synthtype]->name, devname);
+	snprintf(appname, 64, "%s (%s)", synthesisers[global.synths->synthtype]->name, devname);
 	devname = synthesisers[global.synths->synthtype]->name;
 	synthesisers[global.synths->synthtype]->name = appname;
-	if ((global.synths->win =
-		brightonInterface(synthesisers[global.synths->synthtype],
-			quality, library, aliastype, antialias, gs, reqX, reqY)) == NULL)
+	if ((global.synths->win = brightonInterface(
+			 synthesisers[global.synths->synthtype], quality, library, aliastype, antialias, gs, reqX, reqY))
+		== NULL)
 	{
 		printf("could not create window\n");
 		exit(-1);
@@ -1634,9 +1586,8 @@ main(int argc, char **argv)
 	 * access the emulator memory and it becomes the template for the eventual
 	 * LADI state information.
 	 */
-	if ((global.synths->flags & LADI_ENABLE) &&
-		(global.synths->ladimem
-			!= (global.synths->location + global.synths->mbi)))
+	if ((global.synths->flags & LADI_ENABLE)
+		&& (global.synths->ladimem != (global.synths->location + global.synths->mbi)))
 	{
 		int memHold = global.synths->location + global.synths->mbi;
 
@@ -1644,9 +1595,9 @@ main(int argc, char **argv)
 		global.synths->location = global.synths->ladimem;
 
 		/* Location has changed. Stat the ladimem */
-		if (loadMemory(global.synths, global.synths->resources->name, 0,
-			global.synths->ladimem,
-			global.synths->mem.active, 0, BRISTOL_STAT) < 0)
+		if (loadMemory(global.synths, global.synths->resources->name, 0, global.synths->ladimem,
+				global.synths->mem.active, 0, BRISTOL_STAT)
+			< 0)
 		{
 			/* No LADI mem */
 			global.synths->location = memHold;
@@ -1654,9 +1605,9 @@ main(int argc, char **argv)
 			global.synths->mbi = (global.synths->location / 1000) * 1000;
 			global.synths->location = global.synths->location % 1000;
 
-			printf("did not find LADI memory %i, using %i\n",
-				global.synths->ladimem, memHold);
-		} else
+			printf("did not find LADI memory %i, using %i\n", global.synths->ladimem, memHold);
+		}
+		else
 			printf("using LADI state memory %i\n", global.synths->ladimem);
 	}
 
@@ -1667,33 +1618,31 @@ main(int argc, char **argv)
 		bristolOpenStdio(BRISTOL_LOG_TERMINATE);
 
 		if ((logthread != 0) && (pthread_join(logthread, NULL) != 0))
-			return(1);
+			return (1);
 
-		exit(global.controlfd < 0? 1: 0);
+		exit(global.controlfd < 0 ? 1 : 0);
 	}
 
 	global.synths->win->dcTimeout = dcTimeout;
 
 	global.synths->win->flags |= rlflags;
 
-	if (azoom) {
+	if (azoom)
+	{
 		global.synths->win->flags |= BRIGHTON_AUTOZOOM;
 
 		if (deswidth >= 100)
 		{
 			global.synths->win->minw = deswidth;
-			global.synths->win->minh =
-				deswidth * global.synths->win->template->height
-				/ global.synths->win->template->width;
-			global.synths->win->maxw =
-				synthesisers[global.synths->synthtype]->width * scale;
-			global.synths->win->maxh =
-				synthesisers[global.synths->synthtype]->height * scale;
-		} else {
-			global.synths->win->minw 
-				= global.synths->win->maxw 
-				= global.synths->win->minh 
-				= global.synths->win->maxh = 0;
+			global.synths->win->minh
+				= deswidth * global.synths->win->template->height / global.synths->win->template->width;
+			global.synths->win->maxw = synthesisers[global.synths->synthtype]->width * scale;
+			global.synths->win->maxh = synthesisers[global.synths->synthtype]->height * scale;
+		}
+		else
+		{
+			global.synths->win->minw = global.synths->win->maxw = global.synths->win->minh = global.synths->win->maxh
+				= 0;
 		}
 	}
 	if (nar)
@@ -1715,34 +1664,32 @@ main(int argc, char **argv)
 	printf("user r %i/%i, e %i/%i\n", getuid(), getgid(), geteuid(), getegid());
 
 	global.synths->win->nrpcount = nrpcc;
-	global.synths->win->nrpcontrol =
-		malloc(sizeof(brightonNRPcontrol) * nrpcc);
-	memset(global.synths->win->nrpcontrol, 0,
-		sizeof(brightonNRPcontrol) * nrpcc);
+	global.synths->win->nrpcontrol = malloc(sizeof(brightonNRPcontrol) * nrpcc);
+	memset(global.synths->win->nrpcontrol, 0, sizeof(brightonNRPcontrol) * nrpcc);
 
-	brightonReadConfiguration(global.synths->win,
-		synthesisers[global.synths->synthtype],
-		global.synths->midichannel,
-		synthesisers[global.synths->synthtype]->name,
-		NULL);
+	brightonReadConfiguration(global.synths->win, synthesisers[global.synths->synthtype], global.synths->midichannel,
+		synthesisers[global.synths->synthtype]->name, NULL);
 
-	if (bristolMidiSendMsg(global.controlfd, global.synths->sid,
-		BRISTOL_ACTIVE_SENSE, 0, activeSense == 0? 0:16383) != 0)
+	if (bristolMidiSendMsg(global.controlfd, global.synths->sid, BRISTOL_ACTIVE_SENSE, 0, activeSense == 0 ? 0 : 16383)
+		!= 0)
 	{
 		printf("Active sense transmit failure\n");
 		sleep(1);
 		exit(1);
-	} if (global.synths->flags & REQ_MIDI_DEBUG)
+	}
+	if (global.synths->flags & REQ_MIDI_DEBUG)
 		printf("Sent Active sense\n");
 
-	if ((global.synths->sid2 > 0) &&
-		(bristolMidiSendMsg(global.manualfd, global.synths->sid2,
-			BRISTOL_ACTIVE_SENSE, 0, activeSense == 0? 0:16383) != 0))
+	if ((global.synths->sid2 > 0)
+		&& (bristolMidiSendMsg(
+				global.manualfd, global.synths->sid2, BRISTOL_ACTIVE_SENSE, 0, activeSense == 0 ? 0 : 16383)
+			!= 0))
 	{
 		printf("Active sense transmit failure\n");
 		sleep(1);
 		exit(1);
-	} if (global.synths->flags & REQ_MIDI_DEBUG)
+	}
+	if (global.synths->flags & REQ_MIDI_DEBUG)
 		printf("Sent Active sense on second channel\n");
 
 	emStart = 1;
@@ -1764,11 +1711,11 @@ main(int argc, char **argv)
 		if (global.synths->synthtype == BRISTOL_HAMMONDB3)
 		{
 			sleep(1);
-			bristolMidiSendMsg(global.controlfd, global.synths->midichannel,
-				BRISTOL_EVENT_KEYON, 0, 10 + global.synths->transpose);
+			bristolMidiSendMsg(
+				global.controlfd, global.synths->midichannel, BRISTOL_EVENT_KEYON, 0, 10 + global.synths->transpose);
 			usleep(50000);
-			bristolMidiSendMsg(global.controlfd, global.synths->midichannel,
-				BRISTOL_EVENT_KEYOFF, 0, 10 + global.synths->transpose);
+			bristolMidiSendMsg(
+				global.controlfd, global.synths->midichannel, BRISTOL_EVENT_KEYOFF, 0, 10 + global.synths->transpose);
 		}
 	}
 
@@ -1790,7 +1737,8 @@ main(int argc, char **argv)
 		 * Do whatever we want. Will turn into a wait routine on the MIDI
 		 * channel. This could be merged with the UI heartbeat code.
 		 */
-		if (cli) {
+		if (cli)
+		{
 			if (brightonCLIcheck(&global) < 0)
 				cleanupBristol();
 		}
@@ -1822,9 +1770,9 @@ main(int argc, char **argv)
 	bristolOpenStdio(BRISTOL_LOG_TERMINATE);
 
 	if ((logthread != 0) && (pthread_join(logthread, NULL) != 0))
-		return(1);
+		return (1);
 
-	exit(global.controlfd < 0? 1: 0);
+	exit(global.controlfd < 0 ? 1 : 0);
 }
 
 void *
@@ -1860,9 +1808,9 @@ eventMgr(void *param)
 		 */
 		if (gmc)
 		{
-			if ((midiHandle = bristolMidiOpen("brighton",
-				BRISTOL_CONN_SEQ|BRISTOL_RDONLY,
-				-1, -1, brightonMidiCallback, &global)) < 0)
+			if ((midiHandle = bristolMidiOpen(
+					 "brighton", BRISTOL_CONN_SEQ | BRISTOL_RDONLY, -1, -1, brightonMidiCallback, &global))
+				< 0)
 				printf("Error opening midi device %s\n", "0.0");
 		}
 	}
@@ -1878,7 +1826,7 @@ eventMgr(void *param)
 
 	printf("opened GUI midi handles: %i, %i\n", midiFD, cFD);
 
-/*
+	/*
 	if (global.libtest != 1)
 	{
 		if (global.synths->flags & REQ_FORWARD)
@@ -1896,7 +1844,8 @@ eventMgr(void *param)
 	}
 */
 
-	while ((global.flags & REQ_EXIT) == 0) {
+	while ((global.flags & REQ_EXIT) == 0)
+	{
 		if (emStart)
 			i = brightonEventMgr();
 		else
@@ -1937,7 +1886,7 @@ eventMgr(void *param)
 		 * it would require a bit of internal signalling to prevent both wanting
 		 * X Server access at the same time.
 		 */
-		 /*
+		/*
 		  * CHANGE TO READ ON EVERY OPENED HANDLE
 		bristolMidiDevRead(cFD, &msg);
 		bristolMidiDevRead(2, &msg);
@@ -1993,23 +1942,24 @@ eventMgr(void *param)
 			 * probably end up seeing the SIGPIPE handler have us exit if the
 			 * socket closes at the remote end.
 			 */
-			if (bristolMidiSendMsg(global.controlfd, global.synths->sid,
-				BRISTOL_ACTIVE_SENSE, 0, activeSensePeriod) != 0)
+			if (bristolMidiSendMsg(global.controlfd, global.synths->sid, BRISTOL_ACTIVE_SENSE, 0, activeSensePeriod)
+				!= 0)
 			{
 				printf("Active sense transmit failure\n");
 				sleep(1);
 				exit(1);
 			}
-			if ((global.synths->sid2 > 0) &&
-				(bristolMidiSendMsg(global.manualfd, global.synths->sid2,
-					BRISTOL_ACTIVE_SENSE, 0, activeSensePeriod) != 0))
+			if ((global.synths->sid2 > 0)
+				&& (bristolMidiSendMsg(global.manualfd, global.synths->sid2, BRISTOL_ACTIVE_SENSE, 0, activeSensePeriod)
+					!= 0))
 			{
 				printf("Active sense transmit failure\n");
 				sleep(1);
 				exit(1);
 			}
 
-			if ((ladiRequest == 1) && global.synths->flags & LADI_ENABLE) {
+			if ((ladiRequest == 1) && global.synths->flags & LADI_ENABLE)
+			{
 				int memHold = global.synths->cmem;
 
 				ladiRequest = 0;
@@ -2022,7 +1972,8 @@ eventMgr(void *param)
 				global.synths->cmem = memHold;
 			}
 
-			if ((ladiRequest == 2) && global.synths->flags & LADI_ENABLE) {
+			if ((ladiRequest == 2) && global.synths->flags & LADI_ENABLE)
+			{
 				int memHold = global.synths->cmem;
 
 				ladiRequest = 0;

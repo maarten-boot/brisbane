@@ -28,8 +28,8 @@
 
 static int initmem;
 
-static int obxInit (brightonWindow *win);
-static int obxConfigure (brightonWindow *win);
+static int obxInit(brightonWindow *win);
+static int obxConfigure(brightonWindow *win);
 static int obxCallback(brightonWindow *, int, int, float);
 /*static int keyCallback(void *, int, int, float); */
 static int obxModCallback(brightonWindow *, int, int, float);
@@ -40,15 +40,15 @@ extern guimain global;
 #include "brightonKeys.h"
 #include "brightoninternals.h"
 
-#define FIRST_DEV 0
+#define FIRST_DEV    0
 #define DEVICE_COUNT 65
-#define ACTIVE_DEVS 43
-#define OBX_DEVS 46 /* Have to account for the manual options. */
-#define MEM_START (OBX_DEVS - 1)
-#define RADIOSET_1 MEM_START
-#define RADIOSET_2 (MEM_START + 1)
-#define RADIOSET_3 (MEM_START + 2)
-#define DISPLAY_DEV (DEVICE_COUNT - 1)
+#define ACTIVE_DEVS  43
+#define OBX_DEVS     46 /* Have to account for the manual options. */
+#define MEM_START    (OBX_DEVS - 1)
+#define RADIOSET_1   MEM_START
+#define RADIOSET_2   (MEM_START + 1)
+#define RADIOSET_3   (MEM_START + 2)
+#define DISPLAY_DEV  (DEVICE_COUNT - 1)
 
 #define KEY_PANEL 1
 
@@ -77,11 +77,11 @@ extern guimain global;
 #define BO 10
 #define B2 6
 
-#define R1 200
-#define R2 430
-#define R3 600
+#define R1  200
+#define R2  430
+#define R3  600
 #define R3b 600
-#define R4 780
+#define R4  780
 
 #define C1 50
 #define C2 66
@@ -93,8 +93,8 @@ extern guimain global;
 #define C6 300
 #define C7 354
 
-#define C8 415
-#define C9 475
+#define C8  415
+#define C9  475
 #define C10 535
 
 #define C11 590
@@ -111,8 +111,8 @@ extern guimain global;
 #define C17 925
 
 /* memories */
-#define MD 23
-#define C20 (C8 + MD + MD/2)
+#define MD  23
+#define C20 (C8 + MD + MD / 2)
 #define C21 (C20 + MD)
 #define C22 (C21 + MD)
 #define C23 (C22 + MD)
@@ -121,7 +121,7 @@ extern guimain global;
 #define C26 (C25 + MD)
 #define C27 (C26 + MD)
 
-#define C28 (C27 + MD + MD/2)
+#define C28 (C27 + MD + MD / 2)
 #define C29 (C28 + MD)
 #define C30 (C29 + MD)
 #define C31 (C30 + MD)
@@ -130,270 +130,155 @@ extern guimain global;
 #define C34 (C33 + MD)
 #define C35 (C34 + MD)
 
-#define C36 (C35 + MD + MD/2)
+#define C36 (C35 + MD + MD / 2)
 
 static brightonLocations locations[DEVICE_COUNT] = {
-/* 0 - control */
-	{"Glide", 0, C4, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"Unison", 2, C4 + B2, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"Osc2-Detune", 0, C4, R3b, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-/* 3 - mods */
-	{"LFO-Freq", 0, C5, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"LFO-Sine", 2, C5 + B2, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"LFO-Square", 2, C5 + B2, R3, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"LFO-S/H", 2, C5 + B2, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
+	/* 0 - control */
+	{"Glide", 0, C4, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"Unison", 2, C4 + B2, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"Osc2-Detune", 0, C4, R3b, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	/* 3 - mods */
+	{"LFO-Freq", 0, C5, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"LFO-Sine", 2, C5 + B2, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"LFO-Square", 2, C5 + B2, R3, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"LFO-S/H", 2, C5 + B2, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
 
-	{"LFO-FM-Depth", 0, C6, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"LFO-FM-Osc1", 2, C6 + B2, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"LFO-FM-Osc2", 2, C6 + B2, R3, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"LFO-FM-Filt", 2, C6 + B2, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
+	{"LFO-FM-Depth", 0, C6, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"LFO-FM-Osc1", 2, C6 + B2, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"LFO-FM-Osc2", 2, C6 + B2, R3, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"LFO-FM-Filt", 2, C6 + B2, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
 
-	{"LFO-PWM-Depth", 0, C7, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"LFO-PWM-Osc1", 2, C7 + B2, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"LFO-PWM-Osc2", 2, C7 + B2, R3, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-/* 14 - oscillators: */
-	{"Osc1-Transpose", 0, C8, R1, S1, S1, 0, 5, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"Osc-PW", 0, C9, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"Osc2-Tune", 0, C10, R1, S1, S1, 0, 47, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"Osc1-Saw", 2, C8 - 8, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"Osc1-PW-CLI!", 2, C8 + 17, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"Osc-CrossMod", 2, C9 - 8, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"Osc-Sync", 2, C9 + 17, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"Osc1-Saw", 2, C10 - 8, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"Osc1-Pulse", 2, C10 + 17, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-/* 23 - filter */
-	{"VCF-Cutoff", 0, C11, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"VCF-Resonance", 0, C12, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"VCF-ModLevel", 0, C13, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"MixOsc1", 2, C11 - 8, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"VCF-KBD", 2, C11 + 17, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"MixOsc2-Half", 2, C12 - 8, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"MixOsc2-Full", 2, C12 + 17, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"MixNoise-Half", 2, C13 - 8, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"MixNoise-Full", 2, C13 + 17, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-/* 32 - envelope */
-	{"VCF-Attack", 0, C14, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"VCF-Decay", 0, C15, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"VCF-Sustain", 0, C16, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"VCF-Release", 0, C17, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
+	{"LFO-PWM-Depth", 0, C7, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"LFO-PWM-Osc1", 2, C7 + B2, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"LFO-PWM-Osc2", 2, C7 + B2, R3, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	/* 14 - oscillators: */
+	{"Osc1-Transpose", 0, C8, R1, S1, S1, 0, 5, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"Osc-PW", 0, C9, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"Osc2-Tune", 0, C10, R1, S1, S1, 0, 47, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"Osc1-Saw", 2, C8 - 8, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"Osc1-PW-CLI!", 2, C8 + 17, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"Osc-CrossMod", 2, C9 - 8, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"Osc-Sync", 2, C9 + 17, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"Osc1-Saw", 2, C10 - 8, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"Osc1-Pulse", 2, C10 + 17, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	/* 23 - filter */
+	{"VCF-Cutoff", 0, C11, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"VCF-Resonance", 0, C12, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"VCF-ModLevel", 0, C13, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"MixOsc1", 2, C11 - 8, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCF-KBD", 2, C11 + 17, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"MixOsc2-Half", 2, C12 - 8, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"MixOsc2-Full", 2, C12 + 17, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		0},
+	{"MixNoise-Half", 2, C13 - 8, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		0},
+	{"MixNoise-Full", 2, C13 + 17, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		0},
+	/* 32 - envelope */
+	{"VCF-Attack", 0, C14, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"VCF-Decay", 0, C15, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"VCF-Sustain", 0, C16, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"VCF-Release", 0, C17, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
 
-	{"VCA-Attack", 0, C14, R2, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"VCA-Decay", 0, C15, R2, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"VCA-Sustain", 0, C16, R2, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"VCA-Release", 0, C17, R2, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
+	{"VCA-Attack", 0, C14, R2, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"VCA-Decay", 0, C15, R2, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"VCA-Sustain", 0, C16, R2, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"VCA-Release", 0, C17, R2, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
 
 	/* According to the original, these are not saved. Volume will be, and */
 	/* reset should be.. */
-	{"MasterVolume", 0, C2 + BO, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", 0},
-	{"Reset", 2, C3 + BO, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-/* Total 42 parameters. */
-	{"Auto", 2, C1, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, C2 + BO * 3/2, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-/*	{"", 2, C3 + BO, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", */
-/*		"bitmaps/buttons/presson.xpm", 0}, */
-	{"", 0, C2 + BO, R3b, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", 
-		"bitmaps/knobs/alpharotary.xpm", BRIGHTON_NOTCH},
-/*46 */
+	{"MasterVolume", 0, C2 + BO, R1, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", 0},
+	{"Reset", 2, C3 + BO, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	/* Total 42 parameters. */
+	{"Auto", 2, C1, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, C2 + BO * 3 / 2, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	/*	{"", 2, C3 + BO, R2, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", */
+	/*		"bitmaps/buttons/presson.xpm", 0}, */
+	{"", 0, C2 + BO, R3b, S1, S1, 0, 1, 0, "bitmaps/knobs/knob5.xpm", "bitmaps/knobs/alpharotary.xpm", BRIGHTON_NOTCH},
+	/*46 */
 	/* Programmer */
-	{"", 2, C8, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, C8, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_CHECKBUTTON},
 
-	{"", 2, C20, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, C21, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, C22, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, C23, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, C24, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, C25, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, C26, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, C27, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, C28, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, C29, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, C30, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, C31, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, C32, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, C33, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, C34, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, C35, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_RADIOBUTTON},
+	{"", 2, C20, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, C21, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, C22, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, C23, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, C24, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, C25, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, C26, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, C27, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, C28, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, C29, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, C30, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, C31, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, C32, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, C33, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, C34, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, C35, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_RADIOBUTTON},
 
-	{"", 2, C36, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, C36, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_CHECKBUTTON},
 
-	{"", 2, C17 - 10, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, C17 + MD, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, C17 - 10, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, C17 + MD, R4, S2, S3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_CHECKBUTTON},
 };
 
 #define OBX_MODCOUNT 5
-static brightonLocations obxMods[OBX_MODCOUNT] = {
-	{"", 1, 385, 200, 100, 468, 0, 1, 0,
-		"bitmaps/knobs/sliderblack.xpm", 0, BRIGHTON_CENTER},
-	{"", 1, 520, 200, 100, 468, 0, 1, 0,
-		"bitmaps/knobs/sliderblack.xpm", 0, 0},
+static brightonLocations obxMods[OBX_MODCOUNT]
+	= {{"", 1, 385, 200, 100, 468, 0, 1, 0, "bitmaps/knobs/sliderblack.xpm", 0, BRIGHTON_CENTER},
+		{"", 1, 520, 200, 100, 468, 0, 1, 0, "bitmaps/knobs/sliderblack.xpm", 0, 0},
 
-	{"", 2, 180, 800, 130, 140, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, 450, 800, 130, 140, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, 690, 800, 130, 140, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/presson.xpm", 0}
-};
+		{"", 2, 180, 800, 130, 140, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+		{"", 2, 450, 800, 130, 140, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+		{"", 2, 690, 800, 130, 140, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0}};
 
 /*
  * This is a set of globals for the main window rendering. Again taken from
  * include/brighton.h
  */
-brightonApp obxApp = {
-	"obx",
-	0, /* no blueprint on wood background. */
-	"bitmaps/textures/metal6.xpm",
-	BRIGHTON_STRETCH, /*flags */
-	obxInit,
-	obxConfigure, /* 3 callbacks, unused? */
-	obxMidiCallback,
-	destroySynth,
-	{5, 100, 2, 2, 5, 520, 0, 0},
-	770, 350, 0, 0,
-	6, /* Panel count */
+brightonApp obxApp = {"obx", 0, /* no blueprint on wood background. */
+	"bitmaps/textures/metal6.xpm", BRIGHTON_STRETCH, /*flags */
+	obxInit, obxConfigure, /* 3 callbacks, unused? */
+	obxMidiCallback, destroySynth, {5, 100, 2, 2, 5, 520, 0, 0}, 770, 350, 0, 0, 6, /* Panel count */
 	{
-		{
-			"OBX",
-			"bitmaps/blueprints/obx.xpm",
-			"bitmaps/textures/metal6.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_REVERSE, /* flags */
-			0,
-			0,
-			obxCallback,
-			14, 130, 970, 520,
-			DEVICE_COUNT,
-			locations
-		},
-		{
-			"Keyboard",
-			0,
-			"bitmaps/newkeys/kbg.xpm", /* flags */
-			0x020|BRIGHTON_STRETCH,
-			0,
-			0,
-			keyCallback,
-			155, 690, 854, 290,
-			KEY_COUNT,
-			keys
-		},
-		{
-			"Mods",
-			"bitmaps/blueprints/obxmod.xpm",
-			"bitmaps/textures/metal5.xpm", /* flags */
-			0,
-			0,
-			0,
-			obxModCallback, /* Needs to be obxModCallback */
-			17, 690, 136, 290,
-			OBX_MODCOUNT,
-			obxMods
-		},
-		{
-			"Logo",
-			"bitmaps/blueprints/obxlogo.xpm",
-			0,
-			BRIGHTON_STRETCH, /*flags */
-			0,
-			0,
-			0,
-			15, 0, 970, 130,
-			0,
-			0
-		},
-		{
-			"Edge",
-			0,
-			"bitmaps/images/rhodes.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			0, 0, 15, 1000,
-			0,
-			0
-		},
-		{
-			"Edge",
-			0,
-			"bitmaps/images/rhodes.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL, /*flags */
-			0,
-			0,
-			0,
-			985, 0, 15, 1000,
-			0,
-			0
-		},
-	}
-};
+		{"OBX", "bitmaps/blueprints/obx.xpm", "bitmaps/textures/metal6.xpm",
+			BRIGHTON_STRETCH | BRIGHTON_REVERSE, /* flags */
+			0, 0, obxCallback, 14, 130, 970, 520, DEVICE_COUNT, locations},
+		{"Keyboard", 0, "bitmaps/newkeys/kbg.xpm", /* flags */
+			0x020 | BRIGHTON_STRETCH, 0, 0, keyCallback, 155, 690, 854, 290, KEY_COUNT, keys},
+		{"Mods", "bitmaps/blueprints/obxmod.xpm", "bitmaps/textures/metal5.xpm", /* flags */
+			0, 0, 0, obxModCallback, /* Needs to be obxModCallback */
+			17, 690, 136, 290, OBX_MODCOUNT, obxMods},
+		{"Logo", "bitmaps/blueprints/obxlogo.xpm", 0, BRIGHTON_STRETCH, /*flags */
+			0, 0, 0, 15, 0, 970, 130, 0, 0},
+		{"Edge", 0, "bitmaps/images/rhodes.xpm", BRIGHTON_STRETCH | BRIGHTON_VERTICAL, /* flags */
+			0, 0, 0, 0, 0, 15, 1000, 0, 0},
+		{"Edge", 0, "bitmaps/images/rhodes.xpm", BRIGHTON_STRETCH | BRIGHTON_VERTICAL, /*flags */
+			0, 0, 0, 985, 0, 15, 1000, 0, 0},
+	}};
 
 static int
-obxKeyLoadMemory(guiSynth *synth, char *algo, char *name, int location,
-	int active, int skip, int flags)
+obxKeyLoadMemory(guiSynth *synth, char *algo, char *name, int location, int active, int skip, int flags)
 {
 	brightonEvent event;
 
@@ -404,16 +289,14 @@ obxKeyLoadMemory(guiSynth *synth, char *algo, char *name, int location,
 	/*
 	 * We now need to force the PW of the two oscillators?
 	 */
-	bristolMidiSendMsg(synth->sid, synth->midichannel,
-		0, 0, (int) synth->mem.param[15]);
-	bristolMidiSendMsg(synth->sid, synth->midichannel,
-		1, 0, (int) synth->mem.param[ACTIVE_DEVS-1]);
+	bristolMidiSendMsg(synth->sid, synth->midichannel, 0, 0, (int) synth->mem.param[15]);
+	bristolMidiSendMsg(synth->sid, synth->midichannel, 1, 0, (int) synth->mem.param[ACTIVE_DEVS - 1]);
 
 	event.value = 0;
-	brightonParamChange(synth->win, 0, ACTIVE_DEVS-1, &event);
+	brightonParamChange(synth->win, 0, ACTIVE_DEVS - 1, &event);
 
 	synth->flags &= ~MEM_LOADING;
-	return(0);
+	return (0);
 }
 
 static void
@@ -423,17 +306,16 @@ obxLoadMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 	synth->flags |= MEM_LOADING;
 
-	loadMemory(synth, "obx", 0, synth->bank * 10 + synth->location,
-		synth->mem.active, FIRST_DEV, 0);
+	loadMemory(synth, "obx", 0, synth->bank * 10 + synth->location, synth->mem.active, FIRST_DEV, 0);
 
 	/*
 	 * We now need to force the PW of the two oscillators?
 	 */
 	bristolMidiSendMsg(fd, chan, 0, 0, (int) synth->mem.param[15]);
-	bristolMidiSendMsg(fd, chan, 1, 0, (int) synth->mem.param[ACTIVE_DEVS-1]);
+	bristolMidiSendMsg(fd, chan, 1, 0, (int) synth->mem.param[ACTIVE_DEVS - 1]);
 
 	event.value = 0;
-	brightonParamChange(synth->win, 0, ACTIVE_DEVS-1, &event);
+	brightonParamChange(synth->win, 0, ACTIVE_DEVS - 1, &event);
 
 	synth->flags &= ~MEM_LOADING;
 }
@@ -445,13 +327,13 @@ obxMidiCallback(brightonWindow *win, int controller, int value, float n)
 
 	printf("midi callback: %x, %i\n", controller, value);
 
-	switch(controller)
+	switch (controller)
 	{
 		case MIDI_PROGRAM:
 			printf("midi program: %x, %i\n", controller, value);
 			synth->location = value;
-/*			loadMemory(synth, "obx", 0, synth->bank + synth->location, */
-/*				synth->mem.active, FIRST_DEV, 0); */
+			/*			loadMemory(synth, "obx", 0, synth->bank + synth->location, */
+			/*				synth->mem.active, FIRST_DEV, 0); */
 			obxLoadMemory(synth, global.controlfd, synth->midichannel, 0, 0, 0);
 			break;
 		case MIDI_BANK_SELECT:
@@ -459,7 +341,7 @@ obxMidiCallback(brightonWindow *win, int controller, int value, float n)
 			synth->bank = value;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 static int narrow = 0;
@@ -471,22 +353,21 @@ obxModCallback(brightonWindow *win, int panel, int index, float value)
 	guiSynth *synth = findSynth(global.synths, win);
 	int sendvalue;
 
-/* printf("obxModCallback(%x, %i, %i, %f)\n", synth, panel, index, value); */
+	/* printf("obxModCallback(%x, %i, %i, %f)\n", synth, panel, index, value); */
 
 	/*
 	 * If this is controller 0 it is the frequency control, otherwise a 
 	 * generic controller 1.
 	 */
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 			if (narrow != 0)
-				sendvalue = C_RANGE_MIN_1 / 2 +
-					(int) (((value - 0.5) / 3) * C_RANGE_MIN_1);
+				sendvalue = C_RANGE_MIN_1 / 2 + (int) (((value - 0.5) / 3) * C_RANGE_MIN_1);
 			else
 				sendvalue = (int) ((value * C_RANGE_MIN_1));
 			if (osc2 == 0)
-				bristolMidiSendMsg(global.controlfd, synth->sid, 0, 11,
-					sendvalue);
+				bristolMidiSendMsg(global.controlfd, synth->sid, 0, 11, sendvalue);
 			bristolMidiSendMsg(global.controlfd, synth->sid, 1, 11, sendvalue);
 			break;
 		case 1:
@@ -496,12 +377,10 @@ obxModCallback(brightonWindow *win, int panel, int index, float value)
 			 */
 			if (narrow != 0)
 				/*sendvalue = (int) ((value * C_RANGE_MIN_1)) >> 3; */
-				sendvalue = C_RANGE_MIN_1 / 2 +
-					(int) (((value - 0.5) / 3) * C_RANGE_MIN_1);
+				sendvalue = C_RANGE_MIN_1 / 2 + (int) (((value - 0.5) / 3) * C_RANGE_MIN_1);
 			else
 				sendvalue = (int) ((value * C_RANGE_MIN_1));
-			bristolMidiSendMsg(global.controlfd, synth->midichannel,
-				2, 0, sendvalue);
+			bristolMidiSendMsg(global.controlfd, synth->midichannel, 2, 0, sendvalue);
 			break;
 		case 2: /* Narrow */
 			if (value != 0.0)
@@ -529,7 +408,7 @@ obxModCallback(brightonWindow *win, int panel, int index, float value)
 				synth->transpose = 36;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 #define KEY_HOLD (FIRST_DEV + 43)
@@ -543,11 +422,9 @@ obxHold(guiSynth *synth)
 	/*printf("obxHold %x\n", synth); */
 
 	if (synth->mem.param[KEY_HOLD])
-		bristolMidiSendMsg(global.controlfd, synth->sid,
-			127, 0, BRISTOL_HOLD|1);
+		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 1);
 	else
-		bristolMidiSendMsg(global.controlfd, synth->sid,
-			127, 0, BRISTOL_HOLD|0);
+		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 0);
 }
 
 static int dreset = 0;
@@ -571,7 +448,9 @@ obxDecay(void *synth, int fd, int chan, int c, int o, int v)
 			dreset = 0;
 			bristolMidiSendMsg(fd, chan, 3, 3, d1);
 			bristolMidiSendMsg(fd, chan, 5, 3, d2);
-		} else {
+		}
+		else
+		{
 			/*
 			 * Set values to minimum release time
 			 */
@@ -579,7 +458,9 @@ obxDecay(void *synth, int fd, int chan, int c, int o, int v)
 			bristolMidiSendMsg(fd, chan, 3, 3, 20);
 			bristolMidiSendMsg(fd, chan, 5, 3, 20);
 		}
-	} else {
+	}
+	else
+	{
 		if (dreset == 0)
 			bristolMidiSendMsg(fd, chan, c, o, v);
 
@@ -607,9 +488,12 @@ obxWaveform(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if (synth->flags & MEM_LOADING)
 			return;
 		synth->mem.param[15] = v;
-		if (pwSelect == 0) {
+		if (pwSelect == 0)
+		{
 			bristolMidiSendMsg(fd, chan, 0, 0, v);
-		} else {
+		}
+		else
+		{
 			synth->mem.param[ACTIVE_DEVS - 1] = v;
 			bristolMidiSendMsg(fd, chan, 1, 0, v);
 		}
@@ -638,16 +522,18 @@ obxWaveform(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	{
 		bristolMidiSendMsg(fd, chan, c, o, v);
 		bristolMidiSendMsg(fd, chan, c, 5, 0);
-	} else {
+	}
+	else
+	{
 		bristolMidiSendMsg(fd, chan, c, o, v);
 		if (c == 0)
 		{
-			if ((synth->mem.param[17] == 0) &&
-				(synth->mem.param[18] == 0))
+			if ((synth->mem.param[17] == 0) && (synth->mem.param[18] == 0))
 				bristolMidiSendMsg(fd, chan, c, 5, 1);
-		} else {
-			if ((synth->mem.param[21] == 0) &&
-				(synth->mem.param[22] == 0))
+		}
+		else
+		{
+			if ((synth->mem.param[21] == 0) && (synth->mem.param[22] == 0))
 				bristolMidiSendMsg(fd, chan, c, 5, 1);
 		}
 	}
@@ -657,7 +543,7 @@ static int
 obxMidiSendMsg(void *synth, int fd, int chan, int c, int o, int v)
 {
 	bristolMidiSendMsg(fd, chan, c, o, v);
-	return(0);
+	return (0);
 }
 
 static void
@@ -674,10 +560,8 @@ multiTune(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 */
 	event.type = BRIGHTON_FLOAT;
 	event.value = 0.5;
-	brightonParamChange(synth->win, synth->panel, FIRST_DEV + 2,
-		&event);
-	brightonParamChange(synth->win, synth->panel, FIRST_DEV + 44,
-		&event);
+	brightonParamChange(synth->win, synth->panel, FIRST_DEV + 2, &event);
+	brightonParamChange(synth->win, synth->panel, FIRST_DEV + 44, &event);
 }
 
 /*
@@ -691,9 +575,10 @@ obxMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	brightonEvent event;
 
-/*printf("obxMemory(%i, %i, %i, %i)\n", chan, c, o, v); */
+	/*printf("obxMemory(%i, %i, %i, %i)\n", chan, c, o, v); */
 
-	switch (c) {
+	switch (c)
+	{
 		case 16:
 			/* Load */
 			/*
@@ -740,8 +625,7 @@ obxMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				else
 					event.value = 1;
 
-				brightonParamChange(synth->win, synth->panel,
-					synth->dispatch[RADIOSET_1].other1, &event);
+				brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_1].other1, &event);
 			}
 			synth->dispatch[RADIOSET_1].other1 = o;
 
@@ -771,8 +655,7 @@ obxMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				else
 					event.value = 1;
 
-				brightonParamChange(synth->win, synth->panel,
-					synth->dispatch[RADIOSET_2].other1, &event);
+				brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_2].other1, &event);
 			}
 			synth->dispatch[RADIOSET_2].other1 = o;
 
@@ -781,8 +664,8 @@ obxMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			break;
 	}
 
-/*printf("	obxMemory(B: %i, L: %i, %i, %i)\n", */
-/*synth->bank, synth->location, synth->bank * 8 + synth->location, o); */
+	/*printf("	obxMemory(B: %i, L: %i, %i, %i)\n", */
+	/*synth->bank, synth->location, synth->bank * 8 + synth->location, o); */
 }
 
 static void
@@ -793,13 +676,16 @@ obxMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if ((synth->flags & OPERATIONAL) == 0)
 		return;
 
-	if (c == 1) {
+	if (c == 1)
+	{
 		if ((newchan = synth->midichannel - 1) < 0)
 		{
 			synth->midichannel = 0;
 			return;
 		}
-	} else {
+	}
+	else
+	{
 		if ((newchan = synth->midichannel + 1) >= 16)
 		{
 			synth->midichannel = 15;
@@ -809,8 +695,7 @@ obxMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 	if (global.libtest == 0)
 	{
-		bristolMidiSendMsg(global.controlfd, synth->sid,
-			127, 0, BRISTOL_MIDICHANNEL|newchan);
+		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
 	}
 
 	synth->midichannel = newchan;
@@ -829,13 +714,13 @@ obxCallback(brightonWindow *win, int panel, int index, float value)
 	guiSynth *synth = findSynth(global.synths, win);
 	int sendvalue;
 
-/* printf("obxCallback(%i, %f): %x\n", index, value, synth); */
+	/* printf("obxCallback(%i, %f): %x\n", index, value, synth); */
 
 	if (synth == 0)
-		return(0);
+		return (0);
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
-		return(0);
+		return (0);
 
 	if (obxApp.resources[0].devlocn[index].to == 1.0)
 		sendvalue = value * C_RANGE_MIN_1;
@@ -845,22 +730,16 @@ obxCallback(brightonWindow *win, int panel, int index, float value)
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
-		synth->dispatch[index].routine(synth,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
+			synth->dispatch[index].operator, sendvalue);
 
 #ifdef DEBUG
 	else
-		printf("dispatch[%x,%i](%i, %i, %i, %i, %i)\n", synth, index,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		printf("dispatch[%x,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
+			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
 #endif
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -883,7 +762,7 @@ obxInit(brightonWindow *win)
 		if (synth == 0)
 		{
 			printf("cannot init\n");
-			return(0);
+			return (0);
 		}
 	}
 
@@ -897,8 +776,7 @@ obxInit(brightonWindow *win)
 	synth->mem.param = (float *) brightonmalloc(DEVICE_COUNT * sizeof(float));
 	synth->mem.count = DEVICE_COUNT;
 	synth->mem.active = ACTIVE_DEVS;
-	synth->dispatch = (dispatcher *)
-		brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
+	synth->dispatch = (dispatcher *) brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
 	dispatch = synth->dispatch;
 
 	/*
@@ -910,7 +788,7 @@ obxInit(brightonWindow *win)
 	if (!global.libtest)
 	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
-			return(-1);
+			return (-1);
 	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
@@ -977,12 +855,8 @@ obxInit(brightonWindow *win)
 	dispatch[FIRST_DEV + 22].controller = 1;
 	dispatch[FIRST_DEV + 22].operator = 6;
 	/* Osc waveforms need a dispatcher to enable tri with both buttons off. */
-	dispatch[FIRST_DEV + 15].routine =
-		dispatch[FIRST_DEV + 17].routine =
-		dispatch[FIRST_DEV + 18].routine =
-		dispatch[FIRST_DEV + 21].routine =
-		dispatch[FIRST_DEV + 22].routine =
-			(synthRoutine) obxWaveform;
+	dispatch[FIRST_DEV + 15].routine = dispatch[FIRST_DEV + 17].routine = dispatch[FIRST_DEV + 18].routine
+		= dispatch[FIRST_DEV + 21].routine = dispatch[FIRST_DEV + 22].routine = (synthRoutine) obxWaveform;
 
 	/* Filter - some routing switches */
 	dispatch[FIRST_DEV + 23].controller = 4;
@@ -1024,9 +898,7 @@ obxInit(brightonWindow *win)
 	dispatch[FIRST_DEV + 39].operator = 3;
 	/* We need a separate dispatcher for the decay, since the reset button */
 	/* will affect the value. */
-	dispatch[FIRST_DEV + 35].routine =
-		dispatch[FIRST_DEV + 39].routine =
-			(synthRoutine) obxDecay;
+	dispatch[FIRST_DEV + 35].routine = dispatch[FIRST_DEV + 39].routine = (synthRoutine) obxDecay;
 
 	/* Master volume - gain of envelope? */
 	dispatch[FIRST_DEV + 40].controller = 5;
@@ -1034,8 +906,7 @@ obxInit(brightonWindow *win)
 	/* Reset of 'release' DONE */
 	dispatch[FIRST_DEV + 41].controller = 41;
 	dispatch[FIRST_DEV + 41].operator = 0;
-	dispatch[FIRST_DEV + 41].routine =
-		(synthRoutine) obxDecay;
+	dispatch[FIRST_DEV + 41].routine = (synthRoutine) obxDecay;
 	/* Autotune */
 	dispatch[FIRST_DEV + 42].routine = (synthRoutine) multiTune;
 	/* Hold - DONE (stole from Juno.....) */
@@ -1044,7 +915,7 @@ obxInit(brightonWindow *win)
 	dispatch[FIRST_DEV + 44].controller = 126;
 	dispatch[FIRST_DEV + 44].operator = 2;
 
-/* Memories. */
+	/* Memories. */
 	dispatch[MEM_START + 0].controller = 16;
 	dispatch[MEM_START + 1].controller = 0;
 	dispatch[MEM_START + 2].controller = 1;
@@ -1083,28 +954,15 @@ obxInit(brightonWindow *win)
 	dispatch[MEM_START + 16].operator = MEM_START + 16;
 	dispatch[MEM_START + 17].operator = MEM_START + 17;
 
-	dispatch[MEM_START + 0].routine =
-		dispatch[MEM_START + 1].routine =
-		dispatch[MEM_START + 2].routine =
-		dispatch[MEM_START + 3].routine =
-		dispatch[MEM_START + 4].routine =
-		dispatch[MEM_START + 5].routine =
-		dispatch[MEM_START + 6].routine =
-		dispatch[MEM_START + 7].routine =
-		dispatch[MEM_START + 8].routine =
-		dispatch[MEM_START + 9].routine =
-		dispatch[MEM_START + 10].routine =
-		dispatch[MEM_START + 11].routine =
-		dispatch[MEM_START + 12].routine =
-		dispatch[MEM_START + 13].routine =
-		dispatch[MEM_START + 14].routine =
-		dispatch[MEM_START + 15].routine =
-		dispatch[MEM_START + 16].routine =
-		dispatch[MEM_START + 17].routine =
-			(synthRoutine) obxMemory;
+	dispatch[MEM_START + 0].routine = dispatch[MEM_START + 1].routine = dispatch[MEM_START + 2].routine
+		= dispatch[MEM_START + 3].routine = dispatch[MEM_START + 4].routine = dispatch[MEM_START + 5].routine
+		= dispatch[MEM_START + 6].routine = dispatch[MEM_START + 7].routine = dispatch[MEM_START + 8].routine
+		= dispatch[MEM_START + 9].routine = dispatch[MEM_START + 10].routine = dispatch[MEM_START + 11].routine
+		= dispatch[MEM_START + 12].routine = dispatch[MEM_START + 13].routine = dispatch[MEM_START + 14].routine
+		= dispatch[MEM_START + 15].routine = dispatch[MEM_START + 16].routine = dispatch[MEM_START + 17].routine
+		= (synthRoutine) obxMemory;
 
-	dispatch[FIRST_DEV + 63].routine = dispatch[FIRST_DEV + 64].routine =
-		(synthRoutine) obxMidi;
+	dispatch[FIRST_DEV + 63].routine = dispatch[FIRST_DEV + 64].routine = (synthRoutine) obxMidi;
 	dispatch[FIRST_DEV + 63].controller = 1;
 	dispatch[FIRST_DEV + 64].controller = 2;
 
@@ -1122,7 +980,7 @@ obxInit(brightonWindow *win)
 	bristolMidiSendMsg(global.controlfd, synth->sid, 4, 4, 4);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 4, 7, 4096);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -1137,13 +995,13 @@ obxConfigure(brightonWindow *win)
 	if (synth == 0)
 	{
 		printf("problems going operational\n");
-		return(-1);
+		return (-1);
 	}
 
 	if (synth->flags & OPERATIONAL)
-		return(0);
+		return (0);
 
-printf("going operational\n");
+	printf("going operational\n");
 
 	synth->flags |= OPERATIONAL;
 	synth->keypanel = 1;
@@ -1153,18 +1011,15 @@ printf("going operational\n");
 	synth->bank = 0;
 	/* Don't load a memory, send a bank, location and load request. */
 	event.intvalue = 1;
-	brightonParamChange(synth->win, synth->panel,
-		MEM_START + 1, &event);
-	brightonParamChange(synth->win, synth->panel,
-		MEM_START + 9, &event);
+	brightonParamChange(synth->win, synth->panel, MEM_START + 1, &event);
+	brightonParamChange(synth->win, synth->panel, MEM_START + 9, &event);
 
-	multiTune(synth, 0,0,0,0,0);
+	multiTune(synth, 0, 0, 0, 0, 0);
 
-/*	loadMemory(synth, "obx", 0, 0, synth->mem.active, FIRST_DEV, 0); */
+	/*	loadMemory(synth, "obx", 0, 0, synth->mem.active, FIRST_DEV, 0); */
 	obxLoadMemory(synth, global.controlfd, synth->midichannel, 0, initmem, 0);
 
-	brightonPut(win,
-		"bitmaps/blueprints/obxshade.xpm", 0, 0, win->width, win->height);
+	brightonPut(win, "bitmaps/blueprints/obxshade.xpm", 0, 0, win->width, win->height);
 
 	/*
 	 * Hm. This is a hack for a few bits of bad rendering of a keyboard. Only
@@ -1178,6 +1033,6 @@ printf("going operational\n");
 
 	synth->loadMemory = (loadRoutine) obxKeyLoadMemory;
 
-	return(0);
+	return (0);
 }
 

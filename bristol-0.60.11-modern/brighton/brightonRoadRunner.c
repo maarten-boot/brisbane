@@ -34,8 +34,8 @@ Check out
 #include "brightonMini.h"
 #include "brightoninternals.h"
 
-static int roadrunnerInit (brightonWindow *win);
-static int roadrunnerConfigure (brightonWindow *win);
+static int roadrunnerInit(brightonWindow *win);
+static int roadrunnerConfigure(brightonWindow *win);
 static int roadrunnerCallback(brightonWindow *, int, int, float);
 static int midiCallback(brightonWindow *, int, int, float);
 
@@ -45,20 +45,20 @@ static int dc, shade_id;
 #include "brightonKeys.h"
 
 #define OPTS_PANEL 0
-#define MOD_PANEL 4
-#define KEY_PANEL 2
-#define MEM_PANEL 3
+#define MOD_PANEL  4
+#define KEY_PANEL  2
+#define MEM_PANEL  3
 
 #define MODS_COUNT 4
 #define OPTS_COUNT 22
-#define MEM_COUNT 14
+#define MEM_COUNT  14
 
 #define MODS_START 0
 #define OPTS_START MODS_COUNT
-#define MEM_START (OPTS_COUNT + OPTS_START)
+#define MEM_START  (OPTS_COUNT + OPTS_START)
 
 /* We use '+2' so that bass and treble get saved with memory */
-#define ACTIVE_DEVS (MODS_COUNT + OPTS_COUNT + 2)
+#define ACTIVE_DEVS  (MODS_COUNT + OPTS_COUNT + 2)
 #define DEVICE_COUNT (ACTIVE_DEVS + MEM_COUNT - 2)
 
 /*
@@ -92,13 +92,10 @@ static int dc, shade_id;
 
 static brightonLocations modspanel[MODS_COUNT] = {
 	{"Tune", 1, C1, R1, W1, L1, 0, 1, 0, 0, 0,
-		BRIGHTON_VERTICAL|BRIGHTON_REVERSE|BRIGHTON_NOSHADOW|BRIGHTON_NOTCH},
-	{"LFO Frequency", 1, C2, R1, W1, L1, 0, 1, 0, 0, 0,
-		BRIGHTON_VERTICAL|BRIGHTON_REVERSE|BRIGHTON_NOSHADOW},
-	{"Vibrato", 1, C3, R1, W1, L1, 0, 1, 0, 0, 0,
-		BRIGHTON_VERTICAL|BRIGHTON_REVERSE|BRIGHTON_NOSHADOW},
-	{"Volume", 1, C4, R1, W1, L1, 0, 1, 0, 0, 0,
-		BRIGHTON_VERTICAL|BRIGHTON_REVERSE|BRIGHTON_NOSHADOW},
+		BRIGHTON_VERTICAL | BRIGHTON_REVERSE | BRIGHTON_NOSHADOW | BRIGHTON_NOTCH},
+	{"LFO Frequency", 1, C2, R1, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_VERTICAL | BRIGHTON_REVERSE | BRIGHTON_NOSHADOW},
+	{"Vibrato", 1, C3, R1, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_VERTICAL | BRIGHTON_REVERSE | BRIGHTON_NOSHADOW},
+	{"Volume", 1, C4, R1, W1, L1, 0, 1, 0, 0, 0, BRIGHTON_VERTICAL | BRIGHTON_REVERSE | BRIGHTON_NOSHADOW},
 };
 
 #define S1 200
@@ -115,9 +112,9 @@ static brightonLocations modspanel[MODS_COUNT] = {
 
 #define oC6 270
 
-#define oC7 735
-#define oC8 782
-#define oC9 835
+#define oC7  735
+#define oC8  782
+#define oC9  835
 #define oC10 884
 #define oC11 933
 
@@ -128,7 +125,7 @@ static brightonLocations modspanel[MODS_COUNT] = {
 #define oC15 500
 #define oC16 549
 
-#define WFS 308
+#define WFS  308
 #define oC50 (WFS + 0)
 #define oC51 (WFS + 28)
 #define oC52 (WFS + 69)
@@ -145,7 +142,7 @@ static brightonLocations modspanel[MODS_COUNT] = {
 
 static brightonLocations options[OPTS_COUNT] = {
 	/* Osc parameters */
-	{"Detune", 0, oC1, oR1, oW1, oL1, 0, 1, 0, 0, 0, BRIGHTON_REVERSE|BRIGHTON_NOTCH},
+	{"Detune", 0, oC1, oR1, oW1, oL1, 0, 1, 0, 0, 0, BRIGHTON_REVERSE | BRIGHTON_NOTCH},
 	{"PulseWidth", 0, oC2, oR1, oW1, oL1, 0, 1, 0, 0, 0, 0},
 	{"PulseWidthMod", 0, oC3, oR1, oW1, oL1, 0, 1, 0, 0, 0, 0},
 	/* waveforms */
@@ -192,11 +189,11 @@ static brightonLocations options[OPTS_COUNT] = {
 #define mR2 600
 #define mR3 820
 
-#define mC0 (120)
-#define mC1 (mC0 +  129)
-#define mC2 (mC1 +  129)
-#define mC3 (mC2 +  129)
-#define mC4 (mC3 +  129)
+#define mC0  (120)
+#define mC1  (mC0 + 129)
+#define mC2  (mC1 + 129)
+#define mC3  (mC2 + 129)
+#define mC4  (mC3 + 129)
 #define mC4s (mC4 + 129)
 
 #define mC5 50
@@ -217,9 +214,8 @@ static brightonLocations options[OPTS_COUNT] = {
 #define S5 120
 #define S6 150
 
-static
-brightonLocations mem[MEM_COUNT] = {
-	{"Bass", 0, mC2 -  70, mR2, 260, 260, 0, 1, 0, 0, 0, 0},
+static brightonLocations mem[MEM_COUNT] = {
+	{"Bass", 0, mC2 - 70, mR2, 260, 260, 0, 1, 0, 0, 0, 0},
 	{"Treble", 0, mC4 - 100, mR2, 260, 260, 0, 1, 0, 0, 0, 0},
 
 	/* memories */
@@ -237,19 +233,19 @@ brightonLocations mem[MEM_COUNT] = {
 		"bitmaps/buttons/rockersmoothBWd.xpm", 0},
 
 	{"", 1, 0, 0, 50, 50, 0, 1, 0, "bitmaps/knobs/sliderpointL.xpm", 0,
-		BRIGHTON_VERTICAL|BRIGHTON_REVERSE|BRIGHTON_WITHDRAWN},
+		BRIGHTON_VERTICAL | BRIGHTON_REVERSE | BRIGHTON_WITHDRAWN},
 	{"", 1, 0, 0, 50, 50, 0, 1, 0, "bitmaps/knobs/sliderpointL.xpm", 0,
-		BRIGHTON_VERTICAL|BRIGHTON_REVERSE|BRIGHTON_WITHDRAWN},
+		BRIGHTON_VERTICAL | BRIGHTON_REVERSE | BRIGHTON_WITHDRAWN},
 
 	/* mem U/D, midi U/D, Load + Save */
-	{"", 2, mC0 + 35, mR3, S4, S6, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", 
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
-	{"", 2, mC0 + 35, mR2, S4, S6, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", 
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
-	{"", 2, mC8 + 7, mR3, S4, S6, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", 
-		"bitmaps/buttons/presson.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, mC8 + 7, mR2, S4, S6, 0, 1, 0, "bitmaps/buttons/pressoffo.xpm", 
-		"bitmaps/buttons/pressono.xpm", BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW},
+	{"", 2, mC0 + 35, mR3, S4, S6, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
+	{"", 2, mC0 + 35, mR2, S4, S6, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
+	{"", 2, mC8 + 7, mR3, S4, S6, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_NOSHADOW},
+	{"", 2, mC8 + 7, mR2, S4, S6, 0, 1, 0, "bitmaps/buttons/pressoffo.xpm", "bitmaps/buttons/pressono.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW},
 };
 
 int singleclick = 0;
@@ -259,15 +255,15 @@ int singleclick = 0;
  * a general memory routine. has Midi u/d, mem u/d, load/save and a display.
  */
 static int
-memCallback(brightonWindow* win, int panel, int index, float value)
+memCallback(brightonWindow *win, int panel, int index, float value)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 
-/* printf("memCallback(%i, %i, %f) %i, %s\n", panel, index, value, */
-/* synth->mem.active, synth->resources->name); */
+	/* printf("memCallback(%i, %i, %f) %i, %s\n", panel, index, value, */
+	/* synth->mem.active, synth->resources->name); */
 
 	if (synth->flags & SUPPRESS)
-		return(0);
+		return (0);
 
 	/*
 	 * The first ten buttons are exclusive highlighting, we use the first mem
@@ -276,26 +272,28 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 	if (synth->dispatch[MEM_START].other2)
 	{
 		synth->dispatch[MEM_START].other2 = 0;
-		return(0);
+		return (0);
 	}
 
 	if (index < 2)
 	{
-		bristolMidiSendMsg(global.controlfd, synth->sid, 2 - index, 3,
-			(int) (value * C_RANGE_MIN_1));
-		return(0);
+		bristolMidiSendMsg(global.controlfd, synth->sid, 2 - index, 3, (int) (value * C_RANGE_MIN_1));
+		return (0);
 	}
 
 	if (index == 13)
 	{
-		if (brightonDoubleClick(dc)) {
+		if (brightonDoubleClick(dc))
+		{
 			synth->location = synth->dispatch[MEM_START].other1 - 2;
-			saveMemory(synth, "roadrunner", 0, synth->bank + synth->location,0);
+			saveMemory(synth, "roadrunner", 0, synth->bank + synth->location, 0);
 			singleclick = 0;
-		} else {
+		}
+		else
+		{
 			singleclick = 1;
 		}
-		return(0);
+		return (0);
 	}
 
 	if (index < 8)
@@ -319,8 +317,7 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 			else
 				event.value = 1;
 
-			brightonParamChange(synth->win, panel,
-				synth->dispatch[MEM_START].other1, &event);
+			brightonParamChange(synth->win, panel, synth->dispatch[MEM_START].other1, &event);
 		}
 
 		synth->location = index - 2;
@@ -329,15 +326,16 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 		 * If the last button pressed was the save button (just once) then save
 		 * to the new location.
 		 */
-		if (singleclick) {
-			saveMemory(synth, "roadrunner", 0, synth->bank + synth->location,0);
+		if (singleclick)
+		{
+			saveMemory(synth, "roadrunner", 0, synth->bank + synth->location, 0);
 			singleclick = 0;
 			synth->dispatch[MEM_START].other1 = index;
-			return(0);
+			return (0);
 		}
 
-		loadMemory(synth, "roadrunner", 0, synth->bank + synth->location,
-			synth->mem.active, 0, BRISTOL_NOCALLS|BRISTOL_FORCE);
+		loadMemory(synth, "roadrunner", 0, synth->bank + synth->location, synth->mem.active, 0,
+			BRISTOL_NOCALLS | BRISTOL_FORCE);
 
 		/*
 		 * We have loaded the memory but cannot call the devices as they have
@@ -362,13 +360,16 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 		brightonParamChange(synth->win, MEM_PANEL, i - MEM_START, &event);
 
 		synth->dispatch[MEM_START].other1 = index;
-	} else {
+	}
+	else
+	{
 		int newchan;
 
 		/*
 		 * This is a control button.
 		 */
-		switch(index) {
+		switch (index)
+		{
 			case 10:
 				/*
 				 * Midi Down
@@ -376,18 +377,17 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 				if ((newchan = synth->midichannel - 1) < 0)
 				{
 					synth->midichannel = 0;
-					return(0);
+					return (0);
 				}
 
 				if (global.libtest)
 				{
 					printf("midi chan %i\n", newchan);
 					synth->midichannel = newchan;
-					return(0);
+					return (0);
 				}
 
-				bristolMidiSendMsg(global.controlfd, synth->sid,
-					127, 0, BRISTOL_MIDICHANNEL|newchan);
+				bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
 
 				synth->midichannel = newchan;
 				break;
@@ -398,18 +398,17 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 				if ((newchan = synth->midichannel + 1) > 15)
 				{
 					synth->midichannel = 15;
-					return(0);
+					return (0);
 				}
 
 				if (global.libtest)
 				{
 					printf("midi chan %i\n", newchan);
 					synth->midichannel = newchan;
-					return(0);
+					return (0);
 				}
 
-				bristolMidiSendMsg(global.controlfd, synth->sid,
-					127, 0, BRISTOL_MIDICHANNEL|newchan);
+				bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
 
 				synth->midichannel = newchan;
 				break;
@@ -418,75 +417,27 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 
 	singleclick = 0;
 
-	return(0);
+	return (0);
 }
 
 /*
  * This is a set of globals for the main window rendering. Again taken from
  * include/brighton.h
  */
-brightonApp roadrunnerApp = {
-	"roadrunner",
-	0, /* no blueprint on wood background. */
-	"bitmaps/textures/leather.xpm",
-	0,
-	roadrunnerInit,
-	roadrunnerConfigure, /* 3 callbacks */
-	midiCallback,
-	destroySynth,
-	{-1, 0, 2, 2, 5, 520, 0, 0},
-	660, 138, 0, 0,
-	7, /* panel count */
+brightonApp roadrunnerApp = {"roadrunner", 0, /* no blueprint on wood background. */
+	"bitmaps/textures/leather.xpm", 0, roadrunnerInit, roadrunnerConfigure, /* 3 callbacks */
+	midiCallback, destroySynth, {-1, 0, 2, 2, 5, 520, 0, 0}, 660, 138, 0, 0, 7, /* panel count */
 	{
-		{
-			"Options panel",
-			"bitmaps/blueprints/roadrunneropts.xpm",
-			"bitmaps/textures/metal5.xpm", /* flags */
-			0x020,
-			0,
-			0,
-			roadrunnerCallback,
+		{"Options panel", "bitmaps/blueprints/roadrunneropts.xpm", "bitmaps/textures/metal5.xpm", /* flags */
+			0x020, 0, 0, roadrunnerCallback,
 			/*30, 50, 940, 365, */
-			15, 9, 970, 300,
-			OPTS_COUNT,
-			options
-		},
-		{
-			"RoadRunner",
-			0,
-			"bitmaps/textures/leather.xpm", /* flags */
-			0,
-			0,
-			0,
-			0,
-			15, 9, 970, 300,
-			0,
-			0
-		},
-		{
-			"Keyboard",
-			0,
-			"bitmaps/newkeys/kbg.xpm", /* flags */
-			0x020|BRIGHTON_STRETCH,
-			0,
-			0,
-			keyCallback,
-			204, 305, 790, 555,
-			KEY_COUNT,
-			keysprofile
-		},
-		{
-			"Memory Panel",
-			0,
-			"bitmaps/textures/metal5.xpm",
-			0,
-			0,
-			0,
-			roadrunnerCallback,
-			15, 300, 189, 560,
-			MEM_COUNT,
-			mem
-		},
+			15, 9, 970, 300, OPTS_COUNT, options},
+		{"RoadRunner", 0, "bitmaps/textures/leather.xpm", /* flags */
+			0, 0, 0, 0, 15, 9, 970, 300, 0, 0},
+		{"Keyboard", 0, "bitmaps/newkeys/kbg.xpm", /* flags */
+			0x020 | BRIGHTON_STRETCH, 0, 0, keyCallback, 204, 305, 790, 555, KEY_COUNT, keysprofile},
+		{"Memory Panel", 0, "bitmaps/textures/metal5.xpm", 0, 0, 0, roadrunnerCallback, 15, 300, 189, 560, MEM_COUNT,
+			mem},
 		{
 			"Front Panel Mods",
 			"bitmaps/blueprints/roadrunnermods.xpm",
@@ -495,36 +446,18 @@ brightonApp roadrunnerApp = {
 			0,
 			0,
 			roadrunnerCallback,
-			15, 860, 970, 140,
+			15,
+			860,
+			970,
+			140,
 			MODS_COUNT,
 			modspanel,
 		},
-		{
-			"Metal Side",
-			0,
-			"bitmaps/textures/metal4.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			0, 0, 15, 1000,
-			0,
-			0
-		},
-		{
-			"Metal Side",
-			0,
-			"bitmaps/textures/metal4.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			985, 0, 15, 1000,
-			0,
-			0
-		},
-	}
-};
+		{"Metal Side", 0, "bitmaps/textures/metal4.xpm", BRIGHTON_STRETCH | BRIGHTON_VERTICAL, /* flags */
+			0, 0, 0, 0, 0, 15, 1000, 0, 0},
+		{"Metal Side", 0, "bitmaps/textures/metal4.xpm", BRIGHTON_STRETCH | BRIGHTON_VERTICAL, /* flags */
+			0, 0, 0, 985, 0, 15, 1000, 0, 0},
+	}};
 
 /*static dispatcher dispatch[DEVICE_COUNT]; */
 
@@ -535,20 +468,19 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 
 	printf("midi callback: %x, %i\n", controller, value);
 
-	switch(controller)
+	switch (controller)
 	{
 		case MIDI_PROGRAM:
 			printf("midi program: %x, %i\n", controller, value);
 			synth->location = value;
-			loadMemory(synth, synth->resources->name, 0,
-				synth->bank + synth->location, synth->mem.active, 0, 0);
+			loadMemory(synth, synth->resources->name, 0, synth->bank + synth->location, synth->mem.active, 0, 0);
 			break;
 		case MIDI_BANK_SELECT:
 			printf("midi banksel: %x, %i\n", controller, value);
 			synth->bank = value;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 static void
@@ -568,10 +500,11 @@ panelSwitch(guiSynth *id, int fd, int chan, int cont, int op, int value)
 		event.intvalue = 1;
 		brightonParamChange(id->win, 1, -1, &event);
 
-		shade_id = brightonPut(id->win,
-			"bitmaps/blueprints/roadrunnershade.xpm", 0, 0, id->win->width,
-				id->win->height);
-	} else {
+		shade_id
+			= brightonPut(id->win, "bitmaps/blueprints/roadrunnershade.xpm", 0, 0, id->win->width, id->win->height);
+	}
+	else
+	{
 		event.type = BRIGHTON_EXPOSE;
 		event.intvalue = 0;
 		brightonParamChange(id->win, 1, -1, &event);
@@ -585,8 +518,8 @@ panelSwitch(guiSynth *id, int fd, int chan, int cont, int op, int value)
 static int
 roadrunnerMidiNull(void *synth, int fd, int chan, int c, int o, int v)
 {
-/*	printf("%i, %i, %i\n", c, o, v); */
-	return(0);
+	/*	printf("%i, %i, %i\n", c, o, v); */
+	return (0);
 }
 
 static int
@@ -596,12 +529,12 @@ roadrunnerMidiDetune(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		v = 8191;
 	if (v <= -8191)
 		v = -8191;
-		
+
 	bristolMidiSendMsg(global.controlfd, synth->sid, 0, 2, 8192);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 1, 2, 8192 + v);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 2, 2, 8192 - v);
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -613,13 +546,15 @@ roadrunnerMidiWF(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * Find out which pair this is, B/M/T, if they are both up then select
 	 * a triangular wave, otherwise they represent their respective waves.
 	 */
-	switch (c) {
+	switch (c)
+	{
 		default:
 		case OPTS_START + 3:
 		case OPTS_START + 4:
 			/* Bass oscillator */
 			cont = 30;
-			switch ((int) synth->mem.param[OPTS_START + 3]) {
+			switch ((int) synth->mem.param[OPTS_START + 3])
+			{
 				case 0:
 					if (synth->mem.param[OPTS_START + 4] == 0)
 						/*
@@ -638,7 +573,8 @@ roadrunnerMidiWF(guiSynth *synth, int fd, int chan, int c, int o, int v)
 						 * ramp on, rest off
 						 */
 						ramp = 1;
-					else {
+					else
+					{
 						/*
 						 * Tri off, ramp on, square on
 						 */
@@ -652,7 +588,8 @@ roadrunnerMidiWF(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		case OPTS_START + 6:
 			/* Oscillator */
 			cont = 10;
-			switch ((int) synth->mem.param[OPTS_START + 5]) {
+			switch ((int) synth->mem.param[OPTS_START + 5])
+			{
 				case 0:
 					if (synth->mem.param[OPTS_START + 6] != 0)
 						/*
@@ -666,7 +603,8 @@ roadrunnerMidiWF(guiSynth *synth, int fd, int chan, int c, int o, int v)
 						 * ramp on, rest off
 						 */
 						ramp = 1;
-					else {
+					else
+					{
 						/*
 						 * Tri off, ramp on, square on
 						 */
@@ -680,7 +618,8 @@ roadrunnerMidiWF(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		case OPTS_START + 8:
 			/* Treble oscillator */
 			cont = 20;
-			switch ((int) synth->mem.param[OPTS_START + 7]) {
+			switch ((int) synth->mem.param[OPTS_START + 7])
+			{
 				case 0:
 					if (synth->mem.param[OPTS_START + 8] == 0)
 						/*
@@ -699,7 +638,8 @@ roadrunnerMidiWF(guiSynth *synth, int fd, int chan, int c, int o, int v)
 						 * ramp on, rest off
 						 */
 						ramp = 1;
-					else {
+					else
+					{
 						/*
 						 * Tri off, ramp on, square on
 						 */
@@ -715,7 +655,7 @@ roadrunnerMidiWF(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	bristolMidiSendMsg(global.controlfd, synth->sid, 126, cont + 1, square);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 126, cont + 2, tri);
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -724,15 +664,15 @@ roadrunnerMidiPW(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	bristolMidiSendMsg(global.controlfd, synth->sid, 0, 0, v / 2);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 1, 0, v * 3 / 4);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 2, 0, v);
-	return(0);
+	return (0);
 }
 
 static int
 roadrunnerMidiSendMsg(void *synth, int fd, int chan, int c, int o, int v)
 {
-/*	printf("%i, %i, %i\n", c, o, v); */
+	/*	printf("%i, %i, %i\n", c, o, v); */
 	bristolMidiSendMsg(fd, chan, c, o, v);
-	return(0);
+	return (0);
 }
 
 /*
@@ -749,52 +689,51 @@ roadrunnerCallback(brightonWindow *win, int panel, int index, float value)
 	int sendvalue;
 
 	if (synth == 0)
-		return(0);
+		return (0);
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
-		return(0);
+		return (0);
 
 	if (roadrunnerApp.resources[panel].devlocn[index].to == 1)
 		sendvalue = value * C_RANGE_MIN_1;
 	else
 		sendvalue = value;
 
-	switch (panel) {
+	switch (panel)
+	{
 		case OPTS_PANEL:
-			index+=OPTS_START;
+			index += OPTS_START;
 			break;
 		case MOD_PANEL:
 			break;
 		case MEM_PANEL:
-			if (index == 12) {
+			if (index == 12)
+			{
 				panelSwitch(synth, 0, 0, 0, 0, value);
-				return(0);
-			} else if (index > 1) {
+				return (0);
+			}
+			else if (index > 1)
+			{
 				memCallback(win, panel, index, value);
-				return(0);
-			} else
-				index+=MEM_START;
+				return (0);
+			}
+			else
+				index += MEM_START;
 	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
-		synth->dispatch[index].routine(synth,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
+			synth->dispatch[index].operator, sendvalue);
 #define DEBUG
 #ifdef DEBUG
 	else
-		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
+			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
 #endif
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -805,7 +744,7 @@ roadrunnerCallback(brightonWindow *win, int panel, int index, float value)
  * rendering.
  */
 static int
-roadrunnerInit(brightonWindow* win)
+roadrunnerInit(brightonWindow *win)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 	dispatcher *dispatch;
@@ -817,7 +756,7 @@ roadrunnerInit(brightonWindow* win)
 		if (synth == 0)
 		{
 			printf("cannot init\n");
-			return(0);
+			return (0);
 		}
 	}
 
@@ -828,8 +767,7 @@ roadrunnerInit(brightonWindow* win)
 	synth->mem.param = (float *) brightonmalloc(DEVICE_COUNT * sizeof(float));
 	synth->mem.count = DEVICE_COUNT;
 	synth->mem.active = ACTIVE_DEVS;
-	synth->dispatch = (dispatcher *)
-		brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
+	synth->dispatch = (dispatcher *) brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
 	dispatch = synth->dispatch;
 
 	/*
@@ -840,7 +778,7 @@ roadrunnerInit(brightonWindow* win)
 	 */
 	if (!global.libtest)
 		if ((synth->sid = initConnection(&global, synth)) < 0)
-			return(-1);
+			return (-1);
 
 	for (i = 0; i < DEVICE_COUNT; i++)
 		synth->dispatch[i].routine = roadrunnerMidiNull;
@@ -855,11 +793,8 @@ roadrunnerInit(brightonWindow* win)
 	synth->dispatch[MODS_START + 3].controller = 3; /* gain */
 	synth->dispatch[MODS_START + 3].operator = 4;
 
-	synth->dispatch[MODS_START + 0].routine
-	 	= synth->dispatch[MODS_START + 1].routine
-	 	= synth->dispatch[MODS_START + 2].routine
-	 	= synth->dispatch[MODS_START + 3].routine
-			= roadrunnerMidiSendMsg;
+	synth->dispatch[MODS_START + 0].routine = synth->dispatch[MODS_START + 1].routine
+		= synth->dispatch[MODS_START + 2].routine = synth->dispatch[MODS_START + 3].routine = roadrunnerMidiSendMsg;
 
 	/* EQ controls from memory panel - not in memories */
 	synth->dispatch[MEM_START + 0].controller = 2; /* Bass gain */
@@ -867,17 +802,13 @@ roadrunnerInit(brightonWindow* win)
 	synth->dispatch[MEM_START + 1].controller = 1; /* Treble gain */
 	synth->dispatch[MEM_START + 1].operator = 3;
 
-	synth->dispatch[MEM_START + 0].routine
-	 	= synth->dispatch[MEM_START + 1].routine
-			= roadrunnerMidiSendMsg;
+	synth->dispatch[MEM_START + 0].routine = synth->dispatch[MEM_START + 1].routine = roadrunnerMidiSendMsg;
 
 	/*
 	 * The rest are from the options panel that is normally hidden.
 	 */
-	synth->dispatch[OPTS_START + 0].routine
-		= (synthRoutine) roadrunnerMidiDetune;
-	synth->dispatch[OPTS_START + 1].routine
-		= (synthRoutine) roadrunnerMidiPW;
+	synth->dispatch[OPTS_START + 0].routine = (synthRoutine) roadrunnerMidiDetune;
+	synth->dispatch[OPTS_START + 1].routine = (synthRoutine) roadrunnerMidiPW;
 	synth->dispatch[OPTS_START + 2].controller = 126; /* PWM and LFO */
 	synth->dispatch[OPTS_START + 2].operator = 3;
 
@@ -889,13 +820,10 @@ roadrunnerInit(brightonWindow* win)
 	synth->dispatch[OPTS_START + 7].controller = OPTS_START + 7;
 	synth->dispatch[OPTS_START + 8].controller = OPTS_START + 8;
 
-	synth->dispatch[OPTS_START + 3].routine
-		= synth->dispatch[OPTS_START + 4].routine
-		= synth->dispatch[OPTS_START + 5].routine
-		= synth->dispatch[OPTS_START + 6].routine
-		= synth->dispatch[OPTS_START + 7].routine
-		= synth->dispatch[OPTS_START + 8].routine
-			= (synthRoutine) roadrunnerMidiWF;
+	synth->dispatch[OPTS_START + 3].routine = synth->dispatch[OPTS_START + 4].routine
+		= synth->dispatch[OPTS_START + 5].routine = synth->dispatch[OPTS_START + 6].routine
+		= synth->dispatch[OPTS_START + 7].routine = synth->dispatch[OPTS_START + 8].routine
+		= (synthRoutine) roadrunnerMidiWF;
 
 	synth->dispatch[OPTS_START + 9].controller = 3; /* Env - 2 parameters */
 	synth->dispatch[OPTS_START + 9].operator = 1;
@@ -907,7 +835,7 @@ roadrunnerInit(brightonWindow* win)
 	synth->dispatch[OPTS_START + 12].controller = 126; /* Tremelo */
 	synth->dispatch[OPTS_START + 12].operator = 8;
 
-/* Almost done effects - a couple may have to be compound parameters */
+	/* Almost done effects - a couple may have to be compound parameters */
 	synth->dispatch[OPTS_START + 13].controller = 98; /* Effects */
 	synth->dispatch[OPTS_START + 13].operator = 0;
 	synth->dispatch[OPTS_START + 14].controller = 98; /* Effects */
@@ -928,21 +856,13 @@ roadrunnerInit(brightonWindow* win)
 	synth->dispatch[OPTS_START + 21].controller = 126; /* Multi LFO */
 	synth->dispatch[OPTS_START + 21].operator = 4;
 
-	synth->dispatch[OPTS_START + 2].routine
-		= synth->dispatch[OPTS_START + 9].routine
-		= synth->dispatch[OPTS_START + 10].routine
-		= synth->dispatch[OPTS_START + 11].routine
-		= synth->dispatch[OPTS_START + 12].routine
-		= synth->dispatch[OPTS_START + 13].routine
-		= synth->dispatch[OPTS_START + 14].routine
-		= synth->dispatch[OPTS_START + 15].routine
-		= synth->dispatch[OPTS_START + 16].routine
-		= synth->dispatch[OPTS_START + 17].routine
-		= synth->dispatch[OPTS_START + 19].routine
-		= synth->dispatch[OPTS_START + 19].routine
-		= synth->dispatch[OPTS_START + 20].routine
-		= synth->dispatch[OPTS_START + 21].routine
-		= roadrunnerMidiSendMsg;
+	synth->dispatch[OPTS_START + 2].routine = synth->dispatch[OPTS_START + 9].routine
+		= synth->dispatch[OPTS_START + 10].routine = synth->dispatch[OPTS_START + 11].routine
+		= synth->dispatch[OPTS_START + 12].routine = synth->dispatch[OPTS_START + 13].routine
+		= synth->dispatch[OPTS_START + 14].routine = synth->dispatch[OPTS_START + 15].routine
+		= synth->dispatch[OPTS_START + 16].routine = synth->dispatch[OPTS_START + 17].routine
+		= synth->dispatch[OPTS_START + 19].routine = synth->dispatch[OPTS_START + 19].routine
+		= synth->dispatch[OPTS_START + 20].routine = synth->dispatch[OPTS_START + 21].routine = roadrunnerMidiSendMsg;
 
 	/* 
 	 * These will be replaced by some opts controllers. We need to tie the
@@ -958,7 +878,7 @@ roadrunnerInit(brightonWindow* win)
 	bristolMidiSendMsg(global.controlfd, synth->sid, 1, 1, 3);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 2, 1, 1);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -973,13 +893,13 @@ roadrunnerConfigure(brightonWindow *win)
 	if (synth == 0)
 	{
 		printf("problems going operational\n");
-		return(-1);
+		return (-1);
 	}
 
 	if (synth->flags & OPERATIONAL)
-		return(0);
+		return (0);
 
-printf("going operational\n");
+	printf("going operational\n");
 
 	synth->flags |= OPERATIONAL;
 	synth->keypanel = KEY_PANEL;
@@ -996,9 +916,8 @@ printf("going operational\n");
 	brightonParamChange(synth->win, KEY_PANEL, -1, &event);
 	configureGlobals(synth);
 
-	shade_id = brightonPut(synth->win,
-		"bitmaps/blueprints/roadrunnershade.xpm", 0, 0, synth->win->width,
-			synth->win->height);
+	shade_id = brightonPut(
+		synth->win, "bitmaps/blueprints/roadrunnershade.xpm", 0, 0, synth->win->width, synth->win->height);
 
 	/* Fix the env attack and sustain */
 	bristolMidiSendMsg(global.controlfd, synth->sid, 3, 0, 2);
@@ -1024,13 +943,13 @@ printf("going operational\n");
 	brightonParamChange(synth->win, MEM_PANEL, 2, &event);
 	panelSwitch(synth, 0, 0, 0, 0, 0);
 
-	loadMemory(synth, "roadrunner", 0, 0, synth->mem.active-6, 0, 0);
+	loadMemory(synth, "roadrunner", 0, 0, synth->mem.active - 6, 0, 0);
 
 	synth->dispatch[MEM_START].other1 = 2;
 	synth->dispatch[MEM_START].other2 = 0;
 
 	dc = brightonGetDCTimer(win->dcTimeout);
 
-	return(0);
+	return (0);
 }
 

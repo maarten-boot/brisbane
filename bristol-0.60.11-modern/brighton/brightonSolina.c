@@ -27,8 +27,8 @@
 #include "brightonMini.h"
 #include "brightoninternals.h"
 
-static int solinaInit (brightonWindow *win);
-static int solinaConfigure (brightonWindow *win);
+static int solinaInit(brightonWindow *win);
+static int solinaConfigure(brightonWindow *win);
 static int solinaCallback(brightonWindow *, int, int, float);
 static int midiCallback(brightonWindow *, int, int, float);
 
@@ -38,22 +38,22 @@ static int dc, shade_id;
 #include "brightonKeys.h"
 
 #define OPTS_PANEL 0
-#define MOD_PANEL 1
-#define KEY_PANEL 2
-#define FX_PANEL 4
-#define MEM_PANEL 5
+#define MOD_PANEL  1
+#define KEY_PANEL  2
+#define FX_PANEL   4
+#define MEM_PANEL  5
 
 #define OPTS_COUNT 16
-#define FX_COUNT 1
-#define MOD_COUNT 16
-#define MEM_COUNT 14
+#define FX_COUNT   1
+#define MOD_COUNT  16
+#define MEM_COUNT  14
 
 #define OPTS_START 0
-#define FX_START OPTS_COUNT
-#define MOD_START (FX_START + FX_COUNT)
-#define MEM_START (MOD_COUNT + MOD_START)
+#define FX_START   OPTS_COUNT
+#define MOD_START  (FX_START + FX_COUNT)
+#define MEM_START  (MOD_COUNT + MOD_START)
 
-#define ACTIVE_DEVS (MOD_COUNT + FX_COUNT + OPTS_COUNT)
+#define ACTIVE_DEVS  (MOD_COUNT + FX_COUNT + OPTS_COUNT)
 #define DEVICE_COUNT (ACTIVE_DEVS + MEM_COUNT)
 
 /*
@@ -92,34 +92,25 @@ static int dc, shade_id;
 #define C5 590
 #define C6 680
 
-#define C7 760
-#define C8 785
-#define C9 810
+#define C7  760
+#define C8  785
+#define C9  810
 #define C10 835
 
 static brightonLocations panelControls[OPTS_COUNT] = {
-	{"BassString", 2, C1, R1, W2, L2, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm",
-		"bitmaps/buttons/solinaOn.xpm", 0},
-	{"BassHorn", 2, C2, R1, W2, L2, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm",
-		"bitmaps/buttons/solinaOn.xpm", 0},
+	{"BassString", 2, C1, R1, W2, L2, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
+	{"BassHorn", 2, C2, R1, W2, L2, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
 
-	{"BassGain", 1, C3, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm",
-		0, BRIGHTON_VERTICAL|BRIGHTON_REVERSE},
-	{"Tuning", 1, C4, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm",
-		0, BRIGHTON_VERTICAL|BRIGHTON_NOTCH|BRIGHTON_REVERSE},
-	{"Crescendo", 1, C5, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm",
-		0, BRIGHTON_VERTICAL|BRIGHTON_REVERSE},
-	{"Sustain", 1, C6, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm",
-		0, BRIGHTON_VERTICAL|BRIGHTON_REVERSE},
+	{"BassGain", 1, C3, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm", 0, BRIGHTON_VERTICAL | BRIGHTON_REVERSE},
+	{"Tuning", 1, C4, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm", 0,
+		BRIGHTON_VERTICAL | BRIGHTON_NOTCH | BRIGHTON_REVERSE},
+	{"Crescendo", 1, C5, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm", 0, BRIGHTON_VERTICAL | BRIGHTON_REVERSE},
+	{"Sustain", 1, C6, R1, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm", 0, BRIGHTON_VERTICAL | BRIGHTON_REVERSE},
 
-	{"String-16", 2, C7, R1, W2, L2, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm",
-		"bitmaps/buttons/solinaOn.xpm", 0},
-	{"Horn-16", 2, C9, R1, W2, L2, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm",
-		"bitmaps/buttons/solinaOn.xpm", 0},
-	{"String-8", 2, C8, R1, W2, L2, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm",
-		"bitmaps/buttons/solinaOn.xpm", 0},
-	{"Horn-8", 2, C10, R1, W2, L2, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm",
-		"bitmaps/buttons/solinaOn.xpm", 0},
+	{"String-16", 2, C7, R1, W2, L2, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
+	{"Horn-16", 2, C9, R1, W2, L2, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
+	{"String-8", 2, C8, R1, W2, L2, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
+	{"Horn-8", 2, C10, R1, W2, L2, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
 
 	{"MasterVolume", 0, C0, R1 - 100, 400, 400, 0, 1, 0, 0, 0, 0},
 	{"", 0, C0, R1 - 100, 400, 400, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
@@ -142,9 +133,9 @@ static brightonLocations panelControls[OPTS_COUNT] = {
 #define oC5 280
 #define oC6 330
 
-#define oC7 742
-#define oC8 790
-#define oC9 842
+#define oC7  742
+#define oC8  790
+#define oC9  842
 #define oC10 891
 #define oC11 942
 
@@ -161,19 +152,13 @@ static brightonLocations panelControls[OPTS_COUNT] = {
 #define oR4 700
 
 static brightonLocations options[MOD_COUNT] = {
-	{"Chorus-D1", 1, oC7, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm",
-		0, 0},
-	{"Chorus-D1", 1, oC8, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm",
-		0, 0},
-	{"Chorus-Speed", 1, oC9, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm",
-		0, 0},
-	{"On Wet/Dry", 1, oC10, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm",
-		0, 0},
-	{"Off Wet/Dry", 1, oC11, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm",
-		0, 0},
+	{"Chorus-D1", 1, oC7, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm", 0, 0},
+	{"Chorus-D1", 1, oC8, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm", 0, 0},
+	{"Chorus-Speed", 1, oC9, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm", 0, 0},
+	{"On Wet/Dry", 1, oC10, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm", 0, 0},
+	{"Off Wet/Dry", 1, oC11, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm", 0, 0},
 
-	{"Osc Detune", 1, oC2, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm",
-		0, BRIGHTON_REVERSE|BRIGHTON_NOTCH},
+	{"Osc Detune", 1, oC2, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm", 0, BRIGHTON_REVERSE | BRIGHTON_NOTCH},
 	{"PulseWidth", 1, oC3, oR1, oW1, oL1, 0, 1, 0, "bitmaps/knobs/sliderred.xpm", 0, 0},
 
 	/* The remaining envelope parameters */
@@ -216,58 +201,30 @@ static brightonLocations options[MOD_COUNT] = {
 #define S5 120
 #define S6 150
 
-static
-brightonLocations mem[MEM_COUNT] = {
+static brightonLocations mem[MEM_COUNT] = {
 	/* memories */
-	{"", 2, mC1, mR1, S3, S5, 0, 1, 0,
-		"bitmaps/buttons/solinaOff.xpm", 
-		"bitmaps/buttons/solinaOn.xpm", 0},
-	{"", 2, mC2, mR1, S3, S5, 0, 1, 0,
-		"bitmaps/buttons/solinaOff.xpm", 
-		"bitmaps/buttons/solinaOn.xpm", 0},
-	{"", 2, mC3, mR1, S3, S5, 0, 1, 0,
-		"bitmaps/buttons/solinaOff.xpm", 
-		"bitmaps/buttons/solinaOn.xpm", 0},
-	{"", 2, mC4, mR1, S3, S5, 0, 1, 0,
-		"bitmaps/buttons/solinaOff.xpm", 
-		"bitmaps/buttons/solinaOn.xpm", 0},
-	{"", 2, mC5, mR1, S3, S5, 0, 1, 0,
-		"bitmaps/buttons/solinaOff.xpm", 
-		"bitmaps/buttons/solinaOn.xpm", 0},
-	{"", 2, mC1, mR2, S3, S5, 0, 1, 0,
-		"bitmaps/buttons/solinaOff.xpm", 
-		"bitmaps/buttons/solinaOn.xpm", 0},
-	{"", 2, mC2, mR2, S3, S5, 0, 1, 0,
-		"bitmaps/buttons/solinaOff.xpm", 
-		"bitmaps/buttons/solinaOn.xpm", 0},
-	{"", 2, mC3, mR2, S3, S5, 0, 1, 0,
-		"bitmaps/buttons/solinaOff.xpm", 
-		"bitmaps/buttons/solinaOn.xpm", 0},
-	{"", 2, mC4, mR2, S3, S5, 0, 1, 0,
-		"bitmaps/buttons/solinaOff.xpm", 
-		"bitmaps/buttons/solinaOn.xpm", 0},
-	{"", 2, mC5, mR2, S3, S5, 0, 1, 0,
-		"bitmaps/buttons/solinaOff.xpm", 
-		"bitmaps/buttons/solinaOn.xpm", 0},
+	{"", 2, mC1, mR1, S3, S5, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
+	{"", 2, mC2, mR1, S3, S5, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
+	{"", 2, mC3, mR1, S3, S5, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
+	{"", 2, mC4, mR1, S3, S5, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
+	{"", 2, mC5, mR1, S3, S5, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
+	{"", 2, mC1, mR2, S3, S5, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
+	{"", 2, mC2, mR2, S3, S5, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
+	{"", 2, mC3, mR2, S3, S5, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
+	{"", 2, mC4, mR2, S3, S5, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
+	{"", 2, mC5, mR2, S3, S5, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
 	/* mem U/D, midi U/D, Load + Save */
-	{"", 2, mC1, mR3, S4, S6, 0, 1, 0,
-		"bitmaps/buttons/pressoffg.xpm", 
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, mC2, mR3, S4, S6, 0, 1, 0,
-		"bitmaps/buttons/pressoffg.xpm", 
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, mC5, mR3, S4, S6, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", 
-		"bitmaps/buttons/presson.xpm", 0},
-	{"", 2, mC3, mR3, S4, S6, 0, 1, 0,
-		"bitmaps/buttons/pressoffo.xpm", 
-		"bitmaps/buttons/pressono.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, mC1, mR3, S4, S6, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, mC2, mR3, S4, S6, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, mC5, mR3, S4, S6, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"", 2, mC3, mR3, S4, S6, 0, 1, 0, "bitmaps/buttons/pressoffo.xpm", "bitmaps/buttons/pressono.xpm",
+		BRIGHTON_CHECKBUTTON},
 };
 
-static
-brightonLocations fx[FX_COUNT] = {
-	{"FX on/off", 2, 300, 400, 400, 150, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm",
-		"bitmaps/buttons/solinaOn.xpm", 0},
+static brightonLocations fx[FX_COUNT] = {
+	{"FX on/off", 2, 300, 400, 400, 150, 0, 1, 0, "bitmaps/buttons/solinaOff.xpm", "bitmaps/buttons/solinaOn.xpm", 0},
 };
 
 /*
@@ -275,15 +232,15 @@ brightonLocations fx[FX_COUNT] = {
  * a general memory routine. has Midi u/d, mem u/d, load/save and a display.
  */
 static int
-memCallback(brightonWindow* win, int panel, int index, float value)
+memCallback(brightonWindow *win, int panel, int index, float value)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 
-/* printf("memCallback(%i, %i, %f) %i, %s\n", panel, index, value, */
-/* synth->mem.active, synth->resources->name); */
+	/* printf("memCallback(%i, %i, %f) %i, %s\n", panel, index, value, */
+	/* synth->mem.active, synth->resources->name); */
 
 	if (synth->flags & SUPPRESS)
-		return(0);
+		return (0);
 
 	/*
 	 * The first ten buttons are exclusive highlighting, we use the first mem
@@ -292,16 +249,17 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 	if (synth->dispatch[MEM_START].other2)
 	{
 		synth->dispatch[MEM_START].other2 = 0;
-		return(0);
+		return (0);
 	}
 
 	if (index == 13)
 	{
-		if (brightonDoubleClick(dc)) {
+		if (brightonDoubleClick(dc))
+		{
 			synth->location = synth->dispatch[MEM_START].other1;
 			saveMemory(synth, "solina", 0, synth->bank + synth->location, 0);
 		}
-		return(0);
+		return (0);
 	}
 
 	if (index < 10)
@@ -325,13 +283,12 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 			else
 				event.value = 1;
 
-			brightonParamChange(synth->win, panel,
-				synth->dispatch[MEM_START].other1, &event);
+			brightonParamChange(synth->win, panel, synth->dispatch[MEM_START].other1, &event);
 		}
 
 		synth->location = index;
-		loadMemory(synth, "solina", 0, synth->bank + synth->location,
-			synth->mem.active, 0, BRISTOL_NOCALLS|BRISTOL_FORCE);
+		loadMemory(
+			synth, "solina", 0, synth->bank + synth->location, synth->mem.active, 0, BRISTOL_NOCALLS | BRISTOL_FORCE);
 
 		/*
 		 * We have loaded the memory but cannot call the devices as they have
@@ -353,13 +310,16 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 		}
 
 		synth->dispatch[MEM_START].other1 = index;
-	} else {
+	}
+	else
+	{
 		int newchan;
 
 		/*
 		 * This is a control button.
 		 */
-		switch(index) {
+		switch (index)
+		{
 			case 10:
 				/*
 				 * Midi Down
@@ -367,18 +327,17 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 				if ((newchan = synth->midichannel - 1) < 0)
 				{
 					synth->midichannel = 0;
-					return(0);
+					return (0);
 				}
 
 				if (global.libtest)
 				{
 					printf("midi chan %i\n", newchan);
 					synth->midichannel = newchan;
-					return(0);
+					return (0);
 				}
 
-				bristolMidiSendMsg(global.controlfd, synth->sid,
-					127, 0, BRISTOL_MIDICHANNEL|newchan);
+				bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
 
 				synth->midichannel = newchan;
 				break;
@@ -389,142 +348,50 @@ memCallback(brightonWindow* win, int panel, int index, float value)
 				if ((newchan = synth->midichannel + 1) > 15)
 				{
 					synth->midichannel = 15;
-					return(0);
+					return (0);
 				}
 
 				if (global.libtest)
 				{
 					printf("midi chan %i\n", newchan);
 					synth->midichannel = newchan;
-					return(0);
+					return (0);
 				}
 
-				bristolMidiSendMsg(global.controlfd, synth->sid,
-					127, 0, BRISTOL_MIDICHANNEL|newchan);
+				bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
 
 				synth->midichannel = newchan;
 				break;
 		}
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
  * This is a set of globals for the main window rendering. Again taken from
  * include/brighton.h
  */
-brightonApp solinaApp = {
-	"solina",
-	0, /* no blueprint on wood background. */
-	"bitmaps/textures/metal5.xpm",
-	BRIGHTON_STRETCH,
-	solinaInit,
-	solinaConfigure, /* 3 callbacks */
-	midiCallback,
-	destroySynth,
-	{-1, 0, 2, 2, 5, 520, 0, 0},
-	600, 200, 0, 0,
-	8, /* panel count */
+brightonApp solinaApp = {"solina", 0, /* no blueprint on wood background. */
+	"bitmaps/textures/metal5.xpm", BRIGHTON_STRETCH, solinaInit, solinaConfigure, /* 3 callbacks */
+	midiCallback, destroySynth, {-1, 0, 2, 2, 5, 520, 0, 0}, 600, 200, 0, 0, 8, /* panel count */
 	{
-		{
-			"Mods",
-			"bitmaps/blueprints/solinapanel.xpm",
-			"bitmaps/textures/metal6.xpm", /* flags */
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL|BRIGHTON_REVERSE,
-			0,
-			0,
-			solinaCallback,
-			15, 390, 970, 180,
-			OPTS_COUNT,
-			panelControls
-		},
-		{
-			"Opts",
-			"bitmaps/blueprints/solinamods.xpm",
-			"bitmaps/textures/metal5.xpm", /* flags */
-			0x020,
-			0,
-			0,
-			solinaCallback,
-			17, 9, 967, 381,
-			MOD_COUNT,
-			options
-		},
-		{
-			"Keyboard",
-			0,
-			"bitmaps/keys/kbg.xpm", /* flags */
-			0x020|BRIGHTON_STRETCH,
-			0,
-			0,
-			keyCallback,
-			187, 580, 740, 400,
-			KEY_COUNT_4OCTAVE,
-			keys4octave
-		},
-		{
-			"Solina",
-			0,
-			"bitmaps/textures/wood6.xpm",
-			0, /* flags */
-			0,
-			0,
-			0,
-			17, 9, 967, 381,
-			0,
-			0
-		},
-		{
-			"Effects switch",
-			0,
-			"bitmaps/textures/metal5.xpm",
-			0,
-			0,
-			0,
-			solinaCallback,
-			930, 570, 53, 400,
-			FX_COUNT,
-			fx
-		},
-		{
-			"Memory Panel",
-			0,
-			"bitmaps/textures/metal5.xpm",
-			0,
-			0,
-			0,
-			solinaCallback,
-			17, 570, 168, 400,
-			MEM_COUNT,
-			mem
-		},
-		{
-			"Wood Side",
-			0,
-			"bitmaps/textures/wood.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			0, 0, 15, 1000,
-			0,
-			0
-		},
-		{
-			"Wood Side",
-			0,
-			"bitmaps/textures/wood.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			985, 0, 15, 1000,
-			0,
-			0
-		},
-	}
-};
+		{"Mods", "bitmaps/blueprints/solinapanel.xpm", "bitmaps/textures/metal6.xpm", /* flags */
+			BRIGHTON_STRETCH | BRIGHTON_VERTICAL | BRIGHTON_REVERSE, 0, 0, solinaCallback, 15, 390, 970, 180,
+			OPTS_COUNT, panelControls},
+		{"Opts", "bitmaps/blueprints/solinamods.xpm", "bitmaps/textures/metal5.xpm", /* flags */
+			0x020, 0, 0, solinaCallback, 17, 9, 967, 381, MOD_COUNT, options},
+		{"Keyboard", 0, "bitmaps/keys/kbg.xpm", /* flags */
+			0x020 | BRIGHTON_STRETCH, 0, 0, keyCallback, 187, 580, 740, 400, KEY_COUNT_4OCTAVE, keys4octave},
+		{"Solina", 0, "bitmaps/textures/wood6.xpm", 0, /* flags */
+			0, 0, 0, 17, 9, 967, 381, 0, 0},
+		{"Effects switch", 0, "bitmaps/textures/metal5.xpm", 0, 0, 0, solinaCallback, 930, 570, 53, 400, FX_COUNT, fx},
+		{"Memory Panel", 0, "bitmaps/textures/metal5.xpm", 0, 0, 0, solinaCallback, 17, 570, 168, 400, MEM_COUNT, mem},
+		{"Wood Side", 0, "bitmaps/textures/wood.xpm", BRIGHTON_STRETCH | BRIGHTON_VERTICAL, /* flags */
+			0, 0, 0, 0, 0, 15, 1000, 0, 0},
+		{"Wood Side", 0, "bitmaps/textures/wood.xpm", BRIGHTON_STRETCH | BRIGHTON_VERTICAL, /* flags */
+			0, 0, 0, 985, 0, 15, 1000, 0, 0},
+	}};
 
 /*static dispatcher dispatch[DEVICE_COUNT]; */
 
@@ -535,20 +402,19 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 
 	printf("midi callback: %x, %i\n", controller, value);
 
-	switch(controller)
+	switch (controller)
 	{
 		case MIDI_PROGRAM:
 			printf("midi program: %x, %i\n", controller, value);
 			synth->location = value;
-			loadMemory(synth, synth->resources->name, 0,
-				synth->bank + synth->location, synth->mem.active, 0, 0);
+			loadMemory(synth, synth->resources->name, 0, synth->bank + synth->location, synth->mem.active, 0, 0);
 			break;
 		case MIDI_BANK_SELECT:
 			printf("midi banksel: %x, %i\n", controller, value);
 			synth->bank = value;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 static void
@@ -568,10 +434,10 @@ panelSwitch(guiSynth *id, int fd, int chan, int cont, int op, int value)
 		event.intvalue = 1;
 		brightonParamChange(id->win, 3, -1, &event);
 
-		shade_id = brightonPut(id->win,
-			"bitmaps/blueprints/solinashade.xpm", 0, 0, id->win->width,
-				id->win->height);
-	} else {
+		shade_id = brightonPut(id->win, "bitmaps/blueprints/solinashade.xpm", 0, 0, id->win->width, id->win->height);
+	}
+	else
+	{
 		event.type = BRIGHTON_EXPOSE;
 		event.intvalue = 0;
 		brightonParamChange(id->win, 3, -1, &event);
@@ -585,8 +451,8 @@ panelSwitch(guiSynth *id, int fd, int chan, int cont, int op, int value)
 static int
 solinaMidiNull(void *synth, int fd, int chan, int c, int o, int v)
 {
-/*	printf("%i, %i, %i\n", c, o, v); */
-	return(0);
+	/*	printf("%i, %i, %i\n", c, o, v); */
+	return (0);
 }
 
 static int
@@ -596,11 +462,11 @@ solinaMidiDetune(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		v = 8191;
 	if (v <= -8191)
 		v = -8191;
-		
+
 	bristolMidiSendMsg(global.controlfd, synth->sid, 0, 2, 8192);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 1, 2, 8192 + v);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 2, 2, 8192 - v);
-	return(0);
+	return (0);
 }
 
 static int
@@ -609,7 +475,7 @@ solinaMidiPW(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	bristolMidiSendMsg(global.controlfd, synth->sid, 0, 0, v / 2);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 1, 0, v * 3 / 4);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 2, 0, v);
-	return(0);
+	return (0);
 }
 
 static int
@@ -619,27 +485,26 @@ solinaMidiFX(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * See if the effect is turned on. If so change the wet dry, otherwise
 	 * set wet/dry to 0
 	 */
-	if (synth->mem.param[FX_START] == 0.0) {
-		bristolMidiSendMsg(fd, chan, 98, 3,
-			(int) (synth->mem.param[MOD_START + 4] * C_RANGE_MIN_1));
-		bristolMidiSendMsg(fd, chan, 99, 3,
-			(int) (synth->mem.param[MOD_START + 4] * C_RANGE_MIN_1));
-	} else {
-		bristolMidiSendMsg(fd, chan, 98, 3,
-			(int) (synth->mem.param[MOD_START + 3] * C_RANGE_MIN_1));
-		bristolMidiSendMsg(fd, chan, 99, 3,
-			(int) (synth->mem.param[MOD_START + 3] * C_RANGE_MIN_1));
+	if (synth->mem.param[FX_START] == 0.0)
+	{
+		bristolMidiSendMsg(fd, chan, 98, 3, (int) (synth->mem.param[MOD_START + 4] * C_RANGE_MIN_1));
+		bristolMidiSendMsg(fd, chan, 99, 3, (int) (synth->mem.param[MOD_START + 4] * C_RANGE_MIN_1));
+	}
+	else
+	{
+		bristolMidiSendMsg(fd, chan, 98, 3, (int) (synth->mem.param[MOD_START + 3] * C_RANGE_MIN_1));
+		bristolMidiSendMsg(fd, chan, 99, 3, (int) (synth->mem.param[MOD_START + 3] * C_RANGE_MIN_1));
 	}
 
-	return(0);
+	return (0);
 }
 
 static int
 solinaMidiSendMsg(void *synth, int fd, int chan, int c, int o, int v)
 {
-/*	printf("%i, %i, %i\n", c, o, v); */
+	/*	printf("%i, %i, %i\n", c, o, v); */
 	bristolMidiSendMsg(fd, chan, c, o, v);
-	return(0);
+	return (0);
 }
 
 /*
@@ -656,51 +521,46 @@ solinaCallback(brightonWindow *win, int panel, int index, float value)
 	int sendvalue;
 
 	if (synth == 0)
-		return(0);
+		return (0);
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
-		return(0);
+		return (0);
 
 	if (solinaApp.resources[panel].devlocn[index].to == 1)
 		sendvalue = value * C_RANGE_MIN_1;
 	else
 		sendvalue = value;
 
-	switch (panel) {
+	switch (panel)
+	{
 		case OPTS_PANEL:
 			break;
 		case FX_PANEL:
-			index+=FX_START;
+			index += FX_START;
 			break;
 		case MOD_PANEL:
-			index+=MOD_START;
+			index += MOD_START;
 			break;
 		case MEM_PANEL:
 			if (index == 12)
 				panelSwitch(synth, 0, 0, 0, 0, value);
 			else
 				memCallback(win, panel, index, value);
-			return(0);
+			return (0);
 	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
-		synth->dispatch[index].routine(synth,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
+			synth->dispatch[index].operator, sendvalue);
 #ifdef DEBUG
 	else
-		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
+			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
 #endif
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -711,7 +571,7 @@ solinaCallback(brightonWindow *win, int panel, int index, float value)
  * rendering.
  */
 static int
-solinaInit(brightonWindow* win)
+solinaInit(brightonWindow *win)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 	dispatcher *dispatch;
@@ -723,7 +583,7 @@ solinaInit(brightonWindow* win)
 		if (synth == 0)
 		{
 			printf("cannot init\n");
-			return(0);
+			return (0);
 		}
 	}
 
@@ -734,8 +594,7 @@ solinaInit(brightonWindow* win)
 	synth->mem.param = (float *) brightonmalloc(DEVICE_COUNT * sizeof(float));
 	synth->mem.count = DEVICE_COUNT;
 	synth->mem.active = ACTIVE_DEVS;
-	synth->dispatch = (dispatcher *)
-		brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
+	synth->dispatch = (dispatcher *) brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
 	dispatch = synth->dispatch;
 
 	/*
@@ -746,7 +605,7 @@ solinaInit(brightonWindow* win)
 	 */
 	if (!global.libtest)
 		if ((synth->sid = initConnection(&global, synth)) < 0)
-			return(-1);
+			return (-1);
 
 	for (i = 0; i < DEVICE_COUNT; i++)
 		synth->dispatch[i].routine = solinaMidiNull;
@@ -776,37 +635,23 @@ solinaInit(brightonWindow* win)
 	synth->dispatch[OPTS_START + 10].controller = 3; /* Volume */
 	synth->dispatch[OPTS_START + 10].operator = 4; /* Volume */
 
-	synth->dispatch[OPTS_START + 0].routine
-		= synth->dispatch[OPTS_START + 1].routine
-		= synth->dispatch[OPTS_START + 2].routine
-		= synth->dispatch[OPTS_START + 3].routine
-		= synth->dispatch[OPTS_START + 4].routine
-		= synth->dispatch[OPTS_START + 5].routine
-		= synth->dispatch[OPTS_START + 6].routine
-		= synth->dispatch[OPTS_START + 7].routine
-		= synth->dispatch[OPTS_START + 8].routine
-		= synth->dispatch[OPTS_START + 9].routine
-		= synth->dispatch[OPTS_START + 10].routine
-		= solinaMidiSendMsg;
+	synth->dispatch[OPTS_START + 0].routine = synth->dispatch[OPTS_START + 1].routine
+		= synth->dispatch[OPTS_START + 2].routine = synth->dispatch[OPTS_START + 3].routine
+		= synth->dispatch[OPTS_START + 4].routine = synth->dispatch[OPTS_START + 5].routine
+		= synth->dispatch[OPTS_START + 6].routine = synth->dispatch[OPTS_START + 7].routine
+		= synth->dispatch[OPTS_START + 8].routine = synth->dispatch[OPTS_START + 9].routine
+		= synth->dispatch[OPTS_START + 10].routine = solinaMidiSendMsg;
 
 	synth->dispatch[FX_START + 0].controller = 98; /* Effects wet/dry */
 	synth->dispatch[FX_START + 0].operator = 3;
 
-	synth->dispatch[MOD_START + 0].routine
-		= synth->dispatch[MOD_START + 1].routine
-		= synth->dispatch[MOD_START + 2].routine
-		= synth->dispatch[MOD_START + 3].routine
-		= synth->dispatch[MOD_START + 4].routine
-		= synth->dispatch[MOD_START + 7].routine
-		= synth->dispatch[MOD_START + 8].routine
-		= synth->dispatch[MOD_START + 9].routine
-		= synth->dispatch[MOD_START + 10].routine
-		= synth->dispatch[MOD_START + 11].routine
-		= synth->dispatch[MOD_START + 12].routine
-		= synth->dispatch[MOD_START + 13].routine
-		= synth->dispatch[MOD_START + 14].routine
-		= synth->dispatch[MOD_START + 15].routine
-			= solinaMidiSendMsg;
+	synth->dispatch[MOD_START + 0].routine = synth->dispatch[MOD_START + 1].routine
+		= synth->dispatch[MOD_START + 2].routine = synth->dispatch[MOD_START + 3].routine
+		= synth->dispatch[MOD_START + 4].routine = synth->dispatch[MOD_START + 7].routine
+		= synth->dispatch[MOD_START + 8].routine = synth->dispatch[MOD_START + 9].routine
+		= synth->dispatch[MOD_START + 10].routine = synth->dispatch[MOD_START + 11].routine
+		= synth->dispatch[MOD_START + 12].routine = synth->dispatch[MOD_START + 13].routine
+		= synth->dispatch[MOD_START + 14].routine = synth->dispatch[MOD_START + 15].routine = solinaMidiSendMsg;
 
 	synth->dispatch[MOD_START + 0].controller = 98; /* Effects */
 	synth->dispatch[MOD_START + 0].operator = 0;
@@ -830,15 +675,11 @@ solinaInit(brightonWindow* win)
 	synth->dispatch[MOD_START + 15].controller = 126; /* Trem */
 	synth->dispatch[MOD_START + 15].operator = 8;
 
-	synth->dispatch[MOD_START + 5].routine
-		= (synthRoutine) solinaMidiDetune;
-	synth->dispatch[MOD_START + 6].routine
-		= (synthRoutine) solinaMidiPW;
+	synth->dispatch[MOD_START + 5].routine = (synthRoutine) solinaMidiDetune;
+	synth->dispatch[MOD_START + 6].routine = (synthRoutine) solinaMidiPW;
 
-	synth->dispatch[MOD_START + 3].routine
-		= synth->dispatch[MOD_START + 4].routine
-		= synth->dispatch[FX_START + 0].routine
-			= (synthRoutine) solinaMidiFX;
+	synth->dispatch[MOD_START + 3].routine = synth->dispatch[MOD_START + 4].routine
+		= synth->dispatch[FX_START + 0].routine = (synthRoutine) solinaMidiFX;
 
 	synth->dispatch[MOD_START + 7].controller = 3; /* Env - 2 parameters */
 	synth->dispatch[MOD_START + 7].operator = 1;
@@ -864,7 +705,7 @@ solinaInit(brightonWindow* win)
 	bristolMidiSendMsg(global.controlfd, synth->sid, 1, 1, 3);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 2, 1, 1);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -879,13 +720,13 @@ solinaConfigure(brightonWindow *win)
 	if (synth == 0)
 	{
 		printf("problems going operational\n");
-		return(-1);
+		return (-1);
 	}
 
 	if (synth->flags & OPERATIONAL)
-		return(0);
+		return (0);
 
-printf("going operational\n");
+	printf("going operational\n");
 
 	synth->flags |= OPERATIONAL;
 	synth->keypanel = 2;
@@ -903,9 +744,8 @@ printf("going operational\n");
 	brightonParamChange(synth->win, KEY_PANEL, -1, &event);
 	configureGlobals(synth);
 
-	shade_id = brightonPut(synth->win,
-		"bitmaps/blueprints/solinashade.xpm", 0, 0, synth->win->width,
-			synth->win->height);
+	shade_id
+		= brightonPut(synth->win, "bitmaps/blueprints/solinashade.xpm", 0, 0, synth->win->width, synth->win->height);
 
 	/* Fix the pulsewidths of the first two osc */
 	bristolMidiSendMsg(global.controlfd, synth->sid, 0, 0, 8192);
@@ -933,6 +773,6 @@ printf("going operational\n");
 
 	dc = brightonGetDCTimer(win->dcTimeout);
 
-	return(0);
+	return (0);
 }
 

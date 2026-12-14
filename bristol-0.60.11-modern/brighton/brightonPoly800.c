@@ -57,8 +57,8 @@
 #include "brightonMini.h"
 #include "brightoninternals.h"
 
-static int poly800Init (brightonWindow *win);
-static int poly800Configure (brightonWindow *win);
+static int poly800Init(brightonWindow *win);
+static int poly800Configure(brightonWindow *win);
 static int poly800Callback(brightonWindow *, int, int, float);
 static int midiCallback(brightonWindow *, int, int, float);
 static int poly800KeyCallback(brightonWindow *, int, int, float);
@@ -71,21 +71,21 @@ static guimain manual;
 #define SYNTH_NAME synth->resources->name
 
 #define ACTIVE_DEVS 89
-#define MEM_MGT ACTIVE_DEVS
-#define MIDI_MGT (MEM_MGT + 12)
+#define MEM_MGT     ACTIVE_DEVS
+#define MIDI_MGT    (MEM_MGT + 12)
 
-#define ENTRY_POT 18
+#define ENTRY_POT  18
 #define MODS_COUNT 32
 
 #define DEVICE_COUNT (ACTIVE_DEVS + MODS_COUNT)
 
-#define KEY_PANEL 1
-#define MODS_PANEL 2
+#define KEY_PANEL   1
+#define MODS_PANEL  2
 #define DISPLAY_DEV (MODS_COUNT - 6)
 
-#define MODE_SINGLE	0
-#define MODE_SPLIT	1
-#define MODE_LAYER	2
+#define MODE_SINGLE 0
+#define MODE_SPLIT  1
+#define MODE_LAYER  2
 
 static int dc, mbh = 0, crl = 0;
 
@@ -138,23 +138,24 @@ static int dc, mbh = 0, crl = 0;
  * The stepped controllers deliver integer values along the given range.
  */
 #define POLY800_CONTINUOUS 0
-#define POLY800_STEPPED 1
+#define POLY800_STEPPED    1
 
-#define P800_INACTIVE		0x001 /* Skip this parameter */
-#define P800_INHERIT_PRI	0x002 /* Copy from the primary layer when loading */
-#define P800_INACTIVE_PEER	0x004 /* Not active in upper (second load) layer */
-#define P800_USE_PRI		0x008 /* Take value from primary only */
-#define P800_ALWAYS			0x010 /* All editing in double/split mode */
-#define P800_INHERIT_SEC	0x020 /* Copy to the primary layer when changing */
-#define P800_NO_LOAD		0x040 /* All editing in double/split mode */
-#define P800_REZERO			0x080 /* Normalise signal to engine back to zero */
+#define P800_INACTIVE      0x001 /* Skip this parameter */
+#define P800_INHERIT_PRI   0x002 /* Copy from the primary layer when loading */
+#define P800_INACTIVE_PEER 0x004 /* Not active in upper (second load) layer */
+#define P800_USE_PRI       0x008 /* Take value from primary only */
+#define P800_ALWAYS        0x010 /* All editing in double/split mode */
+#define P800_INHERIT_SEC   0x020 /* Copy to the primary layer when changing */
+#define P800_NO_LOAD       0x040 /* All editing in double/split mode */
+#define P800_REZERO        0x080 /* Normalise signal to engine back to zero */
 
-typedef struct P800range {
+typedef struct P800range
+{
 	int type;
 	float min;
 	float max;
 	int op;
-	int cont;  /* link to the engine code */
+	int cont; /* link to the engine code */
 	int flags;
 } p800range;
 
@@ -169,41 +170,41 @@ typedef struct P800range {
  * The Mods:
  */
 p800range poly800Range[DEVICE_COUNT] = {
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
 
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry 10 */
-	{POLY800_STEPPED,	 1, 3, 0, 101, P800_REZERO}, /* Octave shim */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry 10 */
+	{POLY800_STEPPED, 1, 3, 0, 101, P800_REZERO}, /* Octave shim */
 	{POLY800_CONTINUOUS, 1, 2, 0, 102, P800_REZERO}, /* Waveform shim */
 	{POLY800_CONTINUOUS, 0, 1, 0, 4, 0}, /* 16 */
 	{POLY800_CONTINUOUS, 0, 1, 0, 5, 0}, /* 8 */
 	{POLY800_CONTINUOUS, 0, 1, 0, 6, 0}, /* 4 */
 	{POLY800_CONTINUOUS, 0, 1, 0, 7, 0}, /* 2 */
 	{POLY800_CONTINUOUS, 0, 31, 4, 9, 0}, /* Level = gain of env */
-	{POLY800_STEPPED,	 1, 2, 126, 10, P800_REZERO}, /* Double */
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 1, 2, 126, 10, P800_REZERO}, /* Double */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
 
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry 20 */
-	{POLY800_STEPPED,	 1, 3, 1, 101, P800_REZERO}, /* Octave */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry 20 */
+	{POLY800_STEPPED, 1, 3, 1, 101, P800_REZERO}, /* Octave */
 	{POLY800_CONTINUOUS, 1, 2, 1, 102, P800_REZERO}, /* Waveform */
 	{POLY800_CONTINUOUS, 0, 1, 1, 4, 0}, /* 16 */
 	{POLY800_CONTINUOUS, 0, 1, 1, 5, 0}, /* 8 */
 	{POLY800_CONTINUOUS, 0, 1, 1, 6, 0}, /* 4 */
 	{POLY800_CONTINUOUS, 0, 1, 1, 7, 0}, /* 2 */
 	{POLY800_CONTINUOUS, 0, 31, 5, 9, 0}, /* Level = gain of env */
-	{POLY800_STEPPED,	 0, 1, 126, 13, 0}, /* DE Sync */
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 0, 1, 126, 13, 0}, /* DE Sync */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
 
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry 30 */
-	{POLY800_STEPPED,	 0, 12, 2, 102, P800_REZERO}, /* Interval */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry 30 */
+	{POLY800_STEPPED, 0, 12, 2, 102, P800_REZERO}, /* Interval */
 	{POLY800_CONTINUOUS, 0, 3, 1, 9, 0}, /* Detune - shim to half a semi */
 	{POLY800_CONTINUOUS, 0, 15, 3, 0, 0}, /* Noise level - shim it down? */
 	{POLY800_CONTINUOUS, 0, 99, 0, 13, 0}, /* DCO1 PW entry */
@@ -211,31 +212,31 @@ p800range poly800Range[DEVICE_COUNT] = {
 	{POLY800_CONTINUOUS, 0, 99, 1, 13, 0}, /* DCO2 PW entry */
 	{POLY800_CONTINUOUS, 0, 99, 126, 5, 0}, /* DCO2 PWM entry */
 	{POLY800_CONTINUOUS, 0, 99, 16, 101, 0}, /* Detune entry */
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
 
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry 40 */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry 40 */
 	{POLY800_CONTINUOUS, 0, 99, 2, 0, 0}, /* Filter Cutoff */
 	{POLY800_CONTINUOUS, 0, 15, 2, 1, 0}, /* Filter res */
 	{POLY800_CONTINUOUS, 0, 2, 2, 3, 0}, /* KBD tracking */
-	{POLY800_STEPPED,	 1, 2, 126, 20, P800_REZERO}, /* Env polarity */
+	{POLY800_STEPPED, 1, 2, 126, 20, P800_REZERO}, /* Env polarity */
 	{POLY800_CONTINUOUS, 0, 15, 126, 21, 0}, /* Env Amount */
-	{POLY800_STEPPED,	 1, 2, 6, 12, P800_REZERO}, /* Env Trigger */
+	{POLY800_STEPPED, 1, 2, 6, 12, P800_REZERO}, /* Env Trigger */
 	{POLY800_CONTINUOUS, 0, 99, 100, 3, 0}, /* Chorus P-3 Multi */
 	{POLY800_STEPPED, 0, 1, 100, 3, 0}, /* Chorus On/Off shim */
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
 
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry 50 */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry 50 */
 	{POLY800_CONTINUOUS, 0, 31, 4, 1, 0}, /* Env-1 */
 	{POLY800_CONTINUOUS, 0, 31, 4, 3, 0}, /* Env-1 */
 	{POLY800_CONTINUOUS, 0, 31, 4, 4, 0}, /* Env-1 */
 	{POLY800_CONTINUOUS, 0, 31, 4, 5, 0}, /* Env-1 */
 	{POLY800_CONTINUOUS, 0, 31, 4, 6, 0}, /* Env-1 */
 	{POLY800_CONTINUOUS, 0, 31, 4, 7, 0}, /* Env-1 */
-	{POLY800_STEPPED,	 0, 7, 126, 101, 0}, /* Env-1 touch */
+	{POLY800_STEPPED, 0, 7, 126, 101, 0}, /* Env-1 touch */
 	{POLY800_CONTINUOUS, 0, 99, 100, 0, 0}, /* DE 58 Chorus-0 entry */
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
 
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry 60 */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry 60 */
 	{POLY800_CONTINUOUS, 0, 31, 5, 1, 0}, /* Env-2 */
 	{POLY800_CONTINUOUS, 0, 31, 5, 3, 0}, /* Env-2 */
 	{POLY800_CONTINUOUS, 0, 31, 5, 4, 0}, /* Env-2 */
@@ -244,28 +245,28 @@ p800range poly800Range[DEVICE_COUNT] = {
 	{POLY800_CONTINUOUS, 0, 31, 5, 7, 0}, /* Env-2 */
 	{POLY800_CONTINUOUS, 0, 1, 126, 0, 0}, /* Glide */
 	{POLY800_CONTINUOUS, 0, 99, 100, 1, 0}, /* DE 58 Chorus-1 entry */
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
 
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry 70 */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry 70 */
 	{POLY800_CONTINUOUS, 0, 31, 6, 1, 0}, /* Env-3 */
 	{POLY800_CONTINUOUS, 0, 31, 6, 3, 0}, /* Env-3 */
 	{POLY800_CONTINUOUS, 0, 31, 6, 4, 0}, /* Env-3 */
 	{POLY800_CONTINUOUS, 0, 31, 6, 5, 0}, /* Env-3 */
 	{POLY800_CONTINUOUS, 0, 31, 6, 6, 0}, /* Env-3 */
 	{POLY800_CONTINUOUS, 0, 31, 6, 7, 0}, /* Env-3 */
-	{POLY800_STEPPED,	 0, 1, 6, 10, 0}, /* FREE */
+	{POLY800_STEPPED, 0, 1, 6, 10, 0}, /* FREE */
 	{POLY800_CONTINUOUS, 0, 99, 100, 2, 0}, /* DE 58 Chorus-2 entry */
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry */
 
-	{POLY800_STEPPED,	 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry 80 */
+	{POLY800_STEPPED, 0, 1, 126, 126, P800_NO_LOAD}, /* Dummy entry 80 */
 	{POLY800_CONTINUOUS, 0, 15, 8, 0, 0}, /* LFO Freq */
 	{POLY800_CONTINUOUS, 0, 15, 126, 24, 0}, /* LFO Delay */
 	{POLY800_CONTINUOUS, 0, 15, 126, 22, 0}, /* DCO */
 	{POLY800_CONTINUOUS, 0, 15, 126, 23, 0}, /* VCF */
-	{POLY800_STEPPED,	 0, 1, 126, 11, 0}, /* LFO Multi entry */
-	{POLY800_STEPPED,	 1, 16, 126, 126, P800_REZERO}, /* Midi Chan Shim */
-	{POLY800_STEPPED,	 0, 1, 126, 126, 0}, /* Midi Prog Change */
-	{POLY800_STEPPED,	 1, 2, 126, 126, P800_REZERO}, /* OMNI */
+	{POLY800_STEPPED, 0, 1, 126, 11, 0}, /* LFO Multi entry */
+	{POLY800_STEPPED, 1, 16, 126, 126, P800_REZERO}, /* Midi Chan Shim */
+	{POLY800_STEPPED, 0, 1, 126, 126, 0}, /* Midi Prog Change */
+	{POLY800_STEPPED, 1, 2, 126, 126, P800_REZERO}, /* OMNI */
 
 };
 
@@ -274,15 +275,15 @@ p800range poly800Range[DEVICE_COUNT] = {
 #define PR1 13
 #define PR2 513
 
-#define C1 3
-#define C2 (C1 + P8W + 1)
-#define C3 (C2 + P8W + 0)
-#define C4 (C3 + P8W + 1)
-#define C5 (C4 + P8W + 1)
-#define C6 (C5 + P8W + 0)
-#define C7 (C6 + P8W + 1)
-#define C8 (C7 + P8W + 1)
-#define C9 (C8 + P8W + 2)
+#define C1  3
+#define C2  (C1 + P8W + 1)
+#define C3  (C2 + P8W + 0)
+#define C4  (C3 + P8W + 1)
+#define C5  (C4 + P8W + 1)
+#define C6  (C5 + P8W + 0)
+#define C7  (C6 + P8W + 1)
+#define C8  (C7 + P8W + 1)
+#define C9  (C8 + P8W + 2)
 #define C10 (C9 + P8W + 1)
 #define C11 (C10 + P8W + 1)
 #define C12 (C11 + P8W + 0)
@@ -300,15 +301,15 @@ p800range poly800Range[DEVICE_COUNT] = {
 #define C24 (C23 + P8W + 0)
 #define C25 (C24 + P8W + 1)
 
-#define LC1 3
-#define LC2 (LC1 + P8W + 1)
-#define LC3 (LC2 + P8W + 1)
-#define LC4 (LC3 + P8W + 0)
-#define LC5 (LC4 + P8W + 1)
-#define LC6 (LC5 + P8W + 0)
-#define LC7 (LC6 + P8W + 3)
-#define LC8 (LC7 + P8W + 1)
-#define LC9 (LC8 + P8W + 1)
+#define LC1  3
+#define LC2  (LC1 + P8W + 1)
+#define LC3  (LC2 + P8W + 1)
+#define LC4  (LC3 + P8W + 0)
+#define LC5  (LC4 + P8W + 1)
+#define LC6  (LC5 + P8W + 0)
+#define LC7  (LC6 + P8W + 3)
+#define LC8  (LC7 + P8W + 1)
+#define LC9  (LC8 + P8W + 1)
 #define LC10 (LC9 + P8W + 0)
 #define LC11 (LC10 + P8W + 1)
 #define LC12 (LC11 + P8W + 0)
@@ -326,8 +327,7 @@ p800range poly800Range[DEVICE_COUNT] = {
 #define LC24 (LC23 + P8W + 0)
 #define LC25 (LC24 + P8W + 0)
 
-static
-brightonLocations locations[DEVICE_COUNT] = {
+static brightonLocations locations[DEVICE_COUNT] = {
 	/*
 	 * The first are dummies, count starts at 11
 	 */
@@ -343,71 +343,53 @@ brightonLocations locations[DEVICE_COUNT] = {
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 
-	{"DCO1 Octave", 9, C1, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DCO1 Wave", 9, C2, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DCO1 16'", 9, C3, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DCO1 8'", 9, C4, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DCO1 4'", 9, C5, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DCO1 2'", 9, C6, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DCO1 Level", 9, C7, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
+	{"DCO1 Octave", 9, C1, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DCO1 Wave", 9, C2, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DCO1 16'", 9, C3, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DCO1 8'", 9, C4, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DCO1 4'", 9, C5, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DCO1 2'", 9, C6, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DCO1 Level", 9, C7, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
 	/* Noise 18 */
-	{"DCO Mode", 9, C8, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
+	{"DCO Mode", 9, C8, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
 
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 
 	/* DCO 21 */
-	{"DCO2 Octave", 9, C9, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DCO2 Wave", 9, C10, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DCO2 16'", 9, C11, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DCO2 8'", 9, C12, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DCO2 4'", 9, C13, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DCO2 2'", 9, C14, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DCO2 Level", 9, C15, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
+	{"DCO2 Octave", 9, C9, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DCO2 Wave", 9, C10, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DCO2 16'", 9, C11, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DCO2 8'", 9, C12, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DCO2 4'", 9, C13, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DCO2 2'", 9, C14, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DCO2 Level", 9, C15, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	/* DCO 2 31 */
-	{"DCO2 Interval", 9, C16, PR1, P8W + 2, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DCO2 Detune", 9, C17, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	/* Noise 33 */	
-	{"Noise", 9, C18, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
+	{"DCO2 Interval", 9, C16, PR1, P8W + 2, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DCO2 Detune", 9, C17, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	/* Noise 33 */
+	{"Noise", 9, C18, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
@@ -416,295 +398,192 @@ brightonLocations locations[DEVICE_COUNT] = {
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	/* VCF 41 */
-	{"VCF Cutoff", 9, C19, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"VCF Resonance", 9, C20, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"VCF KBD", 9, C21, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"VCF EnvPolarity", 9, C22, PR1, P8W + 2, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"VCF EngTrack", 9, C23, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"VCF Env Trigger", 9, C24, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
+	{"VCF Cutoff", 9, C19, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"VCF Resonance", 9, C20, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"VCF KBD", 9, C21, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"VCF EnvPolarity", 9, C22, PR1, P8W + 2, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"VCF EngTrack", 9, C23, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"VCF Env Trigger", 9, C24, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
-	{"On/Off", 9, C25, PR1, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
+	{"On/Off", 9, C25, PR1, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	/* DEG 1 51 */
-	{"DEG1 Attack", 9, LC1, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DEG1 Decay", 9, LC2, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DEG1 Break", 9, LC3, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DEG1 Slope", 9, LC4, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DEG1 Sustain", 9, LC5, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DEG1 Release", 9, LC6, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
+	{"DEG1 Attack", 9, LC1, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DEG1 Decay", 9, LC2, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DEG1 Break", 9, LC3, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DEG1 Slope", 9, LC4, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DEG1 Sustain", 9, LC5, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DEG1 Release", 9, LC6, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	/* DEG 2 61 */
-	{"DEG2 Attack", 9, LC7, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DEG2 Decay", 9, LC8, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DEG2 Break", 9, LC9, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DEG2 Slope", 9, LC10, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DEG2 Sustain", 9, LC11, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DEG2 Release", 9, LC12, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
+	{"DEG2 Attack", 9, LC7, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DEG2 Decay", 9, LC8, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DEG2 Break", 9, LC9, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DEG2 Slope", 9, LC10, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DEG2 Sustain", 9, LC11, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DEG2 Release", 9, LC12, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	/* DEG 3 71 */
-	{"DEG3 Attack", 9, LC13, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DEG3 Decay", 9, LC14, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DEG3 Break", 9, LC15, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DEG3 Slope", 9, LC16, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DEG3 Sustain", 9, LC17, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"DEG3 Release", 9, LC18, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
+	{"DEG3 Attack", 9, LC13, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DEG3 Decay", 9, LC14, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DEG3 Break", 9, LC15, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DEG3 Slope", 9, LC16, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DEG3 Sustain", 9, LC17, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"DEG3 Release", 9, LC18, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
 	/* Mod 81 */
-	{"LFO Freq", 9, LC19, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"LFO Delay", 9, LC20, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"LFO DCO", 9, LC21, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"LFO VCF", 9, LC22, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
+	{"LFO Freq", 9, LC19, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"LFO Delay", 9, LC20, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"LFO DCO", 9, LC21, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"LFO VCF", 9, LC22, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
 	{"", 2, 0, 0, 10, 10, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
-	{"MidiChannel", 9, LC23, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"ProgEnable", 9, LC24, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
-	{"OmniOnOff", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_NOSHADOW|BRIGHTON_CHECKBUTTON|BRIGHTON_TRACKING},
+	{"MidiChannel", 9, LC23, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"ProgEnable", 9, LC24, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
+	{"OmniOnOff", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
+		BRIGHTON_NOSHADOW | BRIGHTON_CHECKBUTTON | BRIGHTON_TRACKING},
 	/* Done */
 
-	{"", 9, 5, 5, 5, 5, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
-	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, 
-		"bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm",
-		BRIGHTON_WITHDRAWN},
+	{"", 9, 5, 5, 5, 5, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
+	{"", 9, LC25, PR2, P8W, P8H, 0, 1, 0, "bitmaps/buttons/blue.xpm", "bitmaps/buttons/green.xpm", BRIGHTON_WITHDRAWN},
 
 };
 
 #define PMW 40
 #define PMH 130
 
-static
-brightonLocations p800mods[MODS_COUNT] = {
+static brightonLocations p800mods[MODS_COUNT] = {
 	/* Bank */
-	{"", 2, 647, 820, 100, 33, 0, 1, 0, "bitmaps/buttons/polyblue.xpm",
-		"bitmaps/buttons/polyredV.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, 647, 820, 100, 33, 0, 1, 0, "bitmaps/buttons/polyblue.xpm", "bitmaps/buttons/polyredV.xpm",
+		BRIGHTON_CHECKBUTTON},
 	/* Digits 1 */
-	{"", 2, 600, 700, 50, 40, 0, 1, 0, "bitmaps/buttons/polyblue.xpm",
-		"bitmaps/buttons/polyredV.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 670, 700, 50, 40, 0, 1, 0, "bitmaps/buttons/polyblue.xpm",
-		"bitmaps/buttons/polyredV.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 740, 700, 50, 40, 0, 1, 0, "bitmaps/buttons/polyblue.xpm",
-		"bitmaps/buttons/polyredV.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 600, 590, 50, 40, 0, 1, 0, "bitmaps/buttons/polyblue.xpm",
-		"bitmaps/buttons/polyredV.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 670, 590, 50, 40, 0, 1, 0, "bitmaps/buttons/polyblue.xpm",
-		"bitmaps/buttons/polyredV.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 740, 590, 50, 40, 0, 1, 0, "bitmaps/buttons/polyblue.xpm",
-		"bitmaps/buttons/polyredV.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 600, 460, 50, 40, 0, 1, 0, "bitmaps/buttons/polyblue.xpm",
-		"bitmaps/buttons/polyredV.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 670, 460, 50, 40, 0, 1, 0, "bitmaps/buttons/polyblue.xpm",
-		"bitmaps/buttons/polyredV.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, 600, 700, 50, 40, 0, 1, 0, "bitmaps/buttons/polyblue.xpm", "bitmaps/buttons/polyredV.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 670, 700, 50, 40, 0, 1, 0, "bitmaps/buttons/polyblue.xpm", "bitmaps/buttons/polyredV.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 740, 700, 50, 40, 0, 1, 0, "bitmaps/buttons/polyblue.xpm", "bitmaps/buttons/polyredV.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 600, 590, 50, 40, 0, 1, 0, "bitmaps/buttons/polyblue.xpm", "bitmaps/buttons/polyredV.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 670, 590, 50, 40, 0, 1, 0, "bitmaps/buttons/polyblue.xpm", "bitmaps/buttons/polyredV.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 740, 590, 50, 40, 0, 1, 0, "bitmaps/buttons/polyblue.xpm", "bitmaps/buttons/polyredV.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 600, 460, 50, 40, 0, 1, 0, "bitmaps/buttons/polyblue.xpm", "bitmaps/buttons/polyredV.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 670, 460, 50, 40, 0, 1, 0, "bitmaps/buttons/polyblue.xpm", "bitmaps/buttons/polyredV.xpm",
+		BRIGHTON_CHECKBUTTON},
 	/* Prog button 9 */
-	{"", 2, 740, 460, 50, 40, 0, 1, 0, "bitmaps/buttons/polywhiteH.xpm",
-		"bitmaps/buttons/polyredV.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, 740, 460, 50, 40, 0, 1, 0, "bitmaps/buttons/polywhiteH.xpm", "bitmaps/buttons/polyredV.xpm",
+		BRIGHTON_CHECKBUTTON},
 
-	{"MasterVolume", 0, 210, 645, 130, 180, 0, 1, 0, "bitmaps/knobs/line.xpm", 0,
-		BRIGHTON_REDRAW|BRIGHTON_NOSHADOW},
-	{"", 1, 190, 500, 150, 35, 0, 1, 0, "bitmaps/buttons/polywhiteV.xpm", 0, 
-		BRIGHTON_VERTICAL|BRIGHTON_REVERSE|BRIGHTON_NOTCH|BRIGHTON_NOSHADOW},
-	{"", 1, 362, 540, 15, 300, 0, 11, 0, "bitmaps/buttons/polywhiteV.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
+	{"MasterVolume", 0, 210, 645, 130, 180, 0, 1, 0, "bitmaps/knobs/line.xpm", 0, BRIGHTON_REDRAW | BRIGHTON_NOSHADOW},
+	{"", 1, 190, 500, 150, 35, 0, 1, 0, "bitmaps/buttons/polywhiteV.xpm", 0,
+		BRIGHTON_VERTICAL | BRIGHTON_REVERSE | BRIGHTON_NOTCH | BRIGHTON_NOSHADOW},
+	{"", 1, 362, 540, 15, 300, 0, 11, 0, "bitmaps/buttons/polywhiteV.xpm", 0, BRIGHTON_HALFSHADOW},
 
-	{"", 2, 430, 530, 25, 200, 0, 1, 0, "bitmaps/buttons/polywhiteV.xpm",
-		"bitmaps/buttons/polyredV.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 490, 530, 25, 200, 0, 1, 0, "bitmaps/buttons/polywhiteV.xpm",
-		"bitmaps/buttons/polyredV.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 550, 530, 25, 200, 0, 1, 0, "bitmaps/buttons/polywhiteV.xpm",
-		"bitmaps/buttons/polyredV.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, 430, 530, 25, 200, 0, 1, 0, "bitmaps/buttons/polywhiteV.xpm", "bitmaps/buttons/polyredV.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 490, 530, 25, 200, 0, 1, 0, "bitmaps/buttons/polywhiteV.xpm", "bitmaps/buttons/polyredV.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 550, 530, 25, 200, 0, 1, 0, "bitmaps/buttons/polywhiteV.xpm", "bitmaps/buttons/polyredV.xpm",
+		BRIGHTON_CHECKBUTTON},
 
-// 16
-	{"", 2, 835, 530, 25, 200, 0, 1, 0, "bitmaps/buttons/polywhiteV.xpm",
-		"bitmaps/buttons/polyredV.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 885, 530, 25, 200, 0, 1, 0, "bitmaps/buttons/polywhiteV.xpm",
-		"bitmaps/buttons/polyredV.xpm", BRIGHTON_CHECKBUTTON},
+	// 16
+	{"", 2, 835, 530, 25, 200, 0, 1, 0, "bitmaps/buttons/polywhiteV.xpm", "bitmaps/buttons/polyredV.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 885, 530, 25, 200, 0, 1, 0, "bitmaps/buttons/polywhiteV.xpm", "bitmaps/buttons/polyredV.xpm",
+		BRIGHTON_CHECKBUTTON},
 
 	/* Entry pot 18 */
 	{"DataEntry", 0, 835, 750, 100, 140, 0, 1, 0, "bitmaps/knobs/knob1.xpm", 0, 0},
 
 	/* Midi is now in the memory */
-	{"", 2, 0, 0, 25, 140, 0, 1, 0, "bitmaps/buttons/polywhiteV.xpm",
-		"bitmaps/buttons/polyredV.xpm",BRIGHTON_CHECKBUTTON|BRIGHTON_WITHDRAWN},
-	{"", 2, 600, 340, 18, 35, 0, 1, 0, "bitmaps/textures/p8b.xpm",
-		"bitmaps/images/led.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, 0, 0, 25, 140, 0, 1, 0, "bitmaps/buttons/polywhiteV.xpm", "bitmaps/buttons/polyredV.xpm",
+		BRIGHTON_CHECKBUTTON | BRIGHTON_WITHDRAWN},
+	{"", 2, 600, 340, 18, 35, 0, 1, 0, "bitmaps/textures/p8b.xpm", "bitmaps/images/led.xpm", BRIGHTON_NOSHADOW},
 
-	{"", 2, 940, 530, 25, 140, 0, 1, 0, "bitmaps/buttons/polyredV.xpm",
-		"bitmaps/buttons/polyblue.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, 940, 530, 25, 140, 0, 1, 0, "bitmaps/buttons/polyredV.xpm", "bitmaps/buttons/polyblue.xpm",
+		BRIGHTON_CHECKBUTTON},
 
 	/* Joystick 22 - we need to keep the dummy since it dispatches X/Y events */
-	{"", 5, 3, 620, 150, 240, 0, 1, 0, "bitmaps/images/sphere.xpm", 
-		0, BRIGHTON_WIDE},
-	{"", 0, 0, 0, 10, 10, 0, 1, 0, "bitmaps/knobs/sliderblack.xpm",
-		0, BRIGHTON_WITHDRAWN|BRIGHTON_NOSHADOW}, /* DUMMY */
+	{"", 5, 3, 620, 150, 240, 0, 1, 0, "bitmaps/images/sphere.xpm", 0, BRIGHTON_WIDE},
+	{"", 0, 0, 0, 10, 10, 0, 1, 0, "bitmaps/knobs/sliderblack.xpm", 0,
+		BRIGHTON_WITHDRAWN | BRIGHTON_NOSHADOW}, /* DUMMY */
 
 	/* Two LED for denoting prog or param - 24*/
-	{"", 2, 693, 340, 18, 35, 0, 1, 0, "bitmaps/textures/p8b.xpm",
-		"bitmaps/images/led.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, 843, 340, 18, 35, 0, 1, 0, "bitmaps/textures/p8b.xpm",
-		"bitmaps/images/led.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, 693, 340, 18, 35, 0, 1, 0, "bitmaps/textures/p8b.xpm", "bitmaps/images/led.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, 843, 340, 18, 35, 0, 1, 0, "bitmaps/textures/p8b.xpm", "bitmaps/images/led.xpm", BRIGHTON_NOSHADOW},
 
 	{"", 8, 610, 200, PMW, PMH, 0, 9, 0, 0, 0, 0},
 	{"", 8, 610 + PMW + 5, 200, PMW, PMH, 0, 9, 0, 0, 0, 0},
@@ -724,60 +603,23 @@ brightonLocations p800mods[MODS_COUNT] = {
  * like the black one with wood panels, so that will have to be the bit-1, the
  * bit-99 will be white with thin metal panels.
  */
-brightonApp poly800App = {
-	"poly800",
-	0, /* no blueprint on wood background. */
-	"bitmaps/textures/p8b.xpm",
-	BRIGHTON_STRETCH,
-	poly800Init,
-	poly800Configure, /* 3 callbacks, unused? */
-	midiCallback,
-	destroySynth,
-	{8, 100, 2, 2, 5, 520, 0, 0},
-	1016, 370, 0, 0,
-	3, /* one panel only */
+brightonApp poly800App = {"poly800", 0, /* no blueprint on wood background. */
+	"bitmaps/textures/p8b.xpm", BRIGHTON_STRETCH, poly800Init, poly800Configure, /* 3 callbacks, unused? */
+	midiCallback, destroySynth, {8, 100, 2, 2, 5, 520, 0, 0}, 1016, 370, 0, 0, 3, /* one panel only */
 	{
+		{"Poly800", "bitmaps/blueprints/poly800.xpm", "bitmaps/textures/p8b.xpm", BRIGHTON_STRETCH, /* flags */
+			0, 0, poly800Callback, 317, 40, 674, 444, DEVICE_COUNT, locations},
 		{
-			"Poly800",
-			"bitmaps/blueprints/poly800.xpm",
-			"bitmaps/textures/p8b.xpm",
-			BRIGHTON_STRETCH, /* flags */
-			0,
-			0,
-			poly800Callback,
-			317, 40, 674, 444,
-			DEVICE_COUNT,
-			locations
+			"Keyboard", 0,
+			//			"bitmaps/keys/kbg.xpm",
+			"bitmaps/newkeys/nkbg.xpm", 0x020 | BRIGHTON_STRETCH, 0, 0, poly800KeyCallback, 32, 550, 952, 430,
+			KEY_COUNT_4OCTAVE, keys4octave2
+			//			KEY_COUNT,
+			//			keysprofile2
 		},
-		{
-			"Keyboard",
-			0,
-//			"bitmaps/keys/kbg.xpm",
-			"bitmaps/newkeys/nkbg.xpm",
-			0x020|BRIGHTON_STRETCH,
-			0,
-			0,
-			poly800KeyCallback,
-			32, 550, 952, 430,
-			KEY_COUNT_4OCTAVE,
-			keys4octave2
-//			KEY_COUNT,
-//			keysprofile2
-		},
-		{
-			"Poly800Mods",
-			"bitmaps/blueprints/poly800mods.xpm",
-			"bitmaps/textures/p8b.xpm",
-			BRIGHTON_STRETCH, /* flags */
-			0,
-			0,
-			poly800Callback,
-			7, 20, 300, 444,
-			MODS_COUNT,
-			p800mods
-		},
-	}
-};
+		{"Poly800Mods", "bitmaps/blueprints/poly800mods.xpm", "bitmaps/textures/p8b.xpm", BRIGHTON_STRETCH, /* flags */
+			0, 0, poly800Callback, 7, 20, 300, 444, MODS_COUNT, p800mods},
+	}};
 
 /*
  * The next two should come out of here and go into a separate arpeggiator file
@@ -828,19 +670,17 @@ poly800ChordRelearn(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (synth->seq2.param == NULL)
 		loadSequence(&synth->seq2, SYNTH_NAME, 0, BRISTOL_SID2);
 
-// We need to turn off chording to do this and reset one index
-	if (v != 0) {
-		bristolMidiSendMsg(fd, synth->sid,
-			BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_ENABLE, 0);
-		bristolMidiSendMsg(fd, synth->sid,
-			BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_RESEQ, 1);
+	// We need to turn off chording to do this and reset one index
+	if (v != 0)
+	{
+		bristolMidiSendMsg(fd, synth->sid, BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_ENABLE, 0);
+		bristolMidiSendMsg(fd, synth->sid, BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_RESEQ, 1);
 		synth->seq1.param[BRISTOL_AM_CCOUNT] = 0;
 
 		return;
 	}
 
-	bristolMidiSendMsg(fd, synth->sid,
-		BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_RESEQ, 0);
+	bristolMidiSendMsg(fd, synth->sid, BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_RESEQ, 0);
 }
 
 static int
@@ -852,13 +692,14 @@ poly800ChordInsert(arpeggiatorMemory *seq, int note, int transpose)
 
 	seq->chord[(int) (seq->c_count)] = (float) (note + transpose - seq->c_dif);
 
-	if ((seq->c_count += 1) >= BRISTOL_CHORD_MAX) {
+	if ((seq->c_count += 1) >= BRISTOL_CHORD_MAX)
+	{
 		seq->c_count = BRISTOL_CHORD_MAX;
 		crl = 0;
-		return(-1);
+		return (-1);
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -882,27 +723,27 @@ poly800KeyCallback(brightonWindow *win, int panel, int index, float value)
 
 	if (crl)
 	{
-		poly800ChordInsert((arpeggiatorMemory *) synth->seq1.param,
-			(int) index, synth->transpose); 
+		poly800ChordInsert((arpeggiatorMemory *) synth->seq1.param, (int) index, synth->transpose);
 	}
 
 	if (global.libtest)
-		return(0);
+		return (0);
 
 	/*
 	 * So we have a single key event and two MIDI channels. Just send the
 	 * event on both channels, no need to be difficult about it since if this
 	 * was a split configuration the library filters out the events.
 	 */
-	if (value) {
-		bristolMidiSendMsg(global.controlfd, synth->midichannel,
-			BRISTOL_EVENT_KEYON, 0, index + synth->transpose);
-	} else {
-		bristolMidiSendMsg(global.controlfd, synth->midichannel,
-			BRISTOL_EVENT_KEYOFF, 0, index + synth->transpose);
+	if (value)
+	{
+		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYON, 0, index + synth->transpose);
+	}
+	else
+	{
+		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYOFF, 0, index + synth->transpose);
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -920,11 +761,9 @@ loadMemoryShim(guiSynth *synth, int from)
 	int i, current;
 	brightonEvent event;
 
-	current = synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 2] * 10
-		+ synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 3];
+	current = synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 2] * 10 + synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 3];
 
-	loadMemory(synth, SYNTH_NAME, 0, from,
-		synth->mem.active, 0, BRISTOL_FORCE|BRISTOL_NOCALLS);
+	loadMemory(synth, SYNTH_NAME, 0, from, synth->mem.active, 0, BRISTOL_FORCE | BRISTOL_NOCALLS);
 
 	synth->flags |= MEM_LOADING;
 
@@ -952,11 +791,10 @@ loadMemoryShim(guiSynth *synth, int from)
 }
 
 int
-p800loadMemory(guiSynth *synth, char *algo, char *name, int location,
-int active, int skip, int flags)
+p800loadMemory(guiSynth *synth, char *algo, char *name, int location, int active, int skip, int flags)
 {
 	loadMemoryShim(synth, location);
-	return(0);
+	return (0);
 }
 
 static int
@@ -964,11 +802,11 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 
-	switch(controller)
+	switch (controller)
 	{
 		case MIDI_PROGRAM:
 			if (synth->mem.param[87] == 0)
-				return(0);
+				return (0);
 			/*
 			 * We should accept 0..74 as lower layer and above that as dual
 			 * loading requests.
@@ -982,7 +820,7 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 			synth->bank = value;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 static int
@@ -996,7 +834,9 @@ poly800UpdateDisplayDec(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (v < 0)
 	{
 		ho = lo = -10;
-	} else {
+	}
+	else
+	{
 		lo = v % 10;
 		ho = v / 10;
 	}
@@ -1009,7 +849,7 @@ poly800UpdateDisplayDec(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	event.value = (float) lo;
 	brightonParamChange(synth->win, MODS_PANEL, dev + 1, &event);
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -1023,7 +863,9 @@ poly800UpdateDisplay(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (v < 0)
 	{
 		ho = lo = -10;
-	} else {
+	}
+	else
+	{
 		ho = v * 100 / (CONTROLLER_RANGE + 1);
 		lo = ho % 10;
 		ho = ho / 10;
@@ -1040,7 +882,7 @@ poly800UpdateDisplay(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	synth->mem.param[ACTIVE_DEVS + dev] = ho;
 	synth->mem.param[ACTIVE_DEVS + dev + 1] = lo;
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -1049,7 +891,7 @@ poly800MidiNull(void *synth, int fd, int chan, int c, int o, int v)
 	if (global.libtest)
 		printf("This is a null callback on panel 0 id 0\n");
 
-	return(0);
+	return (0);
 }
 
 static void
@@ -1065,11 +907,11 @@ poly800MidiSendMsg(guiSynth *synth, int fd, int chan, int o, int c, int v)
 	o = poly800Range[o].op;
 
 	if (global.libtest)
-		return(0);
+		return (0);
 
 	bristolMidiSendMsg(fd, synth->sid, o, c, v);
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -1079,16 +921,17 @@ poly800EntryPot(guiSynth *synth, int fd, int chan, int o, int c, float v)
 	float decimal;
 	int value;
 
-//printf("EP %f %f: %f\n", synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 2], synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 3], v);
+	//printf("EP %f %f: %f\n", synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 2], synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 3], v);
 
 	/*
 	 * Get the param index from the second display
 	 */
-	if ((index = synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 2] * 10
-		+ synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 3]) < 11)
-		return(0);
+	if ((index = synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 2] * 10 + synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 3])
+		< 11)
+		return (0);
 
-	if (poly800Range[index].flags & P800_INACTIVE) {
+	if (poly800Range[index].flags & P800_INACTIVE)
+	{
 		v = 0;
 		decimal = 0;
 	}
@@ -1107,8 +950,8 @@ poly800EntryPot(guiSynth *synth, int fd, int chan, int o, int c, float v)
 	 * This only changes at the limits, rather than halfway through a range
 	 * which appears better - it truncates whilst it should round...
 	 */
-	decimal = (float) ((int) (0.5 + poly800Range[index].min +
-		(v + 0.00001) * (poly800Range[index].max - poly800Range[index].min)));
+	decimal = (float) ((
+		int) (0.5 + poly800Range[index].min + (v + 0.00001) * (poly800Range[index].max - poly800Range[index].min)));
 
 	/*
 	if ((synth->flags & MEM_LOADING) != 0)
@@ -1119,32 +962,28 @@ poly800EntryPot(guiSynth *synth, int fd, int chan, int o, int c, float v)
 	}
 	*/
 
-	if (poly800Range[index].type == POLY800_STEPPED) {
+	if (poly800Range[index].type == POLY800_STEPPED)
+	{
 		value = (int) decimal;
 		if (poly800Range[index].flags & P800_REZERO)
 			value -= poly800Range[index].min;
-	} else
+	}
+	else
 		value = (int) (v * C_RANGE_MIN_1);
 
-//printf("EP %i %f = send %i\n", index, decimal, value);
+	//printf("EP %i %f = send %i\n", index, decimal, value);
 
 	if ((synth->flags & MEM_LOADING) == 0)
 		poly800UpdateDisplayDec(synth, fd, chan, c, 4, decimal);
 
 	if (synth->dispatch[index].routine != NULL)
-		synth->dispatch[index].routine(synth,
-			global.controlfd, synth->sid,
-			poly800Range[index].op,
-			poly800Range[index].cont,
-			value);
+		synth->dispatch[index].routine(
+			synth, global.controlfd, synth->sid, poly800Range[index].op, poly800Range[index].cont, value);
 	else
-		poly800MidiSendMsg(synth,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			value);
+		poly800MidiSendMsg(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
+			synth->dispatch[index].operator, value);
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -1152,8 +991,7 @@ poly800Select(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	brightonEvent event;
 
-	poly800UpdateDisplay(synth, fd, chan, c, 2,
-		(c + 1) * CONTROLLER_RANGE / 100);
+	poly800UpdateDisplay(synth, fd, chan, c, 2, (c + 1) * CONTROLLER_RANGE / 100);
 
 	event.type = BRIGHTON_FLOAT;
 	event.value = synth->mem.param[c];
@@ -1165,7 +1003,7 @@ poly800Select(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	event.value = 0;
 	brightonParamChange(synth->win, MODS_PANEL, 24, &event);
 
-	return(0);
+	return (0);
 }
 
 static int memSave = -1;
@@ -1186,7 +1024,8 @@ poly800Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * and then select the memory location accordingly. These are not going to
 	 * be performance parameters so we only save a single memory at a time.
 	 */
-	if (c == 0) {
+	if (c == 0)
+	{
 		/*
 		 * This is not a doubeClick: Select write, then select two digits for
 		 * the location
@@ -1200,19 +1039,21 @@ poly800Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if ((memSave = 1 - memSave) != 0)
 		{
 			poly800UpdateDisplayDec(synth, fd, chan, c, 0, -1);
-		} else {
+		}
+		else
+		{
 			/*
 			 * Put back original memory
 			 */
 			if (synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV] <= 0)
-				poly800UpdateDisplayDec(synth, fd, chan, c, 0,
-					synth->bank * 10 + synth->location);
+				poly800UpdateDisplayDec(synth, fd, chan, c, 0, synth->bank * 10 + synth->location);
 		}
 
 		return;
 	}
 
-	if (c == 1) {
+	if (c == 1)
+	{
 		/*
 		 * Enter digit:
 		 *	If memSave selected, display digits, when two save mem.
@@ -1221,18 +1062,19 @@ poly800Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 *
 		 * 	Otherwise two digits are required
 		 */
-		if (memSave) {
+		if (memSave)
+		{
 			if (synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV] <= 0)
 			{
 				event.type = BRIGHTON_FLOAT;
 				event.value = o;
-				brightonParamChange(synth->win, MODS_PANEL,
-					DISPLAY_DEV, &event);
-			} else {
+				brightonParamChange(synth->win, MODS_PANEL, DISPLAY_DEV, &event);
+			}
+			else
+			{
 				event.type = BRIGHTON_FLOAT;
 				event.value = o;
-				brightonParamChange(synth->win, MODS_PANEL,
-					DISPLAY_DEV + 1, &event);
+				brightonParamChange(synth->win, MODS_PANEL, DISPLAY_DEV + 1, &event);
 
 				synth->bank = synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV];
 				synth->location = o;
@@ -1251,8 +1093,7 @@ poly800Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 			event.type = BRIGHTON_FLOAT;
 			event.value = o;
-			brightonParamChange(synth->win, MODS_PANEL,
-				DISPLAY_DEV + 1, &event);
+			brightonParamChange(synth->win, MODS_PANEL, DISPLAY_DEV + 1, &event);
 
 			loadMemoryShim(synth, mbh + synth->bank * 10 + synth->location);
 
@@ -1277,12 +1118,14 @@ poly800Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 			event.type = BRIGHTON_FLOAT;
 			event.value = -1;
-			brightonParamChange(synth->win, MODS_PANEL, DISPLAY_DEV+1, &event);
+			brightonParamChange(synth->win, MODS_PANEL, DISPLAY_DEV + 1, &event);
 			synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 1] = -1;
-		} else {
+		}
+		else
+		{
 			event.type = BRIGHTON_FLOAT;
 			event.value = o;
-			brightonParamChange(synth->win, MODS_PANEL, DISPLAY_DEV+1, &event);
+			brightonParamChange(synth->win, MODS_PANEL, DISPLAY_DEV + 1, &event);
 
 			synth->bank = synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV];
 			synth->location = o;
@@ -1318,14 +1161,16 @@ poly800ParamSelect(guiSynth *synth, int v)
 		event.value = -1;
 		brightonParamChange(synth->win, MODS_PANEL, DISPLAY_DEV + 3, &event);
 		synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 3] = -1;
-	} else {
+	}
+	else
+	{
 		/* Second digit */
 		event.type = BRIGHTON_FLOAT;
 		event.value = v;
 		brightonParamChange(synth->win, MODS_PANEL, DISPLAY_DEV + 3, &event);
-		poly800Select(synth, synth->sid, synth->midichannel, 
-			synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 2] * 10
-				+ synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 3], 0, 0);
+		poly800Select(synth, synth->sid, synth->midichannel,
+			synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 2] * 10 + synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 3], 0,
+			0);
 	}
 }
 
@@ -1341,7 +1186,8 @@ poly800ModCallback(brightonWindow *win, int panel, int index, float value)
 
 	synth->mem.param[ACTIVE_DEVS + index] = value;
 
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 			memSave = 1;
 			poly800Memory(synth, synth->sid, synth->midichannel, 0, 0, 0);
@@ -1365,9 +1211,10 @@ poly800ModCallback(brightonWindow *win, int panel, int index, float value)
 			if (synth->mem.param[ACTIVE_DEVS + 24] != 0)
 			{
 				/* Program selectors */
-				poly800Memory(synth, synth->sid, synth->midichannel,
-					1, index, 0);
-			} else {
+				poly800Memory(synth, synth->sid, synth->midichannel, 1, index, 0);
+			}
+			else
+			{
 				/* Param selectors */
 				poly800ParamSelect(synth, index);
 			}
@@ -1390,8 +1237,10 @@ poly800ModCallback(brightonWindow *win, int panel, int index, float value)
 			memSave = 1;
 			poly800Memory(synth, synth->sid, synth->midichannel, 0, 0, 0);
 
-			if (synth->mem.param[ACTIVE_DEVS + 24] == 0) {
-				on = 24; off = 25;
+			if (synth->mem.param[ACTIVE_DEVS + 24] == 0)
+			{
+				on = 24;
+				off = 25;
 			}
 
 			event.type = BRIGHTON_FLOAT;
@@ -1403,35 +1252,28 @@ poly800ModCallback(brightonWindow *win, int panel, int index, float value)
 			break;
 		case 10:
 			/* Volume */
-			bristolMidiSendMsg(global.controlfd, synth->midichannel,
-				126, 2, (int) (value * C_RANGE_MIN_1));
+			bristolMidiSendMsg(global.controlfd, synth->midichannel, 126, 2, (int) (value * C_RANGE_MIN_1));
 			break;
 		case 11:
 			/* Tune */
-			bristolMidiSendMsg(global.controlfd, synth->midichannel,
-				126, 1, (int) (value * C_RANGE_MIN_1));
+			bristolMidiSendMsg(global.controlfd, synth->midichannel, 126, 1, (int) (value * C_RANGE_MIN_1));
 			break;
 		case 12:
 			/* Bend depth - make this glide */
-			bristolMidiSendRP(global.controlfd, synth->sid,
-				MIDI_RP_PW, (int) (value) + 1);
-			bristolMidiSendMsg(global.controlfd, synth->midichannel,
-				126, 6, (int) (value * C_RANGE_MIN_1 / 12));
+			bristolMidiSendRP(global.controlfd, synth->sid, MIDI_RP_PW, (int) (value) + 1);
+			bristolMidiSendMsg(global.controlfd, synth->midichannel, 126, 6, (int) (value * C_RANGE_MIN_1 / 12));
 			break;
 		case 13:
 			/* Poly mode - cancel chord/hold */
-			bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0,
-				BRISTOL_HOLD|0);
-			bristolMidiSendMsg(global.controlfd, synth->sid,
-				BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_ENABLE, 0);
+			bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 0);
+			bristolMidiSendMsg(global.controlfd, synth->sid, BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_ENABLE, 0);
 			crl = 0;
 			break;
 		case 14:
 			/*
 			 * Clear the sustain setting and start chord learning
 			 */
-			bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0,
-				BRISTOL_HOLD|0);
+			bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 0);
 
 			/*
 			 * Chord. To configure it you pressed hold, then the notes in the
@@ -1441,8 +1283,7 @@ poly800ModCallback(brightonWindow *win, int panel, int index, float value)
 			if (brightonDoubleClick(dc))
 			{
 				printf("chord hold\n");
-				poly800ChordRelearn(synth, synth->sid, synth->midichannel,
-					0, 0, 1);
+				poly800ChordRelearn(synth, synth->sid, synth->midichannel, 0, 0, 1);
 				crl = 1;
 				break;
 			}
@@ -1451,16 +1292,13 @@ poly800ModCallback(brightonWindow *win, int panel, int index, float value)
 			/*
 			 * Otherwise it is to enable chording.
 			 */
-			bristolMidiSendMsg(global.controlfd, synth->sid,
-				BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_ENABLE, 1);
+			bristolMidiSendMsg(global.controlfd, synth->sid, BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_ENABLE, 1);
 			break;
 		case 15:
 			/* Hold mode - sustain */
 			brightonDoubleClick(dc);
-			bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0,
-				BRISTOL_HOLD|1);
-			bristolMidiSendMsg(global.controlfd, synth->sid,
-				BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_ENABLE, 0);
+			bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 1);
+			bristolMidiSendMsg(global.controlfd, synth->sid, BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_ENABLE, 0);
 			break;
 		case ENTRY_POT:
 			memSave = 1;
@@ -1482,7 +1320,7 @@ poly800ModCallback(brightonWindow *win, int panel, int index, float value)
 			 * Inc
 			 * Get the current display value and move it up towards the limit.
 			 * Then convert this into an int and send it to the entry pot.
-			 */ 
+			 */
 			event.type = BRIGHTON_FLOAT;
 			index = synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 2] * 10
 				+ synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 3];
@@ -1492,11 +1330,10 @@ poly800ModCallback(brightonWindow *win, int panel, int index, float value)
 			if (value > poly800Range[index].max)
 				value = poly800Range[index].max;
 
-			event.value = (value - poly800Range[index].min)
-				/ (poly800Range[index].max - poly800Range[index].min); 
+			event.value = (value - poly800Range[index].min) / (poly800Range[index].max - poly800Range[index].min);
 
-//printf("%i: min %f max %f now %f/%f\n", index,
-//poly800Range[index].min, poly800Range[index].max, value, event.value);
+			//printf("%i: min %f max %f now %f/%f\n", index,
+			//poly800Range[index].min, poly800Range[index].max, value, event.value);
 			brightonParamChange(win, MODS_PANEL, ENTRY_POT, &event);
 			break;
 		case 16:
@@ -1510,30 +1347,28 @@ poly800ModCallback(brightonWindow *win, int panel, int index, float value)
 			if (value < poly800Range[index].min)
 				value = poly800Range[index].min;
 
-			event.value = (value - poly800Range[index].min)
-				/ ((float) poly800Range[index].max - poly800Range[index].min); 
+			event.value
+				= (value - poly800Range[index].min) / ((float) poly800Range[index].max - poly800Range[index].min);
 
-//printf("%i: min %f max %f now %f/%f\n", index,
-//poly800Range[index].min, poly800Range[index].max, value, event.value);
+			//printf("%i: min %f max %f now %f/%f\n", index,
+			//poly800Range[index].min, poly800Range[index].max, value, event.value);
 			brightonParamChange(win, MODS_PANEL, ENTRY_POT, &event);
 			break;
 		case 22:
 			/* Mod */
 			if (!global.libtest)
-				bristolMidiSendControlMsg(global.controlfd,
-					synth->midichannel,
-					1,
-					((int) (value * C_RANGE_MIN_1)) >> 7);
+				bristolMidiSendControlMsg(
+					global.controlfd, synth->midichannel, 1, ((int) (value * C_RANGE_MIN_1)) >> 7);
 			break;
 		case 23:
 			/* Joystick X motion - pitchbend */
 			if (!global.libtest)
-				bristolMidiSendMsg(global.controlfd, synth->midichannel,
-					BRISTOL_EVENT_PITCH, 0, (int) (value * C_RANGE_MIN_1));
+				bristolMidiSendMsg(
+					global.controlfd, synth->midichannel, BRISTOL_EVENT_PITCH, 0, (int) (value * C_RANGE_MIN_1));
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -1553,13 +1388,13 @@ poly800Callback(brightonWindow *win, int panel, int index, float value)
 		printf("poly800Callback(%i, %f)\n", index, value);
 
 	if (synth == 0)
-		return(0);
+		return (0);
 
 	if (panel == MODS_PANEL)
-		return(poly800ModCallback(win, panel, index, value));
+		return (poly800ModCallback(win, panel, index, value));
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
-		return(0);
+		return (0);
 
 	if (poly800App.resources[0].devlocn[index].to == 1)
 		sendvalue = value * C_RANGE_MIN_1;
@@ -1567,13 +1402,10 @@ poly800Callback(brightonWindow *win, int panel, int index, float value)
 		sendvalue = value;
 
 	if (index < 100)
-		poly800Select(synth,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		poly800Select(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
+			synth->dispatch[index].operator, sendvalue);
 
-	return(0);
+	return (0);
 }
 
 static void
@@ -1581,9 +1413,9 @@ p800Detune(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	int value = v;
 
-	if (!global.libtest) {
-		bristolMidiSendNRP(global.controlfd, synth->sid,
-			BRISTOL_NRP_DETUNE, value / 50);
+	if (!global.libtest)
+	{
+		bristolMidiSendNRP(global.controlfd, synth->sid, BRISTOL_NRP_DETUNE, value / 50);
 	}
 
 	bristolMidiSendMsg(fd, synth->sid, 0, 3, value);
@@ -1606,8 +1438,7 @@ p800midichannel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (v == pmc)
 		return;
 
-	bristolMidiSendMsg(global.controlfd, synth->sid,
-		127, 0, BRISTOL_MIDICHANNEL|v);
+	bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | v);
 
 	pmc = v;
 }
@@ -1637,8 +1468,7 @@ p800chorus(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (synth->mem.param[48] <= 0.5)
 		bristolMidiSendMsg(fd, synth->sid, 100, 3, 0);
 	else
-		bristolMidiSendMsg(fd, synth->sid, 100, 3, 
-			(int) (synth->mem.param[47] * C_RANGE_MIN_1));
+		bristolMidiSendMsg(fd, synth->sid, 100, 3, (int) (synth->mem.param[47] * C_RANGE_MIN_1));
 }
 
 static void
@@ -1646,9 +1476,12 @@ p800velocity(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	int x = 0, y = 0, z = 0;
 
-	if (v & 0x01) x = 1;
-	if (v & 0x02) y = 1;
-	if (v & 0x04) z = 1;
+	if (v & 0x01)
+		x = 1;
+	if (v & 0x02)
+		y = 1;
+	if (v & 0x04)
+		z = 1;
 
 	bristolMidiSendMsg(fd, synth->sid, 4, 10, x);
 	bristolMidiSendMsg(fd, synth->sid, 5, 10, y);
@@ -1658,14 +1491,14 @@ p800velocity(guiSynth *synth, int fd, int chan, int c, int o, int v)
 static void
 p800detune(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
-//printf("detune %i %i %i\n", c, o, v);
+	//printf("detune %i %i %i\n", c, o, v);
 	bristolMidiSendMsg(fd, synth->sid, 1, 0, 8192 + v / 2);
 }
 
 static void
 p800waveform(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
-//printf("waveform %i %i %i\n", c, o, v);
+	//printf("waveform %i %i %i\n", c, o, v);
 	bristolMidiSendMsg(fd, synth->sid, c, 9, (int) (C_RANGE_MIN_1 - v));
 	bristolMidiSendMsg(fd, synth->sid, c, 10, v);
 }
@@ -1679,9 +1512,8 @@ p800octave(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (c == 0)
 		bristolMidiSendMsg(fd, synth->sid, 0, 2, v * 12);
 	else
-		bristolMidiSendMsg(fd, synth->sid, 1, 2,
-			((int) (synth->mem.param[21] * 2)) * 12 +
-			(int) (synth->mem.param[31] * 12));
+		bristolMidiSendMsg(
+			fd, synth->sid, 1, 2, ((int) (synth->mem.param[21] * 2)) * 12 + (int) (synth->mem.param[31] * 12));
 }
 
 /*
@@ -1704,7 +1536,7 @@ poly800Init(brightonWindow *win)
 		if (synth == 0)
 		{
 			printf("cannot init\n");
-			return(0);
+			return (0);
 		}
 	}
 
@@ -1715,8 +1547,7 @@ poly800Init(brightonWindow *win)
 	synth->mem.param = (float *) brightonmalloc(DEVICE_COUNT * sizeof(float));
 	synth->mem.count = DEVICE_COUNT;
 	synth->mem.active = ACTIVE_DEVS;
-	synth->dispatch = (dispatcher *)
-		brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
+	synth->dispatch = (dispatcher *) brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
 	dispatch = synth->dispatch;
 
 	/*
@@ -1729,9 +1560,9 @@ poly800Init(brightonWindow *win)
 	{
 		bcopy(&global, &manual, sizeof(guimain));
 		if ((synth->sid = initConnection(&global, synth)) < 0)
-			return(-1);
+			return (-1);
 
-		manual.flags |= BRISTOL_CONN_FORCE|BRIGHTON_NOENGINE;
+		manual.flags |= BRISTOL_CONN_FORCE | BRIGHTON_NOENGINE;
 		manual.port = global.port;
 	}
 
@@ -1807,7 +1638,7 @@ poly800Init(brightonWindow *win)
 	bristolMidiSendMsg(global.controlfd, synth->sid, 2, 5, 16383);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 2, 6, 0);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -1822,23 +1653,25 @@ poly800Configure(brightonWindow *win)
 	if (synth == 0)
 	{
 		printf("problems going operational\n");
-		return(-1);
+		return (-1);
 	}
 
-	if (synth->location == 0) {
+	if (synth->location == 0)
+	{
 		synth->bank = 1;
 		synth->location = 1;
-	} else {
+	}
+	else
+	{
 		mbh = (synth->location / 100) * 100;
 		if ((synth->bank = synth->location / 10) > 10)
 			synth->bank = synth->bank % 10;
-		if (((synth->location = synth->location % 10) == 0)
-			|| (synth->location > 8))
+		if (((synth->location = synth->location % 10) == 0) || (synth->location > 8))
 			synth->location = 1;
 	}
 
 	if (synth->flags & OPERATIONAL)
-		return(0);
+		return (0);
 
 	printf("going operational\n");
 
@@ -1847,8 +1680,7 @@ poly800Configure(brightonWindow *win)
 	synth->keypanel2 = -1;
 	synth->transpose = 24;
 
-	brightonPut(win,
-		"bitmaps/blueprints/poly800shade.xpm", 0, 0, win->width, win->height);
+	brightonPut(win, "bitmaps/blueprints/poly800shade.xpm", 0, 0, win->width, win->height);
 
 	/*
 	 * Hm. This is a hack for a few bits of bad rendering of a keyboard. Only
@@ -1890,8 +1722,7 @@ poly800Configure(brightonWindow *win)
 	brightonParamChange(synth->win, MODS_PANEL, 25, &event);
 
 	bristolMidiSendRP(global.controlfd, synth->sid, MIDI_RP_PW, 8192);
-	bristolMidiSendMsg(global.controlfd, synth->midichannel,
-		BRISTOL_EVENT_PITCH, 0, 8192);
+	bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_PITCH, 0, 8192);
 
 	event.value = 2.0;
 	brightonParamChange(synth->win, MODS_PANEL, 12, &event);
@@ -1902,6 +1733,6 @@ poly800Configure(brightonWindow *win)
 
 	synth->loadMemory = (loadRoutine) p800loadMemory;
 
-	return(0);
+	return (0);
 }
 

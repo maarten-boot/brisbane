@@ -28,8 +28,8 @@
 
 #include "bristolarpeggiation.h"
 
-static int jupiterInit (brightonWindow *win);
-static int jupiterConfigure (brightonWindow *win);
+static int jupiterInit(brightonWindow *win);
+static int jupiterConfigure(brightonWindow *win);
 static int jupiterCallback(brightonWindow *, int, int, float);
 static int midiCallback(brightonWindow *, int, int, float);
 static void jupiterSetSplit(guiSynth *);
@@ -41,9 +41,9 @@ static guimain manual;
 static float *pcache;
 static float *scache;
 
-#define MODE_SINGLE	0
-#define MODE_SPLIT	1
-#define MODE_LAYER	2
+#define MODE_SINGLE 0
+#define MODE_SPLIT  1
+#define MODE_LAYER  2
 
 static int debuglevel = 0;
 static int setsplit = 0;
@@ -62,40 +62,40 @@ static int jupiterKeyCallback(brightonWindow *, int, int, float);
 static int dc1, mw = 0;
 
 #define DEVICE_COUNT 134
-#define LAYER_DEVS 65 /* 65 voice devices */
-#define REAL_DEVS 92 /* 65 layer + 14 mod + 9 dummy + 4 reserved */
-#define ACTIVE_DEVS (REAL_DEVS + 9) /* 19 arpeg/mode buttons */
-#define MEM_MGT (ACTIVE_DEVS + 5)
-#define MIDI_MGT (MEM_MGT + 18)
-#define FUNCTION (MIDI_MGT + 3)
-#define KEY_HOLD 7
-#define CHORUS 32
+#define LAYER_DEVS   65 /* 65 voice devices */
+#define REAL_DEVS    92 /* 65 layer + 14 mod + 9 dummy + 4 reserved */
+#define ACTIVE_DEVS  (REAL_DEVS + 9) /* 19 arpeg/mode buttons */
+#define MEM_MGT      (ACTIVE_DEVS + 5)
+#define MIDI_MGT     (MEM_MGT + 18)
+#define FUNCTION     (MIDI_MGT + 3)
+#define KEY_HOLD     7
+#define CHORUS       32
 
 #define PATCH_BUTTONS MEM_MGT
-#define BANK_BUTTONS (MEM_MGT + 9)
-#define LOAD_BUTTON (MEM_MGT + 8)
+#define BANK_BUTTONS  (MEM_MGT + 9)
+#define LOAD_BUTTON   (MEM_MGT + 8)
 
-#define KEY_PANEL 1
+#define KEY_PANEL  1
 #define MODS_PANEL 2
 
 /* For dual load options */
-#define MY_MEM (REAL_DEVS - 1)
-#define MEM_LINK (REAL_DEVS - 2)
-#define SPLIT_POINT (REAL_DEVS - 3)
+#define MY_MEM        (REAL_DEVS - 1)
+#define MEM_LINK      (REAL_DEVS - 2)
+#define SPLIT_POINT   (REAL_DEVS - 3)
 #define FUNCTION_SAVE (REAL_DEVS - 4)
 
 #define MOD_ENABLE 94
 
 #define ARPEG_RANGE 53
-#define ARPEG_MODE 57
-#define POLY_MODE 61
-#define SEQ_MODE (DEVICE_COUNT - 6)
+#define ARPEG_MODE  57
+#define POLY_MODE   61
+#define SEQ_MODE    (DEVICE_COUNT - 6)
 
 #define HOLD_LOWER (REAL_DEVS)
-#define MOD_LOWER (REAL_DEVS + 2)
-#define MOD_UPPER (REAL_DEVS + 3)
-#define MODE_DUAL (REAL_DEVS + 4)
-#define KEY_MODE MODE_DUAL
+#define MOD_LOWER  (REAL_DEVS + 2)
+#define MOD_UPPER  (REAL_DEVS + 3)
+#define MODE_DUAL  (REAL_DEVS + 4)
+#define KEY_MODE   MODE_DUAL
 
 #define PANEL_SELECT (ACTIVE_DEVS + 4)
 
@@ -119,7 +119,7 @@ static int dc1, mw = 0;
  *
  * This example is for a jupiterBristol type synth interface.
  */
-#define D3 80
+#define D3  80
 #define BR1 300
 #define BR2 BR1 + D3
 #define BR3 BR2 + D3
@@ -148,50 +148,50 @@ static int dc1, mw = 0;
 #define D1 (980 / 41)
 #define D2 (D1 + 11)
 
-#define C1 (13)
-#define C2 (C1 + D2)
-#define C3 (C2 + D2)
-#define C4 (C3 + D1)
-#define C5 (C4 + D1)
-#define C6 (C5 + D1 - 6)
-#define C7 (C6 + D2 - 3)
-#define C8 (C7 + D2 - 1)
-#define C9 (C8 + D1 - 6)
-#define C10 (C9 + D1 - 7)
+#define C1   (13)
+#define C2   (C1 + D2)
+#define C3   (C2 + D2)
+#define C4   (C3 + D1)
+#define C5   (C4 + D1)
+#define C6   (C5 + D1 - 6)
+#define C7   (C6 + D2 - 3)
+#define C8   (C7 + D2 - 1)
+#define C9   (C8 + D1 - 6)
+#define C10  (C9 + D1 - 7)
 #define C10a (C9 + D1 + 22)
-#define C11 (C10 + D1 + 22)
-#define C12 (C11 + D1)
-#define C13 (C12 + D1 - 5)
+#define C11  (C10 + D1 + 22)
+#define C12  (C11 + D1)
+#define C13  (C12 + D1 - 5)
 #define C13a (C12 + D1 + 14)
-#define C14 (C13 + D1 + 9)
-#define C15 (C14 + D2 - 9)
-#define C16 (C15 + D2 + 2)
-#define C17 (C16 + D1 + 0)
-#define C18 (C17 + D1 - 6)
-#define C19 (C18 + D2 - 3)
-#define C20 (C19 + D2 - 2)
-#define C21 (C20 + D2)
-#define C22 (C21 + D2)
-#define C23 (C22 + D1)
-#define C24 (C23 + D1 - 6)
-#define C25 (C24 + D1 - 8)
-#define C26 (C25 + D1 + 2)
-#define C27 (C26 + D1 - 2)
-#define C28 (C27 + D1 - 4)
-#define C29 (C28 + D1 - 6)
-#define C30 (C29 + D1 - 1)
-#define C31 (C30 + D1 - 6)
-#define C32 (C31 + D1)
-#define C33 (C32 + D1 - 6)
-#define C34 (C33 + D1 - 6)
-#define C35 (C34 + D1 - 7)
-#define C36 (C35 + D1 - 2)
-#define C37 (C36 + D1 - 4)
-#define C38 (C37 + D1)
-#define C39 (C38 + D1 - 6)
-#define C40 (C39 + D1 - 6)
-#define C41 (C40 + D1 - 7)
-#define C42 (C41 + D1 - 2)
+#define C14  (C13 + D1 + 9)
+#define C15  (C14 + D2 - 9)
+#define C16  (C15 + D2 + 2)
+#define C17  (C16 + D1 + 0)
+#define C18  (C17 + D1 - 6)
+#define C19  (C18 + D2 - 3)
+#define C20  (C19 + D2 - 2)
+#define C21  (C20 + D2)
+#define C22  (C21 + D2)
+#define C23  (C22 + D1)
+#define C24  (C23 + D1 - 6)
+#define C25  (C24 + D1 - 8)
+#define C26  (C25 + D1 + 2)
+#define C27  (C26 + D1 - 2)
+#define C28  (C27 + D1 - 4)
+#define C29  (C28 + D1 - 6)
+#define C30  (C29 + D1 - 1)
+#define C31  (C30 + D1 - 6)
+#define C32  (C31 + D1)
+#define C33  (C32 + D1 - 6)
+#define C34  (C33 + D1 - 6)
+#define C35  (C34 + D1 - 7)
+#define C36  (C35 + D1 - 2)
+#define C37  (C36 + D1 - 4)
+#define C38  (C37 + D1)
+#define C39  (C38 + D1 - 6)
+#define C40  (C39 + D1 - 6)
+#define C41  (C40 + D1 - 7)
+#define C42  (C41 + D1 - 2)
 
 #define W1 12
 #define L1 310
@@ -205,22 +205,22 @@ static int dc1, mw = 0;
 #define BS5 160
 
 /* Selector buttons */
-#define JBS 14
-#define JBH 80
-#define JBD 18
+#define JBS  14
+#define JBH  80
+#define JBD  18
 #define JBD2 8
 #define JBD3 17
 #define JBD4 5
 
-#define JBC1 60
-#define JBC2 (JBC1 + JBD + JBD2)
-#define JBC3 (JBC2 + JBD3)
-#define JBC4 (JBC3 + JBD3)
-#define JBC5 (JBC4 + JBD3)
-#define JBC6 (JBC5 + JBD3 + JBD4)
-#define JBC7 (JBC6 + JBD3)
-#define JBC8 (JBC7 + JBD3)
-#define JBC9 (JBC8 + JBD3)
+#define JBC1  60
+#define JBC2  (JBC1 + JBD + JBD2)
+#define JBC3  (JBC2 + JBD3)
+#define JBC4  (JBC3 + JBD3)
+#define JBC5  (JBC4 + JBD3)
+#define JBC6  (JBC5 + JBD3 + JBD4)
+#define JBC7  (JBC6 + JBD3)
+#define JBC8  (JBC7 + JBD3)
+#define JBC9  (JBC8 + JBD3)
 #define JBC9a (JBC9 + JBD3 + JBD4)
 #define JBC10 (JBC9a + JBD + JBD4 - 3)
 #define JBC11 (JBC10 + JBD)
@@ -228,13 +228,13 @@ static int dc1, mw = 0;
 #define JBC13 (JBC12 + JBD)
 
 /* #define JBC14 (JBC13 + JBD + JBD2) */
-#define JBC14 (326)
-#define JBC15 (JBC14 + JBD)
-#define JBC16 (JBC15 + JBD + JBD2)
-#define JBC17 (JBC16 + JBD)
-#define JBC18 (JBC17 + JBD)
-#define JBC19 (JBC18 + JBD)
-#define JBC20 (JBC19 + JBD)
+#define JBC14   (326)
+#define JBC15   (JBC14 + JBD)
+#define JBC16   (JBC15 + JBD + JBD2)
+#define JBC17   (JBC16 + JBD)
+#define JBC18   (JBC17 + JBD)
+#define JBC19   (JBC18 + JBD)
+#define JBC20   (JBC19 + JBD)
 #define JBC20_2 (JBC20 + JBD + JBD2)
 /* Second half of buttons */
 #define JBC21 (JBC1 + 512)
@@ -265,203 +265,131 @@ static int dc1, mw = 0;
 /* 42 lines controls, 43rd in button line, then 41 buttons plus display */
 static brightonLocations locations[DEVICE_COUNT] = {
 	/* 0 - LFO */
-	{"LFO-Rate", 1, C5, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"LFO-Delay", 1, C6, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"LFO-Waveform", 0, C7 - 4, R1, JR1, JR1, 0, 3, 0, "bitmaps/knobs/knob1.xpm", 0, 
-		BRIGHTON_STEPPED},
+	{"LFO-Rate", 1, C5, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"LFO-Delay", 1, C6, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"LFO-Waveform", 0, C7 - 4, R1, JR1, JR1, 0, 3, 0, "bitmaps/knobs/knob1.xpm", 0, BRIGHTON_STEPPED},
 	/* 3 - mods */
-	{"Mod-LFO-lvl", 1, C8, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"Mod-Env-lvl", 1, C9, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"Mod-Osc1/2", 2, C10, R1 - 20, 10, JR2 + 35, 0, 2, 0, 0,
-		0, BRIGHTON_NOSHADOW|BRIGHTON_THREEWAY},
+	{"Mod-LFO-lvl", 1, C8, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"Mod-Env-lvl", 1, C9, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"Mod-Osc1/2", 2, C10, R1 - 20, 10, JR2 + 35, 0, 2, 0, 0, 0, BRIGHTON_NOSHADOW | BRIGHTON_THREEWAY},
 
-	{"Mod-PWM", 1, C11, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
+	{"Mod-PWM", 1, C11, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
 
 	/* PWM */
-	{"ModPWM-EnvLFO", 2, C12, R1, 10, JR2, 0, 1.01, 0, "bitmaps/buttons/sw1.xpm",
-		"bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
-	{"Mod-XMod", 1, C13, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
+	{"ModPWM-EnvLFO", 2, C12, R1, 10, JR2, 0, 1.01, 0, "bitmaps/buttons/sw1.xpm", "bitmaps/buttons/sw2.xpm",
+		BRIGHTON_NOSHADOW},
+	{"Mod-XMod", 1, C13, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
 	/*
 	 * Transpose - replace with 4 buttons as multiselectors, this one and
 	 * three more in the 'free' section - 9
 	 */
-	{"VCO1-2'", 2, C14 + 2, RB1, 11, JR3, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"VCA1-4'", 2, C14 + 2, RB2, 11, JR3, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"VCA1-8'", 2, C14 + 2, RB3, 11, JR3, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"VCA1-16'", 2, C14 + 2, RB4, 11, JR3, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCO1-2'", 2, C14 + 2, RB1, 11, JR3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCA1-4'", 2, C14 + 2, RB2, 11, JR3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCA1-8'", 2, C14 + 2, RB3, 11, JR3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCA1-16'", 2, C14 + 2, RB4, 11, JR3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
 
 	/*
 	 * Waveform buttons - 13
 	 */
-	{"VCO1-Tri", 2, C15 + 4, RB1, 11, JR3, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"VCO1-Ramp", 2, C15 + 4, RB2, 11, JR3, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"VCO1-Pulse", 2, C15 + 4, RB3, 11, JR3, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"VCO1-Square", 2, C15 + 4, RB4, 11, JR3, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCO1-Tri", 2, C15 + 4, RB1, 11, JR3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCO1-Ramp", 2, C15 + 4, RB2, 11, JR3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCO1-Pulse", 2, C15 + 4, RB3, 11, JR3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCO1-Square", 2, C15 + 4, RB4, 11, JR3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm",
+		0},
 
 	/* Sync, sub - 17 */
-	{"VCO-Sync", 2, C16, R1 - 20, 10, JR2 + 35, 0, 2, 0, 0,
-		0, BRIGHTON_NOSHADOW|BRIGHTON_THREEWAY},
-	{"VCO2-Sub", 2, C17, R1, 10, JR2, 0, 1, 0, "bitmaps/buttons/sw1.xpm",
-		"bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
+	{"VCO-Sync", 2, C16, R1 - 20, 10, JR2 + 35, 0, 2, 0, 0, 0, BRIGHTON_NOSHADOW | BRIGHTON_THREEWAY},
+	{"VCO2-Sub", 2, C17, R1, 10, JR2, 0, 1, 0, "bitmaps/buttons/sw1.xpm", "bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
 
 	/*
 	 * 4 transpose buttons for OSC-2. They were 5 however we already have one
 	 * button for sub wave - 19.
 	 */
-	{"VCO2-2'", 2, C18 + 1, RB1, 11, JR3, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"VCO2-4'", 2, C18 + 1, RB2, 11, JR3, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"VCO2-8'", 2, C18 + 1, RB3, 11, JR3, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"VCO2-16'", 2, C18 + 1, RB4, 11, JR3, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCO2-2'", 2, C18 + 1, RB1, 11, JR3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCO2-4'", 2, C18 + 1, RB2, 11, JR3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCO2-8'", 2, C18 + 1, RB3, 11, JR3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCO2-16'", 2, C18 + 1, RB4, 11, JR3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
 
-	{"VCO2-Tune", 0, C19, R1, JR1, JR1, 0, 1, 0, "bitmaps/knobs/knob1.xpm", 0, 
-		BRIGHTON_NOTCH},
-	
+	{"VCO2-Tune", 0, C19, R1, JR1, JR1, 0, 1, 0, "bitmaps/knobs/knob1.xpm", 0, BRIGHTON_NOTCH},
+
 	/*
 	 * Waveform buttons - 24
 	 */
-	{"VCO2-Tri", 2, C20 + 0, RB1, 11, JR3, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"VCO2-Ramp", 2, C20 + 0, RB2, 11, JR3, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"VCO2-Pulse", 2, C20 + 0, RB3, 11, JR3, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
-	{"VCO2-Noise", 2, C20 + 0, RB4, 11, JR3, 0, 1, 0,
-		"bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCO2-Tri", 2, C20 + 0, RB1, 11, JR3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCO2-Ramp", 2, C20 + 0, RB2, 11, JR3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCO2-Pulse", 2, C20 + 0, RB3, 11, JR3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
+	{"VCO2-Noise", 2, C20 + 0, RB4, 11, JR3, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/presson.xpm", 0},
 
 	/* Mix, HPF - 28 */
-	{"Mix Osc1/2", 0, C21, R1, JR1, JR1, 0, 1, 0, "bitmaps/knobs/knob1.xpm", 0, 
-		BRIGHTON_NOTCH},
-	{"HPF", 1, C22, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	
+	{"Mix Osc1/2", 0, C21, R1, JR1, JR1, 0, 1, 0, "bitmaps/knobs/knob1.xpm", 0, BRIGHTON_NOTCH},
+	{"HPF", 1, C22, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+
 	/* Filter - 30 */
-	{"VCF-Cutoff", 1, C23, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"VCF-Resonance", 1, C24, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"VCF-Mode", 2, C25, R1 - 20, 10, JR2 + 35, 0, 2, 0, 0,
-		0, BRIGHTON_NOSHADOW|BRIGHTON_THREEWAY},
-	{"VCF-EnvLvl", 1, C26, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"VCF-EnvSel", 2, C27, R1, 10, JR2, 0, 1, 0, "bitmaps/buttons/sw1.xpm",
-		"bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
-	{"VCF-LFO", 1, C28, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"VCF-KBD", 1, C29, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
+	{"VCF-Cutoff", 1, C23, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"VCF-Resonance", 1, C24, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"VCF-Mode", 2, C25, R1 - 20, 10, JR2 + 35, 0, 2, 0, 0, 0, BRIGHTON_NOSHADOW | BRIGHTON_THREEWAY},
+	{"VCF-EnvLvl", 1, C26, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"VCF-EnvSel", 2, C27, R1, 10, JR2, 0, 1, 0, "bitmaps/buttons/sw1.xpm", "bitmaps/buttons/sw2.xpm",
+		BRIGHTON_NOSHADOW},
+	{"VCF-LFO", 1, C28, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"VCF-KBD", 1, C29, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
 
 	/* AMP - 37 */
-	{"VCA-Env", 1, C30, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"VCA-LFO", 1, C31 - 1, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-/*
+	{"VCA-Env", 1, C30, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"VCA-LFO", 1, C31 - 1, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	/*
 	{"", 1, C31 + 1, R1 - 38, 5, JR2 + 75, 0, 3, 0,
 		"bitmaps/buttons/klunk3.xpm", 0, 0},
 */
 
 	/* ADSR1 - 39 */
-	{"ADSR1-Attack", 1, C32 + 1, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"ADSR1-Decay", 1, C33, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"ADSR1-Sustain", 1, C34, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"ADSR1-Release", 1, C35, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"ADSR1-Kbd", 1, C36 - 6, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-/*
+	{"ADSR1-Attack", 1, C32 + 1, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"ADSR1-Decay", 1, C33, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"ADSR1-Sustain", 1, C34, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"ADSR1-Release", 1, C35, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"ADSR1-Kbd", 1, C36 - 6, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	/*
 	{"", 2, C36, R1, 10, JR2, 0, 1, 0, "bitmaps/buttons/sw1.xpm",
 		"bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
 */
-	{"ADSR1-+/-", 2, C37 + 1, R1, 10, JR2, 0, 1, 0, "bitmaps/buttons/sw1.xpm",
-		"bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
+	{"ADSR1-+/-", 2, C37 + 1, R1, 10, JR2, 0, 1, 0, "bitmaps/buttons/sw1.xpm", "bitmaps/buttons/sw2.xpm",
+		BRIGHTON_NOSHADOW},
 
 	/* ADSR1 - 45 */
-	{"ADSR2-Attack", 1, C38 + 1, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"ADSR2-Decay", 1, C39, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"ADSR2-Sustain", 1, C40, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"ADSR2-Release", 1, C41, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"ADSR2-Kdb", 1, C42 - 6, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-/*
+	{"ADSR2-Attack", 1, C38 + 1, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"ADSR2-Decay", 1, C39, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"ADSR2-Sustain", 1, C40, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"ADSR2-Release", 1, C41, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"ADSR2-Kdb", 1, C42 - 6, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	/*
 	{"", 2, C42, R1, 10, JR2, 0, 1, 0, "bitmaps/buttons/sw1.xpm",
 		"bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
 */
 
 	/* PWM, XMOD env - 50 */
-	{"Mod-Osc-PW", 1, C10a, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"Mod-XMod-Lvl", 2, C13a, R1, 10, JR2, 0, 1.01, 0, "bitmaps/buttons/sw1.xpm",
-		"bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
+	{"Mod-Osc-PW", 1, C10a, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"Mod-XMod-Lvl", 2, C13a, R1, 10, JR2, 0, 1.01, 0, "bitmaps/buttons/sw1.xpm", "bitmaps/buttons/sw2.xpm",
+		BRIGHTON_NOSHADOW},
 	/* Layer Pan */
-	{"Layer Pan", 0, C2, R2 + 50, JR1, JR1, 0, 1, 0, "bitmaps/knobs/knob1.xpm", 0, 
-		BRIGHTON_NOTCH},
+	{"Layer Pan", 0, C2, R2 + 50, JR1, JR1, 0, 1, 0, "bitmaps/knobs/knob1.xpm", 0, BRIGHTON_NOTCH},
 
 	/* Arpeg range - 53 */
-	{"Arpeg 1 Oct", 2, JBC2, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jbo.xpm",
-		"bitmaps/buttons/jboo.xpm", 0},
-	{"Arpeg 2 Oct", 2, JBC3, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jbo.xpm",
-		"bitmaps/buttons/jboo.xpm", 0},
-	{"Arpeg 3 Oct", 2, JBC4, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jbo.xpm",
-		"bitmaps/buttons/jboo.xpm", 0},
-	{"Arpeg 4 Oct", 2, JBC5, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jbo.xpm",
-		"bitmaps/buttons/jboo.xpm", 0},
+	{"Arpeg 1 Oct", 2, JBC2, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jbo.xpm", "bitmaps/buttons/jboo.xpm", 0},
+	{"Arpeg 2 Oct", 2, JBC3, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jbo.xpm", "bitmaps/buttons/jboo.xpm", 0},
+	{"Arpeg 3 Oct", 2, JBC4, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jbo.xpm", "bitmaps/buttons/jboo.xpm", 0},
+	{"Arpeg 4 Oct", 2, JBC5, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jbo.xpm", "bitmaps/buttons/jboo.xpm", 0},
 
 	/* Arpeg mode - 57 */
-	{"Arpeg Mode Up", 2, JBC6, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jby.xpm",
-		"bitmaps/buttons/jbyo.xpm", 0},
-	{"Arpeg Mode Down", 2, JBC7, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jby.xpm",
-		"bitmaps/buttons/jbyo.xpm", 0},
-	{"Arpeg Mode UpDn", 2, JBC8, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jby.xpm",
-		"bitmaps/buttons/jbyo.xpm", 0},
-	{"Arpeg Mode Rand", 2, JBC9, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jby.xpm",
-		"bitmaps/buttons/jbyo.xpm", 0},
+	{"Arpeg Mode Up", 2, JBC6, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jby.xpm", "bitmaps/buttons/jbyo.xpm", 0},
+	{"Arpeg Mode Down", 2, JBC7, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jby.xpm", "bitmaps/buttons/jbyo.xpm", 0},
+	{"Arpeg Mode UpDn", 2, JBC8, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jby.xpm", "bitmaps/buttons/jbyo.xpm", 0},
+	{"Arpeg Mode Rand", 2, JBC9, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jby.xpm", "bitmaps/buttons/jbyo.xpm", 0},
 
 	/* Key assign mode - 61 */
-	{"Mode Solo", 2, JBC10, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jbw.xpm",
-		"bitmaps/buttons/jbwo.xpm", 0},
-	{"Mode Uni", 2, JBC11, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jbw.xpm",
-		"bitmaps/buttons/jbwo.xpm", 0},
-	{"Mode Poly1", 2, JBC12, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jbw.xpm",
-		"bitmaps/buttons/jbwo.xpm", 0},
-	{"Mode Poly2", 2, JBC13, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jbw.xpm",
-		"bitmaps/buttons/jbwo.xpm", 0},
+	{"Mode Solo", 2, JBC10, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jbw.xpm", "bitmaps/buttons/jbwo.xpm", 0},
+	{"Mode Uni", 2, JBC11, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jbw.xpm", "bitmaps/buttons/jbwo.xpm", 0},
+	{"Mode Poly1", 2, JBC12, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jbw.xpm", "bitmaps/buttons/jbwo.xpm", 0},
+	{"Mode Poly2", 2, JBC13, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jbw.xpm", "bitmaps/buttons/jbwo.xpm", 0},
 
 	/* Holders - 15 for mods panel - 65 */
 	{"", 0, 0, 0, JBH, JBH, 0, 1, 0, 0, 0, BRIGHTON_WITHDRAWN},
@@ -512,31 +440,17 @@ static brightonLocations locations[DEVICE_COUNT] = {
 	/*
 	 * 92 - Second row Hold up/down
 	 */
-	{"Hold Lower", 2, JBC14, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jbg.xpm",
-		"bitmaps/buttons/jbgo.xpm", 0},
-	{"Hold Upper", 2, JBC15, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jbg.xpm",
-		"bitmaps/buttons/jbgo.xpm", 0},
+	{"Hold Lower", 2, JBC14, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jbg.xpm", "bitmaps/buttons/jbgo.xpm", 0},
+	{"Hold Upper", 2, JBC15, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jbg.xpm", "bitmaps/buttons/jbgo.xpm", 0},
 
 	/* layer mod enable - 94 */
-	{"Mod Layer 1", 2, JBC19, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbb2.xpm",
-		"bitmaps/buttons/jbb2o.xpm", 0},
-	{"Mod Layer 2", 2, JBC20, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbb2.xpm",
-		"bitmaps/buttons/jbb2o.xpm", 0},
+	{"Mod Layer 1", 2, JBC19, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbb2.xpm", "bitmaps/buttons/jbb2o.xpm", 0},
+	{"Mod Layer 2", 2, JBC20, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbb2.xpm", "bitmaps/buttons/jbb2o.xpm", 0},
 
 	/* Dual/Split/Layer - 96 */
-	{"Dual", 2, JBC16, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jbb1.xpm",
-		"bitmaps/buttons/jbb1o.xpm", 0},
-	{"Split", 2, JBC17, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jbb1.xpm",
-		"bitmaps/buttons/jbb1o.xpm", 0},
-	{"All", 2, JBC18, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jbb1.xpm",
-		"bitmaps/buttons/jbb1o.xpm", 0},
+	{"Dual", 2, JBC16, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jbb1.xpm", "bitmaps/buttons/jbb1o.xpm", 0},
+	{"Split", 2, JBC17, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jbb1.xpm", "bitmaps/buttons/jbb1o.xpm", 0},
+	{"All", 2, JBC18, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jbb1.xpm", "bitmaps/buttons/jbb1o.xpm", 0},
 
 	/*
 	 * The preceeding parameters are unique per synth and need to be loaded
@@ -549,116 +463,66 @@ static brightonLocations locations[DEVICE_COUNT] = {
 	 *
 	 * It could be worthwhile having the arpeggiator clock within the memory?
 	 */
-	{"Arpeg Rate", 1, C3, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, 
-		BRIGHTON_HALFSHADOW},
-	{"Arpeg Int/Ext", 2, C4, R1, 10, JR2, 0, 1, 0, "bitmaps/buttons/sw1.xpm",
-		"bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
+	{"Arpeg Rate", 1, C3, R2, W1, L1, 0, 1, 0, "bitmaps/knobs/sliderblack4.xpm", 0, BRIGHTON_HALFSHADOW},
+	{"Arpeg Int/Ext", 2, C4, R1, 10, JR2, 0, 1, 0, "bitmaps/buttons/sw1.xpm", "bitmaps/buttons/sw2.xpm",
+		BRIGHTON_NOSHADOW},
 	/* Volume and Balance 101 and 102 */
 	{"MasterVolume", 0, C1, R2 + 50, JR1, JR1, 0, 1, 0, "bitmaps/knobs/knob1.xpm", 0, 0},
-	{"LayerBalance", 0, C1 +18, R1 +30, JR1, JR1, 0, 1, 0, "bitmaps/knobs/knob1.xpm", 0,
-		BRIGHTON_NOTCH},
+	{"LayerBalance", 0, C1 + 18, R1 + 30, JR1, JR1, 0, 1, 0, "bitmaps/knobs/knob1.xpm", 0, BRIGHTON_NOTCH},
 
 	/* Second row, tuning - 103 */
-	{"MasterTuning", 0, 15, 800, JR1, JR1, 0, 1, 0, "bitmaps/knobs/knob1.xpm", 0, 
-		BRIGHTON_NOTCH},
-	{"Tune", 2, JBC1, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jbr.xpm",
-		"bitmaps/buttons/jbro.xpm", BRIGHTON_CHECKBUTTON},
+	{"MasterTuning", 0, 15, 800, JR1, JR1, 0, 1, 0, "bitmaps/knobs/knob1.xpm", 0, BRIGHTON_NOTCH},
+	{"Tune", 2, JBC1, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jbr.xpm", "bitmaps/buttons/jbro.xpm",
+		BRIGHTON_CHECKBUTTON},
 
 	/* Panel switch - 105 */
-	{"LayerSelect", 2, JBC20_2, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbb2.xpm",
-		"bitmaps/buttons/jbb2o.xpm", 0},
+	{"LayerSelect", 2, JBC20_2, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbb2.xpm", "bitmaps/buttons/jbb2o.xpm", 0},
 
 	/* Second half - memories and MIDI, not saved - 106 */
-	{"", 2, JBC21, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbw.xpm",
-		"bitmaps/buttons/jbwo.xpm", 0},
-	{"", 2, JBC22, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbw.xpm",
-		"bitmaps/buttons/jbwo.xpm", 0},
-	{"", 2, JBC23, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbw.xpm",
-		"bitmaps/buttons/jbwo.xpm", 0},
-	{"", 2, JBC24, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbw.xpm",
-		"bitmaps/buttons/jbwo.xpm", 0},
-	{"", 2, JBC25, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbw.xpm",
-		"bitmaps/buttons/jbwo.xpm", 0},
-	{"", 2, JBC26, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbw.xpm",
-		"bitmaps/buttons/jbwo.xpm", 0},
-	{"", 2, JBC27, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbw.xpm",
-		"bitmaps/buttons/jbwo.xpm", 0},
-	{"", 2, JBC28, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbw.xpm",
-		"bitmaps/buttons/jbwo.xpm", 0},
+	{"", 2, JBC21, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbw.xpm", "bitmaps/buttons/jbwo.xpm", 0},
+	{"", 2, JBC22, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbw.xpm", "bitmaps/buttons/jbwo.xpm", 0},
+	{"", 2, JBC23, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbw.xpm", "bitmaps/buttons/jbwo.xpm", 0},
+	{"", 2, JBC24, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbw.xpm", "bitmaps/buttons/jbwo.xpm", 0},
+	{"", 2, JBC25, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbw.xpm", "bitmaps/buttons/jbwo.xpm", 0},
+	{"", 2, JBC26, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbw.xpm", "bitmaps/buttons/jbwo.xpm", 0},
+	{"", 2, JBC27, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbw.xpm", "bitmaps/buttons/jbwo.xpm", 0},
+	{"", 2, JBC28, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbw.xpm", "bitmaps/buttons/jbwo.xpm", 0},
 
 	/* Load */
-	{"", 2, JBC37, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbg.xpm",
-		"bitmaps/buttons/jbgo.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, JBC37, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbg.xpm", "bitmaps/buttons/jbgo.xpm", BRIGHTON_CHECKBUTTON},
 
-	{"", 2, JBC29, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbo.xpm",
-		"bitmaps/buttons/jboo.xpm", 0},
-	{"", 2, JBC30, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbo.xpm",
-		"bitmaps/buttons/jboo.xpm", 0},
-	{"", 2, JBC31, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbo.xpm",
-		"bitmaps/buttons/jboo.xpm", 0},
-	{"", 2, JBC32, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbo.xpm",
-		"bitmaps/buttons/jboo.xpm", 0},
-	{"", 2, JBC33, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jby.xpm",
-		"bitmaps/buttons/jbyo.xpm", 0},
-	{"", 2, JBC34, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jby.xpm",
-		"bitmaps/buttons/jbyo.xpm", 0},
-	{"", 2, JBC35, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jby.xpm",
-		"bitmaps/buttons/jbyo.xpm", 0},
-	{"", 2, JBC36, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jby.xpm",
-		"bitmaps/buttons/jbyo.xpm", 0},
+	{"", 2, JBC29, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbo.xpm", "bitmaps/buttons/jboo.xpm", 0},
+	{"", 2, JBC30, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbo.xpm", "bitmaps/buttons/jboo.xpm", 0},
+	{"", 2, JBC31, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbo.xpm", "bitmaps/buttons/jboo.xpm", 0},
+	{"", 2, JBC32, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbo.xpm", "bitmaps/buttons/jboo.xpm", 0},
+	{"", 2, JBC33, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jby.xpm", "bitmaps/buttons/jbyo.xpm", 0},
+	{"", 2, JBC34, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jby.xpm", "bitmaps/buttons/jbyo.xpm", 0},
+	{"", 2, JBC35, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jby.xpm", "bitmaps/buttons/jbyo.xpm", 0},
+	{"", 2, JBC36, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jby.xpm", "bitmaps/buttons/jbyo.xpm", 0},
 
 	/* Save */
-	{"", 2, JBC38, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbr.xpm",
-		"bitmaps/buttons/jbro.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, JBC38, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbr.xpm", "bitmaps/buttons/jbro.xpm", BRIGHTON_CHECKBUTTON},
 
 	/* MIDI */
-	{"", 2, JBC39, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbb1.xpm",
-		"bitmaps/buttons/jbb1o.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, JBC40, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbb1.xpm",
-		"bitmaps/buttons/jbb1o.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, JBC41, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbb2.xpm",
-		"bitmaps/buttons/jbb2o.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, JBC39, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbb1.xpm", "bitmaps/buttons/jbb1o.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, JBC40, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbb1.xpm", "bitmaps/buttons/jbb1o.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, JBC41, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbb2.xpm", "bitmaps/buttons/jbb2o.xpm",
+		BRIGHTON_CHECKBUTTON},
 
 	/* Fn */
-	{"", 2, JBC42, 800, JBS, JBH, 0, 1, 0,
-		"bitmaps/buttons/jbb2.xpm",
-		"bitmaps/buttons/jbb2o.xpm", 0},
+	{"", 2, JBC42, 800, JBS, JBH, 0, 1, 0, "bitmaps/buttons/jbb2.xpm", "bitmaps/buttons/jbb2o.xpm", 0},
 
-	{"", 2, JBC9a, 800, JBS, JBH, 0, 4, 0,
-		"bitmaps/buttons/jby.xpm",
-		"bitmaps/buttons/jbyo.xpm", 0},
+	{"", 2, JBC9a, 800, JBS, JBH, 0, 4, 0, "bitmaps/buttons/jby.xpm", "bitmaps/buttons/jbyo.xpm", 0},
 
 	/* RED LED display */
-	{"", 8, JBCD,				813, JBS - 2, JBH - 8, 0, 9, 0, 0, 0, 0},
-	{"", 8, JBS + JBCD - 2,		813, JBS - 2, JBH - 8, 0, 9, 0, 0, 0, 0},
+	{"", 8, JBCD, 813, JBS - 2, JBH - 8, 0, 9, 0, 0, 0, 0},
+	{"", 8, JBS + JBCD - 2, 813, JBS - 2, JBH - 8, 0, 9, 0, 0, 0, 0},
 	{"", 8, JBS * 2 + JBCD + 2, 813, JBS - 2, JBH - 8, 0, 9, 0, 0, 0, 0},
-	{"", 8, JBS * 3 + JBCD + 1 ,813, JBS - 2, JBH - 8, 0, 9, 0, 0, 0, 0},
+	{"", 8, JBS * 3 + JBCD + 1, 813, JBS - 2, JBH - 8, 0, 9, 0, 0, 0, 0},
 
-	{"", 3, JBCD, 818, 75, 55, 0, 1, 0, 0,
-		"bitmaps/images/alphadisplay3.xpm", BRIGHTON_WITHDRAWN},
+	{"", 3, JBCD, 818, 75, 55, 0, 1, 0, 0, "bitmaps/images/alphadisplay3.xpm", BRIGHTON_WITHDRAWN},
 };
 
 /*
@@ -669,30 +533,22 @@ static brightonLocations jmods[15] = {
 	{"", 1, 175, 395, 70, 505, 0, 1, 0, "bitmaps/knobs/sliderblack5.xpm", 0, 0},
 	{"", 1, 275, 395, 70, 505, 0, 1, 0, "bitmaps/knobs/sliderblack5.xpm", 0, 0},
 	{"", 1, 375, 395, 70, 505, 0, 1, 0, "bitmaps/knobs/sliderblack5.xpm", 0, 0},
-	{"", 2, 50, 150, 60, 160, 0, 1, 0, "bitmaps/buttons/sw1.xpm",
-		"bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, 115, 150, 60, 160, 0, 1, 0, "bitmaps/buttons/sw1.xpm",
-		"bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, 185, 150, 60, 160, 0, 1, 0, "bitmaps/buttons/sw1.xpm",
-		"bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, 285, 150, 60, 160, 0, 1, 0, "bitmaps/buttons/sw1.xpm",
-		"bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
-	{"", 2, 385, 150, 60, 160, 0, 1, 0, "bitmaps/buttons/sw1.xpm",
-		"bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, 50, 150, 60, 160, 0, 1, 0, "bitmaps/buttons/sw1.xpm", "bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, 115, 150, 60, 160, 0, 1, 0, "bitmaps/buttons/sw1.xpm", "bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, 185, 150, 60, 160, 0, 1, 0, "bitmaps/buttons/sw1.xpm", "bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, 285, 150, 60, 160, 0, 1, 0, "bitmaps/buttons/sw1.xpm", "bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
+	{"", 2, 385, 150, 60, 160, 0, 1, 0, "bitmaps/buttons/sw1.xpm", "bitmaps/buttons/sw2.xpm", BRIGHTON_NOSHADOW},
 	{"", 0, 580, 130, 195, 195, 0, 1, 0, "bitmaps/knobs/knob1.xpm", 0, 0},
 	{"", 0, 780, 130, 195, 195, 0, 1, 0, "bitmaps/knobs/knob1.xpm", 0, 0},
-	{"", 2, 820, 400, 60, 200, 0, 2, 0,
-		0, 0, BRIGHTON_THREEWAY|BRIGHTON_NOSHADOW},
-	{"", 2, 550, 400, 60, 200, 0, 2, 0,
-		0, 0, BRIGHTON_THREEWAY|BRIGHTON_NOSHADOW},
-	{"", 2, 690, 400, 60, 200, 0, 2, 0,
-		0, 0, BRIGHTON_THREEWAY|BRIGHTON_NOSHADOW},
-/*
+	{"", 2, 820, 400, 60, 200, 0, 2, 0, 0, 0, BRIGHTON_THREEWAY | BRIGHTON_NOSHADOW},
+	{"", 2, 550, 400, 60, 200, 0, 2, 0, 0, 0, BRIGHTON_THREEWAY | BRIGHTON_NOSHADOW},
+	{"", 2, 690, 400, 60, 200, 0, 2, 0, 0, 0, BRIGHTON_THREEWAY | BRIGHTON_NOSHADOW},
+	/*
 	{"", 2, 550, 460, 190, 130, 0, 1, 0, "bitmaps/buttons/touchnlw.xpm",
 		"bitmaps/buttons/touchnlw.xpm", 0},
 */
 	{"", 1, 520, 715, 500, 100, 0, 1, 0, "bitmaps/knobs/knob8.xpm", 0,
-		BRIGHTON_VERTICAL|BRIGHTON_CENTER|BRIGHTON_NOSHADOW|BRIGHTON_REVERSE},
+		BRIGHTON_VERTICAL | BRIGHTON_CENTER | BRIGHTON_NOSHADOW | BRIGHTON_REVERSE},
 };
 
 static int
@@ -704,99 +560,37 @@ jupiterDestroySynth(brightonWindow *win)
 	 * Since we registered two synths, we now need to remove the upper
 	 * manual.
 	 */
-	bristolMidiSendMsg(manual.controlfd, synth->sid2, 127, 0,
-		BRISTOL_EXIT_ALGO);
-	bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0,
-		BRISTOL_EXIT_ALGO);
-	return(0);
+	bristolMidiSendMsg(manual.controlfd, synth->sid2, 127, 0, BRISTOL_EXIT_ALGO);
+	bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_EXIT_ALGO);
+	return (0);
 }
 
 /*
  * This is a set of globals for the main window rendering. Again taken from
  * include/brighton.h
  */
-brightonApp jupiterApp = {
-	"jupiter8",
-	0,
-	"bitmaps/textures/metal4.xpm",
-	0,
-	jupiterInit,
-	jupiterConfigure, /* 3 callbacks, unused? */
-	midiCallback,
-	jupiterDestroySynth,
-	{8, 50, 32, 2, 5, 520, 0, 0},
-	900, 350, 0, 0,
-	5,
-	{
+brightonApp jupiterApp
+	= {"jupiter8", 0, "bitmaps/textures/metal4.xpm", 0, jupiterInit, jupiterConfigure, /* 3 callbacks, unused? */
+		midiCallback, jupiterDestroySynth, {8, 50, 32, 2, 5, 520, 0, 0}, 900, 350, 0, 0, 5,
 		{
-			"Jupiter",
-			"bitmaps/blueprints/jupiter.xpm",
-			"bitmaps/textures/metal6.xpm",
-			BRIGHTON_STRETCH, /* flags */
-			0,
-			0,
-			jupiterCallback,
-			5, 30, 990, 670,
-			DEVICE_COUNT,
-			locations
-		},
-		{
-			"Keyboard",
-			0,
-			"bitmaps/newkeys/kbg.xpm", /* flags */
-			0x020|BRIGHTON_STRETCH,
-			0,
-			0,
-			jupiterKeyCallback,
-			180, 695, 810, 300,
-			KEY_COUNT,
-			keysprofile
-		},
-		{
-			"Mods",
-			"bitmaps/blueprints/jupitermods.xpm",
-			"bitmaps/textures/metal6.xpm", /* flags */
-			BRIGHTON_STRETCH,
-			0,
-			0,
-			jupiterCallback,
-			5, 695, 175, 300,
-			15,
-			jmods
-		},
-		{
-			"Metal Edge",
-			0,
-			"bitmaps/textures/metal5.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			0, 0, 5, 1000,
-			0,
-			0
-		},
-		{
-			"Metal Edge",
-			0,
-			"bitmaps/textures/metal5.xpm",
-			BRIGHTON_STRETCH|BRIGHTON_VERTICAL, /* flags */
-			0,
-			0,
-			0,
-			995, 0, 5, 1000,
-			0,
-			0
-		},
-	}
-};
+			{"Jupiter", "bitmaps/blueprints/jupiter.xpm", "bitmaps/textures/metal6.xpm", BRIGHTON_STRETCH, /* flags */
+				0, 0, jupiterCallback, 5, 30, 990, 670, DEVICE_COUNT, locations},
+			{"Keyboard", 0, "bitmaps/newkeys/kbg.xpm", /* flags */
+				0x020 | BRIGHTON_STRETCH, 0, 0, jupiterKeyCallback, 180, 695, 810, 300, KEY_COUNT, keysprofile},
+			{"Mods", "bitmaps/blueprints/jupitermods.xpm", "bitmaps/textures/metal6.xpm", /* flags */
+				BRIGHTON_STRETCH, 0, 0, jupiterCallback, 5, 695, 175, 300, 15, jmods},
+			{"Metal Edge", 0, "bitmaps/textures/metal5.xpm", BRIGHTON_STRETCH | BRIGHTON_VERTICAL, /* flags */
+				0, 0, 0, 0, 0, 5, 1000, 0, 0},
+			{"Metal Edge", 0, "bitmaps/textures/metal5.xpm", BRIGHTON_STRETCH | BRIGHTON_VERTICAL, /* flags */
+				0, 0, 0, 995, 0, 5, 1000, 0, 0},
+		}};
 
 static int
 jupiterDebug(guiSynth *synth, int level)
 {
 	if (debuglevel >= level)
-		return(1);
-	return(0);
+		return (1);
+	return (0);
 }
 
 static void
@@ -804,20 +598,19 @@ jupiterSeqInsert(guiSynth *synth, int note)
 {
 	arpeggiatorMemory *seq = (arpeggiatorMemory *) synth->seq1.param;
 
-	if (synth->mem.param[PANEL_SELECT] != 0) {
-printf("	Learning on upper layer\n");
+	if (synth->mem.param[PANEL_SELECT] != 0)
+	{
+		printf("	Learning on upper layer\n");
 		seq = (arpeggiatorMemory *) synth->seq2.param;
 	}
 
 	if (seq->s_max == 0)
 		seq->s_dif = note + synth->transpose;
 
-	seq->sequence[(int) (seq->s_max)] =
-		(float) (note + synth->transpose - seq->s_dif);
+	seq->sequence[(int) (seq->s_max)] = (float) (note + synth->transpose - seq->s_dif);
 
 	if (jupiterDebug(synth, 0))
-		printf("Seq put %i into %i\n", (int) seq->sequence[(int) (seq->s_max)],
-			(int) (seq->s_max));
+		printf("Seq put %i into %i\n", (int) seq->sequence[(int) (seq->s_max)], (int) (seq->s_max));
 
 	if ((seq->s_max += 1) >= BRISTOL_SEQ_MAX)
 		seq->s_max = BRISTOL_SEQ_MAX;
@@ -834,12 +627,10 @@ jupiterChordInsert(guiSynth *synth, int note)
 	if (seq->c_count == 0)
 		seq->c_dif = note + synth->transpose;
 
-	seq->chord[(int) (seq->c_count)]
-		= (float) (note + synth->transpose - seq->c_dif);
+	seq->chord[(int) (seq->c_count)] = (float) (note + synth->transpose - seq->c_dif);
 
 	if (jupiterDebug(synth, 0))
-		printf("Chord put %i into %i\n", (int) seq->chord[(int) (seq->c_count)],
-			(int) (seq->c_count));
+		printf("Chord put %i into %i\n", (int) seq->chord[(int) (seq->c_count)], (int) (seq->c_count));
 
 	if ((seq->c_count += 1) >= BRISTOL_CHORD_MAX)
 		seq->c_count = BRISTOL_CHORD_MAX;
@@ -850,7 +641,8 @@ jupiterKeyCallback(brightonWindow *win, int panel, int index, float value)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 
-	if (setsplit != 0) {
+	if (setsplit != 0)
+	{
 		if (jupiterDebug(synth, 1))
 			printf("setSplit at %i\n", index);
 		synth->mem.param[SPLIT_POINT] = index;
@@ -864,7 +656,7 @@ jupiterKeyCallback(brightonWindow *win, int panel, int index, float value)
 		jupiterSeqInsert(synth, index);
 
 	if (global.libtest)
-		return(0);
+		return (0);
 
 	if (jupiterDebug(synth, 2))
 		printf("keyCallback(%i)\n", index);
@@ -873,13 +665,11 @@ jupiterKeyCallback(brightonWindow *win, int panel, int index, float value)
 	 * Want to send a note event, on or off, for this index + transpose.
 	 */
 	if (value)
-		bristolMidiSendMsg(global.controlfd, synth->midichannel,
-			BRISTOL_EVENT_KEYON, 0, index + synth->transpose);
+		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYON, 0, index + synth->transpose);
 	else
-		bristolMidiSendMsg(global.controlfd, synth->midichannel,
-			BRISTOL_EVENT_KEYOFF, 0, index + synth->transpose);
+		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYOFF, 0, index + synth->transpose);
 
-	return(0);
+	return (0);
 }
 
 static void
@@ -902,8 +692,7 @@ midiRelease(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * engine) changes we may need to put in an all_notes_off on the
 		 * second manual as well.
 		 */
-		bristolMidiSendMsg(fd, synth->sid, 127, 0,
-			BRISTOL_ALL_NOTES_OFF);
+		bristolMidiSendMsg(fd, synth->sid, 127, 0, BRISTOL_ALL_NOTES_OFF);
 	}
 }
 
@@ -930,26 +719,24 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 	if (jupiterDebug(synth, 1))
 		printf("midi callback: %x, %i\n", controller, value);
 
-	switch(controller)
+	switch (controller)
 	{
 		case MIDI_PROGRAM:
 			if (jupiterDebug(synth, 2))
 				printf("midi program: %x, %i\n", controller, value);
 			synth->location = value;
-			loadMemory(synth, "jupiter8", 0, synth->bank + synth->location,
-				synth->mem.active, 0, 0);
+			loadMemory(synth, "jupiter8", 0, synth->bank + synth->location, synth->mem.active, 0, 0);
 			modPanelFix(win, synth);
 			break;
 		case MIDI_BANK_SELECT:
 			if (jupiterDebug(synth, 2))
 				printf("midi banksel: %x, %i\n", controller, value);
 			synth->bank = value + 10;
-			loadMemory(synth, "jupiter8", 0, synth->bank + synth->location,
-				synth->mem.active, 0, 0);
+			loadMemory(synth, "jupiter8", 0, synth->bank + synth->location, synth->mem.active, 0, 0);
 			modPanelFix(win, synth);
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 static int
@@ -962,7 +749,7 @@ jupiterMidiSendMsg(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		bristolMidiSendMsg(fd, synth->sid2, c, o, v);
 	else
 		bristolMidiSendMsg(fd, synth->sid, c, o, v);
-	return(0);
+	return (0);
 }
 
 static void
@@ -971,8 +758,7 @@ jupiterSetDisplay(guiSynth *synth)
 	brightonEvent event;
 
 	if (jupiterDebug(synth, 3))
-		printf("jupiterSetDisplay(%f, %f)\n",
-			synth->mem.param[MY_MEM], synth->mem.param[MEM_LINK]);
+		printf("jupiterSetDisplay(%f, %f)\n", synth->mem.param[MY_MEM], synth->mem.param[MEM_LINK]);
 
 	event.type = BRIGHTON_FLOAT;
 
@@ -983,7 +769,8 @@ jupiterSetDisplay(guiSynth *synth)
 	 * The buttons selections should come from the layer select or from being
 	 * pressed themselves.
 	 */
-	if (synth->mem.param[PANEL_SELECT] != 0) {
+	if (synth->mem.param[PANEL_SELECT] != 0)
+	{
 		event.value = ((int) synth->mem.param[MY_MEM]) / 10;
 		brightonParamChange(synth->win, 0, DISPLAY_DEV + 2, &event);
 		event.value = ((int) synth->mem.param[MY_MEM]) % 10;
@@ -993,7 +780,9 @@ jupiterSetDisplay(guiSynth *synth)
 		brightonParamChange(synth->win, 0, DISPLAY_DEV + 0, &event);
 		event.value = ((int) synth->mem.param[MEM_LINK]) % 10;
 		brightonParamChange(synth->win, 0, DISPLAY_DEV + 1, &event);
-	} else {
+	}
+	else
+	{
 		event.value = ((int) synth->mem.param[MY_MEM]) / 10;
 		brightonParamChange(synth->win, 0, DISPLAY_DEV + 0, &event);
 		event.value = ((int) synth->mem.param[MY_MEM]) % 10;
@@ -1010,25 +799,22 @@ static int exclude = 0;
 static int fPmask = 0x00;
 static int fBmask = 0x00;
 
-typedef struct FArray {
+typedef struct FArray
+{
 	int c;
 	int o;
 } farray;
 
-static struct {
+static struct
+{
 	farray pFuncs[8];
 	farray bFuncs[8];
-} functions = {
-	{
-		{7, 6}, /* Env-1 rezero, condition, attack tracking. */
-		{7, 7},
-		{7, 8},
-		{9, 6}, /* Env-2 rezero, condition, attack tracking. */
-		{9, 7},
-		{9, 8},
-		{126, 31}, /* Noise per layer */
-		{10, 1} /* White/Pink */
-	},
+} functions = {{
+				   {7, 6}, /* Env-1 rezero, condition, attack tracking. */
+				   {7, 7}, {7, 8}, {9, 6}, /* Env-2 rezero, condition, attack tracking. */
+				   {9, 7}, {9, 8}, {126, 31}, /* Noise per layer */
+				   {10, 1} /* White/Pink */
+			   },
 	{
 		{126, 29}, /* LFO-1 uni */
 		{0, 1}, /* LFO-1 uni */
@@ -1038,8 +824,7 @@ static struct {
 		{127, 115}, /* NRP enable */
 		{127, 116}, /* MIDI Debug */
 		{127, 117} /* Internal debug */
-	}
-};
+	}};
 
 static int width;
 
@@ -1054,8 +839,7 @@ jupiterFunctionKey(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 	if (synth->win->width != width)
 	{
-		brightonPut(synth->win, "bitmaps/blueprints/jupitershade.xpm", 0, 0,
-			synth->win->width, synth->win->height);
+		brightonPut(synth->win, "bitmaps/blueprints/jupitershade.xpm", 0, 0, synth->win->width, synth->win->height);
 		width = synth->win->width;
 	}
 
@@ -1069,7 +853,8 @@ jupiterFunctionKey(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 */
 		exclude = 1;
 		event.type = BRIGHTON_FLOAT;
-		for (i = 0; i < 8; i++) {
+		for (i = 0; i < 8; i++)
+		{
 			event.value = fPmask & (1 << i);
 			brightonParamChange(synth->win, 0, MEM_MGT + i, &event);
 			event.value = fBmask & (1 << i);
@@ -1088,7 +873,8 @@ jupiterFunctionKey(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		event.type = BRIGHTON_FLOAT;
 		event.value = 0;
 
-		for (i = 0; i < 8; i++) {
+		for (i = 0; i < 8; i++)
+		{
 			brightonParamChange(synth->win, 0, MEM_MGT + i, &event);
 			brightonParamChange(synth->win, 0, MEM_MGT + 9 + i, &event);
 		}
@@ -1096,13 +882,16 @@ jupiterFunctionKey(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		/*
 		 * set the buttons according to the display digits
 		 */
-		if (synth->mem.param[PANEL_SELECT] == 0) {
+		if (synth->mem.param[PANEL_SELECT] == 0)
+		{
 			event.value = 1.0;
 			i = synth->mem.param[DISPLAY_DEV + 0] - 1;
 			brightonParamChange(synth->win, 0, MEM_MGT + 9 + i, &event);
 			i = synth->mem.param[DISPLAY_DEV + 1] - 1;
 			brightonParamChange(synth->win, 0, MEM_MGT + i, &event);
-		} else {
+		}
+		else
+		{
 			event.value = 1.0;
 			i = synth->mem.param[DISPLAY_DEV + 3] - 1;
 			brightonParamChange(synth->win, 0, MEM_MGT + i, &event);
@@ -1119,7 +908,8 @@ jupiterFunctionKey(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * reasonably consider using. We should also consider that using just a
 	 * set of bits as a mask makes them easy to save.
 	 */
-	if (c == 0) {
+	if (c == 0)
+	{
 		if (v != 0)
 			/*
 			 * Prog functions on, keep mask to track them.
@@ -1131,25 +921,22 @@ jupiterFunctionKey(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			 */
 			fPmask &= ~(0x01 << o);
 
-		if (jupiterDebug(synth, 1)) {
+		if (jupiterDebug(synth, 1))
+		{
 			if (v != 0)
-				printf("call f(p): %i, %i ON\n",
-					functions.pFuncs[o].c,
-					functions.pFuncs[o].o);
+				printf("call f(p): %i, %i ON\n", functions.pFuncs[o].c, functions.pFuncs[o].o);
 			else
-				printf("call f(p): %i, %i OFF\n",
-					functions.pFuncs[o].c,
-					functions.pFuncs[o].o);
+				printf("call f(p): %i, %i OFF\n", functions.pFuncs[o].c, functions.pFuncs[o].o);
 		}
 
 		if (exclude == 0)
-			jupiterDualSend(synth, synth->sid,
-				functions.pFuncs[o].c, functions.pFuncs[o].o, v);
+			jupiterDualSend(synth, synth->sid, functions.pFuncs[o].c, functions.pFuncs[o].o, v);
 
 		return;
 	}
 
-	if (c == 1) {
+	if (c == 1)
+	{
 		if (v != 0)
 			/*
 			 * Prog functions on, keep mask to track them.
@@ -1161,19 +948,17 @@ jupiterFunctionKey(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			 */
 			fBmask &= ~(0x01 << o);
 
-		if (jupiterDebug(synth, 1)) {
+		if (jupiterDebug(synth, 1))
+		{
 			if (v != 0)
-				printf("call f(p): %i, %i ON\n",
-					functions.bFuncs[o].c,
-					functions.bFuncs[o].o);
+				printf("call f(p): %i, %i ON\n", functions.bFuncs[o].c, functions.bFuncs[o].o);
 			else
-				printf("call f(b): %i, %i OFF\n",
-					functions.bFuncs[o].c,
-					functions.bFuncs[o].o);
+				printf("call f(b): %i, %i OFF\n", functions.bFuncs[o].c, functions.bFuncs[o].o);
 		}
 
 		/* LFO-2 (mods) keyboard control */
-		if (o == 4) {
+		if (o == 4)
+		{
 			if (v != 0)
 				v = 1;
 
@@ -1186,40 +971,41 @@ jupiterFunctionKey(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		}
 
 		/* NRP Enable */
-		if (o == 5) {
+		if (o == 5)
+		{
 			if (v != 0)
 				v = 1;
-			if (!global.libtest) {
-				bristolMidiSendNRP(global.controlfd, synth->sid,
-					BRISTOL_NRP_ENABLE_NRP, v);
-				bristolMidiSendNRP(global.controlfd, synth->sid2,
-					BRISTOL_NRP_ENABLE_NRP, v);
+			if (!global.libtest)
+			{
+				bristolMidiSendNRP(global.controlfd, synth->sid, BRISTOL_NRP_ENABLE_NRP, v);
+				bristolMidiSendNRP(global.controlfd, synth->sid2, BRISTOL_NRP_ENABLE_NRP, v);
 			}
 			return;
 		}
 
 		/* Midi debug */
-		if (o == 6) {
+		if (o == 6)
+		{
 			if (v != 0)
 				v = 1;
-			if (!global.libtest) {
-				bristolMidiSendNRP(global.controlfd, synth->sid,
-					BRISTOL_NRP_DEBUG, v);
-				bristolMidiSendNRP(global.controlfd, synth->sid2,
-					BRISTOL_NRP_DEBUG, v);
+			if (!global.libtest)
+			{
+				bristolMidiSendNRP(global.controlfd, synth->sid, BRISTOL_NRP_DEBUG, v);
+				bristolMidiSendNRP(global.controlfd, synth->sid2, BRISTOL_NRP_DEBUG, v);
 			}
 			return;
 		}
 
 		/* Internal debug */
-		if (o == 7) {
+		if (o == 7)
+		{
 			debuglevel = v;
 			return;
 		}
 
-		if (exclude == 0) {
-			jupiterDualSend(synth, synth->sid,
-				functions.bFuncs[o].c, functions.bFuncs[o].o, v);
+		if (exclude == 0)
+		{
+			jupiterDualSend(synth, synth->sid, functions.bFuncs[o].c, functions.bFuncs[o].o, v);
 		}
 
 		return;
@@ -1232,11 +1018,9 @@ jupiterSetFuncs(guiSynth *synth)
 	int i;
 
 	for (i = 0; i < 8; i++)
-		jupiterFunctionKey(synth, global.controlfd, synth->sid,
-			0, i, fPmask & (1 << i));
+		jupiterFunctionKey(synth, global.controlfd, synth->sid, 0, i, fPmask & (1 << i));
 	for (i = 0; i < 8; i++)
-		jupiterFunctionKey(synth, global.controlfd, synth->sid,
-			1, i, fBmask & (1 << i));
+		jupiterFunctionKey(synth, global.controlfd, synth->sid, 1, i, fBmask & (1 << i));
 }
 
 static void
@@ -1250,9 +1034,10 @@ jupiterButtonPanel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		printf("jupiterButtonPanel(%i, %i, %i)\n", c, o, v);
 
 	if (synth->mem.param[FUNCTION] != 0)
-		return(jupiterFunctionKey(synth, fd, chan, c, o, v));
+		return (jupiterFunctionKey(synth, fd, chan, c, o, v));
 
-	switch (c) {
+	switch (c)
+	{
 		case 0:
 			/* patch selector */
 			if (jupiterDebug(synth, 2))
@@ -1274,8 +1059,7 @@ jupiterButtonPanel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				else
 					event.value = 1;
 
-				brightonParamChange(synth->win, synth->panel,
-					synth->dispatch[MEM_MGT + c].other1, &event);
+				brightonParamChange(synth->win, synth->panel, synth->dispatch[MEM_MGT + c].other1, &event);
 			}
 			synth->dispatch[MEM_MGT + c].other1 = MEM_MGT + o;
 
@@ -1303,8 +1087,7 @@ jupiterButtonPanel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				else
 					event.value = 1;
 
-				brightonParamChange(synth->win, synth->panel,
-					synth->dispatch[MEM_MGT + c].other1, &event);
+				brightonParamChange(synth->win, synth->panel, synth->dispatch[MEM_MGT + c].other1, &event);
 			}
 			synth->dispatch[MEM_MGT + c].other1 = MEM_MGT + o + 9;
 
@@ -1329,21 +1112,19 @@ jupiterPanelSwitch(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	mylink = synth->mem.param[MEM_LINK];
 
 	if (jupiterDebug(synth, 1))
-		printf("jupiterPanelSwitch(%i, %i, %i) %f\n", c, o, v,
-			synth->mem.param[PANEL_SELECT]);
+		printf("jupiterPanelSwitch(%i, %i, %i) %f\n", c, o, v, synth->mem.param[PANEL_SELECT]);
 
-	if (jupiterDebug(synth, 5)) {
+	if (jupiterDebug(synth, 5))
+	{
 		int i;
 
-		for (i = 0; i < LAYER_DEVS; i+= 8)
-			printf("%f %f %f %f %f %f %f %f\n",
-				pcache[i], pcache[i + 1], pcache[i + 2], pcache[i + 3],
-				pcache[i + 4], pcache[i + 5], pcache[i + 6], pcache[i + 7]);
+		for (i = 0; i < LAYER_DEVS; i += 8)
+			printf("%f %f %f %f %f %f %f %f\n", pcache[i], pcache[i + 1], pcache[i + 2], pcache[i + 3], pcache[i + 4],
+				pcache[i + 5], pcache[i + 6], pcache[i + 7]);
 		printf("\n");
-		for (i = 0; i < LAYER_DEVS; i+= 8)
-			printf("%f %f %f %f %f %f %f %f\n",
-				scache[i], scache[i + 1], scache[i + 2], scache[i + 3],
-				scache[i + 4], scache[i + 5], scache[i + 6], scache[i + 7]);
+		for (i = 0; i < LAYER_DEVS; i += 8)
+			printf("%f %f %f %f %f %f %f %f\n", scache[i], scache[i + 1], scache[i + 2], scache[i + 3], scache[i + 4],
+				scache[i + 5], scache[i + 6], scache[i + 7]);
 	}
 
 	/*
@@ -1361,8 +1142,7 @@ jupiterPanelSwitch(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		bcopy(synth->mem.param, pcache, LAYER_DEVS * sizeof(float));
 
 		if (jupiterDebug(synth, 3))
-			printf("PS: my mem is %f, will be %f\n",
-				synth->mem.param[MY_MEM], synth->mem.param[MEM_LINK]);
+			printf("PS: my mem is %f, will be %f\n", synth->mem.param[MY_MEM], synth->mem.param[MEM_LINK]);
 
 		event.type = BRIGHTON_FLOAT;
 		for (i = 0; i < LAYER_DEVS; i++)
@@ -1370,7 +1150,9 @@ jupiterPanelSwitch(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			event.value = scache[i];
 			brightonParamChange(synth->win, 0, i, &event);
 		}
-	} else {
+	}
+	else
+	{
 		if (jupiterDebug(synth, 1))
 			printf("converge primary layer\n");
 
@@ -1380,8 +1162,7 @@ jupiterPanelSwitch(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		bcopy(synth->mem.param, scache, LAYER_DEVS * sizeof(float));
 
 		if (jupiterDebug(synth, 3))
-			printf("PS: my mem is %f, will be %f\n",
-				synth->mem.param[MY_MEM], synth->mem.param[MEM_LINK]);
+			printf("PS: my mem is %f, will be %f\n", synth->mem.param[MY_MEM], synth->mem.param[MEM_LINK]);
 
 		event.type = BRIGHTON_FLOAT;
 		for (i = 0; i < LAYER_DEVS; i++)
@@ -1403,18 +1184,17 @@ jupiterPanelSwitch(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (((i = (mylink % 10) - 1) >= 0) && (i < 8))
 		brightonParamChange(synth->win, 0, PATCH_BUTTONS + i, &event);
 
-	if (jupiterDebug(synth, 5)) {
+	if (jupiterDebug(synth, 5))
+	{
 		int i;
 
-		for (i = 0; i < LAYER_DEVS; i+= 8)
-			printf("%f %f %f %f %f %f %f %f\n",
-				pcache[i], pcache[i + 1], pcache[i + 2], pcache[i + 3],
-				pcache[i + 4], pcache[i + 5], pcache[i + 6], pcache[i + 7]);
+		for (i = 0; i < LAYER_DEVS; i += 8)
+			printf("%f %f %f %f %f %f %f %f\n", pcache[i], pcache[i + 1], pcache[i + 2], pcache[i + 3], pcache[i + 4],
+				pcache[i + 5], pcache[i + 6], pcache[i + 7]);
 		printf("\n");
-		for (i = 0; i < LAYER_DEVS; i+= 8)
-			printf("%f %f %f %f %f %f %f %f\n",
-				scache[i], scache[i + 1], scache[i + 2], scache[i + 3],
-				scache[i + 4], scache[i + 5], scache[i + 6], scache[i + 7]);
+		for (i = 0; i < LAYER_DEVS; i += 8)
+			printf("%f %f %f %f %f %f %f %f\n", scache[i], scache[i + 1], scache[i + 2], scache[i + 3], scache[i + 4],
+				scache[i + 5], scache[i + 6], scache[i + 7]);
 	}
 
 	jupiterSetDisplay(synth);
@@ -1432,7 +1212,8 @@ jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (jupiterDebug(synth, 1))
 		printf("jupiterMemory(%i, %i, %i)\n", c, o, v);
 
-	switch (c) {
+	switch (c)
+	{
 		case 2:
 			/* Memory load */
 			if (jupiterDebug(synth, 2))
@@ -1450,10 +1231,11 @@ jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			 * This code should also invistigate how to load some arpeggiator
 			 * information, automated if possible into the library.
 			 */
-			if (brightonDoubleClick(dc1)) {
+			if (brightonDoubleClick(dc1))
+			{
 				brightonEvent event;
 				int mymem, mylink;
-				int flags = BRISTOL_SEQLOAD|BRISTOL_SEQFORCE;
+				int flags = BRISTOL_SEQLOAD | BRISTOL_SEQFORCE;
 
 				if (synth->mem.param[PANEL_SELECT] != 0)
 					flags |= BRISTOL_SID2;
@@ -1462,15 +1244,12 @@ jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				 * Do a full load of my memory, fix any mod panel controls,
 				 * set up the function masks and activate them.
 				 */
-				if (loadMemory(synth, "jupiter8", 0,
-					synth->bank + synth->location + mw,
-					synth->mem.active, 0, flags) >= 0)
+				if (loadMemory(synth, "jupiter8", 0, synth->bank + synth->location + mw, synth->mem.active, 0, flags)
+					>= 0)
 				{
 					if (jupiterDebug(synth, 2))
-						printf("am %2.0f (%i), peer layer loading %2.0f\n",
-							synth->mem.param[MY_MEM],
-							synth->bank + synth->location,
-							synth->mem.param[MEM_LINK]);
+						printf("am %2.0f (%i), peer layer loading %2.0f\n", synth->mem.param[MY_MEM],
+							synth->bank + synth->location, synth->mem.param[MEM_LINK]);
 
 					modPanelFix(synth->win, synth);
 
@@ -1478,21 +1257,20 @@ jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					fPmask = ((int) synth->mem.param[FUNCTION_SAVE]) & 0x00ff;
 
 					if (jupiterDebug(synth, 4))
-						printf("loading functions %x %x from %x\n",
-							fBmask, fPmask,
-							(int) synth->mem.param[FUNCTION_SAVE]);
+						printf(
+							"loading functions %x %x from %x\n", fBmask, fPmask, (int) synth->mem.param[FUNCTION_SAVE]);
 
 					jupiterSetFuncs(synth);
-				} else
+				}
+				else
 					return;
 
 				/*
 				 * Build our links and also set our display values.
 				 */
-				mymem = synth->mem.param[MY_MEM]
-					= synth->bank + synth->location;
+				mymem = synth->mem.param[MY_MEM] = synth->bank + synth->location;
 
-				flags = BRISTOL_SEQLOAD|BRISTOL_SEQFORCE;
+				flags = BRISTOL_SEQLOAD | BRISTOL_SEQFORCE;
 
 				/*
 				 * Take a peek at the peer memory to see if one is configured.
@@ -1513,20 +1291,19 @@ jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					 */
 
 					if (jupiterDebug(synth, 2))
-						printf("dual load %i (%i), peer layer is %2.0f\n",
-							mylink,
-							synth->bank + synth->location,
+						printf("dual load %i (%i), peer layer is %2.0f\n", mylink, synth->bank + synth->location,
 							synth->mem.param[MEM_LINK]);
 
 					if (synth->mem.param[PANEL_SELECT] != 0)
 						flags |= BRISTOL_SID2;
 
-					loadMemory(synth, "jupiter8", 0,
-						mylink + mw, LAYER_DEVS, 0, flags);
+					loadMemory(synth, "jupiter8", 0, mylink + mw, LAYER_DEVS, 0, flags);
 
 					synth->mem.param[MY_MEM] = mylink;
 					synth->mem.param[MEM_LINK] = mymem;
-				} else {
+				}
+				else
+				{
 					/*
 					 * Clear any dual/split state
 					 */
@@ -1538,34 +1315,31 @@ jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					/* Set 'Poly-1' state */
 					brightonParamChange(synth->win, 0, POLY_MODE + 2, &event);
 				}
-			} else {
+			}
+			else
+			{
 				int link = synth->mem.param[MEM_LINK];
 
 				if (jupiterDebug(synth, 1))
-					printf("Single load %i of %i params\n",
-						synth->bank + synth->location + mw, LAYER_DEVS);
+					printf("Single load %i of %i params\n", synth->bank + synth->location + mw, LAYER_DEVS);
 
-				loadMemory(synth, "jupiter8", 0,
-					synth->bank + synth->location + mw,
-					LAYER_DEVS, 0, 0);
+				loadMemory(synth, "jupiter8", 0, synth->bank + synth->location + mw, LAYER_DEVS, 0, 0);
 
 				if (jupiterDebug(synth, 1))
-					printf("am %2.0f (%i), no peer layer loading (%2.0f)\n",
-						synth->mem.param[MY_MEM],
-						synth->bank + synth->location,
-						synth->mem.param[MEM_LINK]);
+					printf("am %2.0f (%i), no peer layer loading (%2.0f)\n", synth->mem.param[MY_MEM],
+						synth->bank + synth->location, synth->mem.param[MEM_LINK]);
 
 				/*
 				 * Build our links and also set our display values.
 				 */
 				synth->mem.param[MY_MEM] = synth->bank + synth->location;
 				synth->mem.param[MEM_LINK] = link;
-
 			}
 			break;
 		case 3:
 			/* Memory save */
-			if (brightonDoubleClick(dc1)) {
+			if (brightonDoubleClick(dc1))
+			{
 				if (jupiterDebug(synth, 2))
 					printf("save\n");
 
@@ -1581,58 +1355,46 @@ jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 				if (synth->mem.param[PANEL_SELECT] != 0)
 					synth->mem.param[MEM_LINK]
-						= synth->mem.param[DISPLAY_DEV + 0] * 10
-						+ synth->mem.param[DISPLAY_DEV + 1];
+						= synth->mem.param[DISPLAY_DEV + 0] * 10 + synth->mem.param[DISPLAY_DEV + 1];
 				else
 					synth->mem.param[MEM_LINK]
-						= synth->mem.param[DISPLAY_DEV + 2] * 10
-						+ synth->mem.param[DISPLAY_DEV + 3];
+						= synth->mem.param[DISPLAY_DEV + 2] * 10 + synth->mem.param[DISPLAY_DEV + 3];
 
 				if (jupiterDebug(synth, 4))
 					printf("saving functions %x %x\n", fBmask, fPmask);
 
 				synth->mem.param[FUNCTION_SAVE] = (fBmask << 8) + fPmask;
 
-				saveMemory(synth, "jupiter8", 0,
-					synth->bank + synth->location + mw, 0);
+				saveMemory(synth, "jupiter8", 0, synth->bank + synth->location + mw, 0);
 
 				if (synth->mem.param[PANEL_SELECT] != 0)
-					saveSequence(synth, "jupiter8",
-						synth->bank + synth->location + mw, BRISTOL_SID2);
+					saveSequence(synth, "jupiter8", synth->bank + synth->location + mw, BRISTOL_SID2);
 				else
-					saveSequence(synth, "jupiter8",
-						synth->bank + synth->location + mw, 0);
+					saveSequence(synth, "jupiter8", synth->bank + synth->location + mw, 0);
 
 				if (jupiterDebug(synth, 1))
-					printf("	am %2.0f (%i), peer layer saved %2.0f\n",
-						synth->mem.param[MY_MEM],
-						synth->bank + synth->location,
-						synth->mem.param[MEM_LINK]);
+					printf("	am %2.0f (%i), peer layer saved %2.0f\n", synth->mem.param[MY_MEM],
+						synth->bank + synth->location, synth->mem.param[MEM_LINK]);
 			}
 			break;
 	}
 
-	if (synth->mem.param[PANEL_SELECT] == 0) {
-		synth->mem.param[DISPLAY_DEV + 0]
-			= ((int) synth->mem.param[MY_MEM]) / 10;
-		synth->mem.param[DISPLAY_DEV + 1]
-			= ((int) synth->mem.param[MY_MEM]) % 10;
-		synth->mem.param[DISPLAY_DEV + 2]
-			= ((int) synth->mem.param[MEM_LINK]) / 10;
-		synth->mem.param[DISPLAY_DEV + 3]
-			= ((int) synth->mem.param[MEM_LINK]) % 10;
-	} else {
-		synth->mem.param[DISPLAY_DEV + 0]
-			= ((int) synth->mem.param[MEM_LINK]) / 10;
-		synth->mem.param[DISPLAY_DEV + 1]
-			= ((int) synth->mem.param[MEM_LINK]) % 10;
-		synth->mem.param[DISPLAY_DEV + 2]
-			= ((int) synth->mem.param[MY_MEM]) / 10;
-		synth->mem.param[DISPLAY_DEV + 3]
-			= ((int) synth->mem.param[MY_MEM]) % 10;
+	if (synth->mem.param[PANEL_SELECT] == 0)
+	{
+		synth->mem.param[DISPLAY_DEV + 0] = ((int) synth->mem.param[MY_MEM]) / 10;
+		synth->mem.param[DISPLAY_DEV + 1] = ((int) synth->mem.param[MY_MEM]) % 10;
+		synth->mem.param[DISPLAY_DEV + 2] = ((int) synth->mem.param[MEM_LINK]) / 10;
+		synth->mem.param[DISPLAY_DEV + 3] = ((int) synth->mem.param[MEM_LINK]) % 10;
+	}
+	else
+	{
+		synth->mem.param[DISPLAY_DEV + 0] = ((int) synth->mem.param[MEM_LINK]) / 10;
+		synth->mem.param[DISPLAY_DEV + 1] = ((int) synth->mem.param[MEM_LINK]) % 10;
+		synth->mem.param[DISPLAY_DEV + 2] = ((int) synth->mem.param[MY_MEM]) / 10;
+		synth->mem.param[DISPLAY_DEV + 3] = ((int) synth->mem.param[MY_MEM]) % 10;
 	}
 
-/*
+	/*
 printf("am showing %1.0f %1.0f, %1.0f %1.0f from %1.0f %1.0f (%1.0f)\n",
 synth->mem.param[DISPLAY_DEV + 0],
 synth->mem.param[DISPLAY_DEV + 1],
@@ -1661,10 +1423,13 @@ jupiterMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if ((synth->flags & OPERATIONAL) == 0)
 		return;
 
-	if (c == 1) {
+	if (c == 1)
+	{
 		if ((newchan = synth->midichannel - 1) < 0)
 			newchan = synth->midichannel = 0;
-	} else {
+	}
+	else
+	{
 		/*
 		 * This is a little incorrect - if we are layered then we can go to
 		 * midi channel 15.
@@ -1675,10 +1440,8 @@ jupiterMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 	if (global.libtest == 0)
 	{
-		bristolMidiSendMsg(global.controlfd, synth->sid2,
-			127, 0, (BRISTOL_MIDICHANNEL|newchan) + 1);
-		bristolMidiSendMsg(global.controlfd, synth->sid,
-			127, 0, BRISTOL_MIDICHANNEL|newchan);
+		bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, (BRISTOL_MIDICHANNEL | newchan) + 1);
+		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
 	}
 
 	synth->midichannel = newchan;
@@ -1692,24 +1455,27 @@ jupiterMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
  * Param refers to the device index in the locations table given below.
  */
 static int
-jupiterCallback(brightonWindow * win, int panel, int index, float value)
+jupiterCallback(brightonWindow *win, int panel, int index, float value)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 	int sendvalue;
 
 	if ((synth == 0) || (synth->flags & SUPPRESS))
-		return(0);
+		return (0);
 
 	if (jupiterDebug(synth, 2))
 		printf("jupiterCallback(%i, %i, %f)\n", panel, index, value);
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
-		return(0);
+		return (0);
 
-	if (panel == 2) {
+	if (panel == 2)
+	{
 		index += LAYER_DEVS;
 		sendvalue = value * C_RANGE_MIN_1;
-	} else {
+	}
+	else
+	{
 		if (jupiterApp.resources[0].devlocn[index].to == 1)
 			sendvalue = value * C_RANGE_MIN_1;
 		else
@@ -1722,13 +1488,10 @@ jupiterCallback(brightonWindow * win, int panel, int index, float value)
 	 */
 	synth->mem.param[index] = value;
 
-	synth->dispatch[index].routine(synth,
-		global.controlfd, synth->sid,
-		synth->dispatch[index].controller,
-		synth->dispatch[index].operator,
-		sendvalue);
+	synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
+		synth->dispatch[index].operator, sendvalue);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -1753,14 +1516,15 @@ jupiterSeqMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 	if (synth->mem.param[FUNCTION] != 0)
 	{
-		if  (v != 0) {
+		if (v != 0)
+		{
 			if ((synth->flags & OPERATIONAL) == 0)
 				return;
 			if (synth->flags & MEM_LOADING)
 				return;
 
 			if (jupiterDebug(synth, 0))
-				printf("Arpeg learn mode requested %x\n",  synth->flags);
+				printf("Arpeg learn mode requested %x\n", synth->flags);
 
 			if (synth->seq1.param == NULL)
 				loadSequence(&synth->seq1, "jupiter8", 0, 0);
@@ -1778,49 +1542,47 @@ jupiterSeqMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			/*
 			 * Stop the arpeggiator and send a learn request
 			 */
-			bristolMidiSendMsg(global.controlfd, sid,
-				BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_ENABLE, 0);
-			bristolMidiSendMsg(global.controlfd, sid,
-				BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RESEQ, 1);
-		} else {
+			bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_ENABLE, 0);
+			bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RESEQ, 1);
+		}
+		else
+		{
 			/*
 			 * Stop the learning process
 			 */
 			seqLearn = 0;
-			bristolMidiSendMsg(global.controlfd, sid,
-				BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RESEQ, 0);
+			bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RESEQ, 0);
 		}
 
 		return;
 	}
 
-	if (seqLearn == 1) {
+	if (seqLearn == 1)
+	{
 		/*
 		 * This is a button press during the learning sequence, in which case
 		 * it needs to be terminated.
 		 */
 		seqLearn = 0;
-		bristolMidiSendMsg(global.controlfd, sid,
-			BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RESEQ, 0);
+		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RESEQ, 0);
 	}
 
-	if (v != 0) 
+	if (v != 0)
 	{
-		bristolMidiSendMsg(global.controlfd, sid,
-			BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_DIR, o);
+		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_DIR, o);
 		/* And enable it */
-		bristolMidiSendMsg(global.controlfd, sid,
-			BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_ENABLE, 1);
+		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_ENABLE, 1);
 
 		return;
-	} else {
+	}
+	else
+	{
 		/*
 		 * OK, the value is zero. If this is the same controller going off
 		 * then disable the arpeggiator, otherwise do nothing.
 		 */
 		if (synth->dispatch[ARPEG_MODE].other1 == c)
-			bristolMidiSendMsg(global.controlfd, sid,
-				BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_ENABLE, 0);
+			bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_ENABLE, 0);
 		return;
 	}
 }
@@ -1832,15 +1594,11 @@ jupiterArpegRate(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * We need a shim since this needs to go to both SEQ and ARPEG and both
 	 * layers (as we only have a single controller).
 	 */
-	bristolMidiSendMsg(global.controlfd, synth->sid,
-		BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RATE, v);
-	bristolMidiSendMsg(global.controlfd, synth->sid,
-		BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_RATE, v);
+	bristolMidiSendMsg(global.controlfd, synth->sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RATE, v);
+	bristolMidiSendMsg(global.controlfd, synth->sid, BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_RATE, v);
 
-	bristolMidiSendMsg(global.controlfd, synth->sid2,
-		BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RATE, v);
-	bristolMidiSendMsg(global.controlfd, synth->sid2,
-		BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_RATE, v);
+	bristolMidiSendMsg(global.controlfd, synth->sid2, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RATE, v);
+	bristolMidiSendMsg(global.controlfd, synth->sid2, BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_RATE, v);
 }
 
 static void
@@ -1868,7 +1626,7 @@ jupiterArpegMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	else
 		sid = synth->sid2;
 
-	if (v != 0) 
+	if (v != 0)
 	{
 		if (synth->dispatch[ARPEG_MODE].other1 != -1)
 		{
@@ -1879,18 +1637,14 @@ jupiterArpegMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			else
 				event.value = 1;
 
-			brightonParamChange(synth->win, synth->panel,
-				synth->dispatch[ARPEG_MODE].other1, &event);
+			brightonParamChange(synth->win, synth->panel, synth->dispatch[ARPEG_MODE].other1, &event);
 		}
 		synth->dispatch[ARPEG_MODE].other1 = c;
 
-		bristolMidiSendMsg(global.controlfd, sid,
-			BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_DIR, o);
-		bristolMidiSendMsg(global.controlfd, sid,
-			BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_DIR, o);
+		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_DIR, o);
+		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_DIR, o);
 		/* And enable it */
-		bristolMidiSendMsg(global.controlfd, sid,
-			BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_ENABLE, 1);
+		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_ENABLE, 1);
 
 		return;
 	}
@@ -1904,8 +1658,7 @@ jupiterArpegMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * OK, the value is zero. If this is the same controller going off
 		 * then disable the arpeggiator, otherwise do nothing.
 		 */
-		bristolMidiSendMsg(global.controlfd, sid,
-			BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_ENABLE, 0);
+		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_ENABLE, 0);
 }
 
 static void
@@ -1947,8 +1700,7 @@ jupiterArpegRange(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		else
 			event.value = 1;
 
-		brightonParamChange(synth->win, 0,
-			synth->dispatch[ARPEG_RANGE].other1, &event);
+		brightonParamChange(synth->win, 0, synth->dispatch[ARPEG_RANGE].other1, &event);
 	}
 	synth->dispatch[ARPEG_RANGE].other1 = c;
 
@@ -1960,10 +1712,8 @@ jupiterArpegRange(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	else
 		sid = synth->sid2;
 
-	bristolMidiSendMsg(global.controlfd, sid,
-		BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RANGE, o);
-	bristolMidiSendMsg(global.controlfd, sid,
-		BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_RANGE, o);
+	bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RANGE, o);
+	bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_RANGE, o);
 
 	return;
 }
@@ -1993,47 +1743,53 @@ jupiterSetVoices(guiSynth *synth)
 	 *	Poly:	clear unison:
 	 *		All:	all voices else half
 	 */
-	if (synth->mem.param[POLY_MODE] != 0) {
+	if (synth->mem.param[POLY_MODE] != 0)
+	{
 		/*
 		 * Solo. One voice no Unison.
 		 */
-		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR,
-			BRISTOL_ARPEG_POLY_2, 0);
+		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_POLY_2, 0);
 		bristolMidiSendMsg(global.controlfd, sid, 126, 2, 2);
 		bristolMidiSendMsg(global.controlfd, sid, 126, 7, 0);
-	} else if (synth->mem.param[POLY_MODE + 1] != 0) {
+	}
+	else if (synth->mem.param[POLY_MODE + 1] != 0)
+	{
 		/*
 		 * Unison all voices
 		 */
-		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR,
-			BRISTOL_ARPEG_POLY_2, 0);
+		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_POLY_2, 0);
 		if (synth->mem.param[KEY_MODE + 2] != 0)
 			bristolMidiSendMsg(global.controlfd, sid, 126, 2, 1);
 		else
 			bristolMidiSendMsg(global.controlfd, sid, 126, 2, 0);
 		bristolMidiSendMsg(global.controlfd, sid, 126, 7, 1);
-	} else if (synth->mem.param[POLY_MODE + 2] != 0) {
+	}
+	else if (synth->mem.param[POLY_MODE + 2] != 0)
+	{
 		/*
 		 * Poly-1
 		 */
-		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR,
-			BRISTOL_ARPEG_POLY_2, 0);
+		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_POLY_2, 0);
 		if (synth->mem.param[KEY_MODE + 2] != 0)
 			bristolMidiSendMsg(global.controlfd, sid, 126, 2, 1);
 		else
 			bristolMidiSendMsg(global.controlfd, sid, 126, 2, 0);
 		bristolMidiSendMsg(global.controlfd, sid, 126, 7, 0);
-	} else if (synth->mem.param[POLY_MODE + 3] != 0) {
+	}
+	else if (synth->mem.param[POLY_MODE + 3] != 0)
+	{
 		/*
 		 * Poly-2 is not operational at the moment. Configure as per Poly-1
 		 */
-		if (synth->mem.param[KEY_MODE + 2] != 0) {
+		if (synth->mem.param[KEY_MODE + 2] != 0)
+		{
 			bristolMidiSendMsg(global.controlfd, sid, 126, 2, 1);
-		} else {
+		}
+		else
+		{
 			bristolMidiSendMsg(global.controlfd, sid, 126, 2, 0);
 		}
-		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR,
-			BRISTOL_ARPEG_POLY_2, 1);
+		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_POLY_2, 1);
 	}
 }
 
@@ -2070,7 +1826,8 @@ jupiterUniPoly(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		{
 			event.value = 1;
 			brightonParamChange(synth->win, synth->panel, c, &event);
-		} else
+		}
+		else
 			return;
 	}
 	if (synth->dispatch[POLY_MODE].other1 != -1)
@@ -2082,8 +1839,7 @@ jupiterUniPoly(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		else
 			event.value = 1;
 
-		brightonParamChange(synth->win, synth->panel,
-			synth->dispatch[POLY_MODE].other1, &event);
+		brightonParamChange(synth->win, synth->panel, synth->dispatch[POLY_MODE].other1, &event);
 	}
 
 	synth->dispatch[POLY_MODE].other1 = c;
@@ -2094,7 +1850,8 @@ jupiterUniPoly(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	/*
 	 * Do what needs to be done
 	 */
-	switch (o) {
+	switch (o)
+	{
 		case 0:
 			if (jupiterDebug(synth, 1))
 				printf("Solo Mode\n");
@@ -2148,19 +1905,21 @@ jupiterSetSplit(guiSynth *synth)
 	 * Find and apply split points
 	 * We need to consider DE-121 for multiple splits.
 	 */
-	if (mode == MODE_SPLIT) {
+	if (mode == MODE_SPLIT)
+	{
 		lsp = synth->mem.param[SPLIT_POINT] + synth->transpose;
 		usp = lsp + 1;
-	} else {
+	}
+	else
+	{
 		lsp = 127;
 		usp = 0;
 	}
 
-	if (global.libtest == 0) {
-		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0,
-			BRISTOL_HIGHKEY|lsp);
-		bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0,
-			BRISTOL_LOWKEY|usp);
+	if (global.libtest == 0)
+	{
+		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HIGHKEY | lsp);
+		bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, BRISTOL_LOWKEY | usp);
 	}
 
 	setsplit = 0;
@@ -2193,7 +1952,8 @@ jupiterKeyMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		{
 			event.value = 1;
 			brightonParamChange(synth->win, synth->panel, c, &event);
-		} else
+		}
+		else
 			return;
 	}
 
@@ -2206,8 +1966,7 @@ jupiterKeyMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		else
 			event.value = 1;
 
-		brightonParamChange(synth->win, synth->panel,
-			synth->dispatch[KEY_MODE].other1, &event);
+		brightonParamChange(synth->win, synth->panel, synth->dispatch[KEY_MODE].other1, &event);
 	}
 
 	synth->dispatch[KEY_MODE].other1 = c;
@@ -2215,7 +1974,8 @@ jupiterKeyMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	/*
 	 * Do what needs to be done
 	 */
-	switch (o) {
+	switch (o)
+	{
 		case 0:
 			if (jupiterDebug(synth, 1))
 				printf("Dual mode\n");
@@ -2227,11 +1987,10 @@ jupiterKeyMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			 */
 			bristolMidiSendMsg(fd, synth->sid, 126, 2, 0);
 
-			if (global.libtest == 0) {
-				bristolMidiSendMsg(global.controlfd, synth->sid,
-					127, 0, BRISTOL_HIGHKEY|127);
-				bristolMidiSendMsg(global.controlfd, synth->sid2,
-					127, 0, BRISTOL_LOWKEY|0);
+			if (global.libtest == 0)
+			{
+				bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HIGHKEY | 127);
+				bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, BRISTOL_LOWKEY | 0);
 			}
 			jupiterSetVoices(synth);
 			break;
@@ -2246,8 +2005,9 @@ jupiterKeyMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			 * until next key.
 			 */
 			bristolMidiSendMsg(fd, synth->sid, 126, 2, 0);
-			
-			if (brightonDoubleClick(dc1)) {
+
+			if (brightonDoubleClick(dc1))
+			{
 				if (synth->flags & MEM_LOADING)
 					return;
 
@@ -2272,11 +2032,10 @@ jupiterKeyMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			 */
 			bristolMidiSendMsg(fd, synth->sid, 126, 2, 1);
 
-			if (global.libtest == 0) {
-				bristolMidiSendMsg(global.controlfd, synth->sid,
-					127, 0, BRISTOL_HIGHKEY|127);
-				bristolMidiSendMsg(global.controlfd, synth->sid2,
-					127, 0, BRISTOL_LOWKEY|127);
+			if (global.libtest == 0)
+			{
+				bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HIGHKEY | 127);
+				bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, BRISTOL_LOWKEY | 127);
 			}
 			jupiterSetVoices(synth);
 			break;
@@ -2298,34 +2057,38 @@ static void
 jupiterGlide(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (jupiterDebug(synth, 4))
-		printf("glide %i %f to %i/%i\n", v, synth->mem.param[LAYER_DEVS + 11],
-			synth->sid, synth->sid2);
+		printf("glide %i %f to %i/%i\n", v, synth->mem.param[LAYER_DEVS + 11], synth->sid, synth->sid2);
 
 	/*
 	 * Glide can be up/off/on, which I don't like (since it is in the memory)
 	 * and may go for up/both/lower instead.
 	 */
-	if (synth->mem.param[LAYER_DEVS + 11] == 2) {
+	if (synth->mem.param[LAYER_DEVS + 11] == 2)
+	{
 		/*
 		 * Upper only
 		 */
 		bristolMidiSendMsg(global.controlfd, synth->sid, 126, 0, 0);
-		bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 0,
-			(int) (synth->mem.param[LAYER_DEVS + 10] * C_RANGE_MIN_1));
-	} else if (synth->mem.param[LAYER_DEVS + 11] == 1) {
+		bristolMidiSendMsg(
+			global.controlfd, synth->sid2, 126, 0, (int) (synth->mem.param[LAYER_DEVS + 10] * C_RANGE_MIN_1));
+	}
+	else if (synth->mem.param[LAYER_DEVS + 11] == 1)
+	{
 		/*
 		 * Both
 		 */
-		bristolMidiSendMsg(global.controlfd, synth->sid, 126, 0,
-			(int) (synth->mem.param[LAYER_DEVS + 10] * C_RANGE_MIN_1));
-		bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 0,
-			(int) (synth->mem.param[LAYER_DEVS + 10] * C_RANGE_MIN_1));
-	} else {
+		bristolMidiSendMsg(
+			global.controlfd, synth->sid, 126, 0, (int) (synth->mem.param[LAYER_DEVS + 10] * C_RANGE_MIN_1));
+		bristolMidiSendMsg(
+			global.controlfd, synth->sid2, 126, 0, (int) (synth->mem.param[LAYER_DEVS + 10] * C_RANGE_MIN_1));
+	}
+	else
+	{
 		/*
 		 * Lower
 		 */
-		bristolMidiSendMsg(global.controlfd, synth->sid, 126, 0,
-			(int) (synth->mem.param[LAYER_DEVS + 10] * C_RANGE_MIN_1));
+		bristolMidiSendMsg(
+			global.controlfd, synth->sid, 126, 0, (int) (synth->mem.param[LAYER_DEVS + 10] * C_RANGE_MIN_1));
 		bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 0, 0);
 	}
 }
@@ -2449,10 +2212,8 @@ jupiterVolume(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * These are linear controls. They may become constand power curves but
 	 * that reponse is not too great.
 	 */
-	bristolMidiSendMsg(fd, synth->sid, 126, 3,
-		(int) (volume * (1.0 - balance) * C_RANGE_MIN_1));
-	bristolMidiSendMsg(fd, synth->sid2, 126, 3,
-		(int) (volume * balance * C_RANGE_MIN_1));
+	bristolMidiSendMsg(fd, synth->sid, 126, 3, (int) (volume * (1.0 - balance) * C_RANGE_MIN_1));
+	bristolMidiSendMsg(fd, synth->sid2, 126, 3, (int) (volume * balance * C_RANGE_MIN_1));
 }
 
 static void
@@ -2481,13 +2242,13 @@ jupiterTranspose(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	{
 		if (jupiterDebug(synth, 2))
 			printf("lower transpose %i\n", (v - 1) * 12);
-		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0,
-			BRISTOL_TRANSPOSE + ((v - 1) * 12));
-	} else {
+		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_TRANSPOSE + ((v - 1) * 12));
+	}
+	else
+	{
 		if (jupiterDebug(synth, 2))
 			printf("upper transpose %i\n", (v - 1) * 12);
-		bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0,
-			BRISTOL_TRANSPOSE + ((v - 1) * 12));
+		bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, BRISTOL_TRANSPOSE + ((v - 1) * 12));
 	}
 }
 
@@ -2504,7 +2265,7 @@ jupiterChord(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 	if (synth->mem.param[FUNCTION] != 0)
 	{
-		if  (v != 0)
+		if (v != 0)
 		{
 			if ((synth->flags & OPERATIONAL) == 0)
 				return;
@@ -2519,7 +2280,7 @@ jupiterChord(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			chordLearn = 1;
 
 			if (jupiterDebug(synth, 0))
-				printf("Chord learn requested %x\n",  synth->flags);
+				printf("Chord learn requested %x\n", synth->flags);
 
 			if (c == 81)
 				synth->seq2.param[1] = 0;
@@ -2529,31 +2290,29 @@ jupiterChord(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			/*
 			 * This is to start a re-seq of the chord.
 			 */
-			bristolMidiSendMsg(global.controlfd, sid,
-				BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_ENABLE, 0);
-			bristolMidiSendMsg(global.controlfd, sid,
-				BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_RESEQ, 1);
-		} else {
+			bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_ENABLE, 0);
+			bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_RESEQ, 1);
+		}
+		else
+		{
 			chordLearn = 0;
-			bristolMidiSendMsg(global.controlfd, sid,
-				BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_RESEQ, 0);
+			bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_RESEQ, 0);
 		}
 
 		return;
 	}
 
-	if (chordLearn == 1) {
+	if (chordLearn == 1)
+	{
 		/*
 		 * This is a button press during the learning sequence, in which case
 		 * it needs to be terminated.
 		 */
 		chordLearn = 0;
-		bristolMidiSendMsg(global.controlfd, sid,
-			BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_RESEQ, 0);
+		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_RESEQ, 0);
 	}
 
-	bristolMidiSendMsg(global.controlfd, sid,
-		BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_ENABLE, v);
+	bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_ENABLE, v);
 }
 
 static void
@@ -2571,7 +2330,8 @@ jupiterFilter(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * does LPF. For the HPF and BPF we have to revert back to the previous
 	 * chaimberlains
 	 */
-	switch (v) {
+	switch (v)
+	{
 		case 0: /* LP - 24 dB */
 			bristolMidiSendMsg(global.controlfd, sid, 6, 4, 4);
 			bristolMidiSendMsg(global.controlfd, sid, 6, 6, 0);
@@ -2637,7 +2397,7 @@ jupiterInit(brightonWindow *win)
 		if (synth == 0)
 		{
 			printf("cannot init\n");
-			return(0);
+			return (0);
 		}
 	}
 
@@ -2648,23 +2408,23 @@ jupiterInit(brightonWindow *win)
 	synth->mem.param = (float *) brightonmalloc(DEVICE_COUNT * sizeof(float));
 	synth->mem.count = DEVICE_COUNT;
 	synth->mem.active = ACTIVE_DEVS;
-	synth->dispatch = (dispatcher *)
-		brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
+	synth->dispatch = (dispatcher *) brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
 	dispatch = synth->dispatch;
 
 	synth->second = brightonmalloc(sizeof(guiSynth));
 	bcopy(synth, ((guiSynth *) synth->second), sizeof(guiSynth));
-	((guiSynth *) synth->second)->mem.param =
-		(float *) brightonmalloc(DEVICE_COUNT * sizeof(float));
+	((guiSynth *) synth->second)->mem.param = (float *) brightonmalloc(DEVICE_COUNT * sizeof(float));
 	((guiSynth *) synth->second)->mem.count = DEVICE_COUNT;
 	((guiSynth *) synth->second)->mem.active = ACTIVE_DEVS;
 	((guiSynth *) synth->second)->dispatch = synth->dispatch;
 
 	/* If we have a default voice count then limit it */
-	if (synth->voices == BRISTOL_VOICECOUNT) {
+	if (synth->voices == BRISTOL_VOICECOUNT)
+	{
 		synth->voices = 8;
 		((guiSynth *) synth->second)->voices = 4;
-	} else
+	}
+	else
 		((guiSynth *) synth->second)->voices = synth->voices >> 1;
 
 	pcache = (float *) brightonmalloc(LAYER_DEVS * sizeof(float));
@@ -2683,19 +2443,19 @@ jupiterInit(brightonWindow *win)
 		bcopy(&global, &manual, sizeof(guimain));
 
 		if ((synth->sid = initConnection(&global, synth)) < 0)
-			return(-1);
+			return (-1);
 
 		/*
 		 * We have to tweak the voicecount as we use the same synth definition
 		 * to request the second layer
 		 */
 		synth->voices = synth->voices >> 1;
-		manual.flags |= BRISTOL_CONN_FORCE|BRIGHTON_NOENGINE;
+		manual.flags |= BRISTOL_CONN_FORCE | BRIGHTON_NOENGINE;
 		manual.port = global.port;
 		manual.host = global.host;
 
 		if ((synth->sid2 = initConnection(&manual, synth)) < 0)
-			return(-1);
+			return (-1);
 
 		global.manualfd = manual.controlfd;
 		global.manual = &manual;
@@ -2860,13 +2620,13 @@ jupiterInit(brightonWindow *win)
 	dispatch[56].routine = (synthRoutine) jupiterArpegRange;
 
 	dispatch[57].controller = 57;
-	dispatch[57].operator = 2; // 0 is down will be 
+	dispatch[57].operator = 2; // 0 is down will be
 	dispatch[57].routine = (synthRoutine) jupiterArpegMode;
 	dispatch[58].controller = 58;
 	dispatch[58].operator = 0; // 1 is up/down
 	dispatch[58].routine = (synthRoutine) jupiterArpegMode;
 	dispatch[59].controller = 59;
-	dispatch[59].operator = 1; // 2 is up 
+	dispatch[59].operator = 1; // 2 is up
 	dispatch[59].routine = (synthRoutine) jupiterArpegMode;
 	dispatch[60].controller = 60;
 	dispatch[60].operator = 3;
@@ -3002,14 +2762,9 @@ jupiterInit(brightonWindow *win)
 	dispatch[MEM_MGT + 5].operator = 5;
 	dispatch[MEM_MGT + 6].operator = 6;
 	dispatch[MEM_MGT + 7].operator = 7;
-	dispatch[MEM_MGT + 0].controller =
-		dispatch[MEM_MGT + 1].controller =
-		dispatch[MEM_MGT + 2].controller =
-		dispatch[MEM_MGT + 3].controller =
-		dispatch[MEM_MGT + 4].controller =
-		dispatch[MEM_MGT + 5].controller =
-		dispatch[MEM_MGT + 6].controller =
-		dispatch[MEM_MGT + 7].controller = 0;
+	dispatch[MEM_MGT + 0].controller = dispatch[MEM_MGT + 1].controller = dispatch[MEM_MGT + 2].controller
+		= dispatch[MEM_MGT + 3].controller = dispatch[MEM_MGT + 4].controller = dispatch[MEM_MGT + 5].controller
+		= dispatch[MEM_MGT + 6].controller = dispatch[MEM_MGT + 7].controller = 0;
 
 	/* Load button */
 	dispatch[MEM_MGT + 8].operator = 0;
@@ -3025,35 +2780,26 @@ jupiterInit(brightonWindow *win)
 	dispatch[MEM_MGT + 14].operator = 5;
 	dispatch[MEM_MGT + 15].operator = 6;
 	dispatch[MEM_MGT + 16].operator = 7;
-	dispatch[MEM_MGT + 9].controller =
-		dispatch[MEM_MGT + 10].controller =
-		dispatch[MEM_MGT + 11].controller =
-		dispatch[MEM_MGT + 12].controller =
-		dispatch[MEM_MGT + 13].controller =
-		dispatch[MEM_MGT + 14].controller =
-		dispatch[MEM_MGT + 15].controller =
-		dispatch[MEM_MGT + 16].controller = 1;
+	dispatch[MEM_MGT + 9].controller = dispatch[MEM_MGT + 10].controller = dispatch[MEM_MGT + 11].controller
+		= dispatch[MEM_MGT + 12].controller = dispatch[MEM_MGT + 13].controller = dispatch[MEM_MGT + 14].controller
+		= dispatch[MEM_MGT + 15].controller = dispatch[MEM_MGT + 16].controller = 1;
 
 	/* Save button */
 	dispatch[MEM_MGT + 17].operator = 0;
 	dispatch[MEM_MGT + 17].controller = 3;
 	dispatch[MEM_MGT + 17].routine = (synthRoutine) jupiterMemory;
 
-	dispatch[MEM_MGT].routine = dispatch[MEM_MGT + 1].routine
-		= dispatch[MEM_MGT + 2].routine = dispatch[MEM_MGT + 3].routine
-		= dispatch[MEM_MGT + 4].routine = dispatch[MEM_MGT + 5].routine
-		= dispatch[MEM_MGT + 6].routine = dispatch[MEM_MGT + 7].routine
-		= dispatch[MEM_MGT + 9].routine = dispatch[MEM_MGT + 10].routine
-		= dispatch[MEM_MGT + 11].routine = dispatch[MEM_MGT + 12].routine
-		= dispatch[MEM_MGT + 13].routine = dispatch[MEM_MGT + 14].routine
-		= dispatch[MEM_MGT + 15].routine = dispatch[MEM_MGT + 16].routine
-			= (synthRoutine) jupiterButtonPanel;
+	dispatch[MEM_MGT].routine = dispatch[MEM_MGT + 1].routine = dispatch[MEM_MGT + 2].routine
+		= dispatch[MEM_MGT + 3].routine = dispatch[MEM_MGT + 4].routine = dispatch[MEM_MGT + 5].routine
+		= dispatch[MEM_MGT + 6].routine = dispatch[MEM_MGT + 7].routine = dispatch[MEM_MGT + 9].routine
+		= dispatch[MEM_MGT + 10].routine = dispatch[MEM_MGT + 11].routine = dispatch[MEM_MGT + 12].routine
+		= dispatch[MEM_MGT + 13].routine = dispatch[MEM_MGT + 14].routine = dispatch[MEM_MGT + 15].routine
+		= dispatch[MEM_MGT + 16].routine = (synthRoutine) jupiterButtonPanel;
 
 	/* Midi management */
 	dispatch[MIDI_MGT].controller = 1;
 	dispatch[MIDI_MGT + 1].controller = 2;
-	dispatch[MIDI_MGT].routine = dispatch[MIDI_MGT + 1].routine
-			= (synthRoutine) jupiterMidi;
+	dispatch[MIDI_MGT].routine = dispatch[MIDI_MGT + 1].routine = (synthRoutine) jupiterMidi;
 	dispatch[MIDI_MGT + 2].routine = (synthRoutine) midiRelease;
 
 	dispatch[MIDI_MGT + 3].controller = 2;
@@ -3102,7 +2848,7 @@ jupiterInit(brightonWindow *win)
 	dispatch[POLY_MODE].other1 = -1;
 	dispatch[KEY_MODE].other1 = -1;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -3118,11 +2864,11 @@ jupiterConfigure(brightonWindow *win)
 	if (synth == 0)
 	{
 		printf("problems going operational\n");
-		return(-1);
+		return (-1);
 	}
 
 	if (synth->flags & OPERATIONAL)
-		return(0);
+		return (0);
 
 	printf("going operational\n");
 
@@ -3130,10 +2876,13 @@ jupiterConfigure(brightonWindow *win)
 	{
 		synth->bank = 10;
 		synth->location = 1;
-	} else {
+	}
+	else
+	{
 		if ((mw = synth->location / 10) == 0)
 			synth->bank = 10;
-		else {
+		else
+		{
 			synth->bank = mw % 10;
 			mw -= synth->bank;
 			mw *= 10;
@@ -3144,7 +2893,7 @@ jupiterConfigure(brightonWindow *win)
 	}
 
 	if (jupiterDebug(synth, 2))
-		printf("weight %i, bank %i, mem %i\n", mw, synth->bank,synth->location);
+		printf("weight %i, bank %i, mem %i\n", mw, synth->bank, synth->location);
 
 	configureGlobals(synth);
 
@@ -3175,29 +2924,32 @@ jupiterConfigure(brightonWindow *win)
 	dc1 = brightonGetDCTimer(win->dcTimeout);
 
 	/* Set up the load buttons for an initial memory load */
-	if ((offset = synth->location - 1) > 7) offset = 0;
-	if (offset < 0) offset = 0;
+	if ((offset = synth->location - 1) > 7)
+		offset = 0;
+	if (offset < 0)
+		offset = 0;
 	brightonParamChange(synth->win, 0, PATCH_BUTTONS + offset, &event);
-	if ((offset = synth->bank - 1) > 7) offset = 0;
-	if (offset < 0) offset = 0;
+	if ((offset = synth->bank - 1) > 7)
+		offset = 0;
+	if (offset < 0)
+		offset = 0;
 	brightonParamChange(synth->win, 0, BANK_BUTTONS + offset, &event);
 	/* And this will appear as a double click */
 	jupiterMemory(synth, global.controlfd, synth->sid, 2, 0, 1);
 	usleep(100000);
 	jupiterMemory(synth, global.controlfd, synth->sid, 2, 0, 1);
 
-	if (jupiterDebug(synth, 5)) {
+	if (jupiterDebug(synth, 5))
+	{
 		int i;
 
-		for (i = 0; i < LAYER_DEVS; i+= 8)
-			printf("%f %f %f %f %f %f %f %f\n",
-				pcache[i], pcache[i + 1], pcache[i + 2], pcache[i + 3],
-				pcache[i + 4], pcache[i + 5], pcache[i + 6], pcache[i + 7]);
+		for (i = 0; i < LAYER_DEVS; i += 8)
+			printf("%f %f %f %f %f %f %f %f\n", pcache[i], pcache[i + 1], pcache[i + 2], pcache[i + 3], pcache[i + 4],
+				pcache[i + 5], pcache[i + 6], pcache[i + 7]);
 		printf("\n");
-		for (i = 0; i < LAYER_DEVS; i+= 8)
-			printf("%f %f %f %f %f %f %f %f\n",
-				scache[i], scache[i + 1], scache[i + 2], scache[i + 3],
-				scache[i + 4], scache[i + 5], scache[i + 6], scache[i + 7]);
+		for (i = 0; i < LAYER_DEVS; i += 8)
+			printf("%f %f %f %f %f %f %f %f\n", scache[i], scache[i + 1], scache[i + 2], scache[i + 3], scache[i + 4],
+				scache[i + 5], scache[i + 6], scache[i + 7]);
 	}
 
 	/*
@@ -3209,8 +2961,7 @@ jupiterConfigure(brightonWindow *win)
 	event.intvalue = 1;
 	brightonParamChange(synth->win, KEY_PANEL, -1, &event);
 
-	brightonPut(win,
-		"bitmaps/blueprints/jupitershade.xpm", 0, 0, win->width, win->height);
+	brightonPut(win, "bitmaps/blueprints/jupitershade.xpm", 0, 0, win->width, win->height);
 	width = win->width;
 
 	/* Then set some defaults for volume, balance and tuning */
@@ -3224,6 +2975,6 @@ jupiterConfigure(brightonWindow *win)
 	if (jupiterDebug(synth, 3))
 		printf("dct = %i\n", win->dcTimeout);
 
-	return(0);
+	return (0);
 }
 

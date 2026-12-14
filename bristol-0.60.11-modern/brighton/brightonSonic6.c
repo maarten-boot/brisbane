@@ -43,8 +43,8 @@
 
 int initmem = 0;
 
-int sonic6Init (brightonWindow *win);
-int sonic6Configure (brightonWindow *win);
+int sonic6Init(brightonWindow *win);
+int sonic6Configure(brightonWindow *win);
 int sonic6Callback(brightonWindow *, int, int, float);
 static int midiCallback(brightonWindow *, int, int, float);
 static int sonic6ModCallback(brightonWindow *, int, int, float);
@@ -57,10 +57,10 @@ extern int empty;
 
 #define KEY_PANEL 1
 
-#define FIRST_DEV 0
+#define FIRST_DEV    0
 #define DEVICE_COUNT 85
-#define ACTIVE_DEVS 60
-#define MEM_START (ACTIVE_DEVS + 8)
+#define ACTIVE_DEVS  60
+#define MEM_START    (ACTIVE_DEVS + 8)
 
 #define DISPLAY_DEV (DEVICE_COUNT - 1)
 
@@ -88,17 +88,17 @@ extern int empty;
 #define R45 650
 #define R55 800
 
-#define C1 25
-#define C2 90
-#define C3 155
-#define C4 220
-#define C5 285
-#define C6 350
+#define C1  25
+#define C2  90
+#define C3  155
+#define C4  220
+#define C5  285
+#define C6  350
 #define C6I 395
 
-#define C7 615
-#define C8 665
-#define C9 742
+#define C7  615
+#define C8  665
+#define C9  742
 #define C10 810
 #define C11 875
 #define C12 945
@@ -122,235 +122,167 @@ extern int empty;
  * This example is for a sonic6Bristol type synth interface.
  */
 static brightonLocations locations[DEVICE_COUNT] = {
-/* LFO Master - 0*/
-	{"LFO-MasterF", 1, 114, 490, 13, 180, 0, 1, 0,
-		"bitmaps/knobs/sliderArpBlack.xpm", 0, 0},
-/* LFO 1 */
-	{"LFO-X-Wave", 0, 40, 253, S1, S1, 0, 3, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_STEPPED},
-	{"LFO-X-Rate", 1, 90, 230, 13, 180, 0, 1, 0,
-		"bitmaps/knobs/sliderArpBlack.xpm", 0, 0},
-	{"LFO-Dest", 2, 40, 370, S3, S4, 0, 2, 0,
-		"sonicrocker", 0, BRIGHTON_THREEWAY},
-/* LFO 2  - 4*/
-	{"LFO-Y-Rate", 1, 135, 230, 13, 180, 0, 1, 0,
-		"bitmaps/knobs/sliderArpBlack.xpm", 0, 0},
-	{"LFO-Wave", 0, 168, 253, S1, S1, 0, 3, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_STEPPED},
-	{"LFO-Dest", 2, 188, 370, S3, S4, 0, 2, 0,
-		"sonicrocker", 0, BRIGHTON_THREEWAY},
-/* LFO Mix */
-	{"LFO-MIX", 0, 106, 88, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_NOTCH},
+	/* LFO Master - 0*/
+	{"LFO-MasterF", 1, 114, 490, 13, 180, 0, 1, 0, "bitmaps/knobs/sliderArpBlack.xpm", 0, 0},
+	/* LFO 1 */
+	{"LFO-X-Wave", 0, 40, 253, S1, S1, 0, 3, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_STEPPED},
+	{"LFO-X-Rate", 1, 90, 230, 13, 180, 0, 1, 0, "bitmaps/knobs/sliderArpBlack.xpm", 0, 0},
+	{"LFO-Dest", 2, 40, 370, S3, S4, 0, 2, 0, "sonicrocker", 0, BRIGHTON_THREEWAY},
+	/* LFO 2  - 4*/
+	{"LFO-Y-Rate", 1, 135, 230, 13, 180, 0, 1, 0, "bitmaps/knobs/sliderArpBlack.xpm", 0, 0},
+	{"LFO-Wave", 0, 168, 253, S1, S1, 0, 3, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_STEPPED},
+	{"LFO-Dest", 2, 188, 370, S3, S4, 0, 2, 0, "sonicrocker", 0, BRIGHTON_THREEWAY},
+	/* LFO Mix */
+	{"LFO-MIX", 0, 106, 88, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_NOTCH},
 
-/* Osc 1 - 8 */
-	{"OscA-Tuning", 0, 230, 260, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_NOTCH},
-	{"OscA-PW", 0, 230, 360, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"OscA-Transpose", 2, 278, 280, S5, S6, 0, 2, 0,
-		"sonicrocker", 0, BRIGHTON_VERTICAL|BRIGHTON_THREEWAY},
+	/* Osc 1 - 8 */
+	{"OscA-Tuning", 0, 230, 260, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_NOTCH},
+	{"OscA-PW", 0, 230, 360, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"OscA-Transpose", 2, 278, 280, S5, S6, 0, 2, 0, "sonicrocker", 0, BRIGHTON_VERTICAL | BRIGHTON_THREEWAY},
 	/* This can replace the previous for a 5 octave span */
-//	{"OscA-F", 0, 278, 260, S2, S2, 0, 4, 0, 
-//		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_STEPPED},
-	{"OscA-Waveform", 2, 278, 380, S5, S6, 0, 2, 0,
-		"sonicrocker", 0, BRIGHTON_VERTICAL|BRIGHTON_THREEWAY},
+	//	{"OscA-F", 0, 278, 260, S2, S2, 0, 4, 0,
+	//		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_STEPPED},
+	{"OscA-Waveform", 2, 278, 380, S5, S6, 0, 2, 0, "sonicrocker", 0, BRIGHTON_VERTICAL | BRIGHTON_THREEWAY},
 
-	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
-	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
+	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
+	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
 
-	{"OscA-FM-XY", 0, 230, 518, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"OscA-FM-ADSR", 0, 285, 518, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"OscA-Mode", 2, 260, 640, S5, S6, 0, 2, 0,
-		"sonicrocker", 0, BRIGHTON_VERTICAL|BRIGHTON_THREEWAY},
-/* Osc 2 - 17 */
-	{"OscB-Tuning", 0, 390, 260, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_NOTCH},
-	{"OscB-PW", 0, 390, 360, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"OscB-Transpose", 2, 337, 280, S5, S6, 0, 2, 0,
-		"sonicrocker", 0, BRIGHTON_VERTICAL|BRIGHTON_THREEWAY},
+	{"OscA-FM-XY", 0, 230, 518, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"OscA-FM-ADSR", 0, 285, 518, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"OscA-Mode", 2, 260, 640, S5, S6, 0, 2, 0, "sonicrocker", 0, BRIGHTON_VERTICAL | BRIGHTON_THREEWAY},
+	/* Osc 2 - 17 */
+	{"OscB-Tuning", 0, 390, 260, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_NOTCH},
+	{"OscB-PW", 0, 390, 360, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"OscB-Transpose", 2, 337, 280, S5, S6, 0, 2, 0, "sonicrocker", 0, BRIGHTON_VERTICAL | BRIGHTON_THREEWAY},
 	/* This can replace the previous for a 5 octave span */
-//	{"OscA-F", 0, 337, 260, S2, S2, 0, 4, 0, 
-//		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_STEPPED},
-	{"OscB-Waveform", 2, 337, 380, S5, S6, 0, 2, 0,
-		"sonicrocker", 0, BRIGHTON_VERTICAL|BRIGHTON_THREEWAY},
+	//	{"OscA-F", 0, 337, 260, S2, S2, 0, 4, 0,
+	//		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_STEPPED},
+	{"OscB-Waveform", 2, 337, 380, S5, S6, 0, 2, 0, "sonicrocker", 0, BRIGHTON_VERTICAL | BRIGHTON_THREEWAY},
 
-	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
-	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
+	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
+	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
 
-	{"OscB-FM-XY", 0, 335, 518, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"OscB-FM-OscA", 0, 390, 518, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"OscB-PWM", 0, 362, 616, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-/* Osc Mix - 26 */
-	{"Osc-A/B-Mix", 0, 309, 88, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_NOTCH},
+	{"OscB-FM-XY", 0, 335, 518, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"OscB-FM-OscA", 0, 390, 518, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"OscB-PWM", 0, 362, 616, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	/* Osc Mix - 26 */
+	{"Osc-A/B-Mix", 0, 309, 88, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_NOTCH},
 
-/* Ring Mod */
-	{"RM-Src1", 2, 460, 274, S5, S6, 0, 1, 0,
-		"bitmaps/buttons/sonicrocker1.xpm",
-		"bitmaps/buttons/sonicrocker3.xpm", BRIGHTON_VERTICAL},
-	{"RM-Src2", 2, 460, 380, S5, S6, 0, 1, 0,
-		"bitmaps/buttons/sonicrocker1.xpm",
-		"bitmaps/buttons/sonicrocker3.xpm", BRIGHTON_VERTICAL},
+	/* Ring Mod */
+	{"RM-Src1", 2, 460, 274, S5, S6, 0, 1, 0, "bitmaps/buttons/sonicrocker1.xpm", "bitmaps/buttons/sonicrocker3.xpm",
+		BRIGHTON_VERTICAL},
+	{"RM-Src2", 2, 460, 380, S5, S6, 0, 1, 0, "bitmaps/buttons/sonicrocker1.xpm", "bitmaps/buttons/sonicrocker3.xpm",
+		BRIGHTON_VERTICAL},
 
-/* Noise */
-	{"WhitePink", 2, 469, 580, S3, S4 + 10, 0, 1, 0,
-		"bitmaps/buttons/sonicrocker3.xpm",
+	/* Noise */
+	{"WhitePink", 2, 469, 580, S3, S4 + 10, 0, 1, 0, "bitmaps/buttons/sonicrocker3.xpm",
 		"bitmaps/buttons/sonicrocker1.xpm", 0},
 
-/* Mixer - 30 */
-	{"Mix-OscA/B", 0, 548, 260, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"Mix-RM", 0, 548, 370, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"Mix-Ext", 0, 548, 480, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"Mix-Noise", 0, 548, 590, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
+	/* Mixer - 30 */
+	{"Mix-OscA/B", 0, 548, 260, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"Mix-RM", 0, 548, 370, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"Mix-Ext", 0, 548, 480, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"Mix-Noise", 0, 548, 590, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
 
-/* Bypass */
-	{"Bypass", 2, 646, 225, S5, S6, 0, 1, 0,
-		"bitmaps/buttons/sonicrocker1.xpm",
-		"bitmaps/buttons/sonicrocker3.xpm", BRIGHTON_VERTICAL},
+	/* Bypass */
+	{"Bypass", 2, 646, 225, S5, S6, 0, 1, 0, "bitmaps/buttons/sonicrocker1.xpm", "bitmaps/buttons/sonicrocker3.xpm",
+		BRIGHTON_VERTICAL},
 
-/* Env - 35 */
-	{"Attack", 0, 625, 88, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"Decay", 0, 677, 88, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"Sustain", 0, 729, 88, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"Release", 0, 781, 88, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-/* Env Type */
-	{"EnvType", 0, 647, 420, S2, S2, 0, 3, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_STEPPED},
-	{"Velocity", 2, 648, 495, S5, S6, 0, 1, 0,
-		"bitmaps/buttons/sonicrocker1.xpm",
-		"bitmaps/buttons/sonicrocker3.xpm", BRIGHTON_VERTICAL},
+	/* Env - 35 */
+	{"Attack", 0, 625, 88, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"Decay", 0, 677, 88, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"Sustain", 0, 729, 88, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"Release", 0, 781, 88, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	/* Env Type */
+	{"EnvType", 0, 647, 420, S2, S2, 0, 3, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_STEPPED},
+	{"Velocity", 2, 648, 495, S5, S6, 0, 1, 0, "bitmaps/buttons/sonicrocker1.xpm", "bitmaps/buttons/sonicrocker3.xpm",
+		BRIGHTON_VERTICAL},
 
-/* Filter - 41 */
-	{"VCF-Cutoff", 1, 740, 260, 13, 270, 0, 1, 0,
-		"bitmaps/knobs/sliderArpBlack.xpm", 0, 0},
-	{"VCF-Res", 1, 784, 260, 13, 270, 0, 1, 0,
-		"bitmaps/knobs/sliderArpBlack.xpm", 0, 0},
+	/* Filter - 41 */
+	{"VCF-Cutoff", 1, 740, 260, 13, 270, 0, 1, 0, "bitmaps/knobs/sliderArpBlack.xpm", 0, 0},
+	{"VCF-Res", 1, 784, 260, 13, 270, 0, 1, 0, "bitmaps/knobs/sliderArpBlack.xpm", 0, 0},
 
-/* Direct output mixer */
-	{"Direct-OscA", 0, 845, 88, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"Direct-OscB", 0, 890, 88, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"Direct-Ringmod", 0, 935, 88, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
+	/* Direct output mixer */
+	{"Direct-OscA", 0, 845, 88, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"Direct-OscB", 0, 890, 88, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"Direct-Ringmod", 0, 935, 88, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
 
-/* Triggers */
-	{"TriggerKBD", 2, 625, 612, S3, S4 + 10, 0, 1, 0,
-		"bitmaps/buttons/sonicrocker1.xpm",
+	/* Triggers */
+	{"TriggerKBD", 2, 625, 612, S3, S4 + 10, 0, 1, 0, "bitmaps/buttons/sonicrocker1.xpm",
 		"bitmaps/buttons/sonicrocker3.xpm", 0},
-	{"TriggerLFO-X", 2, 655, 612, S3, S4 + 10, 0, 1, 0,
-		"bitmaps/buttons/sonicrocker1.xpm",
+	{"TriggerLFO-X", 2, 655, 612, S3, S4 + 10, 0, 1, 0, "bitmaps/buttons/sonicrocker1.xpm",
 		"bitmaps/buttons/sonicrocker3.xpm", 0},
-	{"TriggerLFO-Y", 2, 685, 612, S3, S4 + 10, 0, 1, 0,
-		"bitmaps/buttons/sonicrocker1.xpm",
+	{"TriggerLFO-Y", 2, 685, 612, S3, S4 + 10, 0, 1, 0, "bitmaps/buttons/sonicrocker1.xpm",
 		"bitmaps/buttons/sonicrocker3.xpm", 0},
 
-/* Pitch control - 49 */
-	{"Osc1-FM-ADSR", 0, 728, 616, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"Osc1-FM-KBD", 2, 762, 612, S3, S4 + 10, 0, 1, 0,
-		"bitmaps/buttons/sonicrocker1.xpm",
+	/* Pitch control - 49 */
+	{"Osc1-FM-ADSR", 0, 728, 616, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"Osc1-FM-KBD", 2, 762, 612, S3, S4 + 10, 0, 1, 0, "bitmaps/buttons/sonicrocker1.xpm",
 		"bitmaps/buttons/sonicrocker3.xpm", 0},
-	{"Osc1-FM-X/Y", 0, 787, 616, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
+	{"Osc1-FM-X/Y", 0, 787, 616, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
 
-/* Memories dummies - 52 */
+	/* Memories dummies - 52 */
 	/* Multi LFO-X */
-	{"LFO-X-Multi", 2, 150, 884, S3, S4 + 4, 0, 1, 0,
-		"bitmaps/buttons/sonicrocker1.xpm",
+	{"LFO-X-Multi", 2, 150, 884, S3, S4 + 4, 0, 1, 0, "bitmaps/buttons/sonicrocker1.xpm",
 		"bitmaps/buttons/sonicrocker3.xpm", 0},
 	/* Multi LFO-X */
-	{"LFO-Y-Multi", 2, 180, 884, S3, S4 + 4, 0, 1, 0,
-		"bitmaps/buttons/sonicrocker1.xpm",
+	{"LFO-Y-Multi", 2, 180, 884, S3, S4 + 4, 0, 1, 0, "bitmaps/buttons/sonicrocker1.xpm",
 		"bitmaps/buttons/sonicrocker3.xpm", 0},
-	{"is dummydummy", 0, 100, 880, S7, S7, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
+	{"is dummydummy", 0, 100, 880, S7, S7, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
 
-	{"FX-1", 0, 807, 880, S7, S7, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"FX-2", 0, 842, 880, S7, S7, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"FX-3", 0, 877, 880, S7, S7, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"FX-4", 0, 912, 880, S7, S7, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, 0},
-	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
+	{"FX-1", 0, 807, 880, S7, S7, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"FX-2", 0, 842, 880, S7, S7, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"FX-3", 0, 877, 880, S7, S7, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"FX-4", 0, 912, 880, S7, S7, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, 0},
+	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
 
-/* Global controls (not in memories - 60 */
-	{"Global", 0, 60, 880, S7, S7, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_NOTCH},
-	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
-	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
-	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
-	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
-	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
-	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
-	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, 
-		"bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
+	/* Global controls (not in memories - 60 */
+	{"Global", 0, 60, 880, S7, S7, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_NOTCH},
+	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
+	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
+	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
+	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
+	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
+	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
+	{"dummy", 0, 0, 0, S2, S2, 0, 1, 0, "bitmaps/knobs/knob4.xpm", 0, BRIGHTON_WITHDRAWN},
 
-/* REST IN HERE - memory, MIDI */
-/* memories */
-	{"", 2, 847, 300, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm",
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, 877, 300, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm",
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, 907, 300, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm",
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, 937, 300, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm",
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_RADIOBUTTON},
+	/* REST IN HERE - memory, MIDI */
+	/* memories */
+	{"", 2, 847, 300, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, 877, 300, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, 907, 300, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, 937, 300, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_RADIOBUTTON},
 
-	{"", 2, 847, 380, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm",
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, 877, 380, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm",
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, 907, 380, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm",
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_RADIOBUTTON},
-	{"", 2, 937, 380, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm",
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_RADIOBUTTON},
+	{"", 2, 847, 380, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, 877, 380, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, 907, 380, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_RADIOBUTTON},
+	{"", 2, 937, 380, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_RADIOBUTTON},
 
 	/* Load Save, Bank */
-	{"", 2, 847, 460, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm",
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 877, 460, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffo.xpm",
-		"bitmaps/buttons/pressono.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, 847, 460, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 877, 460, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffo.xpm", "bitmaps/buttons/pressono.xpm",
+		BRIGHTON_CHECKBUTTON},
 
-	{"", 2, 847, 540, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, 847, 540, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
 	/* Mem search buttons */
-	{"", 2, 907, 540, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 907, 460, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm",
-		"bitmaps/buttons/presson.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 877, 540, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
+	{"", 2, 907, 540, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 907, 460, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm", "bitmaps/buttons/presson.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 877, 540, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
 
-/*
+	/*
 	{"", 2, 907, 460, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm",
 		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
 	{"", 2, 847, 540, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
@@ -360,15 +292,14 @@ static brightonLocations locations[DEVICE_COUNT] = {
 	{"", 2, 907, 540, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoffg.xpm",
 		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
 */
-/* Midi, perhaps eventually file import/export buttons */
-	{"", 2, 937, 540, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
-	{"", 2, 937, 460, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoff.xpm",
-		"bitmaps/buttons/pressong.xpm", BRIGHTON_CHECKBUTTON},
+	/* Midi, perhaps eventually file import/export buttons */
+	{"", 2, 937, 540, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
+	{"", 2, 937, 460, 16, 50, 0, 1, 0, "bitmaps/buttons/pressoff.xpm", "bitmaps/buttons/pressong.xpm",
+		BRIGHTON_CHECKBUTTON},
 
 	/* display */
-	{"", 3, 835, 226, 130, 40, 0, 1, 0, 0,
-		"bitmaps/images/alphadisplay3.xpm", 0},
+	{"", 3, 835, 226, 130, 40, 0, 1, 0, 0, "bitmaps/images/alphadisplay3.xpm", 0},
 };
 
 /*
@@ -376,101 +307,58 @@ static brightonLocations locations[DEVICE_COUNT] = {
  */
 #define SM_COUNT 4
 static brightonLocations sonicmods[SM_COUNT] = {
-	{"Glide", 1, 235, 30, 100, 580, 0, 1, 0,
-		"bitmaps/knobs/sliderArpBlack.xpm", 0, 0},
-	{"Volume", 1, 690, 30, 100, 580, 0, 1, 0,
-		"bitmaps/knobs/sliderArpBlack.xpm", 0, 0},
+	{"Glide", 1, 235, 30, 100, 580, 0, 1, 0, "bitmaps/knobs/sliderArpBlack.xpm", 0, 0},
+	{"Volume", 1, 690, 30, 100, 580, 0, 1, 0, "bitmaps/knobs/sliderArpBlack.xpm", 0, 0},
 	{"Bend", 1, 100, 715, 920, 55, 0, 1, 0, 0, 0,
-		BRIGHTON_NOSHADOW|BRIGHTON_CENTER|BRIGHTON_VERTICAL|BRIGHTON_REVERSE},
-	{"Mod", 1, 100, 850, 920, 55, 0, 1, 0, 0, 0,
-		BRIGHTON_NOSHADOW|BRIGHTON_VERTICAL|BRIGHTON_REVERSE},
+		BRIGHTON_NOSHADOW | BRIGHTON_CENTER | BRIGHTON_VERTICAL | BRIGHTON_REVERSE},
+	{"Mod", 1, 100, 850, 920, 55, 0, 1, 0, 0, 0, BRIGHTON_NOSHADOW | BRIGHTON_VERTICAL | BRIGHTON_REVERSE},
 };
 
 /*
  * This is a set of globals for the main window rendering. Again taken from
  * include/brighton.h
  */
-brightonApp sonic6App = {
-	"sonic6",
-	0,
-	"bitmaps/textures/leather.xpm",
-	0,
-	sonic6Init,
-	sonic6Configure, /* 3 callbacks, unused? */
-	midiCallback,
-	destroySynth,
-	{1, 100, 2, 2, 5, 520, 0, 0},
-	900, 520, 0, 0,
-	3,
-	{
+brightonApp sonic6App
+	= {"sonic6", 0, "bitmaps/textures/leather.xpm", 0, sonic6Init, sonic6Configure, /* 3 callbacks, unused? */
+		midiCallback, destroySynth, {1, 100, 2, 2, 5, 520, 0, 0}, 900, 520, 0, 0, 3,
 		{
-			"Sonic6",
-			"bitmaps/blueprints/sonic6.xpm",
-			0, //"bitmaps/textures/metal6.xpm",
-			BRIGHTON_STRETCH, /* flags */
-			0,
-			sonic6Configure,
-			sonic6Callback,
-			0, 0, 1000, 670,
-			DEVICE_COUNT,
-			locations
-		},
-		{
-			"Keyboard",
-			0,
-			"bitmaps/keys/kbg.xpm",
-			0x020|BRIGHTON_STRETCH,
-			0,
-			0,
-			keyCallback,
-			160, 700, 810, 280,
-			KEY_COUNT_4OCTAVE,
-			keys4octave
-		},
-		{
-			"Mods",
-			"bitmaps/blueprints/sonicmods.xpm",
-			"bitmaps/textures/metal5.xpm",
-			0,
-			0,
-			0,
-			sonic6ModCallback,
-			27, 685, 115, 280,
-			SM_COUNT,
-			sonicmods
-		},
-	}
-};
+			{"Sonic6", "bitmaps/blueprints/sonic6.xpm",
+				0, //"bitmaps/textures/metal6.xpm",
+				BRIGHTON_STRETCH, /* flags */
+				0, sonic6Configure, sonic6Callback, 0, 0, 1000, 670, DEVICE_COUNT, locations},
+			{"Keyboard", 0, "bitmaps/keys/kbg.xpm", 0x020 | BRIGHTON_STRETCH, 0, 0, keyCallback, 160, 700, 810, 280,
+				KEY_COUNT_4OCTAVE, keys4octave},
+			{"Mods", "bitmaps/blueprints/sonicmods.xpm", "bitmaps/textures/metal5.xpm", 0, 0, 0, sonic6ModCallback, 27,
+				685, 115, 280, SM_COUNT, sonicmods},
+		}};
 
 static int
 sonic6ModCallback(brightonWindow *bwin, int c, int o, float value)
 {
 	guiSynth *synth = findSynth(global.synths, bwin);
 
-	switch (o) {
+	switch (o)
+	{
 		case 0:
 			/* Glide */
-			bristolMidiSendMsg(global.controlfd, synth->sid,
-				126, 0, (int) (value * C_RANGE_MIN_1));
+			bristolMidiSendMsg(global.controlfd, synth->sid, 126, 0, (int) (value * C_RANGE_MIN_1));
 			break;
 		case 1:
 			/* Volume */
-			bristolMidiSendMsg(global.controlfd, synth->sid,
-				126, 1, (int) (value * C_RANGE_MIN_1));
+			bristolMidiSendMsg(global.controlfd, synth->sid, 126, 1, (int) (value * C_RANGE_MIN_1));
 			break;
 		case 2:
 			/* Bend */
-			bristolMidiSendMsg(global.controlfd, synth->midichannel,
-				BRISTOL_EVENT_PITCH, 0, (int) (value * C_RANGE_MIN_1));
+			bristolMidiSendMsg(
+				global.controlfd, synth->midichannel, BRISTOL_EVENT_PITCH, 0, (int) (value * C_RANGE_MIN_1));
 			break;
 		case 3:
 			/* Mod */
-			bristolMidiControl(global.controlfd, synth->midichannel,
-				0, 1, ((int) (value * (C_RANGE_MIN_1 - 1))) >> 7);
+			bristolMidiControl(global.controlfd, synth->midichannel, 0, 1, ((int) (value * (C_RANGE_MIN_1 - 1))) >> 7);
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -480,27 +368,26 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 
 	printf("midi callback: %x, %i\n", controller, value);
 
-	switch(controller)
+	switch (controller)
 	{
 		case MIDI_PROGRAM:
 			printf("midi program: %x, %i\n", controller, value);
 			synth->location = value;
-			loadMemory(synth, "sonic6", 0, synth->bank + synth->location,
-				synth->mem.active, FIRST_DEV, 0);
+			loadMemory(synth, "sonic6", 0, synth->bank + synth->location, synth->mem.active, FIRST_DEV, 0);
 			break;
 		case MIDI_BANK_SELECT:
 			printf("midi banksel: %x, %i\n", controller, value);
 			synth->bank = value;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 static int
 sonic6MidiSendMsg(void *synth, int fd, int chan, int c, int o, int v)
 {
 	bristolMidiSendMsg(fd, chan, c, o, v);
-	return(0);
+	return (0);
 }
 
 /*
@@ -511,20 +398,20 @@ sonic6MidiSendMsg(void *synth, int fd, int chan, int c, int o, int v)
  * Param refers to the device index in the locations table given below.
  */
 int
-sonic6Callback(brightonWindow * win, int panel, int index, float value)
+sonic6Callback(brightonWindow *win, int panel, int index, float value)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 	int sendvalue;
 
-/* printf("sonic6Callback(%i, %i, %f)\n", panel, index, value); */
+	/* printf("sonic6Callback(%i, %i, %f)\n", panel, index, value); */
 
 	if (synth == 0)
-		return(0);
+		return (0);
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
-		return(0);
+		return (0);
 	if (index >= DEVICE_COUNT)
-		return(0);
+		return (0);
 
 	if (sonic6App.resources[0].devlocn[index].to == 1.0)
 		sendvalue = value * (CONTROLLER_RANGE - 1);
@@ -534,18 +421,12 @@ sonic6Callback(brightonWindow * win, int panel, int index, float value)
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
-		synth->dispatch[index].routine(synth,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
+		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
+			synth->dispatch[index].operator, sendvalue);
 	else
-		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index,
-			global.controlfd, synth->sid,
-			synth->dispatch[index].controller,
-			synth->dispatch[index].operator,
-			sendvalue);
-	return(0);
+		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
+			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	return (0);
 }
 
 static int
@@ -554,68 +435,62 @@ sonic6Midi(guiSynth *synth, int fd, int chan, int c, int o, int value)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
-		return(0);
+		return (0);
 
-	if (c == 1) {
+	if (c == 1)
+	{
 		if ((newchan = synth->midichannel - 1) < 0)
 			newchan = synth->midichannel = 0;
-	} else {
+	}
+	else
+	{
 		if ((newchan = synth->midichannel + 1) >= 16)
 			newchan = synth->midichannel = 15;
 	}
 
 	if (global.libtest == 0)
 	{
-		bristolMidiSendMsg(global.controlfd, synth->sid,
-			127, 0, BRISTOL_MIDICHANNEL|newchan);
+		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
 	}
 
 	synth->midichannel = newchan;
 
 	displayText(synth, "MIDI CH", synth->midichannel + 1, DISPLAY_DEV);
 
-	return(0);
-
+	return (0);
 }
 
 static void
 sonic6LFOFreq(guiSynth *synth, int fd, int chan, int o, int c, int v)
 {
-	switch (o) {
+	switch (o)
+	{
 		default:
 			if (synth->mem.param[3] == 2)
 				bristolMidiSendMsg(global.controlfd, synth->sid, 7, 0,
-					(int) (synth->mem.param[0]
-						* synth->mem.param[2] * C_RANGE_MIN_1));
+					(int) (synth->mem.param[0] * synth->mem.param[2] * C_RANGE_MIN_1));
 			else
-				bristolMidiSendMsg(global.controlfd, synth->sid, 7, 0,
-					(int) (synth->mem.param[2] * C_RANGE_MIN_1));
+				bristolMidiSendMsg(global.controlfd, synth->sid, 7, 0, (int) (synth->mem.param[2] * C_RANGE_MIN_1));
 
 			if (synth->mem.param[6] == 2)
 				bristolMidiSendMsg(global.controlfd, synth->sid, 8, 0,
-					(int) (synth->mem.param[0]
-						* synth->mem.param[4] * C_RANGE_MIN_1));
+					(int) (synth->mem.param[0] * synth->mem.param[4] * C_RANGE_MIN_1));
 			else
-				bristolMidiSendMsg(global.controlfd, synth->sid, 8, 0,
-					(int) (synth->mem.param[4] * C_RANGE_MIN_1));
+				bristolMidiSendMsg(global.controlfd, synth->sid, 8, 0, (int) (synth->mem.param[4] * C_RANGE_MIN_1));
 			break;
 		case 7:
 			if (synth->mem.param[3] == 2)
 				bristolMidiSendMsg(global.controlfd, synth->sid, 7, 0,
-					(int) (synth->mem.param[0]
-						* synth->mem.param[2] * C_RANGE_MIN_1));
+					(int) (synth->mem.param[0] * synth->mem.param[2] * C_RANGE_MIN_1));
 			else
-				bristolMidiSendMsg(global.controlfd, synth->sid, 7, 0,
-					(int) (synth->mem.param[2] * C_RANGE_MIN_1));
+				bristolMidiSendMsg(global.controlfd, synth->sid, 7, 0, (int) (synth->mem.param[2] * C_RANGE_MIN_1));
 			break;
 		case 8:
 			if (synth->mem.param[3] == 2)
 				bristolMidiSendMsg(global.controlfd, synth->sid, 8, 0,
-					(int) (synth->mem.param[0]
-						* synth->mem.param[4] * C_RANGE_MIN_1));
+					(int) (synth->mem.param[0] * synth->mem.param[4] * C_RANGE_MIN_1));
 			else
-				bristolMidiSendMsg(global.controlfd, synth->sid, 8, 0,
-					(int) (synth->mem.param[4] * C_RANGE_MIN_1));
+				bristolMidiSendMsg(global.controlfd, synth->sid, 8, 0, (int) (synth->mem.param[4] * C_RANGE_MIN_1));
 			break;
 	}
 }
@@ -629,7 +504,8 @@ sonic6Transpose(guiSynth *synth, int fd, int chan, int o, int c, int v)
 static void
 sonic6Waveform(guiSynth *synth, int fd, int chan, int o, int c, int v)
 {
-	switch (v) {
+	switch (v)
+	{
 		case 2:
 			bristolMidiSendMsg(global.controlfd, synth->sid, o, 4, 0);
 			bristolMidiSendMsg(global.controlfd, synth->sid, o, 5, 1);
@@ -659,10 +535,12 @@ sonic6Envelope(guiSynth *synth, int fd, int chan, int o, int c, int v)
 	 * ADSD is a MiniMoog type envelope, really just three parameters
 	 * The last one is a full ADSR.
 	 */
-	switch (c) {
+	switch (c)
+	{
 		case 1:
 			/* * Decay  */
-			switch ((int) synth->mem.param[39]) {
+			switch ((int) synth->mem.param[39])
+			{
 				case 0:
 					bristolMidiSendMsg(global.controlfd, synth->sid, 3, 1, v);
 					break;
@@ -679,7 +557,8 @@ sonic6Envelope(guiSynth *synth, int fd, int chan, int o, int c, int v)
 			break;
 		case 2:
 			/* Sustain */
-			switch ((int) synth->mem.param[39]) {
+			switch ((int) synth->mem.param[39])
+			{
 				case 0:
 				case 1:
 					break;
@@ -691,7 +570,8 @@ sonic6Envelope(guiSynth *synth, int fd, int chan, int o, int c, int v)
 			break;
 		case 3:
 			/* Release */
-			switch ((int) synth->mem.param[39]) {
+			switch ((int) synth->mem.param[39])
+			{
 				case 0:
 					/* Type 0 uses decay, not release */
 					break;
@@ -710,39 +590,39 @@ sonic6Envelope(guiSynth *synth, int fd, int chan, int o, int c, int v)
 			 * If we change the envelope type we may need to reconfigure a set
 			 * of basic parameters to force the desired function
 			 */
-			switch ((int) synth->mem.param[39]) {
+			switch ((int) synth->mem.param[39])
+			{
 				case 0:
 					/* AR - zero sustain, configure release=decay */
 					bristolMidiSendMsg(global.controlfd, synth->sid, 3, 2, 0);
-					bristolMidiSendMsg(global.controlfd, synth->sid, 3, 1, 
-						(int) (synth->mem.param[36] * C_RANGE_MIN_1));
-					bristolMidiSendMsg(global.controlfd, synth->sid, 3, 3, 
-						(int) (synth->mem.param[36] * C_RANGE_MIN_1));
+					bristolMidiSendMsg(
+						global.controlfd, synth->sid, 3, 1, (int) (synth->mem.param[36] * C_RANGE_MIN_1));
+					bristolMidiSendMsg(
+						global.controlfd, synth->sid, 3, 3, (int) (synth->mem.param[36] * C_RANGE_MIN_1));
 					break;
 				case 1:
 					/* ASR - full sustain, configure decay=release */
-					bristolMidiSendMsg(global.controlfd, synth->sid, 3, 2,
-						C_RANGE_MIN_1);
-					bristolMidiSendMsg(global.controlfd, synth->sid, 3, 1, 
-						(int) (synth->mem.param[38] * C_RANGE_MIN_1));
-					bristolMidiSendMsg(global.controlfd, synth->sid, 3, 3, 
-						(int) (synth->mem.param[38] * C_RANGE_MIN_1));
+					bristolMidiSendMsg(global.controlfd, synth->sid, 3, 2, C_RANGE_MIN_1);
+					bristolMidiSendMsg(
+						global.controlfd, synth->sid, 3, 1, (int) (synth->mem.param[38] * C_RANGE_MIN_1));
+					bristolMidiSendMsg(
+						global.controlfd, synth->sid, 3, 3, (int) (synth->mem.param[38] * C_RANGE_MIN_1));
 					break;
 				case 2:
 					/* ADSD - configured sustain, configure release=decay */
-					bristolMidiSendMsg(global.controlfd, synth->sid, 3, 2,
-						(int) (synth->mem.param[37] * C_RANGE_MIN_1));
-					bristolMidiSendMsg(global.controlfd, synth->sid, 3, 3,
-						(int) (synth->mem.param[36] * C_RANGE_MIN_1));
+					bristolMidiSendMsg(
+						global.controlfd, synth->sid, 3, 2, (int) (synth->mem.param[37] * C_RANGE_MIN_1));
+					bristolMidiSendMsg(
+						global.controlfd, synth->sid, 3, 3, (int) (synth->mem.param[36] * C_RANGE_MIN_1));
 					break;
 				default:
 					/* ADSD - configured sustain, configure release=decay */
-					bristolMidiSendMsg(global.controlfd, synth->sid, 3, 1,
-						(int) (synth->mem.param[36] * C_RANGE_MIN_1));
-					bristolMidiSendMsg(global.controlfd, synth->sid, 3, 2,
-						(int) (synth->mem.param[37] * C_RANGE_MIN_1));
-					bristolMidiSendMsg(global.controlfd, synth->sid, 3, 3,
-						(int) (synth->mem.param[38] * C_RANGE_MIN_1));
+					bristolMidiSendMsg(
+						global.controlfd, synth->sid, 3, 1, (int) (synth->mem.param[36] * C_RANGE_MIN_1));
+					bristolMidiSendMsg(
+						global.controlfd, synth->sid, 3, 2, (int) (synth->mem.param[37] * C_RANGE_MIN_1));
+					bristolMidiSendMsg(
+						global.controlfd, synth->sid, 3, 3, (int) (synth->mem.param[38] * C_RANGE_MIN_1));
 					break;
 			}
 			break;
@@ -779,7 +659,8 @@ sonic6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		return;
 	}
 
-	switch (c) {
+	switch (c)
+	{
 		default:
 		case 0:
 			/*
@@ -799,42 +680,42 @@ sonic6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				else
 					event.value = 1;
 
-				brightonParamChange(synth->win, synth->panel,
-					synth->dispatch[MEM_START].other1 + MEM_START - 1, &event);
+				brightonParamChange(
+					synth->win, synth->panel, synth->dispatch[MEM_START].other1 + MEM_START - 1, &event);
 			}
 			synth->dispatch[MEM_START].other1 = o;
 
-			if (synth->flags & BANK_SELECT) {
+			if (synth->flags & BANK_SELECT)
+			{
 				if ((synth->bank * 10 + o) >= 100)
 				{
 					synth->location = o;
 					synth->flags &= ~BANK_SELECT;
 
-					if (loadMemory(synth, "sonic6", 0,
-						synth->bank * 10 + synth->location, synth->mem.active,
-							0, BRISTOL_STAT) < 0)
-						displayText(synth, "FREE MEM",
-							synth->bank * 10 + synth->location, DISPLAY_DEV);
+					if (loadMemory(
+							synth, "sonic6", 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_STAT)
+						< 0)
+						displayText(synth, "FREE MEM", synth->bank * 10 + synth->location, DISPLAY_DEV);
 					else
-						displayText(synth, "PROGRAM",
-							synth->bank * 10 + synth->location, DISPLAY_DEV);
-				} else {
-					synth->bank = synth->bank * 10 + o;
-					displayText(synth, "BANK",
-						synth->bank * 10 + synth->location, DISPLAY_DEV);
+						displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
 				}
-			} else {
+				else
+				{
+					synth->bank = synth->bank * 10 + o;
+					displayText(synth, "BANK", synth->bank * 10 + synth->location, DISPLAY_DEV);
+				}
+			}
+			else
+			{
 				if (synth->bank < 1)
 					synth->bank = 1;
 				synth->location = o;
-				if (loadMemory(synth, "sonic6", 0,
-					synth->bank * 10 + synth->location, synth->mem.active,
-						0, BRISTOL_STAT) < 0)
-					displayText(synth, "FREE MEM",
-						synth->bank * 10 + synth->location, DISPLAY_DEV);
+				if (loadMemory(
+						synth, "sonic6", 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_STAT)
+					< 0)
+					displayText(synth, "FREE MEM", synth->bank * 10 + synth->location, DISPLAY_DEV);
 				else
-					displayText(synth, "PROGRAM",
-						synth->bank * 10 + synth->location, DISPLAY_DEV);
+					displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
 			}
 			break;
 		case 1:
@@ -842,13 +723,11 @@ sonic6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->bank = 1;
 			if (synth->location == 0)
 				synth->location = 1;
-			if (loadMemory(synth, "sonic6", 0, synth->bank * 10 + synth->location,
-				synth->mem.active, 0, BRISTOL_FORCE) < 0)
-				displayText(synth, "FREE MEM",
-					synth->bank * 10 + synth->location, DISPLAY_DEV);
+			if (loadMemory(synth, "sonic6", 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_FORCE)
+				< 0)
+				displayText(synth, "FREE MEM", synth->bank * 10 + synth->location, DISPLAY_DEV);
 			else
-				displayText(synth, "PROGRAM",
-					synth->bank * 10 + synth->location, DISPLAY_DEV);
+				displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
 			synth->flags &= ~BANK_SELECT;
 			break;
 		case 2:
@@ -856,118 +735,109 @@ sonic6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->bank = 1;
 			if (synth->location == 0)
 				synth->location = 1;
-			saveMemory(synth, "sonic6", 0, synth->bank * 10 + synth->location,
-				0);
-			displayText(synth, "PROGRAM", synth->bank * 10 + synth->location,
-				DISPLAY_DEV);
+			saveMemory(synth, "sonic6", 0, synth->bank * 10 + synth->location, 0);
+			displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
 			synth->flags &= ~BANK_SELECT;
 			break;
 		case 3:
-			if (synth->flags & BANK_SELECT) {
+			if (synth->flags & BANK_SELECT)
+			{
 				synth->flags &= ~BANK_SELECT;
-				if (loadMemory(synth, "sonic6", 0,
-					synth->bank * 10 + synth->location, synth->mem.active,
-						0, BRISTOL_STAT) < 0)
-					displayText(synth, "FREE MEM",
-						synth->bank * 10 + synth->location, DISPLAY_DEV);
+				if (loadMemory(
+						synth, "sonic6", 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_STAT)
+					< 0)
+					displayText(synth, "FREE MEM", synth->bank * 10 + synth->location, DISPLAY_DEV);
 				else
-					displayText(synth, "PROGRAM",
-						synth->bank * 10 + synth->location, DISPLAY_DEV);
-			} else {
+					displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+			}
+			else
+			{
 				synth->bank = 0;
 				displayText(synth, "BANK", synth->bank, DISPLAY_DEV);
 				synth->flags |= BANK_SELECT;
 			}
 			break;
 		case 4:
-			if (--location < 1) {
+			if (--location < 1)
+			{
 				location = 8;
 				if (--bank < 1)
 					bank = 88;
 			}
-			while (loadMemory(synth, "sonic6", 0, bank * 10 + location,
-				synth->mem.active, 0, BRISTOL_STAT) < 0)
+			while (loadMemory(synth, "sonic6", 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT) < 0)
 			{
-				if (--location < 1) {
+				if (--location < 1)
+				{
 					location = 8;
 					if (--bank < 1)
 						bank = 88;
 				}
-				if ((bank * 10 + location)
-					== (synth->bank * 10 + synth->location))
+				if ((bank * 10 + location) == (synth->bank * 10 + synth->location))
 					break;
 			}
 			displayText(synth, "PROGRAM", bank * 10 + location, DISPLAY_DEV);
 			synth->bank = bank;
 			synth->location = location;
-			loadMemory(synth, "sonic6", 0, bank * 10 + location,
-				synth->mem.active, 0, BRISTOL_FORCE);
-			brightonParamChange(synth->win, 0,
-				MEM_START - 1 + synth->location, &event);
+			loadMemory(synth, "sonic6", 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_FORCE);
+			brightonParamChange(synth->win, 0, MEM_START - 1 + synth->location, &event);
 			break;
 		case 5:
-			if (++location > 8) {
+			if (++location > 8)
+			{
 				location = 1;
 				if (++bank > 88)
 					bank = 1;
 			}
-			while (loadMemory(synth, "sonic6", 0, bank * 10 + location,
-				synth->mem.active, 0, BRISTOL_STAT) < 0)
+			while (loadMemory(synth, "sonic6", 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT) < 0)
 			{
-				if (++location > 8) {
+				if (++location > 8)
+				{
 					location = 1;
 					if (++bank > 88)
 						bank = 1;
 				}
-				if ((bank * 10 + location)
-					== (synth->bank * 10 + synth->location))
+				if ((bank * 10 + location) == (synth->bank * 10 + synth->location))
 					break;
 			}
 			displayText(synth, "PROGRAM", bank * 10 + location, DISPLAY_DEV);
 			synth->bank = bank;
 			synth->location = location;
-			loadMemory(synth, "sonic6", 0, bank * 10 + location,
-				synth->mem.active, 0, BRISTOL_FORCE);
-			brightonParamChange(synth->win, 0,
-				MEM_START - 1 + synth->location, &event);
+			loadMemory(synth, "sonic6", 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_FORCE);
+			brightonParamChange(synth->win, 0, MEM_START - 1 + synth->location, &event);
 			break;
 		case 6:
 			/* Find the next free mem */
-			if (++location > 8) {
+			if (++location > 8)
+			{
 				location = 1;
 				if (++bank > 88)
 					bank = 1;
 			}
 
-			while (loadMemory(synth, "sonic6", 0, bank * 10 + location,
-				synth->mem.active, 0, BRISTOL_STAT) >= 0)
+			while (loadMemory(synth, "sonic6", 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT) >= 0)
 			{
-				if (++location > 8) {
+				if (++location > 8)
+				{
 					location = 1;
 					if (++bank > 88)
 						bank = 1;
 				}
-				if ((bank * 10 + location)
-					== (synth->bank * 10 + synth->location))
+				if ((bank * 10 + location) == (synth->bank * 10 + synth->location))
 					break;
 			}
 
-			if (loadMemory(synth, "sonic6", 0, bank * 10 + location,
-				synth->mem.active, 0, BRISTOL_STAT) >= 0)
-				displayText(synth, "PROGRAM",
-					bank * 10 + location, DISPLAY_DEV);
+			if (loadMemory(synth, "sonic6", 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT) >= 0)
+				displayText(synth, "PROGRAM", bank * 10 + location, DISPLAY_DEV);
 			else
-				displayText(synth, "FREE MEM",
-					bank * 10 + location, DISPLAY_DEV);
+				displayText(synth, "FREE MEM", bank * 10 + location, DISPLAY_DEV);
 
 			synth->bank = bank;
 			synth->location = location;
-			brightonParamChange(synth->win, 0,
-				MEM_START - 1 + synth->location, &event);
+			brightonParamChange(synth->win, 0, MEM_START - 1 + synth->location, &event);
 			break;
 	}
-/*	printf("	pro1Memory(B: %i L %i: %i)\n", */
-/*		synth->bank, synth->location, o); */
+	/*	printf("	pro1Memory(B: %i L %i: %i)\n", */
+	/*		synth->bank, synth->location, o); */
 }
 
 /*
@@ -990,7 +860,7 @@ sonic6Init(brightonWindow *win)
 		if (synth == 0)
 		{
 			printf("cannot init\n");
-			return(0);
+			return (0);
 		}
 	}
 
@@ -1004,8 +874,7 @@ sonic6Init(brightonWindow *win)
 	synth->mem.param = (float *) brightonmalloc(DEVICE_COUNT * sizeof(float));
 	synth->mem.count = DEVICE_COUNT;
 	synth->mem.active = ACTIVE_DEVS;
-	synth->dispatch = (dispatcher *)
-		brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
+	synth->dispatch = (dispatcher *) brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
 	dispatch = synth->dispatch;
 
 	/*
@@ -1016,9 +885,10 @@ sonic6Init(brightonWindow *win)
 	 */
 	if (!global.libtest)
 		if ((synth->sid = initConnection(&global, synth)) < 0)
-			return(-1);
+			return (-1);
 
-	for (i = 0; i < DEVICE_COUNT; i++) {
+	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].controller = 126;
 		synth->dispatch[i].operator = 101;
 		synth->dispatch[i].routine = sonic6MidiSendMsg;
@@ -1135,9 +1005,8 @@ sonic6Init(brightonWindow *win)
 	synth->dispatch[38].operator = 3;
 	synth->dispatch[39].controller = 126;
 	synth->dispatch[39].operator = 101;
-	synth->dispatch[36].routine = synth->dispatch[37].routine
-		= synth->dispatch[38].routine = synth->dispatch[39].routine
-		= (synthRoutine) sonic6Envelope;
+	synth->dispatch[36].routine = synth->dispatch[37].routine = synth->dispatch[38].routine
+		= synth->dispatch[39].routine = (synthRoutine) sonic6Envelope;
 
 	synth->dispatch[40].controller = 3;
 	synth->dispatch[40].operator = 5;
@@ -1204,23 +1073,13 @@ sonic6Init(brightonWindow *win)
 	dispatch[MEM_START + 12].controller = 5;
 	dispatch[MEM_START + 13].controller = 6;
 
-	dispatch[MEM_START + 0].routine =
-		dispatch[MEM_START + 1].routine =
-		dispatch[MEM_START + 2].routine =
-		dispatch[MEM_START + 3].routine =
-		dispatch[MEM_START + 4].routine =
-		dispatch[MEM_START + 5].routine =
-		dispatch[MEM_START + 6].routine =
-		dispatch[MEM_START + 7].routine =
-		dispatch[MEM_START + 8].routine =
-		dispatch[MEM_START + 9].routine =
-		dispatch[MEM_START + 10].routine =
-		dispatch[MEM_START + 11].routine =
-		dispatch[MEM_START + 12].routine =
-		dispatch[MEM_START + 13].routine = (synthRoutine) sonic6Memory;
+	dispatch[MEM_START + 0].routine = dispatch[MEM_START + 1].routine = dispatch[MEM_START + 2].routine
+		= dispatch[MEM_START + 3].routine = dispatch[MEM_START + 4].routine = dispatch[MEM_START + 5].routine
+		= dispatch[MEM_START + 6].routine = dispatch[MEM_START + 7].routine = dispatch[MEM_START + 8].routine
+		= dispatch[MEM_START + 9].routine = dispatch[MEM_START + 10].routine = dispatch[MEM_START + 11].routine
+		= dispatch[MEM_START + 12].routine = dispatch[MEM_START + 13].routine = (synthRoutine) sonic6Memory;
 
-	dispatch[DEVICE_COUNT - 3].routine = dispatch[DEVICE_COUNT - 2].routine =
-		(synthRoutine) sonic6Midi;
+	dispatch[DEVICE_COUNT - 3].routine = dispatch[DEVICE_COUNT - 2].routine = (synthRoutine) sonic6Midi;
 	dispatch[DEVICE_COUNT - 3].controller = 1;
 	dispatch[DEVICE_COUNT - 2].controller = 2;
 
@@ -1266,7 +1125,7 @@ sonic6Init(brightonWindow *win)
 	/* Tune */
 	bristolMidiSendMsg(global.controlfd, synth->sid, 126, 2, 8192);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -1281,11 +1140,11 @@ sonic6Configure(brightonWindow *win)
 	if (synth == 0)
 	{
 		printf("problems going operational\n");
-		return(-1);
+		return (-1);
 	}
 
 	if (synth->flags & OPERATIONAL)
-		return(0);
+		return (0);
 
 	printf("going operational\n");
 
@@ -1300,8 +1159,7 @@ sonic6Configure(brightonWindow *win)
 		synth->location = 1;
 	}
 
-	loadMemory(synth, "sonic6", 0, initmem, synth->mem.active, FIRST_DEV, 
-		BRISTOL_FORCE);
+	loadMemory(synth, "sonic6", 0, initmem, synth->mem.active, FIRST_DEV, BRISTOL_FORCE);
 
 	event.type = BRIGHTON_FLOAT;
 	/* Tune */
@@ -1327,9 +1185,8 @@ sonic6Configure(brightonWindow *win)
 	brightonParamChange(synth->win, KEY_PANEL, -1, &event);
 	configureGlobals(synth);
 
-	brightonPut(win,
-		"bitmaps/blueprints/sonic6shade.xpm", 0, 0, win->width, win->height);
+	brightonPut(win, "bitmaps/blueprints/sonic6shade.xpm", 0, 0, win->width, win->height);
 
-	return(0);
+	return (0);
 }
 
