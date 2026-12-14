@@ -39,18 +39,19 @@
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "HPF"
+#define OPNAME        "HPF"
 #define OPDESCRIPTION "Digital High Pass Filter"
-#define PCOUNT 1
-#define IOCOUNT 2
+#define PCOUNT        1
+#define IOCOUNT       2
 
-#define HPF_IN_IND 0
+#define HPF_IN_IND  0
 #define HPF_OUT_IND 1
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -67,40 +68,40 @@ static int destroy(bristolOP *operator)
 	 */
 	cleanup(operator);
 
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
 #endif
 	param->param[2].float_val = 1.0;
 	param->param[3].int_val = 0;
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef BRISTOL_DBG
-	printf("param(%x, %f)\n", operator,	value);
+	printf("param(%x, %f)\n", operator, value);
 #endif
 
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 			param->param[index].float_val = value / 2;
 			break;
 		case 1:
-			param->param[index].float_val =
-				gainTable[CONTROLLER_RANGE - 1
-					- (int) (value * CONTROLLER_RANGE)].gain;
+			param->param[index].float_val = gainTable[CONTROLLER_RANGE - 1 - (int) (value * CONTROLLER_RANGE)].gain;
 			break;
 		case 2:
 			param->param[index].float_val = value;
@@ -113,17 +114,16 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			break;
 	}
 
-/*	printf("hpfparam(%x, %x, %i, %f): %f\n", operator, param, index, value, */
-/*	param->param[index].float_val); */
-	return(0);
+	/*	printf("hpfparam(%x, %x, %i, %f): %f\n", operator, param, index, value, */
+	/*	param->param[index].float_val); */
+	return (0);
 }
 
 /*
  * hpf - takes input signal and hpfs it according to the mod level.
  */
-static int operate(register bristolOP *operator, bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolHPFlocal *local = lcl;
 	register int count;
@@ -157,7 +157,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		cutoff = param->param[0].float_val * voice->dFreq / 4;
 	} else
 	 */
-		cutoff = BLim = param->param[0].float_val;
+	cutoff = BLim = param->param[0].float_val;
 	if (voice->flags & BRISTOL_KEYON)
 	{
 		/*
@@ -174,7 +174,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 	/*
 	 * subtract a delta from original signal?
 	 */
-	for (; count > 0; count-=8)
+	for (; count > 0; count -= 8)
 	{
 		/*
 		 * Take the output value.
@@ -202,7 +202,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 	 */
 	local->Bout = Bout;
 	local->oSource = oSource;
-	return(0);
+	return (0);
 }
 
 /*
@@ -215,8 +215,7 @@ hpfinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	bristolHPF *specs;
 
 #ifdef BRISTOL_DBG
-	printf("hpfinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("hpfinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	*operator = bristolOPinit(operator, index, samplecount);
@@ -252,7 +251,7 @@ hpfinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	/*
 	 * Now fill in the dco IO specs.
@@ -261,14 +260,14 @@ hpfinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "Filter Input signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_AC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "output";
 	specs->spec.io[1].description = "Filter Output Signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 

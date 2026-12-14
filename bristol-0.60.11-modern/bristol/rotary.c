@@ -63,22 +63,22 @@ some other parameter that I need to alter?
 #define SHORT_NAME "Leslie"
  */
 
-#define SPEED		0
-#define INERTIA		1
-#define DELAY		2
-#define REVERB		3
-#define FEEDBACK	4
-#define OVERDRIVE	5
-#define CROSSOVER	6
-#define FLAGS		7 /* Sync on rotations. No rotation bass. On/Off. */
+#define SPEED     0
+#define INERTIA   1
+#define DELAY     2
+#define REVERB    3
+#define FEEDBACK  4
+#define OVERDRIVE 5
+#define CROSSOVER 6
+#define FLAGS     7 /* Sync on rotations. No rotation bass. On/Off. */
 
-#define OPNAME "Leslie"
+#define OPNAME        "Leslie"
 #define OPDESCRIPTION "Rotary speaker simulator"
-#define PCOUNT 8
-#define IOCOUNT 3
+#define PCOUNT        8
+#define IOCOUNT       3
 
-#define LESLIE_IN_IND 0
-#define LESLIE_OUT_IND 1
+#define LESLIE_IN_IND   0
+#define LESLIE_OUT_IND  1
 #define LESLIE_OUT2_IND 2
 
 static void newValvify(float *, int, float);
@@ -89,7 +89,8 @@ static int stopped = 0;
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("destroy(%x)\n", operator);
@@ -98,7 +99,7 @@ static int destroy(bristolOP *operator)
 	bristolfree(operator->specs);
 
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
@@ -110,27 +111,27 @@ static int param(param, value)
  * floats, additionally changing the speed to have 3 values:
  *	High, Low, Stopped
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef DEBUG
 	printf("checkParams(%i, %i)\n", param, value);
 #endif
-	switch (index) {
+	switch (index)
+	{
 		case SPEED:
 			param->param[index].float_val = value * value * value;
 			param->param[index].int_val = 532 - value * 512;
-/* printf("speed is %i\n", param->param[index].int_val); */
+			/* printf("speed is %i\n", param->param[index].int_val); */
 			break;
 		case INERTIA:
 			param->param[index].float_val = value / 2;
 			break;
 		case DELAY:
 			param->param[index].float_val = value;
-			param->param[index].int_val
-				= value * (LESLIE_TBL_SZE - 24) + 1;
-/*			param->param[index].int_val * LESLIE_TBL_SZE; */
-/*printf("delay is %i\n", param->param[index].int_val); */
+			param->param[index].int_val = value * (LESLIE_TBL_SZE - 24) + 1;
+			/*			param->param[index].int_val * LESLIE_TBL_SZE; */
+			/*printf("delay is %i\n", param->param[index].int_val); */
 			break;
 		case REVERB:
 		case FEEDBACK:
@@ -147,13 +148,14 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			param->param[index].float_val = 1.0 - (value * 0.5);
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -170,14 +172,14 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[3].float_val = 0.7;
 	param->param[6].float_val = 0.01;
 	param->param[7].int_val = 1;
-	return(0);
+	return (0);
 }
 
 static float table[TABSIZE];
 
 static void
-rotate(bristolLESLIElocal *local, float *history, float *ib, float *obl,
-float *obr, int count, float scan, float feedback, float delay, float reverb)
+rotate(bristolLESLIElocal *local, float *history, float *ib, float *obl, float *obr, int count, float scan,
+	float feedback, float delay, float reverb)
 {
 	float volleft, volright, freq1, histout, value, depth, scanp, scanr, rev;
 	int histin, i, revout, revout1, revout2, revout3;
@@ -196,12 +198,17 @@ float *obr, int count, float scan, float feedback, float delay, float reverb)
 	 * distinct delay lines, one for the treble rotor, and one for the base
 	 * rotor, and should use them. Range is about 300.
 	 */
-	if ((revout = histin - TAP1) < 0) revout = histin - TAP1 + HISTSIZE;
-	if ((revout1 = histin - TAP2) < 0) revout1 = histin - TAP2 + HISTSIZE;
-	if ((revout2 = histin - TAP3) < 0) revout2 = histin - TAP3 + HISTSIZE;
-	if ((revout3 = histin - TAP4) < 0) revout3 = histin - TAP4 + HISTSIZE;
+	if ((revout = histin - TAP1) < 0)
+		revout = histin - TAP1 + HISTSIZE;
+	if ((revout1 = histin - TAP2) < 0)
+		revout1 = histin - TAP2 + HISTSIZE;
+	if ((revout2 = histin - TAP3) < 0)
+		revout2 = histin - TAP3 + HISTSIZE;
+	if ((revout3 = histin - TAP4) < 0)
+		revout3 = histin - TAP4 + HISTSIZE;
 
-	for (i = 0; i < count; i++) {
+	for (i = 0; i < count; i++)
+	{
 		history[histin] = *ib;
 
 		/*
@@ -210,26 +217,21 @@ float *obr, int count, float scan, float feedback, float delay, float reverb)
 		if ((histout + 1) >= HISTSIZE)
 		{
 			value = history[0] * (histout - ((float) ((int) histout)))
-				+ history[(int) histout]
-					* (1.0 - (histout - ((float) ((int) histout))));
-		} else {
-			value = history[(int) histout + 1]
-					* (histout - ((float) ((int) histout)))
-				+ history[(int) histout]
-					* (1.0 - (histout - ((float) ((int) histout))));
+				+ history[(int) histout] * (1.0 - (histout - ((float) ((int) histout))));
+		}
+		else
+		{
+			value = history[(int) histout + 1] * (histout - ((float) ((int) histout)))
+				+ history[(int) histout] * (1.0 - (histout - ((float) ((int) histout))));
 		}
 
 		/*
 		 * Some tremelo, and for now put doppler in both sides.
 		 */
-		rev = history[revout1] * 0.8
-			+ history[revout2] * 0.36
-			+ history[revout3] * 0.62;
+		rev = history[revout1] * 0.8 + history[revout2] * 0.36 + history[revout3] * 0.62;
 
-		obr[i] += *ib * volright + value * reverb
-			+ (history[revout] + rev) * volleft * feedback;
-		obl[i] += *ib * volleft + value * reverb
-			+ (history[revout] + rev) * volright * feedback;
+		obr[i] += *ib * volright + value * reverb + (history[revout] + rev) * volleft * feedback;
+		obl[i] += *ib * volleft + value * reverb + (history[revout] + rev) * volright * feedback;
 
 		history[revout] += (value + rev) * feedback;
 		history[histin] += rev * feedback * 0.5;
@@ -238,19 +240,25 @@ float *obr, int count, float scan, float feedback, float delay, float reverb)
 
 #ifdef DEBUG2
 		printf("in %i out %f step %f depth %f\n", histin, histout, freq1,
-			histin - histout < 0? histin + HISTSIZE - histout:histin - histout);
+			histin - histout < 0 ? histin + HISTSIZE - histout : histin - histout);
 #endif
 
-		if (++histin >= HISTSIZE) histin = 0;
-		if ((histout += freq1) >= HISTSIZE) histout -= HISTSIZE;
+		if (++histin >= HISTSIZE)
+			histin = 0;
+		if ((histout += freq1) >= HISTSIZE)
+			histout -= HISTSIZE;
 		/*
 		 * Revout should be made into a 4 tap delay line, potentially with dual
 		 * taps (ie, 8 tap), with feedback returned to first tap.
 		 */
-		if (++revout >= HISTSIZE) revout = 0;
-		if (++revout1 >= HISTSIZE) revout1 = 0;
-		if (++revout2 >= HISTSIZE) revout2 = 0;
-		if (++revout3 >= HISTSIZE) revout3 = 0;
+		if (++revout >= HISTSIZE)
+			revout = 0;
+		if (++revout1 >= HISTSIZE)
+			revout1 = 0;
+		if (++revout2 >= HISTSIZE)
+			revout2 = 0;
+		if (++revout3 >= HISTSIZE)
+			revout3 = 0;
 
 		/*
 		 * The output buffers get a filtered volume fraction, plus a phase 
@@ -261,34 +269,29 @@ float *obr, int count, float scan, float feedback, float delay, float reverb)
 			scanr = scan;
 
 			volleft = (1.0 - table[(int) scanp]) * 0.5;
-			volright = (1.0 - table[(int) ((scanp - 80) < 0?
-				scanp - 80 + TABSIZE:scanp - 80)]) * 0.5;
+			volright = (1.0 - table[(int) ((scanp - 80) < 0 ? scanp - 80 + TABSIZE : scanp - 80)]) * 0.5;
 			/*
 			 * Freq1 will initially define a length of the delay chain. Then
 			 * we interpolate the changes we need to make to histout to move
 			 * to this depth.
 			 */
-			freq1 = delay - table[(int) ((scanp + 50) >= TABSIZE?
-				scanp + 50 - TABSIZE:scanp + 50)] * delay;
+			freq1 = delay - table[(int) ((scanp + 50) >= TABSIZE ? scanp + 50 - TABSIZE : scanp + 50)] * delay;
 
 #ifdef DEBUG2
 			printf("scan %3.0f: ddepth %f, tbl %f", scanp, freq1,
-				table[(int) ((scanp + 50) >= TABSIZE?
-					scanp + 50 - TABSIZE
-					:scanp + 50)]);
+				table[(int) ((scanp + 50) >= TABSIZE ? scanp + 50 - TABSIZE : scanp + 50)]);
 #endif
 			/*
 			 * Get the current depth
 			 */
-			depth = histin + scan - histout < 0?
-				((float) histin) + scan - histout + HISTSIZE
-				:((float) histin) + scan - histout;
+			depth = histin + scan - histout < 0 ? ((float) histin) + scan - histout + HISTSIZE
+												: ((float) histin) + scan - histout;
 
 			freq1 = (depth - freq1) / scan;
 #ifdef DEBUG2
 			printf(" adepth %f, step %f\n", depth, freq1);
 #endif
-			if ((scan > 400) && (scanp == (TABSIZE>>1) + local->toff))
+			if ((scan > 400) && (scanp == (TABSIZE >> 1) + local->toff))
 				--scanp;
 			if (++scanp >= TABSIZE)
 				scanp = 0;
@@ -318,10 +321,8 @@ extern void butter_filter(float *, float *, float *, float, int);
  *
  * Also, valvify should be progressively high end damped as it cuts in more.
  */
-static int operate(bristolOP *operator,
-	bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolLESLIE *specs;
 	bristolLESLIElocal *local = (bristolLESLIElocal *) lcl, *local2;
@@ -344,7 +345,7 @@ static int operate(bristolOP *operator,
 
 	if (tbuf == 0)
 	{
-/*printf("mallocing tbuf %i\n", sizeof(float) * count); */
+		/*printf("mallocing tbuf %i\n", sizeof(float) * count); */
 		local2->tbuf = (float *) bristolmalloc0(sizeof(float) * count);
 		tbuf = (float *) bristolmalloc0(sizeof(float) * count);
 		local->tbuf = tbuf;
@@ -353,23 +354,25 @@ static int operate(bristolOP *operator,
 	/*
 	 * operational parameters.
 	 */
-	if (param->param[7].int_val == 0) {
+	if (param->param[7].int_val == 0)
+	{
 		/* This is stopped. Put in a very slow rotation, it will spin down and */
 		/* eventually stall facing us (more or less facing). */
 		Speed = 16383;
 		stopped = 1;
-	} else {
-		if (stopped == 1) {
+	}
+	else
+	{
+		if (stopped == 1)
+		{
 			nSpeed = 168;
 			stopped = 0;
 		}
-		Speed = param->param[SPEED].int_val +
-			(127 - (voice->baudio->contcontroller[1] * 127));
+		Speed = param->param[SPEED].int_val + (127 - (voice->baudio->contcontroller[1] * 127));
 		if (param->param[SPEED].int_val == 532)
 			Speed = (532 - (voice->baudio->contcontroller[1] * 512));
 		else
-			Speed = param->param[SPEED].int_val
-				+ (127 - (voice->baudio->contcontroller[1] * 127));
+			Speed = param->param[SPEED].int_val + (127 - (voice->baudio->contcontroller[1] * 127));
 	}
 	Feedback = param->param[FEEDBACK].float_val;
 	Reverb = param->param[REVERB].float_val;
@@ -378,26 +381,27 @@ static int operate(bristolOP *operator,
 	 * Reverb was moved out of the rotary for being weak - it was only intended
 	 * for doppler effects so now going to fix the values.
 	 */
-/*	Reverb = 0.7; */
-/*	Feedback = 0.4; */
-/*printf("Rev %f, Delay %i\n", Reverb, Delay); */
+	/*	Reverb = 0.7; */
+	/*	Feedback = 0.4; */
+	/*printf("Rev %f, Delay %i\n", Reverb, Delay); */
 
 	if (nSpeed != Speed)
 	{
-		if (nSpeed == 0) {
+		if (nSpeed == 0)
+		{
 			local->tinc = 0;
 			nSpeed = 138;
 		}
-/*
+		/*
 printf("ns: %i s %i i %i b %i t %f\n",
 nSpeed, Speed, inertia, param->param[3].int_val, local->tinc);
 */
 		/* 
 		 * The inertia algorithm needs to change.
 		 */
-		if (nSpeed < Speed) {
-			if ((param->param[3].int_val) ||
-				(++local->inertia >= local->tinc))
+		if (nSpeed < Speed)
+		{
+			if ((param->param[3].int_val) || (++local->inertia >= local->tinc))
 			{
 				local->inertia = 0;
 				if ((local->tinc -= param->param[INERTIA].float_val) < 0)
@@ -409,7 +413,9 @@ nSpeed, Speed, inertia, param->param[3].int_val, local->tinc);
 					local->tinc = 0;
 				}
 			}
-		} else {
+		}
+		else
+		{
 			if (++local->inertia >= local->tinc)
 			{
 				local->inertia = 0;
@@ -430,8 +436,8 @@ nSpeed, Speed, inertia, param->param[3].int_val, local->tinc);
 	 */
 	newValvify(source, count, param->param[OVERDRIVE].float_val);
 
-/*printf("leslie %i\n", param->param[7].int_val); */
-/*
+	/*printf("leslie %i\n", param->param[7].int_val); */
+	/*
 	if (param->param[7].int_val == 0)
 	{
 		for (i = 0; i < count; i++)
@@ -464,7 +470,7 @@ nSpeed, Speed, inertia, param->param[3].int_val, local->tinc);
 		local->a[1] = 1.0 / (1.0 + ROOT2 * c + c * c);
 		local->a[2] = 2 * local->a[1];
 		local->a[3] = local->a[1];
-		local->a[4] = 2.0 * (1.0 - c*c) * local->a[1];
+		local->a[4] = 2.0 * (1.0 - c * c) * local->a[1];
 		local->a[5] = (1.0 - ROOT2 * c + c * c) * local->a[1];
 		local->a[6] = 0;
 		local->a[7] = 0;
@@ -505,9 +511,8 @@ nSpeed, Speed, inertia, param->param[3].int_val, local->tinc);
 	/*
 	 * Rotate the horn.
 	 */
-	rotate(lcl + sizeof(bristolLESLIElocal), param->param[1].mem,
-		local2->tbuf, dest1, dest2, count, nSpeed,
-		Feedback, Delay, Reverb);
+	rotate(lcl + sizeof(bristolLESLIElocal), param->param[1].mem, local2->tbuf, dest1, dest2, count, nSpeed, Feedback,
+		Delay, Reverb);
 
 	if (param->param[7].int_val == 3)
 	{
@@ -520,19 +525,19 @@ nSpeed, Speed, inertia, param->param[3].int_val, local->tinc);
 			*dest1++ += *tbuf;
 			*dest2++ += *tbuf++;
 		}
-	} else {
+	}
+	else
+	{
 		if (param->param[7].int_val != 2)
 			inertia = nSpeed * 1.13;
 		else
 			inertia = nSpeed;
 
-		rotate(local, param->param[0].mem,
-			local->tbuf, dest1, dest2, count, inertia,
-			Feedback, Delay, Reverb);
+		rotate(local, param->param[0].mem, local->tbuf, dest1, dest2, count, inertia, Feedback, Delay, Reverb);
 	}
 
 	local->nSpeed = nSpeed;
-	return(0);
+	return (0);
 }
 
 static void
@@ -543,7 +548,7 @@ iSnewValvify(register float *busData, register int count, register float valve)
 	if ((valve == 0) || (valve == 1))
 		return;
 
-	div = 1/valve;
+	div = 1 / valve;
 
 #ifdef DEBUG
 	printf("newValvify()\n");
@@ -583,15 +588,16 @@ newValvify(register float *busData, register int count, register float valve)
 
 	for (i = count; i > 0; i--, busData++)
 	{
-		 switch (div) {
-		 	case 3:
-		 	case 2:
+		switch (div)
+		{
+			case 3:
+			case 2:
 				return;
-		 	default:
+			default:
 				s = *busData * -0.00390625f + 8.0f;
 				*busData = (s * s * s * 0.00390625f - 8.0f) * 256.0f;
 				break;
-		 	case 1:
+			case 1:
 				s = *busData * 0.00390625f + 8.0f;
 				*busData = (s * s * 0.0625f - 8.0f) * 256.0f;
 				break;
@@ -621,8 +627,7 @@ leslieinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	*operator = bristolOPinit(operator, index, samplecount);
 
 #ifdef BRISTOL_DBG
-	printf("leslieinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("leslieinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	/*
@@ -632,7 +637,7 @@ leslieinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	(*operator)->operate = operate;
 	(*operator)->destroy = destroy;
 	(*operator)->reset = reset;
-	(*operator)->param= param;
+	(*operator)->param = param;
 
 	specs = (bristolLESLIE *) bristolmalloc0(sizeof(bristolLESLIE));
 	(*operator)->specs = (bristolOPSpec *) specs;
@@ -652,53 +657,53 @@ leslieinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	 * Now fill in the specs for this operator.
 	 */
 	specs->spec.param[0].pname = "speed";
-	specs->spec.param[0].description= "rotation speed";
+	specs->spec.param[0].description = "rotation speed";
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "inertia";
 	specs->spec.param[1].description = "inertia of rotation changes";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "delay";
 	specs->spec.param[2].description = "delayed signal";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "reverb";
 	specs->spec.param[3].description = "reverberation signal";
 	specs->spec.param[3].type = BRISTOL_FLOAT;
 	specs->spec.param[3].low = 0;
 	specs->spec.param[3].high = 1;
-	specs->spec.param[3].flags = BRISTOL_ROTARY|BRISTOL_SLIDER|BRISTOL_HIDE;
+	specs->spec.param[3].flags = BRISTOL_ROTARY | BRISTOL_SLIDER | BRISTOL_HIDE;
 
 	specs->spec.param[4].pname = "tuning";
 	specs->spec.param[4].description = "speaker reverberation";
 	specs->spec.param[4].type = BRISTOL_FLOAT;
 	specs->spec.param[4].low = 0;
 	specs->spec.param[4].high = 1;
-	specs->spec.param[4].flags = BRISTOL_ROTARY|BRISTOL_SLIDER|BRISTOL_HIDE;
+	specs->spec.param[4].flags = BRISTOL_ROTARY | BRISTOL_SLIDER | BRISTOL_HIDE;
 
 	specs->spec.param[5].pname = "overdrive";
 	specs->spec.param[5].description = "poweramp overdrive";
 	specs->spec.param[5].type = BRISTOL_FLOAT;
 	specs->spec.param[5].low = 0;
 	specs->spec.param[5].high = 1;
-	specs->spec.param[5].flags = BRISTOL_ROTARY|BRISTOL_SLIDER|BRISTOL_HIDE;
+	specs->spec.param[5].flags = BRISTOL_ROTARY | BRISTOL_SLIDER | BRISTOL_HIDE;
 
 	specs->spec.param[6].pname = "crossover";
 	specs->spec.param[6].description = "crossover frequency";
 	specs->spec.param[6].type = BRISTOL_FLOAT;
 	specs->spec.param[6].low = 0;
 	specs->spec.param[6].high = 1;
-	specs->spec.param[6].flags = BRISTOL_ROTARY|BRISTOL_SLIDER|BRISTOL_HIDE;
+	specs->spec.param[6].flags = BRISTOL_ROTARY | BRISTOL_SLIDER | BRISTOL_HIDE;
 
 	specs->spec.param[7].pname = "operation";
 	specs->spec.param[7].description = "off HornBass HornBassSync Horn";
@@ -714,22 +719,22 @@ leslieinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "rotary speak input signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_AC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "left output";
 	specs->spec.io[1].description = "rotary speaker left channel output";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[2].ioname = "right output";
 	specs->spec.io[2].description = "rotary speaker right channel output";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	buildSineTable(table);
 
-	return(*operator);
+	return (*operator);
 }
 

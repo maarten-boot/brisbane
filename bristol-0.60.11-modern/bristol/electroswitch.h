@@ -22,11 +22,13 @@
 #ifndef ESWITCHMOD_H
 #define ESWITCHMOD_H
 
-typedef struct BristolESWITCHMOD {
+typedef struct BristolESWITCHMOD
+{
 	bristolOPSpec spec;
 } bristolESWITCHMOD;
 
-typedef struct BristolESWITCHMODlocal {
+typedef struct BristolESWITCHMODlocal
+{
 	int coff;
 	unsigned int flags;
 } bristolESWITCHMODlocal;

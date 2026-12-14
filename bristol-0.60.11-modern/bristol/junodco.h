@@ -24,12 +24,14 @@
 
 #define JUNODCO_WAVE_SZE 1024
 
-typedef struct BristolJUNODCO {
+typedef struct BristolJUNODCO
+{
 	bristolOPSpec spec;
 	float *wave[8];
 } bristolJUNODCO;
 
-typedef struct BristolJUNODCOlocal {
+typedef struct BristolJUNODCOlocal
+{
 	unsigned int flags;
 	float wtp;
 	float subw;

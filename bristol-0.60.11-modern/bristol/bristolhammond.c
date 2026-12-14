@@ -30,24 +30,23 @@ static float *tmpbuf2 = (float *) NULL;
 static float *tmpbuf3 = (float *) NULL;
 static float *tmpbuf4 = (float *) NULL;
 
-#define HAMMOND_VIBRA 0x01
+#define HAMMOND_VIBRA  0x01
 #define HAMMOND_SERMON 0x02
 
 extern int bristolGlobalController(struct BAudio *, u_char, u_char, float);
 extern int initthesermon(int, int, int);
 
 static int sineform = 0, samplecount, samplerate;
-static int operateHammondPostops (audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf);
+static int operateHammondPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf);
 
 int
-hammondGlobalController(Baudio *baudio, u_char controller,
-u_char operator, float value)
+hammondGlobalController(Baudio *baudio, u_char controller, u_char operator, float value)
 {
 	/*
 	 * Hammond global controller code.
 	 */
-/*	printf("hammondGlobalController(%x, %i, %i, %f)\n", */
-/*		baudio, controller, operator, value); */
+	/*	printf("hammondGlobalController(%x, %i, %i, %f)\n", */
+	/*		baudio, controller, operator, value); */
 
 	/*
 	 * Find out if this is our Leslie controller.
@@ -55,9 +54,10 @@ u_char operator, float value)
 	if (controller == 100)
 	{
 		if (baudio->effect[1] == 0)
-			return(0);
+			return (0);
 
-		switch (operator) {
+		switch (operator)
+		{
 			case 0:
 				/*
 				 * Need to put some logic in here for start/stop. It is easy
@@ -65,8 +65,7 @@ u_char operator, float value)
 				 * amount such that the leslie does not appear to rotate, but
 				 * then we also need to get it kickstarted afterwards.
 				 */
-				baudio->effect[1]->param->param[operator].int_val
-					= 515 - value * 512;
+				baudio->effect[1]->param->param[operator].int_val = 515 - value * 512;
 				/*
 				if (value == 0.0) {
 					leslieStopped = 1;
@@ -78,32 +77,28 @@ u_char operator, float value)
 					}
 				}
 				*/
-/*printf("speed is %i\n", baudio->effect[1]->param->param[operator].int_val); */
+				/*printf("speed is %i\n", baudio->effect[1]->param->param[operator].int_val); */
 				break;
 			case 1:
-				baudio->effect[1]->param->param[operator].float_val
-					= value / 10 + 0.01;
-				baudio->effect[1]->param->param[operator].int_val
-					= value * 20;
-/*printf("inertia is %i (%f)\n", */
-/*baudio->effect[1]->param->param[operator].int_val, */
-/*baudio->effect[1]->param->param[operator].float_val); */
+				baudio->effect[1]->param->param[operator].float_val = value / 10 + 0.01;
+				baudio->effect[1]->param->param[operator].int_val = value * 20;
+				/*printf("inertia is %i (%f)\n", */
+				/*baudio->effect[1]->param->param[operator].int_val, */
+				/*baudio->effect[1]->param->param[operator].float_val); */
 				break;
 			case 2:
-				baudio->effect[1]->param->param[operator].int_val
-					= value * 20 + 1;
-/*printf("delay is %i\n", baudio->effect[1]->param->param[operator].int_val); */
+				baudio->effect[1]->param->param[operator].int_val = value * 20 + 1;
+				/*printf("delay is %i\n", baudio->effect[1]->param->param[operator].int_val); */
 				break;
 			case 3:
 				baudio->effect[1]->param->param[operator].float_val = value;
-/*printf("depth is %f\n", baudio->effect[1]->param->param[operator].float_val); */
+				/*printf("depth is %f\n", baudio->effect[1]->param->param[operator].float_val); */
 				break;
 			case 4:
-				baudio->effect[1]->param->param[operator].float_val
-					= value * 0.5;
+				baudio->effect[1]->param->param[operator].float_val = value * 0.5;
 				break;
 			case 5:
-			/*
+				/*
 				value = 0.5 - value;
 				baudio->effect[1]->param->param[operator].float_val
 					= 1.0 + value * 10;
@@ -111,16 +106,13 @@ u_char operator, float value)
 					baudio->effect[1]->param->param[operator].float_val
 						= 1 / (1.0 - (value * 10));
 			*/
-				baudio->effect[1]->param->param[operator].float_val
-					= 1.0 - (value * 0.8);
+				baudio->effect[1]->param->param[operator].float_val = 1.0 - (value * 0.8);
 				break;
 			case 6: /* Crossover frequency */
-				 if ((baudio->effect[1]->param->param[operator].float_val =
-				 	value * 0.1) == 0)
-					baudio->effect[1]->param->param[operator].float_val
-						= (float) 1.0 / CONTROLLER_RANGE;
-/*printf("crossover now %f\n", */
-/*baudio->effect[1]->param->param[operator].float_val); */
+				if ((baudio->effect[1]->param->param[operator].float_val = value * 0.1) == 0)
+					baudio->effect[1]->param->param[operator].float_val = (float) 1.0 / CONTROLLER_RANGE;
+				/*printf("crossover now %f\n", */
+				/*baudio->effect[1]->param->param[operator].float_val); */
 				break;
 			case 7: /* flags 0=off, 1=normal, 2=SYNC, 3=HornOnly. */
 				if (((int) (value * CONTROLLER_RANGE)) == 4)
@@ -134,11 +126,10 @@ u_char operator, float value)
 					 */
 					baudio->effect[1]->param->param[3].int_val = 1;
 				else
-					baudio->effect[1]->param->param[operator].int_val =
-				 		value * CONTROLLER_RANGE;
-/*printf("flags are now %i, %i\n", */
-/*baudio->effect[1]->param->param[operator].int_val, */
-/*baudio->effect[1]->param->param[3].int_val); */
+					baudio->effect[1]->param->param[operator].int_val = value * CONTROLLER_RANGE;
+				/*printf("flags are now %i, %i\n", */
+				/*baudio->effect[1]->param->param[operator].int_val, */
+				/*baudio->effect[1]->param->param[3].int_val); */
 				break;
 		}
 	}
@@ -152,9 +143,10 @@ u_char operator, float value)
 		{
 			baudio->effect[0]->param->param[operator].float_val = value;
 			baudio->effect[0]->param->param[operator].int_val = 1;
-		} else
+		}
+		else
 			baudio->effect[0]->param->param[operator].float_val = value;
-/*
+		/*
 printf("F %f, C %f, W %f, G %f ? %f\n",
 baudio->effect[0]->param->param[1].float_val,
 baudio->effect[0]->param->param[2].float_val,
@@ -163,12 +155,13 @@ baudio->effect[0]->param->param[4].float_val,
 baudio->effect[0]->param->param[5].float_val);
 */
 
-		return(0);
+		return (0);
 	}
 
 	if (controller == 126)
 	{
-		switch (operator) {
+		switch (operator)
+		{
 			case 0:
 				if (value == 0)
 					baudio->mixflags &= ~HAMMOND_VIBRA;
@@ -198,7 +191,7 @@ baudio->effect[0]->param->param[5].float_val);
 				break;
 		}
 	}
-	return(0);
+	return (0);
 }
 
 extern void thesermon(int, int);
@@ -212,23 +205,21 @@ extern void therequiem(float *, float *, int);
 int dosermon = 1;
 
 int
-operateHammondPreops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateHammondPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
-/*	samplecount = audiomain->samplecount; */
-/*	samplerate = audiomain->samplerate; */
+	/*	samplecount = audiomain->samplecount; */
+	/*	samplerate = audiomain->samplerate; */
 
 	if ((baudio->mixflags & HAMMOND_SERMON) && dosermon)
 		thesermon(audiomain->samplecount, sineform);
 
 	dosermon = 0;
 
-	return(0);
+	return (0);
 }
 
 int
-operateHammondB3Postops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateHammondB3Postops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	/*
 	 * Going to have to cheat here. We want to run the postops for the upper
@@ -236,7 +227,7 @@ bristolVoice *voice, register float *startbuf)
 	 * before the lower manual.
 	 */
 	if (dosermon)
-		return(0);
+		return (0);
 
 	/*
 	 * Hm. If the upper manual has not been played yet, then the lower manual
@@ -245,12 +236,11 @@ bristolVoice *voice, register float *startbuf)
 	 * but for now....
 	 */
 	if (baudio->next->firstVoice == 0)
-		return(0);
+		return (0);
 
-	operateHammondPostops(audiomain, baudio->next, baudio->next->firstVoice,
-		startbuf);
+	operateHammondPostops(audiomain, baudio->next, baudio->next->firstVoice, startbuf);
 
-	return(0);
+	return (0);
 }
 
 /* Should bury this somewhere..... */
@@ -258,23 +248,21 @@ float pbHLast;
 float pbLLast;
 
 static int
-operateHammondPostops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateHammondPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	int i, flags, samplecount = audiomain->samplecount;
 	float *hpf;
 
-/*	therequiem(audiomain->samplecount, &baudio->ctab[0], sineform); */
+	/*	therequiem(audiomain->samplecount, &baudio->ctab[0], sineform); */
 	therequiem(baudio->leftbuf, baudio->rightbuf, samplecount);
 
 	if (dosermon)
-		return(0);
+		return (0);
 
 	dosermon = 1;
 
 #ifdef DEBUG
-	printf("operateHammondPostops(%x, %x, %x) %i\n",
-		baudio, voice, startbuf, baudio->cvoices);
+	printf("operateHammondPostops(%x, %x, %x) %i\n", baudio, voice, startbuf, baudio->cvoices);
 #endif
 
 	if (baudio->mixlocals == NULL)
@@ -292,21 +280,20 @@ bristolVoice *voice, register float *startbuf)
 
 	flags = voice->flags;
 
-	if (flags & (BRISTOL_KEYON|BRISTOL_KEYREON))
+	if (flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
 	{
 		if (baudio->lvoices != 0)
-			voice->flags &= ~(BRISTOL_KEYON|BRISTOL_KEYREON);
-	} else if (flags & BRISTOL_KEYOFF) {
+			voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
+	}
+	else if (flags & BRISTOL_KEYOFF)
+	{
 		if (baudio->lvoices != 1)
 			voice->flags &= ~BRISTOL_KEYOFF;
 	}
 
 	audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf = tmpbuf1;
-	(*baudio->sound[4]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[4]).param,
-		((void **) baudio->mixlocals)[4]);
+	(*baudio->sound[4])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[4]).param, ((void **) baudio->mixlocals)[4]);
 	voice->flags = flags;
 
 	/*
@@ -320,15 +307,10 @@ bristolVoice *voice, register float *startbuf)
 
 	if (baudio->mixflags & HAMMOND_VIBRA)
 	{
-		audiomain->palette[(*baudio->sound[6]).index]->specs->io[0].buf =
-			baudio->leftbuf;
-		audiomain->palette[(*baudio->sound[6]).index]->specs->io[1].buf =
-			baudio->leftbuf;
-		(*baudio->sound[6]).operate(
-			(audiomain->palette)[28],
-			voice,
-			(*baudio->sound[6]).param,
-			((void **) baudio->mixlocals)[6]);
+		audiomain->palette[(*baudio->sound[6]).index]->specs->io[0].buf = baudio->leftbuf;
+		audiomain->palette[(*baudio->sound[6]).index]->specs->io[1].buf = baudio->leftbuf;
+		(*baudio->sound[6])
+			.operate((audiomain->palette)[28], voice, (*baudio->sound[6]).param, ((void **) baudio->mixlocals)[6]);
 	}
 
 	/*
@@ -348,24 +330,18 @@ bristolVoice *voice, register float *startbuf)
 		*hpf++ *= 0.8;
 	}
 
-	audiomain->palette[(*baudio->sound[5]).index]->specs->io[0].buf =
-		baudio->rightbuf;
-	audiomain->palette[(*baudio->sound[5]).index]->specs->io[1].buf =
-		tmpbuf1;
-	audiomain->palette[(*baudio->sound[5]).index]->specs->io[2].buf =
-		baudio->leftbuf;
+	audiomain->palette[(*baudio->sound[5]).index]->specs->io[0].buf = baudio->rightbuf;
+	audiomain->palette[(*baudio->sound[5]).index]->specs->io[1].buf = tmpbuf1;
+	audiomain->palette[(*baudio->sound[5]).index]->specs->io[2].buf = baudio->leftbuf;
 
-	(*baudio->sound[5]).operate(
-		(audiomain->palette)[2],
-		voice,
-		(*baudio->sound[5]).param,
-		voice->locals[voice->index][5]);
+	(*baudio->sound[5])
+		.operate((audiomain->palette)[2], voice, (*baudio->sound[5]).param, voice->locals[voice->index][5]);
 
 	bufmerge(baudio->leftbuf, 0.0, baudio->leftbuf, 4.0, samplecount);
 
 	bristolbzero(baudio->rightbuf, audiomain->segmentsize);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -378,15 +354,13 @@ bristolVoice *voice, register float *startbuf)
  * gain and mix them all down.
  */
 int
-operateOneHammondVoice(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateOneHammondVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	int samplecount = audiomain->samplecount;
 	float *bufptr = tmpbuf1;
 
 #ifdef DEBUG
-	printf("operateOneHammondVoice(%x, %x, %x)\n",
-		baudio, voice, startbuf);
+	printf("operateOneHammondVoice(%x, %x, %x)\n", baudio, voice, startbuf);
 #endif
 
 	bristolbzero(tmpbuf2, audiomain->segmentsize);
@@ -406,11 +380,8 @@ bristolVoice *voice, register float *startbuf)
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[1].buf = startbuf;
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[2].buf = tmpbuf2;
 
-	(*baudio->sound[0]).operate(
-		(audiomain->palette)[B_HAMMOND],
-		voice,
-		(*baudio->sound[0]).param,
-		voice->locals[voice->index][0]);
+	(*baudio->sound[0])
+		.operate((audiomain->palette)[B_HAMMOND], voice, (*baudio->sound[0]).param, voice->locals[voice->index][0]);
 
 	bristolbzero(tmpbuf1, audiomain->segmentsize);
 
@@ -418,11 +389,8 @@ bristolVoice *voice, register float *startbuf)
 	 * Run the ADSR for the final stage amplifier, reusing the startbuf.
 	 */
 	audiomain->palette[(*baudio->sound[1]).index]->specs->io[0].buf = tmpbuf1;
-	(*baudio->sound[1]).operate(
-		(audiomain->palette)[B_ENV],
-		voice,
-		(*baudio->sound[1]).param,
-		voice->locals[voice->index][1]);
+	(*baudio->sound[1])
+		.operate((audiomain->palette)[B_ENV], voice, (*baudio->sound[1]).param, voice->locals[voice->index][1]);
 
 	/*
 	 * Run the mixed oscillators into the amplifier. Input and output buffers
@@ -430,14 +398,10 @@ bristolVoice *voice, register float *startbuf)
 	 */
 	audiomain->palette[(*baudio->sound[2]).index]->specs->io[0].buf = startbuf;
 	audiomain->palette[(*baudio->sound[2]).index]->specs->io[1].buf = tmpbuf1;
-	audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf
-		= baudio->leftbuf;
+	audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf = baudio->leftbuf;
 
-	(*baudio->sound[2]).operate(
-		(audiomain->palette)[B_DCA],
-		voice,
-		(*baudio->sound[2]).param,
-		voice->locals[voice->index][2]);
+	(*baudio->sound[2])
+		.operate((audiomain->palette)[B_DCA], voice, (*baudio->sound[2]).param, voice->locals[voice->index][2]);
 
 	/*
 	 * Run the perc oscillators into the amplifier. Input and output buffers
@@ -446,19 +410,14 @@ bristolVoice *voice, register float *startbuf)
 	audiomain->palette[(*baudio->sound[2]).index]->specs->io[0].buf = tmpbuf2;
 
 	if ((*baudio->sound[4]).param->param[2].float_val == 0)
-		audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf
-			= baudio->rightbuf;
+		audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf = baudio->rightbuf;
 	else
-		audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf
-			= baudio->leftbuf;
+		audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf = baudio->leftbuf;
 
-	(*baudio->sound[2]).operate(
-		(audiomain->palette)[B_DCA],
-		voice,
-		(*baudio->sound[2]).param,
-		voice->locals[voice->index][2]);
+	(*baudio->sound[2])
+		.operate((audiomain->palette)[B_DCA], voice, (*baudio->sound[2]).param, voice->locals[voice->index][2]);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -466,17 +425,15 @@ bristolVoice *voice, register float *startbuf)
  * This also manages the bass pedalboard.
  */
 int
-operateOneHammondB3Voice(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateOneHammondB3Voice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 #ifdef DEBUG
-	printf("operateOneHammondB3Voice(%x, %x, %x)\n",
-		baudio, voice, startbuf);
+	printf("operateOneHammondB3Voice(%x, %x, %x)\n", baudio, voice, startbuf);
 #endif
 
 	bristolbzero(tmpbuf2, audiomain->segmentsize);
 	bristolbzero(tmpbuf3, audiomain->segmentsize);
-/*	bristolbzero(startbuf, audiomain->segmentsize); */
+	/*	bristolbzero(startbuf, audiomain->segmentsize); */
 
 	/* PUT IN THE KEY LIMIT CHECKING, ADJUST THE KEY VALUE FOR BASS */
 
@@ -485,43 +442,34 @@ bristolVoice *voice, register float *startbuf)
 	 * this - its not for the preacher algorithm.
 	 */
 
-	if (voice->key.key < 36) {
+	if (voice->key.key < 36)
+	{
 		voice->key.key += 36;
 
 		fillFreqTable(baudio, voice, tmpbuf1, audiomain->samplecount, 0);
 		/*
 		 * Run the first oscillators for the bass pedals.
 		 */
-		audiomain->palette[(*baudio->sound[3]).index]->specs->io[0].buf
-			= tmpbuf1;
-		audiomain->palette[(*baudio->sound[3]).index]->specs->io[1].buf
-			= tmpbuf2;
-		audiomain->palette[(*baudio->sound[3]).index]->specs->io[2].buf
-			= tmpbuf3;
+		audiomain->palette[(*baudio->sound[3]).index]->specs->io[0].buf = tmpbuf1;
+		audiomain->palette[(*baudio->sound[3]).index]->specs->io[1].buf = tmpbuf2;
+		audiomain->palette[(*baudio->sound[3]).index]->specs->io[2].buf = tmpbuf3;
 
-		(*baudio->sound[3]).operate(
-			(audiomain->palette)[B_HAMMOND],
-			voice,
-			(*baudio->sound[3]).param,
-			voice->locals[voice->index][3]);
+		(*baudio->sound[3])
+			.operate((audiomain->palette)[B_HAMMOND], voice, (*baudio->sound[3]).param, voice->locals[voice->index][3]);
 		voice->key.key -= 36;
-	} else {
+	}
+	else
+	{
 		fillFreqTable(baudio, voice, tmpbuf1, audiomain->samplecount, 0);
 		/*
 		 * Run the first oscillators
 		 */
-		audiomain->palette[(*baudio->sound[0]).index]->specs->io[0].buf
-			= tmpbuf1;
-		audiomain->palette[(*baudio->sound[0]).index]->specs->io[1].buf
-			= tmpbuf2;
-		audiomain->palette[(*baudio->sound[0]).index]->specs->io[2].buf
-			= tmpbuf3;
+		audiomain->palette[(*baudio->sound[0]).index]->specs->io[0].buf = tmpbuf1;
+		audiomain->palette[(*baudio->sound[0]).index]->specs->io[1].buf = tmpbuf2;
+		audiomain->palette[(*baudio->sound[0]).index]->specs->io[2].buf = tmpbuf3;
 
-		(*baudio->sound[0]).operate(
-			(audiomain->palette)[B_HAMMOND],
-			voice,
-			(*baudio->sound[0]).param,
-			voice->locals[voice->index][0]);
+		(*baudio->sound[0])
+			.operate((audiomain->palette)[B_HAMMOND], voice, (*baudio->sound[0]).param, voice->locals[voice->index][0]);
 	}
 
 	bristolbzero(tmpbuf1, audiomain->segmentsize);
@@ -530,11 +478,8 @@ bristolVoice *voice, register float *startbuf)
 	 * Run the ADSR for the final stage amplifier, reusing the startbuf.
 	 */
 	audiomain->palette[(*baudio->sound[1]).index]->specs->io[0].buf = tmpbuf1;
-	(*baudio->sound[1]).operate(
-		(audiomain->palette)[B_ENV],
-		voice,
-		(*baudio->sound[1]).param,
-		voice->locals[voice->index][1]);
+	(*baudio->sound[1])
+		.operate((audiomain->palette)[B_ENV], voice, (*baudio->sound[1]).param, voice->locals[voice->index][1]);
 
 	/*
 	 * Run the mixed oscillators into the amplifier. Input and output buffers
@@ -544,54 +489,49 @@ bristolVoice *voice, register float *startbuf)
 	audiomain->palette[(*baudio->sound[2]).index]->specs->io[1].buf = tmpbuf1;
 	audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf = tmpbuf4;
 
-	(*baudio->sound[2]).operate(
-		(audiomain->palette)[B_DCA],
-		voice,
-		(*baudio->sound[2]).param,
-		voice->locals[voice->index][2]);
+	(*baudio->sound[2])
+		.operate((audiomain->palette)[B_DCA], voice, (*baudio->sound[2]).param, voice->locals[voice->index][2]);
 
-	return(0);
+	return (0);
 }
 
 int
 destroyOneHammondVoice(audioMain *audiomain, Baudio *baudio)
 {
-printf("removing hammond sound\n");
-//	bristolfree(tmpbuf1);
-//	bristolfree(tmpbuf2);
+	printf("removing hammond sound\n");
+	//	bristolfree(tmpbuf1);
+	//	bristolfree(tmpbuf2);
 
 	baudio->mixlocals = NULL;
-	return(0);
+	return (0);
 }
 
 int
 destroyOneHammondB3Voice(audioMain *audiomain, Baudio *baudio)
 {
-printf("removing B3 sound\n");
-//	bristolfree(tmpbuf3);
-//	bristolfree(tmpbuf4);
+	printf("removing B3 sound\n");
+	//	bristolfree(tmpbuf3);
+	//	bristolfree(tmpbuf4);
 
-//	tmpbuf3 = NULL;
-//	tmpbuf4 = NULL;
+	//	tmpbuf3 = NULL;
+	//	tmpbuf4 = NULL;
 
 	baudio->mixlocals = NULL;
-	return(0);
+	return (0);
 }
 
 int
 bristolHammondInit(audioMain *audiomain, Baudio *baudio)
 {
-printf("initialising one hammond sound\n");
+	printf("initialising one hammond sound\n");
 
 	baudio->soundCount = 7; /* Number of operators in this hammond voice */
 
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG3)
 		printf("malloced sound: %p\n", baudio->sound);
@@ -655,23 +595,21 @@ printf("initialising one hammond sound\n");
 		tmpbuf2 = (float *) bristolmalloc0(audiomain->segmentsize);
 	}
 
-	return(0);
+	return (0);
 }
 
 int
 bristolHammondB3Init(audioMain *audiomain, Baudio *baudio)
 {
-printf("initialising one hammond second manual\n");
+	printf("initialising one hammond second manual\n");
 
 	baudio->soundCount = 4; /* Number of operators in this hammond voice */
 
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	/*
 	 * Hammond oscillator
@@ -705,6 +643,6 @@ printf("initialising one hammond second manual\n");
 		tmpbuf4 = (float *) bristolmalloc0(audiomain->segmentsize);
 	}
 
-	return(0);
+	return (0);
 }
 

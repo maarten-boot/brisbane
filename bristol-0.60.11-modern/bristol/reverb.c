@@ -37,26 +37,27 @@
 #include "bristol.h"
 #include "reverb.h"
 
-#define DELAY		0
-#define FEEDBACK	1
-#define CROSSOVER	2
-#define WET			3
-#define RIGHT		4
-#define LEFT		5
+#define DELAY     0
+#define FEEDBACK  1
+#define CROSSOVER 2
+#define WET       3
+#define RIGHT     4
+#define LEFT      5
 
-#define OPNAME "Reverb"
+#define OPNAME        "Reverb"
 #define OPDESCRIPTION "Stereo input/output reverb"
-#define PCOUNT 6
-#define IOCOUNT 3
+#define PCOUNT        6
+#define IOCOUNT       3
 
-#define VREVERB_IN 0
-#define VREVERB_OUT 1
+#define VREVERB_IN   0
+#define VREVERB_OUT  1
 #define VREVERB_OUT2 2
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("destroy(%x)\n", operator);
@@ -65,15 +66,15 @@ static int destroy(bristolOP *operator)
 	bristolfree(operator->specs);
 
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * This is called by the frontend when a parameter is changed.
 static int param(param, value)
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef DEBUG
 	printf("checkParams(%f)\n", value);
@@ -81,13 +82,14 @@ static int param(bristolOP *operator, bristolOPParams *param,
 
 	param->param[index].float_val = value;
 
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -105,13 +107,11 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[3].float_val = 0.5;
 	param->param[4].float_val = 1.0;
 	param->param[5].float_val = 1.0;
-	return(0);
+	return (0);
 }
 
-static int operate(bristolOP *operator,
-	bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolVREVERB *specs;
 	register bristolVREVERBlocal *local = (bristolVREVERBlocal *) lcl;
@@ -129,24 +129,18 @@ static int operate(bristolOP *operator,
 		param->param[DELAY].int_val = 0;
 
 		local->start[0] = local->lptr[0] = 0;
-		local->end[0] = local->start[0]
-			+ primes[0] * (int) ((float) 11 * param->param[DELAY].float_val);
+		local->end[0] = local->start[0] + primes[0] * (int) ((float) 11 * param->param[DELAY].float_val);
 		local->start[1] = local->lptr[1] = 1 * DMAX;
-		local->end[1] = local->start[1]
-			+ primes[1] * (int) ((float) 13 * param->param[DELAY].float_val);
+		local->end[1] = local->start[1] + primes[1] * (int) ((float) 13 * param->param[DELAY].float_val);
 		local->start[2] = local->lptr[2] = 2 * DMAX;
-		local->end[2] = local->start[2]
-			+ primes[2] * (int) ((float) 7 * param->param[DELAY].float_val);
+		local->end[2] = local->start[2] + primes[2] * (int) ((float) 7 * param->param[DELAY].float_val);
 		local->start[3] = local->lptr[3] = 3 * DMAX;
-		local->end[3] = local->start[3]
-			+ primes[3] * (int) ((float) 19 * param->param[DELAY].float_val);
+		local->end[3] = local->start[3] + primes[3] * (int) ((float) 19 * param->param[DELAY].float_val);
 		local->start[4] = local->lptr[4] = 4 * DMAX;
-		local->end[4] = local->start[4]
-			+ primes[4] * (int) ((float) 23 * param->param[DELAY].float_val);
+		local->end[4] = local->start[4] + primes[4] * (int) ((float) 23 * param->param[DELAY].float_val);
 		local->start[5] = local->lptr[5] = 5 * DMAX;
-		local->end[5] = local->start[5]
-			+ primes[5] * (int) ((float) 29 * param->param[DELAY].float_val);
-/*
+		local->end[5] = local->start[5] + primes[5] * (int) ((float) 29 * param->param[DELAY].float_val);
+		/*
 printf("resync lengths: %f (%f, %f, %f): %i %i %i %i %i\n",
 param->param[0].float_val,
 param->param[1].float_val,
@@ -177,7 +171,8 @@ local->end[4]);
 	printf("reverb()\n");
 #endif
 
-	for (i = 0; i < count; i++) {
+	for (i = 0; i < count; i++)
+	{
 		linedata = 0;
 		/*
 		 * We should first take a sample out of the last delay line, it will
@@ -192,8 +187,7 @@ local->end[4]);
 			 * into themselves
 			 */
 			linedata += history[local->lptr[j]];
-			history[local->lptr[j]] =
-				(*source * wetdry) + (wet + history[local->lptr[j]]) * feedback;
+			history[local->lptr[j]] = (*source * wetdry) + (wet + history[local->lptr[j]]) * feedback;
 			if (++(local->lptr[j]) >= local->end[j])
 				local->lptr[j] = local->start[j];
 		}
@@ -202,10 +196,8 @@ local->end[4]);
 		 * And finally feed the output from the delay lines into the last line
 		 * and mix the wet/dry signal.
 		 */
-		*dest2++ = *dest2_1++ * 0.5
-			+ (history[local->lptr[5]] - linedata * 0.25) * lgain;
-		*dest++ = *dest_1++* 0.5
-			+ (history[local->lptr[4]] - linedata * 0.25) * rgain;
+		*dest2++ = *dest2_1++ * 0.5 + (history[local->lptr[5]] - linedata * 0.25) * lgain;
+		*dest++ = *dest_1++ * 0.5 + (history[local->lptr[4]] - linedata * 0.25) * rgain;
 
 		history[local->lptr[5]] = linedata * 0.25 - wet * crossover;
 		if (++(local->lptr[5]) >= local->end[5])
@@ -221,7 +213,7 @@ local->end[4]);
 
 		source++;
 	}
-	return(0);
+	return (0);
 }
 
 /*
@@ -236,8 +228,7 @@ reverbinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	*operator = bristolOPinit(operator, index, samplecount);
 
 #ifdef BRISTOL_DBG
-	printf("reverbinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("reverbinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	/*
@@ -268,46 +259,46 @@ reverbinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	 * Now fill in the specs for this operator.
 	 */
 	specs->spec.param[0].pname = "delay";
-	specs->spec.param[0].description= "reverb delay line depth";
+	specs->spec.param[0].description = "reverb delay line depth";
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "feedback";
 	specs->spec.param[1].description = "depth of mono feedback";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "crossfade";
 	specs->spec.param[2].description = "depth of stereo feedback signal";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "depth";
 	specs->spec.param[3].description = "wet/dry mix";
 	specs->spec.param[3].type = BRISTOL_FLOAT;
 	specs->spec.param[3].low = 0;
 	specs->spec.param[3].high = 1;
-	specs->spec.param[3].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[3].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[4].pname = "left";
 	specs->spec.param[4].description = "mix";
 	specs->spec.param[4].type = BRISTOL_FLOAT;
 	specs->spec.param[4].low = 0;
 	specs->spec.param[4].high = 1;
-	specs->spec.param[4].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[4].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[5].pname = "right";
 	specs->spec.param[5].description = "mix";
 	specs->spec.param[5].type = BRISTOL_FLOAT;
 	specs->spec.param[5].low = 0;
 	specs->spec.param[5].high = 1;
-	specs->spec.param[5].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[5].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	/*
 	 * Now fill in the IO specs.
@@ -316,26 +307,26 @@ reverbinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "input signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_AC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "right input buffer";
 	specs->spec.io[1].description = "input signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_INPUT;
 
 	specs->spec.io[2].ioname = "left output";
 	specs->spec.io[2].description = "output signal";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[3].ioname = "right output";
 	specs->spec.io[3].description = "output signal";
 	specs->spec.io[3].samplerate = samplerate;
 	specs->spec.io[3].samplecount = samplecount;
-	specs->spec.io[3].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[3].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 

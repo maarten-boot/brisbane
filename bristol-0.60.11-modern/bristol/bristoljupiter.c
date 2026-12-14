@@ -24,7 +24,7 @@
 #include "bristol.h"
 #include "bristolmm.h"
 
-extern void mapVelocityCurve(int, float []);
+extern void mapVelocityCurve(int, float[]);
 
 /*
  * Use of these jupiter global buffers will be an issue with use of multiple
@@ -52,31 +52,32 @@ static float *syncbuf = (float *) NULL;
  * These need to go into some local structure for multiple instances
  * of the jupiter - malloc()ed into the baudio->mixlocals.
  */
-#define JUPITER_LOWER_LAYER	0x00000001
-#define JUPITER_NOISE_UNI	0x00000002
-#define JUPITER_LFO1_UNI	0x00000004
-#define JUPITER_LFO1_MASK	0x000000F0
-#define JUPITER_LFO1_TRI	0x00000010
-#define JUPITER_LFO1_RAMP	0x00000020
-#define JUPITER_LFO1_SQR	0x00000040
-#define JUPITER_LFO1_SH		0x00000080
-#define JUPITER_SYNC_2_2_1	0x00000100
-#define JUPITER_ENV_INV		0x00000200
-#define JUPITER_FM			0x00000400
-#define JUPITER_NO_DCO1		0x00000800
-#define FREQ_MOD_VCO1		0x00001000
-#define FREQ_MOD_VCO2		0x00002000
-#define JUPITER_PWM_LFO1	0x00004000
-#define JUPITER_PWM_MAN		0x00008000
-#define JUPITER_PWM_ENV1	0x00010000
-#define JUPITER_VCF_ENV1	0x00020000
-#define JUPITER_PWM_DCO1	0x00040000
-#define JUPITER_PWM_DCO2	0x00080000
-#define JUPITER_SYNC_1_2_2	0x00100000
-#define JUPITER_XMOD_ENV	0x00200000
-#define JUPITER_MOD_ENABLE	0x00400000
+#define JUPITER_LOWER_LAYER 0x00000001
+#define JUPITER_NOISE_UNI   0x00000002
+#define JUPITER_LFO1_UNI    0x00000004
+#define JUPITER_LFO1_MASK   0x000000F0
+#define JUPITER_LFO1_TRI    0x00000010
+#define JUPITER_LFO1_RAMP   0x00000020
+#define JUPITER_LFO1_SQR    0x00000040
+#define JUPITER_LFO1_SH     0x00000080
+#define JUPITER_SYNC_2_2_1  0x00000100
+#define JUPITER_ENV_INV     0x00000200
+#define JUPITER_FM          0x00000400
+#define JUPITER_NO_DCO1     0x00000800
+#define FREQ_MOD_VCO1       0x00001000
+#define FREQ_MOD_VCO2       0x00002000
+#define JUPITER_PWM_LFO1    0x00004000
+#define JUPITER_PWM_MAN     0x00008000
+#define JUPITER_PWM_ENV1    0x00010000
+#define JUPITER_VCF_ENV1    0x00020000
+#define JUPITER_PWM_DCO1    0x00040000
+#define JUPITER_PWM_DCO2    0x00080000
+#define JUPITER_SYNC_1_2_2  0x00100000
+#define JUPITER_XMOD_ENV    0x00200000
+#define JUPITER_MOD_ENABLE  0x00400000
 
-typedef struct bMods {
+typedef struct bMods
+{
 	unsigned int flags;
 	float *lout;
 	float *rout;
@@ -104,8 +105,7 @@ typedef struct bMods {
 } bmods;
 
 int
-jupiterController(Baudio *baudio, u_char operator,
-u_char controller, float value)
+jupiterController(Baudio *baudio, u_char operator, u_char controller, float value)
 {
 	int tval = value * CONTROLLER_RANGE;
 
@@ -114,16 +114,15 @@ u_char controller, float value)
 #endif
 
 	if (operator != 126)
-		return(0);
+		return (0);
 
-	switch (controller) {
+	switch (controller)
+	{
 		case 0:
 			baudio->glide = value * value * baudio->glidemax;
 			break;
 		case 1:
-			baudio->gtune = 1.0
-				+ (baudio->note_diff - 1)
-				* (value * 2 - 1);
+			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
 
 			buildCurrentTable(baudio, baudio->gtune);
 			alterAllNotes(baudio);
@@ -138,8 +137,7 @@ u_char controller, float value)
 			else if (tval == 1)
 				baudio->voicecount = ((bmods *) baudio->mixlocals)->voicecount;
 			else if (((bmods *) baudio->mixlocals)->flags & JUPITER_LOWER_LAYER)
-				baudio->voicecount =
-					((bmods *) baudio->mixlocals)->voicecount >> 1;
+				baudio->voicecount = ((bmods *) baudio->mixlocals)->voicecount >> 1;
 			else
 				baudio->voicecount = ((bmods *) baudio->mixlocals)->voicecount;
 			break;
@@ -205,7 +203,8 @@ u_char controller, float value)
 			((bmods *) baudio->mixlocals)->dcoEnv1FM = value;
 			break;
 		case 11:
-			switch (tval) {
+			switch (tval)
+			{
 				case 0:
 					((bmods *) baudio->mixlocals)->flags &= ~FREQ_MOD_VCO1;
 					((bmods *) baudio->mixlocals)->flags |= FREQ_MOD_VCO2;
@@ -222,7 +221,8 @@ u_char controller, float value)
 		case 12:
 			if (value == 0)
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_TRI;
-			else {
+			else
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_MASK;
 				((bmods *) baudio->mixlocals)->flags |= JUPITER_LFO1_TRI;
 			}
@@ -230,7 +230,8 @@ u_char controller, float value)
 		case 13:
 			if (value == 0)
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_RAMP;
-			else {
+			else
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_MASK;
 				((bmods *) baudio->mixlocals)->flags |= JUPITER_LFO1_RAMP;
 			}
@@ -238,7 +239,8 @@ u_char controller, float value)
 		case 14:
 			if (value == 0)
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_SQR;
-			else {
+			else
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_MASK;
 				((bmods *) baudio->mixlocals)->flags |= JUPITER_LFO1_SQR;
 			}
@@ -246,7 +248,8 @@ u_char controller, float value)
 		case 15:
 			if (value == 0)
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_SH;
-			else {
+			else
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_MASK;
 				((bmods *) baudio->mixlocals)->flags |= JUPITER_LFO1_SH;
 			}
@@ -255,7 +258,8 @@ u_char controller, float value)
 			((bmods *) baudio->mixlocals)->pw = value * 100;
 			break;
 		case 17:
-			switch (tval) {
+			switch (tval)
+			{
 				case 0:
 					((bmods *) baudio->mixlocals)->flags |= JUPITER_PWM_ENV1;
 					((bmods *) baudio->mixlocals)->flags &= ~JUPITER_PWM_MAN;
@@ -341,8 +345,7 @@ u_char controller, float value)
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_PWM_DCO2;
 			break;
 		case 38:
-			((bmods *) baudio->mixlocals)->flags &=
-				 ~(JUPITER_SYNC_1_2_2|JUPITER_SYNC_2_2_1);
+			((bmods *) baudio->mixlocals)->flags &= ~(JUPITER_SYNC_1_2_2 | JUPITER_SYNC_2_2_1);
 			if (tval == 0)
 				((bmods *) baudio->mixlocals)->flags |= JUPITER_SYNC_1_2_2;
 			else if (tval == 2)
@@ -380,7 +383,7 @@ u_char controller, float value)
 			/* This is the dummy entry */
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 /*
@@ -400,11 +403,10 @@ u_char controller, float value)
 static int lfo1exclusion = 0;
 
 int
-jupiterPreops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+jupiterPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if (freqbuf == NULL)
-		return(0);
+		return (0);
 
 	bristolbzero(((bmods *) baudio->mixlocals)->lout, audiomain->segmentsize);
 	bristolbzero(((bmods *) baudio->mixlocals)->rout, audiomain->segmentsize);
@@ -417,11 +419,8 @@ bristolVoice *voice, register float *startbuf)
 		bristolbzero(noisebuf, audiomain->segmentsize);
 
 		audiomain->palette[4]->specs->io[0].buf = noisebuf;
-		(*baudio->sound[10]).operate(
-			(audiomain->palette)[4],
-			voice,
-			(*baudio->sound[10]).param,
-			voice->locals[voice->index][10]);
+		(*baudio->sound[10])
+			.operate((audiomain->palette)[4], voice, (*baudio->sound[10]).param, voice->locals[voice->index][10]);
 	}
 
 	/*
@@ -441,7 +440,8 @@ bristolVoice *voice, register float *startbuf)
 		audiomain->palette[16]->specs->io[4].buf = 0;
 		audiomain->palette[16]->specs->io[5].buf = 0;
 
-		switch (((bmods *) baudio->mixlocals)->flags & JUPITER_LFO1_MASK) {
+		switch (((bmods *) baudio->mixlocals)->flags & JUPITER_LFO1_MASK)
+		{
 			case JUPITER_LFO1_TRI:
 				audiomain->palette[16]->specs->io[1].buf = scratchbuf;
 				break;
@@ -459,34 +459,25 @@ bristolVoice *voice, register float *startbuf)
 				break;
 		}
 
-		(*baudio->sound[0]).operate(
-			(audiomain->palette)[16],
-			voice,
-			(*baudio->sound[0]).param,
-			baudio->locals[voice->index][0]);
+		(*baudio->sound[0])
+			.operate((audiomain->palette)[16], voice, (*baudio->sound[0]).param, baudio->locals[voice->index][0]);
 
 		/*
 		 * We should now generate the ADSR and feed the LFO through it.
 		 */
 		audiomain->palette[1]->specs->io[0].buf = adsr1buf;
-		(*baudio->sound[2]).operate(
-			(audiomain->palette)[1],
-			voice,
-			(*baudio->sound[2]).param,
-			voice->locals[voice->index][2]);
+		(*baudio->sound[2])
+			.operate((audiomain->palette)[1], voice, (*baudio->sound[2]).param, voice->locals[voice->index][2]);
 
 		audiomain->palette[2]->specs->io[0].buf = scratchbuf;
 		audiomain->palette[2]->specs->io[1].buf = adsr1buf;
 		audiomain->palette[2]->specs->io[2].buf = lfo1buf;
-		(*baudio->sound[8]).operate(
-			(audiomain->palette)[2],
-			voice,
-			(*baudio->sound[8]).param,
-			baudio->locals[voice->index][8]);
+		(*baudio->sound[8])
+			.operate((audiomain->palette)[2], voice, (*baudio->sound[8]).param, baudio->locals[voice->index][8]);
 	}
 
 	if (lfo1exclusion)
-		return(0);
+		return (0);
 
 	/*
 	 * LFO2, from the mod panel, sine only.
@@ -502,39 +493,29 @@ bristolVoice *voice, register float *startbuf)
 	audiomain->palette[16]->specs->io[5].buf = 0;
 	audiomain->palette[16]->specs->io[6].buf = 0;
 
-	(*baudio->sound[1]).operate(
-		(audiomain->palette)[16],
-		voice,
-		(*baudio->sound[1]).param,
-		baudio->locals[voice->index][1]);
+	(*baudio->sound[1])
+		.operate((audiomain->palette)[16], voice, (*baudio->sound[1]).param, baudio->locals[voice->index][1]);
 
 	/*
 	 * We should now generate the ADSR and feed the LFO through it.
 	 */
 	audiomain->palette[1]->specs->io[0].buf = adsr1buf;
-	(*baudio->sound[3]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[3]).param,
-		voice->locals[voice->index][3]);
+	(*baudio->sound[3])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[3]).param, voice->locals[voice->index][3]);
 
 	audiomain->palette[2]->specs->io[0].buf = scratchbuf;
 	audiomain->palette[2]->specs->io[1].buf = adsr1buf;
 	audiomain->palette[2]->specs->io[2].buf = lfo2buf;
-	(*baudio->sound[8]).operate(
-		(audiomain->palette)[2],
-		voice,
-		(*baudio->sound[8]).param,
-		baudio->locals[voice->index][8]);
+	(*baudio->sound[8])
+		.operate((audiomain->palette)[2], voice, (*baudio->sound[8]).param, baudio->locals[voice->index][8]);
 
 	lfo1exclusion = 1;
 
-	return(0);
+	return (0);
 }
 
 int
-operateOneJupiter(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateOneJupiter(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	bmods *mixlocal = (bmods *) baudio->mixlocals;
 
@@ -546,9 +527,9 @@ bristolVoice *voice, register float *startbuf)
 	 * extend the features.
 	 */
 	if (freqbuf == NULL)
-		return(0);
+		return (0);
 
-/* printf("operate %i, %x\n", voice->index, baudio); */
+	/* printf("operate %i, %x\n", voice->index, baudio); */
 	bristolbzero(dco1buf, audiomain->segmentsize);
 	bristolbzero(zerobuf, audiomain->segmentsize);
 	bristolbzero(outbuf, audiomain->segmentsize);
@@ -559,14 +540,11 @@ bristolVoice *voice, register float *startbuf)
 		bristolbzero(noisebuf, audiomain->segmentsize);
 
 		audiomain->palette[4]->specs->io[0].buf = noisebuf;
-		(*baudio->sound[10]).operate(
-			(audiomain->palette)[4],
-			voice,
-			(*baudio->sound[10]).param,
-			voice->locals[voice->index][10]);
+		(*baudio->sound[10])
+			.operate((audiomain->palette)[4], voice, (*baudio->sound[10]).param, voice->locals[voice->index][10]);
 	}
 
-/* One LFO MULTI */
+	/* One LFO MULTI */
 	/*
 	 * LFO. We need to review flags to decide where to place our buffers, kick
 	 * off with a sine wave and take it from there (sine should be the default
@@ -584,7 +562,8 @@ bristolVoice *voice, register float *startbuf)
 		audiomain->palette[16]->specs->io[4].buf = 0;
 		audiomain->palette[16]->specs->io[5].buf = 0;
 
-		switch (mixlocal->flags & JUPITER_LFO1_MASK) {
+		switch (mixlocal->flags & JUPITER_LFO1_MASK)
+		{
 			case JUPITER_LFO1_TRI:
 				audiomain->palette[16]->specs->io[1].buf = scratchbuf;
 				break;
@@ -602,50 +581,35 @@ bristolVoice *voice, register float *startbuf)
 				break;
 		}
 
-		(*baudio->sound[0]).operate(
-			(audiomain->palette)[16],
-			voice,
-			(*baudio->sound[0]).param,
-			baudio->locals[voice->index][0]);
+		(*baudio->sound[0])
+			.operate((audiomain->palette)[16], voice, (*baudio->sound[0]).param, baudio->locals[voice->index][0]);
 
 		/*
 		 * We should now generate the ADSR and feed the LFO through it.
 		 */
 		audiomain->palette[1]->specs->io[0].buf = adsr1buf;
-		(*baudio->sound[2]).operate(
-			(audiomain->palette)[1],
-			voice,
-			(*baudio->sound[2]).param,
-			voice->locals[voice->index][2]);
+		(*baudio->sound[2])
+			.operate((audiomain->palette)[1], voice, (*baudio->sound[2]).param, voice->locals[voice->index][2]);
 
 		audiomain->palette[2]->specs->io[0].buf = scratchbuf;
 		audiomain->palette[2]->specs->io[1].buf = adsr1buf;
 		audiomain->palette[2]->specs->io[2].buf = lfo1buf;
-		(*baudio->sound[8]).operate(
-			(audiomain->palette)[2],
-			voice,
-			(*baudio->sound[8]).param,
-			baudio->locals[voice->index][8]);
+		(*baudio->sound[8])
+			.operate((audiomain->palette)[2], voice, (*baudio->sound[8]).param, baudio->locals[voice->index][8]);
 	}
 
-/* ADSR Processing */
+	/* ADSR Processing */
 	/*
 	 * Run the AMP ADSR - this should actually happen after the filter ADSR
 	 * to ensure the flags don't get mangled, but either way we need this 
 	 * before the DCO since we may be applying PWM with them.
 	 */
 	audiomain->palette[1]->specs->io[0].buf = adsr1buf;
-	(*baudio->sound[7]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[7]).param,
-		voice->locals[voice->index][7]);
+	(*baudio->sound[7])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[7]).param, voice->locals[voice->index][7]);
 	audiomain->palette[1]->specs->io[0].buf = adsr2buf;
-	(*baudio->sound[9]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[9]).param,
-		voice->locals[voice->index][9]);
+	(*baudio->sound[9])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[9]).param, voice->locals[voice->index][9]);
 
 	if (mixlocal->flags & JUPITER_ENV_INV)
 	{
@@ -654,48 +618,52 @@ bristolVoice *voice, register float *startbuf)
 		for (i = 0; i < s; i++)
 			adsr1buf[i] = -adsr1buf[i];
 	}
-/* End of ADSR Processing */
+	/* End of ADSR Processing */
 
-/* DCO MOD processing */
+	/* DCO MOD processing */
 	fillFreqTable(baudio, voice, freqbuf, audiomain->samplecount, 1);
 
 	/*
 	 * Put in LFO1 and ENV1 into vcofmbuf at specified levels
 	 */
-	if (mixlocal->dcoLFO1FM != 0.0) {
-		bufmerge(lfo1buf, mixlocal->dcoLFO1FM,
-			vcofmbuf, 0.0, audiomain->samplecount);
+	if (mixlocal->dcoLFO1FM != 0.0)
+	{
+		bufmerge(lfo1buf, mixlocal->dcoLFO1FM, vcofmbuf, 0.0, audiomain->samplecount);
 		if (mixlocal->dcoEnv1FM != 0.0)
-			bufmerge(adsr1buf, mixlocal->dcoEnv1FM,
-				vcofmbuf, 1.0, audiomain->samplecount);
-	} else {
+			bufmerge(adsr1buf, mixlocal->dcoEnv1FM, vcofmbuf, 1.0, audiomain->samplecount);
+	}
+	else
+	{
 		if (mixlocal->dcoEnv1FM != 0.0)
-			bufmerge(adsr1buf, mixlocal->dcoEnv1FM,
-				vcofmbuf, 0.0, audiomain->samplecount);
+			bufmerge(adsr1buf, mixlocal->dcoEnv1FM, vcofmbuf, 0.0, audiomain->samplecount);
 		else
 			bristolbzero(vcofmbuf, audiomain->segmentsize);
 	}
 
-	if (mixlocal->pw != 0.0) {
+	if (mixlocal->pw != 0.0)
+	{
 		if (mixlocal->flags & JUPITER_PWM_ENV1)
-			bufmerge(adsr1buf, mixlocal->pw,
-				pwmbuf, 0.0, audiomain->samplecount);
-		else if (mixlocal->flags & JUPITER_PWM_LFO1) {
-			bufmerge(lfo1buf, mixlocal->pw,
-				pwmbuf, 0.0, audiomain->samplecount);
-		} else /* Fix a single value */ {
+			bufmerge(adsr1buf, mixlocal->pw, pwmbuf, 0.0, audiomain->samplecount);
+		else if (mixlocal->flags & JUPITER_PWM_LFO1)
+		{
+			bufmerge(lfo1buf, mixlocal->pw, pwmbuf, 0.0, audiomain->samplecount);
+		}
+		else /* Fix a single value */
+		{
 			register int i, s = audiomain->samplecount;
 			register float pw = mixlocal->pw;
 			register float *pwmb = pwmbuf;
 
-			for (i = 0; i < s; i++) *pwmb++ = pw;
+			for (i = 0; i < s; i++)
+				*pwmb++ = pw;
 		}
-	} else
+	}
+	else
 		bristolbzero(pwmbuf, audiomain->segmentsize);
 
-/* End DCO-1 MOD processing */
+	/* End DCO-1 MOD processing */
 
-/* DCO-1 processing */
+	/* DCO-1 processing */
 	/*
 	 * Run DCO-1. 
 	 */
@@ -704,33 +672,29 @@ bristolVoice *voice, register float *startbuf)
 	/*
 	 * Freq mods can be two LFO, oscB and Env1
 	 */
-	if (mixlocal->xmod != 0.0) {
-		if (mixlocal->flags & JUPITER_XMOD_ENV) {
+	if (mixlocal->xmod != 0.0)
+	{
+		if (mixlocal->flags & JUPITER_XMOD_ENV)
+		{
 			bufmerge(dco2buf, 0.05, dco2buf, 0.0, audiomain->samplecount);
 
 			audiomain->palette[2]->specs->io[0].buf = dco2buf;
 			audiomain->palette[2]->specs->io[1].buf = adsr1buf;
 			audiomain->palette[2]->specs->io[2].buf = scratchbuf;
-			(*baudio->sound[8]).operate(
-				(audiomain->palette)[2],
-				voice,
-				(*baudio->sound[8]).param,
-				baudio->locals[voice->index][8]);
-		} else
-			bufmerge(dco2buf, mixlocal->xmod,
-				scratchbuf, 1.0, audiomain->samplecount);
+			(*baudio->sound[8])
+				.operate((audiomain->palette)[2], voice, (*baudio->sound[8]).param, baudio->locals[voice->index][8]);
+		}
+		else
+			bufmerge(dco2buf, mixlocal->xmod, scratchbuf, 1.0, audiomain->samplecount);
 	}
 
 	if (mixlocal->flags & FREQ_MOD_VCO1)
 		bufmerge(vcofmbuf, 1.0, scratchbuf, 1.0, audiomain->samplecount);
 
-	if ((mixlocal->lfo2vco != 0)
-		&& (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
-		bufmerge(lfo2buf, mixlocal->lfo2vco,
-			scratchbuf, 1.0, audiomain->samplecount);
+	if ((mixlocal->lfo2vco != 0) && (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
+		bufmerge(lfo2buf, mixlocal->lfo2vco, scratchbuf, 1.0, audiomain->samplecount);
 
-	if ((mixlocal->bendVco1 != 0) &&
-		(((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
+	if ((mixlocal->bendVco1 != 0) && (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
 	{
 		register int i;
 		register float j;
@@ -748,22 +712,22 @@ bristolVoice *voice, register float *startbuf)
 	audiomain->palette[30]->specs->io[0].buf = scratchbuf;
 	audiomain->palette[30]->specs->io[1].buf = dco1buf;
 	audiomain->palette[30]->specs->io[2].buf = pwmbuf; /* PWM buff */
-	if (mixlocal->flags & JUPITER_SYNC_2_2_1) {
+	if (mixlocal->flags & JUPITER_SYNC_2_2_1)
+	{
 		audiomain->palette[30]->specs->io[3].buf = syncbuf; /* Sync buff */
 		audiomain->palette[30]->specs->io[4].buf = NULL; /* Sync out buff */
-	} else {
+	}
+	else
+	{
 		audiomain->palette[30]->specs->io[3].buf = zerobuf;
 		audiomain->palette[30]->specs->io[4].buf = syncbuf; /* Sync out buff */
 	}
 
-	(*baudio->sound[4]).operate(
-		(audiomain->palette)[30],
-		voice,
-		(*baudio->sound[4]).param,
-		voice->locals[voice->index][4]);
-/* End of DCO-1 processing */
+	(*baudio->sound[4])
+		.operate((audiomain->palette)[30], voice, (*baudio->sound[4]).param, voice->locals[voice->index][4]);
+	/* End of DCO-1 processing */
 
-/* DCO-2 processing */
+	/* DCO-2 processing */
 	bristolbzero(dco2buf, audiomain->segmentsize);
 
 	/*
@@ -777,13 +741,10 @@ bristolVoice *voice, register float *startbuf)
 	if (mixlocal->flags & FREQ_MOD_VCO2)
 		bufmerge(vcofmbuf, 1.0, scratchbuf, 1.0, audiomain->samplecount);
 
-	if ((mixlocal->lfo2vco != 0)
-		&& (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
-		bufmerge(lfo2buf, mixlocal->lfo2vco,
-			scratchbuf, 1.0, audiomain->samplecount);
+	if ((mixlocal->lfo2vco != 0) && (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
+		bufmerge(lfo2buf, mixlocal->lfo2vco, scratchbuf, 1.0, audiomain->samplecount);
 
-	if ((mixlocal->bendVco2 != 0)
-		&& (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
+	if ((mixlocal->bendVco2 != 0) && (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
 	{
 		register int i;
 		register float j;
@@ -801,72 +762,62 @@ bristolVoice *voice, register float *startbuf)
 	audiomain->palette[30]->specs->io[0].buf = scratchbuf;
 	audiomain->palette[30]->specs->io[1].buf = dco2buf;
 	audiomain->palette[30]->specs->io[2].buf = pwmbuf; /* PWM buff */
-	if (mixlocal->flags & JUPITER_SYNC_1_2_2) {
+	if (mixlocal->flags & JUPITER_SYNC_1_2_2)
+	{
 		audiomain->palette[30]->specs->io[3].buf = syncbuf; /* Sync buff */
 		audiomain->palette[30]->specs->io[4].buf = NULL; /* Sync buff */
-	} else {
+	}
+	else
+	{
 		audiomain->palette[30]->specs->io[3].buf = zerobuf;
 		audiomain->palette[30]->specs->io[4].buf = syncbuf;
 	}
 
-	(*baudio->sound[5]).operate(
-		(audiomain->palette)[30],
-		voice,
-		(*baudio->sound[5]).param,
-		voice->locals[voice->index][5]);
-/* DCO-2 processing */
+	(*baudio->sound[5])
+		.operate((audiomain->palette)[30], voice, (*baudio->sound[5]).param, voice->locals[voice->index][5]);
+	/* DCO-2 processing */
 
 	/* Add in the noise */
 	if (mixlocal->noisegain != 0.0)
-		bufmerge(noisebuf, mixlocal->noisegain,
-			dco2buf, 1.0, audiomain->samplecount);
+		bufmerge(noisebuf, mixlocal->noisegain, dco2buf, 1.0, audiomain->samplecount);
 
 	/* Add in DCO-1 */
-	bufmerge(dco2buf, mixlocal->rmix * 512.0,
-		dco1buf, mixlocal->lmix * 512.0,
-		audiomain->samplecount);
+	bufmerge(dco2buf, mixlocal->rmix * 512.0, dco1buf, mixlocal->lmix * 512.0, audiomain->samplecount);
 
 	/*
 	 * Put the HPF filter in.
 	 */
 	audiomain->palette[10]->specs->io[0].buf = dco1buf;
 	audiomain->palette[10]->specs->io[1].buf = dco1buf;
-	(*baudio->sound[11]).operate(
-		(audiomain->palette)[10],
-		voice,
-		(*baudio->sound[11]).param,
-		voice->locals[voice->index][11]);
+	(*baudio->sound[11])
+		.operate((audiomain->palette)[10], voice, (*baudio->sound[11]).param, voice->locals[voice->index][11]);
 
-/* Filter processing */
+	/* Filter processing */
 	/*
 	 * Filter mods may be Env1 or 2, LFO-1 or LFO-2. Dump them into scratch.
 	 */
-	if (mixlocal->vcfEnv != 0.0) {
+	if (mixlocal->vcfEnv != 0.0)
+	{
 		if (mixlocal->flags & JUPITER_VCF_ENV1)
-			bufmerge(adsr1buf, mixlocal->vcfEnv,
-			scratchbuf, 0.0, audiomain->samplecount);
+			bufmerge(adsr1buf, mixlocal->vcfEnv, scratchbuf, 0.0, audiomain->samplecount);
 		else
-			bufmerge(adsr2buf, mixlocal->vcfEnv,
-			scratchbuf, 0.0, audiomain->samplecount);
+			bufmerge(adsr2buf, mixlocal->vcfEnv, scratchbuf, 0.0, audiomain->samplecount);
 
 		if (mixlocal->vcfLFO != 0.0)
-			bufmerge(lfo1buf, mixlocal->vcfLFO,
-			scratchbuf, 1.0, audiomain->samplecount);
-	} else {
+			bufmerge(lfo1buf, mixlocal->vcfLFO, scratchbuf, 1.0, audiomain->samplecount);
+	}
+	else
+	{
 		if (mixlocal->vcfLFO != 0.0)
-			bufmerge(lfo1buf, mixlocal->vcfLFO,
-			scratchbuf, 0.0, audiomain->samplecount);
+			bufmerge(lfo1buf, mixlocal->vcfLFO, scratchbuf, 0.0, audiomain->samplecount);
 		else
 			bristolbzero(scratchbuf, audiomain->segmentsize);
 	}
 
-	if ((mixlocal->lfo2vcf != 0)
-		&& (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
-		bufmerge(lfo2buf, mixlocal->lfo2vcf,
-			scratchbuf, 1.0, audiomain->samplecount);
+	if ((mixlocal->lfo2vcf != 0) && (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
+		bufmerge(lfo2buf, mixlocal->lfo2vcf, scratchbuf, 1.0, audiomain->samplecount);
 
-	if ((mixlocal->bendVcf != 0)
-		&& (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
+	if ((mixlocal->bendVcf != 0) && (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
 	{
 		register int i;
 		register float j;
@@ -887,20 +838,15 @@ bristolVoice *voice, register float *startbuf)
 	audiomain->palette[3]->specs->io[0].buf = dco1buf;
 	audiomain->palette[3]->specs->io[1].buf = scratchbuf;
 	audiomain->palette[3]->specs->io[2].buf = filtbuf;
-	(*baudio->sound[6]).operate(
-		(audiomain->palette)[3],
-		voice,
-		(*baudio->sound[6]).param,
-		baudio->locals[voice->index][6]);
-/* End of Filter processing */
+	(*baudio->sound[6])
+		.operate((audiomain->palette)[3], voice, (*baudio->sound[6]).param, baudio->locals[voice->index][6]);
+	/* End of Filter processing */
 
-/* VCA processing */
+	/* VCA processing */
 	/*
 	 * Env mods are Env-2 and two LFO.
 	 */
-	bufmerge(lfo1buf, mixlocal->vcaLFO,
-		adsr2buf, mixlocal->vcaEnv,
-		audiomain->samplecount);
+	bufmerge(lfo1buf, mixlocal->vcaLFO, adsr2buf, mixlocal->vcaEnv, audiomain->samplecount);
 
 	/*
 	 * Run filter output through the AMP using the second ADSR
@@ -908,48 +854,35 @@ bristolVoice *voice, register float *startbuf)
 	audiomain->palette[2]->specs->io[0].buf = filtbuf;
 	audiomain->palette[2]->specs->io[1].buf = adsr2buf;
 	audiomain->palette[2]->specs->io[2].buf = outbuf;
-	(*baudio->sound[8]).operate(
-		(audiomain->palette)[2],
-		voice,
-		(*baudio->sound[8]).param,
-		baudio->locals[voice->index][8]);
-/* VCA processing */
+	(*baudio->sound[8])
+		.operate((audiomain->palette)[2], voice, (*baudio->sound[8]).param, baudio->locals[voice->index][8]);
+	/* VCA processing */
 
-/* Panning */
-	bufmerge(outbuf, mixlocal->lpan,
-		mixlocal->lout, 1.0,
-		audiomain->samplecount);
-	bufmerge(outbuf, mixlocal->rpan,
-		mixlocal->rout, 1.0,
-		audiomain->samplecount);
-/* Panning */
+	/* Panning */
+	bufmerge(outbuf, mixlocal->lpan, mixlocal->lout, 1.0, audiomain->samplecount);
+	bufmerge(outbuf, mixlocal->rpan, mixlocal->rout, 1.0, audiomain->samplecount);
+	/* Panning */
 
-	return(0);
+	return (0);
 }
 
 int
-jupiterPostops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+jupiterPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if (freqbuf == NULL)
-		return(0);
+		return (0);
 
-	bufmerge(((bmods *) baudio->mixlocals)->lout,
-		((bmods *) baudio->mixlocals)->gain,
-		baudio->leftbuf, 1.0,
+	bufmerge(((bmods *) baudio->mixlocals)->lout, ((bmods *) baudio->mixlocals)->gain, baudio->leftbuf, 1.0,
 		audiomain->samplecount);
-	bufmerge(((bmods *) baudio->mixlocals)->rout,
-		((bmods *) baudio->mixlocals)->gain,
-		baudio->rightbuf, 1.0,
+	bufmerge(((bmods *) baudio->mixlocals)->rout, ((bmods *) baudio->mixlocals)->gain, baudio->rightbuf, 1.0,
 		audiomain->samplecount);
 
 	lfo1exclusion = 0;
 
-	return(0);
+	return (0);
 }
 
-int
-static bristolJupiterDestroy(audioMain *audiomain, Baudio *baudio)
+int static bristolJupiterDestroy(audioMain *audiomain, Baudio *baudio)
 {
 	int i;
 
@@ -971,7 +904,7 @@ static bristolJupiterDestroy(audioMain *audiomain, Baudio *baudio)
 	/*
 	 * We need to leave these, we may have multiple invocations running
 	 */
-	return(0);
+	return (0);
 
 	if (freqbuf != NULL)
 		bristolfree(freqbuf);
@@ -1019,7 +952,7 @@ static bristolJupiterDestroy(audioMain *audiomain, Baudio *baudio)
 	syncbuf = NULL;
 	vcofmbuf = NULL;
 
-	return(0);
+	return (0);
 }
 
 int
@@ -1039,29 +972,27 @@ bristolJupiterInit(audioMain *audiomain, Baudio *baudio)
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	/* Two LFO with ADSR (for delay) */
-	initSoundAlgo(16,	0, baudio, audiomain, baudio->sound);
-	initSoundAlgo(16,	1, baudio, audiomain, baudio->sound);
-	initSoundAlgo( 1,	2, baudio, audiomain, baudio->sound);
-	initSoundAlgo( 1,	3, baudio, audiomain, baudio->sound);
+	initSoundAlgo(16, 0, baudio, audiomain, baudio->sound);
+	initSoundAlgo(16, 1, baudio, audiomain, baudio->sound);
+	initSoundAlgo(1, 2, baudio, audiomain, baudio->sound);
+	initSoundAlgo(1, 3, baudio, audiomain, baudio->sound);
 	/* Two oscillator - these still need harmonic mods */
-	initSoundAlgo(30,	4, baudio, audiomain, baudio->sound);
-	initSoundAlgo(30,	5, baudio, audiomain, baudio->sound);
+	initSoundAlgo(30, 4, baudio, audiomain, baudio->sound);
+	initSoundAlgo(30, 5, baudio, audiomain, baudio->sound);
 	/* A filter with ADSR */
-	initSoundAlgo( 3,	6, baudio, audiomain, baudio->sound);
-	initSoundAlgo( 1,	7, baudio, audiomain, baudio->sound);
+	initSoundAlgo(3, 6, baudio, audiomain, baudio->sound);
+	initSoundAlgo(1, 7, baudio, audiomain, baudio->sound);
 	/* An amplifier with ADSR */
-	initSoundAlgo( 2,	8, baudio, audiomain, baudio->sound);
-	initSoundAlgo( 1,	9, baudio, audiomain, baudio->sound);
+	initSoundAlgo(2, 8, baudio, audiomain, baudio->sound);
+	initSoundAlgo(1, 9, baudio, audiomain, baudio->sound);
 	/* An noise source */
-	initSoundAlgo( 4,	10, baudio, audiomain, baudio->sound);
+	initSoundAlgo(4, 10, baudio, audiomain, baudio->sound);
 	/* HPF */
-	initSoundAlgo(10,	11, baudio, audiomain, baudio->sound);
+	initSoundAlgo(10, 11, baudio, audiomain, baudio->sound);
 
 	baudio->param = jupiterController;
 	baudio->destroy = bristolJupiterDestroy;
@@ -1077,8 +1008,7 @@ bristolJupiterInit(audioMain *audiomain, Baudio *baudio)
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(bmods));
 
 	for (i = 0; i < BRISTOL_VOICECOUNT; i++)
-		((bmods *) baudio->mixlocals)->dco2buf[i] =
-			(float *) bristolmalloc0(audiomain->segmentsize);
+		((bmods *) baudio->mixlocals)->dco2buf[i] = (float *) bristolmalloc0(audiomain->segmentsize);
 
 	/*
 	 * If we were the first requested emulation then this is the lower layer
@@ -1087,10 +1017,8 @@ bristolJupiterInit(audioMain *audiomain, Baudio *baudio)
 	if (freqbuf == NULL)
 		((bmods *) baudio->mixlocals)->flags |= JUPITER_LOWER_LAYER;
 
-	((bmods *) baudio->mixlocals)->lout =
-		(float *) bristolmalloc0(audiomain->segmentsize);
-	((bmods *) baudio->mixlocals)->rout =
-		(float *) bristolmalloc0(audiomain->segmentsize);
+	((bmods *) baudio->mixlocals)->lout = (float *) bristolmalloc0(audiomain->segmentsize);
+	((bmods *) baudio->mixlocals)->rout = (float *) bristolmalloc0(audiomain->segmentsize);
 
 	((bmods *) baudio->mixlocals)->voicecount = baudio->voicecount;
 
@@ -1130,6 +1058,6 @@ bristolJupiterInit(audioMain *audiomain, Baudio *baudio)
 
 	baudio->mixflags |= BRISTOL_STEREO;
 
-	return(0);
+	return (0);
 }
 

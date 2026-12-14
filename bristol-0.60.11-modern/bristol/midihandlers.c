@@ -28,11 +28,11 @@
 #include "bristolmidi.h"
 #include "bristolmidieventnames.h"
 
-extern int midiNoteOn (audioMain *audiomain, bristolMidiMsg *msg);
-extern int midiNoteOff (audioMain *audiomain, bristolMidiMsg *msg);
-extern void allNotesOff (audioMain *audiomain, int channel);
-extern void sustainedNotesOff (audioMain *audiomain, int channel);
-extern void sustainedNotesOff (audioMain *audiomain, int channel);
+extern int midiNoteOn(audioMain *audiomain, bristolMidiMsg *msg);
+extern int midiNoteOff(audioMain *audiomain, bristolMidiMsg *msg);
+extern void allNotesOff(audioMain *audiomain, int channel);
+extern void sustainedNotesOff(audioMain *audiomain, int channel);
+extern void sustainedNotesOff(audioMain *audiomain, int channel);
 extern int bristolSystem(audioMain *, bristolMidiMsg *);
 
 int buildCurrentTable(Baudio *, float);
@@ -41,17 +41,15 @@ bristolVoice *
 findVoice(bristolVoice *voice, int key, int chan)
 {
 	if (voice == (bristolVoice *) NULL)
-		return(NULL);
+		return (NULL);
 
-/*printf("findVoice(%i, %i, %i) [%x]\n", voice->index,key,chan,voice->baudio); */
+	/*printf("findVoice(%i, %i, %i) [%x]\n", voice->index,key,chan,voice->baudio); */
 
-	if ((voice->key.key == key)
-		&& (voice->baudio != (Baudio *) NULL)
-		&& ((voice->baudio->midichannel == chan)
-			|| (voice->baudio->midichannel == BRISTOL_CHAN_OMNI)))
-		return(voice);
+	if ((voice->key.key == key) && (voice->baudio != (Baudio *) NULL)
+		&& ((voice->baudio->midichannel == chan) || (voice->baudio->midichannel == BRISTOL_CHAN_OMNI)))
+		return (voice);
 
-	return(findVoice(voice->next, key, chan));
+	return (findVoice(voice->next, key, chan));
 }
 
 Baudio *
@@ -62,13 +60,12 @@ findBristolAudioByChan(Baudio *baudio, int chan)
 #endif
 
 	if (baudio == (Baudio *) NULL)
-		return(NULL);
+		return (NULL);
 
-	if ((baudio->midichannel == chan)
-		|| (baudio->midichannel == BRISTOL_CHAN_OMNI))
-		return(baudio);
+	if ((baudio->midichannel == chan) || (baudio->midichannel == BRISTOL_CHAN_OMNI))
+		return (baudio);
 
-	return(findBristolAudioByChan(baudio->next, chan));
+	return (findBristolAudioByChan(baudio->next, chan));
 }
 
 /*
@@ -82,15 +79,15 @@ findBristolAudio(Baudio *baudio, int id, int channel)
 #endif
 
 	if (baudio == (Baudio *) NULL)
-		return(NULL);
+		return (NULL);
 
-/*	if ((baudio->controlid == id) */
-/*		&& (baudio->midichannel == channel)) */
+	/*	if ((baudio->controlid == id) */
+	/*		&& (baudio->midichannel == channel)) */
 
 	if (baudio->sid == id)
-		return(baudio);
+		return (baudio);
 
-	return(findBristolAudio(baudio->next, id, channel));
+	return (findBristolAudio(baudio->next, id, channel));
 }
 
 int
@@ -99,8 +96,7 @@ midiPolyPressure(audioMain *audiomain, bristolMidiMsg *msg)
 	bristolVoice *voice;
 
 #ifdef DEBUG
-	printf("midiPolyPressure(%i, %i)\n",
-		msg->params.pressure.key, msg->params.pressure.pressure);
+	printf("midiPolyPressure(%i, %i)\n", msg->params.pressure.key, msg->params.pressure.pressure);
 #endif
 
 	voice = audiomain->playlist;
@@ -108,13 +104,11 @@ midiPolyPressure(audioMain *audiomain, bristolMidiMsg *msg)
 	while (voice != NULL)
 	{
 		if ((voice->baudio != NULL)
-			&& ((voice->baudio->midichannel == msg->channel)
-				|| (voice->baudio->midichannel == BRISTOL_CHAN_OMNI))
+			&& ((voice->baudio->midichannel == msg->channel) || (voice->baudio->midichannel == BRISTOL_CHAN_OMNI))
 			&& (voice->keyid == msg->params.pressure.key))
 		{
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
-				printf("midiPolyPressure(%i, %i)\n",
-					msg->params.pressure.key, msg->params.pressure.pressure);
+				printf("midiPolyPressure(%i, %i)\n", msg->params.pressure.key, msg->params.pressure.pressure);
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG2)
 				bristolMidiPrint(msg);
 			voice->pressure.pressure = msg->params.pressure.pressure;
@@ -124,7 +118,7 @@ midiPolyPressure(audioMain *audiomain, bristolMidiMsg *msg)
 		voice = voice->next;
 	}
 
-	return(0);
+	return (0);
 }
 
 int
@@ -149,11 +143,11 @@ midiControl(audioMain *audiomain, bristolMidiMsg *msg)
 		 * synth so the choice is ours - going to do it per channel.
 		 */
 		allNotesOff(audiomain, msg->channel);
-		return(0);
+		return (0);
 	}
 
 	if ((c_id >= MIDI_CONTROLLER_COUNT) || (c_id < 0))
-		return(0);
+		return (0);
 
 	while ((baudio = findBristolAudioByChan(baudio, msg->channel)) != NULL)
 	{
@@ -191,11 +185,10 @@ midiControl(audioMain *audiomain, bristolMidiMsg *msg)
 		 * the emulation if it want copies of the controllers. We still put the
 		 * values into our contcontroller structure even if we have a callback.
 		 */
-		bristolMidiToGM2(baudio->GM2values, baudio->midimap, baudio->valuemap,
-			msg);
+		bristolMidiToGM2(baudio->GM2values, baudio->midimap, baudio->valuemap, msg);
 
 		if ((c_id >= 0) && (c_id < MIDI_CONTROLLER_COUNT))
-//			baudio->contcontroller[c_id] = ((float) c_val) / 127;
+			//			baudio->contcontroller[c_id] = ((float) c_val) / 127;
 			baudio->contcontroller[c_id] = ((float) msg->params.controller.c_val) / 127.0;
 
 		if (baudio->midiflags & BRISTOL_MIDI_DEBUG1)
@@ -226,9 +219,9 @@ obxController(Baudio *baudio, u_char operator, u_char controller, float value)
 			if (msg->GM2.c_id == MIDI_GM_RP)
 			{
 				if (msg->GM2.coarse == BRISTOL_NRP_NULL)
-					return(0);
+					return (0);
 
-/*
+				/*
 printf("	RP codes %i/%i/%i: %i, %f: %i %i\n",
 c_id,
 msg->GM2.c_id,
@@ -242,11 +235,12 @@ msg->GM2.intvalue,
 				/* This needs some global registered callback for the synth. */
 				if (baudio->midi != NULL)
 					baudio->midi(baudio, msg->GM2.coarse, msg->GM2.value);
-			} else if (msg->GM2.c_id == MIDI_GM_NRP) {
-				c_id = (baudio->GM2values[99] << 7) +
-					baudio->GM2values[98];
+			}
+			else if (msg->GM2.c_id == MIDI_GM_NRP)
+			{
+				c_id = (baudio->GM2values[99] << 7) + baudio->GM2values[98];
 
-/*
+				/*
 printf("	NRP codes %i/%i/%i: %i, %f: %i %i\n",
 c_id,
 msg->GM2.c_id,
@@ -257,7 +251,8 @@ msg->GM2.intvalue,
 (int) (msg->GM2.value * 16384.0f));
 */
 
-				if (msg->GM2.coarse < MIDI_NRP_PW) {
+				if (msg->GM2.coarse < MIDI_NRP_PW)
+				{
 					/*
 					 * These have to be enabled
 					 */
@@ -267,15 +262,14 @@ msg->GM2.intvalue,
 						continue;
 					}
 
-					baudio->param(baudio,
-						msg->GM2.coarse >> 7, msg->GM2.coarse & 0x7f,
-							msg->GM2.value);
-				} else
+					baudio->param(baudio, msg->GM2.coarse >> 7, msg->GM2.coarse & 0x7f, msg->GM2.value);
+				}
+				else
 					/*
 					 * These are bristol RP - they don't have an enable flag
 					 * since they only recognise a specific set of requests,
 					 * see bristolMidiController() code in audiothread.c
-					 */ 
+					 */
 					if (baudio->midi != NULL)
 						baudio->midi(baudio, msg->GM2.coarse, msg->GM2.value);
 			}
@@ -292,7 +286,7 @@ msg->GM2.intvalue,
 		sustainedNotesOff(audiomain, msg->channel);
 	}
 
-	return(0);
+	return (0);
 }
 
 int
@@ -311,7 +305,7 @@ midiProgram(audioMain *audiomain, bristolMidiMsg *msg)
 	printf("MIDI Program changes are in the GUI\n");
 	 */
 
-	return(0);
+	return (0);
 }
 
 int
@@ -326,16 +320,13 @@ midiChannelPressure(audioMain *audiomain, bristolMidiMsg *msg)
 
 	while (baudio != NULL)
 	{
-		if ((baudio->midichannel == msg->channel)
-			|| (baudio->midichannel == BRISTOL_CHAN_OMNI))
+		if ((baudio->midichannel == msg->channel) || (baudio->midichannel == BRISTOL_CHAN_OMNI))
 		{
 			baudio->chanPress.pressure = msg->params.channelpress.pressure;
-			baudio->chanpressure = ((float) baudio->chanPress.pressure)/127.0f;
+			baudio->chanpressure = ((float) baudio->chanPress.pressure) / 127.0f;
 
 			if (baudio->midiflags & BRISTOL_MIDI_DEBUG1)
-				printf("midiChannelPressure(%i, %i)\n",
-					msg->channel,
-					msg->params.channelpress.pressure);
+				printf("midiChannelPressure(%i, %i)\n", msg->channel, msg->params.channelpress.pressure);
 			if (baudio->midiflags & BRISTOL_MIDI_DEBUG2)
 				bristolMidiPrint(msg);
 		}
@@ -346,13 +337,12 @@ midiChannelPressure(audioMain *audiomain, bristolMidiMsg *msg)
 	while (voice != NULL)
 	{
 		if ((voice->baudio != NULL)
-			&& ((voice->baudio->midichannel == msg->channel)
-				|| (baudio->midichannel == BRISTOL_CHAN_OMNI)))
+			&& ((voice->baudio->midichannel == msg->channel) || (baudio->midichannel == BRISTOL_CHAN_OMNI)))
 			voice->chanpressure = voice->baudio->chanpressure;
 
 		voice = voice->next;
 	}
-	return(0);
+	return (0);
 }
 
 void
@@ -367,7 +357,9 @@ doPitchWheel(Baudio *baudio)
 			note *= baudio->note_diff;
 
 		baudio->midi_pitchfreq = 1.0 + (note - 1.0) * baudio->pitchwheel;
-	} else {
+	}
+	else
+	{
 		for (i = 0; i < baudio->midi_pitch; i++)
 			note /= baudio->note_diff;
 
@@ -387,7 +379,7 @@ midiPitchWheel(audioMain *audiomain, bristolMidiMsg *msg)
 	Baudio *baudio = audiomain->audiolist;
 
 	pitch = (float) (msg->params.pitch.lsb + (msg->params.pitch.msb << 7));
-/*	
+	/*	
 	if (pitch > 0)
 		pitch += 128;
 
@@ -421,16 +413,16 @@ midiPitchWheel(audioMain *audiomain, bristolMidiMsg *msg)
 		baudio = baudio->next;
 	}
 
-	return(0);
+	return (0);
 }
 
-static int midiSystem(audioMain *audiomain, bristolMidiMsg *msg)
+static int
+midiSystem(audioMain *audiomain, bristolMidiMsg *msg)
 {
 	float adjusted;
 	Baudio *baudio;
 
-	adjusted = ((float) (msg->params.bristol.valueLSB
-		+ (msg->params.bristol.valueMSB << 7))) / (CONTROLLER_RANGE - 1);
+	adjusted = ((float) (msg->params.bristol.valueLSB + (msg->params.bristol.valueMSB << 7))) / (CONTROLLER_RANGE - 1);
 
 	if (adjusted > 1.0)
 		adjusted = 1.0;
@@ -442,36 +434,31 @@ static int midiSystem(audioMain *audiomain, bristolMidiMsg *msg)
 	 */
 	if ((strncmp((const char *) &msg->params.bristol.SysID, "SLab", 4) == 0)
 		|| ((msg->params.bristol.SysID == ((audiomain->SysID >> 24)))
-			&& (msg->params.bristol.L == ((audiomain->SysID >> 16)&0x00ff))
-			&& (msg->params.bristol.a == ((audiomain->SysID >> 8)&0x00ff))
+			&& (msg->params.bristol.L == ((audiomain->SysID >> 16) & 0x00ff))
+			&& (msg->params.bristol.a == ((audiomain->SysID >> 8) & 0x00ff))
 			&& (msg->params.bristol.b == ((audiomain->SysID & 0x00ff)))))
 	{
-/*		bristolOPParams *params; */
+		/*		bristolOPParams *params; */
 
 		/*
 		 * If so we can look for index (should be zero for now) operator,
 		 * controller and value.
 		 */
 #ifdef DEBUG
-		printf("	SLab[%i] %i, %i, %i/%i, %f\n",
-			msg->params.bristol.channel,
-			msg->params.bristol.operator,
-			msg->params.bristol.controller,
-			msg->params.bristol.valueMSB,
-			msg->params.bristol.valueLSB,
-			adjusted);
+		printf("	SLab[%i] %i, %i, %i/%i, %f\n", msg->params.bristol.channel, msg->params.bristol.operator,
+			msg->params.bristol.controller, msg->params.bristol.valueMSB, msg->params.bristol.valueLSB, adjusted);
 #endif
 
 		if (msg->params.bristol.operator == BRISTOL_SYSTEM)
 		{
 			bristolSystem(audiomain, msg);
-			return(0);
+			return (0);
 		}
 
 		if (msg->params.bristol.operator == BRISTOL_ARPEGGIATOR)
 		{
 			bristolArpeggiator(audiomain, msg);
-			return(0);
+			return (0);
 		}
 
 		/*
@@ -480,21 +467,20 @@ static int midiSystem(audioMain *audiomain, bristolMidiMsg *msg)
 		 */
 		if (msg->params.bristol.operator == BRISTOL_LADI)
 		{
-			switch (msg->params.bristol.controller) {
+			switch (msg->params.bristol.controller)
+			{
 				case BRISTOL_LADI_SAVE_REQ:
 					if (audiomain->debuglevel > 1)
-						printf("ladi relooped save request %x/%x\n",
-							msg->params.bristol.valueMSB,
+						printf("ladi relooped save request %x/%x\n", msg->params.bristol.valueMSB,
 							msg->params.bristol.valueLSB);
-					return(0);
+					return (0);
 				case BRISTOL_LADI_LOAD_REQ:
 					if (audiomain->debuglevel > 1)
-						printf("ladi relooped load request %x/%x\n",
-							msg->params.bristol.valueMSB,
+						printf("ladi relooped load request %x/%x\n", msg->params.bristol.valueMSB,
 							msg->params.bristol.valueLSB);
-					return(0);
+					return (0);
 			}
-			return(0);
+			return (0);
 		}
 
 		/*
@@ -505,7 +491,7 @@ static int midiSystem(audioMain *audiomain, bristolMidiMsg *msg)
 		if (msg->params.bristol.operator == BRISTOL_ACTIVE_SENSE)
 		{
 			bristolActiveSense(audiomain, msg);
-			return(0);
+			return (0);
 		}
 
 		if (audiomain->atStatus == -1)
@@ -514,7 +500,7 @@ static int midiSystem(audioMain *audiomain, bristolMidiMsg *msg)
 			 * accept messages on operator 127 - the bristol system control
 			 * operator channel
 			 */
-			return(0);
+			return (0);
 
 		/*
 		 * Bristol Sysex messages do contain midi channel information, but 
@@ -524,27 +510,24 @@ static int midiSystem(audioMain *audiomain, bristolMidiMsg *msg)
 		 * The rest of the midi messages search for midichannel, and may get
 		 * several hits when we are working with multitimbral configurations.
 		 */
-		baudio = findBristolAudio(audiomain->audiolist,
-			msg->params.bristol.channel, 0);
+		baudio = findBristolAudio(audiomain->audiolist, msg->params.bristol.channel, 0);
 
 		if (baudio == (Baudio *) NULL)
-			return(0);
+			return (0);
 
 		if (baudio->midiflags & BRISTOL_MIDI_DEBUG1)
-			printf("bSYSEX %i %i: %f\n",
-				msg->params.bristol.operator,
-				msg->params.bristol.controller,
-				adjusted);
+			printf("bSYSEX %i %i: %f\n", msg->params.bristol.operator, msg->params.bristol.controller, adjusted);
 
 		/* These are for type 2 messages, not yet to the engine, only from */
 		if (msg->params.bristol.msgType > 7)
 		{
 			if (baudio->midiflags & BRISTOL_MIDI_DEBUG1)
 				printf("engine does not handle bristol type2 messages yet\n");
-			return(0);
+			return (0);
 		}
 
-		if (msg->params.bristol.operator < baudio->soundCount) {
+		if (msg->params.bristol.operator < baudio->soundCount)
+		{
 			/*
 			 * Find out if this is a float val or what? Alternatively, find
 			 * out which algo this is, and call the "param()" routing
@@ -552,24 +535,21 @@ static int midiSystem(audioMain *audiomain, bristolMidiMsg *msg)
 			 *
 			 * These are called with operator, parameter and local:
 			 */
-			audiomain->palette[baudio->sound[
-				msg->params.bristol.operator]->index]->param(
-					audiomain->palette[
-					baudio->sound[msg->params.bristol.operator]->index],
-					baudio->sound[msg->params.bristol.operator]->param,
-					msg->params.bristol.controller,
-					(float) adjusted);
-		} else {
+			audiomain->palette[baudio->sound[msg->params.bristol.operator]->index]->param(
+				audiomain->palette[baudio->sound[msg->params.bristol.operator]->index],
+				baudio->sound[msg->params.bristol.operator]->param, msg->params.bristol.controller, (float) adjusted);
+		}
+		else
+		{
 			/*
 			 * Pass the event on to any global controller registered by
 			 * this bristolSound
 			 */
 			if (baudio->param != NULL)
-				baudio->param(baudio, msg->params.bristol.operator,
-					msg->params.bristol.controller, adjusted);
+				baudio->param(baudio, msg->params.bristol.operator, msg->params.bristol.controller, adjusted);
 		}
 	}
-	return(0);
+	return (0);
 }
 
 /*
@@ -584,16 +564,17 @@ buildCurrentTable(Baudio *baudio, float gtune)
 	register int i;
 
 	if (gtune > 10)
-		return(0);
+		return (0);
 
 	if (gtune == 0)
 	{
 		if (baudio->gtune == 0)
-			return(0);
+			return (0);
 		gtune = baudio->gtune;
 	}
 
-	for (i = 0; i < DEF_TAB_SIZE; i++) {
+	for (i = 0; i < DEF_TAB_SIZE; i++)
+	{
 		baudio->ctab[i].step = defaultTable[i].defnote * gtune;
 		baudio->ctab[i].freq = defaultTable[i].rate * gtune;
 	}
@@ -605,7 +586,7 @@ buildCurrentTable(Baudio *baudio, float gtune)
 	 * for the audioEngine, where this routine is called.
 	 */
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -662,18 +643,18 @@ initFrequencyTable(float rate)
 	defaultTable[67].rate = 391.995;
 	defaultTable[68].rate = 415.305;
 
-	defaultTable[57].defnote = ((float) 1024.0)/(rate / defaultTable[57].rate);
-	defaultTable[58].defnote = ((float) 1024.0)/(rate / defaultTable[58].rate);
-	defaultTable[59].defnote = ((float) 1024.0)/(rate / defaultTable[59].rate);
-	defaultTable[60].defnote = ((float) 1024.0)/(rate / defaultTable[60].rate);
-	defaultTable[61].defnote = ((float) 1024.0)/(rate / defaultTable[61].rate);
-	defaultTable[62].defnote = ((float) 1024.0)/(rate / defaultTable[62].rate);
-	defaultTable[63].defnote = ((float) 1024.0)/(rate / defaultTable[63].rate);
-	defaultTable[64].defnote = ((float) 1024.0)/(rate / defaultTable[64].rate);
-	defaultTable[65].defnote = ((float) 1024.0)/(rate / defaultTable[65].rate);
-	defaultTable[66].defnote = ((float) 1024.0)/(rate / defaultTable[66].rate);
-	defaultTable[67].defnote = ((float) 1024.0)/(rate / defaultTable[67].rate);
-	defaultTable[68].defnote = ((float) 1024.0)/(rate / defaultTable[68].rate);
+	defaultTable[57].defnote = ((float) 1024.0) / (rate / defaultTable[57].rate);
+	defaultTable[58].defnote = ((float) 1024.0) / (rate / defaultTable[58].rate);
+	defaultTable[59].defnote = ((float) 1024.0) / (rate / defaultTable[59].rate);
+	defaultTable[60].defnote = ((float) 1024.0) / (rate / defaultTable[60].rate);
+	defaultTable[61].defnote = ((float) 1024.0) / (rate / defaultTable[61].rate);
+	defaultTable[62].defnote = ((float) 1024.0) / (rate / defaultTable[62].rate);
+	defaultTable[63].defnote = ((float) 1024.0) / (rate / defaultTable[63].rate);
+	defaultTable[64].defnote = ((float) 1024.0) / (rate / defaultTable[64].rate);
+	defaultTable[65].defnote = ((float) 1024.0) / (rate / defaultTable[65].rate);
+	defaultTable[66].defnote = ((float) 1024.0) / (rate / defaultTable[66].rate);
+	defaultTable[67].defnote = ((float) 1024.0) / (rate / defaultTable[67].rate);
+	defaultTable[68].defnote = ((float) 1024.0) / (rate / defaultTable[68].rate);
 
 	/*
 	 * The lower keys
@@ -697,33 +678,30 @@ initFrequencyTable(float rate)
 	 * We now have to build in a gain table, which will be logarithmic,
 	 * and a multipication list for attack/decay rates.
 	 */
-	gain_diff = pow((double) 13, ((double) 1)/DEF_TAB_SIZE);
+	gain_diff = pow((double) 13, ((double) 1) / DEF_TAB_SIZE);
 
 	for (i = 1; i <= DEF_TAB_SIZE; i++)
 	{
 		defaultTable[i - 1].gain = (accum *= gain_diff);
 	}
-	gain_diff = pow((double) CONTROLLER_RANGE, ((double) 1)/CONTROLLER_RANGE);
+	gain_diff = pow((double) CONTROLLER_RANGE, ((double) 1) / CONTROLLER_RANGE);
 	accum = 1.0;
 	gainTable[0].gain = (accum *= gain_diff) / CONTROLLER_RANGE;
 	for (i = 1; i < CONTROLLER_RANGE; i++)
 	{
-		gainTable[i].gain = (accum *= gain_diff) / CONTROLLER_RANGE -
-			gainTable[0].gain;
+		gainTable[i].gain = (accum *= gain_diff) / CONTROLLER_RANGE - gainTable[0].gain;
 	}
 	gainTable[0].gain = gainTable[1].gain;
-	gainTable[CONTROLLER_RANGE - 1].gain = 
-		gainTable[CONTROLLER_RANGE - 2].gain;
+	gainTable[CONTROLLER_RANGE - 1].gain = gainTable[CONTROLLER_RANGE - 2].gain;
 
-	gain_diff = pow((double) 2, ((double) 1)/CONTROLLER_RANGE);
+	gain_diff = pow((double) 2, ((double) 1) / CONTROLLER_RANGE);
 	accum = 1.0;
 	for (i = 1; i < CONTROLLER_RANGE; i++)
-		gainTable[i].rate = powf(12.0,
-			1.0/(((float) i) * BRISTOL_RAMP_RATE * rate / ((float) C_RANGE_MIN_1)));
+		gainTable[i].rate = powf(12.0, 1.0 / (((float) i) * BRISTOL_RAMP_RATE * rate / ((float) C_RANGE_MIN_1)));
 	/* power does not work well for certain values..... */
 	gainTable[0].rate = gainTable[1].rate;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -762,8 +740,7 @@ initMidiControllerMap(int index, int *map, float *floatmap)
 	tmpmap[127] = 127.0;
 
 	/* Build a keymap, watch out for failed mappings */
-	if ((c = bristolGetMap("midicontrollermap",
-		&eventNames[index][0], tmpmap, 128, 0)) <= 0)
+	if ((c = bristolGetMap("midicontrollermap", &eventNames[index][0], tmpmap, 128, 0)) <= 0)
 		for (i = 0; i < 128; i++)
 			tmpmap[i] = i;
 
@@ -771,8 +748,7 @@ initMidiControllerMap(int index, int *map, float *floatmap)
 		map[i] = (int) tmpmap[i];
 
 	sprintf(param, "%sFloat", &eventNames[index][0]);
-	if (((f = bristolGetMap("midicontrollermap", param, floatmap, 128, 0)) <= 0)
-		&& (c > 0))
+	if (((f = bristolGetMap("midicontrollermap", param, floatmap, 128, 0)) <= 0) && (c > 0))
 	{
 		for (i = 0; i < 128; i++)
 			floatmap[i] = (float) map[i];
@@ -818,12 +794,10 @@ initMidiRoutines(audioMain *audiomain, midiHandler midiRoutines[])
 	 */
 	for (i = 0; i < 8; i++)
 	{
-		initMidiControllerMap(i, &midiRoutines[i].map[0],
-			&midiRoutines[i].floatmap[0]);
+		initMidiControllerMap(i, &midiRoutines[i].map[0], &midiRoutines[i].floatmap[0]);
 	}
 
-	if (bristolGetMap("midicontrollermap", "midiNoteMap",
-		&midiRoutines[7].floatmap[0], 128, 0) <= 0)
+	if (bristolGetMap("midicontrollermap", "midiNoteMap", &midiRoutines[7].floatmap[0], 128, 0) <= 0)
 		for (i = 0; i < 128; i++)
 			midiRoutines[7].floatmap[i] = i;
 
@@ -875,10 +849,10 @@ initMidiRoutines(audioMain *audiomain, midiHandler midiRoutines[])
 			for (i = 70; i < 128; i++)
 			{
 				midiRoutines[7].floatmap[i] = k * notes[j];
-/* printf("i %i, j %i, k %i: %f\n", i, j, k, midiRoutines[7].floatmap[i]); */
+				/* printf("i %i, j %i, k %i: %f\n", i, j, k, midiRoutines[7].floatmap[i]); */
 				if (++j > n)
 				{
-					k *= notes[n]; 
+					k *= notes[n];
 					j = 0;
 				}
 			}
@@ -887,17 +861,17 @@ initMidiRoutines(audioMain *audiomain, midiHandler midiRoutines[])
 			for (i = 69; i >= 0; i--)
 			{
 				midiRoutines[7].floatmap[i] = k * notes[j];
-/* printf("i %i, j %i, k %i: %f\n", i, j, k, midiRoutines[7].floatmap[i]); */
+				/* printf("i %i, j %i, k %i: %f\n", i, j, k, midiRoutines[7].floatmap[i]); */
 				if (--j < 0)
 				{
 					j = n;
-					k /= notes[n]; 
+					k /= notes[n];
 				}
 			}
 		}
-	} else
-		bristolGetMap("midicontrollermap", "midiMicroTonalMap",
-			&midiRoutines[7].floatmap[0], 128, 0);
+	}
+	else
+		bristolGetMap("midicontrollermap", "midiMicroTonalMap", &midiRoutines[7].floatmap[0], 128, 0);
 
 	/*
 	 * The microTonal mapping is a list of frequencies (there may end up being

@@ -40,12 +40,12 @@ getHint(char *file)
 		index++;
 
 		if (strlen(index) <= 0)
-			return(HINT_RAW);
+			return (HINT_RAW);
 
 		if (strcmp(index, "raw") == 0)
-			return(HINT_RAW);
+			return (HINT_RAW);
 	}
-	return(HINT_UNKNOWN);
+	return (HINT_UNKNOWN);
 }
 
 int
@@ -59,32 +59,34 @@ findKey(sampleData *sd, int key, int layer, int dir)
 		 * If we are outside of our range, return.
 		 */
 		if (key == 127)
-			return(-1);
+			return (-1);
 
 		for (ckey = key + 1; ckey < 128; ckey++)
 		{
 			if (sd[ckey].layer[layer].wave == 0)
 				continue;
 
-			return(ckey);
+			return (ckey);
 		}
-	} else {
+	}
+	else
+	{
 		/*
 		 * If we are outside of our range, return.
 		 */
 		if (key == 0)
-			return(-1);
+			return (-1);
 
 		for (ckey = key - 1; ckey < 128; ckey--)
 		{
 			if (sd[ckey].layer[layer].wave == 0)
 				continue;
 
-			return(ckey);
+			return (ckey);
 		}
 	}
 
-	return(-1);
+	return (-1);
 }
 
 /*
@@ -125,15 +127,18 @@ fixWavepointers(sampleData *sd, int layer)
 			 * If we have no samples on this layer, return.
 			 */
 			if ((lower == -1) && (upper == -1))
-				return(-1);
+				return (-1);
 
 			if (lower == -1)
 			{
 				target = upper;
-			} else {
+			}
+			else
+			{
 				if (upper == -1)
 					target = lower;
-				else {
+				else
+				{
 					/*
 					 * If we have a contention between samples, find nearest.
 					 */
@@ -156,7 +161,9 @@ fixWavepointers(sampleData *sd, int layer)
 				sd[ckey].layer[layer].sr = pow(2, freqstep / 12);
 			else
 				sd[ckey].layer[layer].sr = pow(2, freqstep / 12);
-		} else {
+		}
+		else
+		{
 			/*
 			 * We have a wave on this note. Take this index, and unity gain.
 			 */
@@ -166,7 +173,7 @@ fixWavepointers(sampleData *sd, int layer)
 			 */
 			sd[ckey].layer[layer].sr = 1.0;
 		}
-/*
+		/*
 printf("k %i-%i: w %08x %i %i %i %i %i %i %f %i\n",
 layer, ckey, 
 sd[ckey].layer[layer].wave,
@@ -180,7 +187,7 @@ sd[ckey].layer[layer].sr,
 sd[ckey].layer[layer].fade);
 */
 	}
-	return(0);
+	return (0);
 }
 
 int
@@ -195,17 +202,17 @@ convertRhodes(sampleData *sd, char *file, int loc, int layer)
 		bristolfree(sd[loc].layer[layer].wave);
 
 	if ((fd = open(file, O_RDONLY)) < 0)
-		return(-1);
+		return (-1);
 
 	if (fstat(fd, &sbuf) < 0)
 	{
 		printf("Could not stat file\n");
 		close(fd);
-	} else
+	}
+	else
 		printf("filesize is %i bytes\n", (int) sbuf.st_size);
 
-	sd[loc].layer[layer].wave
-		= (float *) bristolmalloc((sbuf.st_size / 2) * sizeof(float));
+	sd[loc].layer[layer].wave = (float *) bristolmalloc((sbuf.st_size / 2) * sizeof(float));
 
 	sd[loc].layer[layer].count = sbuf.st_size / 2;
 	sd[loc].layer[layer].lnr = 0;
@@ -216,7 +223,7 @@ convertRhodes(sampleData *sd, char *file, int loc, int layer)
 	{
 		bristolfree(sd[loc].layer[layer].wave);
 		close(fd);
-		return(-1);
+		return (-1);
 	}
 
 	/*
@@ -241,14 +248,14 @@ printf("buffer %x, src %x, dst %x\n", sd[loc].layer[layer].wave, src, dst);
 	 */
 	fixWavepointers(sd, layer);
 
-	return(0);
+	return (0);
 }
 
 int
 freeWavemem(sampleData *sd)
 {
 	printf("Need to clean up the free() wave memory code\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -266,8 +273,7 @@ convertWave(sampleData *sd, char *file, int type, int loc, int layer)
 	 * bytes do.
 	 */
 	if ((spec = getHint(file)) != type)
-		printf("file %s does not indicate specified type: %i, %i\n",
-			file, spec, type);
+		printf("file %s does not indicate specified type: %i, %i\n", file, spec, type);
 
 	if (spec == HINT_UNKNOWN)
 		spec = type;
@@ -277,10 +283,11 @@ convertWave(sampleData *sd, char *file, int type, int loc, int layer)
 		/*
 		 * This is a predefined set of samples
 		 */
-		return(convertRhodes(sd, file, loc, layer));
+		return (convertRhodes(sd, file, loc, layer));
 	}
 
-	switch(spec) {
+	switch (spec)
+	{
 		case HINT_RAW:
 			/*
 			 * Raw file. Load its contents into the specified location and
@@ -291,6 +298,6 @@ convertWave(sampleData *sd, char *file, int type, int loc, int layer)
 			break;
 	}
 
-	return(-1);
+	return (-1);
 }
 

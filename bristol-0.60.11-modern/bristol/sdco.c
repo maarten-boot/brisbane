@@ -47,23 +47,24 @@ static float note_diff;
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "SDCO"
+#define OPNAME        "SDCO"
 #define OPDESCRIPTION "Digitally Controlled Resampling Oscillator"
-#define PCOUNT 4
-#define IOCOUNT 2
+#define PCOUNT        4
+#define IOCOUNT       2
 
-#define SDCO_IN_IND 0
+#define SDCO_IN_IND  0
 #define SDCO_OUT_IND 1
 
 #define SDCO_WAVE_COUNT 6
 
-static void fillWave (sampleData *mem, int type);
-extern int convertWave (sampleData *sd, char *file, int type, int loc, int layer);
+static void fillWave(sampleData *mem, int type);
+extern int convertWave(sampleData *sd, char *file, int type, int loc, int layer);
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("destroy(%x)\n", operator);
@@ -76,7 +77,7 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
@@ -98,7 +99,8 @@ initWaveTable(sampleData *sd)
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("sdcoreset(%x)\n", operator);
@@ -118,14 +120,14 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[1].float_val = 0.5;
 	param->param[2].float_val = 1.0;
 	param->param[3].float_val = 1.0;
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef BRISTOL_DBG
 	printf("sdcoparam(%x, %x, %i, %f)\n", operator, param, index, value);
@@ -138,7 +140,8 @@ static int param(bristolOP *operator, bristolOPParams *param,
 		initWaveTable(param->param[0].mem);
 	}
 
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 			/*
 			 * Build a new wave table?
@@ -152,7 +155,8 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			{
 				int note = value * CONTROLLER_RANGE;
 
-				switch (note) {
+				switch (note)
+				{
 					case 0:
 						param->param[1].float_val = 0.25;
 						break;
@@ -175,54 +179,50 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			}
 			break;
 		case 2: /* Tune in "small" amounts */
-			{
-				float tune, notes = 1.0;
-				int i;
+		{
+			float tune, notes = 1.0;
+			int i;
 
-				tune = (value - 0.5) * 2;
+			tune = (value - 0.5) * 2;
 
-				/*
+			/*
 				 * Up or down 7 notes.
 				 */
-				for (i = 0; i < 7;i++)
-				{
-					if (tune > 0)
-						notes *= note_diff;
-					else
-						notes /= note_diff;
-				}
-
+			for (i = 0; i < 7; i++)
+			{
 				if (tune > 0)
-					param->param[index].float_val =
-						1.0 + (notes - 1) * tune;
+					notes *= note_diff;
 				else
-					param->param[index].float_val =
-						1.0 - (1 - notes) * -tune;
-
-				break;
+					notes /= note_diff;
 			}
+
+			if (tune > 0)
+				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			else
+				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+
+			break;
+		}
 		case 3:
 			param->param[index].float_val = value;
 			break;
 	}
-printf("sdco %i, %f, %f, %f\n", param->param[0].int_val,
-param->param[1].float_val, param->param[2].float_val,
-param->param[3].float_val);
+	printf("sdco %i, %f, %f, %f\n", param->param[0].int_val, param->param[1].float_val, param->param[2].float_val,
+		param->param[3].float_val);
 
-	return(0);
+	return (0);
 }
 
 static void
-runlayer(bristolVoice *voice, bristolOPParams *param, bristolSDCOlocal *local,
-register int count, register float *ib, register float *ob, sampleData *sd,
-register int layer)
+runlayer(bristolVoice *voice, bristolOPParams *param, bristolSDCOlocal *local, register int count, register float *ib,
+	register float *ob, sampleData *sd, register int layer)
 {
 	register int obp;
 	register float *wt, wtp, gain, transp, sr;
 	register sampleData *tsd, *rsd;
 
-	if (((wt = sd[sd[voice->key.key].layer[layer].refwave].layer[layer].wave)
-			== 0) || ((sd[voice->key.key].layer[layer].refwave < 0)))
+	if (((wt = sd[sd[voice->key.key].layer[layer].refwave].layer[layer].wave) == 0)
+		|| ((sd[voice->key.key].layer[layer].refwave < 0)))
 		return;
 
 	transp = param->param[1].float_val * param->param[2].float_val;
@@ -231,7 +231,8 @@ register int layer)
 	tsd = &sd[voice->key.key];
 	rsd = &sd[sd[voice->key.key].layer[layer].refwave];
 
-	switch (tsd->layer[layer].fade) {
+	switch (tsd->layer[layer].fade)
+	{
 		case GAIN_POS:
 			gain = param->param[3].float_val * voice->velocity;
 			break;
@@ -251,18 +252,19 @@ register int layer)
 
 	sr = tsd->layer[layer].sr;
 	if (layer == 1)
-		sr *=1.01;
+		sr *= 1.01;
 
 	/*
 	 * Incorporate layer
 	 */
-	for (obp = 0; obp < count;obp++)
+	for (obp = 0; obp < count; obp++)
 	{
 		/*
 		 * This is for the sampler and needs to be resample.
 		 */
 		ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
-			+ wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp))))) * gain;
+					   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
+			* gain;
 
 		/*
 		 * Arguably we should have the following to allow for mods.
@@ -297,10 +299,8 @@ register int layer)
  * a (midikey/12) and it gives us a step rate. We need to work in portamento and
  * some more subtle oscillator driver changes.
  */
-static int operate(bristolOP *operator,
-	bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolSDCOlocal *local = lcl;
 	int count;
@@ -318,13 +318,13 @@ static int operate(bristolOP *operator,
 	ib = specs->spec.io[SDCO_IN_IND].buf;
 	ob = specs->spec.io[SDCO_OUT_IND].buf;
 
-	if (voice->flags & (BRISTOL_KEYON|BRISTOL_KEYREON))
+	if (voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
 		local->wtptr[0] = local->wtptr[1] = 0;
 
 	runlayer(voice, param, local, count, ib, ob, sd, 0);
 	runlayer(voice, param, local, count, ib, ob, sd, 1);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -339,11 +339,10 @@ sdcoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	*operator = bristolOPinit(operator, index, samplecount);
 
 #ifdef BRISTOL_DBG
-	printf("sdcoinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("sdcoinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
-	note_diff = pow(2, ((double) 1)/12);
+	note_diff = pow(2, ((double) 1) / 12);
 
 	/*
 	 * Then the local parameters specific to this operator. These will be
@@ -352,7 +351,7 @@ sdcoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	(*operator)->operate = operate;
 	(*operator)->destroy = destroy;
 	(*operator)->reset = reset;
-	(*operator)->param= param;
+	(*operator)->param = param;
 
 	specs = (bristolSDCO *) bristolmalloc0(sizeof(bristolSDCO));
 	(*operator)->specs = (bristolOPSpec *) specs;
@@ -373,32 +372,32 @@ sdcoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	 * oscillator.
 	 */
 	specs->spec.param[0].pname = "waveform";
-	specs->spec.param[0].description= "sample selection";
+	specs->spec.param[0].description = "sample selection";
 	specs->spec.param[0].type = BRISTOL_ENUM;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 5;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "Transpose";
 	specs->spec.param[1].description = "Octave transposition";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 12;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "Tune";
 	specs->spec.param[2].description = "fine tuning of frequency";
 	specs->spec.param[2].type = BRISTOL_INT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 127;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "gain";
 	specs->spec.param[3].description = "output gain on signal";
 	specs->spec.param[3].type = BRISTOL_FLOAT;
 	specs->spec.param[3].low = 0;
 	specs->spec.param[3].high = 2;
-	specs->spec.param[3].flags = BRISTOL_ROTARY|BRISTOL_SLIDER|BRISTOL_HIDE;
+	specs->spec.param[3].flags = BRISTOL_ROTARY | BRISTOL_SLIDER | BRISTOL_HIDE;
 
 	/*
 	 * Now fill in the sdco IO specs.
@@ -407,15 +406,15 @@ sdcoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "input rate modulation signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_DC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_DC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "output";
 	specs->spec.io[1].description = "oscillator output signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 
 /*
@@ -429,7 +428,8 @@ fillWave(sampleData mem[], int type)
 	printf("fillWave(%x, %i)\n", mem, type);
 #endif
 
-	switch (type) {
+	switch (type)
+	{
 		case 0:
 			/*
 			 * Load up the samples for the rhodes. Open the rhodes sample(s),
@@ -443,11 +443,10 @@ fillWave(sampleData mem[], int type)
 			 * sampler formats such as AKAI, Ensoniq, etc, where a soundfile
 			 * has a compound of multiple notes and layers.
 			 */
-			if (convertWave(mem, "/tmp/rhodespiano.raw", HINT_RHODES, 38, 1)
-				< 0)
+			if (convertWave(mem, "/tmp/rhodespiano.raw", HINT_RHODES, 38, 1) < 0)
 				printf("issue loading rhodes piano sample\n");
-/*			if (convertWave(mem, "/tmp/rhodes.raw", HINT_RHODES, 39, 0) < 0) */
-/*				printf("issue loading rhodes forte samples\n"); */
+			/*			if (convertWave(mem, "/tmp/rhodes.raw", HINT_RHODES, 39, 0) < 0) */
+			/*				printf("issue loading rhodes forte samples\n"); */
 
 			break;
 		case 1:

@@ -56,31 +56,32 @@ static float samplerate = 0;
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "ENV"
+#define OPNAME        "ENV"
 #define OPDESCRIPTION "Digital ADSR 5-stage Envelope Generator"
-#define PCOUNT 13
-#define IOCOUNT 1
+#define PCOUNT        13
+#define IOCOUNT       1
 
 #define ENV_OUT_IND 0
 
-#define LEVEL_0		0
-#define RATE_0		1
-#define LEVEL_1		2
-#define RATE_1		3
-#define LEVEL_2		4
-#define RATE_2		5
-#define LEVEL_3		6
-#define RATE_3		7
-#define LEVEL_4		8
-#define GAIN		9
-#define VELOCITY	10
-#define REZERO		11
-#define RETRIGGER	12
+#define LEVEL_0   0
+#define RATE_0    1
+#define LEVEL_1   2
+#define RATE_1    3
+#define LEVEL_2   4
+#define RATE_2    5
+#define LEVEL_3   6
+#define RATE_3    7
+#define LEVEL_4   8
+#define GAIN      9
+#define VELOCITY  10
+#define REZERO    11
+#define RETRIGGER 12
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -96,13 +97,14 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -123,14 +125,14 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[10].int_val = 1;
 	param->param[11].int_val = 0;
 
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 	//int ivalue = value * C_RANGE_MIN_1;
 
@@ -139,9 +141,10 @@ static int param(bristolOP *operator, bristolOPParams *param,
 #endif
 
 	if (index >= PCOUNT)
-		return(0);
+		return (0);
 
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 		case 2:
 		case 4:
@@ -162,14 +165,12 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			 * per decay and release.
 			 */
 			if ((param->param[index].float_val = value * value) == 0)
-				param->param[index].float_val
-					= 1.0 / (CONTROLLER_RANGE * CONTROLLER_RANGE);
+				param->param[index].float_val = 1.0 / (CONTROLLER_RANGE * CONTROLLER_RANGE);
 
 			/*
 			 * This is now converted into a number of seconds up to 10
 			 */
-			if ((param->param[index].float_val = 1.0
-				/ (param->param[index].float_val * samplerate * 10)) > 0.5)
+			if ((param->param[index].float_val = 1.0 / (param->param[index].float_val * samplerate * 10)) > 0.5)
 				param->param[index].float_val = 0.5;
 			break;
 		case 10:
@@ -182,22 +183,20 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			break;
 	}
 #ifdef BRISTOL_DBG
-	printf("R: %1.2f %1.4f %1.2f, %1.2f %1.2f, %1.2f %1.2f, %1.2f %1.2f\n",
-		param->param[LEVEL_0].float_val, param->param[RATE_0].float_val,
-		param->param[LEVEL_1].float_val, param->param[RATE_1].float_val,
-		param->param[LEVEL_2].float_val, param->param[RATE_2].float_val,
-		param->param[LEVEL_3].float_val, param->param[RATE_3].float_val,
-		param->param[LEVEL_4].float_val);
+	printf("R: %1.2f %1.4f %1.2f, %1.2f %1.2f, %1.2f %1.2f, %1.2f %1.2f\n", param->param[LEVEL_0].float_val,
+		param->param[RATE_0].float_val, param->param[LEVEL_1].float_val, param->param[RATE_1].float_val,
+		param->param[LEVEL_2].float_val, param->param[RATE_2].float_val, param->param[LEVEL_3].float_val,
+		param->param[RATE_3].float_val, param->param[LEVEL_4].float_val);
 #endif
 
-	return(0);
+	return (0);
 }
 
 /*
  * Envelope generation:
  */
-static int operate(register bristolOP *operator, bristolVoice *voice,
-	bristolOPParams *param, void *lcl)
+static int
+operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	register bristolENVlocal *local = lcl;
 	register float *ob, current, cgain, gain;
@@ -223,8 +222,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 	current = local->current;
 
 	if (param->param[VELOCITY].int_val)
-		gain = param->param[GAIN].float_val
-			* (voice->velocity + voice->press + voice->chanpressure);
+		gain = param->param[GAIN].float_val * (voice->velocity + voice->press + voice->chanpressure);
 	else
 		gain = param->param[GAIN].float_val;
 
@@ -236,11 +234,13 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 				current = param->param[LEVEL_0].float_val;
 			local->state = ATTACK_STAGE;
 		}
-	} else if (voice->flags & BRISTOL_KEYON) {
+	}
+	else if (voice->flags & BRISTOL_KEYON)
+	{
 		cgain = gain;
 		current = param->param[LEVEL_0].float_val;
 		local->state = ATTACK_STAGE;
-/*
+		/*
 printf("T: %1.2f %1.4f %1.2f, %1.2f %1.2f, %1.2f %1.2f, %1.2f %1.2f\n",
 param->param[LEVEL_0].float_val,
 param->param[RATE_0].float_val,
@@ -252,8 +252,7 @@ param->param[LEVEL_3].float_val,
 param->param[RATE_3].float_val,
 param->param[LEVEL_4].float_val);
 */
-		if ((~voice->flags & BRISTOL_KEYREON) &&
-			(voice->offset > 0) && (voice->offset < count))
+		if ((~voice->flags & BRISTOL_KEYREON) && (voice->offset > 0) && (voice->offset < count))
 		{
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
 				printf("envelope trigger offset %i frames\n", voice->offset);
@@ -266,40 +265,41 @@ param->param[LEVEL_4].float_val);
 
 	while (count-- > 0)
 	{
-		switch (local->state) {
+		switch (local->state)
+		{
 			case STAGE_0:
 				if (current > param->param[LEVEL_1].float_val)
 				{
-					if ((*ob = (current -= param->param[RATE_0].float_val))
-						< param->param[LEVEL_1].float_val)
+					if ((*ob = (current -= param->param[RATE_0].float_val)) < param->param[LEVEL_1].float_val)
 						local->state++;
-				} else {
-					if ((*ob = (current += param->param[RATE_0].float_val))
-						>= param->param[LEVEL_1].float_val)
+				}
+				else
+				{
+					if ((*ob = (current += param->param[RATE_0].float_val)) >= param->param[LEVEL_1].float_val)
 						local->state++;
 				}
 				break;
 			case STAGE_1:
 				if (current > param->param[LEVEL_2].float_val)
 				{
-					if ((*ob = (current -= param->param[RATE_1].float_val))
-						< param->param[LEVEL_2].float_val)
+					if ((*ob = (current -= param->param[RATE_1].float_val)) < param->param[LEVEL_2].float_val)
 						local->state++;
-				} else {
-					if ((*ob = (current += param->param[RATE_1].float_val))
-						>= param->param[LEVEL_2].float_val)
+				}
+				else
+				{
+					if ((*ob = (current += param->param[RATE_1].float_val)) >= param->param[LEVEL_2].float_val)
 						local->state++;
 				}
 				break;
 			case STAGE_2:
 				if (current > param->param[LEVEL_3].float_val)
 				{
-					if ((*ob = (current -= param->param[RATE_2].float_val))
-						< param->param[LEVEL_3].float_val)
+					if ((*ob = (current -= param->param[RATE_2].float_val)) < param->param[LEVEL_3].float_val)
 						local->state++;
-				} else {
-					if ((*ob = (current += param->param[RATE_2].float_val))
-						>= param->param[LEVEL_3].float_val)
+				}
+				else
+				{
+					if ((*ob = (current += param->param[RATE_2].float_val)) >= param->param[LEVEL_3].float_val)
 						local->state++;
 				}
 				break;
@@ -307,25 +307,26 @@ param->param[LEVEL_4].float_val);
 				/* Sustain */
 				if (current > param->param[LEVEL_3].float_val)
 				{
-					if ((*ob = (current -= param->param[RATE_2].float_val))
-						< param->param[LEVEL_3].float_val)
+					if ((*ob = (current -= param->param[RATE_2].float_val)) < param->param[LEVEL_3].float_val)
 						current = param->param[LEVEL_3].float_val;
-				} else if (current < param->param[LEVEL_3].float_val) {
-					if ((*ob = (current += param->param[RATE_2].float_val))
-						>= param->param[LEVEL_3].float_val)
+				}
+				else if (current < param->param[LEVEL_3].float_val)
+				{
+					if ((*ob = (current += param->param[RATE_2].float_val)) >= param->param[LEVEL_3].float_val)
 						current = param->param[LEVEL_3].float_val;
-				} else
+				}
+				else
 					*ob = current;
 				break;
 			case STAGE_4:
 				if (current > param->param[LEVEL_4].float_val)
 				{
-					if ((*ob = (current -= param->param[RATE_3].float_val))
-						< param->param[LEVEL_4].float_val)
+					if ((*ob = (current -= param->param[RATE_3].float_val)) < param->param[LEVEL_4].float_val)
 						local->state++;
-				} else {
-					if ((*ob = (current += param->param[RATE_3].float_val))
-						>= param->param[LEVEL_4].float_val)
+				}
+				else
+				{
+					if ((*ob = (current += param->param[RATE_3].float_val)) >= param->param[LEVEL_4].float_val)
 						local->state++;
 				}
 				break;
@@ -343,9 +344,13 @@ param->param[LEVEL_4].float_val);
 		 */
 		if (cgain > gain)
 		{
-			if ((cgain -= 0.067) < gain) cgain = gain;
-		} else if (cgain < gain) {
-			if ((cgain += 0.067) > gain) cgain = gain;
+			if ((cgain -= 0.067) < gain)
+				cgain = gain;
+		}
+		else if (cgain < gain)
+		{
+			if ((cgain += 0.067) > gain)
+				cgain = gain;
 		}
 
 		*ob++ *= cgain * BRISTOL_VPO;
@@ -355,13 +360,14 @@ param->param[LEVEL_4].float_val);
 	{
 		voice->flags |= BRISTOL_KEYDONE;
 		voice->flags &= ~BRISTOL_KEYOFFING;
-	} else
-		voice->flags &= ~(BRISTOL_KEYDONE|BRISTOL_KEYOFFING);
+	}
+	else
+		voice->flags &= ~(BRISTOL_KEYDONE | BRISTOL_KEYOFFING);
 
 	local->current = current;
 	local->cgain = cgain;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -374,8 +380,7 @@ env5stageinit(bristolOP **operator, int index, int sr, int samplecount)
 	bristolENV *specs;
 
 #ifdef BRISTOL_DBG
-	printf("env5stageinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("env5stageinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	*operator = bristolOPinit(operator, index, samplecount);
@@ -413,70 +418,70 @@ env5stageinit(bristolOP **operator, int index, int sr, int samplecount)
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "rate-1";
 	specs->spec.param[1].description = "Rate 1";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "level-2";
 	specs->spec.param[2].description = "level 2";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "rate-2";
 	specs->spec.param[3].description = "Rate 2";
 	specs->spec.param[3].type = BRISTOL_FLOAT;
 	specs->spec.param[3].low = 0;
 	specs->spec.param[3].high = 1;
-	specs->spec.param[3].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[3].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[4].pname = "level-3";
 	specs->spec.param[4].description = "level 3";
 	specs->spec.param[4].type = BRISTOL_FLOAT;
 	specs->spec.param[4].low = 0;
 	specs->spec.param[4].high = 1;
-	specs->spec.param[4].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[4].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[5].pname = "rate-3";
 	specs->spec.param[5].description = "Rate 3";
 	specs->spec.param[5].type = BRISTOL_FLOAT;
 	specs->spec.param[5].low = 0;
 	specs->spec.param[5].high = 1;
-	specs->spec.param[5].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[5].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[6].pname = "level-4";
 	specs->spec.param[6].description = "level 4";
 	specs->spec.param[6].type = BRISTOL_FLOAT;
 	specs->spec.param[6].low = 0;
 	specs->spec.param[6].high = 1;
-	specs->spec.param[6].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[6].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[7].pname = "rate-4";
 	specs->spec.param[7].description = "Rate 4";
 	specs->spec.param[7].type = BRISTOL_FLOAT;
 	specs->spec.param[7].low = 0;
 	specs->spec.param[7].high = 1;
-	specs->spec.param[7].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[7].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[8].pname = "level-5";
 	specs->spec.param[8].description = "level 5";
 	specs->spec.param[8].type = BRISTOL_FLOAT;
 	specs->spec.param[8].low = 0;
 	specs->spec.param[8].high = 1;
-	specs->spec.param[8].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[8].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[9].pname = "gain";
 	specs->spec.param[9].description = "Overall signal level";
 	specs->spec.param[9].type = BRISTOL_FLOAT;
 	specs->spec.param[9].low = 0;
 	specs->spec.param[9].high = 1;
-	specs->spec.param[9].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[9].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[10].pname = "velocity";
 	specs->spec.param[10].description = "velocity sensitive gain";
@@ -506,8 +511,8 @@ env5stageinit(bristolOP **operator, int index, int sr, int samplecount)
 	specs->spec.io[0].description = "ADSR Envelope Output Signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_DC|BRISTOL_OUTPUT;
+	specs->spec.io[0].flags = BRISTOL_DC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 

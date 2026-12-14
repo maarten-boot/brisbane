@@ -36,8 +36,8 @@ static char sem_short_name[32];
 
 extern int midiExitReq;
 
-extern int midiCheck (void);
-extern void initMidiRoutines (audioMain *audiomain, midiHandler *midiRoutines);
+extern int midiCheck(void);
+extern void initMidiRoutines(audioMain *audiomain, midiHandler *midiRoutines);
 extern void checkcallbacks(bristolMidiMsg *);
 
 extern audioMain audiomain;
@@ -73,12 +73,13 @@ midiThreadLoadReq(audioMain *audiomain)
 	if (audiomain->sessionfile != NULL)
 	{
 		midiMsg.params.bristol.msgType = MSG_TYPE_SESSION;
-		midiMsg.params.bristol.msgLen = sizeof(bristolMsg)
-			+ strlen(audiomain->sessionfile);
+		midiMsg.params.bristol.msgLen = sizeof(bristolMsg) + strlen(audiomain->sessionfile);
 
 		midiMsg.params.bristolt2.operation = BRISTOL_MT2_READ;
 		midiMsg.params.bristolt2.data = audiomain->sessionfile;
-	} else {
+	}
+	else
+	{
 		midiMsg.params.bristol.msgLen = sizeof(bristolMsg);
 		midiMsg.params.bristol.msgType = MSG_TYPE_PARAM;
 
@@ -123,12 +124,13 @@ midiThreadSaveReq(audioMain *audiomain)
 	if (audiomain->sessionfile != NULL)
 	{
 		midiMsg.params.bristol.msgType = MSG_TYPE_SESSION;
-		midiMsg.params.bristol.msgLen = sizeof(bristolMsg)
-			+ strlen(audiomain->sessionfile);
+		midiMsg.params.bristol.msgLen = sizeof(bristolMsg) + strlen(audiomain->sessionfile);
 
 		midiMsg.params.bristolt2.operation = BRISTOL_MT2_WRITE;
 		midiMsg.params.bristolt2.data = audiomain->sessionfile;
-	} else {
+	}
+	else
+	{
 		midiMsg.params.bristol.msgLen = sizeof(bristolMsg);
 		midiMsg.params.bristol.msgType = MSG_TYPE_PARAM;
 
@@ -155,11 +157,9 @@ midiMsgForwarder(bristolMidiMsg *msg)
 	 * buffer.
 	 */
 	if (jack_ringbuffer_write_space(audiomain.rbfp) >= sizeof(bristolMidiMsg))
-		jack_ringbuffer_write(audiomain.rbfp,
-			(char *) msg,
-			sizeof(bristolMidiMsg));
-	
-	return(0);
+		jack_ringbuffer_write(audiomain.rbfp, (char *) msg, sizeof(bristolMidiMsg));
+
+	return (0);
 }
 #endif
 
@@ -179,7 +179,8 @@ midiMsgHandler(bristolMidiMsg *msg, void *param)
 	 * event, channel or poly pressure then we will have to apply the value
 	 * mapping here, as early as possible.
 	 */
-	switch(event) {
+	switch (event)
+	{
 		case 0:
 		case 1:
 			/* 
@@ -188,26 +189,20 @@ midiMsgHandler(bristolMidiMsg *msg, void *param)
 			 * table defaults to linear (1 to 1) and takes the System map as
 			 * we will not be remapping system events.
 			 */
-			msg->params.key.key
-				= bristolMidiRoutines.bmr[7].map[msg->params.key.key];
-			msg->params.key.velocity
-				= bristolMidiRoutines.bmr[event].map[msg->params.key.velocity];
+			msg->params.key.key = bristolMidiRoutines.bmr[7].map[msg->params.key.key];
+			msg->params.key.velocity = bristolMidiRoutines.bmr[event].map[msg->params.key.velocity];
 			break;
 		case 2:
-			msg->params.pressure.pressure
-				= bristolMidiRoutines.bmr[event].map[
-					msg->params.pressure.pressure];
+			msg->params.pressure.pressure = bristolMidiRoutines.bmr[event].map[msg->params.pressure.pressure];
 			break;
 		case 5:
-			msg->params.channelpress.pressure
-				= bristolMidiRoutines.bmr[event].map[
-					msg->params.channelpress.pressure];
+			msg->params.channelpress.pressure = bristolMidiRoutines.bmr[event].map[msg->params.channelpress.pressure];
 			break;
 	}
 
 	bristolMidiRoutines.bmr[event].callback(audiomain, msg);
 
-	return(0);
+	return (0);
 }
 
 extern int exitReq;
@@ -239,10 +234,9 @@ midiThread(audioMain *audiomain)
 		if (bristolMidiRoutines.bmr[7].floatmap[i] == 0)
 			continue;
 
-		bristolMidiRoutines.freq[i].freq
-			= bristolMidiRoutines.bmr[7].floatmap[i];
-		bristolMidiRoutines.freq[i].step = ((float) BRISTOL_BUFSIZE) /
-			(bristolMidiRoutines.bmr[7].floatmap[i] * audiomain->samplerate);
+		bristolMidiRoutines.freq[i].freq = bristolMidiRoutines.bmr[7].floatmap[i];
+		bristolMidiRoutines.freq[i].step
+			= ((float) BRISTOL_BUFSIZE) / (bristolMidiRoutines.bmr[7].floatmap[i] * audiomain->samplerate);
 	}
 
 #ifdef BRISTOL_SEMAPHORE
@@ -265,7 +259,7 @@ midiThread(audioMain *audiomain)
 #ifdef BRISTOL_SEM_OPEN
 	sprintf(sem_long_name, "sem_long_%i", getpid());
 	sprintf(sem_short_name, "sem_short_%i", getpid());
-	audiomain->sem_long = sem_open(sem_long_name,O_CREAT,0,1);
+	audiomain->sem_long = sem_open(sem_long_name, O_CREAT, 0, 1);
 
 	if (audiomain->sem_long == SEM_FAILED)
 #else
@@ -281,13 +275,13 @@ midiThread(audioMain *audiomain)
 	}
 
 #ifdef BRISTOL_SEM_OPEN
-	audiomain->sem_short = sem_open(sem_short_name,O_CREAT,0,1);
+	audiomain->sem_short = sem_open(sem_short_name, O_CREAT, 0, 1);
 	if (audiomain->sem_short == SEM_FAILED)
 #else
 	if (sem_init(audiomain->sem_short, 0, 1) < 0)
 #endif
 	{
-		perror("sem_open");   
+		perror("sem_open");
 		printf("could not get the short semaphore\n");
 		audiomain->atReq = BRISTOL_REQSTOP;
 		exitReq = 1;
@@ -322,13 +316,13 @@ midiThread(audioMain *audiomain)
 	if ((audiomain->flags & BRISTOL_MIDIMASK) == BRISTOL_MIDI_SEQ)
 	{
 		flags = BRISTOL_CONN_SEQ;
-		if ((audiomain->mididev == (char *) NULL)
-			|| (audiomain->mididev[0] == '\0'))
+		if ((audiomain->mididev == (char *) NULL) || (audiomain->mididev[0] == '\0'))
 			device = "bristol";
 		else
 			device = audiomain->mididev;
 		printf("midi interface: %s\n", device);
-	} else if (audiomain->mididev != (char *) NULL)
+	}
+	else if (audiomain->mididev != (char *) NULL)
 		device = audiomain->mididev;
 
 	if (audiomain->flags & BRISTOL_MIDI_OSC)
@@ -342,7 +336,7 @@ midiThread(audioMain *audiomain)
 	if ((audiomain->flags & BRISTOL_MIDIMASK) == BRISTOL_MIDI_JACK)
 	{
 		device = bSMD;
-		printf("midi jack: %s\n",device);
+		printf("midi jack: %s\n", device);
 		flags = BRISTOL_CONN_SEQ;
 	}
 
@@ -350,44 +344,41 @@ midiThread(audioMain *audiomain)
 	 * Get a control port. It will only want SYSEX messages UNLESS it is the
 	 * only link.
 	 */
-	if ((audiomain->controlHandle
-		= bristolMidiOpen(audiomain->controldev,
-			BRISTOL_DUPLEX|BRISTOL_CONN_TCP|BRISTOL_CONN_PASSIVE|
-			(audiomain->flags & BRISTOL_MIDI_WAIT),
-			audiomain->port,
-			audiomain->flags
-				& (BRISTOL_MIDI_SEQ|BRISTOL_MIDI_ALSA|BRISTOL_MIDI_OSS)?
-				BRISTOL_REQ_SYSEX:BRISTOL_REQ_ALL,
-			midiMsgHandler, audiomain)) < 0)
+	if ((audiomain->controlHandle = bristolMidiOpen(audiomain->controldev,
+			 BRISTOL_DUPLEX | BRISTOL_CONN_TCP | BRISTOL_CONN_PASSIVE | (audiomain->flags & BRISTOL_MIDI_WAIT),
+			 audiomain->port,
+			 audiomain->flags & (BRISTOL_MIDI_SEQ | BRISTOL_MIDI_ALSA | BRISTOL_MIDI_OSS) ? BRISTOL_REQ_SYSEX
+																						  : BRISTOL_REQ_ALL,
+			 midiMsgHandler, audiomain))
+		< 0)
 	{
 		printf("Error opening control device, exiting midi thread\n");
 		audiomain->atReq = BRISTOL_REQSTOP;
 		exitReq = 1;
 		pthread_exit(&exitstatus);
-	} else
+	}
+	else
 		printf("opened control socket\n");
 
 	printf("midiOpen: %i(%x)\n", audiomain->port, flags);
 
-	if ((audiomain->flags &
-			(BRISTOL_MIDI_SEQ|BRISTOL_MIDI_ALSA|BRISTOL_MIDI_OSS))
+	if ((audiomain->flags & (BRISTOL_MIDI_SEQ | BRISTOL_MIDI_ALSA | BRISTOL_MIDI_OSS))
 		&& ((audiomain->midiHandle
-			= bristolMidiOpen(device, flags|BRISTOL_RDONLY, -1, BRISTOL_REQ_NSX,
-				midiMsgHandler, audiomain)) < 0))
+				= bristolMidiOpen(device, flags | BRISTOL_RDONLY, -1, BRISTOL_REQ_NSX, midiMsgHandler, audiomain))
+			< 0))
 	{
-		printf("Error opening midi device %s/%i, exiting midi thread\n",
-			device, audiomain->midiHandle);
+		printf("Error opening midi device %s/%i, exiting midi thread\n", device, audiomain->midiHandle);
 		printf("Bristol cannot operate without a midi interface. Terminating\n");
 		audiomain->atReq = BRISTOL_REQSTOP;
 		exitReq = 1;
 		bristolMidiClose(audiomain->controlHandle);
 		pthread_exit(&exitstatus);
-	} else
+	}
+	else
 		printf("opened midi device %s\n", device);
 
 #ifdef DEBUG
-	printf("opened midi device: %i/%i\n",
-		audiomain->controlHandle, audiomain->midiHandle);
+	printf("opened midi device: %i/%i\n", audiomain->controlHandle, audiomain->midiHandle);
 #endif
 
 	audiomain->mtStatus = BRISTOL_OK;
@@ -435,15 +426,17 @@ midiThread(audioMain *audiomain)
 void
 printMidiMsg(bristolMidiMsg *msg)
 {
-	if (msg->command == 0x00f0) {
+	if (msg->command == 0x00f0)
+	{
 		printf("\n	handle:  %i\n", msg->midiHandle);
 		printf("	command: SYSEX\n");
-	} else {
+	}
+	else
+	{
 		printf("\n	handle:  %i\n", msg->midiHandle);
 		printf("	chan:	%i\n", msg->channel);
 		printf("	command: %x\n", msg->command);
-		printf("	p1:	%i, p2:	%i\n",
-			msg->params.key.key, msg->params.key.velocity);
+		printf("	p1:	%i, p2:	%i\n", msg->params.key.key, msg->params.key.velocity);
 	}
 }
 

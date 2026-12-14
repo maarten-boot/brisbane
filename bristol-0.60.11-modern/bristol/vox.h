@@ -22,21 +22,23 @@
 #ifndef VOX_H
 #define VOX_H
 
-#define VOX_WAVE_SZE 1024
+#define VOX_WAVE_SZE   1024
 #define VOX_WAVE_SZE_M 1023
-#define VOX_WAVE_GAIN 256
+#define VOX_WAVE_GAIN  256
 
 #define CLICK_STAGE2 0x01
 #define CLICK_STAGE3 0x02
 #define CLICK_STAGE4 0x04
 
-typedef struct BristolVOX {
+typedef struct BristolVOX
+{
 	bristolOPSpec spec;
 	float *wave[8];
 	int volumes[16];
 } bristolVOX;
 
-typedef struct BristolVOXlocal {
+typedef struct BristolVOXlocal
+{
 	unsigned int flags;
 	float wtp;
 } bristolVOXlocal;

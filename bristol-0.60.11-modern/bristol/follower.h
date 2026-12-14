@@ -22,11 +22,13 @@
 #ifndef FOLLOWER_H
 #define FOLLOWER_H
 
-typedef struct BristolFOLLOWER {
+typedef struct BristolFOLLOWER
+{
 	bristolOPSpec spec;
 } bristolFOLLOWER;
 
-typedef struct BristolFOLLOWERlocal {
+typedef struct BristolFOLLOWERlocal
+{
 	unsigned int envelope;
 } bristolFOLLOWERlocal;
 

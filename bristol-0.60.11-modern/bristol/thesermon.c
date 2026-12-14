@@ -133,12 +133,14 @@ static void filltriwave(float *, int, double, int);
  * bright and normal settings but these are not really concerned with those
  * settings. FFS.
  */
-typedef struct Crosstalk {
+typedef struct Crosstalk
+{
 	int wheel;
 	float gain;
 } crosstalk;
 
-typedef struct Tonewheels {
+typedef struct Tonewheels
+{
 	float freq; /* Hz */
 	float step; /* wavetable index step required to generate this frequency */
 	float flutter;
@@ -157,7 +159,8 @@ tonewheels gearbox[92];
 static int bright, btnote, btdelay = 0, samplerate;
 
 #ifdef TONEMATRIX
-struct {
+struct
+{
 	float gain;
 	int percussive;
 	float numerator;
@@ -181,7 +184,7 @@ therequiem(register float *buf, register float *pbuf, int samplecount)
 		 */
 		if (tonematrix[wheel].gain != 0.0)
 		{
-/*
+			/*
 if (tonematrix[wheel].usecount > 0)
 printf("Wheel %i: %2.2f, %i, %2.2f, %2.2f %i: %2.2f\n", 
 wheel,
@@ -206,14 +209,15 @@ printf("Wheel %i: ct %2.2f\n", wheel, tonematrix[wheel].gain);
 
 			gain = tonematrix[wheel].gain * 4;
 			if (tonematrix[wheel].usecount)
-				gain *= ((float) (24/tonematrix[wheel].usecount)) /
-					(tonematrix[wheel].numerator
-						+ 24/tonematrix[wheel].usecount);
+				gain *= ((float) (24 / tonematrix[wheel].usecount))
+					/ (tonematrix[wheel].numerator + 24 / tonematrix[wheel].usecount);
 
-			if (tonematrix[wheel].percussive != 0) {
+			if (tonematrix[wheel].percussive != 0)
+			{
 				dest = pbuf;
 				gain *= 2;
-			} else
+			}
+			else
 				dest = buf;
 
 			/*
@@ -229,23 +233,32 @@ printf("Wheel %i: ct %2.2f\n", wheel, tonematrix[wheel].gain);
 			 * so may leave it for future study since the current code already 
 			 * uses about 350 MIPS.
 			 */
-			do {
+			do
+			{
 				*dest++ += source[(int) index] * gain;
-				if ((index += freq) > WAVE_SIZE) index -= WAVE_SIZE;
+				if ((index += freq) > WAVE_SIZE)
+					index -= WAVE_SIZE;
 				*dest++ += source[(int) index] * gain;
-				if ((index += freq) > WAVE_SIZE) index -= WAVE_SIZE;
+				if ((index += freq) > WAVE_SIZE)
+					index -= WAVE_SIZE;
 				*dest++ += source[(int) index] * gain;
-				if ((index += freq) > WAVE_SIZE) index -= WAVE_SIZE;
+				if ((index += freq) > WAVE_SIZE)
+					index -= WAVE_SIZE;
 				*dest++ += source[(int) index] * gain;
-				if ((index += freq) > WAVE_SIZE) index -= WAVE_SIZE;
+				if ((index += freq) > WAVE_SIZE)
+					index -= WAVE_SIZE;
 				*dest++ += source[(int) index] * gain;
-				if ((index += freq) > WAVE_SIZE) index -= WAVE_SIZE;
+				if ((index += freq) > WAVE_SIZE)
+					index -= WAVE_SIZE;
 				*dest++ += source[(int) index] * gain;
-				if ((index += freq) > WAVE_SIZE) index -= WAVE_SIZE;
+				if ((index += freq) > WAVE_SIZE)
+					index -= WAVE_SIZE;
 				*dest++ += source[(int) index] * gain;
-				if ((index += freq) > WAVE_SIZE) index -= WAVE_SIZE;
+				if ((index += freq) > WAVE_SIZE)
+					index -= WAVE_SIZE;
 				*dest++ += source[(int) index] * gain;
-				if ((index += freq) > WAVE_SIZE) index -= WAVE_SIZE;
+				if ((index += freq) > WAVE_SIZE)
+					index -= WAVE_SIZE;
 			} while ((count -= 8) > 0);
 
 			toneindeces[wheel] = index;
@@ -267,7 +280,7 @@ thesermon(int samplecount, int sineform)
 	register int wheel, count;
 	register float index, *source, *dest, freq;
 
-	bright = sineform == 0? 0: 1;
+	bright = sineform == 0 ? 0 : 1;
 
 	/*
 	 * We now have 8 waves, which are anything from sines, leading edge sines,
@@ -300,23 +313,32 @@ thesermon(int samplecount, int sineform)
 		 * so may leave it for future study since the current code already 
 		 * uses about 350 MIPS.
 		 */
-		do {
+		do
+		{
 			*dest++ = source[(int) index];
-			if ((index += freq) > WAVE_SIZE) index -= WAVE_SIZE;
+			if ((index += freq) > WAVE_SIZE)
+				index -= WAVE_SIZE;
 			*dest++ = source[(int) index];
-			if ((index += freq) > WAVE_SIZE) index -= WAVE_SIZE;
+			if ((index += freq) > WAVE_SIZE)
+				index -= WAVE_SIZE;
 			*dest++ = source[(int) index];
-			if ((index += freq) > WAVE_SIZE) index -= WAVE_SIZE;
+			if ((index += freq) > WAVE_SIZE)
+				index -= WAVE_SIZE;
 			*dest++ = source[(int) index];
-			if ((index += freq) > WAVE_SIZE) index -= WAVE_SIZE;
+			if ((index += freq) > WAVE_SIZE)
+				index -= WAVE_SIZE;
 			*dest++ = source[(int) index];
-			if ((index += freq) > WAVE_SIZE) index -= WAVE_SIZE;
+			if ((index += freq) > WAVE_SIZE)
+				index -= WAVE_SIZE;
 			*dest++ = source[(int) index];
-			if ((index += freq) > WAVE_SIZE) index -= WAVE_SIZE;
+			if ((index += freq) > WAVE_SIZE)
+				index -= WAVE_SIZE;
 			*dest++ = source[(int) index];
-			if ((index += freq) > WAVE_SIZE) index -= WAVE_SIZE;
+			if ((index += freq) > WAVE_SIZE)
+				index -= WAVE_SIZE;
 			*dest++ = source[(int) index];
-			if ((index += freq) > WAVE_SIZE) index -= WAVE_SIZE;
+			if ((index += freq) > WAVE_SIZE)
+				index -= WAVE_SIZE;
 		} while ((count -= 8) > 0);
 
 		toneindeces[wheel] = index;
@@ -346,9 +368,8 @@ thesermon(int samplecount, int sineform)
  * parameter count.
  */
 void
-preach(register float *buf, register float *pbuf, int note, int *gains,
-int *percs, register int count, float gn, float damp, float cg, int flags,
-float velocity)
+preach(register float *buf, register float *pbuf, int note, int *gains, int *percs, register int count, float gn,
+	float damp, float cg, int flags, float velocity)
 {
 	register int bus, i, j, index;
 	register float gain = 0, *dest = buf, *source;
@@ -364,9 +385,9 @@ float velocity)
 	 * toothwheel tables that are sized for 92 teeth.
 	 */
 	while (note < 0)
-		note+=12;
+		note += 12;
 	while (note > 60)
-		note-=12;
+		note -= 12;
 
 	/*
 	 * If we have a note on event then we need to reset our offset counters
@@ -388,14 +409,14 @@ float velocity)
 	 */
 	if (flags & BRISTOL_KEYON)
 	{
-//printf("note on %f: %i %i\n", velocity, note, bright);
+		//printf("note on %f: %i %i\n", velocity, note, bright);
 		drawbars.offset[note] = 0;
 
-//printf("velocity %f = ", velocity);
-//		velocity = velocity * velocity * velocity * velocity;
+		//printf("velocity %f = ", velocity);
+		//		velocity = velocity * velocity * velocity * velocity;
 		velocity = 1.0f - velocity;
 		velocity = velocity * velocity;
-//printf("%f\n", velocity);
+		//printf("%f\n", velocity);
 
 		/*
 		 * If this is the same note then we do note not change the bus delay
@@ -414,8 +435,7 @@ float velocity)
 		for (bus = 0; bus < BUS_COUNT; bus++)
 		{
 			drawbars.current[btdelay][note] = 0;
-			drawbars.tdelay[btdelay][note] = (int)
-				drawbars.delay[bright][bus] * velocity;
+			drawbars.tdelay[btdelay][note] = (int) drawbars.delay[bright][bus] * velocity;
 			if (++btdelay >= BUS_COUNT)
 				btdelay = 0;
 		}
@@ -454,7 +474,8 @@ float velocity)
 		drawbars.pulse[bright][6], drawbars.pulse[bright][7],
 		drawbars.pulse[bright][8]);
 		 */
-	} else
+	}
+	else
 		drawbars.offset[note] += count;
 #endif
 
@@ -470,29 +491,25 @@ float velocity)
 		/*
 		 * This should perhaps include some stuff on damping.
 		 */
-THE TONEMATRIX IS BROKEN FOR THE NEW BUSDELAYS
-		if (gains[bus] > 0)
-			tonematrix[index].usecount++;
+		THE TONEMATRIX IS BROKEN FOR THE NEW BUSDELAYS if (gains[bus] > 0) tonematrix[index].usecount++;
 
-			if (percs[bus])
-				tonematrix[index].percussive++;
+		if (percs[bus])
+			tonematrix[index].percussive++;
 
-			/*
+		/*
 			 * Numerator and denominator only work if tapers are defined as R
 			 * values, not gains, which for now is in the rtapers array.
 			 */
-			if (tonematrix[index].numerator == 0)
-				tonematrix[index].numerator = rtapers[note][bus];
-			else
-				tonematrix[index].numerator = 1/(1/rtapers[note][bus]
-					+ 1/tonematrix[index].numerator);
+		if (tonematrix[index].numerator == 0)
+			tonematrix[index].numerator = rtapers[note][bus];
+		else
+			tonematrix[index].numerator = 1 / (1 / rtapers[note][bus] + 1 / tonematrix[index].numerator);
 
-			tonematrix[index].gain +=
-				gn * busEQ[bright][bus] * gearbox[note].stops[gains[bus]]
-				* tonegains[index] * gearbox[note].taper[gains[bus]];
+		tonematrix[index].gain += gn * busEQ[bright][bus] * gearbox[note].stops[gains[bus]] * tonegains[index]
+			* gearbox[note].taper[gains[bus]];
 
-			tonegains[index] *= (damp * damping[bright][index]);
-		}
+		tonegains[index] *= (damp * damping[bright][index]);
+	}
 #else /* ELSE NOT TONEMATRIX */
 		/*
 		 * This is the unoptimized pre-tonematrix code that is currently 
@@ -512,8 +529,9 @@ THE TONEMATRIX IS BROKEN FOR THE NEW BUSDELAYS
 		 * function of the number of times this wheel as been used, over a
 		 * damping factor (as yet fixed). This is the tonewheel damping factor.
 		 */
-		if ((gain = gn * busEQ[bright][bus] * gearbox[note].stops[gains[bus]]
-			* tonegains[index] * gearbox[note].taper[gains[bus]]) <= 0)
+		if ((gain = gn * busEQ[bright][bus] * gearbox[note].stops[gains[bus]] * tonegains[index]
+					* gearbox[note].taper[gains[bus]])
+			<= 0)
 		{
 			tonegains[index] *= (damp * damping[bright][index]);
 			continue;
@@ -533,14 +551,13 @@ THE TONEMATRIX IS BROKEN FOR THE NEW BUSDELAYS
 		 * one where it is totally mixed with click, and one where click
 		 * is ending and the normal state of just the bus data.
 		 */
-		if ((drawbars.offset[note] > (drawbars.tdelay[bus][note] + CLICK_SIZE))
-			|| percs[bus])
+		if ((drawbars.offset[note] > (drawbars.tdelay[bus][note] + CLICK_SIZE)) || percs[bus])
 		{
 #endif
 			/*
 			 * Tap off the bus.
 			 */
-			for (j = count; j; j-=8)
+			for (j = count; j; j -= 8)
 			{
 				*dest++ += *source++ * gain;
 				*dest++ += *source++ * gain;
@@ -555,14 +572,13 @@ THE TONEMATRIX IS BROKEN FOR THE NEW BUSDELAYS
 		}
 		else if ((drawbars.offset[note] + count) < drawbars.tdelay[bus][note])
 		{
-//printf("no contact: %i: %f\n", bus, cg);
+			//printf("no contact: %i: %f\n", bus, cg);
 			/* 
 			 * Contact not yet made
 			 */
 			continue;
 		}
-		else if ((drawbars.offset[note] + count) >
-			(drawbars.tdelay[bus][note] + CLICK_SIZE))
+		else if ((drawbars.offset[note] + count) > (drawbars.tdelay[bus][note] + CLICK_SIZE))
 		{
 			/*
 			 * Buffer will end after the end of the click. Mix with the click
@@ -570,15 +586,14 @@ THE TONEMATRIX IS BROKEN FOR THE NEW BUSDELAYS
 			float *clickp = &click[drawbars.offset[note]
 				- drawbars.tdelay[bus][note]];
 			 */
-			float *clickp = &(waves[drawbars.pulse[bright][bus]])
-				[(int)drawbars.offset[note] - drawbars.tdelay[bus][note]];
+			float *clickp
+				= &(waves[drawbars.pulse[bright][bus]])[(int) drawbars.offset[note] - drawbars.tdelay[bus][note]];
 
 			clickg = cg * drawbars.gain[bright][bus];
 
-//printf("second half buffer: %i %f\n", bus, clickg);
+			//printf("second half buffer: %i %f\n", bus, clickg);
 
-			int halfway = drawbars.tdelay[bus][note] + CLICK_SIZE
-				- drawbars.offset[note];
+			int halfway = drawbars.tdelay[bus][note] + CLICK_SIZE - drawbars.offset[note];
 
 			for (j = 0; j > halfway; j++)
 				*dest++ += *source++ * gain + *clickp++ * clickg;
@@ -592,9 +607,9 @@ THE TONEMATRIX IS BROKEN FOR THE NEW BUSDELAYS
 			float *clickp = &(waves[drawbars.pulse[bright][bus]])[0];
 
 			clickg = cg * drawbars.gain[bright][bus];
-//printf("first half buffer: %i %f: %i - %i = %i\n", bus, clickg,
-//drawbars.tdelay[bus][note], drawbars.offset[note],
-//(drawbars.tdelay[bus][note] - drawbars.offset[note]));
+			//printf("first half buffer: %i %f: %i - %i = %i\n", bus, clickg,
+			//drawbars.tdelay[bus][note], drawbars.offset[note],
+			//(drawbars.tdelay[bus][note] - drawbars.offset[note]));
 
 			/* 
 			 * Note started halfway through buffer
@@ -609,16 +624,16 @@ THE TONEMATRIX IS BROKEN FOR THE NEW BUSDELAYS
 		}
 		else
 		{
-			float *clickp = &(waves[drawbars.pulse[bright][bus]])
-				[(int) drawbars.offset[note] - drawbars.tdelay[bus][note]];
+			float *clickp
+				= &(waves[drawbars.pulse[bright][bus]])[(int) drawbars.offset[note] - drawbars.tdelay[bus][note]];
 
 			clickg = cg * drawbars.gain[bright][bus];
-//printf("full buffer: %i %f\n", bus, clickg);
+			//printf("full buffer: %i %f\n", bus, clickg);
 
 			/*
 			 * Just mix with click
 			 */
-			for (j = count; j; j-=8)
+			for (j = count; j; j -= 8)
 			{
 				*dest++ += *source++ * gain + *clickp++ * clickg;
 				*dest++ += *source++ * gain + *clickp++ * clickg;
@@ -634,7 +649,7 @@ THE TONEMATRIX IS BROKEN FOR THE NEW BUSDELAYS
 
 #endif /* NOT TONEMATRIX */
 
-/*
+	/*
 printf("gains %i are %f %f %f\n",
 index,
 gearbox[index].crosstalk[0].gain,
@@ -642,28 +657,27 @@ gearbox[index].crosstalk[1].gain,
 gearbox[index].crosstalk[2].gain);
 */
 
-		/*
+	/*
 		 * If this drawbar is stopped then we don't expect any further
 		 * crosstalk, or if the bus is not producing sound then skip the
 		 * crosstalk.
 		 */
-		if ((gains[bus] == 0)
-			|| (drawbars.offset[note] < drawbars.tdelay[bus][note]))
+	if ((gains[bus] == 0) || (drawbars.offset[note] < drawbars.tdelay[bus][note]))
+		continue;
+
+	for (i = 0; i < XT_COUNT; i++)
+	{
+		if ((i == XT_DRAWBAR) || (i == XT_FAR_2))
 			continue;
 
-		for (i = 0; i < XT_COUNT; i++)
-		{
-			if ((i == XT_DRAWBAR) || (i == XT_FAR_2))
-				continue;
-
-			/*
+		/*
 			 * Then seven lots of crosstalk. We could consider collapsing all
 			 * of this into a single loop, would be no less efficient.
 			 */
-			if (gearbox[index].crosstalk[bright][i].wheel >= 0) {
+		if (gearbox[index].crosstalk[bright][i].wheel >= 0)
+		{
 #ifdef TONEMATRIX
-				tonematrix[gearbox[index].crosstalk[bright][i].wheel].gain
-					+= gearbox[index].crosstalk[bright][i].gain;
+			tonematrix[gearbox[index].crosstalk[bright][i].wheel].gain += gearbox[index].crosstalk[bright][i].gain;
 #else /* TONEMATRIX */
 				source = tonewheel[gearbox[index].crosstalk[bright][i].wheel];
 				if (percs[bus])
@@ -672,7 +686,7 @@ gearbox[index].crosstalk[2].gain);
 					dest = buf;
 				gain = gearbox[index].crosstalk[bright][i].gain;
 
-				for (j = count; j; j-=16)
+				for (j = count; j; j -= 16)
 				{
 					*dest++ += *source++ * gain;
 					*dest++ += *source++ * gain;
@@ -692,19 +706,19 @@ gearbox[index].crosstalk[2].gain);
 					*dest++ += *source++ * gain;
 				}
 #endif /* NOT TONEMATRIX */
-			}
 		}
+	}
 
-		/*
+	/*
 		 * Then there are up to two more crosstalks from adjacent drawbars. 
 		 * I think this was known as bus crosstalk or drawbar leakage and I am
 		 * not certain if they were the same thing.
 		 */
-		switch (bus) {
-			case 0:
+	switch (bus)
+	{
+		case 0:
 #ifdef TONEMATRIX
-				tonematrix[wheelnumbers[note + offsets[1]]].gain
-					+= defct[bright][XT_DRAWBAR];
+			tonematrix[wheelnumbers[note + offsets[1]]].gain += defct[bright][XT_DRAWBAR];
 #else
 				/* from one bus up */
 				source = tonewheel[wheelnumbers[note + offsets[1]]];
@@ -716,7 +730,7 @@ gearbox[index].crosstalk[2].gain);
 				else
 					dest = buf;
 
-				for (j = count; j; j-=16)
+				for (j = count; j; j -= 16)
 				{
 					*dest++ += *source++ * gain;
 					*dest++ += *source++ * gain;
@@ -736,11 +750,10 @@ gearbox[index].crosstalk[2].gain);
 					*dest++ += *source++ * gain;
 				}
 #endif /* TONEMATRIX */
-				break;
-			case 8:
+			break;
+		case 8:
 #ifdef TONEMATRIX
-				tonematrix[wheelnumbers[note + offsets[7]]].gain
-					+= defct[bright][XT_DRAWBAR];
+			tonematrix[wheelnumbers[note + offsets[7]]].gain += defct[bright][XT_DRAWBAR];
 #else
 				/* from one bus down */
 				source = tonewheel[wheelnumbers[note + offsets[7]]];
@@ -752,7 +765,7 @@ gearbox[index].crosstalk[2].gain);
 				else
 					dest = buf;
 
-				for (j = count; j; j-=16)
+				for (j = count; j; j -= 16)
 				{
 					*dest++ += *source++ * gain;
 					*dest++ += *source++ * gain;
@@ -772,11 +785,10 @@ gearbox[index].crosstalk[2].gain);
 					*dest++ += *source++ * gain;
 				}
 #endif /* TONEMATRIX */
-				break;
-			default:
+			break;
+		default:
 #ifdef TONEMATRIX
-				tonematrix[wheelnumbers[note + offsets[bus + 1]]].gain
-					+= defct[bright][XT_DRAWBAR];
+			tonematrix[wheelnumbers[note + offsets[bus + 1]]].gain += defct[bright][XT_DRAWBAR];
 #else
 				/* from two adjacent busses. */
 				source = tonewheel[wheelnumbers[note + offsets[bus + 1]]];
@@ -788,7 +800,7 @@ gearbox[index].crosstalk[2].gain);
 				else
 					dest = buf;
 
-				for (j = count; j; j-=16)
+				for (j = count; j; j -= 16)
 				{
 					*dest++ += *source++ * gain;
 					*dest++ += *source++ * gain;
@@ -817,11 +829,10 @@ gearbox[index].crosstalk[2].gain);
 
 #endif /* else TONEMATRIX */
 #ifdef TONEMATRIX
-				tonematrix[wheelnumbers[note + offsets[bus - 1]]].gain
-					+= defct[bright][XT_DRAWBAR];
+			tonematrix[wheelnumbers[note + offsets[bus - 1]]].gain += defct[bright][XT_DRAWBAR];
 #else
 
-				for (j = count; j; j-=16)
+				for (j = count; j; j -= 16)
 				{
 					*dest++ += *source++ * gain;
 					*dest++ += *source++ * gain;
@@ -841,9 +852,9 @@ gearbox[index].crosstalk[2].gain);
 					*dest++ += *source++ * gain;
 				}
 #endif /* TONEMATRIX */
-				break;
-		}
+			break;
 	}
+}
 }
 
 static char *
@@ -857,16 +868,16 @@ strnext(char *source)
 	 * string.
 	 */
 	if ((source == NULL) || (*source == '\0'))
-		return(NULL);
+		return (NULL);
 
 	/*
 	 * So we have two valid strings. Find next occurence of whitespace and
 	 * then skip over it.
 	 */
 	if ((offset = strpbrk(source, " 	")) == NULL)
-		return(NULL);
+		return (NULL);
 
-	return(offset + strspn(offset, " 	"));
+	return (offset + strspn(offset, " 	"));
 }
 
 static void
@@ -884,7 +895,7 @@ parseTaper(int comp, char *line)
 	 * We now have 9 values. If they start with 'R' it is a resitor index,
 	 * otherwise a literal value.
 	 */
-	for (;drawbar < BUS_COUNT; drawbar++)
+	for (; drawbar < BUS_COUNT; drawbar++)
 	{
 		if ((offset = strnext(offset)) == NULL)
 			return;
@@ -894,16 +905,19 @@ parseTaper(int comp, char *line)
 		 * by an array index, or R followed by the resistance if which we have
 		 * just a few recognised values.
 		 */
-		if (*offset == 'R') {
+		if (*offset == 'R')
+		{
 			if ((res = atoi(++offset)) < 0)
 				return;
 
 			if (res < 6)
 				tapers[note][drawbar] = tresistors[res];
-			else {
-				switch(res) {
+			else
+			{
+				switch (res)
+				{
 					case 100:
-/*						gearbox[note].taper[drawbar] = tresistors[0]; */
+						/*						gearbox[note].taper[drawbar] = tresistors[0]; */
 						tapers[note][drawbar] = tresistors[0];
 						break;
 					case 50:
@@ -922,12 +936,13 @@ parseTaper(int comp, char *line)
 						tapers[note][drawbar] = tresistors[5];
 						break;
 					default:
-						tapers[note][drawbar]
-							= 24.0 / (((float) res) + 24.0);
+						tapers[note][drawbar] = 24.0 / (((float) res) + 24.0);
 						break;
 				}
 			}
-		} else {
+		}
+		else
+		{
 			tapers[note][drawbar] = atof(offset);
 		}
 	}
@@ -997,7 +1012,7 @@ parseCompartment(int comp, char *line, int bright)
 		gearbox[compartments[comp][3]].crosstalk[bright][2].gain = x3;
 	}
 
-/*
+	/*
 printf("%1.2f %1.2f %1.2f, %1.2f %1.2f %1.2f,\n%1.2f %1.2f %1.2f, %1.2f %1.2f %1.2f\n",
 	gearbox[compartments[comp][0]].crosstalk[bright][0].gain,
 	gearbox[compartments[comp][0]].crosstalk[bright][1].gain,
@@ -1029,7 +1044,7 @@ printf("%1.2f %1.2f %1.2f, %1.2f %1.2f %1.2f,\n%1.2f %1.2f %1.2f, %1.2f %1.2f %1
 static void
 parseWheel(char *line, tonewheels *gear)
 {
-/*printf("parseWheel %s", line); */
+	/*printf("parseWheel %s", line); */
 	/*
 	 * Expecting to stuff the gear with the following:
 	 * [freq|-] <c1|-> <g1> <c2|-> <g2> <c3|-> <g3>
@@ -1128,7 +1143,7 @@ bristolHammondGetGears(char *file, char *match, tonewheels *gearbox, int count)
 				continue;
 
 			parseWheel(offset, &gearbox[wheel]);
-/* printf("%i becomes %f\n", wheel, gearbox[wheel].freq); */
+			/* printf("%i becomes %f\n", wheel, gearbox[wheel].freq); */
 		}
 	}
 
@@ -1213,7 +1228,7 @@ bristolHammondGetMap(char *file, char *match, float points[], int count)
 				from = points[n];
 				continue;
 			}
-			
+
 			/* 
 			 * If a start point was not defined then take the first definition
 			 * and fill from there.
@@ -1221,7 +1236,7 @@ bristolHammondGetMap(char *file, char *match, float points[], int count)
 			if (from == 0)
 				from = points[0] = points[i];
 
-			delta = (points[i] - points[n]) / (i - n); 
+			delta = (points[i] - points[n]) / (i - n);
 
 			for (++n; n < i; n++)
 				points[n] = (from += delta);
@@ -1236,7 +1251,7 @@ bristolHammondGetMap(char *file, char *match, float points[], int count)
 	for (++n; n < count; n++)
 		points[n] = points[n - 1];
 
-/*
+	/*
 	i = 0;
 	printf("%s\n", match);
 	printf("%1.2f %1.2f %1.2f %1.2f %1.2f %1.2f %1.2f %1.2f\n",
@@ -1315,8 +1330,8 @@ initGearbox(void)
 	gearbox[start + 7].freq = 329.55;
 	gearbox[start + 8].freq = 349.09;
 	gearbox[start + 9].freq = 370.00;
-	gearbox[start +10].freq = 392.00;
-	gearbox[start +11].freq = 415.14;
+	gearbox[start + 10].freq = 392.00;
+	gearbox[start + 11].freq = 415.14;
 
 	/*
 	 * The lower keys
@@ -1394,59 +1409,35 @@ initGearbox(void)
 			 * really have less crosstalk from other wheels due to the filters
 			 * applied to clean up the waveforms.
 			 */
-			gearbox[compartments[i][0]].crosstalk[b][0].wheel
-				= compartments[i][1];
-			gearbox[compartments[i][0]].crosstalk[b][1].wheel
-				= compartments[i][2];
-			gearbox[compartments[i][0]].crosstalk[b][2].wheel
-				= compartments[i][3];
-			gearbox[compartments[i][0]].crosstalk[b][0].gain
-				= defct[b][XT_NEAR_2];
-			gearbox[compartments[i][0]].crosstalk[b][1].gain
-				= defct[b][XT_FAR_2];
-			gearbox[compartments[i][0]].crosstalk[b][2].gain
-				= defct[b][XT_FAR_1];
-			gearbox[compartments[i][1]].crosstalk[b][0].wheel
-				= compartments[i][0];
-			gearbox[compartments[i][1]].crosstalk[b][1].wheel
-				= compartments[i][3];
-			gearbox[compartments[i][1]].crosstalk[b][2].wheel
-				= compartments[i][2];
-			gearbox[compartments[i][1]].crosstalk[b][0].gain
-				= defct[b][XT_NEAR_1];
-			gearbox[compartments[i][1]].crosstalk[b][1].gain
-				= defct[b][XT_FAR_1];
-			gearbox[compartments[i][1]].crosstalk[b][2].gain
-				= defct[b][XT_FAR_2];
-			gearbox[compartments[i][2]].crosstalk[b][0].wheel
-				= compartments[i][3];
-			gearbox[compartments[i][2]].crosstalk[b][1].wheel
-				= compartments[i][0];
-			gearbox[compartments[i][2]].crosstalk[b][2].wheel
-				= compartments[i][1];
-			gearbox[compartments[i][2]].crosstalk[b][0].gain
-				= defct[b][XT_NEAR_2];
-			gearbox[compartments[i][2]].crosstalk[b][1].gain
-				= defct[b][XT_FAR_1];
-			gearbox[compartments[i][2]].crosstalk[b][2].gain
-				= defct[b][XT_FAR_2];
-	
+			gearbox[compartments[i][0]].crosstalk[b][0].wheel = compartments[i][1];
+			gearbox[compartments[i][0]].crosstalk[b][1].wheel = compartments[i][2];
+			gearbox[compartments[i][0]].crosstalk[b][2].wheel = compartments[i][3];
+			gearbox[compartments[i][0]].crosstalk[b][0].gain = defct[b][XT_NEAR_2];
+			gearbox[compartments[i][0]].crosstalk[b][1].gain = defct[b][XT_FAR_2];
+			gearbox[compartments[i][0]].crosstalk[b][2].gain = defct[b][XT_FAR_1];
+			gearbox[compartments[i][1]].crosstalk[b][0].wheel = compartments[i][0];
+			gearbox[compartments[i][1]].crosstalk[b][1].wheel = compartments[i][3];
+			gearbox[compartments[i][1]].crosstalk[b][2].wheel = compartments[i][2];
+			gearbox[compartments[i][1]].crosstalk[b][0].gain = defct[b][XT_NEAR_1];
+			gearbox[compartments[i][1]].crosstalk[b][1].gain = defct[b][XT_FAR_1];
+			gearbox[compartments[i][1]].crosstalk[b][2].gain = defct[b][XT_FAR_2];
+			gearbox[compartments[i][2]].crosstalk[b][0].wheel = compartments[i][3];
+			gearbox[compartments[i][2]].crosstalk[b][1].wheel = compartments[i][0];
+			gearbox[compartments[i][2]].crosstalk[b][2].wheel = compartments[i][1];
+			gearbox[compartments[i][2]].crosstalk[b][0].gain = defct[b][XT_NEAR_2];
+			gearbox[compartments[i][2]].crosstalk[b][1].gain = defct[b][XT_FAR_1];
+			gearbox[compartments[i][2]].crosstalk[b][2].gain = defct[b][XT_FAR_2];
+
 			if (compartments[i][3] >= 0)
 			{
-				gearbox[compartments[i][3]].crosstalk[b][0].wheel
-					= compartments[i][2];
-				gearbox[compartments[i][3]].crosstalk[b][1].wheel
-					= compartments[i][1];
-				gearbox[compartments[i][3]].crosstalk[b][2].wheel
-					= compartments[i][0];
-				gearbox[compartments[i][3]].crosstalk[b][0].gain
-					= defct[b][XT_NEAR_1];
-				gearbox[compartments[i][3]].crosstalk[b][1].gain
-					= defct[b][XT_FAR_2];
-				gearbox[compartments[i][3]].crosstalk[b][2].gain
-					= defct[b][XT_FAR_1];
+				gearbox[compartments[i][3]].crosstalk[b][0].wheel = compartments[i][2];
+				gearbox[compartments[i][3]].crosstalk[b][1].wheel = compartments[i][1];
+				gearbox[compartments[i][3]].crosstalk[b][2].wheel = compartments[i][0];
+				gearbox[compartments[i][3]].crosstalk[b][0].gain = defct[b][XT_NEAR_1];
+				gearbox[compartments[i][3]].crosstalk[b][1].gain = defct[b][XT_FAR_2];
+				gearbox[compartments[i][3]].crosstalk[b][2].gain = defct[b][XT_FAR_1];
 			}
-	
+
 			/*
 			 * For the filter crosstalk the relationships between the teeth
 			 * are a little different. For the 1st and last 24 there are the
@@ -1455,153 +1446,99 @@ initGearbox(void)
 			 *
 			 * There are 2 edge cases we need to take care of.
 			 */
-			if (i == 0) {
-				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_1].wheel
-					= compartments[i + 1][0];
-				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_1].gain
-					= defct[b][XT_FILT_1];
+			if (i == 0)
+			{
+				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_1].wheel = compartments[i + 1][0];
+				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_1].gain = defct[b][XT_FILT_1];
 				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_2].wheel
 					= gearbox[compartments[i][0]].crosstalk[b][XT_FILT_3].wheel
-					= gearbox[compartments[i][0]].crosstalk[b][XT_FILT_4].wheel
-					= -1;
-	
-				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_1].wheel
-					= compartments[i + 1][0];
-				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_1].gain
-					= defct[b][XT_FILT_1];
-				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_2].wheel
-					= compartments[i + 1][1];
-				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_2].gain
-					= defct[b][XT_FILT_2];
+					= gearbox[compartments[i][0]].crosstalk[b][XT_FILT_4].wheel = -1;
+
+				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_1].wheel = compartments[i + 1][0];
+				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_1].gain = defct[b][XT_FILT_1];
+				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_2].wheel = compartments[i + 1][1];
+				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_2].gain = defct[b][XT_FILT_2];
 				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_3].wheel
-					= gearbox[compartments[i][1]].crosstalk[b][XT_FILT_4].wheel
-					= -1;
-	
-				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_1].wheel
-					= compartments[i + 1][2];
-				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_1].gain
-					= defct[b][XT_FILT_1];
+					= gearbox[compartments[i][1]].crosstalk[b][XT_FILT_4].wheel = -1;
+
+				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_1].wheel = compartments[i + 1][2];
+				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_1].gain = defct[b][XT_FILT_1];
 				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_2].wheel
 					= gearbox[compartments[i][2]].crosstalk[b][XT_FILT_3].wheel
-					= gearbox[compartments[i][2]].crosstalk[b][XT_FILT_4].wheel
-					= 0-1;
-	
-				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_1].wheel
-					= compartments[i + 1][2];
-				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_1].gain
-					= defct[b][XT_FILT_1];
+					= gearbox[compartments[i][2]].crosstalk[b][XT_FILT_4].wheel = 0 - 1;
+
+				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_1].wheel = compartments[i + 1][2];
+				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_1].gain = defct[b][XT_FILT_1];
 				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_2].wheel
 					= gearbox[compartments[i][3]].crosstalk[0][XT_FILT_3].wheel
-					= gearbox[compartments[i][3]].crosstalk[b][XT_FILT_4].wheel
-					= -1;
-			} else if (i == 23) {
-				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_1].wheel
-					= compartments[i - 1][0];
-				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_1].gain
-					= defct[b][XT_FILT_1];
-				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_1].wheel
-					= compartments[i - 1][1];
-				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_1].gain
-					= defct[b][XT_FILT_1];
+					= gearbox[compartments[i][3]].crosstalk[b][XT_FILT_4].wheel = -1;
+			}
+			else if (i == 23)
+			{
+				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_1].wheel = compartments[i - 1][0];
+				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_1].gain = defct[b][XT_FILT_1];
+				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_1].wheel = compartments[i - 1][1];
+				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_1].gain = defct[b][XT_FILT_1];
 				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_2].wheel
 					= gearbox[compartments[i][0]].crosstalk[b][XT_FILT_3].wheel
-					= gearbox[compartments[i][0]].crosstalk[b][XT_FILT_4].wheel
-					= -1;
-	
-				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_1].wheel
-					= compartments[i - 1][1];
-				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_1].gain
-					= defct[b][XT_FILT_1];
+					= gearbox[compartments[i][0]].crosstalk[b][XT_FILT_4].wheel = -1;
+
+				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_1].wheel = compartments[i - 1][1];
+				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_1].gain = defct[b][XT_FILT_1];
 				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_2].wheel
 					= gearbox[compartments[i][1]].crosstalk[b][XT_FILT_3].wheel
-					= gearbox[compartments[i][1]].crosstalk[b][XT_FILT_4].wheel
-					= -1;
-	
-				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_1].wheel
-					= compartments[i - 1][2];
-				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_1].gain
-					= defct[b][XT_FILT_1];
-				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_2].wheel
-					= compartments[i - 1][3];
-				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_2].gain
-					= defct[b][XT_FILT_2];
+					= gearbox[compartments[i][1]].crosstalk[b][XT_FILT_4].wheel = -1;
+
+				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_1].wheel = compartments[i - 1][2];
+				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_1].gain = defct[b][XT_FILT_1];
+				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_2].wheel = compartments[i - 1][3];
+				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_2].gain = defct[b][XT_FILT_2];
 				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_3].wheel
-					= gearbox[compartments[i][2]].crosstalk[b][XT_FILT_4].wheel
-					= -1;
-	
-				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_1].wheel
-					= compartments[i - 1][3];
-				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_1].gain
-					= defct[b][XT_FILT_1];
+					= gearbox[compartments[i][2]].crosstalk[b][XT_FILT_4].wheel = -1;
+
+				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_1].wheel = compartments[i - 1][3];
+				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_1].gain = defct[b][XT_FILT_1];
 				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_2].wheel
 					= gearbox[compartments[i][3]].crosstalk[b][XT_FILT_3].wheel
-					= gearbox[compartments[i][3]].crosstalk[b][XT_FILT_4].wheel
-					= -1;
-	
-			} else {
-				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_1].wheel
-					= compartments[i - 1][0];
-				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_1].gain
-					= defct[b][XT_FILT_1];
-				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_2].wheel
-					= compartments[i + 1][0];
-				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_2].gain
-					= defct[b][XT_FILT_2];
+					= gearbox[compartments[i][3]].crosstalk[b][XT_FILT_4].wheel = -1;
+			}
+			else
+			{
+				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_1].wheel = compartments[i - 1][0];
+				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_1].gain = defct[b][XT_FILT_1];
+				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_2].wheel = compartments[i + 1][0];
+				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_2].gain = defct[b][XT_FILT_2];
 				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_3].gain
-					= gearbox[compartments[i][0]].crosstalk[b][XT_FILT_4].gain
-					= 0.0;
+					= gearbox[compartments[i][0]].crosstalk[b][XT_FILT_4].gain = 0.0;
 				gearbox[compartments[i][0]].crosstalk[b][XT_FILT_3].wheel
-					= gearbox[compartments[i][0]].crosstalk[b][XT_FILT_4].wheel
-					= -1;
-	
-				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_1].wheel
-					= compartments[i - 1][0];
-				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_1].gain
-					= defct[b][XT_FILT_1];
-				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_2].wheel
-					= compartments[i + 1][0];
-				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_2].gain
-					= defct[b][XT_FILT_2];
-				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_1].wheel
-					= compartments[i - 1][1];
-				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_1].gain
-					= defct[b][XT_FILT_3];
-				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_2].wheel
-					= compartments[i + 1][1];
-				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_2].gain
-					= defct[b][XT_FILT_4];
-	
-				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_1].wheel
-					= compartments[i - 1][2];
-				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_1].gain
-					= defct[b][XT_FILT_1];
-				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_2].wheel
-					= compartments[i + 1][2];
-				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_2].gain
-					= defct[b][XT_FILT_2];
+					= gearbox[compartments[i][0]].crosstalk[b][XT_FILT_4].wheel = -1;
+
+				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_1].wheel = compartments[i - 1][0];
+				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_1].gain = defct[b][XT_FILT_1];
+				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_2].wheel = compartments[i + 1][0];
+				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_2].gain = defct[b][XT_FILT_2];
+				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_1].wheel = compartments[i - 1][1];
+				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_1].gain = defct[b][XT_FILT_3];
+				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_2].wheel = compartments[i + 1][1];
+				gearbox[compartments[i][1]].crosstalk[b][XT_FILT_2].gain = defct[b][XT_FILT_4];
+
+				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_1].wheel = compartments[i - 1][2];
+				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_1].gain = defct[b][XT_FILT_1];
+				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_2].wheel = compartments[i + 1][2];
+				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_2].gain = defct[b][XT_FILT_2];
 				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_3].gain
-					= gearbox[compartments[i][2]].crosstalk[b][XT_FILT_4].gain
-					= 0.0;
+					= gearbox[compartments[i][2]].crosstalk[b][XT_FILT_4].gain = 0.0;
 				gearbox[compartments[i][2]].crosstalk[b][XT_FILT_3].wheel
-					= gearbox[compartments[i][2]].crosstalk[b][XT_FILT_4].wheel
-					= -1;
-	
-				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_1].wheel
-					= compartments[i - 1][3];
-				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_1].gain
-					= defct[b][XT_FILT_1];
-				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_2].wheel
-					= compartments[i + 1][3];
-				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_2].gain
-					= defct[b][XT_FILT_2];
-				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_1].wheel
-					= compartments[i - 1][2];
-				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_1].gain
-					= defct[b][XT_FILT_3];
-				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_2].wheel
-					= compartments[i + 1][2];
-				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_2].gain
-					= defct[b][XT_FILT_4];
+					= gearbox[compartments[i][2]].crosstalk[b][XT_FILT_4].wheel = -1;
+
+				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_1].wheel = compartments[i - 1][3];
+				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_1].gain = defct[b][XT_FILT_1];
+				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_2].wheel = compartments[i + 1][3];
+				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_2].gain = defct[b][XT_FILT_2];
+				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_1].wheel = compartments[i - 1][2];
+				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_1].gain = defct[b][XT_FILT_3];
+				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_2].wheel = compartments[i + 1][2];
+				gearbox[compartments[i][3]].crosstalk[b][XT_FILT_2].gain = defct[b][XT_FILT_4];
 			}
 		}
 	}
@@ -1612,7 +1549,7 @@ finishGearings(float rate)
 {
 	int i, j;
 
-/*printf("finishGearings(%f)\n", rate); */
+	/*printf("finishGearings(%f)\n", rate); */
 
 	/*
 	 * The frequencies have been stuffed separately, we now just calculate the
@@ -1656,8 +1593,7 @@ initthesermon(int sc, int sr, int compress)
 	 */
 	if (oscillators == NULL)
 	{
-		oscillators
-			= (float *) bristolmalloc0(OSC_COUNT * sc * sizeof(float));
+		oscillators = (float *) bristolmalloc0(OSC_COUNT * sc * sizeof(float));
 
 		for (i = 0; i < OSC_LIMIT; i++)
 		{
@@ -1716,9 +1652,9 @@ initthesermon(int sc, int sr, int compress)
 	{
 		busEQ[NORMAL][i] = busEQ[BRIGHT][i] = 0;
 
-/*		stops[0][i] = stops[1][i] = stops[2][i] = stops[3][i] = */
-/*			stops[4][i] = stops[5][i] = stops[6][i] = stops[7][i] = */
-/*			stops[8][i] = ((float) i) / 8.0; */
+		/*		stops[0][i] = stops[1][i] = stops[2][i] = stops[3][i] = */
+		/*			stops[4][i] = stops[5][i] = stops[6][i] = stops[7][i] = */
+		/*			stops[8][i] = ((float) i) / 8.0; */
 	}
 	/* This is the default EQ map, overrides come from the 'tonewheel' file. */
 	busEQ[NORMAL][0] = 1.5;
@@ -1730,23 +1666,15 @@ initthesermon(int sc, int sr, int compress)
 	busEQ[BRIGHT][8] = 2.0;
 	bristolGetMap("tonewheel", "BusBright", &busEQ[BRIGHT][0], BUS_COUNT, 0);
 
-	bristolGetMap("tonewheel", "BusDelayNormal", &drawbars.delay[NORMAL][0],
-		BUS_COUNT, 0);
-	bristolGetMap("tonewheel", "BusDelayBright", &drawbars.delay[BRIGHT][0],
-		BUS_COUNT, 0);
+	bristolGetMap("tonewheel", "BusDelayNormal", &drawbars.delay[NORMAL][0], BUS_COUNT, 0);
+	bristolGetMap("tonewheel", "BusDelayBright", &drawbars.delay[BRIGHT][0], BUS_COUNT, 0);
 
-	bristolGetMap("tonewheel", "ClickNormal", &drawbars.gain[NORMAL][0],
-		BUS_COUNT, 0);
-	bristolGetMap("tonewheel", "ClickPulseNormal", &drawbars.wave[NORMAL][0],
-		BUS_COUNT, 0);
-	bristolGetMap("tonewheel", "ClickInvertNormal", &drawbars.invert[NORMAL][0],
-		BUS_COUNT, 0);
-	bristolGetMap("tonewheel", "ClickBright", &drawbars.gain[BRIGHT][0],
-		BUS_COUNT, 0);
-	bristolGetMap("tonewheel", "ClickPulseBright", &drawbars.wave[BRIGHT][0],
-		BUS_COUNT, 0);
-	bristolGetMap("tonewheel", "ClickInvertBright", &drawbars.invert[BRIGHT][0],
-		BUS_COUNT, 0);
+	bristolGetMap("tonewheel", "ClickNormal", &drawbars.gain[NORMAL][0], BUS_COUNT, 0);
+	bristolGetMap("tonewheel", "ClickPulseNormal", &drawbars.wave[NORMAL][0], BUS_COUNT, 0);
+	bristolGetMap("tonewheel", "ClickInvertNormal", &drawbars.invert[NORMAL][0], BUS_COUNT, 0);
+	bristolGetMap("tonewheel", "ClickBright", &drawbars.gain[BRIGHT][0], BUS_COUNT, 0);
+	bristolGetMap("tonewheel", "ClickPulseBright", &drawbars.wave[BRIGHT][0], BUS_COUNT, 0);
+	bristolGetMap("tonewheel", "ClickInvertBright", &drawbars.invert[BRIGHT][0], BUS_COUNT, 0);
 
 	/*
 	 * We have to fix the delays as samplecounts and other stuff.
@@ -1754,25 +1682,21 @@ initthesermon(int sc, int sr, int compress)
 	 */
 	for (i = 0; i < BUS_COUNT; i++)
 	{
-		drawbars.delay[NORMAL][i]
-			= ((int) drawbars.delay[NORMAL][i]) * sr / 1024;
-		drawbars.delay[BRIGHT][i]
-			= ((int) drawbars.delay[BRIGHT][i]) * sr / 1024;
+		drawbars.delay[NORMAL][i] = ((int) drawbars.delay[NORMAL][i]) * sr / 1024;
+		drawbars.delay[BRIGHT][i] = ((int) drawbars.delay[BRIGHT][i]) * sr / 1024;
 
 		if (drawbars.invert[NORMAL][i] >= 0.9)
 			drawbars.gain[NORMAL][i] = -drawbars.gain[NORMAL][i];
 		if (drawbars.invert[BRIGHT][i] >= 0.9)
 			drawbars.gain[BRIGHT][i] = -drawbars.gain[BRIGHT][i];
 
-		if ((drawbars.pulse[NORMAL][i] = (int) drawbars.wave[NORMAL][i])
-			>= C_PULSE_LIMIT)
+		if ((drawbars.pulse[NORMAL][i] = (int) drawbars.wave[NORMAL][i]) >= C_PULSE_LIMIT)
 			drawbars.pulse[NORMAL][i] = C_PULSE_LIMIT - 1;
 
-		if ((drawbars.pulse[BRIGHT][i] = (int) drawbars.wave[BRIGHT][i])
-			>= C_PULSE_LIMIT)
+		if ((drawbars.pulse[BRIGHT][i] = (int) drawbars.wave[BRIGHT][i]) >= C_PULSE_LIMIT)
 			drawbars.pulse[BRIGHT][i] = C_PULSE_LIMIT - 1;
 	}
-/*
+	/*
 printf("config:\n");
 printf("delay: %1.2f %1.2f %1.2f %1.2f %1.2f %1.2f %1.2f %1.2f %1.2f\n",
 drawbars.delay[NORMAL][0], drawbars.delay[NORMAL][1],
@@ -1836,23 +1760,19 @@ drawbars.gain[BRIGHT][8]);
 	for (i = 0; i < OSC_LIMIT; i++)
 	{
 		if (wavepoints[NORMAL][i] > 1.0)
-			filltriwave(&wheeltemplates[NORMAL][i][0],
-				WAVE_SIZE, wavepoints[NORMAL][i], compress);
+			filltriwave(&wheeltemplates[NORMAL][i][0], WAVE_SIZE, wavepoints[NORMAL][i], compress);
 		else
-			fillsquarewave(&wheeltemplates[0][i][0],
-				WAVE_SIZE, wavepoints[NORMAL][i],
+			fillsquarewave(&wheeltemplates[0][i][0], WAVE_SIZE, wavepoints[NORMAL][i],
 				compress); //wavepoints[NORMAL][i] > 0.55? 1:2);
 	}
 
 	for (i = 0; i < OSC_LIMIT; i++)
 	{
 		if (wavepoints[BRIGHT][i] >= 1.0)
-			filltriwave(&wheeltemplates[BRIGHT][i][0],
-				WAVE_SIZE, wavepoints[BRIGHT][i], 0);
+			filltriwave(&wheeltemplates[BRIGHT][i][0], WAVE_SIZE, wavepoints[BRIGHT][i], 0);
 		else
-			fillsquarewave(&wheeltemplates[BRIGHT][i][0],
-				WAVE_SIZE, wavepoints[BRIGHT][i],
-				wavepoints[BRIGHT][i] > 0.55? 1:2);
+			fillsquarewave(
+				&wheeltemplates[BRIGHT][i][0], WAVE_SIZE, wavepoints[BRIGHT][i], wavepoints[BRIGHT][i] > 0.55 ? 1 : 2);
 	}
 
 	bristolGetMap("tonewheel", "crosstalkNormal", defct[0], XT_COUNT, 0);
@@ -1873,8 +1793,7 @@ drawbars.gain[BRIGHT][8]);
  * scan through the cosine faster, filling the space with "1's".
  */
 static void
-fillsquarewave(register float *mem, register int count,
-register double reach, int compress)
+fillsquarewave(register float *mem, register int count, register double reach, int compress)
 {
 	register int i, newcount;
 	register float increment = 0.0, l;
@@ -1885,15 +1804,15 @@ register double reach, int compress)
 	newcount = reach * count;
 	reach = 2.0 / (float) newcount;
 
-	for (i = 0;i < newcount; i++)
+	for (i = 0; i < newcount; i++)
 		mem[i] = cosf(M_PI * (increment += reach)) * HAMMOND_WAVE_GAIN;
 
-	for (;i < count; i++)
+	for (; i < count; i++)
 		mem[i] = HAMMOND_WAVE_GAIN;
 
 	if (compress)
 	{
-		for (i = 0;i < count; i++)
+		for (i = 0; i < count; i++)
 		{
 			//mem[i] = (-mem[i] + 8.0f) * (-mem[i] + 8.0f) * (-mem[i] + 8.0f)
 			//	/ 256.0f - 8.0f;
@@ -1902,7 +1821,7 @@ register double reach, int compress)
 		}
 	}
 
-/*
+	/*
 	printf("\n%f, %f\n", j, inc);
 	for (i = 0; i < count; i+=8)
 	{
@@ -1915,20 +1834,21 @@ register double reach, int compress)
 }
 
 static void
-filltriwave(register float *mem, register int count,
-register double reach, int compress)
+filltriwave(register float *mem, register int count, register double reach, int compress)
 {
 	register int i, recalc1 = 1, recalc2 = 1;
 	float j = 0, inc = reach;
 	float l;
 
-	for (i = 0;i < count; i++)
+	for (i = 0; i < count; i++)
 	{
 		if ((j > (count * 3 / 4)) && recalc2)
 		{
 			recalc2 = 0;
 			inc = count / 4 / (count - i);
-		} else if ((j > (count / 4)) && recalc1) {
+		}
+		else if ((j > (count / 4)) && recalc1)
+		{
 			recalc1 = 0;
 			/* 
 			 * J now has the sine on a peak, we need to calculate the number
@@ -1945,7 +1865,7 @@ register double reach, int compress)
 
 	if (compress)
 	{
-		for (i = 0;i < count; i++)
+		for (i = 0; i < count; i++)
 		{
 			//mem[i] = (mem[i] + 8.0f) * (mem[i] + 8.0f) * (mem[i] + 8.0f)
 			//	/ 256.0f - 8.0f;
@@ -1955,12 +1875,12 @@ register double reach, int compress)
 	}
 
 
-//			mem[i] =
-//				(mem[i] * (mem[i] * (mem[i] + 24) + 192) + 512) / 256.0f - 8.0f;
-//			l = mem[i] + 8;
-//			mem[i] = l * l * l * 0.00390635f - 8.0f;
+	//			mem[i] =
+	//				(mem[i] * (mem[i] * (mem[i] + 24) + 192) + 512) / 256.0f - 8.0f;
+	//			l = mem[i] + 8;
+	//			mem[i] = l * l * l * 0.00390635f - 8.0f;
 
-/*
+	/*
 	printf("\n%f, %f\n", j, inc);
 	for (i = 0; i < count; i+=8)
 	{

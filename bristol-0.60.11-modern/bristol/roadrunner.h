@@ -19,21 +19,22 @@
  *
  */
 
-#define RR_OSC1_SAW	0x001
-#define RR_OSC1_SQR	0x002
-#define RR_OSC1_TRI	0x004
+#define RR_OSC1_SAW 0x001
+#define RR_OSC1_SQR 0x002
+#define RR_OSC1_TRI 0x004
 
-#define RR_OSC2_SAW	0x010
-#define RR_OSC2_SQR	0x020
-#define RR_OSC2_TRI	0x040
+#define RR_OSC2_SAW 0x010
+#define RR_OSC2_SQR 0x020
+#define RR_OSC2_TRI 0x040
 
-#define RR_OSC3_SAW	0x100
-#define RR_OSC3_SQR	0x200
-#define RR_OSC3_TRI	0x400
+#define RR_OSC3_SAW 0x100
+#define RR_OSC3_SQR 0x200
+#define RR_OSC3_TRI 0x400
 
-#define MULTI_LFO	0x1000
+#define MULTI_LFO 0x1000
 
-typedef struct roadrunnerMods {
+typedef struct roadrunnerMods
+{
 	float pwm;
 	float vibrato;
 	float tremelo;

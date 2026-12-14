@@ -66,8 +66,7 @@ extern int bristolGlobalController(struct BAudio *, u_char, u_char, float);
 extern int buildCurrentTable(Baudio *, float);
 
 int
-granularGlobalController(Baudio *baudio, u_char operator,
-u_char controller, float value)
+granularGlobalController(Baudio *baudio, u_char operator, u_char controller, float value)
 {
 	/*
 	 * Granular global controller code. We will need to control the effects 
@@ -82,7 +81,7 @@ baudio, controller, operator, value);
 	if (operator == 98)
 	{
 		baudio->effect[1]->param->param[controller].float_val = value;
-		return(0);
+		return (0);
 	}
 
 	/*
@@ -94,9 +93,10 @@ baudio, controller, operator, value);
 		{
 			baudio->effect[0]->param->param[controller].float_val = value;
 			baudio->effect[0]->param->param[controller].int_val = 1;
-		} else
+		}
+		else
 			baudio->effect[0]->param->param[controller].float_val = value;
-/*
+		/*
 printf("F %f, C %f, W %f, G %f ? %f\n",
 baudio->effect[0]->param->param[1].float_val,
 baudio->effect[0]->param->param[2].float_val,
@@ -105,20 +105,19 @@ baudio->effect[0]->param->param[4].float_val,
 baudio->effect[0]->param->param[5].float_val);
 */
 
-		return(0);
+		return (0);
 	}
 
 	if (operator != 126)
-		return(0);
+		return (0);
 
-	switch (controller) {
+	switch (controller)
+	{
 		case 0:
 			baudio->glide = value * value * baudio->glidemax;
 			break;
 		case 1:
-			baudio->gtune = 1.0
-				+ (baudio->note_diff - 1)
-				* (value * 2 - 1);
+			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
 
 			buildCurrentTable(baudio, baudio->gtune);
 			alterAllNotes(baudio);
@@ -139,81 +138,65 @@ baudio->effect[0]->param->param[5].float_val);
 			/*
 			 * Mod routing Env1
 			 */
-			((granularmods *) baudio->mixlocals)->env1mod =
-				value * CONTROLLER_RANGE;
-printf("env 1 flags are %i\n", (int) (value * CONTROLLER_RANGE));
+			((granularmods *) baudio->mixlocals)->env1mod = value * CONTROLLER_RANGE;
+			printf("env 1 flags are %i\n", (int) (value * CONTROLLER_RANGE));
 			break;
 		case 11:
 			/*
 			 * Mod routing Env2
 			 */
-			((granularmods *) baudio->mixlocals)->env2mod =
-				value * CONTROLLER_RANGE;
-printf("env 2 flags are %i\n", (int) (value * CONTROLLER_RANGE));
+			((granularmods *) baudio->mixlocals)->env2mod = value * CONTROLLER_RANGE;
+			printf("env 2 flags are %i\n", (int) (value * CONTROLLER_RANGE));
 			break;
 		case 12:
 			/*
 			 * Mod routing Env3
 			 */
-			((granularmods *) baudio->mixlocals)->env3mod =
-				value * CONTROLLER_RANGE;
-printf("env 3 flags are %i\n", (int) (value * CONTROLLER_RANGE));
+			((granularmods *) baudio->mixlocals)->env3mod = value * CONTROLLER_RANGE;
+			printf("env 3 flags are %i\n", (int) (value * CONTROLLER_RANGE));
 			break;
 		case 13:
 			/*
 			 * Mod routing LFO
 			 */
-			((granularmods *) baudio->mixlocals)->lfomod =
-				value * CONTROLLER_RANGE;
-printf("lfo flags are %i\n", (int) (value * CONTROLLER_RANGE));
+			((granularmods *) baudio->mixlocals)->lfomod = value * CONTROLLER_RANGE;
+			printf("lfo flags are %i\n", (int) (value * CONTROLLER_RANGE));
 			break;
 		case 14:
 			/*
 			 * Mod routing Noise
 			 */
-			((granularmods *) baudio->mixlocals)->noisemod =
-				value * CONTROLLER_RANGE;
-printf("noise flags are %i\n", (int) (value * CONTROLLER_RANGE));
+			((granularmods *) baudio->mixlocals)->noisemod = value * CONTROLLER_RANGE;
+			printf("noise flags are %i\n", (int) (value * CONTROLLER_RANGE));
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 int
-operateGranularPreops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateGranularPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 #ifdef DEBUG
-	printf("operateGranularPreops(%x, %x, %x) %i\n",
-		baudio, voice, startbuf, baudio->cvoices);
+	printf("operateGranularPreops(%x, %x, %x) %i\n", baudio, voice, startbuf, baudio->cvoices);
 #endif
 
 	if (lfobuf == NULL)
-		return(0);
+		return (0);
 
 	if ((baudio->mixflags & MULTI_LFO) == 0)
 	{
-		audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf
-			= NULL;
-		audiomain->palette[(*baudio->sound[4]).index]->specs->io[1].buf
-			= lfobuf;
-		audiomain->palette[(*baudio->sound[4]).index]->specs->io[2].buf
-			= NULL;
-		audiomain->palette[(*baudio->sound[4]).index]->specs->io[3].buf
-			= NULL;
-		audiomain->palette[(*baudio->sound[4]).index]->specs->io[4].buf
-			= NULL;
-		(*baudio->sound[4]).operate(
-			(audiomain->palette)[16],
-			voice,
-			(*baudio->sound[4]).param,
-			baudio->locals[voice->index][4]);
+		audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf = NULL;
+		audiomain->palette[(*baudio->sound[4]).index]->specs->io[1].buf = lfobuf;
+		audiomain->palette[(*baudio->sound[4]).index]->specs->io[2].buf = NULL;
+		audiomain->palette[(*baudio->sound[4]).index]->specs->io[3].buf = NULL;
+		audiomain->palette[(*baudio->sound[4]).index]->specs->io[4].buf = NULL;
+		(*baudio->sound[4])
+			.operate((audiomain->palette)[16], voice, (*baudio->sound[4]).param, baudio->locals[voice->index][4]);
 
-		bufmerge(zerobuf, 0.0,
-			lfobuf, baudio->contcontroller[1], audiomain->samplecount);
+		bufmerge(zerobuf, 0.0, lfobuf, baudio->contcontroller[1], audiomain->samplecount);
 	}
 
-	return(0);
+	return (0);
 }
 
 static void
@@ -230,8 +213,7 @@ modRoute(float *source, unsigned int flags, int sc)
  * Operate one granular voice.
  */
 int
-operateOneGranularVoice(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateOneGranularVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	int samplecount = audiomain->samplecount;
 	int i;
@@ -247,69 +229,49 @@ bristolVoice *voice, register float *startbuf)
 	bristolbzero(startbuf, audiomain->segmentsize);
 
 	if (lfobuf == NULL)
-		return(0);
+		return (0);
 
 	if ((baudio->mixflags & MULTI_LFO) != 0)
 	{
-		audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf
-			= NULL;
-		audiomain->palette[(*baudio->sound[4]).index]->specs->io[1].buf
-			= lfobuf;
-		audiomain->palette[(*baudio->sound[4]).index]->specs->io[2].buf
-			= NULL;
-		audiomain->palette[(*baudio->sound[4]).index]->specs->io[3].buf
-			= NULL;
-		audiomain->palette[(*baudio->sound[4]).index]->specs->io[4].buf
-			= NULL;
-		(*baudio->sound[4]).operate(
-			(audiomain->palette)[16],
-			voice,
-			(*baudio->sound[4]).param,
-			baudio->locals[voice->index][4]);
+		audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf = NULL;
+		audiomain->palette[(*baudio->sound[4]).index]->specs->io[1].buf = lfobuf;
+		audiomain->palette[(*baudio->sound[4]).index]->specs->io[2].buf = NULL;
+		audiomain->palette[(*baudio->sound[4]).index]->specs->io[3].buf = NULL;
+		audiomain->palette[(*baudio->sound[4]).index]->specs->io[4].buf = NULL;
+		(*baudio->sound[4])
+			.operate((audiomain->palette)[16], voice, (*baudio->sound[4]).param, baudio->locals[voice->index][4]);
 
-		bufmerge(zerobuf, 0.0,
-			lfobuf, baudio->contcontroller[1], samplecount);
+		bufmerge(zerobuf, 0.0, lfobuf, baudio->contcontroller[1], samplecount);
 	}
 	modRoute(lfobuf, mods->lfomod, samplecount);
 
 	/* Noise source */
 	bristolbzero(noisebuf, audiomain->segmentsize);
 	audiomain->palette[(*baudio->sound[5]).index]->specs->io[0].buf = noisebuf;
-	(*baudio->sound[5]).operate(
-		(audiomain->palette)[4],
-		voice,
-		(*baudio->sound[5]).param,
-		voice->locals[voice->index][5]);
+	(*baudio->sound[5])
+		.operate((audiomain->palette)[4], voice, (*baudio->sound[5]).param, voice->locals[voice->index][5]);
 	bufmerge(zerobuf, 0.0, noisebuf, 0.01, samplecount);
 	modRoute(noisebuf, mods->noisemod, samplecount);
 
 	/* ADSR 1, 2, 3 */
 	audiomain->palette[(*baudio->sound[1]).index]->specs->io[0].buf = adsrbuf;
-	(*baudio->sound[1]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[1]).param,
-		voice->locals[voice->index][1]);
+	(*baudio->sound[1])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[1]).param, voice->locals[voice->index][1]);
 	modRoute(adsrbuf, mods->env1mod, samplecount);
 
-	(*baudio->sound[2]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[2]).param,
-		voice->locals[voice->index][2]);
+	(*baudio->sound[2])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[2]).param, voice->locals[voice->index][2]);
 	modRoute(adsrbuf, mods->env2mod, samplecount);
 
-	(*baudio->sound[3]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[3]).param,
-		voice->locals[voice->index][3]);
+	(*baudio->sound[3])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[3]).param, voice->locals[voice->index][3]);
 	modRoute(adsrbuf, mods->env3mod, samplecount);
 
 	/*
 	 * Merge the freqbuf into bus3buf for key tracking, which should be optional
 	 */
-	if (baudio->mixflags & KEY_TRACKING) {
+	if (baudio->mixflags & KEY_TRACKING)
+	{
 		/*
 		 * Fill the wavetable with the correct note value, accepting glissando.
 		 */
@@ -321,10 +283,8 @@ bristolVoice *voice, register float *startbuf)
 	 * Do the grains. We need to pass the mods, rbuf, lbuf
 	 */
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[0].buf = freqbuf;
-	audiomain->palette[(*baudio->sound[0]).index]->specs->io[1].buf =
-		baudio->leftbuf;
-	audiomain->palette[(*baudio->sound[0]).index]->specs->io[2].buf =
-		baudio->rightbuf;
+	audiomain->palette[(*baudio->sound[0]).index]->specs->io[1].buf = baudio->leftbuf;
+	audiomain->palette[(*baudio->sound[0]).index]->specs->io[2].buf = baudio->rightbuf;
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[3].buf = bus1buf;
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[4].buf = bus2buf;
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[5].buf = bus3buf;
@@ -335,36 +295,31 @@ bristolVoice *voice, register float *startbuf)
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[10].buf = bus8buf;
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[11].buf = bus9buf;
 
-	(*baudio->sound[0]).operate(
-		(audiomain->palette)[29],
-		voice,
-		(*baudio->sound[0]).param,
-		voice->locals[voice->index][0]);
+	(*baudio->sound[0])
+		.operate((audiomain->palette)[29], voice, (*baudio->sound[0]).param, voice->locals[voice->index][0]);
 
-	return(0);
+	return (0);
 }
 
 int
-operateGranularPostops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateGranularPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 #ifdef DEBUG
-	printf("operateGranularPostops(%x, %x, %x) %i\n",
-		baudio, voice, startbuf, baudio->cvoices);
+	printf("operateGranularPostops(%x, %x, %x) %i\n", baudio, voice, startbuf, baudio->cvoices);
 #endif
 
 	if (baudio->mixlocals == NULL)
 		/* ((void *) baudio->mixlocals) = voice->locals[voice->index]; */
 		baudio->mixlocals = (float *) voice->locals[voice->index];
 
-	return(0);
+	return (0);
 }
 
 int
 destroyOneGranularVoice(audioMain *audiomain, Baudio *baudio)
 {
 	baudio->mixlocals = NULL;
-	return(0);
+	return (0);
 	if (freqbuf != NULL)
 		bristolfree(freqbuf);
 	freqbuf = NULL;
@@ -374,7 +329,7 @@ destroyOneGranularVoice(audioMain *audiomain, Baudio *baudio)
 
 	baudio->mixlocals = NULL;
 
-	return(0);
+	return (0);
 }
 
 int
@@ -382,17 +337,15 @@ bristolGranularInit(audioMain *audiomain, Baudio *baudio)
 {
 	granularmods *mods;
 
-printf("initialising one granular sound\n");
+	printf("initialising one granular sound\n");
 
 	baudio->soundCount = 6; /* Number of operators in this granular voice */
 
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	/*
 	 * We need 3 oscillators, two for the higher frequencies and one for the
@@ -403,15 +356,15 @@ printf("initialising one granular sound\n");
 	 * We will use the ARP oscillators (obviously), producing two waveforms
 	 * each, a ramp and a square.
 	 */
-	initSoundAlgo( 29,	0, baudio, audiomain, baudio->sound);
+	initSoundAlgo(29, 0, baudio, audiomain, baudio->sound);
 	/* 3 ADSR */
-	initSoundAlgo( 1,	1, baudio, audiomain, baudio->sound);
-	initSoundAlgo( 1,	2, baudio, audiomain, baudio->sound);
-	initSoundAlgo( 1,	3, baudio, audiomain, baudio->sound);
+	initSoundAlgo(1, 1, baudio, audiomain, baudio->sound);
+	initSoundAlgo(1, 2, baudio, audiomain, baudio->sound);
+	initSoundAlgo(1, 3, baudio, audiomain, baudio->sound);
 	/* LFO - preops or main ops? */
-	initSoundAlgo(16,	4, baudio, audiomain, baudio->sound);
+	initSoundAlgo(16, 4, baudio, audiomain, baudio->sound);
 	/* Noise source */
-	initSoundAlgo( 4,	5, baudio, audiomain, baudio->sound);
+	initSoundAlgo(4, 5, baudio, audiomain, baudio->sound);
 
 	/*
 	 * Add in a flanger. We could add in a reverb before or after, or even
@@ -475,8 +428,8 @@ printf("initialising one granular sound\n");
 	baudio->mixlocals = (float *) mods;
 	baudio->mixflags |= BRISTOL_STEREO;
 
-printf("initialised one granular sound\n");
+	printf("initialised one granular sound\n");
 
-	return(0);
+	return (0);
 }
 

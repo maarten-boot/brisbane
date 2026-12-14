@@ -22,21 +22,23 @@
 #ifndef HAMMOND_H
 #define HAMMOND_H
 
-#define HAMMOND_WAVE_SZE 1024
+#define HAMMOND_WAVE_SZE  1024
 #define HAMMOND_WAVE_GAIN 8
 
 #define CLICK_STAGE2 0x01
 #define CLICK_STAGE3 0x02
 #define CLICK_STAGE4 0x04
 
-typedef struct BristolHAMMOND {
+typedef struct BristolHAMMOND
+{
 	bristolOPSpec spec;
 	float *wave[8];
 	int volumes[16];
 	int clickoffset;
 } bristolHAMMOND;
 
-typedef struct BristolHAMMONDlocal {
+typedef struct BristolHAMMONDlocal
+{
 	unsigned int flags;
 	float wtp;
 } bristolHAMMONDlocal;

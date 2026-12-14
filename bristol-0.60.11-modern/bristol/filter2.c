@@ -64,12 +64,12 @@
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "DCF"
+#define OPNAME        "DCF"
 #define OPDESCRIPTION "Digital Filter Two"
-#define PCOUNT 9
-#define IOCOUNT 3
+#define PCOUNT        9
+#define IOCOUNT       3
 
-#define FILTER_IN_IND 0
+#define FILTER_IN_IND  0
 #define FILTER_MOD_IND 1
 #define FILTER_OUT_IND 2
 
@@ -77,9 +77,9 @@
 static float srate;
 
 #define _f_lim_r (20000 / (sr * 2)) /* Upper limit with resampling */
-#define _f_lim (20000 / sr)
+#define _f_lim   (20000 / sr)
 
-#define getcoff(c, k) ((c*c)*(1.0f-k)*20000 + k*4*voice->cfreq) / srate
+#define getcoff(c, k) ((c * c) * (1.0f - k) * 20000 + k * 4 * voice->cfreq) / srate
 
 /*
  * This is defined for the case that we find a more efficient polynomial
@@ -92,7 +92,7 @@ static float srate;
 //#define TANH(v) (v + 1e-10f) / sqrtf(1 + v * v)
 #define TANHFEED(v) btanhfeed(mode, v)
 //#define TANHFEED(v) (v + 1e-10f) / sqrtf(1 + v * v)
-#define V2 40000.0
+#define V2  40000.0
 #define OV2 0.000025 /* = 1/V2 */
 
 static float
@@ -102,11 +102,15 @@ btanhf(int mode, float v)
 	 * This should be 4 modes as we have two bit flags. Mode 1 are the real
 	 * lightweight chamberlain. That is more work on flag checking.
 	 */
-	switch (mode) {
-		case 0: return(v);
+	switch (mode)
+	{
+		case 0:
+			return (v);
 		default:
-		case 2: return((v + 1e-10f) / sqrtf(1 + v * v));
-		case 3: return(tanhf(v));
+		case 2:
+			return ((v + 1e-10f) / sqrtf(1 + v * v));
+		case 3:
+			return (tanhf(v));
 	}
 }
 
@@ -117,18 +121,22 @@ btanhfeed(int mode, float v)
 	 * This should be 4 modes as we have two bit flags. Mode 1 are the real
 	 * lightweight chamberlain. That is more work on flag checking.
 	 */
-	switch (mode) {
+	switch (mode)
+	{
 		default:
 		case 0:
-		case 2: return((v + 1e-10f) / sqrtf(1 + v * v));
-		case 3: return(tanhf(v));
+		case 2:
+			return ((v + 1e-10f) / sqrtf(1 + v * v));
+		case 3:
+			return (tanhf(v));
 	}
 }
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("destroy(%x)\n", operator);
@@ -144,7 +152,7 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 #define ROOT2 1.4142135623730950488
@@ -153,7 +161,8 @@ static double pidsr;
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -169,15 +178,14 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[7].float_val = 0.0;
 	param->param[8].float_val = 0.1;
 
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
 static int
-param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 	int intvalue = value * CONTROLLER_RANGE;
 
@@ -185,10 +193,11 @@ param(bristolOP *operator, bristolOPParams *param,
 	printf("param(%x, %f)\n", index, value);
 #endif
 
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 			param->param[index].float_val = value;
-/*printf("Configuring filter %f\n", param->param[index].float_val); */
+			/*printf("Configuring filter %f\n", param->param[index].float_val); */
 			param->param[index].int_val = intvalue;
 			break;
 		case 1:
@@ -205,17 +214,19 @@ param(bristolOP *operator, bristolOPParams *param,
 			else
 				param->param[index].int_val = 0;
 			param->param[index].float_val = value;
-//printf("KBD: %f\n", value);
+			//printf("KBD: %f\n", value);
 			break;
 		case 4:
 			/* See if we are trying to avoid Huovilainen filters */
 			if ((intvalue == 4) && (blo.flags & BRISTOL_LWF))
 				intvalue = 0;
-			if (intvalue > 1) {
+			if (intvalue > 1)
+			{
 				param->param[index].int_val = intvalue;
-			} else if (value > 0) {
-				float floatvalue = ((float) param->param[0].int_val) /
-					(CONTROLLER_RANGE - 1);
+			}
+			else if (value > 0)
+			{
+				float floatvalue = ((float) param->param[0].int_val) / (CONTROLLER_RANGE - 1);
 
 				param->param[index].int_val = 1;
 				/*
@@ -223,26 +234,23 @@ param(bristolOP *operator, bristolOPParams *param,
 				 * We also need to rework a couple of the parameters when
 				 * changing the filter selection
 				 */
-				if ((param->param[0].float_val = floatvalue)
-					< (float) 0.000122)
+				if ((param->param[0].float_val = floatvalue) < (float) 0.000122)
 					param->param[0].float_val = (float) 0.000122;
 
-				floatvalue = ((float) param->param[1].int_val) /
-					(CONTROLLER_RANGE - 1);
+				floatvalue = ((float) param->param[1].int_val) / (CONTROLLER_RANGE - 1);
 
-				param->param[1].float_val =
-					gainTable[CONTROLLER_RANGE - 1
-						- (int) (floatvalue * (CONTROLLER_RANGE - 1))].gain;
-			} else {
-				float floatvalue = ((float) param->param[0].int_val) /
-					(CONTROLLER_RANGE - 1);
+				param->param[1].float_val
+					= gainTable[CONTROLLER_RANGE - 1 - (int) (floatvalue * (CONTROLLER_RANGE - 1))].gain;
+			}
+			else
+			{
+				float floatvalue = ((float) param->param[0].int_val) / (CONTROLLER_RANGE - 1);
 
 				printf("Selected chamberlain filter\n");
 				param->param[index].int_val = 0;
 				param->param[0].float_val = value / 3;
 
-				floatvalue = ((float) param->param[1].int_val) /
-					(CONTROLLER_RANGE - 1);
+				floatvalue = ((float) param->param[1].int_val) / (CONTROLLER_RANGE - 1);
 				param->param[1].float_val = value;
 			}
 			break;
@@ -255,7 +263,7 @@ param(bristolOP *operator, bristolOPParams *param,
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -264,16 +272,14 @@ param(bristolOP *operator, bristolOPParams *param,
  * the emulators.
  */
 static int
-chamberlain(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
+chamberlain(
+	float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
 {
 	register float Mod, gain, cutoff;
 
 	/* The chamberlain */
-	register float freqcut, highpass, qres,
-		delay1 = local->delay1,
-		delay2 = local->delay2, 
-		delay3 = local->delay3,
-		delay4 = local->delay4;
+	register float freqcut, highpass, qres, delay1 = local->delay1, delay2 = local->delay2, delay3 = local->delay3,
+											delay4 = local->delay4;
 	register int hp = param->param[6].int_val;
 
 	Mod = param->param[2].float_val;
@@ -298,13 +304,11 @@ chamberlain(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILT
 	cutoff += param->param[3].float_val * voice->key.key / 512.0f;
 	 */
 	if (param->param[3].float_val == 0)
-		cutoff = param->param[0].float_val * param->param[0].float_val
-			* 20000 / srate;
+		cutoff = param->param[0].float_val * param->param[0].float_val * 20000 / srate;
 	else
-		cutoff = param->param[3].float_val * param->param[0].float_val
-			* 4 * voice->cfreq / srate;
+		cutoff = param->param[3].float_val * param->param[0].float_val * 4 * voice->cfreq / srate;
 
-	for (; count > 0; count-=1)
+	for (; count > 0; count -= 1)
 	{
 		/*
 		 * Hal Chamberlin's state variable filter. These are cascaded low
@@ -332,7 +336,8 @@ chamberlain(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILT
 		delay3 = freqcut * highpass + delay3;
 
 		/* mix filter output into output buffer */
-		switch (hp) {
+		switch (hp)
+		{
 			default: /* LP */
 				*ob++ += delay4 * gain;
 				break;
@@ -350,7 +355,7 @@ chamberlain(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILT
 	local->delay3 = delay3;
 	local->delay4 = delay4;
 
-	return(0);
+	return (0);
 }
 
 static float scale = 0.0000001; // 0.000000001;
@@ -358,7 +363,8 @@ static int dngx1 = 0x67452301;
 static int dngx2 = 0xefcdab89;
 
 static int
-huovilainen24(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
+huovilainen24(
+	float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
 {
 	int mode = bfiltertype(voice->baudio->mixflags);
 	/*
@@ -388,7 +394,7 @@ huovilainen24(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFI
 
 	float resonance = param->param[1].float_val;
 	float Mod = param->param[2].float_val * param->param[2].float_val * 0.02;
-	float mix =  param->param[7].float_val * 0.5;
+	float mix = param->param[7].float_val * 0.5;
 
 	/*
 	 * Cutoff is a power curve for better control at lower frequencies and
@@ -428,35 +434,34 @@ huovilainen24(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFI
 			kfc = 0;
 
 		// frequency & amplitude correction
-		kfcr = kfc * ( kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
+		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
 		kacr = kfc * (-3.9364 * kfc + 1.8409) + 0.9968;
 
 		k2vg = (1 - expf(-2.0 * M_PI * kfcr * kfc));
 
 		// cascade of 4 1st order sections
 		dngx1 ^= dngx2;
-		ay1  = az1 + k2vg * (TANHFEED((*ib + dngx2 * dng) * OV2
-			- 4*resonance*amf*kacr) - TANH(az1));
+		ay1 = az1 + k2vg * (TANHFEED((*ib + dngx2 * dng) * OV2 - 4 * resonance * amf * kacr) - TANH(az1));
 		dngx2 += dngx1;
-		az1  = ay1;
+		az1 = ay1;
 
-		ay2  = az2 + k2vg * (TANH(ay1) - TANH(az2));
-		az2  = ay2;
+		ay2 = az2 + k2vg * (TANH(ay1) - TANH(az2));
+		az2 = ay2;
 
-		ay3  = az3 + k2vg * (TANH(ay2) - TANH(az3));
-		az3  = ay3;
+		ay3 = az3 + k2vg * (TANH(ay2) - TANH(az3));
+		az3 = ay3;
 
-		ay4  = az4 + k2vg * (TANH(ay3) - TANH(az4));
-		az4  = ay4;
+		ay4 = az4 + k2vg * (TANH(ay3) - TANH(az4));
+		az4 = ay4;
 
-		amf  = ay4;
+		amf = ay4;
 
 		/*
 		 * This remixes the different poles to give a fatter, warmer sound. The
 		 * other algorithms do a premixing of this however that prevents the
 		 * filter from resonating.
 		 */
-		*ob++ += (amf + (-ay3-az4 + ay2+az3 - ay1-az2) * mix) * V2;
+		*ob++ += (amf + (-ay3 - az4 + ay2 + az3 - ay1 - az2) * mix) * V2;
 		ib++;
 	}
 
@@ -470,11 +475,12 @@ huovilainen24(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFI
 	local->ay4 = ay4;
 	local->amf = amf;
 
-	return(0);
+	return (0);
 }
 
 static int
-huovilainen24R(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
+huovilainen24R(
+	float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
 {
 	int mode = bfiltertype(voice->baudio->mixflags);
 	/*
@@ -505,146 +511,7 @@ huovilainen24R(float *ib, float *mb, float *ob, bristolOPParams *param, bristolF
 
 	float resonance = param->param[1].float_val;
 	float Mod = param->param[2].float_val * param->param[2].float_val * 0.02;
-	float mix =  param->param[7].float_val * 0.5;
-
-	/*
-	 * Cutoff is a power curve for better control at lower frequencies and
-	 * the key is used for tracking purposes, it shuold be possible to make
-	 * it reasonably linear at somewhere under unity
-	 *
-	 * Cutoff goes from 0 to 1.0 = nyquist. Key tracking shuold be reviewed,
-	 * the value shuold be quite linear for the filter, 0..Nyquist
-	 *
-	 * If we take midi key 0 = 8Hz and 127 = 12658.22 Hz then using
-	 * our samplerate we shuold be able to fix some tuning:
-	 *
-	 * (voice->key.key * 12650.22 + 8) / (127 * srate)
-	 *
-	 * We want to position param[3] such that it tunes at 0.5 and can then
-	 * be notched in the GUI, hence srate/4 rathern than /2.
-	 *
-	 * This still needs some work.
-	if (param->param[3].float_val == 0)
-		coff = param->param[0].float_val * param->param[0].float_val
-			* 20000 / srate;
-	else
-		coff = param->param[0].float_val * param->param[3].float_val * 4 *
-			voice->cfreq / srate;
-	 */
-	coff = getcoff(param->param[0].float_val, param->param[3].float_val);
-
-	for (; count > 0; count--)
-	{
-		/*
-		 * We shuold really interpret coff (the configured frequency) as
-		 * a function up to about 20KHz whatever the resampling rate.
-		 */
-		if ((kfc = coff + *mb++ * Mod) > _f_lim_r)
-			kfc = _f_lim_r;
-		else if (kfc < 0)
-			kfc = 0;
-
-		// frequency & amplitude correction
-		kfcr = kfc * ( kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
-		kacr = kfc * (-3.9364 * kfc + 1.8409)  + 0.9968;
-
-		k2vg = (1 - expf(-2.0 * M_PI * kfcr * kfc * 0.5));
-
-		ay1  = az1 + k2vg * (TANHFEED((*ib*OV2 - 4*resonance*amf*kacr))
-			- TANH(az1));
-		az1  = ay1;
-
-		ay2  = az2 + k2vg * (TANH(ay1) - TANH(az2));
-		az2  = ay2;
-
-		ay3  = az3 + k2vg * (TANH(ay2) - TANH(az3));
-		az3  = ay3;
-
-		ay4  = az4 + k2vg * (TANH(ay3) - TANH(az4));
-		az4  = ay4;
-
-		// 1/2-sample delay for phase compensation
-		amf  = (ay4+az5)*0.5;
-		az5  = ay4;
-
-		// oversampling (repeat same block) and inject some noise
-		dngx1 ^= dngx2;
-		ay1  = az1 + k2vg * (TANHFEED((*ib +dngx2 * dng) * OV2
-			- 4*resonance*amf*kacr) - TANH(az1));
-		dngx2 += dngx1;
-		az1  = ay1;
-
-		ay2  = az2 + k2vg * (TANH(ay1) - TANH(az2));
-		az2  = ay2;
-
-		ay3  = az3 + k2vg * (TANH(ay2) - TANH(az3));
-		az3  = ay3;
-
-		ay4  = az4 + k2vg * (TANH(ay3) - TANH(az4));
-		az4  = ay4;
-
-		// 1/2-sample delay for phase compensation
-		amf  = (ay4+az5)*0.5;
-		az5  = ay4;
-
-		/*
-		 * This remixes the different poles to give a fatter, warmer sound. The
-		 * other algorithms do a premixing of this however that prevents the
-		 * filter from resonating.
-		 */
-		*ob++ += V2 * (amf + (-ay3-az4 + ay2+az3 - ay1-az2) * mix) * 0.5;
-		ib++;
-	}
-
-	local->az1 = az1;
-	local->az2 = az2;
-	local->az3 = az3;
-	local->az4 = az4;
-	local->az5 = az5;
-	local->ay1 = ay1;
-	local->ay2 = ay2;
-	local->ay3 = ay3;
-	local->ay4 = ay4;
-	local->amf = amf;
-
-	return(0);
-}
-
-static int
-huovilainen12R(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
-{
-	int mode = bfiltertype(voice->baudio->mixflags);
-	/*
-	 * This is actually the same code as 24R just the 12dB and 18dB taps are
-	 * mixed back into the final output. This was an Oberheim filter mod that
-	 * did not actually go into any of their products due to the added 
-	 * complexity of an analogue implementation. It shuold be generally richer
-	 * due to more phase differences and content.
-	 */
-	float az1 = local->az1;
-	float az2 = local->az2;
-	float az3 = local->az3;
-	float az4 = local->az4;
-	float az5 = local->az5;
-	float ay1 = local->ay1;
-	float ay2 = local->ay2;
-	float ay3 = local->ay3;
-	float ay4 = local->ay4;
-	float amf = local->amf;
-
-	float dng = param->param[8].float_val * scale;
-	float kfc;
-	float kfcr;
-	float kacr;
-	float k2vg;
-	float coff;
-
-	float sr = srate;
-
-	float resonance = param->param[1].float_val;
-	float Mod = param->param[2].float_val * param->param[2].float_val * 0.02;
-
-	float mix =  param->param[7].float_val;
+	float mix = param->param[7].float_val * 0.5;
 
 	/*
 	 * Cutoff is a power curve for better control at lower frequencies and
@@ -685,36 +552,173 @@ huovilainen12R(float *ib, float *mb, float *ob, bristolOPParams *param, bristolF
 
 		// frequency & amplitude correction
 		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
-		kacr = kfc * (-3.9364* kfc + 1.8409) + 0.9968;
+		kacr = kfc * (-3.9364 * kfc + 1.8409) + 0.9968;
+
+		k2vg = (1 - expf(-2.0 * M_PI * kfcr * kfc * 0.5));
+
+		ay1 = az1 + k2vg * (TANHFEED((*ib * OV2 - 4 * resonance * amf * kacr)) - TANH(az1));
+		az1 = ay1;
+
+		ay2 = az2 + k2vg * (TANH(ay1) - TANH(az2));
+		az2 = ay2;
+
+		ay3 = az3 + k2vg * (TANH(ay2) - TANH(az3));
+		az3 = ay3;
+
+		ay4 = az4 + k2vg * (TANH(ay3) - TANH(az4));
+		az4 = ay4;
+
+		// 1/2-sample delay for phase compensation
+		amf = (ay4 + az5) * 0.5;
+		az5 = ay4;
+
+		// oversampling (repeat same block) and inject some noise
+		dngx1 ^= dngx2;
+		ay1 = az1 + k2vg * (TANHFEED((*ib + dngx2 * dng) * OV2 - 4 * resonance * amf * kacr) - TANH(az1));
+		dngx2 += dngx1;
+		az1 = ay1;
+
+		ay2 = az2 + k2vg * (TANH(ay1) - TANH(az2));
+		az2 = ay2;
+
+		ay3 = az3 + k2vg * (TANH(ay2) - TANH(az3));
+		az3 = ay3;
+
+		ay4 = az4 + k2vg * (TANH(ay3) - TANH(az4));
+		az4 = ay4;
+
+		// 1/2-sample delay for phase compensation
+		amf = (ay4 + az5) * 0.5;
+		az5 = ay4;
+
+		/*
+		 * This remixes the different poles to give a fatter, warmer sound. The
+		 * other algorithms do a premixing of this however that prevents the
+		 * filter from resonating.
+		 */
+		*ob++ += V2 * (amf + (-ay3 - az4 + ay2 + az3 - ay1 - az2) * mix) * 0.5;
+		ib++;
+	}
+
+	local->az1 = az1;
+	local->az2 = az2;
+	local->az3 = az3;
+	local->az4 = az4;
+	local->az5 = az5;
+	local->ay1 = ay1;
+	local->ay2 = ay2;
+	local->ay3 = ay3;
+	local->ay4 = ay4;
+	local->amf = amf;
+
+	return (0);
+}
+
+static int
+huovilainen12R(
+	float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
+{
+	int mode = bfiltertype(voice->baudio->mixflags);
+	/*
+	 * This is actually the same code as 24R just the 12dB and 18dB taps are
+	 * mixed back into the final output. This was an Oberheim filter mod that
+	 * did not actually go into any of their products due to the added 
+	 * complexity of an analogue implementation. It shuold be generally richer
+	 * due to more phase differences and content.
+	 */
+	float az1 = local->az1;
+	float az2 = local->az2;
+	float az3 = local->az3;
+	float az4 = local->az4;
+	float az5 = local->az5;
+	float ay1 = local->ay1;
+	float ay2 = local->ay2;
+	float ay3 = local->ay3;
+	float ay4 = local->ay4;
+	float amf = local->amf;
+
+	float dng = param->param[8].float_val * scale;
+	float kfc;
+	float kfcr;
+	float kacr;
+	float k2vg;
+	float coff;
+
+	float sr = srate;
+
+	float resonance = param->param[1].float_val;
+	float Mod = param->param[2].float_val * param->param[2].float_val * 0.02;
+
+	float mix = param->param[7].float_val;
+
+	/*
+	 * Cutoff is a power curve for better control at lower frequencies and
+	 * the key is used for tracking purposes, it shuold be possible to make
+	 * it reasonably linear at somewhere under unity
+	 *
+	 * Cutoff goes from 0 to 1.0 = nyquist. Key tracking shuold be reviewed,
+	 * the value shuold be quite linear for the filter, 0..Nyquist
+	 *
+	 * If we take midi key 0 = 8Hz and 127 = 12658.22 Hz then using
+	 * our samplerate we shuold be able to fix some tuning:
+	 *
+	 * (voice->key.key * 12650.22 + 8) / (127 * srate)
+	 *
+	 * We want to position param[3] such that it tunes at 0.5 and can then
+	 * be notched in the GUI, hence srate/4 rathern than /2.
+	 *
+	 * This still needs some work.
+	if (param->param[3].float_val == 0)
+		coff = param->param[0].float_val * param->param[0].float_val
+			* 20000 / srate;
+	else
+		coff = param->param[0].float_val * param->param[3].float_val * 4 *
+			voice->cfreq / srate;
+	 */
+	coff = getcoff(param->param[0].float_val, param->param[3].float_val);
+
+	for (; count > 0; count--)
+	{
+		/*
+		 * We shuold really interpret coff (the configured frequency) as
+		 * a function up to about 20KHz whatever the resampling rate.
+		 */
+		if ((kfc = coff + *mb++ * Mod) > _f_lim_r)
+			kfc = _f_lim_r;
+		else if (kfc < 0)
+			kfc = 0;
+
+		// frequency & amplitude correction
+		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
+		kacr = kfc * (-3.9364 * kfc + 1.8409) + 0.9968;
 
 		// filter tuning
 		k2vg = (1 - expf(-2.0 * M_PI * kfcr * kfc * 0.5));
 
 		// cascade of 4 1st order sections
-		ay1  = az1 + k2vg * (TANHFEED(*ib*OV2 - 4*resonance*amf*kacr)- TANH(az1));
-		az1  = ay1;
+		ay1 = az1 + k2vg * (TANHFEED(*ib * OV2 - 4 * resonance * amf * kacr) - TANH(az1));
+		az1 = ay1;
 
-		ay2  = az2 + k2vg * (TANH(ay1) - TANH(az2));
-		az2  = ay2;
+		ay2 = az2 + k2vg * (TANH(ay1) - TANH(az2));
+		az2 = ay2;
 		/*
 		 * This is the end of the 12dB cycle
 		 *	amf  = (ay4+az5)*0.5;
 		 */
-		amf  = (ay2+az3) * 0.5;
-		az3  = ay2;
+		amf = (ay2 + az3) * 0.5;
+		az3 = ay2;
 
 		// oversampling (repeat same block) and inject some noise (denormal)
 		dngx1 ^= dngx2;
-		ay1  = az1 + k2vg * (TANHFEED((*ib + dngx2 * dng) * OV2
-			- 4*resonance*amf*kacr) - TANH(az1));
+		ay1 = az1 + k2vg * (TANHFEED((*ib + dngx2 * dng) * OV2 - 4 * resonance * amf * kacr) - TANH(az1));
 		dngx2 += dngx1;
-		az1  = ay1;
+		az1 = ay1;
 
-		ay2  = az2 + k2vg * (TANH(ay1) - TANH(az2));
-		az2  = ay2;
+		ay2 = az2 + k2vg * (TANH(ay1) - TANH(az2));
+		az2 = ay2;
 		// 1/2-sample delay for phase compensation
-		amf  = (ay2+az3) *0.5;
-		az3  = ay2;
+		amf = (ay2 + az3) * 0.5;
+		az3 = ay2;
 
 		/* Oberheim modified pole mixing */
 		*ob++ += (amf + (ay1 + az2) * mix) * OV2;
@@ -731,11 +735,12 @@ huovilainen12R(float *ib, float *mb, float *ob, bristolOPParams *param, bristolF
 	local->ay3 = ay3;
 	local->ay4 = ay4;
 	local->amf = amf;
-	return(0);
+	return (0);
 }
 
 static int
-huovilainen12(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
+huovilainen12(
+	float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
 {
 	int mode = bfiltertype(voice->baudio->mixflags);
 	/*
@@ -768,7 +773,7 @@ huovilainen12(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFI
 	float resonance = param->param[1].float_val;
 	float Mod = param->param[2].float_val * param->param[2].float_val * 0.02;
 
-	float mix =  param->param[7].float_val;
+	float mix = param->param[7].float_val;
 
 	/*
 	 * Cutoff is a power curve for better control at lower frequencies and
@@ -809,22 +814,21 @@ huovilainen12(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFI
 
 		// frequency & amplitude correction
 		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
-		kacr = kfc * (-3.9364* kfc + 1.8409) + 0.9968;
+		kacr = kfc * (-3.9364 * kfc + 1.8409) + 0.9968;
 
 		k2vg = (1 - expf(-2.0 * M_PI * kfcr * kfc));
 
 		// cascade of 4 1st order sections
 		dngx1 ^= dngx2;
-		ay1  = az1 + k2vg * (TANHFEED((*ib +dngx2 * dng) * OV2
-			- 4*resonance*amf*kacr) - TANH(az1));
+		ay1 = az1 + k2vg * (TANHFEED((*ib + dngx2 * dng) * OV2 - 4 * resonance * amf * kacr) - TANH(az1));
 		dngx2 += dngx1;
-		az1  = ay1;
+		az1 = ay1;
 
-		ay2  = az2 + k2vg * (TANH(ay1) - TANH(az2));
-		az2  = ay2;
+		ay2 = az2 + k2vg * (TANH(ay1) - TANH(az2));
+		az2 = ay2;
 		// 1/2-sample delay for phase compensation
-		amf  = (ay2+az3) *0.5;
-		az3  = ay2;
+		amf = (ay2 + az3) * 0.5;
+		az3 = ay2;
 
 		/* Oberheim modified pole mixing */
 		*ob++ += (amf + (ay1 + az2) * mix) * V2;
@@ -841,11 +845,12 @@ huovilainen12(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFI
 	local->ay3 = ay3;
 	local->ay4 = ay4;
 	local->amf = amf;
-	return(0);
+	return (0);
 }
 
 static int
-huovilainen24ROB(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
+huovilainen24ROB(
+	float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
 {
 	int mode = bfiltertype(voice->baudio->mixflags);
 	/*
@@ -878,7 +883,7 @@ huovilainen24ROB(float *ib, float *mb, float *ob, bristolOPParams *param, bristo
 	float resonance = param->param[1].float_val;
 	float Mod = param->param[2].float_val * param->param[2].float_val * 0.02;
 
-	float mix =  param->param[7].float_val;
+	float mix = param->param[7].float_val;
 
 	/*
 	 * Cutoff is a power curve for better control at lower frequencies and
@@ -918,48 +923,46 @@ huovilainen24ROB(float *ib, float *mb, float *ob, bristolOPParams *param, bristo
 			kfc = 0;
 
 		// frequency & amplitude correction
-		kfcr = kfc * ( kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
+		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
 		kacr = kfc * (-3.9364 * kfc + 1.8409) + 0.9968;
 
 		k2vg = (1 - expf(-2.0 * M_PI * kfcr * kfc * 0.5));
 
-		ay1  = az1 + k2vg * (TANHFEED((*ib*OV2 - 4*resonance*amf*kacr))
-            - TANH(az1));
-		az1  = ay1;
+		ay1 = az1 + k2vg * (TANHFEED((*ib * OV2 - 4 * resonance * amf * kacr)) - TANH(az1));
+		az1 = ay1;
 
-		ay2  = az2 + k2vg * (TANH(ay1) - TANH(az2));
-		az2  = ay2;
+		ay2 = az2 + k2vg * (TANH(ay1) - TANH(az2));
+		az2 = ay2;
 
-		ay3  = az3 + k2vg * (TANH(ay2) - TANH(az3));
-		az3  = ay3;
+		ay3 = az3 + k2vg * (TANH(ay2) - TANH(az3));
+		az3 = ay3;
 
-		ay4  = az4 + k2vg * (TANH(ay3) - TANH(az4));
-		az4  = ay4;
+		ay4 = az4 + k2vg * (TANH(ay3) - TANH(az4));
+		az4 = ay4;
 
 		// 1/2-sample delay for phase compensation
-		amf  = (ay4+az5 + (-ay3-+az4 + ay2+az3) * mix) * 0.5;
-		az5  = ay4;
+		amf = (ay4 + az5 + (-ay3 - +az4 + ay2 + az3) * mix) * 0.5;
+		az5 = ay4;
 
 		// oversampling (repeat same block) and add denormal noise
 		dngx1 ^= dngx2;
-		ay1  = az1 + k2vg * (TANHFEED((*ib +dngx2 * dng) * OV2
-			- 4*resonance*amf*kacr) - TANH(az1));
+		ay1 = az1 + k2vg * (TANHFEED((*ib + dngx2 * dng) * OV2 - 4 * resonance * amf * kacr) - TANH(az1));
 		dngx2 += dngx1;
-		az1  = ay1;
+		az1 = ay1;
 
-		ay2  = az2 + k2vg * (TANH(ay1) - TANH(az2));
-		az2  = ay2;
+		ay2 = az2 + k2vg * (TANH(ay1) - TANH(az2));
+		az2 = ay2;
 
-		ay3  = az3 + k2vg * (TANH(ay2) - TANH(az3));
-		az3  = ay3;
+		ay3 = az3 + k2vg * (TANH(ay2) - TANH(az3));
+		az3 = ay3;
 
-		ay4  = az4 + k2vg * (TANH(ay3) - TANH(az4));
-		az4  = ay4;
+		ay4 = az4 + k2vg * (TANH(ay3) - TANH(az4));
+		az4 = ay4;
 
 		// 1/2-sample delay for phase compensation
 		// Added in 12dB and 18dB phases
-		amf  = (ay4+az5 + (-ay3-az4 + ay2+az3) * mix) * 0.5;
-		az5  = ay4;
+		amf = (ay4 + az5 + (-ay3 - az4 + ay2 + az3) * mix) * 0.5;
+		az5 = ay4;
 
 		*ob++ += V2 * amf;
 		ib++;
@@ -976,11 +979,12 @@ huovilainen24ROB(float *ib, float *mb, float *ob, bristolOPParams *param, bristo
 	local->ay4 = ay4;
 	local->amf = amf;
 
-	return(0);
+	return (0);
 }
 
 static int
-huovilainen24OB(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
+huovilainen24OB(
+	float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
 {
 	int mode = bfiltertype(voice->baudio->mixflags);
 	/*
@@ -1013,7 +1017,7 @@ huovilainen24OB(float *ib, float *mb, float *ob, bristolOPParams *param, bristol
 	float resonance = param->param[1].float_val;
 	float Mod = param->param[2].float_val * param->param[2].float_val * 0.02;
 
-	float mix =  param->param[7].float_val;
+	float mix = param->param[7].float_val;
 
 	/*
 	 * Cutoff is a power curve for better control at lower frequencies and
@@ -1053,31 +1057,30 @@ huovilainen24OB(float *ib, float *mb, float *ob, bristolOPParams *param, bristol
 			kfc = 0;
 
 		// frequency & amplitude correction
-		kfcr = kfc * ( kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
+		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
 		kacr = kfc * (-3.9364 * kfc + 1.8409) + 0.9968;
 
 		k2vg = (1 - expf(-2.0 * M_PI * kfcr * kfc));
 
 		// cascade of 4 1st order sections
 		dngx1 ^= dngx2;
-		ay1  = az1 + k2vg * (TANHFEED((*ib +dngx2 * dng) * OV2
-			- 4*resonance*amf*kacr) - TANH(az1));
+		ay1 = az1 + k2vg * (TANHFEED((*ib + dngx2 * dng) * OV2 - 4 * resonance * amf * kacr) - TANH(az1));
 		dngx2 += dngx1;
-		az1  = ay1;
+		az1 = ay1;
 
-		ay2  = az2 + k2vg * (TANH(ay1) - TANH(az2));
-		az2  = ay2;
+		ay2 = az2 + k2vg * (TANH(ay1) - TANH(az2));
+		az2 = ay2;
 
-		ay3  = az3 + k2vg * (TANH(ay2) - TANH(az3));
-		az3  = ay3;
+		ay3 = az3 + k2vg * (TANH(ay2) - TANH(az3));
+		az3 = ay3;
 
-		ay4  = az4 + k2vg * (TANH(ay3) - TANH(az4));
-		az4  = ay4;
+		ay4 = az4 + k2vg * (TANH(ay3) - TANH(az4));
+		az4 = ay4;
 
 		// 1/2-sample delay for phase compensation
 		// Added in 12dB and 18dB phases
-		amf  = (ay4+az5 + (-ay3-az4 + ay2+az3) * mix) *0.5;
-		az5  = ay4;
+		amf = (ay4 + az5 + (-ay3 - az4 + ay2 + az3) * mix) * 0.5;
+		az5 = ay4;
 
 		*ob++ += amf * V2;
 		ib++;
@@ -1094,11 +1097,12 @@ huovilainen24OB(float *ib, float *mb, float *ob, bristolOPParams *param, bristol
 	local->ay4 = ay4;
 	local->amf = amf;
 
-	return(0);
+	return (0);
 }
 
 static int
-huovilainen24ROB2(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
+huovilainen24ROB2(
+	float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
 {
 	int mode = bfiltertype(voice->baudio->mixflags);
 	/*
@@ -1131,7 +1135,7 @@ huovilainen24ROB2(float *ib, float *mb, float *ob, bristolOPParams *param, brist
 	float resonance = param->param[1].float_val * 0.30;
 	float Mod = param->param[2].float_val * param->param[2].float_val * 0.02;
 
-	float mix =  param->param[7].float_val;
+	float mix = param->param[7].float_val;
 
 	/*
 	 * Cutoff is a power curve for better control at lower frequencies and
@@ -1171,51 +1175,49 @@ huovilainen24ROB2(float *ib, float *mb, float *ob, bristolOPParams *param, brist
 			kfc = 0;
 
 		// frequency & amplitude correction
-		kfcr = kfc * ( kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
-		kacr = kfc * (-3.9364 * kfc  + 1.8409) + 0.9968;
+		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
+		kacr = kfc * (-3.9364 * kfc + 1.8409) + 0.9968;
 
 		k2vg = (1 - expf(-2.0 * M_PI * kfcr * kfc * 0.5));
 
 		// cascade of 4 1st order sections
-		ay1  = az1 + k2vg * (TANHFEED((*ib*OV2 - 4*resonance*amf*kacr))
-            - TANH(az1));
-		az1  = ay1;
+		ay1 = az1 + k2vg * (TANHFEED((*ib * OV2 - 4 * resonance * amf * kacr)) - TANH(az1));
+		az1 = ay1;
 
-		ay2  = az2 + k2vg * (TANH(ay1) - TANH(az2));
-		az2  = ay2;
+		ay2 = az2 + k2vg * (TANH(ay1) - TANH(az2));
+		az2 = ay2;
 
-		ay3  = az3 + k2vg * (TANH(ay2) - TANH(az3));
-		az3  = ay3;
+		ay3 = az3 + k2vg * (TANH(ay2) - TANH(az3));
+		az3 = ay3;
 
-		ay4  = az4 + k2vg * (TANH(ay3) - TANH(az4));
-		az4  = ay4;
+		ay4 = az4 + k2vg * (TANH(ay3) - TANH(az4));
+		az4 = ay4;
 
 		// 1/2-sample delay for phase compensation
 		// amf  = (ay4+az5)*0.5;
 		// Added in 6dB, 12dB and 18dB phases
-		amf  = (ay4+az5 + (-ay1-az2+ay3+az4-ay2-az3) * mix) *0.5;
-		az5  = ay4;
+		amf = (ay4 + az5 + (-ay1 - az2 + ay3 + az4 - ay2 - az3) * mix) * 0.5;
+		az5 = ay4;
 
 		// oversampling (repeat same block)
 		dngx1 ^= dngx2;
-		ay1  = az1 + k2vg * (TANHFEED((*ib +dngx2 * dng) * OV2
-            - 4*resonance*amf*kacr) - TANH(az1));
+		ay1 = az1 + k2vg * (TANHFEED((*ib + dngx2 * dng) * OV2 - 4 * resonance * amf * kacr) - TANH(az1));
 		dngx2 += dngx1;
-		az1  = ay1;
+		az1 = ay1;
 
-		ay2  = az2 + k2vg * (TANH(ay1) - TANH(az2));
-		az2  = ay2;
+		ay2 = az2 + k2vg * (TANH(ay1) - TANH(az2));
+		az2 = ay2;
 
-		ay3  = az3 + k2vg * (TANH(ay2) - TANH(az3));
-		az3  = ay3;
+		ay3 = az3 + k2vg * (TANH(ay2) - TANH(az3));
+		az3 = ay3;
 
-		ay4  = az4 + k2vg * (TANH(ay3) - TANH(az4));
-		az4  = ay4;
+		ay4 = az4 + k2vg * (TANH(ay3) - TANH(az4));
+		az4 = ay4;
 
 		// 1/2-sample delay for phase compensation
 		// Added in 6dB, 12dB and 18dB phases
-		amf  = (ay4+az5 + (-ay1-az2+ay3+az4-ay2-az3) * mix) *0.5;
-		az5  = ay4;
+		amf = (ay4 + az5 + (-ay1 - az2 + ay3 + az4 - ay2 - az3) * mix) * 0.5;
+		az5 = ay4;
 
 		*ob++ += amf * V2;
 		ib++;
@@ -1232,11 +1234,12 @@ huovilainen24ROB2(float *ib, float *mb, float *ob, bristolOPParams *param, brist
 	local->ay4 = ay4;
 	local->amf = amf;
 
-	return(0);
+	return (0);
 }
 
 static int
-huovilainen24OB2(float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
+huovilainen24OB2(
+	float *ib, float *mb, float *ob, bristolOPParams *param, bristolFILTERlocal *local, bristolVoice *voice, int count)
 {
 	int mode = bfiltertype(voice->baudio->mixflags);
 	/*
@@ -1268,7 +1271,7 @@ huovilainen24OB2(float *ib, float *mb, float *ob, bristolOPParams *param, bristo
 	float resonance = param->param[1].float_val * 0.30;
 	float Mod = param->param[2].float_val * param->param[2].float_val * 0.02;
 
-	float mix =  param->param[7].float_val;
+	float mix = param->param[7].float_val;
 
 	/*
 	 * Cutoff is a power curve for better control at lower frequencies and
@@ -1308,30 +1311,29 @@ huovilainen24OB2(float *ib, float *mb, float *ob, bristolOPParams *param, bristo
 			kfc = 0;
 
 		// frequency & amplitude correction
-		kfcr = kfc * ( kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
-		kacr = kfc * (-3.9364 * kfc  + 1.8409) + 0.9968;
+		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
+		kacr = kfc * (-3.9364 * kfc + 1.8409) + 0.9968;
 
 		k2vg = (1 - expf(-2.0 * M_PI * kfcr * kfc));
 
 		// cascade of 4 1st order sections
 		dngx1 ^= dngx2;
-		ay1  = az1 + k2vg * (TANHFEED((*ib +dngx2 * dng) * OV2
-			- 4*resonance*amf*kacr) - TANH(az1));
+		ay1 = az1 + k2vg * (TANHFEED((*ib + dngx2 * dng) * OV2 - 4 * resonance * amf * kacr) - TANH(az1));
 		dngx2 += dngx1;
-		az1  = ay1;
+		az1 = ay1;
 
-		ay2  = az2 + k2vg * (TANH(ay1) - TANH(az2));
-		az2  = ay2;
+		ay2 = az2 + k2vg * (TANH(ay1) - TANH(az2));
+		az2 = ay2;
 
-		ay3  = az3 + k2vg * (TANH(ay2) - TANH(az3));
-		az3  = ay3;
+		ay3 = az3 + k2vg * (TANH(ay2) - TANH(az3));
+		az3 = ay3;
 
-		ay4  = az4 + k2vg * (TANH(ay3) - TANH(az4));
-		az4  = ay4;
+		ay4 = az4 + k2vg * (TANH(ay3) - TANH(az4));
+		az4 = ay4;
 
 		// 1/2-sample delay for phase compensation
 		// Added in 6dB, 12dB and 18dB phases
-		amf  = (ay4 + (-ay1-az2+ay3+az4-ay2-az3) * mix);
+		amf = (ay4 + (-ay1 - az2 + ay3 + az4 - ay2 - az3) * mix);
 
 		*ob++ += amf * V2;
 		ib++;
@@ -1347,15 +1349,14 @@ huovilainen24OB2(float *ib, float *mb, float *ob, bristolOPParams *param, bristo
 	local->ay4 = ay4;
 	local->amf = amf;
 
-	return(0);
+	return (0);
 }
 
 /*
  * filter - takes input signal and filters it according to the mod level.
  */
-static int operate(register bristolOP *operator, bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolFILTERlocal *local = lcl;
 	register int count, fselect;
@@ -1379,7 +1380,8 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 	/* See if we are limited to lightweight filters */
 	if (blo.flags & BRISTOL_LWF)
 		fselect = 0;
-	else {
+	else
+	{
 		fselect = param->param[4].int_val;
 		if (srate > 80000)
 			fselect += 16;
@@ -1390,35 +1392,36 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 	 * samplerate is over 48kHz (88.2, 96, 192 kHz) when we can anticipate the
 	 * filter response to be adequate withuot resampling internally here.
 	 */
-	switch(fselect) {
+	switch (fselect)
+	{
 		/* LightWeight Filters */
 		case 0:
 		case 16:
-			return(chamberlain(ib, mb, ob, param, local, voice, count));
+			return (chamberlain(ib, mb, ob, param, local, voice, count));
 
 		/* Huovilainen resampling */
 		case 1:
-			return(huovilainen12R(ib, mb, ob, param, local, voice, count));
+			return (huovilainen12R(ib, mb, ob, param, local, voice, count));
 		case 2:
-			return(huovilainen24ROB(ib, mb, ob, param, local, voice, count));
+			return (huovilainen24ROB(ib, mb, ob, param, local, voice, count));
 		case 3:
-			return(huovilainen24ROB2(ib, mb, ob, param, local, voice, count));
+			return (huovilainen24ROB2(ib, mb, ob, param, local, voice, count));
 		case 4:
 		default:
-			return(huovilainen24R(ib, mb, ob, param, local, voice, count));
+			return (huovilainen24R(ib, mb, ob, param, local, voice, count));
 
 		/*
 		 * We need non-resampling versions of the other filters too but
 		 * need to review this code first.
 		 */
 		case 17:
-			return(huovilainen12(ib, mb, ob, param, local, voice, count));
+			return (huovilainen12(ib, mb, ob, param, local, voice, count));
 		case 18:
-			return(huovilainen24OB(ib, mb, ob, param, local, voice, count));
+			return (huovilainen24OB(ib, mb, ob, param, local, voice, count));
 		case 19:
-			return(huovilainen24OB2(ib, mb, ob, param, local, voice, count));
+			return (huovilainen24OB2(ib, mb, ob, param, local, voice, count));
 		case 20:
-			return(huovilainen24(ib, mb, ob, param, local, voice, count));
+			return (huovilainen24(ib, mb, ob, param, local, voice, count));
 	}
 }
 
@@ -1432,8 +1435,7 @@ filter2init(bristolOP **operator, int index, int samplerate, int samplecount)
 	bristolFILTER *specs;
 
 #ifdef BRISTOL_DBG
-	printf("filter2init(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("filter2init(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	srate = samplerate;
@@ -1471,21 +1473,21 @@ filter2init(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "resonance";
 	specs->spec.param[1].description = "Filter emphasis";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "modulation";
 	specs->spec.param[2].description = "Depth of modulation control";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "keyboard tracking";
 	specs->spec.param[3].description = "Cutoff tracks keyboard";
@@ -1506,28 +1508,28 @@ filter2init(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[5].type = BRISTOL_FLOAT;
 	specs->spec.param[5].low = 0;
 	specs->spec.param[5].high = 1;
-	specs->spec.param[5].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[5].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[6].pname = "LP/BP/HP";
 	specs->spec.param[6].description = "Filter mode (type 0 only)";
 	specs->spec.param[6].type = BRISTOL_INT;
 	specs->spec.param[6].low = 0;
 	specs->spec.param[6].high = 3;
-	specs->spec.param[6].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[6].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[7].pname = "Remix gain";
 	specs->spec.param[7].description = "Oberheim pole remixing";
 	specs->spec.param[7].type = BRISTOL_FLOAT;
 	specs->spec.param[7].low = 0;
 	specs->spec.param[7].high = 1;
-	specs->spec.param[7].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[7].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[8].pname = "normalise";
 	specs->spec.param[8].description = "";
 	specs->spec.param[8].type = BRISTOL_FLOAT;
 	specs->spec.param[8].low = 0;
 	specs->spec.param[8].high = 1;
-	specs->spec.param[8].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[8].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	/*
 	 * Now fill in the dco IO specs.
@@ -1536,20 +1538,20 @@ filter2init(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "Filter Input signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_AC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "mod";
 	specs->spec.io[1].description = "Filter Control Signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_DC|BRISTOL_INPUT|BRISTOL_HIDE;
+	specs->spec.io[1].flags = BRISTOL_DC | BRISTOL_INPUT | BRISTOL_HIDE;
 
 	specs->spec.io[2].ioname = "output";
 	specs->spec.io[2].description = "Filter Output Signal";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 

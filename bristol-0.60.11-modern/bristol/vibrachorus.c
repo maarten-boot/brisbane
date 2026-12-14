@@ -26,22 +26,23 @@
 #include "bristol.h"
 #include "vibrachorus.h"
 
-#define SPEED		0
-#define DEPTH		1
-#define FLAGS		2
+#define SPEED 0
+#define DEPTH 1
+#define FLAGS 2
 
-#define OPNAME "VibraChorus"
+#define OPNAME        "VibraChorus"
 #define OPDESCRIPTION "Vibrato Chorus"
-#define PCOUNT 3
-#define IOCOUNT 2
+#define PCOUNT        3
+#define IOCOUNT       2
 
-#define VCHORUS_IN_IND 0
+#define VCHORUS_IN_IND  0
 #define VCHORUS_OUT_IND 1
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("destroy(%x)\n", operator);
@@ -50,21 +51,22 @@ static int destroy(bristolOP *operator)
 	bristolfree(operator->specs);
 
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * This is called by the frontend when a parameter is changed.
 static int param(param, value)
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef DEBUG
 	printf("checkParams(%f)\n", value);
 #endif
 
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 		case 1:
 			if ((param->param[index].int_val = value * 256) <= 0)
@@ -77,13 +79,14 @@ static int param(bristolOP *operator, bristolOPParams *param,
 				param->param[index].int_val = 1;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -96,7 +99,7 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[0].int_val = 10;
 	param->param[1].int_val = 10;
 	param->param[2].int_val = 0;
-	return(0);
+	return (0);
 }
 
 static float table[TABSIZE];
@@ -105,10 +108,8 @@ static float table[TABSIZE];
  * Vibrachorus will take a signal and give it vibra. Depending on the gain the
  * vibra can be remixed in with the original signal to create a chorus effect.
  */
-static int operate(bristolOP *operator,
-	bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolVCHORUS *specs;
 	bristolVCHORUSlocal *local = (bristolVCHORUSlocal *) lcl;
@@ -136,7 +137,7 @@ static int operate(bristolOP *operator,
 #endif
 
 	if (local == NULL)
-		return(0);
+		return (0);
 
 	freq1 = local->Freq1;
 	histin = local->Histin;
@@ -144,19 +145,19 @@ static int operate(bristolOP *operator,
 	scanp = local->scanp;
 	scanr = local->scanr;
 
-	for (i = 0; i < count; i++) {
+	for (i = 0; i < count; i++)
+	{
 		history[histin] = *source;
 
 		if ((histout + 1) >= HISTSIZE)
 		{
 			value = history[0] * (histout - ((float) ((int) histout)))
-				+ history[(int) histout]
-					* (1.0 - (histout - ((float) ((int) histout))));
-		} else {
-			value = history[(int) histout + 1]
-					* (histout - ((float) ((int) histout)))
-				+ history[(int) histout]
-					* (1.0 - (histout - ((float) ((int) histout))));
+				+ history[(int) histout] * (1.0 - (histout - ((float) ((int) histout))));
+		}
+		else
+		{
+			value = history[(int) histout + 1] * (histout - ((float) ((int) histout)))
+				+ history[(int) histout] * (1.0 - (histout - ((float) ((int) histout))));
 		}
 
 		if (chorus)
@@ -166,9 +167,12 @@ static int operate(bristolOP *operator,
 
 		source++;
 
-		if (++histin >= HISTSIZE) histin = 0;
-		if ((histout += freq1) >= HISTSIZE) histout -= HISTSIZE;
-		if (histout < 0) histout = 0;
+		if (++histin >= HISTSIZE)
+			histin = 0;
+		if ((histout += freq1) >= HISTSIZE)
+			histout -= HISTSIZE;
+		if (histout < 0)
+			histout = 0;
 
 		/*
 		 * The output buffers get a filtered volume fraction, plus a phase 
@@ -183,22 +187,18 @@ static int operate(bristolOP *operator,
 			 * we interpolate the changes we need to make to histout to move
 			 * to this depth.
 			 */
-			freq1 = depth - table[(int) ((scanp + 100) >= TABSIZE?
-				scanp + 100 - TABSIZE:scanp + 100)] * depth;
+			freq1 = depth - table[(int) ((scanp + 100) >= TABSIZE ? scanp + 100 - TABSIZE : scanp + 100)] * depth;
 
 #ifdef DEBUG2
 			printf("scan %3.0f: ddepth %f, tbl %f", scanp, freq1,
-				table[(int) ((scanp + 100) >= TABSIZE?
-					scanp + 100 - TABSIZE
-					:scanp + 100)]);
+				table[(int) ((scanp + 100) >= TABSIZE ? scanp + 100 - TABSIZE : scanp + 100)]);
 #endif
 
 			/*
 			 * Get the current depth
 			 */
-			delay = histin + speed - histout < 0?
-				((float) histin) + speed - histout + HISTSIZE
-				:((float) histin) + speed - histout;
+			delay = histin + speed - histout < 0 ? ((float) histin) + speed - histout + HISTSIZE
+												 : ((float) histin) + speed - histout;
 
 			freq1 = (delay - freq1) / speed;
 #ifdef DEBUG2
@@ -214,7 +214,7 @@ static int operate(bristolOP *operator,
 	local->Histout = histout;
 	local->scanr = scanr;
 	local->scanp = scanp;
-	return(0);
+	return (0);
 }
 
 static void
@@ -238,8 +238,7 @@ vchorusinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	*operator = bristolOPinit(operator, index, samplecount);
 
 #ifdef BRISTOL_DBG
-	printf("vchorusinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("vchorusinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	/*
@@ -249,7 +248,7 @@ vchorusinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	(*operator)->operate = operate;
 	(*operator)->destroy = destroy;
 	(*operator)->reset = reset;
-	(*operator)->param= param;
+	(*operator)->param = param;
 
 	specs = (bristolVCHORUS *) bristolmalloc0(sizeof(bristolVCHORUS));
 	(*operator)->specs = (bristolOPSpec *) specs;
@@ -269,18 +268,18 @@ vchorusinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	 * Now fill in the specs for this operator.
 	 */
 	specs->spec.param[0].pname = "speed";
-	specs->spec.param[0].description= "rotation speed";
+	specs->spec.param[0].description = "rotation speed";
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "depth";
 	specs->spec.param[1].description = "depth of rotation";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "flags";
 	specs->spec.param[2].description = "delayed signal";
@@ -296,16 +295,16 @@ vchorusinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "Input signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_AC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "output";
 	specs->spec.io[1].description = "output signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	buildSineTable(table);
 
-	return(*operator);
+	return (*operator);
 }
 

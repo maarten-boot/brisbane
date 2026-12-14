@@ -42,10 +42,10 @@
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "Noise"
+#define OPNAME        "Noise"
 #define OPDESCRIPTION "Noise Generator"
-#define PCOUNT 3
-#define IOCOUNT 1
+#define PCOUNT        3
+#define IOCOUNT       1
 
 /* Improves with buffer size since smaller sizes are less random */
 #define NOISESIZE 65536
@@ -55,7 +55,8 @@
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -71,13 +72,14 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("noisereset(%x)\n", operator);
@@ -86,14 +88,14 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[1].int_val = 0;
 	param->param[2].int_val = 0.25;
 	param->param[3].int_val = 1.0;
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef BRISTOL_DBG
 	printf("noiseparam(%i, %f)\n", index, value);
@@ -113,7 +115,7 @@ static int param(bristolOP *operator, bristolOPParams *param,
 	if (index == 2)
 		param->param[index].float_val = value;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -125,42 +127,45 @@ int x1 = 0x67452301;
 int x2 = 0xefcdab89;
 
 static int
-gennoise(register bristolOP *operator, bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+gennoise(register bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolNOISE *specs = (bristolNOISE *) operator->specs;
 	register int i = specs->spec.io[NOISE_OUT_IND].samplecount;
 	register float level, *ob;
-	bristolNOISElocal * local = lcl;
+	bristolNOISElocal *local = lcl;
 	register float lp, lsv;
 
 	ob = specs->spec.io[NOISE_OUT_IND].buf;
 	level = param->param[0].float_val * scale;
 
-	while (i-=4)
+	while (i -= 4)
 	{
-		x1 ^= x2; *ob++ += x2 * level; x2 += x1;
-		x1 ^= x2; *ob++ += x2 * level; x2 += x1;
-		x1 ^= x2; *ob++ += x2 * level; x2 += x1;
-		x1 ^= x2; *ob++ += x2 * level; x2 += x1;
+		x1 ^= x2;
+		*ob++ += x2 * level;
+		x2 += x1;
+		x1 ^= x2;
+		*ob++ += x2 * level;
+		x2 += x1;
+		x1 ^= x2;
+		*ob++ += x2 * level;
+		x2 += x1;
+		x1 ^= x2;
+		*ob++ += x2 * level;
+		x2 += x1;
 	}
 
 	if (param->param[1].int_val == 0)
-		return(0);
+		return (0);
 
 	lp = param->param[2].float_val;
 	lsv = local->coff;
 
-	for (i = specs->spec.io[NOISE_OUT_IND].samplecount,
-			ob = specs->spec.io[NOISE_OUT_IND].buf;
-			i > 0;
-			i--, ob++)
+	for (i = specs->spec.io[NOISE_OUT_IND].samplecount, ob = specs->spec.io[NOISE_OUT_IND].buf; i > 0; i--, ob++)
 		*ob = (lsv += ((*ob - lsv) * lp));
 
 	local->coff = lsv;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -173,8 +178,7 @@ noiseinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	bristolNOISE *specs;
 
 #ifdef BRISTOL_DBG
-	printf("noiseinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("noiseinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	*operator = bristolOPinit(operator, index, samplecount);
@@ -207,7 +211,7 @@ noiseinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "White/Pink";
 	specs->spec.param[1].description = "white pink";
@@ -221,7 +225,7 @@ noiseinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	/*
 	 * Now fill in the dco IO specs.
@@ -230,8 +234,8 @@ noiseinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "Noise Output Signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[0].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 

@@ -70,24 +70,25 @@ static float *wave2;
 {16', 8', 4', 5-1/3', 2-2/3', 2', 1-1/3', 1-1/5', 1', 0,0,0,0,0,0,0};
 { 2,  4,  8,      6,     12, 16,     20,     24, 32, 0,0,0,0,0,0,0};
  */
-static float sweeps[16] = {2, 4, 8, 6, 12, 16, 20, 24, 32, 0,0,0,0,0,0,0};
+static float sweeps[16] = {2, 4, 8, 6, 12, 16, 20, 24, 32, 0, 0, 0, 0, 0, 0, 0};
 
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "Vox"
+#define OPNAME        "Vox"
 #define OPDESCRIPTION "Digitally Controlled Oscillator"
-#define PCOUNT 3
-#define IOCOUNT 2
+#define PCOUNT        3
+#define IOCOUNT       2
 
-#define VOX_IN_IND 0
-#define VOX_OUT_IND 1
+#define VOX_IN_IND   0
+#define VOX_OUT_IND  1
 #define VOX_PERC_IND 2
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("voxdestroy(%x)\n", operator);
@@ -112,13 +113,14 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("voxreset(%x, %x)\n", operator, param);
@@ -143,14 +145,14 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[4].float_val = 0.166880;
 	param->param[1].float_val = 1;
 	param->param[5].int_val = 0;
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 	wavelevel = (int *) param->param[2].mem;
 
@@ -158,11 +160,11 @@ static int param(bristolOP *operator, bristolOPParams *param,
 	wave2 = (float *) param->param[6].mem;
 
 #ifdef BRISTOL_DBG
-	printf("	voxparam(%x, %x, %i, %x)\n", operator, param, index,
-		((int) (value * CONTROLLER_RANGE)));
+	printf("	voxparam(%x, %x, %i, %x)\n", operator, param, index, ((int) (value * CONTROLLER_RANGE)));
 #endif
 
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 			param->param[index].float_val = value;
 			buildVoxSound(operator, param, (int) (value * CONTROLLER_RANGE));
@@ -185,13 +187,13 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			break;
 		case 5:
 			/* Wavefore - 0=infinite, X=deformed */
-			param->param[index].int_val =  (int) (value * CONTROLLER_RANGE);;
-			buildVoxSound(operator, param,
-				(int) (param->param[0].float_val * CONTROLLER_RANGE));
+			param->param[index].int_val = (int) (value * CONTROLLER_RANGE);
+			;
+			buildVoxSound(operator, param, (int) (param->param[0].float_val * CONTROLLER_RANGE));
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -210,10 +212,8 @@ static int param(bristolOP *operator, bristolOPParams *param,
  * With optimisations this is reduced to a nominal amount. Put most parameters
  * in registers, and then stretched the for loop to multiples of 16 samples.
  */
-static int operate(bristolOP *operator,
-	bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	register bristolVOXlocal *local = lcl;
 	register int obp = 0, count;
@@ -238,8 +238,7 @@ static int operate(bristolOP *operator,
 	if (voice->flags & BRISTOL_KEYON)
 	{
 		wtp = 0;
-		if ((~voice->flags & BRISTOL_KEYREON) &&
-			(voice->offset > 0) && (voice->offset < count))
+		if ((~voice->flags & BRISTOL_KEYREON) && (voice->offset > 0) && (voice->offset < count))
 		{
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
 				printf("envelope trigger offset %i frames\n", voice->offset);
@@ -255,19 +254,20 @@ static int operate(bristolOP *operator,
 		 * Take a sample from the wavetable into the output buffer. This 
 		 * should also be scaled by gain parameter.
 		 */
-		if (wtp >= VOX_WAVE_SZE_M) {
-			ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
-				+ wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
+		if (wtp >= VOX_WAVE_SZE_M)
+		{
+			ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp))) + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 				* gain;
-			pb[obp] += (pt[0] * (wtp - ((float) ((int) wtp)))
-				+ pt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
+			pb[obp] += (pt[0] * (wtp - ((float) ((int) wtp))) + pt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 				* gain;
-		} else {
+		}
+		else
+		{
 			ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
-				+ wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
+						   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 				* gain;
 			pb[obp] += (pt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
-				+ pt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
+						   + pt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 				* gain;
 		}
 
@@ -276,7 +276,7 @@ static int operate(bristolOP *operator,
 	}
 
 	local->wtp = wtp;
-	return(0);
+	return (0);
 }
 
 /*
@@ -289,12 +289,12 @@ voxdcoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	bristolVOX *specs;
 
 #ifdef BRISTOL_DBG
-	printf("voxinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("voxinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	*operator = bristolOPinit(operator, index, samplecount);
-	note_diff = pow(2, ((float) 1)/12);;
+	note_diff = pow(2, ((float) 1) / 12);
+	;
 
 	/*
 	 * Then the local parameters specific to this operator. These will be
@@ -354,14 +354,14 @@ voxdcoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[0].type = BRISTOL_INT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "Gain";
 	specs->spec.param[1].description = "Pitch correction factor";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	/*
 	 * Now fill in the vox IO specs.
@@ -370,21 +370,21 @@ voxdcoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "input rate modulation signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_DC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_DC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "output";
 	specs->spec.io[1].description = "oscillator output signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[2].ioname = "percussive output";
 	specs->spec.io[2].description = "output of signals for percussive process";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 
 /*
@@ -406,13 +406,13 @@ register double reach)
  * Hm, just in case you could not tell, this is a phase distortion oscillator.
  * It is somewhat warmer than the original vox.
  */
-static void fillpdwave(register float *mem, register int count,
-register double reach)
+static void
+fillpdwave(register float *mem, register int count, register double reach)
 {
 	register int i, recalc1 = 1, recalc2 = 1;
 	register double j = 0, Count = (double) count, inc = reach;
 
-	for (i = 0;i < count; i++)
+	for (i = 0; i < count; i++)
 	{
 		mem[i] = sin(((double) (2 * M_PI * j)) / Count) * VOX_WAVE_GAIN;
 
@@ -420,7 +420,9 @@ register double reach)
 		{
 			recalc2 = 0;
 			inc = ((float) (count / 4)) / (((float) count) - i);
-		} else if ((j > (count / 4)) && recalc1) {
+		}
+		else if ((j > (count / 4)) && recalc1)
+		{
 			recalc1 = 0;
 			/* 
 			 * J has the sine on a peak, we need to calculate the number
@@ -433,7 +435,7 @@ register double reach)
 		j += inc;
 	}
 
-/*
+	/*
 	printf("\n%f, %f\n", j, inc);
 	for (i = 0; i < count; i+=8)
 	{
@@ -456,7 +458,8 @@ fillWave(register float *mem, register int count, int type)
 
 	Count = (double) count;
 
-	switch (type) {
+	switch (type)
+	{
 		case 0:
 			/*
 			 * This will be a sine wave. We have count samples, and
@@ -545,9 +548,9 @@ fillVoxWave(bristolOP *operator, int form)
 		reed level (ramp)
 	 */
 
-/*	printf("%4i %4i %4i %4i %4i %4i %4i %4i %4i\n", */
-/*	wavelevel[0], wavelevel[1], wavelevel[2], wavelevel[3], wavelevel[4], */
-/*	wavelevel[5], wavelevel[6], wavelevel[7], wavelevel[8]); */
+	/*	printf("%4i %4i %4i %4i %4i %4i %4i %4i %4i\n", */
+	/*	wavelevel[0], wavelevel[1], wavelevel[2], wavelevel[3], wavelevel[4], */
+	/*	wavelevel[5], wavelevel[6], wavelevel[7], wavelevel[8]); */
 
 	/*
 	 * Do this for the flute, or sine waves.
@@ -559,10 +562,13 @@ fillVoxWave(bristolOP *operator, int form)
 		/*
 		 * Take the sinewave and the destination wave.
 		 */
-		if (form == 0) {
+		if (form == 0)
+		{
 			source = specs->wave[0];
 			gain = ((float) (wavelevel[i] * wavelevel[4])) / 64.0;
-		} else {
+		}
+		else
+		{
 			source = blotriangle;
 			gain = ((float) (wavelevel[i] * wavelevel[4])) / 3.0;
 		}
@@ -622,10 +628,13 @@ fillVoxWave(bristolOP *operator, int form)
 		/*
 		 * Take the sinewave and the destination wave.
 		 */
-		if (form == 0) {
+		if (form == 0)
+		{
 			source = specs->wave[0];
 			gain = ((float) (wavelevel[3] * wavelevel[4])) / 64.0;
-		} else {
+		}
+		else
+		{
 			source = blotriangle;
 			gain = ((float) (wavelevel[3] * wavelevel[4])) / 3.0;
 		}
@@ -853,7 +862,6 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 				oscindex -= VOX_WAVE_SZE;
 		}
 	}
-
 
 
 

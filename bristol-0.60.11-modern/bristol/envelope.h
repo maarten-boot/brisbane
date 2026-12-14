@@ -22,23 +22,25 @@
 #ifndef ENV_H
 #define ENV_H
 
-#define STATE_DONE BRISTOL_KEYDONE /* 4 */
+#define STATE_DONE    BRISTOL_KEYDONE /* 4 */
 #define STATE_RELEASE BRISTOL_KEYOFF /* 2 */
-#define STATE_START 10
-#define STATE_ATTACK 11
-#define STATE_DECAY 12
+#define STATE_START   10
+#define STATE_ATTACK  11
+#define STATE_DECAY   12
 #define STATE_SUSTAIN 13
 
 #define LINEAR_ATTACK 1
 
-typedef struct BristolENV {
+typedef struct BristolENV
+{
 	bristolOPSpec spec;
 	float samplerate;
 	float duration;
 	unsigned int flags;
 } bristolENV;
 
-typedef struct BristolENVlocal {
+typedef struct BristolENVlocal
+{
 	unsigned int flags;
 	float cgain;
 	float egain;

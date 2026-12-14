@@ -41,7 +41,8 @@ static float *sbuf = (float *) NULL;
  * These need to go into some local structure for multiple instances
  * of the sampler - malloc()ed into the baudio->mixlocals.
  */
-typedef struct jMods {
+typedef struct jMods
+{
 	float lfo_fgain;
 	unsigned int flags;
 	void *lfolocals;
@@ -63,8 +64,7 @@ typedef struct jMods {
 extern int s440holder;
 
 int
-samplerController(Baudio *baudio, u_char operator,
-u_char controller, float value)
+samplerController(Baudio *baudio, u_char operator, u_char controller, float value)
 {
 #ifdef DEBUG
 	printf("bristolSamplerControl(%i, %i, %f)\n", operator, controller, value);
@@ -77,8 +77,9 @@ u_char controller, float value)
 	{
 		int tval = value * CONTROLLER_RANGE;
 
-printf("switch on %i\n", tval);
-		switch (tval) {
+		printf("switch on %i\n", tval);
+		switch (tval)
+		{
 			case 0:
 				baudio->effect[0]->param->param[0].int_val = 500;
 				baudio->effect[0]->param->param[0].float_val = 0;
@@ -109,16 +110,15 @@ printf("switch on %i\n", tval);
 	}
 
 	if (operator != 126)
-		return(0);
+		return (0);
 
-	switch (controller) {
+	switch (controller)
+	{
 		case 0:
 			baudio->glide = value * value * baudio->glidemax;
 			break;
 		case 1:
-			baudio->gtune = 1.0
-				+ (baudio->note_diff - 1)
-				* (value * 2 - 1);
+			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
 
 			buildCurrentTable(baudio, baudio->gtune);
 			alterAllNotes(baudio);
@@ -139,8 +139,7 @@ printf("switch on %i\n", tval);
 			((jmods *) baudio->mixlocals)->lfo_fgain = value / 128;
 			break;
 		case 6:
-			((jmods *) baudio->mixlocals)->pwmod =
-				value * CONTROLLER_RANGE;
+			((jmods *) baudio->mixlocals)->pwmod = value * CONTROLLER_RANGE;
 			break;
 		case 7:
 			((jmods *) baudio->mixlocals)->pwmodval = value;
@@ -185,12 +184,11 @@ printf("switch on %i\n", tval);
 				baudio->mixflags |= MASTER_ONOFF;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 int
-samplerPreops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+samplerPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	register int samplecount = audiomain->samplecount, i;
 	register float rate = baudio->contcontroller[1] / 2;
@@ -200,10 +198,8 @@ bristolVoice *voice, register float *startbuf)
 
 	if (((jmods *) baudio->mixlocals)->lfolocals == 0)
 	{
-		((jmods *) baudio->mixlocals)->lfolocals =
-			baudio->locals[voice->index][0];
-		((jmods *) baudio->mixlocals)->adsrlocals = 
-			voice->locals[voice->index][7];
+		((jmods *) baudio->mixlocals)->lfolocals = baudio->locals[voice->index][0];
+		((jmods *) baudio->mixlocals)->adsrlocals = voice->locals[voice->index][7];
 	}
 
 	flags = voice->flags;
@@ -219,36 +215,37 @@ bristolVoice *voice, register float *startbuf)
 		 * If we have not started, but we have a key start, that is great.
 		 * If we have started, and we have a keyon/reon, remove it.
 		 */
-		if ((((jmods *) baudio->mixlocals)->flags & HAVE_STARTED)
-			&& (voice->flags & (BRISTOL_KEYON|BRISTOL_KEYREON))
+		if ((((jmods *) baudio->mixlocals)->flags & HAVE_STARTED) && (voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
 			&& (baudio->lvoices != 0))
-			voice->flags &= ~(BRISTOL_KEYON|BRISTOL_KEYREON);
+			voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
 
-		if ((voice->flags & (BRISTOL_KEYON|BRISTOL_KEYREON))
-			&& (baudio->lvoices == 0))
+		if ((voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON)) && (baudio->lvoices == 0))
 		{
-/*printf("lfo auto on\n"); */
+			/*printf("lfo auto on\n"); */
 			((jmods *) baudio->mixlocals)->flags |= HAVE_STARTED;
 		}
 
 		/*
 		 * We only accept key off if this is the last voice on the list.
 		 */
-		if ((((jmods *) baudio->mixlocals)->flags & HAVE_STARTED)
-			&& (voice->flags & BRISTOL_KEYOFF))
+		if ((((jmods *) baudio->mixlocals)->flags & HAVE_STARTED) && (voice->flags & BRISTOL_KEYOFF))
 		{
 			if (baudio->lvoices > 1)
 			{
 				voice->flags &= ~BRISTOL_KEYOFF;
-			} else {
-/*printf("lfo auto off\n"); */
+			}
+			else
+			{
+				/*printf("lfo auto off\n"); */
 				((jmods *) baudio->mixlocals)->flags &= ~HAVE_STARTED;
 			}
 		}
-/*printf("auto mode: %x, %x, %i\n", ((jmods *) baudio->mixlocals)->flags, */
-/*voice->flags, voice->index); */
-	} else if (((jmods *) baudio->mixlocals)->flags & J_LFO_MAN) {
-/*printf("manual mode: %x\n", ((jmods *) baudio->mixlocals)->flags); */
+		/*printf("auto mode: %x, %x, %i\n", ((jmods *) baudio->mixlocals)->flags, */
+		/*voice->flags, voice->index); */
+	}
+	else if (((jmods *) baudio->mixlocals)->flags & J_LFO_MAN)
+	{
+		/*printf("manual mode: %x\n", ((jmods *) baudio->mixlocals)->flags); */
 		/*
 		 * In man mode, if we have J_LFO_MAN and not started, then configure a
 		 * keyon operation.
@@ -256,13 +253,15 @@ bristolVoice *voice, register float *startbuf)
 		if ((((jmods *) baudio->mixlocals)->flags & HAVE_STARTED) == 0)
 		{
 			((jmods *) baudio->mixlocals)->flags |= HAVE_STARTED;
-/*printf("lfo manual on\n"); */
+			/*printf("lfo manual on\n"); */
 			voice->flags |= BRISTOL_KEYON;
 		}
-	} else {
+	}
+	else
+	{
 		voice->flags |= BRISTOL_KEYOFF;
 		((jmods *) baudio->mixlocals)->flags &= ~HAVE_STARTED;
-/*printf("lfo manual off\n"); */
+		/*printf("lfo manual off\n"); */
 	}
 
 	/*
@@ -272,7 +271,7 @@ bristolVoice *voice, register float *startbuf)
 	/*
 	 * Fill a freq table for the LFO.
 	 */
-	for (i = 0; i < samplecount; i+=8)
+	for (i = 0; i < samplecount; i += 8)
 	{
 		*startbuf++ = 0.025 + rate;
 		*startbuf++ = 0.025 + rate;
@@ -287,22 +286,16 @@ bristolVoice *voice, register float *startbuf)
 	 * Run an ADSR for the LFO amplifier.
 	 */
 	audiomain->palette[(*baudio->sound[7]).index]->specs->io[0].buf = adsrbuf;
-	(*baudio->sound[7]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[7]).param,
-		((jmods *) baudio->mixlocals)->adsrlocals);
+	(*baudio->sound[7])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[7]).param, ((jmods *) baudio->mixlocals)->adsrlocals);
 
 	bristolbzero(oscabuf, audiomain->segmentsize);
 	/*
 	 * Run the LFO into the oscbbuf
 	 */
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[1].buf = oscabuf;
-	(*baudio->sound[0]).operate(
-		(audiomain->palette)[0],
-		voice,
-		(*baudio->sound[0]).param,
-		((jmods *) baudio->mixlocals)->lfolocals);
+	(*baudio->sound[0])
+		.operate((audiomain->palette)[0], voice, (*baudio->sound[0]).param, ((jmods *) baudio->mixlocals)->lfolocals);
 
 	/*
 	 * And amplifly it 
@@ -310,22 +303,18 @@ bristolVoice *voice, register float *startbuf)
 	audiomain->palette[(*baudio->sound[8]).index]->specs->io[0].buf = oscabuf;
 	audiomain->palette[(*baudio->sound[8]).index]->specs->io[1].buf = adsrbuf;
 	audiomain->palette[(*baudio->sound[8]).index]->specs->io[2].buf = oscbbuf;
-	(*baudio->sound[8]).operate(
-		(audiomain->palette)[2],
-		voice,
-		(*baudio->sound[8]).param,
-		baudio->locals[voice->index][8]);
+	(*baudio->sound[8])
+		.operate((audiomain->palette)[2], voice, (*baudio->sound[8]).param, baudio->locals[voice->index][8]);
 
-/*printf("%f %f, %f %f\n", adsrbuf[0], adsrbuf[1], oscabuf[0], oscabuf[1]); */
+	/*printf("%f %f, %f %f\n", adsrbuf[0], adsrbuf[1], oscabuf[0], oscabuf[1]); */
 
 	voice->flags = flags;
 
-	return(0);
+	return (0);
 }
 
 int
-operateOneSampler(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateOneSampler(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	/*
 	 * Master ON/OFF is an audiomain flags, but it is typically posted to the
@@ -337,7 +326,7 @@ bristolVoice *voice, register float *startbuf)
 		if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG5)
 			printf("Mini Master OFF\n");
 #endif
-		return(0);
+		return (0);
 	}
 
 	bristolbzero(pmodbuf, audiomain->segmentsize);
@@ -349,23 +338,20 @@ bristolVoice *voice, register float *startbuf)
 	 * Run the main ADSR.
 	 */
 	audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf = adsrbuf;
-	(*baudio->sound[4]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[4]).param,
-		voice->locals[voice->index][4]);
+	(*baudio->sound[4])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[4]).param, voice->locals[voice->index][4]);
 
 	/*
 	 * Build a frequency table for the DCO.
 	 */
 	fillFreqTable(baudio, voice, freqbuf, audiomain->samplecount, 1);
-	bufmerge(oscbbuf, ((jmods *) baudio->mixlocals)->lfo_fgain
-		+ (voice->press + voice->chanpressure),
-		freqbuf, 1.0, audiomain->samplecount);
+	bufmerge(oscbbuf, ((jmods *) baudio->mixlocals)->lfo_fgain + (voice->press + voice->chanpressure), freqbuf, 1.0,
+		audiomain->samplecount);
 	/*
 	 * Put in some PWm modulations. Range up to 500.
 	 */
-	switch (((jmods *) baudio->mixlocals)->pwmod) {
+	switch (((jmods *) baudio->mixlocals)->pwmod)
+	{
 		default:
 		{
 			register int i, samplecount = audiomain->samplecount;
@@ -376,7 +362,7 @@ bristolVoice *voice, register float *startbuf)
 			 */
 			value = ((jmods *) baudio->mixlocals)->pwmodval * 500;
 
-			for (i = 0; i < samplecount; i+=8)
+			for (i = 0; i < samplecount; i += 8)
 			{
 				*modbuf++ = value;
 				*modbuf++ = value;
@@ -395,10 +381,9 @@ bristolVoice *voice, register float *startbuf)
 			register float *modbuf = pmodbuf;
 
 			/* LFO - needs normalising */
-			bufmerge(oscbbuf, ((jmods *) baudio->mixlocals)->pwmodval * 3,
-				pmodbuf, 0.0, audiomain->samplecount);
+			bufmerge(oscbbuf, ((jmods *) baudio->mixlocals)->pwmodval * 3, pmodbuf, 0.0, audiomain->samplecount);
 			break;
-			for (i = 0; i < samplecount; i+=8)
+			for (i = 0; i < samplecount; i += 8)
 			{
 				*modbuf++ += 256;
 				*modbuf++ += 256;
@@ -413,39 +398,29 @@ bristolVoice *voice, register float *startbuf)
 		}
 		case 2:
 			/* env */
-			bufmerge(adsrbuf, ((jmods *) baudio->mixlocals)->pwmodval * 40,
-				pmodbuf, 0.0, audiomain->samplecount);
+			bufmerge(adsrbuf, ((jmods *) baudio->mixlocals)->pwmodval * 40, pmodbuf, 0.0, audiomain->samplecount);
 			break;
 	}
 	bristolbzero(freqbuf, audiomain->segmentsize);
 	audiomain->palette[(*baudio->sound[1]).index]->specs->io[0].buf = freqbuf;
 	audiomain->palette[(*baudio->sound[1]).index]->specs->io[1].buf = oscabuf;
-	(*baudio->sound[1]).operate(
-		(audiomain->palette)[18],
-		voice,
-		(*baudio->sound[1]).param,
-		voice->locals[voice->index][1]);
+	(*baudio->sound[1])
+		.operate((audiomain->palette)[18], voice, (*baudio->sound[1]).param, voice->locals[voice->index][1]);
 
 	/* 
 	 * Put the noise into the same oscillator buf.
 	 */
 	audiomain->palette[(*baudio->sound[6]).index]->specs->io[0].buf = oscabuf;
-	(*baudio->sound[6]).operate(
-		(audiomain->palette)[4],
-		voice,
-		(*baudio->sound[6]).param,
-		voice->locals[voice->index][6]);
+	(*baudio->sound[6])
+		.operate((audiomain->palette)[4], voice, (*baudio->sound[6]).param, voice->locals[voice->index][6]);
 
 	/*
 	 * Put the HPF filter in.
 	 */
 	audiomain->palette[(*baudio->sound[2]).index]->specs->io[0].buf = oscabuf;
 	audiomain->palette[(*baudio->sound[2]).index]->specs->io[1].buf = sbuf;
-	(*baudio->sound[2]).operate(
-		(audiomain->palette)[10],
-		voice,
-		(*baudio->sound[2]).param,
-		voice->locals[voice->index][2]);
+	(*baudio->sound[2])
+		.operate((audiomain->palette)[10], voice, (*baudio->sound[2]).param, voice->locals[voice->index][2]);
 
 	bristolbzero(pmodbuf, audiomain->segmentsize);
 
@@ -457,7 +432,7 @@ bristolVoice *voice, register float *startbuf)
 		register int i, samplecount = audiomain->samplecount;
 		register float *modbuf = pmodbuf;
 
-		for (i = 0; i < samplecount; i+=8)
+		for (i = 0; i < samplecount; i += 8)
 		{
 			*modbuf++ = 1;
 			*modbuf++ = 1;
@@ -469,17 +444,16 @@ bristolVoice *voice, register float *startbuf)
 			*modbuf++ = 1;
 		}
 
-		bufmerge(adsrbuf, -((jmods *) baudio->mixlocals)->env2vcf,
-			pmodbuf, 0.0, audiomain->samplecount);
-	} else {
-		bufmerge(adsrbuf, ((jmods *) baudio->mixlocals)->env2vcf,
-			pmodbuf, 0.0, audiomain->samplecount);
+		bufmerge(adsrbuf, -((jmods *) baudio->mixlocals)->env2vcf, pmodbuf, 0.0, audiomain->samplecount);
+	}
+	else
+	{
+		bufmerge(adsrbuf, ((jmods *) baudio->mixlocals)->env2vcf, pmodbuf, 0.0, audiomain->samplecount);
 	}
 	/*
 	 * Add in the LFO
 	 */
-	bufmerge(oscbbuf, ((jmods *) baudio->mixlocals)->lfo2vcf,
-		pmodbuf, 1.0, audiomain->samplecount);
+	bufmerge(oscbbuf, ((jmods *) baudio->mixlocals)->lfo2vcf, pmodbuf, 1.0, audiomain->samplecount);
 	/*
 	 * The keyboard
 	bufmerge(oscbbuf, ((jmods *) baudio->mixlocals)->lfo2vcf,
@@ -489,11 +463,10 @@ bristolVoice *voice, register float *startbuf)
 		register int i, samplecount = audiomain->samplecount;
 		register float *modbuf = pmodbuf, value;
 
-		value = baudio->ctab[voice->key.key].step
-			* ((jmods *) baudio->mixlocals)->key2vcf
+		value = baudio->ctab[voice->key.key].step * ((jmods *) baudio->mixlocals)->key2vcf
 			+ baudio->pitchwheel * ((jmods *) baudio->mixlocals)->wheel2vcf;
 
-		for (i = 0; i < samplecount; i+=8)
+		for (i = 0; i < samplecount; i += 8)
 		{
 			*modbuf++ += value;
 			*modbuf++ += value;
@@ -516,11 +489,8 @@ bristolVoice *voice, register float *startbuf)
 	audiomain->palette[(*baudio->sound[3]).index]->specs->io[0].buf = sbuf;
 	audiomain->palette[(*baudio->sound[3]).index]->specs->io[1].buf = pmodbuf;
 	audiomain->palette[(*baudio->sound[3]).index]->specs->io[2].buf = filtbuf;
-	(*baudio->sound[3]).operate(
-		(audiomain->palette)[3],
-		voice,
-		(*baudio->sound[3]).param,
-		voice->locals[voice->index][3]);
+	(*baudio->sound[3])
+		.operate((audiomain->palette)[3], voice, (*baudio->sound[3]).param, voice->locals[voice->index][3]);
 
 	/*
 	 * And merge this into the outbuf via the amplifier.
@@ -539,7 +509,7 @@ bristolVoice *voice, register float *startbuf)
 			diff = value / 16;
 		}
 
-		for (i = 0; i < samplecount; i+=8)
+		for (i = 0; i < samplecount; i += 8)
 		{
 			*buf++ = value;
 			*buf++ = value;
@@ -569,28 +539,23 @@ bristolVoice *voice, register float *startbuf)
 			*buf++ = (value -= diff);
 			*buf++ = (value -= diff);
 		}
-	} else {
-		bufmerge(oscbbuf, 0.0,
-			adsrbuf, ((jmods *) baudio->mixlocals)->level * voice->velocity,
-			audiomain->samplecount);
+	}
+	else
+	{
+		bufmerge(oscbbuf, 0.0, adsrbuf, ((jmods *) baudio->mixlocals)->level * voice->velocity, audiomain->samplecount);
 	}
 	audiomain->palette[(*baudio->sound[5]).index]->specs->io[0].buf = filtbuf;
-	audiomain->palette[(*baudio->sound[5]).index]->specs->io[2].buf =
-		baudio->leftbuf;
+	audiomain->palette[(*baudio->sound[5]).index]->specs->io[2].buf = baudio->leftbuf;
 
-	(*baudio->sound[5]).operate(
-		(audiomain->palette)[2],
-		voice,
-		(*baudio->sound[5]).param,
-		voice->locals[voice->index][5]);
-	return(0);
+	(*baudio->sound[5])
+		.operate((audiomain->palette)[2], voice, (*baudio->sound[5]).param, voice->locals[voice->index][5]);
+	return (0);
 }
 
-int
-static bristolSamplerDestroy(audioMain *audiomain, Baudio *baudio)
+int static bristolSamplerDestroy(audioMain *audiomain, Baudio *baudio)
 {
-printf("removing one sampler\n");
-	return(0);
+	printf("removing one sampler\n");
+	return (0);
 	bristolfree(freqbuf);
 	bristolfree(sbuf);
 	bristolfree(pmodbuf);
@@ -598,21 +563,19 @@ printf("removing one sampler\n");
 	bristolfree(filtbuf);
 	bristolfree(oscbbuf);
 	bristolfree(oscabuf);
-	return(0);
+	return (0);
 }
 
 int
 bristolSamplerInit(audioMain *audiomain, Baudio *baudio)
 {
-printf("initialising one sampler\n");
+	printf("initialising one sampler\n");
 	baudio->soundCount = 9; /* Number of operators in this voice */
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	/* LFO */
 	initSoundAlgo(0, 0, baudio, audiomain, baudio->sound);
@@ -659,6 +622,6 @@ printf("initialising one sampler\n");
 		oscabuf = (float *) bristolmalloc0(audiomain->segmentsize);
 
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(jmods));
-	return(0);
+	return (0);
 }
 

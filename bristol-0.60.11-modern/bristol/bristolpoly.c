@@ -31,9 +31,9 @@
  */
 #define CONTROL_BEND 2
 
-#define DEST_FLT 0
+#define DEST_FLT   0
 #define DEST_PITCH 1
-#define DEST_VCO 2
+#define DEST_VCO   2
 
 /*
  * Buffer requirements.
@@ -59,39 +59,30 @@ polyController(Baudio *baudio, u_char operator, u_char controller, float value)
 #endif
 
 	if (operator != 126)
-		return(0);
+		return (0);
 
-	switch (controller) {
+	switch (controller)
+	{
 		case 0:
 			baudio->glide = value * value * baudio->glidemax;
 			break;
 		case 1:
 			break;
 		case 2: /* Global tune */
-			baudio->gtune = 1.0
-				+ (baudio->note_diff - 1)
-				* (value * 2 - 1);
+			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
 
 			buildCurrentTable(baudio, baudio->gtune);
 			/*
 			 * We need to do this as a part of the synth, the usual call to
 			 * alterAllNotes(baudio) would not work here.
 			 */
-			mods->keydata[0].oFreq
-				= mods->keydata[0].cFreq
-				= mods->keydata[0].dFreq
+			mods->keydata[0].oFreq = mods->keydata[0].cFreq = mods->keydata[0].dFreq
 				= baudio->ctab[mods->keydata[0].key].step - mods->detune;
-			mods->keydata[1].oFreq
-				= mods->keydata[1].cFreq
-				= mods->keydata[1].dFreq
+			mods->keydata[1].oFreq = mods->keydata[1].cFreq = mods->keydata[1].dFreq
 				= baudio->ctab[mods->keydata[1].key].step + mods->detune;
-			mods->keydata[2].oFreq
-				= mods->keydata[2].cFreq
-				= mods->keydata[2].dFreq
+			mods->keydata[2].oFreq = mods->keydata[2].cFreq = mods->keydata[2].dFreq
 				= baudio->ctab[mods->keydata[2].key].step - mods->detune * 2;
-			mods->keydata[3].oFreq
-				= mods->keydata[3].cFreq
-				= mods->keydata[3].dFreq
+			mods->keydata[3].oFreq = mods->keydata[3].cFreq = mods->keydata[3].dFreq
 				= baudio->ctab[mods->keydata[3].key].step + mods->detune * 2;
 			break;
 		case 3:
@@ -137,7 +128,7 @@ polyController(Baudio *baudio, u_char operator, u_char controller, float value)
 					baudio->mixflags &= ~P_MOD_SYNC;
 					break;
 				case 1:
-					baudio->mixflags |= P_MOD_XMOD|P_MOD_SYNC;
+					baudio->mixflags |= P_MOD_XMOD | P_MOD_SYNC;
 					break;
 				case 2:
 					baudio->mixflags &= ~P_MOD_XMOD;
@@ -226,8 +217,7 @@ polyController(Baudio *baudio, u_char operator, u_char controller, float value)
 				baudio->mixflags |= (P_PWM_1 << (controller - 22));
 			break;
 		case 26:
-			((pmods *) baudio->mixlocals)->arpegtotal =
-				10 + (1.0 - value) * 300;
+			((pmods *) baudio->mixlocals)->arpegtotal = 10 + (1.0 - value) * 300;
 			break;
 		case 27:
 			/*
@@ -238,10 +228,13 @@ polyController(Baudio *baudio, u_char operator, u_char controller, float value)
 			 * with new notes. In share mode will just rotate through the notes
 			 * accepting each onto the next in the sequence.
 			 */
-			if (ivalue == 0) {
+			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_CHORD;
 				baudio->mixflags |= P_CHORD_OFF;
-			} else {
+			}
+			else
+			{
 				baudio->mixflags |= P_CHORD;
 			}
 			((pmods *) baudio->mixlocals)->firstchord = -1;
@@ -267,7 +260,7 @@ polyController(Baudio *baudio, u_char operator, u_char controller, float value)
 			mods->osc3gain = value;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 /*
@@ -279,7 +272,7 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 {
 	pmods *mods = ((pmods *) baudio->mixlocals);
 	int i = 0;
-/*printf("key %i on, %x\n", voice->key.key, baudio->mixflags); */
+	/*printf("key %i on, %x\n", voice->key.key, baudio->mixflags); */
 
 	if (baudio->mixflags & P_CHORD)
 	{
@@ -290,21 +283,28 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 		 *
 		 * Find out how many keys are on
 		 */
-		if (mods->keydata[0].key != -1) i++;
-		if (mods->keydata[1].key != -1) i++;
-		if (mods->keydata[2].key != -1) i++;
-		if (mods->keydata[3].key != -1) i++;
+		if (mods->keydata[0].key != -1)
+			i++;
+		if (mods->keydata[1].key != -1)
+			i++;
+		if (mods->keydata[2].key != -1)
+			i++;
+		if (mods->keydata[3].key != -1)
+			i++;
 
 		/*
 		 * If this is the first note, keep it for eventual transpose.
 		 */
-		if (i == 0) {
+		if (i == 0)
+		{
 			mods->firstchord = voice->key.key;
-		} else if (i == 4) {
+		}
+		else if (i == 4)
+		{
 			int delta;
 
 			mods->lastchord = voice->key.key;
-/*printf("all on %i %i\n", mods->lastchord, voice->key.key); */
+			/*printf("all on %i %i\n", mods->lastchord, voice->key.key); */
 			/*
 			 * Do transpose stuff, etc. Three modes of operation:
 			 *
@@ -312,7 +312,8 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 			 * SHARE: arpeggiate between the notes for cheesey 80's style arpeg.
 			 * POLY: rotate through the notes accepting each.
 			 */
-			if (baudio->mixflags & (P_UNISON|P_SHARE)) {
+			if (baudio->mixflags & (P_UNISON | P_SHARE))
+			{
 				/*
 				 * MONO:
 				 */
@@ -338,13 +339,11 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 				mods->keydata[2].key += delta;
 				mods->keydata[2].oFreq = voice->dFreq;
 				mods->keydata[2].dFreq = mods->keydata[2].cFreq
-					= voice->baudio->ctab[mods->keydata[2].key].step
-						- mods->detune * 2;
+					= voice->baudio->ctab[mods->keydata[2].key].step - mods->detune * 2;
 				mods->keydata[3].key += delta;
 				mods->keydata[3].oFreq = voice->dFreq;
 				mods->keydata[3].dFreq = mods->keydata[3].cFreq
-					= voice->baudio->ctab[mods->keydata[3].key].step
-						+ mods->detune * 2;
+					= voice->baudio->ctab[mods->keydata[3].key].step + mods->detune * 2;
 
 				/*
 				 * KeyOn is managed now by the arpeggiator
@@ -358,12 +357,15 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 						voice->flags |= BRISTOL_KEYON;
 						mods->arpegcount = 0;
 						mods->arpegstep = 0;
-					} else
-						voice->flags &= ~(BRISTOL_KEYON|BRISTOL_KEYREON);
+					}
+					else
+						voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
 				}
 
 				return;
-			} else {
+			}
+			else
+			{
 				/*
 				 * POLY:
 				 */
@@ -372,8 +374,7 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 
 				mods->keydata[delta].oFreq = voice->cFreq;
 				mods->keydata[delta].cFreq = voice->cFreq;
-				mods->keydata[delta].dFreq = voice->dFreq
-				 + (delta - 2) * mods->detune;
+				mods->keydata[delta].dFreq = voice->dFreq + (delta - 2) * mods->detune;
 				mods->keydata[delta].cFreqstep = voice->cFreqstep;
 				mods->keydata[delta].cFreqmult = voice->cFreqmult;
 				mods->keydata[delta].key = voice->key.key;
@@ -389,8 +390,9 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 					voice->flags |= BRISTOL_KEYON;
 					mods->arpegcount = 0;
 					mods->arpegstep = 0;
-				} else
-					voice->flags &= ~(BRISTOL_KEYON|BRISTOL_KEYREON);
+				}
+				else
+					voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
 
 				return;
 			}
@@ -399,15 +401,14 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 			 * If this is after the first voice then clear the trigger if nec.
 			 */
 			if (((baudio->mixflags & P_MULTI) == 0) && (i > 0))
-				voice->flags &= ~(BRISTOL_KEYON|BRISTOL_KEYREON);
+				voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
 
 			return;
 		}
 
 		mods->keydata[i].oFreq = voice->cFreq;
 		mods->keydata[i].cFreq = voice->cFreq;
-		mods->keydata[i].dFreq = voice->dFreq
-			+ (i - 2) * mods->detune;
+		mods->keydata[i].dFreq = voice->dFreq + (i - 2) * mods->detune;
 		mods->keydata[i].cFreqstep = voice->cFreqstep;
 		mods->keydata[i].cFreqmult = voice->cFreqmult;
 		mods->keydata[i].key = voice->key.key;
@@ -417,7 +418,7 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 		 * If this is after the first voice then clear the trigger if nec.
 		 */
 		if (((baudio->mixflags & P_MULTI) == 0) && (i > 1))
-			voice->flags &= ~(BRISTOL_KEYON|BRISTOL_KEYREON);
+			voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
 
 		return;
 	}
@@ -427,40 +428,38 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 		/*
 		 * All osc to the desired note.
 		 */
-		mods->keydata[0].cFreq = mods->keydata[1].cFreq
-			= mods->keydata[2].cFreq = mods->keydata[3].cFreq
+		mods->keydata[0].cFreq = mods->keydata[1].cFreq = mods->keydata[2].cFreq = mods->keydata[3].cFreq
 			= voice->cFreq;
-		mods->keydata[0].oFreq = mods->keydata[1].oFreq =
-		mods->keydata[2].oFreq = mods->keydata[3].oFreq =
-		mods->keydata[0].dFreq = mods->keydata[1].dFreq
-			= mods->keydata[2].dFreq = mods->keydata[3].dFreq
+		mods->keydata[0].oFreq = mods->keydata[1].oFreq = mods->keydata[2].oFreq = mods->keydata[3].oFreq
+			= mods->keydata[0].dFreq = mods->keydata[1].dFreq = mods->keydata[2].dFreq = mods->keydata[3].dFreq
 			= voice->dFreq;
-		mods->keydata[0].cFreqstep = mods->keydata[1].cFreqstep
-			= mods->keydata[2].cFreqstep = mods->keydata[3].cFreqstep
-			= voice->cFreqstep;
-		mods->keydata[0].cFreqmult = mods->keydata[1].cFreqmult
-			= mods->keydata[2].cFreqmult = mods->keydata[3].cFreqmult
-			= voice->cFreqmult;
-		mods->keydata[0].key = mods->keydata[1].key
-			= mods->keydata[2].key = mods->keydata[3].key
-			= voice->key.key;
-		mods->keydata[0].lastkey = mods->keydata[1].lastkey
-			= mods->keydata[2].lastkey = mods->keydata[3].lastkey
+		mods->keydata[0].cFreqstep = mods->keydata[1].cFreqstep = mods->keydata[2].cFreqstep
+			= mods->keydata[3].cFreqstep = voice->cFreqstep;
+		mods->keydata[0].cFreqmult = mods->keydata[1].cFreqmult = mods->keydata[2].cFreqmult
+			= mods->keydata[3].cFreqmult = voice->cFreqmult;
+		mods->keydata[0].key = mods->keydata[1].key = mods->keydata[2].key = mods->keydata[3].key = voice->key.key;
+		mods->keydata[0].lastkey = mods->keydata[1].lastkey = mods->keydata[2].lastkey = mods->keydata[3].lastkey
 			= voice->lastkey;
 
 		mods->keydata[0].dFreq += mods->detune;
 		mods->keydata[1].dFreq -= mods->detune;
 		mods->keydata[2].dFreq += mods->detune * 2;
 		mods->keydata[3].dFreq -= mods->detune * 2;
-	} else if (baudio->mixflags & P_SHARE) {
+	}
+	else if (baudio->mixflags & P_SHARE)
+	{
 		/*
 		 * Find out how many keys are on
 		 */
-		if (mods->keydata[0].key != -1) i++;
-		if (mods->keydata[1].key != -1) i++;
-		if (mods->keydata[2].key != -1) i++;
-		if (mods->keydata[3].key != -1) i++;
-/*printf("keys: %i\n", i); */
+		if (mods->keydata[0].key != -1)
+			i++;
+		if (mods->keydata[1].key != -1)
+			i++;
+		if (mods->keydata[2].key != -1)
+			i++;
+		if (mods->keydata[3].key != -1)
+			i++;
+		/*printf("keys: %i\n", i); */
 
 		/*
 		 * Sharing will monitor the number of notes:
@@ -470,29 +469,21 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 		 */
 		if (i == 0)
 		{
-/*printf("unison\n"); */
+			/*printf("unison\n"); */
 			/*
 			 * Do unison mode
 			 */
-			mods->keydata[0].cFreq = mods->keydata[1].cFreq
-				= mods->keydata[2].cFreq = mods->keydata[3].cFreq
+			mods->keydata[0].cFreq = mods->keydata[1].cFreq = mods->keydata[2].cFreq = mods->keydata[3].cFreq
 				= voice->cFreq;
-			mods->keydata[0].oFreq = mods->keydata[1].oFreq =
-			mods->keydata[2].oFreq = mods->keydata[3].oFreq =
-			mods->keydata[0].dFreq = mods->keydata[1].dFreq
-				= mods->keydata[2].dFreq = mods->keydata[3].dFreq
+			mods->keydata[0].oFreq = mods->keydata[1].oFreq = mods->keydata[2].oFreq = mods->keydata[3].oFreq
+				= mods->keydata[0].dFreq = mods->keydata[1].dFreq = mods->keydata[2].dFreq = mods->keydata[3].dFreq
 				= voice->dFreq;
-			mods->keydata[0].cFreqstep = mods->keydata[1].cFreqstep
-				= mods->keydata[2].cFreqstep = mods->keydata[3].cFreqstep
-				= voice->cFreqstep;
-			mods->keydata[0].cFreqmult = mods->keydata[1].cFreqmult
-				= mods->keydata[2].cFreqmult = mods->keydata[3].cFreqmult
-				= voice->cFreqmult;
-			mods->keydata[0].key = mods->keydata[1].key
-				= mods->keydata[2].key = mods->keydata[3].key
-				= voice->key.key;
-			mods->keydata[0].lastkey = mods->keydata[1].lastkey
-				= mods->keydata[2].lastkey = mods->keydata[3].lastkey
+			mods->keydata[0].cFreqstep = mods->keydata[1].cFreqstep = mods->keydata[2].cFreqstep
+				= mods->keydata[3].cFreqstep = voice->cFreqstep;
+			mods->keydata[0].cFreqmult = mods->keydata[1].cFreqmult = mods->keydata[2].cFreqmult
+				= mods->keydata[3].cFreqmult = voice->cFreqmult;
+			mods->keydata[0].key = mods->keydata[1].key = mods->keydata[2].key = mods->keydata[3].key = voice->key.key;
+			mods->keydata[0].lastkey = mods->keydata[1].lastkey = mods->keydata[2].lastkey = mods->keydata[3].lastkey
 				= voice->lastkey;
 			voice->flags |= BRISTOL_VCO_MASK;
 
@@ -502,7 +493,9 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 			mods->keydata[3].dFreq -= mods->detune * 2;
 
 			return;
-		} else if (i == 4) {
+		}
+		else if (i == 4)
+		{
 			/*
 			 * There are 3 cases where we have four notes.
 			 *
@@ -515,28 +508,23 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 			 */
 			if (mods->keydata[0].key == mods->keydata[2].key)
 			{
-/*printf("was unison, now dual\n"); */
+				/*printf("was unison, now dual\n"); */
 				/*
 				 * Was unison, steal 2 and 3
 				 */
-				mods->keydata[2].cFreq = mods->keydata[3].cFreq
-					= voice->cFreq;
-				mods->keydata[2].oFreq =
-				mods->keydata[2].dFreq = mods->keydata[3].dFreq
-					= voice->dFreq;
+				mods->keydata[2].cFreq = mods->keydata[3].cFreq = voice->cFreq;
+				mods->keydata[2].oFreq = mods->keydata[2].dFreq = mods->keydata[3].dFreq = voice->dFreq;
 				mods->keydata[2].dFreq -= mods->detune * 2;
 				mods->keydata[3].dFreq += mods->detune * 2;
-					
-				mods->keydata[2].cFreqstep = mods->keydata[3].cFreqstep
-					= voice->cFreqstep;
-				mods->keydata[2].cFreqmult = mods->keydata[3].cFreqmult
-					= voice->cFreqmult;
-				mods->keydata[2].key = mods->keydata[3].key
-					= voice->key.key;
-				mods->keydata[2].lastkey = mods->keydata[3].lastkey
-					= voice->lastkey;
-			} else if (mods->keydata[0].key == mods->keydata[1].key) {
-/*printf("was dual, now three\n"); */
+
+				mods->keydata[2].cFreqstep = mods->keydata[3].cFreqstep = voice->cFreqstep;
+				mods->keydata[2].cFreqmult = mods->keydata[3].cFreqmult = voice->cFreqmult;
+				mods->keydata[2].key = mods->keydata[3].key = voice->key.key;
+				mods->keydata[2].lastkey = mods->keydata[3].lastkey = voice->lastkey;
+			}
+			else if (mods->keydata[0].key == mods->keydata[1].key)
+			{
+				/*printf("was dual, now three\n"); */
 				/*
 				 * Was dual, steal 1 free 3
 				 */
@@ -549,17 +537,18 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 				mods->keydata[1].lastkey = voice->lastkey;
 
 				mods->keydata[3].key = -1;
-			} else {
+			}
+			else
+			{
 				/*
 				 * Was all, rotate the steal.
 				 */
 				i = mods->nextosc;
-/*printf("was loaded, now %i\n", i); */
+				/*printf("was loaded, now %i\n", i); */
 
 				mods->keydata[i].cFreq = voice->cFreq;
 				mods->keydata[i].oFreq = voice->dFreq;
-				mods->keydata[i].dFreq = voice->dFreq
-				 	+ (i - 2) * mods->detune;
+				mods->keydata[i].dFreq = voice->dFreq + (i - 2) * mods->detune;
 				mods->keydata[i].cFreqstep = voice->cFreqstep;
 				mods->keydata[i].cFreqmult = voice->cFreqmult;
 				mods->keydata[i].key = voice->key.key;
@@ -568,7 +557,9 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 				if (++mods->nextosc > 3)
 					mods->nextosc = 0;
 			}
-		} else {
+		}
+		else
+		{
 			i = 3;
 			/*
 			 * In this case we had one free key. Use it.
@@ -582,44 +573,46 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 
 			mods->keydata[i].cFreq = voice->cFreq;
 			mods->keydata[i].oFreq = voice->dFreq;
-			mods->keydata[i].dFreq = voice->dFreq
-				 	+ (i - 2) * mods->detune;
+			mods->keydata[i].dFreq = voice->dFreq + (i - 2) * mods->detune;
 			mods->keydata[i].cFreqstep = voice->cFreqstep;
 			mods->keydata[i].cFreqmult = voice->cFreqmult;
 			mods->keydata[i].key = voice->key.key;
 			mods->keydata[i].lastkey = voice->lastkey;
 		}
-	} else {
+	}
+	else
+	{
 		int osc = 0;
 		/*
 		 * Poly mode. Find a free osc and assign it. Else take the next
 		 * in rotation.
 		 */
-		if ((mods->keydata[0].key != -1)
-			&& (mods->keydata[0].key != voice->key.key))
+		if ((mods->keydata[0].key != -1) && (mods->keydata[0].key != voice->key.key))
 		{
-			if ((mods->keydata[1].key != -1)
-				&& (mods->keydata[0].key != voice->key.key))
+			if ((mods->keydata[1].key != -1) && (mods->keydata[0].key != voice->key.key))
 			{
-				if ((mods->keydata[2].key != -1)
-					&& (mods->keydata[0].key != voice->key.key))
+				if ((mods->keydata[2].key != -1) && (mods->keydata[0].key != voice->key.key))
 				{
-					if ((mods->keydata[3].key != -1)
-						&& (mods->keydata[0].key != voice->key.key))
+					if ((mods->keydata[3].key != -1) && (mods->keydata[0].key != voice->key.key))
 					{
 						/*
 						 * Bummer, all taken. Go for the next free.
 						 */
 						if ((osc = mods->nextosc++) >= 3)
 							mods->nextosc = 0;
-					} else osc = 3;
-				} else osc = 2;
-			} else osc = 1;
+					}
+					else
+						osc = 3;
+				}
+				else
+					osc = 2;
+			}
+			else
+				osc = 1;
 		}
 		mods->keydata[osc].cFreq = voice->cFreq;
 		mods->keydata[osc].oFreq = voice->dFreq;
-		mods->keydata[osc].dFreq = voice->dFreq
-		 	+ (osc - 2) * mods->detune;
+		mods->keydata[osc].dFreq = voice->dFreq + (osc - 2) * mods->detune;
 		mods->keydata[osc].cFreqstep = voice->cFreqstep;
 		mods->keydata[osc].cFreqmult = voice->cFreqmult;
 		mods->keydata[osc].key = voice->key.key;
@@ -631,9 +624,8 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 	/*
 	 * If we are not multi trigger then clear this flag
 	 */
-	if (((baudio->mixflags & P_MULTI) == 0)
-		&& (baudio->lvoices > 0))
-		voice->flags &= ~(BRISTOL_KEYON|BRISTOL_KEYREON);
+	if (((baudio->mixflags & P_MULTI) == 0) && (baudio->lvoices > 0))
+		voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
 }
 
 static void
@@ -646,10 +638,14 @@ polyNoteOff(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 	/*
 	 * Find out how many keys are on
 	 */
-	if (mods->keydata[0].key != -1) i++;
-	if (mods->keydata[1].key != -1) i++;
-	if (mods->keydata[2].key != -1) i++;
-	if (mods->keydata[3].key != -1) i++;
+	if (mods->keydata[0].key != -1)
+		i++;
+	if (mods->keydata[1].key != -1)
+		i++;
+	if (mods->keydata[2].key != -1)
+		i++;
+	if (mods->keydata[3].key != -1)
+		i++;
 
 	/*
 	 * In chord we never turn off if we were in share mode. We only turn off
@@ -657,7 +653,7 @@ polyNoteOff(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 	 */
 	if (baudio->mixflags & P_CHORD)
 	{
-		if ((baudio->mixflags & (P_SHARE|P_MULTI)) == 0)
+		if ((baudio->mixflags & (P_SHARE | P_MULTI)) == 0)
 		{
 			voice->flags &= ~BRISTOL_KEYOFF;
 			return;
@@ -672,8 +668,8 @@ polyNoteOff(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 		else if (mods->lastchord != voice->key.key)
 		{
 			voice->flags &= ~BRISTOL_KEYOFF;
-/*printf("note off, key: %i, last %i, chord %i, %i\n", */
-/*voice->key.key, voice->lastkey, mods->lastchord, i); */
+			/*printf("note off, key: %i, last %i, chord %i, %i\n", */
+			/*voice->key.key, voice->lastkey, mods->lastchord, i); */
 		}
 
 		return;
@@ -686,23 +682,26 @@ polyNoteOff(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 		 * We need to free this key if we find it, see how many are left,
 		 * redistributing notes if required.
 		 */
-		if (i == 4) {
+		if (i == 4)
+		{
 			/*
 			 * There are 3 cases of having 4 notes on
 			 *	They are the same - all off.
 			 *	1 = 2 then go unison.
 			 *	else turn this note off, make it the next available
 			 */
-			if (mods->keydata[0].key == mods->keydata[2].key) {
-/*printf("was unison, all off\n"); */
+			if (mods->keydata[0].key == mods->keydata[2].key)
+			{
+				/*printf("was unison, all off\n"); */
 				/*
 				 * All off, do nothing.
 				 */
 				return;
 			}
 
-			if (mods->keydata[0].key == mods->keydata[1].key) {
-/*printf("was dual, go unison\n"); */
+			if (mods->keydata[0].key == mods->keydata[1].key)
+			{
+				/*printf("was dual, go unison\n"); */
 				/*
 				 * Dual, go unison. Find out which key went off, it will not
 				 * be the unison note.
@@ -717,42 +716,43 @@ polyNoteOff(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 					 */
 					return;
 
-				mods->keydata[0].cFreq = mods->keydata[1].cFreq
-					= mods->keydata[2].cFreq = mods->keydata[3].cFreq
-						= mods->keydata[i].cFreq;
-				mods->keydata[0].dFreq = mods->keydata[1].dFreq
-					= mods->keydata[2].dFreq = mods->keydata[3].dFreq
-						= mods->keydata[i].dFreq;
-				mods->keydata[0].cFreqstep = mods->keydata[1].cFreqstep
-					= mods->keydata[2].cFreqstep = mods->keydata[3].cFreqstep
-						= mods->keydata[i].cFreqstep;
-				mods->keydata[0].cFreqmult = mods->keydata[1].cFreqmult
-					= mods->keydata[2].cFreqmult = mods->keydata[3].cFreqmult
-						= mods->keydata[i].cFreqmult;
-				mods->keydata[0].key = mods->keydata[1].key
-					= mods->keydata[2].key = mods->keydata[3].key
-						= mods->keydata[i].key;
-				mods->keydata[0].lastkey = mods->keydata[1].lastkey
-					= mods->keydata[2].lastkey = mods->keydata[3].lastkey
-						= mods->keydata[i].lastkey;
+				mods->keydata[0].cFreq = mods->keydata[1].cFreq = mods->keydata[2].cFreq = mods->keydata[3].cFreq
+					= mods->keydata[i].cFreq;
+				mods->keydata[0].dFreq = mods->keydata[1].dFreq = mods->keydata[2].dFreq = mods->keydata[3].dFreq
+					= mods->keydata[i].dFreq;
+				mods->keydata[0].cFreqstep = mods->keydata[1].cFreqstep = mods->keydata[2].cFreqstep
+					= mods->keydata[3].cFreqstep = mods->keydata[i].cFreqstep;
+				mods->keydata[0].cFreqmult = mods->keydata[1].cFreqmult = mods->keydata[2].cFreqmult
+					= mods->keydata[3].cFreqmult = mods->keydata[i].cFreqmult;
+				mods->keydata[0].key = mods->keydata[1].key = mods->keydata[2].key = mods->keydata[3].key
+					= mods->keydata[i].key;
+				mods->keydata[0].lastkey = mods->keydata[1].lastkey = mods->keydata[2].lastkey
+					= mods->keydata[3].lastkey = mods->keydata[i].lastkey;
 				voice->flags &= ~BRISTOL_KEYOFF;
 				return;
 			}
 
-/*printf("free key\n"); */
+			/*printf("free key\n"); */
 			/*
 			 * Find the key, turn it off, becomes the next.
 			 */
-			if (mods->keydata[0].key == voice->key.key) {
+			if (mods->keydata[0].key == voice->key.key)
+			{
 				mods->keydata[0].key = -1;
 				mods->nextosc = 0;
-			} else if (mods->keydata[1].key == voice->key.key) {
+			}
+			else if (mods->keydata[1].key == voice->key.key)
+			{
 				mods->keydata[1].key = -1;
 				mods->nextosc = 1;
-			} else if (mods->keydata[2].key == voice->key.key) {
+			}
+			else if (mods->keydata[2].key == voice->key.key)
+			{
 				mods->keydata[2].key = -1;
 				mods->nextosc = 2;
-			} else if (mods->keydata[3].key == voice->key.key) {
+			}
+			else if (mods->keydata[3].key == voice->key.key)
+			{
 				mods->keydata[3].key = -1;
 				mods->nextosc = 3;
 			}
@@ -761,127 +761,147 @@ polyNoteOff(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 			return;
 		}
 
-/*printf("three keys\n"); */
+		/*printf("three keys\n"); */
 		/*
 		 * We have three keys on, need to find out which one went off and
 		 * assign the dual to the others.
 		 */
-		if (mods->keydata[0].key == voice->key.key) {
+		if (mods->keydata[0].key == voice->key.key)
+		{
 
-			if (mods->keydata[1].key == -1) {
+			if (mods->keydata[1].key == -1)
+			{
 				a = 2;
 				b = 3;
-			} else if (mods->keydata[2].key == -1) {
+			}
+			else if (mods->keydata[2].key == -1)
+			{
 				a = 1;
 				b = 3;
-			} else {
+			}
+			else
+			{
 				a = 1;
 				b = 2;
 			}
+		}
+		else if (mods->keydata[1].key == voice->key.key)
+		{
 
-		} else if (mods->keydata[1].key == voice->key.key) {
-
-			if (mods->keydata[0].key == -1) {
+			if (mods->keydata[0].key == -1)
+			{
 				a = 2;
 				b = 3;
-			} else if (mods->keydata[2].key == -1) {
+			}
+			else if (mods->keydata[2].key == -1)
+			{
 				a = 0;
 				b = 3;
-			} else {
+			}
+			else
+			{
 				a = 0;
 				b = 2;
 			}
+		}
+		else if (mods->keydata[2].key == voice->key.key)
+		{
 
-		} else if (mods->keydata[2].key == voice->key.key) {
-
-			if (mods->keydata[0].key == -1) {
+			if (mods->keydata[0].key == -1)
+			{
 				a = 1;
 				b = 3;
-			} else if (mods->keydata[1].key == -1) {
+			}
+			else if (mods->keydata[1].key == -1)
+			{
 				a = 0;
 				b = 3;
-			} else {
+			}
+			else
+			{
 				a = 0;
 				b = 1;
 			}
+		}
+		else if (mods->keydata[3].key == voice->key.key)
+		{
 
-		} else if (mods->keydata[3].key == voice->key.key) {
-
-			if (mods->keydata[0].key == -1) {
+			if (mods->keydata[0].key == -1)
+			{
 				a = 1;
 				b = 2;
-			} else if (mods->keydata[1].key == -1) {
+			}
+			else if (mods->keydata[1].key == -1)
+			{
 				a = 0;
 				b = 2;
-			} else {
+			}
+			else
+			{
 				a = 0;
 				b = 1;
 			}
-
 		}
 
-		mods->keydata[0].cFreq = mods->keydata[1].cFreq
-			= mods->keydata[a].cFreq;
-		mods->keydata[0].dFreq = mods->keydata[1].dFreq
-			= mods->keydata[a].dFreq;
-		mods->keydata[0].cFreqstep = mods->keydata[1].cFreqstep
-			= mods->keydata[a].cFreqstep;
-		mods->keydata[0].cFreqmult = mods->keydata[1].cFreqmult
-			= mods->keydata[a].cFreqmult;
-		mods->keydata[0].key = mods->keydata[1].key
-			= mods->keydata[a].key;
-		mods->keydata[0].lastkey = mods->keydata[0].lastkey
-			= mods->keydata[1].lastkey;
+		mods->keydata[0].cFreq = mods->keydata[1].cFreq = mods->keydata[a].cFreq;
+		mods->keydata[0].dFreq = mods->keydata[1].dFreq = mods->keydata[a].dFreq;
+		mods->keydata[0].cFreqstep = mods->keydata[1].cFreqstep = mods->keydata[a].cFreqstep;
+		mods->keydata[0].cFreqmult = mods->keydata[1].cFreqmult = mods->keydata[a].cFreqmult;
+		mods->keydata[0].key = mods->keydata[1].key = mods->keydata[a].key;
+		mods->keydata[0].lastkey = mods->keydata[0].lastkey = mods->keydata[1].lastkey;
 
-		mods->keydata[2].cFreq = mods->keydata[3].cFreq
-			= mods->keydata[b].cFreq;
-		mods->keydata[2].dFreq = mods->keydata[3].dFreq
-			= mods->keydata[b].dFreq;
-		mods->keydata[2].cFreqstep = mods->keydata[3].cFreqstep
-			= mods->keydata[b].cFreqstep;
-		mods->keydata[2].cFreqmult = mods->keydata[3].cFreqmult
-			= mods->keydata[b].cFreqmult;
-		mods->keydata[2].key = mods->keydata[3].key
-			= mods->keydata[b].key;
-		mods->keydata[2].lastkey = mods->keydata[3].lastkey
-			= mods->keydata[b].lastkey;
+		mods->keydata[2].cFreq = mods->keydata[3].cFreq = mods->keydata[b].cFreq;
+		mods->keydata[2].dFreq = mods->keydata[3].dFreq = mods->keydata[b].dFreq;
+		mods->keydata[2].cFreqstep = mods->keydata[3].cFreqstep = mods->keydata[b].cFreqstep;
+		mods->keydata[2].cFreqmult = mods->keydata[3].cFreqmult = mods->keydata[b].cFreqmult;
+		mods->keydata[2].key = mods->keydata[3].key = mods->keydata[b].key;
+		mods->keydata[2].lastkey = mods->keydata[3].lastkey = mods->keydata[b].lastkey;
 
 		voice->flags &= ~BRISTOL_KEYOFF;
 		return;
-	} else if (baudio->mixflags & P_UNISON) {
+	}
+	else if (baudio->mixflags & P_UNISON)
+	{
 		/*
 		 * This is the Unison mode. If this is not the current key then
 		 * clear the keyoff flag.
 		 */
 		if (mods->keydata[0].key != voice->key.key)
 			voice->flags &= ~BRISTOL_KEYOFF;
-	} else {
+	}
+	else
+	{
 		/*
 		 * If this is the last note let is continue with the key off active.
 		 */
-		if (i != 1) {
+		if (i != 1)
+		{
 			/*
 			 * This is the poly mode. The operation does not work well with 
 			 * damping off, the last note should hold.....
 			 *
 			 * If we are DAMPED then skip the note off:
 			 */
-			if (mods->keydata[0].key == voice->key.key) {
+			if (mods->keydata[0].key == voice->key.key)
+			{
 				if ((baudio->mixflags & P_DAMP) == 0)
 					mods->keydata[0].key = -1;
 				voice->flags &= ~BRISTOL_K_VCO1;
 			}
-			if (mods->keydata[1].key == voice->key.key) {
+			if (mods->keydata[1].key == voice->key.key)
+			{
 				if ((baudio->mixflags & P_DAMP) == 0)
 					mods->keydata[1].key = -1;
 				voice->flags &= ~BRISTOL_K_VCO2;
 			}
-			if (mods->keydata[2].key == voice->key.key) {
+			if (mods->keydata[2].key == voice->key.key)
+			{
 				if ((baudio->mixflags & P_DAMP) == 0)
 					mods->keydata[2].key = -1;
 				voice->flags &= ~BRISTOL_K_VCO3;
 			}
-			if (mods->keydata[3].key == voice->key.key) {
+			if (mods->keydata[3].key == voice->key.key)
+			{
 				if ((baudio->mixflags & P_DAMP) == 0)
 					mods->keydata[3].key = -1;
 				voice->flags &= ~BRISTOL_K_VCO4;
@@ -900,13 +920,11 @@ polyNoteOff(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
  * Preops will do noise, and one oscillator - the LFO.
  */
 int
-operatePolyPreops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operatePolyPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 #ifdef DEBUG
 	if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG5)
-		printf("operatePolyPreops(%x, %x, %x) %i\n",
-			baudio, voice, startbuf, baudio->cvoices);
+		printf("operatePolyPreops(%x, %x, %x) %i\n", baudio, voice, startbuf, baudio->cvoices);
 #endif
 
 	if (((pmods *) baudio->mixlocals)->mg1locals == 0)
@@ -914,13 +932,11 @@ bristolVoice *voice, register float *startbuf)
 		/*
 		 * We don't really need to do this, the synth is mono
 		 */
-		((pmods *) baudio->mixlocals)->mg1locals =
-			baudio->locals[voice->index][9];
-		((pmods *) baudio->mixlocals)->mg2locals =
-			baudio->locals[voice->index][10];
+		((pmods *) baudio->mixlocals)->mg1locals = baudio->locals[voice->index][9];
+		((pmods *) baudio->mixlocals)->mg2locals = baudio->locals[voice->index][10];
 	}
 
-	if (voice->flags & (BRISTOL_KEYON|BRISTOL_KEYREON))
+	if (voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
 		polyNoteOn(audiomain, baudio, voice);
 
 	if (voice->flags & BRISTOL_KEYOFF)
@@ -932,82 +948,64 @@ bristolVoice *voice, register float *startbuf)
 	bristolbzero(osc3buf, audiomain->segmentsize);
 	bristolbzero(scratchbuf, audiomain->segmentsize);
 
-/* LFO MG1 */
+	/* LFO MG1 */
 	/*
 	 * We have to watch for the waveform selector:
 	 */
-	audiomain->palette[(*baudio->sound[9]).index]->specs->io[0].buf
-		= baudio->leftbuf;
-	audiomain->palette[(*baudio->sound[9]).index]->specs->io[1].buf
-		= 0;
-	audiomain->palette[(*baudio->sound[9]).index]->specs->io[2].buf
-		= 0;
-	audiomain->palette[(*baudio->sound[9]).index]->specs->io[3].buf
-		= 0;
-	audiomain->palette[(*baudio->sound[9]).index]->specs->io[4].buf
-		= 0;
-	audiomain->palette[(*baudio->sound[9]).index]->specs->io[5].buf
-		= 0;
-	audiomain->palette[(*baudio->sound[9]).index]->specs->io[6].buf
-		= 0;
+	audiomain->palette[(*baudio->sound[9]).index]->specs->io[0].buf = baudio->leftbuf;
+	audiomain->palette[(*baudio->sound[9]).index]->specs->io[1].buf = 0;
+	audiomain->palette[(*baudio->sound[9]).index]->specs->io[2].buf = 0;
+	audiomain->palette[(*baudio->sound[9]).index]->specs->io[3].buf = 0;
+	audiomain->palette[(*baudio->sound[9]).index]->specs->io[4].buf = 0;
+	audiomain->palette[(*baudio->sound[9]).index]->specs->io[5].buf = 0;
+	audiomain->palette[(*baudio->sound[9]).index]->specs->io[6].buf = 0;
 
 	switch (baudio->mixflags & 0x03)
 	{
 		case 0:
-			audiomain->palette[(*baudio->sound[9]).index]->specs->io[1].buf
-				= mg1buf;
+			audiomain->palette[(*baudio->sound[9]).index]->specs->io[1].buf = mg1buf;
 			break;
 		case 1:
-			audiomain->palette[(*baudio->sound[9]).index]->specs->io[5].buf
-				= mg1buf;
+			audiomain->palette[(*baudio->sound[9]).index]->specs->io[5].buf = mg1buf;
 			break;
 		case 2:
-			audiomain->palette[(*baudio->sound[9]).index]->specs->io[6].buf
-				= mg1buf;
+			audiomain->palette[(*baudio->sound[9]).index]->specs->io[6].buf = mg1buf;
 			break;
 		case 3:
-			audiomain->palette[(*baudio->sound[9]).index]->specs->io[2].buf
-				= mg1buf;
+			audiomain->palette[(*baudio->sound[9]).index]->specs->io[2].buf = mg1buf;
 			break;
 	}
 
-	(*baudio->sound[9]).operate(
-		(audiomain->palette)[16],
-		voice,
-		(*baudio->sound[9]).param,
-		/*baudio->locals[voice->index][9]); */
-		((pmods *) baudio->mixlocals)->mg1locals);
-/* MG1 OVER */
+	(*baudio->sound[9])
+		.operate((audiomain->palette)[16], voice, (*baudio->sound[9]).param,
+			/*baudio->locals[voice->index][9]); */
+			((pmods *) baudio->mixlocals)->mg1locals);
+	/* MG1 OVER */
 
-/* LFO MG2 */
-	audiomain->palette[(*baudio->sound[10]).index]->specs->io[0].buf
-		= baudio->leftbuf;
-	audiomain->palette[(*baudio->sound[10]).index]->specs->io[1].buf
-		= mg2buf;
+	/* LFO MG2 */
+	audiomain->palette[(*baudio->sound[10]).index]->specs->io[0].buf = baudio->leftbuf;
+	audiomain->palette[(*baudio->sound[10]).index]->specs->io[1].buf = mg2buf;
 	audiomain->palette[(*baudio->sound[10]).index]->specs->io[2].buf = 0;
 	audiomain->palette[(*baudio->sound[10]).index]->specs->io[3].buf = 0;
 	audiomain->palette[(*baudio->sound[10]).index]->specs->io[4].buf = 0;
 	audiomain->palette[(*baudio->sound[10]).index]->specs->io[5].buf = 0;
 	audiomain->palette[(*baudio->sound[10]).index]->specs->io[6].buf = 0;
 
-	(*baudio->sound[10]).operate(
-		(audiomain->palette)[16],
-		voice,
-		(*baudio->sound[10]).param,
-		/*baudio->locals[voice->index][10]); */
-		((pmods *) baudio->mixlocals)->mg2locals);
-/* MG2 OVER */
-	return(0);
+	(*baudio->sound[10])
+		.operate((audiomain->palette)[16], voice, (*baudio->sound[10]).param,
+			/*baudio->locals[voice->index][10]); */
+			((pmods *) baudio->mixlocals)->mg2locals);
+	/* MG2 OVER */
+	return (0);
 }
 
 int
-operateOnePoly(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateOnePoly(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	register int sc = audiomain->samplecount, o_act = 0, oper, kh;
 	pmods *mods = ((pmods *) baudio->mixlocals);
 
-/* Arpeggiate */
+	/* Arpeggiate */
 	/*
 	 * We do arpeggiator operations here as they may affect the envelope
 	 * trigger. The mixing of the selected oscillators that depend on the
@@ -1015,13 +1013,17 @@ bristolVoice *voice, register float *startbuf)
 	 */
 	if (baudio->mixflags & P_CHORD)
 	{
-		if (baudio->mixflags & P_UNISON) {
-		} else {
+		if (baudio->mixflags & P_UNISON)
+		{
+		}
+		else
+		{
 			if (mods->arpegcount++ > mods->arpegtotal)
 			{
 				mods->arpegcount = 0;
 
-				switch (mods->arpegdir) {
+				switch (mods->arpegdir)
+				{
 					case P_ARPEG_UP:
 						if (++mods->arpegstep > 3)
 							mods->arpegstep = 0;
@@ -1045,27 +1047,23 @@ bristolVoice *voice, register float *startbuf)
 						}
 						break;
 				}
-				if ((baudio->mixflags & P_MULTI)
-					&& ((voice->flags & BRISTOL_KEYOFF) == 0))
+				if ((baudio->mixflags & P_MULTI) && ((voice->flags & BRISTOL_KEYOFF) == 0))
 					voice->flags |= BRISTOL_KEYREON;
 			}
 		}
 	}
-/* */
+	/* */
 
-/* ADSR - FILTER MOD */
+	/* ADSR - FILTER MOD */
 	/*
 	 * Run the ADSR for the filter.
 	 */
 	audiomain->palette[(*baudio->sound[3]).index]->specs->io[0].buf = adsrbuf;
-	(*baudio->sound[3]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[3]).param,
-		voice->locals[voice->index][3]);
-/* ADSR - FILTER - OVER */
+	(*baudio->sound[3])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[3]).param, voice->locals[voice->index][3]);
+	/* ADSR - FILTER - OVER */
 
-/* PWM Scratchbuf */
+	/* PWM Scratchbuf */
 	/*
 	 * If we have any mods on the oscillators, we need to put them in here.
 	 * This should be under the control of polypressure and/or
@@ -1079,18 +1077,15 @@ bristolVoice *voice, register float *startbuf)
 	 * filter env.
 	 */
 	if (baudio->mixflags & PWM_MG1)
-		bufmerge(mg1buf, mods->pwmdepth * 128,
-			scratchbuf, 0.0, sc);
+		bufmerge(mg1buf, mods->pwmdepth * 128, scratchbuf, 0.0, sc);
 	else if (baudio->mixflags & PWM_MG2)
-		bufmerge(mg2buf, mods->pwmdepth * 128,
-			scratchbuf, 0.0, sc);
+		bufmerge(mg2buf, mods->pwmdepth * 128, scratchbuf, 0.0, sc);
 	else
-		bufmerge(adsrbuf, mods->pwmdepth * 128,
-			scratchbuf, 0.0, sc);
-/* PWM Scratchbuf - DONE */
+		bufmerge(adsrbuf, mods->pwmdepth * 128, scratchbuf, 0.0, sc);
+	/* PWM Scratchbuf - DONE */
 
 	kh = voice->key.key;
-/* OSCILLATORS */
+	/* OSCILLATORS */
 	/*
 	 * Due to the mod routings we have to organise how the oscillators are 
 	 * generated. They are going to have independent bufferings to allow the
@@ -1113,38 +1108,31 @@ bristolVoice *voice, register float *startbuf)
 		switch (o_act)
 		{
 			case 0:
-				audiomain->palette[
-					(*baudio->sound[oper]).index]->specs->io[2].buf = osc0buf;
+				audiomain->palette[(*baudio->sound[oper]).index]->specs->io[2].buf = osc0buf;
 				break;
 			case 1:
-				audiomain->palette[
-					(*baudio->sound[oper]).index]->specs->io[2].buf = osc1buf;
+				audiomain->palette[(*baudio->sound[oper]).index]->specs->io[2].buf = osc1buf;
 				break;
 			case 2:
-				audiomain->palette[
-					(*baudio->sound[oper]).index]->specs->io[2].buf = osc2buf;
+				audiomain->palette[(*baudio->sound[oper]).index]->specs->io[2].buf = osc2buf;
 				break;
 			case 3:
 				/*
 				 * Looks odd, but the 4th osc is operator 9
 				 */
 				oper = 8;
-				audiomain->palette[
-					(*baudio->sound[oper]).index]->specs->io[2].buf = osc3buf;
+				audiomain->palette[(*baudio->sound[oper]).index]->specs->io[2].buf = osc3buf;
 				break;
 		}
 
 		/*
 		 * Insert the rest of the desired buffers.
 		 */
-		audiomain->palette[(*baudio->sound[oper]).index]->specs->io[0].buf
-			= freqbuf;
+		audiomain->palette[(*baudio->sound[oper]).index]->specs->io[0].buf = freqbuf;
 		if (baudio->mixflags & (P_PWM_1 << o_act))
-			audiomain->palette[(*baudio->sound[oper]).index]->specs->io[1].buf
-				= scratchbuf;
+			audiomain->palette[(*baudio->sound[oper]).index]->specs->io[1].buf = scratchbuf;
 		else
-			audiomain->palette[(*baudio->sound[oper]).index]->specs->io[1].buf
-				= baudio->rightbuf;
+			audiomain->palette[(*baudio->sound[oper]).index]->specs->io[1].buf = baudio->rightbuf;
 		/*
 		 * Default is no sync, may be changed by mod routing later.
 		 */
@@ -1173,35 +1161,35 @@ bristolVoice *voice, register float *startbuf)
 		 */
 		if (mods->mg1dst == DEST_PITCH)
 		{
-			bufmerge(mg1buf,
-				mods->mg1intensity * baudio->contcontroller[CONTROL_MG1],
-					freqbuf, 1.0, sc);
-		} else if (mods->mg1dst == DEST_VCO) {
+			bufmerge(mg1buf, mods->mg1intensity * baudio->contcontroller[CONTROL_MG1], freqbuf, 1.0, sc);
+		}
+		else if (mods->mg1dst == DEST_VCO)
+		{
 			if (baudio->mixflags & P_EFFECTS)
 			{
 				if (baudio->mixflags & P_MOD_SING)
 				{
 					if (o_act != 0)
-						bufmerge(mg1buf, mods->mg1intensity * mods->mfreq
-							* baudio->contcontroller[CONTROL_MG1],
+						bufmerge(mg1buf, mods->mg1intensity * mods->mfreq * baudio->contcontroller[CONTROL_MG1],
 							freqbuf, 1.0, sc);
-				} else {
+				}
+				else
+				{
 					/*
 					 * Dual, apply to 1 and 3.
 					 */
 					if ((o_act == 1) || (o_act == 3))
-						bufmerge(mg1buf, mods->mg1intensity * mods->mfreq
-							* baudio->contcontroller[CONTROL_MG1],
+						bufmerge(mg1buf, mods->mg1intensity * mods->mfreq * baudio->contcontroller[CONTROL_MG1],
 							freqbuf, 1.0, sc);
 				}
-			} else {
+			}
+			else
+			{
 				/*
 				 * Only apply to VCO-1
 				 */
 				if (o_act == 0)
-					bufmerge(mg1buf, mods->mg1intensity
-						* baudio->contcontroller[CONTROL_MG1],
-						freqbuf, 1.0, sc);
+					bufmerge(mg1buf, mods->mg1intensity * baudio->contcontroller[CONTROL_MG1], freqbuf, 1.0, sc);
 			}
 		}
 
@@ -1209,23 +1197,15 @@ bristolVoice *voice, register float *startbuf)
 		 * If DEST_PITCH apply mods. This is rather an ugly bit of logic.
 		 */
 		if ((mods->benddst == DEST_PITCH)
-		|| ((mods->benddst == DEST_VCO)
-			&& (
-				/* VCO and no effects and osc-0 */
-				(((baudio->mixflags & P_EFFECTS) == 0) && (o_act == 0))
-				||
-					((baudio->mixflags & P_EFFECTS)
+			|| ((mods->benddst == DEST_VCO)
+				&& (
+					/* VCO and no effects and osc-0 */
+					(((baudio->mixflags & P_EFFECTS) == 0) && (o_act == 0))
+					|| ((baudio->mixflags & P_EFFECTS)
 						/* VCO and effects and SINGLE and not osc-0 */
-						&& (((baudio->mixflags & P_MOD_SING) && (o_act != 0))
-							||
+						&& (((baudio->mixflags & P_MOD_SING) && (o_act != 0)) ||
 							/* VCO and effects and not SINGLE and osc-1/3 */
-							(((baudio->mixflags & P_MOD_SING) == 0)
-								&& ((o_act == 1) && (o_act == 3)))
-						)
-					)
-				)
-			)
-		)
+							(((baudio->mixflags & P_MOD_SING) == 0) && ((o_act == 1) && (o_act == 3))))))))
 		{
 			register int c = sc;
 			/*
@@ -1233,13 +1213,11 @@ bristolVoice *voice, register float *startbuf)
 			 * value of 0.0 is one octave down
 			 * value of 1.0 is one octave up
 			 */
-			register float *f = freqbuf,
-				a = baudio->contcontroller[CONTROL_BEND] - 0.5;
+			register float *f = freqbuf, a = baudio->contcontroller[CONTROL_BEND] - 0.5;
 
-			a = a * baudio->note_diff * 12 *
-				mods->bendintensity;
+			a = a * baudio->note_diff * 12 * mods->bendintensity;
 
-			for (; c > 0; c-=16)
+			for (; c > 0; c -= 16)
 			{
 				*f++ += a;
 				*f++ += a;
@@ -1260,7 +1238,7 @@ bristolVoice *voice, register float *startbuf)
 			}
 		}
 
-/* MODS */
+		/* MODS */
 		/*
 		 * Some of the FX appear to conflict with the wheel mods, but it is
 		 * just a case of applying them except as per VCO selection of wheel.
@@ -1288,9 +1266,7 @@ bristolVoice *voice, register float *startbuf)
 					 * a modulated frequency.
 					 */
 					if (baudio->mixflags & P_MOD_SYNC)
-						audiomain->palette[
-							(*baudio->sound[oper]).index]->specs->io[3].buf
-								= osc0buf;
+						audiomain->palette[(*baudio->sound[oper]).index]->specs->io[3].buf = osc0buf;
 
 					/*
 					 * Put the fxbuf into the frequency buf for this osc.
@@ -1301,7 +1277,9 @@ bristolVoice *voice, register float *startbuf)
 					if (baudio->mixflags & P_MOD_ENV)
 						bufmerge(adsrbuf, mods->mfreq * 2, freqbuf, 1.0, sc);
 				}
-			} else {
+			}
+			else
+			{
 				if (o_act == 1)
 				{
 					/*
@@ -1309,9 +1287,7 @@ bristolVoice *voice, register float *startbuf)
 					 * a modulated frequency.
 					 */
 					if (baudio->mixflags & P_MOD_SYNC)
-						audiomain->palette[
-							(*baudio->sound[oper]).index]->specs->io[3].buf
-								= osc0buf;
+						audiomain->palette[(*baudio->sound[oper]).index]->specs->io[3].buf = osc0buf;
 
 					/*
 					 * Put the fxbuf into the frequency buf for this osc.
@@ -1320,15 +1296,15 @@ bristolVoice *voice, register float *startbuf)
 						bufmerge(osc0buf, mods->xmod, freqbuf, 1.0, sc);
 					if (baudio->mixflags & P_MOD_ENV)
 						bufmerge(adsrbuf, mods->mfreq * 2, freqbuf, 1.0, sc);
-				} else if (o_act == 3) {
+				}
+				else if (o_act == 3)
+				{
 					/*
 					 * Apply mods. We can have sync, an amount of XMOD and
 					 * a modulated frequency.
 					 */
 					if (baudio->mixflags & P_MOD_SYNC)
-						audiomain->palette[
-							(*baudio->sound[oper]).index]->specs->io[3].buf
-								= osc2buf;
+						audiomain->palette[(*baudio->sound[oper]).index]->specs->io[3].buf = osc2buf;
 
 					/*
 					 * Put the fxbuf into the frequency buf for this osc.
@@ -1340,18 +1316,15 @@ bristolVoice *voice, register float *startbuf)
 				}
 			}
 		}
-/* Mods done */
+		/* Mods done */
 
-		(*baudio->sound[oper]).operate(
-			(audiomain->palette)[8],
-			voice,
-			(*baudio->sound[oper]).param,
-			voice->locals[voice->index][oper]);
+		(*baudio->sound[oper])
+			.operate((audiomain->palette)[8], voice, (*baudio->sound[oper]).param, voice->locals[voice->index][oper]);
 	}
-/* OSCILLATORS - DONE */
-	 voice->key.key = kh;
+	/* OSCILLATORS - DONE */
+	voice->key.key = kh;
 
-/* Arpeggiated mixer. */
+	/* Arpeggiated mixer. */
 	/*
 	 * Take each osc buf and mix into leftbuf ready for filter. We need to 
 	 * consider what do to with argep at this point, since if we are chorded
@@ -1359,12 +1332,15 @@ bristolVoice *voice, register float *startbuf)
 	 */
 	if (baudio->mixflags & P_CHORD)
 	{
-		if (baudio->mixflags & P_UNISON) {
+		if (baudio->mixflags & P_UNISON)
+		{
 			bufmerge(osc0buf, mods->osc0gain, baudio->leftbuf, 0.0, sc);
 			bufmerge(osc1buf, mods->osc1gain, baudio->leftbuf, 1.0, sc);
 			bufmerge(osc2buf, mods->osc2gain, baudio->leftbuf, 1.0, sc);
 			bufmerge(osc3buf, mods->osc3gain, baudio->leftbuf, 1.0, sc);
-		} else {
+		}
+		else
+		{
 			if (mods->arpegstep == 0)
 				bufmerge(osc0buf, mods->osc0gain, baudio->leftbuf, 0.0, sc);
 			else if (mods->arpegstep == 1)
@@ -1374,7 +1350,9 @@ bristolVoice *voice, register float *startbuf)
 			else if (mods->arpegstep == 3)
 				bufmerge(osc3buf, mods->osc3gain, baudio->leftbuf, 0.0, sc);
 		}
-	} else {
+	}
+	else
+	{
 		/*
 		 * No chording, mix them all.
 		 */
@@ -1383,33 +1361,24 @@ bristolVoice *voice, register float *startbuf)
 		bufmerge(osc2buf, mods->osc2gain, baudio->leftbuf, 1.0, sc);
 		bufmerge(osc3buf, mods->osc3gain, baudio->leftbuf, 1.0, sc);
 	}
-/* Arpeggiated mixer - done */
+	/* Arpeggiated mixer - done */
 
-/* NOISE */
-	audiomain->palette[(*baudio->sound[7]).index]->specs->io[0].buf =
-		baudio->leftbuf;
-	(*baudio->sound[7]).operate(
-		(audiomain->palette)[4],
-		voice,
-		(*baudio->sound[7]).param,
-		voice->locals[voice->index][7]);
-/* NOISE OVER */
+	/* NOISE */
+	audiomain->palette[(*baudio->sound[7]).index]->specs->io[0].buf = baudio->leftbuf;
+	(*baudio->sound[7])
+		.operate((audiomain->palette)[4], voice, (*baudio->sound[7]).param, voice->locals[voice->index][7]);
+	/* NOISE OVER */
 
 	/* Filter input driving */
 	bufmerge(baudio->leftbuf, 192.0, baudio->leftbuf, 0.0, sc);
 
-/* FILTER */
-	audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf
-		= baudio->leftbuf;
-	audiomain->palette[(*baudio->sound[4]).index]->specs->io[1].buf
-		= adsrbuf;
-	audiomain->palette[(*baudio->sound[4]).index]->specs->io[2].buf
-		= baudio->rightbuf;
+	/* FILTER */
+	audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf = baudio->leftbuf;
+	audiomain->palette[(*baudio->sound[4]).index]->specs->io[1].buf = adsrbuf;
+	audiomain->palette[(*baudio->sound[4]).index]->specs->io[2].buf = baudio->rightbuf;
 
 	if (mods->mg1dst == DEST_FLT)
-		bufmerge(mg1buf, mods->mg1intensity
-			* baudio->contcontroller[CONTROL_MG1] * 2,
-			adsrbuf, 1.0, sc);
+		bufmerge(mg1buf, mods->mg1intensity * baudio->contcontroller[CONTROL_MG1] * 2, adsrbuf, 1.0, sc);
 
 	if (mods->benddst == DEST_FLT)
 	{
@@ -1418,7 +1387,7 @@ bristolVoice *voice, register float *startbuf)
 
 		g *= mods->bendintensity * 8;
 
-		for (; c > 0; c-=16)
+		for (; c > 0; c -= 16)
 		{
 			*f++ += g;
 			*f++ += g;
@@ -1439,52 +1408,38 @@ bristolVoice *voice, register float *startbuf)
 		}
 	}
 
-	(*baudio->sound[4]).operate(
-		(audiomain->palette)[3],
-		voice,
-		(*baudio->sound[4]).param,
-		voice->locals[voice->index][4]);
-/* FILTER OVER */
+	(*baudio->sound[4])
+		.operate((audiomain->palette)[3], voice, (*baudio->sound[4]).param, voice->locals[voice->index][4]);
+	/* FILTER OVER */
 
-/* ADSR - ENV MOD */
+	/* ADSR - ENV MOD */
 	/*
 	 * Run the ADSR for the amp.
 	 */
 	audiomain->palette[(*baudio->sound[5]).index]->specs->io[0].buf = adsrbuf;
-	(*baudio->sound[5]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[5]).param,
-		voice->locals[voice->index][5]);
-/* ADSR - ENV - OVER */
+	(*baudio->sound[5])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[5]).param, voice->locals[voice->index][5]);
+	/* ADSR - ENV - OVER */
 
-/* AMP */
+	/* AMP */
 	bristolbzero(baudio->leftbuf, audiomain->segmentsize);
 
-	audiomain->palette[(*baudio->sound[6]).index]->specs->io[0].buf
-		= baudio->rightbuf;
-	audiomain->palette[(*baudio->sound[6]).index]->specs->io[1].buf
-		= adsrbuf;
-	audiomain->palette[(*baudio->sound[6]).index]->specs->io[2].buf =
-		baudio->leftbuf;
-	(*baudio->sound[6]).operate(
-		(audiomain->palette)[2],
-		voice,
-		(*baudio->sound[6]).param,
-		voice->locals[voice->index][6]);
-/* AMP OVER */
-	return(0);
+	audiomain->palette[(*baudio->sound[6]).index]->specs->io[0].buf = baudio->rightbuf;
+	audiomain->palette[(*baudio->sound[6]).index]->specs->io[1].buf = adsrbuf;
+	audiomain->palette[(*baudio->sound[6]).index]->specs->io[2].buf = baudio->leftbuf;
+	(*baudio->sound[6])
+		.operate((audiomain->palette)[2], voice, (*baudio->sound[6]).param, voice->locals[voice->index][6]);
+	/* AMP OVER */
+	return (0);
 }
 
 int
-operatePolyPostops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operatePolyPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if ((voice->flags & BRISTOL_KEYDONE) || (baudio->mixflags & P_CHORD_OFF))
 	{
-/*printf("done: %x\n", baudio->mixflags); */
-		if ((baudio->mixflags & P_CHORD_OFF)
-			|| ((baudio->mixflags & P_CHORD) == 0))
+		/*printf("done: %x\n", baudio->mixflags); */
+		if ((baudio->mixflags & P_CHORD_OFF) || ((baudio->mixflags & P_CHORD) == 0))
 		{
 			((pmods *) baudio->mixlocals)->keydata[0].key = -1;
 			((pmods *) baudio->mixlocals)->keydata[1].key = -1;
@@ -1494,25 +1449,25 @@ bristolVoice *voice, register float *startbuf)
 			voice->flags &= ~BRISTOL_VCO_MASK;
 			baudio->mixflags &= ~P_CHORD_OFF;
 
-			return(0);
+			return (0);
 		}
 		if ((baudio->mixflags & P_CHORD) && ~(baudio->mixflags & P_UNISON))
 			baudio->mixflags |= P_REON;
 	}
-	return(0);
+	return (0);
 }
 
 int
 bristolPolyDestroy(audioMain *audiomain, Baudio *baudio)
 {
 	printf("removing one poly\n");
-	return(0);
+	return (0);
 }
 
 int
 bristolPolyInit(audioMain *audiomain, Baudio *baudio)
 {
-printf("initialising one mono/poly\n");
+	printf("initialising one mono/poly\n");
 	/*
 	 * The Poly is relatively straightforward in terms of operators
 	 *
@@ -1530,10 +1485,8 @@ printf("initialising one mono/poly\n");
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	/*
 	 * The fourth Osc and two LFO are tagged on the end. Ordering is not
@@ -1596,6 +1549,6 @@ printf("initialising one mono/poly\n");
 	((pmods *) baudio->mixlocals)->nextosc = 0;
 
 	baudio->mixflags |= BRISTOL_MULTITRIG;
-	return(0);
+	return (0);
 }
 

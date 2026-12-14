@@ -63,26 +63,27 @@ static float *zerobuf;
  *
  * We have 16, 8, 4, 2.
  */
-static float sweeps[16] = {2, 4, 8, 16, 1, 32, 12, 20, 24, 32, 0,0,0,0,0,0};
+static float sweeps[16] = {2, 4, 8, 16, 1, 32, 12, 20, 24, 32, 0, 0, 0, 0, 0, 0};
 
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "Trilogy"
+#define OPNAME        "Trilogy"
 #define OPDESCRIPTION "Trilogy Digitally Controlled Oscillator"
-#define PCOUNT 13
-#define IOCOUNT 4
+#define PCOUNT        13
+#define IOCOUNT       4
 
-#define TRILOGY_IN_IND 0
+#define TRILOGY_IN_IND   0
 #define TRILOGY_OUT1_IND 1
 #define TRILOGY_OUT2_IND 2
-#define TRILOGY_PWM_IND 3
+#define TRILOGY_PWM_IND  3
 #define TRILOGY_SYNC_IND 4
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("trilogyoscdestroy(%x)\n", operator);
@@ -107,13 +108,14 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("trilogyoscreset(%x, %x)\n", operator, param);
@@ -143,21 +145,21 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[11].float_val = 0.0;
 	param->param[12].float_val = 0.0;
 
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef BRISTOL_DBG
-printf("	trilogyoscparam(%x, %x, %i, %f)\n", (size_t) operator, (size_t) param, index,
-value);
+	printf("	trilogyoscparam(%x, %x, %i, %f)\n", (size_t) operator, (size_t) param, index, value);
 #endif
 
-	switch (index) {
+	switch (index)
+	{
 		/* The first four are the harmonics */
 		case 0:
 		case 1:
@@ -177,7 +179,7 @@ value);
 		case 7:
 			/* Waveform selections */
 			param->param[index].float_val = value;
-			param->param[index].int_val = value == 0? 0:1;
+			param->param[index].int_val = value == 0 ? 0 : 1;
 			break;
 		case 6:
 			/* Modulation depth */
@@ -192,44 +194,45 @@ value);
 			param->param[index].float_val = value;
 			break;
 		case 8: /* Frequency in 12 steps */
+		{
+			int semitone = value * CONTROLLER_RANGE;
+
+			param->param[index].float_val = 1.0;
+
+			while (semitone-- > 0)
 			{
-				int semitone = value * CONTROLLER_RANGE;
-
-				param->param[index].float_val = 1.0;
-
-				while (semitone-- > 0) {
-					param->param[index].float_val *= (note_diff);
-				}
+				param->param[index].float_val *= (note_diff);
 			}
-			break;
+		}
+		break;
 		case 9: /* Tuning +/- 1/2 tone */
-			{
-				float tune, notes = 1.0;
+		{
+			float tune, notes = 1.0;
 
-				tune = (value - 0.5) * 2;
+			tune = (value - 0.5) * 2;
 
-				/*
+			/*
 				 * Up or down 7 notes.
 				 */
-				if (tune > 0)
-					notes *= note_diff;
-				else
-					notes /= note_diff;
+			if (tune > 0)
+				notes *= note_diff;
+			else
+				notes /= note_diff;
 
-				if (tune > 0)
-					param->param[index].float_val = 1.0 + (notes - 1) * tune;
-				else
-					param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+			if (tune > 0)
+				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			else
+				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
 
-				break;
-			}
 			break;
+		}
+		break;
 		case 10:
 			param->param[index].float_val = value;
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -238,22 +241,21 @@ value);
 	genWave(ob, ib, sb, pwb, specs->wave[1], 1.0, 2.0, wtp, lsv, count, 512);
  */
 static float
-genWave(register float *ob, register float *ib, register float *sb,
-register float *modbuf, register float *wt1, register float gain,
-register float tune, register float wtp, register float lsv,
-register int count, register float inv)
+genWave(register float *ob, register float *ib, register float *sb, register float *modbuf, register float *wt1,
+	register float gain, register float tune, register float wtp, register float lsv, register int count,
+	register float inv)
 {
 	register int obp;
 
 	if (gain == 0.0)
-		return(wtp);
+		return (wtp);
 
 	while (wtp >= TRILOGY_WAVE_SZE)
 		wtp -= TRILOGY_WAVE_SZE;
 	while (wtp < 0)
 		wtp += TRILOGY_WAVE_SZE;
 
-	for (obp = 0; obp < count;obp++)
+	for (obp = 0; obp < count; obp++)
 	{
 		/*
 		 * Take a sample from the wavetable into the output buffer, this is
@@ -265,25 +267,23 @@ register int count, register float inv)
 				+ wt1[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 					* gain;
 		 */
-		if ((((int) wtp) == TRILOGY_WAVE_SZE_M)
-			|| ((lsv < 0) && (sb[obp] >= 0)))
-			ob[obp] += (wt1[0] * (wtp - ((float) ((int) wtp)))
-				+ wt1[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
-					* gain;
+		if ((((int) wtp) == TRILOGY_WAVE_SZE_M) || ((lsv < 0) && (sb[obp] >= 0)))
+			ob[obp] += (wt1[0] * (wtp - ((float) ((int) wtp))) + wt1[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
+				* gain;
 		else
 			ob[obp] += (wt1[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
-				+ wt1[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
-					* gain;
+						   + wt1[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
+				* gain;
 
 		/*
 		 * Roll the buffers forward - need to consider frequency and tuning.
 		 */
 		if ((lsv < 0) && (sb[obp] >= 0))
 			wtp -= (float) ((int) wtp);
-//			wtp = 0;
-		else {
-			if ((wtp += ib[obp] * 0.5 * tune + modbuf[obp] * inv)
-				>= TRILOGY_WAVE_SZE)
+		//			wtp = 0;
+		else
+		{
+			if ((wtp += ib[obp] * 0.5 * tune + modbuf[obp] * inv) >= TRILOGY_WAVE_SZE)
 				while ((wtp -= TRILOGY_WAVE_SZE) >= TRILOGY_WAVE_SZE)
 					;
 			while (wtp < 0)
@@ -293,7 +293,7 @@ register int count, register float inv)
 		lsv = sb[obp];
 	}
 
-	return(wtp);
+	return (wtp);
 }
 
 /*
@@ -316,10 +316,8 @@ register int count, register float inv)
  * we are not going to recalculate it unless the results of two phase shifting
  * pulse harmonics turns out to be seriously attractive.
  */
-static int operate(bristolOP *operator,
-	bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	register bristolTRILOGYlocal *local = lcl;
 	register int count;
@@ -354,62 +352,40 @@ static int operate(bristolOP *operator,
 	 *
 	 * Insert the base wave, then the distorted wave based on a single param
 	 */
-	local->wtppw11 = genWave(specs->spec.io[TRILOGY_OUT1_IND].buf,
-		ib, sb, zerobuf, specs->wave[param->param[7].int_val],
-		param->param[0].float_val,
-		sweeps[0] * transp,
-		local->wtppw11, lsv, count, 0.0);
-	local->wtppw12 = genWave(specs->spec.io[TRILOGY_OUT2_IND].buf,
-		ib, sb, zerobuf, specs->wave[param->param[7].int_val],
-		param->param[1].float_val,
-		sweeps[1] * transp,
-		local->wtppw12, lsv, count, 0.0);
-	local->wtppw13 = genWave(specs->spec.io[TRILOGY_OUT2_IND].buf,
-		ib, sb, zerobuf, specs->wave[param->param[7].int_val],
-		param->param[2].float_val,
-		sweeps[2] * transp,
-		local->wtppw13, lsv, count, 0.);
-	local->wtppw14 = genWave(specs->spec.io[TRILOGY_OUT1_IND].buf,
-		ib, sb, zerobuf, specs->wave[param->param[7].int_val],
-		param->param[3].float_val,
-		sweeps[3] * transp,
-		local->wtppw14, lsv, count, 0.0);
+	local->wtppw11
+		= genWave(specs->spec.io[TRILOGY_OUT1_IND].buf, ib, sb, zerobuf, specs->wave[param->param[7].int_val],
+			param->param[0].float_val, sweeps[0] * transp, local->wtppw11, lsv, count, 0.0);
+	local->wtppw12
+		= genWave(specs->spec.io[TRILOGY_OUT2_IND].buf, ib, sb, zerobuf, specs->wave[param->param[7].int_val],
+			param->param[1].float_val, sweeps[1] * transp, local->wtppw12, lsv, count, 0.0);
+	local->wtppw13
+		= genWave(specs->spec.io[TRILOGY_OUT2_IND].buf, ib, sb, zerobuf, specs->wave[param->param[7].int_val],
+			param->param[2].float_val, sweeps[2] * transp, local->wtppw13, lsv, count, 0.);
+	local->wtppw14
+		= genWave(specs->spec.io[TRILOGY_OUT1_IND].buf, ib, sb, zerobuf, specs->wave[param->param[7].int_val],
+			param->param[3].float_val, sweeps[3] * transp, local->wtppw14, lsv, count, 0.0);
 
-	local->wtppw1 = genWave(specs->spec.io[TRILOGY_OUT2_IND].buf,
-		ib, sb, pwb, specs->wave[param->param[7].int_val],
-		param->param[0].float_val,
-		sweeps[0] * transp + -0.11 * voice->detune * param->param[5].float_val,
+	local->wtppw1 = genWave(specs->spec.io[TRILOGY_OUT2_IND].buf, ib, sb, pwb, specs->wave[param->param[7].int_val],
+		param->param[0].float_val, sweeps[0] * transp + -0.11 * voice->detune * param->param[5].float_val,
 		local->wtppw1, lsv, count, 0.195 * param->param[6].float_val);
-	local->wtppw2 = genWave(specs->spec.io[TRILOGY_OUT1_IND].buf,
-		ib, sb, pwb, specs->wave[param->param[7].int_val],
-		param->param[1].float_val,
-		sweeps[1] * transp + 0.13 * voice->detune * param->param[5].float_val,
-		local->wtppw2, lsv, count, -0.19 * param->param[6].float_val);
-	local->wtppw3 = genWave(specs->spec.io[TRILOGY_OUT1_IND].buf,
-		ib, sb, pwb, specs->wave[param->param[7].int_val],
-		param->param[2].float_val,
-		sweeps[2] * transp + -0.5 * voice->detune * param->param[5].float_val,
-		local->wtppw3, lsv, count, 0.18 * param->param[6].float_val);
-	local->wtppw4 = genWave(specs->spec.io[TRILOGY_OUT2_IND].buf,
-		ib, sb, pwb, specs->wave[param->param[7].int_val],
-		param->param[3].float_val,
-		sweeps[3] * transp + 0.7 * voice->detune * param->param[5].float_val,
-		local->wtppw4, lsv, count, -0.21 * param->param[6].float_val);
+	local->wtppw2 = genWave(specs->spec.io[TRILOGY_OUT1_IND].buf, ib, sb, pwb, specs->wave[param->param[7].int_val],
+		param->param[1].float_val, sweeps[1] * transp + 0.13 * voice->detune * param->param[5].float_val, local->wtppw2,
+		lsv, count, -0.19 * param->param[6].float_val);
+	local->wtppw3 = genWave(specs->spec.io[TRILOGY_OUT1_IND].buf, ib, sb, pwb, specs->wave[param->param[7].int_val],
+		param->param[2].float_val, sweeps[2] * transp + -0.5 * voice->detune * param->param[5].float_val, local->wtppw3,
+		lsv, count, 0.18 * param->param[6].float_val);
+	local->wtppw4 = genWave(specs->spec.io[TRILOGY_OUT2_IND].buf, ib, sb, pwb, specs->wave[param->param[7].int_val],
+		param->param[3].float_val, sweeps[3] * transp + 0.7 * voice->detune * param->param[5].float_val, local->wtppw4,
+		lsv, count, -0.21 * param->param[6].float_val);
 
-	local->wtppw5 = genWave(specs->spec.io[TRILOGY_OUT1_IND].buf,
-		ib, sb, zerobuf, specs->wave[1],
-		param->param[12].float_val,
-		sweeps[4] * transp,
-		local->wtppw5, lsv, count, 0.0);
-	local->wtppw15 = genWave(specs->spec.io[TRILOGY_OUT2_IND].buf,
-		ib, sb, zerobuf, specs->wave[1],
-		param->param[12].float_val,
-		sweeps[4] * transp,
-		local->wtppw15, lsv, count, 0.0);
+	local->wtppw5 = genWave(specs->spec.io[TRILOGY_OUT1_IND].buf, ib, sb, zerobuf, specs->wave[1],
+		param->param[12].float_val, sweeps[4] * transp, local->wtppw5, lsv, count, 0.0);
+	local->wtppw15 = genWave(specs->spec.io[TRILOGY_OUT2_IND].buf, ib, sb, zerobuf, specs->wave[1],
+		param->param[12].float_val, sweeps[4] * transp, local->wtppw15, lsv, count, 0.0);
 
 	local->lsv = sb[count - 1];
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -422,12 +398,12 @@ trilogyoscinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	bristolTRILOGY *specs;
 
 #ifdef BRISTOL_DBG
-	printf("trilogyoscinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("trilogyoscinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	*operator = bristolOPinit(operator, index, samplecount);
-	note_diff = pow(2, ((float) 1)/12);;
+	note_diff = pow(2, ((float) 1) / 12);
+	;
 
 	/*
 	 * Then the local parameters specific to this operator. These will be
@@ -490,49 +466,49 @@ trilogyoscinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "8' strength";
 	specs->spec.param[1].description = "gain of 8' harmonic";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "4' strength";
 	specs->spec.param[2].description = "gain of 4' harmonic";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "2' strength";
 	specs->spec.param[3].description = "gain of 2' harmonic";
 	specs->spec.param[3].type = BRISTOL_FLOAT;
 	specs->spec.param[3].low = 0;
 	specs->spec.param[3].high = 1;
-	specs->spec.param[3].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[3].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[4].pname = "tri' strength";
 	specs->spec.param[4].description = "gain of tri' harmonic";
 	specs->spec.param[4].type = BRISTOL_FLOAT;
 	specs->spec.param[4].low = 0;
 	specs->spec.param[4].high = 1;
-	specs->spec.param[4].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[4].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[5].pname = "ramp' strength";
 	specs->spec.param[5].description = "gain of ramp' harmonic";
 	specs->spec.param[5].type = BRISTOL_FLOAT;
 	specs->spec.param[5].low = 0;
 	specs->spec.param[5].high = 1;
-	specs->spec.param[5].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[5].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[6].pname = "pulse' strength";
 	specs->spec.param[6].description = "gain of pulse' harmonic";
 	specs->spec.param[6].type = BRISTOL_FLOAT;
 	specs->spec.param[6].low = 0;
 	specs->spec.param[6].high = 1;
-	specs->spec.param[6].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[6].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[7].pname = "Waveform selector";
 	specs->spec.param[7].description = "Phase distortions or BLO";
@@ -546,35 +522,35 @@ trilogyoscinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[8].type = BRISTOL_FLOAT;
 	specs->spec.param[8].low = 0;
 	specs->spec.param[8].high = 1;
-	specs->spec.param[8].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[8].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[9].pname = "Tune";
 	specs->spec.param[9].description = "1/2 semitone up or down";
 	specs->spec.param[9].type = BRISTOL_FLOAT;
 	specs->spec.param[9].low = 0;
 	specs->spec.param[9].high = 1;
-	specs->spec.param[9].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[9].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[10].pname = "Velocity PWM";
 	specs->spec.param[10].description = "PW tracking velocity";
 	specs->spec.param[10].type = BRISTOL_FLOAT;
 	specs->spec.param[10].low = 0;
 	specs->spec.param[10].high = 1;
-	specs->spec.param[10].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[10].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[11].pname = "Square Gain";
 	specs->spec.param[11].description = "Gain of square wave";
 	specs->spec.param[11].type = BRISTOL_FLOAT;
 	specs->spec.param[11].low = 0;
 	specs->spec.param[11].high = 1;
-	specs->spec.param[11].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[11].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[12].pname = "Subharmonic Gain";
 	specs->spec.param[12].description = "Gain of 32' wave";
 	specs->spec.param[12].type = BRISTOL_FLOAT;
 	specs->spec.param[12].low = 0;
 	specs->spec.param[12].high = 1;
-	specs->spec.param[12].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[12].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	/*
 	 * Now fill in the trilogyosc IO specs.
@@ -583,40 +559,40 @@ trilogyoscinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "input rate modulation signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_DC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_DC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "output";
 	specs->spec.io[1].description = "oscillator output signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[2].ioname = "PW Modulating Input";
 	specs->spec.io[2].description = "input of signal for PWM process";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[3].ioname = "Sync Input";
 	specs->spec.io[3].description = "input to phase sync process";
 	specs->spec.io[3].samplerate = samplerate;
 	specs->spec.io[3].samplecount = samplecount;
-	specs->spec.io[3].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[3].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 
 /*
  * Hm, just in case you could not tell, this is a phase distortion oscillator.
  * It is somewhat warmer than the original trilogyosc.
  */
-static void fillPDwave(register float *mem, register int count,
-register double reach)
+static void
+fillPDwave(register float *mem, register int count, register double reach)
 {
 	register int i, recalc1 = 1, recalc2 = 1;
 	register double j = 0, Count = (double) count, inc = reach;
 
-	for (i = 0;i < count; i++)
+	for (i = 0; i < count; i++)
 	{
 		mem[i] = sin(((double) (2 * M_PI * j)) / Count) * TRILOGY_WAVE_GAIN;
 
@@ -624,7 +600,9 @@ register double reach)
 		{
 			recalc2 = 0;
 			inc = ((float) (count / 4)) / (((float) count) - i);
-		} else if ((j > (count / 4)) && recalc1) {
+		}
+		else if ((j > (count / 4)) && recalc1)
+		{
 			recalc1 = 0;
 			/* 
 			 * J has the sine on a peak, we need to calculate the number
@@ -637,7 +615,7 @@ register double reach)
 		j += inc;
 	}
 
-/*
+	/*
 	printf("\n%f, %f\n", j, inc);
 	for (i = 0; i < count; i+=8)
 	{
@@ -662,7 +640,8 @@ fillWave(register float *mem, register int count, int type)
 
 	Count = (double) count;
 
-	switch (type) {
+	switch (type)
+	{
 		case 0:
 		default:
 			/*
@@ -680,9 +659,9 @@ fillWave(register float *mem, register int count, int type)
 			{
 				int i;
 
-				for (i = 0;i < count; i++)
+				for (i = 0; i < count; i++)
 					mem[i] = bloramp[i];
-					return;
+				return;
 			}
 			fillPDwave(mem, count, 20.0);
 			return;
@@ -696,36 +675,33 @@ fillWave(register float *mem, register int count, int type)
 			 */
 			if (blo.flags & BRISTOL_BLO)
 			{
-				for (i = 0;i < count; i++)
+				for (i = 0; i < count; i++)
 					mem[i] = blosquare[i];
-					return;
+				return;
 			}
-			for (i = 0;i < count / 2; i++)
+			for (i = 0; i < count / 2; i++)
 				mem[i] = (value * S_DEC);
 			value = -8.0;
-			for (;i < count; i++)
+			for (; i < count; i++)
 				mem[i] = (value * S_DEC);
 			return;
 		}
 		case 2:
-			{
-				int i;
+		{
+			int i;
 
-				if (blo.flags & BRISTOL_BLO)
-				{
-					for (i = 0;i < count; i++)
-						mem[i] = blotriangle[i];
-						return;
-				}
-				for (i = 0;i < count / 2; i++)
-					mem[i] = -TRILOGY_WAVE_GAIN
-						+ ((float) i / (count / 2)) * TRILOGY_WAVE_GAIN * 2;
-				for (;i < count; i++)
-					mem[i] = TRILOGY_WAVE_GAIN -
-						(((float) (i - count / 2) * 2) / (count / 2))
-							* TRILOGY_WAVE_GAIN;
+			if (blo.flags & BRISTOL_BLO)
+			{
+				for (i = 0; i < count; i++)
+					mem[i] = blotriangle[i];
+				return;
+			}
+			for (i = 0; i < count / 2; i++)
+				mem[i] = -TRILOGY_WAVE_GAIN + ((float) i / (count / 2)) * TRILOGY_WAVE_GAIN * 2;
+			for (; i < count; i++)
+				mem[i] = TRILOGY_WAVE_GAIN - (((float) (i - count / 2) * 2) / (count / 2)) * TRILOGY_WAVE_GAIN;
 		}
-			break;
+		break;
 	}
 }
 
@@ -737,8 +713,7 @@ fillWave(register float *mem, register int count, int type)
  * scan through the cosine faster, filling the space with "1's".
  */
 static void
-fillsquarewave(register float *mem, register int count,
-register float reach)
+fillsquarewave(register float *mem, register int count, register float reach)
 {
 	register int i, newcount;
 	register float increment = 0.0;
@@ -752,10 +727,10 @@ register float reach)
 	newcount = reach * count;
 	reach = 2.0 / (float) newcount;
 
-	for (i = 0;i < newcount; i++)
+	for (i = 0; i < newcount; i++)
 		mem[i] = cosf(M_PI * (increment += reach)) * TRILOGY_WAVE_GAIN;
 
-	for (;i < count; i++)
+	for (; i < count; i++)
 		mem[i] = TRILOGY_WAVE_GAIN;
 }
 
@@ -782,7 +757,7 @@ fillPDcos(float *mem, int count, float compress)
 	inc1 = ((float) M_PI) / (((float) 2) * ((float) comp));
 	inc2 = ((float) M_PI) / ((float) (count - 2 * comp));
 
-	for (i = 0;i < count; i++)
+	for (i = 0; i < count; i++)
 	{
 		*mem++ = cosf(j) * TRILOGY_WAVE_GAIN;
 
@@ -846,11 +821,8 @@ buildTrilogySound(bristolOP *operator, bristolOPParams *param)
 	bristolbzero(specs->wave[0], TRILOGY_WAVE_SZE * sizeof(float));
 
 	if (param->param[4].float_val > 0.5)
-		fillPDcos(specs->wave[0],
-			TRILOGY_WAVE_SZE,
-				1.0 - (param->param[4].float_val - 0.5) * 2);
+		fillPDcos(specs->wave[0], TRILOGY_WAVE_SZE, 1.0 - (param->param[4].float_val - 0.5) * 2);
 	else
-		fillsquarewave(specs->wave[0],
-			TRILOGY_WAVE_SZE, param->param[4].float_val * 2);
+		fillsquarewave(specs->wave[0], TRILOGY_WAVE_SZE, param->param[4].float_val * 2);
 }
 

@@ -22,17 +22,19 @@
 #ifndef SDCO_H
 #define SDCO_H
 
-#define SDCO_WAVE_SZE 1024
+#define SDCO_WAVE_SZE   1024
 #define SDCO_WAVE_SZE_M 1023
 
 #define LAYER_COUNT 2
 
-typedef struct BristolSDCO {
+typedef struct BristolSDCO
+{
 	bristolOPSpec spec;
-/*	float *wave[8]; */
+	/*	float *wave[8]; */
 } bristolSDCO;
 
-typedef struct BristolSDCOlocal {
+typedef struct BristolSDCOlocal
+{
 	unsigned int flags;
 	float wtp;
 	float wtptr[LAYER_COUNT];
@@ -44,22 +46,22 @@ typedef struct BristolSDCOlocal {
 #define LOOP_JUMP 0
 
 #define FILL_NEAREST 0
-#define FILL_MIXED 1
+#define FILL_MIXED   1
 
 #define RANGE_PIANO 0
 #define RANGE_FORTE 1
 
-#define RANGE_UP 0
+#define RANGE_UP   0
 #define RANGE_DOWN 1
 
 #define HINT_UNKNOWN -1
-#define HINT_RAW 0
+#define HINT_RAW     0
 
 #define HINT_RHODES 256
 
-#define GAIN_ZERO 0
-#define GAIN_NEG 1
-#define GAIN_POS 2
+#define GAIN_ZERO     0
+#define GAIN_NEG      1
+#define GAIN_POS      2
 #define GAIN_CONSTANT 3
 
 /*
@@ -67,7 +69,8 @@ typedef struct BristolSDCOlocal {
  * The Sample layers are grouped in the sampleData structure, and each midi
  * note has one entry.
  */
-typedef struct Sample {
+typedef struct Sample
+{
 	float *wave;
 	int nsr; /* Native sample rate, normalised to 44100 sps */
 	int count;
@@ -79,7 +82,8 @@ typedef struct Sample {
 	int fade; /* GAIN_CONSTANT, GAIN_POS or GAIN_NEG. */
 } sample;
 
-typedef struct SampleData {
+typedef struct SampleData
+{
 	sample layer[LAYER_COUNT]; /* layer 0 will be a piano layer, 1 a forte layer */
 } sampleData;
 

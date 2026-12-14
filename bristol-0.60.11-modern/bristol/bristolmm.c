@@ -33,8 +33,7 @@ static float *scratch = (float *) NULL;
 extern int s440holder;
 
 int
-bristolGlobalController(Baudio *baudio, u_char controller,
-u_char operator, float value)
+bristolGlobalController(Baudio *baudio, u_char controller, u_char operator, float value)
 {
 #ifdef DEBUG
 	printf("bristolGlobalControl(%i, %i, %f)\n", controller, operator, value);
@@ -54,14 +53,15 @@ u_char operator, float value)
 
 	if (controller == 10)
 	{
-		if (operator == 0) {
-			baudio->gtune = 1.0
-				+ (baudio->note_diff - 1)
-				* (value * 2 - 1);
+		if (operator == 0)
+		{
+			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
 
 			buildCurrentTable(baudio, baudio->gtune);
 			alterAllNotes(baudio);
-		} else {
+		}
+		else
+		{
 			baudio->midi_pitch = value * 24;
 		}
 	}
@@ -119,7 +119,8 @@ u_char operator, float value)
 			case 6:
 				if (ivalue == 0)
 					baudio->mixflags &= ~A_440;
-				else {
+				else
+				{
 					s440holder = 0;
 					baudio->mixflags |= A_440;
 				}
@@ -189,12 +190,11 @@ u_char operator, float value)
 	if (controller == 13)
 	{
 	}
-	return(0);
+	return (0);
 }
 
 int
-operateOneMMVoiceFinal(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateOneMMVoiceFinal(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	register int samplecount = audiomain->samplecount, i;
 	register float *adsrbuf, *filtbuf;
@@ -209,7 +209,7 @@ bristolVoice *voice, register float *startbuf)
 		if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG5)
 			printf("Mini Master OFF\n");
 #endif
-		return(0);
+		return (0);
 	}
 
 	/*
@@ -261,7 +261,7 @@ bristolVoice *voice, register float *startbuf)
 		 * Frequency of OSC-3 without keyboard control is under management of
 		 * midi continuous controller 1.
 		 */
-		for (i = 0; i < samplecount; i+=8)
+		for (i = 0; i < samplecount; i += 8)
 		{
 			*bufptr++ = 0.001 + baudio->contcontroller[1] * 0.03125;
 			*bufptr++ = 0.001 + baudio->contcontroller[1] * 0.03125;
@@ -272,17 +272,15 @@ bristolVoice *voice, register float *startbuf)
 			*bufptr++ = 0.001 + baudio->contcontroller[1] * 0.03125;
 			*bufptr++ = 0.001 + baudio->contcontroller[1] * 0.03125;
 		}
-	} else
+	}
+	else
 		fillFreqTable(baudio, voice, freqbuf, samplecount, 1);
 
 	/*
 	 * And finally operate oscillator 3.
 	 */
-	(*baudio->sound[2]).operate(
-		(audiomain->palette)[0],
-		voice,
-		(*baudio->sound[2]).param,
-		baudio->locals[voice->index][2]);
+	(*baudio->sound[2])
+		.operate((audiomain->palette)[0], voice, (*baudio->sound[2]).param, baudio->locals[voice->index][2]);
 
 	/*
 	 * If we are mixing the osc3 source, put it into the scratch (along with
@@ -296,11 +294,8 @@ bristolVoice *voice, register float *startbuf)
 	 * Noise - we do this early for the same reason as oscillator 3
 	 */
 	audiomain->palette[(*baudio->sound[7]).index]->specs->io[0].buf = noisebuf;
-	(*baudio->sound[7]).operate(
-		(audiomain->palette)[4],
-		voice,
-		(*baudio->sound[7]).param,
-		voice->locals[voice->index][7]);
+	(*baudio->sound[7])
+		.operate((audiomain->palette)[4], voice, (*baudio->sound[7]).param, voice->locals[voice->index][7]);
 
 	/*
 	 * If we are mixing the noise source, put it into the scratch (along with
@@ -317,34 +312,25 @@ bristolVoice *voice, register float *startbuf)
 		((mMods *) baudio->mixlocals)->mixmod * baudio->contcontroller[1],
 		modbuf, 0.0, samplecount);
 	 */
-	for (i = 0; i < samplecount; i+=8)
+	for (i = 0; i < samplecount; i += 8)
 	{
 		if ((((mMods *) baudio->mixlocals)->lsample < 0) && (osc3buf[i] >= 0))
 			((mMods *) baudio->mixlocals)->csample = noisebuf[i];
 
 		((mMods *) baudio->mixlocals)->lsample = osc3buf[i];
 
-		modbuf[i] = ((mMods *) baudio->mixlocals)->csample
-			* ((mMods *) baudio->mixlocals)->mixmod;
-		modbuf[i+1] = ((mMods *) baudio->mixlocals)->csample
-			* ((mMods *) baudio->mixlocals)->mixmod;
-		modbuf[i+2] = ((mMods *) baudio->mixlocals)->csample
-			* ((mMods *) baudio->mixlocals)->mixmod;
-		modbuf[i+3] = ((mMods *) baudio->mixlocals)->csample
-			* ((mMods *) baudio->mixlocals)->mixmod;
-		modbuf[i+4] = ((mMods *) baudio->mixlocals)->csample
-			* ((mMods *) baudio->mixlocals)->mixmod;
-		modbuf[i+5] = ((mMods *) baudio->mixlocals)->csample
-			* ((mMods *) baudio->mixlocals)->mixmod;
-		modbuf[i+6] = ((mMods *) baudio->mixlocals)->csample
-			* ((mMods *) baudio->mixlocals)->mixmod;
-		modbuf[i+7] = ((mMods *) baudio->mixlocals)->csample
-			* ((mMods *) baudio->mixlocals)->mixmod;
+		modbuf[i] = ((mMods *) baudio->mixlocals)->csample * ((mMods *) baudio->mixlocals)->mixmod;
+		modbuf[i + 1] = ((mMods *) baudio->mixlocals)->csample * ((mMods *) baudio->mixlocals)->mixmod;
+		modbuf[i + 2] = ((mMods *) baudio->mixlocals)->csample * ((mMods *) baudio->mixlocals)->mixmod;
+		modbuf[i + 3] = ((mMods *) baudio->mixlocals)->csample * ((mMods *) baudio->mixlocals)->mixmod;
+		modbuf[i + 4] = ((mMods *) baudio->mixlocals)->csample * ((mMods *) baudio->mixlocals)->mixmod;
+		modbuf[i + 5] = ((mMods *) baudio->mixlocals)->csample * ((mMods *) baudio->mixlocals)->mixmod;
+		modbuf[i + 6] = ((mMods *) baudio->mixlocals)->csample * ((mMods *) baudio->mixlocals)->mixmod;
+		modbuf[i + 7] = ((mMods *) baudio->mixlocals)->csample * ((mMods *) baudio->mixlocals)->mixmod;
 	}
 
-	bufmerge(osc3buf,
-		(1 - ((mMods *) baudio->mixlocals)->mixmod) * baudio->contcontroller[1],
-		modbuf, baudio->contcontroller[1], samplecount);
+	bufmerge(osc3buf, (1 - ((mMods *) baudio->mixlocals)->mixmod) * baudio->contcontroller[1], modbuf,
+		baudio->contcontroller[1], samplecount);
 
 	/*
 	 * We need to run through every bristolSound on the baudio sound chain.
@@ -357,10 +343,8 @@ bristolVoice *voice, register float *startbuf)
 	fillFreqTable(baudio, voice, freqbuf, samplecount, 1);
 	if (baudio->mixflags & MIX_OSC1)
 	{
-		audiomain->palette[(*baudio->sound[0]).index]->specs->io[0].buf
-			= freqbuf;
-		audiomain->palette[(*baudio->sound[0]).index]->specs->io[1].buf
-			= scratch;
+		audiomain->palette[(*baudio->sound[0]).index]->specs->io[0].buf = freqbuf;
+		audiomain->palette[(*baudio->sound[0]).index]->specs->io[1].buf = scratch;
 		/*
 		 * Fill tmpbuf1 with our frequency information
 		 */
@@ -370,15 +354,10 @@ bristolVoice *voice, register float *startbuf)
 		 * channelpressure?
 		 */
 		if (baudio->mixflags & OSC_1_MOD)
-			bufmerge(modbuf,
-				0.5 + (voice->press + voice->chanpressure),
-				freqbuf, 1.0, samplecount);
+			bufmerge(modbuf, 0.5 + (voice->press + voice->chanpressure), freqbuf, 1.0, samplecount);
 
-		(*baudio->sound[0]).operate(
-			(audiomain->palette)[0],
-			voice,
-			(*baudio->sound[0]).param,
-			voice->locals[voice->index][0]);
+		(*baudio->sound[0])
+			.operate((audiomain->palette)[0], voice, (*baudio->sound[0]).param, voice->locals[voice->index][0]);
 	}
 
 	/*
@@ -386,10 +365,8 @@ bristolVoice *voice, register float *startbuf)
 	 */
 	if (baudio->mixflags & MIX_OSC2)
 	{
-		audiomain->palette[(*baudio->sound[1]).index]->specs->io[0].buf
-			= freqbuf;
-		audiomain->palette[(*baudio->sound[1]).index]->specs->io[1].buf
-			= scratch;
+		audiomain->palette[(*baudio->sound[1]).index]->specs->io[0].buf = freqbuf;
+		audiomain->palette[(*baudio->sound[1]).index]->specs->io[1].buf = scratch;
 		/*
 		 * Fill tmpbuf1 with our frequency information - should already have it
 		 * done, including mods?
@@ -399,18 +376,13 @@ bristolVoice *voice, register float *startbuf)
 		 * Put in any mods we want.
 		 */
 		if (baudio->mixflags & OSC_2_MOD)
-			bufmerge(modbuf,
-				0.5 + (voice->press + voice->chanpressure),
-				freqbuf, 1.0, samplecount);
+			bufmerge(modbuf, 0.5 + (voice->press + voice->chanpressure), freqbuf, 1.0, samplecount);
 
 		/*
 		 * And finally operate this oscillator
 		 */
-		(*baudio->sound[1]).operate(
-			(audiomain->palette)[0],
-			voice,
-			(*baudio->sound[1]).param,
-			voice->locals[voice->index][1]);
+		(*baudio->sound[1])
+			.operate((audiomain->palette)[0], voice, (*baudio->sound[1]).param, voice->locals[voice->index][1]);
 	}
 
 	if ((baudio->mixflags & BRISTOL_MULTITRIG) == 0)
@@ -420,11 +392,8 @@ bristolVoice *voice, register float *startbuf)
 	 * Run the ADSR for the filter, reusing the scratch.
 	 */
 	audiomain->palette[(*baudio->sound[3]).index]->specs->io[0].buf = adsrbuf;
-	(*baudio->sound[3]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[3]).param,
-		voice->locals[voice->index][3]);
+	(*baudio->sound[3])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[3]).param, voice->locals[voice->index][3]);
 
 	/* 
 	 * If we have mods on the filter, apply them here.
@@ -462,21 +431,15 @@ bristolVoice *voice, register float *startbuf)
 	audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf = scratch;
 	audiomain->palette[(*baudio->sound[4]).index]->specs->io[1].buf = adsrbuf;
 	audiomain->palette[(*baudio->sound[4]).index]->specs->io[2].buf = filtbuf;
-	(*baudio->sound[4]).operate(
-		(audiomain->palette)[3],
-		voice,
-		(*baudio->sound[4]).param,
-		voice->locals[voice->index][4]);
+	(*baudio->sound[4])
+		.operate((audiomain->palette)[3], voice, (*baudio->sound[4]).param, voice->locals[voice->index][4]);
 
 	/*
 	 * Run the ADSR for the final stage amplifier, reusing the scratch.
 	 */
 	audiomain->palette[(*baudio->sound[5]).index]->specs->io[0].buf = adsrbuf;
-	(*baudio->sound[5]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[5]).param,
-		voice->locals[voice->index][5]);
+	(*baudio->sound[5])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[5]).param, voice->locals[voice->index][5]);
 
 	/*
 	 * Run the mixed oscillators into the amplifier. Input and output buffers
@@ -484,26 +447,22 @@ bristolVoice *voice, register float *startbuf)
 	 */
 	audiomain->palette[(*baudio->sound[6]).index]->specs->io[0].buf = filtbuf;
 	audiomain->palette[(*baudio->sound[6]).index]->specs->io[1].buf = adsrbuf;
-	audiomain->palette[(*baudio->sound[6]).index]->specs->io[2].buf =
-		baudio->leftbuf;
+	audiomain->palette[(*baudio->sound[6]).index]->specs->io[2].buf = baudio->leftbuf;
 
-	(*baudio->sound[6]).operate(
-		(audiomain->palette)[2],
-		voice,
-		(*baudio->sound[6]).param,
-		voice->locals[voice->index][6]);
-	return(0);
+	(*baudio->sound[6])
+		.operate((audiomain->palette)[2], voice, (*baudio->sound[6]).param, voice->locals[voice->index][6]);
+	return (0);
 }
 
 static int
 destroyOneMMVoice(audioMain *audiomain, Baudio *baudio)
 {
-printf("removing one mini\n");
+	printf("removing one mini\n");
 
 	/*
 	 * We need to leave these, we may have multiple invocations running
 	 */
-	return(0);
+	return (0);
 
 	if (freqbuf != NULL)
 		bristolfree(freqbuf);
@@ -520,22 +479,20 @@ printf("removing one mini\n");
 	osc3buf = NULL;
 	noisebuf = NULL;
 	scratch = NULL;
-	return(0);
+	return (0);
 }
 
 int
 bristolMMInit(audioMain *audiomain, Baudio *baudio)
 {
-printf("initialising one bristolmini\n");
+	printf("initialising one bristolmini\n");
 	baudio->soundCount = 8; /* Number of operators in this voice (MM) */
 
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	initSoundAlgo(0, 0, baudio, audiomain, baudio->sound);
 	initSoundAlgo(0, 1, baudio, audiomain, baudio->sound);
@@ -566,9 +523,9 @@ printf("initialising one bristolmini\n");
 	if (scratch == (float *) NULL)
 		scratch = (float *) bristolmalloc0(audiomain->segmentsize);
 
-//	baudio->mixlocals = bristolmalloc0(sizeof(float));
+	//	baudio->mixlocals = bristolmalloc0(sizeof(float));
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(mMods));
 
-	return(0);
+	return (0);
 }
 

@@ -22,7 +22,8 @@
 #define A_LFO_MULTI 0x0001
 #define A_LFO_TRILL 0x0002
 
-typedef struct axxeMods {
+typedef struct axxeMods
+{
 	unsigned int flags;
 
 	void *lfolocals;

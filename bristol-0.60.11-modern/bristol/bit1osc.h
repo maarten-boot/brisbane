@@ -22,7 +22,7 @@
 #ifndef BITONE_H
 #define BITONE_H
 
-#define BITONE_WAVE_SZE 1024
+#define BITONE_WAVE_SZE   1024
 #define BITONE_WAVE_SZE_M 1023
 
 #define BITONE_WAVE_PWMIN 50
@@ -30,9 +30,10 @@
 
 #define BITONE_WAVE_GAIN 12
 
-#define BITONE_H_SZE	512.0f
+#define BITONE_H_SZE 512.0f
 
-typedef struct BristolBITONE {
+typedef struct BristolBITONE
+{
 	bristolOPSpec spec;
 	float *wave[8];
 	float *sbuf;
@@ -41,7 +42,8 @@ typedef struct BristolBITONE {
 	int tsin, ttri;
 } bristolBITONE;
 
-typedef struct BristolBITONElocal {
+typedef struct BristolBITONElocal
+{
 	unsigned int flags;
 	float wtp;
 	float lsv;

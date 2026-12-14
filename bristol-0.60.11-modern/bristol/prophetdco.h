@@ -22,24 +22,26 @@
 #ifndef PROPHETDCO_H
 #define PROPHETDCO_H
 
-#define PROPHETDCO_WAVE_SZE		1024
-#define PROPHETDCO_WAVE_SZE_M	1023
+#define PROPHETDCO_WAVE_SZE   1024
+#define PROPHETDCO_WAVE_SZE_M 1023
 /* These are for PWM extremes */
-#define PROPHETDCO_PW_MIN		50
-#define PROPHETDCO_PW_MAX		975
+#define PROPHETDCO_PW_MIN 50
+#define PROPHETDCO_PW_MAX 975
 
-#define PROPHETDCO_SYNC		0x01
-#define PROPHETDCO_REWAVE	0x02
+#define PROPHETDCO_SYNC   0x01
+#define PROPHETDCO_REWAVE 0x02
 
 #define S_DEC 0.999f
 
-typedef struct BristolPROPHETDCO {
+typedef struct BristolPROPHETDCO
+{
 	bristolOPSpec spec;
 	float *wave[8];
 	unsigned int flags;
 } bristolPROPHETDCO;
 
-typedef struct BristolPROPHETDCOlocal {
+typedef struct BristolPROPHETDCOlocal
+{
 	unsigned int flags;
 	float wtp;
 	float cpwm;

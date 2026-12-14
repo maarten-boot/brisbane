@@ -22,17 +22,19 @@
 #ifndef AKSENV_H
 #define AKSENV_H
 
-#define STATE_START	 0
+#define STATE_START  0
 #define STATE_ATTACK 0x020
-#define STATE_ON	 0x040
-#define STATE_DECAY	 0x080
-#define STATE_OFF	 0x100
+#define STATE_ON     0x040
+#define STATE_DECAY  0x080
+#define STATE_OFF    0x100
 
-typedef struct BristolAKSENV {
+typedef struct BristolAKSENV
+{
 	bristolOPSpec spec;
 } bristolAKSENV;
 
-typedef struct BristolAKSENVlocal {
+typedef struct BristolAKSENVlocal
+{
 	unsigned int flags;
 	float cgain;
 	float egain;

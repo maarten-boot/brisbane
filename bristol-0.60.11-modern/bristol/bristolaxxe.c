@@ -53,16 +53,15 @@ axxeController(Baudio *baudio, u_char operator, u_char controller, float value)
 #endif
 
 	if (operator != 126)
-		return(0);
+		return (0);
 
-	switch (controller) {
+	switch (controller)
+	{
 		case 0:
 			baudio->glide = value * value * baudio->glidemax;
 			break;
 		case 1:
-			baudio->gtune = 1.0
-				+ (baudio->note_diff - 1)
-				* (value * 2 - 1);
+			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
 
 			buildCurrentTable(baudio, baudio->gtune);
 			alterAllNotes(baudio);
@@ -114,7 +113,9 @@ axxeController(Baudio *baudio, u_char operator, u_char controller, float value)
 					baudio->mixflags &= ~BRISTOL_MULTITRIG;
 				else
 					baudio->mixflags |= BRISTOL_MULTITRIG;
-			} else {
+			}
+			else
+			{
 				/*
 				 * Else multi lfo
 				 */
@@ -130,8 +131,7 @@ axxeController(Baudio *baudio, u_char operator, u_char controller, float value)
 				ivalue = -1;
 			else
 				ivalue = 0;
-			baudio->gtune = 1.0
-				+ (baudio->note_diff - 1) * (ivalue * 2);
+			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (ivalue * 2);
 
 			buildCurrentTable(baudio, baudio->gtune);
 			alterAllNotes(baudio);
@@ -149,17 +149,19 @@ axxeController(Baudio *baudio, u_char operator, u_char controller, float value)
 				ivalue = 1;
 			else
 				ivalue = 0;
-			baudio->gtune = 1.0
-				+ (baudio->note_diff - 1) * (ivalue * 2);
+			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (ivalue * 2);
 
 			buildCurrentTable(baudio, baudio->gtune);
 			alterAllNotes(baudio);
 			break;
 		case 19:
 			/* Auto Env repeat. */
-			if (ivalue == 0) {
+			if (ivalue == 0)
+			{
 				((axxemods *) baudio->mixlocals)->lfoAuto = -1;
-			} else {
+			}
+			else
+			{
 				float low;
 
 				/*
@@ -184,77 +186,61 @@ axxeController(Baudio *baudio, u_char operator, u_char controller, float value)
 				 *
 				 * Bums, don't have easy access to sc and sr.
 				 */
-				value = gainTable[
-					(int) ((1 - value) * (CONTROLLER_RANGE - 1))].gain;
-				low = 0.1 / ( ((float) 256)
-					/ ((float) baudio->samplerate));
-				((axxemods *) baudio->mixlocals)->lfoAuto =
-					low + 100 * low * value;
+				value = gainTable[(int) ((1 - value) * (CONTROLLER_RANGE - 1))].gain;
+				low = 0.1 / (((float) 256) / ((float) baudio->samplerate));
+				((axxemods *) baudio->mixlocals)->lfoAuto = low + 100 * low * value;
 			}
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 int
-axxePreops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+axxePreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if (((axxemods *) baudio->mixlocals)->lfolocals == 0)
 	{
-		((axxemods *) baudio->mixlocals)->lfolocals =
-			baudio->locals[voice->index][2];
+		((axxemods *) baudio->mixlocals)->lfolocals = baudio->locals[voice->index][2];
 	}
 
-/* NOISE */
+	/* NOISE */
 	bristolbzero(noisebuf, audiomain->segmentsize);
 	audiomain->palette[(*baudio->sound[6]).index]->specs->io[0].buf = noisebuf;
-	(*baudio->sound[6]).operate(
-		(audiomain->palette)[4],
-		voice,
-		(*baudio->sound[6]).param,
-		voice->locals[voice->index][6]);
-/* NOISE DONE */
+	(*baudio->sound[6])
+		.operate((audiomain->palette)[4], voice, (*baudio->sound[6]).param, voice->locals[voice->index][6]);
+	/* NOISE DONE */
 
-/* LFO produces 3 outputs, sine, square and S/H */
+	/* LFO produces 3 outputs, sine, square and S/H */
 	if ((baudio->mixflags & A_LFO_MULTI) == 0)
 	{
 		/*
 		 * Operate LFO if we have one per voice.
 		 */
-		audiomain->palette[(*baudio->sound[2]).index]->specs->io[0].buf
-			= noisebuf;
-		audiomain->palette[(*baudio->sound[2]).index]->specs->io[4].buf
-			= lfosine;
-		audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf
-			= lfosquare;
-		audiomain->palette[(*baudio->sound[2]).index]->specs->io[3].buf
-			= lfosh;
-		(*baudio->sound[2]).operate(
-			(audiomain->palette)[16],
-			voice,
-			(*baudio->sound[2]).param,
-			((axxemods *) baudio->mixlocals)->lfolocals);
+		audiomain->palette[(*baudio->sound[2]).index]->specs->io[0].buf = noisebuf;
+		audiomain->palette[(*baudio->sound[2]).index]->specs->io[4].buf = lfosine;
+		audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf = lfosquare;
+		audiomain->palette[(*baudio->sound[2]).index]->specs->io[3].buf = lfosh;
+		(*baudio->sound[2])
+			.operate((audiomain->palette)[16], voice, (*baudio->sound[2]).param,
+				((axxemods *) baudio->mixlocals)->lfolocals);
 	}
 
 	if (((axxemods *) baudio->mixlocals)->lfoAuto >= 0)
 	{
-		if (++((axxemods *) baudio->mixlocals)->lfoAutoCount
-			>= ((axxemods *) baudio->mixlocals)->lfoAuto)
+		if (++((axxemods *) baudio->mixlocals)->lfoAutoCount >= ((axxemods *) baudio->mixlocals)->lfoAuto)
 			((axxemods *) baudio->mixlocals)->lfoAutoCount = 0;
 	}
-/* */
-	return(0);
+	/* */
+	return (0);
 }
 
 int
-operateOneAxxe(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateOneAxxe(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	axxemods *mods = (axxemods *) baudio->mixlocals;
 	int sc = audiomain->samplecount, flags;
 
-/*printf("operateOneAxxe(%i, %x, %x)\n", voice->index, audiomain, baudio); */
+	/*printf("operateOneAxxe(%i, %x, %x)\n", voice->index, audiomain, baudio); */
 
 	bristolbzero(freqbuf, audiomain->segmentsize);
 	bristolbzero(osc1buf, audiomain->segmentsize);
@@ -268,59 +254,49 @@ bristolVoice *voice, register float *startbuf)
 	 * Noise is done, run the LFO and ADSR.
 	 */
 
-/* LFO produces 3 outputs, sine, square and S/H */
+	/* LFO produces 3 outputs, sine, square and S/H */
 	if (baudio->mixflags & A_LFO_MULTI)
 	{
 		/*
 		 * Operate LFO if we have one per voice.
 		 */
-		audiomain->palette[(*baudio->sound[2]).index]->specs->io[0].buf
-			= noisebuf;
-		audiomain->palette[(*baudio->sound[2]).index]->specs->io[4].buf
-			= lfosine;
-		audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf
-			= lfosquare;
-		audiomain->palette[(*baudio->sound[2]).index]->specs->io[3].buf
-			= lfosh;
-		(*baudio->sound[2]).operate(
-			(audiomain->palette)[16],
-			voice,
-			(*baudio->sound[2]).param,
-			baudio->locals[voice->index][2]);
+		audiomain->palette[(*baudio->sound[2]).index]->specs->io[0].buf = noisebuf;
+		audiomain->palette[(*baudio->sound[2]).index]->specs->io[4].buf = lfosine;
+		audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf = lfosquare;
+		audiomain->palette[(*baudio->sound[2]).index]->specs->io[3].buf = lfosh;
+		(*baudio->sound[2])
+			.operate((audiomain->palette)[16], voice, (*baudio->sound[2]).param, baudio->locals[voice->index][2]);
 	}
 
 	if (mods->lfoAuto >= 0)
 	{
 		if (mods->lfoAutoCount == 0)
 		{
-			if ((voice->flags & (BRISTOL_KEYOFF|BRISTOL_KEYOFFING)) == 0)
+			if ((voice->flags & (BRISTOL_KEYOFF | BRISTOL_KEYOFFING)) == 0)
 				voice->flags |= BRISTOL_KEYREON;
-/*			if ((voice->flags & (BRISTOL_KEYOFF|BRISTOL_KEYOFFING)) == 0) */
-/*			{ */
-/*				voice->flags |= BRISTOL_KEYREON; */
-/*			} */
+			/*			if ((voice->flags & (BRISTOL_KEYOFF|BRISTOL_KEYOFFING)) == 0) */
+			/*			{ */
+			/*				voice->flags |= BRISTOL_KEYREON; */
+			/*			} */
 		}
 	}
-/* */
+	/* */
 
-/* ADSR */
+	/* ADSR */
 	/*
 	 * Run the ADSR.
 	 */
 	audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf = adsrbuf;
-	(*baudio->sound[4]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[4]).param,
-		voice->locals[voice->index][4]);
-/* ADSR - OVER */
+	(*baudio->sound[4])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[4]).param, voice->locals[voice->index][4]);
+	/* ADSR - OVER */
 
 	/*
 	 * We now have our mods, Noise, ADSR, S/H, Sine, Square.
 	 *
 	 * Run the oscillators.
 	 */
-/* OSC */
+	/* OSC */
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[0].buf = freqbuf;
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[1].buf = 0;
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[2].buf = osc1buf;
@@ -343,11 +319,8 @@ bristolVoice *voice, register float *startbuf)
 	if (mods->o_f_adsr != 0.0f)
 		bufmerge(adsrbuf, mods->o_f_adsr, freqbuf, 1.0, sc);
 
-	(*baudio->sound[0]).operate(
-		(audiomain->palette)[8],
-		voice,
-		(*baudio->sound[0]).param,
-		voice->locals[voice->index][0]);
+	(*baudio->sound[0])
+		.operate((audiomain->palette)[8], voice, (*baudio->sound[0]).param, voice->locals[voice->index][0]);
 
 	audiomain->palette[(*baudio->sound[1]).index]->specs->io[0].buf = freqbuf;
 	audiomain->palette[(*baudio->sound[1]).index]->specs->io[1].buf = scratch;
@@ -362,25 +335,20 @@ bristolVoice *voice, register float *startbuf)
 	 * This was called with sound 0 rather than 1, so had two different freq
 	 * and mixed output buffers. Sounded like ring mod.
 	 */
-	(*baudio->sound[1]).operate(
-		(audiomain->palette)[8],
-		voice,
-		(*baudio->sound[1]).param,
-		voice->locals[voice->index][1]);
-/* OSC done */
+	(*baudio->sound[1])
+		.operate((audiomain->palette)[8], voice, (*baudio->sound[1]).param, voice->locals[voice->index][1]);
+	/* OSC done */
 
-/* Mixer */
+	/* Mixer */
 	bufmerge(noisebuf, mods->m_noise, osc1buf, mods->m_ramp, sc);
 	bufmerge(osc2buf, mods->m_square, osc1buf, 96.0, sc);
-/* */
+	/* */
 
-/* Filter */
-	audiomain->palette[(*baudio->sound[3]).index]->specs->io[0].buf
-		= osc1buf;
-	audiomain->palette[(*baudio->sound[3]).index]->specs->io[1].buf
-		= scratch;
-	audiomain->palette[(*baudio->sound[3]).index]->specs->io[2].buf
-		= baudio->rightbuf;;
+	/* Filter */
+	audiomain->palette[(*baudio->sound[3]).index]->specs->io[0].buf = osc1buf;
+	audiomain->palette[(*baudio->sound[3]).index]->specs->io[1].buf = scratch;
+	audiomain->palette[(*baudio->sound[3]).index]->specs->io[2].buf = baudio->rightbuf;
+	;
 
 	bristolbzero(scratch, audiomain->segmentsize);
 	if (mods->f_sine != 0.0f)
@@ -388,14 +356,11 @@ bristolVoice *voice, register float *startbuf)
 	if (mods->f_adsr != 0.0f)
 		bufmerge(adsrbuf, mods->f_adsr, scratch, 1.0, sc);
 
-	(*baudio->sound[3]).operate(
-		(audiomain->palette)[3],
-		voice,
-		(*baudio->sound[3]).param,
-		voice->locals[voice->index][3]);
-/* Filter DONE */
+	(*baudio->sound[3])
+		.operate((audiomain->palette)[3], voice, (*baudio->sound[3]).param, voice->locals[voice->index][3]);
+	/* Filter DONE */
 
-/* AMP */
+	/* AMP */
 	/*
 	 * Reworked this for dual envelope mix - key grooming - reusing the lfosine
 	 * buffer....
@@ -420,42 +385,33 @@ bristolVoice *voice, register float *startbuf)
 
 	flags = voice->flags;
 	audiomain->palette[(*baudio->sound[7]).index]->specs->io[0].buf = lfosine;
-	(*baudio->sound[7]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[7]).param,
-		voice->locals[voice->index][7]);
+	(*baudio->sound[7])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[7]).param, voice->locals[voice->index][7]);
 	voice->flags = flags;
 
 	bufmerge(lfosine, mods->a_gain, adsrbuf, mods->a_adsr, sc);
 
-	audiomain->palette[(*baudio->sound[5]).index]->specs->io[0].buf
-		= baudio->rightbuf;
-	audiomain->palette[(*baudio->sound[5]).index]->specs->io[1].buf
-		= adsrbuf;
-	audiomain->palette[(*baudio->sound[5]).index]->specs->io[2].buf =
-		baudio->leftbuf;
+	audiomain->palette[(*baudio->sound[5]).index]->specs->io[0].buf = baudio->rightbuf;
+	audiomain->palette[(*baudio->sound[5]).index]->specs->io[1].buf = adsrbuf;
+	audiomain->palette[(*baudio->sound[5]).index]->specs->io[2].buf = baudio->leftbuf;
 
-	(*baudio->sound[5]).operate(
-		(audiomain->palette)[2],
-		voice,
-		(*baudio->sound[5]).param,
-		voice->locals[voice->index][5]);
-/* AMP OVER */
+	(*baudio->sound[5])
+		.operate((audiomain->palette)[2], voice, (*baudio->sound[5]).param, voice->locals[voice->index][5]);
+	/* AMP OVER */
 	/*
 	 * It is bad practice to use the rightbuf. It can be done, but must be
 	 * zeroed - most efficiently in postOps but otherwise.....
 	 */
 	bristolbzero(baudio->rightbuf, audiomain->segmentsize);
 
-	return(0);
+	return (0);
 }
 
 static int
 bristolAxxeDestroy(audioMain *audiomain, Baudio *baudio)
 {
-printf("removing one axxe\n");
-	return(0);
+	printf("removing one axxe\n");
+	return (0);
 	bristolfree(freqbuf);
 	bristolfree(filtbuf);
 	bristolfree(noisebuf);
@@ -466,21 +422,19 @@ printf("removing one axxe\n");
 	bristolfree(osc1buf);
 	bristolfree(osc1buf);
 
-	return(0);
+	return (0);
 }
 
 int
 bristolAxxeInit(audioMain *audiomain, Baudio *baudio)
 {
-printf("initialising one axxe\n");
+	printf("initialising one axxe\n");
 	baudio->soundCount = 8; /* Number of operators in this voice */
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	/* Ramp oscillator */
 	initSoundAlgo(8, 0, baudio, audiomain, baudio->sound);
@@ -527,6 +481,6 @@ printf("initialising one axxe\n");
 
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(axxemods));
 
-	return(0);
+	return (0);
 }
 

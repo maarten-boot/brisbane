@@ -22,17 +22,19 @@
 #ifndef AKSFILTER_H
 #define AKSFILTER_H
 
-#define VCF_FREQ_MAX  (0.825f)
-#define AKS_WAVE_SZE 1024
+#define VCF_FREQ_MAX   (0.825f)
+#define AKS_WAVE_SZE   1024
 #define AKS_WAVE_SZE_H 512
 #define AKS_WAVE_SZE_M 1023
 
-typedef struct BristolAKSFILTER {
+typedef struct BristolAKSFILTER
+{
 	bristolOPSpec spec;
 	float *wave;
 } bristolAKSFILTER;
 
-typedef struct BristolAKSFILTERlocal {
+typedef struct BristolAKSFILTERlocal
+{
 	unsigned int flags;
 	float step;
 	float Bout;

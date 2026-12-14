@@ -44,28 +44,29 @@ static float note_diff;
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "LFO"
+#define OPNAME        "LFO"
 #define OPDESCRIPTION "Digitally Controlled LFO"
-#define PCOUNT 6
-#define IOCOUNT 7
+#define PCOUNT        6
+#define IOCOUNT       7
 
-#define LFO_IN_IND 0
-#define LFO_TRI_IND 1
+#define LFO_IN_IND     0
+#define LFO_TRI_IND    1
 #define LFO_SQUARE_IND 2
-#define LFO_SH_IND 3
-#define LFO_SINE_IND 4
-#define LFO_RAMP_IND 5
-#define LFO_DRAMP_IND 6
+#define LFO_SH_IND     3
+#define LFO_SINE_IND   4
+#define LFO_RAMP_IND   5
+#define LFO_DRAMP_IND  6
 
 #define LFO_WAVE_COUNT 6
 
-static void fillWave (float *mem, int count, int type);
+static void fillWave(float *mem, int count, int type);
 static float *bitbucket = NULL;
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("destroy(%x)\n", operator);
@@ -90,13 +91,14 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("lforeset(%x)\n", operator);
@@ -110,14 +112,14 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[4].float_val = 0.1;
 	param->param[5].float_val = 20;
 
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef BRISTOL_DBG
 	printf("lfoparam(%x, %x, %i, %f)\n", operator, param, index, value);
@@ -125,7 +127,8 @@ static int param(bristolOP *operator, bristolOPParams *param,
 
 	/* printf("sr %i\n", operator->specs->io[0].samplerate); */
 
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 			/*
 			 * Tune in "small" amounts. This give a range of about 0.01Hz to
@@ -145,10 +148,9 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			 * 	Min = 1024 * 0.1 / 44100;
 			 * 	Max = 1024 * 100 / 44100;
 			 */
-			param->param[index].float_val =
-				 (param->param[4].float_val
-				 	+ value * value * value * param->param[5].float_val)
-				 	* LFO_WAVE_SZE / operator->specs->io[0].samplerate;
+			param->param[index].float_val
+				= (param->param[4].float_val + value * value * value * param->param[5].float_val) * LFO_WAVE_SZE
+				/ operator->specs->io[0].samplerate;
 			break;
 		case 1:
 			if (value == 0)
@@ -170,7 +172,7 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -194,10 +196,8 @@ static int param(bristolOP *operator, bristolOPParams *param,
  * a (midikey/12) and it gives us a step rate. We need to work in portamento and
  * some more subtle oscillator driver changes.
  */
-static int operate(bristolOP *operator,
-	bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolLFOlocal *local = lcl;
 	register int obp = 0, count;
@@ -235,8 +235,7 @@ static int operate(bristolOP *operator,
 	wtp = local->wtp;
 	sandh = local->sandh;
 
-	freq = param->param[0].float_val
-		+ voice->velocity * param->param[2].float_val
+	freq = param->param[0].float_val + voice->velocity * param->param[2].float_val
 		+ voice->baudio->contcontroller[1] * param->param[3].float_val;
 
 	/*
@@ -246,8 +245,7 @@ static int operate(bristolOP *operator,
 	 * is only one LFO per emulator. If there is one per voice then we perhaps
 	 * do want this enabled.
 	 */
-	if (((voice->flags & BRISTOL_KEYON) || (voice->flags & BRISTOL_KEYREON))
-		&& (param->param[1].int_val != 0))
+	if (((voice->flags & BRISTOL_KEYON) || (voice->flags & BRISTOL_KEYREON)) && (param->param[1].int_val != 0))
 	{
 		wtp = 0;
 
@@ -304,7 +302,7 @@ static int operate(bristolOP *operator,
 
 	local->wtp = wtp;
 	local->sandh = sandh;
-	return(0);
+	return (0);
 }
 
 /*
@@ -319,15 +317,14 @@ lfoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	*operator = bristolOPinit(operator, index, samplecount);
 
 #ifdef BRISTOL_DBG
-	printf("lfoinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("lfoinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
-	note_diff = pow(2, ((double) 1)/12);
+	note_diff = pow(2, ((double) 1) / 12);
 
 	if (bitbucket == NULL)
 		bitbucket = bristolmalloc(sizeof(float) * samplecount);
-		
+
 
 	/*
 	 * Then the local parameters specific to this operator. These will be
@@ -336,7 +333,7 @@ lfoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	(*operator)->operate = operate;
 	(*operator)->destroy = destroy;
 	(*operator)->reset = reset;
-	(*operator)->param= param;
+	(*operator)->param = param;
 
 	specs = (bristolLFO *) bristolmalloc0(sizeof(bristolLFO));
 	(*operator)->specs = (bristolOPSpec *) specs;
@@ -386,42 +383,42 @@ lfoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "sync";
 	specs->spec.param[1].description = "synchronised start";
 	specs->spec.param[1].type = BRISTOL_INT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER|BRISTOL_HIDE;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER | BRISTOL_HIDE;
 
 	specs->spec.param[2].pname = "velocity";
 	specs->spec.param[2].description = "frequency is velocity sensitive";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER|BRISTOL_HIDE;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER | BRISTOL_HIDE;
 
 	specs->spec.param[3].pname = "wheel";
 	specs->spec.param[3].description = "frequency is mod wheel sensitive";
 	specs->spec.param[3].type = BRISTOL_FLOAT;
 	specs->spec.param[3].low = 0;
 	specs->spec.param[3].high = 1;
-	specs->spec.param[3].flags = BRISTOL_ROTARY|BRISTOL_SLIDER|BRISTOL_HIDE;
+	specs->spec.param[3].flags = BRISTOL_ROTARY | BRISTOL_SLIDER | BRISTOL_HIDE;
 
 	specs->spec.param[4].pname = "Lower limit";
 	specs->spec.param[4].description = "lower frequency range, def 0.1Hz";
 	specs->spec.param[4].type = BRISTOL_FLOAT;
 	specs->spec.param[4].low = 0;
 	specs->spec.param[4].high = 1;
-	specs->spec.param[4].flags = BRISTOL_ROTARY|BRISTOL_SLIDER|BRISTOL_HIDE;
+	specs->spec.param[4].flags = BRISTOL_ROTARY | BRISTOL_SLIDER | BRISTOL_HIDE;
 
 	specs->spec.param[5].pname = "Upper limit";
 	specs->spec.param[5].description = "upper frequency range, def 10Hz";
 	specs->spec.param[5].type = BRISTOL_FLOAT;
 	specs->spec.param[5].low = 0;
 	specs->spec.param[5].high = 1;
-	specs->spec.param[5].flags = BRISTOL_ROTARY|BRISTOL_SLIDER|BRISTOL_HIDE;
+	specs->spec.param[5].flags = BRISTOL_ROTARY | BRISTOL_SLIDER | BRISTOL_HIDE;
 
 	/*
 	 * Now fill in the lfo IO specs.
@@ -430,45 +427,45 @@ lfoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "input signal and hold";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_DC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_DC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "triangular output";
 	specs->spec.io[1].description = "oscillator output signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[2].ioname = "square output";
 	specs->spec.io[2].description = "oscillator output signal";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[3].ioname = "sample and hold output";
 	specs->spec.io[3].description = "oscillator output signal";
 	specs->spec.io[3].samplerate = samplerate;
 	specs->spec.io[3].samplecount = samplecount;
-	specs->spec.io[3].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[3].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[4].ioname = "sine output";
 	specs->spec.io[4].description = "oscillator sine output signal";
 	specs->spec.io[4].samplerate = samplerate;
 	specs->spec.io[4].samplecount = samplecount;
-	specs->spec.io[4].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[4].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[5].ioname = "sawtooth output";
 	specs->spec.io[5].description = "oscillator sine output signal";
 	specs->spec.io[5].samplerate = samplerate;
 	specs->spec.io[5].samplecount = samplecount;
-	specs->spec.io[5].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[5].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[6].ioname = "ramp output";
 	specs->spec.io[6].description = "oscillator sine output signal";
 	specs->spec.io[6].samplerate = samplerate;
 	specs->spec.io[6].samplecount = samplecount;
-	specs->spec.io[6].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[6].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 
 #define BRISTOL_LFO 1
@@ -486,14 +483,15 @@ fillWave(float *mem, int count, int type)
 	printf("fillWave(%x, %i, %i)\n", mem, count, type);
 #endif
 
-	switch (type) {
+	switch (type)
+	{
 		case 0:
 			/*
 			 * This will be a sine wave. We have count samples, and
 			 * 2PI radians in a full sine wave. Thus we take
 			 * 		(2PI * i / count) * 2048.
 			 */
-			for (i = 0;i < count; i++)
+			for (i = 0; i < count; i++)
 				mem[i] = sin(2 * M_PI * ((double) i) / count) * BRISTOL_LFO;
 			return;
 		case 1:
@@ -501,18 +499,18 @@ fillWave(float *mem, int count, int type)
 			/* 
 			 * This is a square wave.
 			 */
-			for (i = 0;i < count / 2; i++)
+			for (i = 0; i < count / 2; i++)
 				mem[i] = BRISTOL_LFO * 2.0 / 3.0;
-			for (;i < count; i++)
+			for (; i < count; i++)
 				mem[i] = -BRISTOL_LFO * 2.0 / 3.0;
 			return;
 		case 2:
 			/* 
 			 * This is a pulse wave (we do not have PWM yet).
 			 */
-			for (i = 0;i < count / 3; i++)
+			for (i = 0; i < count / 3; i++)
 				mem[i] = BRISTOL_LFO * 2.0 / 3.0;
-			for (;i < count; i++)
+			for (; i < count; i++)
 				mem[i] = -BRISTOL_LFO * 2.0 / 3.0;
 			return;
 		case 3:
@@ -521,7 +519,7 @@ fillWave(float *mem, int count, int type)
 			 * multiply by the range. We go from rear to front to table to make
 			 * the ramp wave have a positive leading edge.
 			 */
-			for (i = count - 1;i >= 0; i--)
+			for (i = count - 1; i >= 0; i--)
 				mem[i] = (((float) i / count) - 0.5) * BRISTOL_LFO * 2.0;
 			return;
 		case 4:
@@ -529,12 +527,10 @@ fillWave(float *mem, int count, int type)
 			 * Triangular wave. From MIN point, ramp up at twice the rate of
 			 * the ramp wave, then ramp down at same rate.
 			 */
-			for (i = 0;i < count / 2; i++)
-				mem[i] = -BRISTOL_LFO
-					+ ((float) i * 2 / (count / 2)) * BRISTOL_LFO; 
-			for (;i < count; i++)
-				mem[i] = BRISTOL_LFO -
-					(((float) (i - count / 2) * 2) / (count / 2)) * BRISTOL_LFO;
+			for (i = 0; i < count / 2; i++)
+				mem[i] = -BRISTOL_LFO + ((float) i * 2 / (count / 2)) * BRISTOL_LFO;
+			for (; i < count; i++)
+				mem[i] = BRISTOL_LFO - (((float) (i - count / 2) * 2) / (count / 2)) * BRISTOL_LFO;
 			return;
 		case 5:
 			/*
@@ -546,8 +542,7 @@ fillWave(float *mem, int count, int type)
 
 				for (i = 0; i < count / 2; i++)
 				{
-					mem[i] = accum +
-						(0.5 - (((float) i) / count)) * BRISTOL_LFO * 4;
+					mem[i] = accum + (0.5 - (((float) i) / count)) * BRISTOL_LFO * 4;
 					if (i == count / 8)
 						accum = -BRISTOL_LFO * 3 / 4;
 					if (i == count / 4)
@@ -565,11 +560,9 @@ fillWave(float *mem, int count, int type)
 			 * excessive. This is only half a tan as well, to maintain the
 			 * base frequency.
 			 */
-			for (i = 0;i < count; i++)
+			for (i = 0; i < count; i++)
 			{
-				if ((mem[i] =
-					tan(M_PI * ((double) i) / count) * BRISTOL_LFO / 16)
-					> BRISTOL_LFO * 8)
+				if ((mem[i] = tan(M_PI * ((double) i) / count) * BRISTOL_LFO / 16) > BRISTOL_LFO * 8)
 					mem[i] = BRISTOL_LFO * 6;
 				if (mem[i] < -(BRISTOL_LFO * 6))
 					mem[i] = -BRISTOL_LFO * 6;
@@ -582,7 +575,7 @@ fillWave(float *mem, int count, int type)
 			for (i = count - 1;i >= 0; i--)
 				mem[i] = (((float) i / count) - 0.5) * BRISTOL_LFO * 2.0;
 			 */
-			for (i = 0;i < count; i++)
+			for (i = 0; i < count; i++)
 				mem[i] = (0.5 - ((float) i / count)) * BRISTOL_LFO * 2.0;
 			return;
 	}

@@ -47,19 +47,20 @@
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "DCF"
+#define OPNAME        "DCF"
 #define OPDESCRIPTION "Digital Filter Two"
-#define PCOUNT 6
-#define IOCOUNT 3
+#define PCOUNT        6
+#define IOCOUNT       3
 
-#define FILTER_IN_IND 0
+#define FILTER_IN_IND  0
 #define FILTER_MOD_IND 1
 #define FILTER_OUT_IND 2
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("destroy(%x)\n", operator);
@@ -75,7 +76,7 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 #define ROOT2 1.4142135623730950488
@@ -83,7 +84,8 @@ static int destroy(bristolOP *operator)
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -95,15 +97,14 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[3].int_val = 0; /* Keyboard tracking */
 	param->param[4].int_val = 0; /* Filter algorithhm */
 	param->param[5].float_val = 1.0;
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of operator.
  */
 static int
-param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 	int intvalue = value * CONTROLLER_RANGE;
 
@@ -111,14 +112,14 @@ param(bristolOP *operator, bristolOPParams *param,
 	printf("param(%x, %f)\n", index, value);
 #endif
 
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 			if (intvalue == 0)
 				value = gainTable[intvalue].gain;
 			else
 				value = gainTable[intvalue - 1].gain;
-			param->param[0].float_val =
-				value + param->param[2].float_val / 512.0f;
+			param->param[0].float_val = value + param->param[2].float_val / 512.0f;
 			param->param[3].float_val = value;
 			break;
 		case 1:
@@ -127,8 +128,7 @@ param(bristolOP *operator, bristolOPParams *param,
 			param->param[index].int_val = intvalue;
 			break;
 		case 2: /* Fine tune. */
-			param->param[0].float_val =
-				param->param[3].float_val + value / 512.0f;
+			param->param[0].float_val = param->param[3].float_val + value / 512.0f;
 			param->param[2].float_val = value;
 			break;
 		case 5: /* Gain */
@@ -139,18 +139,18 @@ param(bristolOP *operator, bristolOPParams *param,
 				param->param[index].int_val = 1;
 			else
 				param->param[index].int_val = 0;
-/*			param->param[index].float_val = value; */
+			/*			param->param[index].float_val = value; */
 			break;
 		case 4:
-/* printf("Configuring filter %i\n", intvalue); */
+			/* printf("Configuring filter %i\n", intvalue); */
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 #define BRISTOL_SQR 4
-#define S_DEC 0.999f
+#define S_DEC       0.999f
 
 static void
 fillWave(float *mem, int count, int type)
@@ -167,16 +167,15 @@ fillWave(float *mem, int count, int type)
 	 * 		(2PI * i / count) * 2048.
 	 * We fill count + 1 samples to simplify the resampling.
 	 */
-	for (i = 0;i < count; i++)
+	for (i = 0; i < count; i++)
 		mem[i] = cosf(2 * M_PI * ((float) i) / count);
 }
 
 /*
  * filter - takes input signal and filters it according to the mod level.
  */
-static int operate(register bristolOP *operator, bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolAKSFILTERlocal *local = lcl;
 	register int count;
@@ -224,7 +223,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 	 * a frequency from 0 to 16kHz. It can be modified so must be calculated
 	 * on the fly from the mod buffer.
 	 */
-	for (; count > 0;count--)
+	for (; count > 0; count--)
 	{
 		if ((freq = cutoff + *mb * 0.1) < 0)
 			freq = 0.00001f;
@@ -292,7 +291,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		if ((roc += (*ob - Eout) * freq) > E_LIM)
 			roc = E_LIM;
 		Eout += roc;
-/*		*ob += Eout * emphasis * 10.25; */
+		/*		*ob += Eout * emphasis * 10.25; */
 		*ob += Eout * emphasis * 10.25;
 
 		ib++;
@@ -305,7 +304,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 	local->step = step;
 	local->Bout = Bout;
 	local->Eout = Eout;
-	return(0);
+	return (0);
 }
 
 /*
@@ -318,8 +317,7 @@ aksfilterinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	bristolAKSFILTER *specs;
 
 #ifdef BRISTOL_DBG
-	printf("filterinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("filterinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	*operator = bristolOPinit(operator, index, samplecount);
@@ -363,21 +361,21 @@ aksfilterinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "resonance";
 	specs->spec.param[1].description = "Filter emphasis";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "modulation";
 	specs->spec.param[2].description = "Depth of modulation control";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "keyboard tracking";
 	specs->spec.param[3].description = "Cutoff tracks keyboard";
@@ -398,7 +396,7 @@ aksfilterinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[5].type = BRISTOL_FLOAT;
 	specs->spec.param[5].low = 0;
 	specs->spec.param[5].high = 1;
-	specs->spec.param[5].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[5].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	/*
 	 * Now fill in the dco IO specs.
@@ -407,20 +405,20 @@ aksfilterinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "Filter Input signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_AC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "mod";
 	specs->spec.io[1].description = "Filter Control Signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_DC|BRISTOL_INPUT|BRISTOL_HIDE;
+	specs->spec.io[1].flags = BRISTOL_DC | BRISTOL_INPUT | BRISTOL_HIDE;
 
 	specs->spec.io[2].ioname = "output";
 	specs->spec.io[2].description = "Filter Output Signal";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 

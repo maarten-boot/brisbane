@@ -23,13 +23,15 @@
 #define CHORUS_H
 
 #define CHORUS_TBL_SZE 4096
-#define CHORUS_CLICK 0x0001
+#define CHORUS_CLICK   0x0001
 
-typedef struct BristolCHORUS {
+typedef struct BristolCHORUS
+{
 	bristolOPSpec spec;
 } bristolCHORUS;
 
-typedef struct BristolCHORUSlocal {
+typedef struct BristolCHORUSlocal
+{
 } bristolCHORUSlocal;
 
 #endif /* CHORUS_H */

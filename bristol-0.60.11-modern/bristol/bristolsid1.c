@@ -34,34 +34,25 @@ static void sidClearVoices(sidmods *);
 static void
 sidadsr(sidmods *smods, int id, unsigned char reg, unsigned char off, int v)
 {
-	switch (reg) {
+	switch (reg)
+	{
 		case _B_ATTACK:
-			smods->sidreg[id][off + B_SID_V1_ATT_DEC] =
-				(smods->sidreg[id][off + B_SID_V1_ATT_DEC] & 0x0f)
-					| ((v << 4) & 0x0f0);
-			sid_register(smods->sidid[id], off + B_SID_V1_ATT_DEC,
-				smods->sidreg[id][off + B_SID_V1_ATT_DEC]);
+			smods->sidreg[id][off + B_SID_V1_ATT_DEC]
+				= (smods->sidreg[id][off + B_SID_V1_ATT_DEC] & 0x0f) | ((v << 4) & 0x0f0);
+			sid_register(smods->sidid[id], off + B_SID_V1_ATT_DEC, smods->sidreg[id][off + B_SID_V1_ATT_DEC]);
 			break;
 		case _B_DECAY:
-			smods->sidreg[id][off + B_SID_V1_ATT_DEC] =
-				(smods->sidreg[id][off + B_SID_V1_ATT_DEC] & 0xf0)
-					| (v & 0x0f);
-			sid_register(smods->sidid[id], off + B_SID_V1_ATT_DEC,
-				smods->sidreg[id][off + B_SID_V1_ATT_DEC]);
+			smods->sidreg[id][off + B_SID_V1_ATT_DEC] = (smods->sidreg[id][off + B_SID_V1_ATT_DEC] & 0xf0) | (v & 0x0f);
+			sid_register(smods->sidid[id], off + B_SID_V1_ATT_DEC, smods->sidreg[id][off + B_SID_V1_ATT_DEC]);
 			break;
 		case _B_SUSTAIN:
-			smods->sidreg[id][off + B_SID_V1_SUS_REL] =
-				(smods->sidreg[id][off + B_SID_V1_SUS_REL] & 0x0f)
-					| ((v << 4) & 0x0f0);
-			sid_register(smods->sidid[id], off + B_SID_V1_SUS_REL,
-				smods->sidreg[id][off + B_SID_V1_SUS_REL]);
+			smods->sidreg[id][off + B_SID_V1_SUS_REL]
+				= (smods->sidreg[id][off + B_SID_V1_SUS_REL] & 0x0f) | ((v << 4) & 0x0f0);
+			sid_register(smods->sidid[id], off + B_SID_V1_SUS_REL, smods->sidreg[id][off + B_SID_V1_SUS_REL]);
 			break;
 		case _B_RELEASE:
-			smods->sidreg[id][off + B_SID_V1_SUS_REL] =
-				(smods->sidreg[id][off + B_SID_V1_SUS_REL] & 0xf0)
-					| (v & 0x0f);
-			sid_register(smods->sidid[id], off + B_SID_V1_SUS_REL,
-				smods->sidreg[id][off + B_SID_V1_SUS_REL]);
+			smods->sidreg[id][off + B_SID_V1_SUS_REL] = (smods->sidreg[id][off + B_SID_V1_SUS_REL] & 0xf0) | (v & 0x0f);
+			sid_register(smods->sidid[id], off + B_SID_V1_SUS_REL, smods->sidreg[id][off + B_SID_V1_SUS_REL]);
 			break;
 	}
 }
@@ -72,30 +63,24 @@ sidcutoff(sidmods *smods, int id, int v)
 	smods->sidreg[id][B_SID_FILT_LO] = v & 0x07;
 	smods->sidreg[id][B_SID_FILT_HI] = v >> 3;
 
-	sid_register(smods->sidid[id],
-		B_SID_FILT_LO, smods->sidreg[id][B_SID_FILT_LO]);
-	sid_register(smods->sidid[id],
-		B_SID_FILT_HI, smods->sidreg[id][B_SID_FILT_HI]);
+	sid_register(smods->sidid[id], B_SID_FILT_LO, smods->sidreg[id][B_SID_FILT_LO]);
+	sid_register(smods->sidid[id], B_SID_FILT_HI, smods->sidreg[id][B_SID_FILT_HI]);
 }
 
 static void
 sidres(sidmods *smods, int id, int v)
 {
-	smods->sidreg[id][B_SID_FILT_RES_F] = ((v << 4) & 0x0f0)
-		| (smods->sidreg[id][B_SID_FILT_RES_F] & 0x0f);
+	smods->sidreg[id][B_SID_FILT_RES_F] = ((v << 4) & 0x0f0) | (smods->sidreg[id][B_SID_FILT_RES_F] & 0x0f);
 
-	sid_register(smods->sidid[id],
-		B_SID_FILT_RES_F, smods->sidreg[id][B_SID_FILT_RES_F]);
+	sid_register(smods->sidid[id], B_SID_FILT_RES_F, smods->sidreg[id][B_SID_FILT_RES_F]);
 }
 
 static void
 sidvolume(sidmods *smods, int id, int v)
 {
-	smods->sidreg[id][B_SID_FILT_M_VOL] = (v & 0x0f)
-		| (smods->sidreg[id][B_SID_FILT_M_VOL] & 0xf0);
+	smods->sidreg[id][B_SID_FILT_M_VOL] = (v & 0x0f) | (smods->sidreg[id][B_SID_FILT_M_VOL] & 0xf0);
 
-	sid_register(smods->sidid[id],
-		B_SID_FILT_M_VOL, smods->sidreg[id][B_SID_FILT_M_VOL]);
+	sid_register(smods->sidid[id], B_SID_FILT_M_VOL, smods->sidreg[id][B_SID_FILT_M_VOL]);
 }
 
 static void
@@ -124,24 +109,19 @@ sidflag(sidmods *smods, int id, unsigned char reg, unsigned char flag, int v)
 static void
 siddt(sidmods *smods)
 {
-	if (smods->sidreg[AUD_SID][B_SID_CONTROL]
-		& (B_SID_C_DEBUG_D|B_SID_C_DEBUG_A))
+	if (smods->sidreg[AUD_SID][B_SID_CONTROL] & (B_SID_C_DEBUG_D | B_SID_C_DEBUG_A))
 	{
-		smods->sidreg[AUD_SID][B_SID_CONTROL] &=
-			~(B_SID_C_DEBUG_D|B_SID_C_DEBUG_A);
-		smods->sidreg[MOD_SID][B_SID_CONTROL] &=
-			~(B_SID_C_DEBUG_D|B_SID_C_DEBUG_A);
-	} else {
-		smods->sidreg[AUD_SID][B_SID_CONTROL]
-			|= (B_SID_C_DEBUG_D|B_SID_C_DEBUG_A);
-		smods->sidreg[MOD_SID][B_SID_CONTROL]
-			|= (B_SID_C_DEBUG_D|B_SID_C_DEBUG_A);
+		smods->sidreg[AUD_SID][B_SID_CONTROL] &= ~(B_SID_C_DEBUG_D | B_SID_C_DEBUG_A);
+		smods->sidreg[MOD_SID][B_SID_CONTROL] &= ~(B_SID_C_DEBUG_D | B_SID_C_DEBUG_A);
+	}
+	else
+	{
+		smods->sidreg[AUD_SID][B_SID_CONTROL] |= (B_SID_C_DEBUG_D | B_SID_C_DEBUG_A);
+		smods->sidreg[MOD_SID][B_SID_CONTROL] |= (B_SID_C_DEBUG_D | B_SID_C_DEBUG_A);
 	}
 
-	sid_register(smods->sidid[AUD_SID], B_SID_CONTROL,
-		smods->sidreg[AUD_SID][B_SID_CONTROL]);
-	sid_register(smods->sidid[MOD_SID], B_SID_CONTROL,
-		smods->sidreg[MOD_SID][B_SID_CONTROL]);
+	sid_register(smods->sidid[AUD_SID], B_SID_CONTROL, smods->sidreg[AUD_SID][B_SID_CONTROL]);
+	sid_register(smods->sidid[MOD_SID], B_SID_CONTROL, smods->sidreg[MOD_SID][B_SID_CONTROL]);
 }
 
 int
@@ -155,23 +135,23 @@ sidController(Baudio *baudio, u_char operator, u_char controller, float value)
 #endif
 
 	if (operator != 126)
-		return(0);
+		return (0);
 
-	if (baudio->detune != smods->detune) {
+	if (baudio->detune != smods->detune)
+	{
 		sid_IO(smods->sidid[AUD_SID], B_SID_DETUNE, baudio->detune * 1000);
 		smods->detune = baudio->detune;
 	}
 
-	switch (controller) {
+	switch (controller)
+	{
 		case 0:
 			baudio->glide = value * value * baudio->glidemax;
 			break;
 		case 1:
 			if (smods->modrouting & S_MOD_PITCH)
 			{
-				baudio->gtune = 1.0
-					+ (baudio->note_diff - 1)
-					* (value * 2 - 1);
+				baudio->gtune = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
 
 				buildCurrentTable(baudio, baudio->gtune);
 				alterAllNotes(baudio);
@@ -244,8 +224,7 @@ sidController(Baudio *baudio, u_char operator, u_char controller, float value)
 			 * will work but means we need to make transpose into 'n' notes, 
 			 * not just a couple of octaves.
 			 */
-			smods->tune[B_SID_VOICE_1] = 1.0
-				+ (baudio->note_diff - 1) * (value * 2 - 1);
+			smods->tune[B_SID_VOICE_1] = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
 			if (smods->ckey[B_SID_VOICE_1] != 0)
 				sidAssignVoice(smods, B_SID_VOICE_1, 0);
 			break;
@@ -260,8 +239,7 @@ sidController(Baudio *baudio, u_char operator, u_char controller, float value)
 			break;
 		case 17:
 			/* Glide - emulator parameter */
-			smods->glide[B_SID_VOICE_1] =
-				value * value * value * 5 * baudio->samplerate / 16;
+			smods->glide[B_SID_VOICE_1] = value * value * value * 5 * baudio->samplerate / 16;
 			break;
 		case 18:
 			sidflag(smods, AUD_SID, B_SID_V1_CONTROL, B_SID_V_RINGMOD, ivalue);
@@ -314,9 +292,7 @@ sidController(Baudio *baudio, u_char operator, u_char controller, float value)
 			break;
 		case 35:
 			/* Tune - emulator parameter */
-			smods->tune[B_SID_VOICE_2] = 1.0
-				+ (baudio->note_diff - 1)
-				* (value * 2 - 1);
+			smods->tune[B_SID_VOICE_2] = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
 			if (smods->ckey[B_SID_VOICE_2] != 0)
 				sidAssignVoice(smods, B_SID_VOICE_2, 0);
 			break;
@@ -328,8 +304,7 @@ sidController(Baudio *baudio, u_char operator, u_char controller, float value)
 			break;
 		case 37:
 			/* Glide - emulator parameter */
-			smods->glide[B_SID_VOICE_2] =
-				value * value * value * 5 * baudio->samplerate / 16;
+			smods->glide[B_SID_VOICE_2] = value * value * value * 5 * baudio->samplerate / 16;
 			break;
 		case 38:
 			sidflag(smods, AUD_SID, B_SID_V2_CONTROL, B_SID_V_RINGMOD, ivalue);
@@ -381,9 +356,7 @@ sidController(Baudio *baudio, u_char operator, u_char controller, float value)
 			break;
 		case 55:
 			/* Tune - emulator parameter */
-			smods->tune[B_SID_VOICE_3] = 1.0
-				+ (baudio->note_diff - 1)
-				* (value * 2 - 1);
+			smods->tune[B_SID_VOICE_3] = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
 			if (smods->ckey[B_SID_VOICE_3] != 0)
 				sidAssignVoice(smods, B_SID_VOICE_3, 0);
 			break;
@@ -395,8 +368,7 @@ sidController(Baudio *baudio, u_char operator, u_char controller, float value)
 			break;
 		case 57:
 			/* Glide - emulator parameter */
-			smods->glide[B_SID_VOICE_3] =
-				value * value * value * 5 * baudio->samplerate / 16;
+			smods->glide[B_SID_VOICE_3] = value * value * value * 5 * baudio->samplerate / 16;
 			break;
 		case 58:
 			sidflag(smods, AUD_SID, B_SID_V3_CONTROL, B_SID_V_RINGMOD, ivalue);
@@ -443,25 +415,25 @@ sidController(Baudio *baudio, u_char operator, u_char controller, float value)
 				smods->modrouting &= ~S_MOD_NOISE;
 			else
 				smods->modrouting |= S_MOD_NOISE;
-//printf("%i %i\n", controller, ivalue);
+			//printf("%i %i\n", controller, ivalue);
 			break;
 		case 67:
 			sidflag(smods, MOD_SID, B_SID_V3_CONTROL, B_SID_V_TRI, ivalue);
 			if (value != 0)
 				smods->modrouting &= ~S_MOD_NOISE;
-//printf("%i %i\n", controller, ivalue);
+			//printf("%i %i\n", controller, ivalue);
 			break;
 		case 68:
 			sidflag(smods, MOD_SID, B_SID_V3_CONTROL, B_SID_V_RAMP, ivalue);
 			if (value != 0)
 				smods->modrouting &= ~S_MOD_NOISE;
-//printf("%i %i\n", controller, ivalue);
+			//printf("%i %i\n", controller, ivalue);
 			break;
 		case 69:
 			sidflag(smods, MOD_SID, B_SID_V3_CONTROL, B_SID_V_SQUARE, ivalue);
 			if (value != 0)
 				smods->modrouting &= ~S_MOD_NOISE;
-//printf("%i %i\n", controller, ivalue);
+			//printf("%i %i\n", controller, ivalue);
 			break;
 
 		/* Filter */
@@ -475,10 +447,10 @@ sidController(Baudio *baudio, u_char operator, u_char controller, float value)
 			sidflag(smods, AUD_SID, B_SID_FILT_M_VOL, B_SID_F_LP, ivalue);
 			break;
 		case 73:
-			sidcutoff(smods, AUD_SID, ivalue >> 3 > 2047? 2047:ivalue>>3);
+			sidcutoff(smods, AUD_SID, ivalue >> 3 > 2047 ? 2047 : ivalue >> 3);
 			break;
 		case 74:
-			sidres(smods, AUD_SID, ivalue > 15? 15: ivalue);
+			sidres(smods, AUD_SID, ivalue > 15 ? 15 : ivalue);
 			break;
 		case 75:
 			sid_IO(smods->sidid[AUD_SID], B_SID_OBERHEIM, value);
@@ -496,15 +468,11 @@ sidController(Baudio *baudio, u_char operator, u_char controller, float value)
 			 * Phase for 0.1Hz is 0.1 * B_SID_FREQ_MULT = 1.6777216
 			 * Phase for 10Hz is 10 * B_SID_FREQ_MULT = 167.77216
 			 */
-			smods->sidreg[MOD_SID][B_SID_V3_FREQ_HI] =
-				((int) (1.6777216 + value * value * 167.77216)) >> 8;
-			smods->sidreg[MOD_SID][B_SID_V3_FREQ_LO] =
-				((int) (1.6777216 + value * value * 167.77216)) & 0xff;
+			smods->sidreg[MOD_SID][B_SID_V3_FREQ_HI] = ((int) (1.6777216 + value * value * 167.77216)) >> 8;
+			smods->sidreg[MOD_SID][B_SID_V3_FREQ_LO] = ((int) (1.6777216 + value * value * 167.77216)) & 0xff;
 
-			sid_register(smods->sidid[MOD_SID], B_SID_V3_FREQ_HI,
-				smods->sidreg[MOD_SID][B_SID_V3_FREQ_HI]);
-			sid_register(smods->sidid[MOD_SID], B_SID_V3_FREQ_LO,
-				smods->sidreg[MOD_SID][B_SID_V3_FREQ_LO]);
+			sid_register(smods->sidid[MOD_SID], B_SID_V3_FREQ_HI, smods->sidreg[MOD_SID][B_SID_V3_FREQ_HI]);
+			sid_register(smods->sidid[MOD_SID], B_SID_V3_FREQ_LO, smods->sidreg[MOD_SID][B_SID_V3_FREQ_LO]);
 			break;
 		case 78:
 			smods->lfogain = value;
@@ -661,9 +629,8 @@ sidController(Baudio *baudio, u_char operator, u_char controller, float value)
 			else
 				smods->modrouting |= S_MOD_T_ENV_DEPTH;
 			break;
-
 	}
-	return(0);
+	return (0);
 }
 
 /*
@@ -673,7 +640,7 @@ sidController(Baudio *baudio, u_char operator, u_char controller, float value)
 static void
 sidClearVoices(sidmods *smods)
 {
-	smods->flags &= ~(B_SID_E_GATE_V1|B_SID_E_GATE_V2|B_SID_E_GATE_V3);
+	smods->flags &= ~(B_SID_E_GATE_V1 | B_SID_E_GATE_V2 | B_SID_E_GATE_V3);
 
 	sidflag(smods, AUD_SID, B_SID_V1_CONTROL, B_SID_V_GATE, 0);
 	sidflag(smods, AUD_SID, B_SID_V2_CONTROL, B_SID_V_GATE, 0);
@@ -681,8 +648,7 @@ sidClearVoices(sidmods *smods)
 
 	sidflag(smods, MOD_SID, B_SID_V3_CONTROL, B_SID_V_GATE, 0);
 
-	smods->ckey[B_SID_VOICE_1] = smods->ckey[B_SID_VOICE_2]
-		= smods->ckey[B_SID_VOICE_3] = 0;
+	smods->ckey[B_SID_VOICE_1] = smods->ckey[B_SID_VOICE_2] = smods->ckey[B_SID_VOICE_3] = 0;
 
 	/*
 	 * There is also the localmap however that is supposed to be a reflection
@@ -696,7 +662,8 @@ sidAssignVoice(sidmods *smods, int voice, int flags)
 {
 	unsigned int nf, modf, offset = 0;
 
-	switch (voice) {
+	switch (voice)
+	{
 		case B_SID_VOICE_1:
 			if (flags & B_SID_TRIG)
 				smods->flags |= B_SID_E_GATE_V1;
@@ -720,8 +687,8 @@ sidAssignVoice(sidmods *smods, int voice, int flags)
 		return;
 	}
 
-//	if (smods->ckey[voice] == 0)
-//		return;
+	//	if (smods->ckey[voice] == 0)
+	//		return;
 
 	sidflag(smods, AUD_SID, offset + B_SID_V1_CONTROL, B_SID_V_GATE, 1);
 
@@ -736,25 +703,23 @@ sidAssignVoice(sidmods *smods, int voice, int flags)
 
 	if ((smods->glide[voice] == 0) || (flags & B_SID_RENEW))
 	{
-		sid_register(smods->sidid[AUD_SID], offset+B_SID_V1_FREQ_LO,
-			modf & 0x0ff);
-		sid_register(smods->sidid[AUD_SID], offset+B_SID_V1_FREQ_HI,
-			modf >> 8);
+		sid_register(smods->sidid[AUD_SID], offset + B_SID_V1_FREQ_LO, modf & 0x0ff);
+		sid_register(smods->sidid[AUD_SID], offset + B_SID_V1_FREQ_HI, modf >> 8);
 
 		smods->sidreg[AUD_SID][offset + B_SID_V1_FREQ_LO] = modf & 0x0ff;
 		smods->sidreg[AUD_SID][offset + B_SID_V1_FREQ_HI] = (modf >> 8) & 0x0ff;
 
 		smods->dfreq[voice] = smods->cfreq[voice] = modf;
 		smods->gliderate[voice] = 1.0;
-	} else {
+	}
+	else
+	{
 		/* Do not change the current frequence of the voice, just the target */
 		smods->dfreq[voice] = modf;
 		if (smods->cfreq[voice] == 0)
 			smods->cfreq[voice] = smods->dfreq[voice];
 
-		smods->gliderate[voice] =
-			powf(M_E, logf(smods->dfreq[voice]/smods->cfreq[voice])
-				/ (smods->glide[voice]));
+		smods->gliderate[voice] = powf(M_E, logf(smods->dfreq[voice] / smods->cfreq[voice]) / (smods->glide[voice]));
 	}
 }
 
@@ -774,17 +739,20 @@ sidPoly1NoteLogic(Baudio *baudio, sidmods *smods)
 	 * rather trivial voice sort. There is a special case where if a key has
 	 * value '0' it should be called 'middle', ie, be the next assigned note.
 	 */
-	if (smods->ckey[low] > smods->ckey[middle]) {
+	if (smods->ckey[low] > smods->ckey[middle])
+	{
 		i = low;
 		low = middle;
 		middle = i;
 	}
-	if (smods->ckey[middle] > smods->ckey[high]) {
+	if (smods->ckey[middle] > smods->ckey[high])
+	{
 		i = middle;
 		middle = high;
 		high = i;
 	}
-	if (smods->ckey[low] > smods->ckey[middle]) {
+	if (smods->ckey[low] > smods->ckey[middle])
+	{
 		i = low;
 		low = middle;
 		middle = i;
@@ -820,58 +788,66 @@ sidPoly1NoteLogic(Baudio *baudio, sidmods *smods)
 		 * If a voice gets reassigned we have to clear out previous references
 		 * to it.
 		 */
-		if ((baudio->notemap.key[i] > 0)
-			&& (smods->localmap[0][i] != i))
+		if ((baudio->notemap.key[i] > 0) && (smods->localmap[0][i] != i))
 		{
 			/* Not a known note - new */
 			if (smods->ccount < 3)
 			{
 				/* Find a voice, apply this note */
-				if (smods->ckey[B_SID_VOICE_1] == 0) {
+				if (smods->ckey[B_SID_VOICE_1] == 0)
+				{
 					smods->ckey[B_SID_VOICE_1] = i;
-					smods->lvel = smods->velocity[B_SID_VOICE_1]
-						= baudio->notemap.velocity[i] / 127.0;
+					smods->lvel = smods->velocity[B_SID_VOICE_1] = baudio->notemap.velocity[i] / 127.0;
 					sidAssignVoice(smods, B_SID_VOICE_1, B_SID_TRIG);
-				} else if (smods->ckey[B_SID_VOICE_2] == 0) {
+				}
+				else if (smods->ckey[B_SID_VOICE_2] == 0)
+				{
 					smods->ckey[B_SID_VOICE_2] = i;
-					smods->lvel = smods->velocity[B_SID_VOICE_2]
-						= baudio->notemap.velocity[i] / 127.0;
+					smods->lvel = smods->velocity[B_SID_VOICE_2] = baudio->notemap.velocity[i] / 127.0;
 					sidAssignVoice(smods, B_SID_VOICE_2, B_SID_TRIG);
-				} else if (smods->ckey[B_SID_VOICE_3] == 0) {
+				}
+				else if (smods->ckey[B_SID_VOICE_3] == 0)
+				{
 					smods->ckey[B_SID_VOICE_3] = i;
-					smods->lvel = smods->velocity[B_SID_VOICE_3]
-						= baudio->notemap.velocity[i] / 127.0;
+					smods->lvel = smods->velocity[B_SID_VOICE_3] = baudio->notemap.velocity[i] / 127.0;
 					sidAssignVoice(smods, B_SID_VOICE_3, B_SID_TRIG);
 				}
 
 				smods->ccount++;
-			} else {
+			}
+			else
+			{
 				/*
 				 * Assign the middle key.
 				 */
 				smods->ckey[middle] = i;
-				smods->lvel = smods->velocity[middle]
-					= baudio->notemap.velocity[i] / 127.0;
+				smods->lvel = smods->velocity[middle] = baudio->notemap.velocity[i] / 127.0;
 				sidAssignVoice(smods, middle, B_SID_TRIG);
 			}
 
 			smods->localmap[0][i] = i;
-		} else if ((baudio->notemap.key[i] <= 0)
-			&& (smods->localmap[0][i] == i)) {
+		}
+		else if ((baudio->notemap.key[i] <= 0) && (smods->localmap[0][i] == i))
+		{
 			int j, fv = -1;
 
 			/* Was a known key, note off if allocated */
-			if (smods->ckey[B_SID_VOICE_1] == i) {
+			if (smods->ckey[B_SID_VOICE_1] == i)
+			{
 				fv = B_SID_VOICE_1;
 				sidAssignVoice(smods, B_SID_VOICE_1, B_SID_REL);
 				smods->ckey[B_SID_VOICE_1] = 0;
 				smods->ccount--;
-			} else if (smods->ckey[B_SID_VOICE_2] == i) {
+			}
+			else if (smods->ckey[B_SID_VOICE_2] == i)
+			{
 				fv = B_SID_VOICE_2;
 				sidAssignVoice(smods, B_SID_VOICE_2, B_SID_REL);
 				smods->ckey[B_SID_VOICE_2] = 0;
 				smods->ccount--;
-			} else if (smods->ckey[B_SID_VOICE_3] == i) {
+			}
+			else if (smods->ckey[B_SID_VOICE_3] == i)
+			{
 				fv = B_SID_VOICE_3;
 				sidAssignVoice(smods, B_SID_VOICE_3, B_SID_REL);
 				smods->ckey[B_SID_VOICE_3] = 0;
@@ -895,15 +871,12 @@ sidPoly1NoteLogic(Baudio *baudio, sidmods *smods)
 			if (fv >= B_SID_VOICE_1)
 				for (j = 128; j > 0; j--)
 				{
-					if ((smods->localmap[0][j] > 0)
-						&& (smods->ckey[B_SID_VOICE_1] != j)
-						&& (smods->ckey[B_SID_VOICE_2] != j)
-						&& (smods->ckey[B_SID_VOICE_3] != j))
+					if ((smods->localmap[0][j] > 0) && (smods->ckey[B_SID_VOICE_1] != j)
+						&& (smods->ckey[B_SID_VOICE_2] != j) && (smods->ckey[B_SID_VOICE_3] != j))
 					{
 						//printf("Reapply note %i\n", j);
 						smods->ckey[fv] = j;
-						smods->velocity[middle]
-							= baudio->notemap.velocity[j] / 127.0;
+						smods->velocity[middle] = baudio->notemap.velocity[j] / 127.0;
 						/* Request new frequency, no trigger */
 						sidAssignVoice(smods, fv, B_SID_RENEW);
 						smods->localmap[0][j] = j;
@@ -933,7 +906,7 @@ sidPoly3NoteLogic(Baudio *baudio, sidmods *smods)
 	{
 		if (baudio->notemap.key[i] != 0)
 			smods->arpegtable[ac++] = i;
-		smods->localmap[0][i] = baudio->notemap.key[i] == 0? 0:i;
+		smods->localmap[0][i] = baudio->notemap.key[i] == 0 ? 0 : i;
 	}
 
 	ac = 0;
@@ -961,22 +934,20 @@ sidPoly3NoteLogic(Baudio *baudio, sidmods *smods)
 				 *	if not is V3 == 0, take it
 				 *	if not take highest of V1, V3
 				 */
-				if ((smods->ckey[B_SID_VOICE_1] == 0) ||
-					((smods->ckey[B_SID_VOICE_3] != 0) &&
-					(smods->ckey[B_SID_VOICE_1] > smods->ckey[B_SID_VOICE_3])))
+				if ((smods->ckey[B_SID_VOICE_1] == 0)
+					|| ((smods->ckey[B_SID_VOICE_3] != 0) && (smods->ckey[B_SID_VOICE_1] > smods->ckey[B_SID_VOICE_3])))
 					voice = B_SID_VOICE_1;
 
 				smods->ckey[voice] = i;
-				smods->lvel = smods->velocity[voice]
-					= baudio->notemap.velocity[i] / 127.0;
+				smods->lvel = smods->velocity[voice] = baudio->notemap.velocity[i] / 127.0;
 				sidAssignVoice(smods, voice, B_SID_TRIG);
 				smods->ccount++;
 				smods->localmap[0][i] = i;
 			}
 
 			smods->localmap[0][i] = i;
-		} else
-			if ((baudio->notemap.key[i] <= 0) && (smods->localmap[0][i] == i))
+		}
+		else if ((baudio->notemap.key[i] <= 0) && (smods->localmap[0][i] == i))
 		{
 			/* Was a known key? note off only if allocated */
 			if (smods->ckey[B_SID_VOICE_1] == i)
@@ -985,7 +956,9 @@ sidPoly3NoteLogic(Baudio *baudio, sidmods *smods)
 				smods->ckey[B_SID_VOICE_1] = 0;
 				smods->ccount--;
 				//occ++;
-			} else if (smods->ckey[B_SID_VOICE_3] == i) {
+			}
+			else if (smods->ckey[B_SID_VOICE_3] == i)
+			{
 				sidAssignVoice(smods, B_SID_VOICE_3, B_SID_REL);
 				smods->ckey[B_SID_VOICE_3] = 0;
 				smods->ccount--;
@@ -999,7 +972,7 @@ sidPoly3NoteLogic(Baudio *baudio, sidmods *smods)
 		}
 	}
 
-/*
+	/*
 	if (occ)
 	{
 		printf("low %i, high %i\narpeg:",
@@ -1030,7 +1003,7 @@ sidPoly4NoteLogic(Baudio *baudio, sidmods *smods)
 	{
 		if (baudio->notemap.key[i] != 0)
 			smods->arpegtable[ac++] = i;
-		smods->localmap[0][i] = baudio->notemap.key[i] == 0? 0:i;
+		smods->localmap[0][i] = baudio->notemap.key[i] == 0 ? 0 : i;
 	}
 
 	ac = 0;
@@ -1058,22 +1031,20 @@ sidPoly4NoteLogic(Baudio *baudio, sidmods *smods)
 				 *	if not is V3 == 0, take it
 				 *	if not take lowest of V1, V3
 				 */
-				if ((smods->ckey[B_SID_VOICE_1] == 0) ||
-					((smods->ckey[B_SID_VOICE_3] != 0) && 
-					(smods->ckey[B_SID_VOICE_1] < smods->ckey[B_SID_VOICE_3])))
+				if ((smods->ckey[B_SID_VOICE_1] == 0)
+					|| ((smods->ckey[B_SID_VOICE_3] != 0) && (smods->ckey[B_SID_VOICE_1] < smods->ckey[B_SID_VOICE_3])))
 					voice = B_SID_VOICE_1;
 
 				smods->ckey[voice] = i;
-				smods->lvel = smods->velocity[voice]
-					= baudio->notemap.velocity[i] / 127.0;
+				smods->lvel = smods->velocity[voice] = baudio->notemap.velocity[i] / 127.0;
 				sidAssignVoice(smods, voice, B_SID_TRIG);
 				smods->ccount++;
 				smods->localmap[0][i] = i;
 			}
 
 			smods->localmap[0][i] = i;
-		} else if ((baudio->notemap.key[i] <= 0)
-			&& (smods->localmap[0][i] == i))
+		}
+		else if ((baudio->notemap.key[i] <= 0) && (smods->localmap[0][i] == i))
 		{
 			/* Was a known key? note off if allocated */
 			if (smods->ckey[B_SID_VOICE_1] == i)
@@ -1082,7 +1053,9 @@ sidPoly4NoteLogic(Baudio *baudio, sidmods *smods)
 				smods->ckey[B_SID_VOICE_1] = 0;
 				smods->ccount--;
 				//occ++;
-			} else if (smods->ckey[B_SID_VOICE_3] == i) {
+			}
+			else if (smods->ckey[B_SID_VOICE_3] == i)
+			{
 				sidAssignVoice(smods, B_SID_VOICE_3, B_SID_REL);
 				smods->ckey[B_SID_VOICE_3] = 0;
 				smods->ccount--;
@@ -1096,7 +1069,7 @@ sidPoly4NoteLogic(Baudio *baudio, sidmods *smods)
 		}
 	}
 
-/*
+	/*
 	if (occ)
 	{
 		printf("low %i, high %i\narpeg:",
@@ -1111,17 +1084,17 @@ sidPoly4NoteLogic(Baudio *baudio, sidmods *smods)
 static int
 sidCheckModTrigger(sidmods *smods)
 {
-	if ((smods->flags & (B_SID_E_GATE_V1|B_SID_E_GATE_V2|B_SID_E_GATE_V3)) == 0)
-		return(0);
+	if ((smods->flags & (B_SID_E_GATE_V1 | B_SID_E_GATE_V2 | B_SID_E_GATE_V3)) == 0)
+		return (0);
 
-	switch (smods->keymode) {
+	switch (smods->keymode)
+	{
 		default:
 		case B_S_KEYMODE_MONO:
 		case B_S_KEYMODE_POLY1:
 			/* All notes are the same - trigger */
-			if (smods->flags
-				& (B_SID_E_GATE_V1|B_SID_E_GATE_V2|B_SID_E_GATE_V3))
-				return(1);
+			if (smods->flags & (B_SID_E_GATE_V1 | B_SID_E_GATE_V2 | B_SID_E_GATE_V3))
+				return (1);
 			break;
 		case B_S_KEYMODE_POLY2:
 			/*
@@ -1133,24 +1106,24 @@ sidCheckModTrigger(sidmods *smods)
 			if ((smods->flags & B_SID_E_GATE_V1) &&
 				/* Filter match */
 				(((smods->sidreg[AUD_SID][B_SID_FILT_RES_F] & B_SID_F_MIX_V_1)
-					&& (smods->modrouting & S_MOD_ENV_FILTER))
-				|| /* Mod me match */
-					(smods->modrouting & (S_MOD_ENV_V1_PW|S_MOD_ENV_V1_FREQ))))
-				return(1);
+					 && (smods->modrouting & S_MOD_ENV_FILTER))
+					|| /* Mod me match */
+					(smods->modrouting & (S_MOD_ENV_V1_PW | S_MOD_ENV_V1_FREQ))))
+				return (1);
 			if ((smods->flags & B_SID_E_GATE_V2) &&
 				/* Filter match */
 				(((smods->sidreg[AUD_SID][B_SID_FILT_RES_F] & B_SID_F_MIX_V_2)
-					&& (smods->modrouting & S_MOD_ENV_FILTER))
-				|| /* Mod me match */
-					(smods->modrouting & (S_MOD_ENV_V2_PW|S_MOD_ENV_V2_FREQ))))
-				return(1);
+					 && (smods->modrouting & S_MOD_ENV_FILTER))
+					|| /* Mod me match */
+					(smods->modrouting & (S_MOD_ENV_V2_PW | S_MOD_ENV_V2_FREQ))))
+				return (1);
 			if ((smods->flags & B_SID_E_GATE_V3) &&
 				/* Filter match */
 				(((smods->sidreg[AUD_SID][B_SID_FILT_RES_F] & B_SID_F_MIX_V_3)
-					&& (smods->modrouting & S_MOD_ENV_FILTER))
-				|| /* Mod me match */
-					(smods->modrouting & (S_MOD_ENV_V3_PW|S_MOD_ENV_V3_FREQ))))
-				return(1);
+					 && (smods->modrouting & S_MOD_ENV_FILTER))
+					|| /* Mod me match */
+					(smods->modrouting & (S_MOD_ENV_V3_PW | S_MOD_ENV_V3_FREQ))))
+				return (1);
 			break;
 		case B_S_KEYMODE_POLY3: /* Arpeg-1 */
 		case B_S_KEYMODE_POLY4: /* Arpeg-2 */
@@ -1158,21 +1131,21 @@ sidCheckModTrigger(sidmods *smods)
 			if ((smods->flags & B_SID_E_GATE_V1) &&
 				/* Filter match */
 				(((smods->sidreg[AUD_SID][B_SID_FILT_RES_F] & B_SID_F_MIX_V_1)
-					&& (smods->modrouting & S_MOD_ENV_FILTER))
-				|| /* Mod me match */
-					(smods->modrouting & (S_MOD_ENV_V1_PW|S_MOD_ENV_V1_FREQ))))
-				return(1);
+					 && (smods->modrouting & S_MOD_ENV_FILTER))
+					|| /* Mod me match */
+					(smods->modrouting & (S_MOD_ENV_V1_PW | S_MOD_ENV_V1_FREQ))))
+				return (1);
 			if ((smods->flags & B_SID_E_GATE_V3) &&
 				/* Filter match */
 				(((smods->sidreg[AUD_SID][B_SID_FILT_RES_F] & B_SID_F_MIX_V_3)
-					&& (smods->modrouting & S_MOD_ENV_FILTER))
-				|| /* Mod me match */
-					(smods->modrouting & (S_MOD_ENV_V3_PW|S_MOD_ENV_V3_FREQ))))
-				return(1);
+					 && (smods->modrouting & S_MOD_ENV_FILTER))
+					|| /* Mod me match */
+					(smods->modrouting & (S_MOD_ENV_V3_PW | S_MOD_ENV_V3_FREQ))))
+				return (1);
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -1199,8 +1172,7 @@ sidCheckModTrigger(sidmods *smods)
  * mono is probably already enough with 3 voices and up to 9 oscillators.
  */
 int
-operateOneSid(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateOneSid(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	int vcount = 0, i, tmp3;
 	sidmods *smods = ((sidmods *) baudio->mixlocals);
@@ -1214,44 +1186,38 @@ bristolVoice *voice, register float *startbuf)
 
 	if (smods->keymode == B_S_KEYMODE_MONO)
 	{
-		if (vcount == 0) {
-			if (smods->ckey[B_SID_VOICE_1] > 0) {
+		if (vcount == 0)
+		{
+			if (smods->ckey[B_SID_VOICE_1] > 0)
+			{
 				sidflag(smods, AUD_SID, B_SID_V1_CONTROL, B_SID_V_GATE, 0);
 				sidflag(smods, AUD_SID, B_SID_V2_CONTROL, B_SID_V_GATE, 0);
 				sidflag(smods, AUD_SID, B_SID_V3_CONTROL, B_SID_V_GATE, 0);
 				sidflag(smods, MOD_SID, B_SID_V3_CONTROL, B_SID_V_GATE, 0);
 			}
-			smods->ckey[B_SID_VOICE_1] = smods->ckey[B_SID_VOICE_2]
-				= smods->ckey[B_SID_VOICE_3] = 0;
-			smods->lvel
-				= smods->velocity[B_SID_VOICE_1]
-				= smods->velocity[B_SID_VOICE_2]
-				= smods->velocity[B_SID_VOICE_3]
-					= baudio->notemap.velocity[voice->key.key] / 127.0;
-		} else if (voice->key.key != smods->ckey[B_SID_VOICE_1]) {
-			smods->ckey[B_SID_VOICE_1]
-				= smods->ckey[B_SID_VOICE_2]
-				= smods->ckey[B_SID_VOICE_3]
-					= voice->key.key;
+			smods->ckey[B_SID_VOICE_1] = smods->ckey[B_SID_VOICE_2] = smods->ckey[B_SID_VOICE_3] = 0;
+			smods->lvel = smods->velocity[B_SID_VOICE_1] = smods->velocity[B_SID_VOICE_2]
+				= smods->velocity[B_SID_VOICE_3] = baudio->notemap.velocity[voice->key.key] / 127.0;
+		}
+		else if (voice->key.key != smods->ckey[B_SID_VOICE_1])
+		{
+			smods->ckey[B_SID_VOICE_1] = smods->ckey[B_SID_VOICE_2] = smods->ckey[B_SID_VOICE_3] = voice->key.key;
 			smods->localmap[AUD_SID][voice->key.key] = voice->key.key;
 
 			/*
 			 * Reassigned key, take frequency tables, tune and transpose them,
 			 * apply them to the voices and finally request a flap of the GATE.
 			 */
-			sidAssignVoice(smods, B_SID_VOICE_1, B_SID_NEW|B_SID_TRIG);
-			sidAssignVoice(smods, B_SID_VOICE_2, B_SID_NEW|B_SID_TRIG);
-			sidAssignVoice(smods, B_SID_VOICE_3, B_SID_NEW|B_SID_TRIG);
+			sidAssignVoice(smods, B_SID_VOICE_1, B_SID_NEW | B_SID_TRIG);
+			sidAssignVoice(smods, B_SID_VOICE_2, B_SID_NEW | B_SID_TRIG);
+			sidAssignVoice(smods, B_SID_VOICE_3, B_SID_NEW | B_SID_TRIG);
 
 			/* Take the velocity last, sidAssign can take oldest value */
-			smods->lvel
-				= smods->velocity[B_SID_VOICE_1]
-				= smods->velocity[B_SID_VOICE_2]
-				= smods->velocity[B_SID_VOICE_3]
-					= baudio->notemap.velocity[voice->key.key] / 127.0;
+			smods->lvel = smods->velocity[B_SID_VOICE_1] = smods->velocity[B_SID_VOICE_2]
+				= smods->velocity[B_SID_VOICE_3] = baudio->notemap.velocity[voice->key.key] / 127.0;
 		}
-	} else if ((smods->keymode == B_S_KEYMODE_POLY1)
-		|| (smods->keymode == B_S_KEYMODE_POLY2))
+	}
+	else if ((smods->keymode == B_S_KEYMODE_POLY1) || (smods->keymode == B_S_KEYMODE_POLY2))
 		/* Polyphonic voice allocation, no arpeggiation */
 		sidPoly1NoteLogic(baudio, smods);
 	else if (smods->keymode == B_S_KEYMODE_POLY3)
@@ -1263,8 +1229,8 @@ bristolVoice *voice, register float *startbuf)
 
 	if (smods->modrouting & S_MOD_T_LFO_RATE)
 	{
-		tmp3 = ((smods->sidreg[MOD_SID][B_SID_V3_FREQ_HI] << 8)
-			+ smods->sidreg[MOD_SID][B_SID_V3_FREQ_LO]) * smods->lvel;
+		tmp3 = ((smods->sidreg[MOD_SID][B_SID_V3_FREQ_HI] << 8) + smods->sidreg[MOD_SID][B_SID_V3_FREQ_LO])
+			* smods->lvel;
 
 		//printf("%i %f %f\n", tmp3, smods->lvel, smods->velocity[0]);
 
@@ -1281,7 +1247,7 @@ bristolVoice *voice, register float *startbuf)
 	 *
 	 * The net gain for going from 1 to 16 samples was about 15%.
 	 */
-	for (i = 0; i < audiomain->samplecount; i+=16)
+	for (i = 0; i < audiomain->samplecount; i += 16)
 	{
 		/* 
 		 * We retrigger the MOD env only on specific keys: Note that we do not
@@ -1290,26 +1256,23 @@ bristolVoice *voice, register float *startbuf)
 		if (sidCheckModTrigger(smods))
 		{
 			sidflag(smods, MOD_SID, B_SID_V3_CONTROL, B_SID_V_GATE, 0);
-			smods->modout =
-				sid_IO(smods->sidid[MOD_SID], B_SID_ANALOGUE_IO, 0.0);
+			smods->modout = sid_IO(smods->sidid[MOD_SID], B_SID_ANALOGUE_IO, 0.0);
 			sidflag(smods, MOD_SID, B_SID_V3_CONTROL, B_SID_V_GATE, 1);
-		} else
-			smods->modout =
-				sid_IO(smods->sidid[MOD_SID], B_SID_ANALOGUE_IO, 0.0);
+		}
+		else
+			smods->modout = sid_IO(smods->sidid[MOD_SID], B_SID_ANALOGUE_IO, 0.0);
 
 		/*
 		 * If the selected waveform is noise then we need to only take new osc3
 		 * every 'number' of samples, that will be defined by the arpeggiation
 		 * rate. It is non-trivial to take it from the MOD_SID.
 		 */
-		smods->sidreg[MOD_SID][B_SID_OSC_3_OUT] = osc3
-			= sid_register(smods->sidid[MOD_SID], B_SID_OSC_3_OUT, 0);
-		smods->sidreg[MOD_SID][B_SID_ENV_3_OUT] = env3
-			= sid_register(smods->sidid[MOD_SID], B_SID_ENV_3_OUT, 0);
+		smods->sidreg[MOD_SID][B_SID_OSC_3_OUT] = osc3 = sid_register(smods->sidid[MOD_SID], B_SID_OSC_3_OUT, 0);
+		smods->sidreg[MOD_SID][B_SID_ENV_3_OUT] = env3 = sid_register(smods->sidid[MOD_SID], B_SID_ENV_3_OUT, 0);
 
-		if (smods->modrouting & S_MOD_NOISE) {
-			if (((smods->noisegate == 0) && (osc3 > 0))
-				|| ((smods->noisegate != 0) && (osc3 == 0)))
+		if (smods->modrouting & S_MOD_NOISE)
+		{
+			if (((smods->noisegate == 0) && (osc3 > 0)) || ((smods->noisegate != 0) && (osc3 == 0)))
 			{
 				/* The scaling is empirical */
 				if ((smods->noisesample = smods->modout * 255) > 255)
@@ -1333,93 +1296,72 @@ bristolVoice *voice, register float *startbuf)
 		 *
 		 * There are some minor optimisations possible to this code.
 		 */
-		if (smods->modrouting & (S_MOD_LFO_V1_PW|S_MOD_ENV_V1_PW))
+		if (smods->modrouting & (S_MOD_LFO_V1_PW | S_MOD_ENV_V1_PW))
 		{
 			/*
 			 * This will change with glide: current frequency should be held
 			 * as a float (same value, different format) and we will modulate
 			 * that value, later applying it to the registers.
 			 */
-			tmp3 = smods->sidreg[AUD_SID][B_SID_V1_PW_LO]
-				+ ((smods->sidreg[AUD_SID][B_SID_V1_PW_HI] & 0x0f) << 8);
+			tmp3 = smods->sidreg[AUD_SID][B_SID_V1_PW_LO] + ((smods->sidreg[AUD_SID][B_SID_V1_PW_HI] & 0x0f) << 8);
 
 			if (smods->modrouting & S_MOD_LFO_V1_PW)
 				tmp3 += osc3 * smods->lfogain * 15.0
-					* (smods->modrouting & S_MOD_LFO_DEPTH?
-						baudio->contcontroller[1]:1)
-					* (smods->modrouting & S_MOD_T_LFO_DEPTH?
-						smods->velocity[B_SID_VOICE_1]:1);
+					* (smods->modrouting & S_MOD_LFO_DEPTH ? baudio->contcontroller[1] : 1)
+					* (smods->modrouting & S_MOD_T_LFO_DEPTH ? smods->velocity[B_SID_VOICE_1] : 1);
 
 			if (smods->modrouting & S_MOD_ENV_V1_PW)
 				tmp3 += env3 * smods->envgain * 15.0
-					* (smods->modrouting & S_MOD_ENV_DEPTH?
-						baudio->contcontroller[1]:1)
-					* (smods->modrouting & S_MOD_T_ENV_DEPTH?
-						smods->velocity[B_SID_VOICE_1]:1);
+					* (smods->modrouting & S_MOD_ENV_DEPTH ? baudio->contcontroller[1] : 1)
+					* (smods->modrouting & S_MOD_T_ENV_DEPTH ? smods->velocity[B_SID_VOICE_1] : 1);
 
 			if (tmp3 > 4095)
 				tmp3 = 4095;
 
-			sid_register(smods->sidid[AUD_SID], B_SID_V1_PW_LO,
-				tmp3 & 0x0ff);
-			sid_register(smods->sidid[AUD_SID], B_SID_V1_PW_HI,
-				(tmp3 >> 8) & 0x0f);
+			sid_register(smods->sidid[AUD_SID], B_SID_V1_PW_LO, tmp3 & 0x0ff);
+			sid_register(smods->sidid[AUD_SID], B_SID_V1_PW_HI, (tmp3 >> 8) & 0x0f);
 		}
 
-		if (smods->modrouting & (S_MOD_LFO_V2_PW|S_MOD_ENV_V2_PW))
+		if (smods->modrouting & (S_MOD_LFO_V2_PW | S_MOD_ENV_V2_PW))
 		{
-			tmp3 = smods->sidreg[AUD_SID][B_SID_V2_PW_LO]
-				+ ((smods->sidreg[AUD_SID][B_SID_V2_PW_HI] & 0x0f) << 8);
+			tmp3 = smods->sidreg[AUD_SID][B_SID_V2_PW_LO] + ((smods->sidreg[AUD_SID][B_SID_V2_PW_HI] & 0x0f) << 8);
 
 			if (smods->modrouting & S_MOD_LFO_V2_PW)
 				tmp3 += osc3 * smods->lfogain * 15.0
-					* (smods->modrouting & S_MOD_LFO_DEPTH?
-						baudio->contcontroller[1]:1)
-					* (smods->modrouting & S_MOD_T_LFO_DEPTH?
-						smods->velocity[B_SID_VOICE_2]:1);
+					* (smods->modrouting & S_MOD_LFO_DEPTH ? baudio->contcontroller[1] : 1)
+					* (smods->modrouting & S_MOD_T_LFO_DEPTH ? smods->velocity[B_SID_VOICE_2] : 1);
 
 			if (smods->modrouting & S_MOD_ENV_V2_PW)
 				tmp3 += env3 * smods->envgain * 15.0
-					* (smods->modrouting & S_MOD_ENV_DEPTH?
-						baudio->contcontroller[1]:1)
-					* (smods->modrouting & S_MOD_T_ENV_DEPTH?
-						smods->velocity[B_SID_VOICE_2]:1);
+					* (smods->modrouting & S_MOD_ENV_DEPTH ? baudio->contcontroller[1] : 1)
+					* (smods->modrouting & S_MOD_T_ENV_DEPTH ? smods->velocity[B_SID_VOICE_2] : 1);
 
 			if (tmp3 > 4095)
 				tmp3 = 4095;
 
-			sid_register(smods->sidid[AUD_SID], B_SID_V2_PW_LO,
-				tmp3 & 0x0ff);
-			sid_register(smods->sidid[AUD_SID], B_SID_V2_PW_HI,
-				(tmp3 >> 8) & 0x0f);
+			sid_register(smods->sidid[AUD_SID], B_SID_V2_PW_LO, tmp3 & 0x0ff);
+			sid_register(smods->sidid[AUD_SID], B_SID_V2_PW_HI, (tmp3 >> 8) & 0x0f);
 		}
 
-		if (smods->modrouting & (S_MOD_LFO_V3_PW|S_MOD_ENV_V3_PW))
+		if (smods->modrouting & (S_MOD_LFO_V3_PW | S_MOD_ENV_V3_PW))
 		{
-			tmp3 = smods->sidreg[AUD_SID][B_SID_V3_PW_LO]
-				+ ((smods->sidreg[AUD_SID][B_SID_V3_PW_HI] & 0x0f) << 8);
+			tmp3 = smods->sidreg[AUD_SID][B_SID_V3_PW_LO] + ((smods->sidreg[AUD_SID][B_SID_V3_PW_HI] & 0x0f) << 8);
 
 			if (smods->modrouting & S_MOD_LFO_V3_PW)
 				tmp3 += osc3 * smods->lfogain * 15.0
-					* (smods->modrouting & S_MOD_LFO_DEPTH?
-						baudio->contcontroller[1]:1)
-					* (smods->modrouting & S_MOD_T_LFO_DEPTH?
-						smods->velocity[B_SID_VOICE_3]:1);
+					* (smods->modrouting & S_MOD_LFO_DEPTH ? baudio->contcontroller[1] : 1)
+					* (smods->modrouting & S_MOD_T_LFO_DEPTH ? smods->velocity[B_SID_VOICE_3] : 1);
 
 			if (smods->modrouting & S_MOD_ENV_V3_PW)
 				tmp3 += env3 * smods->envgain * 15
-					* (smods->modrouting & S_MOD_ENV_DEPTH?
-						baudio->contcontroller[1]:1)
-					* (smods->modrouting & S_MOD_T_ENV_DEPTH?
-						smods->velocity[B_SID_VOICE_3]:1);
+					* (smods->modrouting & S_MOD_ENV_DEPTH ? baudio->contcontroller[1] : 1)
+					* (smods->modrouting & S_MOD_T_ENV_DEPTH ? smods->velocity[B_SID_VOICE_3] : 1);
 
 			if (tmp3 > 4095)
 				tmp3 = 4095;
 
-			sid_register(smods->sidid[AUD_SID], B_SID_V3_PW_LO,
-				tmp3 & 0x0ff);
-			sid_register(smods->sidid[AUD_SID], B_SID_V3_PW_HI,
-				(tmp3 >> 8) & 0x0f);
+			sid_register(smods->sidid[AUD_SID], B_SID_V3_PW_LO, tmp3 & 0x0ff);
+			sid_register(smods->sidid[AUD_SID], B_SID_V3_PW_HI, (tmp3 >> 8) & 0x0f);
 		}
 
 		pitch = baudio->pitchwheel;
@@ -1433,26 +1375,26 @@ bristolVoice *voice, register float *startbuf)
 				tmp3 = smods->cfreq[B_SID_VOICE_1];
 				if ((tmp3 *= pitch) > 65535)
 					tmp3 = 65535;
-				sid_register(smods->sidid[AUD_SID], B_SID_V1_FREQ_LO,
-					smods->sidreg[AUD_SID][B_SID_V1_FREQ_LO] = tmp3 & 0x0ff);
-				sid_register(smods->sidid[AUD_SID], B_SID_V1_FREQ_HI,
-					smods->sidreg[AUD_SID][B_SID_V1_FREQ_HI] = (tmp3 >> 8));
+				sid_register(
+					smods->sidid[AUD_SID], B_SID_V1_FREQ_LO, smods->sidreg[AUD_SID][B_SID_V1_FREQ_LO] = tmp3 & 0x0ff);
+				sid_register(
+					smods->sidid[AUD_SID], B_SID_V1_FREQ_HI, smods->sidreg[AUD_SID][B_SID_V1_FREQ_HI] = (tmp3 >> 8));
 
 				tmp3 = smods->cfreq[B_SID_VOICE_2];
 				if ((tmp3 *= pitch) > 65535)
 					tmp3 = 65535;
-				sid_register(smods->sidid[AUD_SID], B_SID_V2_FREQ_LO,
-					smods->sidreg[AUD_SID][B_SID_V2_FREQ_LO] = tmp3 & 0x0ff);
-				sid_register(smods->sidid[AUD_SID], B_SID_V2_FREQ_HI,
-					smods->sidreg[AUD_SID][B_SID_V2_FREQ_HI] = (tmp3 >> 8));
+				sid_register(
+					smods->sidid[AUD_SID], B_SID_V2_FREQ_LO, smods->sidreg[AUD_SID][B_SID_V2_FREQ_LO] = tmp3 & 0x0ff);
+				sid_register(
+					smods->sidid[AUD_SID], B_SID_V2_FREQ_HI, smods->sidreg[AUD_SID][B_SID_V2_FREQ_HI] = (tmp3 >> 8));
 
 				tmp3 = smods->cfreq[B_SID_VOICE_3];
 				if ((tmp3 *= pitch) > 65535)
 					tmp3 = 65535;
-				sid_register(smods->sidid[AUD_SID], B_SID_V3_FREQ_LO,
-					smods->sidreg[AUD_SID][B_SID_V3_FREQ_LO] = tmp3 & 0x0ff);
-				sid_register(smods->sidid[AUD_SID], B_SID_V3_FREQ_HI,
-					smods->sidreg[AUD_SID][B_SID_V3_FREQ_HI] = (tmp3 >> 8));
+				sid_register(
+					smods->sidid[AUD_SID], B_SID_V3_FREQ_LO, smods->sidreg[AUD_SID][B_SID_V3_FREQ_LO] = tmp3 & 0x0ff);
+				sid_register(
+					smods->sidid[AUD_SID], B_SID_V3_FREQ_HI, smods->sidreg[AUD_SID][B_SID_V3_FREQ_HI] = (tmp3 >> 8));
 			}
 		}
 
@@ -1463,116 +1405,96 @@ bristolVoice *voice, register float *startbuf)
 		 *
 		 * These are 8 bit to 16 bit at full throw.
 		 */
-		if (smods->modrouting & (S_MOD_LFO_V1_FREQ|S_MOD_ENV_V1_FREQ))
+		if (smods->modrouting & (S_MOD_LFO_V1_FREQ | S_MOD_ENV_V1_FREQ))
 		{
-			tmp3 = smods->sidreg[AUD_SID][B_SID_V1_FREQ_LO]
-				+ (smods->sidreg[AUD_SID][B_SID_V1_FREQ_HI] << 8);
+			tmp3 = smods->sidreg[AUD_SID][B_SID_V1_FREQ_LO] + (smods->sidreg[AUD_SID][B_SID_V1_FREQ_HI] << 8);
 
 			if (smods->modrouting & S_MOD_LFO_V1_FREQ)
-				tmp3 *= (1.0 + osc3 * smods->lfogain * smods->lfogain * 0.015625
-					* (smods->modrouting & S_MOD_LFO_DEPTH?
-						baudio->contcontroller[1]:1)
-					* (smods->modrouting & S_MOD_T_LFO_DEPTH?
-						smods->velocity[B_SID_VOICE_1]:1));
+				tmp3 *= (1.0
+					+ osc3 * smods->lfogain * smods->lfogain * 0.015625
+						* (smods->modrouting & S_MOD_LFO_DEPTH ? baudio->contcontroller[1] : 1)
+						* (smods->modrouting & S_MOD_T_LFO_DEPTH ? smods->velocity[B_SID_VOICE_1] : 1));
 
 			if (smods->modrouting & S_MOD_ENV_V1_FREQ)
-				tmp3 *= (1.0 + env3 * smods->envgain * smods->envgain * 0.015625
-					* (smods->modrouting & S_MOD_ENV_DEPTH?
-						baudio->contcontroller[1]:1)
-					* (smods->modrouting & S_MOD_T_ENV_DEPTH?
-						smods->velocity[B_SID_VOICE_1]:1));
+				tmp3 *= (1.0
+					+ env3 * smods->envgain * smods->envgain * 0.015625
+						* (smods->modrouting & S_MOD_ENV_DEPTH ? baudio->contcontroller[1] : 1)
+						* (smods->modrouting & S_MOD_T_ENV_DEPTH ? smods->velocity[B_SID_VOICE_1] : 1));
 
 			if (tmp3 > 65535)
 				tmp3 = 65535;
 
-			sid_register(smods->sidid[AUD_SID], B_SID_V1_FREQ_LO,
-				tmp3 & 0x0ff);
-			sid_register(smods->sidid[AUD_SID], B_SID_V1_FREQ_HI,
-				(tmp3 >> 8) & 0x0ff);
+			sid_register(smods->sidid[AUD_SID], B_SID_V1_FREQ_LO, tmp3 & 0x0ff);
+			sid_register(smods->sidid[AUD_SID], B_SID_V1_FREQ_HI, (tmp3 >> 8) & 0x0ff);
 		}
-		if (smods->modrouting & (S_MOD_LFO_V2_FREQ|S_MOD_ENV_V2_FREQ))
+		if (smods->modrouting & (S_MOD_LFO_V2_FREQ | S_MOD_ENV_V2_FREQ))
 		{
-			tmp3 = smods->sidreg[AUD_SID][B_SID_V2_FREQ_LO]
-				+ (smods->sidreg[AUD_SID][B_SID_V2_FREQ_HI] << 8);
+			tmp3 = smods->sidreg[AUD_SID][B_SID_V2_FREQ_LO] + (smods->sidreg[AUD_SID][B_SID_V2_FREQ_HI] << 8);
 
 			if (smods->modrouting & S_MOD_LFO_V2_FREQ)
-				tmp3 *= (1.0 + osc3 * smods->lfogain * smods->lfogain * 0.015625
-					* (smods->modrouting & S_MOD_LFO_DEPTH?
-						baudio->contcontroller[1]:1)
-					* (smods->modrouting & S_MOD_T_LFO_DEPTH?
-						smods->velocity[B_SID_VOICE_2]:1));
+				tmp3 *= (1.0
+					+ osc3 * smods->lfogain * smods->lfogain * 0.015625
+						* (smods->modrouting & S_MOD_LFO_DEPTH ? baudio->contcontroller[1] : 1)
+						* (smods->modrouting & S_MOD_T_LFO_DEPTH ? smods->velocity[B_SID_VOICE_2] : 1));
 
 			if (smods->modrouting & S_MOD_ENV_V2_FREQ)
-				tmp3 *= (1.0 + env3 * smods->envgain * smods->envgain * 0.015625
-					* (smods->modrouting & S_MOD_ENV_DEPTH?
-						baudio->contcontroller[1]:1)
-					* (smods->modrouting & S_MOD_T_ENV_DEPTH?
-						smods->velocity[B_SID_VOICE_2]:1));
+				tmp3 *= (1.0
+					+ env3 * smods->envgain * smods->envgain * 0.015625
+						* (smods->modrouting & S_MOD_ENV_DEPTH ? baudio->contcontroller[1] : 1)
+						* (smods->modrouting & S_MOD_T_ENV_DEPTH ? smods->velocity[B_SID_VOICE_2] : 1));
 
 			if (tmp3 > 65535)
 				tmp3 = 65535;
 
-			sid_register(smods->sidid[AUD_SID], B_SID_V2_FREQ_LO,
-				tmp3 & 0x0ff);
-			sid_register(smods->sidid[AUD_SID], B_SID_V2_FREQ_HI,
-				(tmp3 >> 8) & 0x0ff);
+			sid_register(smods->sidid[AUD_SID], B_SID_V2_FREQ_LO, tmp3 & 0x0ff);
+			sid_register(smods->sidid[AUD_SID], B_SID_V2_FREQ_HI, (tmp3 >> 8) & 0x0ff);
 		}
-		if (smods->modrouting & (S_MOD_LFO_V3_FREQ|S_MOD_ENV_V3_FREQ))
+		if (smods->modrouting & (S_MOD_LFO_V3_FREQ | S_MOD_ENV_V3_FREQ))
 		{
-			tmp3 = smods->sidreg[AUD_SID][B_SID_V3_FREQ_LO]
-				+ (smods->sidreg[AUD_SID][B_SID_V3_FREQ_HI] << 8);
+			tmp3 = smods->sidreg[AUD_SID][B_SID_V3_FREQ_LO] + (smods->sidreg[AUD_SID][B_SID_V3_FREQ_HI] << 8);
 
 			if (smods->modrouting & S_MOD_LFO_V3_FREQ)
-				tmp3 *= (1.0 + osc3 * smods->lfogain * smods->lfogain * 0.015625
-					* (smods->modrouting & S_MOD_LFO_DEPTH?
-						baudio->contcontroller[1]:1)
-					* (smods->modrouting & S_MOD_T_LFO_DEPTH?
-						smods->velocity[B_SID_VOICE_3]:1));
+				tmp3 *= (1.0
+					+ osc3 * smods->lfogain * smods->lfogain * 0.015625
+						* (smods->modrouting & S_MOD_LFO_DEPTH ? baudio->contcontroller[1] : 1)
+						* (smods->modrouting & S_MOD_T_LFO_DEPTH ? smods->velocity[B_SID_VOICE_3] : 1));
 
 			if (smods->modrouting & S_MOD_ENV_V3_FREQ)
-				tmp3 *= (1.0 + env3 * smods->envgain * smods->envgain * 0.015625
-					* (smods->modrouting & S_MOD_ENV_DEPTH?
-						baudio->contcontroller[1]:1)
-					* (smods->modrouting & S_MOD_T_ENV_DEPTH?
-						smods->velocity[B_SID_VOICE_3]:1));
+				tmp3 *= (1.0
+					+ env3 * smods->envgain * smods->envgain * 0.015625
+						* (smods->modrouting & S_MOD_ENV_DEPTH ? baudio->contcontroller[1] : 1)
+						* (smods->modrouting & S_MOD_T_ENV_DEPTH ? smods->velocity[B_SID_VOICE_3] : 1));
 
 			if (tmp3 > 65535)
 				tmp3 = 65535;
 
-			sid_register(smods->sidid[AUD_SID], B_SID_V3_FREQ_LO,
-				tmp3 & 0x0ff);
-			sid_register(smods->sidid[AUD_SID], B_SID_V3_FREQ_HI,
-				(tmp3 >> 8) & 0x0ff);
+			sid_register(smods->sidid[AUD_SID], B_SID_V3_FREQ_LO, tmp3 & 0x0ff);
+			sid_register(smods->sidid[AUD_SID], B_SID_V3_FREQ_HI, (tmp3 >> 8) & 0x0ff);
 		}
 
 		/*
 		 * Mods to filter:
 		 *	8 bit to 11 bit
 		 */
-		if (smods->modrouting & (S_MOD_LFO_FILTER|S_MOD_ENV_FILTER))
+		if (smods->modrouting & (S_MOD_LFO_FILTER | S_MOD_ENV_FILTER))
 		{
-			tmp3 = (smods->sidreg[AUD_SID][B_SID_FILT_LO] & 0x07)
-				+ (smods->sidreg[AUD_SID][B_SID_FILT_HI] << 3);
+			tmp3 = (smods->sidreg[AUD_SID][B_SID_FILT_LO] & 0x07) + (smods->sidreg[AUD_SID][B_SID_FILT_HI] << 3);
 
 			if (smods->modrouting & S_MOD_LFO_FILTER)
 				tmp3 += osc3 * smods->lfogain * smods->lfogain * 8.0
-					* (smods->modrouting & S_MOD_LFO_DEPTH?
-						baudio->contcontroller[1]:1)
-					* (smods->modrouting & S_MOD_T_LFO_DEPTH? smods->lvel:1);
+					* (smods->modrouting & S_MOD_LFO_DEPTH ? baudio->contcontroller[1] : 1)
+					* (smods->modrouting & S_MOD_T_LFO_DEPTH ? smods->lvel : 1);
 
 			if (smods->modrouting & S_MOD_ENV_FILTER)
 				tmp3 += env3 * smods->envgain * smods->envgain * 8.0
-					* (smods->modrouting & S_MOD_ENV_DEPTH?
-						baudio->contcontroller[1]:1)
-					* (smods->modrouting & S_MOD_T_ENV_DEPTH? smods->lvel:1);
+					* (smods->modrouting & S_MOD_ENV_DEPTH ? baudio->contcontroller[1] : 1)
+					* (smods->modrouting & S_MOD_T_ENV_DEPTH ? smods->lvel : 1);
 
 			if (tmp3 > 2047)
 				tmp3 = 2047;
 
-			sid_register(smods->sidid[AUD_SID], B_SID_FILT_LO,
-				tmp3 & 0x07);
-			sid_register(smods->sidid[AUD_SID], B_SID_FILT_HI,
-				(tmp3 >> 3) & 0xff);
+			sid_register(smods->sidid[AUD_SID], B_SID_FILT_LO, tmp3 & 0x07);
+			sid_register(smods->sidid[AUD_SID], B_SID_FILT_HI, (tmp3 >> 3) & 0xff);
 		}
 
 		/*
@@ -1591,14 +1513,14 @@ bristolVoice *voice, register float *startbuf)
 		 * 'n' samples here however then we would also need to bury a similar
 		 * operation into the MOD_SID as well.
 		 */
-		baudio->leftbuf[i] =
-			sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
+		baudio->leftbuf[i] = sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
 
 		/*
 		 * Clear any gating flags. This looks late by one sample but this is
 		 * needed for the regular retrigger operations, we only have 3 voices.
 		 */
-		if (vcount > 0) {
+		if (vcount > 0)
+		{
 			if (smods->flags & B_SID_E_GATE_V1)
 				sidflag(smods, AUD_SID, B_SID_V1_CONTROL, B_SID_V_GATE, 1);
 			smods->flags &= ~B_SID_E_GATE_V1;
@@ -1608,39 +1530,25 @@ bristolVoice *voice, register float *startbuf)
 			if (smods->flags & B_SID_E_GATE_V3)
 				sidflag(smods, AUD_SID, B_SID_V3_CONTROL, B_SID_V_GATE, 1);
 			smods->flags &= ~B_SID_E_GATE_V3;
-		} else
-			smods->flags &= ~(B_SID_E_GATE_V1|B_SID_E_GATE_V2|B_SID_E_GATE_V3);
+		}
+		else
+			smods->flags &= ~(B_SID_E_GATE_V1 | B_SID_E_GATE_V2 | B_SID_E_GATE_V3);
 
-		baudio->leftbuf[i + 1] =
-			sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
-		baudio->leftbuf[i + 2] =
-			sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
-		baudio->leftbuf[i + 3] =
-			sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
-		baudio->leftbuf[i + 4] =
-			sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
-		baudio->leftbuf[i + 5] =
-			sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
-		baudio->leftbuf[i + 6] =
-			sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
-		baudio->leftbuf[i + 7] =
-			sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
-		baudio->leftbuf[i + 8] =
-			sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
-		baudio->leftbuf[i + 9] =
-			sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
-		baudio->leftbuf[i + 10] =
-			sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
-		baudio->leftbuf[i + 11] =
-			sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
-		baudio->leftbuf[i + 12] =
-			sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
-		baudio->leftbuf[i + 13] =
-			sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
-		baudio->leftbuf[i + 14] =
-			sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
-		baudio->leftbuf[i + 15] =
-			sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
+		baudio->leftbuf[i + 1] = sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
+		baudio->leftbuf[i + 2] = sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
+		baudio->leftbuf[i + 3] = sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
+		baudio->leftbuf[i + 4] = sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
+		baudio->leftbuf[i + 5] = sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
+		baudio->leftbuf[i + 6] = sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
+		baudio->leftbuf[i + 7] = sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
+		baudio->leftbuf[i + 8] = sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
+		baudio->leftbuf[i + 9] = sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
+		baudio->leftbuf[i + 10] = sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
+		baudio->leftbuf[i + 11] = sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
+		baudio->leftbuf[i + 12] = sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
+		baudio->leftbuf[i + 13] = sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
+		baudio->leftbuf[i + 14] = sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
+		baudio->leftbuf[i + 15] = sid_IO(smods->sidid[AUD_SID], B_SID_ANALOGUE_IO, 0.0) * 32767.0;
 
 		/* And clock the MOD_SID forward too */
 		sid_IO(smods->sidid[MOD_SID], B_SID_ANALOGUE_IO, 0.0);
@@ -1666,25 +1574,20 @@ bristolVoice *voice, register float *startbuf)
 
 			if (smods->gliderate[B_SID_VOICE_1] == 0)
 				smods->cfreq[B_SID_VOICE_1] = smods->dfreq[B_SID_VOICE_1];
-			else {
+			else
+			{
 				if ((smods->gliderate[B_SID_VOICE_1] > 1.0)
-					&& ((smods->cfreq[B_SID_VOICE_1]
-						*= smods->gliderate[B_SID_VOICE_1])
-						> smods->dfreq[B_SID_VOICE_1]))
+					&& ((smods->cfreq[B_SID_VOICE_1] *= smods->gliderate[B_SID_VOICE_1]) > smods->dfreq[B_SID_VOICE_1]))
 					smods->cfreq[B_SID_VOICE_1] = smods->dfreq[B_SID_VOICE_1];
 				else if ((smods->gliderate[B_SID_VOICE_1] < 1.0)
-					&& ((smods->cfreq[B_SID_VOICE_1]
-						*= smods->gliderate[B_SID_VOICE_1])
-						< smods->dfreq[B_SID_VOICE_1]))
+					&& ((smods->cfreq[B_SID_VOICE_1] *= smods->gliderate[B_SID_VOICE_1]) < smods->dfreq[B_SID_VOICE_1]))
 					smods->cfreq[B_SID_VOICE_1] = smods->dfreq[B_SID_VOICE_1];
 			}
 
 			ifreq = smods->cfreq[B_SID_VOICE_1];
 
-			sid_register(smods->sidid[AUD_SID], B_SID_V1_FREQ_LO,
-				ifreq & 0x0ff);
-			sid_register(smods->sidid[AUD_SID], B_SID_V1_FREQ_HI,
-				ifreq >> 8);
+			sid_register(smods->sidid[AUD_SID], B_SID_V1_FREQ_LO, ifreq & 0x0ff);
+			sid_register(smods->sidid[AUD_SID], B_SID_V1_FREQ_HI, ifreq >> 8);
 
 			smods->sidreg[AUD_SID][B_SID_V1_FREQ_LO] = ifreq & 0x0ff;
 			smods->sidreg[AUD_SID][B_SID_V1_FREQ_HI] = (ifreq >> 8) & 0x0ff;
@@ -1695,25 +1598,20 @@ bristolVoice *voice, register float *startbuf)
 
 			if (smods->gliderate[B_SID_VOICE_2] == 0)
 				smods->cfreq[B_SID_VOICE_2] = smods->dfreq[B_SID_VOICE_2];
-			else {
+			else
+			{
 				if ((smods->gliderate[B_SID_VOICE_2] > 1.0)
-					&& ((smods->cfreq[B_SID_VOICE_2]
-						*= smods->gliderate[B_SID_VOICE_2])
-						> smods->dfreq[B_SID_VOICE_2]))
+					&& ((smods->cfreq[B_SID_VOICE_2] *= smods->gliderate[B_SID_VOICE_2]) > smods->dfreq[B_SID_VOICE_2]))
 					smods->cfreq[B_SID_VOICE_2] = smods->dfreq[B_SID_VOICE_2];
 				else if ((smods->gliderate[B_SID_VOICE_2] < 1.0)
-					&& ((smods->cfreq[B_SID_VOICE_2]
-						*= smods->gliderate[B_SID_VOICE_2])
-						< smods->dfreq[B_SID_VOICE_2]))
+					&& ((smods->cfreq[B_SID_VOICE_2] *= smods->gliderate[B_SID_VOICE_2]) < smods->dfreq[B_SID_VOICE_2]))
 					smods->cfreq[B_SID_VOICE_2] = smods->dfreq[B_SID_VOICE_2];
 			}
 
 			ifreq = smods->cfreq[B_SID_VOICE_2];
 
-			sid_register(smods->sidid[AUD_SID], B_SID_V2_FREQ_LO,
-				ifreq & 0x0ff);
-			sid_register(smods->sidid[AUD_SID], B_SID_V2_FREQ_HI,
-				ifreq >> 8);
+			sid_register(smods->sidid[AUD_SID], B_SID_V2_FREQ_LO, ifreq & 0x0ff);
+			sid_register(smods->sidid[AUD_SID], B_SID_V2_FREQ_HI, ifreq >> 8);
 
 			smods->sidreg[AUD_SID][B_SID_V2_FREQ_LO] = ifreq & 0x0ff;
 			smods->sidreg[AUD_SID][B_SID_V2_FREQ_HI] = (ifreq >> 8) & 0x0ff;
@@ -1724,25 +1622,20 @@ bristolVoice *voice, register float *startbuf)
 
 			if (smods->gliderate[B_SID_VOICE_3] == 0)
 				smods->cfreq[B_SID_VOICE_3] = smods->dfreq[B_SID_VOICE_3];
-			else {
+			else
+			{
 				if ((smods->gliderate[B_SID_VOICE_3] > 1.0)
-					&& ((smods->cfreq[B_SID_VOICE_3]
-						*= smods->gliderate[B_SID_VOICE_3])
-						> smods->dfreq[B_SID_VOICE_3]))
+					&& ((smods->cfreq[B_SID_VOICE_3] *= smods->gliderate[B_SID_VOICE_3]) > smods->dfreq[B_SID_VOICE_3]))
 					smods->cfreq[B_SID_VOICE_3] = smods->dfreq[B_SID_VOICE_3];
 				else if ((smods->gliderate[B_SID_VOICE_3] < 1.0)
-					&& ((smods->cfreq[B_SID_VOICE_3]
-						*= smods->gliderate[B_SID_VOICE_3])
-						< smods->dfreq[B_SID_VOICE_3]))
+					&& ((smods->cfreq[B_SID_VOICE_3] *= smods->gliderate[B_SID_VOICE_3]) < smods->dfreq[B_SID_VOICE_3]))
 					smods->cfreq[B_SID_VOICE_3] = smods->dfreq[B_SID_VOICE_3];
 			}
 
 			ifreq = smods->cfreq[B_SID_VOICE_3];
 
-			sid_register(smods->sidid[AUD_SID], B_SID_V3_FREQ_LO,
-				ifreq & 0x0ff);
-			sid_register(smods->sidid[AUD_SID], B_SID_V3_FREQ_HI,
-				ifreq >> 8);
+			sid_register(smods->sidid[AUD_SID], B_SID_V3_FREQ_LO, ifreq & 0x0ff);
+			sid_register(smods->sidid[AUD_SID], B_SID_V3_FREQ_HI, ifreq >> 8);
 
 			smods->sidreg[AUD_SID][B_SID_V3_FREQ_LO] = ifreq & 0x0ff;
 			smods->sidreg[AUD_SID][B_SID_V3_FREQ_HI] = (ifreq >> 8) & 0x0ff;
@@ -1756,8 +1649,7 @@ bristolVoice *voice, register float *startbuf)
 		{
 			smods->arpegcount = smods->arpegspeed;
 
-			if ((++smods->arpegcurrent >= B_SID_ARPEG_MAX)
-				|| (smods->arpegtable[smods->arpegcurrent] == 0))
+			if ((++smods->arpegcurrent >= B_SID_ARPEG_MAX) || (smods->arpegtable[smods->arpegcurrent] == 0))
 			{
 				if (smods->arpegtable[smods->arpegcurrent = 0] == 0)
 				{
@@ -1787,27 +1679,26 @@ bristolVoice *voice, register float *startbuf)
 			smods->ckey[B_SID_VOICE_2] = smods->arpegtable[smods->arpegcurrent];
 			sidAssignVoice(smods, B_SID_VOICE_2, B_SID_NEW);
 
-//			printf("Arpeg %x %x, %i[%i] %x\n", smods->flags, smods->arpegwave,
-//				smods->arpegcurrent, smods->arpegtable[smods->arpegcurrent],
-//				smods->arpegwave);
+			//			printf("Arpeg %x %x, %i[%i] %x\n", smods->flags, smods->arpegwave,
+			//				smods->arpegcurrent, smods->arpegtable[smods->arpegcurrent],
+			//				smods->arpegwave);
 		}
 	}
 
-	return(0);
+	return (0);
 }
 
-int
-static bristolSidDestroy(audioMain *audiomain, Baudio *baudio)
+int static bristolSidDestroy(audioMain *audiomain, Baudio *baudio)
 {
 	printf("removing one sid\n");
 
-	sid_IO( ((sidmods *) baudio->mixlocals)->sidid[MOD_SID], B_SID_DESTROY, 0);
-	sid_IO( ((sidmods *) baudio->mixlocals)->sidid[AUD_SID], B_SID_DESTROY, 0);
+	sid_IO(((sidmods *) baudio->mixlocals)->sidid[MOD_SID], B_SID_DESTROY, 0);
+	sid_IO(((sidmods *) baudio->mixlocals)->sidid[AUD_SID], B_SID_DESTROY, 0);
 
 	((sidmods *) baudio->mixlocals)->sidid[MOD_SID] = -1;
 	((sidmods *) baudio->mixlocals)->sidid[AUD_SID] = -1;
 
-	return(0);
+	return (0);
 }
 
 int
@@ -1821,10 +1712,8 @@ bristolSidInit(audioMain *audiomain, Baudio *baudio)
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	/*
 	 * We should not really need any operators for this emulation, we are going
@@ -1832,7 +1721,7 @@ bristolSidInit(audioMain *audiomain, Baudio *baudio)
 	 * all the audio through them. We are going to dump an amp onto the list
 	 * for eventual signal normalisation
 	 */
-	initSoundAlgo(B_DCA,	0, baudio, audiomain, baudio->sound);
+	initSoundAlgo(B_DCA, 0, baudio, audiomain, baudio->sound);
 
 	baudio->param = sidController;
 	baudio->destroy = bristolSidDestroy;
@@ -1845,10 +1734,8 @@ bristolSidInit(audioMain *audiomain, Baudio *baudio)
 
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(sidmods));
 
-	((sidmods *) baudio->mixlocals)->sidid[AUD_SID] =
-		sid_IO(-1, B_SID_INIT, audiomain->samplerate);
-	((sidmods *) baudio->mixlocals)->sidid[MOD_SID] =
-		sid_IO(-1, B_SID_INIT, audiomain->samplerate);
+	((sidmods *) baudio->mixlocals)->sidid[AUD_SID] = sid_IO(-1, B_SID_INIT, audiomain->samplerate);
+	((sidmods *) baudio->mixlocals)->sidid[MOD_SID] = sid_IO(-1, B_SID_INIT, audiomain->samplerate);
 
 	/*
 	 * Add debugging for now for both the digital and analogue interfaces.
@@ -1868,8 +1755,7 @@ bristolSidInit(audioMain *audiomain, Baudio *baudio)
 	 * The first two voices will be halted with the TEST bit.
 	 * All filter will be disabled.
 	 */
-	sid_register(((sidmods *) baudio->mixlocals)->sidid[MOD_SID],
-		B_SID_V2_CONTROL, B_SID_V_TEST);
+	sid_register(((sidmods *) baudio->mixlocals)->sidid[MOD_SID], B_SID_V2_CONTROL, B_SID_V_TEST);
 
 	/*
 	 * Kick the modulation SID into action:
@@ -1885,55 +1771,36 @@ bristolSidInit(audioMain *audiomain, Baudio *baudio)
 	 * is selected as the MOD then the LFO will gate the selection of a noise
 	 * sample - S&H.
 	 */
-	sid_register(((sidmods *) baudio->mixlocals)->sidid[MOD_SID],
-		B_SID_V3_CONTROL, B_SID_V_GATE|B_SID_V_SQUARE);
+	sid_register(((sidmods *) baudio->mixlocals)->sidid[MOD_SID], B_SID_V3_CONTROL, B_SID_V_GATE | B_SID_V_SQUARE);
 
-	sid_register(((sidmods *) baudio->mixlocals)->sidid[MOD_SID],
-		B_SID_V1_ATT_DEC, 0x07);
-	sid_register(((sidmods *) baudio->mixlocals)->sidid[MOD_SID],
-		B_SID_V1_SUS_REL, 0xff);
-	sid_register(((sidmods *) baudio->mixlocals)->sidid[MOD_SID],
-		B_SID_V1_CONTROL, B_SID_V_GATE|B_SID_V_NOISE);
-	sid_register(((sidmods *) baudio->mixlocals)->sidid[MOD_SID],
-		B_SID_FILT_RES_F, 0);
+	sid_register(((sidmods *) baudio->mixlocals)->sidid[MOD_SID], B_SID_V1_ATT_DEC, 0x07);
+	sid_register(((sidmods *) baudio->mixlocals)->sidid[MOD_SID], B_SID_V1_SUS_REL, 0xff);
+	sid_register(((sidmods *) baudio->mixlocals)->sidid[MOD_SID], B_SID_V1_CONTROL, B_SID_V_GATE | B_SID_V_NOISE);
+	sid_register(((sidmods *) baudio->mixlocals)->sidid[MOD_SID], B_SID_FILT_RES_F, 0);
 
-	((sidmods *) baudio->mixlocals)->sidreg[MOD_SID][B_SID_FILT_M_VOL]
-		= B_SID_F_3_OFF|0x0f;
-	sid_register(((sidmods *) baudio->mixlocals)->sidid[MOD_SID],
-		B_SID_FILT_M_VOL, B_SID_F_3_OFF|0x0e);
+	((sidmods *) baudio->mixlocals)->sidreg[MOD_SID][B_SID_FILT_M_VOL] = B_SID_F_3_OFF | 0x0f;
+	sid_register(((sidmods *) baudio->mixlocals)->sidid[MOD_SID], B_SID_FILT_M_VOL, B_SID_F_3_OFF | 0x0e);
 
 	/*
 	 * Set up some analogue parameters for the audio SID. These should really
 	 * be in the GUI however that will probably not be the first release and
 	 * when it is done there is still no harm in setting these up here anyway.
 	 */
-	sid_IO(((sidmods *) baudio->mixlocals)->sidid[AUD_SID],
-		B_SID_SN_LEAKAGE, 0.1);
-	sid_IO(((sidmods *) baudio->mixlocals)->sidid[AUD_SID],
-		B_SID_SN_RATIO, 0.06);
-	sid_IO(((sidmods *) baudio->mixlocals)->sidid[AUD_SID],
-		B_SID_DETUNE, 40); /* Cents */
-	sid_IO(((sidmods *) baudio->mixlocals)->sidid[AUD_SID],
-		B_SID_DC_BIAS, 0.3);
-	sid_IO(((sidmods *) baudio->mixlocals)->sidid[AUD_SID],
-		B_SID_OBERHEIM, 0.3);
-	sid_IO(((sidmods *) baudio->mixlocals)->sidid[AUD_SID],
-		B_SID_DETUNE, baudio->detune * 1000);
+	sid_IO(((sidmods *) baudio->mixlocals)->sidid[AUD_SID], B_SID_SN_LEAKAGE, 0.1);
+	sid_IO(((sidmods *) baudio->mixlocals)->sidid[AUD_SID], B_SID_SN_RATIO, 0.06);
+	sid_IO(((sidmods *) baudio->mixlocals)->sidid[AUD_SID], B_SID_DETUNE, 40); /* Cents */
+	sid_IO(((sidmods *) baudio->mixlocals)->sidid[AUD_SID], B_SID_DC_BIAS, 0.3);
+	sid_IO(((sidmods *) baudio->mixlocals)->sidid[AUD_SID], B_SID_OBERHEIM, 0.3);
+	sid_IO(((sidmods *) baudio->mixlocals)->sidid[AUD_SID], B_SID_DETUNE, baudio->detune * 1000);
 
 	/* The MOD_SID is going to be noisy */
-	sid_IO(((sidmods *) baudio->mixlocals)->sidid[MOD_SID],
-		B_SID_SN_LEAKAGE, 0.0);
-	sid_IO(((sidmods *) baudio->mixlocals)->sidid[MOD_SID],
-		B_SID_SN_RATIO, 0.9);
-	sid_IO(((sidmods *) baudio->mixlocals)->sidid[MOD_SID],
-		B_SID_DETUNE, 0);
-	sid_IO(((sidmods *) baudio->mixlocals)->sidid[MOD_SID],
-		B_SID_DC_BIAS, 0.5);
-	sid_IO(((sidmods *) baudio->mixlocals)->sidid[MOD_SID],
-		B_SID_OBERHEIM, 0.0);
-	sid_IO(((sidmods *) baudio->mixlocals)->sidid[MOD_SID],
-		B_SID_GAIN, 5.0);
+	sid_IO(((sidmods *) baudio->mixlocals)->sidid[MOD_SID], B_SID_SN_LEAKAGE, 0.0);
+	sid_IO(((sidmods *) baudio->mixlocals)->sidid[MOD_SID], B_SID_SN_RATIO, 0.9);
+	sid_IO(((sidmods *) baudio->mixlocals)->sidid[MOD_SID], B_SID_DETUNE, 0);
+	sid_IO(((sidmods *) baudio->mixlocals)->sidid[MOD_SID], B_SID_DC_BIAS, 0.5);
+	sid_IO(((sidmods *) baudio->mixlocals)->sidid[MOD_SID], B_SID_OBERHEIM, 0.0);
+	sid_IO(((sidmods *) baudio->mixlocals)->sidid[MOD_SID], B_SID_GAIN, 5.0);
 
-	return(0);
+	return (0);
 }
 

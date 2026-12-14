@@ -26,18 +26,18 @@
 #include "bristol.h"
 #include "hammondchorus.h"
 
-#define DELAY		0
-#define FILTER		1
-#define DEPTH		2
-#define GAIN		3
-#define VC			4
+#define DELAY  0
+#define FILTER 1
+#define DEPTH  2
+#define GAIN   3
+#define VC     4
 
-#define OPNAME "HammondChorus"
+#define OPNAME        "HammondChorus"
 #define OPDESCRIPTION "Hammond Chorus"
-#define PCOUNT 6
-#define IOCOUNT 2
+#define PCOUNT        6
+#define IOCOUNT       2
 
-#define HCHORUS_IN_IND 0
+#define HCHORUS_IN_IND  0
 #define HCHORUS_OUT_IND 1
 
 int scanrate = 172;
@@ -54,16 +54,16 @@ float *downgain = NULL;
 int atap[32]= {0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,7,7,6,6,5,5,4,4,3,3,2,2,1,1};
 int btap[32]= {0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,7,7,6,6,5,5,4,4,3,3,2,2,1,1,0};
  */
-int atap[32]= {0,1,2,3,4,5,6,7,8,7,6,5,4,3,2,1,0,1,2,3,4,5,6,7,8,7,6,5,4,3,2,1};
-int btap[32]= {1,2,3,4,5,6,7,8,7,6,5,4,3,2,1,0,1,2,3,4,5,6,7,8,7,6,5,4,3,2,1,0};
+int atap[32] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1};
+int btap[32] = {1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1, 0};
 
-int ctap[32]= {3,3,2,2,1,1,0,0,1,1,2,2,3,3,4,4,3,3,2,2,1,1,0,0,1,1,2,2,3,3,4,4};
-int dtap[32]= {3,2,2,1,1,0,0,1,1,2,2,3,3,4,4,3,3,2,2,1,1,0,0,1,1,2,2,3,3,4,4,3};
+int ctap[32] = {3, 3, 2, 2, 1, 1, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 3, 3, 2, 2, 1, 1, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4};
+int dtap[32] = {3, 2, 2, 1, 1, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 3, 3, 2, 2, 1, 1, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 3};
 
-int etap[32]= {4,4,5,5,6,6,7,7,8,8,7,7,6,6,5,5,4,4,5,5,6,6,7,7,8,8,7,7,6,6,5,5};
-int ftap[32]= {4,5,5,6,6,7,7,8,8,7,7,6,6,5,5,4,4,5,5,6,6,7,7,8,8,7,7,6,6,5,5,4};
+int etap[32] = {4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 7, 7, 6, 6, 5, 5, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 7, 7, 6, 6, 5, 5};
+int ftap[32] = {4, 5, 5, 6, 6, 7, 7, 8, 8, 7, 7, 6, 6, 5, 5, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 7, 7, 6, 6, 5, 5, 4};
 
-int ztap[32]= {7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7};
+int ztap[32] = {7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7};
 
 //int *tap1, *tap2, *tap3, *tap4, *tap5, *tap6;
 int *tap1 = NULL, *tap2 = NULL, *tap3 = NULL;
@@ -81,7 +81,8 @@ float tapfilt[TAPS] = {0.99, 0.98, 0.97, 0.96, 0.95, 0.94, 0.93, 0.92, 0.91};
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("destroy(%x)\n", operator);
@@ -90,7 +91,7 @@ static int destroy(bristolOP *operator)
 	bristolfree(operator->specs);
 
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 static int reDelay = 0;
@@ -99,8 +100,8 @@ static int reDelay = 0;
  * This is called by the frontend when a parameter is changed.
 static int param(param, value)
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 	int i;
 #ifdef DEBUG
@@ -113,7 +114,8 @@ static int param(bristolOP *operator, bristolOPParams *param,
 	 * shifting filter. May add a parameter for the duration of any crossover
 	 * from one tap to the next.
 	 */
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 			/*
 			 * See if this really is a new value - we have to dump our history
@@ -135,20 +137,18 @@ param->param[index].int_val, param->param[index].float_val);
 			 */
 			reDelay = 1;
 			param->param[index].float_val = value;
-			switch (param->param[DEPTH].int_val) {
+			switch (param->param[DEPTH].int_val)
+			{
 				case 1:
-					if ((param->param[0].int_val
-						= (param->param[0].float_val * 0.5)) < 2)
+					if ((param->param[0].int_val = (param->param[0].float_val * 0.5)) < 2)
 						param->param[0].int_val = 2;
 					break;
 				case 2:
-					if ((param->param[0].int_val
-						= 1 + (param->param[0].float_val)) < 3)
+					if ((param->param[0].int_val = 1 + (param->param[0].float_val)) < 3)
 						param->param[0].int_val = 3;
 					break;
 				case 3:
-					if ((param->param[0].int_val
-						= 1 + (param->param[0].float_val * 2)) < 4)
+					if ((param->param[0].int_val = 1 + (param->param[0].float_val * 2)) < 4)
 						param->param[0].int_val = 4;
 					break;
 			}
@@ -160,7 +160,7 @@ param->param[index].int_val, param->param[index].float_val);
 			param->param[index].float_val = value;
 			tapfilt[0] = value;
 			for (i = 1; i < TAPS; i++)
-				tapfilt[i] = tapfilt[i-1] * value;
+				tapfilt[i] = tapfilt[i - 1] * value;
 			/*
 			tapgain[0] = 1.0 / value;
 			for (i = 1; i < TAPS; i++)
@@ -173,7 +173,8 @@ param->param[index].int_val, param->param[index].float_val);
 			 */
 			param->param[index].int_val = value * CONTROLLER_RANGE;
 
-			switch (param->param[index].int_val) {
+			switch (param->param[index].int_val)
+			{
 				case 1:
 					param->param[index].float_val = 0.10;
 					tap1 = atap;
@@ -183,8 +184,7 @@ param->param[index].int_val, param->param[index].float_val);
 					tap5 = ztap;
 					tap6 = ztap;
 					reDelay = 1;
-					if ((param->param[0].int_val
-						= (param->param[0].float_val * 0.5)) < 2)
+					if ((param->param[0].int_val = (param->param[0].float_val * 0.5)) < 2)
 						param->param[0].int_val = 2;
 					break;
 				case 2:
@@ -196,8 +196,7 @@ param->param[index].int_val, param->param[index].float_val);
 					tap5 = atap;
 					tap6 = btap;
 					reDelay = 1;
-					if ((param->param[0].int_val
-						= 1 + (param->param[0].float_val)) < 3)
+					if ((param->param[0].int_val = 1 + (param->param[0].float_val)) < 3)
 						param->param[0].int_val = 3;
 					break;
 				case 3:
@@ -209,13 +208,13 @@ param->param[index].int_val, param->param[index].float_val);
 					tap5 = atap;
 					tap6 = btap;
 					reDelay = 1;
-					if ((param->param[0].int_val
-						= 1 + (param->param[0].float_val * 2)) < 3)
+					if ((param->param[0].int_val = 1 + (param->param[0].float_val * 2)) < 3)
 						param->param[0].int_val = 3;
 					break;
 			}
-			return(0);
-			switch (param->param[index].int_val) {
+			return (0);
+			switch (param->param[index].int_val)
+			{
 				case 1:
 					param->param[index].float_val = 0.99;
 					tap1 = ctap;
@@ -268,13 +267,14 @@ param->param[index].int_val, param->param[index].float_val);
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -288,7 +288,7 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[1].float_val = 0.1;
 	param->param[2].int_val = 1;
 	param->param[3].float_val = 0.8;
-	return(0);
+	return (0);
 }
 
 /*
@@ -309,10 +309,8 @@ static int reset(bristolOP *operator, bristolOPParams *param)
  * To improve it we are going to use 8 cascaded delay lines with a fixed delay
  * and change the filtering out of each tap to emulate the Hammond cascade.
  */
-static int operate(bristolOP *operator,
-	bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolHCHORUS *specs;
 	bristolHCHORUSlocal *local = (bristolHCHORUSlocal *) lcl;
@@ -354,7 +352,8 @@ static int operate(bristolOP *operator,
 		}
 		local->mcur[TAPS] = 0;
 		ph = *source;
-	} else
+	}
+	else
 		ph = local->ph;
 
 #ifdef DEBUG
@@ -372,10 +371,10 @@ static int operate(bristolOP *operator,
 	g6 = local->g6;
 
 	if (tap1 == NULL)
-		return(0);
+		return (0);
 
-//printf("hammondchorus(%i, %i): %i, %i\n",
-//rate, chorus, tcount, tap);
+	//printf("hammondchorus(%i, %i): %i, %i\n",
+	//rate, chorus, tcount, tap);
 
 	/*
 	 * We now need to take the input signal and separate it out into several
@@ -392,8 +391,7 @@ static int operate(bristolOP *operator,
 			if (--local->mcur[j] < 0)
 				local->mcur[j] = MEMSIZE - 1;
 
-			phase[j].out +=
-				(history[local->mcur[j]] - phase[j].out) * tapfilt[j] * depth;
+			phase[j].out += (history[local->mcur[j]] - phase[j].out) * tapfilt[j] * depth;
 		}
 		/*
 		 * This is resampling but it does not currently work
@@ -408,7 +406,8 @@ static int operate(bristolOP *operator,
 		 * phases being used to crossover the signal to emulate the capacitive
 		 * armature.
 		 */
-		if (++tcount >= scanrate) {
+		if (++tcount >= scanrate)
+		{
 			tcount = 0;
 
 			/*
@@ -418,34 +417,37 @@ static int operate(bristolOP *operator,
 			if (++tap >= 32)
 				tap = 0;
 
-			if (chorus) {
+			if (chorus)
+			{
 				g1 = tapgain[tap1[tap]] * (1.0 - gain);
 				g2 = tapgain[tap2[tap]] * (1.0 - gain);
 				g3 = tapgain[tap3[tap]] * (1.0 - gain);
 				g4 = tapgain[tap4[tap]] * (1.0 - gain);
 				g5 = tapgain[tap5[tap]] * (1.0 - gain);
 				g6 = tapgain[tap6[tap]] * (1.0 - gain);
-			} else {
+			}
+			else
+			{
 				g1 = tapgain[tap1[tap]];
 				g2 = tapgain[tap2[tap]];
 			}
 		}
 
-		if (chorus) {
+		if (chorus)
+		{
 			*dest++ = *source * gain
-				+ (phase[tap1[tap]].out * downgain[tcount] * g1
-				+ phase[tap2[tap]].out * upgain[tcount] * g2
-				+ phase[tap3[tap]].out * downgain[tcount] * g3
-				+ phase[tap4[tap]].out * upgain[tcount] * g4
-				+ phase[tap5[tap]].out * downgain[tcount] * g5
-				+ phase[tap6[tap]].out * upgain[tcount] * g6) * 0.5f;
-		} else {
-			*dest++ =
-				(phase[tap1[tap]].out * downgain[tcount] * g1
-				+ phase[tap2[tap]].out * upgain[tcount] * g2) * 0.7f;
+				+ (phase[tap1[tap]].out * downgain[tcount] * g1 + phase[tap2[tap]].out * upgain[tcount] * g2
+					  + phase[tap3[tap]].out * downgain[tcount] * g3 + phase[tap4[tap]].out * upgain[tcount] * g4
+					  + phase[tap5[tap]].out * downgain[tcount] * g5 + phase[tap6[tap]].out * upgain[tcount] * g6)
+					* 0.5f;
+		}
+		else
+		{
+			*dest++
+				= (phase[tap1[tap]].out * downgain[tcount] * g1 + phase[tap2[tap]].out * upgain[tcount] * g2) * 0.7f;
 		}
 
-//		*dest++ = *source;
+		//		*dest++ = *source;
 
 		ph = *(source++);
 	}
@@ -460,7 +462,7 @@ static int operate(bristolOP *operator,
 	local->g6 = g6;
 	local->ph = ph;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -511,8 +513,7 @@ hammondchorusinit(bristolOP **operator, int index, int samplerate, int samplecou
 	*operator = bristolOPinit(operator, index, samplecount);
 
 #ifdef BRISTOL_DBG
-	printf("hammondchorusinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("hammondchorusinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	/*
@@ -532,7 +533,7 @@ hammondchorusinit(bristolOP **operator, int index, int samplerate, int samplecou
 	(*operator)->operate = operate;
 	(*operator)->destroy = destroy;
 	(*operator)->reset = reset;
-	(*operator)->param= param;
+	(*operator)->param = param;
 
 	specs = (bristolHCHORUS *) bristolmalloc0(sizeof(bristolHCHORUS));
 	(*operator)->specs = (bristolOPSpec *) specs;
@@ -558,18 +559,18 @@ hammondchorusinit(bristolOP **operator, int index, int samplerate, int samplecou
 	 * Now fill in the specs for this operator.
 	 */
 	specs->spec.param[0].pname = "Delay";
-	specs->spec.param[0].description= "Tap delay";
+	specs->spec.param[0].description = "Tap delay";
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "Damping";
 	specs->spec.param[1].description = "Tap signal damping (rc filter)";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "Vibra";
 	specs->spec.param[2].description = "Depth of modulation";
@@ -597,7 +598,7 @@ hammondchorusinit(bristolOP **operator, int index, int samplerate, int samplecou
 	specs->spec.param[5].type = BRISTOL_FLOAT;
 	specs->spec.param[5].low = 0;
 	specs->spec.param[5].high = 1;
-	specs->spec.param[5].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[5].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	/*
 	 * Now fill in the IO specs.
@@ -606,14 +607,14 @@ hammondchorusinit(bristolOP **operator, int index, int samplerate, int samplecou
 	specs->spec.io[0].description = "Input signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_AC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "output";
 	specs->spec.io[1].description = "output signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 

@@ -22,16 +22,18 @@
 #ifndef AKSDCO_H
 #define AKSDCO_H
 
-#define AKSDCO_WAVE_SZE 1024
+#define AKSDCO_WAVE_SZE   1024
 #define AKSDCO_WAVE_SZE_M 1023
-#define AKSDCO_SYNC 0x01
+#define AKSDCO_SYNC       0x01
 
-typedef struct BristolAKSDCO {
+typedef struct BristolAKSDCO
+{
 	bristolOPSpec spec;
 	float *wave[8];
 } bristolAKSDCO;
 
-typedef struct BristolAKSDCOlocal {
+typedef struct BristolAKSDCOlocal
+{
 	unsigned int flags;
 	float wtp;
 	float cpwm;

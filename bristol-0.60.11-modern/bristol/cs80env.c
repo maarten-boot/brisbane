@@ -41,17 +41,18 @@ static float sr;
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "ENV"
+#define OPNAME        "ENV"
 #define OPDESCRIPTION "Digital ADSR Envelope Generator"
-#define PCOUNT 6
-#define IOCOUNT 1
+#define PCOUNT        6
+#define IOCOUNT       1
 
 #define ENV_OUT_IND 0
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -67,13 +68,14 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -85,14 +87,14 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[3].float_val = 0.1;
 	param->param[4].float_val = 0.1;
 	param->param[5].float_val = 1.0;
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 	int offset = (value * (CONTROLLER_RANGE - 1)) + 1;
 
@@ -105,7 +107,8 @@ static int param(bristolOP *operator, bristolOPParams *param,
 	printf("param(%x, %f)\n", operator, value);
 #endif
 
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 		case 1:
 			/* IL/AL Levels */
@@ -129,12 +132,10 @@ static int param(bristolOP *operator, bristolOPParams *param,
 	}
 #ifdef BRISTOL_DBG
 #endif
-	printf("%i: il %f, al %f, a %f d %f r %f %f\n", index,
-		param->param[0].float_val, param->param[1].float_val,
-		param->param[2].float_val, param->param[3].float_val,
-		param->param[4].float_val, param->param[5].float_val);
+	printf("%i: il %f, al %f, a %f d %f r %f %f\n", index, param->param[0].float_val, param->param[1].float_val,
+		param->param[2].float_val, param->param[3].float_val, param->param[4].float_val, param->param[5].float_val);
 
-	return(0);
+	return (0);
 }
 
 #define MM_PARAM voice->velocity * param->param[8].float_val
@@ -142,8 +143,8 @@ static int param(bristolOP *operator, bristolOPParams *param,
 /*
  * Pure output signal generator - will drive amps, filters, DCOs, whatever.
  */
-static int operate(register bristolOP *operator, bristolVoice *voice,
-	bristolOPParams *param, void *lcl)
+static int
+operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	register bristolENVlocal *local = lcl;
 	register float cgain, attack, al, decay, il, release, *ob;
@@ -173,7 +174,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 
 	attack = gainTable[(int) (C_RANGE_MIN_1 * param->param[2].float_val)].rate;
 	if (attack == 0.0)
-		attack = 1/CONTROLLER_RANGE;
+		attack = 1 / CONTROLLER_RANGE;
 	decay = param->param[3].float_val;
 	release = param->param[4].float_val;
 
@@ -191,13 +192,13 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 
 	if (voice->flags & BRISTOL_KEYREON)
 		local->cstate = STATE_ATTACK;
-	else if (voice->flags & BRISTOL_KEYON) {
+	else if (voice->flags & BRISTOL_KEYON)
+	{
 		local->cstate = STATE_ATTACK;
 		/* At keyon we really need to stuff a starting value */
 		cgain = param->param[0].float_val;
 
-		if ((~voice->flags & BRISTOL_KEYREON) &&
-			(voice->offset > 0) && (voice->offset < count))
+		if ((~voice->flags & BRISTOL_KEYREON) && (voice->offset > 0) && (voice->offset < count))
 		{
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
 				printf("envelope trigger offset %i frames\n", voice->offset);
@@ -242,7 +243,8 @@ printf("State release %f %f\n", cgain, 0.0);
 printf("State attack %f %f\n", cgain, al);
 				 * Just triggered - start attack ramp from current gain level.
 				 */
-				if (cgain < al) {
+				if (cgain < al)
+				{
 					while (cgain < al)
 					{
 						if (count-- > 0)
@@ -250,8 +252,11 @@ printf("State attack %f %f\n", cgain, al);
 						else
 							break;
 					}
-					if (cgain >= al) local->cstate = STATE_DECAY;
-				} else {
+					if (cgain >= al)
+						local->cstate = STATE_DECAY;
+				}
+				else
+				{
 					while (cgain > al)
 					{
 						if (count-- > 0)
@@ -259,7 +264,8 @@ printf("State attack %f %f\n", cgain, al);
 						else
 							break;
 					}
-					if (cgain <= al) local->cstate = STATE_DECAY;
+					if (cgain <= al)
+						local->cstate = STATE_DECAY;
 				}
 				/*
 				 * This just ensures that it is the last envelope in any given
@@ -272,7 +278,8 @@ printf("State attack %f %f\n", cgain, al);
 printf("State decay %f %f\n", cgain, il);
 				 * Decay state. Ramp down to il level.
 				 */
-				if (cgain > il) {
+				if (cgain > il)
+				{
 					while (cgain > il)
 					{
 						if (count-- > 0)
@@ -280,8 +287,11 @@ printf("State decay %f %f\n", cgain, il);
 						else
 							break;
 					}
-					if (cgain <= il) local->cstate = STATE_SUSTAIN;
-				} else {
+					if (cgain <= il)
+						local->cstate = STATE_SUSTAIN;
+				}
+				else
+				{
 					while (cgain < il)
 					{
 						if (count-- > 0)
@@ -289,7 +299,8 @@ printf("State decay %f %f\n", cgain, il);
 						else
 							break;
 					}
-					if (cgain >= il) local->cstate = STATE_SUSTAIN;
+					if (cgain >= il)
+						local->cstate = STATE_SUSTAIN;
 				}
 				break;
 			case STATE_SUSTAIN:
@@ -309,12 +320,12 @@ printf("unknown state: %i, %i\n", voice->key.key, local->cstate);
 				local->cstate = STATE_DONE;
 				while (count-- > 0)
 					*ob++ = 0.0;
-/* printf("state done: %i, %i\n", voice->key.key, local->cstate); */
+				/* printf("state done: %i, %i\n", voice->key.key, local->cstate); */
 				break;
 		}
 	}
 	local->cgain = cgain;
-	return(0);
+	return (0);
 }
 
 /*
@@ -329,8 +340,7 @@ cs80envinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	sr = samplerate;
 
 #ifdef BRISTOL_DBG
-	printf("envelopeinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("envelopeinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	*operator = bristolOPinit(operator, index, samplecount);
@@ -367,42 +377,42 @@ cs80envinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "AL";
 	specs->spec.param[1].description = "Attach Level";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "Attack";
 	specs->spec.param[2].description = "Output level steady state";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "Decay";
 	specs->spec.param[3].description = "decay rate";
 	specs->spec.param[3].type = BRISTOL_FLOAT;
 	specs->spec.param[3].low = 0;
 	specs->spec.param[3].high = 1;
-	specs->spec.param[3].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[3].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[4].pname = "Release";
 	specs->spec.param[4].description = "final Decay Rate";
 	specs->spec.param[4].type = BRISTOL_FLOAT;
 	specs->spec.param[4].low = 0;
 	specs->spec.param[4].high = 1;
-	specs->spec.param[4].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[4].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[5].pname = "gain";
 	specs->spec.param[5].description = "Overall signal level";
 	specs->spec.param[5].type = BRISTOL_FLOAT;
 	specs->spec.param[5].low = 0;
 	specs->spec.param[5].high = 1;
-	specs->spec.param[5].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[5].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	/*
 	 * Now fill in the dco IO specs.
@@ -411,8 +421,8 @@ cs80envinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "ADSR Envelope Output Signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_DC|BRISTOL_OUTPUT;
+	specs->spec.io[0].flags = BRISTOL_DC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 

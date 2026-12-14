@@ -51,8 +51,7 @@ float blopulse[BRISTOL_BLO_SIZE];
  * oscillator implementation - most use a private cache stuffed at init time).
  */
 void
-generateBLOwaveforms(int harmonics, float gn, int cutin, float cutoff, int min,
-float fraction, int samplerate)
+generateBLOwaveforms(int harmonics, float gn, int cutin, float cutoff, int min, float fraction, int samplerate)
 {
 	int i, j, k;
 	float gain;
@@ -64,19 +63,22 @@ float fraction, int samplerate)
 	blo.samplerate = samplerate;
 	blo.fraction = fraction * 1024;
 
-	printf("generate bandlimited waveforms(%i, %2.0f, %i, %1.2f, %1.2f, %i)\n",
-		harmonics, gn, cutin, cutoff, fraction, samplerate);
+	printf("generate bandlimited waveforms(%i, %2.0f, %i, %1.2f, %1.2f, %i)\n", harmonics, gn, cutin, cutoff, fraction,
+		samplerate);
 
-	if (harmonics == 0) {
+	if (harmonics == 0)
+	{
 		blo.flags &= ~BRISTOL_BLO;
 		return;
-	} else
+	}
+	else
 		blo.flags |= BRISTOL_BLO;
 
 	/*
 	 * See if we need to stuff our base waves.
 	 */
-	if (init) {
+	if (init)
+	{
 		init = 0;
 
 		for (i = 0; i < BRISTOL_BLO_SIZE; i++)
@@ -103,7 +105,8 @@ float fraction, int samplerate)
 		if ((j & 0x01) == 0)
 			continue;
 
-		k = 0; gain = 1 / ((float) j);
+		k = 0;
+		gain = 1 / ((float) j);
 
 		for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 		{
@@ -115,7 +118,8 @@ float fraction, int samplerate)
 	/* Pulse */
 	for (j = 1; j <= harmonics; j++)
 	{
-		k = 0; gain = 1 / ((float) j);
+		k = 0;
+		gain = 1 / ((float) j);
 
 		if (j & 0x01)
 		{
@@ -125,7 +129,9 @@ float fraction, int samplerate)
 				if ((k += j) >= BRISTOL_BLO_SIZE)
 					k -= BRISTOL_BLO_SIZE;
 			}
-		} else {
+		}
+		else
+		{
 			for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 			{
 				blopulse[i] -= (blosine[k] + blosine[(k + 256) & 1023]) * gain;
@@ -143,7 +149,8 @@ float fraction, int samplerate)
 	 */
 	for (j = 1; j <= harmonics; j++)
 	{
-		k = 0; gain = 1 / ((float) j);
+		k = 0;
+		gain = 1 / ((float) j);
 
 		if (j & 0x01)
 		{
@@ -153,7 +160,9 @@ float fraction, int samplerate)
 				if ((k += j) >= BRISTOL_BLO_SIZE)
 					k -= BRISTOL_BLO_SIZE;
 			}
-		} else {
+		}
+		else
+		{
 			for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 			{
 				blosaw[i] -= blosine[k] * gain;
@@ -164,18 +173,19 @@ float fraction, int samplerate)
 	}
 
 	/* Invert this for the ramp */
- 	for (i = 0; i < BRISTOL_BLO_SIZE; i++)
+	for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 		bloramp[i] = -blosaw[i];
 
 	/*
 	 * Tri:
 	 * Sum odd cosine harmonics, gain is reciprocal of square of harmonic
 	 */
-	k = 0; gain = 1.0;
+	k = 0;
+	gain = 1.0;
 	for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 		blotriangle[i] = blosine[i];
 
-	for (j = 3; j <= harmonics; j+=2)
+	for (j = 3; j <= harmonics; j += 2)
 	{
 		k = 0;
 		gain = 1.0 / ((float) (j * j));
@@ -187,15 +197,14 @@ float fraction, int samplerate)
 				k -= BRISTOL_BLO_SIZE;
 		}
 	}
-
 }
 
 int
 bristolBLOcheck(float step)
 {
 	if ((~blo.flags & BRISTOL_BLO) || (blo.harmonics == 0))
-		return(0);
-	return((step*blo.harmonics) > blo.fraction);
+		return (0);
+	return ((step * blo.harmonics) > blo.fraction);
 }
 
 /*
@@ -216,30 +225,33 @@ generateBLOwaveformF(float step, float *dst, int wf)
 	if ((~blo.flags & BRISTOL_BLO) || (blo.harmonics == 0))
 		return;
 
-//printf("generateBLOwaveformF(%i, %p, %i)\n", blo.cutin, dst, harmonics);
+	//printf("generateBLOwaveformF(%i, %p, %i)\n", blo.cutin, dst, harmonics);
 
-	switch (wf) {
+	switch (wf)
+	{
 		case BLO_PULSE:
 			// Difference of two ramps.
 			for (j = 1; j <= harmonics; j++)
 			{
-				k = 0; gain = 1 / ((float) j);
-				if ((step * j) > blo.fraction) break;
+				k = 0;
+				gain = 1 / ((float) j);
+				if ((step * j) > blo.fraction)
+					break;
 
 				if (j & 0x01)
 				{
 					for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 					{
-						dst[i] +=
-							(blosine[k] - blosine[(k + 256) & 1023]) * gain;
+						dst[i] += (blosine[k] - blosine[(k + 256) & 1023]) * gain;
 						if ((k += j) >= BRISTOL_BLO_SIZE)
 							k -= BRISTOL_BLO_SIZE;
 					}
-				} else {
+				}
+				else
+				{
 					for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 					{
-						dst[i] -=
-							(blosine[k] + blosine[(k + 256) & 1023]) * gain;
+						dst[i] -= (blosine[k] + blosine[(k + 256) & 1023]) * gain;
 						if ((k += j) >= BRISTOL_BLO_SIZE)
 							k -= BRISTOL_BLO_SIZE;
 					}
@@ -256,9 +268,11 @@ generateBLOwaveformF(float step, float *dst, int wf)
 				if ((j & 0x01) == 0)
 					continue;
 
-				if ((step * j) > blo.fraction) return;
+				if ((step * j) > blo.fraction)
+					return;
 
-				k = 0; gain = 1 / ((float) j);
+				k = 0;
+				gain = 1 / ((float) j);
 
 				for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 				{
@@ -268,7 +282,7 @@ generateBLOwaveformF(float step, float *dst, int wf)
 				}
 			}
 			return;
-		case  BLO_RAMP:
+		case BLO_RAMP:
 			/*
 			 * Ramp and saw, they will be inverted but will only be noticeable
 			 * when LFO. This gives audible crackle at low harmonic counts:
@@ -278,8 +292,10 @@ generateBLOwaveformF(float step, float *dst, int wf)
 			 */
 			for (j = 1; j <= harmonics; j++)
 			{
-				k = 0; gain = 1 / ((float) j);
-				if ((step * ((float) j)) > blo.fraction) break;
+				k = 0;
+				gain = 1 / ((float) j);
+				if ((step * ((float) j)) > blo.fraction)
+					break;
 
 				if (j & 0x01)
 				{
@@ -289,7 +305,9 @@ generateBLOwaveformF(float step, float *dst, int wf)
 						if ((k += j) >= BRISTOL_BLO_SIZE)
 							k -= BRISTOL_BLO_SIZE;
 					}
-				} else {
+				}
+				else
+				{
 					for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 					{
 						dst[i] -= blosine[k] * gain;
@@ -299,11 +317,13 @@ generateBLOwaveformF(float step, float *dst, int wf)
 				}
 			}
 			return;
-		case  BLO_SAW:
+		case BLO_SAW:
 			for (j = 1; j <= harmonics; j++)
 			{
-				k = 0; gain = -1 / ((float) j);
-				if ((step * j) > blo.fraction) return;
+				k = 0;
+				gain = -1 / ((float) j);
+				if ((step * j) > blo.fraction)
+					return;
 
 				if (j & 0x01)
 				{
@@ -313,7 +333,9 @@ generateBLOwaveformF(float step, float *dst, int wf)
 						if ((k += j) >= BRISTOL_BLO_SIZE)
 							k -= BRISTOL_BLO_SIZE;
 					}
-				} else {
+				}
+				else
+				{
 					for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 					{
 						dst[i] -= blosine[k] * gain;
@@ -323,18 +345,20 @@ generateBLOwaveformF(float step, float *dst, int wf)
 				}
 			}
 			return;
-		case  BLO_TRI:
+		case BLO_TRI:
 			/*
 			 * Tri:
 			 * Sum odd cosine harmonics, gain is reciprocal of square of harmonic
 			 */
-			k = 0; gain = 1.0;
+			k = 0;
+			gain = 1.0;
 			for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 				dst[i] = blosine[i];
 
-			for (j = 3; j <= harmonics; j+=2)
+			for (j = 3; j <= harmonics; j += 2)
 			{
-				if ((step * j) > 1024 * blo.fraction) return;
+				if ((step * j) > 1024 * blo.fraction)
+					return;
 				k = 0;
 				gain = 1.0 / ((float) (j * j));
 
@@ -346,12 +370,12 @@ generateBLOwaveformF(float step, float *dst, int wf)
 				}
 			}
 			return;
-		case  BLO_SINE:
+		case BLO_SINE:
 			gain = 1.0;
 			for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 				dst[i] += blosine[i] * gain;
 			return;
-		case  BLO_COSINE:
+		case BLO_COSINE:
 			gain = 1.0;
 			for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 				dst[i] += blocosine[i] * gain;
@@ -373,8 +397,7 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 	 * We need to see if key is above the cutin. If so, rebuild the waveform
 	 * with rolling off harmonics.
 	 */
-	if ((~blo.flags & BRISTOL_BLO) || (blo.harmonics == 0) || (gn <= 0)
-		|| ((key -= blo.cutin) <= 0))
+	if ((~blo.flags & BRISTOL_BLO) || (blo.harmonics == 0) || (gn <= 0) || ((key -= blo.cutin) <= 0))
 		return;
 
 	Key = key;
@@ -386,13 +409,15 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 	 *
 	 * We want a roll off above the cutoff.
 	 */
-	if ((harmonics = (blo.harmonics - Key * blo.cutoff) < blo.min? blo.min:
-		(int) (blo.harmonics - (Key * blo.cutoff))) > blo.harmonics)
+	if ((harmonics
+			= (blo.harmonics - Key * blo.cutoff) < blo.min ? blo.min : (int) (blo.harmonics - (Key * blo.cutoff)))
+		> blo.harmonics)
 		harmonics = blo.harmonics;
 
 	/* printf("generateBLOwaveform(%i, %i, %i)\n",key, blo.cutin, harmonics); */
 
-	switch (wf) {
+	switch (wf)
+	{
 		case BLO_SQUARE:
 			/*
 			 * The square wave:
@@ -406,7 +431,8 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 				if ((Key * j) > 512)
 					break;
 
-				k = 0; gain = 1 / ((float) j);
+				k = 0;
+				gain = 1 / ((float) j);
 
 				for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 				{
@@ -416,7 +442,7 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 				}
 			}
 			return;
-		case  BLO_RAMP:
+		case BLO_RAMP:
 			/*
 			 * Ramp and saw, they will be inverted but will only be noticeable
 			 * when LFO. This gives audible crackle at low harmonic counts:
@@ -426,7 +452,8 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 			 */
 			for (j = 1; j <= harmonics; j++)
 			{
-				k = 0; gain = 1 / ((float) j);
+				k = 0;
+				gain = 1 / ((float) j);
 
 				if (j & 0x01)
 				{
@@ -436,7 +463,9 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 						if ((k += j) >= BRISTOL_BLO_SIZE)
 							k -= BRISTOL_BLO_SIZE;
 					}
-				} else {
+				}
+				else
+				{
 					for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 					{
 						dst[i] -= blosine[k] * gain;
@@ -446,10 +475,11 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 				}
 			}
 			return;
-		case  BLO_SAW:
+		case BLO_SAW:
 			for (j = 1; j <= harmonics; j++)
 			{
-				k = 0; gain = -1 / ((float) j);
+				k = 0;
+				gain = -1 / ((float) j);
 
 				if (j & 0x01)
 				{
@@ -459,7 +489,9 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 						if ((k += j) >= BRISTOL_BLO_SIZE)
 							k -= BRISTOL_BLO_SIZE;
 					}
-				} else {
+				}
+				else
+				{
 					for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 					{
 						dst[i] -= blosine[k] * gain;
@@ -469,16 +501,17 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 				}
 			}
 			return;
-		case  BLO_TRI:
+		case BLO_TRI:
 			/*
 			 * Tri:
 			 * Sum odd cosine harmonics, gain is reciprocal of square of harmonic
 			 */
-			k = 0; gain = 1.0;
+			k = 0;
+			gain = 1.0;
 			for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 				dst[i] = blosine[i];
 
-			for (j = 3; j <= harmonics; j+=2)
+			for (j = 3; j <= harmonics; j += 2)
 			{
 				k = 0;
 				gain = 1.0 / ((float) (j * j));
@@ -491,12 +524,12 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 				}
 			}
 			return;
-		case  BLO_SINE:
+		case BLO_SINE:
 			gain = 1.0;
 			for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 				dst[i] += blosine[i] * gain;
 			return;
-		case  BLO_COSINE:
+		case BLO_COSINE:
 			gain = 1.0;
 			for (i = 0; i < BRISTOL_BLO_SIZE; i++)
 				dst[i] += blocosine[i] * gain;

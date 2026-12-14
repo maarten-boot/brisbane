@@ -26,8 +26,8 @@
 #define GRANULAR_OSC3_SQR	0x020
  */
 
-#define MULTI_LFO		0x0001
-#define KEY_TRACKING	0x0002
+#define MULTI_LFO    0x0001
+#define KEY_TRACKING 0x0002
 
 #define GRAIN_COUNT 1024
 
@@ -41,7 +41,8 @@
 #define MOD_ROUTE_8 0x080
 #define MOD_ROUTE_9 0x100
 
-typedef struct GranularMods {
+typedef struct GranularMods
+{
 	unsigned int env1mod;
 	unsigned int env2mod;
 	unsigned int env3mod;

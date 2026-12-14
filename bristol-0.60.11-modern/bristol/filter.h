@@ -22,13 +22,15 @@
 #ifndef FILTER_H
 #define FILTER_H
 
-#define VCF_FREQ_MAX  (0.825f)
+#define VCF_FREQ_MAX (0.825f)
 
-typedef struct BristolFILTER {
+typedef struct BristolFILTER
+{
 	bristolOPSpec spec;
 } bristolFILTER;
 
-typedef struct BristolFILTERlocal {
+typedef struct BristolFILTERlocal
+{
 	unsigned int flags;
 	float Bout;
 	float oSource;

@@ -24,12 +24,14 @@
 
 #define LFO_WAVE_SZE 16384
 
-typedef struct BristolLFO {
+typedef struct BristolLFO
+{
 	bristolOPSpec spec;
 	float *wave[8];
 } bristolLFO;
 
-typedef struct BristolLFOlocal {
+typedef struct BristolLFOlocal
+{
 	unsigned int flags;
 	float wtp;
 	float sandh;

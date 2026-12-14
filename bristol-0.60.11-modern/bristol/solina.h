@@ -19,17 +19,18 @@
  *
  */
 
-#define SOLINA_OSC1_SAW	0x001
-#define SOLINA_OSC1_SQR	0x002
-#define SOLINA_OSC2_SAW	0x004
-#define SOLINA_OSC2_SQR	0x008
-#define SOLINA_OSC3_SAW	0x010
-#define SOLINA_OSC3_SQR	0x020
-#define SOLINA_OSCGLIDE	0x040
+#define SOLINA_OSC1_SAW 0x001
+#define SOLINA_OSC1_SQR 0x002
+#define SOLINA_OSC2_SAW 0x004
+#define SOLINA_OSC2_SQR 0x008
+#define SOLINA_OSC3_SAW 0x010
+#define SOLINA_OSC3_SQR 0x020
+#define SOLINA_OSCGLIDE 0x040
 
-#define MULTI_LFO		0x0100
+#define MULTI_LFO 0x0100
 
-typedef struct solinaMods {
+typedef struct solinaMods
+{
 	float pwm;
 	float vibrato;
 	float tremelo;

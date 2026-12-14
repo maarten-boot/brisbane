@@ -42,15 +42,13 @@ extern float *scratchbuf;
 int
 bristolProphet52Init(audioMain *audiomain, Baudio *baudio)
 {
-printf("initialising one prophet\n");
+	printf("initialising one prophet\n");
 	baudio->soundCount = 8; /* Number of operators in this voice (MM) */
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	initSoundAlgo(8, 0, baudio, audiomain, baudio->sound);
 	initSoundAlgo(8, 1, baudio, audiomain, baudio->sound);
@@ -93,8 +91,8 @@ printf("initialising one prophet\n");
 
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(pmods));
 	((pmods *) baudio->mixlocals)->pan = 0.0;
-//	baudio->mixflags |= BRISTOL_STEREO;
+	//	baudio->mixflags |= BRISTOL_STEREO;
 	baudio->mixflags |= P_UNISON;
-	return(0);
+	return (0);
 }
 

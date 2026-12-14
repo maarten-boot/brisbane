@@ -47,15 +47,15 @@
 #include "bristol.h"
 #include "nro.h"
 
-#define OPNAME "NRO-OSC"
+#define OPNAME        "NRO-OSC"
 #define OPDESCRIPTION "Non Resampling Digitally Controlled Oscillator"
-#define PCOUNT 16 /* As of 0.30.6 this was the max */
-#define IOCOUNT 5
+#define PCOUNT        16 /* As of 0.30.6 this was the max */
+#define IOCOUNT       5
 
 /* IO indeces */
-#define NRO_IN_IND 0
-#define NRO_OUT_IND 1
-#define NRO_PWM_IND 2
+#define NRO_IN_IND   0
+#define NRO_OUT_IND  1
+#define NRO_PWM_IND  2
 #define NRO_SYNC_IND 3
 #define NRO_SYNC_OUT 4
 
@@ -74,23 +74,23 @@
  *
  * Reload tendencies
  */
-#define FINETUNE 0
+#define FINETUNE   0
 #define COARSETUNE 1
-#define TRANSPOSE 2
-#define DETUNE 3
+#define TRANSPOSE  2
+#define DETUNE     3
 
 #define H16 4
-#define H8 5
-#define H4 6
-#define H2 7
+#define H8  5
+#define H4  6
+#define H2  7
 #define H32 8
 
 #define SQUARE 9
-#define SAW 10
-#define TRI 11
-#define SINE 12
+#define SAW    10
+#define TRI    11
+#define SINE   12
 
-#define PW 13
+#define PW    13
 #define DRAIN 14
 
 #define EMULATION 15
@@ -99,33 +99,34 @@ static float note_diff;
 
 /* Detuning for the different tendencies, controlled by DETUNE */
 static float dt[TENDENCY_COUNT] = {
- 0.043,
- 0.073,
- 0.029,
- 0.031,
- 0.007,
- 0.011,
- 0.079,
- 0.083,
- 0.019,
- 0.059,
- 0.061,
- 0.071,
- 0.017,
- 0.023,
- 0.013,
- 0.089,
- 0.097, 
- 0.047,
- 0.053,
- 0.037,
- 0.0,
+	0.043,
+	0.073,
+	0.029,
+	0.031,
+	0.007,
+	0.011,
+	0.079,
+	0.083,
+	0.019,
+	0.059,
+	0.061,
+	0.071,
+	0.017,
+	0.023,
+	0.013,
+	0.089,
+	0.097,
+	0.047,
+	0.053,
+	0.037,
+	0.0,
 };
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("nrodestroy(%x)\n", operator);
@@ -147,13 +148,14 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("nroreset(%x, %x)\n", operator, param);
@@ -175,72 +177,68 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[14].float_val = 0.98;
 	param->param[15].int_val = 0.0;
 
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef BRISTOL_DBG
-	printf("	nroparam(%x, %x, %i, %x)\n", operator, param, index,
-		((int) (value * CONTROLLER_RANGE)));
+	printf("	nroparam(%x, %x, %i, %x)\n", operator, param, index, ((int) (value * CONTROLLER_RANGE)));
 #endif
 
-	switch (index) {
+	switch (index)
+	{
 		case FINETUNE: /* Fine tuning +/- 1/2 tone */
-			{
-				float tune, notes = 1.0;
+		{
+			float tune, notes = 1.0;
 
-				tune = (value - 0.5) * 2;
+			tune = (value - 0.5) * 2;
 
-				/*
+			/*
 				 * Up or down one note
 				 */
+			if (tune > 0)
+				notes *= note_diff;
+			else
+				notes /= note_diff;
+
+			if (tune > 0)
+				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			else
+				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+		}
+		break;
+		case COARSETUNE: /* Coarse tuning in "small" amounts */
+		{
+			float tune, notes = 1.0;
+			int i;
+
+			tune = (value - 0.5) * 2;
+
+			/*
+				 * Up or down 11 notes.
+				 */
+			for (i = 0; i < 11; i++)
+			{
 				if (tune > 0)
 					notes *= note_diff;
 				else
 					notes /= note_diff;
-
-				if (tune > 0)
-					param->param[index].float_val =
-						1.0 + (notes - 1) * tune;
-				else
-					param->param[index].float_val =
-						1.0 - (1 - notes) * -tune;
 			}
-			break;
-		case COARSETUNE: /* Coarse tuning in "small" amounts */
-			{
-				float tune, notes = 1.0;
-				int i;
 
-				tune = (value - 0.5) * 2;
+			if (tune > 0)
+				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			else
+				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
 
-				/*
-				 * Up or down 11 notes.
-				 */
-				for (i = 0; i < 11;i++)
-				{
-					if (tune > 0)
-						notes *= note_diff;
-					else
-						notes /= note_diff;
-				}
-
-				if (tune > 0)
-					param->param[index].float_val =
-						1.0 + (notes - 1) * tune;
-				else
-					param->param[index].float_val =
-						1.0 - (1 - notes) * -tune;
-
-				/* This might be superfluous? */
-				((bristolNRO *) operator->specs)->seq++;
-			}
-			break;
+			/* This might be superfluous? */
+			((bristolNRO *) operator->specs)->seq++;
+		}
+		break;
 		case TRANSPOSE:
 			/* Transpose in semitone steps */
 			{
@@ -300,7 +298,7 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -318,9 +316,9 @@ static float
 genSyncPoints(register float *dst, register float *src, register float lsv, register int count)
 {
 	for (; count > 0; count--, lsv = *src++)
-		*dst++ = ((lsv < 0) && (*src >= 0))? lsv / (lsv - *src) : 0;
+		*dst++ = ((lsv < 0) && (*src >= 0)) ? lsv / (lsv - *src) : 0;
 
-	return(lsv);
+	return (lsv);
 }
 
 /*
@@ -360,7 +358,7 @@ fillbuf(register float *buf, register float value, register int c)
 static void
 addbuf2(register float *dst, register float *src, register float value, register int c)
 {
-	for (; c > 0; c-=8)
+	for (; c > 0; c -= 8)
 	{
 		*dst++ = *src++ + value;
 		*dst++ = *src++ + value;
@@ -376,23 +374,39 @@ addbuf2(register float *dst, register float *src, register float value, register
 static void
 addpwm(register float *dst, register float *src, register float value, register int c)
 {
-	for (; c > 0; c-=8)
+	for (; c > 0; c -= 8)
 	{
-		if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
-		if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
-		if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
-		if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
-		if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
-		if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
-		if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
-		if ((*dst = *src++ + value) > 0.9) *dst = 0.9; dst++;
+		if ((*dst = *src++ + value) > 0.9)
+			*dst = 0.9;
+		dst++;
+		if ((*dst = *src++ + value) > 0.9)
+			*dst = 0.9;
+		dst++;
+		if ((*dst = *src++ + value) > 0.9)
+			*dst = 0.9;
+		dst++;
+		if ((*dst = *src++ + value) > 0.9)
+			*dst = 0.9;
+		dst++;
+		if ((*dst = *src++ + value) > 0.9)
+			*dst = 0.9;
+		dst++;
+		if ((*dst = *src++ + value) > 0.9)
+			*dst = 0.9;
+		dst++;
+		if ((*dst = *src++ + value) > 0.9)
+			*dst = 0.9;
+		dst++;
+		if ((*dst = *src++ + value) > 0.9)
+			*dst = 0.9;
+		dst++;
 	}
 }
 
 static void
 mult2buf(register float *dst, register float *src, register float value, register int c)
 {
-	for (; c > 0; c-=8)
+	for (; c > 0; c -= 8)
 	{
 		*dst++ = value * *src++;
 		*dst++ = value * *src++;
@@ -408,7 +422,7 @@ mult2buf(register float *dst, register float *src, register float value, registe
 static void
 multbuf(register float *buf, register float value, register int c)
 {
-	for (; c > 0; c-=8)
+	for (; c > 0; c -= 8)
 	{
 		*buf++ *= value;
 		*buf++ *= value;
@@ -427,7 +441,8 @@ genSineTendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, float 
 {
 	for (; c > 0; c--, fb++, sb++, mb++, ob++, t->cfc++)
 	{
-		if ((t->ls += *fb * t->tr) > 2 * M_PI) t->ls -= 2 * M_PI;
+		if ((t->ls += *fb * t->tr) > 2 * M_PI)
+			t->ls -= 2 * M_PI;
 		*ob += sinf(t->ls) * gt->vpo * t->gn;
 	}
 }
@@ -453,61 +468,75 @@ genSquareTendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, floa
 	 */
 	for (; c > 0; c--, fb++, sb++, mb++, ob++, t->cfc++)
 	{
-		if (t->climit > 0) {
-			if (*sb != 0) {
+		if (t->climit > 0)
+		{
+			if (*sb != 0)
+			{
 				t->cfc = 1.0 - *sb;
 				if ((t->ls -= gt->ramp * t->cfc) < gt->llimit)
- 					t->flags = TEND_STATE_RAMP_2;
+					t->flags = TEND_STATE_RAMP_2;
 				else
-				 	t->flags = TEND_STATE_RAMP_1;
+					t->flags = TEND_STATE_RAMP_1;
 				t->climit = gt->llimit;
-			} else if (t->cfc > *fb * t->tr * *mb) {
-				if ((t->ls -= gt->ramp * (t->cfc - *fb * t->tr * *mb))
-					< gt->llimit)
- 					t->flags = TEND_STATE_RAMP_2;
+			}
+			else if (t->cfc > *fb * t->tr * *mb)
+			{
+				if ((t->ls -= gt->ramp * (t->cfc - *fb * t->tr * *mb)) < gt->llimit)
+					t->flags = TEND_STATE_RAMP_2;
 				else
-				 	t->flags = TEND_STATE_RAMP_1;
+					t->flags = TEND_STATE_RAMP_1;
 				t->climit = gt->llimit;
-			} else {
-			 	switch (t->flags) {
+			}
+			else
+			{
+				switch (t->flags)
+				{
 					case TEND_STATE_RAMP_1:
 						if ((t->ls += gt->ramp) > gt->ulimit)
-			 				t->flags = TEND_STATE_RAMP_2;
+							t->flags = TEND_STATE_RAMP_2;
 						break;
 					case TEND_STATE_RAMP_2:
 						t->ls = gt->ulimit;
-		 				t->flags = TEND_STATE_RAMP_3;
+						t->flags = TEND_STATE_RAMP_3;
 						break;
 					default:
 						t->ls *= gt->drain;
 						break;
 				}
 			}
-		} else {
-			if (*sb != 0) {
+		}
+		else
+		{
+			if (*sb != 0)
+			{
 				t->cfc = 1.0 - *sb;
-//				t->cfc -= *fb * t->tr;
+				//				t->cfc -= *fb * t->tr;
 				if ((t->ls += gt->ramp * t->cfc) > gt->ulimit)
- 					t->flags = TEND_STATE_RAMP_2;
+					t->flags = TEND_STATE_RAMP_2;
 				else
-				 	t->flags = TEND_STATE_RAMP_1;
+					t->flags = TEND_STATE_RAMP_1;
 				t->climit = gt->ulimit;
-			} else if (t->cfc > *fb * t->tr) {
+			}
+			else if (t->cfc > *fb * t->tr)
+			{
 				t->cfc -= *fb * t->tr;
 				if ((t->ls += gt->ramp * t->cfc) > gt->ulimit)
- 					t->flags = TEND_STATE_RAMP_2;
+					t->flags = TEND_STATE_RAMP_2;
 				else
-				 	t->flags = TEND_STATE_RAMP_1;
+					t->flags = TEND_STATE_RAMP_1;
 				t->climit = gt->ulimit;
-			} else {
-			 	switch (t->flags) {
+			}
+			else
+			{
+				switch (t->flags)
+				{
 					case TEND_STATE_RAMP_1:
 						if ((t->ls -= gt->ramp) < gt->llimit)
-			 				t->flags = TEND_STATE_RAMP_2;
+							t->flags = TEND_STATE_RAMP_2;
 						break;
 					case TEND_STATE_RAMP_2:
 						t->ls = gt->llimit;
-		 				t->flags = TEND_STATE_RAMP_3;
+						t->flags = TEND_STATE_RAMP_3;
 						break;
 					default:
 						t->ls *= gt->drain;
@@ -540,61 +569,75 @@ genSquare2Tendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, flo
 	 */
 	for (; c > 0; c--, fb++, sb++, mb++, ob++, t->cfc++)
 	{
-		if (t->climit > 0) {
-			if (*sb != 0) {
+		if (t->climit > 0)
+		{
+			if (*sb != 0)
+			{
 				t->cfc = 1.0 - *sb;
 				if ((t->ls -= gt->ramp * t->cfc) < gt->llimit)
- 					t->flags = TEND_STATE_RAMP_2;
+					t->flags = TEND_STATE_RAMP_2;
 				else
-				 	t->flags = TEND_STATE_RAMP_1;
+					t->flags = TEND_STATE_RAMP_1;
 				t->climit = gt->llimit;
-			} else if (t->cfc > *fb * t->tr * *mb) {
-				if ((t->ls -= gt->ramp * (t->cfc - *fb * t->tr * *mb))
-					< gt->llimit)
- 					t->flags = TEND_STATE_RAMP_2;
+			}
+			else if (t->cfc > *fb * t->tr * *mb)
+			{
+				if ((t->ls -= gt->ramp * (t->cfc - *fb * t->tr * *mb)) < gt->llimit)
+					t->flags = TEND_STATE_RAMP_2;
 				else
-				 	t->flags = TEND_STATE_RAMP_1;
+					t->flags = TEND_STATE_RAMP_1;
 				t->climit = gt->llimit;
-			} else {
-			 	switch (t->flags) {
+			}
+			else
+			{
+				switch (t->flags)
+				{
 					case TEND_STATE_RAMP_1:
 						if ((t->ls += gt->ramp) > gt->ulimit)
-			 				t->flags = TEND_STATE_RAMP_2;
+							t->flags = TEND_STATE_RAMP_2;
 						break;
 					case TEND_STATE_RAMP_2:
 						t->ls = gt->ulimit;
-		 				t->flags = TEND_STATE_RAMP_3;
+						t->flags = TEND_STATE_RAMP_3;
 						break;
 					default:
 						t->ls -= (t->climit + t->ls) * gt->drain;
 						break;
 				}
 			}
-		} else {
-			if (*sb != 0) {
+		}
+		else
+		{
+			if (*sb != 0)
+			{
 				t->cfc = 1.0 - *sb;
-//				t->cfc -= *fb * t->tr;
+				//				t->cfc -= *fb * t->tr;
 				if ((t->ls += gt->ramp * t->cfc) > gt->ulimit)
- 					t->flags = TEND_STATE_RAMP_2;
+					t->flags = TEND_STATE_RAMP_2;
 				else
-				 	t->flags = TEND_STATE_RAMP_1;
+					t->flags = TEND_STATE_RAMP_1;
 				t->climit = gt->ulimit;
-			} else if (t->cfc > *fb * t->tr) {
+			}
+			else if (t->cfc > *fb * t->tr)
+			{
 				t->cfc -= *fb * t->tr;
 				if ((t->ls += gt->ramp * t->cfc) > gt->ulimit)
- 					t->flags = TEND_STATE_RAMP_2;
+					t->flags = TEND_STATE_RAMP_2;
 				else
-				 	t->flags = TEND_STATE_RAMP_1;
+					t->flags = TEND_STATE_RAMP_1;
 				t->climit = gt->ulimit;
-			} else {
-			 	switch (t->flags) {
+			}
+			else
+			{
+				switch (t->flags)
+				{
 					case TEND_STATE_RAMP_1:
 						if ((t->ls -= gt->ramp) < gt->llimit)
-			 				t->flags = TEND_STATE_RAMP_2;
+							t->flags = TEND_STATE_RAMP_2;
 						break;
 					case TEND_STATE_RAMP_2:
 						t->ls = gt->llimit;
-		 				t->flags = TEND_STATE_RAMP_3;
+						t->flags = TEND_STATE_RAMP_3;
 						break;
 					default:
 						t->ls -= (t->climit + t->ls) * gt->drain;
@@ -609,34 +652,40 @@ genSquare2Tendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, flo
 static void
 genSawTendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, float *sb, float *ob, int c)
 {
-//printf("genSaw %f %f\n", *fb, t->cfc);
+	//printf("genSaw %f %f\n", *fb, t->cfc);
 	/*
 	 * From current ramp down slowly. On full cycle ramp up fast then correct.
 	 */
 	for (; c > 0; c--, fb++, sb++, mb++, ob++, t->cfc++)
 	{
-		if (*sb != 0) {
+		if (*sb != 0)
+		{
 			t->cfc = 1.0 - *sb;
-//			t->ls += gt->ramp * t->cfc;
+			//			t->ls += gt->ramp * t->cfc;
 			if ((t->ls += gt->ramp * t->cfc) > gt->ulimit)
- 				t->flags = TEND_STATE_RAMP_2;
+				t->flags = TEND_STATE_RAMP_2;
 			else
-		 		t->flags = TEND_STATE_RAMP_1;
-		} else if (t->cfc > *fb * t->tr) {
+				t->flags = TEND_STATE_RAMP_1;
+		}
+		else if (t->cfc > *fb * t->tr)
+		{
 			t->cfc -= *fb * t->tr;
 			if ((t->ls += gt->ramp * t->cfc) > gt->ulimit)
- 				t->flags = TEND_STATE_RAMP_2;
+				t->flags = TEND_STATE_RAMP_2;
 			else
-			 	t->flags = TEND_STATE_RAMP_1;
-		} else {
-		 	switch (t->flags) {
+				t->flags = TEND_STATE_RAMP_1;
+		}
+		else
+		{
+			switch (t->flags)
+			{
 				case TEND_STATE_RAMP_1:
 					if ((t->ls += gt->ramp) > gt->ulimit)
-		 				t->flags = TEND_STATE_RAMP_2;
+						t->flags = TEND_STATE_RAMP_2;
 					break;
 				case TEND_STATE_RAMP_2:
 					t->ls = gt->ulimit;
-	 				t->flags = TEND_STATE_RAMP_3;
+					t->flags = TEND_STATE_RAMP_3;
 					break;
 				default:
 					t->ls += (gt->llimit - t->ls) * gt->damp;
@@ -658,20 +707,23 @@ genRampTendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, float 
 static void
 genTriTendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, float *sb, float *ob, int c)
 {
-//printf("genTri %i\n", t->t);
+	//printf("genTri %i\n", t->t);
 	for (; c > 0; c--, fb++, sb++, ob++, t->cfc++)
 	{
 		/*
 		 * See if the frequency indicates direction, change.
 		 */
-		if (*sb != 0) {
+		if (*sb != 0)
+		{
 			/*
 			 * cfc is reset to value unrelated to fb
 			 */
 			t->cfc = 1.0 - *sb;
-			t->climit = t->climit > 0? gt->llimit:gt->ulimit;
+			t->climit = t->climit > 0 ? gt->llimit : gt->ulimit;
 			t->ls = t->climit * gt->damp * t->cfc;
-		} else if (t->cfc > *fb * t->tr) {
+		}
+		else if (t->cfc > *fb * t->tr)
+		{
 			/*
 			 * Calculate where the correction actually hits. This is probably
 			 * actually resampling, we evaluate the peak reached at the point
@@ -680,9 +732,10 @@ genTriTendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, float *
 			 */
 			t->cfc -= *fb * t->tr;
 			t->ls += (t->climit - t->ls) * gt->damp * t->cfc;
-			t->climit = t->climit > 0? gt->llimit:gt->ulimit;
+			t->climit = t->climit > 0 ? gt->llimit : gt->ulimit;
 			t->ls += (t->climit - t->ls) * gt->damp * (1.0 - t->cfc);
-		} else 
+		}
+		else
 			*ob += (t->ls += (t->climit - t->ls) * gt->damp);
 		*ob += t->ls * t->gn;
 	}
@@ -698,7 +751,7 @@ convertF2S(float *src, float *dst, float trans, float sr, int c)
 	if (trans <= 0)
 		trans = 1;
 
-	for (; c > 0; c-=8)
+	for (; c > 0; c -= 8)
 	{
 		*dst++ = sr / (*src++ * trans);
 		*dst++ = sr / (*src++ * trans);
@@ -721,7 +774,7 @@ convertF2HS(float *src, float *dst, float trans, float sr, int c)
 	if ((trans *= 2) <= 0)
 		trans = 2;
 
-	for (; c > 0; c-=8)
+	for (; c > 0; c -= 8)
 	{
 		*dst++ = sr / (*src++ * trans);
 		*dst++ = sr / (*src++ * trans);
@@ -746,7 +799,7 @@ convertF2Pi(float *src, float *dst, float trans, float sr, int c)
 	 * Convert to a number of PI. We have the frequency and sample rate from 
 	 * which we can calculate which part of M_PI represents this sample.
 	 */
-	for (; c > 0; c-=8)
+	for (; c > 0; c -= 8)
 	{
 		*dst++ = trans * *src++;
 		*dst++ = trans * *src++;
@@ -765,25 +818,25 @@ initNROglobals(bristolNRO *gt, int sr, int sc)
 {
 	float t;
 
-/*	printf("	init global tendencies (%i/%i)\n", sr, sc);*/
+	/*	printf("	init global tendencies (%i/%i)\n", sr, sc);*/
 
-	gt->conv[BRISTOL_TEND_TRI]		= convertF2HS; /* Test sync */
-	gt->gen[BRISTOL_TEND_TRI]		= genTriTendency;
+	gt->conv[BRISTOL_TEND_TRI] = convertF2HS; /* Test sync */
+	gt->gen[BRISTOL_TEND_TRI] = genTriTendency;
 
-	gt->conv[BRISTOL_TEND_SINE]		= convertF2Pi; /* OK */
-	gt->gen[BRISTOL_TEND_SINE]		= genSineTendency;
+	gt->conv[BRISTOL_TEND_SINE] = convertF2Pi; /* OK */
+	gt->gen[BRISTOL_TEND_SINE] = genSineTendency;
 
-	gt->conv[BRISTOL_TEND_SQUARE]	= convertF2S; /* Test sync */
-	gt->gen[BRISTOL_TEND_SQUARE]	= genSquareTendency;
+	gt->conv[BRISTOL_TEND_SQUARE] = convertF2S; /* Test sync */
+	gt->gen[BRISTOL_TEND_SQUARE] = genSquareTendency;
 
-	gt->conv[BRISTOL_TEND_SAW]		= convertF2S; /* Test sync */
-	gt->gen[BRISTOL_TEND_SAW]		= genSawTendency;
+	gt->conv[BRISTOL_TEND_SAW] = convertF2S; /* Test sync */
+	gt->gen[BRISTOL_TEND_SAW] = genSawTendency;
 
-	gt->conv[BRISTOL_TEND_RAMP]		= convertF2S; /* Test */
-	gt->gen[BRISTOL_TEND_RAMP]		= genRampTendency;
+	gt->conv[BRISTOL_TEND_RAMP] = convertF2S; /* Test */
+	gt->gen[BRISTOL_TEND_RAMP] = genRampTendency;
 
-	gt->conv[BRISTOL_TEND_SQR2]		= convertF2S; /* Test */
-	gt->gen[BRISTOL_TEND_SQR2]		= genSquare2Tendency;
+	gt->conv[BRISTOL_TEND_SQR2] = convertF2S; /* Test */
+	gt->gen[BRISTOL_TEND_SQR2] = genSquare2Tendency;
 
 	gt->ulimit = BRISTOL_VPO;
 	gt->llimit = -BRISTOL_VPO;
@@ -833,10 +886,9 @@ initNROlocal(bristolNRO *gt, bristolNROlocal *t, int form, float pw, int flags)
 {
 	int i;
 
-//	t[0].pw = t[1].pw = t[2].pw = t[3].pw = t[4].pw = pw;
+	//	t[0].pw = t[1].pw = t[2].pw = t[3].pw = t[4].pw = pw;
 
-	if ((gt->seq == t->seq)
-		&& ((flags & (BRISTOL_KEYON|BRISTOL_KEYREON)) == 0))
+	if ((gt->seq == t->seq) && ((flags & (BRISTOL_KEYON | BRISTOL_KEYREON)) == 0))
 		return;
 
 	for (i = 0; i < TENDENCY_COUNT; i++)
@@ -847,22 +899,20 @@ initNROlocal(bristolNRO *gt, bristolNROlocal *t, int form, float pw, int flags)
 		t[i].lsv = gt->ulimit;
 	}
 
-	switch (form) {
+	switch (form)
+	{
 		case TEND_FORMAT_P8:
 		default:
-			if (t->seq != 0) {
+			if (t->seq != 0)
+			{
 				t->seq = gt->seq;
 				return;
 			}
 
-			t[0].form = t[1].form = t[2].form = t[3].form = t[4].form
-				= t[TENDENCY_MAX].form = BRISTOL_TEND_SQUARE;
-			t[5].form = t[6].form = t[7].form = t[8].form = t[9].form
-				= BRISTOL_TEND_SAW;
-			t[10].form = t[11].form = t[12].form = t[13].form = t[14].form
-				= BRISTOL_TEND_TRI;
-			t[15].form = t[16].form = t[17].form = t[18].form = t[19].form
-				= BRISTOL_TEND_SINE;
+			t[0].form = t[1].form = t[2].form = t[3].form = t[4].form = t[TENDENCY_MAX].form = BRISTOL_TEND_SQUARE;
+			t[5].form = t[6].form = t[7].form = t[8].form = t[9].form = BRISTOL_TEND_SAW;
+			t[10].form = t[11].form = t[12].form = t[13].form = t[14].form = BRISTOL_TEND_TRI;
+			t[15].form = t[16].form = t[17].form = t[18].form = t[19].form = BRISTOL_TEND_SINE;
 
 			t[0].tr = t[5].tr = t[10].tr = t[15].tr = 1;
 			t[1].tr = t[6].tr = t[11].tr = t[16].tr = t[TENDENCY_MAX].tr = 2;
@@ -893,78 +943,51 @@ initNROlocal(bristolNRO *gt, bristolNROlocal *t, int form, float pw, int flags)
 	t->seq = gt->seq;
 }
 
-static int operate(bristolOP *operator,
-	bristolVoice *voice,
-	bristolOPParams *p,
-	void *lcl)
+static int
+operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *p, void *lcl)
 {
 	bristolNROlocal *t = lcl;
 	bristolNRO *gt = (bristolNRO *) operator->specs;
 
 	gt->drain = p->param[DRAIN].float_val;
 
-	addpwm(gt->pwmb, gt->spec.io[NRO_PWM_IND].buf,
-		p->param[PW].float_val, gt->sc);
+	addpwm(gt->pwmb, gt->spec.io[NRO_PWM_IND].buf, p->param[PW].float_val, gt->sc);
 
 	/* Convert the sync buffer into zero crossings */
-	t[TENDENCY_MAX].lsv
-		= genSyncPoints(gt->sb, gt->spec.io[NRO_SYNC_IND].buf,
-			t[TENDENCY_MAX].lsv, gt->sc);
+	t[TENDENCY_MAX].lsv = genSyncPoints(gt->sb, gt->spec.io[NRO_SYNC_IND].buf, t[TENDENCY_MAX].lsv, gt->sc);
 
 	/* Put in a default frequency buffer */
-	mult2buf(gt->fb, gt->spec.io[NRO_IN_IND].buf, voice->baudio->gtune *
-		p->param[FINETUNE].float_val * p->param[COARSETUNE].float_val, gt->sc);
+	mult2buf(gt->fb, gt->spec.io[NRO_IN_IND].buf,
+		voice->baudio->gtune * p->param[FINETUNE].float_val * p->param[COARSETUNE].float_val, gt->sc);
 
-	initNROlocal(gt, t,  p->param[EMULATION].int_val, p->param[PW].float_val,
-		voice->flags);
+	initNROlocal(gt, t, p->param[EMULATION].int_val, p->param[PW].float_val, voice->flags);
 
 	if (p->param[EMULATION].int_val == TEND_FORMAT_BME)
 	{
 		gt->conv[t[0].form](gt->fb, gt->fbm, 2.0, gt->sr, gt->sc);
 
-		if ((t[0].gn = p->param[H16].float_val * p->param[SQUARE].float_val)
-			!= 0)
+		if ((t[0].gn = p->param[H16].float_val * p->param[SQUARE].float_val) != 0)
 		{
-			t[0].tr = 8 / p->param[TRANSPOSE].float_val
-				+ dt[0] * p->param[DETUNE].float_val;
+			t[0].tr = 8 / p->param[TRANSPOSE].float_val + dt[0] * p->param[DETUNE].float_val;
 
-			gt->gen[t[0].form](gt, &t[0],
-				gt->fbm,
-				gt->pwmb,
-				gt->sb,
-				gt->spec.io[NRO_OUT_IND].buf,
-				gt->sc);
+			gt->gen[t[0].form](gt, &t[0], gt->fbm, gt->pwmb, gt->sb, gt->spec.io[NRO_OUT_IND].buf, gt->sc);
 		}
 
-		if ((t[1].gn = p->param[H8].float_val * p->param[SQUARE].float_val)
-			!= 0)
+		if ((t[1].gn = p->param[H8].float_val * p->param[SQUARE].float_val) != 0)
 		{
-			t[1].tr = 4 / p->param[TRANSPOSE].float_val
-				+ dt[1] * p->param[DETUNE].float_val;
+			t[1].tr = 4 / p->param[TRANSPOSE].float_val + dt[1] * p->param[DETUNE].float_val;
 
-			gt->gen[t[1].form](gt, &t[1],
-				gt->fbm,
-				gt->pwmb,
-				gt->sb,
-				gt->spec.io[NRO_OUT_IND].buf,
-				gt->sc);
+			gt->gen[t[1].form](gt, &t[1], gt->fbm, gt->pwmb, gt->sb, gt->spec.io[NRO_OUT_IND].buf, gt->sc);
 		}
 
-		if ((t[2].gn = p->param[H4].float_val * p->param[SQUARE].float_val)
-			!= 0)
+		if ((t[2].gn = p->param[H4].float_val * p->param[SQUARE].float_val) != 0)
 		{
-			t[2].tr = 2 / p->param[TRANSPOSE].float_val
-				+ dt[2] * p->param[DETUNE].float_val;
+			t[2].tr = 2 / p->param[TRANSPOSE].float_val + dt[2] * p->param[DETUNE].float_val;
 
-			gt->gen[t[2].form](gt, &t[2],
-				gt->fbm,
-				gt->pwmb,
-				gt->sb,
-				gt->spec.io[NRO_OUT_IND].buf,
-				gt->sc);
+			gt->gen[t[2].form](gt, &t[2], gt->fbm, gt->pwmb, gt->sb, gt->spec.io[NRO_OUT_IND].buf, gt->sc);
 		}
 
-		return(0);
+		return (0);
 	}
 
 	/*
@@ -974,143 +997,77 @@ static int operate(bristolOP *operator,
 	{
 		gt->conv[t[0].form](gt->fb, gt->fbm, 2.0, gt->sr, gt->sc);
 
-		if ((t[0].gn = p->param[H16].float_val * p->param[SQUARE].float_val)
-			!= 0)
+		if ((t[0].gn = p->param[H16].float_val * p->param[SQUARE].float_val) != 0)
 		{
-			t[0].tr = 8 / p->param[TRANSPOSE].float_val
-				+ dt[0] * p->param[DETUNE].float_val;
+			t[0].tr = 8 / p->param[TRANSPOSE].float_val + dt[0] * p->param[DETUNE].float_val;
 
-			gt->gen[t[0].form](gt, &t[0],
-				gt->fbm,
-				gt->pwmb,
-				gt->sb,
-				gt->spec.io[NRO_OUT_IND].buf,
-				gt->sc);
+			gt->gen[t[0].form](gt, &t[0], gt->fbm, gt->pwmb, gt->sb, gt->spec.io[NRO_OUT_IND].buf, gt->sc);
 		}
 
-		if ((t[1].gn = p->param[H8].float_val * p->param[SQUARE].float_val)
-			!= 0)
+		if ((t[1].gn = p->param[H8].float_val * p->param[SQUARE].float_val) != 0)
 		{
-			t[1].tr = 4 / p->param[TRANSPOSE].float_val
-				+ dt[1] * p->param[DETUNE].float_val;
+			t[1].tr = 4 / p->param[TRANSPOSE].float_val + dt[1] * p->param[DETUNE].float_val;
 
-			gt->gen[t[1].form](gt, &t[1],
-				gt->fbm,
-				gt->pwmb,
-				gt->sb,
-				gt->spec.io[NRO_OUT_IND].buf,
-				gt->sc);
+			gt->gen[t[1].form](gt, &t[1], gt->fbm, gt->pwmb, gt->sb, gt->spec.io[NRO_OUT_IND].buf, gt->sc);
 		}
 
-		if ((t[2].gn = p->param[H4].float_val * p->param[SQUARE].float_val)
-			!= 0)
+		if ((t[2].gn = p->param[H4].float_val * p->param[SQUARE].float_val) != 0)
 		{
-			t[2].tr = 2 / p->param[TRANSPOSE].float_val
-				+ dt[2] * p->param[DETUNE].float_val;
+			t[2].tr = 2 / p->param[TRANSPOSE].float_val + dt[2] * p->param[DETUNE].float_val;
 
-			gt->gen[t[2].form](gt, &t[2],
-				gt->fbm,
-				gt->pwmb,
-				gt->sb,
-				gt->spec.io[NRO_OUT_IND].buf,
-				gt->sc);
+			gt->gen[t[2].form](gt, &t[2], gt->fbm, gt->pwmb, gt->sb, gt->spec.io[NRO_OUT_IND].buf, gt->sc);
 		}
 
-		if ((t[3].gn = p->param[H2].float_val * p->param[SQUARE].float_val)
-			!= 0)
+		if ((t[3].gn = p->param[H2].float_val * p->param[SQUARE].float_val) != 0)
 		{
-			t[3].tr = 1 / p->param[TRANSPOSE].float_val
-				+ dt[3] * p->param[DETUNE].float_val;
+			t[3].tr = 1 / p->param[TRANSPOSE].float_val + dt[3] * p->param[DETUNE].float_val;
 
-			gt->gen[t[3].form](gt, &t[3],
-				gt->fbm,
-				gt->pwmb,
-				gt->sb,
-				gt->spec.io[NRO_OUT_IND].buf,
-				gt->sc);
+			gt->gen[t[3].form](gt, &t[3], gt->fbm, gt->pwmb, gt->sb, gt->spec.io[NRO_OUT_IND].buf, gt->sc);
 		}
 
-		if ((t[4].gn = p->param[H32].float_val * p->param[SQUARE].float_val)
-			!= 0)
+		if ((t[4].gn = p->param[H32].float_val * p->param[SQUARE].float_val) != 0)
 		{
-			t[4].tr = 16 / p->param[TRANSPOSE].float_val
-				+ dt[4] * p->param[DETUNE].float_val;
+			t[4].tr = 16 / p->param[TRANSPOSE].float_val + dt[4] * p->param[DETUNE].float_val;
 
-			gt->gen[t[4].form](gt, &t[4],
-				gt->fbm,
-				gt->pwmb,
-				gt->sb,
-				gt->spec.io[NRO_OUT_IND].buf,
-				gt->sc);
+			gt->gen[t[4].form](gt, &t[4], gt->fbm, gt->pwmb, gt->sb, gt->spec.io[NRO_OUT_IND].buf, gt->sc);
 		}
 	}
 
-//	mult2buf(gt->fb, gt->fbm, 1.001, gt->sc); /* transpositions */
+	//	mult2buf(gt->fb, gt->fbm, 1.001, gt->sc); /* transpositions */
 	if (p->param[SAW].float_val != 0)
 	{
 		gt->conv[t[5].form](gt->fb, gt->fbm, 2.0, gt->sr, gt->sc);
 
 		if ((t[5].gn = p->param[H16].float_val * p->param[SAW].float_val) != 0)
 		{
-			t[5].tr = 8 / p->param[TRANSPOSE].float_val
-				+ dt[5] * p->param[DETUNE].float_val;
+			t[5].tr = 8 / p->param[TRANSPOSE].float_val + dt[5] * p->param[DETUNE].float_val;
 
-			gt->gen[t[5].form](gt, &t[5],
-				gt->fbm,
-				gt->pwmb,
-				gt->sb,
-				gt->spec.io[NRO_OUT_IND].buf,
-				gt->sc);
+			gt->gen[t[5].form](gt, &t[5], gt->fbm, gt->pwmb, gt->sb, gt->spec.io[NRO_OUT_IND].buf, gt->sc);
 		}
 		if ((t[6].gn = p->param[H8].float_val * p->param[SAW].float_val) != 0)
 		{
-			t[6].tr = 4 / p->param[TRANSPOSE].float_val
-				+ dt[6] * p->param[DETUNE].float_val;
+			t[6].tr = 4 / p->param[TRANSPOSE].float_val + dt[6] * p->param[DETUNE].float_val;
 
-			gt->gen[t[6].form](gt, &t[6],
-				gt->fbm,
-				gt->pwmb,
-				gt->sb,
-				gt->spec.io[NRO_OUT_IND].buf,
-				gt->sc);
+			gt->gen[t[6].form](gt, &t[6], gt->fbm, gt->pwmb, gt->sb, gt->spec.io[NRO_OUT_IND].buf, gt->sc);
 		}
 		if ((t[7].gn = p->param[H4].float_val * p->param[SAW].float_val) != 0)
 		{
-			t[7].tr = 2 / p->param[TRANSPOSE].float_val
-				+ dt[7] * p->param[DETUNE].float_val;
+			t[7].tr = 2 / p->param[TRANSPOSE].float_val + dt[7] * p->param[DETUNE].float_val;
 
-			gt->gen[t[7].form](gt, &t[7],
-				gt->fbm,
-				gt->pwmb,
-				gt->sb,
-				gt->spec.io[NRO_OUT_IND].buf,
-				gt->sc);
+			gt->gen[t[7].form](gt, &t[7], gt->fbm, gt->pwmb, gt->sb, gt->spec.io[NRO_OUT_IND].buf, gt->sc);
 		}
 		if ((t[8].gn = p->param[H2].float_val * p->param[SAW].float_val) != 0)
 		{
-			t[8].tr = 1 / p->param[TRANSPOSE].float_val
-				+ dt[8] * p->param[DETUNE].float_val;
+			t[8].tr = 1 / p->param[TRANSPOSE].float_val + dt[8] * p->param[DETUNE].float_val;
 
-			gt->gen[t[8].form](gt, &t[8],
-				gt->fbm,
-				gt->pwmb,
-				gt->sb,
-				gt->spec.io[NRO_OUT_IND].buf,
-				gt->sc);
+			gt->gen[t[8].form](gt, &t[8], gt->fbm, gt->pwmb, gt->sb, gt->spec.io[NRO_OUT_IND].buf, gt->sc);
 		}
 		if ((t[9].gn = p->param[H32].float_val * p->param[SAW].float_val) != 0)
 		{
-			t[9].tr = 16 / p->param[TRANSPOSE].float_val
-				+ dt[9] * p->param[DETUNE].float_val;
+			t[9].tr = 16 / p->param[TRANSPOSE].float_val + dt[9] * p->param[DETUNE].float_val;
 
-			gt->gen[t[9].form](gt, &t[9],
-				gt->fbm,
-				gt->pwmb,
-				gt->sb,
-				gt->spec.io[NRO_OUT_IND].buf,
-				gt->sc);
+			gt->gen[t[9].form](gt, &t[9], gt->fbm, gt->pwmb, gt->sb, gt->spec.io[NRO_OUT_IND].buf, gt->sc);
 		}
-
 	}
 
 	t[TENDENCY_MAX].tr = 4 / p->param[TRANSPOSE].float_val;
@@ -1120,14 +1077,11 @@ static int operate(bristolOP *operator,
 	/* finally generate sync out signal */
 	gt->conv[0](gt->fb, gt->fbm, 2.0, gt->sr, gt->sc);
 	if (gt->spec.io[NRO_SYNC_OUT].buf)
-		gt->gen[0](gt, &t[TENDENCY_MAX],
-			gt->fbm,
-			gt->pwmb, /* No PWM thanks to the addbuf2() */
+		gt->gen[0](gt, &t[TENDENCY_MAX], gt->fbm, gt->pwmb, /* No PWM thanks to the addbuf2() */
 			gt->zb, /* no sync */
-			gt->spec.io[NRO_SYNC_OUT].buf,
-			gt->sc);
+			gt->spec.io[NRO_SYNC_OUT].buf, gt->sc);
 
-	return(0);
+	return (0);
 }
 
 bristolOP *
@@ -1136,12 +1090,12 @@ nroinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	bristolNRO *specs;
 
 #ifdef BRISTOL_DBG
-	printf("bit1oscinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("bit1oscinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	*operator = bristolOPinit(operator, index, samplecount);
-	note_diff = pow(2, ((float) 1)/12);;
+	note_diff = pow(2, ((float) 1) / 12);
+	;
 
 	/*
 	 * Then the local parameters specific to this operator. These will be
@@ -1196,105 +1150,105 @@ nroinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "tune";
 	specs->spec.param[1].description = "coarse 12 semitone tuning";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "tune";
 	specs->spec.param[2].description = "transpose in semitones";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "detune";
 	specs->spec.param[3].description = "harmonic disonance";
 	specs->spec.param[3].type = BRISTOL_FLOAT;
 	specs->spec.param[3].low = 0;
 	specs->spec.param[3].high = 1;
-	specs->spec.param[3].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[3].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[4].pname = "16' harmonic";
 	specs->spec.param[4].description = "16' harmonic volume";
 	specs->spec.param[4].type = BRISTOL_FLOAT;
 	specs->spec.param[4].low = 0;
 	specs->spec.param[4].high = 1;
-	specs->spec.param[4].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[4].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[5].pname = "8' harmonic";
 	specs->spec.param[5].description = "8' harmonic volume";
 	specs->spec.param[5].type = BRISTOL_FLOAT;
 	specs->spec.param[5].low = 0;
 	specs->spec.param[5].high = 1;
-	specs->spec.param[5].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[5].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[6].pname = "4' harmonic";
 	specs->spec.param[6].description = "4' harmonic volume";
 	specs->spec.param[6].type = BRISTOL_FLOAT;
 	specs->spec.param[6].low = 0;
 	specs->spec.param[6].high = 1;
-	specs->spec.param[6].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[6].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[7].pname = "2' harmonic";
 	specs->spec.param[7].description = "2' harmonic volume";
 	specs->spec.param[7].type = BRISTOL_FLOAT;
 	specs->spec.param[7].low = 0;
 	specs->spec.param[7].high = 1;
-	specs->spec.param[7].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[7].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[8].pname = "sub-harmonic";
 	specs->spec.param[8].description = "sub-harmonic volume";
 	specs->spec.param[8].type = BRISTOL_FLOAT;
 	specs->spec.param[8].low = 0;
 	specs->spec.param[8].high = 1;
-	specs->spec.param[8].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[8].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[9].pname = "square";
 	specs->spec.param[9].description = "square signal level";
 	specs->spec.param[9].type = BRISTOL_FLOAT;
 	specs->spec.param[9].low = 0;
 	specs->spec.param[9].high = 1;
-	specs->spec.param[9].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[9].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[10].pname = "ramp";
 	specs->spec.param[10].description = "ramp signal level";
 	specs->spec.param[10].type = BRISTOL_FLOAT;
 	specs->spec.param[10].low = 0;
 	specs->spec.param[10].high = 1;
-	specs->spec.param[10].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[10].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[11].pname = "tri";
 	specs->spec.param[11].description = "tri signal level";
 	specs->spec.param[11].type = BRISTOL_FLOAT;
 	specs->spec.param[11].low = 0;
 	specs->spec.param[11].high = 1;
-	specs->spec.param[11].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[11].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[12].pname = "sine";
 	specs->spec.param[12].description = "sine signal level";
 	specs->spec.param[12].type = BRISTOL_FLOAT;
 	specs->spec.param[12].low = 0;
 	specs->spec.param[12].high = 1;
-	specs->spec.param[12].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[12].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[13].pname = "pulse width";
 	specs->spec.param[13].description = "square wave duty cycle";
 	specs->spec.param[13].type = BRISTOL_FLOAT;
 	specs->spec.param[13].low = 0;
 	specs->spec.param[13].high = 1;
-	specs->spec.param[13].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[13].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[14].pname = "drain";
 	specs->spec.param[14].description = "signal draining";
 	specs->spec.param[14].type = BRISTOL_FLOAT;
 	specs->spec.param[14].low = 0;
 	specs->spec.param[14].high = 1;
-	specs->spec.param[14].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[14].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[15].pname = "Type";
 	specs->spec.param[15].description = "Oscillator type";
@@ -1310,32 +1264,32 @@ nroinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "input rate modulation signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_DC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_DC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "output";
 	specs->spec.io[1].description = "oscillator output signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[2].ioname = "PW Modulating Input";
 	specs->spec.io[2].description = "input of signal for PWM process";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[3].ioname = "Sync Input";
 	specs->spec.io[3].description = "input to phase sync process";
 	specs->spec.io[3].samplerate = samplerate;
 	specs->spec.io[3].samplecount = samplecount;
-	specs->spec.io[3].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[3].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[4].ioname = "Sync Output";
 	specs->spec.io[4].description = "simple output signal for driving sync";
 	specs->spec.io[4].samplerate = samplerate;
 	specs->spec.io[4].samplecount = samplecount;
-	specs->spec.io[4].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[4].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 

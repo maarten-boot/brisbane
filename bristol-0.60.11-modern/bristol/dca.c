@@ -39,19 +39,20 @@
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "DCA"
+#define OPNAME        "DCA"
 #define OPDESCRIPTION "Digital Amplifier"
-#define PCOUNT 0
-#define IOCOUNT 3
+#define PCOUNT        0
+#define IOCOUNT       3
 
-#define DCA_IN_IND 0
+#define DCA_IN_IND  0
 #define DCA_MOD_IND 1
 #define DCA_OUT_IND 2
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -67,27 +68,28 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
 static int reset(bristolOP *operator, bristolDCA *local)
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
 #endif
 	param->param[0].float_val = 1.0;
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef BRISTOL_DBG
 	printf("param(%x)\n", operator);
@@ -99,14 +101,14 @@ static int param(bristolOP *operator, bristolOPParams *param,
 	if (index == 0)
 		param->param[0].float_val = value;
 
-	return(0);
+	return (0);
 }
 
 /*
  * Amplifier - takes input signal and mod signal, and mults them together.
  */
-static int operate(register bristolOP *operator, bristolVoice *voice,
-	bristolOPParams *param, void *lcl)
+static int
+operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	register int count;
 	register float *ib, *ob, *mb, gain;
@@ -128,7 +130,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 printf("%x, %x, %x\n", ib, mb, ob);
 	 * Go through each sample and amplify it, correcting gain back to zero.
 	 */
-	for (;count > 0; count-=16)
+	for (; count > 0; count -= 16)
 	{
 		*ob++ += *ib++ * *mb++;
 		*ob++ += *ib++ * *mb++;
@@ -147,7 +149,7 @@ printf("%x, %x, %x\n", ib, mb, ob);
 		*ob++ += *ib++ * *mb++;
 		*ob++ += *ib++ * *mb++;
 	}
-	return(0);
+	return (0);
 }
 
 /*
@@ -160,8 +162,7 @@ dcainit(bristolOP **operator, int index, int samplerate, int samplecount)
 	bristolDCA *specs;
 
 #ifdef BRISTOL_DBG
-	printf("dcainit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("dcainit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	*operator = bristolOPinit(operator, index, samplecount);
@@ -196,20 +197,20 @@ dcainit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "Amplifier Input signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_AC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "mod";
 	specs->spec.io[1].description = "Amplifier Control Signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_DC|BRISTOL_INPUT|BRISTOL_HIDE;
+	specs->spec.io[1].flags = BRISTOL_DC | BRISTOL_INPUT | BRISTOL_HIDE;
 
 	specs->spec.io[2].ioname = "output";
 	specs->spec.io[2].description = "Amplifier Output Signal";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 

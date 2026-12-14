@@ -22,11 +22,13 @@
 #ifndef NOISE_H
 #define NOISE_H
 
-typedef struct BristolNOISE {
+typedef struct BristolNOISE
+{
 	bristolOPSpec spec;
 } bristolNOISE;
 
-typedef struct BristolNOISElocal {
+typedef struct BristolNOISElocal
+{
 	int coff;
 	unsigned int flags;
 } bristolNOISElocal;

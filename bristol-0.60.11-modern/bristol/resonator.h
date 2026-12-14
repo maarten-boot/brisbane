@@ -22,11 +22,13 @@
 #ifndef RES_H
 #define RES_H
 
-typedef struct BristolRES {
+typedef struct BristolRES
+{
 	bristolOPSpec spec;
 } bristolRES;
 
-typedef struct BristolRESlocal {
+typedef struct BristolRESlocal
+{
 	unsigned int flags;
 	float velocity;
 	float output;

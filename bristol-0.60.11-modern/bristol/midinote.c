@@ -39,9 +39,9 @@ doMNL(bristolVoice *voice, int key, int velocity, int action, int offset)
 	Baudio *baudio = voice->baudio;
 	int mn = -1;
 
-offset = 99;
+	offset = 99;
 	if (voice->baudio == NULL)
-		return(0);
+		return (0);
 
 	if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
 		printf("monophonic note logic (%i %i)\n", key, action);
@@ -55,11 +55,11 @@ offset = 99;
 			baudio->notemap.key[mn] = 0;
 		baudio->notemap.count = 0;
 		voice->flags &= ~BRISTOL_KEYSUSTAIN;
-		return(0);
+		return (0);
 	}
 
-	if ((voice->baudio->notemap.flags & (BRISTOL_MNL_LNP|BRISTOL_MNL_HNP)) == 0)
-		return(-1);
+	if ((voice->baudio->notemap.flags & (BRISTOL_MNL_LNP | BRISTOL_MNL_HNP)) == 0)
+		return (-1);
 
 	/* We never use this, the key actually stays on all the time anyway */
 	voice->flags &= ~BRISTOL_KEYSUSTAIN;
@@ -76,22 +76,22 @@ offset = 99;
 		if (baudio->notemap.key[mn] != 0)
 		{
 			baudio->notemap.count++;
-			if (mn < baudio->notemap.low) baudio->notemap.low = mn;
-			if (mn > baudio->notemap.high) baudio->notemap.high = mn;
+			if (mn < baudio->notemap.low)
+				baudio->notemap.low = mn;
+			if (mn > baudio->notemap.high)
+				baudio->notemap.high = mn;
 		}
 	}
 
 	if (baudio->notemap.flags & BRISTOL_MNL_LNP)
 	{
-		if ((baudio->notemap.extreme <= 0)
-			|| (baudio->notemap.extreme < baudio->notemap.high))
+		if ((baudio->notemap.extreme <= 0) || (baudio->notemap.extreme < baudio->notemap.high))
 			baudio->notemap.extreme = baudio->notemap.high;
 
-		if ((baudio->notemap.count == 0)
-			&& (baudio->contcontroller[BRISTOL_CC_HOLD1] < 0.5))
+		if ((baudio->notemap.count == 0) && (baudio->contcontroller[BRISTOL_CC_HOLD1] < 0.5))
 		{
 			voice->flags |= BRISTOL_KEYOFF;
-			return(-1);
+			return (-1);
 		}
 
 		if (key > baudio->notemap.low)
@@ -106,20 +106,20 @@ offset = 99;
 			 * is not in my key range?
 			voice->flags &= ~(BRISTOL_KEYON|BRISTOL_KEYREON);
 			 */
-			return(-1);
+			return (-1);
 		}
 
 		mn = baudio->notemap.low;
-	} else {
-		if ((baudio->notemap.extreme <= 0)
-			|| (baudio->notemap.extreme > baudio->notemap.low))
+	}
+	else
+	{
+		if ((baudio->notemap.extreme <= 0) || (baudio->notemap.extreme > baudio->notemap.low))
 			baudio->notemap.extreme = baudio->notemap.low;
 
-		if ((baudio->notemap.count == 0)
-			&& (baudio->contcontroller[BRISTOL_CC_HOLD1] < 0.5))
+		if ((baudio->notemap.count == 0) && (baudio->contcontroller[BRISTOL_CC_HOLD1] < 0.5))
 		{
 			voice->flags |= BRISTOL_KEYOFF;
-			return(-1);
+			return (-1);
 		}
 
 		if (key < baudio->notemap.high)
@@ -128,7 +128,7 @@ offset = 99;
 			 * See above notes - this key should not do anything, at all
 			voice->flags &= ~(BRISTOL_KEYON|BRISTOL_KEYREON);
 			*/
-			return(-1);
+			return (-1);
 		}
 
 		mn = baudio->notemap.high;
@@ -151,10 +151,13 @@ offset = 99;
 	voice->keyid = key;
 	voice->key.key = mn;
 
-	if (baudio->microtonalmap[mn].step > 0.0) {
+	if (baudio->microtonalmap[mn].step > 0.0)
+	{
 		voice->dFreq = baudio->microtonalmap[mn].step;
 		voice->dfreq = baudio->microtonalmap[mn].freq;
-	} else if (bristolMidiRoutines.bmr[7].floatmap[mn] > 0.0) {
+	}
+	else if (bristolMidiRoutines.bmr[7].floatmap[mn] > 0.0)
+	{
 		/*
 		 * This is the synth private microtonal map (eg, scala file)
 		voice->dFreq = bristolMidiRoutines.freq[mn].step;
@@ -162,7 +165,9 @@ offset = 99;
 		 */
 		voice->dFreq = bristolMidiRoutines.bmr[7].floatmap[mn];
 		voice->dfreq = baudio->samplerate * voice->dFreq / ((float) 1024.0);
-	} else {
+	}
+	else
+	{
 		voice->dFreq = baudio->ctab[mn].step;
 		voice->dfreq = baudio->ctab[mn].freq;
 	}
@@ -172,14 +177,15 @@ offset = 99;
 		voice->cFreq = voice->dFreq;
 		voice->cfreq = voice->dfreq;
 		voice->cFreqmult = voice->cfreqmult = 0;
-	} else {
-		voice->cFreqmult = powf(M_E, logf(voice->dFreq/voice->cFreq)
-			/ (baudio->glide * baudio->samplerate));
-		voice->cfreqmult = powf(M_E, logf(voice->dfreq/voice->cfreq)
-			/ (baudio->glide * baudio->samplerate));
+	}
+	else
+	{
+		voice->cFreqmult = powf(M_E, logf(voice->dFreq / voice->cFreq) / (baudio->glide * baudio->samplerate));
+		voice->cfreqmult = powf(M_E, logf(voice->dfreq / voice->cfreq) / (baudio->glide * baudio->samplerate));
 	}
 
-	if (action == 1) {
+	if (action == 1)
+	{
 		/*
 		 * See if this was the first voice in which case we need to flag 'on'
 		 * rather than a restrike. Also configure the velocity if we are set to
@@ -194,7 +200,7 @@ offset = 99;
 				voice->velocity = baudio->velocitymap[velocity];
 			}
 
-			voice->flags |= BRISTOL_KEYON|BRISTOL_KEYREON;
+			voice->flags |= BRISTOL_KEYON | BRISTOL_KEYREON;
 
 			/* Pro-1 does not glide on first note, if selected */
 			if (baudio->mixflags & BRISTOL_GLIDE_AUTO)
@@ -203,7 +209,9 @@ offset = 99;
 				voice->cfreq = voice->dfreq;
 				voice->cFreqmult = voice->cfreqmult = 0;
 			}
-		} else {
+		}
+		else
+		{
 			if (baudio->notemap.flags & BRISTOL_MNL_TRIG)
 				voice->flags |= BRISTOL_KEYREON;
 
@@ -218,8 +226,10 @@ offset = 99;
 				voice->velocity = baudio->velocitymap[velocity];
 			}
 		}
-		voice->flags &= ~(BRISTOL_KEYOFF|BRISTOL_KEYOFFING|BRISTOL_KEYDONE);
-	} else if (baudio->notemap.flags & BRISTOL_MNL_TRIG) {
+		voice->flags &= ~(BRISTOL_KEYOFF | BRISTOL_KEYOFFING | BRISTOL_KEYDONE);
+	}
+	else if (baudio->notemap.flags & BRISTOL_MNL_TRIG)
+	{
 		/* If we don't have legato velocity we apply velocity here */
 		if ((baudio->notemap.flags & BRISTOL_MNL_VELOC) == 0)
 		{
@@ -235,7 +245,7 @@ offset = 99;
 	else
 		voice->offset = offset;
 
-	return(mn);
+	return (mn);
 }
 
 void
@@ -247,8 +257,7 @@ printPlayList(audioMain *audiomain)
 
 	while (v != NULL)
 	{
-		printf("%p<-%p->%p: %i, %i, 0x%x (%p)\n",
-			v->last, v, v->next, v->index, v->key.key, v->flags, v->baudio);
+		printf("%p<-%p->%p: %i, %i, 0x%x (%p)\n", v->last, v, v->next, v->index, v->key.key, v->flags, v->baudio);
 
 		v = v->next;
 	}
@@ -258,14 +267,7 @@ printPlayList(audioMain *audiomain)
 		printf("printNewlist(%p)\n", v);
 		while (v != NULL)
 		{
-			printf("%p<-%p->%p: %i, %i, 0x%x\n",
-				v->last,
-				v,
-				v->next,
-				v->index,
-				v->key.key,
-				v->flags
-			);
+			printf("%p<-%p->%p: %i, %i, 0x%x\n", v->last, v, v->next, v->index, v->key.key, v->flags);
 
 			v = v->next;
 		}
@@ -297,24 +299,23 @@ printf("midiNoteOff %i\n", msg->params.key.key);
 	bristolVoice *voice, *v;
 	sem_wait(audiomain->sem_long);
 #else
-	if ((msg->params.key.flags & BRISTOL_KF_JACK)
-		&& (~audiomain->flags & BRISTOL_JACK_DUAL))
+	if ((msg->params.key.flags & BRISTOL_KF_JACK) && (~audiomain->flags & BRISTOL_JACK_DUAL))
 	{
 		/*
 		 * The message came from Jack and we have selected a single registration
 		 * which means we are actually in the audio thread and can conginue with
 		 * the note on event.
 		 */
-	    if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG2)
+		if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG2)
 			printf("direct off call\n");
-		return(rbMidiNoteOff(audiomain, msg));
-	} if (jack_ringbuffer_write_space(audiomain->rb) >= sizeof(bristolMidiMsg))
-		jack_ringbuffer_write(audiomain->rb, (char *) msg,
-			sizeof(bristolMidiMsg));
+		return (rbMidiNoteOff(audiomain, msg));
+	}
+	if (jack_ringbuffer_write_space(audiomain->rb) >= sizeof(bristolMidiMsg))
+		jack_ringbuffer_write(audiomain->rb, (char *) msg, sizeof(bristolMidiMsg));
 	else
 		printf("ringbuffer exhausted, note off event dropped\n");
 
-	return(0);
+	return (0);
 }
 
 int
@@ -323,13 +324,12 @@ rbMidiNoteOff(audioMain *audiomain, bristolMidiMsg *msg)
 	bristolVoice *voice, *v;
 #endif
 
-msg->offset = 101;
+	msg->offset = 101;
 	voice = audiomain->playlist;
 
 	while (voice != NULL)
 	{
-		if ((voice->baudio == NULL)
-			|| ((voice->baudio->mixflags & (BRISTOL_HOLDDOWN|BRISTOL_REMOVE)))
+		if ((voice->baudio == NULL) || ((voice->baudio->mixflags & (BRISTOL_HOLDDOWN | BRISTOL_REMOVE)))
 			|| (voice->baudio->mixflags & BRISTOL_KEYHOLD))
 		{
 			voice = voice->next;
@@ -343,9 +343,8 @@ msg->offset = 101;
 		 * parameters.
 		 */
 		if ((voice->baudio->voicecount == 1)
-			&& ((voice->baudio->midichannel == msg->channel)
-				|| (voice->baudio->midichannel == BRISTOL_CHAN_OMNI))
-			&& (voice->baudio->notemap.flags & (BRISTOL_MNL_LNP|BRISTOL_MNL_HNP)))
+			&& ((voice->baudio->midichannel == msg->channel) || (voice->baudio->midichannel == BRISTOL_CHAN_OMNI))
+			&& (voice->baudio->notemap.flags & (BRISTOL_MNL_LNP | BRISTOL_MNL_HNP)))
 		{
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
 				bristolMidiPrint(msg);
@@ -355,17 +354,16 @@ msg->offset = 101;
 		}
 
 		if ((voice->keyid == msg->params.key.key)
-			&& ((voice->baudio->midichannel == msg->channel)
-				|| (voice->baudio->midichannel == BRISTOL_CHAN_OMNI)))
+			&& ((voice->baudio->midichannel == msg->channel) || (voice->baudio->midichannel == BRISTOL_CHAN_OMNI)))
 		{
 			/* can't print the message until we know if there is debug on */
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
 				bristolMidiPrint(msg);
 
-			if ((voice->baudio->contcontroller[BRISTOL_CC_HOLD1] > 0.5)
-				&& (voice->baudio->voicecount > 1))
+			if ((voice->baudio->contcontroller[BRISTOL_CC_HOLD1] > 0.5) && (voice->baudio->voicecount > 1))
 				voice->flags |= BRISTOL_KEYSUSTAIN;
-			else {
+			else
+			{
 				/*
 				 * Do not put the note off velocity in the key velocity, it can
 				 * cause pops and clicks if it used to control the gain.
@@ -397,17 +395,15 @@ msg->offset = 101;
 	voice = audiomain->newlist;
 	while (voice != NULL)
 	{
-		if ((voice->baudio == NULL)
-			|| (voice->baudio->mixflags & BRISTOL_KEYHOLD))
+		if ((voice->baudio == NULL) || (voice->baudio->mixflags & BRISTOL_KEYHOLD))
 		{
 			voice = voice->next;
 			continue;
 		}
 
 		if ((voice->keyid == msg->params.key.key)
-/*				|| (voice->baudio->voicecount == 1)) This caused Mono issues */
-			&& ((voice->baudio->midichannel == msg->channel)
-				|| (voice->baudio->midichannel == BRISTOL_CHAN_OMNI)))
+			/*				|| (voice->baudio->voicecount == 1)) This caused Mono issues */
+			&& ((voice->baudio->midichannel == msg->channel) || (voice->baudio->midichannel == BRISTOL_CHAN_OMNI)))
 		{
 			/*
 			 * Just take it off the newlist and put on the freelist. This was
@@ -417,7 +413,7 @@ msg->offset = 101;
 			 * I think this causes clicks due to forced close of the envelope.
 			 * Changed the logic from remove from list to KEYOFF
 			 */
-			voice->flags &= ~(BRISTOL_KEYON|BRISTOL_KEYREON);
+			voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
 
 			if (voice->baudio->voicecount > 1)
 			{
@@ -440,17 +436,16 @@ msg->offset = 101;
 				audiomain->freelist = voice;
 
 				if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG2)
-					printf("mt: off: removed %p/%i from newlist\n",
-						voice, voice->keyid);
+					printf("mt: off: removed %p/%i from newlist\n", voice, voice->keyid);
 
 				voice = v;
 				continue;
-			} else {
-				voice->flags |=
-					BRISTOL_KEYOFF|BRISTOL_KEYSUSTAIN|BRISTOL_KEYREOFF;
+			}
+			else
+			{
+				voice->flags |= BRISTOL_KEYOFF | BRISTOL_KEYSUSTAIN | BRISTOL_KEYREOFF;
 				if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG2)
-					printf("mt: off: %p->%p/%i was on newlist\n",
-						voice, voice->next, voice->keyid);
+					printf("mt: off: %p->%p/%i was on newlist\n", voice, voice->next, voice->keyid);
 			}
 		}
 
@@ -461,9 +456,9 @@ msg->offset = 101;
 	sem_post(audiomain->sem_long);
 #endif
 
-//printf("sl: ");printPlayList(audiomain);
+	//printf("sl: ");printPlayList(audiomain);
 
-	return(0);
+	return (0);
 }
 
 static int arbitrary = 0x12365302;
@@ -541,16 +536,15 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 	 * OR operation on the UNISON flag however this is currently handled in the
 	 * calling routine, not here.
 	 */
-	if ((baudio->voicecount == 1) && (baudio->lvoices != 0)
-		&& ((voice = audiomain->playlist) != NULL)
-		&& (baudio->notemap.flags & (BRISTOL_MNL_LNP|BRISTOL_MNL_HNP)))
+	if ((baudio->voicecount == 1) && (baudio->lvoices != 0) && ((voice = audiomain->playlist) != NULL)
+		&& (baudio->notemap.flags & (BRISTOL_MNL_LNP | BRISTOL_MNL_HNP)))
 	{
 		while (voice->baudio != baudio)
 			if ((voice = voice->next) == NULL)
-				return(0);
+				return (0);
 
 		doMNL(voice, key, velocity, 1, msg->offset);
-		return(0);
+		return (0);
 	}
 
 	/* This needs to be stuff the first time around only really */
@@ -568,14 +562,17 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 	 * GUI will sent it, and any other arbitrary control may send it to the 
 	 * engine as well.
 	 */
-	if (baudio->microtonalmap[transposedkey].step > 0.0) {
+	if (baudio->microtonalmap[transposedkey].step > 0.0)
+	{
 		/*
 		 * This is the synth private microtonal map. This should really 
 		 * contain frequencies rather than the internal adjusted values?
 		 */
 		dFreq = baudio->microtonalmap[transposedkey].step;
 		dfreq = baudio->microtonalmap[transposedkey].freq;
-	} else if (bristolMidiRoutines.bmr[7].floatmap[transposedkey] > 0.0) {
+	}
+	else if (bristolMidiRoutines.bmr[7].floatmap[transposedkey] > 0.0)
+	{
 		/*
 		 * This is the synth global microtonal map
 		dFreq = bristolMidiRoutines.freq[transposedkey].step;
@@ -583,7 +580,9 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 		 */
 		dfreq = bristolMidiRoutines.bmr[7].floatmap[transposedkey];
 		dFreq = ((float) 1024.0) * dfreq / baudio->samplerate;
-	} else {
+	}
+	else
+	{
 		/*
 		 * Otherwise this is the default ET internal map 'currentTable'.
 		 */
@@ -605,27 +604,30 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 		arbitrary += nx2;
 		nx2 += nx1;
 
-		if (arbitrary > (RAND_MAX>>1))
+		if (arbitrary > (RAND_MAX >> 1))
 		{
-			dTune = 1.0 + baudio->detune
-				* ((float) arbitrary) / ((float) RAND_MAX);
-		} else {
-			dTune = 1.0 - baudio->detune
-				* ((float) arbitrary) / ((float) RAND_MAX);
+			dTune = 1.0 + baudio->detune * ((float) arbitrary) / ((float) RAND_MAX);
+		}
+		else
+		{
+			dTune = 1.0 - baudio->detune * ((float) arbitrary) / ((float) RAND_MAX);
 		}
 
 		dFreq *= dTune;
 		dfreq *= dTune;
 
-/*printf("tempering key by %1.4f, was %1.4f, is %1.4f\n", */
-/*dTune, voice->baudio->ctab[transposedkey].step, voice->dFreq); */
+		/*printf("tempering key by %1.4f, was %1.4f, is %1.4f\n", */
+		/*dTune, voice->baudio->ctab[transposedkey].step, voice->dFreq); */
 	}
-/* printf("		detune %f\n", baudio->detune); */
+	/* printf("		detune %f\n", baudio->detune); */
 
-	if ((baudio->voicecount == 1) || (audiomain->playlist == NULL)) {
+	if ((baudio->voicecount == 1) || (audiomain->playlist == NULL))
+	{
 		cFreq = baudio->ctab[lastkey].step;
 		cfreq = baudio->ctab[lastkey].freq;
-	} else {
+	}
+	else
+	{
 		cFreq = audiomain->playlist->cFreq;
 		cfreq = audiomain->playlist->cfreq;
 	}
@@ -635,13 +637,14 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 	 *	If this is the first key and we are Auto then skip the glide.
 	 *
 	 */
-	if ((baudio->glide == 0) ||
-		((baudio->lvoices == 0) && (baudio->mixflags & BRISTOL_GLIDE_AUTO)))
+	if ((baudio->glide == 0) || ((baudio->lvoices == 0) && (baudio->mixflags & BRISTOL_GLIDE_AUTO)))
 	{
 		cFreq = dFreq;
 		cfreq = dfreq;
 		cFreqmult = cfreqmult = 0;
-	} else {
+	}
+	else
+	{
 		/*
 		 * cFreqstep was an incrementer to the cFreq float, which gave constant
 		 * glide times but it is also arguably incorrect as it should be a
@@ -649,10 +652,8 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 		 * glide is also constant per octave, not the case with the original
 		 * linear incrementor:
 		 */
-		cFreqmult = powf(M_E, logf(dFreq/cFreq)
-			/ (baudio->glide * audiomain->samplerate));
-		cfreqmult = powf(M_E, logf(dfreq/cfreq)
-			/ (baudio->glide * audiomain->samplerate));
+		cFreqmult = powf(M_E, logf(dFreq / cFreq) / (baudio->glide * audiomain->samplerate));
+		cfreqmult = powf(M_E, logf(dfreq / cfreq) / (baudio->glide * audiomain->samplerate));
 	}
 
 	/*
@@ -696,7 +697,7 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 		 */
 		voice = audiomain->freelist;
 		voice->baudio = baudio;
-		voice->flags &= ~(BRISTOL_KEYON|BRISTOL_KEYREON);
+		voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
 		voice->offset = offset;
 		voice->locals = baudio->locals;
 		voice->keyid = key;
@@ -736,13 +737,13 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 		audiomain->newlist = voice;
 		voice->last = NULL;
 
-//printf("ss: ");printPlayList(audiomain);
+		//printf("ss: ");printPlayList(audiomain);
 
 #ifdef BRISTOL_SEMAPHORE
 		sem_post(audiomain->sem_short);
 #endif
 
-		return(0);
+		return (0);
 	}
 
 #ifdef BRISTOL_SEMAPHORE
@@ -756,7 +757,8 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 	voice = audiomain->playlist;
 	while (voice != NULL)
 	{
-		if (voice->baudio == NULL) {
+		if (voice->baudio == NULL)
+		{
 			voice = voice->next;
 			continue;
 		}
@@ -779,7 +781,7 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 			 */
 			if (baudio->voicecount == 1)
 			{
-				voice->flags &= ~(BRISTOL_KEYON|BRISTOL_KEYDONE|BRISTOL_KEYOFF);
+				voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYDONE | BRISTOL_KEYOFF);
 				//|BRISTOL_KEYOFFING);
 				voice->flags |= BRISTOL_KEYREON;
 
@@ -800,7 +802,7 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 #ifdef BRISTOL_SEMAPHORE
 				sem_post(audiomain->sem_long);
 #endif
-				return(0);
+				return (0);
 			}
 
 			if (voice->keyid == msg->params.key.key)
@@ -808,7 +810,7 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 		}
 
 
-		if (voice->flags & (BRISTOL_DONE|BRISTOL_KEYOFFING))
+		if (voice->flags & (BRISTOL_DONE | BRISTOL_KEYOFFING))
 			donevoice = voice;
 
 		voice = voice->next;
@@ -818,7 +820,8 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 	 * If we did not find a voice see if we found a 'last' voice, if not just
 	 * take the last playlist entry
 	 */
-	if (voice == NULL) {
+	if (voice == NULL)
+	{
 		if (donevoice != NULL) // Take a voice that is going off
 			voice = donevoice;
 		else if (last != NULL) // Take the last voice for this synth
@@ -837,7 +840,7 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 		else
 			audiomain->playlast = voice->last;
 
-		if  (voice->last != NULL)
+		if (voice->last != NULL)
 			voice->last->next = voice->next;
 		else
 			audiomain->playlist = voice->next;
@@ -849,7 +852,7 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 		audiomain->newlist = voice;
 		voice->last = NULL;
 
-		voice->flags &= ~(BRISTOL_KEYON|BRISTOL_KEYREON);
+		voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
 		if (voice->baudio == baudio)
 			voice->flags |= BRISTOL_KEYREON;
 
@@ -866,17 +869,17 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 		voice->cfreq = cfreq;
 		voice->cfreqmult = cfreqmult;
 		voice->detune = dTune;
-	} else
-		if (baudio->midiflags & BRISTOL_MIDI_DEBUG2)
-			printf("voicecount exceeded\n");
+	}
+	else if (baudio->midiflags & BRISTOL_MIDI_DEBUG2)
+		printf("voicecount exceeded\n");
 
 #ifdef BRISTOL_SEMAPHORE
 	sem_post(audiomain->sem_long);
 #endif
 
-//printf("sl: ");printPlayList(audiomain);
+	//printf("sl: ");printPlayList(audiomain);
 
-	return(0);
+	return (0);
 }
 
 int
@@ -888,9 +891,9 @@ midiNoteOn(audioMain *audiomain, bristolMidiMsg *msg)
 
 	if (msg->params.key.velocity == 0)
 	{
-		msg->command = MIDI_NOTE_OFF|(msg->command & MIDI_CHAN_MASK);
+		msg->command = MIDI_NOTE_OFF | (msg->command & MIDI_CHAN_MASK);
 		msg->params.key.velocity = 64;
-		return(midiNoteOff(audiomain, msg));
+		return (midiNoteOff(audiomain, msg));
 	}
 
 	/*
@@ -900,24 +903,23 @@ midiNoteOn(audioMain *audiomain, bristolMidiMsg *msg)
 	 * The JDO flags is straightforward. We then need to check if 'from' is 
 	 * a jack handle.
 	 */
-	if ((msg->params.key.flags & BRISTOL_KF_JACK)
-		&& (~audiomain->flags & BRISTOL_JACK_DUAL))
+	if ((msg->params.key.flags & BRISTOL_KF_JACK) && (~audiomain->flags & BRISTOL_JACK_DUAL))
 	{
 		/*
 		 * The message came from Jack and we have selected a single registration
 		 * which means we are actually in the audio thread and can conginue with
 		 * the note on event.
 		 */
-	    if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG2)
+		if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG2)
 			printf("direct on call\n");
-		return(rbMidiNoteOn(audiomain, msg));
-	} if (jack_ringbuffer_write_space(audiomain->rb) >= sizeof(bristolMidiMsg))
-		jack_ringbuffer_write(audiomain->rb, (char *) msg,
-			sizeof(bristolMidiMsg));
+		return (rbMidiNoteOn(audiomain, msg));
+	}
+	if (jack_ringbuffer_write_space(audiomain->rb) >= sizeof(bristolMidiMsg))
+		jack_ringbuffer_write(audiomain->rb, (char *) msg, sizeof(bristolMidiMsg));
 	else
 		printf("ringbuffer exhausted, note on event dropped\n");
 
-	return(0);
+	return (0);
 }
 
 int
@@ -932,10 +934,10 @@ rbMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg)
 	 */
 	if (msg->params.key.velocity == 0)
 	{
-		msg->command = MIDI_NOTE_OFF|(msg->command & MIDI_CHAN_MASK);
+		msg->command = MIDI_NOTE_OFF | (msg->command & MIDI_CHAN_MASK);
 		msg->params.key.velocity = 64;
 #ifndef BRISTOL_SEMAPHORE
-		return(rbMidiNoteOff(audiomain, msg));
+		return (rbMidiNoteOff(audiomain, msg));
 #endif
 	}
 
@@ -946,16 +948,14 @@ rbMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg)
 	 */
 	while (baudio != (Baudio *) NULL)
 	{
-		if (baudio->mixflags & (BRISTOL_HOLDDOWN|BRISTOL_REMOVE))
+		if (baudio->mixflags & (BRISTOL_HOLDDOWN | BRISTOL_REMOVE))
 		{
 			baudio = baudio->next;
 			continue;
 		}
 
-		if (((baudio->midichannel == msg->channel)
-				|| (baudio->midichannel == BRISTOL_CHAN_OMNI))
-			&& (baudio->lowkey <= msg->params.key.key)
-			&& (baudio->highkey >= msg->params.key.key))
+		if (((baudio->midichannel == msg->channel) || (baudio->midichannel == BRISTOL_CHAN_OMNI))
+			&& (baudio->lowkey <= msg->params.key.key) && (baudio->highkey >= msg->params.key.key))
 		{
 			int voices = 1;
 			int key = msg->params.key.key;
@@ -966,7 +966,7 @@ rbMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg)
 			 * every voice on this emulation. If we have Chord enabled then we
 			 * will send a different key number to each of the voices.
 			 */
-			if (baudio->mixflags & (BRISTOL_V_UNISON|BRISTOL_CHORD))
+			if (baudio->mixflags & (BRISTOL_V_UNISON | BRISTOL_CHORD))
 				voices = baudio->voicecount;
 
 			bristolArpeggiatorNoteEvent(baudio, msg);
@@ -975,7 +975,7 @@ rbMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg)
 			 * We could avoid this, since we have the correct baudio 
 			 * pointer.
 			 */
-			for (;voices > 0; voices--)
+			for (; voices > 0; voices--)
 			{
 				if (baudio->mixflags & BRISTOL_CHORD)
 				{
@@ -984,8 +984,7 @@ rbMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg)
 					 * note gets allocated a voice later, as a part of the
 					 * transpose operation.
 					 */
-					msg->params.key.key
-						= key + baudio->arpeggio.c.notes[chordindex].k;
+					msg->params.key.key = key + baudio->arpeggio.c.notes[chordindex].k;
 
 					/*
 					 * We could consider two modes here:
@@ -1018,7 +1017,7 @@ rbMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg)
 
 		baudio = baudio->next;
 	}
-	return(0);
+	return (0);
 }
 
 void
@@ -1026,13 +1025,11 @@ sustainedNotesOff(audioMain *audiomain, int channel)
 {
 	bristolVoice *voice = audiomain->playlist;
 
-	while (voice != NULL) 
+	while (voice != NULL)
 	{
 		if ((channel == -1)
-			|| ((voice->baudio != NULL)
-				&& (voice->flags & BRISTOL_KEYSUSTAIN)
-				&& ((voice->baudio->midichannel == channel)
-				|| (voice->baudio->midichannel == BRISTOL_CHAN_OMNI))))
+			|| ((voice->baudio != NULL) && (voice->flags & BRISTOL_KEYSUSTAIN)
+				&& ((voice->baudio->midichannel == channel) || (voice->baudio->midichannel == BRISTOL_CHAN_OMNI))))
 			voice->flags |= BRISTOL_KEYOFF;
 		voice = voice->next;
 	}
@@ -1046,14 +1043,13 @@ allNotesOff(audioMain *audiomain, int channel)
 {
 	bristolVoice *voice = audiomain->playlist;
 
-	while (voice != NULL) 
+	while (voice != NULL)
 	{
 		if ((channel == -1)
 			|| ((voice->baudio != NULL)
-				&& ((voice->baudio->midichannel == channel)
-					|| (voice->baudio->midichannel == BRISTOL_CHAN_OMNI))))
+				&& ((voice->baudio->midichannel == channel) || (voice->baudio->midichannel == BRISTOL_CHAN_OMNI))))
 		{
-			voice->flags = BRISTOL_KEYOFF|BRISTOL_KEYDONE;
+			voice->flags = BRISTOL_KEYOFF | BRISTOL_KEYDONE;
 			//voice->flags &= ~(BRISTOL_KEYSUSTAIN;
 		}
 

@@ -44,35 +44,36 @@ static float note_diff;
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "DX OP"
+#define OPNAME        "DX OP"
 #define OPDESCRIPTION "FM Operator"
-#define PCOUNT 12
-#define IOCOUNT 2
+#define PCOUNT        12
+#define IOCOUNT       2
 
-#define DXOP_IN_IND 0
+#define DXOP_IN_IND  0
 #define DXOP_OUT_IND 1
 
 #define DXOP_WAVE_COUNT 6
 
-#define DXOP_TRANSPOSE	0
-#define DXOP_TUNE		1
-#define DXOP_ATTACK		2
-#define DXOP_DECAY		3
-#define DXOP_SUSTAIN	4
-#define DXOP_RELEASE	5
-#define DXOP_GAIN		6
-#define DXOP_VELOCITY	7
-#define DXOP_OGC		8
-#define DXOP_L1			9
-#define DXOP_ATTACK2	10
-#define DXOP_L2			11
+#define DXOP_TRANSPOSE 0
+#define DXOP_TUNE      1
+#define DXOP_ATTACK    2
+#define DXOP_DECAY     3
+#define DXOP_SUSTAIN   4
+#define DXOP_RELEASE   5
+#define DXOP_GAIN      6
+#define DXOP_VELOCITY  7
+#define DXOP_OGC       8
+#define DXOP_L1        9
+#define DXOP_ATTACK2   10
+#define DXOP_L2        11
 
-static void fillWave (float *mem, int count, int type);
+static void fillWave(float *mem, int count, int type);
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("destroy(%x)\n", operator);
@@ -97,13 +98,14 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("dxreset(%x)\n", operator);
@@ -113,19 +115,19 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[1].float_val = 1.0;
 
 	param->param[2].float_val = gainTable[100].rate;
-	param->param[3].float_val = 1/gainTable[1000].rate;
+	param->param[3].float_val = 1 / gainTable[1000].rate;
 	param->param[4].float_val = gainTable[13000].gain * BRISTOL_VPO;
-	param->param[5].float_val = 1/gainTable[1000].rate;
+	param->param[5].float_val = 1 / gainTable[1000].rate;
 
 	param->param[6].float_val = 1.0;
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 	int offset = (value * (CONTROLLER_RANGE - 1)) + 1;
 
@@ -133,11 +135,11 @@ static int param(bristolOP *operator, bristolOPParams *param,
 		offset = CONTROLLER_RANGE - 1;
 
 #ifdef BRISTOL_DBG
-	printf("dxopparam(%x, %x, %i, %f)\n", (size_t) operator, (size_t) param,
-		index, value);
+	printf("dxopparam(%x, %x, %i, %f)\n", (size_t) operator, (size_t) param, index, value);
 #endif
 
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 			/*
 			 * Transpose in octaves. 0 to 5, down 2 up 3.
@@ -145,7 +147,8 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			{
 				int note = value * CONTROLLER_RANGE;
 
-				switch (note) {
+				switch (note)
+				{
 					case 0:
 						param->param[index].float_val = 0.25;
 						break;
@@ -168,32 +171,30 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			}
 			break;
 		case 1: /* Tune in "small" amounts */
-			{
-				float tune, notes = 1.0;
-				int i;
+		{
+			float tune, notes = 1.0;
+			int i;
 
-				tune = (value - 0.5) * 2;
+			tune = (value - 0.5) * 2;
 
-				/*
+			/*
 				 * Up or down 7 notes.
 				 */
-				for (i = 0; i < 7;i++)
-				{
-					if (tune > 0)
-						notes *= note_diff;
-					else
-						notes /= note_diff;
-				}
-
+			for (i = 0; i < 7; i++)
+			{
 				if (tune > 0)
-					param->param[index].float_val =
-						1.0 + (notes - 1) * tune;
+					notes *= note_diff;
 				else
-					param->param[index].float_val =
-						1.0 - (1 - notes) * -tune;
-
-				break;
+					notes /= note_diff;
 			}
+
+			if (tune > 0)
+				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			else
+				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+
+			break;
+		}
 		case 2: /* Attack */
 			//param->param[index].float_val = value * value;
 			offset = (value * value * (CONTROLLER_RANGE - 1)) + 1;
@@ -223,7 +224,7 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			/*
 			 * Release.
 			 */
-			param->param[index].float_val = 1/gainTable[offset].rate;
+			param->param[index].float_val = 1 / gainTable[offset].rate;
 			break;
 		case 6:
 			/*
@@ -245,10 +246,13 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			/*
 			 * Output gain control
 			 */
-			if (value == 0) {
+			if (value == 0)
+			{
 				param->param[index].int_val = 0;
 				param->param[index].float_val = 0;
-			} else {
+			}
+			else
+			{
 				param->param[index].int_val = 1;
 				param->param[index].float_val = 1.0;
 			}
@@ -275,7 +279,7 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 //static float scale = 0.0000000001; // 0.000000001;
@@ -285,7 +289,7 @@ static int dngx2 = 0xefcdab89;
 static void
 buffermax(float *buf, float max, int count)
 {
-	for (count--;count >= 0; count--)
+	for (count--; count >= 0; count--)
 	{
 		dngx1 ^= dngx2;
 
@@ -294,7 +298,7 @@ buffermax(float *buf, float max, int count)
 		else if (-buf[count] > max)
 			buf[count] = -max;
 
-//		buf[count] += dngx2 * scale;
+		//		buf[count] += dngx2 * scale;
 
 		dngx2 += dngx1;
 	}
@@ -304,10 +308,8 @@ buffermax(float *buf, float max, int count)
  * Could use some optimisation, it overloads my P450 at 16 voices.
  * May introduce restrictions on voicecount per synth.
  */
-static int operate(bristolOP *operator,
-	bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolDXOPlocal *local = lcl;
 	register int obp = 0, count, rampup = -1;
@@ -328,8 +330,7 @@ static int operate(bristolOP *operator,
 	ob = specs->spec.io[DXOP_OUT_IND].buf;
 	wt = specs->wave[0];
 	wtp = local->wtp;
-	transp = param->param[DXOP_TRANSPOSE].float_val
-		* param->param[DXOP_TUNE].float_val;
+	transp = param->param[DXOP_TRANSPOSE].float_val * param->param[DXOP_TUNE].float_val;
 	wtp = local->wtp;
 	cgain = local->cgain;
 	egain = local->egain;
@@ -375,11 +376,8 @@ static int operate(bristolOP *operator,
 		gain = param->param[6].float_val;
 	 *
 	 */
-	gain =
-		param->param[DXOP_VELOCITY].float_val
-			* voice->velocity * param->param[DXOP_GAIN].float_val
-		+ (1 - param->param[DXOP_VELOCITY].float_val)
-			* param->param[DXOP_GAIN].float_val;
+	gain = param->param[DXOP_VELOCITY].float_val * voice->velocity * param->param[DXOP_GAIN].float_val
+		+ (1 - param->param[DXOP_VELOCITY].float_val) * param->param[DXOP_GAIN].float_val;
 
 	/*
 	 * Going to adjust gain based on continuous controllers, if we have flagged
@@ -407,15 +405,14 @@ static int operate(bristolOP *operator,
 
 	if (voice->flags & BRISTOL_KEYON)
 	{
-/* printf("note on: %f\n", cgain); */
+		/* printf("note on: %f\n", cgain); */
 		cgain = 1.0;
 		egain = 1.0;
 		rampup = 1;
 		wtp = 0;
 		local->cstate = STATE_ATTACK;
 
-		if ((~voice->flags & BRISTOL_KEYREON) &&
-			(voice->offset > 0) && (voice->offset < count))
+		if ((~voice->flags & BRISTOL_KEYREON) && (voice->offset > 0) && (voice->offset < count))
 		{
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
 				printf("envelope trigger offset %i frames\n", voice->offset);
@@ -423,8 +420,10 @@ static int operate(bristolOP *operator,
 			count -= voice->offset;
 			obp += voice->offset;
 		}
-	} else if (voice->flags & BRISTOL_KEYREON) {
-/* printf("note RE on\n"); */
+	}
+	else if (voice->flags & BRISTOL_KEYREON)
+	{
+		/* printf("note RE on\n"); */
 		local->cstate = STATE_ATTACK;
 	}
 
@@ -438,8 +437,8 @@ static int operate(bristolOP *operator,
 
 	 */
 
-/*printf("%f %f %f %f %f, %f %f\n", */
-/*attack, decay, sustain, release, gain, cgain, egain); */
+	/*printf("%f %f %f %f %f, %f %f\n", */
+	/*attack, decay, sustain, release, gain, cgain, egain); */
 	/*
 	 * We need some state indicator to say when we are leading into the attack.
 	 * This is actually in the MIDI voice structure, but we do not have access
@@ -506,7 +505,7 @@ static int operate(bristolOP *operator,
 				 * Release does not change for the extra stage, decay from 
 				 * current value to zero
 				 */
-/*printf("release %i, %f\n", voice->index, cgain); */
+				/*printf("release %i, %f\n", voice->index, cgain); */
 				/*
 				 * Assume key off - start releasing gain.
 				 */
@@ -522,14 +521,11 @@ static int operate(bristolOP *operator,
 						 */
 						if (wtp >= DXOP_WAVE_SZE_M)
 							ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
-								+ wt[(int) wtp]
-								* (1.0 - (wtp - ((float) ((int) wtp)))))
+										   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 								* (((cgain *= release) - 1) * egain);
 						else
-							ob[obp] += (wt[(int) wtp + 1]
-								* (wtp - ((float) ((int) wtp)))
-								+ wt[(int) wtp]
-								* (1.0 - (wtp - ((float) ((int) wtp)))))
+							ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
+										   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 								* (((cgain *= release) - 1) * egain);
 
 						if ((wtp += ib[obp++] * transp) >= DXOP_WAVE_SZE)
@@ -537,19 +533,23 @@ static int operate(bristolOP *operator,
 								;
 						while (wtp < 0)
 							wtp += DXOP_WAVE_SZE;
-					} else
+					}
+					else
 						break;
 
-					if (rampup >= 0) {
+					if (rampup >= 0)
+					{
 						if (rampup)
 						{
-							if ((egain+=0.01) > gain)
+							if ((egain += 0.01) > gain)
 							{
 								egain = gain;
 								rampup = -1;
 							}
-						} else {
-							if ((egain-=0.01) < gain)
+						}
+						else
+						{
+							if ((egain -= 0.01) < gain)
 							{
 								egain = gain;
 								rampup = -1;
@@ -567,7 +567,8 @@ static int operate(bristolOP *operator,
 					 */
 					local->cstate = STATE_DONE;
 					voice->flags |= BRISTOL_KEYDONE;
-				} else
+				}
+				else
 					voice->flags &= ~BRISTOL_KEYDONE;
 				break;
 			case STATE_START:
@@ -589,16 +590,12 @@ static int operate(bristolOP *operator,
 								* egain);
 							 */
 							if (wtp >= DXOP_WAVE_SZE_M)
-								ob[obp] += (wt[0]
-									* (wtp - ((float) ((int) wtp)))
-									+ wt[(int) wtp]
-									* (1.0 - (wtp - ((float) ((int) wtp)))))
+								ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
+											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= attack) - 1) * egain);
 							else
-								ob[obp] += (wt[(int) wtp + 1]
-									* (wtp - ((float) ((int) wtp)))
-									+ wt[(int) wtp]
-									* (1.0 - (wtp - ((float) ((int) wtp)))))
+								ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
+											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= attack) - 1) * egain);
 
 							if ((wtp += ib[obp++] * transp) >= DXOP_WAVE_SZE)
@@ -606,19 +603,23 @@ static int operate(bristolOP *operator,
 									;
 							while (wtp < 0)
 								wtp += DXOP_WAVE_SZE;
-						} else
+						}
+						else
 							break;
 
-						if (rampup >= 0) {
+						if (rampup >= 0)
+						{
 							if (rampup)
 							{
-								if ((egain+=0.01) > gain)
+								if ((egain += 0.01) > gain)
 								{
 									egain = gain;
 									rampup = -1;
 								}
-							} else {
-								if ((egain-=0.01) < gain)
+							}
+							else
+							{
+								if ((egain -= 0.01) < gain)
 								{
 									egain = gain;
 									rampup = -1;
@@ -628,8 +629,10 @@ static int operate(bristolOP *operator,
 					}
 					if (cgain >= L1)
 						local->cstate = STATE_ATTACK2;
-				} else {
-					delta = 1/attack;
+				}
+				else
+				{
+					delta = 1 / attack;
 					while (cgain > L1)
 					{
 						if (count-- > 0)
@@ -639,16 +642,12 @@ static int operate(bristolOP *operator,
 								* egain);
 							 */
 							if (wtp >= DXOP_WAVE_SZE_M)
-								ob[obp] += (wt[0]
-									* (wtp - ((float) ((int) wtp)))
-									+ wt[(int) wtp]
-									* (1.0 - (wtp - ((float) ((int) wtp)))))
+								ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
+											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= delta) - 1) * egain);
 							else
-								ob[obp] += (wt[(int) wtp + 1]
-									* (wtp - ((float) ((int) wtp)))
-									+ wt[(int) wtp]
-									* (1.0 - (wtp - ((float) ((int) wtp)))))
+								ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
+											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= delta) - 1) * egain);
 
 							if ((wtp += ib[obp++] * transp) >= DXOP_WAVE_SZE)
@@ -656,19 +655,23 @@ static int operate(bristolOP *operator,
 									;
 							while (wtp < 0)
 								wtp += DXOP_WAVE_SZE;
-						} else
+						}
+						else
 							break;
 
-						if (rampup >= 0) {
+						if (rampup >= 0)
+						{
 							if (rampup)
 							{
-								if ((egain+=0.01) > gain)
+								if ((egain += 0.01) > gain)
 								{
 									egain = gain;
 									rampup = -1;
 								}
-							} else {
-								if ((egain-=0.01) < gain)
+							}
+							else
+							{
+								if ((egain -= 0.01) < gain)
 								{
 									egain = gain;
 									rampup = -1;
@@ -705,16 +708,12 @@ static int operate(bristolOP *operator,
 								* egain);
 							 */
 							if (wtp >= DXOP_WAVE_SZE_M)
-								ob[obp] += (wt[0]
-									* (wtp - ((float) ((int) wtp)))
-									+ wt[(int) wtp]
-									* (1.0 - (wtp - ((float) ((int) wtp)))))
+								ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
+											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= attack2) - 1) * egain);
 							else
-								ob[obp] += (wt[(int) wtp + 1]
-									* (wtp - ((float) ((int) wtp)))
-									+ wt[(int) wtp]
-									* (1.0 - (wtp - ((float) ((int) wtp)))))
+								ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
+											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= attack2) - 1) * egain);
 
 							if ((wtp += ib[obp++] * transp) >= DXOP_WAVE_SZE)
@@ -722,19 +721,23 @@ static int operate(bristolOP *operator,
 									;
 							while (wtp < 0)
 								wtp += DXOP_WAVE_SZE;
-						} else
+						}
+						else
 							break;
 
-						if (rampup >= 0) {
+						if (rampup >= 0)
+						{
 							if (rampup)
 							{
-								if ((egain+=0.01) > gain)
+								if ((egain += 0.01) > gain)
 								{
 									egain = gain;
 									rampup = -1;
 								}
-							} else {
-								if ((egain-=0.01) < gain)
+							}
+							else
+							{
+								if ((egain -= 0.01) < gain)
 								{
 									egain = gain;
 									rampup = -1;
@@ -744,8 +747,10 @@ static int operate(bristolOP *operator,
 					}
 					if (cgain >= L2)
 						local->cstate = STATE_DECAY;
-				} else {
-					delta = 1/attack2;
+				}
+				else
+				{
+					delta = 1 / attack2;
 					while (cgain > L2)
 					{
 						if (count-- > 0)
@@ -756,16 +761,12 @@ static int operate(bristolOP *operator,
 							 */
 
 							if (wtp >= DXOP_WAVE_SZE_M)
-								ob[obp] += (wt[0]
-									* (wtp - ((float) ((int) wtp)))
-									+ wt[(int) wtp]
-									* (1.0 - (wtp - ((float) ((int) wtp)))))
+								ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
+											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= delta) - 1) * egain);
 							else
-								ob[obp] += (wt[(int) wtp + 1]
-									* (wtp - ((float) ((int) wtp)))
-									+ wt[(int) wtp]
-									* (1.0 - (wtp - ((float) ((int) wtp)))))
+								ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
+											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= delta) - 1) * egain);
 
 							if ((wtp += ib[obp++] * transp) >= DXOP_WAVE_SZE)
@@ -773,19 +774,23 @@ static int operate(bristolOP *operator,
 									;
 							while (wtp < 0)
 								wtp += DXOP_WAVE_SZE;
-						} else
+						}
+						else
 							break;
 
-						if (rampup >= 0) {
+						if (rampup >= 0)
+						{
 							if (rampup)
 							{
-								if ((egain+=0.01) > gain)
+								if ((egain += 0.01) > gain)
 								{
 									egain = gain;
 									rampup = -1;
 								}
-							} else {
-								if ((egain-=0.01) < gain)
+							}
+							else
+							{
+								if ((egain -= 0.01) < gain)
 								{
 									egain = gain;
 									rampup = -1;
@@ -805,7 +810,7 @@ static int operate(bristolOP *operator,
 				voice->flags &= ~BRISTOL_KEYDONE;
 				break;
 			case STATE_DECAY:
-/*printf("decay %i, %f\n", voice->index, cgain); */
+				/*printf("decay %i, %f\n", voice->index, cgain); */
 				/*
 				 * Decay state. Ramp to sustain level.
 				 *
@@ -813,7 +818,7 @@ static int operate(bristolOP *operator,
 				 */
 				if (cgain >= sustain)
 				{
-					delta = 1/decay;
+					delta = 1 / decay;
 					while (cgain > sustain)
 					{
 						if (count-- > 0)
@@ -824,16 +829,12 @@ static int operate(bristolOP *operator,
 							 */
 
 							if (wtp >= DXOP_WAVE_SZE_M)
-								ob[obp] += (wt[0]
-									* (wtp - ((float) ((int) wtp)))
-									+ wt[(int) wtp]
-									* (1.0 - (wtp - ((float) ((int) wtp)))))
+								ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
+											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= delta) - 1) * egain);
 							else
-								ob[obp] += (wt[(int) wtp + 1]
-									* (wtp - ((float) ((int) wtp)))
-									+ wt[(int) wtp]
-									* (1.0 - (wtp - ((float) ((int) wtp)))))
+								ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
+											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= delta) - 1) * egain);
 
 							if ((wtp += ib[obp++] * transp) >= DXOP_WAVE_SZE)
@@ -841,19 +842,23 @@ static int operate(bristolOP *operator,
 									;
 							while (wtp < 0)
 								wtp += DXOP_WAVE_SZE;
-						} else
+						}
+						else
 							break;
 
-						if (rampup >= 0) {
+						if (rampup >= 0)
+						{
 							if (rampup)
 							{
-								if ((egain+=0.01) > gain)
+								if ((egain += 0.01) > gain)
 								{
 									egain = gain;
 									rampup = -1;
 								}
-							} else {
-								if ((egain-=0.01) < gain)
+							}
+							else
+							{
+								if ((egain -= 0.01) < gain)
 								{
 									egain = gain;
 									rampup = -1;
@@ -863,7 +868,9 @@ static int operate(bristolOP *operator,
 					}
 					if (cgain <= sustain)
 						local->cstate = STATE_SUSTAIN;
-				} else {
+				}
+				else
+				{
 					while (cgain < sustain)
 					{
 						if (count-- > 0)
@@ -874,16 +881,12 @@ static int operate(bristolOP *operator,
 							 */
 
 							if (wtp >= DXOP_WAVE_SZE_M)
-								ob[obp] += (wt[0]
-									* (wtp - ((float) ((int) wtp)))
-									+ wt[(int) wtp]
-									* (1.0 - (wtp - ((float) ((int) wtp)))))
+								ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
+											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= decay) - 1) * egain);
 							else
-								ob[obp] += (wt[(int) wtp + 1]
-									* (wtp - ((float) ((int) wtp)))
-									+ wt[(int) wtp]
-									* (1.0 - (wtp - ((float) ((int) wtp)))))
+								ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
+											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= decay) - 1) * egain);
 
 							if ((wtp += ib[obp++] * transp) >= DXOP_WAVE_SZE)
@@ -891,19 +894,23 @@ static int operate(bristolOP *operator,
 									;
 							while (wtp < 0)
 								wtp += DXOP_WAVE_SZE;
-						} else
+						}
+						else
 							break;
 
-						if (rampup >= 0) {
+						if (rampup >= 0)
+						{
 							if (rampup)
 							{
-								if ((egain+=0.01) > gain)
+								if ((egain += 0.01) > gain)
 								{
 									egain = gain;
 									rampup = -1;
 								}
-							} else {
-								if ((egain-=0.01) < gain)
+							}
+							else
+							{
+								if ((egain -= 0.01) < gain)
 								{
 									egain = gain;
 									rampup = -1;
@@ -919,7 +926,7 @@ static int operate(bristolOP *operator,
 
 				break;
 			case STATE_SUSTAIN:
-/*printf("sustain %i, %f\n", voice->index, cgain); */
+				/*printf("sustain %i, %f\n", voice->index, cgain); */
 				/*
 				 * Sustain - fixed output signal.
 				 *
@@ -933,12 +940,11 @@ static int operate(bristolOP *operator,
 					ob[obp] += wt[(int) wtp] * (sustain - 1) * egain;
 					 */
 					if (wtp >= DXOP_WAVE_SZE_M)
-						ob[obp] += (wt[0]
-							* (wtp - ((float) ((int) wtp)))
-							+ wt[(int) wtp]
-							* (1.0 - (wtp - ((float) ((int) wtp)))))
+						ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
+									   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 							* (sustain - 1) * egain;
-					else {
+					else
+					{
 						/*
 						 * We need to do some bounds checking
 						 * And at a few other places probably too.
@@ -949,10 +955,8 @@ static int operate(bristolOP *operator,
 							wtp -= DXOP_WAVE_SZE_M;
 						while (wtp < 0)
 							wtp += DXOP_WAVE_SZE_M;
-						ob[obp] += (wt[(int) wtp + 1]
-							* (wtp - ((float) ((int) wtp)))
-							+ wt[(int) wtp]
-							* (1.0 - (wtp - ((float) ((int) wtp)))))
+						ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
+									   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 							* (sustain - 1) * egain;
 					}
 
@@ -966,7 +970,7 @@ static int operate(bristolOP *operator,
 				break;
 			case STATE_DONE:
 			default:
-/*printf("done %i, %x\n", voice->index, local->cstate); */
+				/*printf("done %i, %x\n", voice->index, local->cstate); */
 				/*
 				 * If we have an unknown state, configure it for OFF.
 				 */
@@ -979,11 +983,11 @@ static int operate(bristolOP *operator,
 				break;
 		}
 	}
-	
+
 	local->wtp = wtp;
 	local->cgain = cgain;
 	local->egain = egain;
-	return(0);
+	return (0);
 }
 
 /*
@@ -998,11 +1002,10 @@ dxopinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	*operator = bristolOPinit(operator, index, samplecount);
 
 #ifdef BRISTOL_DBG
-	printf("dxopinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("dxopinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
-	note_diff = pow(2, ((double) 1)/12);
+	note_diff = pow(2, ((double) 1) / 12);
 
 	/*
 	 * Then the local parameters specific to this operator. These will be
@@ -1011,7 +1014,7 @@ dxopinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	(*operator)->operate = operate;
 	(*operator)->destroy = destroy;
 	(*operator)->reset = reset;
-	(*operator)->param= param;
+	(*operator)->param = param;
 
 	specs = (bristolDXOP *) bristolmalloc0(sizeof(bristolDXOP));
 	(*operator)->specs = (bristolOPSpec *) specs;
@@ -1062,49 +1065,49 @@ dxopinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 12;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "Tune";
 	specs->spec.param[1].description = "fine tuning of frequency";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "Attack";
 	specs->spec.param[2].description = "envelope attack rate";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "Decay";
 	specs->spec.param[3].description = "envelope decay rate";
 	specs->spec.param[3].type = BRISTOL_FLOAT;
 	specs->spec.param[3].low = 0;
 	specs->spec.param[3].high = 1;
-	specs->spec.param[3].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[3].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[4].pname = "Sustain";
 	specs->spec.param[4].description = "envelope sustain level";
 	specs->spec.param[4].type = BRISTOL_FLOAT;
 	specs->spec.param[4].low = 0;
 	specs->spec.param[4].high = 1;
-	specs->spec.param[4].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[4].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[5].pname = "Release";
 	specs->spec.param[5].description = "envelope release rate";
 	specs->spec.param[5].type = BRISTOL_FLOAT;
 	specs->spec.param[5].low = 0;
 	specs->spec.param[5].high = 1;
-	specs->spec.param[5].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[5].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[6].pname = "gain";
 	specs->spec.param[6].description = "output gain on signal";
 	specs->spec.param[6].type = BRISTOL_FLOAT;
 	specs->spec.param[6].low = 0;
 	specs->spec.param[6].high = 2;
-	specs->spec.param[6].flags = BRISTOL_ROTARY|BRISTOL_SLIDER|BRISTOL_HIDE;
+	specs->spec.param[6].flags = BRISTOL_ROTARY | BRISTOL_SLIDER | BRISTOL_HIDE;
 
 	specs->spec.param[7].pname = "velocity";
 	specs->spec.param[7].description = "envelope tracks key velocity/pressure";
@@ -1125,21 +1128,21 @@ dxopinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[9].type = BRISTOL_FLOAT;
 	specs->spec.param[9].low = 0;
 	specs->spec.param[9].high = 1;
-	specs->spec.param[9].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[9].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[10].pname = "Attack2";
 	specs->spec.param[10].description = "Second envelope attack rate";
 	specs->spec.param[10].type = BRISTOL_FLOAT;
 	specs->spec.param[10].low = 0;
 	specs->spec.param[10].high = 1;
-	specs->spec.param[10].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[10].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[11].pname = "L2";
 	specs->spec.param[11].description = "Second envelope attack level";
 	specs->spec.param[11].type = BRISTOL_FLOAT;
 	specs->spec.param[11].low = 0;
 	specs->spec.param[11].high = 1;
-	specs->spec.param[11].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[11].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	/*
 	 * Now fill in the dxop IO specs.
@@ -1148,15 +1151,15 @@ dxopinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "input rate modulation signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_DC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_DC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "output";
 	specs->spec.io[1].description = "oscillator output signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 #define BRISTOL_DPO (BRISTOL_VPO * 8)
 /*
@@ -1172,14 +1175,15 @@ fillWave(float *mem, int count, int type)
 	printf("fillWave(%x, %i, %i)\n", mem, count, type);
 #endif
 
-	switch (type) {
+	switch (type)
+	{
 		case 0:
 			/*
 			 * This will be a sine wave. We have count samples, and
 			 * 2PI radians in a full sine wave. Thus we take
 			 * 		(2PI * i / count) * 2048.
 			 */
-			for (i = 0;i < count; i++)
+			for (i = 0; i < count; i++)
 				mem[i] = sin(2 * M_PI * ((double) i) / count) * BRISTOL_DPO;
 			return;
 		case 1:
@@ -1187,18 +1191,18 @@ fillWave(float *mem, int count, int type)
 			/* 
 			 * This is a square wave.
 			 */
-			for (i = 0;i < count / 2; i++)
+			for (i = 0; i < count / 2; i++)
 				mem[i] = BRISTOL_DPO * 2 / 3;
-			for (;i < count; i++)
+			for (; i < count; i++)
 				mem[i] = -BRISTOL_DPO * 2 / 3;
 			return;
 		case 2:
 			/* 
 			 * This is a pulse wave (we do not have PWM yet).
 			 */
-			for (i = 0;i < count / 5; i++)
+			for (i = 0; i < count / 5; i++)
 				mem[i] = BRISTOL_DPO * 2 / 3;
-			for (;i < count; i++)
+			for (; i < count; i++)
 				mem[i] = -BRISTOL_DPO * 2 / 3;
 			return;
 		case 3:
@@ -1207,7 +1211,7 @@ fillWave(float *mem, int count, int type)
 			 * multiply by the range. We go from rear to front to table to make
 			 * the ramp wave have a positive leading edge.
 			 */
-			for (i = count - 1;i >= 0; i--)
+			for (i = count - 1; i >= 0; i--)
 				mem[i] = (((float) i / count) - 0.5) * BRISTOL_DPO * 2.0;
 			return;
 		case 4:
@@ -1215,12 +1219,10 @@ fillWave(float *mem, int count, int type)
 			 * Triangular wave. From MIN point, ramp up at twice the rate of
 			 * the ramp wave, then ramp down at same rate.
 			 */
-			for (i = 0;i < count / 2; i++)
-				mem[i] = -BRISTOL_DPO
-					+ ((float) i * 2 / (count / 2)) * BRISTOL_DPO; 
-			for (;i < count; i++)
-				mem[i] = BRISTOL_DPO -
-					(((float) (i - count / 2) * 2) / (count / 2)) * BRISTOL_DPO;
+			for (i = 0; i < count / 2; i++)
+				mem[i] = -BRISTOL_DPO + ((float) i * 2 / (count / 2)) * BRISTOL_DPO;
+			for (; i < count; i++)
+				mem[i] = BRISTOL_DPO - (((float) (i - count / 2) * 2) / (count / 2)) * BRISTOL_DPO;
 			return;
 		case 5:
 			/*
@@ -1232,8 +1234,7 @@ fillWave(float *mem, int count, int type)
 
 				for (i = 0; i < count / 2; i++)
 				{
-					mem[i] = accum +
-						(0.5 - (((float) i) / count)) * BRISTOL_DPO * 4;
+					mem[i] = accum + (0.5 - (((float) i) / count)) * BRISTOL_DPO * 4;
 					if (i == count / 8)
 						accum = -BRISTOL_DPO * 3 / 4;
 					if (i == count / 4)
@@ -1251,11 +1252,9 @@ fillWave(float *mem, int count, int type)
 			 * excessive. This is only half a tan as well, to maintain the
 			 * base frequency.
 			 */
-			for (i = 0;i < count; i++)
+			for (i = 0; i < count; i++)
 			{
-				if ((mem[i] =
-					tan(M_PI * ((double) i) / count) * BRISTOL_DPO / 16)
-					> BRISTOL_DPO * 8)
+				if ((mem[i] = tan(M_PI * ((double) i) / count) * BRISTOL_DPO / 16) > BRISTOL_DPO * 8)
 					mem[i] = BRISTOL_DPO * 6;
 				if (mem[i] < -(BRISTOL_DPO * 6))
 					mem[i] = -BRISTOL_DPO * 6;

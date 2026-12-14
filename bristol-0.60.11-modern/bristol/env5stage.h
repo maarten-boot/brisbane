@@ -31,16 +31,18 @@
 #define STAGE_4 4
 #define STAGE_5 5
 
-#define ATTACK_STAGE STAGE_0
+#define ATTACK_STAGE  STAGE_0
 #define SUSTAIN_STAGE STAGE_3
 #define RELEASE_STAGE STAGE_4
-#define END_STAGE STAGE_5
+#define END_STAGE     STAGE_5
 
-typedef struct BristolENV {
+typedef struct BristolENV
+{
 	bristolOPSpec spec;
 } bristolENV;
 
-typedef struct BristolENVlocal {
+typedef struct BristolENVlocal
+{
 	float current;
 	float cgain;
 	int state;

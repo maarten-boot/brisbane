@@ -53,12 +53,12 @@
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "DCF"
+#define OPNAME        "DCF"
 #define OPDESCRIPTION "Digital Filter One"
-#define PCOUNT 7
-#define IOCOUNT 3
+#define PCOUNT        7
+#define IOCOUNT       3
 
-#define FILTER_IN_IND 0
+#define FILTER_IN_IND  0
 #define FILTER_MOD_IND 1
 #define FILTER_OUT_IND 2
 
@@ -78,7 +78,7 @@ static float srate;
 //#define getcoff(c, k) ((c*c)*(1.0f-k)*20000 + k*4*(voice->cFreq * srate / 1024)) / srate
 //#define getcoff(c, k) ((c*c)*(1.0f-k)*20000.0f + voice->cfreq*k*srate*0.00390625f) / srate
 //#define getcoff(c, k) ((c*c)*(1.0f-k)*20000.0f + k*4*voice->cfreq) / srate
-#define getcoff(c, k) ((c*c)*(1.0f-k)*20000.0f + k*k*20000.0) / srate
+#define getcoff(c, k) ((c * c) * (1.0f - k) * 20000.0f + k * k * 20000.0) / srate
 
 //#define TANHF(x) btanhf(voice->baudio->mixflags, x)
 #define TANHF(x) btanhf(mode, x)
@@ -89,8 +89,8 @@ static float srate;
 //#define TANHFEED(v) (v + 1e-10f) / sqrtf(1 + v * v)
 #define _f_lim (20000.0 / srate)
 
-#define V2 40000.0
-#define OV2 0.000025
+#define V2         40000.0
+#define OV2        0.000025
 #define F_RESAMPLE 88000
 
 static float
@@ -100,11 +100,15 @@ btanhf(int mode, float v)
 	 * This should be 4 modes as we have two bit flags. Mode 1 are the real
 	 * lightweight chamberlain. That is more work on flag checking.
 	 */
-	switch (mode) {
-		case 0: return(v);
+	switch (mode)
+	{
+		case 0:
+			return (v);
 		default:
-		case 2: return((v + 1e-10f) / sqrtf(1 + v * v));
-		case 3: return(tanhf(v));
+		case 2:
+			return ((v + 1e-10f) / sqrtf(1 + v * v));
+		case 3:
+			return (tanhf(v));
 	}
 }
 
@@ -115,18 +119,22 @@ btanhfeed(int mode, float v)
 	 * This should be 4 modes as we have two bit flags. Mode 1 are the real
 	 * lightweight chamberlain. That is more work on flag checking.
 	 */
-	switch (mode) {
+	switch (mode)
+	{
 		default:
 		case 0:
-		case 2: return((v + 1e-10f) / sqrtf(1 + v * v));
-		case 3: return(tanhf(v));
+		case 2:
+			return ((v + 1e-10f) / sqrtf(1 + v * v));
+		case 3:
+			return (tanhf(v));
 	}
 }
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("destroy(%x)\n", operator);
@@ -142,7 +150,7 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 #define ROOT2 1.4142135623730950488
@@ -151,7 +159,8 @@ static double pidsr;
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 	float *a, c, d;
 
@@ -179,7 +188,7 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	a[1] = 1.0 / (1.0 + ROOT2 * c + c * c);
 	a[2] = 2 * a[1];
 	a[3] = a[1];
-	a[4] = 2.0 * (1.0 - c*c) * a[1];
+	a[4] = 2.0 * (1.0 - c * c) * a[1];
 	a[5] = (1.0 - ROOT2 * c + c * c) * a[1];
 
 	a[6] = 0;
@@ -191,27 +200,26 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	a = (float *) bristolmalloc(8 * sizeof(float));
 	param->param[1].mem = a;
 
-	c = 1.0 / tan((double)(pidsr * 0.5));
-	d = 2.0 * cos(2.0 * (double)(pidsr * 0.5));
+	c = 1.0 / tan((double) (pidsr * 0.5));
+	d = 2.0 * cos(2.0 * (double) (pidsr * 0.5));
 
 	a[1] = 1.0 / (1.0 + c);
 	a[2] = 0.0;
 	a[3] = -a[1];
-	a[4] = - c * d * a[1];
+	a[4] = -c * d * a[1];
 	a[5] = (c - 1.0) * a[1];
 
 	a[6] = 0;
 	a[7] = 0;
 
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
 static int
-param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 	int intvalue = value * CONTROLLER_RANGE;
 
@@ -222,31 +230,37 @@ param(bristolOP *operator, bristolOPParams *param,
 	if (blo.flags & BRISTOL_LWF)
 		param->param[4].int_val = 0;
 
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 		{
-			if (param->param[4].int_val == 3) {
-				param->param[index].float_val =
-					gainTable[(int) (value * (CONTROLLER_RANGE - 1))].gain;
-			} else if (param->param[4].int_val == 4) {
+			if (param->param[4].int_val == 3)
+			{
+				param->param[index].float_val = gainTable[(int) (value * (CONTROLLER_RANGE - 1))].gain;
+			}
+			else if (param->param[4].int_val == 4)
+			{
 				param->param[index].float_val = value;
-			} else if (param->param[4].int_val == 1) {
+			}
+			else if (param->param[4].int_val == 1)
+			{
 				/*param->param[index].float_val = */
 				/*	gainTable[(int) (value * (CONTROLLER_RANGE - 1))].gain; */
 				if ((param->param[index].float_val = value) < (float) 0.000122)
 					param->param[index].float_val = (float) 0.000122;
-			} else {
-					param->param[index].float_val = value / 3;
 			}
-/*printf("Configuring filter %f\n", param->param[index].float_val); */
+			else
+			{
+				param->param[index].float_val = value / 3;
+			}
+			/*printf("Configuring filter %f\n", param->param[index].float_val); */
 			param->param[index].int_val = intvalue;
 			break;
 		}
 		case 1:
 			if (param->param[4].int_val == 1)
-				param->param[index].float_val =
-					gainTable[CONTROLLER_RANGE - 1
-						- (int) (value * (CONTROLLER_RANGE - 1))].gain;
+				param->param[index].float_val
+					= gainTable[CONTROLLER_RANGE - 1 - (int) (value * (CONTROLLER_RANGE - 1))].gain;
 			else
 				param->param[index].float_val = value;
 			param->param[index].int_val = intvalue;
@@ -266,11 +280,13 @@ param(bristolOP *operator, bristolOPParams *param,
 			/* See if we are trying to avoid Huovilainen filters */
 			if ((intvalue == 4) && (blo.flags & BRISTOL_LWF))
 				intvalue = 0;
-			if (intvalue > 1) {
+			if (intvalue > 1)
+			{
 				param->param[index].int_val = intvalue;
-			} else if (value > 0) {
-				float floatvalue = ((float) param->param[0].int_val) /
-					(CONTROLLER_RANGE - 1);
+			}
+			else if (value > 0)
+			{
+				float floatvalue = ((float) param->param[0].int_val) / (CONTROLLER_RANGE - 1);
 
 				param->param[index].int_val = 1;
 				/*
@@ -278,26 +294,23 @@ param(bristolOP *operator, bristolOPParams *param,
 				 * We also need to rework a couple of the parameters when
 				 * changing the filter selection
 				 */
-				if ((param->param[0].float_val = floatvalue)
-					< (float) 0.000122)
+				if ((param->param[0].float_val = floatvalue) < (float) 0.000122)
 					param->param[0].float_val = (float) 0.000122;
 
-				floatvalue = ((float) param->param[1].int_val) /
-					(CONTROLLER_RANGE - 1);
+				floatvalue = ((float) param->param[1].int_val) / (CONTROLLER_RANGE - 1);
 
-				param->param[1].float_val =
-					gainTable[CONTROLLER_RANGE - 1
-						- (int) (floatvalue * (CONTROLLER_RANGE - 1))].gain;
-			} else {
-				float floatvalue = ((float) param->param[0].int_val) /
-					(CONTROLLER_RANGE - 1);
+				param->param[1].float_val
+					= gainTable[CONTROLLER_RANGE - 1 - (int) (floatvalue * (CONTROLLER_RANGE - 1))].gain;
+			}
+			else
+			{
+				float floatvalue = ((float) param->param[0].int_val) / (CONTROLLER_RANGE - 1);
 
 				printf("Selected chamberlain filter\n");
 				param->param[index].int_val = 0;
 				param->param[0].float_val = value / 3;
 
-				floatvalue = ((float) param->param[1].int_val) /
-					(CONTROLLER_RANGE - 1);
+				floatvalue = ((float) param->param[1].int_val) / (CONTROLLER_RANGE - 1);
 				param->param[1].float_val = value;
 			}
 			break;
@@ -306,25 +319,27 @@ param(bristolOP *operator, bristolOPParams *param,
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
  * Nice filter, but not with dynamic parameters for cutoff or mods. Use by the
  * leslie for the crossover between horns and voice coil.
  */
-void butter_filter(register float *in, register float *out, register float *a,
-register float gain, register int count) /* Filter loop */
+void
+butter_filter(register float *in, register float *out, register float *a, register float gain,
+	register int count) /* Filter loop */
 {
-    register float t, y;
+	register float t, y;
 
-    do {
-      t = *in++ - a[4] * a[6] - a[5] * a[7];
-      y = t * a[1] + a[2] * a[6] + a[3] * a[7];
-      a[7] = a[6];
-      a[6] = t;
-      *out++ += y * gain;
-    } while (--count);
+	do
+	{
+		t = *in++ - a[4] * a[6] - a[5] * a[7];
+		y = t * a[1] + a[2] * a[6] + a[3] * a[7];
+		a[7] = a[6];
+		a[6] = t;
+		*out++ += y * gain;
+	} while (--count);
 }
 
 /*
@@ -340,9 +355,8 @@ static int dngx2 = 0xefcdab89;
 /*
  * filter - takes input signal and filters it according to the mod level.
  */
-static int operate(register bristolOP *operator, bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolFILTERlocal *local = lcl;
 	register int count, mode;
@@ -372,9 +386,9 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 	printf("filter(%x, %x, %x)\n", operator, param, local);
 #endif
 
-/*param->param[4].int_val = 5; */
-/*if (mb == 0) */
-/*return;
+	/*param->param[4].int_val = 5; */
+	/*if (mb == 0) */
+	/*return;
 
 	if (blo.flags & BRISTOL_LWF)
 		voice->baudio->mixflags |= BRISTOL_LW_FILTER;
@@ -389,7 +403,8 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 			param->param[4].int_val = 4;
 	}
 
-	if (param->param[4].int_val == 1) {
+	if (param->param[4].int_val == 1)
+	{
 		/*
 		 * This is the code from one of the SLab floating point filter routines.
 		 * It has been altered here to have a single lowpass filter, and will be
@@ -397,18 +412,18 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		 * number of filter algorithms.
 		 */
 
-		if (param->param[3].int_val) {
-			if ((BLim = param->param[0].float_val + voice->dFreq /
-				(128 * param->param[3].float_val + 1)) > 1.0)
+		if (param->param[3].int_val)
+		{
+			if ((BLim = param->param[0].float_val + voice->dFreq / (128 * param->param[3].float_val + 1)) > 1.0)
 				BLim = 1.0;
-			cutoff = param->param[0].float_val * voice->dFreq /
-				(8 * param->param[3].float_val + 1);
-			if ((Res = param->param[1].float_val * voice->dFreq / 
-				(8 * param->param[3].float_val + 1)) == 0)
+			cutoff = param->param[0].float_val * voice->dFreq / (8 * param->param[3].float_val + 1);
+			if ((Res = param->param[1].float_val * voice->dFreq / (8 * param->param[3].float_val + 1)) == 0)
 				Res = 0.000030;
 			if (Res > 1.)
 				Res = 1.0;
-		} else {
+		}
+		else
+		{
 			cutoff = BLim = param->param[0].float_val;
 			Res = param->param[1].float_val;
 		}
@@ -421,7 +436,9 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 			velocity = 0;
 			oSource = 0.0;
 			Bout = 0.0;
-		} else {
+		}
+		else
+		{
 			output = local->output;
 			velocity = local->velocity;
 		}
@@ -430,7 +447,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		/*
 		 * subtract a delta from original signal?
 		 */
-		for (; count > 0; count-=1)
+		for (; count > 0; count -= 1)
 		{
 			/*
 			 * Evaluate a resonant filter
@@ -460,8 +477,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 			/*
 			 * Cross them over. Rooneys are a lot cleaner.
 			 */
-			*ob++ = ((Bout += (*ib++ - Bout) * gain) * Res +
-				output * (1 - Res) * 4) * (1.25 - BLim) * 4;
+			*ob++ = ((Bout += (*ib++ - Bout) * gain) * Res + output * (1 - Res) * 4) * (1.25 - BLim) * 4;
 		}
 		/*
 		 * Put back the local variables
@@ -470,17 +486,13 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		local->oSource = oSource;
 		local->output = output;
 		local->velocity = velocity;
-	} else if (param->param[4].int_val == 2) {
+	}
+	else if (param->param[4].int_val == 2)
+	{
 		/* Moog filter */
-		register float fc, res, f, fb,
-			in1 = local->delay1,
-			in2 = local->delay2, 
-			in3 = local->delay3,
-			in4 = local->delay4,
-			out1 = local->out1,
-			out2 = local->out2, 
-			out3 = local->out3,
-			out4 = local->out4;
+		register float fc, res, f, fb, in1 = local->delay1, in2 = local->delay2, in3 = local->delay3,
+									   in4 = local->delay4, out1 = local->out1, out2 = local->out2, out3 = local->out3,
+									   out4 = local->out4;
 
 		Mod = param->param[2].float_val;
 
@@ -490,7 +502,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		if (voice->flags & BRISTOL_KEYON)
 			in1 = in2 = in3 = in4 = out1 = out2 = out3 = out4 = 0;
 
-		for (; count > 0; count-=1)
+		for (; count > 0; count -= 1)
 		{
 			if ((f = fc * 1.16 + *mb++ * Mod) > 1.0)
 				f = 1.0;
@@ -501,15 +513,15 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 			*ib /= 12;
 
 			*ib -= out4 * fb;
-			*ib *= 0.35013 * (f*f)*(f*f);
+			*ib *= 0.35013 * (f * f) * (f * f);
 			out1 = *ib + 0.3 * in1 + (1 - f) * out1; /* Pole 1 */
-			in1  = *ib++;
-			out2 = out1 + 0.3 * in2 + (1 - f) * out2;  /* Pole 2 */
-			in2  = out1;
-			out3 = out2 + 0.3 * in3 + (1 - f) * out3;  /* Pole 3 */
-			in3  = out2;
-			out4 = out3 + 0.3 * in4 + (1 - f) * out4;  /* Pole 4 */
-			in4  = out3;
+			in1 = *ib++;
+			out2 = out1 + 0.3 * in2 + (1 - f) * out2; /* Pole 2 */
+			in2 = out1;
+			out3 = out2 + 0.3 * in3 + (1 - f) * out3; /* Pole 3 */
+			in3 = out2;
+			out4 = out3 + 0.3 * in4 + (1 - f) * out4; /* Pole 4 */
+			in4 = out3;
 
 			*ob++ = out4 * 12;
 		}
@@ -522,12 +534,14 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		local->out2 = out2;
 		local->out3 = out3;
 		local->out4 = out4;
-	} else if (param->param[4].int_val == 3) {
+	}
+	else if (param->param[4].int_val == 3)
+	{
 		/*
 		 * Simplified rooney filter.
 		 */
 		BLim = param->param[0].float_val;
-/*		BLim = gainTable[(int) (BLim * 3 * (CONTROLLER_RANGE - 1))].gain; */
+		/*		BLim = gainTable[(int) (BLim * 3 * (CONTROLLER_RANGE - 1))].gain; */
 
 		if (voice->flags & BRISTOL_KEYON)
 			/*
@@ -538,7 +552,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		/*
 		 * subtract a delta from original signal?
 		 */
-		for (; count > 0; count-=4)
+		for (; count > 0; count -= 4)
 		{
 			*ob++ = (Bout += ((*ib++ - Bout) * BLim));
 			*ob++ = (Bout += ((*ib++ - Bout) * BLim));
@@ -550,7 +564,9 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		 * Put back the local variables
 		 */
 		local->Bout = Bout;
-	} else if ((param->param[4].int_val == 4) && (srate >= F_RESAMPLE)) {
+	}
+	else if ((param->param[4].int_val == 4) && (srate >= F_RESAMPLE))
+	{
 		/*
 		 * This is an implementation of Antti Huovilainen's non-linear Moog
 		 * emulation, tweaked just slightly to align with the sometimes rather
@@ -571,7 +587,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		float ay4 = local->ay4;
 		float amf = local->amf;
 
-//		float ov2 = 0.000025;// twice the 'thermal voltage of a transistor'
+		//		float ov2 = 0.000025;// twice the 'thermal voltage of a transistor'
 
 		float kfc;
 		float kfcr;
@@ -607,13 +623,11 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		coff = getcoff(param->param[0].float_val, param->param[3].float_val);
 		 */
 		if (param->param[3].float_val == 0)
-			coff = param->param[0].float_val * param->param[0].float_val
-				* 20000 / srate;
+			coff = param->param[0].float_val * param->param[0].float_val * 20000 / srate;
 		else
-			coff = param->param[3].float_val * param->param[0].float_val
-				* 4 * voice->cfreq / srate;
+			coff = param->param[3].float_val * param->param[0].float_val * 4 * voice->cfreq / srate;
 
-		 /*
+		/*
 		if (param->param[3].int_val == 0)
 			coff = param->param[0].float_val * param->param[0].float_val
 				* 20000 / srate;
@@ -622,8 +636,8 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 				voice->cfreq / srate;
 		 */
 
-//			* voice->cfreq * param->param[3].float_val / srate;
-//printf("%f %f %f\n", voice->cfreq, coff, param->param[3].float_val);
+		//			* voice->cfreq * param->param[3].float_val / srate;
+		//printf("%f %f %f\n", voice->cfreq, coff, param->param[3].float_val);
 
 		float lim = _f_lim;
 
@@ -643,28 +657,27 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 				kfc = 1e-10f;
 
 			// frequency & amplitude correction
-			kfcr = kfc * ( kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
+			kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
 			kacr = kfc * (-3.9364 * kfc + 1.8409) + 0.9968;
 
 			k2vg = (1 - expf(-2.0 * M_PI * kfcr * kfc));
 
 			// cascade of 4 1st order sections
 			dngx1 ^= dngx2;
-			ay1  = az1 + k2vg * (TANHFEED((*ib + dngx2 * scale) * OV2
-				- 4*resonance*amf*kacr) - TANHF(az1));
+			ay1 = az1 + k2vg * (TANHFEED((*ib + dngx2 * scale) * OV2 - 4 * resonance * amf * kacr) - TANHF(az1));
 			dngx2 += dngx1;
-			az1  = ay1;
+			az1 = ay1;
 
-			ay2  = az2 + k2vg *(TANHF(ay1) -TANHF(az2));
-			az2  = ay2;
+			ay2 = az2 + k2vg * (TANHF(ay1) - TANHF(az2));
+			az2 = ay2;
 
-			ay3  = az3 + k2vg * (TANHF(ay2) - TANHF(az3));
-			az3  = ay3;
+			ay3 = az3 + k2vg * (TANHF(ay2) - TANHF(az3));
+			az3 = ay3;
 
-			ay4  = az4 + k2vg * (TANHF(ay3) - TANHF(az4));
-			az4  = ay4;
+			ay4 = az4 + k2vg * (TANHF(ay3) - TANHF(az4));
+			az4 = ay4;
 
-			amf  = ay4;
+			amf = ay4;
 
 			*ob++ += amf * V2;
 			ib++;
@@ -680,7 +693,9 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		local->ay3 = ay3;
 		local->ay4 = ay4;
 		local->amf = amf;
-	} else if ((param->param[4].int_val == 4) && (srate < F_RESAMPLE)) {
+	}
+	else if ((param->param[4].int_val == 4) && (srate < F_RESAMPLE))
+	{
 		/*
 		 * This is an implementation of Antti Huovilainen's non-linear Moog
 		 * emulation, tweaked just slightly to align with the sometimes rather
@@ -698,7 +713,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		float ay4 = local->ay4;
 		float amf = local->amf;
 
-//		float ov2 = 0.000025;// twice the 'thermal voltage of a transistor'
+		//		float ov2 = 0.000025;// twice the 'thermal voltage of a transistor'
 
 		float kfc;
 		float kfcr;
@@ -734,13 +749,11 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		coff = getcoff(param->param[0].float_val, param->param[3].float_val);
 		 */
 		if (param->param[3].float_val == 0)
-			coff = param->param[0].float_val * param->param[0].float_val
-				* 20000 / srate;
+			coff = param->param[0].float_val * param->param[0].float_val * 20000 / srate;
 		else
-			coff = param->param[3].float_val * param->param[0].float_val
-				* 4 * voice->cfreq / srate;
+			coff = param->param[3].float_val * param->param[0].float_val * 4 * voice->cfreq / srate;
 
-		 /*
+		/*
 		if (param->param[3].int_val == 0)
 			coff = param->param[0].float_val * param->param[0].float_val
 				* 20000 / srate;
@@ -749,8 +762,8 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 				voice->cfreq / srate;
 		 */
 
-//			* voice->cfreq * param->param[3].float_val / srate;
-//printf("%f %f %f\n", voice->cfreq, coff, param->param[3].float_val);
+		//			* voice->cfreq * param->param[3].float_val / srate;
+		//printf("%f %f %f\n", voice->cfreq, coff, param->param[3].float_val);
 
 		for (; count > 0; count--)
 		{
@@ -768,49 +781,47 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 				kfc = 1e-10f;
 
 			// frequency & amplitude correction
-			kfcr = kfc * ( kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
+			kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
 			kacr = kfc * (-3.9364 * kfc + 1.8409) + 0.9968;
 
 			// filter tuning
 			k2vg = (1 - expf(-2.0 * M_PI * kfcr * kfc * 0.5));
 
 			// cascade of 4 1st order sections
-			ay1  = az1 + k2vg * (TANHFEED((*ib*OV2 - 4*resonance*amf*kacr))
-				- TANHF(az1));
-			az1  = ay1;
+			ay1 = az1 + k2vg * (TANHFEED((*ib * OV2 - 4 * resonance * amf * kacr)) - TANHF(az1));
+			az1 = ay1;
 
-			ay2  = az2 + k2vg * (TANHF(ay1) - TANHF(az2));
-			az2  = ay2;
+			ay2 = az2 + k2vg * (TANHF(ay1) - TANHF(az2));
+			az2 = ay2;
 
-			ay3  = az3 + k2vg * (TANHF(ay2) - TANHF(az3));
-			az3  = ay3;
+			ay3 = az3 + k2vg * (TANHF(ay2) - TANHF(az3));
+			az3 = ay3;
 
-			ay4  = az4 + k2vg * (TANHF(ay3) - TANHF(az4));
-			az4  = ay4;
+			ay4 = az4 + k2vg * (TANHF(ay3) - TANHF(az4));
+			az4 = ay4;
 
 			// 1/2-sample delay for phase compensation
-			amf  = (ay4+az5)*0.5;
-			az5  = ay4;
+			amf = (ay4 + az5) * 0.5;
+			az5 = ay4;
 
 			// oversampling (repeat same block) and inject noise for denormals
 			dngx1 ^= dngx2;
-			ay1  = az1 + k2vg * (TANHFEED((*ib +dngx2 * scale) * OV2
-				- 4*resonance*amf*kacr) - TANHF(az1));
+			ay1 = az1 + k2vg * (TANHFEED((*ib + dngx2 * scale) * OV2 - 4 * resonance * amf * kacr) - TANHF(az1));
 			dngx2 += dngx1;
-			az1  = ay1;
+			az1 = ay1;
 
-			ay2  = az2 + k2vg * (TANHF(ay1) - TANHF(az2));
-			az2  = ay2;
+			ay2 = az2 + k2vg * (TANHF(ay1) - TANHF(az2));
+			az2 = ay2;
 
-			ay3  = az3 + k2vg * (TANHF(ay2) - TANHF(az3));
-			az3  = ay3;
+			ay3 = az3 + k2vg * (TANHF(ay2) - TANHF(az3));
+			az3 = ay3;
 
-			ay4  = az4 + k2vg * (TANHF(ay3) - TANHF(az4));
-			az4  = ay4;
+			ay4 = az4 + k2vg * (TANHF(ay3) - TANHF(az4));
+			az4 = ay4;
 
 			// 1/2-sample delay for phase compensation
-			amf  = (ay4+az5)*0.5;
-			az5  = ay4;
+			amf = (ay4 + az5) * 0.5;
+			az5 = ay4;
 
 			*ob++ += amf * V2 * 0.5;
 			ib++;
@@ -826,14 +837,12 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		local->ay3 = ay3;
 		local->ay4 = ay4;
 		local->amf = amf;
-
-	} else {
+	}
+	else
+	{
 		/* The chamberlain */
-		register float freqcut, highpass, qres,
-			delay1 = local->delay1,
-			delay2 = local->delay2, 
-			delay3 = local->delay3,
-			delay4 = local->delay4;
+		register float freqcut, highpass, qres, delay1 = local->delay1, delay2 = local->delay2, delay3 = local->delay3,
+												delay4 = local->delay4;
 		register int hp = param->param[6].int_val;
 
 		Mod = param->param[2].float_val;
@@ -857,7 +866,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		 */
 		cutoff += param->param[3].float_val * voice->key.key / 512.0f;
 
-		for (; count > 0; count-=1)
+		for (; count > 0; count -= 1)
 		{
 			/*
 			 * Hal Chamberlin's state variable filter. These are cascaded low
@@ -885,7 +894,8 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 			delay3 = freqcut * highpass + delay3;
 
 			/* mix filter output into output buffer */
-			switch (hp) {
+			switch (hp)
+			{
 				default: /* LP */
 					*ob++ += delay4 * gain;
 					break;
@@ -902,10 +912,9 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		local->delay2 = delay2;
 		local->delay3 = delay3;
 		local->delay4 = delay4;
-
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -918,8 +927,7 @@ filterinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	bristolFILTER *specs;
 
 #ifdef BRISTOL_DBG
-	printf("filterinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("filterinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	srate = samplerate;
@@ -957,21 +965,21 @@ filterinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "resonance";
 	specs->spec.param[1].description = "Filter emphasis";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "modulation";
 	specs->spec.param[2].description = "Depth of modulation control";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "keyboard tracking";
 	specs->spec.param[3].description = "Cutoff tracks keyboard";
@@ -992,14 +1000,14 @@ filterinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[5].type = BRISTOL_FLOAT;
 	specs->spec.param[5].low = 0;
 	specs->spec.param[5].high = 1;
-	specs->spec.param[5].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[5].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[6].pname = "LP/BP/HP";
 	specs->spec.param[6].description = "Low pass or high pass (type-0 only)";
 	specs->spec.param[6].type = BRISTOL_INT;
 	specs->spec.param[6].low = 0;
 	specs->spec.param[6].high = 2;
-	specs->spec.param[6].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[6].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	/*
 	 * Now fill in the dco IO specs.
@@ -1008,20 +1016,20 @@ filterinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "Filter Input signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_AC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "mod";
 	specs->spec.io[1].description = "Filter Control Signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_DC|BRISTOL_INPUT|BRISTOL_HIDE;
+	specs->spec.io[1].flags = BRISTOL_DC | BRISTOL_INPUT | BRISTOL_HIDE;
 
 	specs->spec.io[2].ioname = "output";
 	specs->spec.io[2].description = "Filter Output Signal";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 

@@ -26,24 +26,25 @@
 #include "bristol.h"
 #include "vibrachorus.h"
 
-#define SPEED		0
-#define DEPTH		1
-#define SCAN		2
-#define GAIN		3
+#define SPEED 0
+#define DEPTH 1
+#define SCAN  2
+#define GAIN  3
 
-#define OPNAME "Dimension"
+#define OPNAME        "Dimension"
 #define OPDESCRIPTION "Vibrato Chorus"
-#define PCOUNT 3
-#define IOCOUNT 3
+#define PCOUNT        3
+#define IOCOUNT       3
 
-#define VCHORUS_IN_IND 0
+#define VCHORUS_IN_IND   0
 #define VCHORUS_LOUT_IND 1
 #define VCHORUS_ROUT_IND 2
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("destroy(%x)\n", operator);
@@ -52,15 +53,15 @@ static int destroy(bristolOP *operator)
 	bristolfree(operator->specs);
 
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * This is called by the frontend when a parameter is changed.
 static int param(param, value)
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 	bristolVCHORUS *specs;
 
@@ -70,7 +71,8 @@ static int param(bristolOP *operator, bristolOPParams *param,
 	printf("checkParams(%f)\n", value);
 #endif
 
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 			/*
 			 * We want to go from 0.1Hz up to perhaps 20Hz. That means we need
@@ -78,9 +80,8 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			 *
 			 * specs->samplerate
 			 */
-			param->param[index].float_val = 
-				(0.1 + value * 20) * 1024 / specs->samplerate;
-			return(0);
+			param->param[index].float_val = (0.1 + value * 20) * 1024 / specs->samplerate;
+			return (0);
 		case 1:
 			if ((param->param[index].int_val = value * 256) <= 0)
 				param->param[index].int_val = 1;
@@ -93,7 +94,7 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			break;
 	}
 	param->param[index].float_val = value;
-	return(0);
+	return (0);
 }
 
 static float sinewave[1024];
@@ -101,7 +102,8 @@ static float sinewave[1024];
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 	int i;
 
@@ -122,7 +124,7 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	for (i = 0; i < 1024; i++)
 		sinewave[i] = sinf(M_PI * ((float) i) * 2.0 / 1024.0f) + 1.0;
 
-	return(0);
+	return (0);
 }
 
 static float table[TABSIZE];
@@ -148,10 +150,8 @@ static float table[TABSIZE];
  * trailing pumping effects, something that could be done by a factor that 
  * justs affects the ramp rate, applied +ve when ramping up and -ve when down.
  */
-static int operate(bristolOP *operator,
-	bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolVCHORUS *specs;
 	bristolVCHORUSlocal *local = (bristolVCHORUSlocal *) lcl;
@@ -198,7 +198,8 @@ static int operate(bristolOP *operator,
 	dir = local->dir;
 	fdir = local->fdir;
 
-	for (i = 0; i < count; i++) {
+	for (i = 0; i < count; i++)
+	{
 		/*
 		 * Save our current signal into the history buffer.
 		 */
@@ -216,13 +217,13 @@ static int operate(bristolOP *operator,
 		 */
 		if ((histout + 1) >= HISTSIZE)
 		{
-			value = history[(int) histout] +
-				(history[0] - history[(int) histout])
-					* (histout - ((float) ((int) histout)));
-		} else {
-			value = history[(int) histout] +
-				(history[(int) histout + 1] - history[(int) histout])
-					* (histout - ((float) ((int) histout)));
+			value = history[(int) histout]
+				+ (history[0] - history[(int) histout]) * (histout - ((float) ((int) histout)));
+		}
+		else
+		{
+			value = history[(int) histout]
+				+ (history[(int) histout + 1] - history[(int) histout]) * (histout - ((float) ((int) histout)));
 		}
 
 		/*
@@ -237,16 +238,20 @@ static int operate(bristolOP *operator,
 		{
 			if ((cg += scan) > gain)
 				dir = 1;
-		} else {
+		}
+		else
+		{
 			if ((cg -= scan) < 0.0)
 				dir = 0;
 		}
-	
+
 		if (scan == 0)
 		{
 			*rdest++ = (*source * (1.5 - gain)) + value * gain;
 			*ldest++ = (*source * (1.5 - gain)) + value * gain;
-		} else {
+		}
+		else
+		{
 			*rdest++ = (*source * (1.5 - gain)) + value * (gain - cg);
 			*ldest++ = (*source * (1.5 - gain)) + value * cg;
 		}
@@ -254,7 +259,8 @@ static int operate(bristolOP *operator,
 		history[histin] += value * gain * 0.5;
 		source++;
 
-		if (++histin >= HISTSIZE) histin = 0;
+		if (++histin >= HISTSIZE)
+			histin = 0;
 
 		if ((histout = ((float) histin) - scanp) < 0)
 			while (histout < 0)
@@ -288,7 +294,7 @@ static int operate(bristolOP *operator,
 	local->cg = cg;
 	local->dir = dir;
 	local->fdir = fdir;
-	return(0);
+	return (0);
 }
 
 static void
@@ -312,8 +318,7 @@ chorusinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	*operator = bristolOPinit(operator, index, samplecount);
 
 #ifdef BRISTOL_DBG
-	printf("chorusinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("chorusinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	/*
@@ -323,7 +328,7 @@ chorusinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	(*operator)->operate = operate;
 	(*operator)->destroy = destroy;
 	(*operator)->reset = reset;
-	(*operator)->param= param;
+	(*operator)->param = param;
 
 	specs = (bristolVCHORUS *) bristolmalloc0(sizeof(bristolVCHORUS));
 	specs->samplerate = samplerate;
@@ -344,32 +349,32 @@ chorusinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	 * Now fill in the specs for this operator.
 	 */
 	specs->spec.param[0].pname = "speed";
-	specs->spec.param[0].description= "rotation speed";
+	specs->spec.param[0].description = "rotation speed";
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "depth";
 	specs->spec.param[1].description = "depth of rotation";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "crunch";
 	specs->spec.param[2].description = "gain of return signal";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "scan";
 	specs->spec.param[3].description = "stereo pan rate";
 	specs->spec.param[3].type = BRISTOL_FLOAT;
 	specs->spec.param[3].low = 0;
 	specs->spec.param[3].high = 1;
-	specs->spec.param[3].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[3].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 
 	/*
@@ -379,22 +384,22 @@ chorusinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "Input signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_AC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "left output";
 	specs->spec.io[1].description = "output signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[2].ioname = "right output";
 	specs->spec.io[2].description = "output signal";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	buildSineTable(table);
 
-	return(*operator);
+	return (*operator);
 }
 

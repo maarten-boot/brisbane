@@ -20,25 +20,25 @@
  */
 
 #define BRISTOL_TEND_SQUARE 0
-#define BRISTOL_TEND_SAW 	1
-#define BRISTOL_TEND_TRI	2
-#define BRISTOL_TEND_SINE 	3
-#define BRISTOL_TEND_RAMP 	4
-#define BRISTOL_TEND_SQR2 	5
+#define BRISTOL_TEND_SAW    1
+#define BRISTOL_TEND_TRI    2
+#define BRISTOL_TEND_SINE   3
+#define BRISTOL_TEND_RAMP   4
+#define BRISTOL_TEND_SQR2   5
 
-#define TEND_STATE_RAMP_1	0x01
-#define TEND_STATE_RAMP_2	0x02
-#define TEND_STATE_RAMP_3	0x04
-#define TEND_STATE_RAMP_4	0x08
+#define TEND_STATE_RAMP_1 0x01
+#define TEND_STATE_RAMP_2 0x02
+#define TEND_STATE_RAMP_3 0x04
+#define TEND_STATE_RAMP_4 0x08
 
-#define TENDENCY_CONV 6
+#define TENDENCY_CONV  6
 #define TENDENCY_COUNT 21 /* 20 audible and one sync */
-#define TENDENCY_MAX (TENDENCY_COUNT - 1)
+#define TENDENCY_MAX   (TENDENCY_COUNT - 1)
 
-#define TEND_FORMAT_P8	0
-#define TEND_FORMAT_BME	1
+#define TEND_FORMAT_P8  0
+#define TEND_FORMAT_BME 1
 
-#define TEND_INITED		0x01
+#define TEND_INITED 0x01
 
 /*
  * We will need a lot of tendencies, one per waveform per oscillator per voice,
@@ -48,7 +48,8 @@
  * drain are generic, sr and sc are generic.
  * The limits and form are specific.
  */
-typedef struct BristolNROlocal {
+typedef struct BristolNROlocal
+{
 	unsigned int seq;
 	unsigned short flags;
 	unsigned short form;
@@ -62,12 +63,13 @@ typedef struct BristolNROlocal {
 	float tr; /* transpose; */
 } bristolNROlocal;
 
-typedef struct BristolNRO {
+typedef struct BristolNRO
+{
 	bristolOPSpec spec;
 	unsigned int seq;
 	float ulimit; /* upper target */
 	float llimit; /* lower target */
-	float vpo;	/* 'volts' per octave */
+	float vpo; /* 'volts' per octave */
 	float damp;
 	float ramp; /* Square/Saw/Ramp leading edge */
 	float drain; /* factor back to zero */

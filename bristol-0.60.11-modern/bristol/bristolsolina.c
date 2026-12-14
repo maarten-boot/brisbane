@@ -34,8 +34,7 @@ extern int bristolGlobalController(struct BAudio *, u_char, u_char, float);
 extern int buildCurrentTable(Baudio *, float);
 
 int
-solinaGlobalController(Baudio *baudio, u_char operator,
-u_char controller, float value)
+solinaGlobalController(Baudio *baudio, u_char operator, u_char controller, float value)
 {
 	/*
 	 * Solina global controller code. We will need to control the effects 
@@ -50,7 +49,7 @@ baudio, controller, operator, value);
 	if (operator == 98)
 	{
 		baudio->effect[1]->param->param[controller].float_val = value;
-		return(0);
+		return (0);
 	}
 
 	/*
@@ -62,9 +61,10 @@ baudio, controller, operator, value);
 		{
 			baudio->effect[0]->param->param[controller].float_val = value;
 			baudio->effect[0]->param->param[controller].int_val = 1;
-		} else
+		}
+		else
 			baudio->effect[0]->param->param[controller].float_val = value;
-/*
+		/*
 printf("F %f, C %f, W %f, G %f ? %f\n",
 baudio->effect[0]->param->param[1].float_val,
 baudio->effect[0]->param->param[2].float_val,
@@ -73,20 +73,19 @@ baudio->effect[0]->param->param[4].float_val,
 baudio->effect[0]->param->param[5].float_val);
 */
 
-		return(0);
+		return (0);
 	}
 
 	if (operator != 126)
-		return(0);
+		return (0);
 
-	switch (controller) {
+	switch (controller)
+	{
 		case 0:
 			baudio->glide = value * value * baudio->glidemax;
 			break;
 		case 1:
-			baudio->gtune = 1.0
-				+ (baudio->note_diff - 1)
-				* (value * 2 - 1);
+			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
 
 			buildCurrentTable(baudio, baudio->gtune);
 			alterAllNotes(baudio);
@@ -101,12 +100,10 @@ baudio->effect[0]->param->param[5].float_val);
 				baudio->mixflags |= MULTI_LFO;
 			break;
 		case 5:
-			((solinamods *) baudio->mixlocals)->lowsplit =
-				value * CONTROLLER_RANGE;
+			((solinamods *) baudio->mixlocals)->lowsplit = value * CONTROLLER_RANGE;
 			break;
 		case 6:
-			((solinamods *) baudio->mixlocals)->highsplit =
-				value * CONTROLLER_RANGE;
+			((solinamods *) baudio->mixlocals)->highsplit = value * CONTROLLER_RANGE;
 			break;
 		case 7:
 			((solinamods *) baudio->mixlocals)->vibrato = value / 128;
@@ -151,50 +148,39 @@ baudio->effect[0]->param->param[5].float_val);
 				baudio->mixflags |= SOLINA_OSC3_SQR;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 int
-operateSolinaPreops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateSolinaPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	solinamods *mods = (solinamods *) baudio->mixlocals;
 
 #ifdef DEBUG
-	printf("operateSolinaPreops(%x, %x, %x) %i\n",
-		baudio, voice, startbuf, baudio->cvoices);
+	printf("operateSolinaPreops(%x, %x, %x) %i\n", baudio, voice, startbuf, baudio->cvoices);
 #endif
 
 	if ((baudio->mixflags & MULTI_LFO) == 0)
 	{
-		audiomain->palette[(*baudio->sound[5]).index]->specs->io[0].buf
-			= NULL;
-		audiomain->palette[(*baudio->sound[5]).index]->specs->io[1].buf
-			= lfobuf;
-		audiomain->palette[(*baudio->sound[5]).index]->specs->io[2].buf
-			= NULL;
-		audiomain->palette[(*baudio->sound[5]).index]->specs->io[3].buf
-			= NULL;
-		audiomain->palette[(*baudio->sound[5]).index]->specs->io[4].buf
-			= NULL;
-		(*baudio->sound[5]).operate(
-			(audiomain->palette)[16],
-			voice,
-			(*baudio->sound[5]).param,
-			baudio->locals[voice->index][5]);
+		audiomain->palette[(*baudio->sound[5]).index]->specs->io[0].buf = NULL;
+		audiomain->palette[(*baudio->sound[5]).index]->specs->io[1].buf = lfobuf;
+		audiomain->palette[(*baudio->sound[5]).index]->specs->io[2].buf = NULL;
+		audiomain->palette[(*baudio->sound[5]).index]->specs->io[3].buf = NULL;
+		audiomain->palette[(*baudio->sound[5]).index]->specs->io[4].buf = NULL;
+		(*baudio->sound[5])
+			.operate((audiomain->palette)[16], voice, (*baudio->sound[5]).param, baudio->locals[voice->index][5]);
 
 		bufmerge(zerobuf, 0.0, lfobuf, mods->pwm, audiomain->samplecount);
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
  * Operate one solina voice.
  */
 int
-operateOneSolinaVoice(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateOneSolinaVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	int samplecount = audiomain->samplecount;
 	solinamods *mods = (solinamods *) baudio->mixlocals;
@@ -207,21 +193,13 @@ bristolVoice *voice, register float *startbuf)
 
 	if ((baudio->mixflags & MULTI_LFO) == 0)
 	{
-		audiomain->palette[(*baudio->sound[5]).index]->specs->io[0].buf
-			= NULL;
-		audiomain->palette[(*baudio->sound[5]).index]->specs->io[1].buf
-			= lfobuf;
-		audiomain->palette[(*baudio->sound[5]).index]->specs->io[2].buf
-			= NULL;
-		audiomain->palette[(*baudio->sound[5]).index]->specs->io[3].buf
-			= NULL;
-		audiomain->palette[(*baudio->sound[5]).index]->specs->io[4].buf
-			= NULL;
-		(*baudio->sound[5]).operate(
-			(audiomain->palette)[16],
-			voice,
-			(*baudio->sound[5]).param,
-			baudio->locals[voice->index][5]);
+		audiomain->palette[(*baudio->sound[5]).index]->specs->io[0].buf = NULL;
+		audiomain->palette[(*baudio->sound[5]).index]->specs->io[1].buf = lfobuf;
+		audiomain->palette[(*baudio->sound[5]).index]->specs->io[2].buf = NULL;
+		audiomain->palette[(*baudio->sound[5]).index]->specs->io[3].buf = NULL;
+		audiomain->palette[(*baudio->sound[5]).index]->specs->io[4].buf = NULL;
+		(*baudio->sound[5])
+			.operate((audiomain->palette)[16], voice, (*baudio->sound[5]).param, baudio->locals[voice->index][5]);
 
 		bufmerge(zerobuf, 0.0, lfobuf, mods->pwm, samplecount);
 	}
@@ -249,11 +227,8 @@ bristolVoice *voice, register float *startbuf)
 		bristolbzero(sawbuf, audiomain->segmentsize);
 		bristolbzero(sqrbuf, audiomain->segmentsize);
 
-		(*baudio->sound[0]).operate(
-			(audiomain->palette)[19],
-			voice,
-			(*baudio->sound[0]).param,
-			voice->locals[voice->index][0]);
+		(*baudio->sound[0])
+			.operate((audiomain->palette)[19], voice, (*baudio->sound[0]).param, voice->locals[voice->index][0]);
 
 		if (baudio->mixflags & SOLINA_OSC1_SAW)
 			bufmerge(sawbuf, 12.0, baudio->rightbuf, 1.0, samplecount);
@@ -263,11 +238,8 @@ bristolVoice *voice, register float *startbuf)
 		bristolbzero(sawbuf, audiomain->segmentsize);
 		bristolbzero(sqrbuf, audiomain->segmentsize);
 
-		(*baudio->sound[1]).operate(
-			(audiomain->palette)[19],
-			voice,
-			(*baudio->sound[1]).param,
-			voice->locals[voice->index][1]);
+		(*baudio->sound[1])
+			.operate((audiomain->palette)[19], voice, (*baudio->sound[1]).param, voice->locals[voice->index][1]);
 
 		if (baudio->mixflags & SOLINA_OSC2_SAW)
 			bufmerge(sawbuf, 12.0, baudio->rightbuf, 1.0, samplecount);
@@ -284,11 +256,8 @@ bristolVoice *voice, register float *startbuf)
 		bristolbzero(sawbuf, audiomain->segmentsize);
 		bristolbzero(sqrbuf, audiomain->segmentsize);
 
-		(*baudio->sound[2]).operate(
-			(audiomain->palette)[19],
-			voice,
-			(*baudio->sound[2]).param,
-			voice->locals[voice->index][2]);
+		(*baudio->sound[2])
+			.operate((audiomain->palette)[19], voice, (*baudio->sound[2]).param, voice->locals[voice->index][2]);
 
 
 		if (baudio->mixflags & SOLINA_OSC3_SAW)
@@ -299,40 +268,29 @@ bristolVoice *voice, register float *startbuf)
 
 	/* ADSR */
 	audiomain->palette[(*baudio->sound[3]).index]->specs->io[0].buf = freqbuf;
-	(*baudio->sound[3]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[3]).param,
-		voice->locals[voice->index][3]);
+	(*baudio->sound[3])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[3]).param, voice->locals[voice->index][3]);
 
 	/* AMP */
-	audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf
-		= baudio->rightbuf;
-	audiomain->palette[(*baudio->sound[4]).index]->specs->io[1].buf
-		= freqbuf;
-	audiomain->palette[(*baudio->sound[4]).index]->specs->io[2].buf
-		= baudio->leftbuf;
+	audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf = baudio->rightbuf;
+	audiomain->palette[(*baudio->sound[4]).index]->specs->io[1].buf = freqbuf;
+	audiomain->palette[(*baudio->sound[4]).index]->specs->io[2].buf = baudio->leftbuf;
 
 	bufmerge(lfobuf, mods->tremelo, freqbuf, 1.0, samplecount);
 
-	(*baudio->sound[4]).operate(
-		(audiomain->palette)[2],
-		voice,
-		(*baudio->sound[4]).param,
-		voice->locals[voice->index][4]);
+	(*baudio->sound[4])
+		.operate((audiomain->palette)[2], voice, (*baudio->sound[4]).param, voice->locals[voice->index][4]);
 
 	bristolbzero(baudio->rightbuf, audiomain->segmentsize);
 
-	return(0);
+	return (0);
 }
 
 int
-operateSolinaPostops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateSolinaPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 #ifdef DEBUG
-	printf("operateSolinaPostops(%x, %x, %x) %i\n",
-		baudio, voice, startbuf, baudio->cvoices);
+	printf("operateSolinaPostops(%x, %x, %x) %i\n", baudio, voice, startbuf, baudio->cvoices);
 #endif
 
 	/*
@@ -341,7 +299,7 @@ bristolVoice *voice, register float *startbuf)
 	*/
 
 	bristolbzero(baudio->rightbuf, audiomain->segmentsize);
-	return(0);
+	return (0);
 }
 
 int
@@ -349,23 +307,21 @@ destroyOneSolinaVoice(audioMain *audiomain, Baudio *baudio)
 {
 	printf("destroying one solina\n");
 
-	return(0);
+	return (0);
 }
 
 int
 bristolSolinaInit(audioMain *audiomain, Baudio *baudio)
 {
-printf("initialising one solina sound\n");
+	printf("initialising one solina sound\n");
 
 	baudio->soundCount = 6; /* Number of operators in this solina voice */
 
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	/*
 	 * We need 3 oscillators, two for the higher frequencies and one for the
@@ -376,21 +332,21 @@ printf("initialising one solina sound\n");
 	 * We will use the ARP oscillators (obviously), producing two waveforms
 	 * each, a ramp and a square.
 	 */
-	initSoundAlgo( 19,	0, baudio, audiomain, baudio->sound);
-	initSoundAlgo( 19,	1, baudio, audiomain, baudio->sound);
-	initSoundAlgo( 19,	2, baudio, audiomain, baudio->sound);
+	initSoundAlgo(19, 0, baudio, audiomain, baudio->sound);
+	initSoundAlgo(19, 1, baudio, audiomain, baudio->sound);
+	initSoundAlgo(19, 2, baudio, audiomain, baudio->sound);
 	/* ADSR and an amp */
-	initSoundAlgo( 1,	3, baudio, audiomain, baudio->sound);
-	initSoundAlgo( 2,	4, baudio, audiomain, baudio->sound);
+	initSoundAlgo(1, 3, baudio, audiomain, baudio->sound);
+	initSoundAlgo(2, 4, baudio, audiomain, baudio->sound);
 	/* LFO - preops or main ops? */
-	initSoundAlgo( 16,	5, baudio, audiomain, baudio->sound);
+	initSoundAlgo(16, 5, baudio, audiomain, baudio->sound);
 
 	/*
 	 * Add in a flanger. We could add in a reverb before or after, or even
 	 * a second flanger to space the sound out a little more.
 	 */
-	initSoundAlgo(	22, 0, baudio, audiomain, baudio->effect);
-	initSoundAlgo(	12,	1, baudio, audiomain, baudio->effect);
+	initSoundAlgo(22, 0, baudio, audiomain, baudio->effect);
+	initSoundAlgo(12, 1, baudio, audiomain, baudio->effect);
 
 	baudio->param = solinaGlobalController;
 	baudio->destroy = destroyOneSolinaVoice;
@@ -414,6 +370,6 @@ printf("initialising one solina sound\n");
 
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(solinamods));
 
-	return(0);
+	return (0);
 }
 

@@ -22,20 +22,22 @@
 #ifndef EXPDCO_H
 #define EXPDCO_H
 
-#define EXPDCO_WAVE_SZE 1024
+#define EXPDCO_WAVE_SZE   1024
 #define EXPDCO_WAVE_SZE_M 1023
 #define EXPDCO_WAVE_SZE_2 512
 #define EXPDCO_WAVE_SZE_3 1380
 
 #define BRISTOL_SQR 8
 
-typedef struct BristolEXPDCO {
+typedef struct BristolEXPDCO
+{
 	bristolOPSpec spec;
 	float *wave[8];
 	float *null;
 } bristolEXPDCO;
 
-typedef struct BristolEXPDCOlocal {
+typedef struct BristolEXPDCOlocal
+{
 	unsigned int flags;
 	float wtp;
 	float note_diff;

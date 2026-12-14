@@ -22,7 +22,8 @@
 #define M_TRIG 0x0001
 #define M_GATE 0x0002
 
-typedef struct mg1Mods {
+typedef struct mg1Mods
+{
 	unsigned int flags;
 	float master;
 	float osc1gain;

@@ -42,20 +42,21 @@
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "Electromod"
+#define OPNAME        "Electromod"
 #define OPDESCRIPTION "Electronic Switch"
-#define PCOUNT 0
-#define IOCOUNT 4
+#define PCOUNT        0
+#define IOCOUNT       4
 
-#define ESWITCHMOD_IN_1 0
-#define ESWITCHMOD_IN_2 1
+#define ESWITCHMOD_IN_1  0
+#define ESWITCHMOD_IN_2  1
 #define ESWITCHMOD_CLOCK 2
-#define ESWITCHMOD_OUT 3
+#define ESWITCHMOD_OUT   3
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -71,13 +72,14 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("eswitchreset(%x)\n", operator);
@@ -85,14 +87,14 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 
 	param->param[0].float_val = 1.0;
 	param->param[1].float_val = 1.0;
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef BRISTOL_DBG
 	printf("eswitchparam(%x, %x, %i, %i)\n", operator, param, index, value);
@@ -100,15 +102,14 @@ static int param(bristolOP *operator, bristolOPParams *param,
 
 	param->param[index].float_val = value;
 
-	return(0);
+	return (0);
 }
 
 /*
  * Amplifier - takes input signal and mod signal, and mults them together.
  */
-static int operate(register bristolOP *operator, bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	register int count;
 	register float *ib1, *ib2, *ob, *cbuf;
@@ -125,37 +126,55 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 	ib2 = specs->spec.io[ESWITCHMOD_IN_2].buf;
 	cbuf = specs->spec.io[ESWITCHMOD_CLOCK].buf;
 	ob = specs->spec.io[ESWITCHMOD_OUT].buf;
-	
-	for (; count > 0;count-=8)
+
+	for (; count > 0; count -= 8)
 	{
 		/*
 		 * If the clock signal is greater than zero take the next sample from
 		 * input buffer one, other wise input buffer two. When it changes we
 		 * should interpret a sample, but that can be done later.
 		 */
-/*		*ob++ = *ib1++ * *ib2++; */
+		/*		*ob++ = *ib1++ * *ib2++; */
 		if (*cbuf++ >= 0)
 		{
-			*ob++ = *ib1++; ib2++;
-			*ob++ = *ib1++; ib2++;
-			*ob++ = *ib1++; ib2++;
-			*ob++ = *ib1++; ib2++;
-			*ob++ = *ib1++; ib2++;
-			*ob++ = *ib1++; ib2++;
-			*ob++ = *ib1++; ib2++;
-			*ob++ = *ib1++; ib2++;
-		} else {
-			*ob++ = *ib2++; ib1++;
-			*ob++ = *ib2++; ib1++;
-			*ob++ = *ib2++; ib1++;
-			*ob++ = *ib2++; ib1++;
-			*ob++ = *ib2++; ib1++;
-			*ob++ = *ib2++; ib1++;
-			*ob++ = *ib2++; ib1++;
-			*ob++ = *ib2++; ib1++;
+			*ob++ = *ib1++;
+			ib2++;
+			*ob++ = *ib1++;
+			ib2++;
+			*ob++ = *ib1++;
+			ib2++;
+			*ob++ = *ib1++;
+			ib2++;
+			*ob++ = *ib1++;
+			ib2++;
+			*ob++ = *ib1++;
+			ib2++;
+			*ob++ = *ib1++;
+			ib2++;
+			*ob++ = *ib1++;
+			ib2++;
+		}
+		else
+		{
+			*ob++ = *ib2++;
+			ib1++;
+			*ob++ = *ib2++;
+			ib1++;
+			*ob++ = *ib2++;
+			ib1++;
+			*ob++ = *ib2++;
+			ib1++;
+			*ob++ = *ib2++;
+			ib1++;
+			*ob++ = *ib2++;
+			ib1++;
+			*ob++ = *ib2++;
+			ib1++;
+			*ob++ = *ib2++;
+			ib1++;
 		}
 	}
-	return(0);
+	return (0);
 }
 
 /*
@@ -168,8 +187,7 @@ eswitchinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	bristolESWITCHMOD *specs;
 
 #ifdef BRISTOL_DBG
-	printf("eswitchinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("eswitchinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	*operator = bristolOPinit(operator, index, samplecount);
@@ -204,23 +222,23 @@ eswitchinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "Electromod Input 1 Signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[0].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 	specs->spec.io[1].ioname = "Input 2";
 	specs->spec.io[1].description = "Electromod Input 2 Signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 	specs->spec.io[2].ioname = "Clock Input";
 	specs->spec.io[2].description = "Electromod clock Signal";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 	specs->spec.io[3].ioname = "output";
 	specs->spec.io[3].description = "Electromod Output Signal";
 	specs->spec.io[3].samplerate = samplerate;
 	specs->spec.io[3].samplecount = samplecount;
-	specs->spec.io[3].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[3].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 

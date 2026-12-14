@@ -22,25 +22,27 @@
 #ifndef DXOP_H
 #define DXOP_H
 
-#define DXOP_WAVE_SZE 1024
+#define DXOP_WAVE_SZE   1024
 #define DXOP_WAVE_SZE_M 1023
 
-#define STATE_DONE BRISTOL_KEYDONE /* 4 */
+#define STATE_DONE    BRISTOL_KEYDONE /* 4 */
 #define STATE_RELEASE BRISTOL_KEYOFF /* 2 */
-#define STATE_START 10
-#define STATE_ATTACK 11
-#define STATE_DECAY 12
+#define STATE_START   10
+#define STATE_ATTACK  11
+#define STATE_DECAY   12
 #define STATE_SUSTAIN 13
 #define STATE_ATTACK2 14
 
 #define BRISTOL_DXOFF 0x100
 
-typedef struct BristolDXOP {
+typedef struct BristolDXOP
+{
 	bristolOPSpec spec;
 	float *wave[8];
 } bristolDXOP;
 
-typedef struct BristolDXOPlocal {
+typedef struct BristolDXOPlocal
+{
 	unsigned int flags;
 	int cstate;
 	float wtp;
@@ -50,20 +52,21 @@ typedef struct BristolDXOPlocal {
 	float egain;
 } bristolDXOPlocal;
 
-typedef struct Dxmix {
+typedef struct Dxmix
+{
 	float igain, pan, vol;
 	unsigned int flags;
 } dxmix;
 
-#define DX_ALGO_M	0x1f
-#define DX_ALGO_1	0
-#define DX_ALGO_2	1
-#define DX_ALGO_3	2
-#define DX_ALGO_4	3
-#define DX_ALGO_5	4
-#define DX_ALGO_6	5
-#define DX_ALGO_7	6
-#define DX_ALGO_8	7
+#define DX_ALGO_M 0x1f
+#define DX_ALGO_1 0
+#define DX_ALGO_2 1
+#define DX_ALGO_3 2
+#define DX_ALGO_4 3
+#define DX_ALGO_5 4
+#define DX_ALGO_6 5
+#define DX_ALGO_7 6
+#define DX_ALGO_8 7
 
 #define DX_LFO 1
 #define DX_KEY 2

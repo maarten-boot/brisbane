@@ -22,18 +22,20 @@
 #ifndef ARPDCO_H
 #define ARPDCO_H
 
-#define ARPDCO_WAVE_SZE 1024
+#define ARPDCO_WAVE_SZE   1024
 #define ARPDCO_WAVE_SZE_M 1023
 #define ARPDCO_WAVE_PWMIN 50
 #define ARPDCO_WAVE_PWMAX 975
-#define ARPDCO_SYNC 0x01
+#define ARPDCO_SYNC       0x01
 
-typedef struct BristolARPDCO {
+typedef struct BristolARPDCO
+{
 	bristolOPSpec spec;
 	float *wave[8];
 } bristolARPDCO;
 
-typedef struct BristolARPDCOlocal {
+typedef struct BristolARPDCOlocal
+{
 	unsigned int flags;
 	float wtp;
 	float cpwm;

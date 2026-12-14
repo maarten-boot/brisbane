@@ -22,18 +22,20 @@
 #ifndef TRILOGY_H
 #define TRILOGY_H
 
-#define TRILOGY_WAVE_SZE 1024
+#define TRILOGY_WAVE_SZE   1024
 #define TRILOGY_WAVE_SZE_M 1023
-#define TRILOGY_WAVE_GAIN 12
-#define TRILOGY_H_SZE	512.0f
+#define TRILOGY_WAVE_GAIN  12
+#define TRILOGY_H_SZE      512.0f
 
-typedef struct BristolTRILOGY {
+typedef struct BristolTRILOGY
+{
 	bristolOPSpec spec;
 	float *wave[8];
 	int volumes[16];
 } bristolTRILOGY;
 
-typedef struct BristolTRILOGYlocal {
+typedef struct BristolTRILOGYlocal
+{
 	float wtp;
 	float lsv;
 

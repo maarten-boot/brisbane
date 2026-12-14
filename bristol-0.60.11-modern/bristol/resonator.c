@@ -40,19 +40,20 @@
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "RES"
+#define OPNAME        "RES"
 #define OPDESCRIPTION "Digital Filter One"
-#define PCOUNT 4
-#define IOCOUNT 3
+#define PCOUNT        4
+#define IOCOUNT       3
 
-#define RES_IN_IND 0
+#define RES_IN_IND  0
 #define RES_MOD_IND 1
 #define RES_OUT_IND 2
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -68,35 +69,36 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
 #endif
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef BRISTOL_DBG
-	printf("param(%x, %f)\n", operator,	value);
+	printf("param(%x, %f)\n", operator, value);
 	printf("resparam(%x, %x, %i, %f)\n", operator, param, index, value);
 #endif
 
-	switch (index) {
+	switch (index)
+	{
 		case 1:
-			param->param[index].float_val =
-				gainTable[(int) (value * (CONTROLLER_RANGE - 1))].gain;
+			param->param[index].float_val = gainTable[(int) (value * (CONTROLLER_RANGE - 1))].gain;
 			break;
 		case 0:
 		case 2:
@@ -115,15 +117,14 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
  * filter - takes input signal and filters it according to the mod level.
  */
-static int operate(register bristolOP *operator, bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolRESlocal *local = lcl;
 	register int count;
@@ -144,10 +145,13 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 	mb = specs->spec.io[RES_MOD_IND].buf;
 	ob = specs->spec.io[RES_OUT_IND].buf;
 
-	if (param->param[3].int_val) {
+	if (param->param[3].int_val)
+	{
 		cutoff = param->param[0].float_val * voice->dFreq / 4;
 		vdelta = param->param[1].float_val * voice->dFreq / 4;
-	} else {
+	}
+	else
+	{
 		cutoff = param->param[0].float_val;
 		vdelta = param->param[1].float_val;
 	}
@@ -173,7 +177,9 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 		 */
 		output = 0;
 		velocity = 0;
-	} else {
+	}
+	else
+	{
 		output = local->output;
 		velocity = local->velocity;
 	}
@@ -181,9 +187,9 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 #ifdef BRISTOL_DBG
 	printf("resonator(%x, %x, %x)\n", operator, param, local);
 #endif
-/*printf("%f %f %f\n", cutoff, vdelta, velocity); */
+	/*printf("%f %f %f\n", cutoff, vdelta, velocity); */
 
-	for (; count > 0; count-=1)
+	for (; count > 0; count -= 1)
 	{
 		cvdelta = cutoff * vdelta;
 		if ((ccut = (cutoff * (1 - mod)) + *mb * mod) < 0.001)
@@ -200,13 +206,13 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 
 		*ob++ = (output += velocity) * gain;
 	}
-/*printf("%f, %f\n", ccut, cvdelta); */
+	/*printf("%f, %f\n", ccut, cvdelta); */
 	/*
 	 * Put back the local variables
 	 */
 	local->output = output;
 	local->velocity = velocity;
-	return(0);
+	return (0);
 }
 
 /*
@@ -219,8 +225,7 @@ resinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	bristolRES *specs;
 
 #ifdef BRISTOL_DBG
-	printf("resinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("resinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	*operator = bristolOPinit(operator, index, samplecount);
@@ -256,21 +261,21 @@ resinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "resonance";
 	specs->spec.param[1].description = "Filter emphasis";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "modulation";
 	specs->spec.param[2].description = "Depth of modulation control";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "keyboard tracking";
 	specs->spec.param[3].description = "Cutoff tracks keyboard";
@@ -286,20 +291,20 @@ resinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "Filter Input signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_AC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "mod";
 	specs->spec.io[1].description = "Filter Control Signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_DC|BRISTOL_INPUT|BRISTOL_HIDE;
+	specs->spec.io[1].flags = BRISTOL_DC | BRISTOL_INPUT | BRISTOL_HIDE;
 
 	specs->spec.io[2].ioname = "output";
 	specs->spec.io[2].description = "Filter Output Signal";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 

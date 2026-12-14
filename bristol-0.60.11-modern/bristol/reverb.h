@@ -22,12 +22,10 @@
 #ifndef VREVERB_H
 #define VREVERB_H
 
-#define DMAX 32768
+#define DMAX   32768
 #define DLINES 6
 
-static int primes[DLINES] = {
-	2999, 2331, 1893, 1097, 1051, 337
-};
+static int primes[DLINES] = {2999, 2331, 1893, 1097, 1051, 337};
 
 /*
 static int primes2[DLINES] = {
@@ -35,11 +33,13 @@ static int primes2[DLINES] = {
 };
 */
 
-typedef struct BristolVREVERB {
+typedef struct BristolVREVERB
+{
 	bristolOPSpec spec;
 } bristolVREVERB;
 
-typedef struct BristolVREVERBlocal {
+typedef struct BristolVREVERBlocal
+{
 	unsigned int flags;
 	int start[DLINES];
 	int end[DLINES];

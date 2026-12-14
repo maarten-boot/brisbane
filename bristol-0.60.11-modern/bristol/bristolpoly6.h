@@ -19,14 +19,15 @@
  *
  */
 
-#define P6_PWM			0x0001
-#define HAVE_STARTED	0x0002
-#define HAVE_FINNISHED	0x0004
-#define P6_M_VCO		0x0008
-#define P6_M_VCA		0x0010
-#define P6_M_VCF		0x0020
+#define P6_PWM         0x0001
+#define HAVE_STARTED   0x0002
+#define HAVE_FINNISHED 0x0004
+#define P6_M_VCO       0x0008
+#define P6_M_VCA       0x0010
+#define P6_M_VCF       0x0020
 
-typedef struct P6Mods {
+typedef struct P6Mods
+{
 	float lfo_fgain;
 	unsigned int flags;
 	void *lfolocals;

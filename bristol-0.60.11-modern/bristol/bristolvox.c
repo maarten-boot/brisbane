@@ -31,22 +31,21 @@ static float *percenv = (float *) NULL;
 static float *bassbuf = (float *) NULL;
 static float *bassenv = (float *) NULL;
 
-#define VOX_VIBRA		0x01
-#define VOX_VIBRA_DONE	0x02
-#define VOX_HIGH_NOTE	0x04
-#define VOX_LOW_NOTE	0x08
+#define VOX_VIBRA      0x01
+#define VOX_VIBRA_DONE 0x02
+#define VOX_HIGH_NOTE  0x04
+#define VOX_LOW_NOTE   0x08
 
 extern int bristolGlobalController(struct BAudio *, u_char, u_char, float);
 
 int
-voxGlobalController(Baudio *baudio, u_char controller,
-u_char operator, float value)
+voxGlobalController(Baudio *baudio, u_char controller, u_char operator, float value)
 {
 	/*
 	 * Vox global controller code.
 	 */
-/* printf("voxGlobalController(%x, %i, %i, %f)\n", */
-/* baudio, controller, operator, value); */
+	/* printf("voxGlobalController(%x, %i, %i, %f)\n", */
+	/* baudio, controller, operator, value); */
 
 	/*
 	 * Reverb
@@ -54,15 +53,16 @@ u_char operator, float value)
 	if (controller == 99)
 	{
 		if (baudio->effect[0] == NULL)
-			return(0);
+			return (0);
 
 		if (operator == 0)
 		{
 			baudio->effect[0]->param->param[operator].float_val = value;
 			baudio->effect[0]->param->param[operator].int_val = 1;
-		} else
+		}
+		else
 			baudio->effect[0]->param->param[operator].float_val = value;
-/*
+		/*
 printf("F %f, C %f, W %f, G %f ? %f\n",
 baudio->effect[0]->param->param[1].float_val,
 baudio->effect[0]->param->param[2].float_val,
@@ -71,12 +71,13 @@ baudio->effect[0]->param->param[4].float_val,
 baudio->effect[0]->param->param[5].float_val);
 */
 
-		return(0);
+		return (0);
 	}
 
 	if (controller == 126)
 	{
-		switch (operator) {
+		switch (operator)
+		{
 			case 0:
 				if (value == 0)
 					baudio->mixflags &= ~VOX_VIBRA;
@@ -85,7 +86,7 @@ baudio->effect[0]->param->param[5].float_val);
 				break;
 		}
 	}
-	return(0);
+	return (0);
 }
 
 int vibraDone = 0;
@@ -98,8 +99,7 @@ int vibraDone = 0;
  * The Vox does still use its own preops, but only to clear the vibra flag.
  */
 int
-operateVoxM2Preops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateVoxM2Preops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	int flags;
 
@@ -118,11 +118,13 @@ bristolVoice *voice, register float *startbuf)
 	 */
 	flags = voice->flags;
 
-	if (voice->flags & (BRISTOL_KEYON|BRISTOL_KEYREON))
+	if (voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
 	{
 		if (baudio->lvoices != 0)
-			voice->flags &= ~(BRISTOL_KEYON|BRISTOL_KEYREON);
-	} else if (voice->flags & BRISTOL_KEYOFF) {
+			voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
+	}
+	else if (voice->flags & BRISTOL_KEYOFF)
+	{
 		if (baudio->lvoices != 1)
 			voice->flags &= ~BRISTOL_KEYOFF;
 	}
@@ -131,20 +133,16 @@ bristolVoice *voice, register float *startbuf)
 	 * Then run the envelope for the percussive.
 	 */
 	audiomain->palette[(*baudio->sound[2]).index]->specs->io[0].buf = percenv;
-	(*baudio->sound[2]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[2]).param,
-		((void **) baudio->mixlocals)[2]);
+	(*baudio->sound[2])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[2]).param, ((void **) baudio->mixlocals)[2]);
 
 	voice->flags = flags;
 
-	return(0);
+	return (0);
 }
 
 int
-operateVoxPreops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateVoxPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if (baudio->mixlocals == NULL)
 		/* ((void *) baudio->mixlocals) = voice->locals[voice->index]; */
@@ -154,7 +152,7 @@ bristolVoice *voice, register float *startbuf)
 
 	bristolbzero(bassbuf, audiomain->segmentsize);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -162,15 +160,13 @@ bristolVoice *voice, register float *startbuf)
  * lower manual of the M-II.
  */
 int
-operateOneVoxVoice(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateOneVoxVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	int samplecount = audiomain->samplecount;
 	float *bufptr = tmpbuf1;
 
 #ifdef DEBUG
-	printf("operateOneVoxVoice(%x, %x, %x)\n",
-		baudio, voice, startbuf);
+	printf("operateOneVoxVoice(%x, %x, %x)\n", baudio, voice, startbuf);
 #endif
 
 	bristolbzero(startbuf, audiomain->segmentsize);
@@ -183,26 +179,20 @@ bristolVoice *voice, register float *startbuf)
 	 */
 	fillFreqTable(baudio, voice, tmpbuf1, samplecount, 0);
 
-//	if (voice->locals[voice->index][0] == NULL);
-//		return(0);;
+	//	if (voice->locals[voice->index][0] == NULL);
+	//		return(0);;
 
 	if (voice->key.key >= 36)
 	{
 		/*
 		 * Run the oscillator
 		 */
-		audiomain->palette[(*baudio->sound[0]).index]->specs->io[0].buf
-			 = tmpbuf1;
-		audiomain->palette[(*baudio->sound[0]).index]->specs->io[1].buf
-			 = vbuf;
-		audiomain->palette[(*baudio->sound[0]).index]->specs->io[2].buf
-			 = percbuf;
+		audiomain->palette[(*baudio->sound[0]).index]->specs->io[0].buf = tmpbuf1;
+		audiomain->palette[(*baudio->sound[0]).index]->specs->io[1].buf = vbuf;
+		audiomain->palette[(*baudio->sound[0]).index]->specs->io[2].buf = percbuf;
 
-		(*baudio->sound[0]).operate(
-			(audiomain->palette)[17],
-			voice,
-			(*baudio->sound[0]).param,
-			voice->locals[voice->index][0]);
+		(*baudio->sound[0])
+			.operate((audiomain->palette)[17], voice, (*baudio->sound[0]).param, voice->locals[voice->index][0]);
 
 		if (voice->flags & BRISTOL_KEYOFF)
 		{
@@ -237,54 +227,41 @@ bristolVoice *voice, register float *startbuf)
 				outbuf[i] += vbuf[i];
 
 			voice->flags |= BRISTOL_KEYDONE;
-		} else
+		}
+		else
 			bufmerge(vbuf, 1.0, outbuf, 1.0, audiomain->samplecount);
-	} else {
+	}
+	else
+	{
 		/*
 		 * Ryn yhe bass oscillator. We should consider changing this to just
 		 * run in the postops, picking up the first available voice below midi
 		 * note 48, that way it would be monophonic and we could apply the
 		 * bass envelope quite easily.
 		 */
-		audiomain->palette[(*baudio->sound[2]).index]->specs->io[0].buf
-			= tmpbuf1;
-		audiomain->palette[(*baudio->sound[2]).index]->specs->io[1].buf
-			= bassbuf;
-		audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf
-			= percbuf;
+		audiomain->palette[(*baudio->sound[2]).index]->specs->io[0].buf = tmpbuf1;
+		audiomain->palette[(*baudio->sound[2]).index]->specs->io[1].buf = bassbuf;
+		audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf = percbuf;
 
-		(*baudio->sound[2]).operate(
-			(audiomain->palette)[17],
-			voice,
-			(*baudio->sound[2]).param,
-			voice->locals[voice->index][2]);
+		(*baudio->sound[2])
+			.operate((audiomain->palette)[17], voice, (*baudio->sound[2]).param, voice->locals[voice->index][2]);
 
 		/*
 		 * Then run the envelopes.
 		 */
-		audiomain->palette[(*baudio->sound[3]).index]->specs->io[0].buf
-			= bassenv;
-		(*baudio->sound[3]).operate(
-			(audiomain->palette)[1],
-			voice,
-			(*baudio->sound[3]).param,
-			voice->locals[voice->index][3]);
+		audiomain->palette[(*baudio->sound[3]).index]->specs->io[0].buf = bassenv;
+		(*baudio->sound[3])
+			.operate((audiomain->palette)[1], voice, (*baudio->sound[3]).param, voice->locals[voice->index][3]);
 
 		/*
 		 * Pass the Bass through the amp using the env into the outbuf.
 		 */
-		audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf
-			= bassbuf;
-		audiomain->palette[(*baudio->sound[4]).index]->specs->io[1].buf
-			= bassenv;
-		audiomain->palette[(*baudio->sound[4]).index]->specs->io[2].buf
-			= vbuf;
+		audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf = bassbuf;
+		audiomain->palette[(*baudio->sound[4]).index]->specs->io[1].buf = bassenv;
+		audiomain->palette[(*baudio->sound[4]).index]->specs->io[2].buf = vbuf;
 
-		(*baudio->sound[4]).operate(
-			(audiomain->palette)[2],
-			voice,
-			(*baudio->sound[4]).param,
-			voice->locals[voice->index][4]);
+		(*baudio->sound[4])
+			.operate((audiomain->palette)[2], voice, (*baudio->sound[4]).param, voice->locals[voice->index][4]);
 
 		if (voice->flags & BRISTOL_KEYOFF)
 		{
@@ -319,10 +296,11 @@ bristolVoice *voice, register float *startbuf)
 				outbuf[i] += vbuf[i];
 
 			voice->flags |= BRISTOL_KEYDONE;
-		} else
+		}
+		else
 			bufmerge(vbuf, 1.0, outbuf, 1.0, audiomain->samplecount);
 	}
-	return(0);
+	return (0);
 }
 
 /*
@@ -330,15 +308,13 @@ bristolVoice *voice, register float *startbuf)
  * bass oscillator.
  */
 int
-operateOneVoxM2Voice(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateOneVoxM2Voice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	int samplecount = audiomain->samplecount;
 	float *bufptr = tmpbuf1;
 
 #ifdef DEBUG
-	printf("operateOneVoxVoice(%x, %x, %x)\n",
-		baudio, voice, startbuf);
+	printf("operateOneVoxVoice(%x, %x, %x)\n", baudio, voice, startbuf);
 #endif
 
 	bristolbzero(startbuf, audiomain->segmentsize);
@@ -358,11 +334,8 @@ bristolVoice *voice, register float *startbuf)
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[1].buf = outbuf;
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[2].buf = percbuf;
 
-	(*baudio->sound[0]).operate(
-		(audiomain->palette)[17],
-		voice,
-		(*baudio->sound[0]).param,
-		voice->locals[voice->index][0]);
+	(*baudio->sound[0])
+		.operate((audiomain->palette)[17], voice, (*baudio->sound[0]).param, voice->locals[voice->index][0]);
 
 	/*
 	 * Pass the percussives through the amp using the env into the outbuf.
@@ -371,25 +344,20 @@ bristolVoice *voice, register float *startbuf)
 	audiomain->palette[(*baudio->sound[3]).index]->specs->io[1].buf = percenv;
 	audiomain->palette[(*baudio->sound[3]).index]->specs->io[2].buf = outbuf;
 
-	(*baudio->sound[3]).operate(
-		(audiomain->palette)[2],
-		voice,
-		(*baudio->sound[3]).param,
-		voice->locals[voice->index][3]);
+	(*baudio->sound[3])
+		.operate((audiomain->palette)[2], voice, (*baudio->sound[3]).param, voice->locals[voice->index][3]);
 
 	if (voice->flags & BRISTOL_KEYOFF)
 		voice->flags |= BRISTOL_KEYDONE;
 
-	return(0);
+	return (0);
 }
 
 int
-operateVoxPostops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateVoxPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 #ifdef DEBUG
-	printf("operateVoxPostops(%x, %x, %x) %i\n",
-		baudio, voice, startbuf, baudio->cvoices);
+	printf("operateVoxPostops(%x, %x, %x) %i\n", baudio, voice, startbuf, baudio->cvoices);
 #endif
 
 	if (baudio->mixlocals == NULL)
@@ -397,38 +365,32 @@ bristolVoice *voice, register float *startbuf)
 		baudio->mixlocals = (float *) voice->locals[voice->index];
 
 	if (vibraDone)
-		return(0);
+		return (0);
 
 	/* Volume level EQ */
 	bufmerge(outbuf, 0.0, outbuf, 4.0, audiomain->samplecount);
 
 	if (baudio->mixflags & VOX_VIBRA)
 	{
-		audiomain->palette[(*baudio->sound[1]).index]->specs->io[0].buf =
-			outbuf;
-		audiomain->palette[(*baudio->sound[1]).index]->specs->io[1].buf =
-			baudio->leftbuf;
-		(*baudio->sound[1]).operate(
-			(audiomain->palette)[13],
-			voice,
-			(*baudio->sound[1]).param,
-			((void **) baudio->mixlocals)[1]);
-	} else
+		audiomain->palette[(*baudio->sound[1]).index]->specs->io[0].buf = outbuf;
+		audiomain->palette[(*baudio->sound[1]).index]->specs->io[1].buf = baudio->leftbuf;
+		(*baudio->sound[1])
+			.operate((audiomain->palette)[13], voice, (*baudio->sound[1]).param, ((void **) baudio->mixlocals)[1]);
+	}
+	else
 		bufmerge(outbuf, 1.0, baudio->leftbuf, 1.0, audiomain->samplecount);
 
 	vibraDone = 1;
 	bristolbzero(outbuf, audiomain->segmentsize);
 
-	return(0);
+	return (0);
 }
 
 int
-operateVoxM2Postops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateVoxM2Postops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 #ifdef DEBUG
-	printf("operateVoxPostops(%x, %x, %x) %i\n",
-		baudio, voice, startbuf, baudio->cvoices);
+	printf("operateVoxPostops(%x, %x, %x) %i\n", baudio, voice, startbuf, baudio->cvoices);
 #endif
 
 	if (baudio->mixlocals == NULL)
@@ -436,29 +398,25 @@ bristolVoice *voice, register float *startbuf)
 		baudio->mixlocals = (float *) voice->locals[voice->index];
 
 	if (vibraDone)
-		return(0);
+		return (0);
 
 	/* Volume level EQ */
 	bufmerge(outbuf, 0.0, outbuf, 4.0, audiomain->samplecount);
 
 	if (baudio->mixflags & VOX_VIBRA)
 	{
-		audiomain->palette[(*baudio->sound[1]).index]->specs->io[0].buf =
-			outbuf;
-		audiomain->palette[(*baudio->sound[1]).index]->specs->io[1].buf =
-			baudio->leftbuf;
-		(*baudio->sound[1]).operate(
-			(audiomain->palette)[13],
-			voice,
-			(*baudio->sound[1]).param,
-			((void **) baudio->mixlocals)[1]);
-	} else
+		audiomain->palette[(*baudio->sound[1]).index]->specs->io[0].buf = outbuf;
+		audiomain->palette[(*baudio->sound[1]).index]->specs->io[1].buf = baudio->leftbuf;
+		(*baudio->sound[1])
+			.operate((audiomain->palette)[13], voice, (*baudio->sound[1]).param, ((void **) baudio->mixlocals)[1]);
+	}
+	else
 		bufmerge(outbuf, 1.0, baudio->leftbuf, 1.0, audiomain->samplecount);
 
 	vibraDone = 1;
 	bristolbzero(outbuf, audiomain->segmentsize);
 
-	return(0);
+	return (0);
 }
 
 int
@@ -470,7 +428,7 @@ destroyOneVoxVoice(audioMain *audiomain, Baudio *baudio)
 	 * We need to leave these, we may have multiple invocations running
 	 */
 	baudio->mixlocals = NULL;
-	return(0);
+	return (0);
 
 	if (tmpbuf1 != NULL)
 		bristolfree(tmpbuf1);
@@ -494,7 +452,7 @@ destroyOneVoxVoice(audioMain *audiomain, Baudio *baudio)
 		bristolfree(bassbuf);
 	bassbuf = NULL;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -511,10 +469,8 @@ bristolVoxInit(audioMain *audiomain, Baudio *baudio)
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	/*
 	 * Vox oscillator
@@ -531,11 +487,11 @@ bristolVoxInit(audioMain *audiomain, Baudio *baudio)
 	/*
 	 * Bass env
 	 */
-	initSoundAlgo(1,  3, baudio, audiomain, baudio->sound);
+	initSoundAlgo(1, 3, baudio, audiomain, baudio->sound);
 	/* 
 	 * And amp
 	 */
-	initSoundAlgo(2,  4, baudio, audiomain, baudio->sound);
+	initSoundAlgo(2, 4, baudio, audiomain, baudio->sound);
 
 	baudio->param = voxGlobalController;
 	baudio->destroy = destroyOneVoxVoice;
@@ -561,7 +517,7 @@ bristolVoxInit(audioMain *audiomain, Baudio *baudio)
 	if (percbuf == (float *) NULL)
 		percbuf = (float *) bristolmalloc0(audiomain->segmentsize);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -571,17 +527,15 @@ bristolVoxInit(audioMain *audiomain, Baudio *baudio)
 int
 bristolVoxM2Init(audioMain *audiomain, Baudio *baudio)
 {
-printf("initialising vox upper manual\n");
+	printf("initialising vox upper manual\n");
 
 	baudio->soundCount = 4; /* Number of operators in this vox voice */
 
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	/* 
 	 * For the dual manual we also need 2 envelopes, one for percussion, one
@@ -604,9 +558,9 @@ printf("initialising vox upper manual\n");
 	/* Add in a vibrachorus - it will be configured to provide only vibra */
 	initSoundAlgo(13, 1, baudio, audiomain, baudio->sound);
 	/* Percussive env */
-	initSoundAlgo(1,  2, baudio, audiomain, baudio->sound);
+	initSoundAlgo(1, 2, baudio, audiomain, baudio->sound);
 	/* Amp */
-	initSoundAlgo(2,  3, baudio, audiomain, baudio->sound);
+	initSoundAlgo(2, 3, baudio, audiomain, baudio->sound);
 
 	/* (Don't) Put in a reverb
 	initSoundAlgo(	22, 0, baudio, audiomain, baudio->effect);
@@ -628,6 +582,6 @@ printf("initialising vox upper manual\n");
 	if (percbuf == (float *) NULL)
 		percbuf = (float *) bristolmalloc0(audiomain->segmentsize);
 
-	return(0);
+	return (0);
 }
 

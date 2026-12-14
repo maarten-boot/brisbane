@@ -22,11 +22,13 @@
 #ifndef RINGMOD_H
 #define RINGMOD_H
 
-typedef struct BristolRINGMOD {
+typedef struct BristolRINGMOD
+{
 	bristolOPSpec spec;
 } bristolRINGMOD;
 
-typedef struct BristolRINGMODlocal {
+typedef struct BristolRINGMODlocal
+{
 	int coff;
 	unsigned int flags;
 } bristolRINGMODlocal;

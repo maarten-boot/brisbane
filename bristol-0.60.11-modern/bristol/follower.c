@@ -31,20 +31,21 @@
 #include "bristol.h"
 #include "follower.h"
 
-#define OPNAME "Envelope Follower"
+#define OPNAME        "Envelope Follower"
 #define OPDESCRIPTION "Mono envelope follower"
-#define PCOUNT 1
-#define IOCOUNT 2
+#define PCOUNT        1
+#define IOCOUNT       2
 
 #define GAIN 0
 
-#define FOLLOWER_LIN_IND 0
+#define FOLLOWER_LIN_IND  0
 #define FOLLOWER_LOUT_IND 1
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("destroy(%x)\n", operator);
@@ -53,15 +54,15 @@ static int destroy(bristolOP *operator)
 	bristolfree(operator->specs);
 
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * This is called by the frontend when a parameter is changed.
 static int param(param, value)
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef DEBUG
 	printf("checkParams(%f)\n", value);
@@ -77,28 +78,27 @@ static int param(bristolOP *operator, bristolOPParams *param,
 		 * quite a lot faster than decay.
 		 */
 		param->param[1].float_val = gainTable[offset].rate;
-		param->param[2].float_val = 1/(gainTable[offset].rate * 4);
+		param->param[2].float_val = 1 / (gainTable[offset].rate * 4);
 	}
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
 #endif
 
 	param->param[0].float_val = 0;
-	return(0);
+	return (0);
 }
 
-static int operate(bristolOP *operator,
-	bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolFOLLOWER *specs;
 	register float *source, *dest, envelope, signal, attack, decay;
@@ -127,7 +127,8 @@ static int operate(bristolOP *operator,
 	 * than overall gain - not an issue as the typical source would be the input
 	 * signal that will already have gone through a preamp.
 	 */
-	for (i = 0; i < count; i++) {
+	for (i = 0; i < count; i++)
+	{
 		if ((signal = *source++) < 0)
 			signal = -signal;
 
@@ -140,7 +141,7 @@ static int operate(bristolOP *operator,
 	}
 
 	((bristolFOLLOWERlocal *) lcl)->envelope = envelope;
-	return(0);
+	return (0);
 }
 
 /*
@@ -155,8 +156,7 @@ followerinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	*operator = bristolOPinit(operator, index, samplecount);
 
 #ifdef BRISTOL_DBG
-	printf("followerinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("followerinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	/*
@@ -187,11 +187,11 @@ followerinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	 * Now fill in the specs for this operator.
 	 */
 	specs->spec.param[0].pname = "rate";
-	specs->spec.param[0].description= "follower envelope attack and decay rate";
+	specs->spec.param[0].description = "follower envelope attack and decay rate";
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	/*
 	 * Now fill in the IO specs.
@@ -200,14 +200,14 @@ followerinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "input signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_AC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "output buffer";
 	specs->spec.io[1].description = "output signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_INPUT;
 
-	return(*operator);
+	return (*operator);
 }
 

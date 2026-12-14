@@ -26,25 +26,26 @@
 #include "bristol.h"
 #include "aksreverb.h"
 
-#define DELAY		0
-#define FEEDBACK	1
-#define CROSSOVER	2
-#define WETDRY		3
-#define LINE1		4
+#define DELAY     0
+#define FEEDBACK  1
+#define CROSSOVER 2
+#define WETDRY    3
+#define LINE1     4
 
-#define OPNAME "AKS Reverb"
+#define OPNAME        "AKS Reverb"
 #define OPDESCRIPTION "Stereo input/output reverb"
-#define PCOUNT 6
-#define IOCOUNT 3
+#define PCOUNT        6
+#define IOCOUNT       3
 
-#define AKSREVERB_IN_IND 0
+#define AKSREVERB_IN_IND  0
 #define AKSREVERB_MOD_IND 1
 #define AKSREVERB_OUT_IND 2
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("destroy(%x)\n", operator);
@@ -54,15 +55,15 @@ static int destroy(bristolOP *operator)
 
 	cleanup(operator);
 
-	return(0);
+	return (0);
 }
 
 /*
  * This is called by the frontend when a parameter is changed.
 static int param(param, value)
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef DEBUG
 	printf("checkParams(%f)\n", value);
@@ -70,13 +71,14 @@ static int param(bristolOP *operator, bristolOPParams *param,
 
 	param->param[index].float_val = value;
 
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -97,7 +99,7 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[4].float_val = 1.0;
 	param->param[5].float_val = 1.0;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -107,10 +109,8 @@ static int reset(bristolOP *operator, bristolOPParams *param)
  * implementing a high pass filter to try and cut down on booming from the low
  * end.
  */
-static int operate(bristolOP *operator,
-	bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolAKSREVERB *specs;
 	bristolAKSREVERBlocal *local = (bristolAKSREVERBlocal *) lcl;
@@ -155,7 +155,8 @@ static int operate(bristolOP *operator,
 	histin1 = local->histin1;
 	histin2 = local->histin2;
 
-	for (i = 0; i < count; i++) {
+	for (i = 0; i < count; i++)
+	{
 		feedback = fb * *mod;
 		crossover = co * *mod++;
 		/*
@@ -163,14 +164,8 @@ static int operate(bristolOP *operator,
 		 * include a component of feedback and crossover for echo/reverb effect.
 		 * It also needs to go through a HPF.
 		 */
-		lhistory[histin1] =
-			lhistory[histin1] * feedback
-			+ rhistory[histin2] * crossover
-			+ *source;
-		rhistory[histin2] =
-			rhistory[histin2] * feedback
-			+ lhistory[histin1] * crossover
-			+ *source++;
+		lhistory[histin1] = lhistory[histin1] * feedback + rhistory[histin2] * crossover + *source;
+		rhistory[histin2] = rhistory[histin2] * feedback + lhistory[histin1] * crossover + *source++;
 
 		/*
 		 * for testing just make the output be the input with delay.
@@ -186,7 +181,7 @@ static int operate(bristolOP *operator,
 	local->histin1 = histin1;
 	local->histin2 = histin2;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -201,8 +196,7 @@ aksreverbinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	*operator = bristolOPinit(operator, index, samplecount);
 
 #ifdef BRISTOL_DBG
-	printf("reverbinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("reverbinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	/*
@@ -233,39 +227,39 @@ aksreverbinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	 * Now fill in the specs for this operator.
 	 */
 	specs->spec.param[0].pname = "delay";
-	specs->spec.param[0].description= "reverb delay line depth";
+	specs->spec.param[0].description = "reverb delay line depth";
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "feedback";
 	specs->spec.param[1].description = "depth of mono feedback";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "crossfade";
 	specs->spec.param[2].description = "depth of stereo feedback signal";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "depth";
 	specs->spec.param[3].description = "wet/dry mix";
 	specs->spec.param[3].type = BRISTOL_FLOAT;
 	specs->spec.param[3].low = 0;
 	specs->spec.param[3].high = 1;
-	specs->spec.param[3].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[3].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[4].pname = "line1 gain";
 	specs->spec.param[4].description = "mix";
 	specs->spec.param[4].type = BRISTOL_FLOAT;
 	specs->spec.param[4].low = 0;
 	specs->spec.param[4].high = 1;
-	specs->spec.param[4].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[4].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	/*
 	 * Now fill in the IO specs.
@@ -274,20 +268,20 @@ aksreverbinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "input signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_AC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "output buffer";
 	specs->spec.io[1].description = "input signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_INPUT;
 
 	specs->spec.io[2].ioname = "mod buffer";
 	specs->spec.io[2].description = "input signal";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_INPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_INPUT;
 
-	return(*operator);
+	return (*operator);
 }
 

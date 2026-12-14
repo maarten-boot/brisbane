@@ -50,60 +50,61 @@ extern float samplerate; /* engine rate, defined in midihandlers.c (was a common
  * it for the Prophet as well but that would incur the cost of extra mixing
  * code.
  */
-#define OPNAME "DCO"
+#define OPNAME        "DCO"
 #define OPDESCRIPTION "Digitally Controlled Granular Oscillator"
-#define PCOUNT 8
-#define IOCOUNT 12
+#define PCOUNT        8
+#define IOCOUNT       12
 
-#define DCO_IN_FREQ		0
-#define DCO_OUT_LEFT	1
-#define DCO_OUT_RIGHT	2
+#define DCO_IN_FREQ   0
+#define DCO_OUT_LEFT  1
+#define DCO_OUT_RIGHT 2
 
-#define MODBUS1			3
-#define MODBUS2			4
-#define MODBUS3			5
-#define MODBUS4			6
-#define MODBUS5			7
-#define MODBUS6			8
-#define MODBUS7			9
-#define MODBUS8			10
-#define MODBUS9			11
+#define MODBUS1 3
+#define MODBUS2 4
+#define MODBUS3 5
+#define MODBUS4 6
+#define MODBUS5 7
+#define MODBUS6 8
+#define MODBUS7 9
+#define MODBUS8 10
+#define MODBUS9 11
 
 /*
  * MOD BUSSES: Gain, Frequency, Delay, Duration
  */
-#define GAIN_MODBUS			3
-#define GAIN_SCATTERBUS		4
-#define FREQ_MODBUS			5
-#define FREQ_SCATTERBUS		6
-#define DELAY_MODBUS		7
-#define DELAY_SCATTERBUS	8
-#define DURATION_MODBUS		9
-#define DURATION_SCATTERBUS	10
+#define GAIN_MODBUS         3
+#define GAIN_SCATTERBUS     4
+#define FREQ_MODBUS         5
+#define FREQ_SCATTERBUS     6
+#define DELAY_MODBUS        7
+#define DELAY_SCATTERBUS    8
+#define DURATION_MODBUS     9
+#define DURATION_SCATTERBUS 10
 
 /*
  * OPERATOR PARAMETERS:
  */
-#define GAIN_VALUE			0
-#define GAIN_SCATTER		1
-#define FREQUENCY_VALUE		2
-#define FREQUENCY_SCATTER	3
-#define DELAY_VALUE			4
-#define DELAY_SCATTER		5
-#define DURATION_VALUE		6
-#define DURATION_SCATTER	7
+#define GAIN_VALUE        0
+#define GAIN_SCATTER      1
+#define FREQUENCY_VALUE   2
+#define FREQUENCY_SCATTER 3
+#define DELAY_VALUE       4
+#define DELAY_SCATTER     5
+#define DURATION_VALUE    6
+#define DURATION_SCATTER  7
 
-#define GDCO_TRANSPOSE		8
-#define GDCO_THREADS		9
-#define GDCO_WAVEFORM		10
-#define GDCO_BANKSEL		11
+#define GDCO_TRANSPOSE 8
+#define GDCO_THREADS   9
+#define GDCO_WAVEFORM  10
+#define GDCO_BANKSEL   11
 
-static void fillWave (float *mem, int count, int type);
+static void fillWave(float *mem, int count, int type);
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("destroy(%x)\n", operator);
@@ -129,13 +130,14 @@ static int destroy(bristolOP *operator)
 	 */
 	cleanup(operator);
 
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("granularreset(%x)\n", operator);
@@ -162,7 +164,7 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[14].float_val = 1.0;
 	param->param[15].float_val = 1.0;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -176,15 +178,16 @@ static int reset(bristolOP *operator, bristolOPParams *param)
  * from that value. With no variance we only take the connfigured value, and as
  * variance is raised we introduce more randomness into the reproduction.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef BRISTOL_DBG
 	printf("granulardcoparam(%x, %x, %i, %f)\n", operator, param, index, value);
 #endif
-printf("granulardcoparam(%i, %f)\n", index, value);
+	printf("granulardcoparam(%i, %f)\n", index, value);
 
-	switch (index) {
+	switch (index)
+	{
 		case GAIN_VALUE:
 		case GAIN_SCATTER:
 			param->param[index].float_val = value;
@@ -216,13 +219,12 @@ printf("granulardcoparam(%i, %f)\n", index, value);
 			param->param[index].float_val = value;
 			break;
 		case GDCO_THREADS:
-			if ((param->param[index].int_val
-				= (value * CONTROLLER_RANGE + 1) * 2) >= MAX_GRAIN_THREAD)
+			if ((param->param[index].int_val = (value * CONTROLLER_RANGE + 1) * 2) >= MAX_GRAIN_THREAD)
 				param->param[index].int_val = MAX_GRAIN_THREAD;
 			if (param->param[index].int_val <= 0)
 				param->param[index].int_val = 2;
 			param->param[index].float_val = (float) param->param[index].int_val;
-printf("threads %i\n", param->param[index].int_val);
+			printf("threads %i\n", param->param[index].int_val);
 		case GDCO_TRANSPOSE:
 			/*
 			 * Transpose in octaves. 0 to 5, down 2 up 3.
@@ -230,7 +232,8 @@ printf("threads %i\n", param->param[index].int_val);
 			{
 				int note = value * CONTROLLER_RANGE;
 
-				switch (note) {
+				switch (note)
+				{
 					case 0:
 						param->param[index].float_val = 0.015625;
 						break;
@@ -265,40 +268,37 @@ printf("threads %i\n", param->param[index].int_val);
 			}
 			break;
 		case FREQUENCY_VALUE: /* Tune in "small" amounts */
-			{
-				float tune, notes = 1.0;
-				int i;
+		{
+			float tune, notes = 1.0;
+			int i;
 
-				tune = (value - 0.5) * 2;
+			tune = (value - 0.5) * 2;
 
-				/*
+			/*
 				 * Up or down 7 notes.
 				 */
-				for (i = 0; i < 7;i++)
-				{
-					if (tune > 0)
-						notes *= note_diff;
-					else
-						notes /= note_diff;
-				}
-
+			for (i = 0; i < 7; i++)
+			{
 				if (tune > 0)
-					param->param[index].float_val =
-						1.0 + (notes - 1) * tune;
+					notes *= note_diff;
 				else
-					param->param[index].float_val =
-						1.0 - (1 - notes) * -tune;
-
-				break;
+					notes /= note_diff;
 			}
+
+			if (tune > 0)
+				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			else
+				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+
+			break;
+		}
 		case GDCO_BANKSEL:
 			/*
 			 * Memory change - use it to reload the waveforms. We need to be
 			 * careful as the oscillator, running as a separate thread, may
 			 * have pointers to the existing waveforms.
 			 */
-			printf("Memory selection not implemented: %i\n",
-				(int) (((float) C_RANGE_MIN_1) * value));
+			printf("Memory selection not implemented: %i\n", (int) (((float) C_RANGE_MIN_1) * value));
 			break;
 		case GDCO_WAVEFORM:
 			/*
@@ -306,13 +306,12 @@ printf("threads %i\n", param->param[index].int_val);
 			 * waves and the ninth is random. Hm, that is a bit limited, this
 			 * will be a bitmask of the 8 waves plus random.
 			 */
-			if ((param->param[index].int_val = (int) (value * CONTROLLER_RANGE))
-				<= 0)
+			if ((param->param[index].int_val = (int) (value * CONTROLLER_RANGE)) <= 0)
 				param->param[index].int_val = -1;
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 #define S_DEC 0.999f
@@ -365,8 +364,7 @@ static float wtr2;
  * bus.
  */
 static float
-regrain(bristolGRANULARDCOlocal *local, bristolGRANULARDCO *specs,
-bristolOPParams *param, int count, int channel)
+regrain(bristolGRANULARDCOlocal *local, bristolGRANULARDCO *specs, bristolOPParams *param, int count, int channel)
 {
 	unsigned int cri = local->runtime[channel].cri, i, wave;
 
@@ -403,18 +401,13 @@ bristolOPParams *param, int count, int channel)
 	cwt = local->runtime[channel].cwt = specs->wave[wave & GDCO_WAVE_MASK];
 	local->runtime[channel].wave = wave;
 
-	cdt = local->runtime[channel].cdt =
-		samplerate * 0.1
-		* (1.0 + param->param[DELAY_VALUE].float_val
-			+ specs->spec.io[DELAY_MODBUS].buf[count])
-		* (quantumrand[cri] & 0x01?
-			1.0 + param->param[DELAY_SCATTER].float_val
-			* specs->spec.io[DELAY_SCATTERBUS].buf[count]:
-			1.0 - param->param[DELAY_SCATTER].float_val
-			* specs->spec.io[DELAY_SCATTERBUS].buf[count]);
+	cdt = local->runtime[channel].cdt = samplerate * 0.1
+		* (1.0 + param->param[DELAY_VALUE].float_val + specs->spec.io[DELAY_MODBUS].buf[count])
+		* (quantumrand[cri] & 0x01
+				? 1.0 + param->param[DELAY_SCATTER].float_val * specs->spec.io[DELAY_SCATTERBUS].buf[count]
+				: 1.0 - param->param[DELAY_SCATTER].float_val * specs->spec.io[DELAY_SCATTERBUS].buf[count]);
 
-	gtp = gtp2 = local->runtime[channel].gtp = local->runtime[channel + 1].gtp
-		= 0;
+	gtp = gtp2 = local->runtime[channel].gtp = local->runtime[channel + 1].gtp = 0;
 
 	if ((cri += channel) >= GRAIN_COUNT)
 		cri %= GRAIN_COUNT;
@@ -422,28 +415,23 @@ bristolOPParams *param, int count, int channel)
 
 	wtp = local->runtime[channel].wtp = 0;
 	wts = local->runtime[channel].wts = GRANULARDCO_WAVE_SZE;
-	wtr = local->runtime[channel].wtr =
-		(quantumrand[cri] & 0x01) == 0?
-		specs->grains[0].frequency
-			* (1.0 + (param->param[FREQUENCY_SCATTER].float_val
-			+ specs->spec.io[FREQ_SCATTERBUS].buf[count]) * 0.1):
-		specs->grains[0].frequency
-			* (1.0 - (param->param[FREQUENCY_SCATTER].float_val
-			+ specs->spec.io[FREQ_SCATTERBUS].buf[count]) * 0.1);
+	wtr = local->runtime[channel].wtr = (quantumrand[cri] & 0x01) == 0 ? specs->grains[0].frequency
+			* (1.0 + (param->param[FREQUENCY_SCATTER].float_val + specs->spec.io[FREQ_SCATTERBUS].buf[count]) * 0.1)
+																	   : specs->grains[0].frequency
+			* (1.0 - (param->param[FREQUENCY_SCATTER].float_val + specs->spec.io[FREQ_SCATTERBUS].buf[count]) * 0.1);
 
-	if ((gts = (quantumrand[cri] & 0x01) == 0?
-			GRANULARDCO_WAVE_SZE /
-			(88 + (param->param[DURATION_VALUE].float_val
-			+ specs->spec.io[DURATION_MODBUS].buf[count]
-			+ param->param[DURATION_SCATTER].float_val
-			* specs->spec.io[DURATION_SCATTERBUS].buf[count])
-				* 0.1 * samplerate):
-			GRANULARDCO_WAVE_SZE /
-			(88 + (param->param[DURATION_VALUE].float_val
-			+ specs->spec.io[DURATION_MODBUS].buf[count]
-			- param->param[DURATION_SCATTER].float_val
-			* specs->spec.io[DURATION_SCATTERBUS].buf[count])
-				* 0.1 * samplerate))
+	if ((gts = (quantumrand[cri] & 0x01) == 0 ? GRANULARDCO_WAVE_SZE
+					/ (88
+						+ (param->param[DURATION_VALUE].float_val + specs->spec.io[DURATION_MODBUS].buf[count]
+							  + param->param[DURATION_SCATTER].float_val
+								  * specs->spec.io[DURATION_SCATTERBUS].buf[count])
+							* 0.1 * samplerate)
+											  : GRANULARDCO_WAVE_SZE
+					/ (88
+						+ (param->param[DURATION_VALUE].float_val + specs->spec.io[DURATION_MODBUS].buf[count]
+							  - param->param[DURATION_SCATTER].float_val
+								  * specs->spec.io[DURATION_SCATTERBUS].buf[count])
+							* 0.1 * samplerate))
 		< 0.227657)
 		gts = 0.227657;
 	else if (gts > 11.636364)
@@ -454,63 +442,51 @@ bristolOPParams *param, int count, int channel)
 	/*
 	 * Sympathetic grain
 	 */
-	gg2 = local->runtime[channel + 1].gain =
-		(quantumrand[cri] & 0x01) == 0?
-			1.0 + param->param[GAIN_SCATTER].float_val:
-			1.0 - param->param[GAIN_SCATTER].float_val;
+	gg2 = local->runtime[channel + 1].gain = (quantumrand[cri] & 0x01) == 0
+		? 1.0 + param->param[GAIN_SCATTER].float_val
+		: 1.0 - param->param[GAIN_SCATTER].float_val;
 
-	cdt2 = local->runtime[channel + 1].cdt =
-		samplerate * 0.1
-		* (1.0 + param->param[DELAY_VALUE].float_val
-			+ specs->spec.io[DELAY_MODBUS].buf[count])
-		* (quantumrand[cri] & 0x01?
-			1.0 - param->param[DELAY_SCATTER].float_val
-			+ specs->spec.io[DELAY_SCATTERBUS].buf[count]:
-			1.0 + param->param[DELAY_SCATTER].float_val
-			* specs->spec.io[DELAY_SCATTERBUS].buf[count]);
+	cdt2 = local->runtime[channel + 1].cdt = samplerate * 0.1
+		* (1.0 + param->param[DELAY_VALUE].float_val + specs->spec.io[DELAY_MODBUS].buf[count])
+		* (quantumrand[cri] & 0x01
+				? 1.0 - param->param[DELAY_SCATTER].float_val + specs->spec.io[DELAY_SCATTERBUS].buf[count]
+				: 1.0 + param->param[DELAY_SCATTER].float_val * specs->spec.io[DELAY_SCATTERBUS].buf[count]);
 
 	if (++cri >= GRAIN_COUNT)
 		cri = 0;
 	local->runtime[channel + 1].cri = cri;
 
 	wtp2 = local->runtime[channel + 1].wtp = 0;
-	wtr2 = local->runtime[channel + 1].wtr =
-		(quantumrand[cri] & 0x01) == 0?
-		specs->grains[0].frequency
-			* (1.0 + (param->param[FREQUENCY_SCATTER].float_val
-			+ specs->spec.io[FREQ_SCATTERBUS].buf[count]) * 0.1):
-		specs->grains[0].frequency
-			* (1.0 - (param->param[FREQUENCY_SCATTER].float_val
-			+ specs->spec.io[FREQ_SCATTERBUS].buf[count]) * 0.1);
+	wtr2 = local->runtime[channel + 1].wtr = (quantumrand[cri] & 0x01) == 0 ? specs->grains[0].frequency
+			* (1.0 + (param->param[FREQUENCY_SCATTER].float_val + specs->spec.io[FREQ_SCATTERBUS].buf[count]) * 0.1)
+																			: specs->grains[0].frequency
+			* (1.0 - (param->param[FREQUENCY_SCATTER].float_val + specs->spec.io[FREQ_SCATTERBUS].buf[count]) * 0.1);
 
-	if ((gts2 = ((quantumrand[cri] & 0x01) == 0?
-			GRANULARDCO_WAVE_SZE /
-			(88 + (param->param[DURATION_VALUE].float_val
-			+ specs->spec.io[DURATION_MODBUS].buf[count]
-			- param->param[DURATION_SCATTER].float_val
-			* specs->spec.io[DURATION_SCATTERBUS].buf[count])
-				* 0.1 * samplerate):
-			GRANULARDCO_WAVE_SZE /
-			(88 + (param->param[DURATION_VALUE].float_val
-			+ specs->spec.io[DURATION_MODBUS].buf[count]
-			+ param->param[DURATION_SCATTER].float_val
-			* specs->spec.io[DURATION_SCATTERBUS].buf[count])
-				* 0.1 * samplerate)))
+	if ((gts2 = ((quantumrand[cri] & 0x01) == 0 ? GRANULARDCO_WAVE_SZE
+					 / (88
+						 + (param->param[DURATION_VALUE].float_val + specs->spec.io[DURATION_MODBUS].buf[count]
+							   - param->param[DURATION_SCATTER].float_val
+								   * specs->spec.io[DURATION_SCATTERBUS].buf[count])
+							 * 0.1 * samplerate)
+												: GRANULARDCO_WAVE_SZE
+					 / (88
+						 + (param->param[DURATION_VALUE].float_val + specs->spec.io[DURATION_MODBUS].buf[count]
+							   + param->param[DURATION_SCATTER].float_val
+								   * specs->spec.io[DURATION_SCATTERBUS].buf[count])
+							 * 0.1 * samplerate)))
 		< 0.227657)
 		gts2 = 0.227657;
 	else if (gts2 > 11.636364)
 		gts2 = 11.636364;
 	local->runtime[channel + 1].gts = gts2;
 
-	return(0.0);
+	return (0.0);
 }
 
 /*
  */
-static int operate(bristolOP *operator,
-	bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolGRANULARDCOlocal *local = lcl;
 	float *lbp, *rbp, gain;
@@ -526,8 +502,7 @@ static int operate(bristolOP *operator,
 
 	count = specs->spec.io[DCO_IN_FREQ].samplecount;
 
-	tune = param->param[GDCO_TRANSPOSE].float_val
-		* param->param[FREQUENCY_VALUE].float_val;
+	tune = param->param[GDCO_TRANSPOSE].float_val * param->param[FREQUENCY_VALUE].float_val;
 
 	/*
 	 * We should take a peak for note_on events so that we can reinitialise
@@ -536,7 +511,7 @@ static int operate(bristolOP *operator,
 	 */
 	if (voice->flags & BRISTOL_KEYON)
 	{
-		for (grain = 0; grain < MAX_GRAIN_THREAD; grain+=2)
+		for (grain = 0; grain < MAX_GRAIN_THREAD; grain += 2)
 		{
 			/* This should be a sync flag */
 			local->runtime[grain].cri = grain * 31 + 512;
@@ -564,13 +539,12 @@ static int operate(bristolOP *operator,
 	 *
 	 * When wtp >= wavesize then we loop.
 	 */
-	for (grain = 0; grain < param->param[GDCO_THREADS].int_val; grain+=2)
+	for (grain = 0; grain < param->param[GDCO_THREADS].int_val; grain += 2)
 	{
 		lbp = specs->spec.io[DCO_OUT_LEFT].buf;
 		rbp = specs->spec.io[DCO_OUT_RIGHT].buf;
 
-		gg  = local->runtime[grain].gain
-			* param->param[GAIN_VALUE].float_val;
+		gg = local->runtime[grain].gain * param->param[GAIN_VALUE].float_val;
 		cdt = local->runtime[grain].cdt;
 		cwt = local->runtime[grain].cwt;
 		gtp = local->runtime[grain].gtp;
@@ -581,8 +555,7 @@ static int operate(bristolOP *operator,
 		gmb = specs->spec.io[GAIN_MODBUS].buf;
 		wmb = specs->spec.io[FREQ_MODBUS].buf;
 
-		gg2  = local->runtime[grain + 1].gain
-			* param->param[GAIN_VALUE].float_val;
+		gg2 = local->runtime[grain + 1].gain * param->param[GAIN_VALUE].float_val;
 		cdt2 = local->runtime[grain + 1].cdt;
 		gtp2 = local->runtime[grain + 1].gtp;
 		gts2 = local->runtime[grain + 1].gts;
@@ -604,7 +577,8 @@ static int operate(bristolOP *operator,
 			 * the parameters are wide there is little concordance, when the
 			 * values are slight there is stereo separation.
 			 */
-			if (cdt-- < 0) {
+			if (cdt-- < 0)
+			{
 				/* find the gain */
 				gain = quantumgain[(int) gtp] * *gmb * gg;
 
@@ -613,13 +587,15 @@ static int operate(bristolOP *operator,
 
 				/* Check for end of wave */
 				wtp += *wmb * wtr * tune;
-				while (wtp >= wts) wtp -= wts;
+				while (wtp >= wts)
+					wtp -= wts;
 
 				if ((gtp += gts) > GRANULARDCO_WAVE_SZE)
 					gtp = GRANULARDCO_WAVE_SZE;
 			}
 
-			if (cdt2-- < 0) {
+			if (cdt2-- < 0)
+			{
 				/* find the gain for right sympathetic grain */
 				gain = quantumgain[(int) gtp2] * *gmb * gg2;
 
@@ -628,7 +604,8 @@ static int operate(bristolOP *operator,
 
 				/* Check for end of wave */
 				wtp2 += *wmb * wtr2 * tune;
-				while (wtp2 >= wts) wtp2 -= wts;
+				while (wtp2 >= wts)
+					wtp2 -= wts;
 
 				if ((gtp2 += gts2) > GRANULARDCO_WAVE_SZE)
 					gtp2 = GRANULARDCO_WAVE_SZE;
@@ -653,7 +630,7 @@ static int operate(bristolOP *operator,
 		local->runtime[grain + 1].wtr = wtr2;
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -670,11 +647,10 @@ quantuminit(bristolOP **operator, int index, int samplerate, int samplecount)
 	samplerate = samplerate;
 
 #ifdef BRISTOL_DBG
-	printf("quantuminit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("quantuminit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
-	note_diff = pow(2, ((double) 1)/12);
+	note_diff = pow(2, ((double) 1) / 12);
 
 	/*
 	 * Then the local parameters specific to this operator. These will be
@@ -683,7 +659,7 @@ quantuminit(bristolOP **operator, int index, int samplerate, int samplecount)
 	(*operator)->operate = operate;
 	(*operator)->destroy = destroy;
 	(*operator)->reset = reset;
-	(*operator)->param= param;
+	(*operator)->param = param;
 
 	specs = (bristolGRANULARDCO *) bristolmalloc0(sizeof(bristolGRANULARDCO));
 	(*operator)->specs = (bristolOPSpec *) specs;
@@ -707,22 +683,14 @@ quantuminit(bristolOP **operator, int index, int samplerate, int samplecount)
 	 * select a location for the new waveforms. We also want to have the
 	 * bristol command line pass at least one filename.
 	 */
-	specs->wave[0] =
-		(float *) bristolmalloc(GRANULARDCO_WAVE_SZE * sizeof(float));
-	specs->wave[1] =
-		(float *) bristolmalloc(GRANULARDCO_WAVE_SZE * sizeof(float));
-	specs->wave[2] =
-		(float *) bristolmalloc(GRANULARDCO_WAVE_SZE * sizeof(float));
-	specs->wave[3] =
-		(float *) bristolmalloc(GRANULARDCO_WAVE_SZE * sizeof(float));
-	specs->wave[4] =
-		(float *) bristolmalloc(GRANULARDCO_WAVE_SZE * sizeof(float));
-	specs->wave[5] =
-		(float *) bristolmalloc(GRANULARDCO_WAVE_SZE * sizeof(float));
-	specs->wave[6] =
-		(float *) bristolmalloc(GRANULARDCO_WAVE_SZE * sizeof(float));
-	specs->wave[7] =
-		(float *) bristolmalloc(GRANULARDCO_WAVE_SZE * sizeof(float));
+	specs->wave[0] = (float *) bristolmalloc(GRANULARDCO_WAVE_SZE * sizeof(float));
+	specs->wave[1] = (float *) bristolmalloc(GRANULARDCO_WAVE_SZE * sizeof(float));
+	specs->wave[2] = (float *) bristolmalloc(GRANULARDCO_WAVE_SZE * sizeof(float));
+	specs->wave[3] = (float *) bristolmalloc(GRANULARDCO_WAVE_SZE * sizeof(float));
+	specs->wave[4] = (float *) bristolmalloc(GRANULARDCO_WAVE_SZE * sizeof(float));
+	specs->wave[5] = (float *) bristolmalloc(GRANULARDCO_WAVE_SZE * sizeof(float));
+	specs->wave[6] = (float *) bristolmalloc(GRANULARDCO_WAVE_SZE * sizeof(float));
+	specs->wave[7] = (float *) bristolmalloc(GRANULARDCO_WAVE_SZE * sizeof(float));
 
 	specs->grains[0].wave = specs->wave[0];
 	specs->grains[1].wave = specs->wave[1];
@@ -758,28 +726,28 @@ quantuminit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "Transpose";
 	specs->spec.param[1].description = "Octave transposition";
 	specs->spec.param[1].type = BRISTOL_INT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 12;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "Tune";
 	specs->spec.param[2].description = "fine tuning of frequency";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "gain";
 	specs->spec.param[3].description = "output gain on signal";
 	specs->spec.param[3].type = BRISTOL_FLOAT;
 	specs->spec.param[3].low = 0;
 	specs->spec.param[3].high = 2;
-	specs->spec.param[3].flags = BRISTOL_ROTARY|BRISTOL_SLIDER|BRISTOL_HIDE;
+	specs->spec.param[3].flags = BRISTOL_ROTARY | BRISTOL_SLIDER | BRISTOL_HIDE;
 
 	specs->spec.param[4].pname = "Ramp";
 	specs->spec.param[4].description = "harmonic inclusion of ramp wave";
@@ -823,45 +791,45 @@ quantuminit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "input rate modulation signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_DC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_DC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "mod";
 	specs->spec.io[1].description = "pulse width modulation";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_DC|BRISTOL_INPUT;
+	specs->spec.io[1].flags = BRISTOL_DC | BRISTOL_INPUT;
 
 	specs->spec.io[2].ioname = "ramp output";
 	specs->spec.io[2].description = "oscillator ramp output signal";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[3].ioname = "sync";
 	specs->spec.io[3].description = "synchronisation signal";
 	specs->spec.io[3].samplerate = samplerate;
 	specs->spec.io[3].samplecount = samplecount;
-	specs->spec.io[3].flags = BRISTOL_DC|BRISTOL_INPUT;
+	specs->spec.io[3].flags = BRISTOL_DC | BRISTOL_INPUT;
 
 	specs->spec.io[4].ioname = "square output";
 	specs->spec.io[4].description = "oscillator pulse/square output signal";
 	specs->spec.io[4].samplerate = samplerate;
 	specs->spec.io[4].samplecount = samplecount;
-	specs->spec.io[4].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[4].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[5].ioname = "sine output";
 	specs->spec.io[5].description = "oscillator sine output signal";
 	specs->spec.io[5].samplerate = samplerate;
 	specs->spec.io[5].samplecount = samplecount;
-	specs->spec.io[5].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[5].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[6].ioname = "triangle output";
 	specs->spec.io[6].description = "oscillator triangle output signal";
 	specs->spec.io[6].samplerate = samplerate;
 	specs->spec.io[6].samplecount = samplecount;
-	specs->spec.io[6].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[6].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 
 static void
@@ -883,7 +851,7 @@ fillPDsine(float *mem, int count, int compress)
 	inc1 = ((float) M_PI) / (((float) 2) * ((float) compress));
 	inc2 = ((float) M_PI) / ((float) (count - 2 * compress));
 
-	for (i = 0;i < count; i++)
+	for (i = 0; i < count; i++)
 	{
 		*mem++ = sinf(j) * BRISTOL_VPO;
 
@@ -909,14 +877,15 @@ fillWave(float *mem, int count, int type)
 	printf("fillWave(%x, %i, %i)\n", mem, count, type);
 #endif
 
-	switch (type) {
+	switch (type)
+	{
 		case 0:
 			/*
 			 * This will be a sine wave. We have count samples, and
 			 * 2PI radians in a full sine wave. Thus we take
 			 * 		(2PI * i / count) * 2048.
 			 */
-			for (i = 0;i < count; i++)
+			for (i = 0; i < count; i++)
 				mem[i] = sin(2 * M_PI * ((double) i) / count) * BRISTOL_VPO;
 			return;
 		case 1:
@@ -926,10 +895,10 @@ fillWave(float *mem, int count, int type)
 			/* 
 			 * This is a square wave, with decaying plateaus.
 			 */
-			for (i = 0;i < count / 2; i++)
+			for (i = 0; i < count / 2; i++)
 				mem[i] = (value * S_DEC);
 			value = -BRISTOL_SQR;
-			for (;i < count; i++)
+			for (; i < count; i++)
 				mem[i] = (value * S_DEC);
 			return;
 		}
@@ -937,9 +906,9 @@ fillWave(float *mem, int count, int type)
 			/* 
 			 * This is a pulse wave - the granular dco does pwm.
 			 */
-			for (i = 0;i < count / 5; i++)
+			for (i = 0; i < count / 5; i++)
 				mem[i] = BRISTOL_VPO * 2 / 3;
-			for (;i < count; i++)
+			for (; i < count; i++)
 				mem[i] = -BRISTOL_VPO * 2 / 3;
 			return;
 		case 3:
@@ -965,12 +934,10 @@ fillWave(float *mem, int count, int type)
 			 * Triangular wave. From MIN point, ramp up at twice the rate of
 			 * the ramp wave, then ramp down at same rate.
 			 */
-			for (i = 0;i < count / 2; i++)
-				mem[i] = -BRISTOL_VPO
-					+ ((float) i / (count / 2)) * BRISTOL_VPO * 2;
-			for (;i < count; i++)
-				mem[i] = BRISTOL_VPO -
-					(((float) (i - count / 2) * 2) / (count / 2)) * BRISTOL_VPO;
+			for (i = 0; i < count / 2; i++)
+				mem[i] = -BRISTOL_VPO + ((float) i / (count / 2)) * BRISTOL_VPO * 2;
+			for (; i < count; i++)
+				mem[i] = BRISTOL_VPO - (((float) (i - count / 2) * 2) / (count / 2)) * BRISTOL_VPO;
 			return;
 		case 5:
 		case 6:
@@ -983,8 +950,7 @@ fillWave(float *mem, int count, int type)
 
 				for (i = 0; i < count / 2; i++)
 				{
-					mem[i] = accum +
-						(0.5 - (((float) i) / count)) * BRISTOL_VPO * 4;
+					mem[i] = accum + (0.5 - (((float) i) / count)) * BRISTOL_VPO * 4;
 					if (i == count / 8)
 						accum = -BRISTOL_VPO * 3 / 4;
 					if (i == count / 4)
@@ -1000,7 +966,7 @@ fillWave(float *mem, int count, int type)
 			/*
 			 * Sine wave - added as a part of the OBX extensions.
 			 */
-			for (i = 0;i < count; i++)
+			for (i = 0; i < count; i++)
 				mem[i] = sin(2 * M_PI * ((double) i) / count) * BRISTOL_VPO;
 			return;
 	}

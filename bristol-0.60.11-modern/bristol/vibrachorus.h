@@ -24,15 +24,17 @@
 
 #define VCHORUS_TBL_SZE 4096
 
-#define TABSIZE 720
+#define TABSIZE  720
 #define HISTSIZE 4096
 
-typedef struct BristolVCHORUS {
+typedef struct BristolVCHORUS
+{
 	bristolOPSpec spec;
 	float samplerate;
 } bristolVCHORUS;
 
-typedef struct BristolVCHORUSlocal {
+typedef struct BristolVCHORUSlocal
+{
 	unsigned int flags;
 	float Freq1;
 	float Histin;

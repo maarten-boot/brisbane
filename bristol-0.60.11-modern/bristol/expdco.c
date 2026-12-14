@@ -46,26 +46,27 @@ static float note_diff;
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "DCO"
+#define OPNAME        "DCO"
 #define OPDESCRIPTION "Digitally Controlled Oscillator"
-#define PCOUNT 5
-#define IOCOUNT 4
+#define PCOUNT        5
+#define IOCOUNT       4
 
-#define DCO_IN_IND 0
-#define DCO_OUT_IND 1
-#define DCO_MOD_IND 2
+#define DCO_IN_IND   0
+#define DCO_OUT_IND  1
+#define DCO_MOD_IND  2
 #define DCO_SYNC_IND 3
 #define DCO_SYNC_OUT 4
 
 #define DCO_WAVE_COUNT 6
 
-static void fillWave (float *mem, int count, int type);
+static void fillWave(float *mem, int count, int type);
 static float *sbuf = NULL;
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("destroy(%x)\n", operator);
@@ -92,13 +93,14 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("dcoreset(%x)\n", operator);
@@ -119,20 +121,21 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[1].float_val = 0.5;
 	param->param[2].float_val = 1.0;
 	param->param[3].float_val = 1.0;
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef BRISTOL_DBG
 	printf("dcoparam(%x, %x, %i, %f)\n", operator, param, index, value);
 #endif
 
-	switch (index) {
+	switch (index)
+	{
 		case 0:
 			/* Wave */
 			param->param[index].float_val = value;
@@ -144,7 +147,8 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			{
 				int note = value * CONTROLLER_RANGE;
 
-				switch (note) {
+				switch (note)
+				{
 					case 0:
 						param->param[1].float_val = 0.25;
 						break;
@@ -167,32 +171,30 @@ static int param(bristolOP *operator, bristolOPParams *param,
 			}
 			break;
 		case 2: /* Tune in "small" amounts */
-			{
-				float tune, notes = 1.0;
-				int i;
+		{
+			float tune, notes = 1.0;
+			int i;
 
-				tune = (value - 0.5) * 2;
+			tune = (value - 0.5) * 2;
 
-				/*
+			/*
 				 * Up or down 7 notes.
 				 */
-				for (i = 0; i < 7;i++)
-				{
-					if (tune > 0)
-						notes *= note_diff;
-					else
-						notes /= note_diff;
-				}
-
+			for (i = 0; i < 7; i++)
+			{
 				if (tune > 0)
-					param->param[index].float_val =
-						1.0 + (notes - 1) * tune;
+					notes *= note_diff;
 				else
-					param->param[index].float_val =
-						1.0 - (1 - notes) * -tune;
-
-				break;
+					notes /= note_diff;
 			}
+
+			if (tune > 0)
+				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			else
+				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+
+			break;
+		}
 		case 3: /* gain */
 			param->param[index].float_val = value;
 			break;
@@ -203,16 +205,15 @@ static int param(bristolOP *operator, bristolOPParams *param,
 				param->param[index].int_val = 1;
 			break;
 	}
-/*printf("dco %f, %f, %f, %f\n", param->param[0].float_val, */
-/*param->param[1].float_val, param->param[2].float_val, */
-/*param->param[3].float_val); */
+	/*printf("dco %f, %f, %f, %f\n", param->param[0].float_val, */
+	/*param->param[1].float_val, param->param[2].float_val, */
+	/*param->param[3].float_val); */
 
-	return(0);
+	return (0);
 }
 
 static float
-genSyncPoints(register float *sbuf, float *sb, register float lsv,
-register int count)
+genSyncPoints(register float *sbuf, float *sb, register float lsv, register int count)
 {
 	/*
 	 * Take the sync buffer and look for zero crossings. When they are found
@@ -223,9 +224,9 @@ register int count)
 	 * the respective above and below zero values.
 	 */
 	for (; count > 0; count--, lsv = *sb++)
-		*sbuf++ = ((lsv < 0) && (*sb >= 0))? lsv / (lsv - *sb) : 0;
+		*sbuf++ = ((lsv < 0) && (*sb >= 0)) ? lsv / (lsv - *sb) : 0;
 
-	return(lsv);
+	return (lsv);
 }
 
 /*
@@ -250,10 +251,8 @@ register int count)
  * a (midikey/12) and it gives us a step rate. We need to work in portamento and
  * some more subtle oscillator driver changes.
  */
-static int operate(bristolOP *operator,
-	bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	bristolEXPDCOlocal *local = lcl;
 	register int obp, count, cpwm, wdelta;
@@ -273,7 +272,7 @@ static int operate(bristolOP *operator,
 	ib = specs->spec.io[DCO_IN_IND].buf;
 	ob = specs->spec.io[DCO_OUT_IND].buf;
 	if ((mb = specs->spec.io[DCO_MOD_IND].buf) == 0)
-		return(0);
+		return (0);
 	lsv = local->lsv;
 	if ((sb = specs->spec.io[DCO_SYNC_IND].buf) != 0)
 	{
@@ -287,30 +286,27 @@ static int operate(bristolOP *operator,
 	transp = param->param[1].float_val * param->param[2].float_val;
 	wtp = local->wtp;
 	cpwm = local->cpwm;
-	ssg = local->ssg >= 0? gain:-gain;
+	ssg = local->ssg >= 0 ? gain : -gain;
 
 	wt3 = specs->wave[7];
 	if ((sob = specs->spec.io[DCO_SYNC_OUT].buf) == NULL)
 		sob = specs->null;
 
- 	if (bristolBLOcheck(voice->dFreq*transp)) {
+	if (bristolBLOcheck(voice->dFreq * transp))
+	{
 		memset(param->param[1].mem, 0, EXPDCO_WAVE_SZE * sizeof(float));
 		memset(param->param[3].mem, 0, EXPDCO_WAVE_SZE * sizeof(float));
 		memset(param->param[4].mem, 0, EXPDCO_WAVE_SZE * sizeof(float));
 
-		generateBLOwaveformF(voice->cFreq*transp,
-			param->param[1].mem, BLO_SQUARE);
-		generateBLOwaveformF(voice->cFreq*transp,
-			param->param[3].mem, BLO_RAMP);
-		generateBLOwaveformF(voice->cFreq*transp,
-			param->param[4].mem, BLO_TRI);
-	} else {
-		bcopy(specs->wave[1], param->param[1].mem,
-			EXPDCO_WAVE_SZE * sizeof(float));
-		bcopy(specs->wave[3], param->param[3].mem,
-			EXPDCO_WAVE_SZE * sizeof(float));
-		bcopy(specs->wave[4], param->param[4].mem,
-			EXPDCO_WAVE_SZE * sizeof(float));
+		generateBLOwaveformF(voice->cFreq * transp, param->param[1].mem, BLO_SQUARE);
+		generateBLOwaveformF(voice->cFreq * transp, param->param[3].mem, BLO_RAMP);
+		generateBLOwaveformF(voice->cFreq * transp, param->param[4].mem, BLO_TRI);
+	}
+	else
+	{
+		bcopy(specs->wave[1], param->param[1].mem, EXPDCO_WAVE_SZE * sizeof(float));
+		bcopy(specs->wave[3], param->param[3].mem, EXPDCO_WAVE_SZE * sizeof(float));
+		bcopy(specs->wave[4], param->param[4].mem, EXPDCO_WAVE_SZE * sizeof(float));
 	}
 
 	/*
@@ -320,7 +316,7 @@ static int operate(bristolOP *operator,
 	 * This is quite an intentive oscillator due to the requirements for
 	 * waveform morphs ala PWM between different waves.
 	 */
-	for (obp = 0; obp < count;obp++)
+	for (obp = 0; obp < count; obp++)
 	{
 		/*
 		 * take a wave based on the value of the waveform:
@@ -361,19 +357,14 @@ static int operate(bristolOP *operator,
 			gain2 *= gain;
 
 			if (wtp >= EXPDCO_WAVE_SZE_M)
-				ob[obp] += (wt1[wdelta]
-					+ (wt1[0] - wt1[wdelta]) * gdelta)
-						* gain1
-					+ (wt2[wdelta] + (wt2[0] - wt2[wdelta]) * gdelta)
-						* gain2;
+				ob[obp] += (wt1[wdelta] + (wt1[0] - wt1[wdelta]) * gdelta) * gain1
+					+ (wt2[wdelta] + (wt2[0] - wt2[wdelta]) * gdelta) * gain2;
 			else
-				ob[obp] += (wt1[wdelta]
-					+ (wt1[wdelta + 1] - wt1[wdelta]) * gdelta)
-						* gain1
-					+ (wt2[wdelta]
-						+ (wt2[wdelta + 1] - wt2[wdelta]) * gdelta)
-						* gain2;
-		} else if (wform <= 0.66) {
+				ob[obp] += (wt1[wdelta] + (wt1[wdelta + 1] - wt1[wdelta]) * gdelta) * gain1
+					+ (wt2[wdelta] + (wt2[wdelta + 1] - wt2[wdelta]) * gdelta) * gain2;
+		}
+		else if (wform <= 0.66)
+		{
 			/*
 			 * Crossrade ramp into square, however I want the square to be
 			 * a difference of two ramps.....
@@ -385,19 +376,14 @@ static int operate(bristolOP *operator,
 			gain2 *= ssg;
 
 			if (wtp >= EXPDCO_WAVE_SZE_M)
-				ob[obp] += (wt1[wdelta]
-					+ (wt1[0] - wt1[wdelta]) * gdelta)
-						* gain1
-					+ (wt2[wdelta] + (wt2[0] - wt2[wdelta]) * gdelta)
-						* gain2;
+				ob[obp] += (wt1[wdelta] + (wt1[0] - wt1[wdelta]) * gdelta) * gain1
+					+ (wt2[wdelta] + (wt2[0] - wt2[wdelta]) * gdelta) * gain2;
 			else
-				ob[obp] += (wt1[wdelta]
-					+ (wt1[wdelta + 1] - wt1[wdelta]) * gdelta)
-						* gain1
-					+ (wt2[wdelta]
-						+ (wt2[wdelta + 1] - wt2[wdelta]) * gdelta)
-						* gain2;
-		} else {
+				ob[obp] += (wt1[wdelta] + (wt1[wdelta + 1] - wt1[wdelta]) * gdelta) * gain1
+					+ (wt2[wdelta] + (wt2[wdelta + 1] - wt2[wdelta]) * gdelta) * gain2;
+		}
+		else
+		{
 			/*
 			 * This is for a variable pulse width, reuse gain1 as width.
 			 */
@@ -412,7 +398,9 @@ static int operate(bristolOP *operator,
 				if (cpwm > 0)
 					cpwm = -BRISTOL_SQR;
 				ob[obp] += cpwm * ssg;
-			} else {
+			}
+			else
+			{
 				if (cpwm <= 0)
 					cpwm = BRISTOL_SQR;
 				ob[obp] += cpwm * ssg;
@@ -441,12 +429,12 @@ static int operate(bristolOP *operator,
 			wtp += EXPDCO_WAVE_SZE;
 	}
 
-/*printf("%f\n", gain1); */
+	/*printf("%f\n", gain1); */
 	local->wtp = wtp;
 	local->cpwm = cpwm;
 	local->ssg = ssg;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -461,11 +449,10 @@ expdcoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	*operator = bristolOPinit(operator, index, samplecount);
 
 #ifdef BRISTOL_DBG
-	printf("dcoinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("dcoinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
-	note_diff = pow(2, ((double) 1)/12);
+	note_diff = pow(2, ((double) 1) / 12);
 
 	if (sbuf == NULL)
 		sbuf = bristolmalloc(sizeof(float) * samplecount);
@@ -477,7 +464,7 @@ expdcoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	(*operator)->operate = operate;
 	(*operator)->destroy = destroy;
 	(*operator)->reset = reset;
-	(*operator)->param= param;
+	(*operator)->param = param;
 
 	specs = (bristolEXPDCO *) bristolmalloc0(sizeof(bristolEXPDCO));
 	(*operator)->specs = (bristolOPSpec *) specs;
@@ -526,32 +513,32 @@ expdcoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	 * oscillator.
 	 */
 	specs->spec.param[0].pname = "waveform";
-	specs->spec.param[0].description= "sine square pulse ramp triangle tan saw";
+	specs->spec.param[0].description = "sine square pulse ramp triangle tan saw";
 	specs->spec.param[0].type = BRISTOL_ENUM;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 5;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "Transpose";
 	specs->spec.param[1].description = "Octave transposition";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 12;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "Tune";
 	specs->spec.param[2].description = "fine tuning of frequency";
 	specs->spec.param[2].type = BRISTOL_INT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 127;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "gain";
 	specs->spec.param[3].description = "output gain on signal";
 	specs->spec.param[3].type = BRISTOL_FLOAT;
 	specs->spec.param[3].low = 0;
 	specs->spec.param[3].high = 2;
-	specs->spec.param[3].flags = BRISTOL_ROTARY|BRISTOL_SLIDER|BRISTOL_HIDE;
+	specs->spec.param[3].flags = BRISTOL_ROTARY | BRISTOL_SLIDER | BRISTOL_HIDE;
 
 	specs->spec.param[4].pname = "sync";
 	specs->spec.param[4].description = "synchronise to input";
@@ -567,33 +554,33 @@ expdcoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "input rate modulation signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_DC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_DC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "output";
 	specs->spec.io[1].description = "oscillator output signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[2].ioname = "mod";
 	specs->spec.io[2].description = "oscillator wave mod signal";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[3].ioname = "sync";
 	specs->spec.io[3].description = "oscillator sync signal";
 	specs->spec.io[3].samplerate = samplerate;
 	specs->spec.io[3].samplecount = samplecount;
-	specs->spec.io[3].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[3].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[4].ioname = "sync out";
 	specs->spec.io[4].description = "oscillator sync output signal";
 	specs->spec.io[4].samplerate = samplerate;
 	specs->spec.io[4].samplecount = samplecount;
-	specs->spec.io[4].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[4].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 
 static void
@@ -615,7 +602,7 @@ fillPDsine(float *mem, int count, int compress)
 	inc1 = ((float) M_PI) / (((float) 2) * ((float) compress));
 	inc2 = ((float) M_PI) / ((float) (count - 2 * compress));
 
-	for (i = 0;i < count; i++)
+	for (i = 0; i < count; i++)
 	{
 		*mem++ += sinf(j) * BRISTOL_VPO;
 
@@ -641,14 +628,15 @@ fillWave(float *mem, int count, int type)
 	printf("fillWave(%x, %i, %i)\n", mem, count, type);
 #endif
 
-	switch (type) {
+	switch (type)
+	{
 		case 0:
 			/*
 			 * This will be a sine wave. We have count samples, and
 			 * 2PI radians in a full sine wave. Thus we take
 			 * 		(2PI * i / count) * 2048.
 			 */
-			for (i = 0;i < count; i++)
+			for (i = 0; i < count; i++)
 				mem[i] = sin(2 * M_PI * ((double) i) / count) * BRISTOL_VPO;
 			return;
 		case 1:
@@ -659,18 +647,18 @@ fillWave(float *mem, int count, int type)
 			 */
 			if (blo.flags & BRISTOL_BLO)
 			{
-				for (i = 0;i < count; i++)
+				for (i = 0; i < count; i++)
 					mem[i] = blosquare[i];
-					return;
+				return;
 			}
-			for (i = 0;i < count / 2; i++)
+			for (i = 0; i < count / 2; i++)
 				mem[i] = BRISTOL_SQR;
 			mem[0] = 0;
 			mem[1] = mem[1] / 2;
 			mem[i - 1] = mem[1];
 			mem[i] = 0;
 			mem[i++ + 1] = -mem[1];
-			for (;i < count; i++)
+			for (; i < count; i++)
 				mem[i] = -BRISTOL_SQR;
 			mem[i - 1] = -mem[1];
 			return;
@@ -678,9 +666,9 @@ fillWave(float *mem, int count, int type)
 			/* 
 			 * This is a pulse wave although it should not be in use.
 			 */
-			for (i = 0;i < count / 5; i++)
+			for (i = 0; i < count / 5; i++)
 				mem[i] = BRISTOL_SQR; /*BRISTOL_VPO * 2 / 3; */
-			for (;i < count; i++)
+			for (; i < count; i++)
 				mem[i] = -BRISTOL_SQR; /*BRISTOL_VPO * 2 / 3; */
 			return;
 		case 3:
@@ -695,9 +683,9 @@ fillWave(float *mem, int count, int type)
 			 */
 			if (blo.flags & BRISTOL_BLO)
 			{
-				for (i = 0;i < count; i++)
+				for (i = 0; i < count; i++)
 					mem[i] = bloramp[i];
-					return;
+				return;
 			}
 			bristolbzero(mem, count * sizeof(float));
 			fillPDsine(mem, count, 5);
@@ -710,16 +698,14 @@ fillWave(float *mem, int count, int type)
 			 */
 			if (blo.flags & BRISTOL_BLO)
 			{
-				for (i = 0;i < count; i++)
+				for (i = 0; i < count; i++)
 					mem[i] = blotriangle[i];
-					return;
+				return;
 			}
-			for (i = 0;i < count / 2; i++)
-				mem[i] = -BRISTOL_TRI
-					+ ((float) i * 2 / (count / 2)) * BRISTOL_TRI; 
-			for (;i < count; i++)
-				mem[i] = BRISTOL_TRI -
-					(((float) (i - count / 2) * 2) / (count / 2)) * BRISTOL_TRI;
+			for (i = 0; i < count / 2; i++)
+				mem[i] = -BRISTOL_TRI + ((float) i * 2 / (count / 2)) * BRISTOL_TRI;
+			for (; i < count; i++)
+				mem[i] = BRISTOL_TRI - (((float) (i - count / 2) * 2) / (count / 2)) * BRISTOL_TRI;
 			return;
 		case 5:
 			/*
@@ -745,8 +731,8 @@ fillWave(float *mem, int count, int type)
 			 */
 			bristolbzero(mem, count * sizeof(float));
 			fillPDsine(mem, count, 5);
-			fillPDsine(mem, count/2, 5);
-			fillPDsine(&mem[count/2], count/2, 5);
+			fillPDsine(mem, count / 2, 5);
+			fillPDsine(&mem[count / 2], count / 2, 5);
 			return;
 		case 6:
 			/*
@@ -754,11 +740,9 @@ fillWave(float *mem, int count, int type)
 			 * excessive. This is only half a tan as well, to maintain the
 			 * base frequency.
 			 */
-			for (i = 0;i < count; i++)
+			for (i = 0; i < count; i++)
 			{
-				if ((mem[i] =
-					tan(M_PI * ((double) i) / count) * BRISTOL_VPO / 16)
-					> BRISTOL_VPO * 8)
+				if ((mem[i] = tan(M_PI * ((double) i) / count) * BRISTOL_VPO / 16) > BRISTOL_VPO * 8)
 					mem[i] = BRISTOL_VPO * 6;
 				if (mem[i] < -(BRISTOL_VPO * 6))
 					mem[i] = -BRISTOL_VPO * 6;
@@ -768,9 +752,9 @@ fillWave(float *mem, int count, int type)
 			/*
 			 * Sync waveform.
 			 */
-			for (i = 0;i < count / 2; i++)
+			for (i = 0; i < count / 2; i++)
 				mem[i] = BRISTOL_SQR;
-			for (;i < count; i++)
+			for (; i < count; i++)
 				mem[i] = -BRISTOL_SQR;
 			return;
 	}

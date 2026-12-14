@@ -43,25 +43,39 @@
 static char defaultcdev[16];
 
 extern int dupfd;
-void inthandler (void);
+void inthandler(void);
 /* signal() needs void (*)(int); inthandler() is also called directly */
-static void inthandlerSignal(int sig) { (void) sig; inthandler(); }
+static void
+inthandlerSignal(int sig)
+{
+	(void) sig;
+	inthandler();
+}
 
 int exitReq = 0;
 static int jh = -1, execreq = 1;
 
-extern void audioThread (audioMain *audiomain);
+extern void audioThread(audioMain *audiomain);
 extern void midiThreadSaveReq(audioMain *);
 extern void midiThreadLoadReq(audioMain *);
-extern void *midiThread (audioMain *audiomain);
-extern void doNoteChanges (bristolVoice *voice);
-extern int bristolMidiTerminate (void);
+extern void *midiThread(audioMain *audiomain);
+extern void doNoteChanges(bristolVoice *voice);
+extern int bristolMidiTerminate(void);
 
-pthread_t spawnThread (void *(*threadcode) (void *), int priority, const char *name);
+pthread_t spawnThread(void *(*threadcode)(void *), int priority, const char *name);
 
 /* pthread entry adapters: thread code takes audioMain *, pthread wants void * */
-static void *audioThreadEntry(void *p) { audioThread((audioMain *) p); return(NULL); }
-static void *midiThreadEntry(void *p) { return(midiThread((audioMain *) p)); }
+static void *
+audioThreadEntry(void *p)
+{
+	audioThread((audioMain *) p);
+	return (NULL);
+}
+static void *
+midiThreadEntry(void *p)
+{
+	return (midiThread((audioMain *) p));
+}
 
 audioMain audiomain;
 static char sessionfile[1024];
@@ -73,9 +87,9 @@ extern int bristolPulseInterface();
 #endif
 
 #ifdef _BRISTOL_JACK
-extern int bristolJackInterface (audioMain *audiomain);
+extern int bristolJackInterface(audioMain *audiomain);
 #ifdef _BRISTOL_JACK_SESSION
-extern int bristolJackSessionCheck (audioMain *audiomain);
+extern int bristolJackSessionCheck(audioMain *audiomain);
 #endif
 #endif
 static int jsmd = 200;
@@ -144,19 +158,16 @@ buildCmdLine(audioMain *audiomain, int argc, char **argv)
 				haveport = 1;
 				i++;
 				printf(" %s", argv[i]);
-	//			sprintf(audiomain->cmdline,
-	//				"%s -port %s", audiomain->cmdline, argv[i]);
+				//			sprintf(audiomain->cmdline,
+				//				"%s -port %s", audiomain->cmdline, argv[i]);
 				continue;
 			}
 			haveport = 1;
 		}
 
 		/* Don't stuff these back onto the commandline */
-		if ((strcmp(argv[i], "-jsmuuid") == 0)
-			|| (strcmp(argv[i], "-rate") == 0)
-			|| (strcmp(argv[i], "-count") == 0)
-			|| (strcmp(argv[i], "-port") == 0)
-			|| (strcmp(argv[i], "-jsmfile") == 0))
+		if ((strcmp(argv[i], "-jsmuuid") == 0) || (strcmp(argv[i], "-rate") == 0) || (strcmp(argv[i], "-count") == 0)
+			|| (strcmp(argv[i], "-port") == 0) || (strcmp(argv[i], "-jsmfile") == 0))
 		{
 			i++;
 			printf(" %s", argv[i]);
@@ -181,7 +192,7 @@ int
 main(int argc, char **argv)
 {
 	int argCount = 1, harmonics = 31, logtype = BRISTOL_LOG_BRISTOL;
-	int pstatus=-129;
+	int pstatus = -129;
 	int bloCutin = 84;
 	float bloCutoff = 1.5, bloFraction = 0.8;
 	int bloMin = 3;
@@ -204,15 +215,15 @@ main(int argc, char **argv)
 	audiomain.m_io_ogc = 1.0;
 	audiomain.m_io_igc = 1.0;
 	/* default to OSS until ALSA goes 1.0 */
-/*	audiomain.flags = BRISTOL_OSS|BRISTOL_MIDI_OSS; */
+	/*	audiomain.flags = BRISTOL_OSS|BRISTOL_MIDI_OSS; */
 
 #ifdef BRISTOL_JACK_DEFAULT
-	audiomain.flags = BRISTOL_JACK|BRISTOL_MIDI_WAIT;
+	audiomain.flags = BRISTOL_JACK | BRISTOL_MIDI_WAIT;
 	/* Default the devicename, can be overridden later */
 	audiomain.audiodev = argv[0];
 #else
 #if (BRISTOL_HAS_ALSA == 1)
-	audiomain.flags = BRISTOL_ALSA|BRISTOL_MIDI_WAIT;
+	audiomain.flags = BRISTOL_ALSA | BRISTOL_MIDI_WAIT;
 #else
 	/* So default to OSS */
 	audiomain.flags = BRISTOL_OSS;
@@ -248,7 +259,8 @@ main(int argc, char **argv)
 	}
 
 #ifndef MONOLITHIC
-	if (argc <= 2) {
+	if (argc <= 2)
+	{
 		printf("You probably prefer to use the startBristol script.\n");
 		exit(1);
 	}
@@ -258,11 +270,9 @@ main(int argc, char **argv)
 	 * This could be made more intelligent such as a name for what to connect
 	 * to for example. That is for later study.
 	 */
-	if ((getenv("BRISTOL_AUTOCONN") != NULL)
-		&& (strcmp(getenv("BRISTOL_AUTOCONN"), "true") == 0))
+	if ((getenv("BRISTOL_AUTOCONN") != NULL) && (strcmp(getenv("BRISTOL_AUTOCONN"), "true") == 0))
 		audiomain.flags |= BRISTOL_AUTO_CONN;
-	if ((getenv("BRISTOL_LOG_CONSOLE") != NULL)
-		&& (strcmp(getenv("BRISTOL_LOG_CONSOLE"), "true") == 0))
+	if ((getenv("BRISTOL_LOG_CONSOLE") != NULL) && (strcmp(getenv("BRISTOL_LOG_CONSOLE"), "true") == 0))
 		logtype = BRISTOL_LOG_CONSOLE;
 
 	logthread = bristolOpenStdio(logtype);
@@ -288,7 +298,8 @@ main(int argc, char **argv)
 
 				argCount++;
 				continue;
-			} else
+			}
+			else
 				exit(0);
 		}
 
@@ -300,8 +311,7 @@ main(int argc, char **argv)
 			continue;
 		}
 
-		if ((strcmp(argv[argCount], "-log") == 0)
-			|| (strcmp(argv[argCount], "-logengine") == 0))
+		if ((strcmp(argv[argCount], "-log") == 0) || (strcmp(argv[argCount], "-logengine") == 0))
 		{
 			bristolOpenStdio(BRISTOL_LOG_DAEMON);
 			argCount++;
@@ -335,13 +345,11 @@ main(int argc, char **argv)
 		if (strcmp(argv[argCount], "-blofraction") == 0)
 			bloFraction = atof(argv[++argCount]);
 
-		if (((strcmp(argv[argCount], "-o") == 0) ||
-			(strcmp(argv[argCount], "-output") == 0))
+		if (((strcmp(argv[argCount], "-o") == 0) || (strcmp(argv[argCount], "-output") == 0))
 			&& (strlen(argv[argCount]) == 2))
-				outputfile = argv[++argCount];
+			outputfile = argv[++argCount];
 
-		if ((strcmp(argv[argCount], "-T") == 0)
-			|| (strcmp(argv[argCount], "-server") == 0))
+		if ((strcmp(argv[argCount], "-T") == 0) || (strcmp(argv[argCount], "-server") == 0))
 			audiomain.flags &= ~BRISTOL_MIDI_WAIT;
 
 		if (strcmp(argv[argCount], "-watchdog") == 0)
@@ -354,7 +362,9 @@ main(int argc, char **argv)
 		{
 			if (++argCount <= argc)
 				audiomain.mididev = argv[argCount];
-		} else if (strcmp(argv[argCount], "-midi") == 0) {
+		}
+		else if (strcmp(argv[argCount], "-midi") == 0)
+		{
 			if (++argCount <= argc)
 			{
 				/*
@@ -364,37 +374,28 @@ main(int argc, char **argv)
 				 * provide midi messaging, however it is possible to have jack
 				 * audio drivers with ALSA rawmidi interfacing, for example.
 				 */
-				if ((strcmp(argv[argCount], "none") == 0)
-					|| (strcmp(argv[argCount], "dummy") == 0))
+				if ((strcmp(argv[argCount], "none") == 0) || (strcmp(argv[argCount], "dummy") == 0))
 					audiomain.flags &= ~BRISTOL_MIDIMASK;
 				else if (strcmp(argv[argCount], "oss") == 0)
-					audiomain.flags = (audiomain.flags & ~BRISTOL_MIDIMASK)
-						|BRISTOL_MIDI_OSS;
-				else if ((strcmp(argv[argCount], "rawalsa") == 0)
-						|| (strcmp(argv[argCount], "alsaraw") == 0))
-					audiomain.flags = (audiomain.flags & ~BRISTOL_MIDIMASK)
-						|BRISTOL_MIDI_ALSA;
+					audiomain.flags = (audiomain.flags & ~BRISTOL_MIDIMASK) | BRISTOL_MIDI_OSS;
+				else if ((strcmp(argv[argCount], "rawalsa") == 0) || (strcmp(argv[argCount], "alsaraw") == 0))
+					audiomain.flags = (audiomain.flags & ~BRISTOL_MIDIMASK) | BRISTOL_MIDI_ALSA;
 				else if (strcmp(argv[argCount], "slab") == 0)
-					audiomain.flags = (audiomain.flags & ~BRISTOL_MIDIMASK)
-						|BRISTOL_MIDI_SLAB;
-				else if ((strcmp(argv[argCount], "seq") == 0)
-						|| (strcmp(argv[argCount], "alsa") == 0))
-					audiomain.flags = (audiomain.flags & ~BRISTOL_MIDIMASK)
-						|BRISTOL_MIDI_SEQ;
+					audiomain.flags = (audiomain.flags & ~BRISTOL_MIDIMASK) | BRISTOL_MIDI_SLAB;
+				else if ((strcmp(argv[argCount], "seq") == 0) || (strcmp(argv[argCount], "alsa") == 0))
+					audiomain.flags = (audiomain.flags & ~BRISTOL_MIDIMASK) | BRISTOL_MIDI_SEQ;
 				else if (strcmp(argv[argCount], "jack") == 0)
-					audiomain.flags = (audiomain.flags & ~BRISTOL_MIDIMASK)
-						|BRISTOL_MIDI_JACK;
+					audiomain.flags = (audiomain.flags & ~BRISTOL_MIDIMASK) | BRISTOL_MIDI_JACK;
 				else if (strcmp(argv[argCount], "osc") == 0)
 					/* Osc is not exclusive */
 					audiomain.flags |= BRISTOL_MIDI_OSC;
 			}
 		}
 
-		if ((strcmp(argv[argCount], "-scala") == 0)
-			|| (strcmp(argv[argCount], "-scl") == 0))
+		if ((strcmp(argv[argCount], "-scala") == 0) || (strcmp(argv[argCount], "-scl") == 0))
 		{
 			if (++argCount <= argc)
-				audiomain.microTonalMappingFile =  argv[argCount];
+				audiomain.microTonalMappingFile = argv[argCount];
 		}
 
 		if (strcmp(argv[argCount], "-audiodev") == 0)
@@ -403,47 +404,49 @@ main(int argc, char **argv)
 				audiomain.audiodev = argv[argCount];
 		}
 
-		if ((strcmp(argv[argCount], "-emulate") == 0)
-			|| (strcmp(argv[argCount], "-register") == 0))
+		if ((strcmp(argv[argCount], "-emulate") == 0) || (strcmp(argv[argCount], "-register") == 0))
 		{
 			if ((++argCount < argc) && (argv[argCount][0] != '-'))
 			{
 				if (audiomain.flags & BRISTOL_JACK)
 					audiomain.audiodev = argv[argCount];
-				if (audiomain.flags & (BRISTOL_MIDI_SEQ|BRISTOL_MIDI_JACK))
+				if (audiomain.flags & (BRISTOL_MIDI_SEQ | BRISTOL_MIDI_JACK))
 					audiomain.mididev = argv[argCount];
 			}
 		}
 
-		if (strcmp(argv[argCount], "-audio") == 0) {
+		if (strcmp(argv[argCount], "-audio") == 0)
+		{
 			if (++argCount <= argc)
 			{
 				if (strcmp(argv[argCount], "oss") == 0)
-					audiomain.flags
-						= (audiomain.flags & ~BRISTOL_AUDIOMASK)|BRISTOL_OSS;
-				else if (strcmp(argv[argCount], "alsa") == 0) {
-					audiomain.flags
-						= (audiomain.flags & ~BRISTOL_AUDIOMASK)|BRISTOL_ALSA;
+					audiomain.flags = (audiomain.flags & ~BRISTOL_AUDIOMASK) | BRISTOL_OSS;
+				else if (strcmp(argv[argCount], "alsa") == 0)
+				{
+					audiomain.flags = (audiomain.flags & ~BRISTOL_AUDIOMASK) | BRISTOL_ALSA;
 					audiomain.audiodev = NULL;
-				} else if (strcmp(argv[argCount], "jack") == 0) {
-					audiomain.flags
-						= (audiomain.flags & ~BRISTOL_AUDIOMASK)|BRISTOL_JACK;
+				}
+				else if (strcmp(argv[argCount], "jack") == 0)
+				{
+					audiomain.flags = (audiomain.flags & ~BRISTOL_AUDIOMASK) | BRISTOL_JACK;
 					/* Default the devicename, can be overridden later */
 					audiomain.audiodev = argv[0];
-				} else if (strcmp(argv[argCount], "pulsethread") == 0) {
-					audiomain.flags
-						= (audiomain.flags & ~BRISTOL_AUDIOMASK)|BRISTOL_PULSE_T;
+				}
+				else if (strcmp(argv[argCount], "pulsethread") == 0)
+				{
+					audiomain.flags = (audiomain.flags & ~BRISTOL_AUDIOMASK) | BRISTOL_PULSE_T;
 					/* Default the devicename, can be overridden later */
 					audiomain.audiodev = argv[0];
-				} else if (strcmp(argv[argCount], "pulse") == 0) {
-					audiomain.flags
-						= (audiomain.flags &~BRISTOL_AUDIOMASK)|BRISTOL_PULSE_S;
+				}
+				else if (strcmp(argv[argCount], "pulse") == 0)
+				{
+					audiomain.flags = (audiomain.flags & ~BRISTOL_AUDIOMASK) | BRISTOL_PULSE_S;
 					/* Default the devicename, can be overridden later */
 					audiomain.audiodev = argv[0];
-				} else if (strcmp(argv[argCount], "dummy") == 0)
-					audiomain.flags = (audiomain.flags &
-						~(BRISTOL_AUDIOMASK|BRISTOL_MIDIMASK|BRISTOL_MIDI_ALSA))
-						|BRISTOL_DUMMY|BRISTOL_MIDI_SEQ;
+				}
+				else if (strcmp(argv[argCount], "dummy") == 0)
+					audiomain.flags = (audiomain.flags & ~(BRISTOL_AUDIOMASK | BRISTOL_MIDIMASK | BRISTOL_MIDI_ALSA))
+						| BRISTOL_DUMMY | BRISTOL_MIDI_SEQ;
 			}
 		}
 
@@ -482,18 +485,16 @@ main(int argc, char **argv)
 			snprintf(defaultcdev, 16, "%s", argv[argCount + 1]);
 
 		if (strcmp(argv[argCount], "-oss") == 0)
-			audiomain.flags = (audiomain.flags &
-				~(BRISTOL_AUDIOMASK|BRISTOL_MIDIMASK))
-				|BRISTOL_OSS|BRISTOL_MIDI_OSS;
+			audiomain.flags
+				= (audiomain.flags & ~(BRISTOL_AUDIOMASK | BRISTOL_MIDIMASK)) | BRISTOL_OSS | BRISTOL_MIDI_OSS;
 
 		if (strcmp(argv[argCount], "-seq") == 0)
 			audiomain.flags |= BRISTOL_MIDI_SEQ;
 
 		if (strcmp(argv[argCount], "-alsa") == 0)
 		{
-			audiomain.flags = (audiomain.flags &
-				~(BRISTOL_AUDIOMASK|BRISTOL_MIDIMASK))
-				|BRISTOL_ALSA|BRISTOL_MIDI_SEQ;
+			audiomain.flags
+				= (audiomain.flags & ~(BRISTOL_AUDIOMASK | BRISTOL_MIDIMASK)) | BRISTOL_ALSA | BRISTOL_MIDI_SEQ;
 			audiomain.audiodev = NULL;
 		}
 
@@ -502,9 +503,8 @@ main(int argc, char **argv)
 
 		if (strcmp(argv[argCount], "-jack") == 0)
 		{
-			audiomain.flags = (audiomain.flags &
-				~(BRISTOL_AUDIOMASK|BRISTOL_MIDIMASK|BRISTOL_MIDI_ALSA))
-				|BRISTOL_JACK|BRISTOL_MIDI_JACK;
+			audiomain.flags = (audiomain.flags & ~(BRISTOL_AUDIOMASK | BRISTOL_MIDIMASK | BRISTOL_MIDI_ALSA))
+				| BRISTOL_JACK | BRISTOL_MIDI_JACK;
 			/* Default the devicename, can be overridden later */
 			audiomain.audiodev = argv[0];
 		}
@@ -514,12 +514,11 @@ main(int argc, char **argv)
 
 		if ((strcmp(argv[argCount], "-jsmuuid") == 0) && (argc > argCount))
 		{
-			snprintf(audiomain.jackUUID, BRISTOL_JACK_UUID_SIZE, "%s",
-				argv[++argCount]);
+			snprintf(audiomain.jackUUID, BRISTOL_JACK_UUID_SIZE, "%s", argv[++argCount]);
 		}
 
-		if (((strcmp(argv[argCount], "-jsmfile") == 0) ||
-			(strcmp(argv[argCount], "-import") == 0)) && (argc > argCount))
+		if (((strcmp(argv[argCount], "-jsmfile") == 0) || (strcmp(argv[argCount], "-import") == 0))
+			&& (argc > argCount))
 		{
 			snprintf(sessionfile, 1024, "%s", argv[++argCount]);
 			bImport = sessionfile;
@@ -539,27 +538,23 @@ main(int argc, char **argv)
 			argCount++;
 		}
 
-		if ((strcmp(argv[argCount], "-arp2600") == 0)
-			&& (audiomain.flags & BRISTOL_JACK))
+		if ((strcmp(argv[argCount], "-arp2600") == 0) && (audiomain.flags & BRISTOL_JACK))
 			/* This was '4' but turned out to be a bad default */
 			audiomain.iocount = 0;
 
-		if ((strcmp(argv[argCount], "-multi") == 0) && (argc > argCount)
-			&& (audiomain.flags & BRISTOL_JACK))
+		if ((strcmp(argv[argCount], "-multi") == 0) && (argc > argCount) && (audiomain.flags & BRISTOL_JACK))
 		{
-			if ((audiomain.iocount = atoi(argv[argCount + 1]))
-				> BRISTOL_JACK_MULTI)
+			if ((audiomain.iocount = atoi(argv[argCount + 1])) > BRISTOL_JACK_MULTI)
 				audiomain.iocount = BRISTOL_JACK_MULTI;
-				argCount++;
+			argCount++;
 		}
 
 		if (strcmp(argv[argCount], "-autoconn") == 0)
 			audiomain.flags |= BRISTOL_AUTO_CONN;
 
 		if (strcmp(argv[argCount], "-dummyaudio") == 0)
-			audiomain.flags = (audiomain.flags &
-				~(BRISTOL_AUDIOMASK|BRISTOL_MIDIMASK|BRISTOL_MIDI_ALSA))
-				|BRISTOL_DUMMY|BRISTOL_MIDI_SEQ;
+			audiomain.flags = (audiomain.flags & ~(BRISTOL_AUDIOMASK | BRISTOL_MIDIMASK | BRISTOL_MIDI_ALSA))
+				| BRISTOL_DUMMY | BRISTOL_MIDI_SEQ;
 
 		if (strcmp(argv[argCount], "-jdo") == 0)
 			audiomain.flags |= BRISTOL_JACK_DUAL;
@@ -589,7 +584,8 @@ main(int argc, char **argv)
 			{
 				if ((audiomain.debuglevel = atoi(argv[argCount + 1])) > 15)
 					audiomain.debuglevel = 15;
-			} else
+			}
+			else
 				/*
 				 * If we only have -debug and no value then increment the debug 
 				 * level.
@@ -606,8 +602,7 @@ main(int argc, char **argv)
 			/*
 			 * We will get 0x534C6162 for example
 			 */
-			if ((argv[o][0] == '0') || (argv[o][1] == 'x')
-				|| (strlen(argv[o]) == 10))
+			if ((argv[o][0] == '0') || (argv[o][1] == 'x') || (strlen(argv[o]) == 10))
 			{
 				sscanf(argv[o], "0x%x", &sysid);
 				sysid &= 0x7f7f7f7f;
@@ -631,7 +626,7 @@ main(int argc, char **argv)
 			else if (strcmp(argv[argCount + 1], "both") == 0)
 				sessmgrmode = 1;
 
-			argCount+=2;
+			argCount += 2;
 			continue;
 		}
 
@@ -654,8 +649,7 @@ main(int argc, char **argv)
 	/* Print the argument list, debug level does not apply here */
 	buildCmdLine(&audiomain, argc, argv);
 
-	generateBLOwaveforms(harmonics, BRISTOL_VPO, bloCutin, bloCutoff, bloMin,
-		bloFraction, audiomain.samplerate);
+	generateBLOwaveforms(harmonics, BRISTOL_VPO, bloCutin, bloCutoff, bloMin, bloFraction, audiomain.samplerate);
 
 	audiomain.atStatus = audiomain.mtStatus = BRISTOL_EXIT;
 	audiomain.atReq = audiomain.mtReq = BRISTOL_OK;
@@ -670,13 +664,14 @@ main(int argc, char **argv)
 	if (audiomain.debuglevel)
 		printf("spawning midi thread\n");
 	midithread = spawnThread(midiThreadEntry,
-		audiomain.priority == 0? 0:
-			audiomain.priority > 25? audiomain.priority - 25:
-				audiomain.priority - 1, "midi");
+		audiomain.priority == 0       ? 0
+			: audiomain.priority > 25 ? audiomain.priority - 25
+									  : audiomain.priority - 1,
+		"midi");
 
 	signal(SIGINT, inthandlerSignal);
 	signal(SIGPIPE, SIG_IGN);
-/*	signal(SIGSEGV, inthandler); */
+	/*	signal(SIGSEGV, inthandler); */
 	signal(SIGUSR1, savehandler);
 	signal(SIGUSR2, loadhandler);
 
@@ -733,8 +728,7 @@ main(int argc, char **argv)
 
 				if (audiomain.debuglevel)
 					printf("spawning audio thread\n");
-				audiothread = spawnThread(audioThreadEntry, audiomain.priority,
-					"audio");
+				audiothread = spawnThread(audioThreadEntry, audiomain.priority, "audio");
 
 				while (audiomain.atStatus != BRISTOL_OK)
 				{
@@ -758,7 +752,7 @@ main(int argc, char **argv)
 					{
 						printf("failed to receive audio thread OK, exiting\n");
 						audiomain.mtStatus = BRISTOL_EXIT;
-						return(-1);
+						return (-1);
 					}
 				}
 
@@ -774,19 +768,17 @@ main(int argc, char **argv)
 				{
 					char regname[64];
 
-					sprintf(regname, "%smt", 
-						audiomain.mididev == NULL?
-							audiomain.audiodev:
-							audiomain.mididev);
+					sprintf(regname, "%smt", audiomain.mididev == NULL ? audiomain.audiodev : audiomain.mididev);
 
 					if ((jh = bristolMidiOpen(regname,
-						(audiomain.flags & BRISTOL_JACK_DUAL)|
-						BRISTOL_CONN_JACK|BRISTOL_DUPLEX, -1,
-						BRISTOL_REQ_NSX, midiMsgHandler, &audiomain)) < 0)
+							 (audiomain.flags & BRISTOL_JACK_DUAL) | BRISTOL_CONN_JACK | BRISTOL_DUPLEX, -1,
+							 BRISTOL_REQ_NSX, midiMsgHandler, &audiomain))
+						< 0)
 						printf("requested jack midi did not link up\n");
-					else {
+					else
+					{
 						if (audiomain.debuglevel)
-								printf("requested jack midi link: %i\n", jh);
+							printf("requested jack midi link: %i\n", jh);
 						bristolMidiOption(0, BRISTOL_NRP_MIDI_GO, 1);
 					}
 
@@ -798,26 +790,29 @@ main(int argc, char **argv)
 				}
 			}
 			exitdecr = 0;
-		} else if (audiomain.flags & BRISTOL_MIDI_WAIT) {
+		}
+		else if (audiomain.flags & BRISTOL_MIDI_WAIT)
+		{
 			/*
 			 * If we do not get an audio thread start request within an amount
 			 * of time (should be a parameter) and we have not been given the
 			 * daemon flag then we should consider failing and stoping the
 			 * process.
 			 */
-			if ((watchdog -= exitdecr) <= 0) 
+			if ((watchdog -= exitdecr) <= 0)
 			{
 				printf("init watchdog exception\n");
 				audiomain.atStatus = BRISTOL_FAIL;
 				bristolMidiTerminate();
-			} else if (audiomain.debuglevel > 8)
+			}
+			else if (audiomain.debuglevel > 8)
 				printf("init watchdog %i\n", watchdog);
 		}
 
-		if ((audiomain.atStatus == BRISTOL_FAIL)
-			|| (audiomain.atStatus == BRISTOL_TERM))
+		if ((audiomain.atStatus == BRISTOL_FAIL) || (audiomain.atStatus == BRISTOL_TERM))
 			break;
-		else {
+		else
+		{
 			/*
 			 * We may have to reconsider this stage for RT safe audio threading:
 			 * MIDI event redistribution may require writing to a TCP socket
@@ -835,14 +830,11 @@ main(int argc, char **argv)
 			 * actual forwarding.
 			 */
 #ifndef BRISTOL_SEMAPHORE
-			while (jack_ringbuffer_read_space(audiomain.rbfp)
-				>= sizeof(bristolMidiMsg))
+			while (jack_ringbuffer_read_space(audiomain.rbfp) >= sizeof(bristolMidiMsg))
 			{
-				jack_ringbuffer_read(audiomain.rbfp, (char *) &msg,
-					sizeof(bristolMidiMsg));
+				jack_ringbuffer_read(audiomain.rbfp, (char *) &msg, sizeof(bristolMidiMsg));
 
-				bristolMidiRawWrite(msg.mychannel, &msg,
-					msg.params.bristol.msgLen);
+				bristolMidiRawWrite(msg.mychannel, &msg, msg.params.bristol.msgLen);
 			}
 
 			usleep(25000);
@@ -875,8 +867,10 @@ main(int argc, char **argv)
 		}
 
 #ifdef _BRISTOL_JACK_SESSION
-		if (sessmgrmode) {
-			switch (bristolJackSessionCheck(&audiomain)) {
+		if (sessmgrmode)
+		{
+			switch (bristolJackSessionCheck(&audiomain))
+			{
 				case 1: // Save
 					midiThreadSaveReq(&audiomain);
 					break;
@@ -889,7 +883,7 @@ main(int argc, char **argv)
 					break;
 				case 4: // Presumptious load Template
 					//if (audiomain.debuglevel)
-						printf("potentially precocious jsm load request\n");
+					printf("potentially precocious jsm load request\n");
 					midiThreadLoadReq(&audiomain);
 					break;
 			}
@@ -919,8 +913,7 @@ main(int argc, char **argv)
 	}
 
 	/* Unregister the jack interface */
-	if ((jh >= 0) && (audiomain.flags & BRISTOL_MIDI_JACK)
-		&& (audiomain.flags & BRISTOL_JACK_DUAL))
+	if ((jh >= 0) && (audiomain.flags & BRISTOL_MIDI_JACK) && (audiomain.flags & BRISTOL_JACK_DUAL))
 		bristolMidiClose(jh);
 
 	/* If exec was executed then we should give the GUI a chance to cleanup */
@@ -948,16 +941,17 @@ main(int argc, char **argv)
 	bristolOpenStdio(BRISTOL_LOG_TERMINATE);
 
 	if ((logthread != 0) && (pthread_join(logthread, NULL) != 0))
-		return(-1);
+		return (-1);
 
-	return(0);
+	return (0);
 }
 
 /*
  * Threads make themselves realtime from inside (bristolRealtimeSelf), so
  * that rtkit, which works on kernel thread ids, can be used as a fallback.
  */
-struct bristolThreadStart {
+struct bristolThreadStart
+{
 	void *(*code)(void *);
 	int priority;
 	const char *name;
@@ -970,11 +964,11 @@ bristolThreadTrampoline(void *arg)
 
 	free(arg);
 	bristolRealtimeSelf(start.priority, start.name);
-	return(start.code(&audiomain));
+	return (start.code(&audiomain));
 }
 
-pthread_t spawnThread(void * (*threadcode)(void *), int priority,
-const char *name)
+pthread_t
+spawnThread(void *(*threadcode)(void *), int priority, const char *name)
 {
 	int retcode;
 	pthread_t thread;
@@ -996,7 +990,7 @@ const char *name)
 		free(start);
 	}
 
-	return(thread);
+	return (thread);
 }
 
 void

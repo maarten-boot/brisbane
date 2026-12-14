@@ -19,22 +19,24 @@
  *
  */
 
-#define A_LFO_MULTI	0x0001
-#define A_LFO_TRILL	0x0002
-#define A_VCO_DUAL	0x0004
+#define A_LFO_MULTI 0x0001
+#define A_LFO_TRILL 0x0002
+#define A_VCO_DUAL  0x0004
 
 #define O_OSC1_M1 0
 
-typedef struct odysseyMod {
-	float *buf;   /* stuff with some buffer pointer by GUI requests */
-	float gain;   /* active gain */
-	float cgain;   /* configured gain from GUI */
+typedef struct odysseyMod
+{
+	float *buf; /* stuff with some buffer pointer by GUI requests */
+	float gain; /* active gain */
+	float cgain; /* configured gain from GUI */
 	float o1gain; /* these are scalers to adjust the level depending on param */
 	float o2gain; /* these are scalers to adjust the level depending on param */
 	int oactive;
 } odysseymod;
 
-typedef struct odysseyMods {
+typedef struct odysseyMods
+{
 	unsigned int flags;
 
 	void *lfolocals;

@@ -22,23 +22,26 @@
 #ifndef HCHORUS_H
 #define HCHORUS_H
 
-#define TAPS 9
+#define TAPS     9
 #define HISTSIZE 32
-#define MEMSIZE (HISTSIZE * TAPS)
+#define MEMSIZE  (HISTSIZE * TAPS)
 
-typedef struct BristolHCHORUS {
+typedef struct BristolHCHORUS
+{
 	bristolOPSpec spec;
 } bristolHCHORUS;
 
-typedef struct BristolHCTap {
+typedef struct BristolHCTap
+{
 	float last;
 	float out;
 } bristolHCTap;
 
-typedef struct BristolHCHORUSlocal {
+typedef struct BristolHCHORUSlocal
+{
 	unsigned int flags;
-	bristolHCTap phase[TAPS+1];
-	float tap[TAPS+1];
+	bristolHCTap phase[TAPS + 1];
+	float tap[TAPS + 1];
 	int tcount;
 	int dir;
 	int ctap;
@@ -50,9 +53,9 @@ typedef struct BristolHCHORUSlocal {
 	float g4;
 	float g5;
 	float g6;
-	int mstart[TAPS+1];
-	int mend[TAPS+1];
-	int mcur[TAPS+1];
+	int mstart[TAPS + 1];
+	int mend[TAPS + 1];
+	int mcur[TAPS + 1];
 } bristolHCHORUSlocal;
 
 #endif /* HCHORUS_H */

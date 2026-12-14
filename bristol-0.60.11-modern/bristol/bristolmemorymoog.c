@@ -71,29 +71,30 @@ memorymoogController(Baudio *baudio, u_char operator, u_char controller, float v
 	 */
 	if (operator == 100)
 	{
-		if (controller == 1) {
+		if (controller == 1)
+		{
 			baudio->effect[0]->param->param[3].float_val = value;
-		} else {
+		}
+		else
+		{
 			value *= 0.2;
-			baudio->effect[0]->param->param[0].float_val = 
-				(0.1 + value * 20) * 1024 / baudio->samplerate;
+			baudio->effect[0]->param->param[0].float_val = (0.1 + value * 20) * 1024 / baudio->samplerate;
 			baudio->effect[0]->param->param[1].float_val = value;
 			baudio->effect[0]->param->param[2].float_val = value;
 		}
-		return(0);
+		return (0);
 	}
 
 	if (operator != 126)
-		return(0);
+		return (0);
 
-	switch (controller) {
+	switch (controller)
+	{
 		case 0:
 			baudio->glide = value * value * baudio->glidemax;
 			break;
 		case 1:
-			baudio->gtune = 1.0
-				+ (baudio->note_diff - 1)
-				* (value * 2 - 1);
+			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
 
 			buildCurrentTable(baudio, baudio->gtune);
 			alterAllNotes(baudio);
@@ -280,33 +281,28 @@ memorymoogController(Baudio *baudio, u_char operator, u_char controller, float v
 		case 47:
 			baudio->midi_pitch = value * 12;
 			doPitchWheel(baudio);
-			alterAllNotes(baudio); 
+			alterAllNotes(baudio);
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 int
-memorymoogPreops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+memorymoogPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if (((mmMods *) baudio->mixlocals)->lfolocals == 0)
 	{
-		((mmMods *) baudio->mixlocals)->lfolocals =
-			baudio->locals[voice->index][8];
+		((mmMods *) baudio->mixlocals)->lfolocals = baudio->locals[voice->index][8];
 	}
 
-/* NOISE */
+	/* NOISE */
 	bristolbzero(noisebuf, audiomain->segmentsize);
 	audiomain->palette[(*baudio->sound[7]).index]->specs->io[0].buf = noisebuf;
-	(*baudio->sound[7]).operate(
-		(audiomain->palette)[4],
-		voice,
-		(*baudio->sound[7]).param,
-		voice->locals[voice->index][7]);
-/* NOISE DONE */
+	(*baudio->sound[7])
+		.operate((audiomain->palette)[4], voice, (*baudio->sound[7]).param, voice->locals[voice->index][7]);
+	/* NOISE DONE */
 
-/* LFO */
+	/* LFO */
 	if ((baudio->mixflags & MMOOG_LFO_MULTI) == 0)
 	{
 		/*
@@ -324,37 +320,29 @@ bristolVoice *voice, register float *startbuf)
 		switch (((mmMods *) baudio->mixlocals)->lfowaveform)
 		{
 			case 0:
-				audiomain->palette[(*baudio->sound[8]).index]->specs->io[1].buf
-					= lfobuf;
+				audiomain->palette[(*baudio->sound[8]).index]->specs->io[1].buf = lfobuf;
 				break;
 			case 1:
-				audiomain->palette[(*baudio->sound[8]).index]->specs->io[5].buf
-					= lfobuf;
+				audiomain->palette[(*baudio->sound[8]).index]->specs->io[5].buf = lfobuf;
 				break;
 			case 2:
-				audiomain->palette[(*baudio->sound[8]).index]->specs->io[6].buf
-					= lfobuf;
+				audiomain->palette[(*baudio->sound[8]).index]->specs->io[6].buf = lfobuf;
 				break;
 			case 3:
-				audiomain->palette[(*baudio->sound[8]).index]->specs->io[2].buf
-					= lfobuf;
+				audiomain->palette[(*baudio->sound[8]).index]->specs->io[2].buf = lfobuf;
 				break;
 			case 4:
-				audiomain->palette[(*baudio->sound[8]).index]->specs->io[0].buf
-					= noisebuf;
-				audiomain->palette[(*baudio->sound[8]).index]->specs->io[3].buf
-					= lfobuf;
+				audiomain->palette[(*baudio->sound[8]).index]->specs->io[0].buf = noisebuf;
+				audiomain->palette[(*baudio->sound[8]).index]->specs->io[3].buf = lfobuf;
 				break;
 		}
 
 		/*
 		 * Run the LFO
 		 */
-		(*baudio->sound[8]).operate(
-			(audiomain->palette)[16],
-			voice,
-			(*baudio->sound[8]).param,
-			((mmMods *) baudio->mixlocals)->lfolocals);
+		(*baudio->sound[8])
+			.operate(
+				(audiomain->palette)[16], voice, (*baudio->sound[8]).param, ((mmMods *) baudio->mixlocals)->lfolocals);
 		/*
 		 * If we have S/H we need to lower the gain to be more in line with the
 		 * LFO outputs.
@@ -362,20 +350,18 @@ bristolVoice *voice, register float *startbuf)
 		if (((mmMods *) baudio->mixlocals)->lfowaveform == 4)
 			bufmerge(modbuf, 0.0, lfobuf, 0.1, audiomain->samplecount);
 	}
-/* LFO DONE */
-	return(0);
+	/* LFO DONE */
+	return (0);
 }
 
 int
-operateOneMemoryMoog(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateOneMemoryMoog(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	float modval;
 	float modmode = 1.0;
-/*printf("operateOneMemoryMoog(%i, %x, %x)\n", voice->index, audiomain, baudio); */
+	/*printf("operateOneMemoryMoog(%i, %x, %x)\n", voice->index, audiomain, baudio); */
 
-	modval = ((mmMods *) baudio->mixlocals)->lfogain
-		* baudio->contcontroller[1];
+	modval = ((mmMods *) baudio->mixlocals)->lfogain * baudio->contcontroller[1];
 	if (baudio->mixflags & MMOOG_PEDAL_MOD)
 		modval += PEDAL2 * ((mmMods *) baudio->mixlocals)->pedalamt2;
 
@@ -394,7 +380,7 @@ bristolVoice *voice, register float *startbuf)
 	bristolbzero(freqbuf, audiomain->segmentsize);
 	bristolbzero(filtbuf, audiomain->segmentsize);
 
-/* LFO */
+	/* LFO */
 	if (baudio->mixflags & MMOOG_LFO_MULTI)
 	{
 		/*
@@ -412,37 +398,29 @@ bristolVoice *voice, register float *startbuf)
 		switch (((mmMods *) baudio->mixlocals)->lfowaveform)
 		{
 			case 0:
-				audiomain->palette[(*baudio->sound[8]).index]->specs->io[1].buf
-					= lfobuf;
+				audiomain->palette[(*baudio->sound[8]).index]->specs->io[1].buf = lfobuf;
 				break;
 			case 1:
-				audiomain->palette[(*baudio->sound[8]).index]->specs->io[5].buf
-					= lfobuf;
+				audiomain->palette[(*baudio->sound[8]).index]->specs->io[5].buf = lfobuf;
 				break;
 			case 2:
-				audiomain->palette[(*baudio->sound[8]).index]->specs->io[6].buf
-					= lfobuf;
+				audiomain->palette[(*baudio->sound[8]).index]->specs->io[6].buf = lfobuf;
 				break;
 			case 3:
-				audiomain->palette[(*baudio->sound[8]).index]->specs->io[2].buf
-					= lfobuf;
+				audiomain->palette[(*baudio->sound[8]).index]->specs->io[2].buf = lfobuf;
 				break;
 			case 4:
-				audiomain->palette[(*baudio->sound[8]).index]->specs->io[0].buf
-					= noisebuf;
-				audiomain->palette[(*baudio->sound[8]).index]->specs->io[3].buf
-					= lfobuf;
+				audiomain->palette[(*baudio->sound[8]).index]->specs->io[0].buf = noisebuf;
+				audiomain->palette[(*baudio->sound[8]).index]->specs->io[3].buf = lfobuf;
 				break;
 		}
 
 		/*
 		 * Run the LFO
 		 */
-		(*baudio->sound[8]).operate(
-			(audiomain->palette)[16],
-			voice,
-			(*baudio->sound[8]).param,
-			((mmMods *) baudio->mixlocals)->lfolocals);
+		(*baudio->sound[8])
+			.operate(
+				(audiomain->palette)[16], voice, (*baudio->sound[8]).param, ((mmMods *) baudio->mixlocals)->lfolocals);
 		/*
 		 * If we have S/H we need to lower the gain to be more in line with the
 		 * LFO outputs.
@@ -450,9 +428,9 @@ bristolVoice *voice, register float *startbuf)
 		if (((mmMods *) baudio->mixlocals)->lfowaveform == 4)
 			bufmerge(modbuf, 0.0, lfobuf, 0.1, audiomain->samplecount);
 	}
-/* LFO DONE */
+	/* LFO DONE */
 
-/* OSC-3 first, may be used as a poly mod */
+	/* OSC-3 first, may be used as a poly mod */
 	audiomain->palette[(*baudio->sound[2]).index]->specs->io[0].buf = freqbuf;
 	audiomain->palette[(*baudio->sound[2]).index]->specs->io[1].buf = modbuf;
 	audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf = osc3buf;
@@ -460,7 +438,7 @@ bristolVoice *voice, register float *startbuf)
 	if (baudio->mixflags & MMOOG_OSC3_KBD)
 	{
 		bufset(freqbuf, 0.1, audiomain->samplecount);
-	/*
+		/*
 		float *bufptr = freqbuf;
 		int i;
 
@@ -476,12 +454,12 @@ bristolVoice *voice, register float *startbuf)
 			*bufptr++ = 0.1;
 		}
 	*/
-	} else
+	}
+	else
 		fillFreqTable(baudio, voice, freqbuf, audiomain->samplecount, 1);
 
 	if (baudio->mixflags & MMOOG_PEDAL_PITCH)
-		bufadd(freqbuf, ((mmMods *) baudio->mixlocals)->pedalamt1 * PEDAL1 * 12,
-			audiomain->samplecount);
+		bufadd(freqbuf, ((mmMods *) baudio->mixlocals)->pedalamt1 * PEDAL1 * 12, audiomain->samplecount);
 
 	bristolbzero(modbuf, audiomain->segmentsize);
 	if (baudio->mixflags & MMOOG_LFO_FM_OSC3)
@@ -489,14 +467,11 @@ bristolVoice *voice, register float *startbuf)
 	if (baudio->mixflags & MMOOG_LFO_PWM_OSC3)
 		bufmerge(lfobuf, 512.0 * modval, modbuf, 0.0, audiomain->samplecount);
 
-	(*baudio->sound[2]).operate(
-		(audiomain->palette)[8],
-		voice,
-		(*baudio->sound[2]).param,
-		voice->locals[voice->index][2]);
-/* OSC 3 done */
+	(*baudio->sound[2])
+		.operate((audiomain->palette)[8], voice, (*baudio->sound[2]).param, voice->locals[voice->index][2]);
+	/* OSC 3 done */
 
-/* POLY MODS */
+	/* POLY MODS */
 	bristolbzero(scratch, audiomain->segmentsize);
 
 	/*
@@ -507,17 +482,14 @@ bristolVoice *voice, register float *startbuf)
 	 * and put it in scratch, then scratch is applied to the modbuf for
 	 * PWM and Freqbuf for FM.
 	 */
-/* FILTER ENV - USED BY POLY MODS */
+	/* FILTER ENV - USED BY POLY MODS */
 	/*
 	 * Run the ADSR for the filter.
 	 */
 	audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf = adsrbuf;
-	(*baudio->sound[4]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[4]).param,
-		voice->locals[voice->index][4]);
-/* FILTER ENV DONE */
+	(*baudio->sound[4])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[4]).param, voice->locals[voice->index][4]);
+	/* FILTER ENV DONE */
 
 	if (baudio->mixflags & MMOOG_PM_CONTOUR)
 	{
@@ -525,34 +497,26 @@ bristolVoice *voice, register float *startbuf)
 		/*
 		 * Apply contour to osc3. Reuse the amplifier.
 		 */
-		audiomain->palette[(*baudio->sound[5]).index]->specs->io[0].buf
-			= osc3buf;
-		audiomain->palette[(*baudio->sound[5]).index]->specs->io[1].buf
-			= adsrbuf;
-		audiomain->palette[(*baudio->sound[5]).index]->specs->io[2].buf
-			= scratch;
+		audiomain->palette[(*baudio->sound[5]).index]->specs->io[0].buf = osc3buf;
+		audiomain->palette[(*baudio->sound[5]).index]->specs->io[1].buf = adsrbuf;
+		audiomain->palette[(*baudio->sound[5]).index]->specs->io[2].buf = scratch;
 
-		(*baudio->sound[5]).operate(
-			(audiomain->palette)[2],
-			voice,
-			(*baudio->sound[5]).param,
-			voice->locals[voice->index][5]);
-		bufmerge(scratch,
-			((mmMods *) baudio->mixlocals)->pmOsc3 *
-			((mmMods *) baudio->mixlocals)->pmEnv * modmode,
+		(*baudio->sound[5])
+			.operate((audiomain->palette)[2], voice, (*baudio->sound[5]).param, voice->locals[voice->index][5]);
+		bufmerge(scratch, ((mmMods *) baudio->mixlocals)->pmOsc3 * ((mmMods *) baudio->mixlocals)->pmEnv * modmode,
 			scratch, 0.0, audiomain->samplecount);
-	} else {
+	}
+	else
+	{
 		/*
 		 * Apply filter env and osc3 to scratch.
 		 */
-		bufmerge(osc3buf, ((mmMods *) baudio->mixlocals)->pmOsc3 * modmode,
-			scratch, 0.0, audiomain->samplecount);
-		bufmerge(adsrbuf, ((mmMods *) baudio->mixlocals)->pmEnv * modmode,
-			scratch, 1.0, audiomain->samplecount);
+		bufmerge(osc3buf, ((mmMods *) baudio->mixlocals)->pmOsc3 * modmode, scratch, 0.0, audiomain->samplecount);
+		bufmerge(adsrbuf, ((mmMods *) baudio->mixlocals)->pmEnv * modmode, scratch, 1.0, audiomain->samplecount);
 	}
-/* POLYMODS DONE */
+	/* POLYMODS DONE */
 
-/* OSC-1 */
+	/* OSC-1 */
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[0].buf = freqbuf;
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[1].buf = modbuf;
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[2].buf = osc1buf;
@@ -571,21 +535,17 @@ bristolVoice *voice, register float *startbuf)
 		bristolbzero(modbuf, audiomain->segmentsize);
 
 	if (baudio->mixflags & MMOOG_PEDAL_PITCH)
-		bufadd(freqbuf, ((mmMods *) baudio->mixlocals)->pedalamt1 * PEDAL1 * 12,
-			audiomain->samplecount);
+		bufadd(freqbuf, ((mmMods *) baudio->mixlocals)->pedalamt1 * PEDAL1 * 12, audiomain->samplecount);
 	if (baudio->mixflags & MMOOG_PM_FM_OSC1)
 		bufmerge(scratch, 0.5, freqbuf, 1.0, audiomain->samplecount);
 	if (baudio->mixflags & MMOOG_PM_PWM_OSC1)
 		bufmerge(scratch, 25.0, modbuf, 1.0, audiomain->samplecount);
 
-	(*baudio->sound[0]).operate(
-		(audiomain->palette)[8],
-		voice,
-		(*baudio->sound[0]).param,
-		voice->locals[voice->index][0]);
-/* OSC 1 done */
+	(*baudio->sound[0])
+		.operate((audiomain->palette)[8], voice, (*baudio->sound[0]).param, voice->locals[voice->index][0]);
+	/* OSC 1 done */
 
-/* OSC-2 */
+	/* OSC-2 */
 	audiomain->palette[(*baudio->sound[1]).index]->specs->io[0].buf = freqbuf;
 	audiomain->palette[(*baudio->sound[1]).index]->specs->io[1].buf = modbuf;
 	audiomain->palette[(*baudio->sound[1]).index]->specs->io[2].buf = osc2buf;
@@ -605,51 +565,37 @@ bristolVoice *voice, register float *startbuf)
 		bristolbzero(modbuf, audiomain->segmentsize);
 
 	if (baudio->mixflags & MMOOG_PEDAL_PITCH)
-		bufadd(freqbuf, ((mmMods *) baudio->mixlocals)->pedalamt1 * PEDAL1 * 12,
-			audiomain->samplecount);
+		bufadd(freqbuf, ((mmMods *) baudio->mixlocals)->pedalamt1 * PEDAL1 * 12, audiomain->samplecount);
 	if (baudio->mixflags & MMOOG_PEDAL_OSC2)
-		bufadd(freqbuf, ((mmMods *) baudio->mixlocals)->pedalamt2 * PEDAL2 * 12,
-			audiomain->samplecount);
+		bufadd(freqbuf, ((mmMods *) baudio->mixlocals)->pedalamt2 * PEDAL2 * 12, audiomain->samplecount);
 
 	if (baudio->mixflags & MMOOG_PM_FM_OSC2)
 		bufmerge(scratch, 0.5, freqbuf, 1.0, audiomain->samplecount);
 	if (baudio->mixflags & MMOOG_PM_PWM_OSC2)
 		bufmerge(scratch, 25.0, modbuf, 1.0, audiomain->samplecount);
 
-	(*baudio->sound[1]).operate(
-		(audiomain->palette)[8],
-		voice,
-		(*baudio->sound[1]).param,
-		voice->locals[voice->index][1]);
-/* OSC 2 done */
+	(*baudio->sound[1])
+		.operate((audiomain->palette)[8], voice, (*baudio->sound[1]).param, voice->locals[voice->index][1]);
+	/* OSC 2 done */
 
-/* MIXER */
-	bufmerge(osc1buf, ((mmMods *) baudio->mixlocals)->osc1mix,
-		osc3buf, ((mmMods *) baudio->mixlocals)->osc3mix,
-			audiomain->samplecount);
-	bufmerge(osc2buf, ((mmMods *) baudio->mixlocals)->osc2mix,
-		osc3buf, 1.0, audiomain->samplecount);
-	bufmerge(noisebuf, ((mmMods *) baudio->mixlocals)->noisemix,
-		osc3buf, 1.0, audiomain->samplecount);
-/* MIXER DONE */
+	/* MIXER */
+	bufmerge(osc1buf, ((mmMods *) baudio->mixlocals)->osc1mix, osc3buf, ((mmMods *) baudio->mixlocals)->osc3mix,
+		audiomain->samplecount);
+	bufmerge(osc2buf, ((mmMods *) baudio->mixlocals)->osc2mix, osc3buf, 1.0, audiomain->samplecount);
+	bufmerge(noisebuf, ((mmMods *) baudio->mixlocals)->noisemix, osc3buf, 1.0, audiomain->samplecount);
+	/* MIXER DONE */
 
-/* FILTER */
-	audiomain->palette[(*baudio->sound[3]).index]->specs->io[0].buf
-		= osc3buf;
-	audiomain->palette[(*baudio->sound[3]).index]->specs->io[1].buf
-		= adsrbuf;
-	audiomain->palette[(*baudio->sound[3]).index]->specs->io[2].buf
-		= filtbuf;
+	/* FILTER */
+	audiomain->palette[(*baudio->sound[3]).index]->specs->io[0].buf = osc3buf;
+	audiomain->palette[(*baudio->sound[3]).index]->specs->io[1].buf = adsrbuf;
+	audiomain->palette[(*baudio->sound[3]).index]->specs->io[2].buf = filtbuf;
 
 	if (baudio->mixflags & MMOOG_LFO_FILT)
-		bufmerge(lfobuf, modval * 2.0,
-			adsrbuf, ((mmMods *) baudio->mixlocals)->fenvgain,
-			audiomain->samplecount);
+		bufmerge(lfobuf, modval * 2.0, adsrbuf, ((mmMods *) baudio->mixlocals)->fenvgain, audiomain->samplecount);
 	else
-		bufmerge(lfobuf, 0, adsrbuf, ((mmMods *) baudio->mixlocals)->fenvgain,
-			audiomain->samplecount);
+		bufmerge(lfobuf, 0, adsrbuf, ((mmMods *) baudio->mixlocals)->fenvgain, audiomain->samplecount);
 	if (baudio->mixflags & MMOOG_PM_FILT)
-			bufmerge(scratch, 1.0, adsrbuf, 1.0, audiomain->samplecount);
+		bufmerge(scratch, 1.0, adsrbuf, 1.0, audiomain->samplecount);
 
 	if (baudio->mixflags & MMOOG_PEDAL_FILT)
 	{
@@ -658,7 +604,7 @@ bristolVoice *voice, register float *startbuf)
 
 		value = ((mmMods *) baudio->mixlocals)->pedalamt1 * PEDAL1 * 8;
 
-		for (i = 0; i < audiomain->samplecount; i+=8)
+		for (i = 0; i < audiomain->samplecount; i += 8)
 		{
 			*bufptr++ += value;
 			*bufptr++ += value;
@@ -671,26 +617,20 @@ bristolVoice *voice, register float *startbuf)
 		}
 	}
 
-	(*baudio->sound[3]).operate(
-		(audiomain->palette)[3],
-		voice,
-		(*baudio->sound[3]).param,
-		voice->locals[voice->index][3]);
-/* FILTER DONE */
+	(*baudio->sound[3])
+		.operate((audiomain->palette)[3], voice, (*baudio->sound[3]).param, voice->locals[voice->index][3]);
+	/* FILTER DONE */
 
-/* ADSR - ENV MOD */
+	/* ADSR - ENV MOD */
 	/*
 	 * Run the ADSR for the amp.
 	 */
 	audiomain->palette[(*baudio->sound[6]).index]->specs->io[0].buf = adsrbuf;
-	(*baudio->sound[6]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[6]).param,
-		voice->locals[voice->index][6]);
-/* ADSR - ENV - OVER */
+	(*baudio->sound[6])
+		.operate((audiomain->palette)[1], voice, (*baudio->sound[6]).param, voice->locals[voice->index][6]);
+	/* ADSR - ENV - OVER */
 
-/* AMP */
+	/* AMP */
 	/*
 	 * Need something else for stereo - chorus?
 	bristolbzero(modbuf, audiomain->segmentsize);
@@ -698,13 +638,9 @@ bristolVoice *voice, register float *startbuf)
 
 	audiomain->palette[(*baudio->sound[5]).index]->specs->io[0].buf = filtbuf;
 	audiomain->palette[(*baudio->sound[5]).index]->specs->io[1].buf = adsrbuf;
-	audiomain->palette[(*baudio->sound[5]).index]->specs->io[2].buf =
-		baudio->rightbuf;
-	(*baudio->sound[5]).operate(
-		(audiomain->palette)[2],
-		voice,
-		(*baudio->sound[5]).param,
-		voice->locals[voice->index][5]);
+	audiomain->palette[(*baudio->sound[5]).index]->specs->io[2].buf = baudio->rightbuf;
+	(*baudio->sound[5])
+		.operate((audiomain->palette)[2], voice, (*baudio->sound[5]).param, voice->locals[voice->index][5]);
 
 	/*
 	 * Need something else for stereo
@@ -717,13 +653,12 @@ bristolVoice *voice, register float *startbuf)
 	((mmMods *) baudio->mixlocals)->pan
 		= 1.0 - ((mmMods *) baudio->mixlocals)->pan;
 	 */
-/* AMP DONE */
-	return(0);
+	/* AMP DONE */
+	return (0);
 }
 
 int
-memorymoogPostops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+memorymoogPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	float gain = ((mmMods *) baudio->mixlocals)->gain;
 
@@ -733,18 +668,17 @@ bristolVoice *voice, register float *startbuf)
 	/*
 	 * Final stage gain
 	 */
-	bufmerge(baudio->rightbuf, gain, baudio->leftbuf, 0.0,
-		audiomain->samplecount);
+	bufmerge(baudio->rightbuf, gain, baudio->leftbuf, 0.0, audiomain->samplecount);
 
 	bristolbzero(baudio->rightbuf, audiomain->segmentsize);
-	return(0);
+	return (0);
 }
 
 static int
 bristolMemoryMoogDestroy(audioMain *audiomain, Baudio *baudio)
 {
-printf("removing one memorymoog\n");
-	return(0);
+	printf("removing one memorymoog\n");
+	return (0);
 	bristolfree(freqbuf);
 	bristolfree(filtbuf);
 	bristolfree(noisebuf);
@@ -755,23 +689,21 @@ printf("removing one memorymoog\n");
 	bristolfree(lfobuf);
 	bristolfree(modbuf);
 	bristolfree(scratch);
-	return(0);
+	return (0);
 }
 
 int
 bristolMemoryMoogInit(audioMain *audiomain, Baudio *baudio)
 {
-printf("initialising one memorymoog\n");
+	printf("initialising one memorymoog\n");
 
 	baudio->soundCount = 9; /* Number of operators in this voice */
 
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	/* Three oscillators */
 	initSoundAlgo(8, 0, baudio, audiomain, baudio->sound);
@@ -822,8 +754,8 @@ printf("initialising one memorymoog\n");
 	if (scratch == NULL)
 		scratch = (float *) bristolmalloc0(audiomain->segmentsize);
 
-/*	baudio->mixflags |= BRISTOL_STEREO; // Memory Moog is mono for now. */
+	/*	baudio->mixflags |= BRISTOL_STEREO; // Memory Moog is mono for now. */
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(mmMods));
-	return(0);
+	return (0);
 }
 

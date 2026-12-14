@@ -19,65 +19,67 @@
  *
  */
 
-#define A_AR_MULTI			0x0001
+#define A_AR_MULTI 0x0001
 
-#define AKS_OSC1_TRACKING	0x0002
-#define AKS_OSC2_TRACKING	0x0004
-#define AKS_OSC3_TRACKING	0x0008
+#define AKS_OSC1_TRACKING 0x0002
+#define AKS_OSC2_TRACKING 0x0004
+#define AKS_OSC3_TRACKING 0x0008
 
-#define A_AR_ON				0x0010
+#define A_AR_ON 0x0010
 
 /*
  * These are the output indeces.
  */
-#define AKS_O_CH1		0
-#define AKS_O_CH2		1
-#define AKS_O_OSC1		2
-#define AKS_O_OSC2		3
-#define AKS_O_OSC3_SQR	4
-#define AKS_O_OSC3_TRI	5
-#define AKS_O_NOISE		6
-#define AKS_O_INPUT_1	7
-#define AKS_O_INPUT_2	8
-#define AKS_O_VCF		9
-#define AKS_O_ADSR		10
-#define AKS_O_VCA		11
-#define AKS_O_RM		12
-#define AKS_O_REVERB	13
-#define AKS_O_H			14
-#define AKS_O_V			15
-#define AKS_O_METER		16
-#define AKS_O_LEFT		17
-#define AKS_O_RIGHT		18
-#define AKS_O_TRIGGER	19
-#define AKS_OUTCOUNT	20 /* END OF OUTPUTS */
+#define AKS_O_CH1          0
+#define AKS_O_CH2          1
+#define AKS_O_OSC1         2
+#define AKS_O_OSC2         3
+#define AKS_O_OSC3_SQR     4
+#define AKS_O_OSC3_TRI     5
+#define AKS_O_NOISE        6
+#define AKS_O_INPUT_1      7
+#define AKS_O_INPUT_2      8
+#define AKS_O_VCF          9
+#define AKS_O_ADSR         10
+#define AKS_O_VCA          11
+#define AKS_O_RM           12
+#define AKS_O_REVERB       13
+#define AKS_O_H            14
+#define AKS_O_V            15
+#define AKS_O_METER        16
+#define AKS_O_LEFT         17
+#define AKS_O_RIGHT        18
+#define AKS_O_TRIGGER      19
+#define AKS_OUTCOUNT       20 /* END OF OUTPUTS */
 #define BRISTOL_AKS_BUFCNT 20
 
-#define AKS_I_CH1		0
-#define AKS_I_METER		1
-#define AKS_I_CH2		2
-#define AKS_I_ENVELOPE	3
-#define AKS_I_RM1		4
-#define AKS_I_RM2		5
-#define AKS_I_REVERB	6
-#define AKS_I_FILTER	7
-#define AKS_I_OSC1		8
-#define AKS_I_OSC2		9
-#define AKS_I_OSC3		10
-#define AKS_I_DECAY		11
-#define AKS_I_REVERBMIX	12
-#define AKS_I_VCF		13
-#define AKS_I_CH1_LVL	14
-#define AKS_I_CH2_LVL	15
-#define AKS_INCOUNT		16 /* END OF INPUTS */
+#define AKS_I_CH1       0
+#define AKS_I_METER     1
+#define AKS_I_CH2       2
+#define AKS_I_ENVELOPE  3
+#define AKS_I_RM1       4
+#define AKS_I_RM2       5
+#define AKS_I_REVERB    6
+#define AKS_I_FILTER    7
+#define AKS_I_OSC1      8
+#define AKS_I_OSC2      9
+#define AKS_I_OSC3      10
+#define AKS_I_DECAY     11
+#define AKS_I_REVERBMIX 12
+#define AKS_I_VCF       13
+#define AKS_I_CH1_LVL   14
+#define AKS_I_CH2_LVL   15
+#define AKS_INCOUNT     16 /* END OF INPUTS */
 
-typedef struct aksMod {
-	float *buf;   /* stuff with some buffer pointer by GUI requests */
-	float gain;   /* active gain */
-	float cgain;   /* configured gain from GUI */
+typedef struct aksMod
+{
+	float *buf; /* stuff with some buffer pointer by GUI requests */
+	float gain; /* active gain */
+	float cgain; /* configured gain from GUI */
 } aksmod;
 
-typedef struct aksMods {
+typedef struct aksMods
+{
 	unsigned int flags;
 
 	/*

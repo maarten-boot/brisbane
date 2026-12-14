@@ -22,15 +22,17 @@
 #ifndef DCO_H
 #define DCO_H
 
-#define DCO_WAVE_SZE 1024
+#define DCO_WAVE_SZE   1024
 #define DCO_WAVE_SZE_M 1023
 
-typedef struct BristolDCO {
+typedef struct BristolDCO
+{
 	bristolOPSpec spec;
 	float *wave[8];
 } bristolDCO;
 
-typedef struct BristolDCOlocal {
+typedef struct BristolDCOlocal
+{
 	unsigned int flags;
 	float wtp;
 	float note_diff;

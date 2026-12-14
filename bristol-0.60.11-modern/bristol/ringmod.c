@@ -42,19 +42,20 @@
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "Ringmod"
+#define OPNAME        "Ringmod"
 #define OPDESCRIPTION "Ringmod Generator"
-#define PCOUNT 3
-#define IOCOUNT 3
+#define PCOUNT        3
+#define IOCOUNT       3
 
 #define RINGMOD_IN_1 0
 #define RINGMOD_IN_2 1
-#define RINGMOD_OUT 2
+#define RINGMOD_OUT  2
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("reset(%x)\n", operator);
@@ -70,13 +71,14 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("ringmodreset(%x)\n", operator);
@@ -85,14 +87,14 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[0].float_val = 1.0;
 	param->param[1].float_val = 1.0;
 	param->param[2].float_val = 1.0;
-	return(0);
+	return (0);
 }
 
 /*
  * Alter an internal parameter of an operator.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 #ifdef BRISTOL_DBG
 	printf("ringmodparam(%x, %x, %i, %i)\n", operator, param, index, value);
@@ -101,19 +103,18 @@ static int param(bristolOP *operator, bristolOPParams *param,
 	if (index == 2)
 	{
 		param->param[index].float_val = value * 4;
-		return(0);
+		return (0);
 	}
 	param->param[index].float_val = value * 2;
 
-	return(0);
+	return (0);
 }
 
 /*
  * Amplifier - takes input signal and mod signal, and mults them together.
  */
-static int operate(register bristolOP *operator, bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	register int count;
 	register float *ib1, *ib2, *ob, gain;
@@ -138,10 +139,9 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 	 */
 	if (param->param[1].float_val > 0)
 	{
-		gain = 0.0833 * param->param[0].float_val * param->param[1].float_val
-			* param->param[2].float_val;
+		gain = 0.0833 * param->param[0].float_val * param->param[1].float_val * param->param[2].float_val;
 
-		for (; count > 0;count-=8)
+		for (; count > 0; count -= 8)
 		{
 			*ob++ = *ib1++ * *ib2++ * gain;
 			*ob++ = *ib1++ * *ib2++ * gain;
@@ -152,10 +152,12 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 			*ob++ = *ib1++ * *ib2++ * gain;
 			*ob++ = *ib1++ * *ib2++ * gain;
 		}
-	} else {
+	}
+	else
+	{
 		gain = param->param[0].float_val;
 
-		for (; count > 0;count-=8)
+		for (; count > 0; count -= 8)
 		{
 			if (*ib2++ >= 0)
 				*ob++ = *ib1++ * gain;
@@ -163,7 +165,7 @@ static int operate(register bristolOP *operator, bristolVoice *voice,
 				*ob++ = 0;
 		}
 	}
-	return(0);
+	return (0);
 }
 
 /*
@@ -176,8 +178,7 @@ ringmodinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	bristolRINGMOD *specs;
 
 #ifdef BRISTOL_DBG
-	printf("ringmodinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("ringmodinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	*operator = bristolOPinit(operator, index, samplecount);
@@ -196,25 +197,25 @@ ringmodinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	(*operator)->size = sizeof(bristolRINGMOD);
 
 	specs->spec.param[0].pname = "gain 1";
-	specs->spec.param[0].description= "Input signal gain 1";
+	specs->spec.param[0].description = "Input signal gain 1";
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "gain 2";
 	specs->spec.param[1].description = "Input signal gain 2";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "gain";
 	specs->spec.param[2].description = "Output signal gain";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	/*
 	 * These are specific to this operator, and will need to be altered for
@@ -233,18 +234,18 @@ ringmodinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "Ringmod Input 1 Signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[0].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 	specs->spec.io[1].ioname = "Input 2";
 	specs->spec.io[1].description = "Ringmod Input 2 Signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 	specs->spec.io[2].ioname = "output";
 	specs->spec.io[2].description = "Ringmod Output Signal";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 

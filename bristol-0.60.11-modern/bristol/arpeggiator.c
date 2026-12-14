@@ -28,11 +28,13 @@
 extern bristolMidiHandler bristolMidiRoutines;
 
 /* This is required for 2602222, voices left hanging when terminating */
-static void desequence(audioMain *am, Baudio *ba)
+static void
+desequence(audioMain *am, Baudio *ba)
 {
 	bristolVoice *voice = am->playlist;
 
-	while (voice != NULL) {
+	while (voice != NULL)
+	{
 		if (voice->baudio == ba)
 			voice->flags |= BRISTOL_KEYDONE;
 
@@ -54,8 +56,7 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 {
 	float value;
 	int tval;
-	Baudio *baudio = findBristolAudio(audiomain->audiolist,
-		msg->params.bristol.channel, 0);
+	Baudio *baudio = findBristolAudio(audiomain->audiolist, msg->params.bristol.channel, 0);
 
 	if (baudio == NULL)
 		return;
@@ -68,10 +69,11 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 	 * going to use a 5th for envelope retriggering. These could probably be
 	 * moved into the baudio structure for general use?
 	 */
-	switch (msg->params.bristol.controller) {
+	switch (msg->params.bristol.controller)
+	{
 		case BRISTOL_ARPEG_ENABLE:
 			/* on/off */
-			if (value != 0) 
+			if (value != 0)
 			{
 				int i;
 
@@ -83,15 +85,16 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 				 */
 				if ((baudio->mixflags & BRISTOL_ARPEGGIATE) == 0)
 					for (i = 0; i < 127; i++)
-						baudio->arpeggio.a.notes[i].k
-							= baudio->arpeggio.a.notes[i].v = -1;
+						baudio->arpeggio.a.notes[i].k = baudio->arpeggio.a.notes[i].v = -1;
 
 				baudio->arpeggio.a.current = 0;
 
 				/* Put in some exclusion */
 				baudio->mixflags &= ~BRISTOL_SEQUENCE;
 				baudio->mixflags |= BRISTOL_ARPEGGIATE;
-			} else {
+			}
+			else
+			{
 				/*
 				 * This is a little bit abrupt: arpeggiation is stopped but
 				 * since the arpeggiated/sequenced keys are still active they
@@ -104,7 +107,8 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 			break;
 		case BRISTOL_ARPEG_DIR:
 			/* direction up/down/up+down/rnd */
-			switch (tval) {
+			switch (tval)
+			{
 				case BRISTOL_ARPEG_UP:
 				default:
 					baudio->arpeggio.a.dir = BRISTOL_ARPEG_UP;
@@ -144,8 +148,7 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 			break;
 		case BRISTOL_ARPEG_RATE:
 			/* rate */
-			baudio->arpeggio.a.rate = 2000 + (1.0 - value) *
-				audiomain->samplerate;
+			baudio->arpeggio.a.rate = 2000 + (1.0 - value) * audiomain->samplerate;
 			if (baudio->arpeggio.a.rate < baudio->arpeggio.a.count)
 				baudio->arpeggio.a.count = baudio->arpeggio.a.rate;
 			break;
@@ -157,19 +160,23 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 				baudio->arpeggio.flags &= ~BRISTOL_A_TRIGGER;
 			break;
 		case BRISTOL_ARPEG_POLY_2:
-			if (value != 0) {
+			if (value != 0)
+			{
 				baudio->arpeggio.flags |= BRISTOL_POLY_2;
 				baudio->mixflags &= ~BRISTOL_SEQUENCE;
-				baudio->mixflags |= BRISTOL_V_UNISON|BRISTOL_ARPEGGIATE;
-			} else {
+				baudio->mixflags |= BRISTOL_V_UNISON | BRISTOL_ARPEGGIATE;
+			}
+			else
+			{
 				baudio->arpeggio.flags &= ~BRISTOL_POLY_2;
-				baudio->mixflags &= ~(BRISTOL_V_UNISON|BRISTOL_ARPEGGIATE);
+				baudio->mixflags &= ~(BRISTOL_V_UNISON | BRISTOL_ARPEGGIATE);
 			}
 			break;
 
 		case BRISTOL_SEQ_DIR:
 			/* direction up/down/up+down/rnd */
-			switch (tval) {
+			switch (tval)
+			{
 				case BRISTOL_ARPEG_UP:
 				default:
 					baudio->arpeggio.s.dir = BRISTOL_ARPEG_UP;
@@ -209,10 +216,9 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 			break;
 		case BRISTOL_SEQ_RATE:
 			/* rate */
-//			tval = gainTable[C_RANGE_MIN_1 - tval].gain * CONTROLLER_RANGE;
-//			baudio->arpeggio.s.rate = baudio->arpeggio.s.count = tval * 5;
-			baudio->arpeggio.s.rate = 2000 + (1.0 - value) *
-				audiomain->samplerate;
+			//			tval = gainTable[C_RANGE_MIN_1 - tval].gain * CONTROLLER_RANGE;
+			//			baudio->arpeggio.s.rate = baudio->arpeggio.s.count = tval * 5;
+			baudio->arpeggio.s.rate = 2000 + (1.0 - value) * audiomain->samplerate;
 			if (baudio->arpeggio.s.rate < baudio->arpeggio.s.count)
 				baudio->arpeggio.s.count = baudio->arpeggio.s.rate;
 			break;
@@ -226,14 +232,17 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 
 		case BRISTOL_SEQ_ENABLE:
 			/* on/off */
-			if (value != 0) {
+			if (value != 0)
+			{
 				baudio->mixflags &= ~BRISTOL_ARPEGGIATE;
 				baudio->arpeggio.flags &= ~BRISTOL_SEQ_LEARN;
 				if (baudio->arpeggio.s.span == 0)
 					baudio->arpeggio.s.span = 1;
 
 				baudio->mixflags |= BRISTOL_SEQUENCE;
-			} else {
+			}
+			else
+			{
 				/*
 				 * This is a little bit abrupt: arpeggiation is stopped but
 				 * since the arpeggiated/sequenced keys are still active they
@@ -266,7 +275,9 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 					baudio->arpeggio.s.max = BRISTOL_SEQ_MIN;
 				baudio->arpeggio.flags &= ~BRISTOL_SEQ_LEARN;
 				return;
-			} else {
+			}
+			else
+			{
 				baudio->arpeggio.flags |= BRISTOL_SEQ_LEARN;
 				baudio->mixflags &= ~BRISTOL_SEQUENCE;
 				baudio->arpeggio.s.current = 0;
@@ -283,15 +294,15 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 			 * move MAX forward. This will be used to reprogram the arpeggiator
 			 * from the GUI memories.
 			 */
-			if (baudio->arpeggio.flags & BRISTOL_SEQ_LEARN) {
+			if (baudio->arpeggio.flags & BRISTOL_SEQ_LEARN)
+			{
 				if (baudio->arpeggio.s.max == 0)
 					baudio->arpeggio.s.dif = tval;
-				baudio->arpeggio.s.notes[baudio->arpeggio.s.max].k
-					= tval - baudio->arpeggio.s.dif;
+				baudio->arpeggio.s.notes[baudio->arpeggio.s.max].k = tval - baudio->arpeggio.s.dif;
 				baudio->arpeggio.s.notes[baudio->arpeggio.s.max++].v = 120;
 				if (baudio->arpeggio.s.max > BRISTOL_SEQ_MAX)
 					baudio->arpeggio.s.max = BRISTOL_SEQ_MAX;
-//printf("insert %i\n", tval - baudio->arpeggio.s.dif);
+				//printf("insert %i\n", tval - baudio->arpeggio.s.dif);
 			}
 			break;
 		case BRISTOL_CHORD_ENABLE:
@@ -312,7 +323,9 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 			{
 				baudio->arpeggio.flags &= ~BRISTOL_CHORD_LEARN;
 				return;
-			} else {
+			}
+			else
+			{
 				baudio->arpeggio.flags |= BRISTOL_CHORD_LEARN;
 				baudio->mixflags &= ~BRISTOL_CHORD;
 				baudio->arpeggio.c.max = 0;
@@ -328,7 +341,8 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 			 * move MAX forward. This will be used to reprogram the chord
 			 * from the GUI memories.
 			 */
-			if (baudio->arpeggio.flags & BRISTOL_CHORD_LEARN) {
+			if (baudio->arpeggio.flags & BRISTOL_CHORD_LEARN)
+			{
 				baudio->arpeggio.c.notes[baudio->arpeggio.c.max].k = tval;
 				baudio->arpeggio.c.notes[baudio->arpeggio.c.max].v = 120;
 				if (++baudio->arpeggio.c.max > BRISTOL_CHORD_MAX)
@@ -359,9 +373,10 @@ arpeggiatorRePoly2(arpSeq *seq, int voicecount)
 	 * Also, we use an upper part of the table to allocate a full list of
 	 * notes. We could better stuff the '.v' with this information though.
 	 */
-	for (i = 0; i < max; i++) {
+	for (i = 0; i < max; i++)
+	{
 		vc -= (seq->notes[i].v = vc / (max - i));
-		for (;j < (voicecount - vc); j++)
+		for (; j < (voicecount - vc); j++)
 			seq->notes[j + BRISTOL_ARPEG_MAX].k = seq->notes[i].k;
 	}
 }
@@ -398,7 +413,8 @@ bristolArpeggiatorNoteEvent(Baudio *baudio, bristolMidiMsg *msg)
 		 * actively arpeggiating however it could be used in other cases. It
 		 * can later be considered to run continuously.
 		 */
-		if (baudio->mixflags & BRISTOL_ARPEGGIATE) {
+		if (baudio->mixflags & BRISTOL_ARPEGGIATE)
+		{
 			int i;
 
 			/*
@@ -407,8 +423,7 @@ bristolArpeggiatorNoteEvent(Baudio *baudio, bristolMidiMsg *msg)
 			 * the list up.
 			 */
 			for (i = 0; i < 128; i++)
-				if ((arpeggio->a.notes[i].k == msg->params.key.key)
-					|| (arpeggio->a.notes[i].k == -1))
+				if ((arpeggio->a.notes[i].k == msg->params.key.key) || (arpeggio->a.notes[i].k == -1))
 				{
 					for (; i < 127; i++)
 					{
@@ -430,13 +445,14 @@ bristolArpeggiatorNoteEvent(Baudio *baudio, bristolMidiMsg *msg)
 			/* Print the list for debugging * */
 			printf("Note %i, total %i:", msg->params.key.key, arpeggio->a.max);
 			for (i = 0; arpeggio->a.notes[i].k > 0; i++)
-				printf(" %i/%i ",arpeggio->a.notes[i].k,arpeggio->a.notes[i].v);
+				printf(" %i/%i ", arpeggio->a.notes[i].k, arpeggio->a.notes[i].v);
 			printf("\n");
 		}
 		return;
 	}
 
-	if (baudio->mixflags & BRISTOL_ARPEGGIATE) {
+	if (baudio->mixflags & BRISTOL_ARPEGGIATE)
+	{
 		int i;
 
 		/*
@@ -452,13 +468,15 @@ bristolArpeggiatorNoteEvent(Baudio *baudio, bristolMidiMsg *msg)
 		 * is already the same as our voice count then shift all the voices
 		 * up and put the new one at the end.
 		 */
-		if (arpeggio->a.max >= baudio->voicecount) {
+		if (arpeggio->a.max >= baudio->voicecount)
+		{
 			for (i = 0; i < baudio->voicecount; i++)
 				arpeggio->a.notes[i].k = arpeggio->a.notes[i + 1].k;
 			arpeggio->a.notes[i].k = -1;
 			arpeggio->a.notes[arpeggio->a.max - 1].k = msg->params.key.key;
 			arpeggio->a.max = baudio->voicecount - 1;
-		} else
+		}
+		else
 			arpeggio->a.notes[arpeggio->a.max].k = msg->params.key.key;
 
 		/* Terminate the list */
@@ -474,15 +492,15 @@ bristolArpeggiatorNoteEvent(Baudio *baudio, bristolMidiMsg *msg)
 		printf("\n");
 	}
 
-	if (baudio->arpeggio.flags & BRISTOL_CHORD_LEARN) {
-		if (arpeggio->c.max == 0) {
+	if (baudio->arpeggio.flags & BRISTOL_CHORD_LEARN)
+	{
+		if (arpeggio->c.max == 0)
+		{
 			arpeggio->c.dif = msg->params.key.key;
 			arpeggio->c.vdif = msg->params.key.velocity;
 		}
-		arpeggio->c.notes[arpeggio->c.max].k
-			= msg->params.key.key - arpeggio->c.dif;
-		arpeggio->c.notes[arpeggio->c.max].v
-			= msg->params.key.velocity - arpeggio->c.vdif;
+		arpeggio->c.notes[arpeggio->c.max].k = msg->params.key.key - arpeggio->c.dif;
+		arpeggio->c.notes[arpeggio->c.max].v = msg->params.key.velocity - arpeggio->c.vdif;
 		if (++arpeggio->c.max > BRISTOL_CHORD_MAX)
 			arpeggio->c.max = BRISTOL_CHORD_MAX;
 	}
@@ -491,20 +509,23 @@ bristolArpeggiatorNoteEvent(Baudio *baudio, bristolMidiMsg *msg)
 	 * We should not really be doing both of these at the same time however
 	 * from the perspective of the recording it does not have to be an issue.
 	 */
-	if (arpeggio->flags & BRISTOL_SEQ_LEARN) {
-		if (arpeggio->s.max == 0) {
+	if (arpeggio->flags & BRISTOL_SEQ_LEARN)
+	{
+		if (arpeggio->s.max == 0)
+		{
 			arpeggio->s.dif = msg->params.key.key;
 			arpeggio->s.vdif = msg->params.key.velocity;
 		}
-		arpeggio->s.notes[arpeggio->s.max].k
-			= msg->params.key.key - arpeggio->s.dif;
-//printf("live insert %i\n", arpeggio->s.notes[arpeggio->s.max].k);
-		arpeggio->s.notes[arpeggio->s.max].v
-			= msg->params.key.velocity - arpeggio->s.vdif;
+		arpeggio->s.notes[arpeggio->s.max].k = msg->params.key.key - arpeggio->s.dif;
+		//printf("live insert %i\n", arpeggio->s.notes[arpeggio->s.max].k);
+		arpeggio->s.notes[arpeggio->s.max].v = msg->params.key.velocity - arpeggio->s.vdif;
 		if (++arpeggio->s.max >= BRISTOL_SEQ_MAX)
 			arpeggio->s.max = BRISTOL_SEQ_MAX;
-	} else if (baudio->mixflags & BRISTOL_SEQUENCE) {
-		if (baudio->lvoices <= 0) {
+	}
+	else if (baudio->mixflags & BRISTOL_SEQUENCE)
+	{
+		if (baudio->lvoices <= 0)
+		{
 			arpeggio->s.current = 0;
 
 			if (arpeggio->s.dir == BRISTOL_ARPEG_DOWN)
@@ -512,7 +533,9 @@ bristolArpeggiatorNoteEvent(Baudio *baudio, bristolMidiMsg *msg)
 				arpeggio->s.current = arpeggio->s.max;
 				arpeggio->s.octave = arpeggio->s.span;
 				arpeggio->s.step = -1;
-			} else {
+			}
+			else
+			{
 				arpeggio->s.step = 1;
 				arpeggio->s.octave = 1;
 			}
@@ -533,7 +556,8 @@ arpeggioCounterCheck(arpSeq *seq, int samplecount)
 	{
 		seq->count += seq->rate;
 
-		switch (seq->dir) {
+		switch (seq->dir)
+		{
 			case BRISTOL_ARPEG_UP:
 			default:
 				if (++seq->current >= seq->max)
@@ -576,10 +600,13 @@ arpeggioCounterCheck(arpSeq *seq, int samplecount)
 						seq->current = 0;
 						seq->step = 1;
 						seq->octave = 1;
-					} else
+					}
+					else
 						/* Continue down through another octave */
 						seq->current = seq->max - 1;
-				} else if (seq->current >= seq->max) {
+				}
+				else if (seq->current >= seq->max)
+				{
 					if (++seq->octave > seq->span)
 					{
 						/*
@@ -588,7 +615,8 @@ arpeggioCounterCheck(arpSeq *seq, int samplecount)
 						seq->current = seq->max - 1;
 						seq->step = -1;
 						seq->octave = seq->span;
-					} else
+					}
+					else
 						/* Continue up through this octave */
 						seq->current = 0;
 				}
@@ -604,9 +632,9 @@ arpeggioCounterCheck(arpSeq *seq, int samplecount)
 		/*
 		 * have wound the counters, tell parent to retrigger
 		 */
-		return(1);
+		return (1);
 	}
-	return(-1);
+	return (-1);
 }
 
 /*
@@ -629,8 +657,7 @@ bristolArpegReAudio(audioMain *audiomain, Baudio *baudio)
 	{
 		if (baudio->arpeggio.flags & BRISTOL_POLY_2)
 			baudio->arpeggio.a.count = 8;
-		else if (arpeggioCounterCheck(&baudio->arpeggio.a,
-			audiomain->samplecount) >= 0)
+		else if (arpeggioCounterCheck(&baudio->arpeggio.a, audiomain->samplecount) >= 0)
 			baudio->arpeggio.flags |= BRISTOL_REQ_TRIGGER;
 		baudio->arpeggio.flags &= ~BRISTOL_DONE_FIRST;
 	}
@@ -644,14 +671,13 @@ bristolArpegReAudio(audioMain *audiomain, Baudio *baudio)
 	if (baudio->mixflags & BRISTOL_SEQUENCE)
 	{
 		if (baudio->arpeggio.flags & BRISTOL_SEQ_LEARN)
-			return(0);
+			return (0);
 
-		if (arpeggioCounterCheck(&baudio->arpeggio.s, audiomain->samplecount)
-			>= 0)
+		if (arpeggioCounterCheck(&baudio->arpeggio.s, audiomain->samplecount) >= 0)
 			baudio->arpeggio.flags |= BRISTOL_REQ_TRIGGER;
 	}
 
-	return(0);
+	return (0);
 }
 
 int
@@ -674,38 +700,39 @@ bristolArpegReVoice(Baudio *baudio, bristolVoice *voice, float sr)
 			 * they are assigned, will have to see.
 			 */
 			if (--baudio->arpeggio.a.count >= 0)
-				key = baudio->arpeggio.a.notes[BRISTOL_ARPEG_MAX
-					+ baudio->arpeggio.a.count].k;
+				key = baudio->arpeggio.a.notes[BRISTOL_ARPEG_MAX + baudio->arpeggio.a.count].k;
 			else
-				return(-1);
-		} else {
+				return (-1);
+		}
+		else
+		{
 			/*
 			 * We are only interested in working on the first voice. This may
 			 * give us an occasional pop if the first note is released, we then
 			 * have to select the next available voice.
 			 */
 			if (baudio->arpeggio.flags & BRISTOL_DONE_FIRST)
-				return(-1);
+				return (-1);
 
 			baudio->arpeggio.flags |= BRISTOL_DONE_FIRST;
 			/*
 			 * We are going to use just the first voice in our list and cycle
 			 * it through the frequencies of the keys held.
 			 */
-			if ((key = baudio->arpeggio.a.notes[baudio->arpeggio.a.current].k)
-				< 0)
-				return(-1);
+			if ((key = baudio->arpeggio.a.notes[baudio->arpeggio.a.current].k) < 0)
+				return (-1);
 			key += baudio->arpeggio.a.octave * 12;
 		}
-	} else if (baudio->mixflags & BRISTOL_SEQUENCE) {
+	}
+	else if (baudio->mixflags & BRISTOL_SEQUENCE)
+	{
 		/*
 		 * We have to track two sequence variables, the current note and
 		 * then the current octave. I want the process to be similar to the
 		 * arpeggiation - play the sequence once in each octave. If the octave
 		 * is '1' then it is just the sequence.
 		 */
-		key += baudio->arpeggio.s.notes[baudio->arpeggio.s.current].k
-			+ baudio->arpeggio.s.octave * 12;
+		key += baudio->arpeggio.s.notes[baudio->arpeggio.s.current].k + baudio->arpeggio.s.octave * 12;
 	}
 
 	while (key < 0)
@@ -718,20 +745,25 @@ bristolArpegReVoice(Baudio *baudio, bristolVoice *voice, float sr)
 	 * voice. It uses the same code as in the NoteOn request other than that
 	 * we have dropped the temperature detune code here.
 	 */
-	if (baudio->microtonalmap[key].step > 0.0f) {
+	if (baudio->microtonalmap[key].step > 0.0f)
+	{
 		/*
 		 * This is the synth private microtonal map. This should really 
 		 * contain frequencies rather than the internal adjusted values?
 		 */
 		voice->dFreq = baudio->microtonalmap[key].step;
 		voice->dfreq = baudio->microtonalmap[key].freq;
-	} else if (bristolMidiRoutines.bmr[7].floatmap[key] > 0.0f) {
+	}
+	else if (bristolMidiRoutines.bmr[7].floatmap[key] > 0.0f)
+	{
 		/*
 		 * This is the synth global microtonal map
 		 */
 		voice->dFreq = bristolMidiRoutines.freq[key].step;
 		voice->dfreq = bristolMidiRoutines.freq[key].freq;
-	} else {
+	}
+	else
+	{
 		/*
 		 * Otherwise this is the default ET internal map 'currentTable'.
 		 */
@@ -750,15 +782,15 @@ bristolArpegReVoice(Baudio *baudio, bristolVoice *voice, float sr)
 	 */
 	if (dFreq != voice->dFreq)
 	{
-		if (baudio->glide != 0) {
-			voice->cFreqstep = (voice->dFreq - voice->cFreq)
-				/ (baudio->glide * sr);
-			voice->cFreqmult = powf(M_E, logf(voice->dFreq/voice->cFreq)
-				/ (baudio->glide * sr));
+		if (baudio->glide != 0)
+		{
+			voice->cFreqstep = (voice->dFreq - voice->cFreq) / (baudio->glide * sr);
+			voice->cFreqmult = powf(M_E, logf(voice->dFreq / voice->cFreq) / (baudio->glide * sr));
 
-			voice->cfreqmult = powf(M_E, logf(voice->dfreq/voice->cfreq)
-				/ (baudio->glide * sr));
-		} else {
+			voice->cfreqmult = powf(M_E, logf(voice->dfreq / voice->cfreq) / (baudio->glide * sr));
+		}
+		else
+		{
 			voice->cFreq = voice->dFreq;
 			voice->cfreq = voice->dfreq;
 		}
@@ -768,16 +800,14 @@ bristolArpegReVoice(Baudio *baudio, bristolVoice *voice, float sr)
 	 * Trigger should be an arpeggiator flag
 	 */
 	if ((baudio->arpeggio.flags & BRISTOL_A_TRIGGER)
-		&& (((voice->flags & BRISTOL_KEYOFF) == 0)
-			|| (baudio->arpeggio.a.max >= 1))
+		&& (((voice->flags & BRISTOL_KEYOFF) == 0) || (baudio->arpeggio.a.max >= 1))
 		&& (baudio->arpeggio.flags & BRISTOL_REQ_TRIGGER))
 		voice->flags |= BRISTOL_KEYREON;
-	if ((baudio->arpeggio.flags & BRISTOL_S_TRIGGER)
-		&& ((voice->flags & BRISTOL_KEYOFF) == 0)
+	if ((baudio->arpeggio.flags & BRISTOL_S_TRIGGER) && ((voice->flags & BRISTOL_KEYOFF) == 0)
 		&& (baudio->arpeggio.flags & BRISTOL_REQ_TRIGGER))
 		voice->flags |= BRISTOL_KEYREON;
 
-	return(0);
+	return (0);
 }
 
 /*

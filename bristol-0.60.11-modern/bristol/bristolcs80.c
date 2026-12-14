@@ -25,7 +25,7 @@
 #include "bristolmm.h"
 #include "bristolcs80.h"
 
-extern void mapVelocityCurve(int, float []);
+extern void mapVelocityCurve(int, float[]);
 
 /*
  * Use of these cs80 global buffers will be an issue with use of multiple
@@ -51,38 +51,36 @@ static float *modbuf = (float *) NULL;
  * These need to go into some local structure for multiple instances
  * of the cs80 - malloc()ed into the baudio->mixlocals.
  */
-#define CS80_LOWER_LAYER	0x00000001
-#define CS80_NOISE_MULTI	0x00000002
-#define CS80_LFO1_MULTI		0x00000004
-#define CS80_LFO1_MASK		0x000001F0
-#define CS80_LFO1_TRI		0x00000010
-#define CS80_LFO1_RAMP		0x00000020
-#define CS80_LFO1_SQR		0x00000040
-#define CS80_LFO1_SH		0x00000080
-#define CS80_LFO1_SAW		0x00000100
+#define CS80_LOWER_LAYER 0x00000001
+#define CS80_NOISE_MULTI 0x00000002
+#define CS80_LFO1_MULTI  0x00000004
+#define CS80_LFO1_MASK   0x000001F0
+#define CS80_LFO1_TRI    0x00000010
+#define CS80_LFO1_RAMP   0x00000020
+#define CS80_LFO1_SQR    0x00000040
+#define CS80_LFO1_SH     0x00000080
+#define CS80_LFO1_SAW    0x00000100
 
 int
-cs80Controller(Baudio *baudio, u_char operator,
-u_char controller, float value)
+cs80Controller(Baudio *baudio, u_char operator, u_char controller, float value)
 {
 	int tval = value * CONTROLLER_RANGE;
 
 #ifdef DEBUG
 	printf("bristolcs80Control(%i, %i, %f)\n", operator, controller, value);
 #endif
-printf("bristolcs80Control(%i, %i, %f)\n", operator, controller, value);
+	printf("bristolcs80Control(%i, %i, %f)\n", operator, controller, value);
 
 	if (operator != 126)
-		return(0);
+		return (0);
 
-	switch (controller) {
+	switch (controller)
+	{
 		case 0:
 			baudio->glide = value * value * baudio->glidemax;
 			break;
 		case 1:
-			baudio->gtune = 1.0
-				+ (baudio->note_diff - 1)
-				* (value * 2 - 1);
+			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
 
 			buildCurrentTable(baudio, baudio->gtune);
 			alterAllNotes(baudio);
@@ -137,7 +135,7 @@ printf("bristolcs80Control(%i, %i, %f)\n", operator, controller, value);
 			 */
 
 			((csmods *) baudio->mixlocals)->channelmix = value;
-//			((csmods *) baudio->mixlocals)->rmix = value;
+			//			((csmods *) baudio->mixlocals)->rmix = value;
 			break;
 		case 6:
 			((csmods *) baudio->mixlocals)->brilliance = value;
@@ -161,8 +159,7 @@ printf("bristolcs80Control(%i, %i, %f)\n", operator, controller, value);
 			((csmods *) baudio->mixlocals)->chanmods[CH_I].level = value;
 			break;
 		case 13:
-			((csmods *) baudio->mixlocals)->chanmods[CH_I].polybrilliance
-				= value;
+			((csmods *) baudio->mixlocals)->chanmods[CH_I].polybrilliance = value;
 			break;
 		case 14:
 			((csmods *) baudio->mixlocals)->chanmods[CH_I].polylevel = value;
@@ -174,13 +171,12 @@ printf("bristolcs80Control(%i, %i, %f)\n", operator, controller, value);
 			((csmods *) baudio->mixlocals)->chanmods[CH_II].level = value;
 			break;
 		case 17:
-			((csmods *) baudio->mixlocals)->chanmods[CH_II].polybrilliance
-				= value;
+			((csmods *) baudio->mixlocals)->chanmods[CH_II].polybrilliance = value;
 			break;
 		case 18:
 			((csmods *) baudio->mixlocals)->chanmods[CH_II].polylevel = value;
 			break;
-/*
+			/*
 #define CS80_LFO1_MASK		0x000001F0
 #define CS80_LFO1_TRI		0x00000010
 #define CS80_LFO1_RAMP		0x00000020
@@ -214,8 +210,8 @@ printf("bristolcs80Control(%i, %i, %f)\n", operator, controller, value);
 				case 5:
 					((csmods *) baudio->mixlocals)->flags &= ~CS80_LFO1_MASK;
 					break;
-				}
-				break;
+			}
+			break;
 		case 21:
 			((csmods *) baudio->mixlocals)->lfo2vco = value;
 			break;
@@ -226,20 +222,16 @@ printf("bristolcs80Control(%i, %i, %f)\n", operator, controller, value);
 			((csmods *) baudio->mixlocals)->lfo2vca = value;
 			break;
 		case 24:
-			((csmods *) baudio->mixlocals)->chanmods[CH_I].pwmdepth
-				= value * 1000;
+			((csmods *) baudio->mixlocals)->chanmods[CH_I].pwmdepth = value * 1000;
 			break;
 		case 25:
-			((csmods *) baudio->mixlocals)->chanmods[CH_II].pwmdepth
-				= value * 1000;
+			((csmods *) baudio->mixlocals)->chanmods[CH_II].pwmdepth = value * 1000;
 			break;
 		case 26:
-			((csmods *) baudio->mixlocals)->chanmods[CH_I].noiselevel
-				= value * 48;
+			((csmods *) baudio->mixlocals)->chanmods[CH_I].noiselevel = value * 48;
 			break;
 		case 27:
-			((csmods *) baudio->mixlocals)->chanmods[CH_II].noiselevel
-				= value * 48;
+			((csmods *) baudio->mixlocals)->chanmods[CH_II].noiselevel = value * 48;
 			break;
 		case 28:
 			((csmods *) baudio->mixlocals)->chanmods[CH_I].filterlevel = value;
@@ -258,7 +250,7 @@ printf("bristolcs80Control(%i, %i, %f)\n", operator, controller, value);
 			break;
 	}
 
-/*
+	/*
 if (controller >= 6)
 printf("Brill: %1.2f %1.2f %1.2f %1.2f %1.2f %1.2f %1.2f\n\
 Level: %1.2f %1.2f %1.2f %1.2f %1.2f %1.2f\n",
@@ -278,7 +270,7 @@ Level: %1.2f %1.2f %1.2f %1.2f %1.2f %1.2f\n",
 ((csmods *) baudio->mixlocals)->chanmods[CH_I].polylevel);
 */
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -296,11 +288,10 @@ Level: %1.2f %1.2f %1.2f %1.2f %1.2f %1.2f\n",
  * steady state the envelope should continue to open as expected.
  */
 int
-cs80Preops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+cs80Preops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if (freqbuf == NULL)
-		return(0);
+		return (0);
 
 	bristolbzero(((csmods *) baudio->mixlocals)->lout, audiomain->segmentsize);
 	bristolbzero(((csmods *) baudio->mixlocals)->rout, audiomain->segmentsize);
@@ -321,11 +312,8 @@ bristolVoice *voice, register float *startbuf)
 		bristolbzero(noisebuf, audiomain->segmentsize);
 
 		audiomain->palette[4]->specs->io[0].buf = noisebuf;
-		(*baudio->sound[16]).operate(
-			(audiomain->palette)[4],
-			voice,
-			(*baudio->sound[16]).param,
-			voice->locals[voice->index][16]);
+		(*baudio->sound[16])
+			.operate((audiomain->palette)[4], voice, (*baudio->sound[16]).param, voice->locals[voice->index][16]);
 	}
 
 	/*
@@ -346,7 +334,8 @@ bristolVoice *voice, register float *startbuf)
 		audiomain->palette[16]->specs->io[4].buf = 0;
 		audiomain->palette[16]->specs->io[5].buf = 0;
 
-		switch (((csmods *) baudio->mixlocals)->flags & CS80_LFO1_MASK) {
+		switch (((csmods *) baudio->mixlocals)->flags & CS80_LFO1_MASK)
+		{
 			case CS80_LFO1_TRI:
 				audiomain->palette[16]->specs->io[1].buf = lfo1buf;
 				break;
@@ -367,25 +356,21 @@ bristolVoice *voice, register float *startbuf)
 				break;
 		}
 
-		(*baudio->sound[15]).operate(
-			(audiomain->palette)[16],
-			voice,
-			(*baudio->sound[15]).param,
-			baudio->locals[voice->index][15]);
+		(*baudio->sound[15])
+			.operate((audiomain->palette)[16], voice, (*baudio->sound[15]).param, baudio->locals[voice->index][15]);
 	}
 
-	return(0);
+	return (0);
 }
 
 void
-operateOneCs80Channel(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, bristolSound **sound, int channel)
+operateOneCs80Channel(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, bristolSound **sound, int channel)
 {
 	csmods *csmod = ((csmods *) baudio->mixlocals);
 	int layer;
 	float bkey = voice->key.key - 24, lkey;
 
-	layer = channel == CH_I? 0: 6;
+	layer = channel == CH_I ? 0 : 6;
 	csmod->channel = channel;
 
 	/*
@@ -417,50 +402,48 @@ bristolVoice *voice, bristolSound **sound, int channel)
 	 * Need to make sure the filters work to expectation as well since the
 	 * brilliance value also widens the bandpass apeture.
 	 */
-	if (bkey <= 30) {
-		if (bkey <= 0) {
+	if (bkey <= 30)
+	{
+		if (bkey <= 0)
+		{
 			lkey = csmod->levelL;
 			bkey = csmod->brillianceL;
-		} else {
+		}
+		else
+		{
 			lkey = 0.5 + (csmod->levelL - 0.5) * (30 - bkey) / 30;
 			bkey = 0.5 + (csmod->brillianceL - 0.5) * (30 - bkey) / 30;
 		}
-	} else if (bkey >= 60) {
+	}
+	else if (bkey >= 60)
+	{
 		lkey = csmod->levelH;
 		bkey = csmod->brillianceH;
-	} else {
+	}
+	else
+	{
 		lkey = 0.5 + (csmod->levelH - 0.5) * (bkey - 30) / 30;
 		bkey = 0.5 + (csmod->brillianceH - 0.5) * (bkey - 30) / 30;
 	}
 
-	csmod->chanmods[channel].keybrill[voice->index] =
-		csmod->brilliance *
-		(
+	csmod->chanmods[channel].keybrill[voice->index] = csmod->brilliance
+		* (
 			/* Key brilliance equalisation */
-			bkey
-		+
+			bkey +
 			/* Velocity */
-			voice->velocity * csmod->chanmods[channel].brilliance
-		+
+			voice->velocity * csmod->chanmods[channel].brilliance +
 			/* Poly/pressure */
-			(voice->chanpressure + voice->press)
-				* csmod->chanmods[channel].polybrilliance
-		);
+			(voice->chanpressure + voice->press) * csmod->chanmods[channel].polybrilliance);
 
-	csmod->chanmods[channel].keylevel[voice->index] =
-		(
-			/* Key volume equalisation */
-			lkey
-		+
-			/* Velocity */
-			voice->velocity * csmod->chanmods[channel].level
-		+
-			/* Poly/pressure */
-			(voice->chanpressure + voice->press)
-				* csmod->chanmods[channel].polylevel
-		);
+	csmod->chanmods[channel].keylevel[voice->index] = (
+		/* Key volume equalisation */
+		lkey +
+		/* Velocity */
+		voice->velocity * csmod->chanmods[channel].level +
+		/* Poly/pressure */
+		(voice->chanpressure + voice->press) * csmod->chanmods[channel].polylevel);
 
-/*
+	/*
 if (voice->flags & (BRISTOL_KEYON|BRISTOL_KEYREON))
 printf("Voice %i %i: %1.2f/%1.2f %1.2f/%1.2f\n", voice->key.key, voice->key.key - 24,
 csmod->chanmods[channel].keybrill[voice->index],
@@ -468,9 +451,9 @@ csmod->chanmods[channel].keylevel[voice->index],
 bkey, lkey);
 */
 
-/* DONE Brilliance and level evaluation */
+	/* DONE Brilliance and level evaluation */
 
-/* DCO MOD processing */
+	/* DCO MOD processing */
 	bufmerge(freqbuf, 1.0, scratchbuf, 0.0, audiomain->samplecount);
 
 	audiomain->palette[16]->specs->io[0].buf = NULL;
@@ -483,19 +466,16 @@ bkey, lkey);
 	/*
 	 * Run PWM LFO and put out a sine wave
 	 */
-	(*baudio->sound[0 + layer]).operate(
-		(audiomain->palette)[16],
-		voice,
-		(*baudio->sound[0 + layer]).param,
-		baudio->locals[voice->index][0 + layer]);
-	bufmerge(pwmbuf, 0.0, pwmbuf, csmod->chanmods[channel].pwmdepth,
-		audiomain->samplecount);
+	(*baudio->sound[0 + layer])
+		.operate((audiomain->palette)[16], voice, (*baudio->sound[0 + layer]).param,
+			baudio->locals[voice->index][0 + layer]);
+	bufmerge(pwmbuf, 0.0, pwmbuf, csmod->chanmods[channel].pwmdepth, audiomain->samplecount);
 
 	/* Put in an amount of LFO1 mod if configured */
 	bufmerge(lfo1buf, csmod->lfo2vco, scratchbuf, 1.0, audiomain->samplecount);
-/* End DCO-1 MOD processing */
+	/* End DCO-1 MOD processing */
 
-/* DCO-1 processing */
+	/* DCO-1 processing */
 	bristolbzero(sinebuf, audiomain->segmentsize);
 	bristolbzero(dco1buf, audiomain->segmentsize);
 	/*
@@ -506,63 +486,49 @@ bkey, lkey);
 	audiomain->palette[31]->specs->io[2].buf = pwmbuf; /* PWM buff */
 	audiomain->palette[31]->specs->io[3].buf = sinebuf;
 
-	(*baudio->sound[1 + layer]).operate(
-		(audiomain->palette)[31],
-		voice,
-		(*baudio->sound[1 + layer]).param,
-		voice->locals[voice->index][1 + layer]);
-/* End of DCO-1 processing */
+	(*baudio->sound[1 + layer])
+		.operate(
+			(audiomain->palette)[31], voice, (*baudio->sound[1 + layer]).param, voice->locals[voice->index][1 + layer]);
+	/* End of DCO-1 processing */
 
-	bufmerge(noisebuf, csmod->chanmods[channel].noiselevel,
-		dco1buf, 96.0, audiomain->samplecount);
+	bufmerge(noisebuf, csmod->chanmods[channel].noiselevel, dco1buf, 96.0, audiomain->samplecount);
 
-/* ADSR Processing - first the filter env, then the AMP env */
+	/* ADSR Processing - first the filter env, then the AMP env */
 	audiomain->palette[1]->specs->io[0].buf = adsr1buf;
-	(*baudio->sound[4 + layer]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[4 + layer]).param,
-		voice->locals[voice->index][4 + layer]);
+	(*baudio->sound[4 + layer])
+		.operate(
+			(audiomain->palette)[1], voice, (*baudio->sound[4 + layer]).param, voice->locals[voice->index][4 + layer]);
 	audiomain->palette[1]->specs->io[0].buf = adsr2buf;
-	(*baudio->sound[5 + layer]).operate(
-		(audiomain->palette)[1],
-		voice,
-		(*baudio->sound[5 + layer]).param,
-		voice->locals[voice->index][5 + layer]);
-/* End of ADSR Processing */
+	(*baudio->sound[5 + layer])
+		.operate(
+			(audiomain->palette)[1], voice, (*baudio->sound[5 + layer]).param, voice->locals[voice->index][5 + layer]);
+	/* End of ADSR Processing */
 
-/* Filter processing */
+	/* Filter processing */
 	bufmerge(lfo1buf, csmod->lfo2vcf, adsr1buf, 1.0, audiomain->samplecount);
 	bristolbzero(filtbuf, audiomain->segmentsize);
 	bristolbzero(scratchbuf, audiomain->segmentsize);
-	bufadd(adsr1buf,
-		csmod->chanmods[channel].filterbrill
-			* csmod->chanmods[channel].keybrill[voice->index],
+	bufadd(adsr1buf, csmod->chanmods[channel].filterbrill * csmod->chanmods[channel].keybrill[voice->index],
 		audiomain->samplecount);
 	// dummy filter:
 	audiomain->palette[3]->specs->io[0].buf = dco1buf;
 	audiomain->palette[3]->specs->io[1].buf = adsr1buf;
 	audiomain->palette[3]->specs->io[2].buf = scratchbuf;
-	(*baudio->sound[2 + layer]).operate(
-		(audiomain->palette)[3],
-		voice,
-		(*baudio->sound[2 + layer]).param,
-		baudio->locals[voice->index][2 + layer]);
+	(*baudio->sound[2 + layer])
+		.operate(
+			(audiomain->palette)[3], voice, (*baudio->sound[2 + layer]).param, baudio->locals[voice->index][2 + layer]);
 	audiomain->palette[3]->specs->io[0].buf = scratchbuf;
 	audiomain->palette[3]->specs->io[1].buf = adsr1buf;
 	audiomain->palette[3]->specs->io[2].buf = filtbuf;
-	(*baudio->sound[3 + layer]).operate(
-		(audiomain->palette)[3],
-		voice,
-		(*baudio->sound[3 + layer]).param,
-		baudio->locals[voice->index][3 + layer]);
-/* End of Filter processing */
+	(*baudio->sound[3 + layer])
+		.operate(
+			(audiomain->palette)[3], voice, (*baudio->sound[3 + layer]).param, baudio->locals[voice->index][3 + layer]);
+	/* End of Filter processing */
 
-/* VCA processing */
+	/* VCA processing */
 	bristolbzero(outbuf, audiomain->segmentsize);
 
-	bufmerge(sinebuf, 1.0,
-		filtbuf, csmod->chanmods[channel].filterlevel, audiomain->samplecount);
+	bufmerge(sinebuf, 1.0, filtbuf, csmod->chanmods[channel].filterlevel, audiomain->samplecount);
 
 	/* Put in an amount of LFO1 mod if configured */
 	bufmerge(lfo1buf, csmod->lfo2vca, adsr2buf, 5.0, audiomain->samplecount);
@@ -570,37 +536,30 @@ bkey, lkey);
 	audiomain->palette[2]->specs->io[0].buf = filtbuf;
 	audiomain->palette[2]->specs->io[1].buf = adsr2buf;
 	audiomain->palette[2]->specs->io[2].buf = outbuf;
-	(*baudio->sound[17]).operate(
-		(audiomain->palette)[2],
-		voice,
-		(*baudio->sound[17]).param,
-		baudio->locals[voice->index][17]);
-/* VCA processing */
+	(*baudio->sound[17])
+		.operate((audiomain->palette)[2], voice, (*baudio->sound[17]).param, baudio->locals[voice->index][17]);
+	/* VCA processing */
 }
 
 int
-operateOneCs80(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, float *startbuf)
+operateOneCs80(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, float *startbuf)
 {
 	csmods *mixlocal = (csmods *) baudio->mixlocals;
 	int koflag = 0;
 
 	if (freqbuf == NULL)
-		return(0);
+		return (0);
 
 	if ((mixlocal->flags & CS80_NOISE_MULTI) == 0)
 	{
 		bristolbzero(noisebuf, audiomain->segmentsize);
 
 		audiomain->palette[4]->specs->io[0].buf = noisebuf;
-		(*baudio->sound[16]).operate(
-			(audiomain->palette)[4],
-			voice,
-			(*baudio->sound[16]).param,
-			voice->locals[voice->index][16]);
+		(*baudio->sound[16])
+			.operate((audiomain->palette)[4], voice, (*baudio->sound[16]).param, voice->locals[voice->index][16]);
 	}
 
-/* One LFO MULTI */
+	/* One LFO MULTI */
 	/*
 	 * LFO. We need to review flags to decide where to place our buffers, kick
 	 * off with a sine wave and take it from there (sine should be the default
@@ -616,7 +575,8 @@ bristolVoice *voice, float *startbuf)
 		audiomain->palette[16]->specs->io[4].buf = 0;
 		audiomain->palette[16]->specs->io[5].buf = 0;
 
-		switch (mixlocal->flags & CS80_LFO1_MASK) {
+		switch (mixlocal->flags & CS80_LFO1_MASK)
+		{
 			case CS80_LFO1_TRI:
 				audiomain->palette[16]->specs->io[1].buf = lfo1buf;
 				break;
@@ -637,11 +597,8 @@ bristolVoice *voice, float *startbuf)
 				break;
 		}
 
-		(*baudio->sound[15]).operate(
-			(audiomain->palette)[16],
-			voice,
-			(*baudio->sound[15]).param,
-			baudio->locals[voice->index][15]);
+		(*baudio->sound[15])
+			.operate((audiomain->palette)[16], voice, (*baudio->sound[15]).param, baudio->locals[voice->index][15]);
 	}
 
 	fillFreqTable(baudio, voice, freqbuf, audiomain->samplecount, 1);
@@ -653,57 +610,43 @@ bristolVoice *voice, float *startbuf)
 	 * events, it never closes the voice.
 	 */
 	operateOneCs80Channel(audiomain, baudio, voice, &(baudio->sound[0]), CH_I);
-	bufmerge(outbuf, mixlocal->channelmix * mixlocal->lpan[CH_I],
-		mixlocal->lout, 1.0,
-		audiomain->samplecount);
-	bufmerge(outbuf, mixlocal->channelmix * mixlocal->rpan[CH_I],
-		mixlocal->rout, 1.0,
-		audiomain->samplecount);
+	bufmerge(outbuf, mixlocal->channelmix * mixlocal->lpan[CH_I], mixlocal->lout, 1.0, audiomain->samplecount);
+	bufmerge(outbuf, mixlocal->channelmix * mixlocal->rpan[CH_I], mixlocal->rout, 1.0, audiomain->samplecount);
 	if (voice->flags & BRISTOL_KEYDONE)
 		koflag++;
 
 	operateOneCs80Channel(audiomain, baudio, voice, &(baudio->sound[6]), CH_II);
-	bufmerge(outbuf, (1.0 - mixlocal->channelmix) * mixlocal->lpan[CH_II],
-		mixlocal->lout, 1.0,
-		audiomain->samplecount);
-	bufmerge(outbuf, (1.0 - mixlocal->channelmix) * mixlocal->rpan[CH_II],
-		mixlocal->rout, 1.0,
-		audiomain->samplecount);
+	bufmerge(outbuf, (1.0 - mixlocal->channelmix) * mixlocal->lpan[CH_II], mixlocal->lout, 1.0, audiomain->samplecount);
+	bufmerge(outbuf, (1.0 - mixlocal->channelmix) * mixlocal->rpan[CH_II], mixlocal->rout, 1.0, audiomain->samplecount);
 	if (voice->flags & BRISTOL_KEYDONE)
 		koflag++;
 
 	if (koflag != 2)
 		voice->flags &= ~BRISTOL_KEYDONE;
 
-	return(0);
+	return (0);
 }
 
 int
-cs80Postops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+cs80Postops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if (freqbuf == NULL)
-		return(0);
+		return (0);
 
 	/*
 	 * Panning and global effects. Note that the layers also have pan so as the
 	 * FX kick in the stereo positioning will get damaged due to the vibraChorus
 	 * being mono.
 	 */
-	bufmerge(((csmods *) baudio->mixlocals)->lout,
-		((csmods *) baudio->mixlocals)->gain,
-		baudio->leftbuf, 1.0,
+	bufmerge(((csmods *) baudio->mixlocals)->lout, ((csmods *) baudio->mixlocals)->gain, baudio->leftbuf, 1.0,
 		audiomain->samplecount);
-	bufmerge(((csmods *) baudio->mixlocals)->rout,
-		((csmods *) baudio->mixlocals)->gain,
-		baudio->rightbuf, 1.0,
+	bufmerge(((csmods *) baudio->mixlocals)->rout, ((csmods *) baudio->mixlocals)->gain, baudio->rightbuf, 1.0,
 		audiomain->samplecount);
 
-	return(0);
+	return (0);
 }
 
-int
-static bristolCs80Destroy(audioMain *audiomain, Baudio *baudio)
+int static bristolCs80Destroy(audioMain *audiomain, Baudio *baudio)
 {
 	/*
 	 * The following can be left up to the library. If we free this here then
@@ -719,7 +662,7 @@ static bristolCs80Destroy(audioMain *audiomain, Baudio *baudio)
 	bristolfree(((csmods *) baudio->mixlocals)->lout);
 	bristolfree(((csmods *) baudio->mixlocals)->rout);
 
-	return(0);
+	return (0);
 
 	if (freqbuf != NULL)
 		bristolfree(freqbuf);
@@ -813,53 +756,51 @@ bristolCs80Init(audioMain *audiomain, Baudio *baudio)
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	/*
 	 * Two layer parameters each in turn to allow us to put is some routines
 	 * Will use a single noise source.
 	 */
 	/* LFO for PWM */
-	initSoundAlgo(16,	0, baudio, audiomain, baudio->sound);
+	initSoundAlgo(16, 0, baudio, audiomain, baudio->sound);
 	/* One oscillator - modified bitone osc for brilliance */
-	initSoundAlgo(31,	1, baudio, audiomain, baudio->sound);
+	initSoundAlgo(31, 1, baudio, audiomain, baudio->sound);
 	/* two filter with ADSR */
-	initSoundAlgo( 3,	2, baudio, audiomain, baudio->sound);
-	initSoundAlgo( 3,	3, baudio, audiomain, baudio->sound);
-	initSoundAlgo(32,	4, baudio, audiomain, baudio->sound);
+	initSoundAlgo(3, 2, baudio, audiomain, baudio->sound);
+	initSoundAlgo(3, 3, baudio, audiomain, baudio->sound);
+	initSoundAlgo(32, 4, baudio, audiomain, baudio->sound);
 	/* Amp ADSR */
-	initSoundAlgo( 1,	5, baudio, audiomain, baudio->sound);
+	initSoundAlgo(1, 5, baudio, audiomain, baudio->sound);
 
 	/* LFO for PWM */
-	initSoundAlgo(16,	6, baudio, audiomain, baudio->sound);
+	initSoundAlgo(16, 6, baudio, audiomain, baudio->sound);
 	/* One oscillator - these still need harmonic mods */
-	initSoundAlgo(31,	7, baudio, audiomain, baudio->sound);
+	initSoundAlgo(31, 7, baudio, audiomain, baudio->sound);
 	/* Two filter with ADSR */
-	initSoundAlgo( 3,	8, baudio, audiomain, baudio->sound);
-	initSoundAlgo( 3,	9, baudio, audiomain, baudio->sound);
-	initSoundAlgo(32,	10, baudio, audiomain, baudio->sound);
+	initSoundAlgo(3, 8, baudio, audiomain, baudio->sound);
+	initSoundAlgo(3, 9, baudio, audiomain, baudio->sound);
+	initSoundAlgo(32, 10, baudio, audiomain, baudio->sound);
 	/* Amp ADSR */
-	initSoundAlgo( 1,	11, baudio, audiomain, baudio->sound);
+	initSoundAlgo(1, 11, baudio, audiomain, baudio->sound);
 
 	/* LFO/Env and RingMod Effects section */
-	initSoundAlgo(16,	12, baudio, audiomain, baudio->sound);
-	initSoundAlgo( 1,	13, baudio, audiomain, baudio->sound);
-	initSoundAlgo(20,	14, baudio, audiomain, baudio->sound);
+	initSoundAlgo(16, 12, baudio, audiomain, baudio->sound);
+	initSoundAlgo(1, 13, baudio, audiomain, baudio->sound);
+	initSoundAlgo(20, 14, baudio, audiomain, baudio->sound);
 
 	/* GP LFO */
-	initSoundAlgo(16,	15, baudio, audiomain, baudio->sound);
+	initSoundAlgo(16, 15, baudio, audiomain, baudio->sound);
 
 	/* Noise */
-	initSoundAlgo(4,	16, baudio, audiomain, baudio->sound);
+	initSoundAlgo(4, 16, baudio, audiomain, baudio->sound);
 
 	/* AMP */
-	initSoundAlgo(2,	17, baudio, audiomain, baudio->sound);
+	initSoundAlgo(2, 17, baudio, audiomain, baudio->sound);
 
 	/* VibraChorus - Tremelo is an osc that gets mixed in with the AMP ADSR */
-	initSoundAlgo(16,	18, baudio, audiomain, baudio->sound);
+	initSoundAlgo(16, 18, baudio, audiomain, baudio->sound);
 
 	baudio->param = cs80Controller;
 	baudio->destroy = bristolCs80Destroy;
@@ -878,19 +819,17 @@ bristolCs80Init(audioMain *audiomain, Baudio *baudio)
 	 * If we were the first requested emulation then this is the lower layer
 	 * and needs to be flagged here to ensure correct 'stereo' panning.
 	 */
-	((csmods *) baudio->mixlocals)->chanmods[CH_I].keybrill = (float *)
-		bristolmalloc0(sizeof(float) * BRISTOL_MAXVOICECOUNT);
-	((csmods *) baudio->mixlocals)->chanmods[CH_II].keybrill = (float *)
-		bristolmalloc0(sizeof(float) * BRISTOL_MAXVOICECOUNT);
-	((csmods *) baudio->mixlocals)->chanmods[CH_I].keylevel = (float *)
-		bristolmalloc0(sizeof(float) * BRISTOL_MAXVOICECOUNT);
-	((csmods *) baudio->mixlocals)->chanmods[CH_II].keylevel = (float *)
-		bristolmalloc0(sizeof(float) * BRISTOL_MAXVOICECOUNT);
+	((csmods *) baudio->mixlocals)->chanmods[CH_I].keybrill
+		= (float *) bristolmalloc0(sizeof(float) * BRISTOL_MAXVOICECOUNT);
+	((csmods *) baudio->mixlocals)->chanmods[CH_II].keybrill
+		= (float *) bristolmalloc0(sizeof(float) * BRISTOL_MAXVOICECOUNT);
+	((csmods *) baudio->mixlocals)->chanmods[CH_I].keylevel
+		= (float *) bristolmalloc0(sizeof(float) * BRISTOL_MAXVOICECOUNT);
+	((csmods *) baudio->mixlocals)->chanmods[CH_II].keylevel
+		= (float *) bristolmalloc0(sizeof(float) * BRISTOL_MAXVOICECOUNT);
 
-	((csmods *) baudio->mixlocals)->lout =
-		(float *) bristolmalloc0(audiomain->segmentsize);
-	((csmods *) baudio->mixlocals)->rout =
-		(float *) bristolmalloc0(audiomain->segmentsize);
+	((csmods *) baudio->mixlocals)->lout = (float *) bristolmalloc0(audiomain->segmentsize);
+	((csmods *) baudio->mixlocals)->rout = (float *) bristolmalloc0(audiomain->segmentsize);
 
 	/*
 	 * And request any buffer space we want
@@ -926,6 +865,6 @@ bristolCs80Init(audioMain *audiomain, Baudio *baudio)
 
 	baudio->mixflags |= BRISTOL_STEREO;
 
-	return(0);
+	return (0);
 }
 

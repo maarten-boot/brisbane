@@ -19,16 +19,16 @@
  *
  */
 
-#define MIX_OSC1		1
-#define MIX_OSC2		2
-#define MIX_OSC3		4
-#define OSC3_TRACKING	8
-#define OSC_1_MOD		0x10
-#define OSC_2_MOD		0x20
-#define FILTER_MOD		0x40
-#define FILTER_TRACKING	0x80
-#define MIX_EXT			0x100
-#define MIX_NOISE		0x200
+#define MIX_OSC1        1
+#define MIX_OSC2        2
+#define MIX_OSC3        4
+#define OSC3_TRACKING   8
+#define OSC_1_MOD       0x10
+#define OSC_2_MOD       0x20
+#define FILTER_MOD      0x40
+#define FILTER_TRACKING 0x80
+#define MIX_EXT         0x100
+#define MIX_NOISE       0x200
 /*
  * This is a kind of global mixflag
 #define MULTI_TRIG		0x10000000
@@ -36,7 +36,8 @@
 
 extern int buildCurrentTable(Baudio *, float);
 
-typedef struct MMods {
+typedef struct MMods
+{
 	float mixnoise;
 	float mixosc3;
 	float mixmod;

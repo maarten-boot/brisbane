@@ -23,7 +23,7 @@
 #include "bristol.h"
 
 extern audioMain audiomain;
-extern void midithreadexit (void);
+extern void midithreadexit(void);
 
 bristolSound *
 dropBristolOp(int op, bristolOP *palette[])
@@ -38,7 +38,8 @@ dropBristolOp(int op, bristolOP *palette[])
 	{
 		printf("Null palette entry %i\n", op);
 
-		while (palette[op] == NULL) {
+		while (palette[op] == NULL)
+		{
 			sleep(1);
 
 			if (--i == 0)
@@ -55,7 +56,8 @@ dropBristolOp(int op, bristolOP *palette[])
 
 		i = 5;
 
-		while (palette[0] == NULL) {
+		while (palette[0] == NULL)
+		{
 			sleep(1);
 
 			if (--i == 0)
@@ -74,7 +76,8 @@ dropBristolOp(int op, bristolOP *palette[])
 	{
 		printf("Null palette specification\n");
 
-		while (palette[op]->specs == NULL) {
+		while (palette[op]->specs == NULL)
+		{
 			sleep(1);
 
 			if (--i == 0)
@@ -99,15 +102,14 @@ dropBristolOp(int op, bristolOP *palette[])
 	/*
 	 * Give it a parameter table.
 	 */
-	newsound->param =
-		(bristolOPParams *) bristolmalloc0(sizeof(bristolOPParams));
+	newsound->param = (bristolOPParams *) bristolmalloc0(sizeof(bristolOPParams));
 
 	/*
 	 * Call a reset to clean/init any params.
 	 */
 	palette[op]->reset(palette[op], newsound->param);
 
-	return(newsound);
+	return (newsound);
 }
 
 void
@@ -141,8 +143,7 @@ printSoundList(Baudio *baudio, bristolSound *sound[])
 static void freeOneSound(bristolSound **slot);
 
 void
-initSoundAlgo(int algo, int index, Baudio *baudio, audioMain *audiomain,
-bristolSound *sound[])
+initSoundAlgo(int algo, int index, Baudio *baudio, audioMain *audiomain, bristolSound *sound[])
 {
 	if (sound[index] != (bristolSound *) NULL)
 	{
@@ -156,7 +157,7 @@ bristolSound *sound[])
 
 	sound[index] = dropBristolOp(algo, audiomain->palette);
 	sound[index]->next = -1;
-	sound[index]->flags = BRISTOL_SOUND_START|BRISTOL_SOUND_END;
+	sound[index]->flags = BRISTOL_SOUND_START | BRISTOL_SOUND_END;
 
 	printSoundList(baudio, sound);
 }
@@ -174,8 +175,8 @@ freeSoundAlgo(Baudio *baudio, int algo, bristolSound *sound[])
 		freeSoundAlgo(baudio, algo + 1, sound);
 	else
 		return;
-/*	if (sound[algo] == NULL) */
-/*		return; */
+	/*	if (sound[algo] == NULL) */
+	/*		return; */
 
 	freeOneSound(&sound[algo]);
 }

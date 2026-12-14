@@ -65,25 +65,26 @@ static void buildCs80Sound(bristolOP *, bristolOPParams *);
 {16', 8', 5-1/3', 4, 2-2/3', 2', 0,0,0,0,0,0,0};
 static float sweeps[16] = {1, 2, 3, 4, 6, 8, 8, 8, 8, 8, 4,4,4,4,4,8};
  */
-static float sweeps[16] = {2, 4, 6, 8, 12, 16, 8, 8, 8, 8, 4,4,4,4,4,8};
+static float sweeps[16] = {2, 4, 6, 8, 12, 16, 8, 8, 8, 8, 4, 4, 4, 4, 4, 8};
 
 /*
  * The name of this operator, IO count, and IO names.
  */
-#define OPNAME "CS-80 Osc"
+#define OPNAME        "CS-80 Osc"
 #define OPDESCRIPTION "CS-80 Voltage Controlled Oscillator"
-#define PCOUNT 13
-#define IOCOUNT 4
+#define PCOUNT        13
+#define IOCOUNT       4
 
-#define CS80_IN_IND 0
-#define CS80_OUT_IND 1
-#define CS80_PWM_IND 2
+#define CS80_IN_IND      0
+#define CS80_OUT_IND     1
+#define CS80_PWM_IND     2
 #define CS80_SINEOUT_IND 3
 
 /*
  * Reset any local memory information.
  */
-static int destroy(bristolOP *operator)
+static int
+destroy(bristolOP *operator)
 {
 #ifdef BRISTOL_DBG
 	printf("cs80oscdestroy(%x)\n", operator);
@@ -108,13 +109,14 @@ static int destroy(bristolOP *operator)
 	 * initial allocation.
 	 */
 	cleanup(operator);
-	return(0);
+	return (0);
 }
 
 /*
  * Reset any local memory information.
  */
-static int reset(bristolOP *operator, bristolOPParams *param)
+static int
+reset(bristolOP *operator, bristolOPParams *param)
 {
 #ifdef BRISTOL_DBG
 	printf("cs80oscreset(%x, %x)\n", operator, param);
@@ -141,7 +143,7 @@ static int reset(bristolOP *operator, bristolOPParams *param)
 	param->param[6].float_val = 1.0;
 	param->param[7].float_val = 1.0;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -152,18 +154,18 @@ static int reset(bristolOP *operator, bristolOPParams *param)
  * params. They will be rendered twice for brilliance at different frequencies
  * with different dynamic gains.
  */
-static int param(bristolOP *operator, bristolOPParams *param,
-	unsigned char index, float value)
+static int
+param(bristolOP *operator, bristolOPParams *param, unsigned char index, float value)
 {
 	int ival = ((int) (value * CONTROLLER_RANGE));
 
 #ifdef BRISTOL_DBG
-	printf("cs80oscparam(%x, %x, %i, %f) %i\n",
-		operator, param, index, value, ival);
+	printf("cs80oscparam(%x, %x, %i, %f) %i\n", operator, param, index, value, ival);
 #endif
-printf("cs80oscparam(%i, %f) %i\n", index, value, ival);
+	printf("cs80oscparam(%i, %f) %i\n", index, value, ival);
 
-	switch (index) {
+	switch (index)
+	{
 		/*
 		 * We have sqr, ramp, sine levels, brill', brill'', pw, transp, tune.
 		 *
@@ -191,35 +193,33 @@ printf("cs80oscparam(%i, %f) %i\n", index, value, ival);
 			param->param[index].int_val = (int) ((1.0 - value) * CS80_H_SZE);
 			break;
 		case 6: /* Tuning +/- 1/2 tone */
-			{
-				float tune, notes = 1.0;
+		{
+			float tune, notes = 1.0;
 
-				tune = (value - 0.5) * 2;
+			tune = (value - 0.5) * 2;
 
-				/*
+			/*
 				 * Up or down 7 notes.
 				 */
-				if (tune > 0)
-					notes *= note_diff;
-				else
-					notes /= note_diff;
+			if (tune > 0)
+				notes *= note_diff;
+			else
+				notes /= note_diff;
 
-				if (tune > 0)
-					param->param[index].float_val =
-						1.0 + (notes - 1) * tune;
-				else
-					param->param[index].float_val =
-						1.0 - (1 - notes) * -tune;
+			if (tune > 0)
+				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			else
+				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
 
-				break;
-			}
 			break;
+		}
+		break;
 		case 7: /* Transpose */
 			param->param[index].float_val = sweeps[ival];
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -228,23 +228,21 @@ printf("cs80oscparam(%i, %f) %i\n", index, value, ival);
 	genPWM(ob, ib, pwb, specs->wave[1], 1.0, 2.0, wtp, count, 512);
  */
 static float
-genPWM(register float *ob, register float *ib,
-register float *pwb, register float *ramp, register float gain,
-register float tune, register float wtp,
-register int count, register int width)
+genPWM(register float *ob, register float *ib, register float *pwb, register float *ramp, register float gain,
+	register float tune, register float wtp, register int count, register int width)
 {
 	register int obp, wtpSqr;
 	register float gdelta;
 
 	if (gain == 0.0)
-		return(wtp);
+		return (wtp);
 
 	while (wtp >= CS80_WAVE_SZE)
 		wtp -= CS80_WAVE_SZE;
 	while (wtp < 0)
 		wtp += CS80_WAVE_SZE;
 
-	for (obp = 0; obp < count;obp++)
+	for (obp = 0; obp < count; obp++)
 	{
 		gdelta = wtp - ((float) ((int) wtp));
 		/*
@@ -266,20 +264,14 @@ register int count, register int width)
 			wtpSqr -= CS80_WAVE_SZE;
 
 		if (wtp == CS80_WAVE_SZE_M)
-			ob[obp] += (ramp[(int) wtp] + (ramp[0] - ramp[(int) wtp])
-				* gdelta) * gain;
+			ob[obp] += (ramp[(int) wtp] + (ramp[0] - ramp[(int) wtp]) * gdelta) * gain;
 		else
-			ob[obp] +=
-				(ramp[(int) wtp] + ((ramp[(int) wtp + 1] - ramp[(int) wtp])
-				* gdelta)) * gain;
+			ob[obp] += (ramp[(int) wtp] + ((ramp[(int) wtp + 1] - ramp[(int) wtp]) * gdelta)) * gain;
 
 		if (wtpSqr == CS80_WAVE_SZE_M)
-			ob[obp] -= (ramp[(int) wtpSqr] + (ramp[0] - ramp[(int) wtpSqr])
-				* gdelta) * gain;
+			ob[obp] -= (ramp[(int) wtpSqr] + (ramp[0] - ramp[(int) wtpSqr]) * gdelta) * gain;
 		else
-			ob[obp] -=
-				(ramp[(int) wtpSqr] + ((ramp[(int) wtpSqr + 1]
-				- ramp[(int) wtpSqr]) * gdelta)) * gain;
+			ob[obp] -= (ramp[(int) wtpSqr] + ((ramp[(int) wtpSqr + 1] - ramp[(int) wtpSqr]) * gdelta)) * gain;
 
 		/*
 		 * Roll the buffers forward - need to consider frequency and tuning.
@@ -291,7 +283,7 @@ register int count, register int width)
 			wtp += CS80_WAVE_SZE;
 	}
 
-	return(wtp);
+	return (wtp);
 }
 
 /*
@@ -300,28 +292,31 @@ register int count, register int width)
 	genPWM(ob, ib, pwb, specs->wave[1], 1.0, 2.0, wtp, count, 512);
  */
 static float
-genWave(register float *ob, register float *ib, register float *wt1,
-register float gain, register float tune, register float wtp,
-register int count)
+genWave(register float *ob, register float *ib, register float *wt1, register float gain, register float tune,
+	register float wtp, register int count)
 {
 	register int obp;
 
 	if (gain == 0.0)
-		return(wtp);
+		return (wtp);
 
 	while (wtp >= CS80_WAVE_SZE)
 		wtp -= CS80_WAVE_SZE;
 	while (wtp < 0)
 		wtp += CS80_WAVE_SZE;
 
-	for (obp = 0; obp < count;obp++)
+	for (obp = 0; obp < count; obp++)
 	{
-		if (((int) wtp) == CS80_WAVE_SZE_M) {
-			ob[obp] += (wt1[0] * (wtp - ((float) ((int) wtp)))
-				+ wt1[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))*gain;
-		} else {
+		if (((int) wtp) == CS80_WAVE_SZE_M)
+		{
+			ob[obp] += (wt1[0] * (wtp - ((float) ((int) wtp))) + wt1[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
+				* gain;
+		}
+		else
+		{
 			ob[obp] += (wt1[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
-				+ wt1[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))*gain;
+						   + wt1[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
+				* gain;
 		}
 
 		/*
@@ -334,7 +329,7 @@ register int count)
 			wtp += CS80_WAVE_SZE;
 	}
 
-	return(wtp);
+	return (wtp);
 }
 
 /*
@@ -357,10 +352,8 @@ register int count)
  * we are not going to recalculate it unless the results of two phase shifting
  * pulse harmonics turns out to be seriously attractive.
  */
-static int operate(bristolOP *operator,
-	bristolVoice *voice,
-	bristolOPParams *param,
-	void *lcl)
+static int
+operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *lcl)
 {
 	register bristolCS80local *local = lcl;
 	register int count, pwm, chan;
@@ -375,7 +368,7 @@ static int operate(bristolOP *operator,
 
 	chan = ((csmods *) voice->baudio->mixlocals)->channel;
 
-/*
+	/*
 printf("Voice %i %i: %1.2f %1.2f\n", voice->key.key,
 ((csmods *) voice->baudio->mixlocals)->channel,
 ((csmods *) voice->baudio->mixlocals)->chanmods[chan].keybrill[voice->index],
@@ -391,8 +384,7 @@ printf("Voice %i %i: %1.2f %1.2f\n", voice->key.key,
 	transp = param->param[6].float_val * param->param[7].float_val;
 
 	if (voice->flags & BRISTOL_KEYON)
-		local->wtp0 = local->wtp1 = local->wtp2 =
-		local->wtp3 = local->wtp4 = local->wtp5 = 0;
+		local->wtp0 = local->wtp1 = local->wtp2 = local->wtp3 = local->wtp4 = local->wtp5 = 0;
 
 	/*
 	 * This is the starting pulse width 50% to about 97% duty cycle. The PWM
@@ -402,38 +394,29 @@ printf("Voice %i %i: %1.2f %1.2f\n", voice->key.key,
 	pwm = param->param[5].int_val;
 
 	/* Generate the base ramp wave. */
-	local->wtp0 = genWave(ob, ib, specs->wave[1], param->param[1].float_val,
-		sweeps[0] * transp, local->wtp0, count);
+	local->wtp0 = genWave(ob, ib, specs->wave[1], param->param[1].float_val, sweeps[0] * transp, local->wtp0, count);
 	/* First brilliance base ramp wave. */
 	local->wtp1 = genWave(ob, ib, specs->wave[1],
-		((csmods *) voice->baudio->mixlocals)
-			->chanmods[chan].keybrill[voice->index]
-			* param->param[1].float_val
+		((csmods *) voice->baudio->mixlocals)->chanmods[chan].keybrill[voice->index] * param->param[1].float_val
 			* param->param[3].float_val,
 		sweeps[1] * transp + 0.011 * voice->detune, local->wtp1, count);
 	/* Second brilliance base ramp wave. */
 	local->wtp2 = genWave(ob, ib, specs->wave[1],
-		((csmods *) voice->baudio->mixlocals)
-			->chanmods[chan].keybrill[voice->index]
-			* param->param[1].float_val
+		((csmods *) voice->baudio->mixlocals)->chanmods[chan].keybrill[voice->index] * param->param[1].float_val
 			* param->param[4].float_val,
 		sweeps[3] * transp + 0.023 * voice->detune, local->wtp2, count);
 
 	/* Generate the base sine wave. */
-	local->wtp6 = genWave(sb, ib, specs->wave[0], param->param[2].float_val,
-		sweeps[0] * transp + 0.005 * voice->detune, local->wtp6, count);
+	local->wtp6 = genWave(sb, ib, specs->wave[0], param->param[2].float_val, sweeps[0] * transp + 0.005 * voice->detune,
+		local->wtp6, count);
 	/* First brilliance base sine wave. */
 	local->wtp7 = genWave(sb, ib, specs->wave[0],
-		((csmods *) voice->baudio->mixlocals)
-			->chanmods[chan].keybrill[voice->index]
-			* param->param[2].float_val
+		((csmods *) voice->baudio->mixlocals)->chanmods[chan].keybrill[voice->index] * param->param[2].float_val
 			* param->param[3].float_val,
 		sweeps[1] * transp + 0.013 * voice->detune, local->wtp7, count);
 	/* Second brilliance base sine wave. */
 	local->wtp8 = genWave(sb, ib, specs->wave[0],
-		((csmods *) voice->baudio->mixlocals)
-			->chanmods[chan].keybrill[voice->index]
-			* param->param[2].float_val
+		((csmods *) voice->baudio->mixlocals)->chanmods[chan].keybrill[voice->index] * param->param[2].float_val
 			* param->param[4].float_val,
 		sweeps[3] * transp + 0.027 * voice->detune, local->wtp8, count);
 
@@ -442,20 +425,16 @@ printf("Voice %i %i: %1.2f %1.2f\n", voice->key.key,
 		sweeps[0] * transp + 0.007 * voice->detune, local->wtp3, count, pwm);
 	/* First brilliance square wave */
 	local->wtp4 = genPWM(ob, ib, pwb, specs->wave[1],
-		((csmods *) voice->baudio->mixlocals)
-			->chanmods[chan].keybrill[voice->index]
-			* param->param[0].float_val
+		((csmods *) voice->baudio->mixlocals)->chanmods[chan].keybrill[voice->index] * param->param[0].float_val
 			* param->param[3].float_val,
 		sweeps[1] * transp + 0.013 * voice->detune, local->wtp4, count, pwm);
 	/* Second brilliance square wave */
 	local->wtp5 = genPWM(ob, ib, pwb, specs->wave[1],
-		((csmods *) voice->baudio->mixlocals)
-			->chanmods[chan].keybrill[voice->index]
-			* param->param[0].float_val
+		((csmods *) voice->baudio->mixlocals)->chanmods[chan].keybrill[voice->index] * param->param[0].float_val
 			* param->param[4].float_val,
 		sweeps[3] * transp + 0.017 * voice->detune, local->wtp5, count, pwm);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -468,12 +447,12 @@ cs80oscinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	bristolCS80 *specs;
 
 #ifdef BRISTOL_DBG
-	printf("cs80oscinit(%x(%x), %i, %i, %i)\n",
-		operator, *operator, index, samplerate, samplecount);
+	printf("cs80oscinit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
 
 	*operator = bristolOPinit(operator, index, samplecount);
-	note_diff = pow(2, ((float) 1)/12);;
+	note_diff = pow(2, ((float) 1) / 12);
+	;
 
 	/*
 	 * Then the local parameters specific to this operator. These will be
@@ -533,56 +512,56 @@ cs80oscinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.param[0].type = BRISTOL_FLOAT;
 	specs->spec.param[0].low = 0;
 	specs->spec.param[0].high = 1;
-	specs->spec.param[0].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[0].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[1].pname = "Ramp strength";
 	specs->spec.param[1].description = "gain of Ramp harmonic";
 	specs->spec.param[1].type = BRISTOL_FLOAT;
 	specs->spec.param[1].low = 0;
 	specs->spec.param[1].high = 1;
-	specs->spec.param[1].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[1].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[2].pname = "Sine strength";
 	specs->spec.param[2].description = "gain of Sine harmonic";
 	specs->spec.param[2].type = BRISTOL_FLOAT;
 	specs->spec.param[2].low = 0;
 	specs->spec.param[2].high = 1;
-	specs->spec.param[2].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[2].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[3].pname = "Brilliance' strength";
 	specs->spec.param[3].description = "gain of Brilliance' harmonic";
 	specs->spec.param[3].type = BRISTOL_FLOAT;
 	specs->spec.param[3].low = 0;
 	specs->spec.param[3].high = 1;
-	specs->spec.param[3].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[3].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[4].pname = "Brilliance'' strength";
 	specs->spec.param[4].description = "gain of Brilliance'' harmonic";
 	specs->spec.param[4].type = BRISTOL_FLOAT;
 	specs->spec.param[4].low = 0;
 	specs->spec.param[4].high = 1;
-	specs->spec.param[4].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[4].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[5].pname = "Pulse Width";
 	specs->spec.param[5].description = "Pulse width of square wave";
 	specs->spec.param[5].type = BRISTOL_FLOAT;
 	specs->spec.param[5].low = 0;
 	specs->spec.param[5].high = 1;
-	specs->spec.param[5].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[5].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[6].pname = "Tune";
 	specs->spec.param[6].description = "1/2 semitone up or down";
 	specs->spec.param[6].type = BRISTOL_FLOAT;
 	specs->spec.param[6].low = 0;
 	specs->spec.param[6].high = 1;
-	specs->spec.param[6].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[6].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	specs->spec.param[7].pname = "Transpose";
 	specs->spec.param[7].description = "Transpose";
 	specs->spec.param[7].type = BRISTOL_FLOAT;
 	specs->spec.param[7].low = 0;
 	specs->spec.param[7].high = 1;
-	specs->spec.param[7].flags = BRISTOL_ROTARY|BRISTOL_SLIDER;
+	specs->spec.param[7].flags = BRISTOL_ROTARY | BRISTOL_SLIDER;
 
 	/*
 	 * Now fill in the cs80osc IO specs.
@@ -591,40 +570,40 @@ cs80oscinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	specs->spec.io[0].description = "input rate modulation signal";
 	specs->spec.io[0].samplerate = samplerate;
 	specs->spec.io[0].samplecount = samplecount;
-	specs->spec.io[0].flags = BRISTOL_DC|BRISTOL_INPUT;
+	specs->spec.io[0].flags = BRISTOL_DC | BRISTOL_INPUT;
 
 	specs->spec.io[1].ioname = "output";
 	specs->spec.io[1].description = "oscillator output signal";
 	specs->spec.io[1].samplerate = samplerate;
 	specs->spec.io[1].samplecount = samplecount;
-	specs->spec.io[1].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[1].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[2].ioname = "PW Modulating Input";
 	specs->spec.io[2].description = "input of signal for PWM process";
 	specs->spec.io[2].samplerate = samplerate;
 	specs->spec.io[2].samplecount = samplecount;
-	specs->spec.io[2].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[2].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
 	specs->spec.io[3].ioname = "sine output";
 	specs->spec.io[3].description = "sine oscillator output signal";
 	specs->spec.io[3].samplerate = samplerate;
 	specs->spec.io[3].samplecount = samplecount;
-	specs->spec.io[3].flags = BRISTOL_AC|BRISTOL_OUTPUT;
+	specs->spec.io[3].flags = BRISTOL_AC | BRISTOL_OUTPUT;
 
-	return(*operator);
+	return (*operator);
 }
 
 /*
  * Hm, just in case you could not tell, this is a phase distortion oscillator.
  * It is somewhat warmer than the original cs80osc.
  */
-static void fillPDwave(register float *mem, register int count,
-register double reach)
+static void
+fillPDwave(register float *mem, register int count, register double reach)
 {
 	register int i, recalc1 = 1, recalc2 = 1;
 	register double j = 0, Count = (double) count, inc = reach;
 
-	for (i = 0;i < count; i++)
+	for (i = 0; i < count; i++)
 	{
 		mem[i] = sin(((double) (2 * M_PI * j)) / Count) * CS80_WAVE_GAIN;
 
@@ -632,7 +611,9 @@ register double reach)
 		{
 			recalc2 = 0;
 			inc = ((float) (count / 4)) / (((float) count) - i);
-		} else if ((j > (count / 4)) && recalc1) {
+		}
+		else if ((j > (count / 4)) && recalc1)
+		{
 			recalc1 = 0;
 			/* 
 			 * J has the sine on a peak, we need to calculate the number
@@ -645,7 +626,7 @@ register double reach)
 		j += inc;
 	}
 
-/*
+	/*
 	printf("\n%f, %f\n", j, inc);
 	for (i = 0; i < count; i+=8)
 	{
@@ -670,7 +651,8 @@ fillWave(register float *mem, register int count, int type)
 
 	Count = (double) count;
 
-	switch (type) {
+	switch (type)
+	{
 		case 0:
 		default:
 			/*
@@ -682,7 +664,7 @@ fillWave(register float *mem, register int count, int type)
 			{
 				int i;
 
-				for (i = 0;i < count; i++)
+				for (i = 0; i < count; i++)
 					mem[i] = blosine[i];
 				return;
 			}
@@ -696,7 +678,7 @@ fillWave(register float *mem, register int count, int type)
 			{
 				int i;
 
-				for (i = 0;i < count; i++)
+				for (i = 0; i < count; i++)
 					mem[i] = bloramp[i];
 				return;
 			}
@@ -712,37 +694,34 @@ fillWave(register float *mem, register int count, int type)
 			 */
 			if (blo.flags & BRISTOL_BLO)
 			{
-				for (i = 0;i < count; i++)
+				for (i = 0; i < count; i++)
 					mem[i] = blosquare[i];
 				return;
 			}
-			for (i = 0;i < count / 2; i++)
+			for (i = 0; i < count / 2; i++)
 				mem[i] = (value * S_DEC);
 			value = -8.0;
-			for (;i < count; i++)
+			for (; i < count; i++)
 				mem[i] = (value * S_DEC);
 			return;
 		}
 		case 2:
+		{
+			int i;
+
+			if (blo.flags & BRISTOL_BLO)
 			{
-				int i;
+				for (i = 0; i < count; i++)
+					mem[i] = blotriangle[i];
+				return;
+			}
 
-				if (blo.flags & BRISTOL_BLO)
-				{
-					for (i = 0;i < count; i++)
-						mem[i] = blotriangle[i];
-					return;
-				}
-
-				for (i = 0;i < count / 2; i++)
-					mem[i] = -CS80_WAVE_GAIN
-						+ ((float) i / (count / 2)) * CS80_WAVE_GAIN * 2;
-				for (;i < count; i++)
-					mem[i] = CS80_WAVE_GAIN -
-						(((float) (i - count / 2) * 2) / (count / 2))
-							* CS80_WAVE_GAIN;
+			for (i = 0; i < count / 2; i++)
+				mem[i] = -CS80_WAVE_GAIN + ((float) i / (count / 2)) * CS80_WAVE_GAIN * 2;
+			for (; i < count; i++)
+				mem[i] = CS80_WAVE_GAIN - (((float) (i - count / 2) * 2) / (count / 2)) * CS80_WAVE_GAIN;
 		}
-			break;
+		break;
 	}
 }
 
@@ -758,8 +737,7 @@ buildCs80Sound(bristolOP *operator, bristolOPParams *param)
 #ifdef BRISTOL_DBG
 	printf("fillCs80Wave(%x)\n", operator);
 #endif
-printf("fillCs80Wave() %f %f\n", param->param[1].float_val,
-param->param[2].float_val);
+	printf("fillCs80Wave() %f %f\n", param->param[1].float_val, param->param[2].float_val);
 
 	/*
 	 * Dest is actually the local wave for this operator.
@@ -786,7 +764,8 @@ param->param[2].float_val);
 			if ((oscindex += sweep) >= CS80_WAVE_SZE)
 				oscindex -= CS80_WAVE_SZE;
 		}
-	} else
+	}
+	else
 		bristolbzero(param->param[0].mem, CS80_WAVE_SZE * sizeof(float));
 
 	gain = param->param[2].float_val;

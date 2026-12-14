@@ -22,11 +22,13 @@
 #ifndef HPF_H
 #define HPF_H
 
-typedef struct BristolHPF {
+typedef struct BristolHPF
+{
 	bristolOPSpec spec;
 } bristolHPF;
 
-typedef struct BristolHPFlocal {
+typedef struct BristolHPFlocal
+{
 	unsigned int flags;
 	float Bout;
 	float oSource;

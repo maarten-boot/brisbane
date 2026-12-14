@@ -22,10 +22,11 @@
 #ifndef __BRISTOL_CS80_H
 #define __BRISTOL_CS80_H
 
-#define CH_I 0
+#define CH_I  0
 #define CH_II 1
 
-typedef struct CsChMods {
+typedef struct CsChMods
+{
 	float *keybrill; /* Calculated from velocity, key, initial brill at keyon */
 	float *keylevel; /* Calculated from velocity, key, initial level at keyon */
 	float brilliance;
@@ -38,7 +39,8 @@ typedef struct CsChMods {
 	float filterbrill;
 } csChMods;
 
-typedef struct csMods {
+typedef struct csMods
+{
 	unsigned int flags;
 	float *lout; /* Final stage output panning */
 	float *rout;

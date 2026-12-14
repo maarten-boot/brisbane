@@ -28,7 +28,7 @@
 #include "bristolbme700.h"
 
 #define mixscaler 32.0
-#define f_mm 3.0
+#define f_mm      3.0
 
 /*
  * Use of these bme700 global buffers will be an issue with use of multiple
@@ -39,29 +39,27 @@
 int
 bme700Controller(Baudio *baudio, u_char operator, u_char controller, float value)
 {
-//	int ivalue = value * CONTROLLER_RANGE;
+	//	int ivalue = value * CONTROLLER_RANGE;
 
 #ifdef DEBUG
 	printf("bristolBme700Control(%i, %i, %f)\n", operator, controller, value);
 #endif
 
 	if (operator != 126)
-		return(0);
+		return (0);
 
-	switch (controller) {
+	switch (controller)
+	{
 		case 0:
 			((bme700mods *) baudio->mixlocals)->glide = value * value;
 
 			if (baudio->mixflags & BME700_GLIDE)
-				baudio->glide = ((bme700mods *) baudio->mixlocals)->glide
-					* baudio->glidemax;
+				baudio->glide = ((bme700mods *) baudio->mixlocals)->glide * baudio->glidemax;
 			else
 				baudio->glide = 0;
 			break;
 		case 1:
-			baudio->gtune = 1.0
-				+ (baudio->note_diff - 1)
-				* (value * 2 - 1);
+			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
 
 			buildCurrentTable(baudio, baudio->gtune);
 			alterAllNotes(baudio);
@@ -138,8 +136,7 @@ bme700Controller(Baudio *baudio, u_char operator, u_char controller, float value
 				baudio->mixflags |= BME700_GLIDE;
 
 			if (baudio->mixflags & BME700_GLIDE)
-				baudio->glide = ((bme700mods *) baudio->mixlocals)->glide
-					* baudio->glidemax;
+				baudio->glide = ((bme700mods *) baudio->mixlocals)->glide * baudio->glidemax;
 			else
 				baudio->glide = 0;
 			break;
@@ -207,7 +204,7 @@ bme700Controller(Baudio *baudio, u_char operator, u_char controller, float value
 			BME700LOCAL->pwm = value * 0.5; //0.0825;
 			break;
 	}
-	return(0);
+	return (0);
 }
 
 /*
@@ -215,159 +212,117 @@ bme700Controller(Baudio *baudio, u_char operator, u_char controller, float value
  * always have multi and let uni be monophonic?
  */
 int
-bme700Preops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+bme700Preops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if ((baudio->mixflags & BME700_LFO1_MULTI) == 0)
 	{
-			/*
+		/*
 			 * Operate LFO if we have a single LFO per synth.
 			 */
-			audiomain->palette[B_LFO]->specs->io[0].buf = BME700LOCAL->zerobuf;
+		audiomain->palette[B_LFO]->specs->io[0].buf = BME700LOCAL->zerobuf;
 
-			audiomain->palette[B_LFO]->specs->io[1].buf
-				= BME700LOCAL->lfo1_tri;
-			audiomain->palette[B_LFO]->specs->io[2].buf
-				= BME700LOCAL->lfo1_sqr;
+		audiomain->palette[B_LFO]->specs->io[1].buf = BME700LOCAL->lfo1_tri;
+		audiomain->palette[B_LFO]->specs->io[2].buf = BME700LOCAL->lfo1_sqr;
 
-			audiomain->palette[B_LFO]->specs->io[3].buf
-				= audiomain->palette[B_LFO]->specs->io[4].buf
-				= audiomain->palette[B_LFO]->specs->io[5].buf
-				= audiomain->palette[B_LFO]->specs->io[6].buf
-					= NULL;
+		audiomain->palette[B_LFO]->specs->io[3].buf = audiomain->palette[B_LFO]->specs->io[4].buf
+			= audiomain->palette[B_LFO]->specs->io[5].buf = audiomain->palette[B_LFO]->specs->io[6].buf = NULL;
 
-			(*baudio->sound[0]).operate(
-				(audiomain->palette)[B_LFO],
-				voice,
-				(*baudio->sound[0]).param,
-				baudio->locals[voice->index][0]);
+		(*baudio->sound[0])
+			.operate((audiomain->palette)[B_LFO], voice, (*baudio->sound[0]).param, baudio->locals[voice->index][0]);
 	}
 
 	if ((baudio->mixflags & BME700_LFO2_MULTI) == 0)
 	{
-			/*
+		/*
 			 * Operate LFO if we have a single LFO per synth.
 			 */
-			audiomain->palette[B_LFO]->specs->io[0].buf = BME700LOCAL->zerobuf;
+		audiomain->palette[B_LFO]->specs->io[0].buf = BME700LOCAL->zerobuf;
 
-			audiomain->palette[B_LFO]->specs->io[1].buf
-				= BME700LOCAL->lfo2_tri;
-			audiomain->palette[B_LFO]->specs->io[2].buf
-				= BME700LOCAL->lfo2_sqr;
+		audiomain->palette[B_LFO]->specs->io[1].buf = BME700LOCAL->lfo2_tri;
+		audiomain->palette[B_LFO]->specs->io[2].buf = BME700LOCAL->lfo2_sqr;
 
-			audiomain->palette[B_LFO]->specs->io[3].buf
-				= audiomain->palette[B_LFO]->specs->io[4].buf
-				= audiomain->palette[B_LFO]->specs->io[5].buf
-				= audiomain->palette[B_LFO]->specs->io[6].buf
-					= NULL;
+		audiomain->palette[B_LFO]->specs->io[3].buf = audiomain->palette[B_LFO]->specs->io[4].buf
+			= audiomain->palette[B_LFO]->specs->io[5].buf = audiomain->palette[B_LFO]->specs->io[6].buf = NULL;
 
-			(*baudio->sound[1]).operate(
-				(audiomain->palette)[B_LFO],
-				voice,
-				(*baudio->sound[1]).param,
-				baudio->locals[voice->index][1]);
+		(*baudio->sound[1])
+			.operate((audiomain->palette)[B_LFO], voice, (*baudio->sound[1]).param, baudio->locals[voice->index][1]);
 	}
 
 	if ((baudio->mixflags & BME700_NOISE_MULTI) == 0)
 	{
 		bristolbzero(BME700LOCAL->noisebuf, audiomain->segmentsize);
 		audiomain->palette[B_NOISE]->specs->io[0].buf = BME700LOCAL->noisebuf;
-		(*baudio->sound[5]).operate(
-			(audiomain->palette)[B_NOISE],
-			voice,
-			(*baudio->sound[5]).param,
-			voice->locals[voice->index][5]);
+		(*baudio->sound[5])
+			.operate((audiomain->palette)[B_NOISE], voice, (*baudio->sound[5]).param, voice->locals[voice->index][5]);
 	}
 
-	return(0);
+	return (0);
 }
 
 int
-operateOneBme700(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateOneBme700(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	int flags;
-/*printf("operateOneBme700(%i, %x, %x)\n", voice->index, audiomain, baudio); */
+	/*printf("operateOneBme700(%i, %x, %x)\n", voice->index, audiomain, baudio); */
 
-/* LFO/Noise Done */
+	/* LFO/Noise Done */
 	if (baudio->mixflags & BME700_LFO1_MULTI)
 	{
-			/*
+		/*
 			 * Operate LFO if we have a single LFO per synth.
 			 */
-			audiomain->palette[B_LFO]->specs->io[0].buf = BME700LOCAL->zerobuf;
+		audiomain->palette[B_LFO]->specs->io[0].buf = BME700LOCAL->zerobuf;
 
-			audiomain->palette[B_LFO]->specs->io[1].buf = BME700LOCAL->lfo1_tri;
-			audiomain->palette[B_LFO]->specs->io[2].buf = BME700LOCAL->lfo1_sqr;
+		audiomain->palette[B_LFO]->specs->io[1].buf = BME700LOCAL->lfo1_tri;
+		audiomain->palette[B_LFO]->specs->io[2].buf = BME700LOCAL->lfo1_sqr;
 
-			audiomain->palette[B_LFO]->specs->io[3].buf
-				= audiomain->palette[B_LFO]->specs->io[4].buf
-				= audiomain->palette[B_LFO]->specs->io[5].buf
-				= audiomain->palette[B_LFO]->specs->io[6].buf
-					= NULL;
+		audiomain->palette[B_LFO]->specs->io[3].buf = audiomain->palette[B_LFO]->specs->io[4].buf
+			= audiomain->palette[B_LFO]->specs->io[5].buf = audiomain->palette[B_LFO]->specs->io[6].buf = NULL;
 
-			(*baudio->sound[0]).operate(
-				(audiomain->palette)[B_LFO],
-				voice,
-				(*baudio->sound[0]).param,
-				baudio->locals[voice->index][0]);
+		(*baudio->sound[0])
+			.operate((audiomain->palette)[B_LFO], voice, (*baudio->sound[0]).param, baudio->locals[voice->index][0]);
 	}
 
 	if (baudio->mixflags & BME700_LFO2_MULTI)
 	{
-			/*
+		/*
 			 * Operate LFO if we have a single LFO per synth.
 			 */
-			audiomain->palette[B_LFO]->specs->io[0].buf = BME700LOCAL->zerobuf;
+		audiomain->palette[B_LFO]->specs->io[0].buf = BME700LOCAL->zerobuf;
 
-			audiomain->palette[B_LFO]->specs->io[1].buf = BME700LOCAL->lfo2_tri;
-			audiomain->palette[B_LFO]->specs->io[2].buf = BME700LOCAL->lfo2_sqr;
+		audiomain->palette[B_LFO]->specs->io[1].buf = BME700LOCAL->lfo2_tri;
+		audiomain->palette[B_LFO]->specs->io[2].buf = BME700LOCAL->lfo2_sqr;
 
-			audiomain->palette[B_LFO]->specs->io[3].buf
-				= audiomain->palette[B_LFO]->specs->io[4].buf
-				= audiomain->palette[B_LFO]->specs->io[5].buf
-				= audiomain->palette[B_LFO]->specs->io[6].buf
-					= NULL;
+		audiomain->palette[B_LFO]->specs->io[3].buf = audiomain->palette[B_LFO]->specs->io[4].buf
+			= audiomain->palette[B_LFO]->specs->io[5].buf = audiomain->palette[B_LFO]->specs->io[6].buf = NULL;
 
-			(*baudio->sound[1]).operate(
-				(audiomain->palette)[B_LFO],
-				voice,
-				(*baudio->sound[1]).param,
-				baudio->locals[voice->index][1]);
+		(*baudio->sound[1])
+			.operate((audiomain->palette)[B_LFO], voice, (*baudio->sound[1]).param, baudio->locals[voice->index][1]);
 	}
 
 	if (baudio->mixflags & BME700_NOISE_MULTI)
 	{
 		bristolbzero(BME700LOCAL->noisebuf, audiomain->segmentsize);
 		audiomain->palette[B_NOISE]->specs->io[0].buf = BME700LOCAL->noisebuf;
-		(*baudio->sound[5]).operate(
-			(audiomain->palette)[B_NOISE],
-			voice,
-			(*baudio->sound[5]).param,
-			voice->locals[voice->index][5]);
+		(*baudio->sound[5])
+			.operate((audiomain->palette)[B_NOISE], voice, (*baudio->sound[5]).param, voice->locals[voice->index][5]);
 	}
-/* LFO/Noise Done */
+	/* LFO/Noise Done */
 
-/* Envelopes */
+	/* Envelopes */
 	audiomain->palette[B_ENV]->specs->io[0].buf = BME700LOCAL->adsr1buf;
-	(*baudio->sound[6]).operate(
-		(audiomain->palette)[B_ENV],
-		voice,
-		(*baudio->sound[6]).param,
-		voice->locals[voice->index][6]);
+	(*baudio->sound[6])
+		.operate((audiomain->palette)[B_ENV], voice, (*baudio->sound[6]).param, voice->locals[voice->index][6]);
 	flags = voice->flags;
 
 	audiomain->palette[B_ENV]->specs->io[0].buf = BME700LOCAL->adsr2buf;
-	(*baudio->sound[7]).operate(
-		(audiomain->palette)[B_ENV],
-		voice,
-		(*baudio->sound[7]).param,
-		voice->locals[voice->index][7]);
+	(*baudio->sound[7])
+		.operate((audiomain->palette)[B_ENV], voice, (*baudio->sound[7]).param, voice->locals[voice->index][7]);
 	if ((flags & BRISTOL_KEYDONE) == 0)
 		voice->flags &= ~BRISTOL_KEYDONE;
-/* Envelopes Done */
+	/* Envelopes Done */
 
-/* Osc */
+	/* Osc */
 	/*
 	 * This will do 1 osc with env, unless multi when it does two. Will track
 	 * the highest note for the filter cutoff point for when filter is not 
@@ -376,54 +331,57 @@ bristolVoice *voice, register float *startbuf)
 	fillFreqBuf(baudio, voice, BME700LOCAL->freqbuf, audiomain->samplecount, 1);
 
 	/* Mods - vibra - merge is wrong, it should be mult */
-	if (baudio->mixflags & BME700_VIBRA_ENV) {
-		if (baudio->mixflags & BME700_VIBRA_TRI2) {
-			bufmerge(BME700LOCAL->adsr1buf,
-				(1.0 - BME700LOCAL->vibramix) * BME700LOCAL->vibra,
-				BME700LOCAL->freqbuf, 1.0, audiomain->samplecount);
-			bufmerge(BME700LOCAL->lfo2_tri,
-				BME700LOCAL->vibramix * BME700LOCAL->vibra,
-				BME700LOCAL->freqbuf, 1.0, audiomain->samplecount);
-		} else {
-			bufmerge(BME700LOCAL->adsr1buf,
-				(1.0 - BME700LOCAL->vibramix) * BME700LOCAL->vibra,
-				BME700LOCAL->freqbuf, 1.0, audiomain->samplecount);
-			bufmerge(BME700LOCAL->lfo2_sqr,
-				BME700LOCAL->vibramix * BME700LOCAL->vibra,
-				BME700LOCAL->freqbuf, 1.0, audiomain->samplecount);
+	if (baudio->mixflags & BME700_VIBRA_ENV)
+	{
+		if (baudio->mixflags & BME700_VIBRA_TRI2)
+		{
+			bufmerge(BME700LOCAL->adsr1buf, (1.0 - BME700LOCAL->vibramix) * BME700LOCAL->vibra, BME700LOCAL->freqbuf,
+				1.0, audiomain->samplecount);
+			bufmerge(BME700LOCAL->lfo2_tri, BME700LOCAL->vibramix * BME700LOCAL->vibra, BME700LOCAL->freqbuf, 1.0,
+				audiomain->samplecount);
 		}
-	} else {
-		if (baudio->mixflags & BME700_VIBRA_TRI1) {
-			if (baudio->mixflags & BME700_VIBRA_TRI2) {
-				bufmerge(BME700LOCAL->lfo1_tri,
-					(1.0 - BME700LOCAL->vibramix) * BME700LOCAL->vibra,
+		else
+		{
+			bufmerge(BME700LOCAL->adsr1buf, (1.0 - BME700LOCAL->vibramix) * BME700LOCAL->vibra, BME700LOCAL->freqbuf,
+				1.0, audiomain->samplecount);
+			bufmerge(BME700LOCAL->lfo2_sqr, BME700LOCAL->vibramix * BME700LOCAL->vibra, BME700LOCAL->freqbuf, 1.0,
+				audiomain->samplecount);
+		}
+	}
+	else
+	{
+		if (baudio->mixflags & BME700_VIBRA_TRI1)
+		{
+			if (baudio->mixflags & BME700_VIBRA_TRI2)
+			{
+				bufmerge(BME700LOCAL->lfo1_tri, (1.0 - BME700LOCAL->vibramix) * BME700LOCAL->vibra,
 					BME700LOCAL->freqbuf, 1.0, audiomain->samplecount);
-				bufmerge(BME700LOCAL->lfo2_tri,
-					BME700LOCAL->vibramix * BME700LOCAL->vibra,
-						BME700LOCAL->freqbuf, 1.0, audiomain->samplecount);
-			} else {
-				bufmerge(BME700LOCAL->lfo1_tri,
-					(1.0 - BME700LOCAL->vibramix) * BME700LOCAL->vibra,
-					BME700LOCAL->freqbuf, 1.0, audiomain->samplecount);
-				bufmerge(BME700LOCAL->lfo2_sqr,
-					BME700LOCAL->vibramix * BME700LOCAL->vibra,
-					BME700LOCAL->freqbuf, 1.0, audiomain->samplecount);
+				bufmerge(BME700LOCAL->lfo2_tri, BME700LOCAL->vibramix * BME700LOCAL->vibra, BME700LOCAL->freqbuf, 1.0,
+					audiomain->samplecount);
 			}
-		} else {
-			if (baudio->mixflags & BME700_VIBRA_TRI2) {
-				bufmerge(BME700LOCAL->lfo1_sqr,
-					(1.0 - BME700LOCAL->vibramix) * BME700LOCAL->vibra,
+			else
+			{
+				bufmerge(BME700LOCAL->lfo1_tri, (1.0 - BME700LOCAL->vibramix) * BME700LOCAL->vibra,
 					BME700LOCAL->freqbuf, 1.0, audiomain->samplecount);
-				bufmerge(BME700LOCAL->lfo2_tri,
-					BME700LOCAL->vibramix * BME700LOCAL->vibra,
-						BME700LOCAL->freqbuf, 1.0, audiomain->samplecount);
-			} else {
-				bufmerge(BME700LOCAL->lfo1_sqr,
-					(1.0 - BME700LOCAL->vibramix) * BME700LOCAL->vibra,
+				bufmerge(BME700LOCAL->lfo2_sqr, BME700LOCAL->vibramix * BME700LOCAL->vibra, BME700LOCAL->freqbuf, 1.0,
+					audiomain->samplecount);
+			}
+		}
+		else
+		{
+			if (baudio->mixflags & BME700_VIBRA_TRI2)
+			{
+				bufmerge(BME700LOCAL->lfo1_sqr, (1.0 - BME700LOCAL->vibramix) * BME700LOCAL->vibra,
 					BME700LOCAL->freqbuf, 1.0, audiomain->samplecount);
-				bufmerge(BME700LOCAL->lfo2_sqr,
-					BME700LOCAL->vibramix * BME700LOCAL->vibra,
+				bufmerge(BME700LOCAL->lfo2_tri, BME700LOCAL->vibramix * BME700LOCAL->vibra, BME700LOCAL->freqbuf, 1.0,
+					audiomain->samplecount);
+			}
+			else
+			{
+				bufmerge(BME700LOCAL->lfo1_sqr, (1.0 - BME700LOCAL->vibramix) * BME700LOCAL->vibra,
 					BME700LOCAL->freqbuf, 1.0, audiomain->samplecount);
+				bufmerge(BME700LOCAL->lfo2_sqr, BME700LOCAL->vibramix * BME700LOCAL->vibra, BME700LOCAL->freqbuf, 1.0,
+					audiomain->samplecount);
 			}
 		}
 	}
@@ -437,145 +395,131 @@ bristolVoice *voice, register float *startbuf)
 
 	if (baudio->mixflags & BME700_PWM_MAN)
 		audiomain->palette[B_NRO]->specs->io[2].buf = BME700LOCAL->zerobuf;
-	else {
+	else
+	{
 		audiomain->palette[B_NRO]->specs->io[2].buf = BME700LOCAL->pwmbuf;
 
 		if (baudio->mixflags & BME700_PWM_ENV)
-			bufmerge(BME700LOCAL->adsr1buf, BME700LOCAL->pwm,
-				BME700LOCAL->pwmbuf, 0.0, audiomain->samplecount);
-		else {
+			bufmerge(BME700LOCAL->adsr1buf, BME700LOCAL->pwm, BME700LOCAL->pwmbuf, 0.0, audiomain->samplecount);
+		else
+		{
 			if (baudio->mixflags & BME700_PWM_TRI)
 			{
-				bufmerge(BME700LOCAL->lfo1_tri, BME700LOCAL->pwm,
-					BME700LOCAL->pwmbuf, 0.0, audiomain->samplecount);
+				bufmerge(BME700LOCAL->lfo1_tri, BME700LOCAL->pwm, BME700LOCAL->pwmbuf, 0.0, audiomain->samplecount);
 				if (baudio->mixflags & BME700_PWM_DOUBLE)
-					bufmerge(BME700LOCAL->lfo2_tri, BME700LOCAL->pwm,
-						BME700LOCAL->pwmbuf, 1.0, audiomain->samplecount);
-			} else {
-				bufmerge(BME700LOCAL->lfo1_sqr, BME700LOCAL->pwm,
-					BME700LOCAL->pwmbuf, 0.0, audiomain->samplecount);
+					bufmerge(BME700LOCAL->lfo2_tri, BME700LOCAL->pwm, BME700LOCAL->pwmbuf, 1.0, audiomain->samplecount);
+			}
+			else
+			{
+				bufmerge(BME700LOCAL->lfo1_sqr, BME700LOCAL->pwm, BME700LOCAL->pwmbuf, 0.0, audiomain->samplecount);
 				if (baudio->mixflags & BME700_PWM_DOUBLE)
-					bufmerge(BME700LOCAL->lfo2_sqr, BME700LOCAL->pwm,
-						BME700LOCAL->pwmbuf, 1.0, audiomain->samplecount);
+					bufmerge(BME700LOCAL->lfo2_sqr, BME700LOCAL->pwm, BME700LOCAL->pwmbuf, 1.0, audiomain->samplecount);
 			}
 		}
 	}
 
-	(*baudio->sound[2]).operate(
-		(audiomain->palette)[B_NRO],
-		voice,
-		(*baudio->sound[2]).param,
-		voice->locals[voice->index][2]);
-/* Osc DONE */
+	(*baudio->sound[2])
+		.operate((audiomain->palette)[B_NRO], voice, (*baudio->sound[2]).param, voice->locals[voice->index][2]);
+	/* Osc DONE */
 
-	bufmerge(BME700LOCAL->noisebuf, (mixscaler - BME700LOCAL->oscmix) * 32,
-		BME700LOCAL->oscbuf, BME700LOCAL->oscmix, audiomain->samplecount);
+	bufmerge(BME700LOCAL->noisebuf, (mixscaler - BME700LOCAL->oscmix) * 32, BME700LOCAL->oscbuf, BME700LOCAL->oscmix,
+		audiomain->samplecount);
 
-/* resonator */
+	/* resonator */
 	bristolbzero(BME700LOCAL->resbuf, audiomain->segmentsize);
 
 	audiomain->palette[B_FILTER2]->specs->io[0].buf = BME700LOCAL->oscbuf;
 	audiomain->palette[B_FILTER2]->specs->io[1].buf = BME700LOCAL->zerobuf;
 	audiomain->palette[B_FILTER2]->specs->io[2].buf = BME700LOCAL->resbuf;
-	(*baudio->sound[3]).operate(
-		(audiomain->palette)[B_FILTER2],
-		voice,
-		(*baudio->sound[3]).param,
-		voice->locals[voice->index][3]);
-/* resonator done */
+	(*baudio->sound[3])
+		.operate((audiomain->palette)[B_FILTER2], voice, (*baudio->sound[3]).param, voice->locals[voice->index][3]);
+	/* resonator done */
 
-/* filter */
+	/* filter */
 	bristolbzero(BME700LOCAL->filtbuf, audiomain->segmentsize);
 
-	bufmerge(BME700LOCAL->adsr1buf,
-		(1.0 - BME700LOCAL->envmix1) * BME700LOCAL->f_modmix,
-		BME700LOCAL->scratch, 0.0, audiomain->samplecount);
-	bufmerge(BME700LOCAL->adsr2buf,
-		BME700LOCAL->envmix1 * BME700LOCAL->f_modmix,
-		BME700LOCAL->scratch, 1.0, audiomain->samplecount);
+	bufmerge(BME700LOCAL->adsr1buf, (1.0 - BME700LOCAL->envmix1) * BME700LOCAL->f_modmix, BME700LOCAL->scratch, 0.0,
+		audiomain->samplecount);
+	bufmerge(BME700LOCAL->adsr2buf, BME700LOCAL->envmix1 * BME700LOCAL->f_modmix, BME700LOCAL->scratch, 1.0,
+		audiomain->samplecount);
 
-	if ((baudio->mixflags & BME700_FILT_KBD) == 0) {
-		if (baudio->mixflags & BME700_FILT_MOD1) {
+	if ((baudio->mixflags & BME700_FILT_KBD) == 0)
+	{
+		if (baudio->mixflags & BME700_FILT_MOD1)
+		{
 			if (baudio->mixflags & BME700_FILT_TRI)
-				bufmerge(BME700LOCAL->lfo1_tri, f_mm - BME700LOCAL->f_modmix,
-					BME700LOCAL->scratch, 1.0, audiomain->samplecount);
+				bufmerge(BME700LOCAL->lfo1_tri, f_mm - BME700LOCAL->f_modmix, BME700LOCAL->scratch, 1.0,
+					audiomain->samplecount);
 			else
-				bufmerge(BME700LOCAL->lfo1_sqr, f_mm - BME700LOCAL->f_modmix,
-					BME700LOCAL->scratch, 1.0, audiomain->samplecount);
-		} else {
+				bufmerge(BME700LOCAL->lfo1_sqr, f_mm - BME700LOCAL->f_modmix, BME700LOCAL->scratch, 1.0,
+					audiomain->samplecount);
+		}
+		else
+		{
 			if (baudio->mixflags & BME700_FILT_TRI)
-				bufmerge(BME700LOCAL->lfo2_tri, f_mm - BME700LOCAL->f_modmix,
-					BME700LOCAL->scratch, 1.0, audiomain->samplecount);
+				bufmerge(BME700LOCAL->lfo2_tri, f_mm - BME700LOCAL->f_modmix, BME700LOCAL->scratch, 1.0,
+					audiomain->samplecount);
 			else
-				bufmerge(BME700LOCAL->lfo2_sqr, f_mm - BME700LOCAL->f_modmix,
-					BME700LOCAL->scratch, 1.0, audiomain->samplecount);
+				bufmerge(BME700LOCAL->lfo2_sqr, f_mm - BME700LOCAL->f_modmix, BME700LOCAL->scratch, 1.0,
+					audiomain->samplecount);
 		}
 	}
 
 	audiomain->palette[B_FILTER2]->specs->io[0].buf = BME700LOCAL->oscbuf;
 	audiomain->palette[B_FILTER2]->specs->io[1].buf = BME700LOCAL->scratch;
 	audiomain->palette[B_FILTER2]->specs->io[2].buf = BME700LOCAL->filtbuf;
-	(*baudio->sound[4]).operate(
-		(audiomain->palette)[B_FILTER2],
-		voice,
-		(*baudio->sound[4]).param,
-		voice->locals[voice->index][4]);
-/* filter done */
+	(*baudio->sound[4])
+		.operate((audiomain->palette)[B_FILTER2], voice, (*baudio->sound[4]).param, voice->locals[voice->index][4]);
+	/* filter done */
 
-	bufmerge(BME700LOCAL->resbuf, BME700LOCAL->resmix,
-		BME700LOCAL->filtbuf, mixscaler - BME700LOCAL->resmix,
-			audiomain->samplecount);
+	bufmerge(BME700LOCAL->resbuf, BME700LOCAL->resmix, BME700LOCAL->filtbuf, mixscaler - BME700LOCAL->resmix,
+		audiomain->samplecount);
 
-/* Output stage */
-	bufmerge(BME700LOCAL->adsr1buf,
-		(1.0 - BME700LOCAL->envmix2) * BME700LOCAL->a_modmix,
-		BME700LOCAL->scratch, 0.0, audiomain->samplecount);
-	bufmerge(BME700LOCAL->adsr2buf,
-		BME700LOCAL->envmix2 * BME700LOCAL->a_modmix,
-		BME700LOCAL->scratch, 1.0, audiomain->samplecount);
+	/* Output stage */
+	bufmerge(BME700LOCAL->adsr1buf, (1.0 - BME700LOCAL->envmix2) * BME700LOCAL->a_modmix, BME700LOCAL->scratch, 0.0,
+		audiomain->samplecount);
+	bufmerge(BME700LOCAL->adsr2buf, BME700LOCAL->envmix2 * BME700LOCAL->a_modmix, BME700LOCAL->scratch, 1.0,
+		audiomain->samplecount);
 
-	if (baudio->mixflags & BME700_TREM_MOD1) {
+	if (baudio->mixflags & BME700_TREM_MOD1)
+	{
 		if (baudio->mixflags & BME700_TREM_TRI)
-			bufmerge(BME700LOCAL->lfo1_tri, (1.0 - BME700LOCAL->a_modmix) * 4,
-				BME700LOCAL->scratch, 1.0, audiomain->samplecount);
+			bufmerge(BME700LOCAL->lfo1_tri, (1.0 - BME700LOCAL->a_modmix) * 4, BME700LOCAL->scratch, 1.0,
+				audiomain->samplecount);
 		else
-			bufmerge(BME700LOCAL->lfo1_sqr, (1.0 - BME700LOCAL->a_modmix) * 4,
-				BME700LOCAL->scratch, 1.0, audiomain->samplecount);
-	} else {
+			bufmerge(BME700LOCAL->lfo1_sqr, (1.0 - BME700LOCAL->a_modmix) * 4, BME700LOCAL->scratch, 1.0,
+				audiomain->samplecount);
+	}
+	else
+	{
 		if (baudio->mixflags & BME700_TREM_TRI)
-			bufmerge(BME700LOCAL->lfo2_tri, (1.0 - BME700LOCAL->a_modmix) * 4,
-				BME700LOCAL->scratch, 1.0, audiomain->samplecount);
+			bufmerge(BME700LOCAL->lfo2_tri, (1.0 - BME700LOCAL->a_modmix) * 4, BME700LOCAL->scratch, 1.0,
+				audiomain->samplecount);
 		else
-			bufmerge(BME700LOCAL->lfo2_sqr, (1.0 - BME700LOCAL->a_modmix) * 4,
-				BME700LOCAL->scratch, 1.0, audiomain->samplecount);
+			bufmerge(BME700LOCAL->lfo2_sqr, (1.0 - BME700LOCAL->a_modmix) * 4, BME700LOCAL->scratch, 1.0,
+				audiomain->samplecount);
 	}
 
 	audiomain->palette[B_DCA]->specs->io[0].buf = BME700LOCAL->filtbuf;
 	audiomain->palette[B_DCA]->specs->io[1].buf = BME700LOCAL->scratch;
 	audiomain->palette[B_DCA]->specs->io[2].buf = baudio->leftbuf;
-	(*baudio->sound[8]).operate(
-		(audiomain->palette)[B_DCA],
-		voice,
-		(*baudio->sound[8]).param,
-		baudio->locals[voice->index][8]);
-/* DONE */
+	(*baudio->sound[8])
+		.operate((audiomain->palette)[B_DCA], voice, (*baudio->sound[8]).param, baudio->locals[voice->index][8]);
+	/* DONE */
 
-	return(0);
+	return (0);
 }
 
 int
-bme700PostOps(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+bme700PostOps(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
-	bufmerge(baudio->leftbuf, 0.0,
-		baudio->leftbuf, BME700LOCAL->volume, audiomain->samplecount);
-//printf("%f %f\n", BME700LOCAL->volume, baudio->leftbuf[0]);
+	bufmerge(baudio->leftbuf, 0.0, baudio->leftbuf, BME700LOCAL->volume, audiomain->samplecount);
+	//printf("%f %f\n", BME700LOCAL->volume, baudio->leftbuf[0]);
 
-	return(0);
+	return (0);
 }
 
-int
-static bristolBme700Destroy(audioMain *audiomain, Baudio *baudio)
+int static bristolBme700Destroy(audioMain *audiomain, Baudio *baudio)
 {
 	printf("removing one bme700\n");
 
@@ -596,7 +540,7 @@ static bristolBme700Destroy(audioMain *audiomain, Baudio *baudio)
 	bristolfree(BME700LOCAL->adsr1buf);
 	bristolfree(BME700LOCAL->adsr2buf);
 
-	return(0);
+	return (0);
 }
 
 int
@@ -609,10 +553,8 @@ bristolBme700Init(audioMain *audiomain, Baudio *baudio)
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	/*
 	 * two LFO
@@ -623,19 +565,19 @@ bristolBme700Init(audioMain *audiomain, Baudio *baudio)
 	 * noise
 	 */
 	/* Two LFO */
-	initSoundAlgo(B_LFO,	0, baudio, audiomain, baudio->sound);
-	initSoundAlgo(B_LFO,	1, baudio, audiomain, baudio->sound);
+	initSoundAlgo(B_LFO, 0, baudio, audiomain, baudio->sound);
+	initSoundAlgo(B_LFO, 1, baudio, audiomain, baudio->sound);
 	/* Non resampling oscillator */
-	initSoundAlgo(B_NRO,	2, baudio, audiomain, baudio->sound);
+	initSoundAlgo(B_NRO, 2, baudio, audiomain, baudio->sound);
 	/* Two filters */
 	initSoundAlgo(B_FILTER2, 3, baudio, audiomain, baudio->sound);
 	initSoundAlgo(B_FILTER2, 4, baudio, audiomain, baudio->sound);
 	/* An noise source */
-	initSoundAlgo(B_NOISE,	5, baudio, audiomain, baudio->sound);
+	initSoundAlgo(B_NOISE, 5, baudio, audiomain, baudio->sound);
 	/* Two ADSR with AMP */
-	initSoundAlgo(B_ENV,	6, baudio, audiomain, baudio->sound);
-	initSoundAlgo(B_ENV,	7, baudio, audiomain, baudio->sound);
-	initSoundAlgo(B_DCA,	8, baudio, audiomain, baudio->sound);
+	initSoundAlgo(B_ENV, 6, baudio, audiomain, baudio->sound);
+	initSoundAlgo(B_ENV, 7, baudio, audiomain, baudio->sound);
+	initSoundAlgo(B_DCA, 8, baudio, audiomain, baudio->sound);
 
 	baudio->param = bme700Controller;
 	baudio->destroy = bristolBme700Destroy;
@@ -666,6 +608,6 @@ bristolBme700Init(audioMain *audiomain, Baudio *baudio)
 	BME700LOCAL->filtbuf = (float *) bristolmalloc0(audiomain->segmentsize);
 	BME700LOCAL->resbuf = (float *) bristolmalloc0(audiomain->segmentsize);
 
-	return(0);
+	return (0);
 }
 

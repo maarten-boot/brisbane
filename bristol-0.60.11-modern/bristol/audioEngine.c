@@ -31,8 +31,8 @@
 #include "dco.h"
 
 extern tableEntry defaultTable[];
-extern void freeBristolAudio (audioMain *audiomain, Baudio *baudio);
-static void a440 (audioMain *audiomain, float *buf, int count);
+extern void freeBristolAudio(audioMain *audiomain, Baudio *baudio);
+static void a440(audioMain *audiomain, float *buf, int count);
 
 #ifndef BRISTOL_SEMAPHORE
 extern void rbMidiNote(audioMain *, bristolMidiMsg *);
@@ -52,7 +52,7 @@ bristolUnlinkVoice(audioMain *audiomain, bristolVoice *v)
 	 * See if this is a monophonic voice with note preference
 	 */
 	if ((v->baudio != NULL) && (v->baudio->voicecount == 1)
-		&& (v->baudio->notemap.flags & (BRISTOL_MNL_LNP|BRISTOL_MNL_HNP)))
+		&& (v->baudio->notemap.flags & (BRISTOL_MNL_LNP | BRISTOL_MNL_HNP)))
 	{
 		v->flags &= ~BRISTOL_KEYDONE;
 		v = v->next;
@@ -133,14 +133,13 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 		jack_ringbuffer_stop(audiomain->rb);
 		jack_ringbuffer_reset(audiomain->rb);
 #endif
-		return(0);
+		return (0);
 	}
 
 #ifndef BRISTOL_SEMAPHORE
 	while (jack_ringbuffer_read_space(audiomain->rb) >= sizeof(bristolMidiMsg))
 	{
-		jack_ringbuffer_read(audiomain->rb, (char *) &msg,
-			sizeof(bristolMidiMsg));
+		jack_ringbuffer_read(audiomain->rb, (char *) &msg, sizeof(bristolMidiMsg));
 
 		rbMidiNote(audiomain, &msg);
 	}
@@ -167,15 +166,14 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 
 			freeBristolAudio(audiomain, holder);
 
-			if ((audiomain->audiolist == NULL)
-				&& (audiomain->flags & BRISTOL_MIDI_WAIT))
+			if ((audiomain->audiolist == NULL) && (audiomain->flags & BRISTOL_MIDI_WAIT))
 			{
 				if (audiomain->debuglevel > 5)
 					printf("Terminate\n");
 
 				audiomain->atStatus = BRISTOL_TERM;
 				holder->mixflags &= ~BRISTOL_REMOVE;
-				return(0);
+				return (0);
 			}
 
 			/*
@@ -216,8 +214,7 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 	 * a440 has to be done here, since it must be active even when no keys
 	 * are pressed.
 	 */
-	if ((audiomain->audiolist != NULL)
-			&& (audiomain->audiolist->mixflags & A_440))
+	if ((audiomain->audiolist != NULL) && (audiomain->audiolist->mixflags & A_440))
 		a440(audiomain, outbuf, audiomain->samplecount);
 
 	/*
@@ -250,21 +247,20 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 		{
 #ifdef NOT_ANDROID_NATIVE_LIBRARY
 #warning ANDROID PATCH, MAY HAVE TO BACK IT OUT
-			if (v->flags & (BRISTOL_KEYON|BRISTOL_KEYREON))
+			if (v->flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
 				v->flags &= ~BRISTOL_KEYDONE;
 			else
 #endif
-			if (v->flags & BRISTOL_KEYDONE)
+				if (v->flags & BRISTOL_KEYDONE)
 			{
-//printf("remove %x->%x/%x (0x%04x)\n", (size_t) v, (size_t) v->last,
-//(size_t) v->next, v->flags);
+				//printf("remove %x->%x/%x (0x%04x)\n", (size_t) v, (size_t) v->last,
+				//(size_t) v->next, v->flags);
 
 				/*
 				 * See if this is a monophonic voice with note preference
 				 */
 				if ((v->baudio != NULL) && (v->baudio->voicecount == 1)
-					&& (v->baudio->notemap.flags &
-						(BRISTOL_MNL_LNP|BRISTOL_MNL_HNP)))
+					&& (v->baudio->notemap.flags & (BRISTOL_MNL_LNP | BRISTOL_MNL_HNP)))
 				{
 					v->flags &= ~BRISTOL_KEYDONE;
 					v = v->next;
@@ -319,10 +315,7 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 			v->last = NULL;
 			audiomain->playlist = v;
 
-			v->flags &= ~(BRISTOL_KEYDONE
-				|BRISTOL_KEYOFF
-				|BRISTOL_KEYOFFING
-				|BRISTOL_KEYSUSTAIN);
+			v->flags &= ~(BRISTOL_KEYDONE | BRISTOL_KEYOFF | BRISTOL_KEYOFFING | BRISTOL_KEYSUSTAIN);
 
 			if ((v->flags & BRISTOL_KEYREON) == 0)
 				v->flags |= BRISTOL_KEYON;
@@ -330,7 +323,7 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 			if (v->flags & BRISTOL_KEYREOFF)
 			{
 				v->flags &= ~BRISTOL_KEYREOFF;
-				v->flags |= BRISTOL_KEYOFF|BRISTOL_KEYSUSTAIN;
+				v->flags |= BRISTOL_KEYOFF | BRISTOL_KEYSUSTAIN;
 			}
 		}
 
@@ -354,15 +347,12 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 	 */
 	while (voice != NULL)
 	{
-		if ((voice->baudio == NULL)
-			|| (voice->baudio->operate == NULL))
+		if ((voice->baudio == NULL) || (voice->baudio->operate == NULL))
 		{
-			if ((voice->baudio != NULL)
-				&& (voice->baudio->operate == NULL))
+			if ((voice->baudio != NULL) && (voice->baudio->operate == NULL))
 			{
 				printf("this emulator is not implemented\n");
-				voice->baudio->notemap.flags
-					&= ~(BRISTOL_MNL_LNP|BRISTOL_MNL_HNP);
+				voice->baudio->notemap.flags &= ~(BRISTOL_MNL_LNP | BRISTOL_MNL_HNP);
 			}
 			/*
 			 * Unlink this voice
@@ -372,7 +362,7 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 			continue;
 		}
 
-		if (voice->baudio->mixflags & (BRISTOL_HOLDDOWN|BRISTOL_REMOVE))
+		if (voice->baudio->mixflags & (BRISTOL_HOLDDOWN | BRISTOL_REMOVE))
 		{
 			voice = voice->next;
 			continue;
@@ -384,11 +374,8 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 			 * If this audio is mono, and count is zero and SUSTAIN is not
 			 * active then signal KEY_OFF, clear extreme note;
 			 */
-			if ((voice->baudio->voicecount == 1)
-				&& (voice->baudio->notemap.flags
-					& (BRISTOL_MNL_LNP|BRISTOL_MNL_HNP))
-				&& (voice->baudio->notemap.count == 0)
-				&& (voice->baudio->notemap.extreme >= 0)
+			if ((voice->baudio->voicecount == 1) && (voice->baudio->notemap.flags & (BRISTOL_MNL_LNP | BRISTOL_MNL_HNP))
+				&& (voice->baudio->notemap.count == 0) && (voice->baudio->notemap.extreme >= 0)
 				&& (voice->baudio->contcontroller[BRISTOL_CC_HOLD1] < 0.5))
 			{
 				if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
@@ -401,8 +388,7 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 			if (voice->baudio->mixflags & BRISTOL_MUST_PRE)
 			{
 				if (voice->baudio->preops)
-					voice->baudio->preops(audiomain,
-						voice->baudio, voice, startbuf);
+					voice->baudio->preops(audiomain, voice->baudio, voice, startbuf);
 
 				/*
 				 * Keep a pointer to the first voice that was active on any 
@@ -445,22 +431,18 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 			 * If we are arpeggiating or sequencing we need to check on rolling
 			 * this voice along, and need a couple of sanity checks.
 			 */
-			if (((voice->baudio->mixflags
-				& (BRISTOL_SEQUENCE|BRISTOL_ARPEGGIATE))
-				&& (bristolArpegReVoice(voice->baudio, voice,
-					(float) audiomain->samplerate) < 0))
+			if (((voice->baudio->mixflags & (BRISTOL_SEQUENCE | BRISTOL_ARPEGGIATE))
+					&& (bristolArpegReVoice(voice->baudio, voice, (float) audiomain->samplerate) < 0))
 				|| ((voice->locals == 0) || (voice->locals[voice->index] == 0)))
 			{
 				voice = voice->next;
 				continue;
 			}
 
-			voice->baudio->operate(audiomain,
-				voice->baudio, voice, startbuf);
+			voice->baudio->operate(audiomain, voice->baudio, voice, startbuf);
 
 			if ((voice->baudio->voicecount == 1)
-				&& (voice->baudio->notemap.flags 
-					& (BRISTOL_MNL_LNP|BRISTOL_MNL_HNP)))
+				&& (voice->baudio->notemap.flags & (BRISTOL_MNL_LNP | BRISTOL_MNL_HNP)))
 				voice->flags &= ~BRISTOL_KEYDONE;
 
 			/*
@@ -481,10 +463,9 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 	{
 		if (thisaudio->postops != NULL)
 		{
-			if (((thisaudio->mixflags & (BRISTOL_HOLDDOWN|BRISTOL_REMOVE)) == 0)
+			if (((thisaudio->mixflags & (BRISTOL_HOLDDOWN | BRISTOL_REMOVE)) == 0)
 				&& (thisaudio->mixflags & BRISTOL_HAVE_OPED))
-				thisaudio->postops(audiomain,
-					thisaudio, thisaudio->firstVoice, startbuf);
+				thisaudio->postops(audiomain, thisaudio, thisaudio->firstVoice, startbuf);
 		}
 		thisaudio = thisaudio->next;
 	}
@@ -492,7 +473,7 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 	voice = audiomain->playlist;
 	while (voice != NULL)
 	{
-		voice->flags &= ~(BRISTOL_KEYON|BRISTOL_KEYREON);
+		voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
 		voice->offset = -1;
 		voice = voice->next;
 	}
@@ -535,8 +516,7 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 		 * an effect that takes mono input will not give the anticipated 
 		 * results, obviously, but is beyond the scope of this piece of code.
 		 */
-		if ((thisaudio->effect != NULL) &&
-			(thisaudio->effect[0] != NULL))
+		if ((thisaudio->effect != NULL) && (thisaudio->effect[0] != NULL))
 		{
 			int index;
 
@@ -550,36 +530,28 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 			 */
 			if (audiomain->palette[index]->flags & BRISTOL_FX_STEREO)
 			{
-				audiomain->palette[index]->specs->io[0].buf
-					= thisaudio->leftbuf;
-				audiomain->palette[index]->specs->io[1].buf
-					= thisaudio->rightbuf;
-				audiomain->palette[index]->specs->io[2].buf
-					= thisaudio->leftbuf;
-				audiomain->palette[index]->specs->io[3].buf
-					= thisaudio->rightbuf;
-			} else {
-				audiomain->palette[index]->specs->io[0].buf
-					= thisaudio->leftbuf;
-				audiomain->palette[index]->specs->io[1].buf
-					= thisaudio->leftbuf;
-				audiomain->palette[index]->specs->io[2].buf
-					= thisaudio->rightbuf;
+				audiomain->palette[index]->specs->io[0].buf = thisaudio->leftbuf;
+				audiomain->palette[index]->specs->io[1].buf = thisaudio->rightbuf;
+				audiomain->palette[index]->specs->io[2].buf = thisaudio->leftbuf;
+				audiomain->palette[index]->specs->io[3].buf = thisaudio->rightbuf;
+			}
+			else
+			{
+				audiomain->palette[index]->specs->io[0].buf = thisaudio->leftbuf;
+				audiomain->palette[index]->specs->io[1].buf = thisaudio->leftbuf;
+				audiomain->palette[index]->specs->io[2].buf = thisaudio->rightbuf;
 			}
 
-			if ((thisaudio->firstVoice == NULL)
-				|| (thisaudio->firstVoice->baudio == 0))
+			if ((thisaudio->firstVoice == NULL) || (thisaudio->firstVoice->baudio == 0))
 			{
 				thisaudio = thisaudio->next;
 				continue;
 			}
 #warning - this voice may have been reassigned. check midi channel
 			if (thisaudio->firstVoice != NULL)
-				(*thisaudio->effect[0]).operate(
-					audiomain->palette[index],
-					thisaudio->firstVoice,
-					(*thisaudio->effect[0]).param,
-					thisaudio->FXlocals[0][0]);
+				(*thisaudio->effect[0])
+					.operate(audiomain->palette[index], thisaudio->firstVoice, (*thisaudio->effect[0]).param,
+						thisaudio->FXlocals[0][0]);
 
 			/*
 			 * This is a quick hack to allow for two chained effects, it needs 
@@ -596,36 +568,28 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 				 */
 				if (audiomain->palette[index]->flags & BRISTOL_FX_STEREO)
 				{
-					audiomain->palette[index]->specs->io[0].buf
-						= thisaudio->leftbuf;
-					audiomain->palette[index]->specs->io[1].buf
-						= thisaudio->rightbuf;
-					audiomain->palette[index]->specs->io[2].buf
-						= thisaudio->leftbuf;
-					audiomain->palette[index]->specs->io[3].buf
-						= thisaudio->rightbuf;
-				} else {
-					audiomain->palette[index]->specs->io[0].buf
-						= thisaudio->leftbuf;
-					audiomain->palette[index]->specs->io[1].buf
-						= thisaudio->leftbuf;
-					audiomain->palette[index]->specs->io[2].buf
-						= thisaudio->rightbuf;
+					audiomain->palette[index]->specs->io[0].buf = thisaudio->leftbuf;
+					audiomain->palette[index]->specs->io[1].buf = thisaudio->rightbuf;
+					audiomain->palette[index]->specs->io[2].buf = thisaudio->leftbuf;
+					audiomain->palette[index]->specs->io[3].buf = thisaudio->rightbuf;
+				}
+				else
+				{
+					audiomain->palette[index]->specs->io[0].buf = thisaudio->leftbuf;
+					audiomain->palette[index]->specs->io[1].buf = thisaudio->leftbuf;
+					audiomain->palette[index]->specs->io[2].buf = thisaudio->rightbuf;
 				}
 
-				if ((thisaudio->firstVoice == NULL)
-					|| (thisaudio->firstVoice->baudio == 0))
+				if ((thisaudio->firstVoice == NULL) || (thisaudio->firstVoice->baudio == 0))
 				{
 					thisaudio = thisaudio->next;
 					continue;
 				}
 #warning - this voice may have been reassigned. check midi channel
 				if (thisaudio->firstVoice != NULL)
-					(*thisaudio->effect[1]).operate(
-						audiomain->palette[index],
-						thisaudio->firstVoice,
-						(*thisaudio->effect[1]).param,
-						thisaudio->FXlocals[1][1]);
+					(*thisaudio->effect[1])
+						.operate(audiomain->palette[index], thisaudio->firstVoice, (*thisaudio->effect[1]).param,
+							thisaudio->FXlocals[1][1]);
 			}
 
 			/*
@@ -633,7 +597,9 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 			 * eventually also be chained.
 			 */
 			rightch = thisaudio->rightbuf;
-		} else {
+		}
+		else
+		{
 			if (thisaudio->mixflags & BRISTOL_STEREO)
 				rightch = thisaudio->rightbuf;
 			else
@@ -649,7 +615,7 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 
 		gain = thisaudio->gain;
 
-/*
+		/*
 		if ((gain = thisaudio->gain) == 0)
 			gain = 1.0;
 */
@@ -663,16 +629,24 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 		 * handled by the bristol audio library if it is needed for an audio
 		 * device.
 		 */
-		for (i = 0; i < audiomain->samplecount; i+=8)
+		for (i = 0; i < audiomain->samplecount; i += 8)
 		{
-			*extmult++ += *leftch++ * gain; *extmult++ += *rightch++ * gain;
-			*extmult++ += *leftch++ * gain; *extmult++ += *rightch++ * gain;
-			*extmult++ += *leftch++ * gain; *extmult++ += *rightch++ * gain;
-			*extmult++ += *leftch++ * gain; *extmult++ += *rightch++ * gain;
-			*extmult++ += *leftch++ * gain; *extmult++ += *rightch++ * gain;
-			*extmult++ += *leftch++ * gain; *extmult++ += *rightch++ * gain;
-			*extmult++ += *leftch++ * gain; *extmult++ += *rightch++ * gain;
-			*extmult++ += *leftch++ * gain; *extmult++ += *rightch++ * gain;
+			*extmult++ += *leftch++ * gain;
+			*extmult++ += *rightch++ * gain;
+			*extmult++ += *leftch++ * gain;
+			*extmult++ += *rightch++ * gain;
+			*extmult++ += *leftch++ * gain;
+			*extmult++ += *rightch++ * gain;
+			*extmult++ += *leftch++ * gain;
+			*extmult++ += *rightch++ * gain;
+			*extmult++ += *leftch++ * gain;
+			*extmult++ += *rightch++ * gain;
+			*extmult++ += *leftch++ * gain;
+			*extmult++ += *rightch++ * gain;
+			*extmult++ += *leftch++ * gain;
+			*extmult++ += *rightch++ * gain;
+			*extmult++ += *leftch++ * gain;
+			*extmult++ += *rightch++ * gain;
 		}
 
 		bristolbzero(thisaudio->leftbuf, audiomain->segmentsize);
@@ -680,7 +654,7 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 
 		thisaudio = thisaudio->next;
 	}
-	return(0);
+	return (0);
 }
 
 /*
@@ -692,8 +666,7 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
  * for the tendency tables which are frequency based.
  */
 int
-fillFreqBuf(Baudio *baudio, register bristolVoice *voice, register float *buf,
-	register int size, int glide)
+fillFreqBuf(Baudio *baudio, register bristolVoice *voice, register float *buf, register int size, int glide)
 {
 	register int i;
 
@@ -702,13 +675,12 @@ fillFreqBuf(Baudio *baudio, register bristolVoice *voice, register float *buf,
 	 * reproduce the correct note. Will cater for polyphonic portamento, and
 	 * eventually also for some generic mods.
 	 */
-	if ((voice->cfreq == voice->dfreq) || (glide == 0) || (voice->lastkey == 0)
-		|| (baudio->glide == 0.0f))
+	if ((voice->cfreq == voice->dfreq) || (glide == 0) || (voice->lastkey == 0) || (baudio->glide == 0.0f))
 	{
 		/*
 		 * Note has no glide, just fill the table.
 		 */
-		for (i = 0; i < size; i+=8)
+		for (i = 0; i < size; i += 8)
 		{
 			*buf++ = voice->dfreq;
 			*buf++ = voice->dfreq;
@@ -719,8 +691,11 @@ fillFreqBuf(Baudio *baudio, register bristolVoice *voice, register float *buf,
 			*buf++ = voice->dfreq;
 			*buf++ = voice->dfreq;
 		}
-	} else {
-		if (voice->cfreq < voice->dfreq) {
+	}
+	else
+	{
+		if (voice->cfreq < voice->dfreq)
+		{
 			/*
 			 * Glide frequency up at some rate.
 			 */
@@ -730,15 +705,13 @@ fillFreqBuf(Baudio *baudio, register bristolVoice *voice, register float *buf,
 				 * recalculate cfreqmult. This does lead to some stretching of
 				 * the overall glide.
 				 */
-				voice->cfreqmult = powf(M_E, logf(voice->dfreq/voice->cfreq)
-					/ (baudio->glide * baudio->samplerate));
+				voice->cfreqmult = powf(M_E, logf(voice->dfreq / voice->cfreq) / (baudio->glide * baudio->samplerate));
 
-			if ((voice->cfreqmult >=    0.999999f)
-				&& (voice->cfreqmult <= 1.000001f))
+			if ((voice->cfreqmult >= 0.999999f) && (voice->cfreqmult <= 1.000001f))
 			{
 				voice->cFreq = voice->dFreq;
 				voice->cfreq = voice->dfreq;
-				for (i = 0; i < size; i+=8)
+				for (i = 0; i < size; i += 8)
 				{
 					*buf++ = voice->dfreq;
 					*buf++ = voice->dfreq;
@@ -749,7 +722,7 @@ fillFreqBuf(Baudio *baudio, register bristolVoice *voice, register float *buf,
 					*buf++ = voice->dfreq;
 					*buf++ = voice->dfreq;
 				}
-				return(0);
+				return (0);
 			}
 
 			for (i = 0; i < size; i++)
@@ -767,7 +740,9 @@ fillFreqBuf(Baudio *baudio, register bristolVoice *voice, register float *buf,
 				 */
 				*buf++ = (voice->cfreq *= voice->cfreqmult);
 			}
-		} else {
+		}
+		else
+		{
 			/*
 			 * Glide frequency down at some rate.
 			 */
@@ -777,15 +752,13 @@ fillFreqBuf(Baudio *baudio, register bristolVoice *voice, register float *buf,
 				 * recalculate cfreqmult. This does lead to some stretching of
 				 * the overall glide.
 				 */
-				voice->cfreqmult = powf(M_E, logf(voice->dfreq/voice->cfreq)
-					/ (baudio->glide * baudio->samplerate));
+				voice->cfreqmult = powf(M_E, logf(voice->dfreq / voice->cfreq) / (baudio->glide * baudio->samplerate));
 
-			if ((voice->cfreqmult >=    0.999999f)
-				&& (voice->cfreqmult <= 1.000001f))
+			if ((voice->cfreqmult >= 0.999999f) && (voice->cfreqmult <= 1.000001f))
 			{
 				voice->cFreq = voice->dFreq;
 				voice->cfreq = voice->dfreq;
-				for (i = 0; i < size; i+=8)
+				for (i = 0; i < size; i += 8)
 				{
 					*buf++ = voice->dfreq;
 					*buf++ = voice->dfreq;
@@ -796,7 +769,7 @@ fillFreqBuf(Baudio *baudio, register bristolVoice *voice, register float *buf,
 					*buf++ = voice->dfreq;
 					*buf++ = voice->dfreq;
 				}
-				return(0);
+				return (0);
 			}
 
 			for (i = 0; i < size; i++)
@@ -814,11 +787,11 @@ fillFreqBuf(Baudio *baudio, register bristolVoice *voice, register float *buf,
 		}
 	}
 
-//	printf("freqbuf: %f %f %f %f %i\n",
-//		voice->cFreq, voice->dFreq, voice->cFreqmult,
-//		baudio->glide, baudio->samplerate);
+	//	printf("freqbuf: %f %f %f %f %i\n",
+	//		voice->cFreq, voice->dFreq, voice->cFreqmult,
+	//		baudio->glide, baudio->samplerate);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -826,8 +799,7 @@ fillFreqBuf(Baudio *baudio, register bristolVoice *voice, register float *buf,
  * call this routine more than once.
  */
 int
-fillFreqTable(Baudio *baudio, register bristolVoice *voice, register float *buf,
-	register int size, int glide)
+fillFreqTable(Baudio *baudio, register bristolVoice *voice, register float *buf, register int size, int glide)
 {
 	register int i;
 
@@ -837,14 +809,13 @@ printf("fft %f %f %1.12f\n", voice->cFreq, voice->dFreq, voice->cFreqmult);
 	 * reproduce the correct note. Will cater for polyphonic portamento, and
 	 * eventually also for some generic mods.
 	 */
-	if ((voice->cFreq == voice->dFreq) || (glide == 0)
-		|| (voice->lastkey == 0) || (baudio->glide == 0.0f))
+	if ((voice->cFreq == voice->dFreq) || (glide == 0) || (voice->lastkey == 0) || (baudio->glide == 0.0f))
 	{
-//printf("fft %f %f %i\n", voice->cFreq, voice->dFreq, voice->lastkey);
+		//printf("fft %f %f %i\n", voice->cFreq, voice->dFreq, voice->lastkey);
 		/*
 		 * Note has no glide, just fill the table.
 		 */
-		for (i = 0; i < size; i+=8)
+		for (i = 0; i < size; i += 8)
 		{
 			*buf++ = voice->dFreq;
 			*buf++ = voice->dFreq;
@@ -855,8 +826,11 @@ printf("fft %f %f %1.12f\n", voice->cFreq, voice->dFreq, voice->cFreqmult);
 			*buf++ = voice->dFreq;
 			*buf++ = voice->dFreq;
 		}
-	} else {
-		if (voice->cFreq < voice->dFreq) {
+	}
+	else
+	{
+		if (voice->cFreq < voice->dFreq)
+		{
 			/*
 			 * Glide frequency up at some rate.
 			 */
@@ -866,16 +840,14 @@ printf("fft %f %f %1.12f\n", voice->cFreq, voice->dFreq, voice->cFreqmult);
 				 * recalculate cfreqmult. This does lead to some stretching of
 				 * the overall glide.
 				 */
-				voice->cFreqmult = powf(M_E, logf(voice->dFreq/voice->cFreq)
-					/ (baudio->glide * baudio->samplerate));
+				voice->cFreqmult = powf(M_E, logf(voice->dFreq / voice->cFreq) / (baudio->glide * baudio->samplerate));
 
-//printf("1: inversion %f %i\n", voice->cFreqmult, voice->cFreqmult == 1.0);
-//limit 0.99999999
-			if ((voice->cFreqmult >=    0.999999f)
-				&& (voice->cFreqmult <= 1.000001f))
+			//printf("1: inversion %f %i\n", voice->cFreqmult, voice->cFreqmult == 1.0);
+			//limit 0.99999999
+			if ((voice->cFreqmult >= 0.999999f) && (voice->cFreqmult <= 1.000001f))
 			{
 				voice->cFreq = voice->dFreq;
-				for (i = 0; i < size; i+=8)
+				for (i = 0; i < size; i += 8)
 				{
 					*buf++ = voice->dFreq;
 					*buf++ = voice->dFreq;
@@ -886,7 +858,7 @@ printf("fft %f %f %1.12f\n", voice->cFreq, voice->dFreq, voice->cFreqmult);
 					*buf++ = voice->dFreq;
 					*buf++ = voice->dFreq;
 				}
-				return(0);
+				return (0);
 			}
 
 			for (i = 0; i < size; i++)
@@ -901,7 +873,9 @@ printf("fft %f %f %1.12f\n", voice->cFreq, voice->dFreq, voice->cFreqmult);
 				}
 				*buf++ = (voice->cFreq *= voice->cFreqmult);
 			}
-		} else {
+		}
+		else
+		{
 			/*
 			 * Glide frequency down at some rate.
 			 */
@@ -911,15 +885,13 @@ printf("fft %f %f %1.12f\n", voice->cFreq, voice->dFreq, voice->cFreqmult);
 				 * recalculate cfreqmult. This does lead to some stretching of
 				 * the overall glide.
 				 */
-				voice->cFreqmult = powf(M_E, logf(voice->dFreq/voice->cFreq)
-					/ (baudio->glide * baudio->samplerate));
+				voice->cFreqmult = powf(M_E, logf(voice->dFreq / voice->cFreq) / (baudio->glide * baudio->samplerate));
 
-//printf("2: inversion %f %i\n", voice->cFreqmult, voice->cFreqmult == 1.0);
-			if ((voice->cFreqmult >=    0.999999f)
-				&& (voice->cFreqmult <= 1.000001f))
+			//printf("2: inversion %f %i\n", voice->cFreqmult, voice->cFreqmult == 1.0);
+			if ((voice->cFreqmult >= 0.999999f) && (voice->cFreqmult <= 1.000001f))
 			{
 				voice->cFreq = voice->dFreq;
-				for (i = 0; i < size; i+=8)
+				for (i = 0; i < size; i += 8)
 				{
 					*buf++ = voice->dFreq;
 					*buf++ = voice->dFreq;
@@ -930,7 +902,7 @@ printf("fft %f %f %1.12f\n", voice->cFreq, voice->dFreq, voice->cFreqmult);
 					*buf++ = voice->dFreq;
 					*buf++ = voice->dFreq;
 				}
-				return(0);
+				return (0);
 			}
 
 			for (i = 0; i < size; i++)
@@ -948,11 +920,11 @@ printf("fft %f %f %1.12f\n", voice->cFreq, voice->dFreq, voice->cFreqmult);
 		}
 	}
 
-//	printf("freqtab: %f %f %f %f %i\n",
-//		voice->cFreq, voice->dFreq, voice->cFreqmult,
-//		baudio->glide, baudio->samplerate);
+	//	printf("freqtab: %f %f %f %f %i\n",
+	//		voice->cFreq, voice->dFreq, voice->cFreqmult,
+	//		baudio->glide, baudio->samplerate);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -967,7 +939,7 @@ a440(audioMain *audiomain, float *buf, int count)
 	/*
 	 * There is a sine wave in buffer zero of the first operator - the DCO.
 	 */
-	sine = ((bristolDCO *)audiomain->palette[0]->specs)->wave[0];
+	sine = ((bristolDCO *) audiomain->palette[0]->specs)->wave[0];
 	step = defaultTable[69].defnote;
 
 	for (obp = 0; obp < count * 2;)

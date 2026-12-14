@@ -38,7 +38,7 @@ extern int bristolPulseInterface();
 #endif
 
 #ifdef _BRISTOL_JACK
-extern int bristolJackInterface (audioMain *audiomain);
+extern int bristolJackInterface(audioMain *audiomain);
 #endif
 
 /*int atStatus = 0; */
@@ -46,14 +46,14 @@ extern int bristolJackInterface (audioMain *audiomain);
 extern int dupfd;
 extern char *outputfile;
 extern int buildCurrentTable(Baudio *, float);
-extern void initMicrotonalTable(fTab []);
+extern void initMicrotonalTable(fTab[]);
 
-static void initPalette (audioMain *audiomain, bristolOP **palette);
-static void freePalette (audioMain *audiomain, bristolOP **palette);
-static void resetAudioThread (audioMain *audiomain);
-static void initMidiVoices (audioMain *audiomain);
+static void initPalette(audioMain *audiomain, bristolOP **palette);
+static void freePalette(audioMain *audiomain, bristolOP **palette);
+static void resetAudioThread(audioMain *audiomain);
+static void initMidiVoices(audioMain *audiomain);
 
-void mapVelocityCurve(int, float []);
+void mapVelocityCurve(int, float[]);
 
 void llgain(float *, int, float);
 
@@ -75,7 +75,7 @@ audioThread(audioMain *audiomain)
 
 	if (outputfile != NULL)
 	{
-		if ((dupfd = open(outputfile, O_WRONLY|O_CREAT|O_TRUNC, 0644)) < 0)
+		if ((dupfd = open(outputfile, O_WRONLY | O_CREAT | O_TRUNC, 0644)) < 0)
 			printf("failed to open duplicate output file %s\n", outputfile);
 	}
 
@@ -166,9 +166,9 @@ audioThread(audioMain *audiomain)
 	 * open the audio device with our desired buffer size, and take its
 	 * returned fragment size.
 	 */
-	if ((audiomain->iosize = bristolAudioOpen(device, audiomain->samplerate,
-		audiomain->samplecount, audiomain->flags|audiomain->preload))
-			< 0)
+	if ((audiomain->iosize = bristolAudioOpen(
+			 device, audiomain->samplerate, audiomain->samplecount, audiomain->flags | audiomain->preload))
+		< 0)
 	{
 		/*
 		 * If we have Jack support but have not request jack audio then this
@@ -180,10 +180,10 @@ audioThread(audioMain *audiomain)
 		{
 			printf("Failed to open audio device %s\n", device);
 			printf("If jack is running then use 'startBristol -jack'\n");
-		} else
+		}
+		else
 #endif
-			printf("Problem opening audio device %s, exiting audio thread\n",
-				device);
+			printf("Problem opening audio device %s, exiting audio thread\n", device);
 		audiomain->atStatus = BRISTOL_FAIL;
 		pthread_exit(&pthreadstatus);
 	}
@@ -211,8 +211,7 @@ audioThread(audioMain *audiomain)
 	startbuf = (float *) bristolmalloc(audiomain->segmentsize * 2);
 
 	if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG1)
-		printf("IO %i, samples %i, segsize %i\n",
-			audiomain->iosize, audiomain->samplecount, audiomain->segmentsize);
+		printf("IO %i, samples %i, segsize %i\n", audiomain->iosize, audiomain->samplecount, audiomain->segmentsize);
 
 	initAudioThread(audiomain);
 
@@ -245,14 +244,14 @@ audioThread(audioMain *audiomain)
 			 * pretty ugly.
 			 */
 			bristolAudioStart();
-//			for (i = 1; i < audiomain->preload; i++)
-//				bristolAudioWrite(outbuf, audiomain->samplecount);
+			//			for (i = 1; i < audiomain->preload; i++)
+			//				bristolAudioWrite(outbuf, audiomain->samplecount);
 			bristolAudioRead(startbuf, audiomain->samplecount);
 #else
 			bristolAudioClose();
-			if (bristolAudioOpen(device, audiomain->samplerate,
-				audiomain->samplecount,
-				audiomain->flags|audiomain->preload) < 0)
+			if (bristolAudioOpen(
+					device, audiomain->samplerate, audiomain->samplecount, audiomain->flags | audiomain->preload)
+				< 0)
 				/*
 				 * Then we have an issue.
 				 */
@@ -288,8 +287,7 @@ audioThread(audioMain *audiomain)
 		{
 			if (rr != -4)
 			{
-				printf("Audio device write issue: restart pl %i\n",
-					audiomain->preload);
+				printf("Audio device write issue: restart pl %i\n", audiomain->preload);
 #ifdef _BRISTOL_DRAIN
 				/*
 				 * This code avoids reopening of the audio interface which was
@@ -300,9 +298,9 @@ audioThread(audioMain *audiomain)
 //					bristolAudioWrite(outbuf, audiomain->samplecount);
 #else
 				bristolAudioClose();
-				if (bristolAudioOpen(device, audiomain->samplerate,
-					audiomain->samplecount,
-					audiomain->flags|audiomain->preload) < 0)
+				if (bristolAudioOpen(
+						device, audiomain->samplerate, audiomain->samplecount, audiomain->flags | audiomain->preload)
+					< 0)
 					/*
 					 * Then we have an issue.
 					 */
@@ -340,7 +338,7 @@ audioThread(audioMain *audiomain)
 void
 llgain(register float *buf, register int count, register float gain)
 {
-	for (;count > 0; count -= 8)
+	for (; count > 0; count -= 8)
 	{
 		*buf++ *= gain;
 		*buf++ *= gain;
@@ -386,42 +384,42 @@ bristolMidiController(Baudio *baudio, int NRP, float value)
 	 * There should also be an RP for Mod Wheel depth.
 	 * Pitch wheel depth is only implemented in notes, not cents.
 	 */
-	switch (NRP) {
+	switch (NRP)
+	{
 		case MIDI_RP_PW:
 			baudio->midi_pitch = value * 16384.0f;
 			doPitchWheel(baudio);
 			alterAllNotes(baudio);
-			return(0);
+			return (0);
 		case MIDI_RP_FINETUNE:
-			baudio->gtune = 1.0
-				+ (baudio->note_diff - 1)
-				* (value * 2 - 1);
+			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
 			buildCurrentTable(baudio, baudio->gtune);
 			alterAllNotes(baudio);
-			return(0);
+			return (0);
 		case MIDI_RP_COARSETUNE:
 			baudio->finetune = value * 16383.0f;
-			return(0);
+			return (0);
 		case BRISTOL_NRP_VELOCITY:
 			mapVelocityCurve(value * CONTROLLER_RANGE, &baudio->velocitymap[0]);
-			return(0);
+			return (0);
 		case BRISTOL_NRP_NULL:
-			return(0);
+			return (0);
 		case BRISTOL_NRP_DETUNE:
 			baudio->detune = value;
 			/* We should apply it to the list of voices that has this baudio */
-			return(0);
+			return (0);
 		case BRISTOL_NRP_GAIN:
 			baudio->gain = value * 64;
-			return(0);
+			return (0);
 		case BRISTOL_NRP_GLIDE:
 			baudio->glidemax = value * 30;
-			return(0);
+			return (0);
 		case BRISTOL_NRP_LWF:
 			if (baudio->midiflags & BRISTOL_MIDI_DEBUG2)
 				printf("LWF requested as %i\n", (int) (value * 16384.0f));
-			baudio->mixflags &= ~(BRISTOL_LW_FILTER|BRISTOL_LW_FILTER2);
-			switch ((int) (value * 16384.0f)) {
+			baudio->mixflags &= ~(BRISTOL_LW_FILTER | BRISTOL_LW_FILTER2);
+			switch ((int) (value * 16384.0f))
+			{
 				case 0: /* was heavyweight, now medium */
 					break;
 				case 1:
@@ -434,38 +432,36 @@ bristolMidiController(Baudio *baudio, int NRP, float value)
 					break;
 				case 3:
 					/* Now -hwf heavyweight */
-					baudio->mixflags |= (BRISTOL_LW_FILTER|BRISTOL_LW_FILTER2);
+					baudio->mixflags |= (BRISTOL_LW_FILTER | BRISTOL_LW_FILTER2);
 					break;
 			}
-			return(0);
+			return (0);
 		case BRISTOL_NRP_MNL_PREF:
-			baudio->notemap.flags &= ~(BRISTOL_MNL_LNP|BRISTOL_MNL_HNP);
+			baudio->notemap.flags &= ~(BRISTOL_MNL_LNP | BRISTOL_MNL_HNP);
 			if ((int) (value * CONTROLLER_RANGE) == 1)
 				baudio->notemap.flags |= BRISTOL_MNL_LNP;
 			else if ((int) (value * CONTROLLER_RANGE) == 2)
 				baudio->notemap.flags |= BRISTOL_MNL_HNP;
 			baudio->notemap.extreme = -1;
-			return(0);
+			return (0);
 		case BRISTOL_NRP_MNL_TRIG:
 			if (value != 0)
 				baudio->notemap.flags |= BRISTOL_MNL_TRIG;
 			else
 				baudio->notemap.flags &= ~BRISTOL_MNL_TRIG;
-			return(0);
+			return (0);
 		case BRISTOL_NRP_MNL_VELOC:
 			if (value != 0)
 				baudio->notemap.flags |= BRISTOL_MNL_VELOC;
 			else
 				baudio->notemap.flags &= ~BRISTOL_MNL_VELOC;
-			return(0);
+			return (0);
 		case BRISTOL_NRP_MIDI_GO:
-			bristolMidiOption(0, BRISTOL_NRP_MIDI_GO,
-				(value > 0)? (int) 1: (int) 0);
-			return(0);
+			bristolMidiOption(0, BRISTOL_NRP_MIDI_GO, (value > 0) ? (int) 1 : (int) 0);
+			return (0);
 		case BRISTOL_NRP_FORWARD:
-			bristolMidiOption(0, BRISTOL_NRP_FORWARD,
-				value > 0? (int) 1: (int) 0);
-			return(0);
+			bristolMidiOption(0, BRISTOL_NRP_FORWARD, value > 0 ? (int) 1 : (int) 0);
+			return (0);
 		case BRISTOL_NRP_DEBUG:
 			/*
 			 * This is a little unfortunte, we do not have direct access to
@@ -478,27 +474,27 @@ bristolMidiController(Baudio *baudio, int NRP, float value)
 			 * debuging of interfaces.
 			 */
 			if ((value * C_RANGE_MIN_1) == 0)
-				baudio->midiflags &= ~(BRISTOL_MIDI_DEBUG1|BRISTOL_MIDI_DEBUG2);
-			else {
+				baudio->midiflags &= ~(BRISTOL_MIDI_DEBUG1 | BRISTOL_MIDI_DEBUG2);
+			else
+			{
 				if ((value * C_RANGE_MIN_1) >= 1.99)
 					baudio->midiflags |= BRISTOL_MIDI_DEBUG2;
 				else
 					baudio->midiflags |= BRISTOL_MIDI_DEBUG1;
 			}
 
-			bristolMidiOption(0, BRISTOL_NRP_DEBUG,
-				((int) (value * C_RANGE_MIN_1)));
+			bristolMidiOption(0, BRISTOL_NRP_DEBUG, ((int) (value * C_RANGE_MIN_1)));
 
-			return(0);
+			return (0);
 		case BRISTOL_NRP_ENABLE_NRP:
 			if (value != 0)
 				baudio->midiflags |= BRISTOL_MIDI_NRP_ENABLE;
 			else
 				baudio->midiflags &= ~BRISTOL_MIDI_NRP_ENABLE;
-			return(0);
+			return (0);
 		case BRISTOL_NRP_REQ_SYSEX:
 			printf("		REQ SYSEX %f\n", value);
-			return(0);
+			return (0);
 	}
 
 	/*
@@ -512,7 +508,7 @@ bristolMidiController(Baudio *baudio, int NRP, float value)
 	 * operator/controller and then pass them the value.
 	 */
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -574,10 +570,12 @@ linearScaledMap(float map[128], int start, int end)
 
 	for (j = 0; j < 128; j++)
 	{
-		if (j > start) {
+		if (j > start)
+		{
 			if ((map[j] = ((float) (j - start)) * inc) > 1.0)
 				map[j] = 1.0;
-		} else
+		}
+		else
 			map[j] = 0.0;
 	}
 }
@@ -592,7 +590,7 @@ logMap(float map[128])
 	 * We are going to take a logarithmic scale such that values go from 0 to
 	 * 127
 	 */
-    for (i = 1; i < 129; i++)
+	for (i = 1; i < 129; i++)
 		map[i - 1] = (logf((float) i) * scaler) / 127.0;
 }
 
@@ -605,7 +603,7 @@ exponentialMap(float map[128], float power)
 	/*
 	 * We are going to take exponential scale
 	 */
-    for (i = 0; i < 128; i++)
+	for (i = 0; i < 128; i++)
 		map[i] = powf((float) i, power) * scaler;
 }
 
@@ -618,7 +616,7 @@ parabolaMap(float map[128])
 	/*
 	 * We are going to take a parabolic scale. Not sure if it will be use....
 	 */
-    for (i = 0; i < 128; i++)
+	for (i = 0; i < 128; i++)
 		map[i] = (float) (((float) ((i - 64) * (i - 64))) * scaler);
 }
 
@@ -629,7 +627,8 @@ mapVelocityCurve(int velocity, float map[128])
 {
 	int v = velocity, r = 0;
 
-	if (velocity > R_COUNT) {
+	if (velocity > R_COUNT)
+	{
 		v = velocity - R_COUNT;
 		r = 1;
 	}
@@ -638,58 +637,125 @@ mapVelocityCurve(int velocity, float map[128])
 	 * The first 100 are linear scaled maps. The second 100 should be
 	 * exponentially scaled ones?
 	 */
-	if (v == 0) {
+	if (v == 0)
+	{
 		nonSensitiveMap(map, 0, 127);
-	} else if (v < 100) {
+	}
+	else if (v < 100)
+	{
 		linearScaledMap(map, v / 10, v % 10);
-	} else if (v < 200) {
+	}
+	else if (v < 200)
+	{
 		/*
 		 * This are exponential maps from powers of 0.01 up to 1.0 (linear) in
 		 * 100 steps.
 		 */
 		exponentialMap(map, ((float) (v - 100)) / 100.0);
-	} else if (v < V_COUNT) {
+	}
+	else if (v < V_COUNT)
+	{
 		/*
 		 * This are exponentials from ~linear up to quadratic in steps of 
 		 * 100th's.
 		 */
 		exponentialMap(map, ((float) (v - 100)) / 100.0);
-	} else {
-		switch (v) {
-			case V_COUNT + 0: exponentialMap(map, 0.05); break; /* Soft touch */
-			case V_COUNT + 1: exponentialMap(map, 0.1); break;
-			case V_COUNT + 2: exponentialMap(map, 0.2); break;
-			case V_COUNT + 3: exponentialMap(map, 0.3); break;
-			case V_COUNT + 4: exponentialMap(map, 0.4); break;
-			case V_COUNT + 5: exponentialMap(map, 0.5); break;
-			case V_COUNT + 6: exponentialMap(map, 0.6); break;
-			case V_COUNT + 7: exponentialMap(map, 0.7); break;
-			case V_COUNT + 8: exponentialMap(map, 0.8); break;
-			case V_COUNT + 9: exponentialMap(map, 0.9); break;
+	}
+	else
+	{
+		switch (v)
+		{
+			case V_COUNT + 0:
+				exponentialMap(map, 0.05);
+				break; /* Soft touch */
+			case V_COUNT + 1:
+				exponentialMap(map, 0.1);
+				break;
+			case V_COUNT + 2:
+				exponentialMap(map, 0.2);
+				break;
+			case V_COUNT + 3:
+				exponentialMap(map, 0.3);
+				break;
+			case V_COUNT + 4:
+				exponentialMap(map, 0.4);
+				break;
+			case V_COUNT + 5:
+				exponentialMap(map, 0.5);
+				break;
+			case V_COUNT + 6:
+				exponentialMap(map, 0.6);
+				break;
+			case V_COUNT + 7:
+				exponentialMap(map, 0.7);
+				break;
+			case V_COUNT + 8:
+				exponentialMap(map, 0.8);
+				break;
+			case V_COUNT + 9:
+				exponentialMap(map, 0.9);
+				break;
 			default:
-			case V_COUNT + 10: exponentialMap(map, 1.0); break; /* Linear */
-			case V_COUNT + 11: exponentialMap(map, 1.1); break;
-			case V_COUNT + 12: exponentialMap(map, 1.2); break;
-			case V_COUNT + 13: exponentialMap(map, 1.3); break;
-			case V_COUNT + 14: exponentialMap(map, 1.4); break;
-			case V_COUNT + 15: exponentialMap(map, 1.5); break;
-			case V_COUNT + 16: exponentialMap(map, 1.6); break;
-			case V_COUNT + 17: exponentialMap(map, 1.7); break;
-			case V_COUNT + 18: exponentialMap(map, 1.8); break;
-			case V_COUNT + 19: exponentialMap(map, 1.9); break;
-			case V_COUNT + 20: exponentialMap(map, 2.0); break;
-			case V_COUNT + 21: exponentialMap(map, 2.2); break;
-			case V_COUNT + 22: exponentialMap(map, 2.4); break;
-			case V_COUNT + 23: exponentialMap(map, 2.6); break;
-			case V_COUNT + 24: exponentialMap(map, 2.8); break;
-			case V_COUNT + 25: exponentialMap(map, 3.0); break; /* Hard touch */
+			case V_COUNT + 10:
+				exponentialMap(map, 1.0);
+				break; /* Linear */
+			case V_COUNT + 11:
+				exponentialMap(map, 1.1);
+				break;
+			case V_COUNT + 12:
+				exponentialMap(map, 1.2);
+				break;
+			case V_COUNT + 13:
+				exponentialMap(map, 1.3);
+				break;
+			case V_COUNT + 14:
+				exponentialMap(map, 1.4);
+				break;
+			case V_COUNT + 15:
+				exponentialMap(map, 1.5);
+				break;
+			case V_COUNT + 16:
+				exponentialMap(map, 1.6);
+				break;
+			case V_COUNT + 17:
+				exponentialMap(map, 1.7);
+				break;
+			case V_COUNT + 18:
+				exponentialMap(map, 1.8);
+				break;
+			case V_COUNT + 19:
+				exponentialMap(map, 1.9);
+				break;
+			case V_COUNT + 20:
+				exponentialMap(map, 2.0);
+				break;
+			case V_COUNT + 21:
+				exponentialMap(map, 2.2);
+				break;
+			case V_COUNT + 22:
+				exponentialMap(map, 2.4);
+				break;
+			case V_COUNT + 23:
+				exponentialMap(map, 2.6);
+				break;
+			case V_COUNT + 24:
+				exponentialMap(map, 2.8);
+				break;
+			case V_COUNT + 25:
+				exponentialMap(map, 3.0);
+				break; /* Hard touch */
 
-			case V_COUNT + 50: logMap(map); break;
-			case V_COUNT + 60: parabolaMap(map); break;
+			case V_COUNT + 50:
+				logMap(map);
+				break;
+			case V_COUNT + 60:
+				parabolaMap(map);
+				break;
 		}
 	}
 
-	if (r) invertMap(map);
+	if (r)
+		invertMap(map);
 }
 
 /*
@@ -715,8 +781,7 @@ initBristolAudio(audioMain *audiomain, Baudio *baudio)
 		return;
 
 	if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG3)
-		printf("using baudio: %p->%p\n", audiomain->audiolist,
-			baudio->next);
+		printf("using baudio: %p->%p\n", audiomain->audiolist, baudio->next);
 
 	baudio->leftbuf = (float *) bristolmalloc0(audiomain->segmentsize);
 	baudio->rightbuf = (float *) bristolmalloc0(audiomain->segmentsize);
@@ -726,8 +791,8 @@ initBristolAudio(audioMain *audiomain, Baudio *baudio)
 	/*
 	 * These will come from some configuration file, eventually.
 	 */
-	baudio->note_diff = pow((double) 2, (double) 1/12);
-	baudio->gain_diff = pow((double) 13, ((double) 1)/DEF_TAB_SIZE);
+	baudio->note_diff = pow((double) 2, (double) 1 / 12);
+	baudio->gain_diff = pow((double) 13, ((double) 1) / DEF_TAB_SIZE);
 	/* Pitchwheel defaults to 2 semitones although some synths override it. */
 	baudio->midi_pitch = 2;
 	baudio->midi_pitchfreq = 0.0;
@@ -744,8 +809,7 @@ initBristolAudio(audioMain *audiomain, Baudio *baudio)
 	 * response.
 	 */
 	if (bristolAlgos[(audiomain->midiflags & BRISTOL_PARAMMASK)].initialise)
-		bristolAlgos[(audiomain->midiflags & BRISTOL_PARAMMASK)].initialise
-			(audiomain, baudio);
+		bristolAlgos[(audiomain->midiflags & BRISTOL_PARAMMASK)].initialise(audiomain, baudio);
 
 	/*
 	 * All of this could go into the midithread?
@@ -761,11 +825,9 @@ initBristolAudio(audioMain *audiomain, Baudio *baudio)
 		 * I would like these to come from the profile for that synth. We 
 		 * should first try a local file, then a general one?
 		 */
-		sprintf(file, "%s.mcm", bristolAlgos[
-			(audiomain->midiflags & BRISTOL_PARAMMASK)].name);
+		sprintf(file, "%s.mcm", bristolAlgos[(audiomain->midiflags & BRISTOL_PARAMMASK)].name);
 
-		bristolGetFreqMap(file, "microTonalMap",
-			baudio->microtonalmap, 128, 0, audiomain->samplerate);
+		bristolGetFreqMap(file, "microTonalMap", baudio->microtonalmap, 128, 0, audiomain->samplerate);
 
 		/* initMicrotonalTable(&baudio->microtonalmap[0]); */
 
@@ -781,9 +843,9 @@ initBristolAudio(audioMain *audiomain, Baudio *baudio)
 				printf("no private microtonal mapping for %s\n",
 					bristolAlgos[(audiomain->midiflags & BRISTOL_PARAMMASK)].name);
 			initMicrotonalTable(&baudio->microtonalmap[0]);
-		} else
-			printf("micro first %f last %f (%s)\n",
-				baudio->microtonalmap[0].step, baudio->microtonalmap[127].step,
+		}
+		else
+			printf("micro first %f last %f (%s)\n", baudio->microtonalmap[0].step, baudio->microtonalmap[127].step,
 				bristolAlgos[(audiomain->midiflags & BRISTOL_PARAMMASK)].name);
 
 		/* 
@@ -794,8 +856,8 @@ initBristolAudio(audioMain *audiomain, Baudio *baudio)
 		{
 			vint = (int) velocity;
 			mapVelocityCurve(vint, &baudio->velocitymap[0]);
-		} else if (bristolGetMap(file, "velocityMap",
-			&baudio->velocitymap[0], 128, 0) == 0)
+		}
+		else if (bristolGetMap(file, "velocityMap", &baudio->velocitymap[0], 128, 0) == 0)
 			/*
 			 * If we do not have some mapping we should default to a linear
 			 * map
@@ -803,8 +865,7 @@ initBristolAudio(audioMain *audiomain, Baudio *baudio)
 			mapVelocityCurve(510, &baudio->velocitymap[0]);
 
 		if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG4)
-			printf("veloc first %1.2f last %1.2f\n",
-				baudio->velocitymap[0], baudio->velocitymap[127]);
+			printf("veloc first %1.2f last %1.2f\n", baudio->velocitymap[0], baudio->velocitymap[127]);
 	}
 
 	/*
@@ -814,25 +875,23 @@ initBristolAudio(audioMain *audiomain, Baudio *baudio)
 	 * The net result is that locals at the baudio level is a pointer to an 
 	 * array of pointers to arrays pointing to chars.
 	 */
-	baudio->locals = (char ***)
-		bristolmalloc0(sizeof(void *) * BRISTOL_MAXVOICECOUNT);
-	baudio->FXlocals = (char ***)
-		bristolmalloc0(sizeof(void *) * BRISTOL_MAXVOICECOUNT);
+	baudio->locals = (char ***) bristolmalloc0(sizeof(void *) * BRISTOL_MAXVOICECOUNT);
+	baudio->FXlocals = (char ***) bristolmalloc0(sizeof(void *) * BRISTOL_MAXVOICECOUNT);
 
 	for (i = 0; i < audiomain->voiceCount; i++)
 	{
-		baudio->locals[i] =
-			(void *) bristolmalloc0(baudio->soundCount * sizeof(void *));
+		baudio->locals[i] = (void *) bristolmalloc0(baudio->soundCount * sizeof(void *));
 
-		baudio->FXlocals[i] =
-			(void *) bristolmalloc0(baudio->soundCount * sizeof(void *));
+		baudio->FXlocals[i] = (void *) bristolmalloc0(baudio->soundCount * sizeof(void *));
 
-		if (audiomain->effects == NULL) {
+		if (audiomain->effects == NULL)
+		{
 			int i = 5;
 
 			printf("Null audio FX list\n");
 
-			while (audiomain->effects == NULL) {
+			while (audiomain->effects == NULL)
+			{
 				sleep(1);
 				if (--i == 0)
 				{
@@ -844,23 +903,19 @@ initBristolAudio(audioMain *audiomain, Baudio *baudio)
 			printf("recovered\n");
 		}
 
-		if ((baudio->effect != NULL) && (baudio->effect[0] != NULL)
-			&& (baudio->soundCount != 0))
+		if ((baudio->effect != NULL) && (baudio->effect[0] != NULL) && (baudio->soundCount != 0))
 		{
 			op = (audiomain->effects)[(*baudio->effect[0]).index];
 			if (op && op->specs)
-				baudio->FXlocals[i][0]
-					= (char *) bristolmalloc0(op->specs->localsize);
+				baudio->FXlocals[i][0] = (char *) bristolmalloc0(op->specs->localsize);
 			else
 				baudio->FXlocals[i][0] = (char *) bristolmalloc0(256);
 		}
 
-		if ((baudio->soundCount > 1)
-			&& (baudio->effect != NULL) && (baudio->effect[1] != NULL))
+		if ((baudio->soundCount > 1) && (baudio->effect != NULL) && (baudio->effect[1] != NULL))
 		{
 			op = (audiomain->effects)[(*baudio->effect[1]).index];
-			baudio->FXlocals[i][1]
-				= (char *) bristolmalloc0(op->specs->localsize);
+			baudio->FXlocals[i][1] = (char *) bristolmalloc0(op->specs->localsize);
 		}
 
 		/*
@@ -872,12 +927,10 @@ initBristolAudio(audioMain *audiomain, Baudio *baudio)
 				printf("Adding new audio operator: %i\n", j);
 
 			op = (audiomain->palette)[(*baudio->sound[j]).index];
-			baudio->locals[i][j]
-				= (char *) bristolmalloc0(op->specs->localsize);
+			baudio->locals[i][j] = (char *) bristolmalloc0(op->specs->localsize);
 
 			if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG4)
-				printf("malloc locals %p %i\n", baudio->locals[i][j],
-					op->specs->localsize);
+				printf("malloc locals %p %i\n", baudio->locals[i][j], op->specs->localsize);
 		}
 	}
 
@@ -886,10 +939,9 @@ initBristolAudio(audioMain *audiomain, Baudio *baudio)
 	 * call will init the tables to defaults (linear).
 	 */
 	bristolMidiValueMappingTable(baudio->valuemap, baudio->midimap, "null");
-//		bristolAlgos[(audiomain->midiflags & BRISTOL_PARAMMASK)].name);
+	//		bristolAlgos[(audiomain->midiflags & BRISTOL_PARAMMASK)].name);
 	/* We should do a getmap for the modwheel */
-	sprintf(name, "%s.mcm",
-		bristolAlgos[(audiomain->midiflags & BRISTOL_PARAMMASK)].name);
+	sprintf(name, "%s.mcm", bristolAlgos[(audiomain->midiflags & BRISTOL_PARAMMASK)].name);
 
 	if (bristolGetMap(name, "modWheel", tmap, 128, 0) > 0)
 	{
@@ -913,8 +965,7 @@ initAudioThread(audioMain *audiomain)
 	/*
 	 * Assign an array of operator pointers.
 	 */
-	audiomain->palette = (bristolOP **)
-		bristolmalloc0(sizeof(bristolOP *) * audiomain->opCount);
+	audiomain->palette = (bristolOP **) bristolmalloc0(sizeof(bristolOP *) * audiomain->opCount);
 
 	/*
 	 * Now that we have some basic stuctures we should start initiating the
@@ -946,12 +997,12 @@ freeAudioMain(audioMain *audiomain)
 	printf("freeAudioMain()\n");
 
 	freePalette(audiomain, audiomain->palette);
-/*	freePalette(audiomain, audiomain->effects); */
+	/*	freePalette(audiomain, audiomain->effects); */
 
 	if (audiomain->palette != (bristolOP **) NULL)
 		bristolfree(audiomain->palette);
-/*	if (audiomain->effects != (bristolOP **) NULL) */
-/*		bristolfree(audiomain->effects); */
+	/*	if (audiomain->effects != (bristolOP **) NULL) */
+	/*		bristolfree(audiomain->effects); */
 }
 
 void
@@ -989,7 +1040,8 @@ freeBristolAudio(audioMain *audiomain, Baudio *baudio)
 			if (baudio->FXlocals[i][0] == NULL)
 				continue;
 
-			for (j = 0; j < baudio->soundCount; j++) {
+			for (j = 0; j < baudio->soundCount; j++)
+			{
 				bristolfree(baudio->locals[i][j]);
 				bristolfree(baudio->FXlocals[i][j]);
 			}
@@ -1028,7 +1080,8 @@ freeBristolAudio(audioMain *audiomain, Baudio *baudio)
 				voice->flags |= BRISTOL_KEYDONE;
 				voice->baudio = NULL;
 			}
-		} else
+		}
+		else
 			voice->flags |= BRISTOL_KEYDONE;
 
 		voice = voice->next;
@@ -1051,8 +1104,8 @@ freeBristolAudio(audioMain *audiomain, Baudio *baudio)
 void
 freeMidiVoices(audioMain *audiomain, bristolVoice *voice)
 {
-/*	if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG1) */
-/*		printf("freeMidiVoices(%x, %x)\n", audiomain, voice); */
+	/*	if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG1) */
+	/*		printf("freeMidiVoices(%x, %x)\n", audiomain, voice); */
 
 	if (voice == NULL)
 		return;
@@ -1074,7 +1127,8 @@ resetAudioThread(audioMain *audiomain)
 	if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG1)
 		printf("resetAudioThread()\n");
 
-	while (audiomain->audiolist != NULL) {
+	while (audiomain->audiolist != NULL)
+	{
 		holder = audiomain->audiolist;
 		freeBristolAudio(audiomain, audiomain->audiolist);
 		bristolfree(holder);
@@ -1102,13 +1156,10 @@ initPalette(audioMain *audiomain, bristolOP *palette[])
 		if (bristolPalette[i].initialise == NULL)
 			continue;
 
-		palette[i] = bristolPalette[i].initialise
-			(&palette[i], i, audiomain->samplerate,
-				audiomain->samplecount);
+		palette[i] = bristolPalette[i].initialise(&palette[i], i, audiomain->samplerate, audiomain->samplecount);
 
 		if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG3)
-			printf("Assigned operator %s to %i at %p\n",
-				palette[i]->specs->opname, i, palette[i]);
+			printf("Assigned operator %s to %i at %p\n", palette[i]->specs->opname, i, palette[i]);
 		if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG4)
 			bristolOPprint(palette[i]);
 	}
@@ -1132,10 +1183,9 @@ freePalette(audioMain *audiomain, bristolOP *palette[])
 		if (palette[i] != (bristolOP *) NULL)
 		{
 			if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG3)
-				printf("Removed operator %s from %i at %p\n",
-					palette[i]->specs->opname, i, palette[i]);
-//printf("Removed operator %s from %i at %x\n",
-//palette[i]->specs->opname, i, (size_t) palette[i]);
+				printf("Removed operator %s from %i at %p\n", palette[i]->specs->opname, i, palette[i]);
+			//printf("Removed operator %s from %i at %x\n",
+			//palette[i]->specs->opname, i, (size_t) palette[i]);
 
 			palette[i]->destroy(palette[i]);
 
@@ -1203,21 +1253,27 @@ doNoteChanges(bristolVoice *voice)
 		/*
 		 * First make sure we have no microtonal map.
 		 */
-		if (voice->baudio->microtonalmap[voice->key.key].step > 0.0) {
+		if (voice->baudio->microtonalmap[voice->key.key].step > 0.0)
+		{
 			voice->dFreq = voice->baudio->microtonalmap[voice->key.key].step;
 			voice->dfreq = voice->baudio->microtonalmap[voice->key.key].freq;
-		} else if (bristolMidiRoutines.bmr[7].floatmap[voice->key.key] > 0.0) {
+		}
+		else if (bristolMidiRoutines.bmr[7].floatmap[voice->key.key] > 0.0)
+		{
 			/*
 			 * This is the synth global microtonal map
 			 */
 			voice->dFreq = bristolMidiRoutines.freq[voice->key.key].step;
 			voice->dfreq = bristolMidiRoutines.freq[voice->key.key].freq;
-		} else {
+		}
+		else
+		{
 			voice->dFreq = voice->baudio->ctab[voice->key.key].step;
 			voice->dfreq = voice->baudio->ctab[voice->key.key].freq;
 		}
 
-		if (voice->detune != 0.0) {
+		if (voice->detune != 0.0)
+		{
 			voice->dFreq *= voice->detune;
 			voice->dfreq *= voice->detune;
 		}

@@ -22,22 +22,24 @@
 #ifndef CS80_H
 #define CS80_H
 
-#define CS80_WAVE_SZE 1024
+#define CS80_WAVE_SZE   1024
 #define CS80_WAVE_SZE_M 1023
-#define CS80_WAVE_GAIN 12
-#define CS80_H_SZE	512.0f
+#define CS80_WAVE_GAIN  12
+#define CS80_H_SZE      512.0f
 
 #define CLICK_STAGE2 0x01
 #define CLICK_STAGE3 0x02
 #define CLICK_STAGE4 0x04
 
-typedef struct BristolCS80 {
+typedef struct BristolCS80
+{
 	bristolOPSpec spec;
 	float *wave[8];
 	int volumes[16];
 } bristolCS80;
 
-typedef struct BristolCS80local {
+typedef struct BristolCS80local
+{
 	unsigned int flags;
 	float wtp0;
 	float wtp1;

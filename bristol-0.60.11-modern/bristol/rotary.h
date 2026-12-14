@@ -22,7 +22,7 @@
 #ifndef ROTARY_H
 #define ROTARY_H
 
-#define LESLIE_CLICK 0x0001
+#define LESLIE_CLICK   0x0001
 #define LESLIE_TBL_SZE 4096
 
 /*
@@ -36,14 +36,16 @@
 #define TAP3 4015
 #define TAP4 4089
 
-#define TABSIZE 360
+#define TABSIZE  360
 #define HISTSIZE 8192
 
-typedef struct BristolLESLIE {
+typedef struct BristolLESLIE
+{
 	bristolOPSpec spec;
 } bristolLESLIE;
 
-typedef struct BristolLESLIElocal {
+typedef struct BristolLESLIElocal
+{
 	unsigned int flags;
 	float Vol1;
 	float Vol2;

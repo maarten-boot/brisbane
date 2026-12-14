@@ -29,8 +29,7 @@
  * the mixer GUI.
  */
 int
-mixerController(Baudio *baudio, u_char operator,
-u_char controller, float value)
+mixerController(Baudio *baudio, u_char operator, u_char controller, float value)
 {
 #ifdef DEBUG
 	printf("bristolMixerControl(%i, %i, %f)\n", operator, controller, value);
@@ -41,9 +40,10 @@ u_char controller, float value)
 	 */
 
 	if (operator != 126)
-		return(0);
+		return (0);
 
-	switch (controller) {
+	switch (controller)
+	{
 		case 0:
 			break;
 		case 1:
@@ -94,37 +94,34 @@ u_char controller, float value)
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 int
-operateMixerPreops(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateMixerPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 #ifdef DEBUG
 	if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG5)
-		printf("operateMixerPreops(%x, %x, %x) %i\n",
-			baudio, voice, startbuf, baudio->cvoices);
+		printf("operateMixerPreops(%x, %x, %x) %i\n", baudio, voice, startbuf, baudio->cvoices);
 #endif
-	return(0);
+	return (0);
 }
 
 int
-operateOneMixer(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateOneMixer(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
-/*
+	/*
 printf("operateOneMixer(%x, %x, %x) %i\n",
 	baudio, voice, startbuf, baudio->cvoices);
 */
-	return(0);
+	return (0);
 }
 
 static int
 bristolMixerDestroy(audioMain *audiomain, Baudio *baudio)
 {
-printf("removing one mixer\n");
-	return(0);
+	printf("removing one mixer\n");
+	return (0);
 }
 
 /*
@@ -140,7 +137,7 @@ printf("removing one mixer\n");
 int
 bristolMixerInit(audioMain *audiomain, Baudio *baudio)
 {
-printf("initialising one mixer\n");
+	printf("initialising one mixer\n");
 	/*
 	 * Number of operators in this voice. The mixer does not actually need 
 	 * these operators, but we may want to have pre and post ops for any given
@@ -151,17 +148,15 @@ printf("initialising one mixer\n");
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	/*
 	 * This should be the dummy.
 	 */
 	initSoundAlgo(8, 0, baudio, audiomain, baudio->sound);
 
-/*
+	/*
 	if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG3)
 		printf("malloced sound: %x\n", baudio->sound);
 */
@@ -170,6 +165,6 @@ printf("initialising one mixer\n");
 	baudio->destroy = bristolMixerDestroy;
 	baudio->operate = operateOneMixer;
 	baudio->preops = operateMixerPreops;
-	return(0);
+	return (0);
 }
 

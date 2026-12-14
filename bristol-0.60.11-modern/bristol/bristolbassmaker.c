@@ -24,15 +24,13 @@
 #include "bristol.h"
 
 int
-bassmakerGlobalController(Baudio *baudio, u_char controller,
-u_char operator, float value)
+bassmakerGlobalController(Baudio *baudio, u_char controller, u_char operator, float value)
 {
-	return(0);
+	return (0);
 }
 
 int
-operateOneBassMakerVoice(audioMain *audiomain, Baudio *baudio,
-bristolVoice *voice, register float *startbuf)
+operateOneBassMakerVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	/*
 	 * The bass maker is a GUI space sequencer, the engine component really 
@@ -42,14 +40,14 @@ bristolVoice *voice, register float *startbuf)
 	 * the GUI.
 	 */
 	voice->flags |= BRISTOL_KEYDONE;
-	return(0);
+	return (0);
 }
 
 int
 destroyOneBassMaker(audioMain *audiomain, Baudio *baudio)
 {
 	printf("removing one bassmaker\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -62,10 +60,8 @@ bristolBassMakerInit(audioMain *audiomain, Baudio *baudio)
 	/*
 	 * Assign an array of sound pointers.
 	 */
-	baudio->sound = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
-	baudio->effect = (bristolSound **)
-		bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->sound = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
+	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	/*
 	 * BassMaker oscillator
@@ -76,6 +72,6 @@ bristolBassMakerInit(audioMain *audiomain, Baudio *baudio)
 	baudio->destroy = destroyOneBassMaker;
 	baudio->operate = operateOneBassMakerVoice;
 
-	return(0);
+	return (0);
 }
 

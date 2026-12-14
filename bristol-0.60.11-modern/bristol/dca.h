@@ -22,11 +22,13 @@
 #ifndef DCA_H
 #define DCA_H
 
-typedef struct BristolDCA {
+typedef struct BristolDCA
+{
 	bristolOPSpec spec;
 } bristolDCA;
 
-typedef struct BristolDCAlocal {
+typedef struct BristolDCAlocal
+{
 	unsigned int flags;
 } bristolDCAlocal;
 

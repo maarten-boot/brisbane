@@ -43,40 +43,43 @@
    actual buffer size is rounded up to the next power of two.  */
 
 jack_ringbuffer_t *
-jack_ringbuffer_create (size_t sz)
+jack_ringbuffer_create(size_t sz)
 {
 	int power_of_two;
 	jack_ringbuffer_t *rb;
-	
-	if ((rb = malloc (sizeof (jack_ringbuffer_t))) == NULL) {
+
+	if ((rb = malloc(sizeof(jack_ringbuffer_t))) == NULL)
+	{
 		return NULL;
 	}
-	
-	for (power_of_two = 1; 1 << power_of_two < sz; power_of_two++);
-	
+
+	for (power_of_two = 1; 1 << power_of_two < sz; power_of_two++)
+		;
+
 	rb->size = 1 << power_of_two;
 	rb->size_mask = rb->size;
 	rb->size_mask -= 1;
 	rb->write_ptr = 0;
 	rb->read_ptr = 0;
-	if ((rb->buf = malloc (rb->size)) == NULL) {
-		free (rb);
+	if ((rb->buf = malloc(rb->size)) == NULL)
+	{
+		free(rb);
 		return NULL;
 	}
 	rb->mlocked = 0;
-	
+
 	return rb;
 }
 
 void
-jack_ringbuffer_stop (jack_ringbuffer_t * rb)
+jack_ringbuffer_stop(jack_ringbuffer_t *rb)
 {
 	if (rb)
 		rb->flags |= JRB_STOPPED;
 }
 
 void
-jack_ringbuffer_go (jack_ringbuffer_t * rb)
+jack_ringbuffer_go(jack_ringbuffer_t *rb)
 {
 	if (rb)
 	{
@@ -90,24 +93,26 @@ jack_ringbuffer_go (jack_ringbuffer_t * rb)
 /* Free all data associated with the ringbuffer `rb'. */
 
 void
-jack_ringbuffer_free (jack_ringbuffer_t * rb)
+jack_ringbuffer_free(jack_ringbuffer_t *rb)
 {
 #ifdef USE_MLOCK
-	if (rb->mlocked) {
-		munlock (rb->buf, rb->size);
+	if (rb->mlocked)
+	{
+		munlock(rb->buf, rb->size);
 	}
 #endif /* USE_MLOCK */
-	free (rb->buf);
-	free (rb);
+	free(rb->buf);
+	free(rb);
 }
 
 /* Lock the data block of `rb' using the system call 'mlock'.  */
 
 int
-jack_ringbuffer_mlock (jack_ringbuffer_t * rb)
+jack_ringbuffer_mlock(jack_ringbuffer_t *rb)
 {
 #ifdef USE_MLOCK
-	if (mlock (rb->buf, rb->size)) {
+	if (mlock(rb->buf, rb->size))
+	{
 		return -1;
 	}
 #endif /* USE_MLOCK */
@@ -119,7 +124,7 @@ jack_ringbuffer_mlock (jack_ringbuffer_t * rb)
    safe. */
 
 void
-jack_ringbuffer_reset (jack_ringbuffer_t * rb)
+jack_ringbuffer_reset(jack_ringbuffer_t *rb)
 {
 	rb->read_ptr = 0;
 	rb->write_ptr = 0;
@@ -130,16 +135,19 @@ jack_ringbuffer_reset (jack_ringbuffer_t * rb)
    pointer.  */
 
 size_t
-jack_ringbuffer_read_space (const jack_ringbuffer_t * rb)
+jack_ringbuffer_read_space(const jack_ringbuffer_t *rb)
 {
 	size_t w, r;
-	
+
 	w = rb->write_ptr;
 	r = rb->read_ptr;
-	
-	if (w > r) {
+
+	if (w > r)
+	{
 		return w - r;
-	} else {
+	}
+	else
+	{
 		return (w - r + rb->size) & rb->size_mask;
 	}
 }
@@ -149,18 +157,23 @@ jack_ringbuffer_read_space (const jack_ringbuffer_t * rb)
    pointer.  */
 
 size_t
-jack_ringbuffer_write_space (const jack_ringbuffer_t * rb)
+jack_ringbuffer_write_space(const jack_ringbuffer_t *rb)
 {
 	size_t w, r;
 
 	w = rb->write_ptr;
 	r = rb->read_ptr;
 
-	if (w > r) {
+	if (w > r)
+	{
 		return ((r - w + rb->size) & rb->size_mask) - 1;
-	} else if (w < r) {
+	}
+	else if (w < r)
+	{
 		return (r - w) - 1;
-	} else {
+	}
+	else
+	{
 		return rb->size - 1;
 	}
 }
@@ -169,7 +182,7 @@ jack_ringbuffer_write_space (const jack_ringbuffer_t * rb)
    `dest'.  Returns the actual number of bytes copied. */
 
 size_t
-jack_ringbuffer_read (jack_ringbuffer_t * rb, char *dest, size_t cnt)
+jack_ringbuffer_read(jack_ringbuffer_t *rb, char *dest, size_t cnt)
 {
 	size_t free_cnt;
 	size_t cnt2;
@@ -177,7 +190,8 @@ jack_ringbuffer_read (jack_ringbuffer_t * rb, char *dest, size_t cnt)
 	size_t n1, n2;
 	size_t new_ptr;
 
-	if ((free_cnt = jack_ringbuffer_read_space (rb)) == 0) {
+	if ((free_cnt = jack_ringbuffer_read_space(rb)) == 0)
+	{
 		return 0;
 	}
 
@@ -185,19 +199,23 @@ jack_ringbuffer_read (jack_ringbuffer_t * rb, char *dest, size_t cnt)
 
 	cnt2 = rb->read_ptr + to_read;
 
-	if (cnt2 > rb->size) {
+	if (cnt2 > rb->size)
+	{
 		n1 = rb->size - rb->read_ptr;
 		n2 = cnt2 & rb->size_mask;
-	} else {
+	}
+	else
+	{
 		n1 = to_read;
 		n2 = 0;
 	}
 
-	memcpy (dest, &(rb->buf[rb->read_ptr]), n1);
+	memcpy(dest, &(rb->buf[rb->read_ptr]), n1);
 	new_ptr = (rb->read_ptr + n1) & rb->size_mask;
 
-	if (n2) {
-		memcpy (dest + n1, &(rb->buf[new_ptr]), n2);
+	if (n2)
+	{
+		memcpy(dest + n1, &(rb->buf[new_ptr]), n2);
 		new_ptr = (new_ptr + n2) & rb->size_mask;
 	}
 
@@ -213,7 +231,7 @@ jack_ringbuffer_read (jack_ringbuffer_t * rb, char *dest, size_t cnt)
    copied. */
 
 size_t
-jack_ringbuffer_peek (jack_ringbuffer_t * rb, char *dest, size_t cnt)
+jack_ringbuffer_peek(jack_ringbuffer_t *rb, char *dest, size_t cnt)
 {
 	size_t free_cnt;
 	size_t cnt2;
@@ -223,7 +241,8 @@ jack_ringbuffer_peek (jack_ringbuffer_t * rb, char *dest, size_t cnt)
 
 	tmp_read_ptr = rb->read_ptr;
 
-	if ((free_cnt = jack_ringbuffer_read_space (rb)) == 0) {
+	if ((free_cnt = jack_ringbuffer_read_space(rb)) == 0)
+	{
 		return 0;
 	}
 
@@ -231,19 +250,23 @@ jack_ringbuffer_peek (jack_ringbuffer_t * rb, char *dest, size_t cnt)
 
 	cnt2 = tmp_read_ptr + to_read;
 
-	if (cnt2 > rb->size) {
+	if (cnt2 > rb->size)
+	{
 		n1 = rb->size - tmp_read_ptr;
 		n2 = cnt2 & rb->size_mask;
-	} else {
+	}
+	else
+	{
 		n1 = to_read;
 		n2 = 0;
 	}
 
-	memcpy (dest, &(rb->buf[tmp_read_ptr]), n1);
+	memcpy(dest, &(rb->buf[tmp_read_ptr]), n1);
 	tmp_read_ptr = (tmp_read_ptr + n1) & rb->size_mask;
 
-	if (n2) {
-		memcpy (dest + n1, &(rb->buf[tmp_read_ptr]), n2);
+	if (n2)
+	{
+		memcpy(dest + n1, &(rb->buf[tmp_read_ptr]), n2);
 	}
 
 	return to_read;
@@ -254,7 +277,7 @@ jack_ringbuffer_peek (jack_ringbuffer_t * rb, char *dest, size_t cnt)
    `src'.  Returns the actual number of bytes copied. */
 
 size_t
-jack_ringbuffer_write (jack_ringbuffer_t * rb, const char *src, size_t cnt)
+jack_ringbuffer_write(jack_ringbuffer_t *rb, const char *src, size_t cnt)
 {
 	size_t free_cnt;
 	size_t cnt2;
@@ -262,7 +285,8 @@ jack_ringbuffer_write (jack_ringbuffer_t * rb, const char *src, size_t cnt)
 	size_t n1, n2;
 	size_t new_ptr;
 
-	if ((free_cnt = jack_ringbuffer_write_space (rb)) == 0) {
+	if ((free_cnt = jack_ringbuffer_write_space(rb)) == 0)
+	{
 		return 0;
 	}
 
@@ -270,19 +294,23 @@ jack_ringbuffer_write (jack_ringbuffer_t * rb, const char *src, size_t cnt)
 
 	cnt2 = rb->write_ptr + to_write;
 
-	if (cnt2 > rb->size) {
+	if (cnt2 > rb->size)
+	{
 		n1 = rb->size - rb->write_ptr;
 		n2 = cnt2 & rb->size_mask;
-	} else {
+	}
+	else
+	{
 		n1 = to_write;
 		n2 = 0;
 	}
 
-	memcpy (&(rb->buf[rb->write_ptr]), src, n1);
+	memcpy(&(rb->buf[rb->write_ptr]), src, n1);
 	new_ptr = (rb->write_ptr + n1) & rb->size_mask;
 
-	if (n2) {
-		memcpy (&(rb->buf[new_ptr]), src + n1, n2);
+	if (n2)
+	{
+		memcpy(&(rb->buf[new_ptr]), src + n1, n2);
 		new_ptr = (new_ptr + n2) & rb->size_mask;
 	}
 
@@ -296,7 +324,7 @@ jack_ringbuffer_write (jack_ringbuffer_t * rb, const char *src, size_t cnt)
 /* Advance the read pointer `cnt' places. */
 
 void
-jack_ringbuffer_read_advance (jack_ringbuffer_t * rb, size_t cnt)
+jack_ringbuffer_read_advance(jack_ringbuffer_t *rb, size_t cnt)
 {
 	size_t tmp = (rb->read_ptr + cnt) & rb->size_mask;
 	/* Ensure that the read pointer gets updated after external data change */
@@ -307,7 +335,7 @@ jack_ringbuffer_read_advance (jack_ringbuffer_t * rb, size_t cnt)
 /* Advance the write pointer `cnt' places. */
 
 void
-jack_ringbuffer_write_advance (jack_ringbuffer_t * rb, size_t cnt)
+jack_ringbuffer_write_advance(jack_ringbuffer_t *rb, size_t cnt)
 {
 	size_t tmp = (rb->write_ptr + cnt) & rb->size_mask;
 	/* Ensure that the write pointer gets updated after external data change */
@@ -321,8 +349,7 @@ jack_ringbuffer_write_advance (jack_ringbuffer_t * rb, size_t cnt)
    length.  */
 
 void
-jack_ringbuffer_get_read_vector (const jack_ringbuffer_t * rb,
-				 jack_ringbuffer_data_t * vec)
+jack_ringbuffer_get_read_vector(const jack_ringbuffer_t *rb, jack_ringbuffer_data_t *vec)
 {
 	size_t free_cnt;
 	size_t cnt2;
@@ -331,15 +358,19 @@ jack_ringbuffer_get_read_vector (const jack_ringbuffer_t * rb,
 	w = rb->write_ptr;
 	r = rb->read_ptr;
 
-	if (w > r) {
+	if (w > r)
+	{
 		free_cnt = w - r;
-	} else {
+	}
+	else
+	{
 		free_cnt = (w - r + rb->size) & rb->size_mask;
 	}
 
 	cnt2 = r + free_cnt;
 
-	if (cnt2 > rb->size) {
+	if (cnt2 > rb->size)
+	{
 
 		/* Two part vector: the rest of the buffer after the current write
 		   ptr, plus some from the start of the buffer. */
@@ -348,8 +379,9 @@ jack_ringbuffer_get_read_vector (const jack_ringbuffer_t * rb,
 		vec[0].len = rb->size - r;
 		vec[1].buf = rb->buf;
 		vec[1].len = cnt2 & rb->size_mask;
-
-	} else {
+	}
+	else
+	{
 
 		/* Single part vector: just the rest of the buffer */
 
@@ -365,8 +397,7 @@ jack_ringbuffer_get_read_vector (const jack_ringbuffer_t * rb,
    length.  */
 
 void
-jack_ringbuffer_get_write_vector (const jack_ringbuffer_t * rb,
-				  jack_ringbuffer_data_t * vec)
+jack_ringbuffer_get_write_vector(const jack_ringbuffer_t *rb, jack_ringbuffer_data_t *vec)
 {
 	size_t free_cnt;
 	size_t cnt2;
@@ -375,17 +406,23 @@ jack_ringbuffer_get_write_vector (const jack_ringbuffer_t * rb,
 	w = rb->write_ptr;
 	r = rb->read_ptr;
 
-	if (w > r) {
+	if (w > r)
+	{
 		free_cnt = ((r - w + rb->size) & rb->size_mask) - 1;
-	} else if (w < r) {
+	}
+	else if (w < r)
+	{
 		free_cnt = (r - w) - 1;
-	} else {
+	}
+	else
+	{
 		free_cnt = rb->size - 1;
 	}
 
 	cnt2 = w + free_cnt;
 
-	if (cnt2 > rb->size) {
+	if (cnt2 > rb->size)
+	{
 
 		/* Two part vector: the rest of the buffer after the current write
 		   ptr, plus some from the start of the buffer. */
@@ -394,7 +431,9 @@ jack_ringbuffer_get_write_vector (const jack_ringbuffer_t * rb,
 		vec[0].len = rb->size - w;
 		vec[1].buf = rb->buf;
 		vec[1].len = cnt2 & rb->size_mask;
-	} else {
+	}
+	else
+	{
 		vec[0].buf = &(rb->buf[w]);
 		vec[0].len = free_cnt;
 		vec[1].len = 0;

@@ -24,14 +24,16 @@
 
 #define AKSREVERB_TBL_SZE 4096
 
-#define TABSIZE 720
+#define TABSIZE  720
 #define HISTSIZE 2048
 
-typedef struct BristolAKSREVERB {
+typedef struct BristolAKSREVERB
+{
 	bristolOPSpec spec;
 } bristolAKSREVERB;
 
-typedef struct BristolAKSREVERBlocal {
+typedef struct BristolAKSREVERBlocal
+{
 	unsigned int flags;
 	int histin1;
 	int histin2;

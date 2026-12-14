@@ -21,21 +21,22 @@
 
 #define P800LOCAL ((p800mods *) baudio->mixlocals)
 
-#define P800_PWM		0x0001
-#define HAVE_STARTED	0x0002
-#define HAVE_FINNISHED	0x0004
+#define P800_PWM       0x0001
+#define HAVE_STARTED   0x0002
+#define HAVE_FINNISHED 0x0004
 
-#define P800_M_VCO		0x0010
-#define P800_M_VCA		0x0020
-#define P800_M_VCF		0x0040
+#define P800_M_VCO 0x0010
+#define P800_M_VCA 0x0020
+#define P800_M_VCF 0x0040
 
-#define P800_DOUBLE		0x0080
-#define P800_LFOMULTI	0x0100
-#define P800_FILTMULTI	0x0200
-#define P800_POLARITY	0x0400
-#define P800_SYNC		0x0800
+#define P800_DOUBLE    0x0080
+#define P800_LFOMULTI  0x0100
+#define P800_FILTMULTI 0x0200
+#define P800_POLARITY  0x0400
+#define P800_SYNC      0x0800
 
-typedef struct P800Mods {
+typedef struct P800Mods
+{
 	unsigned int flags;
 	int voicecount;
 	int maxkey;

@@ -19,34 +19,34 @@
  *
  */
 
-#define PWM_MASK	0x000001C
-#define PWM_ENV		0x0000004
-#define PWM_MG1		0x0000008
-#define PWM_MG2		0x0000010
-#define P_SHARE		0x0000020
-#define P_STARTED	0x0000040
-#define P_MULTI		0x0000080
-#define P_DAMP		0x0000100
-#define P_CHORD		0x0000200
-#define P_UNISON	0x0000400
-#define P_CHORD_OFF	0x0000800
-#define P_REON		0x0001000
+#define PWM_MASK    0x000001C
+#define PWM_ENV     0x0000004
+#define PWM_MG1     0x0000008
+#define PWM_MG2     0x0000010
+#define P_SHARE     0x0000020
+#define P_STARTED   0x0000040
+#define P_MULTI     0x0000080
+#define P_DAMP      0x0000100
+#define P_CHORD     0x0000200
+#define P_UNISON    0x0000400
+#define P_CHORD_OFF 0x0000800
+#define P_REON      0x0001000
 
-#define P_PWM_1		0x0001000
-#define P_PWM_2		0x0002000
-#define P_PWM_3		0x0004000
-#define P_PWM_4		0x0008000
+#define P_PWM_1 0x0001000
+#define P_PWM_2 0x0002000
+#define P_PWM_3 0x0004000
+#define P_PWM_4 0x0008000
 
-#define P_MOD_ENV	0x0010000
-#define P_MOD_SING	0x0020000
-#define P_MOD_XMOD	0x0040000
-#define P_MOD_SYNC	0x0080000
-#define P_EFFECTS	0x0100000
+#define P_MOD_ENV  0x0010000
+#define P_MOD_SING 0x0020000
+#define P_MOD_XMOD 0x0040000
+#define P_MOD_SYNC 0x0080000
+#define P_EFFECTS  0x0100000
 
-#define P_ARPEG_DOWN	0x0
-#define P_ARPEG_UPDOWN	0x1
-#define P_ARPEG_UP		0x2
-#define P_ARPEG_DOWNUP	0x3
+#define P_ARPEG_DOWN   0x0
+#define P_ARPEG_UPDOWN 0x1
+#define P_ARPEG_UP     0x2
+#define P_ARPEG_DOWNUP 0x3
 
 /*
  * Have to watch out here, mixflags are also used globally in the range
@@ -55,7 +55,8 @@
  * These need to go into some local structure for multiple instances
  * of the poly - malloc()ed into the baudio->mixlocals.
  */
-typedef struct pMods {
+typedef struct pMods
+{
 	float pwmdepth;
 	int nextosc;
 	float mg1intensity;
@@ -80,7 +81,8 @@ typedef struct pMods {
 	float osc2gain;
 	float osc3gain;
 
-	struct {
+	struct
+	{
 		float cFreq, dFreq, cFreqstep, oFreq, cFreqmult;
 		int key, lastkey, keyhold;
 	} keydata[4];
