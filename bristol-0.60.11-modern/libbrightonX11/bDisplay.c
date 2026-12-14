@@ -27,24 +27,24 @@ bdisplay *
 bFindDisplayByName(bdisplay *dlist, char *name)
 {
 	if (dlist == 0)
-		return(0);
+		return (0);
 
 	if (strcmp(dlist->name, name) == 0)
-		return(dlist);
+		return (dlist);
 
-	return(bFindDisplayByName(dlist->next, name));
+	return (bFindDisplayByName(dlist->next, name));
 }
 
 bdisplay *
 bFindDisplay(bdisplay *dlist, bdisplay *display)
 {
 	if (dlist == 0)
-		return(0);
+		return (0);
 
 	if (dlist == display)
-		return(display);
+		return (display);
 
-	return(bFindDisplay(dlist->next, display));
+	return (bFindDisplay(dlist->next, display));
 }
 
 bdisplay *
@@ -63,18 +63,22 @@ BOpenDisplay(brightonDisplay *bd, char *displayname)
 		display->display = (void *) 0xdeadbeef;
 		display->flags |= _BRIGHTON_WINDOW;
 		display->uses = 1;
-	} else {
+	}
+	else
+	{
 		if ((exists = bFindDisplayByName(displays, displayname)) != 0)
 		{
 			printf("reusing display %s\n", displayname);
 			exists->uses++;
 			display->uses++;
 			bcopy(exists, display, sizeof(bdisplay));
-		} else {
+		}
+		else
+		{
 			if ((display->display = XOpenDisplay(displayname)) == NULL)
 			{
 				printf("cannot connect to %s\n", XDisplayName(displayname));
-				return(0);
+				return (0);
 			}
 			display->uses = 1;
 		}
@@ -98,7 +102,8 @@ BOpenDisplay(brightonDisplay *bd, char *displayname)
 		display->height = DisplayHeight(display->display, display->screen_num);
 		display->screen_num = DefaultScreen(display->display);
 		display->screen_ptr = DefaultScreenOfDisplay(display->display);
-	} else
+	}
+	else
 		printf("not connected to display: cli\n");
 
 	bd->width = display->width;
@@ -107,27 +112,27 @@ BOpenDisplay(brightonDisplay *bd, char *displayname)
 
 #ifdef BRIGHTON_XIMAGE
 #ifdef BRIGHTON_SHMIMAGE
-   	/*
+	/*
 	 * Check for the XShm extension - mark that we want to use them
 	 */
 	bd->flags |= BRIGHTON_BIMAGE;
-   	if (XQueryExtension(display->display, "MIT-SHM", &ign, &ign, &ign))
+	if (XQueryExtension(display->display, "MIT-SHM", &ign, &ign, &ign))
 	{
-   		if (XShmQueryVersion(display->display, &major, &minor, &pixmaps)
-			== True)
+		if (XShmQueryVersion(display->display, &major, &minor, &pixmaps) == True)
 		{
-   			printf("XShm extention version %d.%d %s shared pixmaps\n",
-	   			major, minor, (pixmaps==True) ? "with" : "without");
+			printf("XShm extention version %d.%d %s shared pixmaps\n", major, minor,
+				(pixmaps == True) ? "with" : "without");
 
-//			if (pixmaps != True)
-//				display->flags &= ~BRIGHTON_BIMAGE;
-   		} else
+			//			if (pixmaps != True)
+			//				display->flags &= ~BRIGHTON_BIMAGE;
+		}
+		else
 			bd->flags &= ~BRIGHTON_BIMAGE;
-   	}
+	}
 #endif
 #endif
 
-	return(display);
+	return (display);
 }
 
 int
@@ -139,7 +144,7 @@ BCloseDisplay(bdisplay *display)
 	 * Find the display
 	 */
 	if ((d = bFindDisplay(displays, display)) == 0)
-		return(0);
+		return (0);
 
 	if (--d->uses == 0)
 	{
@@ -162,6 +167,6 @@ BCloseDisplay(bdisplay *display)
 
 	brightonX11free(d);
 
-	return(0);
+	return (0);
 }
 

@@ -22,43 +22,13 @@
 #include "brightonX11internals.h"
 #include <signal.h>
 
-int command[BLASTEvent] = {
-    BRIGHTON_NONE,
-    BRIGHTON_NONE,
-    BRIGHTON_KEYPRESS,
-    BRIGHTON_KEYRELEASE,
-    BRIGHTON_BUTTONPRESS,
-    BRIGHTON_BUTTONRELEASE,
-    BRIGHTON_MOTION,
-    BRIGHTON_ENTER,
-    BRIGHTON_LEAVE,
-    BRIGHTON_FOCUS_IN, /* FocusIn */
-    BRIGHTON_FOCUS_OUT, /* FocusOut */
-    BRIGHTON_NONE,
-    BRIGHTON_EXPOSE,
-    BRIGHTON_GEXPOSE,
-    BRIGHTON_NONE,
-    BRIGHTON_NONE,
-    BRIGHTON_NONE,
-    BRIGHTON_DESTROY,
-    BRIGHTON_NONE,
-    BRIGHTON_NONE,
-    BRIGHTON_NONE,
-    BRIGHTON_NONE,
-    BRIGHTON_CONFIGURE,
-    BRIGHTON_CONFIGURE_REQ,
-    BRIGHTON_NONE,
-    BRIGHTON_RESIZE,
-    BRIGHTON_NONE,
-    BRIGHTON_NONE,
-    BRIGHTON_NONE,
-    BRIGHTON_NONE,
-    BRIGHTON_NONE,
-    BRIGHTON_NONE,
-    BRIGHTON_NONE,
-    BRIGHTON_CLIENT,
-    BRIGHTON_NONE
-};
+int command[BLASTEvent] = {BRIGHTON_NONE, BRIGHTON_NONE, BRIGHTON_KEYPRESS, BRIGHTON_KEYRELEASE, BRIGHTON_BUTTONPRESS,
+	BRIGHTON_BUTTONRELEASE, BRIGHTON_MOTION, BRIGHTON_ENTER, BRIGHTON_LEAVE, BRIGHTON_FOCUS_IN, /* FocusIn */
+	BRIGHTON_FOCUS_OUT, /* FocusOut */
+	BRIGHTON_NONE, BRIGHTON_EXPOSE, BRIGHTON_GEXPOSE, BRIGHTON_NONE, BRIGHTON_NONE, BRIGHTON_NONE, BRIGHTON_DESTROY,
+	BRIGHTON_NONE, BRIGHTON_NONE, BRIGHTON_NONE, BRIGHTON_NONE, BRIGHTON_CONFIGURE, BRIGHTON_CONFIGURE_REQ,
+	BRIGHTON_NONE, BRIGHTON_RESIZE, BRIGHTON_NONE, BRIGHTON_NONE, BRIGHTON_NONE, BRIGHTON_NONE, BRIGHTON_NONE,
+	BRIGHTON_NONE, BRIGHTON_NONE, BRIGHTON_CLIENT, BRIGHTON_NONE};
 
 int
 BSendEvent(brightonDisplay *display, brightonWindow *bwin, brightonEvent *event)
@@ -67,7 +37,7 @@ BSendEvent(brightonDisplay *display, brightonWindow *bwin, brightonEvent *event)
 	XEvent xevent;
 
 	if ((bwin->flags & BRIGHTON_BUSY) || (display->flags & _BRIGHTON_WINDOW))
-		return(0);
+		return (0);
 
 	xevent.xany.type = KeyPress;
 	xevent.xany.window = (Window) bwin->win;
@@ -75,19 +45,18 @@ BSendEvent(brightonDisplay *display, brightonWindow *bwin, brightonEvent *event)
 	xevent.xkey.y = event->y;
 	xevent.xkey.keycode = 'u';
 
-	if (XSendEvent(bd->display,
-		(Window) bwin->win, False, KeyPressMask, &xevent) == 0)
+	if (XSendEvent(bd->display, (Window) bwin->win, False, KeyPressMask, &xevent) == 0)
 		printf("send failed\n");
 
 	XFlush(bd->display);
 
-	return(0);
+	return (0);
 }
 
 int
 OldBNextEvent(brightonDisplay *display, brightonEvent *event)
 {
-	bdisplay *bd = (bdisplay *) display->display; 
+	bdisplay *bd = (bdisplay *) display->display;
 	XEvent xevent;
 
 	XNextEvent(bd->display, &xevent);
@@ -96,9 +65,10 @@ OldBNextEvent(brightonDisplay *display, brightonEvent *event)
 	event->wid = xevent.xany.window;
 	event->command = command[xevent.xany.type];
 
-printf("event %i: %x\n", xevent.xany.type, event->wid);
+	printf("event %i: %x\n", xevent.xany.type, event->wid);
 
-	switch (xevent.xany.type) {
+	switch (xevent.xany.type)
+	{
 		case KeyPress:
 		case KeyRelease:
 			event->x = xevent.xkey.x;
@@ -140,7 +110,7 @@ printf("event %i: %x\n", xevent.xany.type, event->wid);
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 extern Atom wmDeleteMessage;
@@ -148,20 +118,19 @@ extern Atom wmDeleteMessage;
 int
 BNextEvent(brightonDisplay *display, brightonEvent *event)
 {
-	bdisplay *bd = (bdisplay *) display->display; 
+	bdisplay *bd = (bdisplay *) display->display;
 	XEvent xevent;
 	long int l, n;
 
 	if (display->flags & _BRIGHTON_WINDOW)
-		return(0);
+		return (0);
 
 	l = LastKnownRequestProcessed(bd->display);
 	n = XNextRequest(bd->display);
 
 	if ((l - n) >= 0)
 	{
-		printf("request window out of sync %i - %i = %i\n",
-			(int) l, (int) n, (int) (l - n));
+		printf("request window out of sync %i - %i = %i\n", (int) l, (int) n, (int) (l - n));
 		usleep(100000);
 	}
 
@@ -174,14 +143,15 @@ BNextEvent(brightonDisplay *display, brightonEvent *event)
 	 * the masked are generic mouse motion, keyboard, etc, the typed events
 	 * are specifically for WM notifications.
 	 */
-	if ((XCheckMaskEvent(bd->display, 0xffffffff, &xevent) == True) ||
-		(XCheckTypedEvent(bd->display, ClientMessage, &xevent) == True))
+	if ((XCheckMaskEvent(bd->display, 0xffffffff, &xevent) == True)
+		|| (XCheckTypedEvent(bd->display, ClientMessage, &xevent) == True))
 	{
 		event->type = xevent.xany.type;
 		event->wid = xevent.xany.window;
 		event->command = command[xevent.xany.type];
 
-		switch (xevent.xany.type) {
+		switch (xevent.xany.type)
+		{
 			case KeyPress:
 			case KeyRelease:
 				event->x = xevent.xkey.x;
@@ -208,11 +178,14 @@ BNextEvent(brightonDisplay *display, brightonEvent *event)
 					event->type = KeyPress;
 					event->command = command[2];
 					event->key = 0x6b;
-				} else if (xevent.xbutton.button == 5) {
+				}
+				else if (xevent.xbutton.button == 5)
+				{
 					event->type = KeyPress;
 					event->command = command[2];
 					event->key = 0x6a;
-				} else
+				}
+				else
 					event->key = xevent.xbutton.button;
 				break;
 			case MotionNotify:
@@ -253,9 +226,9 @@ BNextEvent(brightonDisplay *display, brightonEvent *event)
 				break;
 		}
 
-		return(1);
+		return (1);
 	}
 
-	return(0);
+	return (0);
 }
 

@@ -31,11 +31,11 @@ BCopyArea(brightonDisplay *display, int x, int y, int w, int h, int dx, int dy)
 {
 	bdisplay *bd = display->display;
 
-/*printf("BCopyArea(%x %x, (%i/%i/%i/%i) (%i/%i/%i,%i) %x\n",*/
-/*bd, display->image, x, y, w, h, dx, dy, bd->width, bd->height, bd->gc);*/
+	/*printf("BCopyArea(%x %x, (%i/%i/%i/%i) (%i/%i/%i,%i) %x\n",*/
+	/*bd, display->image, x, y, w, h, dx, dy, bd->width, bd->height, bd->gc);*/
 
 	if ((display->image == NULL) || (display->flags & _BRIGHTON_WINDOW))
-		return(0);
+		return (0);
 
 #ifdef BRIGHTON_XIMAGE
 	/* 0.10.7 code for XImage accelerators */
@@ -43,50 +43,41 @@ BCopyArea(brightonDisplay *display, int x, int y, int w, int h, int dx, int dy)
 	{
 //printf("image copy code %i %i, %i %i, %i %i\n", x, y, dx, dy, w, h);
 #ifdef BRIGHTON_SHMIMAGE
-		XShmPutImage(bd->display,
-			(Window) ((brightonWindow *) display->bwin)->win,
-			(GC) ((brightonWindow *) display->bwin)->gc,
-			(XImage *) display->image,
-				x, y, dx, dy, w, h, False);
+		XShmPutImage(bd->display, (Window) ((brightonWindow *) display->bwin)->win,
+			(GC) ((brightonWindow *) display->bwin)->gc, (XImage *) display->image, x, y, dx, dy, w, h, False);
 #else
 		XPutImage(bd->display, (Window) ((brightonWindow *) display->bwin)->win,
-			(GC) ((brightonWindow *) display->bwin)->gc,
-			(XImage *) display->image,
-				x, y, dx, dy, w, h);
+			(GC) ((brightonWindow *) display->bwin)->gc, (XImage *) display->image, x, y, dx, dy, w, h);
 #endif
-	} else
+	}
+	else
 #endif
-		XCopyArea(bd->display, (Pixmap) display->image,
-			(Window) ((brightonWindow *) display->bwin)->win,
-			(GC) ((brightonWindow *) display->bwin)->gc,
-				x, y, w, h, dx, dy);
+		XCopyArea(bd->display, (Pixmap) display->image, (Window) ((brightonWindow *) display->bwin)->win,
+			(GC) ((brightonWindow *) display->bwin)->gc, x, y, w, h, dx, dy);
 
-	return(0);
+	return (0);
 }
 
 int
-BResizeWindow(brightonDisplay *display, brightonWindow *bwin,
-int width, int height)
+BResizeWindow(brightonDisplay *display, brightonWindow *bwin, int width, int height)
 {
 	bdisplay *bd = display->display;
 
-/*printf("BResizeWindow(%x, %x, %i, %i)\n", display, bwin, width, height);*/
+	/*printf("BResizeWindow(%x, %x, %i, %i)\n", display, bwin, width, height);*/
 
 	if (~display->flags & _BRIGHTON_WINDOW)
 		XResizeWindow(bd->display, (Window) bwin->win, width, height);
 
-	return(0);
+	return (0);
 }
 
 #ifdef BRIGHTON_XIMAGE
 #ifdef BRIGHTON_SHMIMAGE
 static int
-BDrawImage(brightonDisplay *display, brightonBitmap *bitmap,
-int sx, int sy, int sw, int sh,
-int destx, int desty)
+BDrawImage(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int sw, int sh, int destx, int desty)
 {
 	register bdisplay *bd = display->display;
-/*	register brightonWindow *bwin = (brightonWindow *) display->bwin; */
+	/*	register brightonWindow *bwin = (brightonWindow *) display->bwin; */
 	register brightonPalette *palette = display->palette;
 	register int *pixels = bitmap->pixels;
 	register int x, y, pindex;
@@ -94,11 +85,11 @@ int destx, int desty)
 	XImage *image;
 	struct shmid_ds myshmid;
 
-//printf("BDrawImage(%p, (%i/%i/%i/%i) (%i/%i) (%i/%i) %i\n",
-//bitmap, sx, sy, sw, sh, destx, desty, bd->width, bd->height, bd->depth);
+	//printf("BDrawImage(%p, (%i/%i/%i/%i) (%i/%i) (%i/%i) %i\n",
+	//bitmap, sx, sy, sw, sh, destx, desty, bd->width, bd->height, bd->depth);
 
 	if (display->flags & _BRIGHTON_WINDOW)
-		return(0);
+		return (0);
 
 	/*
 	 * See if we need an image or to resize the image
@@ -128,31 +119,21 @@ int destx, int desty)
 		 *
 		 *	bd->depth > 16? 32: bd->depth > 8? 16:8, 0
 		 */
-		if ((image = (void *)
-			XShmCreateImage(
-				bd->display,
-				visual,
-				bd->depth,
-				ZPixmap,
-				0,
-				&bd->shminfo,
-				bd->width, bd->height))
+		if ((image = (void *) XShmCreateImage(
+				 bd->display, visual, bd->depth, ZPixmap, 0, &bd->shminfo, bd->width, bd->height))
 			== NULL)
 		{
 			printf("failed to allocate image: try using option -pixmap\n");
 			brightonX11free(iData);
-			return(0);
+			return (0);
 		}
 		/* Get the shared memory and check for errors */
-		bd->shminfo.shmid = shmget(IPC_PRIVATE,
-			image->bytes_per_line * image->height,
-			IPC_CREAT | 0777 );
+		bd->shminfo.shmid = shmget(IPC_PRIVATE, image->bytes_per_line * image->height, IPC_CREAT | 0777);
 
-		if(bd->shminfo.shmid < 0)
-			return(0);
+		if (bd->shminfo.shmid < 0)
+			return (0);
 		/* attach, and check for errrors */
-		bd->shminfo.shmaddr = image->data =
-			(char *) shmat(bd->shminfo.shmid, 0, 0);
+		bd->shminfo.shmaddr = image->data = (char *) shmat(bd->shminfo.shmid, 0, 0);
 		if (bd->shminfo.shmaddr == (char *) -1)
 			return 1;
 		/* set as read/write, and attach to the display */
@@ -168,8 +149,9 @@ int destx, int desty)
 		shmctl(bd->shminfo.shmid, IPC_RMID, &myshmid);
 
 		display->image = (void *) image;
-	} else if ((bd->width != ((brightonWindow *) display->bwin)->width)
-			|| (bd->height != ((brightonWindow *) display->bwin)->height))
+	}
+	else if ((bd->width != ((brightonWindow *) display->bwin)->width)
+		|| (bd->height != ((brightonWindow *) display->bwin)->height))
 	{
 		char *iData;
 		Visual *visual = DefaultVisual(bd->display, bd->screen_num);
@@ -183,30 +165,20 @@ int destx, int desty)
 
 		iData = brightonX11malloc(bd->width * bd->height * sizeof(unsigned));
 
-		if ((image = (void *)
-			XShmCreateImage(
-				bd->display,
-				visual,
-				bd->depth,
-				ZPixmap,
-				0,
-				&bd->shminfo,
-				bd->width, bd->height))
+		if ((image = (void *) XShmCreateImage(
+				 bd->display, visual, bd->depth, ZPixmap, 0, &bd->shminfo, bd->width, bd->height))
 			== NULL)
 		{
 			printf("failed to reallocate image\n");
 			brightonX11free(iData);
-			return(0);
+			return (0);
 		}
 		/* Get the shared memory and check for errors */
-		bd->shminfo.shmid = shmget(IPC_PRIVATE,
-			image->bytes_per_line * image->height,
-			IPC_CREAT | 0777 );
-		if(bd->shminfo.shmid < 0)
-			return(0);
+		bd->shminfo.shmid = shmget(IPC_PRIVATE, image->bytes_per_line * image->height, IPC_CREAT | 0777);
+		if (bd->shminfo.shmid < 0)
+			return (0);
 		/* attach, and check for errrors */
-		bd->shminfo.shmaddr = image->data =
-			(char *) shmat(bd->shminfo.shmid, 0, 0);
+		bd->shminfo.shmaddr = image->data = (char *) shmat(bd->shminfo.shmid, 0, 0);
 		if (bd->shminfo.shmaddr == (char *) -1)
 			return 1;
 		/* set as read/write, and attach to the display */
@@ -250,8 +222,7 @@ int destx, int desty)
 			/*
 			 * Do not render blue
 			 */
-			if ((palette[pixels[pindex]].red == 0) 
-				&& (palette[pixels[pindex]].green == 0)
+			if ((palette[pixels[pindex]].red == 0) && (palette[pixels[pindex]].green == 0)
 				&& (palette[pixels[pindex]].blue == 65535))
 			{
 				++dx;
@@ -263,14 +234,11 @@ int destx, int desty)
 				/*
 				 * Allocate a color so we can start painting with them.
 				 */
-				BAllocColor(display, &palette[pixels[pindex]],
-					palette[pixels[pindex]].red,
-					palette[pixels[pindex]].green,
-					palette[pixels[pindex]].blue);
+				BAllocColor(display, &palette[pixels[pindex]], palette[pixels[pindex]].red,
+					palette[pixels[pindex]].green, palette[pixels[pindex]].blue);
 			}
 
-			XPutPixel((XImage *) display->image,
-				dx, dy, palette[pixels[pindex]].pixel);
+			XPutPixel((XImage *) display->image, dx, dy, palette[pixels[pindex]].pixel);
 
 			++dx;
 		}
@@ -280,25 +248,23 @@ int destx, int desty)
 
 	BCopyArea(display, destx, desty, sw, sh, destx, desty);
 
-	return(0);
+	return (0);
 }
 #else /* ShmImage code */
 static int
-BDrawImage(brightonDisplay *display, brightonBitmap *bitmap,
-int sx, int sy, int sw, int sh,
-int destx, int desty)
+BDrawImage(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int sw, int sh, int destx, int desty)
 {
 	register bdisplay *bd = display->display;
-/*	register brightonWindow *bwin = (brightonWindow *) display->bwin; */
+	/*	register brightonWindow *bwin = (brightonWindow *) display->bwin; */
 	register brightonPalette *palette = display->palette;
 	register int *pixels = bitmap->pixels;
 	register int x, y, pindex;
 	register int dx, dy = desty;
 
-//printf("BDrawImage(%x %x, (%i/%i/%i/%i) (%i/%i) (%i/%i) %i\n",
-//bwin, bitmap, sx, sy, sw, sh, destx, desty, bd->width, bd->height, bd->depth);
+	//printf("BDrawImage(%x %x, (%i/%i/%i/%i) (%i/%i) (%i/%i) %i\n",
+	//bwin, bitmap, sx, sy, sw, sh, destx, desty, bd->width, bd->height, bd->depth);
 	if (display->flags & _BRIGHTON_WINDOW)
-		return(0);
+		return (0);
 
 	/*
 	 * See if we need an image or to resize the image
@@ -328,25 +294,21 @@ int destx, int desty)
 		 *
 		 *	bd->depth > 16? 32: bd->depth > 8? 16:8, 0
 		 */
-		if ((display->image = (void *)
-			XCreateImage(
-				bd->display,
-				visual,
-				bd->depth,
-				ZPixmap,
-				0,
-				iData,
-				bd->width, bd->height,
-		 		bd->depth > 16? 32:bd->depth > 8? 16:8,
-				0))
+		if ((display->image
+				= (void *) XCreateImage(bd->display, visual, bd->depth, ZPixmap, 0, iData, bd->width, bd->height,
+					bd->depth > 16      ? 32
+						: bd->depth > 8 ? 16
+										: 8,
+					0))
 			== NULL)
 		{
 			printf("failed to allocate image: try using option -pixmap\n");
 			brightonX11free(iData);
-			return(0);
+			return (0);
 		}
-	} else if ((bd->width != ((brightonWindow *) display->bwin)->width)
-			|| (bd->height != ((brightonWindow *) display->bwin)->height))
+	}
+	else if ((bd->width != ((brightonWindow *) display->bwin)->width)
+		|| (bd->height != ((brightonWindow *) display->bwin)->height))
 	{
 		char *iData;
 		Visual *visual = DefaultVisual(bd->display, bd->screen_num);
@@ -358,22 +320,17 @@ int destx, int desty)
 
 		iData = brightonX11malloc(bd->width * bd->height * sizeof(unsigned));
 
-		if ((display->image = (void *)
-			XCreateImage(
-				bd->display,
-				visual,
-				bd->depth,
-				ZPixmap,
-				0,
-				iData,
-				bd->width, bd->height,
-		 		bd->depth > 16? 32:bd->depth > 8? 16:8,
-				0))
+		if ((display->image
+				= (void *) XCreateImage(bd->display, visual, bd->depth, ZPixmap, 0, iData, bd->width, bd->height,
+					bd->depth > 16      ? 32
+						: bd->depth > 8 ? 16
+										: 8,
+					0))
 			== NULL)
 		{
 			printf("failed to reallocate image\n");
 			brightonX11free(iData);
-			return(0);
+			return (0);
 		}
 	}
 
@@ -403,8 +360,7 @@ int destx, int desty)
 			/*
 			 * Do not render blue
 			 */
-			if ((palette[pixels[pindex]].red == 0) 
-				&& (palette[pixels[pindex]].green == 0)
+			if ((palette[pixels[pindex]].red == 0) && (palette[pixels[pindex]].green == 0)
 				&& (palette[pixels[pindex]].blue == 65535))
 			{
 				++dx;
@@ -416,14 +372,11 @@ int destx, int desty)
 				/*
 				 * Allocate a color so we can start painting with them.
 				 */
-				BAllocColor(display, &palette[pixels[pindex]],
-					palette[pixels[pindex]].red,
-					palette[pixels[pindex]].green,
-					palette[pixels[pindex]].blue);
+				BAllocColor(display, &palette[pixels[pindex]], palette[pixels[pindex]].red,
+					palette[pixels[pindex]].green, palette[pixels[pindex]].blue);
 			}
 
-			XPutPixel((XImage *) display->image,
-				dx, dy, palette[pixels[pindex]].pixel);
+			XPutPixel((XImage *) display->image, dx, dy, palette[pixels[pindex]].pixel);
 
 			++dx;
 		}
@@ -433,15 +386,13 @@ int destx, int desty)
 
 	BCopyArea(display, destx, desty, sw, sh, destx, desty);
 
-	return(0);
+	return (0);
 }
 #endif /* note shmImage code */
 #endif /* Image code */
 
 static int
-BDrawPixmap(brightonDisplay *display, brightonBitmap *bitmap,
-int sx, int sy, int sw, int sh,
-int destx, int desty)
+BDrawPixmap(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int sw, int sh, int destx, int desty)
 {
 	bdisplay *bd = display->display;
 	brightonWindow *bwin = (brightonWindow *) display->bwin;
@@ -453,16 +404,15 @@ int destx, int desty)
 	int x, y, pindex;
 	int dx, dy = desty;
 
-/*printf("BDrawArea(%x %x, (%i/%i/%i/%i) (%i/%i) (%i/%i) %i\n",*/
-/*bwin, bitmap, sx, sy, sw, sh, destx, desty, bd->width, bd->height, bd->depth);*/
+	/*printf("BDrawArea(%x %x, (%i/%i/%i/%i) (%i/%i) (%i/%i) %i\n",*/
+	/*bwin, bitmap, sx, sy, sw, sh, destx, desty, bd->width, bd->height, bd->depth);*/
 
 	if (display->flags & _BRIGHTON_WINDOW)
-		return(0);
+		return (0);
 
 	if (qrender == 0)
 	{
-		qrender = (brightonQRender *)
-			brightonX11malloc(BRIGHTON_QR_COLORS * sizeof(brightonQRender));
+		qrender = (brightonQRender *) brightonX11malloc(BRIGHTON_QR_COLORS * sizeof(brightonQRender));
 		bd->qrender = qrender;
 		ncolors = bd->ocount = BRIGHTON_QR_COLORS;
 	}
@@ -475,9 +425,10 @@ int destx, int desty)
 		bd->width = ((brightonWindow *) display->bwin)->width;
 		bd->height = ((brightonWindow *) display->bwin)->height;
 
-		display->image = (void *) XCreatePixmap(bd->display, (Window) bwin->win,
-			bd->width, bd->height, bd->depth);
-	} else {
+		display->image = (void *) XCreatePixmap(bd->display, (Window) bwin->win, bd->width, bd->height, bd->depth);
+	}
+	else
+	{
 		if ((bd->width != ((brightonWindow *) display->bwin)->width)
 			|| (bd->height != ((brightonWindow *) display->bwin)->height))
 		{
@@ -486,8 +437,7 @@ int destx, int desty)
 			bd->width = ((brightonWindow *) display->bwin)->width;
 			bd->height = ((brightonWindow *) display->bwin)->height;
 
-			display->image = (void *) XCreatePixmap(bd->display,
-				(Window) bwin->win, bd->width, bd->height, bd->depth);
+			display->image = (void *) XCreatePixmap(bd->display, (Window) bwin->win, bd->width, bd->height, bd->depth);
 		}
 	}
 
@@ -517,8 +467,7 @@ int destx, int desty)
 			/*
 			 * Do not render blue
 			 */
-			if ((palette[pixels[pindex]].red == 0) 
-				&& (palette[pixels[pindex]].green == 0)
+			if ((palette[pixels[pindex]].red == 0) && (palette[pixels[pindex]].green == 0)
 				&& (palette[pixels[pindex]].blue == 65535))
 			{
 				++dx;
@@ -530,9 +479,7 @@ int destx, int desty)
 				/*
 				 * Get a GC
 				 */
-				BAllocGC(display, &palette[pixels[pindex]],
-					palette[pixels[pindex]].red,
-					palette[pixels[pindex]].green,
+				BAllocGC(display, &palette[pixels[pindex]], palette[pixels[pindex]].red, palette[pixels[pindex]].green,
 					palette[pixels[pindex]].blue);
 			}
 
@@ -553,17 +500,18 @@ int destx, int desty)
 				}
 			}
 
-			if (cindex == ncolors) {
+			if (cindex == ncolors)
+			{
 				missed++;
-				XDrawPoint(bd->display, (Pixmap) display->image,
-					(GC) palette[pixels[pindex]].gc, dx, dy);
-			} else {
+				XDrawPoint(bd->display, (Pixmap) display->image, (GC) palette[pixels[pindex]].gc, dx, dy);
+			}
+			else
+			{
 				qrender[cindex].queue[qrender[cindex].count].x = dx;
 				qrender[cindex].queue[qrender[cindex].count].y = dy;
 				if (++qrender[cindex].count == BRIGHTON_QR_QSIZE)
 				{
-					XDrawPoints(bd->display, (Pixmap) display->image,
-						tgc, qrender[cindex].queue, BRIGHTON_QR_QSIZE,
+					XDrawPoints(bd->display, (Pixmap) display->image, tgc, qrender[cindex].queue, BRIGHTON_QR_QSIZE,
 						CoordModeOrigin);
 					qrender[cindex].count = 0;
 				}
@@ -580,8 +528,7 @@ int destx, int desty)
 		if (qrender[cindex].count == 0)
 			continue;
 
-		XDrawPoints(bd->display, (Pixmap) display->image,
-			qrender[cindex].gc, qrender[cindex].queue,
+		XDrawPoints(bd->display, (Pixmap) display->image, qrender[cindex].gc, qrender[cindex].queue,
 			qrender[cindex].count, CoordModeOrigin);
 
 		qrender[cindex].count = 0;
@@ -592,27 +539,25 @@ int destx, int desty)
 		brightonX11free(bd->qrender);
 		bd->ocount += BRIGHTON_QR_COLORS;
 
-		bd->qrender = (brightonQRender *)
-			brightonX11malloc(bd->ocount * sizeof(brightonQRender));
-/*printf("Allocated %i colors (%i)\n", ncolors, bd->ocount);*/
+		bd->qrender = (brightonQRender *) brightonX11malloc(bd->ocount * sizeof(brightonQRender));
+		/*printf("Allocated %i colors (%i)\n", ncolors, bd->ocount);*/
 	}
 	BCopyArea(display, destx, desty, sw, sh, destx, desty);
 
-	return(0);
+	return (0);
 }
 
 int
-BDrawArea(brightonDisplay *display, brightonBitmap *bitmap,
-int sx, int sy, int sw, int sh, int destx, int desty)
+BDrawArea(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int sw, int sh, int destx, int desty)
 {
 	if (display->flags & _BRIGHTON_WINDOW)
-		return(0);
+		return (0);
 
 #ifdef BRIGHTON_XIMAGE
 	/* 0.10.7 code for XImage accelerators */
 	if (display->flags & BRIGHTON_BIMAGE)
-		return(BDrawImage(display, bitmap, sx, sy, sw, sh, destx, desty));
+		return (BDrawImage(display, bitmap, sx, sy, sw, sh, destx, desty));
 #endif
 
-	return(BDrawPixmap(display, bitmap, sx, sy, sw, sh, destx, desty));
+	return (BDrawPixmap(display, bitmap, sx, sy, sw, sh, destx, desty));
 }

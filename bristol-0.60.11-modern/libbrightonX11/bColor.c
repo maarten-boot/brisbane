@@ -28,16 +28,16 @@ BFreeColor(brightonDisplay *display, brightonPalette *color)
 
 	if (~display->flags & _BRIGHTON_WINDOW)
 	{
-		XFreeColors(bd->display, bd->cm,
-			(unsigned long *) &(color->pixel), 1, 0);
-	 
+		XFreeColors(bd->display, bd->cm, (unsigned long *) &(color->pixel), 1, 0);
+
 		if (color->gc != NULL)
 			XFreeGC(bd->display, color->gc);
 	}
 
 	color->flags &= ~B_ALLOCATED;
 
-	if (color->color) {
+	if (color->color)
+	{
 		brightonX11free(color->color);
 		color->color = 0;
 	}
@@ -45,7 +45,7 @@ BFreeColor(brightonDisplay *display, brightonPalette *color)
 	color->color = 0;
 	color->gc = 0;
 
-	return(0);
+	return (0);
 }
 
 
@@ -55,7 +55,7 @@ BAllocColorByName(brightonDisplay *display, brightonPalette *color, char *name)
 	bdisplay *bd = (bdisplay *) display->display;
 	XColor *screen, exact;
 
-//	printf("alloc color by name %s\n", name);
+	//	printf("alloc color by name %s\n", name);
 
 	screen = (XColor *) brightonX11malloc(sizeof(XColor));
 
@@ -71,7 +71,7 @@ BAllocColorByName(brightonDisplay *display, brightonPalette *color, char *name)
 
 	color->flags |= B_ALLOCATED;
 
-	return(0);
+	return (0);
 }
 
 int xcolorcount;
@@ -82,8 +82,7 @@ int xcolorcount;
  * pixel values.
  */
 int
-BAllocGC(brightonDisplay *display, brightonPalette *color,
-unsigned short r, unsigned short g, unsigned short b)
+BAllocGC(brightonDisplay *display, brightonPalette *color, unsigned short r, unsigned short g, unsigned short b)
 {
 	bdisplay *bd = (bdisplay *) display->display;
 	unsigned long valuemask = GCForeground;
@@ -96,28 +95,27 @@ unsigned short r, unsigned short g, unsigned short b)
 		screen->red = r;
 		screen->green = g;
 		screen->blue = b;
-		screen->flags = DoRed|DoGreen|DoBlue;
+		screen->flags = DoRed | DoGreen | DoBlue;
 
 		if (~display->flags & _BRIGHTON_WINDOW)
 			XAllocColor(bd->display, bd->cm, screen);
 
 		color->color = screen;
 		color->pixel = screen->pixel;
-	} else
+	}
+	else
 		screen = color->color;
 
 	values.foreground = screen->pixel;
 
 	if (~display->flags & _BRIGHTON_WINDOW)
-		color->gc = XCreateGC(bd->display,
-			(Window) ((brightonWindow *) display->bwin)->win,
-				valuemask, &values);
+		color->gc = XCreateGC(bd->display, (Window) ((brightonWindow *) display->bwin)->win, valuemask, &values);
 
 	color->flags |= B_ALLOCATED;
 
 	xcolorcount++;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -126,8 +124,7 @@ unsigned short r, unsigned short g, unsigned short b)
  * and resource intensive.
  */
 int
-BAllocColor(brightonDisplay *display, brightonPalette *color,
-unsigned short r, unsigned short g, unsigned short b)
+BAllocColor(brightonDisplay *display, brightonPalette *color, unsigned short r, unsigned short g, unsigned short b)
 {
 	bdisplay *bd = (bdisplay *) display->display;
 
@@ -176,7 +173,7 @@ unsigned short r, unsigned short g, unsigned short b)
 		screen->red = r;
 		screen->green = g;
 		screen->blue = b;
-		screen->flags = DoRed|DoGreen|DoBlue;
+		screen->flags = DoRed | DoGreen | DoBlue;
 
 		if (~display->flags & _BRIGHTON_WINDOW)
 			XAllocColor(bd->display, bd->cm, screen);
@@ -189,7 +186,7 @@ unsigned short r, unsigned short g, unsigned short b)
 
 	xcolorcount++;
 
-	return(0);
+	return (0);
 }
 
 brightonPalette *
@@ -200,25 +197,21 @@ BInitColorMap(brightonDisplay *display)
 	if (display->depth == 1)
 	{
 		printf("cannot support monochrome monitors....\n");
-		return(0);
+		return (0);
 	}
 
 	if (display->flags & _BRIGHTON_WINDOW)
-		return(display->palette);
+		return (display->palette);
 
 	bd->cm = DefaultColormap(bd->display, bd->screen_num);
 
-	if (!XMatchVisualInfo(bd->display, bd->screen_num, bd->depth,
-		PseudoColor, &bd->dvi))
+	if (!XMatchVisualInfo(bd->display, bd->screen_num, bd->depth, PseudoColor, &bd->dvi))
 	{
-		if (!XMatchVisualInfo(bd->display, bd->screen_num,
-			bd->depth, DirectColor, &bd->dvi))
+		if (!XMatchVisualInfo(bd->display, bd->screen_num, bd->depth, DirectColor, &bd->dvi))
 		{
-			if (!XMatchVisualInfo(bd->display, bd->screen_num,
-				bd->depth, TrueColor, &bd->dvi))
+			if (!XMatchVisualInfo(bd->display, bd->screen_num, bd->depth, TrueColor, &bd->dvi))
 			{
-				if (!XMatchVisualInfo(bd->display, bd->screen_num,
-					bd->depth, DirectColor, &bd->dvi))
+				if (!XMatchVisualInfo(bd->display, bd->screen_num, bd->depth, DirectColor, &bd->dvi))
 				{
 					/*
 					 * No Psuedos or Directs. We could consider greyscale....
@@ -226,23 +219,29 @@ BInitColorMap(brightonDisplay *display)
 					 */
 					printf("Prefer not to have greyscale graphics.\n");
 					bd->flags |= BRIGHTON_GREYSCALE;
-					return(display->palette);
+					return (display->palette);
 				}
-			} else {
+			}
+			else
+			{
 				printf("Using TrueColor display\n");
 			}
-		} else {
+		}
+		else
+		{
 			printf("Using DirectColor display\n");
 		}
-	} else {
+	}
+	else
+	{
 		printf("Using PseudoColor display\n");
 	}
 
-/*
+	/*
 	printf("masks are %x %x %x\n",
 		bd->dvi.red_mask, bd->dvi.red_mask, bd->dvi.red_mask);
 */
 
-	return(display->palette);
+	return (display->palette);
 }
 
