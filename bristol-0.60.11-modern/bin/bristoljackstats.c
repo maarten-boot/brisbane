@@ -50,14 +50,14 @@ static int
 bristolJackTest(void)
 {
 	if ((handle = jack_client_open(regname, 0, NULL)) == 0)
-		return(-1);
+		return (-1);
 
 	samplerate = jack_get_sample_rate(handle);
 	samplecount = jack_get_buffer_size(handle);
 
 	jack_client_close(handle);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -75,8 +75,8 @@ main(int argc, char *argv[])
 	char lbuf[80];
 
 #ifdef _BRISTOL_JACK /* _BRISTOL_JACK */
-//	printf("%s: connect to jackd to find samplerate and period size\n",
-//		argv[0]);
+	//	printf("%s: connect to jackd to find samplerate and period size\n",
+	//		argv[0]);
 
 	/* I don't want all the output from jack, redirect it */
 	outfd = dup(STDOUT_FILENO);
@@ -85,17 +85,16 @@ main(int argc, char *argv[])
 	dup2(nullfd, STDERR_FILENO);
 
 	if (bristolJackTest() != 0)
-		return(-1);
+		return (-1);
 
 	snprintf(lbuf, 80, "JACKSTATS: %i %i\n", samplerate, samplecount);
 
 	nullfd = write(outfd, lbuf, strlen(lbuf));
 
-	return(0);
+	return (0);
 #else
 	printf("This should connect to jack but it does not appear to be compiled\n");
-	return(-2);
+	return (-2);
 #endif /* _BRISTOL_JACK */
-
 }
 
