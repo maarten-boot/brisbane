@@ -1,0 +1,32 @@
+# Prebuilt plugin bundles: publish via GitHub Releases, not in history
+*.vst3/
+
+# Autotools / libtool build output (in-tree builds)
+*.o
+*.lo
+*.la
+.libs/
+.deps/
+autom4te.cache/
+config.log
+config.status
+/bristol-0.60.11*/config.h
+libtool
+stamp-h1
+/bristol-0.60.11*/Makefile
+/bristol-0.60.11*/*/Makefile
+/bristol-0.60.11*/bin/startBristol
+
+# CMake / JUCE build trees
+build*/
+/JUCE/
+
+# Logs from tools (keep our own planning logs)
+*.log
+!/project-bristol/logs/*.log
+!/Bristol - VST3/**/*.log
+
+# Editor / OS
+*~
+.*.swp
+.DS_Store
