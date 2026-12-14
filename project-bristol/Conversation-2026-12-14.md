@@ -74,3 +74,14 @@ User: write findings to `project-bristol/` in the current directory. Git handled
 - P1.2: krfix.py converted 73 K&R definitions (log: `logs/p1.2-krfix.txt`). Errors now 53.
 - User: "git init on the top-level dir". Done: `git init -b main`, plus a `.gitignore` that excludes `.vst3` bundles, autotools/CMake build output and logs, but keeps the porter's audit/validator logs and `project-bristol/logs`.
 - No commits yet. Waiting for the user's OK on the commit layout.
+
+## 14. Commits and project name
+- Commits made:
+  - main: 99e100c, Bristol 0.60.11 import, tag `upstream-bristol-0.60.11`
+  - main: d36b366, VST3 sources import, tag `upstream-vst3-2026-12-13`
+  - modernise: eb77ca4, unchanged working copy
+  - modernise: 91fa9bb, Phase 0 + Phase 1 work in progress
+  - Repository size after gc: 8 MiB.
+- User idea: name the project "Brisbane", a play on Bristol and Brighton, crediting the origins clearly.
+- GitHub search for "brisbane synth/vst" found no clash.
+- Proposal sent to the user.
