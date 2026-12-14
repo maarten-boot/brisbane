@@ -1,5 +1,6 @@
 /*
     Copyright (C) 2000 Paul Davis
+ *  Modified 2026 by the Brisbane project (modernisation); see git history.
     Copyright (C) 2003 Rohan Drape
     
     This program is free software; you can redistribute it and/or modify

@@ -2,6 +2,7 @@
 /*
  *  Diverse SLab Include Files
  *  Copyright (c) by Nick Copeland <nickycopeland@hotmail.com> 1996,2012
+ *  Modified 2026 by the Brisbane project (modernisation); see git history.
  *
  *
  *   This program is free software; you can redistribute it and/or modify

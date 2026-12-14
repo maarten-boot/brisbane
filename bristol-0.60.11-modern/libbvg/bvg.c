@@ -1,3 +1,4 @@
+/* Bristol (c) Nick Copeland, GPLv3+. Modified 2026 by the Brisbane project; see git history. */
 /*
  * We are going to take a file format and convert the content into a bitmap 
  * array based on basic (bristol) vector graphics. The main goal is to render

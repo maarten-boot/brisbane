@@ -1,3 +1,4 @@
+/* Bristol (c) Nick Copeland, GPLv3+. Modified 2026 by the Brisbane project; see git history. */
 
 #define POLY_WHITE  0x00b8bab7
 #define BLUE_WHITE  0x00d0d0ff
