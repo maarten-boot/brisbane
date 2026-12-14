@@ -135,12 +135,12 @@
 #include "bristolsid.h"
 #include "bristol.h"
 
-extern void *bristolmalloc (int size);
-extern void bristolfree (void *mem);
+extern void *bristolmalloc(int size);
+extern void bristolfree(void *mem);
 
-#define B_SID_RAMP		0
-#define B_SID_TRI		1
-#define B_SID_SQUARE	2
+#define B_SID_RAMP   0
+#define B_SID_TRI    1
+#define B_SID_SQUARE 2
 
 /*
  * These were millisecond rates for the envelope attack. Decay and release
@@ -149,24 +149,8 @@ extern void bristolfree (void *mem);
  * varied by time since the attack was linear and the decay was somewhat
  * arbitrarily exponential which needs to be studied.
  */
-static float bSidEnvRates[16] = {
-	0.002,
-	0.006,
-	0.016,
-	0.024,
-	0.038,
-	0.056,
-	0.068,
-	0.080,
-	0.100,
-	0.250,
-	0.500,
-	0.800,
-	1.000,
-	3.000,
-	5.000,
-	8.000
-};
+static float bSidEnvRates[16]
+	= {0.002, 0.006, 0.016, 0.024, 0.038, 0.056, 0.068, 0.080, 0.100, 0.250, 0.500, 0.800, 1.000, 3.000, 5.000, 8.000};
 
 /*
  * The following table is actually based on a 2MHz divider circuit, it is not
@@ -328,22 +312,24 @@ typedef unsigned char SIDPhase[2];
  * With MULTI_V set then they are all phased independently and mixed together
  * to widen the sound, specific to the emulator.
  */
-typedef struct SidOsc {
+typedef struct SidOsc
+{
 	unsigned int current; /* Accumulated (ramp) output */
-	unsigned int phase;	/* current phase (implies value...) */
+	unsigned int phase; /* current phase (implies value...) */
 	unsigned int frequency; /* phase increment */
 	unsigned int pw;
 } sidOsc;
 
-#define B_SID_ADSR_ATTACK 1
-#define B_SID_ADSR_DECAY 2
+#define B_SID_ADSR_ATTACK  1
+#define B_SID_ADSR_DECAY   2
 #define B_SID_ADSR_SUSTAIN 3
 #define B_SID_ADSR_RELEASE 4
 
 /*
  * Structure for the up/down counter used to generate the ADSR.
  */
-typedef struct SidAdsr {
+typedef struct SidAdsr
+{
 	unsigned int state; /* ADSR state */
 	int UDcounter;
 	int subcounter;
@@ -362,7 +348,8 @@ typedef struct SidAdsr {
  * original. These is only a single noise source but it is used several times,
  * up to once per oscillator and then once for SN ratio/denormal control.
  */
-typedef struct SidNoise {
+typedef struct SidNoise
+{
 	int dngx1;
 	int dngx2;
 	int value;
@@ -377,7 +364,8 @@ typedef struct SidNoise {
  * for outputs, sync and RM. Routing switches are separately held in the 'reg'
  * table.
  */
-typedef struct SidVoice {
+typedef struct SidVoice
+{
 	unsigned int mix;
 	unsigned int hold;
 	sidOsc osc[3];
@@ -392,7 +380,8 @@ typedef struct SidVoice {
  * as per the original. The other is a houvilainen LPF as a option, a lot 
  * warmer. Only one can be selected at any given time.
  */
-typedef struct SidFilter {
+typedef struct SidFilter
+{
 	/* General use */
 	float cutoff;
 	float resonance;
@@ -415,7 +404,8 @@ typedef struct SidFilter {
 	float amf;
 } sidFilter;
 
-typedef struct BSid {
+typedef struct BSid
+{
 	int id;
 	float nominalclock;
 	float samplerate;
@@ -435,7 +425,7 @@ typedef struct BSid {
 } bSid;
 
 /* Some bit selection macros */
-#define _B_SID_DEBUG SID[id]->reg[B_SID_CONTROL] & B_SID_C_DEBUG
+#define _B_SID_DEBUG   SID[id]->reg[B_SID_CONTROL] & B_SID_C_DEBUG
 #define _B_SID_DEBUG_D SID[id]->reg[B_SID_CONTROL] & B_SID_C_DEBUG_D
 #define _B_SID_DEBUG_A SID[id]->reg[B_SID_CONTROL] & B_SID_C_DEBUG_A
 
@@ -518,7 +508,7 @@ bSid *SID[B_SID_COUNT];
 static unsigned char
 bSidGet(int id, unsigned char comm, unsigned char param)
 {
-	return(SID[id]->reg[comm]);
+	return (SID[id]->reg[comm]);
 }
 
 /*
@@ -534,38 +524,31 @@ bSidFilter(int id, unsigned char comm, unsigned char param)
 	 * The filter cutoff will go from 0 to nyquist and this parameter is only
 	 * supposed to have a range up to 12kHz.
 	 */
-	switch (comm) {
+	switch (comm)
+	{
 		case B_SID_FILT_LO:
 		case B_SID_FILT_HI:
-			SID[id]->filter.cutoff =
-				((float) ((SID[id]->reg[B_SID_FILT_HI] << 3)
-					+ (SID[id]->reg[B_SID_FILT_LO] & 0x07))) / 2048.0;
+			SID[id]->filter.cutoff
+				= ((float) ((SID[id]->reg[B_SID_FILT_HI] << 3) + (SID[id]->reg[B_SID_FILT_LO] & 0x07))) / 2048.0;
 
 			/* We use 24K here since cutoff only goes up to nyquist */
-			SID[id]->filter.cutoff =
-				SID[id]->filter.cutoff
-					* 24000.0 / SID[id]->samplerate;
+			SID[id]->filter.cutoff = SID[id]->filter.cutoff * 24000.0 / SID[id]->samplerate;
 
 			if (_B_SID_DEBUG)
 				printf("v %i: cutoff: %x = %f (~%2.2fkHz)\n", id,
-					((SID[id]->reg[B_SID_FILT_HI] << 3)
-					+ (SID[id]->reg[B_SID_FILT_LO] & 0x07)),
-					SID[id]->filter.cutoff,
+					((SID[id]->reg[B_SID_FILT_HI] << 3) + (SID[id]->reg[B_SID_FILT_LO] & 0x07)), SID[id]->filter.cutoff,
 					SID[id]->filter.cutoff * SID[id]->samplerate / 2);
 
 			break;
 		case B_SID_FILT_RES_F:
-			SID[id]->filter.resonance =
-				((float) (SID[id]->reg[B_SID_FILT_RES_F] >> 4)) / 15.0;
+			SID[id]->filter.resonance = ((float) (SID[id]->reg[B_SID_FILT_RES_F] >> 4)) / 15.0;
 
 			if (_B_SID_DEBUG)
 				printf("v %i: resonance: %f\n", id, SID[id]->filter.resonance);
 
 			break;
 		case B_SID_FILT_M_VOL:
-			SID[id]->volume =
-				((float) (SID[id]->reg[B_SID_FILT_M_VOL] & B_SID_F_VOLMASK))
-					/ 128.0;
+			SID[id]->volume = ((float) (SID[id]->reg[B_SID_FILT_M_VOL] & B_SID_F_VOLMASK)) / 128.0;
 
 			if (_B_SID_DEBUG)
 				printf("v %i: volume: %f\n", id, SID[id]->volume);
@@ -573,7 +556,7 @@ bSidFilter(int id, unsigned char comm, unsigned char param)
 			break;
 	}
 
-	return(param);
+	return (param);
 }
 
 /*
@@ -595,56 +578,46 @@ bSidVoice(int id, unsigned char comm, unsigned char param)
 
 	comm %= 7;
 
-	switch (comm) {
+	switch (comm)
+	{
 		case B_SID_V1_FREQ_LO:
 		case B_SID_V1_FREQ_HI:
-			rate = ((SID[id]->reg[7 * vid + B_SID_V1_FREQ_HI] << 8)
-				+ SID[id]->reg[7 * vid + B_SID_V1_FREQ_LO]);
+			rate = ((SID[id]->reg[7 * vid + B_SID_V1_FREQ_HI] << 8) + SID[id]->reg[7 * vid + B_SID_V1_FREQ_LO]);
 			/*
 			 * This is the 1MHz clock phase accumulation rate. We are not
 			 * running at 1MHz, we are running at samplerate so we need to 
 			 * convert this into our own phase accumulator.
 			 */
-			SID[id]->voice[vid].osc[B_SID_RAMP].frequency
-				= (int) (rate * SID[id]->nominalclock / SID[id]->samplerate);
+			SID[id]->voice[vid].osc[B_SID_RAMP].frequency = (int) (rate * SID[id]->nominalclock / SID[id]->samplerate);
 
 			if (_B_SID_DEBUG)
-				printf("v %i: freq pre: %4.3f (%4.3f Hz), post: %i (%4.3f Hz) (d=%4.3f) (r=%5.0f)\n",
-					id,
+				printf("v %i: freq pre: %4.3f (%4.3f Hz), post: %i (%4.3f Hz) (d=%4.3f) (r=%5.0f)\n", id,
 
-					rate,
-					rate * B_SID_FREQ_DIV,
+					rate, rate * B_SID_FREQ_DIV,
 
 					SID[id]->voice[vid].osc[B_SID_RAMP].frequency,
-					SID[id]->voice[vid].osc[B_SID_RAMP].frequency
-						* SID[id]->samplerate / SID[id]->nominalclock
+					SID[id]->voice[vid].osc[B_SID_RAMP].frequency * SID[id]->samplerate / SID[id]->nominalclock
 						* B_SID_FREQ_DIV,
 
-					SID[id]->detune,
-					SID[id]->samplerate
-				);
+					SID[id]->detune, SID[id]->samplerate);
 
 			if (SID[id]->reg[B_SID_CONTROL] & B_SID_C_MULTI_V)
 			{
 				SID[id]->voice[vid].osc[B_SID_TRI].frequency
-					= (int)
-						(((float) SID[id]->voice[vid].osc[B_SID_RAMP].frequency)
-						* SID[id]->detune);
+					= (int) (((float) SID[id]->voice[vid].osc[B_SID_RAMP].frequency) * SID[id]->detune);
 				SID[id]->voice[vid].osc[B_SID_SQUARE].frequency
-					= (int)
-						(((float) SID[id]->voice[vid].osc[B_SID_RAMP].frequency)
-						* SID[id]->detune2);
-			} else {
-				SID[id]->voice[vid].osc[B_SID_TRI].frequency
-					= SID[id]->voice[vid].osc[B_SID_SQUARE].frequency
-						= SID[id]->voice[vid].osc[B_SID_RAMP].frequency;
+					= (int) (((float) SID[id]->voice[vid].osc[B_SID_RAMP].frequency) * SID[id]->detune2);
+			}
+			else
+			{
+				SID[id]->voice[vid].osc[B_SID_TRI].frequency = SID[id]->voice[vid].osc[B_SID_SQUARE].frequency
+					= SID[id]->voice[vid].osc[B_SID_RAMP].frequency;
 			}
 			break;
 		case B_SID_V1_PW_LO:
 		case B_SID_V1_PW_HI:
 			SID[id]->voice[vid].osc[B_SID_SQUARE].pw
-				= (SID[id]->reg[7 * vid + B_SID_V1_PW_HI] << 8)
-					+ SID[id]->reg[7 * vid + B_SID_V1_PW_LO];
+				= (SID[id]->reg[7 * vid + B_SID_V1_PW_HI] << 8) + SID[id]->reg[7 * vid + B_SID_V1_PW_LO];
 			break;
 		case B_SID_V1_CONTROL:
 			/*
@@ -658,7 +631,9 @@ bSidVoice(int id, unsigned char comm, unsigned char param)
 			{
 				SID[id]->voice[vid].env.attackStep = (int) (rate + 0.5);
 				SID[id]->voice[vid].env.attack = 1;
-			} else {
+			}
+			else
+			{
 				SID[id]->voice[vid].env.attackStep = 1;
 				SID[id]->voice[vid].env.attack = (int) (1.0 / (rate));
 			}
@@ -668,18 +643,17 @@ bSidVoice(int id, unsigned char comm, unsigned char param)
 			{
 				SID[id]->voice[vid].env.decayStep = (int) (rate + 0.5);
 				SID[id]->voice[vid].env.decay = 1;
-			} else {
+			}
+			else
+			{
 				SID[id]->voice[vid].env.decayStep = 1;
 				SID[id]->voice[vid].env.decay = (int) (1.0 / (rate));
 			}
 
 			if (_B_SID_DEBUG)
-				printf("v %i: attack: %i/%i, decay: %i/%i\n", id,
-					SID[id]->voice[vid].env.attack,
-					SID[id]->voice[vid].env.attackStep,
-					SID[id]->voice[vid].env.decay,
-					SID[id]->voice[vid].env.decayStep
-			);
+				printf("v %i: attack: %i/%i, decay: %i/%i\n", id, SID[id]->voice[vid].env.attack,
+					SID[id]->voice[vid].env.attackStep, SID[id]->voice[vid].env.decay,
+					SID[id]->voice[vid].env.decayStep);
 			break;
 		case B_SID_V1_SUS_REL:
 			SID[id]->voice[vid].env.sustain = (param >> 4) * 16;
@@ -689,21 +663,20 @@ bSidVoice(int id, unsigned char comm, unsigned char param)
 			{
 				SID[id]->voice[vid].env.releaseStep = (int) (rate + 0.5);
 				SID[id]->voice[vid].env.release = 1;
-			} else {
+			}
+			else
+			{
 				SID[id]->voice[vid].env.releaseStep = 1;
 				SID[id]->voice[vid].env.release = (int) (1.0 / (rate));
 			}
 
 			if (_B_SID_DEBUG)
-				printf("v %i: sustain: %i, release %i/%i\n", id,
-					SID[id]->voice[vid].env.sustain,
-					SID[id]->voice[vid].env.release,
-					SID[id]->voice[vid].env.releaseStep
-			);
+				printf("v %i: sustain: %i, release %i/%i\n", id, SID[id]->voice[vid].env.sustain,
+					SID[id]->voice[vid].env.release, SID[id]->voice[vid].env.releaseStep);
 			break;
 	}
 
-	return(param);
+	return (param);
 }
 
 /*
@@ -766,7 +739,7 @@ bSidControl(int id, unsigned char comm, unsigned char param)
 		SID[id]->leakage = 0.0001;
 		SID[id]->dcbias = -0.2;
 		SID[id]->snratio = 0.000001;
-		SID[id]->cent_diff = powf(2, 1.0/1200.0);
+		SID[id]->cent_diff = powf(2, 1.0 / 1200.0);
 		SID[id]->gn = 1.0;
 		SID[id]->filter.fmix = 0.0;
 
@@ -873,12 +846,10 @@ bSidControl(int id, unsigned char comm, unsigned char param)
 		sid_register(id, B_SID_FILT_RES_F, SID[id]->reg[B_SID_FILT_RES_F]);
 		sid_register(id, B_SID_FILT_M_VOL, SID[id]->reg[B_SID_FILT_M_VOL]);
 
-		SID[id]->filter.amf = SID[id]->filter.az1 = SID[id]->filter.az2
-			= SID[id]->filter.az3 = SID[id]->filter.az4 = SID[id]->filter.az5
-			= SID[id]->filter.ay1 = SID[id]->filter.ay2 = SID[id]->filter.ay3
-			= SID[id]->filter.ay4 = SID[id]->filter.amf = SID[id]->filter.fmix
-			= SID[id]->filter.delay1 = SID[id]->filter.delay2
-			= SID[id]->filter.delay3 = SID[id]->filter.delay4 = 0;
+		SID[id]->filter.amf = SID[id]->filter.az1 = SID[id]->filter.az2 = SID[id]->filter.az3 = SID[id]->filter.az4
+			= SID[id]->filter.az5 = SID[id]->filter.ay1 = SID[id]->filter.ay2 = SID[id]->filter.ay3
+			= SID[id]->filter.ay4 = SID[id]->filter.amf = SID[id]->filter.fmix = SID[id]->filter.delay1
+			= SID[id]->filter.delay2 = SID[id]->filter.delay3 = SID[id]->filter.delay4 = 0;
 
 		SID[id]->reg[B_SID_X_ANALOGUE] = 0;
 		SID[id]->reg[B_SID_X_ANALOGUE] = 0; /* This should be with leakage */
@@ -907,7 +878,7 @@ bSidControl(int id, unsigned char comm, unsigned char param)
 	else
 		SID[id]->reg[B_SID_CONTROL] &= ~B_SID_C_DEBUG_A;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -918,8 +889,7 @@ bSidControl(int id, unsigned char comm, unsigned char param)
  * tested.
  */
 static void
-bSidDoOsc(sidVoice *voice, unsigned char cflags, unsigned char vflags,
-unsigned int psample)
+bSidDoOsc(sidVoice *voice, unsigned char cflags, unsigned char vflags, unsigned int psample)
 {
 	int gain = 0;
 
@@ -939,15 +909,11 @@ unsigned int psample)
 	 */
 	if ((vflags & B_SID_V_SYNC) && (voice->lsample == 0) && (psample != 0))
 	{
-		voice->osc[B_SID_RAMP].phase
-			= voice->osc[B_SID_TRI].phase
-			= voice->osc[B_SID_SQUARE].phase = 0;
+		voice->osc[B_SID_RAMP].phase = voice->osc[B_SID_TRI].phase = voice->osc[B_SID_SQUARE].phase = 0;
 	}
 
-	voice->osc[B_SID_RAMP].phase =
-		(voice->osc[B_SID_RAMP].phase + voice->osc[B_SID_RAMP].frequency)
-			& 0x00ffffff;
-	voice->osc[B_SID_RAMP].current = (voice->osc[B_SID_RAMP].phase>>12)&0x0fff;
+	voice->osc[B_SID_RAMP].phase = (voice->osc[B_SID_RAMP].phase + voice->osc[B_SID_RAMP].frequency) & 0x00ffffff;
+	voice->osc[B_SID_RAMP].current = (voice->osc[B_SID_RAMP].phase >> 12) & 0x0fff;
 
 	/*
 	 * osc.current is now the ramp wave.
@@ -974,46 +940,43 @@ unsigned int psample)
 		/* Redo the phases for each oscillator */
 
 		/* Get the phase, build current as ramp, convert into tri */
-		voice->osc[B_SID_TRI].phase =
-			(voice->osc[B_SID_TRI].phase + voice->osc[B_SID_TRI].frequency)
-				& 0x00ffffff;
+		voice->osc[B_SID_TRI].phase = (voice->osc[B_SID_TRI].phase + voice->osc[B_SID_TRI].frequency) & 0x00ffffff;
 		voice->osc[B_SID_TRI].current = (voice->osc[B_SID_TRI].phase >> 12);
 		/* Extract Tri wave */
-		voice->osc[B_SID_TRI].current =
-			voice->osc[B_SID_TRI].current & 0x00800?
-				((voice->osc[B_SID_TRI].current & 0x07ff) ^ 0x7ff) << 1:
-			(voice->osc[B_SID_TRI].current & 0x07ff) << 1;
+		voice->osc[B_SID_TRI].current = voice->osc[B_SID_TRI].current & 0x00800
+			? ((voice->osc[B_SID_TRI].current & 0x07ff) ^ 0x7ff) << 1
+			: (voice->osc[B_SID_TRI].current & 0x07ff) << 1;
 
 		/* And for the square wave - get phase, build current as ramp */
-		voice->osc[B_SID_SQUARE].phase = (voice->osc[B_SID_SQUARE].phase
-			+ voice->osc[B_SID_SQUARE].frequency) & 0x00ffffff;
-		voice->osc[B_SID_SQUARE].current
-			= (voice->osc[B_SID_SQUARE].phase >> 12);
+		voice->osc[B_SID_SQUARE].phase
+			= (voice->osc[B_SID_SQUARE].phase + voice->osc[B_SID_SQUARE].frequency) & 0x00ffffff;
+		voice->osc[B_SID_SQUARE].current = (voice->osc[B_SID_SQUARE].phase >> 12);
 		/* Then extract the pulse component */
-		voice->osc[B_SID_SQUARE].current =
-			voice->osc[B_SID_SQUARE].current > voice->osc[B_SID_SQUARE].pw?
-				0x0fff:0;
+		voice->osc[B_SID_SQUARE].current = voice->osc[B_SID_SQUARE].current > voice->osc[B_SID_SQUARE].pw ? 0x0fff : 0;
 
 		voice->mix = 0x0;
 
-		if (vflags & B_SID_V_TRI) {
+		if (vflags & B_SID_V_TRI)
+		{
 			voice->mix = voice->osc[B_SID_TRI].current;
 			gain = 1;
 		}
-		if (vflags & B_SID_V_RAMP) {
+		if (vflags & B_SID_V_RAMP)
+		{
 			voice->mix = (voice->mix + voice->osc[B_SID_RAMP].current) >> gain;
 			gain = 1;
 		}
-		if (vflags & B_SID_V_SQUARE) {
-			voice->mix = ((voice->mix + voice->osc[B_SID_SQUARE].current)
-				>> gain);
+		if (vflags & B_SID_V_SQUARE)
+		{
+			voice->mix = ((voice->mix + voice->osc[B_SID_SQUARE].current) >> gain);
 			gain = 1;
 		}
 
 		/* Generate noise. Copy into the mix if selected, may need scaling */
 		voice->noise.dngx1 ^= voice->noise.dngx2;
 		voice->noise.value = (voice->noise.dngx2 & 0x00ffffff) >> 12;
-		if (vflags & B_SID_V_NOISE) {
+		if (vflags & B_SID_V_NOISE)
+		{
 			voice->mix = (voice->mix + voice->noise.value) >> gain;
 			gain = 1;
 		}
@@ -1021,16 +984,15 @@ unsigned int psample)
 
 		if (vflags & B_SID_V_RINGMOD)
 			voice->mix = ((voice->mix * psample) >> (12 + gain));
-	} else {
+	}
+	else
+	{
 		/* If we are not multi then extract wave from RAMP */
-		voice->osc[B_SID_TRI].current =
-			voice->osc[B_SID_RAMP].current & 0x0800?
-				((voice->osc[B_SID_RAMP].current & 0x07ff) ^ 0x7ff) << 1
-				:(voice->osc[B_SID_RAMP].current & 0x07ff) << 1;
+		voice->osc[B_SID_TRI].current = voice->osc[B_SID_RAMP].current & 0x0800
+			? ((voice->osc[B_SID_RAMP].current & 0x07ff) ^ 0x7ff) << 1
+			: (voice->osc[B_SID_RAMP].current & 0x07ff) << 1;
 
-		voice->osc[B_SID_SQUARE].current =
-			voice->osc[B_SID_RAMP].current > voice->osc[B_SID_SQUARE].pw?
-				0x0fff:0;
+		voice->osc[B_SID_SQUARE].current = voice->osc[B_SID_RAMP].current > voice->osc[B_SID_SQUARE].pw ? 0x0fff : 0;
 
 		voice->mix = 0x0fff;
 
@@ -1047,10 +1009,8 @@ unsigned int psample)
 			 * exor function which resolves to ring modulation.
 			 */
 			if (vflags & B_SID_V_RINGMOD)
-				voice->mix &=
-					psample & 0x800?
-						((voice->osc[B_SID_RAMP].current & 0x07ff) ^ 0x7ff)
-						:(voice->osc[B_SID_RAMP].current & 0x07ff);
+				voice->mix &= psample & 0x800 ? ((voice->osc[B_SID_RAMP].current & 0x07ff) ^ 0x7ff)
+											  : (voice->osc[B_SID_RAMP].current & 0x07ff);
 			else
 				voice->mix &= voice->osc[B_SID_TRI].current;
 		}
@@ -1082,8 +1042,10 @@ bSidDoEnv(sidVoice *voice, unsigned char vflags)
 	 * We need to decide which state we are in, that will define the action
 	 * we have to perform
 	 */
-	if (vflags & B_SID_V_GATE) {
-		switch (voice->env.state) {
+	if (vflags & B_SID_V_GATE)
+	{
+		switch (voice->env.state)
+		{
 			case B_SID_ADSR_ATTACK:
 				if (--voice->env.subcounter <= 0)
 				{
@@ -1093,7 +1055,8 @@ bSidDoEnv(sidVoice *voice, unsigned char vflags)
 						voice->env.state = B_SID_ADSR_DECAY;
 						voice->env.decayAcc = 0;
 						voice->env.subcounter = voice->env.decay;
-					} else
+					}
+					else
 						voice->env.subcounter = voice->env.attack;
 				}
 				break;
@@ -1106,9 +1069,10 @@ bSidDoEnv(sidVoice *voice, unsigned char vflags)
 						voice->env.UDcounter -= voice->env.decayStep;
 						voice->env.state = B_SID_ADSR_DECAY;
 						voice->env.subcounter = voice->env.decay * 16;
-					} else {
-						voice->env.subcounter = voice->env.decay +
-							(++voice->env.decayAcc << 8);
+					}
+					else
+					{
+						voice->env.subcounter = voice->env.decay + (++voice->env.decayAcc << 8);
 					}
 				}
 				break;
@@ -1123,7 +1087,9 @@ bSidDoEnv(sidVoice *voice, unsigned char vflags)
 				}
 				break;
 		}
-	} else {
+	}
+	else
+	{
 		/* If we were not in the release state then stuff the counter */
 		if (voice->env.state != B_SID_ADSR_RELEASE)
 		{
@@ -1138,14 +1104,13 @@ bSidDoEnv(sidVoice *voice, unsigned char vflags)
 		{
 			if ((voice->env.UDcounter -= voice->env.releaseStep) <= 0)
 				voice->env.UDcounter = 0;
-			voice->env.subcounter = voice->env.release +
-				(++voice->env.decayAcc >> 5);
+			voice->env.subcounter = voice->env.release + (++voice->env.decayAcc >> 5);
 		}
 		voice->env.state = B_SID_ADSR_RELEASE;
 	}
 }
 
-#define V2 40000.0
+#define V2  40000.0
 #define OV2 0.000025
 
 /*
@@ -1172,8 +1137,8 @@ bSidDoFilter(bSid *s)
 {
 	float kfc, highpass, qres;
 
-	if (((s->reg[B_SID_CONTROL] & B_SID_C_LPF) == 0) &&
-		((s->reg[B_SID_FILT_M_VOL] & (B_SID_F_HP|B_SID_F_BP|B_SID_F_LP)) == 0))
+	if (((s->reg[B_SID_CONTROL] & B_SID_C_LPF) == 0)
+		&& ((s->reg[B_SID_FILT_M_VOL] & (B_SID_F_HP | B_SID_F_BP | B_SID_F_LP)) == 0))
 	{
 		s->sfMix = 0;
 		return;
@@ -1207,7 +1172,7 @@ bSidDoFilter(bSid *s)
 		float k2vg;
 
 		/* Max filter at 12kHz */
-		kfc = s->filter.cutoff/2; //* s->filter.cutoff * 12000/s->samplerate;
+		kfc = s->filter.cutoff / 2; //* s->filter.cutoff * 12000/s->samplerate;
 
 		// frequency & amplitude correction
 		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
@@ -1216,25 +1181,21 @@ bSidDoFilter(bSid *s)
 		k2vg = (1 - expf(-2.0 * M_PI * kfcr * kfc));
 
 		// cascade of 4 1st order sections
-		s->filter.ay1 = s->filter.az1 + k2vg * (tanhf(s->sfMix * OV2
-			- 4*s->filter.resonance*s->filter.amf*kacr)
-			- TANHF(s->filter.az1));
+		s->filter.ay1 = s->filter.az1
+			+ k2vg * (tanhf(s->sfMix * OV2 - 4 * s->filter.resonance * s->filter.amf * kacr) - TANHF(s->filter.az1));
 		s->filter.az1 = s->filter.ay1;
 
-		s->filter.ay2 = s->filter.az2
-			+ k2vg * (TANHF(s->filter.ay1) - TANHF(s->filter.az2));
+		s->filter.ay2 = s->filter.az2 + k2vg * (TANHF(s->filter.ay1) - TANHF(s->filter.az2));
 		s->filter.az2 = s->filter.ay2;
 
-		s->filter.ay3 = s->filter.az3
-			+ k2vg * (TANHF(s->filter.ay2) - TANHF(s->filter.az3));
+		s->filter.ay3 = s->filter.az3 + k2vg * (TANHF(s->filter.ay2) - TANHF(s->filter.az3));
 		s->filter.az3 = s->filter.ay3;
 
-		s->filter.ay4 = s->filter.az4
-			+ k2vg * (TANHF(s->filter.ay3) - TANHF(s->filter.az4));
+		s->filter.ay4 = s->filter.az4 + k2vg * (TANHF(s->filter.ay3) - TANHF(s->filter.az4));
 		s->filter.az4 = s->filter.ay4;
 
 		// 1/2-sample delay for phase compensation
-		s->filter.amf = (s->filter.ay4+s->filter.az5)*0.5;
+		s->filter.amf = (s->filter.ay4 + s->filter.az5) * 0.5;
 		s->filter.az5 = s->filter.ay4;
 
 		/*
@@ -1245,10 +1206,11 @@ bSidDoFilter(bSid *s)
 		s->sfMix = (s->filter.amf * V2);
 		 */
 		s->sfMix = (s->filter.amf
-			+ (s->filter.ay3-s->filter.az3
-			- s->filter.ay2+s->filter.az4
-			- s->filter.ay1-s->filter.az2) * s->filter.fmix) * V2 * 0.5;
-	} else
+					   + (s->filter.ay3 - s->filter.az3 - s->filter.ay2 + s->filter.az4 - s->filter.ay1 - s->filter.az2)
+						   * s->filter.fmix)
+			* V2 * 0.5;
+	}
+	else
 		s->sfMix = 0;
 
 	/* mix filter output into output buffer */
@@ -1299,10 +1261,9 @@ bSidIOAnalogue(int id, float a_in)
 	 *
 	 * We should also consider whether this should go into the sfMix as well.
 	 */
-	s->out = (SID[id]->voice[0].osc[B_SID_RAMP].current
-			+ SID[id]->voice[1].osc[B_SID_RAMP].current
-			+ SID[id]->voice[2].osc[B_SID_RAMP].current)
-			* B_S_F_SCALER * SID[id]->leakage;
+	s->out = (SID[id]->voice[0].osc[B_SID_RAMP].current + SID[id]->voice[1].osc[B_SID_RAMP].current
+				 + SID[id]->voice[2].osc[B_SID_RAMP].current)
+		* B_S_F_SCALER * SID[id]->leakage;
 
 	/*
 	 * We are going to introduce signal to noise for the filter here also but
@@ -1315,22 +1276,15 @@ bSidIOAnalogue(int id, float a_in)
 	 * are zero then use a denormal noise value, otherwise not. The optimisation
 	 * is minimal.
 	 */
-	s->sfMix = ((float) SID[id]->voice[0].noise.value)
-		* SID[id]->snratio * B_S_F_SCALER
-		+ s->out;
+	s->sfMix = ((float) SID[id]->voice[0].noise.value) * SID[id]->snratio * B_S_F_SCALER + s->out;
 
 	/* The 'sync/ringmod' sample needs to be scaled back from env expansion */
-	bSidDoOsc(&(s->voice[B_SID_VOICE_1]),
-		s->reg[B_SID_CONTROL], s->reg[B_SID_V1_CONTROL],
-		s->voice[B_SID_VOICE_3].hold);
+	bSidDoOsc(
+		&(s->voice[B_SID_VOICE_1]), s->reg[B_SID_CONTROL], s->reg[B_SID_V1_CONTROL], s->voice[B_SID_VOICE_3].hold);
 
-	bSidDoOsc(&(s->voice[B_SID_VOICE_2]),
-		s->reg[B_SID_CONTROL], s->reg[B_SID_V2_CONTROL],
-		s->voice[B_SID_VOICE_1].mix);
+	bSidDoOsc(&(s->voice[B_SID_VOICE_2]), s->reg[B_SID_CONTROL], s->reg[B_SID_V2_CONTROL], s->voice[B_SID_VOICE_1].mix);
 
-	bSidDoOsc(&(s->voice[B_SID_VOICE_3]),
-		s->reg[B_SID_CONTROL], s->reg[B_SID_V3_CONTROL],
-		s->voice[B_SID_VOICE_2].mix);
+	bSidDoOsc(&(s->voice[B_SID_VOICE_3]), s->reg[B_SID_CONTROL], s->reg[B_SID_V3_CONTROL], s->voice[B_SID_VOICE_2].mix);
 
 	s->reg[B_SID_X_ANALOGUE] = (s->voice[B_SID_VOICE_1].mix >> 4);
 	s->reg[B_SID_Y_ANALOGUE] = (s->voice[B_SID_VOICE_2].mix >> 4);
@@ -1346,13 +1300,13 @@ bSidIOAnalogue(int id, float a_in)
 	 * We now have voices and envelopes, multiply them out and add them 
 	 * together for testing.
 	 */
-	s->voice[B_SID_VOICE_1].mix *= ((s->voice[B_SID_VOICE_1].env.UDcounter
-		* s->voice[B_SID_VOICE_1].env.UDcounter) >> 8);
-	s->voice[B_SID_VOICE_2].mix *= ((s->voice[B_SID_VOICE_2].env.UDcounter
-		* s->voice[B_SID_VOICE_2].env.UDcounter) >> 8);
+	s->voice[B_SID_VOICE_1].mix
+		*= ((s->voice[B_SID_VOICE_1].env.UDcounter * s->voice[B_SID_VOICE_1].env.UDcounter) >> 8);
+	s->voice[B_SID_VOICE_2].mix
+		*= ((s->voice[B_SID_VOICE_2].env.UDcounter * s->voice[B_SID_VOICE_2].env.UDcounter) >> 8);
 	s->voice[B_SID_VOICE_3].hold = s->voice[B_SID_VOICE_3].mix;
-	s->voice[B_SID_VOICE_3].mix *= ((s->voice[B_SID_VOICE_3].env.UDcounter
-		* s->voice[B_SID_VOICE_3].env.UDcounter) >> 8);
+	s->voice[B_SID_VOICE_3].mix
+		*= ((s->voice[B_SID_VOICE_3].env.UDcounter * s->voice[B_SID_VOICE_3].env.UDcounter) >> 8);
 
 	/*
 	 * This mixing might be done well with some normalisation around zero
@@ -1389,7 +1343,7 @@ bSidIOAnalogue(int id, float a_in)
 	bSidDoFilter(s);
 	s->out += s->sfMix * 0.0004;
 
-	return(s->out * s->volume * s->gn + s->dcbias); 
+	return (s->out * s->volume * s->gn + s->dcbias);
 }
 
 /*
@@ -1408,7 +1362,7 @@ bSidIODetune(int id, float param)
 	SID[id]->detune = powf(SID[id]->cent_diff, param);
 	SID[id]->detune2 = 1 / SID[id]->detune;
 
-	return(SID[id]->detune);
+	return (SID[id]->detune);
 }
 
 static float
@@ -1416,7 +1370,7 @@ bSidIOGain(int id, float param)
 {
 	if (_B_SID_DEBUG_A)
 		printf("s %i: GAIN %f\n", id, param);
-	return(SID[id]->gn = param);
+	return (SID[id]->gn = param);
 }
 
 static float
@@ -1424,7 +1378,7 @@ bSidIOLeakage(int id, float param)
 {
 	if (_B_SID_DEBUG_A)
 		printf("s %i: LEAKAGE %f\n", id, param);
-	return(SID[id]->leakage = param * param * 0.01);
+	return (SID[id]->leakage = param * param * 0.01);
 }
 
 static float
@@ -1432,7 +1386,7 @@ bSidIODCBias(int id, float param)
 {
 	if (_B_SID_DEBUG_A)
 		printf("s %i: DC Bias %f\n", id, -0.5 + param);
-	return(SID[id]->dcbias = -0.5 + param);
+	return (SID[id]->dcbias = -0.5 + param);
 }
 
 static float
@@ -1440,7 +1394,7 @@ bSidIOOberheim(int id, float param)
 {
 	if (_B_SID_DEBUG_A)
 		printf("s %i: OB fmix %f\n", id, param * param);
-	return(SID[id]->filter.fmix = param * param);
+	return (SID[id]->filter.fmix = param * param);
 }
 
 static float
@@ -1461,7 +1415,7 @@ bSidIOClockrate(int id, float param)
 		sid_register(id, B_SID_V3_FREQ_HI, SID[id]->reg[B_SID_V3_FREQ_HI]);
 	}
 
-	return(SID[id]->nominalclock);
+	return (SID[id]->nominalclock);
 }
 
 static float
@@ -1470,7 +1424,7 @@ bSidIOSNRatio(int id, float param)
 	if (_B_SID_DEBUG_A)
 		printf("s %i: S/N ratio %f\n", id, param * param + 0.000000001);
 
-	return(SID[id]->snratio = 0.1 * param * param + 0.000000001);
+	return (SID[id]->snratio = 0.1 * param * param + 0.000000001);
 }
 
 static float
@@ -1486,7 +1440,7 @@ bSidIODestroy(int id, float samplerate)
 
 	bristolfree(tmp);
 
-	return(0);
+	return (0);
 }
 
 static float
@@ -1499,7 +1453,7 @@ bSidIOInit(int id, float samplerate)
 			break;
 
 	if (sidID == B_SID_COUNT)
-		return(-1);
+		return (-1);
 
 	SID[sidID] = (bSid *) bristolmalloc((size_t) sizeof(bSid));
 	bzero((void *) SID[sidID], (size_t) sizeof(bSid));
@@ -1567,7 +1521,7 @@ bSidIOInit(int id, float samplerate)
 	 */
 	sid_register(sidID, B_SID_CONTROL, B_SID_C_RESET);
 
-	return((float) sidID);
+	return ((float) sidID);
 }
 
 /*
@@ -1577,27 +1531,25 @@ bSidIOInit(int id, float samplerate)
 int
 sid_register(int id, unsigned char address, unsigned char value)
 {
-	if ((id >= B_SID_COUNT) || (id < 0) || (SID[id] == NULL)
-		|| (address >= B_SID_REGISTERS))
-		return(0xff);
+	if ((id >= B_SID_COUNT) || (id < 0) || (SID[id] == NULL) || (address >= B_SID_REGISTERS))
+		return (0xff);
 
 	if (_B_SID_DEBUG)
-		printf("id %x: address 0x%02x(%02i) := 0x%02x\n",
-			id, address, address, value);
+		printf("id %x: address 0x%02x(%02i) := 0x%02x\n", id, address, address, value);
 
-	return(bSidDispatch[address](id, address, value));
+	return (bSidDispatch[address](id, address, value));
 }
 
 float
 sid_IO(int id, int command, float param)
 {
 	if (command == 0)
-		return(bSidIOInit(-1, param));
+		return (bSidIOInit(-1, param));
 
-	if ((id >= B_SID_COUNT)  || (id < 0) || (SID[id] == NULL) || (command < 0)
-		|| (command >= B_SID_IO) || (bSidIODispatch[command] == NULL))
-		return(-1);
+	if ((id >= B_SID_COUNT) || (id < 0) || (SID[id] == NULL) || (command < 0) || (command >= B_SID_IO)
+		|| (bSidIODispatch[command] == NULL))
+		return (-1);
 
-	return(bSidIODispatch[command](id, param));
+	return (bSidIODispatch[command](id, param));
 }
 
