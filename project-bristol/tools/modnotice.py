@@ -28,7 +28,9 @@ files = subprocess.run(
 files += subprocess.run(
     ["git", "diff", "--name-only", "--diff-filter=M", "--", TREE],
     check=True, capture_output=True, text=True).stdout.split()
-files = sorted({f for f in files if f.endswith((".c", ".h"))})
+files = sorted({f for f in files if f.endswith((".c", ".h"))
+                and subprocess.run(["git", "cat-file", "-e", "%s:%s" % (base, f)],
+                                   capture_output=True).returncode == 0})
 
 todo = []
 for f in files:
