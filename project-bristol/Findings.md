@@ -85,6 +85,17 @@ Conclusion: "realtime handling" breakage on modern Linux = mix of
 (1) removed `alsa/iatomic.h` (compile), (2) startBristol LD_LIBRARY_PATH override defeating PipeWire-JACK (runtime),
 (3) RT priority via direct SCHED_FIFO with no rtkit fallback, (4) deprecated JACK Session API, plus (5) gcc 15/C23 compile errors.
 
+### Suspect code found in Phase 2b (behaviour unclear; left alone, for Phase 7)
+clang 21 warnings (line numbers after the reformat):
+- `bristol/bristolpoly800.c:57`: expression statement `(0.1 + (value * value) * 20) * 1024 / samplerate;` has no effect. An assignment was probably meant. [-Wunused-value]
+- `bristol/bristolpoly.c:1208`: `(o_act == 1) && (o_act == 3)` is always false. The comment says "osc-1/3", so `||` was probably meant. [-Wtautological-overlap-compare]
+- `bristol/noise.c:89`: `int_val = 0.25` stores 0. Probably `float_val` was meant. [-Wliteral-conversion]
+- `libbristolmidi/midiParse.c:554`: `msgLen >= 1023` with `u_char msgLen` is always false, so the SLab SYSEX length check never fires. [-Wtautological-constant-out-of-range-compare]
+- `brighton/brighton.c`: 39 options test `argCount < argc` and then read `argv[argCount + 1]`, which reads past the end when the option is the last argument. Only `-mbi` is fixed (P2b.2).
+- gcc `-Wmisleading-indentation`: 65 sites in 17 files, before the reformat (`logs/p2b-misleading-indentation.log`).
+  The reformat made the indentation follow the real control flow, so the original hint about intent is gone from the code.
+  Most are in `bristolarp2600.c` (16), `brightonCLI.c` (14) and `nro.c` (8). Check each one against the log.
+
 ## 2. `Bristol - VST3`
 
 ### Layout
