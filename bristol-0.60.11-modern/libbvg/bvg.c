@@ -27,46 +27,38 @@ static brightonWindow *bwin;
  * fill into that area.
  */
 static void
-bvgRenderFill(brightonBitmap *bm, bvgImage *image, int stage,
-	int ox, int oy, int ow, int oh)
+bvgRenderFill(brightonBitmap *bm, bvgImage *image, int stage, int ox, int oy, int ow, int oh)
 {
 	float sx, sy, ex, ey;
 	float x, y;
 	int c = image->element[stage].line.color;
 
 #ifndef ANDROID_COLORS
-	c = brightonGetGC(bwin,
-		(c>>8) & 0x0000ff00,
-		c & 0x0000ff00,
-		(c << 8) & 0x0000ff00); 
+	c = brightonGetGC(bwin, (c >> 8) & 0x0000ff00, c & 0x0000ff00, (c << 8) & 0x0000ff00);
 #endif
 
 	/*
 	 * Starting X point: origin-x + stage-x * stage-w / bitmap-w
 	 */
-	if ((sx = ox + image->element[stage].line.x * ow / image->width)
-		>= bm->width)
+	if ((sx = ox + image->element[stage].line.x * ow / image->width) >= bm->width)
 		return;
 
 	/*
 	 * Starting Y point: origin-y + stage-y * stage-h / bitmap-h
 	 */
-	if ((sy = oy + image->element[stage].line.y * oh / image->height)
-		>= bm->height)
+	if ((sy = oy + image->element[stage].line.y * oh / image->height) >= bm->height)
 		return;
 
 	/*
 	 * Ending X point: origin-x + stage-x * stage-w / bitmap-w
 	 */
-	if ((ex = ox + image->element[stage].line.X * ow / image->width)
-		>= bm->width)
+	if ((ex = ox + image->element[stage].line.X * ow / image->width) >= bm->width)
 		return;
 
 	/*
 	 * Ending Y point: origin-y + stage-y * stage-h / bitmap-h
 	 */
-	if ((ey = oy + image->element[stage].line.Y * oh / image->height)
-		>= bm->height)
+	if ((ey = oy + image->element[stage].line.Y * oh / image->height) >= bm->height)
 		return;
 
 	// Normalise
@@ -112,8 +104,7 @@ bvgSetPoint(brightonBitmap *bm, int style, int x, int y, int c)
  * line into that area.
  */
 static int
-bvgRenderVector(brightonBitmap *bm, bvgImage *image, bvgVect *v, int c,
-	int style, int ox, int oy, int ow, int oh)
+bvgRenderVector(brightonBitmap *bm, bvgImage *image, bvgVect *v, int c, int style, int ox, int oy, int ow, int oh)
 {
 	float sx, sy, ex, ey;
 	float dx, dy;
@@ -124,13 +115,10 @@ bvgRenderVector(brightonBitmap *bm, bvgImage *image, bvgVect *v, int c,
 		style = 1;
 
 	if (v->count < 2)
-		return(0);
+		return (0);
 
 #ifndef ANDROID_COLORS
-	c = brightonGetGC(bwin,
-		(c>>8) & 0x0000ff00,
-		c & 0x0000ff00,
-		(c << 8) & 0x0000ff00); 
+	c = brightonGetGC(bwin, (c >> 8) & 0x0000ff00, c & 0x0000ff00, (c << 8) & 0x0000ff00);
 #endif
 
 	/*
@@ -138,38 +126,34 @@ bvgRenderVector(brightonBitmap *bm, bvgImage *image, bvgVect *v, int c,
 	if ((sx = ox + v->coords[0].x * ow / image->width)
 	 */
 	if ((sx = ox * bm->width / image->width) >= bm->width)
-		return(0);
+		return (0);
 
 	/*
 	 * Starting Y point: origin-y + stage-y * stage-h / bitmap-h
 	if ((sy = oy + v->coords[0].y * oh / image->height)
 	 */
 	if ((sy = oy * bm->height / image->height) >= bm->height)
-		return(0);
+		return (0);
 
 	startx = sx;
 	starty = sy;
 
-	if ((sx = startx + ow * v->coords[0].x * bm->width / (image->width * 100))
-		>= bm->width)
-		return(0);
-	if ((sy = starty + oh * v->coords[0].y * bm->height / (image->height * 100))
-		>= bm->height)
-		return(0);
+	if ((sx = startx + ow * v->coords[0].x * bm->width / (image->width * 100)) >= bm->width)
+		return (0);
+	if ((sy = starty + oh * v->coords[0].y * bm->height / (image->height * 100)) >= bm->height)
+		return (0);
 
 	for (i = 1; i < v->count; i++)
 	{
 		if (v->coords[i].x < 0)
 		{
 			if (++i >= v->count)
-				return(0);
+				return (0);
 
-			if ((sx = startx + ow * v->coords[i].x * bm->width / (image->width * 100))
-				>= bm->width)
-				return(0);
-			if ((sy = starty + oh * v->coords[i].y * bm->height / (image->height * 100))
-				>= bm->height)
-				return(0);
+			if ((sx = startx + ow * v->coords[i].x * bm->width / (image->width * 100)) >= bm->width)
+				return (0);
+			if ((sy = starty + oh * v->coords[i].y * bm->height / (image->height * 100)) >= bm->height)
+				return (0);
 
 			continue;
 		}
@@ -177,18 +161,17 @@ bvgRenderVector(brightonBitmap *bm, bvgImage *image, bvgVect *v, int c,
 		/*
 		 * Ending X point: origin-x + stage-x * stage-w / bitmap-w
 		 */
-		if ((ex = startx + ow * v->coords[i].x * bm->width / (image->width * 100))
-			>= bm->width)
-			return(w - startx);
+		if ((ex = startx + ow * v->coords[i].x * bm->width / (image->width * 100)) >= bm->width)
+			return (w - startx);
 
 		/*
 		 * Ending Y point: origin-y + stage-y * stage-h / bitmap-h
 		 */
-		if ((ey = starty + oh * v->coords[i].y * bm->height / (image->height * 100))
-			>= bm->height)
-			return(w - startx);
+		if ((ey = starty + oh * v->coords[i].y * bm->height / (image->height * 100)) >= bm->height)
+			return (w - startx);
 
-		if (ex > w) w = ex;
+		if (ex > w)
+			w = ex;
 
 		/*
 		 * There are 8 cases we need to check for with 4 net actions
@@ -206,7 +189,9 @@ bvgRenderVector(brightonBitmap *bm, bvgImage *image, bvgVect *v, int c,
 				bvgSetPoint(bm, style, round(x), round(y), c);
 				y += dy;
 			}
-		} else if ((sx <= ex) && (sy > ey) && ((ex - sx) >= (sy - ey))) {
+		}
+		else if ((sx <= ex) && (sy > ey) && ((ex - sx) >= (sy - ey)))
+		{
 			dy = ((float) (ey - sy)) / (ex - sx);
 			y = sy;
 
@@ -218,7 +203,9 @@ bvgRenderVector(brightonBitmap *bm, bvgImage *image, bvgVect *v, int c,
 				bvgSetPoint(bm, style, round(x), round(y), c);
 				y += dy;
 			}
-		} else if ((sx >= ex) && (sy <= ey) && ((sx - ex) >= (ey - sy))) {
+		}
+		else if ((sx >= ex) && (sy <= ey) && ((sx - ex) >= (ey - sy)))
+		{
 			dy = ((float) (sy - ey)) / (ex - sx);
 			y = sy;
 
@@ -230,7 +217,9 @@ bvgRenderVector(brightonBitmap *bm, bvgImage *image, bvgVect *v, int c,
 				bvgSetPoint(bm, style, round(x), round(y), c);
 				y += dy;
 			}
-		} else if ((sx >= ex) && (sy >= ey) && ((sx - ex) >= (sy - ey))) {
+		}
+		else if ((sx >= ex) && (sy >= ey) && ((sx - ex) >= (sy - ey)))
+		{
 			dy = ((float) (sy - ey)) / (ex - sx);
 			y = sy;
 
@@ -242,7 +231,9 @@ bvgRenderVector(brightonBitmap *bm, bvgImage *image, bvgVect *v, int c,
 				bvgSetPoint(bm, style, round(x), round(y), c);
 				y += dy;
 			}
-		} else if ((sx <= ex) && (sy <= ey) && ((ex - sx) <= (ey - sy))) {
+		}
+		else if ((sx <= ex) && (sy <= ey) && ((ex - sx) <= (ey - sy)))
+		{
 			dx = ((float) (ex - sx)) / (ey - sy);
 			x = sx;
 
@@ -254,7 +245,9 @@ bvgRenderVector(brightonBitmap *bm, bvgImage *image, bvgVect *v, int c,
 				bvgSetPoint(bm, style, round(x), round(y), c);
 				x += dx;
 			}
-		} else if ((sx >= ex) && (sy <= ey) && ((sx - ex) <= (ey - sy))) {
+		}
+		else if ((sx >= ex) && (sy <= ey) && ((sx - ex) <= (ey - sy)))
+		{
 			dx = ((float) (ex - sx)) / (ey - sy);
 			x = sx;
 
@@ -266,7 +259,9 @@ bvgRenderVector(brightonBitmap *bm, bvgImage *image, bvgVect *v, int c,
 				bvgSetPoint(bm, style, round(x), round(y), c);
 				x += dx;
 			}
-		} else if ((sx <= ex) && (sy > ey) && ((ex - sx) >= (sy - ey))) {
+		}
+		else if ((sx <= ex) && (sy > ey) && ((ex - sx) >= (sy - ey)))
+		{
 			dx = ((float) (sx - ex)) / (ey - sy);
 			x = sx;
 
@@ -278,7 +273,9 @@ bvgRenderVector(brightonBitmap *bm, bvgImage *image, bvgVect *v, int c,
 				bvgSetPoint(bm, style, round(x), round(y), c);
 				x += dx;
 			}
-		} else {
+		}
+		else
+		{
 			dx = ((float) (sx - ex)) / (ey - sy);
 			x = sx;
 
@@ -295,7 +292,7 @@ bvgRenderVector(brightonBitmap *bm, bvgImage *image, bvgVect *v, int c,
 		sx = ex;
 		sy = ey;
 	}
-	return(w - startx);
+	return (w - startx);
 }
 
 /*
@@ -303,8 +300,7 @@ bvgRenderVector(brightonBitmap *bm, bvgImage *image, bvgVect *v, int c,
  * line into that area.
  */
 static void
-bvgRenderLine(brightonBitmap *bm, bvgImage *image, int stage,
-	int ox, int oy, int ow, int oh)
+bvgRenderLine(brightonBitmap *bm, bvgImage *image, int stage, int ox, int oy, int ow, int oh)
 {
 	float sx, sy, ex, ey;
 	float dx, dy;
@@ -316,38 +312,31 @@ bvgRenderLine(brightonBitmap *bm, bvgImage *image, int stage,
 		style = 1;
 
 #ifndef ANDROID_COLORS
-	c = brightonGetGC(bwin,
-		(c>>8) & 0x0000ff00,
-		c & 0x0000ff00,
-		(c << 8) & 0x0000ff00); 
+	c = brightonGetGC(bwin, (c >> 8) & 0x0000ff00, c & 0x0000ff00, (c << 8) & 0x0000ff00);
 #endif
 
 	/*
 	 * Starting X point: origin-x + stage-x * stage-w / bitmap-w
 	 */
-	if ((sx = ox + image->element[stage].line.x * ow / image->width)
-		>= bm->width)
+	if ((sx = ox + image->element[stage].line.x * ow / image->width) >= bm->width)
 		return;
 
 	/*
 	 * Starting Y point: origin-y + stage-y * stage-h / bitmap-h
 	 */
-	if ((sy = oy + image->element[stage].line.y * oh / image->height)
-		>= bm->height)
+	if ((sy = oy + image->element[stage].line.y * oh / image->height) >= bm->height)
 		return;
 
 	/*
 	 * Ending X point: origin-x + stage-x * stage-w / bitmap-w
 	 */
-	if ((ex = ox + image->element[stage].line.X * ow / image->width)
-		>= bm->width)
+	if ((ex = ox + image->element[stage].line.X * ow / image->width) >= bm->width)
 		return;
 
 	/*
 	 * Ending Y point: origin-y + stage-y * stage-h / bitmap-h
 	 */
-	if ((ey = oy + image->element[stage].line.Y * oh / image->height)
-		>= bm->height)
+	if ((ey = oy + image->element[stage].line.Y * oh / image->height) >= bm->height)
 		return;
 
 	/*
@@ -366,7 +355,9 @@ bvgRenderLine(brightonBitmap *bm, bvgImage *image, int stage,
 			bvgSetPoint(bm, style, round(x), round(y), c);
 			y += dy;
 		}
-	} else if ((sx <= ex) && (sy > ey) && ((ex - sx) >= (sy - ey))) {
+	}
+	else if ((sx <= ex) && (sy > ey) && ((ex - sx) >= (sy - ey)))
+	{
 		dy = ((float) (ey - sy)) / (ex - sx);
 		y = sy;
 
@@ -378,7 +369,9 @@ bvgRenderLine(brightonBitmap *bm, bvgImage *image, int stage,
 			bvgSetPoint(bm, style, round(x), round(y), c);
 			y += dy;
 		}
-	} else if ((sx >= ex) && (sy <= ey) && ((sx - ex) >= (ey - sy))) {
+	}
+	else if ((sx >= ex) && (sy <= ey) && ((sx - ex) >= (ey - sy)))
+	{
 		dy = ((float) (sy - ey)) / (ex - sx);
 		y = sy;
 
@@ -390,7 +383,9 @@ bvgRenderLine(brightonBitmap *bm, bvgImage *image, int stage,
 			bvgSetPoint(bm, style, round(x), round(y), c);
 			y += dy;
 		}
-	} else if ((sx >= ex) && (sy >= ey) && ((sx - ex) >= (sy - ey))) {
+	}
+	else if ((sx >= ex) && (sy >= ey) && ((sx - ex) >= (sy - ey)))
+	{
 		dy = ((float) (sy - ey)) / (ex - sx);
 		y = sy;
 
@@ -402,7 +397,9 @@ bvgRenderLine(brightonBitmap *bm, bvgImage *image, int stage,
 			bvgSetPoint(bm, style, round(x), round(y), c);
 			y += dy;
 		}
-	} else if ((sx <= ex) && (sy <= ey) && ((ex - sx) <= (ey - sy))) {
+	}
+	else if ((sx <= ex) && (sy <= ey) && ((ex - sx) <= (ey - sy)))
+	{
 		dx = ((float) (ex - sx)) / (ey - sy);
 		x = sx;
 
@@ -414,7 +411,9 @@ bvgRenderLine(brightonBitmap *bm, bvgImage *image, int stage,
 			bvgSetPoint(bm, style, round(x), round(y), c);
 			x += dx;
 		}
-	} else if ((sx >= ex) && (sy <= ey) && ((sx - ex) <= (ey - sy))) {
+	}
+	else if ((sx >= ex) && (sy <= ey) && ((sx - ex) <= (ey - sy)))
+	{
 		dx = ((float) (ex - sx)) / (ey - sy);
 		x = sx;
 
@@ -426,7 +425,9 @@ bvgRenderLine(brightonBitmap *bm, bvgImage *image, int stage,
 			bvgSetPoint(bm, style, round(x), round(y), c);
 			x += dx;
 		}
-	} else if ((sx <= ex) && (sy > ey) && ((ex - sx) >= (sy - ey))) {
+	}
+	else if ((sx <= ex) && (sy > ey) && ((ex - sx) >= (sy - ey)))
+	{
 		dx = ((float) (sx - ex)) / (ey - sy);
 		x = sx;
 
@@ -438,7 +439,9 @@ bvgRenderLine(brightonBitmap *bm, bvgImage *image, int stage,
 			bvgSetPoint(bm, style, round(x), round(y), c);
 			x += dx;
 		}
-	} else {
+	}
+	else
+	{
 		dx = ((float) (sx - ex)) / (ey - sy);
 		x = sx;
 
@@ -454,8 +457,7 @@ bvgRenderLine(brightonBitmap *bm, bvgImage *image, int stage,
 }
 
 static void
-bvgRenderString(brightonBitmap *bm, bvgImage *image, int stage,
-	int ox, int oy, int ow, int oh)
+bvgRenderString(brightonBitmap *bm, bvgImage *image, int stage, int ox, int oy, int ow, int oh)
 {
 	int i = 0, step, len;
 
@@ -466,11 +468,8 @@ bvgRenderString(brightonBitmap *bm, bvgImage *image, int stage,
 	while (image->element[stage].string.string[i] != '\0')
 	{
 		if (image->element[stage].string.string[i] != ' ')
-			bvgRenderVector(bm, image,
-				font1[(int) image->element[stage].string.string[i]],
-				image->element[stage].line.color,
-				image->element[stage].line.type & BVG_STYLE_MASK,
-				ox, oy, ow, oh);
+			bvgRenderVector(bm, image, font1[(int) image->element[stage].string.string[i]],
+				image->element[stage].line.color, image->element[stage].line.type & BVG_STYLE_MASK, ox, oy, ow, oh);
 
 		ox += step;
 
@@ -486,12 +485,12 @@ findImage(char *name)
 	int i = 0;
 
 	if (name == NULL)
-		return(NULL);
+		return (NULL);
 
 	while (imageMap[i].image != NULL)
 	{
 		if (strcmp(name, imageMap[i].name) == 0)
-			return(imageMap[i].image);
+			return (imageMap[i].image);
 		i++;
 	}
 
@@ -508,7 +507,8 @@ bvgMacro(brightonBitmap *bm, bvgImage *image, int x, int y, int w, int h)
 
 	for (stage = 0; stage < image->count; stage++)
 	{
-		switch (image->element[stage].line.type & BVG_TYPE_MASK) {
+		switch (image->element[stage].line.type & BVG_TYPE_MASK)
+		{
 			case BVG_LINE:
 				bvgRenderLine(bm, image, stage, x, y, w, h);
 				break;
@@ -516,20 +516,14 @@ bvgMacro(brightonBitmap *bm, bvgImage *image, int x, int y, int w, int h)
 				bvgRenderFill(bm, image, stage, x, y, w, h);
 				break;
 			case BVG_STRING:
-				bvgRenderString(bm, image, stage,
-					x + image->element[stage].string.x * w / 100,
-					y + image->element[stage].string.y * h / 100,
-					image->element[stage].string.W * w / 100,
+				bvgRenderString(bm, image, stage, x + image->element[stage].string.x * w / 100,
+					y + image->element[stage].string.y * h / 100, image->element[stage].string.W * w / 100,
 					image->element[stage].string.H * h / 100);
 				break;
 			case BVG_VECT:
-				bvgRenderVector(bm, image,
-					image->element[stage].vector.vector,
-					image->element[stage].line.color,
-					image->element[stage].line.type & BVG_STYLE_MASK,
-					x + image->element[stage].vector.x * w / 100,
-					y + image->element[stage].vector.y * h / 100,
-					image->element[stage].vector.W * w / 100,
+				bvgRenderVector(bm, image, image->element[stage].vector.vector, image->element[stage].line.color,
+					image->element[stage].line.type & BVG_STYLE_MASK, x + image->element[stage].vector.x * w / 100,
+					y + image->element[stage].vector.y * h / 100, image->element[stage].vector.W * w / 100,
 					image->element[stage].vector.H * h / 100);
 				break;
 		}
@@ -542,14 +536,15 @@ bvgRender(brightonBitmap *bm, bvgImage *image, int x, int y, int w, int h)
 	int stage;
 
 	if (image == NULL)
-		return(0);
+		return (0);
 
 	if (image->color != 0)
 		memset(bm->pixels, 0, bm->width * bm->height * sizeof(int));
 
 	for (stage = 0; stage < image->count; stage++)
 	{
-		switch (image->element[stage].line.type & BVG_TYPE_MASK) {
+		switch (image->element[stage].line.type & BVG_TYPE_MASK)
+		{
 			case BVG_LINE:
 				bvgRenderLine(bm, image, stage, x, y, w, h);
 				break;
@@ -557,35 +552,23 @@ bvgRender(brightonBitmap *bm, bvgImage *image, int x, int y, int w, int h)
 				bvgRenderFill(bm, image, stage, x, y, w, h);
 				break;
 			case BVG_STRING:
-				bvgRenderString(bm, image, stage,
-					image->element[stage].string.x,
-					image->element[stage].string.y,
-					image->element[stage].string.W,
-					image->element[stage].string.H);
+				bvgRenderString(bm, image, stage, image->element[stage].string.x, image->element[stage].string.y,
+					image->element[stage].string.W, image->element[stage].string.H);
 				break;
 			case BVG_IMAGE:
 				// This is recursion, take care with subimage coords
-				bvgMacro(bm,
-					image->element[stage].image.image,
-					image->element[stage].image.x,
-					image->element[stage].image.y,
-					image->element[stage].image.w,
-					image->element[stage].image.h);
+				bvgMacro(bm, image->element[stage].image.image, image->element[stage].image.x,
+					image->element[stage].image.y, image->element[stage].image.w, image->element[stage].image.h);
 				break;
 			case BVG_VECT:
-				bvgRenderVector(bm, image,
-					image->element[stage].vector.vector,
-					image->element[stage].line.color,
-					image->element[stage].line.type & BVG_STYLE_MASK,
-					image->element[stage].vector.x,
-					image->element[stage].vector.y,
-					image->element[stage].vector.W,
-					image->element[stage].vector.H);
+				bvgRenderVector(bm, image, image->element[stage].vector.vector, image->element[stage].line.color,
+					image->element[stage].line.type & BVG_STYLE_MASK, image->element[stage].vector.x,
+					image->element[stage].vector.y, image->element[stage].vector.W, image->element[stage].vector.H);
 				break;
 		}
 	}
 
-	return(0);
+	return (0);
 }
 
 void
@@ -620,6 +603,6 @@ main()
 	bm.pixels = malloc(bm.width * bm.height * sizeof(int));
 
 	bvgRender(&bm, &JunoImage, 0, 0, 788, 244);
-	return(0);
+	return (0);
 }
 #endif

@@ -7,10 +7,7 @@ bvgCoords boxCoords[5] = {
 	{0, 100},
 	{0, 0},
 };
-bvgVect box = {
-	5,
-	boxCoords
-};
+bvgVect box = {5, boxCoords};
 
 bvgCoords plusCoords[5] = {
 	{20, 50},
@@ -19,19 +16,13 @@ bvgCoords plusCoords[5] = {
 	{50, 20},
 	{50, 80},
 };
-bvgVect plus = {
-	5,
-	plusCoords
-};
+bvgVect plus = {5, plusCoords};
 
 bvgCoords hiphenoords[2] = {
 	{20, 50},
 	{80, 50},
 };
-bvgVect hiphen= {
-	2,
-	hiphenoords
-};
+bvgVect hiphen = {2, hiphenoords};
 
 bvgCoords percentCoords[14] = {
 	{0, 0},
@@ -49,57 +40,39 @@ bvgCoords percentCoords[14] = {
 	{60, 100},
 	{60, 60},
 };
-bvgVect percent = {
-	14,
-	percentCoords
-};
+bvgVect percent = {14, percentCoords};
 
 bvgCoords slashCoords[2] = {
 	{20, 100},
 	{80, 0},
 };
-bvgVect slash = {
-	2,
-	slashCoords
-};
+bvgVect slash = {2, slashCoords};
 
 bvgCoords rightCoords[3] = {
 	{0, 0},
 	{100, 50},
 	{0, 100},
 };
-bvgVect right = {
-	3,
-	rightCoords
-};
+bvgVect right = {3, rightCoords};
 
 bvgCoords leftCoords[3] = {
 	{100, 0},
 	{0, 50},
 	{100, 100},
 };
-bvgVect left = {
-	3,
-	leftCoords
-};
+bvgVect left = {3, leftCoords};
 
 bvgCoords dotCoords[2] = {
 	{50, 100},
 	{51, 100},
 };
-bvgVect dot = {
-	2,
-	dotCoords
-};
+bvgVect dot = {2, dotCoords};
 
 bvgCoords quoteCoords[2] = {
 	{50, 0},
 	{45, 20},
 };
-bvgVect quote = {
-	2,
-	quoteCoords
-};
+bvgVect quote = {2, quoteCoords};
 
 bvgCoords font1Acoords[7] = {
 	{0, 100},
@@ -110,10 +83,7 @@ bvgCoords font1Acoords[7] = {
 	{100, 60},
 	{0, 60},
 };
-bvgVect font1A = {
-	7,
-	font1Acoords
-};
+bvgVect font1A = {7, font1Acoords};
 
 bvgCoords font1Bcoords[12] = {
 	{0, 0},
@@ -129,10 +99,7 @@ bvgCoords font1Bcoords[12] = {
 	{0, 100},
 	{0, 0},
 };
-bvgVect font1B = {
-	12,
-	font1Bcoords
-};
+bvgVect font1B = {12, font1Bcoords};
 
 bvgCoords font1Ccoords[8] = {
 	{100, 20},
@@ -144,10 +111,7 @@ bvgCoords font1Ccoords[8] = {
 	{80, 100},
 	{100, 80},
 };
-bvgVect font1C = {
-	8,
-	font1Ccoords
-};
+bvgVect font1C = {8, font1Ccoords};
 
 bvgCoords font1Dcoords[7] = {
 	{0, 0},
@@ -158,10 +122,7 @@ bvgCoords font1Dcoords[7] = {
 	{0, 100},
 	{0, 0},
 };
-bvgVect font1D = {
-	7,
-	font1Dcoords
-};
+bvgVect font1D = {7, font1Dcoords};
 
 bvgCoords font1Ecoords[7] = {
 	{100, 0},
@@ -172,10 +133,7 @@ bvgCoords font1Ecoords[7] = {
 	{0, 50},
 	{70, 50},
 };
-bvgVect font1E = {
-	7,
-	font1Ecoords
-};
+bvgVect font1E = {7, font1Ecoords};
 
 bvgCoords font1Fcoords[6] = {
 	{100, 0},
@@ -185,10 +143,7 @@ bvgCoords font1Fcoords[6] = {
 	{0, 50},
 	{70, 50},
 };
-bvgVect font1F = {
-	6,
-	font1Fcoords
-};
+bvgVect font1F = {6, font1Fcoords};
 
 bvgCoords font1Gcoords[10] = {
 	{100, 20},
@@ -202,10 +157,7 @@ bvgCoords font1Gcoords[10] = {
 	{100, 60},
 	{70, 60},
 };
-bvgVect font1G = {
-	10,
-	font1Gcoords
-};
+bvgVect font1G = {10, font1Gcoords};
 
 bvgCoords font1Hcoords[8] = {
 	{0, 0},
@@ -217,10 +169,7 @@ bvgCoords font1Hcoords[8] = {
 	{0, 50},
 	{100, 50},
 };
-bvgVect font1H = {
-	8,
-	font1Hcoords
-};
+bvgVect font1H = {8, font1Hcoords};
 
 bvgCoords font1Icoords[8] = {
 	{34, 0},
@@ -232,10 +181,7 @@ bvgCoords font1Icoords[8] = {
 	{40, 100},
 	{60, 100},
 };
-bvgVect font1I = {
-	8,
-	font1Icoords
-};
+bvgVect font1I = {8, font1Icoords};
 
 bvgCoords font1Jcoords[7] = {
 	{34, 0},
@@ -246,10 +192,7 @@ bvgCoords font1Jcoords[7] = {
 	{30, 100},
 	{20, 100},
 };
-bvgVect font1J = {
-	7,
-	font1Jcoords
-};
+bvgVect font1J = {7, font1Jcoords};
 
 bvgCoords font1Kcoords[11] = {
 	{0, 0},
@@ -264,20 +207,14 @@ bvgCoords font1Kcoords[11] = {
 	{100, 80},
 	{100, 100},
 };
-bvgVect font1K = {
-	11,
-	font1Kcoords
-};
+bvgVect font1K = {11, font1Kcoords};
 
 bvgCoords font1Lcoords[3] = {
 	{0, 0},
 	{0, 100},
 	{100, 100},
 };
-bvgVect font1L = {
-	3,
-	font1Lcoords
-};
+bvgVect font1L = {3, font1Lcoords};
 
 bvgCoords font1Mcoords[5] = {
 	{0, 100},
@@ -286,10 +223,7 @@ bvgCoords font1Mcoords[5] = {
 	{100, 0},
 	{100, 100},
 };
-bvgVect font1M = {
-	5,
-	font1Mcoords
-};
+bvgVect font1M = {5, font1Mcoords};
 
 bvgCoords font1Ncoords[4] = {
 	{0, 100},
@@ -297,10 +231,7 @@ bvgCoords font1Ncoords[4] = {
 	{100, 100},
 	{100, 0},
 };
-bvgVect font1N = {
-	4,
-	font1Ncoords
-};
+bvgVect font1N = {4, font1Ncoords};
 
 bvgCoords font1Ocoords[9] = {
 	{20, 0},
@@ -313,10 +244,7 @@ bvgCoords font1Ocoords[9] = {
 	{0, 20},
 	{20, 0},
 };
-bvgVect font1O = {
-	9,
-	font1Ocoords
-};
+bvgVect font1O = {9, font1Ocoords};
 
 bvgCoords font1Pcoords[7] = {
 	{0, 100},
@@ -327,10 +255,7 @@ bvgCoords font1Pcoords[7] = {
 	{80, 60},
 	{0, 60},
 };
-bvgVect font1P = {
-	7,
-	font1Pcoords
-};
+bvgVect font1P = {7, font1Pcoords};
 
 bvgCoords font1Qcoords[] = {
 	{20, 0},
@@ -346,10 +271,7 @@ bvgCoords font1Qcoords[] = {
 	{70, 70},
 	{100, 100},
 };
-bvgVect font1Q = {
-	12,
-	font1Qcoords
-};
+bvgVect font1Q = {12, font1Qcoords};
 
 bvgCoords font1Rcoords[11] = {
 	{0, 100},
@@ -364,10 +286,7 @@ bvgCoords font1Rcoords[11] = {
 	{100, 70},
 	{100, 100},
 };
-bvgVect font1R = {
-	11,
-	font1Rcoords
-};
+bvgVect font1R = {11, font1Rcoords};
 
 bvgCoords font1Scoords[12] = {
 	{100, 20},
@@ -383,10 +302,7 @@ bvgCoords font1Scoords[12] = {
 	{20, 100},
 	{0, 80},
 };
-bvgVect font1S = {
-	12,
-	font1Scoords
-};
+bvgVect font1S = {12, font1Scoords};
 
 bvgCoords font1Tcoords[4] = {
 	{0, 0},
@@ -394,10 +310,7 @@ bvgCoords font1Tcoords[4] = {
 	{50, 0},
 	{50, 100},
 };
-bvgVect font1T = {
-	4,
-	font1Tcoords
-};
+bvgVect font1T = {4, font1Tcoords};
 
 bvgCoords font1Ucoords[6] = {
 	{0, 0},
@@ -407,10 +320,7 @@ bvgCoords font1Ucoords[6] = {
 	{100, 80},
 	{100, 0},
 };
-bvgVect font1U = {
-	6,
-	font1Ucoords
-};
+bvgVect font1U = {6, font1Ucoords};
 
 bvgCoords font1Vcoords[5] = {
 	{0, 0},
@@ -419,10 +329,7 @@ bvgCoords font1Vcoords[5] = {
 	{100, 60},
 	{100, 0},
 };
-bvgVect font1V = {
-	5,
-	font1Vcoords
-};
+bvgVect font1V = {5, font1Vcoords};
 
 bvgCoords font1Wcoords[9] = {
 	{0, 0},
@@ -435,10 +342,7 @@ bvgCoords font1Wcoords[9] = {
 	{100, 80},
 	{100, 0},
 };
-bvgVect font1W = {
-	9,
-	font1Wcoords
-};
+bvgVect font1W = {9, font1Wcoords};
 
 bvgCoords font1Xcoords[9] = {
 	{0, 0},
@@ -451,10 +355,7 @@ bvgCoords font1Xcoords[9] = {
 	{0, 80},
 	{0, 100},
 };
-bvgVect font1X = {
-	9,
-	font1Xcoords
-};
+bvgVect font1X = {9, font1Xcoords};
 
 bvgCoords font1Ycoords[8] = {
 	{0, 0},
@@ -466,10 +367,7 @@ bvgCoords font1Ycoords[8] = {
 	{80, 100},
 	{0, 100},
 };
-bvgVect font1Y = {
-	8,
-	font1Ycoords
-};
+bvgVect font1Y = {8, font1Ycoords};
 
 bvgCoords font1Zcoords[4] = {
 	{0, 0},
@@ -477,10 +375,7 @@ bvgCoords font1Zcoords[4] = {
 	{0, 100},
 	{100, 100},
 };
-bvgVect font1Z = {
-	4,
-	font1Zcoords
-};
+bvgVect font1Z = {4, font1Zcoords};
 
 bvgCoords font10coords[12] = {
 	{20, 0},
@@ -496,10 +391,7 @@ bvgCoords font10coords[12] = {
 	{90, 10},
 	{10, 90},
 };
-bvgVect font10 = {
-	12,
-	font10coords
-};
+bvgVect font10 = {12, font10coords};
 
 bvgCoords font11coords[6] = {
 	{30, 20},
@@ -509,10 +401,7 @@ bvgCoords font11coords[6] = {
 	{40, 100},
 	{60, 100},
 };
-bvgVect font11 = {
-	6,
-	font11coords
-};
+bvgVect font11 = {6, font11coords};
 
 bvgCoords font12coords[8] = {
 	{0, 30},
@@ -524,10 +413,7 @@ bvgCoords font12coords[8] = {
 	{0, 100},
 	{100, 100},
 };
-bvgVect font12 = {
-	8,
-	font12coords
-};
+bvgVect font12 = {8, font12coords};
 
 bvgCoords font13coords[13] = {
 	{0, 20},
@@ -544,10 +430,7 @@ bvgCoords font13coords[13] = {
 	{20, 100},
 	{0, 80},
 };
-bvgVect font13 = {
-	13,
-	font13coords
-};
+bvgVect font13 = {13, font13coords};
 
 bvgCoords font14coords[6] = {
 	{40, 0},
@@ -557,10 +440,7 @@ bvgCoords font14coords[6] = {
 	{60, 50},
 	{60, 100},
 };
-bvgVect font14 = {
-	6,
-	font14coords
-};
+bvgVect font14 = {6, font14coords};
 
 bvgCoords font15coords[9] = {
 	{100, 0},
@@ -573,10 +453,7 @@ bvgCoords font15coords[9] = {
 	{20, 100},
 	{0, 80},
 };
-bvgVect font15 = {
-	9,
-	font15coords
-};
+bvgVect font15 = {9, font15coords};
 
 bvgCoords font16coords[10] = {
 	{60, 0},
@@ -590,10 +467,7 @@ bvgCoords font16coords[10] = {
 	{80, 50},
 	{0, 50},
 };
-bvgVect font16 = {
-	10,
-	font16coords
-};
+bvgVect font16 = {10, font16coords};
 
 bvgCoords font17coords[5] = {
 	{0, 0},
@@ -602,10 +476,7 @@ bvgCoords font17coords[5] = {
 	{20, 80},
 	{20, 100},
 };
-bvgVect font17 = {
-	5,
-	font17coords
-};
+bvgVect font17 = {5, font17coords};
 
 bvgCoords font18coords[17] = {
 	{20, 0},
@@ -626,10 +497,7 @@ bvgCoords font18coords[17] = {
 	{0, 20},
 	{20, 0},
 };
-bvgVect font18 = {
-	17,
-	font18coords
-};
+bvgVect font18 = {17, font18coords};
 
 bvgCoords font19coords[10] = {
 	{100, 50},
@@ -643,14 +511,9 @@ bvgCoords font19coords[10] = {
 	{70, 100},
 	{20, 100},
 };
-bvgVect font19 = {
-	10,
-	font19coords
-};
+bvgVect font19 = {10, font19coords};
 
-bvgVect *font1[128] = {
-	NULL
-};
+bvgVect *font1[128] = {NULL};
 
 void
 initFont1(void)
