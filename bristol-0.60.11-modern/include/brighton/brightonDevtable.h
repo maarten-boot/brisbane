@@ -21,19 +21,19 @@
 
 #define BRIGHTON_DEVTABLE_SIZE 32
 
-#define BRIGHTON_ROTARY		0
-#define BRIGHTON_SCALE		1
-#define BRIGHTON_BUTTON		2
-#define BRIGHTON_DISPLAY	3
-#define BRIGHTON_PIC		4
+#define BRIGHTON_ROTARY  0
+#define BRIGHTON_SCALE   1
+#define BRIGHTON_BUTTON  2
+#define BRIGHTON_DISPLAY 3
+#define BRIGHTON_PIC     4
 /* #define BRIGHTON_PANEL 6 */
-#define BRIGHTON_VUMETER	6
-#define BRIGHTON_LEDBLOCK	8
-#define BRIGHTON_HL_BUTTON	9
-#define BRIGHTON_LEVER		10
-#define BRIGHTON_MODWHEEL	11
-#define BRIGHTON_LED		12
-#define BRIGHTON_RIBBONKBD	13
+#define BRIGHTON_VUMETER   6
+#define BRIGHTON_LEDBLOCK  8
+#define BRIGHTON_HL_BUTTON 9
+#define BRIGHTON_LEVER     10
+#define BRIGHTON_MODWHEEL  11
+#define BRIGHTON_LED       12
+#define BRIGHTON_RIBBONKBD 13
 
 typedef int (*brightonCreate)(brightonWindow *, brightonDevice *, int, char *);
 typedef int (*brightonDestroy)(brightonDevice *);
@@ -76,27 +76,17 @@ extern int destroyLed(brightonDevice *);
 extern int createRibbon(brightonWindow *, brightonDevice *, int, char *);
 extern int destroyRibbon(brightonDevice *);
 
-typedef struct brightonDevices {
+typedef struct brightonDevices
+{
 	brightonCreate create;
 	brightonDestroy destroy;
 	int from; /* Table index for inheritance. */
 } brightonDevices;
 
-brightonDevices brightonDevTable[BRIGHTON_DEVTABLE_SIZE] = {
-	{createRotary, destroyRotary, -1},
-	{createScale, destroyScale, -1},
-	{createButton, destroyButton, 0},
-	{createDisplay, destroyDisplay, -1},
-	{createPic, destroyPic, -1},
-	{createTouch, destroyTouch, -1},
-	{createVu, destroyVu, -1},
-	{createHammond, destroyHammond, -1},
-	{createLedblock, destroyLedblock, 0},
-	{createHButton, destroyHButton, 0},
-	{createLever, destroyLever, 0},
-	{createModWheel, destroyModWheel, 0},
-	{createLed, destroyLed, 0},
-	{createRibbon, destroyRibbon, 0},
-	{0, 0, -1}
-};
+brightonDevices brightonDevTable[BRIGHTON_DEVTABLE_SIZE]
+	= {{createRotary, destroyRotary, -1}, {createScale, destroyScale, -1}, {createButton, destroyButton, 0},
+		{createDisplay, destroyDisplay, -1}, {createPic, destroyPic, -1}, {createTouch, destroyTouch, -1},
+		{createVu, destroyVu, -1}, {createHammond, destroyHammond, -1}, {createLedblock, destroyLedblock, 0},
+		{createHButton, destroyHButton, 0}, {createLever, destroyLever, 0}, {createModWheel, destroyModWheel, 0},
+		{createLed, destroyLed, 0}, {createRibbon, destroyRibbon, 0}, {0, 0, -1}};
 

@@ -25,23 +25,23 @@
 
 #ifndef globals_complete
 
-#define	export			/* export variable from module */
-#define import	extern		/* import variable into module */
+#define export /* export variable from module */
+#define import extern /* import variable into module */
 
 /*
  *	Various constants and types
  */
-#define NAME_LENGTH 32
+#define NAME_LENGTH   32
 #define GUI_DEBUG_EXT (0x2 << 20)
 
 /* frequently used characters */
 
-#define NUL	'\0'
-#define TAB	'\t'
-#define NL	'\n'
-#define CR	'\r'
-#define BS	'\b'
-#define SP	' '
+#define NUL '\0'
+#define TAB '\t'
+#define NL  '\n'
+#define CR  '\r'
+#define BS  '\b'
+#define SP  ' '
 
 /* misc macros */
 
@@ -50,7 +50,7 @@
 #ifdef CTRL
 #undef CTRL
 #endif
-#define CTRL(c)	(c&037)
+#define CTRL(c) (c & 037)
 
 #ifdef SIGNAL_HANDLERS_ARE_VOID
 typedef void sig_type;
@@ -63,21 +63,21 @@ typedef int sig_type;
  */
 
 #ifndef S_IFMT
-#define	S_IFMT	0170000			/* type of file */
-#define S_IFDIR	0040000			/* directory */
-#define S_IFREG	0100000			/* regular */
+#define S_IFMT  0170000 /* type of file */
+#define S_IFDIR 0040000 /* directory */
+#define S_IFREG 0100000 /* regular */
 #endif
 
 #ifndef O_RDONLY
-#define	O_RDONLY	0
-#define	O_WRONLY	1
-#define	O_RDWR		2
+#define O_RDONLY 0
+#define O_WRONLY 1
+#define O_RDWR   2
 #endif
 
 /*
  * The following are for the audio net tap
  */
-#define SLAB_INPUT_TAP 1
+#define SLAB_INPUT_TAP  1
 #define SLAB_OUTPUT_TAP 2
 
 /* define types of own functions */
@@ -85,16 +85,16 @@ char *mk_file_name(), *home_relative();
 char *date_time(), *user_name();
 char *copy_str();
 
-time_t	file_exist(), m_time();
+time_t file_exist(), m_time();
 
-#define	OPEN_READ	0	/* open for reading */
-#define	OPEN_UPDATE	1	/* open/create for update */
-#define	OPEN_CREATE	2	/* create/truncate for write */
-#define	OPEN_APPEND	3	/* open for append */
+#define OPEN_READ   0 /* open for reading */
+#define OPEN_UPDATE 1 /* open/create for update */
+#define OPEN_CREATE 2 /* create/truncate for write */
+#define OPEN_APPEND 3 /* open for append */
 
-#define	DONT_CREATE	0x40	/* return if file does not exist */
-#define	MUST_EXIST	0x80	/* fatal error if cannot open */
-#define	OPEN_UNLINK	0x100	/* unlink after open (not OPEN_UPDATE) */
+#define DONT_CREATE 0x40 /* return if file does not exist */
+#define MUST_EXIST  0x80 /* fatal error if cannot open */
+#define OPEN_UNLINK 0x100 /* unlink after open (not OPEN_UPDATE) */
 
 
 /*
@@ -109,11 +109,11 @@ time_t	file_exist(), m_time();
 
 extern int
 
-    s_hangup,	/* hangup signal */
-    s_keyboard,	/* keyboard signal */
-    s_pipe,	/* broken pipe */
-    s_redraw,	/* continue signal after stop */
-    is_master;
+	s_hangup, /* hangup signal */
+	s_keyboard, /* keyboard signal */
+	s_pipe, /* broken pipe */
+	s_redraw, /* continue signal after stop */
+	is_master;
 
 /*
 unsigned short
@@ -126,12 +126,12 @@ unsigned short
  * Several definitions for the socket handling, plus a few addr's.
  */
 
-#define local_socket_name	"pwmgr_sock"
-#define MAXCONNECTIONS		10
-#define TIMEOUT				600 /* seconds for select timeout */
+#define local_socket_name "pwmgr_sock"
+#define MAXCONNECTIONS    10
+#define TIMEOUT           600 /* seconds for select timeout */
 
-#define	CleanClose	0
-#define	DirtyClose	1
+#define CleanClose 0
+#define DirtyClose 1
 
 /* int process_id; */
 

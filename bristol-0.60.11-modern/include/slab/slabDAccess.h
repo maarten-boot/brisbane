@@ -20,21 +20,21 @@
  */
 
 
-#define SLAB_D_RDONLY	1
-#define SLAB_D_WRONLY	2
-#define SLAB_D_RDWR		4
-#define SLAB_D_NBE		8 /* For backout editing - will save a file */
-#define SLAB_D_FLOAT	16 /* Denotes a floating point mixing algorithm. Pass */
-                           /* this flag if you have a float algo, and the API */
-                           /* will ensure you are passed correct data format */
+#define SLAB_D_RDONLY 1
+#define SLAB_D_WRONLY 2
+#define SLAB_D_RDWR   4
+#define SLAB_D_NBE    8 /* For backout editing - will save a file */
+#define SLAB_D_FLOAT  16 /* Denotes a floating point mixing algorithm. Pass */
+/* this flag if you have a float algo, and the API */
+/* will ensure you are passed correct data format */
 
 #ifndef SLAB_SEEK_SET
-#define SLAB_SEEK_SET	0
-#define SLAB_SEEK_GET	1
-#define SLAB_SEEK_CUR	2
+#define SLAB_SEEK_SET 0
+#define SLAB_SEEK_GET 1
+#define SLAB_SEEK_CUR 2
 #endif
 
-#define NBE_REPLACE		1
+#define NBE_REPLACE 1
 
 int slabOpen();
 int slabLseek();
@@ -48,17 +48,18 @@ int slabClose();
  * contents are only written as last as the strings themselves, not the full
  * number of bytes.
  */
-typedef struct nbe_header {
-	int version;	/* for changes to data format */
-	int track;		/* Where data came from */
-	int samples;	/* Number of samples */
-	int fragments;	/* Number of fragments */
-	int offset;		/* from offset */
-	int fnl;		/* Length of original filename string */
-	char fn[128];	/* Filename string itself */
-	int descl;		/* Length of description */
-	char desc[128];	/* description string itself */
-	int seekOffset;	/* point for starting read/write operations */
+typedef struct nbe_header
+{
+	int version; /* for changes to data format */
+	int track; /* Where data came from */
+	int samples; /* Number of samples */
+	int fragments; /* Number of fragments */
+	int offset; /* from offset */
+	int fnl; /* Length of original filename string */
+	char fn[128]; /* Filename string itself */
+	int descl; /* Length of description */
+	char desc[128]; /* description string itself */
+	int seekOffset; /* point for starting read/write operations */
 } nbeHeader;
 
 extern nbeHeader *slabNBEGetHeader();

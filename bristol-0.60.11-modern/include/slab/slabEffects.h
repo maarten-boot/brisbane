@@ -30,25 +30,26 @@
 /*
  * Maximum number of controllers supported by the MixSLab Effects GUI.
  */
-#define CONTROLLER_COUNT	8
-#define SLAB_NAME_LENGTH	128
+#define CONTROLLER_COUNT 8
+#define SLAB_NAME_LENGTH 128
 
-#define SLAB_EFFECTS_MONO	0x1
-#define SLAB_EFFECTS_STEREO	0x2
-#define SLAB_EFFECTS_FLOAT	0x4
+#define SLAB_EFFECTS_MONO   0x1
+#define SLAB_EFFECTS_STEREO 0x2
+#define SLAB_EFFECTS_FLOAT  0x4
 
 /*
  * For calls to seGetOpts()
  */
-#define SLAB_RESOLUTION		1
-#define SLAB_SAMPLE_RATE	2
+#define SLAB_RESOLUTION  1
+#define SLAB_SAMPLE_RATE 2
 
 /*
  * The API only spports SLab_Potmeter as of the 1.0 release. Later
  * implementations will use the rest, and drop the enumerated type in 
  * preference for #define's.
  */
-enum controllerTypes {
+enum controllerTypes
+{
 	SLab_unassigned = -1,
 	SLab_Potmeter,
 	SLab_Scaler,

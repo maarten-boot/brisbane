@@ -23,20 +23,22 @@
 #ifndef SLAB_BUS
 #define SLAB_BUS
 
-typedef struct effectControl {
+typedef struct effectControl
+{
 	char controllerName[16];
 	char controllerDisp[20];
 	int controllerType;
 	int controllerValue;
 } effectcontrol;
 
-typedef struct BusParams {
-	int *pRead;	/* the memory indeces */
+typedef struct BusParams
+{
+	int *pRead; /* the memory indeces */
 	int *pWrite;
 	int *cRead;
 	int *cWrite;
 	int *childRead;
-	int pReadBytes;	/* The byte counters */
+	int pReadBytes; /* The byte counters */
 	int pWriteBytes;
 	int cReadBytes;
 	int childReadBytes;

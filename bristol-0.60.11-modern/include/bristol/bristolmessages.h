@@ -27,8 +27,8 @@
 #define BRISTOL_M_TYPE2_LEN
 
 #define MSG_TYPE_CONTROL 1
-#define MSG_TYPE_SYSTEM 2
-#define MSG_TYPE_PARAM 4
+#define MSG_TYPE_SYSTEM  2
+#define MSG_TYPE_PARAM   4
 #define MSG_TYPE_SESSION 8 // Type-2 messages
 
 /*
@@ -36,7 +36,8 @@
  * We will either require ALL codes are 7 bits only, or will put in an 
  * encoder.
  */
-typedef struct BristolMsg {
+typedef struct BristolMsg
+{
 	u_char SysID; /* How about "83"? hex 'S' - or find a free one from net */
 	u_char L; /* hex 76 - some more bytes of ID! */
 	u_char a; /* hex 97 */
@@ -54,10 +55,11 @@ typedef struct BristolMsg {
 /*
  * These are the type 2 message operations
  */
-#define BRISTOL_MT2_WRITE	1
-#define BRISTOL_MT2_READ	2
+#define BRISTOL_MT2_WRITE 1
+#define BRISTOL_MT2_READ  2
 
-typedef struct BristolMsgType2 {
+typedef struct BristolMsgType2
+{
 	u_char SysID; /* How about "83"? hex 'S' - or find a free one from net */
 	u_char L; /* hex 76 - some more bytes of ID! */
 	u_char a; /* hex 97 */

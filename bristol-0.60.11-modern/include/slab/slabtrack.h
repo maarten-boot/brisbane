@@ -33,13 +33,15 @@
  *
  *****************************************************************/
 
-typedef struct SendParams {
+typedef struct SendParams
+{
 	short Bus;
 	short Vol;
 } sendparams;
 
-typedef struct TrackParams {
-	short Bass;	/* A stack of filter parameters */
+typedef struct TrackParams
+{
+	short Bass; /* A stack of filter parameters */
 	short BassLim;
 	short BassGain;
 	short BassQ;
@@ -55,7 +57,7 @@ typedef struct TrackParams {
 	short tLSZeroCount;
 	int TrebOut;
 	int tLastSample;
-	short Para;			/* reved CB to 1.1.2 */
+	short Para; /* reved CB to 1.1.2 */
 	short ParaLim;
 	short ParaGain;
 	short ParaQ;
@@ -64,28 +66,28 @@ typedef struct TrackParams {
 	int ParaOut;
 	int pLastSample;
 	int LastSample;
-	int maxSamplePre;	/* reved CB to 1.1.3 */
+	int maxSamplePre; /* reved CB to 1.1.3 */
 	int aveSamplePre;
 	int maxSample;
 	int aveSample;
 	int flags;
-	short volume;		/* The actual track vol */
-	short leftVolume;	/* Two panning parameters */
+	short volume; /* The actual track vol */
+	short leftVolume; /* Two panning parameters */
 	short rightVolume;
-	float leftVhold;	/* Two de-rits parameters */
+	float leftVhold; /* Two de-rits parameters */
 	float rightVhold;
-	int dynLim;			/* parameters for the dynamics algorithm. CB - 1.1.0 */
+	int dynLim; /* parameters for the dynamics algorithm. CB - 1.1.0 */
 	int dynRamp;
-	int dynRampDown;	/* For decaying slope, if eventually used */
+	int dynRampDown; /* For decaying slope, if eventually used */
 	int dynGain;
 	int dynRelease;
 	int dynTargetGain;
 	int dynCurGain;
-	int dynState;		/* reved CB to 1.1.1 */
+	int dynState; /* reved CB to 1.1.1 */
 	int dynCount;
 #ifdef SLAB_PIPO
-	int nrGain;			/* For PIPO operations */
-	int nrCurGain;			/* For PIPO operations */
+	int nrGain; /* For PIPO operations */
+	int nrCurGain; /* For PIPO operations */
 #endif
 	/*
 	 * Bussing parameters, with algos as indeces into the mixAlgo arrays.
@@ -118,7 +120,8 @@ typedef struct TrackParams {
 /*
  * This is for the front end
  */
-typedef struct LocalRecord {
+typedef struct LocalRecord
+{
 	short dev;
 	short source;
 	short gain;

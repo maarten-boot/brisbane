@@ -21,7 +21,8 @@
 #ifndef SLAB_CBUF
 #define SLAB_CBUF
 
-typedef struct TrackDesk {
+typedef struct TrackDesk
+{
 	int trackCount;
 	int resolution;
 	int sampleRate;
@@ -37,7 +38,8 @@ typedef struct TrackDesk {
  * support.
  * Want to add more "version" integers, one per daemon.
  */
-typedef struct cBuff {
+typedef struct cBuff
+{
 	int structVersion;
 	int releaseVersion;
 #ifdef DAEMON_VERS
@@ -52,17 +54,17 @@ typedef struct cBuff {
 #ifdef NEW_DBG
 	int debugLevel;
 #endif
-	int mixdPID;		/* PID of mother process - responsible for CLI */
-	int mixiodPID;		/* Mixer disk IO daemon */
-	int mixEnginePID;	/* the actual workhorse */
+	int mixdPID; /* PID of mother process - responsible for CLI */
+	int mixiodPID; /* Mixer disk IO daemon */
+	int mixEnginePID; /* the actual workhorse */
 
-	char *diskBuffer;	/* disk buffer */
-	int diskBufferSize;	/* disk buffer size */
+	char *diskBuffer; /* disk buffer */
+	int diskBufferSize; /* disk buffer size */
 	int diskBufferFD;
 
-	int loadSegSize;	/* size of data to fetch per reqest */
-	int preLoadSize;	/* amount of buffer to maintain filled */
-	int preMixSize;		/* amount of output buffer to initialise before start */
+	int loadSegSize; /* size of data to fetch per reqest */
+	int preLoadSize; /* amount of buffer to maintain filled */
+	int preMixSize; /* amount of output buffer to initialise before start */
 	int EndOfFile;
 
 	int mixAlgo;
@@ -103,28 +105,28 @@ typedef struct cBuff {
 	float *floatBuffer;
 #endif
 
-	int	cindex;
+	int cindex;
 	cAlgo compression[COMP_CLASS_SIZE][COMP_INDEX_SIZE];
 	cAlgo decompression[COMP_CLASS_SIZE][COMP_INDEX_SIZE][DECOMP_METHOD_SIZE];
 
 	mixAlgo dynamicsAlgorithm[ALGO_COUNT];
 	mixAlgo filterAlgorithm[ALGO_COUNT];
 
-	int startOffset;	/* begin reading from disk at this location in file */
-	int currentROffset;	/* begin reading from disk at this location in file */
-	int currentWOffset;	/* begin write to disk at this location in file */
-	int endOffset;		/* stop reading from disk at this location in file */
+	int startOffset; /* begin reading from disk at this location in file */
+	int currentROffset; /* begin reading from disk at this location in file */
+	int currentWOffset; /* begin write to disk at this location in file */
+	int endOffset; /* stop reading from disk at this location in file */
 	int lseeked;
 
-	char * dioPRead;	/* where the engine process is mixing from */
-	char * dioPWrite;	/* where the engine is currently reocrding to */
-	char * dioCRead;	/* where the mixiod process is loading to = from disk */
-	char * dioCWrite;	/* where the mixiod is currently read from = to disk */
+	char *dioPRead; /* where the engine process is mixing from */
+	char *dioPWrite; /* where the engine is currently reocrding to */
+	char *dioCRead; /* where the mixiod process is loading to = from disk */
+	char *dioCWrite; /* where the mixiod is currently read from = to disk */
 
-	int dioPReadBytes;	/* amount of data read from buffer by parent */
-	int dioPWriteBytes;	/* amount of data written to buffer by parent */
-	int dioCReadBytes;	/* amount of data read to buffer by child */
-	int dioCWriteBytes;	/* amount of data written from buffer by child */
+	int dioPReadBytes; /* amount of data read from buffer by parent */
+	int dioPWriteBytes; /* amount of data written to buffer by parent */
+	int dioCReadBytes; /* amount of data read to buffer by child */
+	int dioCWriteBytes; /* amount of data written from buffer by child */
 
 	duplexDev adiod[MAX_DEVICES + 1];
 
@@ -147,8 +149,8 @@ typedef struct cBuff {
 	int *fxBuffer[BUS_REAL_COUNT]; /* Ensure termination of this loop */
 #endif
 
-	int mixEngineCommand;	/* mix operation to be executed */
-	int mixiodCommand;		/* disk operation to be executed */
+	int mixEngineCommand; /* mix operation to be executed */
+	int mixiodCommand; /* disk operation to be executed */
 
 	/*
 	 * Record offsets are used since we only expect to be able to record
@@ -158,21 +160,21 @@ typedef struct cBuff {
 	 * yet supported.
 	 * DEPRECATED recordOffset moved to DuplexDev.
 	 */
-	int blockSampleSize;/* Number of samples in a given recorded segment */
-	int recordSegSize;	/* size of segment to be moved per track, in bytes */
+	int blockSampleSize; /* Number of samples in a given recorded segment */
+	int recordSegSize; /* size of segment to be moved per track, in bytes */
 
 	/*
 	 * COMPRESSION: Added for compression code.
 	 */
-	int dioRealReadBytes;	/* Before decompression */
-	int dioRealWriteBytes;	/* After compression */
-	int dioReadSegSize;		/* After comdec algorithm */
-	int dioWriteSegSize;	/* size of segment to be synchronised to disk */
-	int factor;				/* current expected compression ratio */
+	int dioRealReadBytes; /* Before decompression */
+	int dioRealWriteBytes; /* After compression */
+	int dioReadSegSize; /* After comdec algorithm */
+	int dioWriteSegSize; /* size of segment to be synchronised to disk */
+	int factor; /* current expected compression ratio */
 
-	int diskBufferWindow;	/* amount of buffer to maintain filled */
-	enum mixIOstatus mixEngineStatus;	/* mixiod operational status */
-	enum mixIOstatus mixiodStatus;	/* mixiod operational status */
+	int diskBufferWindow; /* amount of buffer to maintain filled */
+	enum mixIOstatus mixEngineStatus; /* mixiod operational status */
+	enum mixIOstatus mixiodStatus; /* mixiod operational status */
 
 	/*
 	 * These take values of 100K (usleep).
@@ -228,9 +230,9 @@ typedef struct cBuff {
 
 	int XTalk;
 	int wowFlutter;
-	int scratchLevel;	/* The volume of the scratchs */
-	int scratchDensity;	/* Number of scratches applied per sampleBlockSize */
-	int scratchAlgo;	/* Stereo, mono or hybrid scratch */
+	int scratchLevel; /* The volume of the scratchs */
+	int scratchDensity; /* Number of scratches applied per sampleBlockSize */
+	int scratchAlgo; /* Stereo, mono or hybrid scratch */
 	int scratchInited;
 
 	/*
@@ -275,13 +277,13 @@ typedef struct cBuff {
 	MidiDev midiiod[MAX_DEVICES];
 #endif
 #ifdef METRONOME
-	int metroInsertStrong;	/* Insert metronome bar pulse on this interval. */
-	int metroInsertWeak;	/* Insert metronome beat pulse on this interval. */
-	int metroInsertLevel;	/* Signal "blip" to insert */
-	int metroMajor;			/* beats per bar */
-	int metroMinor;			/* bar count */
-	int metroBpm;			/* beats per minute */
-	int metroAdjust;		/* beats per minute */
+	int metroInsertStrong; /* Insert metronome bar pulse on this interval. */
+	int metroInsertWeak; /* Insert metronome beat pulse on this interval. */
+	int metroInsertLevel; /* Signal "blip" to insert */
+	int metroMajor; /* beats per bar */
+	int metroMinor; /* bar count */
+	int metroBpm; /* beats per minute */
+	int metroAdjust; /* beats per minute */
 #endif
 #ifdef MICROADJUST
 	/*

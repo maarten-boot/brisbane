@@ -32,15 +32,16 @@
 #define BRISTOL_BLO 0x01
 #define BRISTOL_LWF 0x02
 
-#define BLO_RAMP	1
-#define BLO_SAW		2
-#define BLO_TRI		3
-#define BLO_SQUARE	4
-#define BLO_SINE	5
-#define BLO_COSINE	6
-#define BLO_PULSE	7
+#define BLO_RAMP   1
+#define BLO_SAW    2
+#define BLO_TRI    3
+#define BLO_SQUARE 4
+#define BLO_SINE   5
+#define BLO_COSINE 6
+#define BLO_PULSE  7
 
-struct bristolBlo {
+struct bristolBlo
+{
 	int flags;
 	int harmonics;
 	int cutin;

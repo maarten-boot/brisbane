@@ -22,14 +22,14 @@
 
 #include "bristolfwd.h"
 
-extern int bristolAudioOpen (char *device, int rate, int count, int flags);
-extern void initAudioThread (audioMain *audiomain);
-extern int bristolAudioWrite (register float *buf, register int count);
-extern int bristolAudioStart (void);
-extern int bristolAudioRead (register float *buf, register int count);
-extern int bristolAudioClose (void);
-extern int doAudioOps (audioMain *audiomain, float *outbuf, float *startbuf);
-extern void freeSoundAlgo (Baudio *baudio, int algo, bristolSound **sound);
+extern int bristolAudioOpen(char *device, int rate, int count, int flags);
+extern void initAudioThread(audioMain *audiomain);
+extern int bristolAudioWrite(register float *buf, register int count);
+extern int bristolAudioStart(void);
+extern int bristolAudioRead(register float *buf, register int count);
+extern int bristolAudioClose(void);
+extern int doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf);
+extern void freeSoundAlgo(Baudio *baudio, int algo, bristolSound **sound);
 
-extern int bristolOPprint (bristolOP *operator);
+extern int bristolOPprint(bristolOP *operator);
 

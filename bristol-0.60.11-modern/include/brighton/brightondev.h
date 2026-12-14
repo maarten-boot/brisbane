@@ -23,7 +23,8 @@
 #ifndef BRIGHTONDEV_H
 #define BRIGHTONDEV_H
 
-typedef struct BrightonILocations {
+typedef struct BrightonILocations
+{
 	int type;
 	int index, panel;
 	float x, y, width, height;
@@ -36,7 +37,8 @@ typedef struct BrightonILocations {
 	struct BrightonDevice *dev;
 } brightonILocations;
 
-typedef struct brightonIResource {
+typedef struct brightonIResource
+{
 	brightonBitmap *image;
 	brightonBitmap *surface;
 	brightonBitmap *canvas;
@@ -50,7 +52,8 @@ typedef struct brightonIResource {
 	brightonILocations *devlocn;
 } brightonIResource;
 
-typedef struct BrightonIApp {
+typedef struct BrightonIApp
+{
 	unsigned int flags;
 	brightonAppRoutine init;
 	int width, height;

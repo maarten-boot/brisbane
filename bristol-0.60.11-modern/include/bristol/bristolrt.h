@@ -13,10 +13,10 @@
 #define BRISTOL_RT_H
 
 /* Result of bristolRealtimeSelf() */
-#define BRISTOL_RT_NONE		0	/* priority 0 requested: left as is */
-#define BRISTOL_RT_FIFO		1	/* SCHED_FIFO set directly */
-#define BRISTOL_RT_RTKIT	2	/* SCHED_RR granted by rtkit */
-#define BRISTOL_RT_REFUSED	-1	/* runs with normal scheduling */
+#define BRISTOL_RT_NONE    0 /* priority 0 requested: left as is */
+#define BRISTOL_RT_FIFO    1 /* SCHED_FIFO set directly */
+#define BRISTOL_RT_RTKIT   2 /* SCHED_RR granted by rtkit */
+#define BRISTOL_RT_REFUSED -1 /* runs with normal scheduling */
 
 /*
  * Make the calling thread realtime with the given priority (1..99).

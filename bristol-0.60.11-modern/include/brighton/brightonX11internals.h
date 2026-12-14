@@ -22,7 +22,7 @@
 #ifndef B_X11_INTERNALS_H
 #define B_X11_INTERNALS_H
 
-#define B_NAMESIZE 64
+#define B_NAMESIZE  64
 #define B_ALLOCATED 0x010000
 
 #define BRIGHTON_X 0
@@ -41,14 +41,16 @@
 #include <X11/extensions/XShm.h>
 #endif
 
-typedef struct BrightonQRender {
+typedef struct BrightonQRender
+{
 	int count;
 	int index;
 	GC gc;
 	XPoint queue[BRIGHTON_QR_QSIZE];
 } brightonQRender;
 
-typedef struct Bdisplay {
+typedef struct Bdisplay
+{
 	unsigned int flags;
 	struct Bdisplay *next, *last;
 	char name[B_NAMESIZE];
@@ -67,7 +69,7 @@ typedef struct Bdisplay {
 	char *icon_name;
 	Colormap cm;
 	XVisualInfo dvi;
-/*	Pixmap image; */
+	/*	Pixmap image; */
 	int iw, ih;
 	GC gc;
 	brightonQRender *qrender;
@@ -77,14 +79,16 @@ typedef struct Bdisplay {
 #endif
 } bdisplay;
 #else
-typedef struct BrightonQRender {
+typedef struct BrightonQRender
+{
 	int count;
 	int index;
-//	GC gc;
-//	XPoint queue[BRIGHTON_QR_QSIZE];
+	//	GC gc;
+	//	XPoint queue[BRIGHTON_QR_QSIZE];
 } brightonQRender;
 
-typedef struct Bdisplay {
+typedef struct Bdisplay
+{
 	unsigned int flags;
 	struct Bdisplay *next, *last;
 	char name[B_NAMESIZE];
@@ -92,7 +96,7 @@ typedef struct Bdisplay {
 	unsigned int x, y, width, height, depth, border;
 	int screen_num;
 	char *icon_name;
-/*	Pixmap image; */
+	/*	Pixmap image; */
 	int iw, ih;
 	brightonQRender *qrender;
 	int ccount, ocount;

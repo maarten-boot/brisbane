@@ -33,53 +33,53 @@
  * Jupiter8. All notes always sound (done with Unison mode) and the arpeggiator
  * spreads the available voices over the notes pressed.
  */
-#define BRISTOL_ARPEG_ENABLE	0
-#define BRISTOL_ARPEG_DIR		1
-#define BRISTOL_ARPEG_RANGE		2
-#define BRISTOL_ARPEG_RATE		3
-#define BRISTOL_ARPEG_CLOCK		4
-#define BRISTOL_ARPEG_TRIGGER	5
-#define BRISTOL_ARPEG_POLY_2	6 /* Only works with Unison/Arpeg enabled */
+#define BRISTOL_ARPEG_ENABLE  0
+#define BRISTOL_ARPEG_DIR     1
+#define BRISTOL_ARPEG_RANGE   2
+#define BRISTOL_ARPEG_RATE    3
+#define BRISTOL_ARPEG_CLOCK   4
+#define BRISTOL_ARPEG_TRIGGER 5
+#define BRISTOL_ARPEG_POLY_2  6 /* Only works with Unison/Arpeg enabled */
 
-#define BRISTOL_CHORD_ENABLE	16
-#define BRISTOL_CHORD_RESEQ		17 /* Relearn chord */
-#define BRISTOL_CHORD_KEY		18 /* note sent from GUI memory */
+#define BRISTOL_CHORD_ENABLE 16
+#define BRISTOL_CHORD_RESEQ  17 /* Relearn chord */
+#define BRISTOL_CHORD_KEY    18 /* note sent from GUI memory */
 
-#define BRISTOL_SEQ_ENABLE		32
-#define BRISTOL_SEQ_DIR			33
-#define BRISTOL_SEQ_RANGE		34
-#define BRISTOL_SEQ_RATE		35
-#define BRISTOL_SEQ_CLOCK		36
-#define BRISTOL_SEQ_TRIGGER		37
-#define BRISTOL_SEQ_RESEQ		38 /* Relearn sequence */
-#define BRISTOL_SEQ_KEY			39 /* note sent from GUI memory */
+#define BRISTOL_SEQ_ENABLE  32
+#define BRISTOL_SEQ_DIR     33
+#define BRISTOL_SEQ_RANGE   34
+#define BRISTOL_SEQ_RATE    35
+#define BRISTOL_SEQ_CLOCK   36
+#define BRISTOL_SEQ_TRIGGER 37
+#define BRISTOL_SEQ_RESEQ   38 /* Relearn sequence */
+#define BRISTOL_SEQ_KEY     39 /* note sent from GUI memory */
 
 /* The sequencer uses the same direction flags */
-#define BRISTOL_ARPEG_DOWN	0
-#define BRISTOL_ARPEG_UD	1
-#define BRISTOL_ARPEG_UP	2
-#define BRISTOL_ARPEG_RND	3
+#define BRISTOL_ARPEG_DOWN 0
+#define BRISTOL_ARPEG_UD   1
+#define BRISTOL_ARPEG_UP   2
+#define BRISTOL_ARPEG_RND  3
 
 /*
  * This is the real number of steps we can keep.
  */
-#define BRISTOL_SEQ_MIN			4
-#define BRISTOL_CHORD_MAX		8
-#define BRISTOL_ARPEG_MAX		128
-#define BRISTOL_SEQ_MAX			256
+#define BRISTOL_SEQ_MIN   4
+#define BRISTOL_CHORD_MAX 8
+#define BRISTOL_ARPEG_MAX 128
+#define BRISTOL_SEQ_MAX   256
 
 /*
  * Some flags for runtime stuff
  */
-#define BRISTOL_SEQ_LEARN	0x0001
-#define BRISTOL_CHORD_LEARN	0x0002
-#define BRISTOL_A_TRIGGER	0x0004 /* Currently internal only */
-#define BRISTOL_A_CLOCK		0x0008
-#define BRISTOL_S_TRIGGER	0x0010 /* Currently internal only */
-#define BRISTOL_S_CLOCK		0x0020
-#define BRISTOL_POLY_2		0x0040 /* All notes always on, split between keys */
-#define BRISTOL_REQ_TRIGGER	0x0080
-#define BRISTOL_DONE_FIRST	0x0100
+#define BRISTOL_SEQ_LEARN   0x0001
+#define BRISTOL_CHORD_LEARN 0x0002
+#define BRISTOL_A_TRIGGER   0x0004 /* Currently internal only */
+#define BRISTOL_A_CLOCK     0x0008
+#define BRISTOL_S_TRIGGER   0x0010 /* Currently internal only */
+#define BRISTOL_S_CLOCK     0x0020
+#define BRISTOL_POLY_2      0x0040 /* All notes always on, split between keys */
+#define BRISTOL_REQ_TRIGGER 0x0080
+#define BRISTOL_DONE_FIRST  0x0100
 
 /*
  * They key id and velocity are stored when learning from a keyboard however
@@ -87,15 +87,17 @@
  * from the arpeggiator. Also, when programmed internally they only have a key
  * id and velocity is fixed. Changes to that are FFS.
  */
-typedef struct ArpNote {
+typedef struct ArpNote
+{
 	int k, v;
 } arpNote;
 
-typedef struct ArpSeq {
+typedef struct ArpSeq
+{
 	int rate; /* Always configured */
 	int span; /* Configured number of octaves to cover */
 	int dir; /* Configured sequence direction */
-	int max;	/* Total number of notes in the sequence (config/learnt) */
+	int max; /* Total number of notes in the sequence (config/learnt) */
 	int count; /* current scan through the rate */
 	int step; /* going up or down through the sequence */
 	//int d_offset; /* sample accurate correction for note events */
@@ -109,7 +111,8 @@ typedef struct ArpSeq {
 /*
  * This gets buried into the baudio structure for the emulation
  */
-typedef struct Arpeggiator {
+typedef struct Arpeggiator
+{
 	unsigned int flags;
 	/*
 	 * These is for arpeggiating, sequencing and chording respectively. The
@@ -128,9 +131,10 @@ typedef struct Arpeggiator {
  *
  * Stored notes from the GUI do not carry velocity.
  */
-#define BRISTOL_AM_SMAX 0
+#define BRISTOL_AM_SMAX   0
 #define BRISTOL_AM_CCOUNT 1
-typedef struct ArpeggiatorMemory {
+typedef struct ArpeggiatorMemory
+{
 	float s_max;
 	float c_count;
 	float s_dif;

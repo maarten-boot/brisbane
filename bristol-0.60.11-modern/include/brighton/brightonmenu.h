@@ -22,7 +22,8 @@
 #ifndef BRIGHTON_MENU_H
 #define BRIGHTON_MENU_H
 
-typedef struct brightonMenuItem {
+typedef struct brightonMenuItem
+{
 	int type;
 	unsigned int flags;
 	char *name;
@@ -33,7 +34,8 @@ typedef struct brightonMenuItem {
 	int pr, pg, pb; /* default inactive color */
 } brightonMenuItem;
 
-typedef struct BrightonMenu {
+typedef struct BrightonMenu
+{
 	int type;
 	unsigned int flags;
 	char *name;

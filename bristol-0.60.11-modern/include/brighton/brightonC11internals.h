@@ -32,14 +32,16 @@ extern int brighton_cli_dummy;
 
 #define BRIGHTON_X 0
 #define BRIGHTON_Y 1
-typedef struct BrightonQRender {
+typedef struct BrightonQRender
+{
 	int count;
 	int index;
 	void *gc;
 	void *queue[BRIGHTON_QR_QSIZE];
 } brightonQRender;
 
-typedef struct Bdisplay {
+typedef struct Bdisplay
+{
 	unsigned int flags;
 	struct Bdisplay *next, *last;
 	char name[B_NAMESIZE];
@@ -58,7 +60,7 @@ typedef struct Bdisplay {
 	char *icon_name;
 	void *cm;
 	void *dvi;
-/*	Pixmap image; */
+	/*	Pixmap image; */
 	int iw, ih;
 	void *gc;
 	brightonQRender *qrender;

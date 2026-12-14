@@ -27,10 +27,10 @@
 /*
  * The access method for active sensing uses operator 124.
  */
-#define BRISTOL_ACTIVE_SENSE	124
+#define BRISTOL_ACTIVE_SENSE 124
 
-extern int bristolActiveSense (audioMain *audiomain, bristolMidiMsg *msg);
-extern int bristolActiveSenseCheck (audioMain *audiomain, Baudio *baudio);
+extern int bristolActiveSense(audioMain *audiomain, bristolMidiMsg *msg);
+extern int bristolActiveSenseCheck(audioMain *audiomain, Baudio *baudio);
 
 #endif
 

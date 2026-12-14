@@ -25,14 +25,14 @@
  * 	1 eee cccc
  */
 static char eventNames[8][32] = {
-	"midiNoteOff",			/* 1000cccc: +k/v */
-	"midiNoteOn",			/* 1001cccc: +k/v */
-	"midiPolyPressure",		/* 1010cccc: +k/p */
-	"midiControl",			/* 1011cccc: +c/v */
-	"midiProgram",			/* 1100cccc: +p */
-	"midiChannelPressure",	/* 1101cccc: +p */
-	"midiPitchWheel",		/* 1110cccc: +P/p */
-	"midiSystem"			/* 1111cccc: Diverse sizes for common/sysex */
+	"midiNoteOff", /* 1000cccc: +k/v */
+	"midiNoteOn", /* 1001cccc: +k/v */
+	"midiPolyPressure", /* 1010cccc: +k/p */
+	"midiControl", /* 1011cccc: +c/v */
+	"midiProgram", /* 1100cccc: +p */
+	"midiChannelPressure", /* 1101cccc: +p */
+	"midiPitchWheel", /* 1110cccc: +P/p */
+	"midiSystem" /* 1111cccc: Diverse sizes for common/sysex */
 };
 
 /*

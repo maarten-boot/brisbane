@@ -138,136 +138,136 @@
  */
 
 #if BUILD_LEVEL == 230
-#define SLAB_MAJOR_ID	1	/* 1.X.-Y(z) */
+#define SLAB_MAJOR_ID 1 /* 1.X.-Y(z) */
 #ifdef MIDI
-#define SLAB_MINOR_ID	A	/* X.A.-Y(z) */
+#define SLAB_MINOR_ID A /* X.A.-Y(z) */
 #else
-#define SLAB_MINOR_ID	8	/* X.8.-Y(z) */
+#define SLAB_MINOR_ID 8 /* X.8.-Y(z) */
 #endif
-#define SLAB_REV_ID		-7	/* X.Y.-7(z) */
-#define SLAB_STATUS_ID	'b'	/* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
-#define APP_MAJOR_ID	2	/* 2.X.Y(Z) */
+#define SLAB_REV_ID    -7 /* X.Y.-7(z) */
+#define SLAB_STATUS_ID 'b' /* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
+#define APP_MAJOR_ID   2 /* 2.X.Y(Z) */
 #ifdef MIDI
-#define APP_MINOR_ID	A	/* X.A.Y(Z) */
+#define APP_MINOR_ID A /* X.A.Y(Z) */
 #else
-#define APP_MINOR_ID	30	/* X.30.Y(Z) */
+#define APP_MINOR_ID 30 /* X.30.Y(Z) */
 #endif
-#define APP_REV_ID		-7	/* X.Y.-7(Z) */
-#define APP_STATUS_ID	'b'	/* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
+#define APP_REV_ID    -7 /* X.Y.-7(Z) */
+#define APP_STATUS_ID 'b' /* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
 #endif /* 230 */
 
 #if BUILD_LEVEL == 300
-#define SLAB_MAJOR_ID	3	/* 3.X.-Y(z) */
+#define SLAB_MAJOR_ID 3 /* 3.X.-Y(z) */
 #ifdef MIDI
-#define SLAB_MINOR_ID	A	/* X.A.-Y(z) */
+#define SLAB_MINOR_ID A /* X.A.-Y(z) */
 #else
-#define SLAB_MINOR_ID	3	/* X.03.-Y(z) */
+#define SLAB_MINOR_ID 3 /* X.03.-Y(z) */
 #endif
-#define SLAB_REV_ID		0	/* X.Y.0(z) */
-#define SLAB_STATUS_ID	'f'	/* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
-#define APP_MAJOR_ID	3	/* 3.X.Y(Z) */
+#define SLAB_REV_ID    0 /* X.Y.0(z) */
+#define SLAB_STATUS_ID 'f' /* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
+#define APP_MAJOR_ID   3 /* 3.X.Y(Z) */
 #ifdef MIDI
-#define APP_MINOR_ID	A	/* X.A.Y(Z) */
+#define APP_MINOR_ID A /* X.A.Y(Z) */
 #else
-#define APP_MINOR_ID	3	/* X.03.Y(Z) */
+#define APP_MINOR_ID 3 /* X.03.Y(Z) */
 #endif
-#define APP_REV_ID		0	/* X.Y.0(Z) */
-#define APP_STATUS_ID	'f'	/* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
+#define APP_REV_ID    0 /* X.Y.0(Z) */
+#define APP_STATUS_ID 'f' /* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
 #endif /* 300 */
 
 #if BUILD_LEVEL == 310
-#define SLAB_MAJOR_ID	3	/* 3.X.-Y(z) */
+#define SLAB_MAJOR_ID 3 /* 3.X.-Y(z) */
 #ifdef MIDI
-#define SLAB_MINOR_ID	A	/* X.A.-Y(z) */
+#define SLAB_MINOR_ID A /* X.A.-Y(z) */
 #else
-#define SLAB_MINOR_ID	11	/* X.11.-Y(z) */
+#define SLAB_MINOR_ID 11 /* X.11.-Y(z) */
 #endif
-#define SLAB_REV_ID		-3	/* X.Y.-3(z) */
-#define SLAB_STATUS_ID	'b'	/* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
-#define APP_MAJOR_ID	3	/* 3.X.Y(Z) */
+#define SLAB_REV_ID    -3 /* X.Y.-3(z) */
+#define SLAB_STATUS_ID 'b' /* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
+#define APP_MAJOR_ID   3 /* 3.X.Y(Z) */
 #ifdef MIDI
-#define APP_MINOR_ID	A	/* X.A.Y(Z) */
+#define APP_MINOR_ID A /* X.A.Y(Z) */
 #else
-#define APP_MINOR_ID	11	/* X.11.Y(Z) */
+#define APP_MINOR_ID 11 /* X.11.Y(Z) */
 #endif
-#define APP_REV_ID		-3	/* X.Y.-3(Z) */
-#define APP_STATUS_ID	'b'	/* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
+#define APP_REV_ID    -3 /* X.Y.-3(Z) */
+#define APP_STATUS_ID 'b' /* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
 #endif /* 310 */
 
 #if BUILD_LEVEL == 320
-#define SLAB_MAJOR_ID	3	/* 2.X.-Y(z) */
+#define SLAB_MAJOR_ID 3 /* 2.X.-Y(z) */
 #ifdef MIDI
-#define SLAB_MINOR_ID	A	/* X.A.-Y(z) */
+#define SLAB_MINOR_ID A /* X.A.-Y(z) */
 #else
-#define SLAB_MINOR_ID	21	/* X.21.-Y(z) */
+#define SLAB_MINOR_ID 21 /* X.21.-Y(z) */
 #endif
-#define SLAB_REV_ID		-3	/* X.Y.-3(z) */
-#define SLAB_STATUS_ID	'd'	/* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
-#define APP_MAJOR_ID	3	/* 3.X.Y(Z) */
+#define SLAB_REV_ID    -3 /* X.Y.-3(z) */
+#define SLAB_STATUS_ID 'd' /* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
+#define APP_MAJOR_ID   3 /* 3.X.Y(Z) */
 #ifdef MIDI
-#define APP_MINOR_ID	A	/* X.A.Y(Z) */
+#define APP_MINOR_ID A /* X.A.Y(Z) */
 #else
-#define APP_MINOR_ID	21	/* X.21.Y(Z) */
+#define APP_MINOR_ID 21 /* X.21.Y(Z) */
 #endif
-#define APP_REV_ID		-3	/* X.Y.-3(Z) */
-#define APP_STATUS_ID	'd'	/* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
+#define APP_REV_ID    -3 /* X.Y.-3(Z) */
+#define APP_STATUS_ID 'd' /* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
 #endif /* 320 */
 
 #if BUILD_LEVEL == 400
-#define SLAB_MAJOR_ID	4	/* 2.X.-Y(z) */
+#define SLAB_MAJOR_ID 4 /* 2.X.-Y(z) */
 #ifdef MIDI
-#define SLAB_MINOR_ID	A	/* X.A.-Y(z) */
+#define SLAB_MINOR_ID A /* X.A.-Y(z) */
 #else
-#define SLAB_MINOR_ID	0	/* X.0.-Y(z) */
+#define SLAB_MINOR_ID 0 /* X.0.-Y(z) */
 #endif
-#define SLAB_REV_ID		0	/* X.Y.-4(z) */
-#define SLAB_STATUS_ID	'r'	/* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
-#define APP_MAJOR_ID	4	/* 4.X.Y(Z) */
+#define SLAB_REV_ID    0 /* X.Y.-4(z) */
+#define SLAB_STATUS_ID 'r' /* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
+#define APP_MAJOR_ID   4 /* 4.X.Y(Z) */
 #ifdef MIDI
-#define APP_MINOR_ID	A	/* X.A.Y(Z) */
+#define APP_MINOR_ID A /* X.A.Y(Z) */
 #else
-#define APP_MINOR_ID	0	/* X.0.Y(Z) */
+#define APP_MINOR_ID 0 /* X.0.Y(Z) */
 #endif
-#define APP_REV_ID		0	/* X.Y.-4(Z) */
-#define APP_STATUS_ID	'r'	/* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
+#define APP_REV_ID    0 /* X.Y.-4(Z) */
+#define APP_STATUS_ID 'r' /* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
 #endif /* 400 */
 
 #if BUILD_LEVEL == 410
-#define SLAB_MAJOR_ID	4	/* 2.X.-Y(z) */
+#define SLAB_MAJOR_ID 4 /* 2.X.-Y(z) */
 #ifdef MIDI
-#define SLAB_MINOR_ID	A	/* X.A.-Y(z) */
+#define SLAB_MINOR_ID A /* X.A.-Y(z) */
 #else
-#define SLAB_MINOR_ID	9	/* X.1.-Y(z) */
+#define SLAB_MINOR_ID 9 /* X.1.-Y(z) */
 #endif
-#define SLAB_REV_ID		-13	/* X.Y.-1(z) */
-#define SLAB_STATUS_ID	'b'	/* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
-#define APP_MAJOR_ID	4	/* 4.X.Y(Z) */
+#define SLAB_REV_ID    -13 /* X.Y.-1(z) */
+#define SLAB_STATUS_ID 'b' /* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
+#define APP_MAJOR_ID   4 /* 4.X.Y(Z) */
 #ifdef MIDI
-#define APP_MINOR_ID	A	/* X.A.Y(Z) */
+#define APP_MINOR_ID A /* X.A.Y(Z) */
 #else
-#define APP_MINOR_ID	9	/* X.01.Y(Z) */
+#define APP_MINOR_ID 9 /* X.01.Y(Z) */
 #endif
-#define APP_REV_ID		-13	/* X.Y.-1(Z) */
-#define APP_STATUS_ID	'b'	/* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
+#define APP_REV_ID    -13 /* X.Y.-1(Z) */
+#define APP_STATUS_ID 'b' /* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
 #endif /* 410 */
 
 #if BUILD_LEVEL == 500
-#define SLAB_MAJOR_ID	5	/* 2.X.-Y(z) */
+#define SLAB_MAJOR_ID 5 /* 2.X.-Y(z) */
 #ifdef MIDI
-#define SLAB_MINOR_ID	A	/* X.A.-Y(z) */
+#define SLAB_MINOR_ID A /* X.A.-Y(z) */
 #else
-#define SLAB_MINOR_ID	0	/* X.0.-Y(z) */
+#define SLAB_MINOR_ID 0 /* X.0.-Y(z) */
 #endif
-#define SLAB_REV_ID		-1	/* X.Y.-6(z) */
-#define SLAB_STATUS_ID	'd'	/* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
-#define APP_MAJOR_ID	5	/* 4.X.Y(Z) */
+#define SLAB_REV_ID    -1 /* X.Y.-6(z) */
+#define SLAB_STATUS_ID 'd' /* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
+#define APP_MAJOR_ID   5 /* 4.X.Y(Z) */
 #ifdef MIDI
-#define APP_MINOR_ID	A	/* X.A.Y(Z) */
+#define APP_MINOR_ID A /* X.A.Y(Z) */
 #else
-#define APP_MINOR_ID	0	/* X.0.Y(Z) */
+#define APP_MINOR_ID 0 /* X.0.Y(Z) */
 #endif
-#define APP_REV_ID		-1	/* X.Y.-1(Z) */
-#define APP_STATUS_ID	'd'	/* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
+#define APP_REV_ID    -1 /* X.Y.-1(Z) */
+#define APP_STATUS_ID 'd' /* 'r'elease, 'a'lpha, 'b'eta, 'f'ix, 'd'evel */
 #endif /* 500 */
 
 /*
@@ -276,24 +276,24 @@
  *
  * Define some options. FX_ONOFF requires FX_CHAINS.....
  */
-#define ADIOD_DBG		/* Duplex dev debug flags */
-#define OUTPUT_VU		/* output VU meters done in adiod */
-#define INPUT_TRACKING	/* VU meters will track the input source */
-#define GEN_CONVERGE	/* For arbitrary 16<->8 audio IO */
-#define I_NR true		/* filters and dynamics in record channel */
-#define SB_DUPLEX	0x20/* Support for SoundBlaster 8 bit full duplex input */
-#define SB_NR			/* Support for SoundBlaster interpolative noise red */
-#define SB_ONR			/* Support for 8 bit output noise reduction */
-#define SOX_FE			/* Support for SOX frontend */
-#define NBE			1	/* n-backout edit facilities version */
-#define LOOPS			/* Export data, then loop it to main audio out */
-#define DAEMON_VERS		/* All Daemons will register their revisions */
+#define ADIOD_DBG      /* Duplex dev debug flags */
+#define OUTPUT_VU      /* output VU meters done in adiod */
+#define INPUT_TRACKING /* VU meters will track the input source */
+#define GEN_CONVERGE   /* For arbitrary 16<->8 audio IO */
+#define I_NR           true /* filters and dynamics in record channel */
+#define SB_DUPLEX      0x20 /* Support for SoundBlaster 8 bit full duplex input */
+#define SB_NR          /* Support for SoundBlaster interpolative noise red */
+#define SB_ONR         /* Support for 8 bit output noise reduction */
+#define SOX_FE         /* Support for SOX frontend */
+#define NBE            1 /* n-backout edit facilities version */
+#define LOOPS          /* Export data, then loop it to main audio out */
+#define DAEMON_VERS    /* All Daemons will register their revisions */
 /*
  * New device configuration was intended for 3.0, but due to issues with the
  * previous config methods it has been moved forward.
  */
-#define NEW_DEV_CONFIG	/* All devices to be configured from dev file */
-#define NEWER_DEV_CONFIG/* ALL devices options configured from dev file */
+#define NEW_DEV_CONFIG   /* All devices to be configured from dev file */
+#define NEWER_DEV_CONFIG /* ALL devices options configured from dev file */
 /*
  * Want to have the engine insert metronome beats at a configurable interval,
  * and GUI will allow beats such as 4/4, 3/4, perhaps 6/8 (others on demand)
@@ -302,8 +302,8 @@
  * ability to select beats and bars for editing.
  * Note that input adjust really requires METRONOME support.
  */
-#define METRONOME 0x20	/* Applied to conversionFlags, watch for RE_RECORD */
-#define SMPTE_EDITS		/* WaveSLab support for frame marking/selection */
+#define METRONOME   0x20 /* Applied to conversionFlags, watch for RE_RECORD */
+#define SMPTE_EDITS /* WaveSLab support for frame marking/selection */
 /*
  * Going to add a couple of features to a possible 2.30 release. These will be
  * additional libmixer ioctl() debug options, plus a subfragment feature to 
@@ -312,18 +312,18 @@
  * devices for better sync.
  */
 #if BUILD_LEVEL >= 230
-#define FX_CHAINS		/* Ability to chain effects - now a requirement */
-#define FX_TRIMMING		/* Ability to trim inbound and outbound effect signal */
-#define FX_ONOFF		/* Ability to bypass effects */
-#define IOCTL_DBG /* More output of ioctl routines */
+#define FX_CHAINS   /* Ability to chain effects - now a requirement */
+#define FX_TRIMMING /* Ability to trim inbound and outbound effect signal */
+#define FX_ONOFF    /* Ability to bypass effects */
+#define IOCTL_DBG   /* More output of ioctl routines */
 #define SUBFRAGMENT /* New dev init, plus subfragment bss to output size */
 #define MICROADJUST /* Ability to permille speedup/slowdown of IO speeds */
-#define HELLO_DIS /* Ability to disable hello message */
-#define MICRO_TAPE /* Insert small tape controller on desk */
-#define NEW_DBG /* Ability to disable hello message */
+#define HELLO_DIS   /* Ability to disable hello message */
+#define MICRO_TAPE  /* Insert small tape controller on desk */
+#define NEW_DBG     /* Ability to disable hello message */
 #define SMALL_ICONS /* This is for GUI only */
-#define SLAB_PIPO 0x1000 /* Punch in punch out support */
-#define YASBHACK /* Yet another SoundBlaster hack, for 16/8 support */
+#define SLAB_PIPO   0x1000 /* Punch in punch out support */
+#define YASBHACK    /* Yet another SoundBlaster hack, for 16/8 support */
 #endif /* BUILD_LEVEL 230 */
 /*
  * The above feature definitions are for 2.X software, and the features below
@@ -334,27 +334,27 @@
  * The next two are going into SLab 3.0 only. They will not be compiled into
  * the code that becomes 2.20 (they will hit the 2.2 beta for testing).
  */
-#define FLOAT_PROC		0x800 /* Processing of floats as well as ints */
-#define SLAB_SEPARATE	/* Separate disk track from mixer track */
-#define MASTERING		0x80 /* output daemon support for master files */
-#define PRIVATE_SCALE	/* Internal scaler with modified graphics */
+#define FLOAT_PROC    0x800 /* Processing of floats as well as ints */
+#define SLAB_SEPARATE /* Separate disk track from mixer track */
+#define MASTERING     0x80 /* output daemon support for master files */
+#define PRIVATE_SCALE /* Internal scaler with modified graphics */
 #define FLOAT_SYNC_FIX
-#define USE_SHADOW		/* Use the shadow device for auditioning */
+#define USE_SHADOW /* Use the shadow device for auditioning */
 #endif /* BUILD_LEVEL 300 */
 
 #if BUILD_LEVEL >= 310
-#define ADIOD_MULTI 0x4000 /* Single audio IO daemon */
-#define SESSION_TIMERS /* milli second timers for session recording */
+#define ADIOD_MULTI      0x4000 /* Single audio IO daemon */
+#define SESSION_TIMERS   /* milli second timers for session recording */
 #define SESSION_POINTERS /* Offsets for session list from TapeSLab */
-#define SMOOTH_MEMORY /* Check for alterations from baseline to current mix */
+#define SMOOTH_MEMORY    /* Check for alterations from baseline to current mix */
 /*
  * NOTE: We do not need a SOFT_START flag, I would prefer to make this into
  * an enable/disable flag.
  */
-#define SOFT_START 0x8000 /* Use crossfade when starting ALL record ops */
+#define SOFT_START     0x8000 /* Use crossfade when starting ALL record ops */
 #define SLAB_MIDI_SYNC /* Engine is general sync (SMPTE), GUI is MIDI now */
-#define GLIBC_21 /* This should be dropped */
-#define DEV_SELECTOR	/* Requestor for parameters of some known cards */
+#define GLIBC_21       /* This should be dropped */
+#define DEV_SELECTOR   /* Requestor for parameters of some known cards */
 #define DE_CLICK
 #define AUDIO_API
 #define SECONDARY_FLAGS /* devDisable, SLAB_MIDI_SYNC and others require this */
@@ -375,7 +375,7 @@
  * sent.
  */
 #define CONTROL_API /* */
-#define GLIBC_21 /* This is a requirement for the control API */
+#define GLIBC_21    /* This is a requirement for the control API */
 /*
  * This is not going into this release? Maybe, maybe not, it would make sense
  * to let it hit the CONTROL_API release.
@@ -383,9 +383,9 @@
 #endif /* BUILD_LEVEL 320 */
 
 #if BUILD_LEVEL >= 400
-#define CD_MASTER		/* GUI Frontend to cdwrite */
-#define CD_R_OUTPUT	2352/* CD-R redbook mastering format */
-#define CD_RECORD		/* burner application */
+#define CD_MASTER       /* GUI Frontend to cdwrite */
+#define CD_R_OUTPUT     2352 /* CD-R redbook mastering format */
+#define CD_RECORD       /* burner application */
 #define DAEMON_AUTOTUNE 0x08 /* mixiod and mixengined will evaluate sleepP */
 #define CONTROL_FLOAT
 /*
@@ -442,7 +442,7 @@
  * 8 mix busses (ie, 4 stereo busses).
  * 8 Stereo outs (for multihead support, or aux monitor support).
  */
-#define MAX_DEVICES		8
+#define MAX_DEVICES 8
 typedef int (*mixAlgo)();
 
 /*
@@ -451,10 +451,10 @@ typedef int (*mixAlgo)();
  * source code. It should be turned into API calls?
  */
 #ifndef INC_SOURCE
-#define SLAB_NRDEVICES		SOUND_MIXER_NRDEVICES
-#define SLAB_DEVICE_LABELS	SOUND_DEVICE_LABELS
+#define SLAB_NRDEVICES     SOUND_MIXER_NRDEVICES
+#define SLAB_DEVICE_LABELS SOUND_DEVICE_LABELS
 #else
-#define SLAB_NRDEVICES		64
+#define SLAB_NRDEVICES 64
 #endif
 
 #endif /* SLAB_REVS */

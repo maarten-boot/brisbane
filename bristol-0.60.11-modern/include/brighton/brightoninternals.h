@@ -29,34 +29,29 @@
 #include "brightonevents.h"
 #include "brightonvectorgraphics.h"
 
-#define BRIGHTON_ST_CLOCK	0
-#define BRIGHTON_ST_REQ		1
-#define BRIGHTON_ST_CANCEL	2 /* Cancel single callback */
-#define BRIGHTON_ST_FIRST	BRIGHTON_ST_CANCEL
+#define BRIGHTON_ST_CLOCK  0
+#define BRIGHTON_ST_REQ    1
+#define BRIGHTON_ST_CANCEL 2 /* Cancel single callback */
+#define BRIGHTON_ST_FIRST  BRIGHTON_ST_CANCEL
 
-#define BRIGHTON_FT_CLOCK		0
-#define BRIGHTON_FT_REQ			1
-#define BRIGHTON_FT_STOP		2
-#define BRIGHTON_FT_START		3
-#define BRIGHTON_FT_STEP		4
-#define BRIGHTON_FT_RESET		5
-#define BRIGHTON_FT_CANCEL		6 /* Cancel all */
-#define BRIGHTON_FT_TICKTIME	7
-#define BRIGHTON_FT_DUTYCYCLE	8
+#define BRIGHTON_FT_CLOCK     0
+#define BRIGHTON_FT_REQ       1
+#define BRIGHTON_FT_STOP      2
+#define BRIGHTON_FT_START     3
+#define BRIGHTON_FT_STEP      4
+#define BRIGHTON_FT_RESET     5
+#define BRIGHTON_FT_CANCEL    6 /* Cancel all */
+#define BRIGHTON_FT_TICKTIME  7
+#define BRIGHTON_FT_DUTYCYCLE 8
 
-#define isblue(x,y,z) \
-			((x >= 0) && \
-			(y != NULL) && \
-			(z != NULL) && \
-			((z[x] < 0) || \
-			((y[z[x]].red == 0) && \
-			(y[z[x]].green == 0) && \
-			(y[z[x]].blue == 0xffff))))
+#define isblue(x, y, z) \
+	((x >= 0) && (y != NULL) && (z != NULL) \
+		&& ((z[x] < 0) || ((y[z[x]].red == 0) && (y[z[x]].green == 0) && (y[z[x]].blue == 0xffff))))
 
 /*
  * Some return codes.
  */
-#define BRIGHTON_OK 0
+#define BRIGHTON_OK     0
 #define BRIGHTON_XISSUE 1
 
 #include "brighton.h"
@@ -64,9 +59,10 @@
 /*
  * Shadow rendering
  */
-#define BRIGHTON_STATIC 1
+#define BRIGHTON_STATIC  1
 #define BRIGHTON_DYNAMIC 2
-typedef struct BrightonShadow {
+typedef struct BrightonShadow
+{
 	unsigned int flags;
 	brightonCoord *coords;
 	int *mask;
@@ -77,11 +73,12 @@ typedef struct BrightonShadow {
 /*
  * palette flags
  */
-#define BRIGHTON_CMAP_SIZE 16384
+#define BRIGHTON_CMAP_SIZE      16384
 #define BRIGHTON_INACTIVE_COLOR 0x01
-#define BRIGHTON_QR_QSIZE 128
-#define BRIGHTON_QR_COLORS 24
-typedef struct BrightonPalette {
+#define BRIGHTON_QR_QSIZE       128
+#define BRIGHTON_QR_COLORS      24
+typedef struct BrightonPalette
+{
 	unsigned int flags;
 	int uses;
 	unsigned short red, green, blue;
@@ -94,7 +91,8 @@ typedef struct BrightonPalette {
  * Flags are for preferred rendering.
 #define BRIGHTON_ANTIALIAS 0x01
  */
-typedef struct BrightonBitmap {
+typedef struct BrightonBitmap
+{
 	unsigned int flags;
 	struct BrightonBitmap *next, *last;
 	int uses;
@@ -109,12 +107,13 @@ typedef struct BrightonBitmap {
 /*
  * Flags for brightonPanel.flags - LSW.
  */
-#define BRIGHTON_ACTIVE 0x80000000
-#define TOO_SMALL 0x02
-#define BRIGHTON_GREYSCALE 0x04
+#define BRIGHTON_ACTIVE     0x80000000
+#define TOO_SMALL           0x02
+#define BRIGHTON_GREYSCALE  0x04
 #define BRIGHTON_DEV_ACTIVE 0x08
-#define BRIGHTON_SET_SIZE 0x010
-typedef struct BrightonPanel {
+#define BRIGHTON_SET_SIZE   0x010
+typedef struct BrightonPanel
+{
 	unsigned int flags;
 	struct BrightonPanel *next, *last;
 	int x, y;
@@ -129,17 +128,18 @@ typedef struct BrightonPanel {
 } brightonPanel;
 
 #define BRIGHTON_DEFAULT_DISPLAY ":0.0"
-#define BRIGHTON_NAMESIZE 64
-#define BRIGHTON_LIB_DEBUG		0x00010000
-#define BRIGHTON_BIMAGE			0x00020000
-#define BRIGHTON_ANTIALIAS_1	0x00040000
-#define BRIGHTON_ANTIALIAS_2	0x00080000
-#define BRIGHTON_ANTIALIAS_3	0x00100000
-#define BRIGHTON_ANTIALIAS_4	0x00200000
-#define BRIGHTON_ANTIALIAS_5	0x00400000
-#define _BRIGHTON_WINDOW		0x00800000
-#define BRIGHTON_BVIMAGE		0x01000000
-typedef struct BrightonDisplay {
+#define BRIGHTON_NAMESIZE        64
+#define BRIGHTON_LIB_DEBUG       0x00010000
+#define BRIGHTON_BIMAGE          0x00020000
+#define BRIGHTON_ANTIALIAS_1     0x00040000
+#define BRIGHTON_ANTIALIAS_2     0x00080000
+#define BRIGHTON_ANTIALIAS_3     0x00100000
+#define BRIGHTON_ANTIALIAS_4     0x00200000
+#define BRIGHTON_ANTIALIAS_5     0x00400000
+#define _BRIGHTON_WINDOW         0x00800000
+#define BRIGHTON_BVIMAGE         0x01000000
+typedef struct BrightonDisplay
+{
 	unsigned int flags;
 	struct BrightonDisplay *next, *last;
 	brightonPalette *palette;
@@ -153,29 +153,30 @@ typedef struct BrightonDisplay {
 /*
  * Flags for brightonWindow.flags
  */
-#define BRIGHTON_NO_DRAW		0x00000001
+#define BRIGHTON_NO_DRAW 0x00000001
 /* SET_SIZE, DEV_ACTIVE are in here too */
-#define BRIGHTON_BUSY			0x00000020
-#define BRIGHTON_NO_LOGO		0x00000040
-#define BRIGHTON_NO_ASPECT		0x00000080
-#define _BRIGHTON_POST			0x00000100
-#define BRIGHTON_DEBUG			0x00000200
-#define BRIGHTON_EXITING		0x00000400
-#define BRIGHTON_AUTOZOOM		0x00000800
-#define BRIGHTON_SET_RAISE		0x00001000
-#define BRIGHTON_SET_LOWER		0x00002000
-#define _BRIGHTON_SET_HEIGHT	0x00004000
-#define BRIGHTON_ROTARY_UD		0x00008000
+#define BRIGHTON_BUSY        0x00000020
+#define BRIGHTON_NO_LOGO     0x00000040
+#define BRIGHTON_NO_ASPECT   0x00000080
+#define _BRIGHTON_POST       0x00000100
+#define BRIGHTON_DEBUG       0x00000200
+#define BRIGHTON_EXITING     0x00000400
+#define BRIGHTON_AUTOZOOM    0x00000800
+#define BRIGHTON_SET_RAISE   0x00001000
+#define BRIGHTON_SET_LOWER   0x00002000
+#define _BRIGHTON_SET_HEIGHT 0x00004000
+#define BRIGHTON_ROTARY_UD   0x00008000
 
-#define BRIGHTON_ITEM_COUNT		512 /* max devices per panel */
+#define BRIGHTON_ITEM_COUNT 512 /* max devices per panel */
 /*
  * These are used to hold items that have been placed on the top layer. We
  * need this structure since these items may be inserted and removed.
  */
-#define BRIGHTON_LAYER_PUT		0x01
-#define BRIGHTON_LAYER_PLACE	0x02
-#define BRIGHTON_LAYER_ALL		0x04
-typedef struct BrightonLayerItem {
+#define BRIGHTON_LAYER_PUT   0x01
+#define BRIGHTON_LAYER_PLACE 0x02
+#define BRIGHTON_LAYER_ALL   0x04
+typedef struct BrightonLayerItem
+{
 	int flags;
 	int id;
 	brightonBitmap *image;
@@ -185,15 +186,17 @@ typedef struct BrightonLayerItem {
 	int scale;
 } brightonLayerItem;
 
-typedef struct BrightonNRPcontrol {
+typedef struct BrightonNRPcontrol
+{
 	int nrp;
 	struct BrightonDevice *device;
 } brightonNRPcontrol;
 
-#define BRIGHTON_NRP_COUNT 128
+#define BRIGHTON_NRP_COUNT  128
 #define BRIGHTON_GANG_COUNT 8
 
-typedef struct BrightonWindow {
+typedef struct BrightonWindow
+{
 	unsigned int flags;
 	struct BrightonWindow *next, *last;
 	brightonDisplay *display;
@@ -252,15 +255,15 @@ typedef struct BrightonWindow {
 } brightonWindow;
 
 struct BrightonDevice;
-typedef int (*brightonDeviceAlgo)(struct BrightonDevice *);	/* destroy */
-typedef int (*brightonDeviceConfigure)(struct BrightonDevice *,
-	struct BrightonEvent *);
+typedef int (*brightonDeviceAlgo)(struct BrightonDevice *); /* destroy */
+typedef int (*brightonDeviceConfigure)(struct BrightonDevice *, struct BrightonEvent *);
 
 /*
  * Global structure for any given renderable object.
  */
 #define BRIGHTON_DEV_INITED 0x01
-typedef struct BrightonDevice {
+typedef struct BrightonDevice
+{
 	unsigned int flags;
 	struct BrightonDevice *next, *last;
 	int device; /* device type. 0=rotary, etc. */
@@ -367,8 +370,8 @@ extern int brightonDoFinalRender(brightonWindow *, int, int, int, int);
 
 extern int BAutoRepeat(brightonDisplay *, int);
 
-extern int brightonGetDCTimer (int timeout);
-extern int brightonDoubleClick (int dcth);
+extern int brightonGetDCTimer(int timeout);
+extern int brightonDoubleClick(int dcth);
 extern void brightonfree(void *);
 
 extern void brightonRegisterController(brightonDevice *);

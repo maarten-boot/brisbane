@@ -35,18 +35,17 @@
 #include "brightonevents.h"
 
 struct BrightonWindow;
-typedef int (*brightonRoutine)();	/* legacy, untyped: avoid in new code */
+typedef int (*brightonRoutine)(); /* legacy, untyped: avoid in new code */
 /* Typed callbacks (C23 needs real prototypes). */
 struct brightonIResource;
 struct BrightonEvent;
 typedef int (*brightonAppRoutine)(struct BrightonWindow *);
-typedef int (*brightonPanelRoutine)(struct BrightonWindow *,
-	struct brightonIResource *, struct BrightonEvent *);
-typedef int (*brightonEventHandler)(struct BrightonWindow *,
-	struct BrightonEvent *);
+typedef int (*brightonPanelRoutine)(struct BrightonWindow *, struct brightonIResource *, struct BrightonEvent *);
+typedef int (*brightonEventHandler)(struct BrightonWindow *, struct BrightonEvent *);
 typedef int (*brightonCallback)(struct BrightonWindow *, int, int, float);
 
-typedef struct BrightonLocations {
+typedef struct BrightonLocations
+{
 	char *name;
 	int device;
 	float x, y;
@@ -60,7 +59,8 @@ typedef struct BrightonLocations {
 	int val;
 } brightonLocations;
 
-typedef struct brightonResource {
+typedef struct brightonResource
+{
 	char *name;
 	char *image;
 	char *surface;
@@ -78,7 +78,8 @@ typedef struct brightonResource {
 #define RESOURCE_COUNT 64 /* Max # of panels */
 
 /* Emulation defaults - can be overridden */
-typedef struct BrightonEmulation {
+typedef struct BrightonEmulation
+{
 	int voices;
 	int detune;
 	int gain;
@@ -89,7 +90,8 @@ typedef struct BrightonEmulation {
 	int panel;
 } brightonEmulation;
 
-typedef struct BrightonApp {
+typedef struct BrightonApp
+{
 	char *name;
 	char *image;
 	char *surface;
@@ -115,7 +117,7 @@ extern int brightonOpacity(struct BrightonWindow *, float);
 extern int brightonColorQuality(struct BrightonWindow *, int);
 extern struct BrightonWindow *brightonInterface(brightonApp *, int, int, int, float, int, int, int);
 extern void brightonLogo(struct BrightonWindow *);
-extern int brightonEventMgr (void);
+extern int brightonEventMgr(void);
 
 #endif /* BRIGHTON_H */
 

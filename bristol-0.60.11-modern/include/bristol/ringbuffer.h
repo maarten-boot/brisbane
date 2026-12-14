@@ -22,12 +22,13 @@
 #define _RINGBUFFER_H
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 #include <sys/types.h>
 
-/** @file ringbuffer.h
+	/** @file ringbuffer.h
  *
  * A set of library functions to make lock-free ringbuffers available
  * to JACK clients.  The `capture_client.c' (in the example_clients
@@ -41,29 +42,27 @@ extern "C" {
  * identities cannot be interchanged.
  */
 
-typedef struct  
-{
-  char  *buf;
-  size_t len;
-} 
-jack_ringbuffer_data_t ;
+	typedef struct
+	{
+		char *buf;
+		size_t len;
+	} jack_ringbuffer_data_t;
 
-#define JRB_LOCKED	0x01
-#define JRB_STOPPED	0x02
+#define JRB_LOCKED  0x01
+#define JRB_STOPPED 0x02
 
-typedef struct
-{
-  char		 *buf;
-  volatile size_t write_ptr;
-  volatile size_t read_ptr;
-  size_t	  size;
-  size_t	  size_mask;
-  int		  flags;
-  int		  mlocked;
-} 
-jack_ringbuffer_t ;
+	typedef struct
+	{
+		char *buf;
+		volatile size_t write_ptr;
+		volatile size_t read_ptr;
+		size_t size;
+		size_t size_mask;
+		int flags;
+		int mlocked;
+	} jack_ringbuffer_t;
 
-/**
+	/**
  * Allocates a ringbuffer data structure of a specified size. The
  * caller must arrange for a call to jack_ringbuffer_free() to release
  * the memory associated with the ringbuffer.
@@ -73,17 +72,17 @@ jack_ringbuffer_t ;
  * @return a pointer to a new jack_ringbuffer_t, if successful; NULL
  * otherwise.
  */
-jack_ringbuffer_t *jack_ringbuffer_create(size_t sz);
+	jack_ringbuffer_t *jack_ringbuffer_create(size_t sz);
 
-/**
+	/**
  * Frees the ringbuffer data structure allocated by an earlier call to
  * jack_ringbuffer_create().
  *
  * @param rb a pointer to the ringbuffer structure.
  */
-void jack_ringbuffer_free(jack_ringbuffer_t *rb);
+	void jack_ringbuffer_free(jack_ringbuffer_t *rb);
 
-/**
+	/**
  * Fill a data structure with a description of the current readable
  * data held in the ringbuffer.  This description is returned in a two
  * element array of jack_ringbuffer_data_t.  Two elements are needed
@@ -103,10 +102,9 @@ void jack_ringbuffer_free(jack_ringbuffer_t *rb);
  * @param vec a pointer to a 2 element array of jack_ringbuffer_data_t.
  *
  */
-void jack_ringbuffer_get_read_vector(const jack_ringbuffer_t *rb,
-				     jack_ringbuffer_data_t *vec);
+	void jack_ringbuffer_get_read_vector(const jack_ringbuffer_t *rb, jack_ringbuffer_data_t *vec);
 
-/**
+	/**
  * Fill a data structure with a description of the current writable
  * space in the ringbuffer.  The description is returned in a two
  * element array of jack_ringbuffer_data_t.  Two elements are needed
@@ -125,10 +123,9 @@ void jack_ringbuffer_get_read_vector(const jack_ringbuffer_t *rb,
  * @param rb a pointer to the ringbuffer structure.
  * @param vec a pointer to a 2 element array of jack_ringbuffer_data_t.
  */
-void jack_ringbuffer_get_write_vector(const jack_ringbuffer_t *rb,
-				      jack_ringbuffer_data_t *vec);
+	void jack_ringbuffer_get_write_vector(const jack_ringbuffer_t *rb, jack_ringbuffer_data_t *vec);
 
-/**
+	/**
  * Read data from the ringbuffer.
  *
  * @param rb a pointer to the ringbuffer structure.
@@ -138,9 +135,9 @@ void jack_ringbuffer_get_write_vector(const jack_ringbuffer_t *rb,
  *
  * @return the number of bytes read, which may range from 0 to cnt.
  */
-size_t jack_ringbuffer_read(jack_ringbuffer_t *rb, char *dest, size_t cnt);
+	size_t jack_ringbuffer_read(jack_ringbuffer_t *rb, char *dest, size_t cnt);
 
-/**
+	/**
  * Read data from the ringbuffer. Opposed to jack_ringbuffer_read()
  * this function does not move the read pointer. Thus it's
  * a convenient way to inspect data in the ringbuffer in a
@@ -155,9 +152,9 @@ size_t jack_ringbuffer_read(jack_ringbuffer_t *rb, char *dest, size_t cnt);
  *
  * @return the number of bytes read, which may range from 0 to cnt.
  */
-size_t jack_ringbuffer_peek(jack_ringbuffer_t *rb, char *dest, size_t cnt);
+	size_t jack_ringbuffer_peek(jack_ringbuffer_t *rb, char *dest, size_t cnt);
 
-/**
+	/**
  * Advance the read pointer.
  *
  * After data have been read from the ringbuffer using the pointers
@@ -168,39 +165,39 @@ size_t jack_ringbuffer_peek(jack_ringbuffer_t *rb, char *dest, size_t cnt);
  * @param rb a pointer to the ringbuffer structure.
  * @param cnt the number of bytes read.
  */
-void jack_ringbuffer_read_advance(jack_ringbuffer_t *rb, size_t cnt);
+	void jack_ringbuffer_read_advance(jack_ringbuffer_t *rb, size_t cnt);
 
-/**
+	/**
  * Return the number of bytes available for reading.
  *
  * @param rb a pointer to the ringbuffer structure.
  *
  * @return the number of bytes available to read.
  */
-size_t jack_ringbuffer_read_space(const jack_ringbuffer_t *rb);
+	size_t jack_ringbuffer_read_space(const jack_ringbuffer_t *rb);
 
-/**
+	/**
  * Lock a ringbuffer data block into memory.
  *
  * Uses the mlock() system call.  This is not a realtime operation.
  *
  * @param rb a pointer to the ringbuffer structure.
  */
-int jack_ringbuffer_mlock(jack_ringbuffer_t *rb);
+	int jack_ringbuffer_mlock(jack_ringbuffer_t *rb);
 
-void jack_ringbuffer_stop(jack_ringbuffer_t *rb);
-void jack_ringbuffer_go(jack_ringbuffer_t *rb);
+	void jack_ringbuffer_stop(jack_ringbuffer_t *rb);
+	void jack_ringbuffer_go(jack_ringbuffer_t *rb);
 
-/**
+	/**
  * Reset the read and write pointers, making an empty buffer.
  *
  * This is not thread safe.
  *
  * @param rb a pointer to the ringbuffer structure.
  */
-void jack_ringbuffer_reset(jack_ringbuffer_t *rb);
+	void jack_ringbuffer_reset(jack_ringbuffer_t *rb);
 
-/**
+	/**
  * Write data into the ringbuffer.
  *
  * @param rb a pointer to the ringbuffer structure.
@@ -209,9 +206,9 @@ void jack_ringbuffer_reset(jack_ringbuffer_t *rb);
  *
  * @return the number of bytes write, which may range from 0 to cnt
  */
-size_t jack_ringbuffer_write(jack_ringbuffer_t *rb, const char *src, size_t cnt);
+	size_t jack_ringbuffer_write(jack_ringbuffer_t *rb, const char *src, size_t cnt);
 
-/**
+	/**
  * Advance the write pointer.
  *
  * After data have been written the ringbuffer using the pointers
@@ -222,16 +219,16 @@ size_t jack_ringbuffer_write(jack_ringbuffer_t *rb, const char *src, size_t cnt)
  * @param rb a pointer to the ringbuffer structure.
  * @param cnt the number of bytes written.
  */
-void jack_ringbuffer_write_advance(jack_ringbuffer_t *rb, size_t cnt);
+	void jack_ringbuffer_write_advance(jack_ringbuffer_t *rb, size_t cnt);
 
-/**
+	/**
  * Return the number of bytes available for writing.
  *
  * @param rb a pointer to the ringbuffer structure.
  *
  * @return the amount of free space (in bytes) available for writing.
  */
-size_t jack_ringbuffer_write_space(const jack_ringbuffer_t *rb);
+	size_t jack_ringbuffer_write_space(const jack_ringbuffer_t *rb);
 
 
 #ifdef __cplusplus

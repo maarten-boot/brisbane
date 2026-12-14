@@ -24,56 +24,60 @@
 
 #define BLASTEvent 35
 
-typedef struct BrightonKey {
+typedef struct BrightonKey
+{
 	short code, mod;
 } brightonKey;
 
-typedef struct BrightonCoord {
+typedef struct BrightonCoord
+{
 	short x, y;
 } brightonCoord;
 
-typedef struct BrightonSize {
+typedef struct BrightonSize
+{
 	int x, y, width, height;
 } brightonSize;
 
 #define BRIGHTON_FLOAT 0
-#define BRIGHTON_MEM 1
-#define BRIGHTON_INT 2
+#define BRIGHTON_MEM   1
+#define BRIGHTON_INT   2
 
-#define BRIGHTON_NONE -1
-#define BRIGHTON_RESIZE 0
-#define BRIGHTON_MOTION 1
-#define BRIGHTON_BUTTONPRESS 2
+#define BRIGHTON_NONE          -1
+#define BRIGHTON_RESIZE        0
+#define BRIGHTON_MOTION        1
+#define BRIGHTON_BUTTONPRESS   2
 #define BRIGHTON_BUTTONRELEASE 3
-#define BRIGHTON_PARAMCHANGE 4
-#define BRIGHTON_KEYPRESS 5
-#define BRIGHTON_KEYRELEASE 6
-#define BRIGHTON_ENTER 7
-#define BRIGHTON_LEAVE 8
-#define BRIGHTON_FOCUS_IN 9
-#define BRIGHTON_FOCUS_OUT 10
-#define BRIGHTON_CONFIGURE 22 // 9
+#define BRIGHTON_PARAMCHANGE   4
+#define BRIGHTON_KEYPRESS      5
+#define BRIGHTON_KEYRELEASE    6
+#define BRIGHTON_ENTER         7
+#define BRIGHTON_LEAVE         8
+#define BRIGHTON_FOCUS_IN      9
+#define BRIGHTON_FOCUS_OUT     10
+#define BRIGHTON_CONFIGURE     22 // 9
 #define BRIGHTON_CONFIGURE_REQ 23 // 10
-#define BRIGHTON_EXPOSE 11
-#define BRIGHTON_GEXPOSE 12
-#define BRIGHTON_CLIENT 15
-#define BRIGHTON_DESTROY 17
-#define BRIGHTON_LINK 18 /* Patch cable control */
-#define BRIGHTON_UNLINK 19 /* Patch cable control */
-#define BRIGHTON_SLOW_TIMER 20 /* 500ms timer sequence with ID - flashing LED */
-#define BRIGHTON_FAST_TIMER 21 /* ms timer sequence with ID - sequencer*/
+#define BRIGHTON_EXPOSE        11
+#define BRIGHTON_GEXPOSE       12
+#define BRIGHTON_CLIENT        15
+#define BRIGHTON_DESTROY       17
+#define BRIGHTON_LINK          18 /* Patch cable control */
+#define BRIGHTON_UNLINK        19 /* Patch cable control */
+#define BRIGHTON_SLOW_TIMER    20 /* 500ms timer sequence with ID - flashing LED */
+#define BRIGHTON_FAST_TIMER    21 /* ms timer sequence with ID - sequencer*/
 
 #define BRIGHTON_BUTTON1 1
 #define BRIGHTON_BUTTON2 2
 #define BRIGHTON_BUTTON3 3
 
-#define BRIGHTON_MOD_SHIFT 1
+#define BRIGHTON_MOD_SHIFT   1
 #define BRIGHTON_MOD_CONTROL 4
 
 /*
  * This is an oversimplified conversion of the XEvent strcture for brighton use
  */
-typedef struct BrightonEvent {
+typedef struct BrightonEvent
+{
 	unsigned int flags;
 	struct BrightonEvent *next;
 	int wid;

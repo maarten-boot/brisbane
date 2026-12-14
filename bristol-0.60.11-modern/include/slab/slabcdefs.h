@@ -66,22 +66,22 @@ extern int errno;
 char *slabindex();
 char *slabrindex();
 
-#define SLAB_SIGHUP		1
-#define SLAB_SIGINT		2
-#define SLAB_SIGQUIT	3
-#define SLAB_SIGFPE		8
-#define SLAB_SIGKILL	9
-#define SLAB_SIGSEGV	11
-#define SLAB_SIGTERM	15
-#define SLAB_SIGSTOP	17
-#define SLAB_SIGCONT	18
-#define SLAB_SIGCHLD	20
-#define SLAB_SIGUSR1	30
-#define SLAB_SIGUSR2	31
+#define SLAB_SIGHUP  1
+#define SLAB_SIGINT  2
+#define SLAB_SIGQUIT 3
+#define SLAB_SIGFPE  8
+#define SLAB_SIGKILL 9
+#define SLAB_SIGSEGV 11
+#define SLAB_SIGTERM 15
+#define SLAB_SIGSTOP 17
+#define SLAB_SIGCONT 18
+#define SLAB_SIGCHLD 20
+#define SLAB_SIGUSR1 30
+#define SLAB_SIGUSR2 31
 
-#define SLAB_SIG_IGN	-1
+#define SLAB_SIG_IGN -1
 
-#define SLAB_WNOHANG	1
+#define SLAB_WNOHANG 1
 
 #ifndef _G_BUFSIZ
 #define _G_BUFSIZ 8192
@@ -95,20 +95,20 @@ char *slabrindex();
 
 #define FILE void
 
-#define SLAB_OCREAT		0x100
-#define SLAB_OTRUNC		0x200
+#define SLAB_OCREAT 0x100
+#define SLAB_OTRUNC 0x200
 
-#define SLAB_ORDWR		0x400
-#define SLAB_ORDONLY	0x800
-#define SLAB_OWRONLY	0x1000
+#define SLAB_ORDWR   0x400
+#define SLAB_ORDONLY 0x800
+#define SLAB_OWRONLY 0x1000
 
 #ifndef SLAB_SEEK_SET
-#define SLAB_SEEK_SET	0
-#define SLAB_SEEK_GET	1
-#define SLAB_SEEK_CUR	2
+#define SLAB_SEEK_SET 0
+#define SLAB_SEEK_GET 1
+#define SLAB_SEEK_CUR 2
 #endif
 
-#define SLAB_ENOENT	1
-#define SLAB_EACCES	2
-#define SLAB_ECHILD	3
+#define SLAB_ENOENT 1
+#define SLAB_EACCES 2
+#define SLAB_ECHILD 3
 

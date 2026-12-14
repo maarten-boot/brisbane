@@ -50,21 +50,21 @@
 /*
  * Relogging flags
  */
-#define BRISTOL_LOG_TERMINATE -1
-#define BRISTOL_LOG_BRISTOL 0
-#define BRISTOL_LOG_BRIGHTON 1
-#define BRISTOL_LOG_DAEMON 2 
-#define BRISTOL_LOG_SYSLOG 3
-#define BRISTOL_LOG_CONSOLE 4
+#define BRISTOL_LOG_TERMINATE     -1
+#define BRISTOL_LOG_BRISTOL       0
+#define BRISTOL_LOG_BRIGHTON      1
+#define BRISTOL_LOG_DAEMON        2
+#define BRISTOL_LOG_SYSLOG        3
+#define BRISTOL_LOG_CONSOLE       4
 #define BRISTOL_LOG_DISYNTHEGRATE 5
 
 /*
  * Global limits
  */
 #define BRISTOL_MIDI_DEVCOUNT 32
-#define BRISTOL_MIDI_HANDLES 32
-#define BRISTOL_MIDI_CHCOUNT 64
-#define BRISTOL_MIDI_BUFSIZE 64
+#define BRISTOL_MIDI_HANDLES  32
+#define BRISTOL_MIDI_CHCOUNT  64
+#define BRISTOL_MIDI_BUFSIZE  64
 
 /*
  * Control flags
@@ -73,22 +73,23 @@
 #define BRISTOL_ALSA_SEQ 3
  */
 
-#define BRISTOL_MIDI_TERMINATE	0x80000000
-#define BRISTOL_MIDI_INITTED	0x40000000
-#define BRISTOL_MIDI_FORWARD	0x20000000
-#define BRISTOL_MIDI_FHOLD		0x10000000
-#define BRISTOL_MIDI_GO			0x08000000
-#define BRISTOL_BMIDI_DEBUG		0x04000000
+#define BRISTOL_MIDI_TERMINATE 0x80000000
+#define BRISTOL_MIDI_INITTED   0x40000000
+#define BRISTOL_MIDI_FORWARD   0x20000000
+#define BRISTOL_MIDI_FHOLD     0x10000000
+#define BRISTOL_MIDI_GO        0x08000000
+#define BRISTOL_BMIDI_DEBUG    0x04000000
 
 /*
  * Channel state flags
  */
-#define BRISTOL_CHANSTATE_WAIT 0
+#define BRISTOL_CHANSTATE_WAIT   0
 #define BRISTOL_CHANSTATE_WAIT_1 1
 #define BRISTOL_CHANSTATE_WAIT_2 2
 #define BRISTOL_CHANSTATE_WAIT_3 3
 
-typedef struct BristolMidiChannel {
+typedef struct BristolMidiChannel
+{
 	int channel;
 	int handle;
 	int command;
@@ -96,7 +97,8 @@ typedef struct BristolMidiChannel {
 	int count; /* Of current number of bytes for this command */
 } bristolMidiChannel;
 
-typedef struct BristolMidiHandle {
+typedef struct BristolMidiHandle
+{
 	int handle;
 	int state;
 	int channel;
@@ -108,17 +110,20 @@ typedef struct BristolMidiHandle {
 } bristolMidiHandle;
 
 #if (BRISTOL_HAS_ALSA == 1)
-typedef struct BristolALSADev {
+typedef struct BristolALSADev
+{
 	snd_rawmidi_t *handle; /* ALSA driver handle */
-//	snd_seq_t *seq_handle;
+	//	snd_seq_t *seq_handle;
 } bristolALSADev;
 
-typedef struct BristolSeqDev {
+typedef struct BristolSeqDev
+{
 	snd_seq_t *handle; /* ALSA driver handle */
 } bristolSeqDev;
 #endif /* BRISTOL_HAS_ALSA */
 
-typedef struct BristolMidiDev {
+typedef struct BristolMidiDev
+{
 	char name[64];
 	int state;
 	unsigned int flags;
@@ -128,11 +133,13 @@ typedef struct BristolMidiDev {
 	int lastcommstate;
 	unsigned int sequence;
 	int handleCount; /* numberof handles using this dev */
-	struct {
+	struct
+	{
 		int count;
 		bristolMsg *bm;
 	} sysex;
-	union {
+	union
+	{
 #if (BRISTOL_HAS_ALSA == 1)
 		bristolALSADev alsa; /* ALSA driver handle */
 		bristolSeqDev seq; /* ALSA sequencer driver handle */
@@ -149,14 +156,15 @@ typedef struct BristolMidiDev {
 	bristolMidiMsg msg;
 } bristolMidiDev;
 
-typedef struct BristolMidiMain {
+typedef struct BristolMidiMain
+{
 	unsigned int flags;
 	unsigned int SysID;
 	bristolMidiDev dev[BRISTOL_MIDI_DEVCOUNT];
 	bristolMidiHandle handle[BRISTOL_MIDI_HANDLES];
 	bristolMidiForwarder msgforwarder;
-/*	int GM2values[128][16]; // Values all controllers by channel */
-/*	int mapping[128][16]; // default midi conntroller mapping table. */
+	/*	int GM2values[128][16]; // Values all controllers by channel */
+	/*	int mapping[128][16]; // default midi conntroller mapping table. */
 } bristolMidiMain;
 
 extern int bristolGetMidiFD(int);
@@ -175,7 +183,7 @@ extern void bristolMidiRegisterForwarder(bristolMidiForwarder);
 
 
 extern char *getBristolCache(char *);
-extern void resetBristolCache (char *dir);
+extern void resetBristolCache(char *dir);
 #define NO_INTERPOLATE 0x01
 extern int bristolGetMap(char *, char *, float *, int, int);
 extern int bristolGetFreqMap(char *, char *, fTab *, int, int, int);
@@ -184,8 +192,8 @@ extern int bristolParseScala(char *, float *);
 
 extern pthread_t bristolOpenStdio(int);
 
-extern void bristolMidiValueMappingTable(u_char [128][128], int [128], char *);
-extern void bristolMidiToGM2(int [128], int [128], u_char [128][128], bristolMidiMsg *);
+extern void bristolMidiValueMappingTable(u_char[128][128], int[128], char *);
+extern void bristolMidiToGM2(int[128], int[128], u_char[128][128], bristolMidiMsg *);
 extern int bristolMidiRawToMsg(unsigned char *, int, int, int, bristolMidiMsg *);
 extern int midiMsgHandler(bristolMidiMsg *, void *);
 

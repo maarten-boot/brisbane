@@ -33,7 +33,8 @@
 #endif
 #endif
 
-typedef struct adev {
+typedef struct adev
+{
 	/*
 	 * This should either be moved into a separate structure, potentially out
 	 * of shared memory space since it is specific to the mixing operations, or
@@ -52,7 +53,7 @@ typedef struct adev {
 	 */
 	snd_mixer_t *mh;
 	snd_ctl_t *ch;
-    snd_ctl_hw_info_t hwInfo;
+	snd_ctl_hw_info_t hwInfo;
 	snd_mixer_info_t mixerInfo;
 	snd_mixer_groups_t gsInfo;
 	snd_mixer_gid_t pgroups[32];
@@ -70,7 +71,7 @@ typedef struct adev {
 
 	snd_mixer_t *mh;
 	snd_ctl_t *ch;
-    snd_ctl_card_info_t *hwInfo;
+	snd_ctl_card_info_t *hwInfo;
 	snd_mixer_elem_t *eInfo[64];
 	void *mixer_sid;
 	int elem_count;
