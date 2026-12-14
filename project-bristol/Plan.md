@@ -65,9 +65,11 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
 - [x] P2.7 Headless test runner over all emulations [S-R8]
   - full rerun on final Phase 2 build (02d80dc): 38/43, summary identical to Phase 1 (`tmp/p2.7/`); 5 FAIL = Phase 7
 
-## Phase 2b — Code style normalisation, clang check build (PROPOSED, pending user confirm)
+## Phase 2b — Code style normalisation, clang check build (confirmed 2026-12-15)
 No functional change. Bristol C code only (not the VST3/JUCE tree, not generated autotools files).
-- [ ] P2b.1 `.clang-format`: K&R braces (function brace on own line), line length 120, tabs kept (current majority: 207 of 227 .c files use tabs)
+- [ ] P2b.1 `.clang-format` following the majority custom (user decision): braces on their own line (Allman: ~5940 own-line vs ~1095 same-line),
+  `else` on its own line (1461 vs 1156), return type on its own line for definitions, tabs (207 of 227 .c files), line length 120.
+  Remaining details (case indent, comment reflow off, include order untouched) chosen by trial on a sample, least churn wins.
 - [ ] P2b.2 Check build with clang 21 (`CC=clang`), fix real warnings only; keep gcc 15 build at 0 errors
 - [ ] P2b.3 Reformat in one commit per directory; `.git-blame-ignore-revs` lists them
 - [ ] P2b.4 Proof of no change: object code identical before/after (`-g0` build, compare `objdump -d` / .o hashes), smoke 38/43

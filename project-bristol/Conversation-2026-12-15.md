@@ -12,3 +12,4 @@
 - Report in Crosscheck-2026-12-15.md. Doc mismatches fixed (S-R2, S-R8, C6, Tests paths, Plan tool list). T-B3 run: PASS.
 - Open gaps: G1 modification notices (129 files), G2 top-level README/CREDITS/COPYING (repo public), G3 `brisbane` launcher unplanned.
 - User: add a no-functional-change phase to normalise code style ("k&k" read as K&R, line length 120, clang-format) and a clang check build. Drafted as Phase 2b, pending confirmation.
+- User: standardise on braces on their own line (the majority), keep tabs. Measured: own-line braces ~84%, else own line majority, return type own line. Phase 2b confirmed, P2b.1 updated. G1–G3 still open.
