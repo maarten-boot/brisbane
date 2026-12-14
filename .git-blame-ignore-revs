@@ -1,0 +1,14 @@
+# Bulk reformat commits (Phase 2b, clang-format; whitespace/layout only, object code identical).
+# Use: git config blame.ignoreRevsFile .git-blame-ignore-revs
+f2ff1b516c7362d33c30a29c3f53da39f2bf9f4b # P2b.3: clang-format bristol-0.60.11-modern/brighton (whitespace/layout only, objects identical)
+044765cc2281d9c4b50c41bdc270e572476fc16a # P2b.3: clang-format bristol-0.60.11-modern/bristol (whitespace/layout only, objects identical)
+aba0b9b440331068d52a4b97e115448ed94003d2 # P2b.3: clang-format bristol-0.60.11-modern/include (whitespace/layout only, objects identical)
+f28cf5e6665d452248c8357f6011f96a6ddb5f90 # P2b.3: clang-format bristol-0.60.11-modern/libbrighton (whitespace/layout only, objects identical)
+145fc918c7ab96dccc7e92dfe638f0b61e40bf6f # P2b.3: clang-format bristol-0.60.11-modern/libbrightonC11 (whitespace/layout only, objects identical)
+49e4d11f7fa1ac47b350d190d41a12bf793c4868 # P2b.3: clang-format bristol-0.60.11-modern/libbrightonX11 (whitespace/layout only, objects identical)
+c9adc22399291aaf20470d145ab9c0fd08426522 # P2b.3: clang-format bristol-0.60.11-modern/libbristol (whitespace/layout only, objects identical)
+903ea2e8c120840e33192ea7ea87378147aa5b6f # P2b.3: clang-format bristol-0.60.11-modern/libbristolaudio (whitespace/layout only, objects identical)
+73d6479df149717251ff4df6078219a92899237e # P2b.3: clang-format bristol-0.60.11-modern/libbristolic (whitespace/layout only, objects identical)
+7e3a7f6b2fff06efe08e6c5cd037509d5129d596 # P2b.3: clang-format bristol-0.60.11-modern/libbristolmidi (whitespace/layout only, objects identical)
+a246be3f399bb9055cfb342586b0b1671621d103 # P2b.3: clang-format bristol-0.60.11-modern/libbvg (whitespace/layout only, objects identical)
+ac842d5b81aff29b730dc2a5103311d4bfb0102e # P2b.3: clang-format bristol-0.60.11-modern/bin (whitespace/layout only, objects identical)
