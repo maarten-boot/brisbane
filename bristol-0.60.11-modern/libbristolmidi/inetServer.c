@@ -37,22 +37,20 @@
 extern bristolMidiMain bmidi;
 extern int open_remote_socket(char *, int, int, int);
 extern int bristolMidiFindDev(char *);
-extern int bristolMidiFindFreeHandle (void);
+extern int bristolMidiFindFreeHandle(void);
 
 static char bristol_sockname[128];
 
 int
-bristolMidiTCPPassive(char *devname, int conntype, int chan, int msgs,
-bristolMidiCallback callback, void *param, int dev, int handle)
+bristolMidiTCPPassive(
+	char *devname, int conntype, int chan, int msgs, bristolMidiCallback callback, void *param, int dev, int handle)
 {
 	struct sockaddr address;
 
 	//printf("bristolMidiTCPPassive(%s, %i, %i)\n", devname, dev, handle);
 
-	if ((conntype & BRISTOL_CONN_UNIX) ||
-		((strncmp("unix", devname, 4) == 0)
-		&& (strlen(devname) > 4)
-		&& (devname[4] == ':')))
+	if ((conntype & BRISTOL_CONN_UNIX)
+		|| ((strncmp("unix", devname, 4) == 0) && (strlen(devname) > 4) && (devname[4] == ':')))
 		conntype = 0;
 	else
 		conntype = 1;
@@ -64,8 +62,7 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 	{
 		int count = 0;
 
-		while ((bmidi.dev[dev].fd = open_remote_socket(devname, chan, 8, -1))
-			< 0)
+		while ((bmidi.dev[dev].fd = open_remote_socket(devname, chan, 8, -1)) < 0)
 		{
 			printf("Could not open control socket, count %i\n", count);
 			if (--count <= 0)
@@ -76,10 +73,13 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 		if (bmidi.dev[dev].fd < 0)
 		{
 			printf("No controlling socket available: anticipating MIDI\n");
-			return(-1);
-		} else
+			return (-1);
+		}
+		else
 			printf("Opened listening control socket: %i\n", chan);
-	} else {
+	}
+	else
+	{
 		/*
 		 * Open a unix domain control socket.
 		 */
@@ -88,13 +88,13 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 		if ((bmidi.dev[dev].fd = socket(AF_LOCAL, SOCK_STREAM, 0)) < 0)
 		{
 			printf("Could not get control socket\n");
-			return(BRISTOL_MIDI_DEVICE);
+			return (BRISTOL_MIDI_DEVICE);
 		}
 
 		/*
 		 * Make it non-blocking
 		 */
-		if (fcntl(bmidi.dev[dev].fd, F_SETFL, O_NONBLOCK|O_ASYNC) < 0)
+		if (fcntl(bmidi.dev[dev].fd, F_SETFL, O_NONBLOCK | O_ASYNC) < 0)
 			printf("Could not set non-blocking\n");
 
 		printf("Opened Unix named control socket\n");
@@ -107,7 +107,7 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 
 		snprintf(&address.sa_data[0], 14, "%s", bristol_sockname);
 
-		if (bind(bmidi.dev[dev].fd, &address, sizeof(struct sockaddr))) 
+		if (bind(bmidi.dev[dev].fd, &address, sizeof(struct sockaddr)))
 			printf("Could not bind name: %s\n", bristol_sockname);
 		else
 			printf("Bound name to socket: %s\n", bristol_sockname);
@@ -127,9 +127,9 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 	 * Configure this device as used, with decoding using the ALSA interface.
 	 * We use ALSA basically since it workd.
 	 */
-	bmidi.dev[dev].flags = BRISTOL_ACCEPT_SOCKET|BRISTOL_CONN_TCP;
+	bmidi.dev[dev].flags = BRISTOL_ACCEPT_SOCKET | BRISTOL_CONN_TCP;
 
-	return(handle);
+	return (handle);
 }
 
 int
@@ -151,36 +151,34 @@ acceptConnection(int acceptdev)
 		 * loop of accept failing.
 		 */
 		close(accept(bmidi.dev[acceptdev].fd, &address, &addrlen));
-		return(-1);
+		return (-1);
 	}
 
 	addrlen = sizeof(struct sockaddr);
 
-	if ((bmidi.dev[dev].fd =
-		accept(bmidi.dev[acceptdev].fd, &address, &addrlen)) < 0)
+	if ((bmidi.dev[dev].fd = accept(bmidi.dev[acceptdev].fd, &address, &addrlen)) < 0)
 	{
 		//printf("No accepts waiting\n");
-		return(-1);
+		return (-1);
 	}
 
 	bmidi.dev[dev].state = BRISTOL_MIDI_OK;
 	bmidi.dev[dev].handleCount = 1;
-	bmidi.dev[dev].flags = BRISTOL_CONN_TCP|BRISTOL_CONTROL_SOCKET;
+	bmidi.dev[dev].flags = BRISTOL_CONN_TCP | BRISTOL_CONTROL_SOCKET;
 
-	printf("Accepted connection from %i (%i) onto %i (%i)\n",
-		acceptdev, bmidi.dev[acceptdev].fd, dev, bmidi.dev[dev].fd);
+	printf(
+		"Accepted connection from %i (%i) onto %i (%i)\n", acceptdev, bmidi.dev[acceptdev].fd, dev, bmidi.dev[dev].fd);
 
 	/*
 	 * Make sure we have a handle available
 	 */
 	if ((handle = bristolMidiFindFreeHandle()) < 0)
-		return(handle);
+		return (handle);
 
 	for (chandle = 0; chandle < BRISTOL_MIDI_HANDLES; chandle++)
 	{
-		if ((bmidi.handle[chandle].dev == acceptdev) &&
-			(bmidi.dev[bmidi.handle[chandle].dev].flags
-				& BRISTOL_ACCEPT_SOCKET))
+		if ((bmidi.handle[chandle].dev == acceptdev)
+			&& (bmidi.dev[bmidi.handle[chandle].dev].flags & BRISTOL_ACCEPT_SOCKET))
 			break;
 	}
 	if (chandle == BRISTOL_MIDI_HANDLES)
@@ -188,7 +186,7 @@ acceptConnection(int acceptdev)
 		printf("Did not find related accept socket\n");
 		close(bmidi.dev[dev].fd);
 		bmidi.dev[dev].fd = -1;
-		return(-1);
+		return (-1);
 	}
 
 	bmidi.handle[handle].handle = handle; /* That looks kind of wierd! */
@@ -204,12 +202,11 @@ acceptConnection(int acceptdev)
 	blinger.l_onoff = 1;
 	blinger.l_linger = 2;
 
-	if (setsockopt(bmidi.dev[dev].fd, SOL_SOCKET, SO_LINGER,
-		&blinger, sizeof(struct linger)) < 0)
+	if (setsockopt(bmidi.dev[dev].fd, SOL_SOCKET, SO_LINGER, &blinger, sizeof(struct linger)) < 0)
 		printf("server linger failed\n");
 
-//printf("inetServer received: %i %i %i\n", handle, bmidi.handle[handle].dev, bmidi.dev[bmidi.handle[handle].dev].fd);
+	//printf("inetServer received: %i %i %i\n", handle, bmidi.handle[handle].dev, bmidi.dev[bmidi.handle[handle].dev].fd);
 
-	return(0);
+	return (0);
 }
 

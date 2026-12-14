@@ -32,9 +32,9 @@ bristolPhysWrite(int fd, const void *message, int size)
 	{
 		//perror("midi write error");
 		printf("midi write error, fd %i, size %i\n", fd, size);
-		return(1);
+		return (1);
 	}
 
-	return(0);
+	return (0);
 }
 

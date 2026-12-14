@@ -65,26 +65,26 @@
  * 0x40 flag.
  *
  */
-#define SLAB_T_SET	TRACK_EVENT
-#define SLAB_T_GET	(TRACK_EVENT | SLAB_CONTROL_SET)
-#define SLAB_M_SET	MASTER_EVENT
-#define SLAB_M_GET	(MASTER_EVENT | SLAB_CONTROL_SET)
-#define SLAB_B_SET	BUS_EVENT /* FX send return busses */
-#define SLAB_B_GET	(BUS_EVENT | SLAB_CONTROL_SET)
-#define SLAB_SB_SET	SBUS_EVENT /* Stereo bus group operations */
-#define SLAB_SB_GET	(SBUS_EVENT | SLAB_CONTROL_SET)
-#define SLAB_FX_SET	EFFECT_EVENT
-#define SLAB_FX_GET	(EFFECT_EVENT | SLAB_CONTROL_SET)
-#define SLAB_FB_SET	FB_EVENT
-#define SLAB_FB_GET	(FB_EVENT | SLAB_CONTROL_SET)
-#define SLAB_TAPE_GET	TAPE_EVENT
-#define SLAB_TAPE_SET	(TAPE_EVENT | SLAB_CONTROL_SET)
-#define SLAB_DEV_GET	DEV_EVENT
-#define SLAB_DEV_SET	(DEV_EVENT | SLAB_DEV_SET)
-#define SLAB_CTL_GET	CONTROL_EVENT
-#define SLAB_CTL_SET	(CONTROL_EVENT | SLAB_CONTROL_SET)
-#define SLAB_MIDI_OP	MIDI_EVENT
-#define SLAB_OP_MAX 12
+#define SLAB_T_SET    TRACK_EVENT
+#define SLAB_T_GET    (TRACK_EVENT | SLAB_CONTROL_SET)
+#define SLAB_M_SET    MASTER_EVENT
+#define SLAB_M_GET    (MASTER_EVENT | SLAB_CONTROL_SET)
+#define SLAB_B_SET    BUS_EVENT /* FX send return busses */
+#define SLAB_B_GET    (BUS_EVENT | SLAB_CONTROL_SET)
+#define SLAB_SB_SET   SBUS_EVENT /* Stereo bus group operations */
+#define SLAB_SB_GET   (SBUS_EVENT | SLAB_CONTROL_SET)
+#define SLAB_FX_SET   EFFECT_EVENT
+#define SLAB_FX_GET   (EFFECT_EVENT | SLAB_CONTROL_SET)
+#define SLAB_FB_SET   FB_EVENT
+#define SLAB_FB_GET   (FB_EVENT | SLAB_CONTROL_SET)
+#define SLAB_TAPE_GET TAPE_EVENT
+#define SLAB_TAPE_SET (TAPE_EVENT | SLAB_CONTROL_SET)
+#define SLAB_DEV_GET  DEV_EVENT
+#define SLAB_DEV_SET  (DEV_EVENT | SLAB_DEV_SET)
+#define SLAB_CTL_GET  CONTROL_EVENT
+#define SLAB_CTL_SET  (CONTROL_EVENT | SLAB_CONTROL_SET)
+#define SLAB_MIDI_OP  MIDI_EVENT
+#define SLAB_OP_MAX   12
 
 #ifndef GUI_DEBUG_EXT
 #define GUI_DEBUG_EXT (0x2 << 20)
@@ -98,22 +98,25 @@
  */
 #include "messageOps.h"
 
-#define NAME_LEN 256
+#define NAME_LEN          256
 #define SLAB_MIN_MSG_SIZE 12
 #define SLAB_MAX_MSG_SIZE 512
 
-typedef struct songmessage {
+typedef struct songmessage
+{
 	int length; /* length of the songname datafield */
 } songMessage;
 
-typedef struct devicemessage {
+typedef struct devicemessage
+{
 	int deviceID;
 	int devNameLength; /* length of the device name datafield */
 	int mixerNameLength; /* length of the mixer name datafield */
 	int flags;
 } deviceMessage;
 
-typedef struct trackmessage {
+typedef struct trackmessage
+{
 	unsigned char track;
 	unsigned char operator;
 	unsigned char controller;
@@ -123,7 +126,8 @@ typedef struct trackmessage {
 /*
  * This is intended primarily for MTC and Song Pointer support.
  */
-typedef struct midiMessage {
+typedef struct midiMessage
+{
 	unsigned char channel;
 	unsigned char operation;
 	unsigned char key;
@@ -131,7 +135,8 @@ typedef struct midiMessage {
 	unsigned int time;
 } midiMessage;
 
-typedef struct slabMessage {
+typedef struct slabMessage
+{
 	char S;
 	char L;
 	char a;
@@ -139,7 +144,8 @@ typedef struct slabMessage {
 	char version;
 	char command;
 	short length;
-	union {
+	union
+	{
 		trackMessage trkMsg;
 		songMessage songMsg;
 		deviceMessage devMsg;
@@ -153,7 +159,8 @@ typedef struct slabMessage {
  */
 typedef int (*interpret)();
 
-typedef struct Interpreter {
+typedef struct Interpreter
+{
 	interpret encode;
 	interpret decode;
 } interpreter;

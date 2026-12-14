@@ -53,25 +53,25 @@
 #define MAX_MTU 1024
 
 #define SOCKTYPE SOCK_STREAM
-#define	PROTOCOL "tcp"
+#define PROTOCOL "tcp"
 /*
  * For the service name, defaults to "slab", and can be entered in services
  * file (although this is not implemented yet!).
  */
 #define NAME_LENGTH 32
 
-int		socket_descriptor = -1, recvFlag;
+int socket_descriptor = -1, recvFlag;
 
-void	clientCheckSocket();
+void clientCheckSocket();
 
 int
 initControlPort(char *host, int port)
 {
-struct	sockaddr_in	connect_socket_addr;
-char				hostname[NAME_LENGTH];
-struct	servent		*service, service_tmp;
-struct	hostent		*hstp;
-char 				*tport;
+	struct sockaddr_in connect_socket_addr;
+	char hostname[NAME_LENGTH];
+	struct servent *service, service_tmp;
+	struct hostent *hstp;
+	char *tport;
 
 	/*
 	 * Set up our default parameters.
@@ -110,15 +110,15 @@ char 				*tport;
 	/*
 	 * Get a socket in the inet domain
 	 */
-	if ((socket_descriptor = socket(PF_INET, SOCKTYPE, IPPROTO_TCP))
-		== -1) {
-		perror ( "socket failed" );
+	if ((socket_descriptor = socket(PF_INET, SOCKTYPE, IPPROTO_TCP)) == -1)
+	{
+		perror("socket failed");
 		exit(-1);
 	}
 	/*
 	 * Zero the addr struct, set a few parts of it.
 	 */
-	(void) bzero((char *) &connect_socket_addr, sizeof (connect_socket_addr));
+	(void) bzero((char *) &connect_socket_addr, sizeof(connect_socket_addr));
 
 	/*
 	 * Add our service specific components. The use of a pointer is actually
@@ -132,24 +132,23 @@ char 				*tport;
 	connect_socket_addr.sin_family = AF_INET;
 	connect_socket_addr.sin_port = htons(service->s_port);
 
-printf("TCP port: %i\n", service->s_port);
+	printf("TCP port: %i\n", service->s_port);
 	/*
 	 * Got to check the address parameter for sockaddr. Grey area!
 	 */
-	if (hstp == NULL) {
+	if (hstp == NULL)
+	{
 		(void) printf("%s: %s", hostname, "Unknown host?!"); /* no such host */
 	}
 
-/*	if (hstp->h_length != sizeof(u_long)) */
-/*		return(-1);		 this is fundamental */
+	/*	if (hstp->h_length != sizeof(u_long)) */
+	/*		return(-1);		 this is fundamental */
 
-	(void) bcopy(hstp->h_addr, (char *) &connect_socket_addr.sin_addr,
-				hstp->h_length);
+	(void) bcopy(hstp->h_addr, (char *) &connect_socket_addr.sin_addr, hstp->h_length);
 	/*
 	 * Attempt a connection on the known socket.
 	 */
-	if (connect(socket_descriptor, (struct sockaddr *) &connect_socket_addr,
-			sizeof(connect_socket_addr)) == -1)
+	if (connect(socket_descriptor, (struct sockaddr *) &connect_socket_addr, sizeof(connect_socket_addr)) == -1)
 	{
 		/* ECONNREFUSED is expected while the caller waits for the engine */
 		if (errno != ECONNREFUSED)
@@ -160,9 +159,9 @@ printf("TCP port: %i\n", service->s_port);
 			perror(errtext);
 		}
 		(void) close(socket_descriptor);
-		return(-2);
+		return (-2);
 	}
 
-	return(socket_descriptor);
+	return (socket_descriptor);
 }
 

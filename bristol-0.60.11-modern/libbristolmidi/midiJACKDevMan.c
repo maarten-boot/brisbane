@@ -54,21 +54,21 @@ int
 jackMidiRoutine(jack_nframes_t nframes, void *arg)
 {
 	int i;
-	void* port_buf;
+	void *port_buf;
 	jack_midi_event_t in_event;
 	jack_nframes_t event_count;
 	bristolMidiMsg msg;
 
 	if (input_port == NULL)
-		return(0);
+		return (0);
 
 	port_buf = jack_port_get_buffer(input_port, nframes);
 	event_count = jack_midi_get_event_count(port_buf);
 
-	bmidi.dev[deviceIndex].flags = BRISTOL_CONN_JACK|0x40000000;
+	bmidi.dev[deviceIndex].flags = BRISTOL_CONN_JACK | 0x40000000;
 
 	if (event_count <= 0)
-		return(0);
+		return (0);
 
 	/*
 	else
@@ -96,17 +96,16 @@ jackMidiRoutine(jack_nframes_t nframes, void *arg)
 		 * Jack always gives me a status byte. We need to parse this then parse
 		 * the actual midi message.
 		 */
-		bristolMidiRawToMsg(in_event.buffer, in_event.size, 0, deviceIndex,
-			&msg);
-		if (bristolMidiRawToMsg(in_event.buffer + 1, in_event.size - 1, 0,
-			deviceIndex, &msg) > 0)
+		bristolMidiRawToMsg(in_event.buffer, in_event.size, 0, deviceIndex, &msg);
+		if (bristolMidiRawToMsg(in_event.buffer + 1, in_event.size - 1, 0, deviceIndex, &msg) > 0)
 		{
 			msg.params.bristol.msgLen = in_event.size;
 			msg.params.bristol.from = deviceIndex;
 			msg.offset = in_event.time;
 
 			checkcallbacks(&msg);
-		} else if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
+		}
+		else if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
 			printf("unknown jack midi event\n");
 	}
 
@@ -133,24 +132,25 @@ jackMidiRoutine(jack_nframes_t nframes, void *arg)
 		}
 	}
 	*/
-	return 0;      
+	return 0;
 }
 
-void jack_midi_shutdown(void *arg)
+void
+jack_midi_shutdown(void *arg)
 {
 	exit(1);
 }
 
 int
-bristolMidiJackOpen(char *devname, int flags, int chan, int messages,
-bristolMidiCallback callback, void *param, int dev, int handle)
+bristolMidiJackOpen(
+	char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle)
 {
 	printf("bristolMidiJackOpen(%s, %i, %x)\n", devname, dev, flags);
 
 	deviceIndex = dev;
 
-//	bmidi.flags &= ~BRISTOL_MIDI_FORWARD;
-//	bmidi.dev[dev].flags = BRISTOL_CONN_JACK|0x40000000;
+	//	bmidi.flags &= ~BRISTOL_MIDI_FORWARD;
+	//	bmidi.dev[dev].flags = BRISTOL_CONN_JACK|0x40000000;
 
 	if (client == 0)
 	{
@@ -160,26 +160,26 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 			return 1;
 		}
 		printf("registered jack midi name %s\n", devname);
-	
+
 		jack_set_process_callback(client, jackMidiRoutine, (void *) dev);
 
 		jack_on_shutdown(client, jack_midi_shutdown, 0);
 
-		input_port = jack_port_register(client, "midi_in",
-			JACK_DEFAULT_MIDI_TYPE, JackPortIsInput, 0);
+		input_port = jack_port_register(client, "midi_in", JACK_DEFAULT_MIDI_TYPE, JackPortIsInput, 0);
 
 		if (jack_activate(client))
 		{
 			fprintf(stderr, "cannot activate client");
 			return 1;
 		}
-	} else {
-		input_port = jack_port_register(client, "midi_in",
-			JACK_DEFAULT_MIDI_TYPE, JackPortIsInput, 0);
+	}
+	else
+	{
+		input_port = jack_port_register(client, "midi_in", JACK_DEFAULT_MIDI_TYPE, JackPortIsInput, 0);
 		printf("reused jack registration\n");
 	}
 
-	return(handle);
+	return (handle);
 }
 
 void
@@ -192,24 +192,24 @@ int
 bristolMidiJackClose(int handle)
 {
 	jack_client_close(client);
-	return(handle);
+	return (handle);
 }
 #else /* _BRISTOL_JACK */
 /*
  * No jack so if we got here we need a couple of error messages to say so.
  */
 int
-bristolMidiJackOpen(char *devname, int flags, int chan, int messages,
-bristolMidiCallback callback, void *param, int dev, int handle)
+bristolMidiJackOpen(
+	char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle)
 {
 	printf("Jack MIDI requested but not linked into the library\n");
-	return(BRISTOL_MIDI_DRIVER);
+	return (BRISTOL_MIDI_DRIVER);
 }
 
 int
 bristolMidiJackClose(int handle)
 {
 	printf("Jack MIDI close not linked into the library\n");
-	return(BRISTOL_MIDI_DRIVER);
+	return (BRISTOL_MIDI_DRIVER);
 }
 #endif

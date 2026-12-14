@@ -72,15 +72,15 @@ getScalaFreq(char *line)
 	if ((denominator = index(line, '/')) != NULL)
 	{
 		freq = (atoi(line));
-		return(freq / atoi(++denominator));
+		return (freq / atoi(++denominator));
 	}
 
 	/* See if we have a decimal and treat it then as cents */
 	if (index(line, '.') != NULL)
-		return(1.0 + atof(line) / 1200);
+		return (1.0 + atof(line) / 1200);
 
 	/* Assume we have a raw number */
-	return(atoi(line));
+	return (atoi(line));
 }
 
 static char *
@@ -91,7 +91,7 @@ spanWhiteSpace(char *line)
 	while (isspace(line[i]))
 		i++;
 
-	return(&line[i]);
+	return (&line[i]);
 }
 
 static int
@@ -102,7 +102,7 @@ scalaParse(FILE *fd, float *freq)
 	int lineid = 0; /* To decide what to parse */
 	int freqindex = 0, count = 0;
 
-    while ((fgets(line, BUFSIZE, fd)) != 0)
+	while ((fgets(line, BUFSIZE, fd)) != 0)
 	{
 		if (line[0] == '!')
 			continue;
@@ -116,11 +116,11 @@ scalaParse(FILE *fd, float *freq)
 			case 1:
 				scan = spanWhiteSpace(line);
 				if ((count = atoi(scan)) < 0)
-					return(-1);
+					return (-1);
 				if (count > 128)
 				{
 					printf("Scala: cannot converge %i notes\n", count);
-					return(-2);
+					return (-2);
 				}
 				lineid = 2;
 				break;
@@ -134,7 +134,7 @@ scalaParse(FILE *fd, float *freq)
 		}
 	}
 
-	return(freqindex);
+	return (freqindex);
 }
 
 int
@@ -147,7 +147,7 @@ bristolParseScala(char *file, float *freq)
 	if ((cache = getBristolCache(file)) == NULL)
 	{
 		printf("Could not resolve cache\n");
-		return(-10);
+		return (-10);
 	}
 
 	if (file[0] == '/')
@@ -155,15 +155,17 @@ bristolParseScala(char *file, float *freq)
 		if ((fd = fopen(file, "r")) == (FILE *) NULL)
 		{
 			printf("Could not find scala file\n");
-			return(-1);
+			return (-1);
 		}
-	} else {
+	}
+	else
+	{
 		char filename[1024];
 
 		if (strlen(file) > 200)
 		{
 			printf("Will not open stupidly named file: %s\n", file);
-			return(-2);
+			return (-2);
 		}
 
 		/*
@@ -178,7 +180,7 @@ bristolParseScala(char *file, float *freq)
 			if ((fd = fopen(filename, "r")) == (FILE *) NULL)
 			{
 				printf("Could not open named scala file %s\n", filename);
-				return(-3);
+				return (-3);
 			}
 		}
 	}
@@ -187,13 +189,13 @@ bristolParseScala(char *file, float *freq)
 	{
 		printf("Could not parse named scala file %s\n", file);
 		fclose(fd);
-		return(-4);
+		return (-4);
 	}
 
 	fclose(fd);
 
 	printf("Converged %i notes from scala file %s\n", ncount, file);
 
-	return(ncount);
+	return (ncount);
 }
 

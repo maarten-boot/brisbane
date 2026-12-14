@@ -36,16 +36,16 @@
 /* #define DEBUG */
 
 extern bristolMidiMain bmidi;
-extern int bristolFreeHandle (int handle);
-extern int bristolFreeDevice (int dev);
-extern int bristolMidiRawToMsg (unsigned char *buff, int count, int index, int dev, bristolMidiMsg *msg);
+extern int bristolFreeHandle(int handle);
+extern int bristolFreeDevice(int dev);
+extern int bristolMidiRawToMsg(unsigned char *buff, int count, int index, int dev, bristolMidiMsg *msg);
 
 /*
  * This is the ALSA code. Should separate it out already.
  */
 int
-bristolMidiALSAOpen(char *devname, int flags, int chan, int messages,
-bristolMidiCallback callback, void *param, int dev, int handle)
+bristolMidiALSAOpen(
+	char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle)
 {
 #if (BRISTOL_HAS_ALSA == 1)
 #if (SND_LIB_MAJOR == 1)
@@ -56,28 +56,25 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 		printf("bristolMidiALSAOpen(%s)\n", devname);
 
 	bmidi.dev[dev].flags = SND_SEQ_OPEN_INPUT;
-	if (snd_rawmidi_open(&bmidi.dev[dev].driver.alsa.handle, NULL,
-		devname, bmidi.dev[dev].flags) != 0)
+	if (snd_rawmidi_open(&bmidi.dev[dev].driver.alsa.handle, NULL, devname, bmidi.dev[dev].flags) != 0)
 	{
 		/* 
 		 * Print a debug message, this is problematic.
 		 */
 		printf("Could not open the MIDI interface.\n");
-		return(BRISTOL_MIDI_DRIVER);
+		return (BRISTOL_MIDI_DRIVER);
 	}
 
-	snd_seq_port_info_alloca (&port_info);
-	snd_seq_port_info_set_name (port_info, "bristol input port");
-	snd_seq_port_info_set_capability (port_info,
-		SND_SEQ_PORT_CAP_WRITE|SND_SEQ_PORT_CAP_SUBS_WRITE);
-	snd_seq_port_info_set_type (port_info,
-		SND_SEQ_PORT_TYPE_MIDI_GENERIC|SND_SEQ_PORT_TYPE_SYNTHESIZER);
-		/*|SND_SEQ_PORT_TYPE_SPECIFIC); */
+	snd_seq_port_info_alloca(&port_info);
+	snd_seq_port_info_set_name(port_info, "bristol input port");
+	snd_seq_port_info_set_capability(port_info, SND_SEQ_PORT_CAP_WRITE | SND_SEQ_PORT_CAP_SUBS_WRITE);
+	snd_seq_port_info_set_type(port_info, SND_SEQ_PORT_TYPE_MIDI_GENERIC | SND_SEQ_PORT_TYPE_SYNTHESIZER);
+	/*|SND_SEQ_PORT_TYPE_SPECIFIC); */
 
-	if (snd_seq_create_port (bmidi.dev[dev].driver.seq.handle, port_info))
-	      printf ("error creating alsa port\n");
+	if (snd_seq_create_port(bmidi.dev[dev].driver.seq.handle, port_info))
+		printf("error creating alsa port\n");
 	else if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
-	      printf ("created alsa port\n");
+		printf("created alsa port\n");
 
 	/*
 	 * We need to get a file descriptor for this interface, since we are going
@@ -85,16 +82,14 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 	if ((bmidi.dev[dev].fd = open("/dev/midi", O_RDONLY)) < 0)
 		printf("Issue getting MIDI fd\n");
 	 */
-	if ((nfds =
-		snd_rawmidi_poll_descriptors_count(bmidi.dev[dev].driver.alsa.handle))
-		< 1)
+	if ((nfds = snd_rawmidi_poll_descriptors_count(bmidi.dev[dev].driver.alsa.handle)) < 1)
 		printf("issue getting descriptors: %i\n", nfds);
-	else {
+	else
+	{
 		struct pollfd *pfds;
 
-		pfds = (struct pollfd *) malloc(sizeof (struct pollfd) * nfds);
-		snd_rawmidi_poll_descriptors(bmidi.dev[dev].driver.alsa.handle,
-			pfds, nfds);
+		pfds = (struct pollfd *) malloc(sizeof(struct pollfd) * nfds);
+		snd_rawmidi_poll_descriptors(bmidi.dev[dev].driver.alsa.handle, pfds, nfds);
 
 		bmidi.dev[dev].fd = pfds[0].fd;
 	}
@@ -102,9 +97,9 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 
 	bmidi.dev[dev].flags |= BRISTOL_CONN_MIDI;
 
-	return(handle);
+	return (handle);
 #else
-	return(0);
+	return (0);
 #endif /* ADLIB */
 }
 
@@ -124,7 +119,7 @@ bristolMidiALSAClose(int handle)
 		bmidi.dev[bmidi.handle[handle].dev].handleCount--;
 		bristolFreeHandle(handle);
 
-		return(BRISTOL_MIDI_OK);
+		return (BRISTOL_MIDI_OK);
 	}
 
 	snd_rawmidi_close(bmidi.dev[bmidi.handle[handle].dev].driver.alsa.handle);
@@ -133,7 +128,7 @@ bristolMidiALSAClose(int handle)
 	bristolFreeHandle(handle);
 #endif /* ADLIB */
 #endif /* ADLIB */
-	return(BRISTOL_MIDI_OK);
+	return (BRISTOL_MIDI_OK);
 }
 
 /*
@@ -151,41 +146,34 @@ checkcallbacks(bristolMidiMsg *msg)
 	int i = 0, message = 1 << ((msg->command & 0x70) >> 4);
 
 	if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
-		printf("msg from %i, chan %i, %i bytes\n", msg->params.bristol.from,
-			msg->params.bristol.channel, msg->params.bristol.msgLen);
+		printf("msg from %i, chan %i, %i bytes\n", msg->params.bristol.from, msg->params.bristol.channel,
+			msg->params.bristol.msgLen);
 
 	for (i = 0; i < BRISTOL_MIDI_HANDLES; i++)
 	{
-		if ((bmidi.dev[bmidi.handle[i].dev].flags & BRISTOL_ACCEPT_SOCKET)
-			|| (bmidi.dev[i].flags & BRISTOL_CONN_JACK)
+		if ((bmidi.dev[bmidi.handle[i].dev].flags & BRISTOL_ACCEPT_SOCKET) || (bmidi.dev[i].flags & BRISTOL_CONN_JACK)
 			|| (bmidi.handle[i].state < 0))
 			continue;
 
-		if ((bmidi.dev[bmidi.handle[i].dev].fd > 0)
-			&& (bmidi.flags & BRISTOL_MIDI_FORWARD)
+		if ((bmidi.dev[bmidi.handle[i].dev].fd > 0) && (bmidi.flags & BRISTOL_MIDI_FORWARD)
 			&& (bmidi.flags & BRISTOL_MIDI_GO)
 			//&& (~bmidi.dev[i].flags & BRISTOL_CONN_JACK)
 			&& (~bmidi.dev[msg->params.bristol.from].flags & BRISTOL_CONN_TCP)
 			&& (bmidi.dev[bmidi.handle[i].dev].flags & BRISTOL_CONN_TCP)
-			&& (bmidi.dev[bmidi.handle[i].dev].flags & BRISTOL_CONN_FORWARD)
-			&& (bmidi.handle[i].dev >= 0)
+			&& (bmidi.dev[bmidi.handle[i].dev].flags & BRISTOL_CONN_FORWARD) && (bmidi.handle[i].dev >= 0)
 			&& (msg->params.bristol.msgLen != 0))
 		{
 			if (bmidi.dev[bmidi.handle[i].dev].flags & _BRISTOL_MIDI_DEBUG)
-				printf(
-					"candidate for forwarding: %i: %i -> %i (%x %x: %i %i)\n",
-					i,
-					msg->params.bristol.from,
-					bmidi.handle[i].dev,
-					bmidi.dev[msg->params.bristol.from].flags,
-					bmidi.dev[bmidi.handle[i].dev].flags,
-					bmidi.dev[bmidi.handle[i].dev].fd,
+				printf("candidate for forwarding: %i: %i -> %i (%x %x: %i %i)\n", i, msg->params.bristol.from,
+					bmidi.handle[i].dev, bmidi.dev[msg->params.bristol.from].flags,
+					bmidi.dev[bmidi.handle[i].dev].flags, bmidi.dev[bmidi.handle[i].dev].fd,
 					msg->params.bristol.msgLen);
-			if (bmidi.msgforwarder != NULL) {
+			if (bmidi.msgforwarder != NULL)
+			{
 				msg->mychannel = bmidi.handle[i].dev;
 				bmidi.msgforwarder(msg);
-			} else if (bristolMidiRawWrite(bmidi.handle[i].dev, msg,
-				msg->params.bristol.msgLen) != 0)
+			}
+			else if (bristolMidiRawWrite(bmidi.handle[i].dev, msg, msg->params.bristol.msgLen) != 0)
 				printf("forward failed\n");
 		}
 		/*
@@ -230,15 +218,15 @@ checkcallbacks(bristolMidiMsg *msg)
 					bmidi.handle[i].callback(msg, bmidi.handle[i].param);
 					return;
 				}
-			} else {
+			}
+			else
+			{
 				unsigned char hold = msg->params.bristol.from;
 
 				if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
-					printf("callback non sysex: %i %x\n",
-						i, bmidi.handle[i].flags);
+					printf("callback non sysex: %i %x\n", i, bmidi.handle[i].flags);
 
-				if (((~bmidi.flags & BRISTOL_MIDI_GO)
-					&& (((msg->command & ~MIDI_STATUS_MASK) >> 4) < 2))
+				if (((~bmidi.flags & BRISTOL_MIDI_GO) && (((msg->command & ~MIDI_STATUS_MASK) >> 4) < 2))
 					|| (bmidi.handle[i].flags & BRISTOL_CONN_SYSEX))
 					continue;
 				msg->params.bristol.from = i;
@@ -279,26 +267,27 @@ bristolMidiALSARead(int dev, bristolMidiMsg *msg)
 		/*
 		 * Generate offset for new data, with buffer size corrections.
 		 */
-		if ((offset = bmidi.dev[dev].bufindex + bmidi.dev[dev].bufcount)
-			>= BRISTOL_MIDI_BUFSIZE)
+		if ((offset = bmidi.dev[dev].bufindex + bmidi.dev[dev].bufcount) >= BRISTOL_MIDI_BUFSIZE)
 			offset -= BRISTOL_MIDI_BUFSIZE;
 
 		/*
 		 * Read new data, if we have any
 		 */
-		if (bmidi.dev[dev].flags & BRISTOL_CONTROL_SOCKET) {
+		if (bmidi.dev[dev].flags & BRISTOL_CONTROL_SOCKET)
+		{
 			count = read(bmidi.dev[dev].fd, &bmidi.dev[dev].buffer[offset], 1);
 			/* 
 			 * We are going to treat a count of zero as an error.
 			 */
 			if (count == 0)
-				return(BRISTOL_MIDI_DEV);
-		} else {
+				return (BRISTOL_MIDI_DEV);
+		}
+		else
+		{
 #if (BRISTOL_HAS_ALSA == 1)
 #if (SND_LIB_MAJOR == 1)
 			if (bmidi.dev[dev].flags & BRISTOL_CONN_MIDI)
-				count = snd_rawmidi_read(bmidi.dev[dev].driver.alsa.handle,
-					&bmidi.dev[dev].buffer[offset], 1);
+				count = snd_rawmidi_read(bmidi.dev[dev].driver.alsa.handle, &bmidi.dev[dev].buffer[offset], 1);
 			else
 #endif
 #endif
@@ -317,7 +306,7 @@ bristolMidiALSARead(int dev, bristolMidiMsg *msg)
 					FD_ZERO(read_set);
 					FD_SET(bmidi.dev[dev].fd, read_set);
 
-//#warning LINK AN OSC FD REQUEST IN HERE
+					//#warning LINK AN OSC FD REQUEST IN HERE
 					/*
 					 * OSC will give perhaps another FD to be included. If the
 					 * request for the OSC fd > 0 put it in the list
@@ -331,24 +320,21 @@ bristolMidiALSARead(int dev, bristolMidiMsg *msg)
 					timeout.tv_usec = 100000;
 					timeout.tv_usec = 10000;
 
-					if (select(bmidi.dev[dev].fd + 1, read_set,
-						NULL, NULL, &timeout) == 1)
+					if (select(bmidi.dev[dev].fd + 1, read_set, NULL, NULL, &timeout) == 1)
 					{
-						count = read(bmidi.dev[dev].fd,
-							&bmidi.dev[dev].buffer[offset], 1);
+						count = read(bmidi.dev[dev].fd, &bmidi.dev[dev].buffer[offset], 1);
 						break;
 					}
 
 					if (bmidi.dev[dev].flags & BRISTOL_CONN_NBLOCK)
-						return(BRISTOL_MIDI_DEV);
+						return (BRISTOL_MIDI_DEV);
 
-					return(BRISTOL_MIDI_DEV);
+					return (BRISTOL_MIDI_DEV);
 
 					printf("Midi read retry (%i)\n", getpid());
 				}
 #else
-				count = read(bmidi.dev[dev].fd,
-						&bmidi.dev[dev].buffer[offset], 1);
+				count = read(bmidi.dev[dev].fd, &bmidi.dev[dev].buffer[offset], 1);
 #endif
 			}
 		}
@@ -372,16 +358,19 @@ bristolMidiALSARead(int dev, bristolMidiMsg *msg)
 				 * We should consider closing whatever synth was listening
 				 * here. This would require build an EXIT message.
 				 */
-				return(BRISTOL_MIDI_CHANNEL);
-			} else
+				return (BRISTOL_MIDI_CHANNEL);
+			}
+			else
 				count = 0;
 		}
 
 		bmidi.dev[dev].bufcount++;
-	} else {
+	}
+	else
+	{
 		printf("Device buffer exhausted\n");
 		bmidi.dev[dev].bufindex = bmidi.dev[dev].bufcount = 0;
-		return(BRISTOL_MIDI_DEV);
+		return (BRISTOL_MIDI_DEV);
 	}
 
 	/*
@@ -389,8 +378,9 @@ bristolMidiALSARead(int dev, bristolMidiMsg *msg)
 	 * routines registered by the bristolMidiOpen() command.
 	if ((parsed = bristolMidiRawToMsg(&bmidi.dev[dev].buffer[0],
 	 */
-	while ((parsed = bristolMidiRawToMsg(&bmidi.dev[dev].buffer[0],
-		bmidi.dev[dev].bufcount, bmidi.dev[dev].bufindex, dev, msg)) > 0)
+	while ((parsed = bristolMidiRawToMsg(
+				&bmidi.dev[dev].buffer[0], bmidi.dev[dev].bufcount, bmidi.dev[dev].bufindex, dev, msg))
+		> 0)
 	{
 		if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
 			printf("parsed %i\n", parsed);
@@ -418,7 +408,7 @@ bristolMidiALSARead(int dev, bristolMidiMsg *msg)
 		 * callback.
 		 */
 		msg->params.bristol.from = dev;
-/*		bristolMidiToGM2(msg); */
+		/*		bristolMidiToGM2(msg); */
 
 		if (msg->params.bristol.msgLen == 0)
 			msg->params.bristol.msgLen = parsed;
@@ -429,6 +419,6 @@ bristolMidiALSARead(int dev, bristolMidiMsg *msg)
 
 	msg->command = -1;
 
-	return(BRISTOL_MIDI_OK);
+	return (BRISTOL_MIDI_OK);
 }
 

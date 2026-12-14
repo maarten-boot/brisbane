@@ -39,36 +39,41 @@
 
 bristolMidiMain bmidi;
 
-extern int bristolMidiFindDev (char *name);
-extern int bristolMidiFindFreeHandle (void);
+extern int bristolMidiFindDev(char *name);
+extern int bristolMidiFindFreeHandle(void);
 
-extern int bristolMidiTCPOpen (char *host, int flags, int chan, int msgs, bristolMidiCallback callback, void *param, int dev, int handle);
-extern int bristolMidiOSSOpen (char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle);
-extern int bristolMidiALSAOpen (char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle);
-extern int bristolMidiSeqOpen (char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle);
-extern int bristolMidiSeqKeyEvent (int dev, int op, int ch, int key, int velocity);
-extern int bristolMidiSeqPressureEvent (int dev, int op, int ch, int p);
-extern int bristolMidiSeqPPressureEvent (int dev, int op, int ch, int k, int p);
-extern int bristolMidiSeqCCEvent (int dev, int op, int ch, int CC, int CV);
+extern int bristolMidiTCPOpen(
+	char *host, int flags, int chan, int msgs, bristolMidiCallback callback, void *param, int dev, int handle);
+extern int bristolMidiOSSOpen(
+	char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle);
+extern int bristolMidiALSAOpen(
+	char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle);
+extern int bristolMidiSeqOpen(
+	char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle);
+extern int bristolMidiSeqKeyEvent(int dev, int op, int ch, int key, int velocity);
+extern int bristolMidiSeqPressureEvent(int dev, int op, int ch, int p);
+extern int bristolMidiSeqPPressureEvent(int dev, int op, int ch, int k, int p);
+extern int bristolMidiSeqCCEvent(int dev, int op, int ch, int CC, int CV);
 #ifdef _BRISTOL_JACK_MIDI
-extern int bristolMidiJackOpen (char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle);
+extern int bristolMidiJackOpen(
+	char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle);
 #endif
 
-extern int bristolMidiTCPClose (int handle);
-extern int bristolMidiOSSClose (int handle);
-extern int bristolMidiALSAClose (int handle);
-extern int bristolMidiSeqClose (int handle);
+extern int bristolMidiTCPClose(int handle);
+extern int bristolMidiOSSClose(int handle);
+extern int bristolMidiALSAClose(int handle);
+extern int bristolMidiSeqClose(int handle);
 #ifdef _BRISTOL_JACK_MIDI
-extern int bristolMidiJackClose (int handle);
+extern int bristolMidiJackClose(int handle);
 #endif
 
-extern int bristolMidiSanity (int handle);
-extern int bristolMidiDevSanity (int dev);
-extern int bristolMidiALSARead (int dev, bristolMidiMsg *msg);
-extern int bristolMidiSeqRead (int dev, bristolMidiMsg *msg);
-extern int bristolPhysWrite (int fd, const void *message, int size);
+extern int bristolMidiSanity(int handle);
+extern int bristolMidiDevSanity(int dev);
+extern int bristolMidiALSARead(int dev, bristolMidiMsg *msg);
+extern int bristolMidiSeqRead(int dev, bristolMidiMsg *msg);
+extern int bristolPhysWrite(int fd, const void *message, int size);
 
-extern void initMidiLib (int flags);
+extern void initMidiLib(int flags);
 
 static char devname[64] = "localhost";
 
@@ -76,8 +81,7 @@ static char devname[64] = "localhost";
  * This is the generic code. Calls the desired (configured) drivers.
  */
 int
-bristolMidiOpen(char *dev, int flags, int chan, int msgs, bristolMidiCallback callback,
-void *param)
+bristolMidiOpen(char *dev, int flags, int chan, int msgs, bristolMidiCallback callback, void *param)
 {
 	int handle, devnum;
 
@@ -86,10 +90,10 @@ void *param)
 
 	if (dev == NULL)
 		dev = devname;
-	else {
-		if ((strncmp(dev, "unix", 4) == 0) && (strlen(dev) > 5)
-			&& (dev[4] == ':'))
-		snprintf(devname, 64, "%s", &dev[5]);
+	else
+	{
+		if ((strncmp(dev, "unix", 4) == 0) && (strlen(dev) > 5) && (dev[4] == ':'))
+			snprintf(devname, 64, "%s", &dev[5]);
 	}
 
 	initMidiLib(flags);
@@ -104,16 +108,15 @@ void *param)
 		 * If this is a TCP connection then we can specify a channel greater
 		 * than 1024 - it is interpreted as a TCP port, all channels.
 		 */
-		if ((chan < 1024)
-			|| ((flags & BRISTOL_CONNMASK & BRISTOL_CONN_TCP) == 0))
-			return(BRISTOL_MIDI_CHANNEL);
+		if ((chan < 1024) || ((flags & BRISTOL_CONNMASK & BRISTOL_CONN_TCP) == 0))
+			return (BRISTOL_MIDI_CHANNEL);
 	}
 
 	/*
 	 * Make sure we have a handle available
 	 */
 	if ((handle = bristolMidiFindFreeHandle()) < 0)
-		return(handle);
+		return (handle);
 
 	//bmidi.msgforwarder = NULL;
 	bmidi.handle[handle].handle = handle; /* That looks kind of wierd! */
@@ -128,8 +131,7 @@ void *param)
 	 * another handle to it. We should support multiple destinations of the
 	 * same midi information.
 	 */
-	if (((flags & BRISTOL_CONN_FORCE) == 0)
-		&& ((devnum = bristolMidiFindDev(dev)) >= 0))
+	if (((flags & BRISTOL_CONN_FORCE) == 0) && ((devnum = bristolMidiFindDev(dev)) >= 0))
 	{
 		/*
 		 * We have the device open, configure the new handle, and return it.
@@ -142,16 +144,16 @@ void *param)
 
 		if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
 			printf("reusing connection %x\n", bmidi.dev[devnum].flags);
-printf("reusing connection %x\n", bmidi.dev[devnum].flags);
+		printf("reusing connection %x\n", bmidi.dev[devnum].flags);
 
-		return(handle);
+		return (handle);
 	}
 
 	/*
 	 * Now try and find a device that is free.
 	 */
 	if ((devnum = bristolMidiFindDev(NULL)) < 0)
-		return(devnum);
+		return (devnum);
 
 	bmidi.dev[devnum].state = BRISTOL_MIDI_OK;
 
@@ -160,52 +162,48 @@ printf("reusing connection %x\n", bmidi.dev[devnum].flags);
 	 * is that if this call fails then typically the engine will exit. Future
 	 * code may change that where we poke around for driver availability.
 	 */
-	switch (flags & BRISTOL_CONNMASK) {
+	switch (flags & BRISTOL_CONNMASK)
+	{
 		case BRISTOL_CONN_TCP:
-			if (handle != bristolMidiTCPOpen(dev, flags,
-				chan, msgs, callback, param, devnum, handle))
+			if (handle != bristolMidiTCPOpen(dev, flags, chan, msgs, callback, param, devnum, handle))
 			{
 				bmidi.dev[devnum].state = -1;
 				bmidi.handle[handle].state = -1;
-				return(BRISTOL_MIDI_DRIVER);
+				return (BRISTOL_MIDI_DRIVER);
 			}
 			bmidi.handle[handle].channel = -1;
 			break;
 		case BRISTOL_CONN_MIDI:
-			if (handle != bristolMidiALSAOpen(dev, flags,
-					chan, msgs, callback, param, devnum, handle))
+			if (handle != bristolMidiALSAOpen(dev, flags, chan, msgs, callback, param, devnum, handle))
 			{
 				bmidi.dev[devnum].state = -1;
 				bmidi.handle[handle].state = -1;
-				return(BRISTOL_MIDI_DRIVER);
+				return (BRISTOL_MIDI_DRIVER);
 			}
 			break;
 		case BRISTOL_CONN_OSSMIDI:
-			if (handle != bristolMidiOSSOpen(dev, flags,
-				chan, msgs, callback, param, devnum, handle))
+			if (handle != bristolMidiOSSOpen(dev, flags, chan, msgs, callback, param, devnum, handle))
 			{
 				bmidi.dev[devnum].state = -1;
 				bmidi.handle[handle].state = -1;
-				return(BRISTOL_MIDI_DRIVER);
+				return (BRISTOL_MIDI_DRIVER);
 			}
 			break;
 		case BRISTOL_CONN_SEQ:
-			if (handle != bristolMidiSeqOpen(dev, flags,
-				chan, msgs, callback, param, devnum, handle))
+			if (handle != bristolMidiSeqOpen(dev, flags, chan, msgs, callback, param, devnum, handle))
 			{
 				bmidi.dev[devnum].state = -1;
 				bmidi.handle[handle].state = -1;
-				return(BRISTOL_MIDI_DRIVER);
+				return (BRISTOL_MIDI_DRIVER);
 			}
 			break;
 		case BRISTOL_CONN_JACK:
 #ifdef _BRISTOL_JACK_MIDI
-			if (handle != bristolMidiJackOpen(dev, flags,
-				chan, msgs, callback, param, devnum, handle))
+			if (handle != bristolMidiJackOpen(dev, flags, chan, msgs, callback, param, devnum, handle))
 			{
 				bmidi.dev[devnum].state = -1;
 				bmidi.handle[handle].state = -1;
-				return(BRISTOL_MIDI_DRIVER);
+				return (BRISTOL_MIDI_DRIVER);
 			}
 #endif
 			bmidi.dev[devnum].fd = -1;
@@ -214,7 +212,7 @@ printf("reusing connection %x\n", bmidi.dev[devnum].flags);
 		default:
 			printf("conn type %x not supported\n", flags & BRISTOL_CONNMASK);
 			bmidi.dev[devnum].state = -1;
-			return(BRISTOL_MIDI_DRIVER);
+			return (BRISTOL_MIDI_DRIVER);
 			break;
 	}
 
@@ -229,9 +227,9 @@ printf("reusing connection %x\n", bmidi.dev[devnum].flags);
 	bmidi.handle[handle].callback = callback;
 	bmidi.handle[handle].param = param;
 
-printf("returning handle %i, flags %x, fd %i\n", handle, bmidi.dev[devnum].flags, bmidi.dev[devnum].fd);
+	printf("returning handle %i, flags %x, fd %i\n", handle, bmidi.dev[devnum].flags, bmidi.dev[devnum].fd);
 
-	return(handle);
+	return (handle);
 }
 
 void
@@ -246,26 +244,27 @@ bristolMidiRegisterForwarder(bristolMidiForwarder msgforwarder)
 int
 bristolMidiOption(int handle, int option, int value)
 {
-	switch (option) {
+	switch (option)
+	{
 		case BRISTOL_NRP_DEBUG:
 		{
 			int i;
 
 			if (bristolMidiSanity(handle) < 0)
-				return(bristolMidiSanity(handle));
+				return (bristolMidiSanity(handle));
 
 			if (value == 0)
 			{
 				bmidi.flags &= ~BRISTOL_BMIDI_DEBUG;
 				for (i = 0; i < BRISTOL_MIDI_DEVCOUNT; i++)
 					if (bmidi.handle[i].dev >= 0)
-						bmidi.dev[bmidi.handle[i].dev].flags
-							&= ~_BRISTOL_MIDI_DEBUG;
-			} else if (value == 1) {
+						bmidi.dev[bmidi.handle[i].dev].flags &= ~_BRISTOL_MIDI_DEBUG;
+			}
+			else if (value == 1)
+			{
 				for (i = 0; i < BRISTOL_MIDI_DEVCOUNT; i++)
 					if (bmidi.handle[i].dev >= 0)
-						bmidi.dev[bmidi.handle[i].dev].flags
-							|= _BRISTOL_MIDI_DEBUG;
+						bmidi.dev[bmidi.handle[i].dev].flags |= _BRISTOL_MIDI_DEBUG;
 			}
 			if (value >= 5)
 				bmidi.flags |= BRISTOL_BMIDI_DEBUG;
@@ -274,20 +273,19 @@ bristolMidiOption(int handle, int option, int value)
 		case BRISTOL_NRP_FORWARD:
 			/* Disable event forwarding globally */
 			if (value == 0)
-				bmidi.flags &= ~(BRISTOL_MIDI_FORWARD|BRISTOL_MIDI_FHOLD);
+				bmidi.flags &= ~(BRISTOL_MIDI_FORWARD | BRISTOL_MIDI_FHOLD);
 			else
-				bmidi.flags |= (BRISTOL_MIDI_FORWARD|BRISTOL_MIDI_FHOLD);
+				bmidi.flags |= (BRISTOL_MIDI_FORWARD | BRISTOL_MIDI_FHOLD);
 			break;
 		case BRISTOL_NRP_MIDI_GO:
 			if (value == 0)
-				bmidi.flags &= ~(BRISTOL_MIDI_GO|BRISTOL_MIDI_FORWARD);
+				bmidi.flags &= ~(BRISTOL_MIDI_GO | BRISTOL_MIDI_FORWARD);
 			else
-				bmidi.flags |= (bmidi.flags & BRISTOL_MIDI_FHOLD)?
-					(BRISTOL_MIDI_GO|BRISTOL_MIDI_FORWARD):BRISTOL_MIDI_GO;
+				bmidi.flags
+					|= (bmidi.flags & BRISTOL_MIDI_FHOLD) ? (BRISTOL_MIDI_GO | BRISTOL_MIDI_FORWARD) : BRISTOL_MIDI_GO;
 			break;
 		case BRISTOL_NRP_SYSID_H:
-			bmidi.SysID = (bmidi.SysID & 0x0000ffff)
-				| ((value << 16) & 0xffff0000);
+			bmidi.SysID = (bmidi.SysID & 0x0000ffff) | ((value << 16) & 0xffff0000);
 			break;
 		case BRISTOL_NRP_SYSID_L:
 			bmidi.SysID = (bmidi.SysID & 0xffff0000) | (value & 0x0000ffff);
@@ -299,7 +297,7 @@ bristolMidiOption(int handle, int option, int value)
 			 * the receiving end
 			 */
 			if (bristolMidiSanity(handle) < 0)
-				return(bristolMidiSanity(handle));
+				return (bristolMidiSanity(handle));
 
 			if (value == 1)
 				bmidi.handle[handle].flags |= BRISTOL_CONN_SYSEX;
@@ -309,32 +307,26 @@ bristolMidiOption(int handle, int option, int value)
 			break;
 		case BRISTOL_NRP_REQ_FORWARD:
 			if (bristolMidiSanity(handle) < 0)
-				return(bristolMidiSanity(handle));
+				return (bristolMidiSanity(handle));
 
 			if (value != 0)
-				bmidi.dev[bmidi.handle[handle].dev].flags
-					|= BRISTOL_CONN_FORWARD;
+				bmidi.dev[bmidi.handle[handle].dev].flags |= BRISTOL_CONN_FORWARD;
 			else
-				bmidi.dev[bmidi.handle[handle].dev].flags
-					&= ~BRISTOL_CONN_FORWARD;
+				bmidi.dev[bmidi.handle[handle].dev].flags &= ~BRISTOL_CONN_FORWARD;
 			if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
-				printf("	Requested forward on handle %i %i %x %i\n",
-					handle,
-					value,
-					bmidi.dev[bmidi.handle[handle].dev].flags,
-					bmidi.handle[handle].dev);
+				printf("	Requested forward on handle %i %i %x %i\n", handle, value,
+					bmidi.dev[bmidi.handle[handle].dev].flags, bmidi.handle[handle].dev);
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 int
 bristolMidiClose(int handle)
 {
 	if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
-		printf("bristolMidiClose(%i) %x\n", handle,
-			bmidi.dev[bmidi.handle[handle].dev].flags & BRISTOL_CONNMASK);
+		printf("bristolMidiClose(%i) %x\n", handle, bmidi.dev[bmidi.handle[handle].dev].flags & BRISTOL_CONNMASK);
 
 	/*
 	 * We close a handle, not a device. We need to clean out the handle, and if
@@ -342,7 +334,7 @@ bristolMidiClose(int handle)
 	 * well.
 	 */
 	if (bristolMidiSanity(handle) < 0)
-		return(bristolMidiSanity(handle));
+		return (bristolMidiSanity(handle));
 
 	if (bmidi.dev[0].flags & BRISTOL_ACCEPT_SOCKET)
 	{
@@ -353,25 +345,26 @@ bristolMidiClose(int handle)
 		unlink(filename);
 	}
 
-	switch (bmidi.dev[bmidi.handle[handle].dev].flags & BRISTOL_CONNMASK) {
+	switch (bmidi.dev[bmidi.handle[handle].dev].flags & BRISTOL_CONNMASK)
+	{
 		case BRISTOL_CONN_OSSMIDI:
-			return(bristolMidiOSSClose(handle));
+			return (bristolMidiOSSClose(handle));
 		case BRISTOL_CONN_MIDI:
-			return(bristolMidiALSAClose(handle));
+			return (bristolMidiALSAClose(handle));
 		case BRISTOL_CONN_SEQ:
-			return(bristolMidiSeqClose(handle));
+			return (bristolMidiSeqClose(handle));
 		case BRISTOL_CONN_JACK:
 #ifdef _BRISTOL_JACK_MIDI
-			return(bristolMidiJackClose(handle));
+			return (bristolMidiJackClose(handle));
 #endif
 			break;
 		case BRISTOL_CONN_TCP:
-			return(bristolMidiTCPClose(handle));
+			return (bristolMidiTCPClose(handle));
 		default:
 			printf("DID NOT CLOSE A HANDLE!!!\n");
 	}
 
-	return(BRISTOL_MIDI_DRIVER);
+	return (BRISTOL_MIDI_DRIVER);
 }
 
 int
@@ -381,28 +374,29 @@ bristolMidiDevRead(int dev, bristolMidiMsg *msg)
 		printf("bristolMidiDevRead(%i)\n", dev);
 
 	if (bristolMidiDevSanity(dev) < 0)
-		return(bristolMidiDevSanity(dev));
+		return (bristolMidiDevSanity(dev));
 
 	/*
 	 * ALSARead handles all the TCP interface as well. It should be reworked to
 	 * manage OSS raw interfaces as well.....
 	 */
-	switch (bmidi.dev[dev].flags & BRISTOL_CONNMASK) {
+	switch (bmidi.dev[dev].flags & BRISTOL_CONNMASK)
+	{
 		case BRISTOL_CONN_MIDI:
 		case BRISTOL_CONN_TCP:
 		case BRISTOL_CONN_OSSMIDI:
-			return(bristolMidiALSARead(dev, msg));
+			return (bristolMidiALSARead(dev, msg));
 		case BRISTOL_CONN_SEQ:
-			return(bristolMidiSeqRead(dev, msg));
+			return (bristolMidiSeqRead(dev, msg));
 	}
 
-	return(BRISTOL_MIDI_DRIVER);
+	return (BRISTOL_MIDI_DRIVER);
 }
 
 int
 bristolGetMidiFD(int handle)
 {
-	return(bmidi.handle[handle].dev);
+	return (bmidi.handle[handle].dev);
 }
 
 static bristolMidiMsg post;
@@ -421,54 +415,56 @@ bristolMidiRead(int handle, bristolMidiMsg *msg)
 	int c = 50;
 
 	if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
-		printf("bristolMidiRead(%i): %i/%i\n", handle,
-			bmidi.handle[handle].dev, bmidi.dev[bmidi.handle[handle].dev].fd);
+		printf(
+			"bristolMidiRead(%i): %i/%i\n", handle, bmidi.handle[handle].dev, bmidi.dev[bmidi.handle[handle].dev].fd);
 
 	if (bristolMidiSanity(handle) < 0)
-		return(bristolMidiSanity(handle));
+		return (bristolMidiSanity(handle));
 
-//	msg->command = 0xff;
+	//	msg->command = 0xff;
 
 	if (bmidi.handle[handle].callback == NULL)
 	{
 		while (msg->command == 0xff)
 		{
 			if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
-				printf("reading type %x\n",
-					bmidi.dev[bmidi.handle[handle].dev].flags); 
+				printf("reading type %x\n", bmidi.dev[bmidi.handle[handle].dev].flags);
 
-			switch (bmidi.dev[bmidi.handle[handle].dev].flags
-				& BRISTOL_CONNMASK)
+			switch (bmidi.dev[bmidi.handle[handle].dev].flags & BRISTOL_CONNMASK)
 			{
 				case BRISTOL_CONN_TCP:
 				case BRISTOL_CONN_MIDI:
 				case BRISTOL_CONN_OSSMIDI:
 					if (bristolMidiALSARead(bmidi.handle[handle].dev, msg) < 0)
-						return(-1);
+						return (-1);
 					break;
 				case BRISTOL_CONN_SEQ:
 					if (bristolMidiSeqRead(bmidi.handle[handle].dev, msg) < 0)
-						return(-1);
+						return (-1);
 					break;
 			}
 		}
 
-		return(BRISTOL_MIDI_OK);
-	} else {
-		switch (bmidi.dev[handle].flags & BRISTOL_CONNMASK) {
+		return (BRISTOL_MIDI_OK);
+	}
+	else
+	{
+		switch (bmidi.dev[handle].flags & BRISTOL_CONNMASK)
+		{
 			case BRISTOL_CONN_TCP:
 				/*
 				 * If this is the TCP port we should have a wait loop for a
 				 * response from the engine, the event comes in another thread.
 				 */
 				if (bmidi.dev[handle].fd < 0)
-					return(BRISTOL_MIDI_DRIVER);
+					return (BRISTOL_MIDI_DRIVER);
 
 				while (post.channel == 0xff)
 				{
 					usleep(100000);
 
-					if (--c <= 0) {
+					if (--c <= 0)
+					{
 						int i;
 
 						if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
@@ -476,29 +472,28 @@ bristolMidiRead(int handle, bristolMidiMsg *msg)
 
 						for (i = 0; i < BRISTOL_MIDI_DEVCOUNT; i++)
 						{
-							if ((bmidi.dev[i].fd > 0)
-								&& ((bmidi.dev[i].flags & BRISTOL_CONTROL_SOCKET) == 0)
+							if ((bmidi.dev[i].fd > 0) && ((bmidi.dev[i].flags & BRISTOL_CONTROL_SOCKET) == 0)
 								&& (bmidi.dev[i].flags & BRISTOL_CONN_TCP))
 								bristolMidiTCPClose(bmidi.dev[i].fd);
 						}
 
 						printf("closing down TCP sockets\n");
 
-						return(BRISTOL_MIDI_DRIVER);
+						return (BRISTOL_MIDI_DRIVER);
 					}
 				}
 				bcopy(&post, msg, sizeof(bristolMidiMsg));
 				post.channel = 0xff;
-				return(BRISTOL_MIDI_OK);
+				return (BRISTOL_MIDI_OK);
 			case BRISTOL_CONN_MIDI:
 			case BRISTOL_CONN_OSSMIDI:
-				return(bristolMidiALSARead(bmidi.handle[handle].dev, msg));
+				return (bristolMidiALSARead(bmidi.handle[handle].dev, msg));
 			case BRISTOL_CONN_SEQ:
-				return(bristolMidiSeqRead(bmidi.handle[handle].dev, msg));
+				return (bristolMidiSeqRead(bmidi.handle[handle].dev, msg));
 		}
 	}
 
-	return(BRISTOL_MIDI_DRIVER);
+	return (BRISTOL_MIDI_DRIVER);
 }
 
 int
@@ -532,20 +527,17 @@ bristolMidiTerminate(void)
 	 * Free up the semaphores
 	 */
 
-	return(0);
+	return (0);
 }
 
 int
 bristolMidiRawWrite(int dev, bristolMidiMsg *msg, int size)
 {
 	if (bristolMidiDevSanity(dev) < 0)
-		return(bristolMidiDevSanity(dev));
+		return (bristolMidiDevSanity(dev));
 
 	if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
-		printf("bristolMidiRawWrite (%x) %x/%i\n",
-			msg->command,
-			msg->channel,
-			size);
+		printf("bristolMidiRawWrite (%x) %x/%i\n", msg->command, msg->channel, size);
 
 	/*
 	 * For short messages we are going to join the channel back together. This
@@ -553,34 +545,34 @@ bristolMidiRawWrite(int dev, bristolMidiMsg *msg, int size)
 	 */
 	if (msg->params.bristol.msgLen < 4)
 	{
-		unsigned char ch = (msg->command & 0xf0)|msg->channel;
+		unsigned char ch = (msg->command & 0xf0) | msg->channel;
 
 		if (bristolPhysWrite(bmidi.dev[dev].fd, (unsigned char *) &ch, 1) != 0)
-			return(1);
-	} else
-		if (bristolPhysWrite(bmidi.dev[dev].fd,
-			(unsigned char *) &msg->command, 1) != 0)
-			return(1);
+			return (1);
+	}
+	else if (bristolPhysWrite(bmidi.dev[dev].fd, (unsigned char *) &msg->command, 1) != 0)
+		return (1);
 
 	if (msg->command != MIDI_SYSEX)
 	{
-		if (bristolPhysWrite(bmidi.dev[dev].fd,
-			(unsigned char *) &msg->params, size - 1) != 0)
-			return(1);
-	} else {
+		if (bristolPhysWrite(bmidi.dev[dev].fd, (unsigned char *) &msg->params, size - 1) != 0)
+			return (1);
+	}
+	else
+	{
 		if (msg->params.bristol.msgType < 8)
 		{
-			if (bristolPhysWrite(bmidi.dev[dev].fd,
-				(unsigned char *) &msg->params, size) != 0)
-				return(1);
-		} else {
-			if (bristolPhysWrite(bmidi.dev[dev].fd,
-				(unsigned char *) &msg->params, 12) != 0)
-				return(1);
-			if (bristolPhysWrite(bmidi.dev[dev].fd,
-				(unsigned char *) msg->params.bristolt2.data,
-					msg->params.bristol.msgLen - 12) != 0)
-				return(1);
+			if (bristolPhysWrite(bmidi.dev[dev].fd, (unsigned char *) &msg->params, size) != 0)
+				return (1);
+		}
+		else
+		{
+			if (bristolPhysWrite(bmidi.dev[dev].fd, (unsigned char *) &msg->params, 12) != 0)
+				return (1);
+			if (bristolPhysWrite(
+					bmidi.dev[dev].fd, (unsigned char *) msg->params.bristolt2.data, msg->params.bristol.msgLen - 12)
+				!= 0)
+				return (1);
 		}
 	}
 
@@ -588,10 +580,10 @@ bristolMidiRawWrite(int dev, bristolMidiMsg *msg, int size)
 	{
 		unsigned char comm = MIDI_EOS;
 
-		return(bristolPhysWrite(bmidi.dev[dev].fd, (unsigned char *) &comm, 1));
+		return (bristolPhysWrite(bmidi.dev[dev].fd, (unsigned char *) &comm, 1));
 	}
 
-	return(0);
+	return (0);
 }
 
 int
@@ -600,41 +592,40 @@ bristolMidiWrite(int dev, bristolMsg *msg, int size)
 	unsigned char byte;
 
 	if (bristolMidiDevSanity(dev) < 0)
-		return(bristolMidiDevSanity(dev));
+		return (bristolMidiDevSanity(dev));
 
 	if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
 		printf("bristolMidiWrite %i/%i, %i\n", dev, bmidi.dev[dev].fd, size);
 
 	byte = MIDI_SYSEX;
 	if (bristolPhysWrite(bmidi.dev[dev].fd, &byte, 1) != 0)
-		return(1);
+		return (1);
 
 	if (bristolPhysWrite(bmidi.dev[dev].fd, (unsigned char *) msg, size) != 0)
-		return(1);
+		return (1);
 
 	byte = MIDI_EOS;
 	if (bristolPhysWrite(bmidi.dev[dev].fd, &byte, 1) != 0)
-		return(1);
+		return (1);
 
-	return(0);
+	return (0);
 }
 
 int
-bristolMidiControl(int handle, int channel, int operator, int controller,
-	int value)
+bristolMidiControl(int handle, int channel, int operator, int controller, int value)
 {
 	unsigned char comm = 0xb0, ctr, val;
 
-/*	printf("Midi Control %i %i %i %i\n", channel, operator, controller, value); */
+	/*	printf("Midi Control %i %i %i %i\n", channel, operator, controller, value); */
 
 	comm |= channel;
 	ctr = controller;
 	val = value & 0x7f;
 
-	switch (bmidi.dev[bmidi.handle[handle].dev].flags & BRISTOL_CONNMASK) {
+	switch (bmidi.dev[bmidi.handle[handle].dev].flags & BRISTOL_CONNMASK)
+	{
 		case BRISTOL_CONN_SEQ:
-			return(bristolMidiSeqCCEvent(bmidi.handle[handle].dev,
-				operator, channel, controller, value));
+			return (bristolMidiSeqCCEvent(bmidi.handle[handle].dev, operator, channel, controller, value));
 		default:
 			bristolPhysWrite(bmidi.dev[bmidi.handle[handle].dev].fd, &comm, 1);
 			bristolPhysWrite(bmidi.dev[bmidi.handle[handle].dev].fd, &ctr, 1);
@@ -642,7 +633,7 @@ bristolMidiControl(int handle, int channel, int operator, int controller,
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 int
@@ -650,20 +641,20 @@ bristolPitchEvent(int handle, int op, int channel, int key)
 {
 	unsigned char comm = 0xe0, lsb, msb;
 
-/*	printf("pitch event %i %i %i\n", op, channel, key); */
+	/*	printf("pitch event %i %i %i\n", op, channel, key); */
 
 	comm |= channel;
 	lsb = key & 0x7f;
 	msb = (key >> 7) & 0x7f;
 
-/*	printf("Sending %i %i %i on %i\n", comm, msb, lsb, */
-/*		bmidi.dev[bmidi.handle[handle].dev].fd); */
+	/*	printf("Sending %i %i %i on %i\n", comm, msb, lsb, */
+	/*		bmidi.dev[bmidi.handle[handle].dev].fd); */
 
 	bristolPhysWrite(bmidi.dev[bmidi.handle[handle].dev].fd, &comm, 1);
 	bristolPhysWrite(bmidi.dev[bmidi.handle[handle].dev].fd, &lsb, 1);
 	bristolPhysWrite(bmidi.dev[bmidi.handle[handle].dev].fd, &msb, 1);
 
-	return(0);
+	return (0);
 }
 
 #ifdef NOT_THIS_DEBUG
@@ -679,21 +670,20 @@ bristolKeyEvent(int handle, int op, int channel, int key, int velocity)
 	velocity &= 0x7f;
 
 	if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
-		printf("key event ch: %i, key: %i over fd %i\n", channel, key,
-			bmidi.dev[bmidi.handle[handle].dev].fd);
+		printf("key event ch: %i, key: %i over fd %i\n", channel, key, bmidi.dev[bmidi.handle[handle].dev].fd);
 
 	if (bristolMidiSanity(handle) < 0)
-		return(bristolMidiSanity(handle));
+		return (bristolMidiSanity(handle));
 
 	if (op == BRISTOL_EVENT_KEYON)
 		comm = MIDI_NOTE_ON | channel;
 	else
 		comm = MIDI_NOTE_OFF | channel;
 
-	switch (bmidi.dev[bmidi.handle[handle].dev].flags & BRISTOL_CONNMASK) {
+	switch (bmidi.dev[bmidi.handle[handle].dev].flags & BRISTOL_CONNMASK)
+	{
 		case BRISTOL_CONN_SEQ:
-			return(bristolMidiSeqKeyEvent(bmidi.handle[handle].dev,
-				op, channel, key, velocity));
+			return (bristolMidiSeqKeyEvent(bmidi.handle[handle].dev, op, channel, key, velocity));
 		default:
 			bristolPhysWrite(bmidi.dev[bmidi.handle[handle].dev].fd, &comm, 1);
 			bristolPhysWrite(bmidi.dev[bmidi.handle[handle].dev].fd, &key, 1);
@@ -701,7 +691,7 @@ bristolKeyEvent(int handle, int op, int channel, int key, int velocity)
 			break;
 	}
 
-	return(0);
+	return (0);
 }
 
 int
@@ -714,23 +704,22 @@ bristolPolyPressureEvent(int handle, int op, int channel, int key, int press)
 	press &= 0x7f;
 
 	if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
-		printf("pressure ch: %i, pressure: %i over fd %i\n", channel, press,
-			bmidi.dev[bmidi.handle[handle].dev].fd);
+		printf("pressure ch: %i, pressure: %i over fd %i\n", channel, press, bmidi.dev[bmidi.handle[handle].dev].fd);
 
 	if (bristolMidiSanity(handle) < 0)
-		return(bristolMidiSanity(handle));
+		return (bristolMidiSanity(handle));
 
-	switch (bmidi.dev[bmidi.handle[handle].dev].flags & BRISTOL_CONNMASK) {
+	switch (bmidi.dev[bmidi.handle[handle].dev].flags & BRISTOL_CONNMASK)
+	{
 		case BRISTOL_CONN_SEQ:
-			return(bristolMidiSeqPPressureEvent(bmidi.handle[handle].dev,
-				op, channel, key, press));
+			return (bristolMidiSeqPPressureEvent(bmidi.handle[handle].dev, op, channel, key, press));
 		default:
 			bristolPhysWrite(bmidi.dev[bmidi.handle[handle].dev].fd, &comm, 1);
 			bristolPhysWrite(bmidi.dev[bmidi.handle[handle].dev].fd, &key, 1);
 			bristolPhysWrite(bmidi.dev[bmidi.handle[handle].dev].fd, &press, 1);
 	}
 
-	return(0);
+	return (0);
 }
 
 int
@@ -742,22 +731,21 @@ bristolPressureEvent(int handle, int op, int channel, int press)
 	press &= 0x7f;
 
 	if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
-		printf("pressure ch: %i, pressure: %i over fd %i\n", channel, press,
-			bmidi.dev[bmidi.handle[handle].dev].fd);
+		printf("pressure ch: %i, pressure: %i over fd %i\n", channel, press, bmidi.dev[bmidi.handle[handle].dev].fd);
 
 	if (bristolMidiSanity(handle) < 0)
-		return(bristolMidiSanity(handle));
+		return (bristolMidiSanity(handle));
 
-	switch (bmidi.dev[bmidi.handle[handle].dev].flags & BRISTOL_CONNMASK) {
+	switch (bmidi.dev[bmidi.handle[handle].dev].flags & BRISTOL_CONNMASK)
+	{
 		case BRISTOL_CONN_SEQ:
-			return(bristolMidiSeqPressureEvent(bmidi.handle[handle].dev,
-				op, channel, press));
+			return (bristolMidiSeqPressureEvent(bmidi.handle[handle].dev, op, channel, press));
 		default:
 			bristolPhysWrite(bmidi.dev[bmidi.handle[handle].dev].fd, &comm, 1);
 			bristolPhysWrite(bmidi.dev[bmidi.handle[handle].dev].fd, &press, 1);
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -778,7 +766,7 @@ bristolMidiSendControlMsg(int handle, int channel, int ctrl, int value)
 	bristolPhysWrite(bmidi.dev[bmidi.handle[handle].dev].fd, &ctrl, 1);
 	bristolPhysWrite(bmidi.dev[bmidi.handle[handle].dev].fd, &value, 1);
 
-	return(0);
+	return (0);
 }
 
 int
@@ -796,7 +784,7 @@ bristolMidiSendNRP(int handle, int channel, int nrp, int value)
 	bristolMidiSendControlMsg(handle, channel, 6, (value >> 7) & 0x7f);
 	bristolMidiSendControlMsg(handle, channel, 38, value & 0x7f);
 
-	return(0);
+	return (0);
 }
 
 int
@@ -814,7 +802,7 @@ bristolMidiSendRP(int handle, int channel, int nrp, int value)
 	bristolMidiSendControlMsg(handle, channel, 6, (value >> 7) & 0x7f);
 	bristolMidiSendControlMsg(handle, channel, 38, value & 0x7f);
 
-	return(0);
+	return (0);
 }
 
 int
@@ -825,14 +813,13 @@ bristolMidiSendKeyMsg(int handle, int channel, int operator, int key, int volume
 
 	bristolKeyEvent(bmidi.handle[handle].dev, operator, channel, key, volume);
 
-	return(0);
+	return (0);
 }
 
 static int velocity = 0;
 
 int
-bristolMidiSendMsg(int handle, int channel, int operator, int controller,
-	int value)
+bristolMidiSendMsg(int handle, int channel, int operator, int controller, int value)
 {
 	bristolMsg msg;
 
@@ -840,15 +827,12 @@ bristolMidiSendMsg(int handle, int channel, int operator, int controller,
 
 	if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
 	{
-		printf("bristolMidiSendMsg(%i, %i, %i, %i, %i)\n",
-			handle, channel, operator, controller, value);
-		printf("%i %i %i\n", handle, bmidi.handle[handle].dev,
-			bmidi.dev[bmidi.handle[handle].dev].fd);
+		printf("bristolMidiSendMsg(%i, %i, %i, %i, %i)\n", handle, channel, operator, controller, value);
+		printf("%i %i %i\n", handle, bmidi.handle[handle].dev, bmidi.dev[bmidi.handle[handle].dev].fd);
 	}
 
 	if ((value > C_RANGE_MIN_1) || (value < 0))
-		printf("controller %i/%i value %i outside range\n",
-			operator, controller, value);
+		printf("controller %i/%i value %i outside range\n", operator, controller, value);
 
 	value &= C_RANGE_MIN_1;
 
@@ -859,7 +843,7 @@ bristolMidiSendMsg(int handle, int channel, int operator, int controller,
 	if (operator == BRISTOL_EVENT_PITCH)
 	{
 		bristolPitchEvent(bmidi.handle[handle].dev, operator, channel, value);
-		return(0);
+		return (0);
 	}
 
 	if ((operator == BRISTOL_EVENT_KEYON) || (operator == BRISTOL_EVENT_KEYOFF))
@@ -868,11 +852,11 @@ bristolMidiSendMsg(int handle, int channel, int operator, int controller,
 		{
 			velocity = 0;
 			printf("velocity %i\n", velocity);
-		} else
+		}
+		else
 			velocity = 120;
 
-		return(bristolKeyEvent(bmidi.handle[handle].dev, operator,
-			channel, value & BRISTOL_PARAMMASK, velocity));
+		return (bristolKeyEvent(bmidi.handle[handle].dev, operator, channel, value & BRISTOL_PARAMMASK, velocity));
 	}
 	/*
 	 * We are going to send this through to the control port as a basic format
@@ -894,12 +878,12 @@ bristolMidiSendMsg(int handle, int channel, int operator, int controller,
 	msg.valueLSB = value & 0x007f;
 	msg.valueMSB = (value >> 7) & 0x007f;
 
-//	bristolMsgPrint(&msg);
+	//	bristolMsgPrint(&msg);
 
 	post.channel = 0xff;
 
 	bristolMidiWrite(bmidi.handle[handle].dev, &msg, sizeof(bristolMsg));
 
-	return(0);
+	return (0);
 }
 

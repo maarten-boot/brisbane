@@ -49,7 +49,7 @@
 
 static int remote_socket_descriptor;
 
-struct  sockaddr_un local_socket_addr;
+struct sockaddr_un local_socket_addr;
 
 /*
  * Set up a socket for the client programmes to talk to mixslab GUI.
@@ -58,18 +58,16 @@ struct  sockaddr_un local_socket_addr;
 int
 open_remote_socket(char *name, int port, int listens, int reqsig)
 {
-	struct	servent		*service, service_tmp;
-	struct  sockaddr_in remote_socket_addr;
+	struct servent *service, service_tmp;
+	struct sockaddr_in remote_socket_addr;
 
 #ifdef NEW_DEBUG
-	printf("open_remote_socket(%s, %i, %i, %i)\n",
-		name, port, listens, reqsig);
+	printf("open_remote_socket(%s, %i, %i, %i)\n", name, port, listens, reqsig);
 #endif
 	/*
 	 * Open a socket with minimal error handling.
 	 */
-	while((remote_socket_descriptor = socket(PF_INET, SOCKTYPE, IPPROTO_TCP))
-		== -1)
+	while ((remote_socket_descriptor = socket(PF_INET, SOCKTYPE, IPPROTO_TCP)) == -1)
 	{
 		perror("remote_socket_descriptor");
 	}
@@ -81,7 +79,7 @@ open_remote_socket(char *name, int port, int listens, int reqsig)
 	/*
 	 * zero the struct (fixed size)
 	 */
-	bzero((char *) &remote_socket_addr, sizeof (remote_socket_addr));
+	bzero((char *) &remote_socket_addr, sizeof(remote_socket_addr));
 
 	/*
 	 * Setup the structure values for subroutines.
@@ -92,12 +90,11 @@ open_remote_socket(char *name, int port, int listens, int reqsig)
 	/*
 	 * Bind the socket:
 	 */
-	if ((bind(remote_socket_descriptor, (struct sockaddr *) &remote_socket_addr,
-		sizeof(remote_socket_addr))) < 0)
+	if ((bind(remote_socket_descriptor, (struct sockaddr *) &remote_socket_addr, sizeof(remote_socket_addr))) < 0)
 	{
 		perror("open_remote_socket");
 		printf("socket id %i\n", port);
-		return(-1);
+		return (-1);
 	}
 
 	if (listen(remote_socket_descriptor, listens) < 0)
@@ -105,6 +102,6 @@ open_remote_socket(char *name, int port, int listens, int reqsig)
 
 	//fcntl(remote_socket_descriptor, F_SETFL, O_NONBLOCK);
 
-	return(remote_socket_descriptor);
+	return (remote_socket_descriptor);
 }
 

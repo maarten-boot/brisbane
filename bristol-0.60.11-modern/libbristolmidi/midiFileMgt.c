@@ -102,7 +102,7 @@ getBristolCache(char *file)
 	if (myHome == NULL)
 		myHome = (char *) calloc(BUFSZE, 1);
 	else
-		return(myHome);
+		return (myHome);
 
 	/*
 	 * See if we have an env configured:
@@ -118,8 +118,10 @@ getBristolCache(char *file)
 			 */
 			sprintf(myHome, "%s", envcache);
 			/* printf("opened BRISTOL_CACHE: %s\n", tmppath); */
-			return(myHome);
-		} else {
+			return (myHome);
+		}
+		else
+		{
 			/*
 			 * Ok, path was desired but not available, build the tree if we
 			 * can and then carry on searching.
@@ -141,13 +143,13 @@ getBristolCache(char *file)
 			 */
 			sprintf(myHome, "%s", envcache);
 			/* printf("opened BRISTOL_CACHE: %s\n", tmppath); */
-			return(myHome);
+			return (myHome);
 		}
 
 		//printf("1 create cache %s\n", tmppath);
 		mkdir(tmppath, 0755);
 
-		return(tmppath);
+		return (tmppath);
 	}
 
 	/*
@@ -164,8 +166,10 @@ getBristolCache(char *file)
 			 */
 			sprintf(myHome, "%s/.bristol", envcache);
 			/* printf("opened private profile cache: %s\n", tmppath); */
-			return(myHome);
-		} else {
+			return (myHome);
+		}
+		else
+		{
 			/*
 			 * Ok, path was desired but not available, build the tree if we
 			 * can and then carry on searching.
@@ -187,7 +191,7 @@ getBristolCache(char *file)
 			 */
 			sprintf(myHome, "%s/.bristol", envcache);
 			/* printf("opened private memory cache: %s\n", tmppath); */
-			return(myHome);
+			return (myHome);
 		}
 	}
 
@@ -198,7 +202,7 @@ getBristolCache(char *file)
 		{
 			sprintf(myHome, "%s", envcache);
 			/* printf("opened factory cache: %s\n", tmppath); */
-			return(myHome);
+			return (myHome);
 		}
 
 		sprintf(tmppath, "%s/memory/%s", envcache, file);
@@ -206,11 +210,11 @@ getBristolCache(char *file)
 		{
 			sprintf(myHome, "%s", envcache);
 			/* printf("opened factory cache: %s\n", tmppath); */
-			return(myHome);
+			return (myHome);
 		}
 	}
 
-	return(myHome);
+	return (myHome);
 }
 
 int
@@ -225,7 +229,7 @@ bristolGetMap(char *file, char *match, float *points, int count, int flags)
 	 * $HOME/.bristol/memory and $BRISTOL_DB/memory.
 	 */
 	sprintf(tmppath, "%s/memory/profiles/%s", getBristolCache("profiles"), file);
-/*printf("		%s\n", tmppath);*/
+	/*printf("		%s\n", tmppath);*/
 
 	/*
 	 * If we can open the file then clean the array and start again. If not
@@ -234,7 +238,7 @@ bristolGetMap(char *file, char *match, float *points, int count, int flags)
 	if ((fd = fopen(&tmppath[0], "r")) == NULL)
 	{
 		sprintf(tmppath, "%s/memory/profiles/%s", getenv("BRISTOL"), file);
-/*printf("attempt	%s\n", tmppath); */
+		/*printf("attempt	%s\n", tmppath); */
 		fd = fopen(&tmppath[0], "r");
 	}
 
@@ -285,13 +289,14 @@ bristolGetMap(char *file, char *match, float *points, int count, int flags)
 				}
 			}
 		}
-	} else
-		return(0);
+	}
+	else
+		return (0);
 
 	fclose(fd);
 
 	if (flags & NO_INTERPOLATE)
-		return(mapped);
+		return (mapped);
 
 	from = points[0];
 
@@ -305,7 +310,7 @@ bristolGetMap(char *file, char *match, float *points, int count, int flags)
 				from = points[n];
 				continue;
 			}
-			
+
 			/* 
 			 * If a start point was not defined then take the first definition
 			 * and fill from there.
@@ -313,7 +318,7 @@ bristolGetMap(char *file, char *match, float *points, int count, int flags)
 			if (from == 0)
 				from = points[0] = points[i];
 
-			delta = (points[i] - points[n]) / (i - n); 
+			delta = (points[i] - points[n]) / (i - n);
 
 			for (++n; n < i; n++)
 				points[n] = (from += delta);
@@ -328,7 +333,7 @@ bristolGetMap(char *file, char *match, float *points, int count, int flags)
 	for (++n; n < count; n++)
 		points[n] = points[n - 1];
 
-/*
+	/*
 if (mapped)
 {
 	i = 0;
@@ -382,12 +387,11 @@ if (mapped)
 }
 */
 
-	return(mapped);
+	return (mapped);
 }
 
 int
-bristolGetFreqMap(char *file, char *match, fTab *freqs, int count, int flags,
-int sr)
+bristolGetFreqMap(char *file, char *match, fTab *freqs, int count, int flags, int sr)
 {
 	float points[128];
 	int mapped;
@@ -402,11 +406,10 @@ int sr)
 			freqs[i].step = 1024.0 * points[i] / sr;
 		}
 
-		printf("%i frequency mappings: %f %f, %f %f\n", mapped,
-			points[0], points[127], freqs[0].step, freqs[127].step);
+		printf("%i frequency mappings: %f %f, %f %f\n", mapped, points[0], points[127], freqs[0].step, freqs[127].step);
 	}
 
-	return(mapped);
+	return (mapped);
 }
 
 /*
@@ -435,7 +438,7 @@ logMap(u_char map[128])
 	 * We are going to take a logarithmic scale such that values go from 0 to
 	 * 127
 	 */
-    for (i = 1; i < 129; i++)
+	for (i = 1; i < 129; i++)
 		map[i - 1] = (u_char) (logf((float) i) * scaler);
 }
 
@@ -447,7 +450,7 @@ exponentialMap(u_char map[128])
 	/*
 	 * We are going to take exponential scale
 	 */
-    for (i = 0; i < 128; i++)
+	for (i = 0; i < 128; i++)
 		map[i] = (u_char) (i * i / 127.0);
 }
 
@@ -460,7 +463,7 @@ parabolaMap(u_char map[128])
 	/*
 	 * We are going to take a parabolic scale. Not sure if it will be use....
 	 */
-    for (i = 0; i < 128; i++)
+	for (i = 0; i < 128; i++)
 		map[i] = (u_char) (((float) ((i - 64) * (i - 64))) * scaler);
 }
 
@@ -501,7 +504,9 @@ bristolMidiValueMappingTable(u_char valuemap[128][128], int midimap[128], char *
 				midimap[i] = i;
 		}
 		bzero(tmap, sizeof(tmap));
-	} else {
+	}
+	else
+	{
 		for (i = 0; i < 128; i++)
 			midimap[i] = i;
 	}
@@ -588,7 +593,8 @@ bristolMidiValueMappingTable(u_char valuemap[128][128], int midimap[128], char *
 	 * by the user to override both the default linear curves and any other
 	 * predefined curves.
 	 */
-	for (i = 0; i < 128; i++) {
+	for (i = 0; i < 128; i++)
+	{
 		if (controllerName[i] == NULL)
 			continue;
 
@@ -644,20 +650,19 @@ logthread(char *process)
 	sprintf(filename, "/var/log/%s.log", process);
 
 	/* See about /var/log */
-	if ((f_out = open(filename, O_CREAT|O_WRONLY|O_APPEND, 0644)) < 0)
+	if ((f_out = open(filename, O_CREAT | O_WRONLY | O_APPEND, 0644)) < 0)
 	{
 		/* see about ~/.bristol/log */
 		sprintf(filename, "%s/.bristol/log/%s.log", getenv("HOME"), process);
 
-		if ((f_out = open(filename, O_TRUNC|O_CREAT|O_WRONLY, 0644)) < 0)
+		if ((f_out = open(filename, O_TRUNC | O_CREAT | O_WRONLY, 0644)) < 0)
 		{
 			sprintf(filename, "%s/.bristol/log", getenv("HOME"));
 			mkdir(filename, 0755);
 
-			sprintf(filename, "%s/.bristol/log/%s.log", getenv("HOME"),	
-				process);
+			sprintf(filename, "%s/.bristol/log/%s.log", getenv("HOME"), process);
 
-			if ((f_out = open(filename, O_TRUNC|O_CREAT|O_WRONLY, 0644)) < 0)
+			if ((f_out = open(filename, O_TRUNC | O_CREAT | O_WRONLY, 0644)) < 0)
 				/* All failed, open /dev/null */
 				f_out = open("/dev/null", O_WRONLY);
 		}
@@ -677,7 +682,7 @@ logthread(char *process)
 	 * and brighton now have separate log files and if in /var/log they
 	 * may keep track of several invocations.
 	 */
-//	while ((c = read(0, &inputtext[i], 1)) >= 0) {
+	//	while ((c = read(0, &inputtext[i], 1)) >= 0) {
 	/*
 	while (1) {
 		c = read(0, &inputtext[i], 1);
@@ -694,8 +699,7 @@ logthread(char *process)
 
 	while (fgets(inputtext, BUFSZE, logInput) > 0)
 	{
-		if (((len = strlen(inputtext)) > 0)
-			&& (inputtext[len - 1] != '\n'))
+		if (((len = strlen(inputtext)) > 0) && (inputtext[len - 1] != '\n'))
 			sprintf(inputtext, "(suppressed excess message %i bytes)", len);
 		else
 			inputtext[len - 1] = '\0';
@@ -718,14 +722,12 @@ logthread(char *process)
 			}
 
 			sprintf(outputtext, "[%05.6f] %s\n",
-				(float) (((int) tv.tv_usec) < uztime?
-					(int) tv.tv_sec - ztime - 1:
-					(int) tv.tv_sec - ztime)
-					+ (float) (((int) tv.tv_usec) < uztime?
-						((int) tv.tv_usec) + (1000000 - uztime):
-						(((int) tv.tv_usec) - uztime)) / 1000000,
+				(float) (((int) tv.tv_usec) < uztime ? (int) tv.tv_sec - ztime - 1 : (int) tv.tv_sec - ztime)
+					+ (float) (((int) tv.tv_usec) < uztime ? ((int) tv.tv_usec) + (1000000 - uztime)
+														   : (((int) tv.tv_usec) - uztime))
+						/ 1000000,
 				inputtext);
-			syslog(LOG_USER|LOG_INFO, "%s", outputtext);
+			syslog(LOG_USER | LOG_INFO, "%s", outputtext);
 			continue;
 		}
 
@@ -736,14 +738,11 @@ logthread(char *process)
 		// The one taken is similar to syslog format:
 		strftime(ttext, BUFSZE, "%b %e %T", tm);
 
-		sprintf(outputtext, "%s %-8s [%05.6f] %s\n",
-			ttext, process,
-			(float) (((int) tv.tv_usec) < uztime?
-				(int) tv.tv_sec - ztime - 1:
-				(int) tv.tv_sec - ztime)
-				+ (float) (((int) tv.tv_usec) < uztime?
-					((int) tv.tv_usec) + (1000000 - uztime):
-					(((int) tv.tv_usec) - uztime)) / 1000000,
+		sprintf(outputtext, "%s %-8s [%05.6f] %s\n", ttext, process,
+			(float) (((int) tv.tv_usec) < uztime ? (int) tv.tv_sec - ztime - 1 : (int) tv.tv_sec - ztime)
+				+ (float) (((int) tv.tv_usec) < uztime ? ((int) tv.tv_usec) + (1000000 - uztime)
+													   : (((int) tv.tv_usec) - uztime))
+					/ 1000000,
 			inputtext);
 
 		if (std_out < 0)
@@ -776,7 +775,8 @@ logthread(char *process)
 
 	if (bsyslog)
 		closelog();
-	else {
+	else
+	{
 		close(std_out);
 	}
 
@@ -794,13 +794,14 @@ bristolOpenStdio(int mode)
 	int count = 40;
 
 	if (lcons)
-		return(0);
+		return (0);
 
-	switch (mode) {
+	switch (mode)
+	{
 		case BRISTOL_LOG_TERMINATE:
 			if (lthread != 0)
 				pthread_cancel(lthread);
-			return(0);
+			return (0);
 		case BRISTOL_LOG_DISYNTHEGRATE:
 			sprintf(procname, "%s", "disynthegrate");
 			break;
@@ -816,30 +817,28 @@ bristolOpenStdio(int mode)
 			/*
 			 * We need this to log into the file rather than stdtio
 			 */
-			printf("\nstarting file logging [@%i.%i]\n",
-				(int) tv.tv_sec, (int) tv.tv_usec);
+			printf("\nstarting file logging [@%i.%i]\n", (int) tv.tv_sec, (int) tv.tv_usec);
 
-			return(0);
+			return (0);
 		case BRISTOL_LOG_SYSLOG:
-			openlog(procname, LOG_CONS|LOG_NDELAY|LOG_NOWAIT, LOG_USER);
+			openlog(procname, LOG_CONS | LOG_NDELAY | LOG_NOWAIT, LOG_USER);
 
 			bsyslog = 1;
 
-			return(0);
+			return (0);
 		case BRISTOL_LOG_CONSOLE:
 			lcons = 1;
-			return(0);
+			return (0);
 	}
 
 	gettimeofday(&tv, NULL);
-	printf("starting logging thread [@%i.%i]\n",
-		(int) tv.tv_sec, (int) tv.tv_usec);
+	printf("starting logging thread [@%i.%i]\n", (int) tv.tv_sec, (int) tv.tv_usec);
 
 	if (pipe(pipefds) < 0)
-		return(0);
+		return (0);
 
 	fcntl(pipefds[0], F_SETFL, O_RDONLY);
-	fcntl(pipefds[1], F_SETFL, O_WRONLY|O_NDELAY);
+	fcntl(pipefds[1], F_SETFL, O_WRONLY | O_NDELAY);
 
 	std_out = dup(STDOUT_FILENO);
 
@@ -862,9 +861,8 @@ bristolOpenStdio(int mode)
 			break;
 	}
 
-	printf("starting console logging [@%i.%i]\n",
-		(int) tv.tv_sec, (int) tv.tv_usec);
+	printf("starting console logging [@%i.%i]\n", (int) tv.tv_sec, (int) tv.tv_usec);
 
-	return(lthread);
+	return (lthread);
 }
 

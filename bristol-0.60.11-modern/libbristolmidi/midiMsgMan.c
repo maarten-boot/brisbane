@@ -31,9 +31,9 @@
 #include "bristol.h"
 #include "bristolmidi.h"
 
-extern int acceptConnection (int acceptdev);
-extern int bristolMidiDevRead (int dev, bristolMidiMsg *msg);
-extern void checkcallbacks (bristolMidiMsg *msg);
+extern int acceptConnection(int acceptdev);
+extern int bristolMidiDevRead(int dev, bristolMidiMsg *msg);
+extern void checkcallbacks(bristolMidiMsg *msg);
 
 int midiMode;
 
@@ -77,7 +77,8 @@ midiCheck(void)
 				count++;
 			}
 
-		if (count == 0) {
+		if (count == 0)
+		{
 			usleep(100000);
 			continue;
 		}
@@ -92,14 +93,15 @@ midiCheck(void)
 		{
 			for (i = 0; i < BRISTOL_MIDI_DEVCOUNT; i++)
 			{
-				if ((bmidi.dev[i].fd > 0) &&
-					(FD_ISSET(bmidi.dev[i].fd, &Input_fds)))
+				if ((bmidi.dev[i].fd > 0) && (FD_ISSET(bmidi.dev[i].fd, &Input_fds)))
 				{
 					if (bmidi.dev[i].flags & BRISTOL_ACCEPT_SOCKET)
 					{
 						if (acceptConnection(i) >= 0)
 							opens++;
-					} else {
+					}
+					else
+					{
 						if (bristolMidiDevRead(i, &bmidi.dev[i].msg) < 0)
 						{
 							if (--opens == 0)
@@ -157,6 +159,6 @@ midiCheck(void)
 		}
 	}
 
-	return(0);
+	return (0);
 }
 

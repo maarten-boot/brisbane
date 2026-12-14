@@ -41,8 +41,8 @@ extern bristolMidiMain bmidi;
  * This is the OSS code.
  */
 int
-bristolMidiOSSOpen(char *devname, int flags, int chan, int messages,
-bristolMidiCallback callback, void *param, int dev, int handle)
+bristolMidiOSSOpen(
+	char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle)
 {
 #ifdef DEBUG
 	printf("bristolMidiOSSOpen(%i, %i)\n", dev, handle);
@@ -51,7 +51,7 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 	if ((bmidi.dev[dev].fd = open(devname, O_RDWR)) < 0)
 	{
 		printf("Could not open OSS midi interface\n");
-		return(BRISTOL_MIDI_DRIVER);
+		return (BRISTOL_MIDI_DRIVER);
 	}
 
 	/*
@@ -60,7 +60,7 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 	 */
 	bmidi.dev[dev].flags = BRISTOL_CONN_OSSMIDI;
 
-	return(handle);
+	return (handle);
 }
 
 int
@@ -72,7 +72,7 @@ bristolMidiOSSClose(int handle)
 
 	close(bmidi.dev[bmidi.handle[handle].dev].fd);
 
-	return(BRISTOL_MIDI_OK);
+	return (BRISTOL_MIDI_OK);
 }
 
 int
@@ -84,6 +84,6 @@ bristolMidiOSSRead(void *buffer, int size)
 
 	printf("libbristolmidi - should not be in OSS read routines\n");
 
-	return(-1);
+	return (-1);
 }
 

@@ -34,30 +34,31 @@
 #define DEBUG
 
 extern bristolMidiMain bmidi;
-extern int bristolFreeHandle (int handle);
-extern int bristolFreeDevice (int dev);
-extern void checkcallbacks (bristolMidiMsg *msg);
+extern int bristolFreeHandle(int handle);
+extern int bristolFreeDevice(int dev);
+extern void checkcallbacks(bristolMidiMsg *msg);
 
 /*
  * This is the ALSA code. Should separate it out already.
  */
 int
-bristolMidiSeqOpen(char *devname, int flags, int chan, int messages,
-bristolMidiCallback callback, void *param, int dev, int handle)
+bristolMidiSeqOpen(
+	char *devname, int flags, int chan, int messages, bristolMidiCallback callback, void *param, int dev, int handle)
 {
 #if (BRISTOL_HAS_ALSA == 1)
 	int nfds, err, caps = 0, polldir = 0;
 	int client, queue;
 	char linkname[256];
 	snd_seq_port_info_t *pinfo;
-  
+
 #ifdef DEBUG
 	if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
 		printf("bristolMidiSeqOpen(%s)\n", devname);
 #endif
 
 #if (SND_LIB_MAJOR == 1)
-	caps = SND_SEQ_PORT_TYPE_MIDI_GENERIC | SND_SEQ_PORT_TYPE_SYNTHESIZER | SND_SEQ_PORT_TYPE_SOFTWARE | SND_SEQ_PORT_TYPE_SYNTH | SND_SEQ_PORT_TYPE_APPLICATION;
+	caps = SND_SEQ_PORT_TYPE_MIDI_GENERIC | SND_SEQ_PORT_TYPE_SYNTHESIZER | SND_SEQ_PORT_TYPE_SOFTWARE
+		| SND_SEQ_PORT_TYPE_SYNTH | SND_SEQ_PORT_TYPE_APPLICATION;
 
 	/*
 	 * Well, we got here, so I could perhaps consider assuming that we have
@@ -65,7 +66,7 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 	 */
 	bmidi.dev[dev].flags = 0;
 
-/*
+	/*
 	if (flags & BRISTOL_WRONLY)
 	{
 		bmidi.dev[dev].flags |= SND_SEQ_OPEN_OUTPUT;
@@ -87,14 +88,13 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 		caps |= SND_SEQ_PORT_CAP_READ | SND_SEQ_PORT_CAP_SUBS_READ;
 	}
 
-	if (snd_seq_open(&bmidi.dev[dev].driver.seq.handle, "default",
-		bmidi.dev[dev].flags, 0) != 0)
+	if (snd_seq_open(&bmidi.dev[dev].driver.seq.handle, "default", bmidi.dev[dev].flags, 0) != 0)
 	{
 		/* 
 		 * Print a debug message, this is problematic.
 		 */
-		 printf("Could not open the MIDI interface.\n");
-		 return(BRISTOL_MIDI_DRIVER);
+		printf("Could not open the MIDI interface.\n");
+		return (BRISTOL_MIDI_DRIVER);
 	}
 
 	/*
@@ -102,26 +102,26 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 	 * process name, or better still, if we are linking to from the interface
 	 * then pass another devname option if this is a SEQ interface
 	 */
-	if ((err = snd_seq_set_client_name(bmidi.dev[dev].driver.seq.handle,
-		devname)) < 0)
+	if ((err = snd_seq_set_client_name(bmidi.dev[dev].driver.seq.handle, devname)) < 0)
 	{
 		printf("Set client info error: %s\n", snd_strerror(err));
-		return(BRISTOL_MIDI_DRIVER);
+		return (BRISTOL_MIDI_DRIVER);
 	}
 
-	if ((client = snd_seq_client_id(bmidi.dev[dev].driver.seq.handle)) < 0) {
-		printf(
-			"Cannot determine client number: %s\n", snd_strerror(client));
-		return(BRISTOL_MIDI_DRIVER);
+	if ((client = snd_seq_client_id(bmidi.dev[dev].driver.seq.handle)) < 0)
+	{
+		printf("Cannot determine client number: %s\n", snd_strerror(client));
+		return (BRISTOL_MIDI_DRIVER);
 	}
 	printf("Client ID = %i\n", client);
-	if ((queue = snd_seq_alloc_queue(bmidi.dev[dev].driver.seq.handle)) < 0) {
-		printf( "Cannot allocate queue: %s\n", snd_strerror(queue));
-		return(BRISTOL_MIDI_DRIVER);
+	if ((queue = snd_seq_alloc_queue(bmidi.dev[dev].driver.seq.handle)) < 0)
+	{
+		printf("Cannot allocate queue: %s\n", snd_strerror(queue));
+		return (BRISTOL_MIDI_DRIVER);
 	}
 	printf("Queue ID = %i\n", queue);
 	if ((err = snd_seq_nonblock(bmidi.dev[dev].driver.seq.handle, 1)) < 0)
-		printf( "Cannot set nonblock mode: %s\n", snd_strerror(err));
+		printf("Cannot set nonblock mode: %s\n", snd_strerror(err));
 
 	snd_seq_port_info_alloca(&pinfo);
 
@@ -134,16 +134,15 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 
 	snd_seq_port_info_set_name(pinfo, linkname);
 	snd_seq_port_info_set_capability(pinfo, caps);
-    snd_seq_port_info_set_type (pinfo, caps);
+	snd_seq_port_info_set_type(pinfo, caps);
 
-	if ((err = snd_seq_create_port(bmidi.dev[dev].driver.seq.handle, pinfo))
-		< 0)
+	if ((err = snd_seq_create_port(bmidi.dev[dev].driver.seq.handle, pinfo)) < 0)
 	{
-		printf( "Cannot create input port: %s\n", snd_strerror(err));
-		return(BRISTOL_MIDI_DRIVER);
+		printf("Cannot create input port: %s\n", snd_strerror(err));
+		return (BRISTOL_MIDI_DRIVER);
 	}
 
-/*
+	/*
 	port = snd_seq_port_info_get_port(pinfo);
 
 	if ((bmidi.dev[dev].flags & SND_SEQ_OPEN_INPUT)
@@ -190,14 +189,14 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 	snd_seq_port_subscribe_set_time_real(sub, 0);
 */
 
-		/*
+	/*
 		if (tolower(*ptr) == 'r') {
 			snd_seq_port_subscribe_set_time_real(sub, 1);
 			ptr++;
 		}
 		*/
 
-/*
+	/*
 	if (sscanf(devname, "%i.%i", &v1, &v2) != 2) {
 		printf( "Device name \"%s\" did not parse, defaults 128.0\n",
 			devname);
@@ -219,15 +218,14 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 	/*
 	 * Now we need to find a file descriptor.
 	 */
-	if ((nfds = snd_seq_poll_descriptors_count(bmidi.dev[dev].driver.seq.handle,
-		polldir)) < 1)
+	if ((nfds = snd_seq_poll_descriptors_count(bmidi.dev[dev].driver.seq.handle, polldir)) < 1)
 		printf("issue getting descriptors: %i\n", nfds);
-	else {
+	else
+	{
 		struct pollfd *pfds;
 
-		pfds = (struct pollfd *) malloc(sizeof (struct pollfd) * nfds);
-		snd_seq_poll_descriptors(bmidi.dev[dev].driver.seq.handle,
-			pfds, nfds, polldir);
+		pfds = (struct pollfd *) malloc(sizeof(struct pollfd) * nfds);
+		snd_seq_poll_descriptors(bmidi.dev[dev].driver.seq.handle, pfds, nfds, polldir);
 
 		bmidi.dev[dev].fd = pfds[0].fd;
 
@@ -236,10 +234,10 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 
 	bmidi.dev[dev].flags = BRISTOL_CONN_SEQ;
 
-	return(handle);
+	return (handle);
 
 #endif /* ADLIB version */
-	return(BRISTOL_MIDI_DRIVER);
+	return (BRISTOL_MIDI_DRIVER);
 #endif /* ADLIB */
 }
 
@@ -260,7 +258,7 @@ bristolMidiSeqClose(int handle)
 		bmidi.dev[bmidi.handle[handle].dev].handleCount--;
 		bristolFreeHandle(handle);
 
-		return(BRISTOL_MIDI_OK);
+		return (BRISTOL_MIDI_OK);
 	}
 
 	snd_seq_close(bmidi.dev[bmidi.handle[handle].dev].driver.seq.handle);
@@ -269,7 +267,7 @@ bristolMidiSeqClose(int handle)
 	bristolFreeHandle(handle);
 #endif /* ADLIB */
 #endif /* ADLIB */
-	return(BRISTOL_MIDI_OK);
+	return (BRISTOL_MIDI_OK);
 }
 #if (BRISTOL_HAS_ALSA == 1)
 #if (SND_LIB_MAJOR == 1)
@@ -375,31 +373,24 @@ int
 translate_event(snd_seq_event_t *ev, bristolMidiMsg *msg, int dev)
 {
 #ifdef DEBUG
-	if ((bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
-		&& (ev->type != SND_SEQ_EVENT_CLOCK)) /* Very chatty, naturally */
+	if ((bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG) && (ev->type != SND_SEQ_EVENT_CLOCK)) /* Very chatty, naturally */
 	{
 		char *space = "	 ";
 
 		printf("\nEVENT>>> Type = %d, flags = 0x%x", ev->type, ev->flags);
 
-		switch (ev->flags & SND_SEQ_TIME_STAMP_MASK) {
+		switch (ev->flags & SND_SEQ_TIME_STAMP_MASK)
+		{
 			case SND_SEQ_TIME_STAMP_TICK:
 				printf(", time = %d ticks", ev->time.tick);
 				break;
 			case SND_SEQ_TIME_STAMP_REAL:
-				printf(", time = %d.%09d",
-					(int)ev->time.time.tv_sec,
-					(int)ev->time.time.tv_nsec);
+				printf(", time = %d.%09d", (int) ev->time.time.tv_sec, (int) ev->time.time.tv_nsec);
 				break;
 		}
 
-		printf("\n%sSource = %d.%d, dest = %d.%d, queue = %d\n",
-			space,
-			ev->source.client,
-			ev->source.port,
-			ev->dest.client,
-			ev->dest.port,
-			ev->queue);
+		printf("\n%sSource = %d.%d, dest = %d.%d, queue = %d\n", space, ev->source.client, ev->source.port,
+			ev->dest.client, ev->dest.port, ev->queue);
 	}
 #endif
 
@@ -409,34 +400,29 @@ translate_event(snd_seq_event_t *ev, bristolMidiMsg *msg, int dev)
 	 * Go look at the event. We are only concerned for now (ns-18/06/02) with
 	 * midi realtime messages - note on/off, controllers, pressures, pitch.
 	 */
-	switch (ev->type) {
+	switch (ev->type)
+	{
 		case SND_SEQ_EVENT_NOTE:
 #ifdef DEBUG
 			if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
-				printf(
-				"; ch=%d, note=%d, velocity=%d, off_velocity=%d, duration=%d\n",
-					ev->data.note.channel,
-					ev->data.note.note,
-					ev->data.note.velocity,
-					ev->data.note.off_velocity,
-					ev->data.note.duration);
+				printf("; ch=%d, note=%d, velocity=%d, off_velocity=%d, duration=%d\n", ev->data.note.channel,
+					ev->data.note.note, ev->data.note.velocity, ev->data.note.off_velocity, ev->data.note.duration);
 #endif
 			break;
 
 		case SND_SEQ_EVENT_NOTEON:
 #ifdef DEBUG
 			if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
-				printf("c%i-%02x/%02x/%02x ",
-					dev,
-					ev->data.note.channel,
-					ev->data.note.note,
-					ev->data.note.velocity);
+				printf("c%i-%02x/%02x/%02x ", dev, ev->data.note.channel, ev->data.note.note, ev->data.note.velocity);
 #endif
-			if (ev->data.note.velocity == 0) {
-				msg->command = MIDI_NOTE_OFF| ev->data.note.channel;
+			if (ev->data.note.velocity == 0)
+			{
+				msg->command = MIDI_NOTE_OFF | ev->data.note.channel;
 				msg->params.key.velocity = 64;
-			} else {
-				msg->command = MIDI_NOTE_ON| ev->data.note.channel;
+			}
+			else
+			{
+				msg->command = MIDI_NOTE_ON | ev->data.note.channel;
 				msg->params.key.velocity = ev->data.note.velocity;
 			}
 			msg->channel = ev->data.note.channel;
@@ -448,16 +434,11 @@ translate_event(snd_seq_event_t *ev, bristolMidiMsg *msg, int dev)
 		case SND_SEQ_EVENT_NOTEOFF:
 #ifdef DEBUG
 			if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
-				printf("c%i-%02x/%02x/%02x ",
-					dev,
-					ev->data.note.channel,
-					ev->data.note.note,
-					ev->data.note.velocity);
+				printf("c%i-%02x/%02x/%02x ", dev, ev->data.note.channel, ev->data.note.note, ev->data.note.velocity);
 #endif
-			msg->command = MIDI_NOTE_OFF| ev->data.note.channel;
+			msg->command = MIDI_NOTE_OFF | ev->data.note.channel;
 			msg->channel = ev->data.note.channel;
-			msg->params.key.key = ev->data.note.note,
-			msg->params.key.velocity = ev->data.note.velocity;
+			msg->params.key.key = ev->data.note.note, msg->params.key.velocity = ev->data.note.velocity;
 			msg->sequence = bmidi.dev[dev].sequence++;
 			msg->params.bristol.msgLen = 3;
 			break;
@@ -465,35 +446,28 @@ translate_event(snd_seq_event_t *ev, bristolMidiMsg *msg, int dev)
 		case SND_SEQ_EVENT_KEYPRESS:
 #ifdef DEBUG
 			if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
-				printf("; ch=%d, note=%d, velocity=%d\n",
-					ev->data.note.channel,
-					ev->data.note.note,
+				printf("; ch=%d, note=%d, velocity=%d\n", ev->data.note.channel, ev->data.note.note,
 					ev->data.note.velocity);
 #endif
-			msg->command = MIDI_POLY_PRESS| ev->data.note.channel;
+			msg->command = MIDI_POLY_PRESS | ev->data.note.channel;
 			msg->channel = ev->data.note.channel;
-			msg->params.pressure.key = ev->data.note.note,
-			msg->params.pressure.pressure = ev->data.note.velocity;
+			msg->params.pressure.key = ev->data.note.note, msg->params.pressure.pressure = ev->data.note.velocity;
 			msg->params.bristol.msgLen = 3;
 			break;
 
 		case SND_SEQ_EVENT_CONTROLLER:
 #ifdef DEBUG
 			if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
-				printf("c%i-%02x/%02x/%02x ",
-					dev,
-					ev->data.control.channel,
-					ev->data.control.param,
+				printf("c%i-%02x/%02x/%02x ", dev, ev->data.control.channel, ev->data.control.param,
 					ev->data.control.value);
 #endif
 
 			/*
 			 * Hm, we may need to recode these to 7 bit midi values?
 			 */
-			msg->command = MIDI_CONTROL| ev->data.note.channel;
+			msg->command = MIDI_CONTROL | ev->data.note.channel;
 			msg->channel = ev->data.control.channel;
-			msg->params.controller.c_id = ev->data.control.param,
-			msg->params.controller.c_val = ev->data.control.value;
+			msg->params.controller.c_id = ev->data.control.param, msg->params.controller.c_val = ev->data.control.value;
 			msg->sequence = bmidi.dev[dev].sequence++;
 			msg->params.bristol.msgLen = 3;
 
@@ -501,7 +475,7 @@ translate_event(snd_seq_event_t *ev, bristolMidiMsg *msg, int dev)
 			 * We should also stuff the GM-2 table for defined controller 
 			 * numbers.
 			 */
-/*			bristolMidiToGM2(msg); */
+			/*			bristolMidiToGM2(msg); */
 			break;
 
 		case SND_SEQ_EVENT_PGMCHANGE:
@@ -510,13 +484,10 @@ translate_event(snd_seq_event_t *ev, bristolMidiMsg *msg, int dev)
 			 */
 #ifdef DEBUG
 			if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
-				printf("c%i-%02x/%02x ",
-					dev,
-					ev->data.control.channel,
-					ev->data.control.value);
+				printf("c%i-%02x/%02x ", dev, ev->data.control.channel, ev->data.control.value);
 #endif
 
-			msg->command = MIDI_PROGRAM| ev->data.note.channel;
+			msg->command = MIDI_PROGRAM | ev->data.note.channel;
 			msg->channel = ev->data.control.channel;
 			msg->params.program.p_id = ev->data.control.value;
 			msg->sequence = bmidi.dev[dev].sequence++;
@@ -527,10 +498,7 @@ translate_event(snd_seq_event_t *ev, bristolMidiMsg *msg, int dev)
 		case SND_SEQ_EVENT_CHANPRESS:
 #ifdef DEBUG
 			if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
-				printf("c%i-%02x/%02x ",
-					dev,
-					ev->data.control.channel,
-					ev->data.control.value);
+				printf("c%i-%02x/%02x ", dev, ev->data.control.channel, ev->data.control.value);
 #endif
 			msg->command = MIDI_CHAN_PRESS;
 			msg->channel = ev->data.control.channel;
@@ -542,16 +510,13 @@ translate_event(snd_seq_event_t *ev, bristolMidiMsg *msg, int dev)
 		case SND_SEQ_EVENT_PITCHBEND:
 #ifdef DEBUG
 			if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
-				printf("c%i-%02x/%02x ",
-					dev,
-					ev->data.control.channel,
-					ev->data.control.value);
+				printf("c%i-%02x/%02x ", dev, ev->data.control.channel, ev->data.control.value);
 #endif
 
 			/*
 			 * Hm, we may need to recode these to 7 bit midi values?
 			 */
-			msg->command = MIDI_PITCHWHEEL| ev->data.note.channel;
+			msg->command = MIDI_PITCHWHEEL | ev->data.note.channel;
 			msg->channel = ev->data.control.channel;
 			ev->data.control.value += 8192;
 			msg->params.pitch.lsb = ev->data.control.value & 0x7f;
@@ -564,15 +529,14 @@ translate_event(snd_seq_event_t *ev, bristolMidiMsg *msg, int dev)
 #ifdef DEBUG
 			if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
 			{
-				unsigned char *sysex =
-					(unsigned char *) ev + sizeof(snd_seq_event_t);
+				unsigned char *sysex = (unsigned char *) ev + sizeof(snd_seq_event_t);
 				unsigned int c;
 
 				printf("; len=%d [", ev->data.ext.len);
 
-				for (c = 0; c < ev->data.ext.len; c++) {
-					printf("%02x%s",
-						sysex[c], c < ev->data.ext.len - 1 ? ":" : "");
+				for (c = 0; c < ev->data.ext.len; c++)
+				{
+					printf("%02x%s", sysex[c], c < ev->data.ext.len - 1 ? ":" : "");
 				}
 				printf("]\n");
 			}
@@ -601,8 +565,8 @@ translate_event(snd_seq_event_t *ev, bristolMidiMsg *msg, int dev)
 
 		case SND_SEQ_EVENT_SENSING:
 #ifdef DEBUG
-		if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
-			printf("bristol does not support active sensing\n");
+			if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
+				printf("bristol does not support active sensing\n");
 #endif
 			break;
 
@@ -612,7 +576,8 @@ translate_event(snd_seq_event_t *ev, bristolMidiMsg *msg, int dev)
 			{
 				int i;
 				printf("; ");
-				for (i = 0; i < 8; i++) {
+				for (i = 0; i < 8; i++)
+				{
 					printf("%02i%s", ev->data.raw8.d[i], i < 7 ? ":" : "\n");
 				}
 			}
@@ -633,8 +598,7 @@ translate_event(snd_seq_event_t *ev, bristolMidiMsg *msg, int dev)
 		case SND_SEQ_EVENT_PORT_CHANGE:
 #ifdef DEBUG
 			if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
-				printf("; client=%i, port = %i\n",
-					ev->data.addr.client, ev->data.addr.port);
+				printf("; client=%i, port = %i\n", ev->data.addr.client, ev->data.addr.port);
 #endif
 			break;
 
@@ -642,11 +606,8 @@ translate_event(snd_seq_event_t *ev, bristolMidiMsg *msg, int dev)
 		case SND_SEQ_EVENT_PORT_UNSUBSCRIBED:
 #ifdef DEBUG
 			if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
-				printf("; %i:%i -> %i:%i\n",
-					ev->data.connect.sender.client,
-					ev->data.connect.sender.port,
-					ev->data.connect.dest.client,
-					ev->data.connect.dest.port);
+				printf("; %i:%i -> %i:%i\n", ev->data.connect.sender.client, ev->data.connect.sender.port,
+					ev->data.connect.dest.client, ev->data.connect.dest.port);
 #endif
 			break;
 
@@ -654,7 +615,8 @@ translate_event(snd_seq_event_t *ev, bristolMidiMsg *msg, int dev)
 			printf("; not implemented\n");
 	}
 
-	switch (ev->flags & SND_SEQ_EVENT_LENGTH_MASK) {
+	switch (ev->flags & SND_SEQ_EVENT_LENGTH_MASK)
+	{
 		case SND_SEQ_EVENT_LENGTH_FIXED:
 			return sizeof(snd_seq_event_t);
 		case SND_SEQ_EVENT_LENGTH_VARIABLE:
@@ -686,11 +648,9 @@ bristolMidiSeqRead(int dev, bristolMidiMsg *msg)
 	 * Get the message, convert its type into a bristol message. Then see if
 	 * we have callbacks defined.
 	 */
-	while ((res = snd_seq_event_input(bmidi.dev[dev].driver.seq.handle, &ev))
-		> 0)
+	while ((res = snd_seq_event_input(bmidi.dev[dev].driver.seq.handle, &ev)) > 0)
 	{
-		translate_event(ev, msg,
-			bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG? dev: 0);
+		translate_event(ev, msg, bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG ? dev : 0);
 
 		if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
 			printf("msg->command = %02x\n", msg->command);
@@ -709,7 +669,7 @@ bristolMidiSeqRead(int dev, bristolMidiMsg *msg)
 #endif
 #endif
 
-	return(BRISTOL_MIDI_OK);
+	return (BRISTOL_MIDI_OK);
 }
 
 /*
@@ -725,14 +685,13 @@ bristolMidiSeqKeyEvent(int dev, int op, int ch, int key, int velocity)
 
 #ifdef DEBUG
 	if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
-		printf("bristolMidiSeqKeyEvent(%i, %i, %i, %i)\n",
-			op, ch, key, velocity);
+		printf("bristolMidiSeqKeyEvent(%i, %i, %i, %i)\n", op, ch, key, velocity);
 #endif
 
 	/*
 	 * Build seq event, send it.
 	 */
-	snd_seq_ev_clear(&ev); 
+	snd_seq_ev_clear(&ev);
 	if (op == BRISTOL_EVENT_KEYON)
 		ev.type = SND_SEQ_EVENT_NOTEON;
 	else
@@ -750,12 +709,12 @@ bristolMidiSeqKeyEvent(int dev, int op, int ch, int key, int velocity)
 	if (snd_seq_event_output_direct(bmidi.dev[dev].driver.seq.handle, &ev) < 0)
 	{
 		printf("SeqSend failed: %p\n", bmidi.dev[dev].driver.seq.handle);
-		return(BRISTOL_MIDI_DRIVER);
+		return (BRISTOL_MIDI_DRIVER);
 	}
 #endif
 #endif
 
-	return(BRISTOL_MIDI_OK);
+	return (BRISTOL_MIDI_OK);
 }
 
 /*
@@ -771,8 +730,7 @@ bristolMidiSeqPPressureEvent(int dev, int op, int ch, int k, int p)
 
 #ifdef DEBUG
 	if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
-		printf("bristolMidiPressureEvent(%i, %i, %i)\n",
-			op, ch, p);
+		printf("bristolMidiPressureEvent(%i, %i, %i)\n", op, ch, p);
 #endif
 	/*
 	 * Build seq event, send it.
@@ -791,12 +749,12 @@ bristolMidiSeqPPressureEvent(int dev, int op, int ch, int k, int p)
 	if (snd_seq_event_output_direct(bmidi.dev[dev].driver.seq.handle, &ev) < 0)
 	{
 		printf("SeqSend failed: %p\n", bmidi.dev[dev].driver.seq.handle);
-		return(BRISTOL_MIDI_DRIVER);
+		return (BRISTOL_MIDI_DRIVER);
 	}
 #endif
 #endif
 
-	return(BRISTOL_MIDI_OK);
+	return (BRISTOL_MIDI_OK);
 }
 
 /*
@@ -812,8 +770,7 @@ bristolMidiSeqPressureEvent(int dev, int op, int ch, int p)
 
 #ifdef DEBUG
 	if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
-		printf("bristolMidiPressureEvent(%i, %i, %i)\n",
-			op, ch, p);
+		printf("bristolMidiPressureEvent(%i, %i, %i)\n", op, ch, p);
 #endif
 	/*
 	 * Build seq event, send it.
@@ -831,12 +788,12 @@ bristolMidiSeqPressureEvent(int dev, int op, int ch, int p)
 	if (snd_seq_event_output_direct(bmidi.dev[dev].driver.seq.handle, &ev) < 0)
 	{
 		printf("SeqSend failed: %p\n", bmidi.dev[dev].driver.seq.handle);
-		return(BRISTOL_MIDI_DRIVER);
+		return (BRISTOL_MIDI_DRIVER);
 	}
 #endif
 #endif
 
-	return(BRISTOL_MIDI_OK);
+	return (BRISTOL_MIDI_OK);
 }
 
 /*
@@ -852,8 +809,7 @@ bristolMidiSeqCCEvent(int dev, int op, int ch, int CC, int CV)
 
 #ifdef DEBUG
 	if (bmidi.dev[dev].flags & _BRISTOL_MIDI_DEBUG)
-		printf("bristolMidiCCKeyEvent(%i, %i, %i, %i)\n",
-			op, ch, CC, CV);
+		printf("bristolMidiCCKeyEvent(%i, %i, %i, %i)\n", op, ch, CC, CV);
 #endif
 
 	/*
@@ -873,11 +829,11 @@ bristolMidiSeqCCEvent(int dev, int op, int ch, int CC, int CV)
 	if (snd_seq_event_output_direct(bmidi.dev[dev].driver.seq.handle, &ev) < 0)
 	{
 		printf("SeqSend failed: %p\n", bmidi.dev[dev].driver.seq.handle);
-		return(BRISTOL_MIDI_DRIVER);
+		return (BRISTOL_MIDI_DRIVER);
 	}
 #endif
 #endif
 
-	return(BRISTOL_MIDI_OK);
+	return (BRISTOL_MIDI_OK);
 }
 
