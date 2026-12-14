@@ -27,24 +27,24 @@ bdisplay *
 bFindDisplayByName(bdisplay *dlist, char *name)
 {
 	if (dlist == 0)
-		return(0);
+		return (0);
 
 	if (strcmp(dlist->name, name) == 0)
-		return(dlist);
+		return (dlist);
 
-	return(bFindDisplayByName(dlist->next, name));
+	return (bFindDisplayByName(dlist->next, name));
 }
 
 bdisplay *
 bFindDisplay(bdisplay *dlist, bdisplay *display)
 {
 	if (dlist == 0)
-		return(0);
+		return (0);
 
 	if (dlist == display)
-		return(display);
+		return (display);
 
-	return(bFindDisplay(dlist->next, display));
+	return (bFindDisplay(dlist->next, display));
 }
 
 bdisplay *
@@ -72,7 +72,7 @@ BOpenDisplay(brightonDisplay *bd, char *displayname)
 	bd->height = display->height;
 	bd->depth = display->depth;
 
-	return(display);
+	return (display);
 }
 
 int
@@ -84,7 +84,7 @@ BCloseDisplay(bdisplay *display)
 	 * Find the display
 	 */
 	if ((d = bFindDisplay(displays, display)) == 0)
-		return(0);
+		return (0);
 
 	/*
 	 * Unlink it.
@@ -98,6 +98,6 @@ BCloseDisplay(bdisplay *display)
 
 	brightonX11free(d);
 
-	return(0);
+	return (0);
 }
 

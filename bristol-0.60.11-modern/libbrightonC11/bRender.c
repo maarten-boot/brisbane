@@ -29,20 +29,18 @@
 int
 BCopyArea(brightonDisplay *display, int x, int y, int w, int h, int dx, int dy)
 {
-	return(0);
+	return (0);
 }
 
 int
-BResizeWindow(brightonDisplay *display, brightonWindow *bwin,
-int width, int height)
+BResizeWindow(brightonDisplay *display, brightonWindow *bwin, int width, int height)
 {
-	return(0);
+	return (0);
 }
 
 int
-BDrawArea(brightonDisplay *display, brightonBitmap *bitmap,
-int sx, int sy, int sw, int sh, int destx, int desty)
+BDrawArea(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int sw, int sh, int destx, int desty)
 {
-	return(0);
+	return (0);
 }
 

@@ -27,7 +27,8 @@ BFreeColor(brightonDisplay *display, brightonPalette *color)
 {
 	color->flags &= ~B_ALLOCATED;
 
-	if (color->color) {
+	if (color->color)
+	{
 		brightonX11free(color->color);
 		color->color = 0;
 	}
@@ -35,7 +36,7 @@ BFreeColor(brightonDisplay *display, brightonPalette *color)
 	color->color = 0;
 	color->gc = 0;
 
-	return(0);
+	return (0);
 }
 
 
@@ -50,7 +51,7 @@ BAllocColorByName(brightonDisplay *display, brightonPalette *color, char *name)
 
 	color->flags |= B_ALLOCATED;
 
-	return(0);
+	return (0);
 }
 
 int xcolorcount;
@@ -61,14 +62,13 @@ int xcolorcount;
  * pixel values.
  */
 int
-BAllocGC(brightonDisplay *display, brightonPalette *color,
-unsigned short r, unsigned short g, unsigned short b)
+BAllocGC(brightonDisplay *display, brightonPalette *color, unsigned short r, unsigned short g, unsigned short b)
 {
 	color->flags |= B_ALLOCATED;
 
 	xcolorcount++;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -77,8 +77,7 @@ unsigned short r, unsigned short g, unsigned short b)
  * and resource intensive.
  */
 int
-BAllocColor(brightonDisplay *display, brightonPalette *color,
-unsigned short r, unsigned short g, unsigned short b)
+BAllocColor(brightonDisplay *display, brightonPalette *color, unsigned short r, unsigned short g, unsigned short b)
 {
 	if (color->pixel <= 0)
 	{
@@ -90,7 +89,7 @@ unsigned short r, unsigned short g, unsigned short b)
 
 	xcolorcount++;
 
-	return(0);
+	return (0);
 }
 
 brightonPalette *
@@ -99,9 +98,9 @@ BInitColorMap(brightonDisplay *display)
 	if (display->depth == 1)
 	{
 		printf("cannot support monochrome monitors....\n");
-		return(0);
+		return (0);
 	}
 
-	return(display->palette);
+	return (display->palette);
 }
 

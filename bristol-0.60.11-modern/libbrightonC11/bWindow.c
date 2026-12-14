@@ -29,13 +29,13 @@ BOpenWindow(brightonDisplay *display, brightonWindow *bwin, char *programme)
 	bdisplay *bd = (bdisplay *) display->display;
 
 	bd->flags |= _BRIGHTON_WINDOW;
-	return(bwin->win = 0xdeadbeef);
+	return (bwin->win = 0xdeadbeef);
 }
 
 int
 BCloseWindow(brightonDisplay *display, brightonWindow *bwin)
 {
-	return(0);
+	return (0);
 }
 
 void
@@ -57,18 +57,18 @@ BGetGeometry(brightonDisplay *display, brightonWindow *bwin)
 	bwin->height = 768;
 	bwin->depth = 24;
 
-	return(0);
+	return (0);
 }
 
 int
 BFlush(brightonDisplay *display)
 {
-	return(0);
+	return (0);
 }
 
 int
 BAutoRepeat(brightonDisplay *display, int onoff)
 {
-	return(0);
+	return (0);
 }
 

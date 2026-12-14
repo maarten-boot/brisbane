@@ -31,7 +31,7 @@ brightonX11malloc(int size)
 	mem = malloc(size);
 	bzero(mem, size);
 
-	return(mem);
+	return (mem);
 }
 
 void
