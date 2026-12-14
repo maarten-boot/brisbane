@@ -97,13 +97,13 @@ bristolJackSessionCheck(audioMain *audiomain)
 	int rval = 0;
 
 	if ((jackdev.sEvent == NULL) || (jack_set_session_callback == NULL))
-		return(0);
+		return (0);
 
 	snprintf(sessionfile, 1024, "%s%s", jackdev.sEvent->session_dir, regname);
 	audiomain->sessionfile = sessionfile;
 
-	snprintf(commandline, 1024, "%s -jsmfile \"${SESSION_DIR}%s\" -jsmuuid %s",
-		audiomain->cmdline, regname, jackdev.sEvent->client_uuid);
+	snprintf(commandline, 1024, "%s -jsmfile \"${SESSION_DIR}%s\" -jsmuuid %s", audiomain->cmdline, regname,
+		jackdev.sEvent->client_uuid);
 
 	jackdev.sEvent->command_line = bristolmalloc(strlen(commandline) + 1);
 	sprintf(jackdev.sEvent->command_line, "%s", commandline);
@@ -114,9 +114,7 @@ bristolJackSessionCheck(audioMain *audiomain)
 	if (audiomain->debuglevel > 1)
 	{
 		if (jackdev.audiomain->jackUUID[0] != '\0')
-			printf("jack session callback: %s %s\n",
-				jackdev.sEvent->client_uuid,
-				jackdev.audiomain->jackUUID);
+			printf("jack session callback: %s %s\n", jackdev.sEvent->client_uuid, jackdev.audiomain->jackUUID);
 		else
 			printf("jack session callback: %s\n", jackdev.sEvent->client_uuid);
 
@@ -133,7 +131,7 @@ bristolJackSessionCheck(audioMain *audiomain)
 	jack_session_event_free(jackdev.sEvent);
 	jackdev.sEvent = NULL;
 
-	return(rval);
+	return (rval);
 }
 
 void
@@ -158,16 +156,32 @@ bufstats(float *buf, int nframes, int stage)
 	if (buf == NULL)
 		return;
 
-	for (; nframes > 0; nframes-= 8)
+	for (; nframes > 0; nframes -= 8)
 	{
-		max = *buf > max? *buf:max; min = *buf < min? *buf:min; buf++;
-		max = *buf > max? *buf:max; min = *buf < min? *buf:min; buf++;
-		max = *buf > max? *buf:max; min = *buf < min? *buf:min; buf++;
-		max = *buf > max? *buf:max; min = *buf < min? *buf:min; buf++;
-		max = *buf > max? *buf:max; min = *buf < min? *buf:min; buf++;
-		max = *buf > max? *buf:max; min = *buf < min? *buf:min; buf++;
-		max = *buf > max? *buf:max; min = *buf < min? *buf:min; buf++;
-		max = *buf > max? *buf:max; min = *buf < min? *buf:min; buf++;
+		max = *buf > max ? *buf : max;
+		min = *buf < min ? *buf : min;
+		buf++;
+		max = *buf > max ? *buf : max;
+		min = *buf < min ? *buf : min;
+		buf++;
+		max = *buf > max ? *buf : max;
+		min = *buf < min ? *buf : min;
+		buf++;
+		max = *buf > max ? *buf : max;
+		min = *buf < min ? *buf : min;
+		buf++;
+		max = *buf > max ? *buf : max;
+		min = *buf < min ? *buf : min;
+		buf++;
+		max = *buf > max ? *buf : max;
+		min = *buf < min ? *buf : min;
+		buf++;
+		max = *buf > max ? *buf : max;
+		min = *buf < min ? *buf : min;
+		buf++;
+		max = *buf > max ? *buf : max;
+		min = *buf < min ? *buf : min;
+		buf++;
 	}
 	printf("%i %p: min %f, max %f\n", stage, buf, min, max);
 }
@@ -193,13 +207,9 @@ audioShim(jack_nframes_t nframes, void *jd)
 	 * #warning need to consider jackd changes to nframes?
 	 */
 	if (jackdev->jack_in[BRISTOL_JACK_STDINL])
-		jackdev->inbuf[BRISTOL_JACK_STDINL]
-			= jack_port_get_buffer(jackdev->jack_in[BRISTOL_JACK_STDINL],
-				nframes);
+		jackdev->inbuf[BRISTOL_JACK_STDINL] = jack_port_get_buffer(jackdev->jack_in[BRISTOL_JACK_STDINL], nframes);
 	if (jackdev->jack_in[BRISTOL_JACK_STDINR])
-		jackdev->inbuf[BRISTOL_JACK_STDINR]
-			= jack_port_get_buffer(jackdev->jack_in[BRISTOL_JACK_STDINR],
-				nframes);
+		jackdev->inbuf[BRISTOL_JACK_STDINR] = jack_port_get_buffer(jackdev->jack_in[BRISTOL_JACK_STDINR], nframes);
 
 	if (jackdev->iocount > 0)
 	{
@@ -211,11 +221,9 @@ audioShim(jack_nframes_t nframes, void *jd)
 
 		for (i = 0; i < jackdev->iocount; i++)
 		{
-			jackdev->inbuf[i] = buf =
-				jackdev->audiomain->io_i[i] = 
-				jack_port_get_buffer(jackdev->jack_in[i], nframes);
+			jackdev->inbuf[i] = buf = jackdev->audiomain->io_i[i] = jack_port_get_buffer(jackdev->jack_in[i], nframes);
 
-			for (j = 0; j < nframes; j+=8)
+			for (j = 0; j < nframes; j += 8)
 			{
 				*buf++ *= gain;
 				*buf++ *= gain;
@@ -227,9 +235,7 @@ audioShim(jack_nframes_t nframes, void *jd)
 				*buf++ *= gain;
 			}
 
-			jackdev->outbuf[i] =
-				jackdev->audiomain->io_o[i] = 
-				jack_port_get_buffer(jackdev->jack_out[i], nframes);
+			jackdev->outbuf[i] = jackdev->audiomain->io_o[i] = jack_port_get_buffer(jackdev->jack_out[i], nframes);
 
 			memset(jackdev->outbuf[i], 0.0f, nframes * sizeof(float));
 		}
@@ -238,7 +244,7 @@ audioShim(jack_nframes_t nframes, void *jd)
 	toutbuf = inbuf;
 	gain = 12.0f;
 
-	for (i = 0; i < nframes; i+=8)
+	for (i = 0; i < nframes; i += 8)
 	{
 		*toutbuf++ = jackdev->inbuf[BRISTOL_JACK_STDINL][i] * gain;
 		*toutbuf++ = jackdev->inbuf[BRISTOL_JACK_STDINL][i] * gain;
@@ -287,10 +293,8 @@ audioShim(jack_nframes_t nframes, void *jd)
 		gain = 1.0f;
 	gain /= 32768.0;
 
-	outL = (float *)
-		jack_port_get_buffer(jackdev->jack_out[BRISTOL_JACK_STDOUTL], nframes);
-	outR = (float *)
-		jack_port_get_buffer(jackdev->jack_out[BRISTOL_JACK_STDOUTR], nframes);
+	outL = (float *) jack_port_get_buffer(jackdev->jack_out[BRISTOL_JACK_STDOUTL], nframes);
+	outR = (float *) jack_port_get_buffer(jackdev->jack_out[BRISTOL_JACK_STDOUTR], nframes);
 
 	/*
 	 * Deinterleave our output through to the jack buffers.
@@ -314,7 +318,7 @@ audioShim(jack_nframes_t nframes, void *jd)
 		{
 			buf = jackdev->outbuf[i];
 
-			for (j = 0; j < nframes; j+=8)
+			for (j = 0; j < nframes; j += 8)
 			{
 				*buf++ *= gain;
 				*buf++ *= gain;
@@ -336,7 +340,7 @@ audioShim(jack_nframes_t nframes, void *jd)
 		bufstats(jackdev->outbuf[2], nframes, 2);
 	}
 
-	return(0);
+	return (0);
 }
 
 static void
@@ -351,14 +355,10 @@ bristolIntJackClose(int sig)
 
 	jack_deactivate(jackdev.handle);
 
-	jack_port_unregister(jackdev.handle,
-		jackdev.jack_out[BRISTOL_JACK_STDOUTL]);
-	jack_port_unregister(jackdev.handle,
-		jackdev.jack_out[BRISTOL_JACK_STDOUTR]);
-	jack_port_unregister(jackdev.handle,
-		jackdev.jack_in[BRISTOL_JACK_STDINL]);
-	jack_port_unregister(jackdev.handle,
-		jackdev.jack_in[BRISTOL_JACK_STDINR]);
+	jack_port_unregister(jackdev.handle, jackdev.jack_out[BRISTOL_JACK_STDOUTL]);
+	jack_port_unregister(jackdev.handle, jackdev.jack_out[BRISTOL_JACK_STDOUTR]);
+	jack_port_unregister(jackdev.handle, jackdev.jack_in[BRISTOL_JACK_STDINL]);
+	jack_port_unregister(jackdev.handle, jackdev.jack_in[BRISTOL_JACK_STDINR]);
 
 	for (i = 0; i < jackdev.iocount; i++)
 	{
@@ -377,7 +377,7 @@ bristolJackClose(jackDev *jackdev)
 	int i;
 
 	if ((jackdev->handle == NULL) || (jackdev->jack_out[BRISTOL_JACK_STDOUTL] == NULL))
-		return(-1);
+		return (-1);
 
 	/*
 	 * So, if we don't have the ALSA atomic headers then just run it on ints,
@@ -391,25 +391,21 @@ bristolJackClose(jackDev *jackdev)
 #else
 	if (--closedown == 0)
 #endif
-		printf("unregistering jack interface: %p->%p\n",
-			jackdev, jackdev->handle);
-	else {
+		printf("unregistering jack interface: %p->%p\n", jackdev, jackdev->handle);
+	else
+	{
 		printf("interface unregistered\n");
-		return(0);
+		return (0);
 	}
 
 	jack_deactivate(jackdev->handle);
 
 	usleep(100000);
 
-	jack_port_unregister(jackdev->handle,
-		jackdev->jack_out[BRISTOL_JACK_STDOUTL]);
-	jack_port_unregister(jackdev->handle,
-		jackdev->jack_out[BRISTOL_JACK_STDOUTR]);
-	jack_port_unregister(jackdev->handle,
-		jackdev->jack_in[BRISTOL_JACK_STDINL]);
-	jack_port_unregister(jackdev->handle,
-		jackdev->jack_in[BRISTOL_JACK_STDINR]);
+	jack_port_unregister(jackdev->handle, jackdev->jack_out[BRISTOL_JACK_STDOUTL]);
+	jack_port_unregister(jackdev->handle, jackdev->jack_out[BRISTOL_JACK_STDOUTR]);
+	jack_port_unregister(jackdev->handle, jackdev->jack_in[BRISTOL_JACK_STDINL]);
+	jack_port_unregister(jackdev->handle, jackdev->jack_in[BRISTOL_JACK_STDINR]);
 
 	for (i = 0; i < jackdev->iocount; i++)
 	{
@@ -430,7 +426,7 @@ bristolJackClose(jackDev *jackdev)
 	jackdev->audiomain->atReq |= BRISTOL_REQSTOP;
 	jackdev->audiomain->mtReq |= BRISTOL_REQSTOP;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -448,8 +444,7 @@ jackPortStats(jackDev *jackdev, int dir)
 
 	bristolfree(jackdev->ports);
 
-	if ((jackdev->ports = jack_get_ports(jackdev->handle, NULL, NULL,
-		JackPortIsPhysical|dir)) == NULL)
+	if ((jackdev->ports = jack_get_ports(jackdev->handle, NULL, NULL, JackPortIsPhysical | dir)) == NULL)
 	{
 		printf("Empty jack_get_ports()\n");
 		return;
@@ -460,8 +455,7 @@ jackPortStats(jackDev *jackdev, int dir)
 }
 
 static int
-bristolJackOpen(jackDev *jackdev, audioMain *audiomain,
-JackProcessCallback shim)
+bristolJackOpen(jackDev *jackdev, audioMain *audiomain, JackProcessCallback shim)
 {
 	int waitc = 10, sr;
 
@@ -473,11 +467,11 @@ JackProcessCallback shim)
 	{
 		printf("registering jack interface: %s\n", regname);
 		jackdev->handle = jack_client_open(regname, JackNullOption, NULL);
-	} else {
-		printf("reregistering jack interface: %s, UUDI %s\n",
-			regname, &audiomain->jackUUID[0]);
-		jackdev->handle = jack_client_open(regname, JackSessionID, NULL,
-			&audiomain->jackUUID[0]);
+	}
+	else
+	{
+		printf("reregistering jack interface: %s, UUDI %s\n", regname, &audiomain->jackUUID[0]);
+		jackdev->handle = jack_client_open(regname, JackSessionID, NULL, &audiomain->jackUUID[0]);
 	}
 #else
 	printf("registering jack interface: %s\n", regname);
@@ -499,8 +493,7 @@ JackProcessCallback shim)
 		if (audiomain->jackUUID[0] == '\0')
 			jackdev->handle = jack_client_open(regname, JackNullOption, NULL);
 		else
-			jackdev->handle = jack_client_open(regname, JackSessionID, NULL,
-				&audiomain->jackUUID[0]);
+			jackdev->handle = jack_client_open(regname, JackSessionID, NULL, &audiomain->jackUUID[0]);
 #else
 		jackdev->handle = jack_client_open(regname, JackNullOption, NULL);
 #endif
@@ -509,7 +502,7 @@ JackProcessCallback shim)
 		{
 			printf("Cannot connect to jack\n");
 			audiomain->atStatus = BRISTOL_REQSTOP;
-			return(-1);
+			return (-1);
 		}
 	}
 
@@ -540,8 +533,7 @@ JackProcessCallback shim)
 	 */
 	if (audiomain->samplecount != (sr = jack_get_buffer_size(jackdev->handle)))
 	{
-		printf("\nJack PERIOD COUNT MISMATCH: `startBristol -jack -count %i`\n",
-			sr);
+		printf("\nJack PERIOD COUNT MISMATCH: `startBristol -jack -count %i`\n", sr);
 		printf("\nYou need to ensure that bristol uses the same period size\n");
 
 		/*
@@ -551,7 +543,7 @@ JackProcessCallback shim)
 		jack_client_close(jackdev->handle);
 
 		audiomain->atStatus = BRISTOL_REQSTOP;
-		return(-1);
+		return (-1);
 	}
 
 	audiomain->samplecount = sr;
@@ -578,23 +570,24 @@ JackProcessCallback shim)
 
 #ifdef _BRISTOL_JACK_SESSION
 	if (jack_set_session_callback)
-		jack_set_session_callback(jackdev->handle, jack_session_callback,
-			(void *) jackdev);
+		jack_set_session_callback(jackdev->handle, jack_session_callback, (void *) jackdev);
 #endif
 
-	if ((jackdev->jack_out[BRISTOL_JACK_STDOUTL] = jack_port_register(jackdev->handle,
-		"out_left", JACK_DEFAULT_AUDIO_TYPE, JackPortIsOutput, 0)) == NULL)
+	if ((jackdev->jack_out[BRISTOL_JACK_STDOUTL]
+			= jack_port_register(jackdev->handle, "out_left", JACK_DEFAULT_AUDIO_TYPE, JackPortIsOutput, 0))
+		== NULL)
 	{
 		printf("Cannot register jack port\n");
 		audiomain->atStatus = BRISTOL_REQSTOP;
-		return(-1);
+		return (-1);
 	}
-	if ((jackdev->jack_out[BRISTOL_JACK_STDOUTR] = jack_port_register(jackdev->handle,
-		"out_right", JACK_DEFAULT_AUDIO_TYPE, JackPortIsOutput, 0)) == NULL)
+	if ((jackdev->jack_out[BRISTOL_JACK_STDOUTR]
+			= jack_port_register(jackdev->handle, "out_right", JACK_DEFAULT_AUDIO_TYPE, JackPortIsOutput, 0))
+		== NULL)
 	{
 		printf("Cannot register jack port\n");
 		audiomain->atStatus = BRISTOL_REQSTOP;
-		return(-1);
+		return (-1);
 	}
 
 	/*
@@ -603,19 +596,21 @@ JackProcessCallback shim)
 	 * - read/modify/write sequences. We could drop this registration, but it
 	 * can stay in for now, it will be used in the future.
 	 */
-	if ((jackdev->jack_in[BRISTOL_JACK_STDINL] = jack_port_register(jackdev->handle,
-		"in_left", JACK_DEFAULT_AUDIO_TYPE, JackPortIsInput, 0)) == NULL)
+	if ((jackdev->jack_in[BRISTOL_JACK_STDINL]
+			= jack_port_register(jackdev->handle, "in_left", JACK_DEFAULT_AUDIO_TYPE, JackPortIsInput, 0))
+		== NULL)
 	{
 		printf("Cannot register jack port\n");
 		audiomain->atStatus = BRISTOL_REQSTOP;
-		return(-1);
+		return (-1);
 	}
-	if ((jackdev->jack_in[BRISTOL_JACK_STDINR] = jack_port_register(jackdev->handle,
-		"in_right", JACK_DEFAULT_AUDIO_TYPE, JackPortIsInput, 0)) == NULL)
+	if ((jackdev->jack_in[BRISTOL_JACK_STDINR]
+			= jack_port_register(jackdev->handle, "in_right", JACK_DEFAULT_AUDIO_TYPE, JackPortIsInput, 0))
+		== NULL)
 	{
 		printf("Cannot register jack port\n");
 		audiomain->atStatus = BRISTOL_REQSTOP;
-		return(-1);
+		return (-1);
 	}
 
 	/*
@@ -634,7 +629,7 @@ JackProcessCallback shim)
 			/*
 			 * We should really unregister here.....
 			 */
-			return(-1);
+			return (-1);
 		}
 	}
 
@@ -642,7 +637,7 @@ JackProcessCallback shim)
 	{
 		printf("Cannot activate jack\n");
 		audiomain->atStatus = BRISTOL_REQSTOP;
-		return(-1);
+		return (-1);
 	}
 
 	jackPortStats(jackdev, JackPortIsInput);
@@ -660,38 +655,40 @@ JackProcessCallback shim)
 			/*
 			 * We should scan through the list looking for our ports
 			 */
-			for (jport = 0; jackdev->ports[jport] != NULL; jport++) {
+			for (jport = 0; jackdev->ports[jport] != NULL; jport++)
+			{
 				if (strcmp(lport, jackdev->ports[jport]) == 0)
 				{
-					if (jack_connect(jackdev->handle,
-						jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTL]),
-							jackdev->ports[jport]) != 0)
+					if (jack_connect(jackdev->handle, jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTL]),
+							jackdev->ports[jport])
+						!= 0)
 					{
 						printf("Bristol Failed Conn: %s to %s failed\n",
-							jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTL]),
-							jackdev->ports[jport]);
-					} else
+							jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTL]), jackdev->ports[jport]);
+					}
+					else
 						printf("Bristol Env AutoConn: %s to %s\n",
-							jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTL]),
-							jackdev->ports[jport]);
+							jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTL]), jackdev->ports[jport]);
 				}
 				if (strcmp(rport, jackdev->ports[jport]) == 0)
 				{
-					if (jack_connect(jackdev->handle,
-						jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTR]),
-							jackdev->ports[jport]) != 0)
+					if (jack_connect(jackdev->handle, jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTR]),
+							jackdev->ports[jport])
+						!= 0)
 					{
 						printf("Bristol Failed Conn: %s to %s failed\n",
-							jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTR]),
-							jackdev->ports[jport]);
-					} else
+							jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTR]), jackdev->ports[jport]);
+					}
+					else
 						printf("Bristol Env AutoConn: %s to %s\n",
-							jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTL]),
-							jackdev->ports[jport]);
+							jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTL]), jackdev->ports[jport]);
 				}
 			}
-		} else for (jport = 0; jackdev->ports[jport] != NULL; jport++) {
-			/*
+		}
+		else
+			for (jport = 0; jackdev->ports[jport] != NULL; jport++)
+			{
+				/*
 			 * I don't like this code but I cannot find a way to ask jack if
 			 * this port is audio or midi. Without this scan then it is possible
 			 * that the engine will default a connection from audio to midi.
@@ -701,50 +698,48 @@ JackProcessCallback shim)
 			 * actually want is to find the first two available ports to return
 			 * audio to and one to receive from the daemon.
 			 */
-			if (strstr(jackdev->ports[jport], "midi") != 0)
-			{
-				printf("Skipping Jack Conn: %s\n", jackdev->ports[jport]);
-				continue;
-			}
-
-			if (jack_connect(jackdev->handle,
-				jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTL]),
-					jackdev->ports[jport]) != 0)
-			{
-				printf("Bristol Defaulted Conn: %s to %s failed\n",
-					jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTL]),
-					jackdev->ports[jport]);
-				continue;
-			} else
-				printf("Bristol Defaulted Conn: %s to %s\n",
-					jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTL]),
-					jackdev->ports[jport]);
-
-			for (jport++; jackdev->ports[jport] != 0; jport++)
-			{
 				if (strstr(jackdev->ports[jport], "midi") != 0)
 				{
 					printf("Skipping Jack Conn: %s\n", jackdev->ports[jport]);
 					continue;
 				}
 
-				if (jack_connect(jackdev->handle,
-					jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTR]),
-						jackdev->ports[jport]) != 0)
+				if (jack_connect(
+						jackdev->handle, jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTL]), jackdev->ports[jport])
+					!= 0)
 				{
 					printf("Bristol Defaulted Conn: %s to %s failed\n",
-						jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTR]),
-						jackdev->ports[jport]);
+						jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTL]), jackdev->ports[jport]);
 					continue;
-				} else
+				}
+				else
 					printf("Bristol Defaulted Conn: %s to %s\n",
-						jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTR]),
-						jackdev->ports[jport]);
+						jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTL]), jackdev->ports[jport]);
+
+				for (jport++; jackdev->ports[jport] != 0; jport++)
+				{
+					if (strstr(jackdev->ports[jport], "midi") != 0)
+					{
+						printf("Skipping Jack Conn: %s\n", jackdev->ports[jport]);
+						continue;
+					}
+
+					if (jack_connect(jackdev->handle, jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTR]),
+							jackdev->ports[jport])
+						!= 0)
+					{
+						printf("Bristol Defaulted Conn: %s to %s failed\n",
+							jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTR]), jackdev->ports[jport]);
+						continue;
+					}
+					else
+						printf("Bristol Defaulted Conn: %s to %s\n",
+							jack_port_name(jackdev->jack_out[BRISTOL_JACK_STDOUTR]), jackdev->ports[jport]);
+					break;
+				}
+
 				break;
 			}
-
-			break;
-		}
 	}
 
 	/*
@@ -770,46 +765,50 @@ JackProcessCallback shim)
 				if (strcmp(iport, jackdev->ports[jport]) == 0)
 				{
 					if (jack_connect(jackdev->handle, jackdev->ports[jport],
-						jack_port_name(jackdev->jack_in[BRISTOL_JACK_STDINL])) != 0)
+							jack_port_name(jackdev->jack_in[BRISTOL_JACK_STDINL]))
+						!= 0)
 					{
 						/*
 						 * We don't actually need to fail any of these, it just
 						 * means we have no defaults.
 						 */
-						printf("Bristol Env AutoConn: %s to %s failed\n",
-							jackdev->ports[jport],
+						printf("Bristol Env AutoConn: %s to %s failed\n", jackdev->ports[jport],
 							jack_port_name(jackdev->jack_in[BRISTOL_JACK_STDINL]));
 						continue;
-					} else
-						printf("Bristol Env AutoConn: %s to %s\n",
-							jackdev->ports[jport],
+					}
+					else
+						printf("Bristol Env AutoConn: %s to %s\n", jackdev->ports[jport],
 							jack_port_name(jackdev->jack_in[BRISTOL_JACK_STDINL]));
 				}
 			}
-		} else for (jport = 0; jackdev->ports[jport] != 0; jport++)
-		{
-			if (strstr(jackdev->ports[jport], "midi") != 0)
+		}
+		else
+			for (jport = 0; jackdev->ports[jport] != 0; jport++)
 			{
-				printf("Skipping Jack Conn: %s\n", jackdev->ports[jport]);
-				continue;
-			}
+				if (strstr(jackdev->ports[jport], "midi") != 0)
+				{
+					printf("Skipping Jack Conn: %s\n", jackdev->ports[jport]);
+					continue;
+				}
 
-			if (jack_connect(jackdev->handle, jackdev->ports[jport],
-				jack_port_name(jackdev->jack_in[BRISTOL_JACK_STDINL])) != 0)
-			{
-				/*
+				if (jack_connect(
+						jackdev->handle, jackdev->ports[jport], jack_port_name(jackdev->jack_in[BRISTOL_JACK_STDINL]))
+					!= 0)
+				{
+					/*
 				 * We don't actually need to fail any of these, it just means
 				 * we have no defaults.
 				 */
-				printf("Bristol Defaulted Conn: %s to %s failed\n",
-					jackdev->ports[jport], jack_port_name(jackdev->jack_in[BRISTOL_JACK_STDINL]));
-				continue;
-			} else
-				printf("Bristol Defaulted Conn: %s to %s\n",
-					jackdev->ports[jport], jack_port_name(jackdev->jack_in[BRISTOL_JACK_STDINL]));
+					printf("Bristol Defaulted Conn: %s to %s failed\n", jackdev->ports[jport],
+						jack_port_name(jackdev->jack_in[BRISTOL_JACK_STDINL]));
+					continue;
+				}
+				else
+					printf("Bristol Defaulted Conn: %s to %s\n", jackdev->ports[jport],
+						jack_port_name(jackdev->jack_in[BRISTOL_JACK_STDINL]));
 
-			break;
-		}
+				break;
+			}
 	}
 
 	/*
@@ -823,25 +822,27 @@ JackProcessCallback shim)
 		for (i = 0; i < jackdev->iocount; i++)
 		{
 			sprintf(pn, "out_%i", i + 1);
-			if ((jackdev->jack_out[i] = jack_port_register(jackdev->handle,
-				pn, JACK_DEFAULT_AUDIO_TYPE, JackPortIsOutput, 0)) == NULL)
+			if ((jackdev->jack_out[i]
+					= jack_port_register(jackdev->handle, pn, JACK_DEFAULT_AUDIO_TYPE, JackPortIsOutput, 0))
+				== NULL)
 			{
 				printf("Cannot register jack port\n");
 				audiomain->atStatus = BRISTOL_REQSTOP;
-				return(-1);
+				return (-1);
 			}
 			sprintf(pn, "in_%i", i + 1);
-			if ((jackdev->jack_in[i] = jack_port_register(jackdev->handle,
-				pn, JACK_DEFAULT_AUDIO_TYPE, JackPortIsInput, 0)) == NULL)
+			if ((jackdev->jack_in[i]
+					= jack_port_register(jackdev->handle, pn, JACK_DEFAULT_AUDIO_TYPE, JackPortIsInput, 0))
+				== NULL)
 			{
 				printf("Cannot register jack port\n");
 				audiomain->atStatus = BRISTOL_REQSTOP;
-				return(-1);
+				return (-1);
 			}
 		}
 	}
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -898,15 +899,15 @@ bristolJackInterface(audioMain *audiomain)
 		 * If the audiolist is empty (or we are called with a null pointer)
 		 * then assume we are being requested to close down the interface.
 		 */
-		return(bristolJackClose(&jackdev));
+		return (bristolJackClose(&jackdev));
 
 	if (bristolJackOpen(&jackdev, audiomain, audioShim) != 0)
-		return(-1);
+		return (-1);
 
 	while (audiomain->atReq != BRISTOL_REQSTOP)
 		sleep(1);
 
-	return(0);
+	return (0);
 }
 #endif /* _BRISTOL_JACK */
 

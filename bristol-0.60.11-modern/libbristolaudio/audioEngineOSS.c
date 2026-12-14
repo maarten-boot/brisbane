@@ -76,7 +76,8 @@ ossAudioInit(duplexDev *audioDev, int devID, int fragSize)
 	{
 		int data;
 
-		switch(fragSize) {
+		switch (fragSize)
+		{
 			case 1024:
 				data = 0x0040000a;
 				break;
@@ -104,11 +105,10 @@ ossAudioInit(duplexDev *audioDev, int devID, int fragSize)
 		if ((results = ioctl(audioDev->fd, SNDCTL_DSP_SETFRAGMENT, &data)) == 0)
 		{
 			if (audioDev->cflags & SLAB_AUDIODBG)
-				printf("ioctl(%i, SNDCTL_DSP_SETFRAGMENT, %x)\n",
-					audioDev->fd, data);
-		} else
-			printf("ioctl(%i, SNDCTL_DSP_SETFRAGMENT, %x): failed\n",
-				audioDev->fd, data);
+				printf("ioctl(%i, SNDCTL_DSP_SETFRAGMENT, %x)\n", audioDev->fd, data);
+		}
+		else
+			printf("ioctl(%i, SNDCTL_DSP_SETFRAGMENT, %x): failed\n", audioDev->fd, data);
 	}
 
 	/*
@@ -124,11 +124,9 @@ ossAudioInit(duplexDev *audioDev, int devID, int fragSize)
 		if (audioDev->cflags & SLAB_AUDIODBG)
 		{
 			if ((audioDev->genCaps & SNDCTL_DSP_SETTRIGGER) != 0)
-				printf("Device %s does support SNDCTL_SET_TRIGGER\n",
-					audioDev->devName);
+				printf("Device %s does support SNDCTL_SET_TRIGGER\n", audioDev->devName);
 			else
-				printf("Device %s does NOT support SNDCTL_SET_TRIGGER\n",
-					audioDev->devName);
+				printf("Device %s does NOT support SNDCTL_SET_TRIGGER\n", audioDev->devName);
 		}
 
 		/*
@@ -138,8 +136,7 @@ ossAudioInit(duplexDev *audioDev, int devID, int fragSize)
 		{
 
 			if (audioDev->cflags & SLAB_AUDIODBG)
-				printf("ioctl(%i, SNDCTL_DSP_SETDUPLEX, &0x%x)\n",
-					audioDev->fd, data);
+				printf("ioctl(%i, SNDCTL_DSP_SETDUPLEX, &0x%x)\n", audioDev->fd, data);
 
 			if (ioctl(audioDev->fd, SNDCTL_DSP_SETDUPLEX, &data) < 0)
 				printf("Failed to set Duplex\n");
@@ -156,10 +153,11 @@ ossAudioInit(duplexDev *audioDev, int devID, int fragSize)
 	/*
 	 * Set to required resolution.
 	 */
-	if (audioDev->cflags & (SLAB_8_BIT_OUT|SLAB_8_BIT_IN))
+	if (audioDev->cflags & (SLAB_8_BIT_OUT | SLAB_8_BIT_IN))
 	{
 		data = 8; /* THIS SHOULD USE THE soundcard.h DEFINITION */
-	} else
+	}
+	else
 		data = 16;
 
 	if (audioDev->cflags & SLAB_AUDIODBG)
@@ -169,7 +167,8 @@ ossAudioInit(duplexDev *audioDev, int devID, int fragSize)
 	{
 		if (audioDev->cflags & SLAB_AUDIODBG)
 			printf("Set audio format: %i\n", data);
-	} else
+	}
+	else
 		printf("Set resolution failed: %i\n", results);
 
 	/*
@@ -183,7 +182,8 @@ ossAudioInit(duplexDev *audioDev, int devID, int fragSize)
 	{
 		if (audioDev->cflags & SLAB_AUDIODBG)
 			printf("Set to stereo: %i\n", data);
-	} else
+	}
+	else
 		printf("Set stereo failed: %i\n", results);
 
 	/*
@@ -198,7 +198,8 @@ ossAudioInit(duplexDev *audioDev, int devID, int fragSize)
 	{
 		if (audioDev->cflags & SLAB_AUDIODBG)
 			printf("Set audio readwrite rate to %i\n", data);
-	} else
+	}
+	else
 		printf("Set line frequency failed: %i\n", results);
 
 	/*
@@ -226,8 +227,7 @@ ossAudioInit(duplexDev *audioDev, int devID, int fragSize)
 		audioDev->fragSize = data;
 
 		if (audioDev->cflags & SLAB_AUDIODBG)
-			printf("ioctl(%i, SNDCTL_DSP_GETBLKSIZE, &0): %i bytes\n",
-				audioDev->fd, audioDev->fragSize);
+			printf("ioctl(%i, SNDCTL_DSP_GETBLKSIZE, &0): %i bytes\n", audioDev->fd, audioDev->fragSize);
 		audioDev->fragBuf = (char *) bristolmalloc(audioDev->fragSize);
 	}
 	else
@@ -235,13 +235,12 @@ ossAudioInit(duplexDev *audioDev, int devID, int fragSize)
 
 #ifdef _BRISTOL_DRAIN
 	for (data = 0; data < audioDev->preLoad; data++)
-		results = write(audioDev->fd, audioDev->fragBuf,
-			audioDev->samplecount * 2 * audioDev->channels);
+		results = write(audioDev->fd, audioDev->fragBuf, audioDev->samplecount * 2 * audioDev->channels);
 #endif
 
 #endif /* BRISTOL_HAS_OSS */
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -255,28 +254,33 @@ checkAudioCaps2(duplexDev *audioDev, int devID, int fd)
 #if (BRISTOL_HAS_OSS == 1)
 	printf("checkAudioCaps2(%i, %i)\n", devID, fd);
 
-    if (ioctl(fd, SOUND_MIXER_READ_STEREODEVS, &stereodevs) == -1)
+	if (ioctl(fd, SOUND_MIXER_READ_STEREODEVS, &stereodevs) == -1)
 	{
 		if (audioDev->cflags & SLAB_AUDIODBG)
 			printf("Failed to get stereo capabilities: %08x\n", stereodevs);
-	} else {
+	}
+	else
+	{
 		if (audioDev->cflags & SLAB_AUDIODBG)
 			printf("Capabilities: %08x\n", stereodevs);
 		audioDev->stereoCaps = stereodevs;
 	}
 
 
-	for (i = 1; i < 131072; i = i << 1) {
+	for (i = 1; i < 131072; i = i << 1)
+	{
 		if (i & stereodevs)
 			printf("Found stereo dev %08x\n", i);
 	}
 
 	stereodevs = 0;
-    if (ioctl(fd, SOUND_MIXER_READ_DEVMASK, &stereodevs) == -1)
+	if (ioctl(fd, SOUND_MIXER_READ_DEVMASK, &stereodevs) == -1)
 	{
 		if (audioDev->cflags & SLAB_AUDIODBG)
 			printf("Failed to get audio capabilities: %08x\n", stereodevs);
-	} else {
+	}
+	else
+	{
 		if (audioDev->cflags & SLAB_AUDIODBG)
 			printf("Mono Capabilities: %08x\n", stereodevs);
 		audioDev->monoCaps = stereodevs;
@@ -284,11 +288,13 @@ checkAudioCaps2(duplexDev *audioDev, int devID, int fd)
 
 
 	stereodevs = 0;
-    if (ioctl(fd, SOUND_MIXER_READ_RECMASK, &stereodevs) == -1)
+	if (ioctl(fd, SOUND_MIXER_READ_RECMASK, &stereodevs) == -1)
 	{
 		if (audioDev->cflags & SLAB_AUDIODBG)
 			printf("Failed to get record capabilities: %08x\n", stereodevs);
-	} else {
+	}
+	else
+	{
 		if (audioDev->cflags & SLAB_AUDIODBG)
 			printf("Record Caps: %08x\n", stereodevs);
 		audioDev->recordCaps = stereodevs;

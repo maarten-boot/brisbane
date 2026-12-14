@@ -64,7 +64,7 @@ static int setAudioOSS(int, duplexDev *, int, int, int);
 static audio_buf_info bufferInfo; /* unused; was a duplicate global */
 mixer_info mInfo;
 
-static char *SLAB_SND_LABELS[SLAB_NRDEVICES] =	SOUND_DEVICE_LABELS;
+static char *SLAB_SND_LABELS[SLAB_NRDEVICES] = SOUND_DEVICE_LABELS;
 #endif
 
 /*
@@ -93,7 +93,8 @@ setAudioOSS(int fd, duplexDev *audioDev, int param, int valueL, int valueR)
 #if (BRISTOL_HAS_OSS == 1)
 	int value, command;
 
-	switch(param) {
+	switch (param)
+	{
 		case SLAB_REC_SRC:
 		case SLAB_MM_CD:
 		case SLAB_MM_MIC:
@@ -116,13 +117,12 @@ setAudioOSS(int fd, duplexDev *audioDev, int param, int valueL, int valueR)
 		case SLAB_VOL_SYNTH:
 		case SLAB_VOL_PCM:
 		default:
-		/*
+			/*
 		 * These are all the rest, which should be from the microMixer, 
 		 * scaled to 100 already.
 		 */
 			command = param & SLAB_MM_MASK;
-			value = (valueR << 8) +
-				valueL;
+			value = (valueR << 8) + valueL;
 	}
 #endif /* linux */
 
@@ -135,16 +135,17 @@ setAudioOSS(int fd, duplexDev *audioDev, int param, int valueL, int valueR)
 	if (audioDev->cflags & SLAB_AUDIODBG)
 		printf("ioctl(%i, MIXER_WRITE(%i), %i)\n", fd, command, value);
 #endif
-	if (ioctl(fd, MIXER_WRITE(command), &value) == -1) {
-/*
+	if (ioctl(fd, MIXER_WRITE(command), &value) == -1)
+	{
+		/*
 			printf("Error setting audio parameter %s\n",
 				SLAB_SND_LABELS[command]);
 */
-		return(0);
+		return (0);
 	}
 #endif
 
-	return(0);
+	return (0);
 }
 
 void
@@ -157,13 +158,15 @@ checkAudioOSScaps(duplexDev *audioDev, int devID, int fd)
 	printf("checkAudioCaps2(%i, %i)\n", devID, fd);
 #endif
 
-    if (ioctl(fd, SOUND_MIXER_READ_STEREODEVS, &stereodevs) == -1)
+	if (ioctl(fd, SOUND_MIXER_READ_STEREODEVS, &stereodevs) == -1)
 	{
 #ifdef IOCTL_DBG
 		if (audioDev->cflags & SLAB_AUDIODBG)
 #endif
 			printf("Failed to get stereo capabilities: %08x\n", stereodevs);
-	} else {
+	}
+	else
+	{
 #ifdef IOCTL_DBG
 		if (audioDev->cflags & SLAB_AUDIODBG)
 			printf("Capabilities: %08x\n", stereodevs);
@@ -173,20 +176,23 @@ checkAudioOSScaps(duplexDev *audioDev, int devID, int fd)
 
 
 #ifdef DEBUG
-	for (i = 1; i < 131072; i = i << 1) {
+	for (i = 1; i < 131072; i = i << 1)
+	{
 		if (i & stereodevs)
 			printf("Found stereo dev %08x\n", i);
 	}
 #endif
 
 	stereodevs = 0;
-    if (ioctl(fd, SOUND_MIXER_READ_DEVMASK, &stereodevs) == -1)
+	if (ioctl(fd, SOUND_MIXER_READ_DEVMASK, &stereodevs) == -1)
 	{
 #ifdef IOCTL_DBG
 		if (audioDev->cflags & SLAB_AUDIODBG)
 #endif
 			printf("Failed to get audio capabilities: %08x\n", stereodevs);
-	} else {
+	}
+	else
+	{
 #ifdef IOCTL_DBG
 		if (audioDev->cflags & SLAB_AUDIODBG)
 			printf("Mono Capabilities: %08x\n", stereodevs);
@@ -196,13 +202,15 @@ checkAudioOSScaps(duplexDev *audioDev, int devID, int fd)
 
 
 	stereodevs = 0;
-    if (ioctl(fd, SOUND_MIXER_READ_RECMASK, &stereodevs) == -1)
+	if (ioctl(fd, SOUND_MIXER_READ_RECMASK, &stereodevs) == -1)
 	{
 #ifdef IOCTL_DBG
 		if (audioDev->cflags & SLAB_AUDIODBG)
 #endif
 			printf("Failed to get record capabilities: %08x\n", stereodevs);
-	} else {
+	}
+	else
+	{
 #ifdef IOCTL_DBG
 		if (audioDev->cflags & SLAB_AUDIODBG)
 			printf("Record Caps: %08x\n", stereodevs);
@@ -211,7 +219,8 @@ checkAudioOSScaps(duplexDev *audioDev, int devID, int fd)
 	}
 
 #ifdef DEBUG
-	for (i = 1; i < 131072; i = i << 1) {
+	for (i = 1; i < 131072; i = i << 1)
+	{
 		if (i & stereodevs)
 			printf("Found mono dev %08x\n", i);
 	}
@@ -226,11 +235,11 @@ getOSSName(int controller)
 
 #if (BRISTOL_HAS_OSS == 1)
 	if ((controller < 0) || (controller > SOUND_MIXER_NRDEVICES))
-		return("none");
+		return ("none");
 
 	name = SLAB_SND_LABELS[controller];
 #endif
-	return(name);
+	return (name);
 }
 
 int
@@ -245,7 +254,7 @@ getOSSCapByName(duplexDev *audioDev, char *name)
 			return i;
 	}
 #endif
-	return(-1);
+	return (-1);
 }
 
 int
@@ -253,7 +262,7 @@ getOSSCapability(duplexDev *audioDev, int controller)
 {
 	if ((audioDev->stereoCaps | audioDev->monoCaps) & (1 << controller))
 		return controller;
-	return(-1);
+	return (-1);
 }
 
 int
@@ -262,11 +271,11 @@ getOSSRecordability(duplexDev *audioDev, int cont)
 	if (audioDev->cflags & SLAB_AUDIODBG)
 		printf("getOSSRecordability(%i, %i)\n", audioDev->devID, cont);
 
-	if (audioDev->recordCaps & (1<<cont))
-		return(1);
+	if (audioDev->recordCaps & (1 << cont))
+		return (1);
 	/*
 	 * -2 indicates no support
 	 */
-	return(-2);
+	return (-2);
 }
 

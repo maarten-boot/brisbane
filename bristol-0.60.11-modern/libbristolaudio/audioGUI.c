@@ -47,36 +47,35 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-static char *SLAB_CONVERT_LABELS[32] =	\
-	{"Master", "Bass", "Treble", "FM", "PCM", "PC Speaker", "Line", "MIC", \
-	"CD", "Mix  ", "Pcm2 ", "Rec  ", "Input Gain", "OGain", "none", "none", \
-	"none", "none", "none", "none", "none", "none", (char *) NULL};
+static char *SLAB_CONVERT_LABELS[32]
+	= {"Master", "Bass", "Treble", "FM", "PCM", "PC Speaker", "Line", "MIC", "CD", "Mix  ", "Pcm2 ", "Rec  ",
+		"Input Gain", "OGain", "none", "none", "none", "none", "none", "none", "none", "none", (char *) NULL};
 
 extern int setAudioOSSparam(duplexDev *, int, int, int, int);
 extern int checkAudioOSScaps(duplexDev *, int, int);
-extern char * getOSSName(int);
-extern int getOSSRecordability (duplexDev *audioDev, int cont);
-extern int getOSSCapByName (duplexDev *audioDev, char *name);
-extern int getOSSCapability (duplexDev *audioDev, int controller);
+extern char *getOSSName(int);
+extern int getOSSRecordability(duplexDev *audioDev, int cont);
+extern int getOSSCapByName(duplexDev *audioDev, char *name);
+extern int getOSSCapability(duplexDev *audioDev, int controller);
 
 #if (BRISTOL_HAS_ALSA == 1)
 extern int setAudioALSAparam(duplexDev *, int, char *, int, int);
 extern int checkAudioALSAcaps(duplexDev *, int);
 extern void closeALSAmixer(duplexDev *);
 extern int openALSAmixer(duplexDev *);
-extern char * getAlsaName(duplexDev *, int);
+extern char *getAlsaName(duplexDev *, int);
 extern int validAlsaDev(duplexDev *, int);
 
-extern int setAlsaRecordSource (duplexDev *audioDev, int cont, int position);
-extern int getAlsaRecordability (duplexDev *audioDev, int cont);
-extern int getAlsaMutability (duplexDev *audioDev, int cont);
-extern int getAlsaStereoStatus (duplexDev *audioDev, int cont);
-extern int getAlsaValue (duplexDev *audioDev, int cont, int side);
-extern int setAlsaValue (duplexDev *audioDev, int cont, int side, int value);
-extern int setAlsaMute (duplexDev *audioDev, int cont, int onoff);
-extern const char *getAlsaDeviceName (duplexDev *audioDev);
-extern int getAlsaCapByName (duplexDev *audioDev, char *name);
-extern int getAlsaCapability (duplexDev *audioDev, int cont);
+extern int setAlsaRecordSource(duplexDev *audioDev, int cont, int position);
+extern int getAlsaRecordability(duplexDev *audioDev, int cont);
+extern int getAlsaMutability(duplexDev *audioDev, int cont);
+extern int getAlsaStereoStatus(duplexDev *audioDev, int cont);
+extern int getAlsaValue(duplexDev *audioDev, int cont, int side);
+extern int setAlsaValue(duplexDev *audioDev, int cont, int side, int value);
+extern int setAlsaMute(duplexDev *audioDev, int cont, int onoff);
+extern const char *getAlsaDeviceName(duplexDev *audioDev);
+extern int getAlsaCapByName(duplexDev *audioDev, char *name);
+extern int getAlsaCapability(duplexDev *audioDev, int cont);
 #endif
 
 /*
@@ -102,8 +101,7 @@ SL_setAudioDevParam2(duplexDev *audioDev, int devID, int param, short int left, 
 		 * We cannot force this on ALSA, since there are likely issues the
 		 * controller types - use an interpreted name.
 		 */
-		setAudioALSAparam(audioDev, devID, SLAB_CONVERT_LABELS[param],
-			left, right);
+		setAudioALSAparam(audioDev, devID, SLAB_CONVERT_LABELS[param], left, right);
 		return;
 	}
 #endif
@@ -121,7 +119,8 @@ mixerClose(duplexDev *audioDev)
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
 	{
 		closeALSAmixer(audioDev);
-	} else
+	}
+	else
 #endif
 	{
 		if (audioDev->mixerFD > 0)
@@ -142,8 +141,9 @@ mixerOpen(duplexDev *audioDev)
 		audioDev->monoCaps = 0;
 		audioDev->stereoCaps = 0;
 		audioDev->recordCaps = 0;
-		return(openALSAmixer(audioDev));
-	} else
+		return (openALSAmixer(audioDev));
+	}
+	else
 #endif
 	{
 		if (audioDev->mixerName[0] != '\0')
@@ -151,7 +151,7 @@ mixerOpen(duplexDev *audioDev)
 			audioDev->mixerFD = open(audioDev->mixerName, O_RDWR);
 		}
 	}
-	return(audioDev->mixerFD);
+	return (audioDev->mixerFD);
 }
 
 char *
@@ -159,7 +159,7 @@ getControllerName(duplexDev *audioDev, int controller)
 {
 #if (BRISTOL_HAS_ALSA == 1)
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
-		return((char *) getAlsaName(audioDev, controller));
+		return ((char *) getAlsaName(audioDev, controller));
 #endif
 
 	return (char *) getOSSName(controller);
@@ -224,7 +224,7 @@ int
 setAudioValue(duplexDev *audioDev, int controller, int side, int value)
 {
 	if (audioDev->cflags & SLAB_AUDIODBG)
-		printf("setAudioValue(%p, %i, %i, %i)\n", audioDev, controller, side, value); 
+		printf("setAudioValue(%p, %i, %i, %i)\n", audioDev, controller, side, value);
 	if (audioDev->cflags & SLAB_NO_CONTROLS)
 	{
 		return 0;
@@ -285,6 +285,6 @@ validDev(duplexDev *audioDev, int index)
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
 		return validAlsaDev(audioDev, index);
 #endif
-	return(0);
+	return (0);
 }
 

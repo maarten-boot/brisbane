@@ -44,7 +44,7 @@
  */
 #include "slabaudiodev.h"
 
-#if (BRISTOL_HAS_ALSA  == 1)
+#if (BRISTOL_HAS_ALSA == 1)
 #include "slabalsadev.h"
 
 static struct adev alsaDev[MAX_DEVICES + 1];
@@ -52,7 +52,7 @@ static struct adev alsaDev[MAX_DEVICES + 1];
 int
 checkAudioALSAcaps(duplexDev *audioDev, int devID, int fd)
 {
-	return(0);
+	return (0);
 }
 
 const char *
@@ -60,12 +60,11 @@ getAlsaName(duplexDev *audioDev, int cont)
 {
 	snd_mixer_selem_id_t *sid;
 
-	sid = (snd_mixer_selem_id_t *)(((char *) alsaDev[audioDev->devID].mixer_sid)
-		+ snd_mixer_selem_id_sizeof() * cont);
+	sid = (snd_mixer_selem_id_t *) (((char *) alsaDev[audioDev->devID].mixer_sid) + snd_mixer_selem_id_sizeof() * cont);
 
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("getAlsaName(%i): \"%s\"\n", cont, snd_mixer_selem_id_get_name(sid));
-	return(snd_mixer_selem_id_get_name(sid));
+	if (audioDev->cflags & SLAB_AUDIODBG)
+		printf("getAlsaName(%i): \"%s\"\n", cont, snd_mixer_selem_id_get_name(sid));
+	return (snd_mixer_selem_id_get_name(sid));
 }
 
 int
@@ -76,36 +75,35 @@ getAlsaStereoStatus(duplexDev *audioDev, int cont)
 	 * Master Mono and Mic are mono.
 	 */
 	if (strcmp(getAlsaName(audioDev, cont), "Master Mono") == 0)
-		return(1);
+		return (1);
 	if (strcmp(getAlsaName(audioDev, cont), "Mic") == 0)
-		return(1);
+		return (1);
 	if (strcmp(getAlsaName(audioDev, cont), "Center") == 0)
-		return(1);
+		return (1);
 	if (strcmp(getAlsaName(audioDev, cont), "LFE") == 0)
-		return(1);
+		return (1);
 	if (strcmp(getAlsaName(audioDev, cont), "Wave Center") == 0)
-		return(1);
+		return (1);
 	if (strcmp(getAlsaName(audioDev, cont), "Wave LFE") == 0)
-		return(1);
+		return (1);
 	if (strcmp(getAlsaName(audioDev, cont), "Phone") == 0)
-		return(1);
+		return (1);
 	if (strcmp(getAlsaName(audioDev, cont), "PC Speaker") == 0)
-		return(1);
+		return (1);
 	if (strcmp(getAlsaName(audioDev, cont), "Headphone LFE") == 0)
-		return(1);
+		return (1);
 	if (strcmp(getAlsaName(audioDev, cont), "Headphone Center") == 0)
-		return(1);
+		return (1);
 	if (strcmp(getAlsaName(audioDev, cont), "3D Control - Switch") == 0)
-		return(1);
+		return (1);
 	if (strcmp(getAlsaName(audioDev, cont), "Mic Boost (+20dB)") == 0)
-		return(1);
-	if (strcmp(getAlsaName(audioDev, cont), "External Amplifier Power Down")
-		== 0)
-		return(1);
+		return (1);
+	if (strcmp(getAlsaName(audioDev, cont), "External Amplifier Power Down") == 0)
+		return (1);
 	if (strcmp(getAlsaName(audioDev, cont), "3D Control Sigmatel - Depth") == 0)
-		return(1);
+		return (1);
 
-	return(2);
+	return (2);
 }
 
 int
@@ -116,25 +114,26 @@ setAlsaValue(duplexDev *audioDev, int cont, int side, int value)
 	long vmin, vmax, vol;
 
 	if ((--side == 1) && (getAlsaStereoStatus(audioDev, cont) < 2))
-		return(0);
+		return (0);
 
-	sid = (snd_mixer_selem_id_t *)(((char *) alsaDev[audioDev->devID].mixer_sid)
-		+ snd_mixer_selem_id_sizeof() * cont);
+	sid = (snd_mixer_selem_id_t *) (((char *) alsaDev[audioDev->devID].mixer_sid) + snd_mixer_selem_id_sizeof() * cont);
 
-    elem = snd_mixer_find_selem(alsaDev[audioDev->devID].mh, sid);
+	elem = snd_mixer_find_selem(alsaDev[audioDev->devID].mh, sid);
 
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("setAlsaValue(%i, %i, %i)\n", cont, side, value);
+	if (audioDev->cflags & SLAB_AUDIODBG)
+		printf("setAlsaValue(%i, %i, %i)\n", cont, side, value);
 
 	if (snd_mixer_selem_has_playback_volume(elem))
 	{
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("HAS PLAYBACK FOUND\n");
-    	snd_mixer_selem_get_playback_volume_range(elem, &vmin, &vmax);
-	} else {
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("HAS CAPTURE FOUND\n");
-    	snd_mixer_selem_get_capture_volume_range(elem, &vmin, &vmax);
+		if (audioDev->cflags & SLAB_AUDIODBG)
+			printf("HAS PLAYBACK FOUND\n");
+		snd_mixer_selem_get_playback_volume_range(elem, &vmin, &vmax);
+	}
+	else
+	{
+		if (audioDev->cflags & SLAB_AUDIODBG)
+			printf("HAS CAPTURE FOUND\n");
+		snd_mixer_selem_get_capture_volume_range(elem, &vmin, &vmax);
 	}
 
 	vol = value * (vmax - vmin) / 100;
@@ -147,19 +146,21 @@ printf("HAS CAPTURE FOUND\n");
 	 */
 	if (snd_mixer_selem_has_playback_volume(elem))
 	{
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("PLAYBACK VOLUME\n");
+		if (audioDev->cflags & SLAB_AUDIODBG)
+			printf("PLAYBACK VOLUME\n");
 
-    	if (snd_mixer_selem_set_playback_volume(elem, side, vol) < -1)
+		if (snd_mixer_selem_set_playback_volume(elem, side, vol) < -1)
 			printf("failed to set value\n");
-	} else if (snd_mixer_selem_has_capture_volume(elem)) {
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("CAPTURE VOLUME\n");
-	   	if (snd_mixer_selem_set_capture_volume(elem, side, vol) < -1)
+	}
+	else if (snd_mixer_selem_has_capture_volume(elem))
+	{
+		if (audioDev->cflags & SLAB_AUDIODBG)
+			printf("CAPTURE VOLUME\n");
+		if (snd_mixer_selem_set_capture_volume(elem, side, vol) < -1)
 			printf("failed to set value\n");
 	}
 
-	return(0);
+	return (0);
 }
 /*
  * This is for ALSA 0.9, there were such massive alterations to the audio
@@ -172,8 +173,8 @@ int
 validAlsaDev(duplexDev *audioDev, int cont)
 {
 	if (cont >= alsaDev[audioDev->devID].elem_count)
-		return(0);
-	return(1);
+		return (0);
+	return (1);
 }
 
 int
@@ -182,17 +183,16 @@ getAlsaRecordability(duplexDev *audioDev, int cont)
 	snd_mixer_elem_t *elem;
 	snd_mixer_selem_id_t *sid;
 
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("getRecordability\n");
-	sid = (snd_mixer_selem_id_t *)(((char *) alsaDev[audioDev->devID].mixer_sid)
-		+ snd_mixer_selem_id_sizeof() * cont);
+	if (audioDev->cflags & SLAB_AUDIODBG)
+		printf("getRecordability\n");
+	sid = (snd_mixer_selem_id_t *) (((char *) alsaDev[audioDev->devID].mixer_sid) + snd_mixer_selem_id_sizeof() * cont);
 
-    elem = snd_mixer_find_selem(alsaDev[audioDev->devID].mh, sid);
+	elem = snd_mixer_find_selem(alsaDev[audioDev->devID].mh, sid);
 
 	if (snd_mixer_selem_has_capture_switch(elem))
-		return(0);
+		return (0);
 
-	return(-2);
+	return (-2);
 }
 
 int
@@ -201,31 +201,30 @@ getAlsaMutability(duplexDev *audioDev, int cont)
 	snd_mixer_elem_t *elem;
 	snd_mixer_selem_id_t *sid;
 
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("getMutability\n");
-	sid = (snd_mixer_selem_id_t *)(((char *) alsaDev[audioDev->devID].mixer_sid)
-		+ snd_mixer_selem_id_sizeof() * cont);
+	if (audioDev->cflags & SLAB_AUDIODBG)
+		printf("getMutability\n");
+	sid = (snd_mixer_selem_id_t *) (((char *) alsaDev[audioDev->devID].mixer_sid) + snd_mixer_selem_id_sizeof() * cont);
 
-    elem = snd_mixer_find_selem(alsaDev[audioDev->devID].mh, sid);
+	elem = snd_mixer_find_selem(alsaDev[audioDev->devID].mh, sid);
 
 	/*
 	 * If we have playback capability then we also have mutability.
 	 */
 	if (snd_mixer_selem_has_playback_switch(elem))
-		return(1);
+		return (1);
 
-	return(0);
+	return (0);
 }
 
 int
 getAlsaCapability(duplexDev *audioDev, int cont)
 {
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("getAlsaCapability(%i)\n", cont);
+	if (audioDev->cflags & SLAB_AUDIODBG)
+		printf("getAlsaCapability(%i)\n", cont);
 
 	if (cont >= alsaDev[audioDev->devID].elem_count)
-		return(-1);
-	return(cont);
+		return (-1);
+	return (cont);
 }
 
 int
@@ -237,18 +236,17 @@ getAlsaCapByName(duplexDev *audioDev, char *name)
 	if (name[strlen(name) - 1] == ' ')
 		name[strlen(name) - 1] = '\0';
 
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("getAlsaCapByName(%s)\n", name);
+	if (audioDev->cflags & SLAB_AUDIODBG)
+		printf("getAlsaCapByName(%s)\n", name);
 	for (cont = 0; cont < alsaDev[audioDev->devID].elem_count; cont++)
 	{
-		sid = (snd_mixer_selem_id_t *)(((char *)
-			alsaDev[audioDev->devID].mixer_sid)
+		sid = (snd_mixer_selem_id_t *) (((char *) alsaDev[audioDev->devID].mixer_sid)
 			+ snd_mixer_selem_id_sizeof() * cont);
 
 		if (strcmp(snd_mixer_selem_id_get_name(sid), name) == 0)
-			return(cont);
+			return (cont);
 	}
-	return(-1);
+	return (-1);
 }
 
 int
@@ -258,40 +256,40 @@ getAlsaValue(duplexDev *audioDev, int cont, int side)
 	snd_mixer_selem_id_t *sid;
 	long vmin, vmax, vol;
 
-	sid = (snd_mixer_selem_id_t *)(((char *) alsaDev[audioDev->devID].mixer_sid)
-		+ snd_mixer_selem_id_sizeof() * cont);
+	sid = (snd_mixer_selem_id_t *) (((char *) alsaDev[audioDev->devID].mixer_sid) + snd_mixer_selem_id_sizeof() * cont);
 
-    elem = snd_mixer_find_selem(alsaDev[audioDev->devID].mh, sid);
+	elem = snd_mixer_find_selem(alsaDev[audioDev->devID].mh, sid);
 
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("getAlsaValue\n");
+	if (audioDev->cflags & SLAB_AUDIODBG)
+		printf("getAlsaValue\n");
 
 	if (snd_mixer_selem_has_playback_volume(elem))
 	{
-    	snd_mixer_selem_get_playback_volume_range(elem, &vmin, &vmax);
-	    snd_mixer_selem_get_playback_volume(elem, side, &vol);
-	} else {
-    	snd_mixer_selem_get_capture_volume_range(elem, &vmin, &vmax);
-	    snd_mixer_selem_get_capture_volume(elem, side, &vol);
+		snd_mixer_selem_get_playback_volume_range(elem, &vmin, &vmax);
+		snd_mixer_selem_get_playback_volume(elem, side, &vol);
+	}
+	else
+	{
+		snd_mixer_selem_get_capture_volume_range(elem, &vmin, &vmax);
+		snd_mixer_selem_get_capture_volume(elem, side, &vol);
 	}
 
-	return(vol * 100 / (vmax - vmin));
+	return (vol * 100 / (vmax - vmin));
 }
 
 int
-setAudioALSAparam(duplexDev *audioDev, int devID, char *param,
-	short left, short right)
+setAudioALSAparam(duplexDev *audioDev, int devID, char *param, short left, short right)
 {
 	int cont;
 
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("setAudioALSAparam(%i)\n", devID);
+	if (audioDev->cflags & SLAB_AUDIODBG)
+		printf("setAudioALSAparam(%i)\n", devID);
 
 	if ((cont = getAlsaCapability(audioDev, devID)) == -1)
 	{
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("could not find capability \"%s\"\n", param);
-		return(0);
+		if (audioDev->cflags & SLAB_AUDIODBG)
+			printf("could not find capability \"%s\"\n", param);
+		return (0);
 	}
 
 	setAlsaValue(audioDev, cont, 1, left);
@@ -299,7 +297,7 @@ printf("could not find capability \"%s\"\n", param);
 	if (getAlsaStereoStatus(audioDev, cont) > 1)
 		setAlsaValue(audioDev, cont, 2, right);
 
-	return(0);
+	return (0);
 }
 
 int
@@ -308,12 +306,11 @@ setAlsaRecordSource(duplexDev *audioDev, int cont, int position)
 	snd_mixer_elem_t *elem;
 	snd_mixer_selem_id_t *sid;
 
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("setAlsaRecordSource\n");
-	sid = (snd_mixer_selem_id_t *)(((char *) alsaDev[audioDev->devID].mixer_sid)
-		+ snd_mixer_selem_id_sizeof() * cont);
+	if (audioDev->cflags & SLAB_AUDIODBG)
+		printf("setAlsaRecordSource\n");
+	sid = (snd_mixer_selem_id_t *) (((char *) alsaDev[audioDev->devID].mixer_sid) + snd_mixer_selem_id_sizeof() * cont);
 
-    elem = snd_mixer_find_selem(alsaDev[audioDev->devID].mh, sid);
+	elem = snd_mixer_find_selem(alsaDev[audioDev->devID].mh, sid);
 
 	if (snd_mixer_selem_has_capture_switch(elem))
 	{
@@ -321,15 +318,15 @@ printf("setAlsaRecordSource\n");
 		snd_mixer_selem_set_capture_switch(elem, 1, position);
 	}
 
-	return(0);
+	return (0);
 }
 
 const char *
 getAlsaDeviceName(duplexDev *audioDev)
 {
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("setDeviceName(%s)\n", alsaDev[audioDev->devID].name);
-	return(alsaDev[audioDev->devID].name);
+	if (audioDev->cflags & SLAB_AUDIODBG)
+		printf("setDeviceName(%s)\n", alsaDev[audioDev->devID].name);
+	return (alsaDev[audioDev->devID].name);
 }
 
 int
@@ -350,7 +347,8 @@ closeALSAmixer(duplexDev *audioDev)
 			if (audioDev->cflags & SLAB_AUDIODBG)
 				printf("SND Mixer Close error: %s\n", snd_strerror(err));
 		}
-		if ((err = snd_ctl_close(alsaDev[audioDev->devID].ch)) < 0) {
+		if ((err = snd_ctl_close(alsaDev[audioDev->devID].ch)) < 0)
+		{
 			if (audioDev->cflags & SLAB_AUDIODBG)
 				printf("SND CTL Close error: %s\n", snd_strerror(err));
 		}
@@ -359,7 +357,7 @@ closeALSAmixer(duplexDev *audioDev)
 	alsaDev[audioDev->devID].mh = NULL;
 	alsaDev[audioDev->devID].ch = NULL;
 
-	return(0);
+	return (0);
 }
 
 int
@@ -369,16 +367,15 @@ setAlsaMute(duplexDev *audioDev, int cont, int onoff)
 	snd_mixer_selem_id_t *sid;
 	int join;
 
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("setAlsaMute(%i, %i)\n", cont, onoff);
-	sid = (snd_mixer_selem_id_t *)(((char *) alsaDev[audioDev->devID].mixer_sid)
-		+ snd_mixer_selem_id_sizeof() * cont);
+	if (audioDev->cflags & SLAB_AUDIODBG)
+		printf("setAlsaMute(%i, %i)\n", cont, onoff);
+	sid = (snd_mixer_selem_id_t *) (((char *) alsaDev[audioDev->devID].mixer_sid) + snd_mixer_selem_id_sizeof() * cont);
 
-    elem = snd_mixer_find_selem(alsaDev[audioDev->devID].mh, sid);
+	elem = snd_mixer_find_selem(alsaDev[audioDev->devID].mh, sid);
 
-join = snd_mixer_selem_has_playback_volume_joined(elem);
-if (audioDev->cflags & SLAB_AUDIODBG)
-printf("joined on device %i is %i\n", cont, join);
+	join = snd_mixer_selem_has_playback_volume_joined(elem);
+	if (audioDev->cflags & SLAB_AUDIODBG)
+		printf("joined on device %i is %i\n", cont, join);
 
 	if (snd_mixer_selem_has_playback_switch(elem))
 	{
@@ -387,7 +384,7 @@ printf("joined on device %i is %i\n", cont, join);
 			snd_mixer_selem_set_playback_switch(elem, 1, 1 - onoff);
 	}
 
-	return(1);
+	return (1);
 }
 
 int
@@ -399,76 +396,63 @@ openALSAmixer(duplexDev *audioDev)
 	snd_ctl_card_info_alloca(&alsaDev[audioDev->devID].hwInfo);
 
 	if (alsaDev[audioDev->devID].ch != NULL)
-		return(0);
+		return (0);
 
-	if ((err = snd_ctl_open(&alsaDev[audioDev->devID].ch,
-		&audioDev->mixerName[0], 0)) < 0)
+	if ((err = snd_ctl_open(&alsaDev[audioDev->devID].ch, &audioDev->mixerName[0], 0)) < 0)
 	{
 		printf("Could not open control interface\n");
-		return(-1);
+		return (-1);
 	}
-	if ((err = snd_ctl_card_info(alsaDev[audioDev->devID].ch,
-		alsaDev[audioDev->devID].hwInfo)) < 0)
+	if ((err = snd_ctl_card_info(alsaDev[audioDev->devID].ch, alsaDev[audioDev->devID].hwInfo)) < 0)
 	{
 		printf("Could not get hardware info\n");
-		return(-1);
+		return (-1);
 	}
 
-	alsaDev[audioDev->devID].name =
-		strdup(snd_ctl_card_info_get_name(alsaDev[audioDev->devID].hwInfo));
+	alsaDev[audioDev->devID].name = strdup(snd_ctl_card_info_get_name(alsaDev[audioDev->devID].hwInfo));
 
 	if (audioDev->cflags & SLAB_AUDIODBG)
 	{
 		printf("Found: %s\n", alsaDev[audioDev->devID].name);
-		printf("Hardware: %s\n",
-			snd_ctl_card_info_get_mixername(alsaDev[audioDev->devID].hwInfo));
+		printf("Hardware: %s\n", snd_ctl_card_info_get_mixername(alsaDev[audioDev->devID].hwInfo));
 	}
 
 	if ((err = snd_mixer_open(&alsaDev[audioDev->devID].mh, 0)) < 0)
 	{
 		printf("Could not get mixer\n");
-		return(-1);
+		return (-1);
 	}
 
-	if ((err = snd_mixer_attach(alsaDev[audioDev->devID].mh,
-		&audioDev->mixerName[0])) < 0)
+	if ((err = snd_mixer_attach(alsaDev[audioDev->devID].mh, &audioDev->mixerName[0])) < 0)
 	{
 		printf("Could not attach to mixer %s\n", audioDev->mixerName);
-		return(-1);
+		return (-1);
 	}
-	if ((err = snd_mixer_selem_register(alsaDev[audioDev->devID].mh,
-		NULL, NULL)) < 0)
+	if ((err = snd_mixer_selem_register(alsaDev[audioDev->devID].mh, NULL, NULL)) < 0)
 	{
 		printf("Could not get mixer\n");
-		return(-1);
+		return (-1);
 	}
-/*
+	/*
 	snd_mixer_set_callback(alsaDev[audioDev->devID].mh, mixer_event);
 */
-	if ((err = snd_mixer_load (alsaDev[audioDev->devID].mh)) < 0)
+	if ((err = snd_mixer_load(alsaDev[audioDev->devID].mh)) < 0)
 	{
 		printf("Could not get mixer\n");
-		return(-1);
+		return (-1);
 	}
 	selem_count = snd_mixer_get_count(alsaDev[audioDev->devID].mh);
 
-	alsaDev[audioDev->devID].mixer_sid
-		= malloc(snd_mixer_selem_id_sizeof() * selem_count);
+	alsaDev[audioDev->devID].mixer_sid = malloc(snd_mixer_selem_id_sizeof() * selem_count);
 
-	for (alsaDev[audioDev->devID].eInfo[mixer_n_selems]
-			= snd_mixer_first_elem(alsaDev[audioDev->devID].mh);
-		alsaDev[audioDev->devID].eInfo[mixer_n_selems];
-		alsaDev[audioDev->devID].eInfo[mixer_n_selems]
-			= snd_mixer_elem_next(
-				alsaDev[audioDev->devID].eInfo[mixer_n_selems - 1]))
+	for (alsaDev[audioDev->devID].eInfo[mixer_n_selems] = snd_mixer_first_elem(alsaDev[audioDev->devID].mh);
+		alsaDev[audioDev->devID].eInfo[mixer_n_selems]; alsaDev[audioDev->devID].eInfo[mixer_n_selems]
+		= snd_mixer_elem_next(alsaDev[audioDev->devID].eInfo[mixer_n_selems - 1]))
 	{
-		sid = (snd_mixer_selem_id_t *)(((char *)
-			alsaDev[audioDev->devID].mixer_sid)
+		sid = (snd_mixer_selem_id_t *) (((char *) alsaDev[audioDev->devID].mixer_sid)
 			+ snd_mixer_selem_id_sizeof() * mixer_n_selems);
-		snd_mixer_selem_get_id(alsaDev[audioDev->devID].eInfo[mixer_n_selems],
-			sid);
-		if (!snd_mixer_selem_is_active(alsaDev[audioDev->devID].eInfo[
-			mixer_n_selems]))
+		snd_mixer_selem_get_id(alsaDev[audioDev->devID].eInfo[mixer_n_selems], sid);
+		if (!snd_mixer_selem_is_active(alsaDev[audioDev->devID].eInfo[mixer_n_selems]))
 			break;
 		mixer_n_selems++;
 	}
@@ -478,16 +462,15 @@ openALSAmixer(duplexDev *audioDev)
 
 	alsaDev[audioDev->devID].elem_count = mixer_n_selems;
 
-    for (elem_index = 0; elem_index < mixer_n_selems; elem_index++)
+	for (elem_index = 0; elem_index < mixer_n_selems; elem_index++)
 	{
-		sid = (snd_mixer_selem_id_t *)(((char *)
-			alsaDev[audioDev->devID].mixer_sid)
+		sid = (snd_mixer_selem_id_t *) (((char *) alsaDev[audioDev->devID].mixer_sid)
 			+ snd_mixer_selem_id_sizeof() * elem_index);
 		if (audioDev->cflags & SLAB_AUDIODBG)
 			printf("	%s\n", snd_mixer_selem_id_get_name(sid));
 	}
 
-	return(0);
+	return (0);
 }
 #endif /* ALSA VERSION */
 

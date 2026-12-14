@@ -79,7 +79,7 @@
 #endif
 
 #define DEF_FRAGSIZE 1024
-#define DEF_FRAGCNT 32
+#define DEF_FRAGCNT  32
 
 #include <time.h>
 
@@ -87,7 +87,7 @@ static int adInit = 1, dummycapture = 0;
 static struct adev alsaDev[MAX_DEVICES + 1];
 
 #define SND_PCM_OPEN_PLAYBACK SND_PCM_STREAM_PLAYBACK
-#define SND_PCM_OPEN_CAPTURE SND_PCM_STREAM_CAPTURE
+#define SND_PCM_OPEN_CAPTURE  SND_PCM_STREAM_CAPTURE
 
 snd_output_t *output = NULL;
 
@@ -98,7 +98,7 @@ snd_output_t *output = NULL;
 int
 alsaDevClose(duplexDev *audioDev)
 {
-/*	if (audioDev->cflags & SLAB_AUDIODBG
+	/*	if (audioDev->cflags & SLAB_AUDIODBG
 printf("	alsaDevClose(%08x): %08x, %08x\n",
 			audioDev,
 			&alsaDev[audioDev->devID].chandle,
@@ -137,14 +137,12 @@ printf("	alsaDevClose(%08x): %08x, %08x\n",
 	bristolfree(output);
 	output = NULL;
 
-	return(0);
+	return (0);
 }
 
 int
-alsaChannelConfigure(duplexDev *audioDev, snd_pcm_t **handle,
-	snd_pcm_hw_params_t **h_params,
-	snd_pcm_sw_params_t **s_params,
-	char *dir)
+alsaChannelConfigure(
+	duplexDev *audioDev, snd_pcm_t **handle, snd_pcm_hw_params_t **h_params, snd_pcm_sw_params_t **s_params, char *dir)
 {
 	char *devicename;
 	int err, stream;
@@ -178,7 +176,7 @@ alsaChannelConfigure(duplexDev *audioDev, snd_pcm_t **handle,
 	{
 		fprintf(stderr, "Error opening PCM device %s\n", devicename);
 		bristolfree(devicename);
-		return(-1);
+		return (-1);
 	}
 
 	bristolfree(devicename);
@@ -186,32 +184,27 @@ alsaChannelConfigure(duplexDev *audioDev, snd_pcm_t **handle,
 	if (snd_pcm_hw_params_any(*handle, *h_params) < 0)
 	{
 		printf("Cound not get %s any params\n", dir);
-		return(-1);
+		return (-1);
 	}
-	if (snd_pcm_hw_params_set_access(*handle,
-		*h_params, SND_PCM_ACCESS_RW_INTERLEAVED) < 0)
+	if (snd_pcm_hw_params_set_access(*handle, *h_params, SND_PCM_ACCESS_RW_INTERLEAVED) < 0)
 	{
 		printf("Could not set %s access methods\n", dir);
-		return(-1);
+		return (-1);
 	}
-	if (snd_pcm_hw_params_set_format(*handle,
-		*h_params, SND_PCM_FORMAT_S16_LE) < 0)
+	if (snd_pcm_hw_params_set_format(*handle, *h_params, SND_PCM_FORMAT_S16_LE) < 0)
 	{
 		printf("Could not set %s format\n", dir);
-		return(-1);
+		return (-1);
 	}
-	if (snd_pcm_hw_params_set_channels(*handle,
-		*h_params, audioDev->channels) < 0)
+	if (snd_pcm_hw_params_set_channels(*handle, *h_params, audioDev->channels) < 0)
 	{
 		printf("Could not set channels\n");
-		return(-1);
+		return (-1);
 	}
-	if (snd_pcm_hw_params_set_rate_near(*handle, *h_params,
-		(unsigned int *) &audioDev->writeSampleRate, 0) <0)
+	if (snd_pcm_hw_params_set_rate_near(*handle, *h_params, (unsigned int *) &audioDev->writeSampleRate, 0) < 0)
 	{
-		printf("Could not set %s rate to %i\n", dir,
-			audioDev->writeSampleRate);
-		return(-1);
+		printf("Could not set %s rate to %i\n", dir, audioDev->writeSampleRate);
+		return (-1);
 	}
 
 	/*
@@ -236,69 +229,67 @@ alsaChannelConfigure(duplexDev *audioDev, snd_pcm_t **handle,
 
 		printf("period size is %i\n", (int) frames);
 
-		return(-1);
+		return (-1);
 	}
-	if (snd_pcm_hw_params_set_periods( *handle, *h_params, audioDev->preLoad, 0) < 0)
+	if (snd_pcm_hw_params_set_periods(*handle, *h_params, audioDev->preLoad, 0) < 0)
 	{
 		printf("Could not configure %s periods\n", dir);
-		return(-1);
+		return (-1);
 	}
 
 	if ((err = snd_pcm_hw_params(*handle, *h_params)) < 0)
 	{
-		printf("Could not set %s hardware parameters: %s\n",
-			dir, snd_strerror(err));
-		return(-1);
+		printf("Could not set %s hardware parameters: %s\n", dir, snd_strerror(err));
+		return (-1);
 	}
-	if (snd_pcm_hw_params_set_buffer_size( *handle, *h_params,
-		count * audioDev->preLoad) < 0)
+	if (snd_pcm_hw_params_set_buffer_size(*handle, *h_params, count * audioDev->preLoad) < 0)
 	{
 		printf("Could not configure %s buffer size\n", dir);
-		return(-1);
+		return (-1);
 	}
 
 	if (snd_pcm_sw_params_current(*handle, *s_params) < 0)
 	{
 		printf("Could not get %s current configuration\n", dir);
-		return(-1);
+		return (-1);
 	}
 	if (snd_pcm_sw_params_set_start_threshold(*handle,
-/*		*s_params, 0U) < 0) */
-		*s_params, 0x7fffffff) < 0)
-/*		*s_params, audioDev->fragSize * 1024) < 0) */
+			/*		*s_params, 0U) < 0) */
+			*s_params, 0x7fffffff)
+		< 0)
+	/*		*s_params, audioDev->fragSize * 1024) < 0) */
 	{
 		printf("Could not set %s start threshold\n", dir);
-		return(-1);
+		return (-1);
 	}
 
-	if (snd_pcm_sw_params_set_stop_threshold(*handle, *s_params,
-		count * audioDev->preLoad) < 0)
+	if (snd_pcm_sw_params_set_stop_threshold(*handle, *s_params, count * audioDev->preLoad) < 0)
 	{
 		printf("Could not set %s stop threshold\n", dir);
-		return(-1);
+		return (-1);
 	}
 
 	if (snd_pcm_sw_params_set_silence_threshold(*handle, *s_params, 0) < 0)
 	{
 		printf("Could not set %s stop threshold\n", dir);
-		return(-1);
+		return (-1);
 	}
 
 	if (snd_pcm_sw_params_set_avail_min(*handle, *s_params, count) < 0)
 	{
 		printf("Could not set %s avail min\n", dir);
-		return(-1);
+		return (-1);
 	}
 	if (snd_pcm_sw_params(*handle, *s_params) < 0)
 	{
 		printf("Could not configure %s software parameters\n", dir);
-		return(-1);
+		return (-1);
 	}
 
 	snd_pcm_dump(*handle, output);
 
 	nfds = snd_pcm_poll_descriptors_count(*handle);
-	pfds = (struct pollfd *) bristolmalloc(sizeof (struct pollfd) * nfds);
+	pfds = (struct pollfd *) bristolmalloc(sizeof(struct pollfd) * nfds);
 	snd_pcm_poll_descriptors(*handle, pfds, nfds);
 
 	if (strcmp(dir, "capture") == 0)
@@ -306,7 +297,9 @@ alsaChannelConfigure(duplexDev *audioDev, snd_pcm_t **handle,
 		audioDev->fd2 = pfds[0].fd;
 		if (snd_pcm_prepare(*handle) < 0)
 			printf("prepare failure on capture channel\n");
-	} else {
+	}
+	else
+	{
 		audioDev->fd = pfds[0].fd;
 		if (snd_pcm_prepare(*handle) < 0)
 			printf("prepare failure on playback channel\n");
@@ -314,7 +307,7 @@ alsaChannelConfigure(duplexDev *audioDev, snd_pcm_t **handle,
 
 	bristolfree(pfds);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -332,8 +325,7 @@ alsaDevOpen(duplexDev *audioDev, int devID, int flags, int fragSize)
 	 */
 
 	if (audioDev->cflags & SLAB_AUDIODBG)
-		printf("opening device %s, flags %08x\n",
-			audioDev->devName, audioDev->flags);
+		printf("opening device %s, flags %08x\n", audioDev->devName, audioDev->flags);
 
 	if (adInit)
 	{
@@ -355,7 +347,7 @@ alsaDevOpen(duplexDev *audioDev, int devID, int flags, int fragSize)
 	else if (flags == SLAB_ORDONLY)
 		flags = SLAB_RDONLY;
 	else if (flags == SLAB_ORDWR)
-		flags = SLAB_OWRONLY|SLAB_RDONLY;
+		flags = SLAB_OWRONLY | SLAB_RDONLY;
 
 	bristolfree(output);
 	output = NULL;
@@ -367,15 +359,12 @@ alsaDevOpen(duplexDev *audioDev, int devID, int flags, int fragSize)
 	if (flags & SLAB_OWRONLY)
 	{
 		if (audioDev->cflags & SLAB_AUDIODBG)
-			printf("open playback on %s, pre %i\n",
-				audioDev->devName, audioDev->preLoad);
+			printf("open playback on %s, pre %i\n", audioDev->devName, audioDev->preLoad);
 
-		if (alsaChannelConfigure(audioDev,
-				&alsaDev[audioDev->devID].phandle,
-				&alsaDev[audioDev->devID].p_params,
-				&alsaDev[audioDev->devID].p_swparams,
-				"playback") < 0)
-			return(-1);
+		if (alsaChannelConfigure(audioDev, &alsaDev[audioDev->devID].phandle, &alsaDev[audioDev->devID].p_params,
+				&alsaDev[audioDev->devID].p_swparams, "playback")
+			< 0)
+			return (-1);
 	}
 
 	/*
@@ -384,31 +373,29 @@ alsaDevOpen(duplexDev *audioDev, int devID, int flags, int fragSize)
 	if ((flags & SLAB_RDONLY) && (strcmp(audioDev->devName, "plug:dmix") != 0))
 	{
 		if (audioDev->cflags & SLAB_AUDIODBG)
-			printf("open capture on %s: pre %i\n",
-				audioDev->devName, audioDev->preLoad);
+			printf("open capture on %s: pre %i\n", audioDev->devName, audioDev->preLoad);
 
-		if (alsaChannelConfigure(audioDev,
-				&alsaDev[audioDev->devID].chandle,
-				&alsaDev[audioDev->devID].c_params,
-				&alsaDev[audioDev->devID].c_swparams,
-				"capture") < 0)
-			return(-1);
-	} else
+		if (alsaChannelConfigure(audioDev, &alsaDev[audioDev->devID].chandle, &alsaDev[audioDev->devID].c_params,
+				&alsaDev[audioDev->devID].c_swparams, "capture")
+			< 0)
+			return (-1);
+	}
+	else
 		dummycapture = 1;
 
 	bristolfree(audioDev->fragBuf);
 
 	audioDev->fragBuf = (char *) bristolmalloc(audioDev->fragSize);
 
-/*printf("	alsaDevOpen(%08x): %08x, %08x\n", */
-/*			audioDev, */
-/*			&alsaDev[audioDev->devID].chandle, */
-/*			&alsaDev[audioDev->devID].phandle); */
+	/*printf("	alsaDevOpen(%08x): %08x, %08x\n", */
+	/*			audioDev, */
+	/*			&alsaDev[audioDev->devID].chandle, */
+	/*			&alsaDev[audioDev->devID].phandle); */
 
-//	snd_pcm_link(alsaDev[audioDev->devID].chandle,
-//		alsaDev[audioDev->devID].phandle);
+	//	snd_pcm_link(alsaDev[audioDev->devID].chandle,
+	//		alsaDev[audioDev->devID].phandle);
 
-	return(0);
+	return (0);
 }
 
 int
@@ -417,40 +404,42 @@ alsaDevAudioStart(duplexDev *audioDev)
 #ifdef _BRISTOL_DRAIN
 	int err, i;
 
-	printf("restart audio interface %i %i\n",
-		audioDev->samplecount, audioDev->preLoad);
+	printf("restart audio interface %i %i\n", audioDev->samplecount, audioDev->preLoad);
 
 	snd_pcm_drop(alsaDev[audioDev->devID].phandle);
 	snd_pcm_prepare(alsaDev[audioDev->devID].phandle);
 
 	for (i = 0; i < audioDev->preLoad; i++)
-		snd_pcm_writei(alsaDev[audioDev->devID].phandle, audioDev->fragBuf,
-			audioDev->samplecount);
+		snd_pcm_writei(alsaDev[audioDev->devID].phandle, audioDev->fragBuf, audioDev->samplecount);
 
-	if (dummycapture == 0) {
+	if (dummycapture == 0)
+	{
 		snd_pcm_drop(alsaDev[audioDev->devID].chandle);
 		snd_pcm_prepare(alsaDev[audioDev->devID].chandle);
 	}
 
-	if ((err = snd_pcm_start(alsaDev[audioDev->devID].phandle)) < 0) {
+	if ((err = snd_pcm_start(alsaDev[audioDev->devID].phandle)) < 0)
+	{
 		printf("Playback start error: %s\n", snd_strerror(err));
-		return(-1);
+		return (-1);
 	}
 
 	if (dummycapture == 0)
 	{
-		if ((err = snd_pcm_start(alsaDev[audioDev->devID].chandle)) < 0) {
+		if ((err = snd_pcm_start(alsaDev[audioDev->devID].chandle)) < 0)
+		{
 			printf("Record start error: %s\n", snd_strerror(err));
-			return(-1);
+			return (-1);
 		}
 	}
 #else
 	if ((audioDev->flags == ADIOD_OUTPUT) || (audioDev->flags == ADIOD_DUPLEX))
 	{
 		printf("Start playback %i\n", audioDev->preLoad);
-		if ((err = snd_pcm_start(alsaDev[audioDev->devID].phandle)) < 0) {
+		if ((err = snd_pcm_start(alsaDev[audioDev->devID].phandle)) < 0)
+		{
 			printf("Playback start error: %s\n", snd_strerror(err));
-			return(-1);
+			return (-1);
 		}
 	}
 
@@ -459,28 +448,31 @@ alsaDevAudioStart(duplexDev *audioDev)
 		if (dummycapture == 0)
 		{
 			printf("Start capture\n");
-			if ((err = snd_pcm_start(alsaDev[audioDev->devID].chandle)) < 0) {
+			if ((err = snd_pcm_start(alsaDev[audioDev->devID].chandle)) < 0)
+			{
 				printf("Record start error: %s\n", snd_strerror(err));
-				return(-1);
+				return (-1);
 			}
 		}
 	}
 #endif
 
-	return(0);
+	return (0);
 }
 
-void showstat(snd_pcm_t *handle, size_t frames)
+void
+showstat(snd_pcm_t *handle, size_t frames)
 {
 	int err;
 	snd_pcm_status_t *status;
 
 	snd_pcm_status_alloca(&status);
-	if ((err = snd_pcm_status(handle, status)) < 0) {
+	if ((err = snd_pcm_status(handle, status)) < 0)
+	{
 		printf("Stream status error: %s\n", snd_strerror(err));
 		exit(0);
 	}
-	printf("*** frames = %li ***\n", (long)frames);
+	printf("*** frames = %li ***\n", (long) frames);
 	snd_pcm_status_dump(status, output);
 }
 #endif /* BRISTOL_HAS_ALSA */
@@ -489,7 +481,7 @@ int
 audioWrite(duplexDev *audioDev, char *buffer, int count)
 {
 	if (audioDev->flags & AUDIO_DUMMY)
-		return(count);
+		return (count);
 
 	if (audioDev->flags & SLAB_AUDIODBG2)
 		printf("audioWrite(%i)\n", count);
@@ -506,23 +498,21 @@ audioWrite(duplexDev *audioDev, char *buffer, int count)
 		 * Slab historically used byte buffer sizes. ALSA 0.9 uses frames, so
 		 * we now work in samples.
 		 */
-		while((r = 
-			snd_pcm_writei(alsaDev[audioDev->devID].phandle, buffer, count))
-			== EAGAIN)
+		while ((r = snd_pcm_writei(alsaDev[audioDev->devID].phandle, buffer, count)) == EAGAIN)
 			printf("Do again\n");
 
 		if (r < 0)
 		{
 			printf("	Write Error: %s %i\n", snd_strerror(r), (int) r);
-			return(r);
+			return (r);
 		}
-		return(count);
+		return (count);
 	}
 #endif /* BRISTOL_HAS_ALSA */
 
 #ifdef BRISTOL_PA
 	if (audioDev->siflags & AUDIO_PULSE)
-		return(pulseDevWrite(audioDev->fd, buffer, count));
+		return (pulseDevWrite(audioDev->fd, buffer, count));
 #endif
 
 	/*
@@ -531,7 +521,7 @@ audioWrite(duplexDev *audioDev, char *buffer, int count)
 	 * calculate the actual buffer size. Going to be lazy for now, and assume
 	 * short samples..... Hm.
 	 */
-	return(write(audioDev->fd, buffer, count * 2 * audioDev->channels));
+	return (write(audioDev->fd, buffer, count * 2 * audioDev->channels));
 }
 
 int
@@ -545,7 +535,7 @@ audioRead(duplexDev *audioDev, char *buffer, int count)
 	if (audioDev->flags & AUDIO_DUMMY)
 	{
 		usleep(100000);
-		return(count * 2 * audioDev->channels);
+		return (count * 2 * audioDev->channels);
 	}
 
 #if (BRISTOL_HAS_ALSA == 1)
@@ -556,15 +546,15 @@ audioRead(duplexDev *audioDev, char *buffer, int count)
 	if (dummycapture)
 	{
 		memset(buffer, 0, audioDev->fragSize);
-		return(count);
+		return (count);
 	}
 	if (audioDev->siflags & AUDIO_ALSA)
-		return(snd_pcm_readi(alsaDev[audioDev->devID].chandle, buffer, count));
+		return (snd_pcm_readi(alsaDev[audioDev->devID].chandle, buffer, count));
 #endif
 
 #ifdef BRISTOL_PA
 	if (audioDev->siflags & AUDIO_PULSE)
-		return(pulseDevRead(audioDev->fd2, buffer, count));
+		return (pulseDevRead(audioDev->fd2, buffer, count));
 #endif
 
 	/*
@@ -572,6 +562,6 @@ audioRead(duplexDev *audioDev, char *buffer, int count)
 	 */
 	result = read(audioDev->fd2, buffer, count * 2 * audioDev->channels);
 
-	return(result / 2 / audioDev->channels);
+	return (result / 2 / audioDev->channels);
 }
 

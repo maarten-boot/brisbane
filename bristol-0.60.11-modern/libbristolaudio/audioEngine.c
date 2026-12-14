@@ -97,7 +97,7 @@ initAudioDevice2(duplexDev *audioDev, int devID, int fragSize)
 	 */
 #ifdef BRISTOL_PA
 	if (audioDev->siflags & AUDIO_PULSE)
-		return(0);
+		return (0);
 #endif
 #if (BRISTOL_HAS_ALSA == 1)
 	/*
@@ -105,13 +105,13 @@ initAudioDevice2(duplexDev *audioDev, int devID, int fragSize)
 	 * already configured what we want from the open request on the device.
 	 */
 	if (audioDev->siflags & AUDIO_ALSA)
-		return(0);
+		return (0);
 #endif
 
 	/*
 	 * If we get here we need to call some OSS routine.
 	 */
-	return(ossAudioInit(audioDev, devID, fragSize));
+	return (ossAudioInit(audioDev, devID, fragSize));
 }
 
 int
@@ -125,36 +125,34 @@ setAudioStart2(duplexDev *audioDev, int devID)
 #endif
 
 	if (audioDev->flags & AUDIO_DUMMY)
-		return(0);
+		return (0);
 
 #ifdef BRISTOL_PA
 	if (audioDev->siflags & AUDIO_PULSE)
-		return(0);
+		return (0);
 #endif
 #if (BRISTOL_HAS_ALSA == 1)
 	if (audioDev->siflags & AUDIO_ALSA)
 	{
 		alsaDevAudioStart(audioDev);
-		return(0);
+		return (0);
 	}
 #endif
 	if (audioDev->fd < 0)
-		return(0);
+		return (0);
 
 #if (BRISTOL_HAS_OSS == 1)
-	if ((audioDev->genCaps & SNDCTL_DSP_SETTRIGGER) &&
-		(audioDev->Command == 1))
+	if ((audioDev->genCaps & SNDCTL_DSP_SETTRIGGER) && (audioDev->Command == 1))
 	{
 		enable = (PCM_ENABLE_OUTPUT | PCM_ENABLE_INPUT);
 #ifdef IOCTL_DBG
 		if (audioDev->cflags & SLAB_AUDIODBG)
-			printf("ioctl(%i, SNDCTL_DSP_SETTRIGGER, &%08x)\n",
-				audioDev->fd, enable);
+			printf("ioctl(%i, SNDCTL_DSP_SETTRIGGER, &%08x)\n", audioDev->fd, enable);
 #endif
 		ioctl(audioDev->fd, SNDCTL_DSP_SETTRIGGER, &enable);
 	}
 #endif
-	return(0);
+	return (0);
 }
 
 int
@@ -168,11 +166,11 @@ setAudioStop2(duplexDev *audioDev, int devID)
 #endif
 
 	if (audioDev->siflags & AUDIO_DUMMY)
-		return(0);
+		return (0);
 
 #ifdef BRISTOL_PA
 	if (audioDev->siflags & AUDIO_PULSE)
-		return(0);
+		return (0);
 #endif
 #if (BRISTOL_HAS_ALSA == 1)
 	if (audioDev->siflags & AUDIO_ALSA)
@@ -187,55 +185,52 @@ setAudioStop2(duplexDev *audioDev, int devID)
 		if (audioDev->cflags & SLAB_AUDIODBG)
 			printf("ALSA device, returning from setAudioStop2\n");
 #endif
-		return(0);
+		return (0);
 	}
 #endif
 
 	if (audioDev->fd < 0)
-		return(0);
+		return (0);
 
 #if (BRISTOL_HAS_OSS == 1)
-	if ((audioDev->genCaps & SNDCTL_DSP_SETTRIGGER) &&
-		(audioDev->Command == 1))
+	if ((audioDev->genCaps & SNDCTL_DSP_SETTRIGGER) && (audioDev->Command == 1))
 	{
 		enable = ~(PCM_ENABLE_OUTPUT | PCM_ENABLE_INPUT);
 #ifdef IOCTL_DBG
 		if (audioDev->cflags & SLAB_AUDIODBG)
-			printf("ioctl(%i, SNDCTL_DSP_SETTRIGGER, &%08x)\n",
-				audioDev->fd, enable);
+			printf("ioctl(%i, SNDCTL_DSP_SETTRIGGER, &%08x)\n", audioDev->fd, enable);
 #endif
 		ioctl(audioDev->fd, SNDCTL_DSP_SETTRIGGER, &enable);
 #ifdef IOCTL_DBG
 		if (audioDev->cflags & SLAB_AUDIODBG)
 		{
 			ioctl(audioDev->fd, SNDCTL_DSP_GETTRIGGER, &enable);
-			printf("ioctl(%i, SNDCTL_DSP_GETTRIGGER, &%08x)\n",
-				audioDev->fd, enable);
+			printf("ioctl(%i, SNDCTL_DSP_GETTRIGGER, &%08x)\n", audioDev->fd, enable);
 		}
 #endif
 	}
 #endif
 
-	return(0);
+	return (0);
 }
 
 int
 audioClose(duplexDev *audioDev)
 {
 	if (audioDev->cflags & SLAB_AUDIODBG)
-		printf("audioClose(%p, %i, %s)\n", audioDev, audioDev->devID,
-			audioDev->devName);
+		printf("audioClose(%p, %i, %s)\n", audioDev, audioDev->devID, audioDev->devName);
 
-	if (audioDev->flags & AUDIO_DUMMY) {
+	if (audioDev->flags & AUDIO_DUMMY)
+	{
 		printf("closing AUDIO_DUMMY interface\n");
-		return(0);
+		return (0);
 	}
 
 #ifdef BRISTOL_PA
 	if (audioDev->siflags & AUDIO_PULSE)
 	{
 		pulseDevClose(audioDev);
-		return(0);
+		return (0);
 	}
 #endif
 
@@ -243,7 +238,7 @@ audioClose(duplexDev *audioDev)
 	if (audioDev->siflags & AUDIO_ALSA)
 	{
 		alsaDevClose(audioDev);
-		return(0);
+		return (0);
 	}
 #endif
 
@@ -261,17 +256,17 @@ audioClose(duplexDev *audioDev)
 	bristolfree(audioDev->fragBuf);
 	audioDev->fragBuf = NULL;
 
-	return(0);
+	return (0);
 }
 
 int
 audioOpen(duplexDev *audioDev, int device, int flags)
 {
 	if (audioDev->cflags & SLAB_AUDIODBG)
-		printf("audioOpen(%p, %i, %i): %s\n", audioDev, device, flags,
-			audioDev->devName);
+		printf("audioOpen(%p, %i, %i): %s\n", audioDev, device, flags, audioDev->devName);
 
-	if (audioDev->flags & AUDIO_DUMMY) {
+	if (audioDev->flags & AUDIO_DUMMY)
+	{
 		printf("using AUDIO_DUMMY interface\n");
 
 		if (audioDev->fragBuf)
@@ -290,16 +285,16 @@ audioOpen(duplexDev *audioDev, int device, int flags)
 
 		audioDev->fragBuf = (char *) bristolmalloc(audioDev->fragSize);
 
-		return(10);
+		return (10);
 	}
 
 #ifdef BRISTOL_PA
 	if (audioDev->siflags & AUDIO_PULSE)
-		return(pulseDevOpen(audioDev, device, flags, audioDev->fragSize));
+		return (pulseDevOpen(audioDev, device, flags, audioDev->fragSize));
 #endif
 #if (BRISTOL_HAS_ALSA == 1)
 	if ((audioDev->siflags & AUDIO_ALSA) && (audioDev->devName[0] != '/'))
-		return(alsaDevOpen(audioDev, device, flags, audioDev->fragSize));
+		return (alsaDevOpen(audioDev, device, flags, audioDev->fragSize));
 #endif
 	/*
 	 * We need to "mung" the flags.
@@ -310,7 +305,8 @@ audioOpen(duplexDev *audioDev, int device, int flags)
 		flags = O_RDONLY;
 	else if (flags == SLAB_ORDWR)
 		flags = O_RDWR;
-	else {
+	else
+	{
 		printf("	WHAT WERE THOSE FLAGS: %x\n", flags);
 		/*
 		 * We may as well take some default value if we are unsure about the
@@ -328,9 +324,8 @@ audioOpen(duplexDev *audioDev, int device, int flags)
 		/*
 		 * Device open failed. Print an error message and exit.
 		 */
-		printf("Failed to open audio device \"%s\", flags %i\n",
-			audioDev->devName, flags);
-		return(-10);
+		printf("Failed to open audio device \"%s\", flags %i\n", audioDev->devName, flags);
+		return (-10);
 #ifdef IOCTL_DBG
 		if (audioDev->cflags & SLAB_AUDIODBG)
 			printf("Opened audio device \"%s\"\n", audioDev->devName);
@@ -357,18 +352,18 @@ audioOpen(duplexDev *audioDev, int device, int flags)
 	audioDev->cflags |= SLAB_AUDIODBG;
 	*/
 
-	return(audioDev->fd);
+	return (audioDev->fd);
 }
 
 int
 channelStatus(duplexDev *audioDev)
 {
-	return(0);
+	return (0);
 }
 
 int
 headStatus(duplexDev *audioDev)
 {
-	return(0);
+	return (0);
 }
 
