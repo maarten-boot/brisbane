@@ -1,0 +1,124 @@
+AUDIT defaults prophet11.mem             WORKS pmFilt 0.994 cutoff 0.000 reso 0.850 vol 0.992
+AUDIT defaults sound                     WORKS default patch rms 0.298
+AUDIT note A4                            WORKS A4 pitch 441.0 Hz rms 0.198
+AUDIT polyphony 5 voices                 WORKS 5-note chord weakest fundamental 0.056 rms 0.407
+AUDIT voice stealing oldest              WORKS after 6th note: 48 0.001 76 0.161
+AUDIT 29 unison                          WORKS single rms 0.040 unison rms 0.199 (5 voices)
+AUDIT 28 glide                           WORKS glide early 355.6 late 525.0 Hz (C5=523)
+AUDIT 45 master tuning                   WORKS master tune max 464.2 min 412.1 Hz (~+-1st)
+AUDIT 46 master volume                   WORKS vol .25 rms 0.050 vol 1 rms 0.198
+AUDIT 15 oscA transpose                  WORKS transpose 0 110.0 Hz (110) 3 882.0 Hz (880)
+AUDIT 16/17 oscA ramp/pulse              WORKS ramp bright 0.208 off rms 0.0017 pulse bright 0.199
+AUDIT 18 oscA PW                         WORKS harm2 pw.5 0.705 pw.1 0.984
+AUDIT 19 oscA sync                       WORKS free 441.0 sync 882.0 Hz (B=880)
+AUDIT 20/21 oscB transpose/tune          WORKS oscB 441.0 transp3 882.0 tune max 658.2 Hz (+7st)
+AUDIT 22/23/24/25 oscB waves/PW          WORKS ramp bright 0.208 tri 0.069 pulse harm2 pw.1 0.984 pw.5 0.705
+AUDIT 27 oscB KBD off fixed              WORKS kbd off goertzel34.5 note60 0.113 note72 0.043 note72fund 0.001
+AUDIT 26 oscB LFO /4                     WORKS oscB LFO pitch 110.0 Hz (440/4=110)
+AUDIT 30/31/32 mixer                     WORKS silent 0.0017 mixA 0.199 mixB 0.199 mixNoise 0.033
+AUDIT 33 cutoff                          WORKS cutoff .05 bright 0.016 cutoff 1 bright 0.208
+AUDIT 34 resonance                       WORKS reso 0 bright 0.088 rms 0.164 reso .9 bright 0.248 rms 0.060
+AUDIT 36 VCF KBD                         WORKS note96 cutoff.1 kbd off rms 0.000 on 0.000
+AUDIT 35/4/0 VCF env via PolyMod         WORKS bright envOff 0.003 pmFilt early 0.110 late 0.076
+AUDIT 37 VCF attack                      WORKS vcf attack bright early 0.059 late 0.073
+AUDIT 38/39 VCF decay/sustain            WORKS vcf decay bright early 0.068 late(sus0) 0.021 late(sus1) 0.185
+AUDIT 40 VCF release                     WORKS vcf release bright slow 0.175 fast 0.013
+AUDIT 41 VCA attack                      WORKS vca attack rms early 0.001 late 0.017
+AUDIT 42/43 VCA decay/sustain            WORKS vca decay/sustain rms early 0.166 late 0.020
+AUDIT 44 VCA release + pitch kept        WORKS vca release tail rms 0.150 pitch 441.0 Hz (kept)
+AUDIT 2/0 PolyMod freqA env              WORKS pmFreqA env pitch early 537.8 late 441.0 Hz
+AUDIT 1 PolyMod oscB FM                  WORKS pmFreqA oscB bright dry 0.208 fm 0.214
+AUDIT 3 PolyMod PW A                     WORKS pmPwA bright dry 0.199 mod 0.182
+AUDIT 10 WheelMod freqA + CC1            WORKS wmFreqA spread wheel0 0.0 wheel127 4.4 Hz
+AUDIT 11 WheelMod freqB                  WORKS wmFreqB spread 4.4 Hz
+AUDIT 12 WheelMod PW A                   WORKS wmPwA bright dry 0.199 mod 0.208
+AUDIT 13 WheelMod PW B                   WORKS wmPwB bright dry 0.199 mod 0.204
+AUDIT 14 WheelMod filter                 WORKS wmFilter bright dry 0.063 mod 0.070
+AUDIT 5 LFO freq                         WORKS lfo slow spread 9.0 fast 8.8 sideband 0.004
+AUDIT 6/7/8 LFO waves                    WORKS lfo wave spread tri 13.1 sqr 13.1 ramp 13.1 sine 8.8
+AUDIT 9 wheel mix                        WORKS wheelMix0(LFO) spread 4.4 wheelMix1(noise) 0.0
+AUDIT pitch bend +-2st                   WORKS bend max pitch 495.5 Hz (+2st=493.9)
+AUDIT 48 A-440                           WORKS a440 pitch 441.0 rms 0.177 off rms 0.0000
+AUDIT sustain pedal                      WORKS pedal held rms 0.198 after pedal up 0.000
+AUDIT CC123/CC120                        WORKS CC123 tail rms 0.171 CC120 tail 0.0000
+AUDIT panic (editor close)               WORKS panic rms 0.0000
+brightonInterface(cli)
+brighton 0x61e92bb7c960 745 310
+display is 1920 by 1080 pixels (0, 0)
+Window is w 1024, h 768, d 24, 0 0 0
+Initialise the prophet link to bristol: 0x61e931d5a200
+going operational
+AUDIT brighton create                    WORKS .
+AUDIT brighton panel paint               WORKS framebuffer 745x310 nonblack 230950
+AUDIT probe polyModFilt                  WORKS dev 0 polyModFilt 0.500 -> 0.929
+AUDIT probe polyModOscB                  WORKS dev 1 polyModOscB 0.500 -> 0.929
+AUDIT probe pmFreqA                      WORKS dev 2 pmFreqA 0.000 -> 1.000
+AUDIT probe pmPwA                        WORKS dev 3 pmPwA 0.000 -> 1.000
+AUDIT probe pmFilter                     WORKS dev 4 pmFilter 0.000 -> 1.000
+AUDIT probe lfoFreq                      WORKS dev 5 lfoFreq 0.500 -> 0.929
+AUDIT probe lfoRamp                      WORKS dev 6 lfoRamp 0.000 -> 1.000
+AUDIT probe lfoTri                       WORKS dev 7 lfoTri 0.000 -> 1.000
+AUDIT probe lfoSquare                    WORKS dev 8 lfoSquare 0.000 -> 1.000
+AUDIT probe wheelMix                     WORKS dev 9 wheelMix 0.500 -> 0.929
+AUDIT probe wmFreqA                      WORKS dev 10 wmFreqA 0.000 -> 1.000
+AUDIT probe wmFreqB                      WORKS dev 11 wmFreqB 0.000 -> 1.000
+AUDIT probe wmPwA                        WORKS dev 12 wmPwA 0.000 -> 1.000
+AUDIT probe wmPwB                        WORKS dev 13 wmPwB 0.000 -> 1.000
+AUDIT probe wmFilter                     WORKS dev 14 wmFilter 0.000 -> 1.000
+AUDIT probe oscATranspose                WORKS dev 15 oscATranspose 2.000 -> 5.000
+AUDIT probe oscARamp                     WORKS dev 16 oscARamp 0.000 -> 1.000
+AUDIT probe oscAPulse                    WORKS dev 17 oscAPulse 0.000 -> 1.000
+AUDIT probe oscAPW                       WORKS dev 18 oscAPW 0.500 -> 0.929
+AUDIT probe oscASync                     WORKS dev 19 oscASync 0.000 -> 1.000
+AUDIT probe oscBTranspose                WORKS dev 20 oscBTranspose 2.000 -> 5.000
+AUDIT probe oscBTune                     WORKS dev 21 oscBTune 0.500 -> 0.879
+AUDIT probe oscBRamp                     WORKS dev 22 oscBRamp 0.000 -> 1.000
+AUDIT probe oscBTri                      WORKS dev 23 oscBTri 0.000 -> 1.000
+AUDIT probe oscBPulse                    WORKS dev 24 oscBPulse 0.000 -> 1.000
+AUDIT probe oscBPW                       WORKS dev 25 oscBPW 0.500 -> 0.929
+AUDIT probe oscBLfo                      WORKS dev 26 oscBLfo 0.000 -> 1.000
+AUDIT probe oscBKbd                      WORKS dev 27 oscBKbd 0.000 -> 1.000
+AUDIT probe glide                        WORKS dev 28 glide 0.500 -> 0.929
+AUDIT probe unison                       WORKS dev 29 unison 0.000 -> 1.000
+AUDIT probe mixA                         WORKS dev 30 mixA 0.500 -> 0.929
+AUDIT probe mixB                         WORKS dev 31 mixB 0.500 -> 0.929
+AUDIT probe mixNoise                     WORKS dev 32 mixNoise 0.500 -> 0.929
+AUDIT probe cutoff                       WORKS dev 33 cutoff 0.500 -> 0.929
+AUDIT probe resonance                    WORKS dev 34 resonance 0.500 -> 0.929
+AUDIT probe vcfEnv                       WORKS dev 35 vcfEnv 0.500 -> 0.929
+AUDIT probe vcfKbd                       WORKS dev 36 vcfKbd 0.000 -> 1.000
+AUDIT probe vcfAttack                    WORKS dev 37 vcfAttack 0.500 -> 0.929
+AUDIT probe vcfDecay                     WORKS dev 38 vcfDecay 0.500 -> 0.929
+AUDIT probe vcfSustain                   WORKS dev 39 vcfSustain 0.500 -> 0.929
+AUDIT probe vcfRelease                   WORKS dev 40 vcfRelease 0.500 -> 0.929
+AUDIT probe vcaAttack                    WORKS dev 41 vcaAttack 0.500 -> 0.929
+AUDIT probe vcaDecay                     WORKS dev 42 vcaDecay 0.500 -> 0.929
+AUDIT probe vcaSustain                   WORKS dev 43 vcaSustain 0.500 -> 0.929
+AUDIT probe vcaRelease                   WORKS dev 44 vcaRelease 0.500 -> 0.929
+AUDIT probe masterTuning                 WORKS dev 45 masterTuning 0.500 -> 0.879
+AUDIT probe masterVolume                 WORKS dev 46 masterVolume 0.500 -> 0.929
+AUDIT brighton mouse probes all          WORKS probes 47/47
+AUDIT memory load factory 12             WORKS slot12 oscATransp 4 (4) cutoff 0.063 (0.064) mixA 1.000 (1)
+AUDIT memory save/recall                 WORKS saved cutoff recall 0.330 (0.33)
+AUDIT memory empty FRE                   WORKS empty 772 cutoff 0.330 -> 0.330
+AUDIT memory load factory 888            WORKS slot888 cutoff 0.397 (0.398) mixNoise 0.000 (0)
+AUDIT state persistence                  WORKS state cutoff 0.397 slot13 saved cutoff 0.330 occupied11 1
+AUDIT 49 Tune button                     WORKS after Tune master 0.500 oscBTune 0.500
+AUDIT 48 A-440 button                    WORKS a440 click 0 -> 1 -> 0
+AUDIT 61/62 MIDI buttons                 WORKS clicked, host channel covers
+AUDIT 47 Release button                  WORKS after Release rms 0.0000
+AUDIT panel keyboard momentary           WORKS panel key rms 0.200 after release 0.000
+AUDIT panel mod wheel                    WORKS mod lever spread 8.8 Hz
+AUDIT panel pitch wheel                  WORKS pitch lever pitch 495.5 Hz (440 unbent)
+AUDIT RESULT: ALL PASS (0 failures)
+
+Bitmap extraction fix (2026-12-12)
+----------------------------------
+Fixed JUCE BinaryData symbol names in Source/BitmapManifest.h
+(rockerred_hbutton_xpm->rockerredhbutton_xpm x1, prophet_logo_xpm->prophetlogo_xpm x1): JUCE removes '-' from resource names and prefixes
+digit-leading names with '_', so the old names were not found by
+BinaryData::getNamedResource() and panel bitmaps failed to extract
+(grey screen). Verified against generated BinaryData.h /
+namedResourceList: extraction 97/97 manifest entries resolve.
+Rebuilt Windows x64 VST3 (incremental). Native audit re-run:
+AUDIT RESULT: ALL PASS (0 failures). Steinberg validator (Wine): Result: 46 tests passed, 1 tests failed.

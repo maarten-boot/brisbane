@@ -1,0 +1,126 @@
+AUDIT defaults = preset slot0                    WORKS d0=1 d16=0.75 d35=0.80
+AUDIT startup sounding A440                      WORKS rms=0.4675 pitch=441.0
+AUDIT bitmap manifest symbols                    WORKS 100/100 symbols present
+brightonInterface(cli)
+brighton 0x5b37e4315960 865 440
+display is 1920 by 1080 pixels (0, 0)
+Window is w 1024, h 768, d 24, 0 0 0
+Initialise the ms20 link to bristol: 0x5b37e94c72f0
+going operational
+AUDIT brighton panel create                      WORKS 865x440 ms20App
+AUDIT panel framebuffer painted                  WORKS 865x440 nonzero=380600
+AUDIT mouse knob 0                               WORKS 1.000 -> 3.000
+AUDIT mouse knob 1                               WORKS 0.500 -> 0.904
+AUDIT mouse knob 2                               WORKS 1.000 -> 3.000
+AUDIT mouse knob 3                               WORKS 0.500 -> 0.904
+AUDIT mouse knob 4                               WORKS 1.000 -> 3.000
+AUDIT mouse knob 5                               WORKS 0.500 -> 0.904
+AUDIT mouse knob 6                               WORKS 1.000 -> 3.000
+AUDIT mouse knob 7                               WORKS 0.500 -> 0.904
+AUDIT mouse knob 8                               WORKS 0.500 -> 0.853
+AUDIT mouse knob 9                               WORKS 0.500 -> 0.878
+AUDIT mouse knob 10                              WORKS 0.500 -> 0.878
+AUDIT mouse knob 11                              WORKS 0.500 -> 0.878
+AUDIT mouse knob 12                              WORKS 0.500 -> 0.853
+AUDIT mouse knob 13                              WORKS 0.500 -> 0.853
+AUDIT mouse knob 14                              WORKS 0.500 -> 0.878
+AUDIT mouse knob 15                              WORKS 0.500 -> 0.878
+AUDIT mouse knob 16                              WORKS 0.500 -> 0.853
+AUDIT mouse knob 17                              WORKS 0.500 -> 0.878
+AUDIT mouse knob 18                              WORKS 0.500 -> 0.904
+AUDIT mouse knob 19                              WORKS 0.500 -> 0.904
+AUDIT mouse knob 20                              WORKS 0.500 -> 0.878
+AUDIT mouse knob 21                              WORKS 0.500 -> 0.853
+AUDIT mouse knob 22                              WORKS 0.500 -> 0.853
+AUDIT mouse knob 23                              WORKS 0.500 -> 0.878
+AUDIT mouse knob 24                              WORKS 0.500 -> 0.853
+AUDIT mouse knob 25                              WORKS 0.500 -> 0.853
+AUDIT mouse knob 26                              WORKS 0.500 -> 0.853
+AUDIT mouse knob 27                              WORKS 0.500 -> 0.853
+AUDIT mouse knob 28                              WORKS 0.500 -> 0.878
+AUDIT mouse knob 29                              WORKS 0.500 -> 0.853
+AUDIT mouse knob 30                              WORKS 0.500 -> 0.878
+AUDIT mouse knob 31                              WORKS 0.500 -> 0.878
+AUDIT mouse knob 32                              WORKS 0.500 -> 0.878
+AUDIT mouse knob 33                              WORKS 0.500 -> 0.853
+AUDIT mouse knob 34                              WORKS 0.500 -> 0.904
+AUDIT mouse knob 35                              WORKS 0.500 -> 0.853
+AUDIT dummy devices params                       WORKS d38=1.00
+AUDIT clean baseline A440                        WORKS rms=0.4143 pitch=441.0
+AUDIT VCO1 waveform tri/saw                      WORKS bright tri=0.063 saw=0.152
+AUDIT VCO1 PW knob                               WORKS bright sq=0.146 narrow=0.251
+AUDIT VCO1 PWM MG sweep                          WORKS rmsSpread=0.1229
+AUDIT VCO1 scale                                 WORKS 16'=220.5 4'=882.0
+AUDIT portamento knob                            WORKS port0=882.0 port.9=469.1
+AUDIT VCO2 waveform ring/saw/sq/pu               WORKS bright saw=0.152 sq=0.146 pu=0.203 ring=0.241 rms=0.244
+AUDIT VCO2 pitch knob                            WORKS pitch+12=882.0 pitch-12=220.5
+AUDIT VCO2 scale                                 WORKS 32' pitch=110.0
+AUDIT master tune                                WORKS pitch=464.2 (~466 exp)
+AUDIT mixer VCO1/VCO2 levels                     WORKS mix1=0 rms=0.0000 mix2 rms=0.4143
+AUDIT FM MG/TEXT amount                          WORKS pitchSpread=202.6
+AUDIT FM EG1/EXT amount                          WORKS early=565.4 late=450.0
+AUDIT HPF FC knob                                WORKS rms open=0.3870 hp=0.0405
+AUDIT HPF peak knob                              WORKS bright peak0=0.201 peak.9=0.099 rms=0.440
+AUDIT HPF FcM MG/TEXT                            WORKS rmsSpread=0.2989
+AUDIT HPF FcM EG2/EXT                            WORKS early=0.0218 late=0.0003
+AUDIT LPF FC knob                                WORKS bright dark=0.061 open=0.172
+AUDIT LPF peak knob (scream)                     WORKS bright peak0=0.044 peak.95=0.096 rms=0.615
+AUDIT LPF FcM MG/TEXT                            WORKS rmsSpread=0.3076
+AUDIT LPF FcM EG2/EXT                            WORKS bright early=0.045 late=0.035
+AUDIT MG waveform knob                           WORKS spread tri=202.6 pulse=0.0
+AUDIT MG freq knob                               WORKS spread slow=0.1861 fast=0.1469
+AUDIT EG1 delay knob                             WORKS early=441.0 afterDelay=558.2
+AUDIT EG1 attack knob                            WORKS early=459.4 late=572.7
+AUDIT EG1 decay knob                             WORKS decayFast=441.0 decaySlow=531.3
+AUDIT EG2 hold knob                              WORKS hold=0.5179 after=0.0000
+AUDIT EG2 attack knob                            WORKS early=0.0491 late=0.3862
+AUDIT EG2 decay knob                             WORKS early=0.0189 late=0.0000
+AUDIT EG2 sustain knob                           WORKS susLo=0.0777 susHi=0.4920
+AUDIT EG2 release knob                           WORKS relFast=0.0000 relSlow=0.2385
+AUDIT ESP sig level + ESP OUT->EXT IN            WORKS level0=0.0000 level.8=0.6070
+AUDIT ESP low cut knob                           WORKS lowcut0=0.5744 lowcut.9=0.0124
+AUDIT ESP high cut + BANDPASS OUT                WORKS highcut1=0.5472 highcut0=0.0261
+AUDIT ESP CV adj + CV OUT->VCO CV                WORKS cvAdj0=220.5 cvAdj1=882.0
+AUDIT ESP threshold + TRIG OUT->AUX TRIG         WORKS thrHi=0.0006 thrLo=0.4143
+AUDIT volume knob                                WORKS vol0=0.0000 vol.8=0.4143
+AUDIT patch MG OUT->LPF cutoff                   WORKS rmsSpread=0.2917
+AUDIT patch MG pulse->VCA gain                   WORKS rms=0.3749 spread=0.5195
+AUDIT patch ENV1 OUT->TOTAL                      WORKS early=565.4 late=450.0
+AUDIT patch ENV1 REV->TOTAL                      WORKS early=495.5 late=621.1
+AUDIT patch ENV2 REV->LPF cutoff                 WORKS bright early=0.036 late=0.052
+AUDIT patch KBD CV OUT->VCO2 FREQ                WORKS unpatched=882.0 patched=1764.0
+AUDIT patch KBD TRIG OUT->EG2 TRIG               WORKS on=0.4143 off=0.0006
+AUDIT patch S&H OUT->LPF cutoff                  WORKS rmsSpread=0.2145
+AUDIT patch VCA OUT->EXT IN feedback             WORKS rms plain=0.4143 feedback=0.6030
+AUDIT patch PINK/WHITE->EXT IN                   WORKS pink rms=0.316 bright=0.224 white rms=0.252 bright=0.676
+AUDIT patch ESP ENV OUT->VCA gain                WORKS silentIn=0.0000 loudIn=1.0164
+AUDIT input HPF cutoff CV                        WORKS rmsSpread=0.3048
+AUDIT input EG1 ctrl in                          WORKS pitch=551.2 (>480 exp)
+AUDIT input KBD CV in (ESP tracking)             WORKS pitch=220.5 (~220 exp)
+AUDIT input KBD trig in                          WORKS rms=0.4143
+AUDIT input VCO1+2 CV in                         WORKS plain=882.0 patched=1764.0
+AUDIT input aux CV in                            WORKS auxCv pitch=1764.0
+AUDIT input S&H clock in                         WORKS rmsSpread=0.3456
+AUDIT input S&H in (pink)                        WORKS rmsSpread=0.1133
+AUDIT input VCA in                               WORKS rms=0.464 bright=1.413
+AUDIT input ESP sig in (patched)                 WORKS rms=0.3402
+AUDIT last-note + fallback                       WORKS mid=220.5 back=441.0
+AUDIT pitch wheel +2st                           WORKS pitch=495.5 (~494 exp)
+AUDIT mod wheel MG vibrato                       WORKS pitchSpread=39.4
+AUDIT sustain pedal                              WORKS pedal=0.4143 after=0.0122
+AUDIT CC120 panic                                WORKS before=0.4143 panic=0.0000
+AUDIT mouse patch MG->LPF cutoff                 WORKS d40=5 (5 exp)
+AUDIT mouse patch clear output                   WORKS d40=0 (0 exp)
+AUDIT mouse patch clear via input                WORKS linked=1 d50=0
+AUDIT memory save/recall mouse                   WORKS d16=0.420 (0.42 exp)
+AUDIT memory FRE empty slot                      WORKS d16=0.420 (unchanged exp)
+AUDIT memory preset4 + up scan                   WORKS slot4 d16=0.60 patch=3 up d16=0.420
+AUDIT memory down scan                           WORKS d16=0.600 patch=3
+AUDIT memory preset2 audible                     WORKS preset2 rms=0.4194 d0=3
+AUDIT memory preset0 recall                      WORKS d16=0.75 (0.75 exp)
+AUDIT state persistence params                   WORKS d16=0.330 (0.33 exp)
+AUDIT memory slots persisted                     WORKS slot7 occ=1 slot0 occ=1
+AUDIT panel keyboard mouse                       WORKS keyOn rms=0.4079 keyOff=0.0000
+AUDIT panel pitch wheel mouse                    WORKS pitch=495.5 (bent up exp)
+AUDIT panel mod wheel mouse                      WORKS pitchSpread=39.4
+AUDIT SUMMARY 119/119 passed

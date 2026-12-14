@@ -1,0 +1,122 @@
+AUDIT defaults odyssey11.mem         WORKS glide 0.071 mix3 0.857 cutoff 0.071 sharp 1
+AUDIT defaults sound                 WORKS default patch rms 0.118
+AUDIT note A4                        WORKS A4 pitch 441.0 Hz rms 0.198
+AUDIT 57/59 PPC flat/sharp           WORKS sharp 464.2 flat 416.0 Hz (+-1st)
+AUDIT 58 PPC trill                   WORKS trill pitch spread 13.1 Hz
+AUDIT 6 VCO1 coarse +-7st            WORKS coarse max 658.2 min 294.0 Hz (+-7st)
+AUDIT 7 VCO1 fine                    WORKS fine max 454.6 Hz (~+0.5st)
+AUDIT 11 VCO1 KBD/LFO                WORKS VCO1 LFO pitch 55.0 Hz (440/8=55)
+AUDIT 0 glide                        WORKS glide early 355.6 late 525.0 Hz (C5=523)
+AUDIT 2 VCO1 FM1                     WORKS FM1 sine spread dry 0.0 fm 22.3 Hz
+AUDIT 8 VCO1 Mod1 Sin/Sqr            WORKS FM1 carrier sine 0.041 square 0.014
+AUDIT 3/9 VCO1 FM2 SH/Env            WORKS FM2 S/H spread 2289.1 Hz, ADSR pitch 735.0
+AUDIT 4 VCO1 PW                      WORKS harm2 pw.5 0.705 pw.1 0.984
+AUDIT 5/10 VCO1 PWM Sine/Env         WORKS bright dry 0.199 pwm 0.213 harm2 sine 0.038 env 0.033
+AUDIT 16/17 VCO2 coarse/fine         WORKS VCO2 441.0 coarse 658.2 fine 454.6 Hz
+AUDIT 12/18 VCO2 FM1 Sin/SH          WORKS VCO2 FM1 sine spread 8.8 SHmix bright 0.208
+AUDIT 13/19 VCO2 FM2 SH/Env          WORKS VCO2 FM2 S/H spread 801.1 ADSR pitch 735.0
+AUDIT 14/15/20 VCO2 PW/PWM           WORKS VCO2 harm2 pw.1 0.986 pwm sine 0.038 env 0.033
+AUDIT 21 VCO2 sync                   WORKS VCO2 free 551.2 sync 441.0 Hz
+AUDIT 22/24/26 SH Mix1/Gain/RampSqr  WORKS silent 0.0017 shmix rms 0.403 bright ramp 0.260 sqr 0.249
+AUDIT 23/27 SH Mix2 Noise/VCO2       WORKS SH Mix2 noise rms 0.105 vco2 0.605
+AUDIT 25 LFO freq                    WORKS LFO slow spread 12.8 fast sideband 0.039
+AUDIT 28 SH Trig KBD/LFO             WORKS SH trig LFO spread 842.2 KBD 0.0
+AUDIT 29/40/56 Mix1 Noise White/Pink WORKS white rms 0.035 pink rms 0.0017 (Bristol pink silent)
+AUDIT 40 Mix Noise/RM ringmod        WORKS ringmod rms 0.050 pitch 63.1
+AUDIT 30/31/41/42 Mix levels Ramp/Sqr WORKS mix2 0.198 mix3 0.198 bright v1ramp 0.208 v1sqr 0.199 v2sqr 0.199
+AUDIT 36/37 VCF cutoff/res           WORKS bright cutoff lo 0.017 hi 0.208 res 0.248 nores 0.088
+AUDIT 38 HPF cutoff                  WORKS HPF low note rms full 0.200 hp 0.015
+AUDIT 32/43 VCF Mod1 KBD/SH          WORKS VCFmod1 SH 0.159 none 0.063 KBD hi 0.149 lo 0.019
+AUDIT 33/44 VCF Mod2 SH/LFO          WORKS VCFmod2 SH 0.082 LFO 0.070 none 0.063
+AUDIT 34/45 VCF Mod3 ADSR/AR         WORKS VCFmod3 ADSR early 0.121 late 0.000 AR late 0.154
+AUDIT panel switch filter type       WORKS filter type4 bright 0.079 type0 0.074
+AUDIT 35/39 VCA EnvLvl/Gain          WORKS VCA envLvl0 0.0000 gainOnly 0.221 envLvl1 0.199
+AUDIT 46 VCA ADSR/AR                 WORKS VCA ADSR sustain rms 0.050 AR 0.198
+AUDIT 47-50 ADSR A/D/S/R             WORKS ADSR atk 0.001->0.024 dec 0.136->0.000 sus 0.060/0.198 rel 0.050/0.0000
+AUDIT 51/52 AR attack/release        WORKS AR atk 0.001->0.024 rel tail 0.050
+AUDIT 53 ADSR KBD/REPEAT             WORKS ADSR repeat late rms once 0.000 repeat 0.042
+AUDIT 55 AR KBD/REPEAT               WORKS AR repeat late rms repeat 0.037 kbd 0.198
+AUDIT 54 multitrig                   WORKS legato restrike rms multi 0.021 single 0.000
+AUDIT 60 VCO2 dual duophonic         WORKS dual C4 0.112 G4 0.112 mono C4 0.001
+AUDIT pitch bend                     WORKS bend max 495.5 Hz (+2st)
+AUDIT velocity                       WORKS velocity soft 0.043 loud 0.198
+AUDIT sustain pedal                  WORKS pedal held 0.198 after 0.000
+AUDIT CC123/CC120                    WORKS CC123 tail 0.0000 CC120 0.0000
+AUDIT panic                          WORKS panic rms 0.0000
+brightonInterface(cli)
+brighton 0x5e6af017d960 600 450
+display is 1920 by 1080 pixels (0, 0)
+Window is w 1024, h 768, d 24, 0 0 0
+Initialise the odyssey link to bristol: 0x5e6afcceac50
+going operational
+AUDIT brighton create                WORKS .
+AUDIT brighton panel paint           WORKS framebuffer 600x450 nonblack 270000
+AUDIT probe glide                    WORKS dev 0 glide 0.500 -> 1.000
+AUDIT probe vco1Fm1                  WORKS dev 2 vco1Fm1 0.500 -> 1.000
+AUDIT probe vco1Fm2                  WORKS dev 3 vco1Fm2 0.500 -> 1.000
+AUDIT probe vco1Pw                   WORKS dev 4 vco1Pw 0.500 -> 1.000
+AUDIT probe vco1Pwm                  WORKS dev 5 vco1Pwm 0.500 -> 1.000
+AUDIT probe vco1Coarse               WORKS dev 6 vco1Coarse 0.500 -> 1.000
+AUDIT probe vco1Fine                 WORKS dev 7 vco1Fine 0.500 -> 1.000
+AUDIT probe vco1Mod1Sin              WORKS dev 8 vco1Mod1Sin 0.000 -> 1.000
+AUDIT probe vco1Mod2Sh               WORKS dev 9 vco1Mod2Sh 0.000 -> 1.000
+AUDIT probe vco1PwmSine              WORKS dev 10 vco1PwmSine 0.000 -> 1.000
+AUDIT probe vco1Kbd                  WORKS dev 11 vco1Kbd 0.000 -> 1.000
+AUDIT probe vco2Fm1                  WORKS dev 12 vco2Fm1 0.500 -> 1.000
+AUDIT probe vco2Fm2                  WORKS dev 13 vco2Fm2 0.500 -> 1.000
+AUDIT probe vco2Pw                   WORKS dev 14 vco2Pw 0.500 -> 1.000
+AUDIT probe vco2Pwm                  WORKS dev 15 vco2Pwm 0.500 -> 1.000
+AUDIT probe vco2Coarse               WORKS dev 16 vco2Coarse 0.500 -> 1.000
+AUDIT probe vco2Fine                 WORKS dev 17 vco2Fine 0.500 -> 1.000
+AUDIT probe vco2Mod1Sin              WORKS dev 18 vco2Mod1Sin 0.000 -> 1.000
+AUDIT probe vco2Mod2Sh               WORKS dev 19 vco2Mod2Sh 0.000 -> 1.000
+AUDIT probe vco2PwmSine              WORKS dev 20 vco2PwmSine 0.000 -> 1.000
+AUDIT probe vco2Sync                 WORKS dev 21 vco2Sync 0.000 -> 1.000
+AUDIT probe shMix1                   WORKS dev 22 shMix1 0.500 -> 1.000
+AUDIT probe shMix2                   WORKS dev 23 shMix2 0.500 -> 1.000
+AUDIT probe shGain                   WORKS dev 24 shGain 0.500 -> 1.000
+AUDIT probe lfoFreq                  WORKS dev 25 lfoFreq 0.500 -> 1.000
+AUDIT probe shMix1Ramp               WORKS dev 26 shMix1Ramp 0.000 -> 1.000
+AUDIT probe shMix2Noise              WORKS dev 27 shMix2Noise 0.000 -> 1.000
+AUDIT probe shTrigKbd                WORKS dev 28 shTrigKbd 0.000 -> 1.000
+AUDIT probe mix1                     WORKS dev 29 mix1 0.500 -> 1.000
+AUDIT probe mix2                     WORKS dev 30 mix2 0.500 -> 1.000
+AUDIT probe mix3                     WORKS dev 31 mix3 0.500 -> 1.000
+AUDIT probe vcfMod1                  WORKS dev 32 vcfMod1 0.500 -> 1.000
+AUDIT probe vcfMod2                  WORKS dev 33 vcfMod2 0.500 -> 1.000
+AUDIT probe vcfMod3                  WORKS dev 34 vcfMod3 0.500 -> 1.000
+AUDIT probe vcaEnvLvl                WORKS dev 35 vcaEnvLvl 0.500 -> 1.000
+AUDIT probe cutoff                   WORKS dev 36 cutoff 0.500 -> 1.000
+AUDIT probe resonance                WORKS dev 37 resonance 0.500 -> 1.000
+AUDIT probe hpfCutoff                WORKS dev 38 hpfCutoff 0.500 -> 1.000
+AUDIT probe vcaGain                  WORKS dev 39 vcaGain 0.500 -> 1.000
+AUDIT probe mixNoise                 WORKS dev 40 mixNoise 0.000 -> 1.000
+AUDIT probe mixVco1Ramp              WORKS dev 41 mixVco1Ramp 0.000 -> 1.000
+AUDIT probe mixVco2Ramp              WORKS dev 42 mixVco2Ramp 0.000 -> 1.000
+AUDIT probe vcfMod1Sh                WORKS dev 43 vcfMod1Sh 1.000 -> 0.000
+AUDIT probe vcfMod2Sh                WORKS dev 44 vcfMod2Sh 0.000 -> 1.000
+AUDIT probe vcfMod3Adsr              WORKS dev 45 vcfMod3Adsr 0.000 -> 1.000
+AUDIT probe vcaAr                    WORKS dev 46 vcaAr 0.000 -> 1.000
+AUDIT probe attack                   WORKS dev 47 attack 0.500 -> 1.000
+AUDIT probe decay                    WORKS dev 48 decay 0.500 -> 1.000
+AUDIT probe sustain                  WORKS dev 49 sustain 0.500 -> 1.000
+AUDIT probe release                  WORKS dev 50 release 0.500 -> 1.000
+AUDIT probe arAttack                 WORKS dev 51 arAttack 0.500 -> 1.000
+AUDIT probe arRelease                WORKS dev 52 arRelease 0.500 -> 1.000
+AUDIT probe adsrRepeat               WORKS dev 53 adsrRepeat 1.000 -> 0.000
+AUDIT probe multitrig                WORKS dev 54 multitrig 1.000 -> 0.000
+AUDIT probe arRepeat                 WORKS dev 55 arRepeat 1.000 -> 0.000
+AUDIT probe noisePink                WORKS dev 56 noisePink 0.000 -> 1.000
+AUDIT probe pitchFlat                WORKS dev 57 pitchFlat 0.000 -> 1.000
+AUDIT probe pitchTrill               WORKS dev 58 pitchTrill 0.000 -> 1.000
+AUDIT probe pitchSharp               WORKS dev 59 pitchSharp 0.000 -> 1.000
+AUDIT probe vco2Dual                 WORKS dev 60 vco2Dual 1.000 -> 0.000
+AUDIT brighton mouse probes all      WORKS probes 60/60
+AUDIT memory load factory 12         WORKS slot12 mix2 0.804 (0.804) cutoff 0.286 (0.286)
+AUDIT memory save/recall             WORKS saved cutoff recall 0.330 (0.33)
+AUDIT memory empty FRE               WORKS empty slot cutoff 0.330 -> 0.330
+AUDIT state persistence              WORKS state cutoff 0.330 mix2 0.804
+AUDIT panel switch button            WORKS altPanel 1 -> 0
+AUDIT panel keyboard momentary       WORKS panel key rms 0.201 after release 0.000
+AUDIT 1 transpose panel key          WORKS transposed panel key pitch 882.0 Hz
+AUDIT RESULT: ALL PASS (0 failures)

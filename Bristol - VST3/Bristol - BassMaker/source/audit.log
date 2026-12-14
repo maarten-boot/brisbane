@@ -1,0 +1,56 @@
+AUDIT bitmap manifest symbols            WORKS 130/130 symbols resolve
+AUDIT defaults bassmaker0.mem (532)      WORKS speed 0.435 duty 0.862 transpose 24 ctype -2
+AUDIT startup sounding + MIDI out        WORKS rms 0.337 midi note-ons 6 first 34
+AUDIT step note pitch (MIDI 24)          WORKS midi note 24 goertzel65Hz 0.1152 rms 0.464
+AUDIT octave switch +12                  WORKS octave switch note 36
+AUDIT transpose menu value               WORKS note5 transp36 -> 41
+AUDIT step velocity                      WORKS vel .25 rms 0.202 vel 1 0.479
+AUDIT duty cycle gate                    WORKS duty .15 tail 0.1234 duty .95 tail 0.3944 offs 1
+AUDIT speed tick law                     WORKS speed .5 notes 4 speed .1 notes 51
+AUDIT direction up/down/updown/rand      WORKS up 24,25 down 27,26 updown 7 rand 7 pageB 31
+AUDIT page active select                 WORKS up 24,25 down 27,26 updown 7 rand 7 pageB 31
+AUDIT trigger modes 1/2                  WORKS mode2 rms 0.0000 notes 0; mode1 tail 0.4743
+AUDIT cont tune ctype -2                 WORKS cont0 -1st 0.0158/+1st 0.0044 cont1 -1st 0.0040/+1st 0.0125
+AUDIT cont CC ctype 11                   WORKS CC7 out 1 rms 0.445
+AUDIT cont note ctype -1                 WORKS second note ch5/36 1
+AUDIT cont mod ctype -4                  WORKS ctype -4 rms 0.438
+AUDIT cont glide ctype -3                WORKS ctype -3 rms 0.458
+AUDIT cont operator ctype -5             WORKS ctype -5 rms 0.467
+AUDIT MIDI root transpose                WORKS root note 48 -> pattern note 36
+AUDIT MIDI audition while stopped        WORKS audition rms 0.376 tail 0.0007
+AUDIT sustain pedal                      WORKS pedal hold rms 0.279
+AUDIT CC120 panic stops                  WORKS CC120 tail 0.0000 running 0
+AUDIT state persistence                  WORKS note 9 speed 0.33 state 2855836 bytes
+brightonInterface(cli)
+brighton 0x61bbe2afe940 820 410
+display is 1920 by 1080 pixels (0, 0)
+Window is w 1024, h 768, d 24, 0 0 0
+Initialise the bm link to bristol: 0x61bbe9f9d950
+going operational
+Sequence Up: include page A
+AUDIT brighton create                    WORKS .
+AUDIT brighton panel paint               WORKS framebuffer 820x410 nonblack 329668
+AUDIT mouse speed knob                   WORKS speed 0.435 -> 0.502 at 46,49
+AUDIT mouse step note knob               WORKS note 10 -> 0 at 46,131
+bmCallButton(0, 0, 0)
+AUDIT mouse trigger mode button          WORKS mode 0 -> 1 led 1 at 41,352
+AUDIT mouse page B note (offset fix)     WORKS pageB note 4 -> 0
+Sequence down: include page A
+AUDIT mouse direction button             WORKS down 1 up 0
+bmMemory(0 0 0 0 0)
+bmMemory(0 0 10 0 0)
+Sequence Up: include page A
+AUDIT memory load slot 0                 WORKS after LOAD 0 speed 0.435 (factory 0.435)
+bmMemory(0 0 5 0 0)
+bmMemory(0 0 11 0 0)
+bmMemory(0 0 11 0 0)
+bmMemory(0 0 5 0 0)
+bmMemory(0 0 10 0 0)
+Sequence Up: include page A
+AUDIT memory save/load slot 5            WORKS save/load slot 5 speed 0.769
+bmMemory(0 0 9 0 0)
+bmMemory(0 0 10 0 0)
+Sequence Up: include page A
+AUDIT memory empty slot FRE              WORKS FRE load speed 0.769 unchanged 0.769
+AUDIT mouse start/stop buttons           WORKS stopped 1 restarted notes 1 rms 0.149
+AUDIT SUMMARY failures=0

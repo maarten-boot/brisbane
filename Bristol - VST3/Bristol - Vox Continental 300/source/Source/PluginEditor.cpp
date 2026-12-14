@@ -1,0 +1,274 @@
+#include "PluginEditor.h"
+#include "BitmapManifest.h"
+#include "BjLog.h"
+
+namespace
+{
+// Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
+// temp directory once; Brighton finds them through $BRIGHTON/bitmaps/,
+// exactly as in the standalone GUI.
+// Returns the number of bitmaps successfully written AND verified on
+// disk. The caller must check this: Brighton calls _exit(0) when a
+// bitmap is missing (brightonDisplay.c createDisplay), which kills
+// the host DAW. Never call bjCreate() unless extraction is complete.
+int extractBitmaps(juce::File& rootOut)
+{
+    static juce::File root;
+    static int extractedCount = -1;
+    if (extractedCount >= 0)
+    {
+        rootOut = root;
+        return extractedCount;
+    }
+    root = juce::File::getSpecialLocation(juce::File::tempDirectory)
+               .getChildFile("bristol-vox-continental-300-brighton");
+    int ok = 0;
+    for (const auto& b : kBjBitmaps)
+    {
+        int size = 0;
+        const char* data = BinaryData::getNamedResource(b.symbol, size);
+        if (data == nullptr || size <= 0)
+        {
+            bjLog((juce::String("extractBitmaps: resource missing: ")
+                   + b.symbol).toRawUTF8());
+            continue;
+        }
+        auto file = root.getChildFile(b.relPath);
+        file.getParentDirectory().createDirectory();
+        if (file.replaceWithData(data, (size_t) size)
+            && file.existsAsFile() && file.getSize() == size)
+            ++ok;
+        else
+            bjLog((juce::String("extractBitmaps: write failed: ")
+                   + file.getFullPathName()).toRawUTF8());
+    }
+    extractedCount = ok;
+    rootOut = root;
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
+           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
+           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    return ok;
+}
+constexpr int kNumBitmaps =
+    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+
+VoxM2Processor* g_processorForBrighton = nullptr;
+void brightonCallback(int controller, int oper, int value)
+{
+    if (g_processorForBrighton != nullptr)
+        g_processorForBrighton->handleBrightonMsg(controller, oper, value);
+}
+
+// APVTS param -> Brighton VoxM2 panel device:
+//  Drawbars panel 0 devices 0..18 = d0..18, withdrawn
+//  dummies 34..36 = d34..36 (kept in mem.param for saves);
+//  Mods panel 1 devices 0..2 = d19..21 (device 3 is the
+//  panel-switch rocker, GUI only, not synced);
+//  Variables panel 4 devices 0..10 = d23..33.
+struct DeviceSync { const char* param; int panel; int device; float scale; };
+const DeviceSync kDeviceSync[] = {
+    {"d0", 0, 0, 1.0f}, {"d1", 0, 1, 1.0f}, {"d2", 0, 2, 1.0f},
+    {"d3", 0, 3, 1.0f}, {"d4", 0, 4, 1.0f}, {"d5", 0, 5, 1.0f},
+    {"d6", 0, 6, 1.0f}, {"d7", 0, 7, 1.0f}, {"d8", 0, 8, 1.0f},
+    {"d9", 0, 9, 1.0f}, {"d10", 0, 10, 1.0f}, {"d11", 0, 11, 1.0f},
+    {"d12", 0, 12, 1.0f}, {"d13", 0, 13, 1.0f}, {"d14", 0, 14, 1.0f},
+    {"d15", 0, 15, 1.0f}, {"d16", 0, 16, 1.0f}, {"d17", 0, 17, 1.0f},
+    {"d18", 0, 18, 1.0f},
+    {"d34", 0, 34, 1.0f}, {"d35", 0, 35, 1.0f}, {"d36", 0, 36, 1.0f},
+    {"d19", 1, 0, 1.0f}, {"d20", 1, 1, 1.0f}, {"d21", 1, 2, 1.0f},
+    {"d23", 4, 0, 1.0f}, {"d24", 4, 1, 1.0f}, {"d25", 4, 2, 1.0f},
+    {"d26", 4, 3, 1.0f}, {"d27", 4, 4, 1.0f}, {"d28", 4, 5, 1.0f},
+    {"d29", 4, 6, 1.0f}, {"d30", 4, 7, 1.0f}, {"d31", 4, 8, 1.0f},
+    {"d32", 4, 9, 1.0f}, {"d33", 4, 10, 1.0f},
+};
+} // namespace
+
+VoxM2Editor::VoxM2Editor(VoxM2Processor& p) : AudioProcessorEditor(&p),
+                                           processor_(p)
+{
+    bjLog("editor ctor: start");
+    juce::File root;
+    int extracted = extractBitmaps(root);
+    // Host-protection guard: Brighton _exit(0)s the whole DAW if a
+    // bitmap is missing. Only start Brighton with a complete set.
+    if (extracted == kNumBitmaps)
+    {
+        g_processorForBrighton = &processor_;
+        bjSetMidiCallback(&brightonCallback);
+        bjLog("editor ctor: bjInitSynth");
+        bjInitSynth();
+        bjLog("editor ctor: bjCreate");
+        // Brighton init dispatches every device (including a memory
+        // load of slot 0). Suppress those callbacks so they cannot
+        // zero the host parameters; syncParamsToGui() below pushes
+        // the authoritative APVTS values into the panel instead.
+        processor_.syncingToGui = true;
+        brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
+        processor_.syncingToGui = false;
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
+                                      : "editor ctor: bjCreate FAILED");
+    }
+    else
+    {
+        bjLog("editor ctor: bitmap extraction incomplete, Brighton NOT started");
+    }
+
+    frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
+    setResizable(true, true);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
+                    BJ_HEIGHT * 2);
+    if (auto* c = getConstrainer())
+        c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
+    setSize(BJ_WIDTH, BJ_HEIGHT);
+    if (brightonWin_ != nullptr)
+    {
+        syncParamsToGui();
+        bjMemorySeedFromCurrent();
+        startTimerHz(30);
+    }
+    bjLog("editor ctor: end");
+}
+
+VoxM2Editor::~VoxM2Editor()
+{
+    stopTimer();
+    processor_.requestPanic(); // no stuck notes after editor close
+    bjDestroy(brightonWin_); // no-op: Brighton window is reused
+    if (g_processorForBrighton == &processor_)
+        g_processorForBrighton = nullptr;
+}
+
+void VoxM2Editor::paint(juce::Graphics& g)
+{
+    static bool firstPaint = true;
+    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (brightonWin_ == nullptr)
+    {
+        g.fillAll(juce::Colours::darkgrey);
+        g.setColour(juce::Colours::white);
+        g.setFont(16.0f);
+        g.drawFittedText("Bristol - Vox Continental 300: Brighton bitmaps failed to extract.\n"
+                         "The synth still plays; see bristol-vox-continental-300-log.txt in %TEMP% "
+                         "(DiagLog build).",
+                         getLocalBounds().reduced(20),
+                         juce::Justification::centred, 3);
+        return;
+    }
+    int w = 0, h = 0;
+    const uint32_t* fb = bjFramebuffer(&w, &h);
+    {
+        juce::Image::BitmapData bd(frame_, juce::Image::BitmapData::writeOnly);
+        for (int y = 0; y < h; ++y)
+        {
+            auto* row = (uint32_t*) bd.getLinePointer(y);
+            for (int x = 0; x < w; ++x)
+            {
+                uint32_t argb = fb[y * w + x];
+                // Brighton framebuffer and JUCE Image::ARGB both hold
+                // 0xAARRGGBB in a uint32_t; copy straight through
+                // (forcing opaque). Swapping R/B here was the
+                // bluish-UI bug (fix round 2).
+                row[x] = 0xff000000u | (argb & 0x00ffffffu);
+            }
+        }
+    }
+    bjFramebufferClearDirty();
+    g.setImageResamplingQuality(juce::Graphics::mediumResamplingQuality);
+    g.drawImage(frame_, getLocalBounds().toFloat());
+}
+
+juce::Point<int> VoxM2Editor::toBrighton(juce::Point<float> pos) const
+{
+    return {juce::jlimit(0, BJ_WIDTH - 1,
+                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1,
+                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+}
+
+void VoxM2Editor::mouseDown(const juce::MouseEvent& e)
+{
+    if (brightonWin_ == nullptr) return;
+    auto pt = toBrighton(e.position);
+    pressPoint_ = pt;
+    // Keyboard/pedal panels in 520x310 pixels (1000-scale
+    // geometry from voxM2App): upper keyboard (224,386,
+    // 730,210) -> x 116..496, y 120..185; lower keyboard
+    // (55,612,710,210) -> x 28..398, y 190..255; pedalboard
+    // (250,850,500,150) -> x 130..390, y 264..310.
+    pressWasKeyboard_ =
+        (pt.x >= 116 && pt.y >= 120 && pt.y < 186)
+        || (pt.x >= 28 && pt.x < 399 && pt.y >= 190 && pt.y < 256)
+        || (pt.x >= 130 && pt.x < 391 && pt.y >= 264);
+    int button = e.mods.isRightButtonDown() ? 3
+                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    bjMouse(brightonWin_, 0, pt.x, pt.y, button);
+    repaint();
+}
+
+void VoxM2Editor::mouseUp(const juce::MouseEvent& e)
+{
+    if (brightonWin_ == nullptr) return;
+    auto pt = toBrighton(e.position);
+    bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
+    if (pressWasKeyboard_)
+    {
+        // Momentary panel keyboard: Brighton keys toggle on press
+        // and ignore release, so re-press the same key to switch it
+        // off. Without this a clicked key drones forever (the
+        // "something gets stuck" field report).
+        bjMouse(brightonWin_, 0, pressPoint_.x, pressPoint_.y, 1);
+        bjMouse(brightonWin_, 1, pressPoint_.x, pressPoint_.y, 1);
+        pressWasKeyboard_ = false;
+    }
+    repaint();
+}
+
+void VoxM2Editor::mouseDrag(const juce::MouseEvent& e)
+{
+    if (brightonWin_ == nullptr) return;
+    auto pt = toBrighton(e.position);
+    bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
+    repaint();
+}
+
+void VoxM2Editor::mouseMove(const juce::MouseEvent& e)
+{
+    if (brightonWin_ == nullptr) return;
+    auto pt = toBrighton(e.position);
+    bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
+    if (bjFramebufferDirty())
+        repaint();
+}
+
+void VoxM2Editor::syncParamsToGui()
+{
+    if (brightonWin_ == nullptr)
+        return;
+    processor_.syncingToGui = true;
+    for (const auto& s : kDeviceSync)
+    {
+        float v = processor_.apvts.getRawParameterValue(s.param)->load();
+        const juce::String key = juce::String(s.param) + "@"
+                                 + juce::String(s.panel);
+        auto it = lastSynced_.find(key);
+        if (it == lastSynced_.end()
+            || std::abs(it->second - v) > 0.001f)
+        {
+            bjSetDevicePanel(brightonWin_, s.panel, s.device,
+                        s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f)
+                                       : v * s.scale);
+            lastSynced_[key] = v;
+        }
+    }
+    processor_.syncingToGui = false;
+}
+
+void VoxM2Editor::timerCallback()
+{
+    if (brightonWin_ == nullptr) return;
+    bjPump(brightonWin_);
+    if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+        syncParamsToGui();
+    if (bjFramebufferDirty())
+        repaint();
+}

@@ -1,0 +1,55 @@
+AUDIT defaults(juno0.mem)    WORKS bendRange=0.471 lfoRate=0.615 cutoff=0.000 res=0.962 chorus=5 pulse=1 saw=0 sub=1.00 ampGate=1
+AUDIT bend wheel (host)      WORKS host bend full up 495.5 Hz (+2.06 st), full down 390.3 Hz (-2.08 st), range +/-2
+AUDIT bend wheel (panel)     WORKS panel bend dispatch full up 495.5 Hz (+2.06 st)
+AUDIT DCO Mod slider         WORKS DCO Mod full + half bend: 441.0 Hz (+12.04 st, expect ~+12)
+AUDIT mod wheel (host+panel) WORKS host CC1=0 pitch 459-490 Hz, CC1=127 397-485 Hz (vibrato), panel mod full 397-485 Hz
+PASS LFO rate slider dispatch
+arp host step 0: 260.9 Hz expect note 60
+arp host step 1: 329.1 Hz expect note 64
+arp host step 2: 393.8 Hz expect note 67
+arp host step 3: 260.9 Hz expect note 60
+AUDIT arpeggiator (host notes) WORKS host chord arp up 60/64/67/60, tail RMS after release 0.0000
+PASS held chord sounds pre-arp
+AUDIT arpeggiator (engage held) WORKS arp on while held: step0 261 Hz step1 394 Hz (expect 262/392)
+AUDIT stuck: transpose change WORKS transpose +12 while held, note-off tail RMS 0.0000
+AUDIT hold button            WORKS hold on key-up RMS 0.401, hold released RMS 0.0000
+AUDIT sustain pedal CC64     WORKS pedal down key-up RMS 0.399, pedal up RMS 0.0000
+AUDIT all-notes-off / panic  WORKS CC123 tail RMS 0.0000, panic RMS 0.0000
+AUDIT panel keyboard         WORKS panel key on RMS 0.401 pitch 311 Hz, off tail 0.0000
+AUDIT sub osc note 48        WORKS note 48 sub-only 65.4 Hz (-1 oct) mag 0.0803 vs main 130.8 Hz mag 0.0002, RMS 0.162
+AUDIT sub osc note 60        WORKS note 60 sub-only 130.8 Hz (-1 oct) mag 0.1348 vs main 261.6 Hz mag 0.0008, RMS 0.230
+AUDIT sub osc note 72        WORKS note 72 sub-only 261.6 Hz (-1 oct) mag 0.1999 vs main 523.3 Hz mag 0.0000, RMS 0.319
+AUDIT square/sub slider      WORKS sub dispatch 0 RMS 0.0018, full RMS 0.229
+AUDIT power                  WORKS off RMS 0.0000 on RMS 0.401
+AUDIT tuning                 WORKS tune max 658.2 Hz (+6.97 st) min 294.0 Hz (-6.98 st)
+AUDIT glide                  WORKS glide 60->72: early 277 Hz late 377 Hz (target 523)
+AUDIT transpose button       WORKS +12: 525 Hz, -12: 131 Hz (expect 523/131)
+AUDIT VCF Mod slider         WORKS bend down brightness 0.000, bend up 1.631
+AUDIT LFO delay              WORKS pitch spread early 0 Hz late 13 Hz
+AUDIT LFO manual/man-auto    WORKS man/auto off spread 0 Hz, manual spread 82 Hz
+AUDIT pulse/ramp buttons     WORKS pulse RMS 0.581 pitch 261, all-waveforms-off RMS 0.0018
+AUDIT PWM amount             WORKS PWM amt 0 brightness 0.676 RMS 0.581, amt 1 brightness 6.761 RMS 0.581
+AUDIT PWM source ENV         WORKS PWM ENV brightness early 0.923 late 0.678
+AUDIT noise slider           WORKS noise-only RMS 0.167
+AUDIT HPF slider             WORKS HPF 0 fundamental 0.2247, HPF full 0.0042
+AUDIT filter freq            WORKS cutoff low brightness 0.041 high 1.710
+AUDIT resonance              WORKS res 0 peak 0.617 brightness 1.224, res high peak 0.380 brightness 2.488
+AUDIT filter env mod         WORKS env->VCF brightness early 1.217 late 1.078, RMS early 0.298 late 0.010
+AUDIT env +/- switch         WORKS env- brightness early 1.460 late 1.628
+AUDIT filter LFO mod         WORKS filter LFO brightness range 0.750..1.031
+AUDIT filter KBD             WORKS note72 brightness kbd0 0.536 kbd1 0.125 RMS 0.283/0.109
+AUDIT amp level              WORKS level 0.1 RMS 0.080 level 1 RMS 0.802
+AUDIT amp env/gate           WORKS amp env late RMS 0.0000, amp gate late RMS 0.401
+AUDIT attack                 WORKS attack 0.6 RMS early 0.002 late 0.047
+AUDIT decay+sustain          WORKS decay/sustain RMS peak 0.339 sustain 0.080
+AUDIT release                WORKS release 0.7 tail RMS 0.268, release 0 tail 0.0000
+AUDIT chorus bits 0          WORKS chorus bits 0 L/R diff RMS 0.0000
+AUDIT chorus bits 1          WORKS chorus bits 1 L/R diff RMS 0.1468
+AUDIT chorus bits 2          WORKS chorus bits 2 L/R diff RMS 0.2494
+AUDIT chorus bits 4          WORKS chorus bits 4 L/R diff RMS 0.2858
+PASS arp dir down dispatch
+PASS arp dir up/down dispatch
+PASS arp range dispatch
+AUDIT arp dir/range          WORKS up/down 3-octave sequence
+AUDIT memory slots           WORKS slot 3 survives host state round-trip
+ALL FIX3 TESTS PASSED

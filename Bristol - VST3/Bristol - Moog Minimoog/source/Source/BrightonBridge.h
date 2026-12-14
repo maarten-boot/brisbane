@@ -1,0 +1,82 @@
+/* BrightonBridge.h — platform layer between the real Brighton GUI code
+ * (Bristol 0.60.11 libbrighton + brightonMini.c, compiled verbatim) and
+ * the JUCE plugin editor/processor.
+ *
+ * Brighton renders into an in-memory ARGB framebuffer (700x400, the
+ * miniApp window size) via the B* backend functions in BrightonBackend.c,
+ * which replace libbrightonX11. Mouse input is injected as Brighton
+ * events. Device changes leave Brighton through the same seam they use
+ * in Bristol: bristolMidiSendMsg(controller, operator, value), forwarded
+ * to the callback registered with bjSetMidiCallback().
+ */
+#ifndef BRIGHTON_BRIDGE_H
+#define BRIGHTON_BRIDGE_H
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define BJ_WIDTH 700
+#define BJ_HEIGHT 400
+
+/* controller/operator/value exactly as brightonMini.c dispatches
+ * them (miniInit dispatch table): panel params are (controller,
+ * operator, 0..16383) with controller = operator group (0..12);
+ * keyboard is (BRISTOL_EVENT_KEYON=0xd00 / KEYOFF=0xe00, 0, note);
+ * pitch wheel is (BRISTOL_EVENT_PITCH=0xf00, 0, 0..16383);
+ * mod wheel arrives via bristolMidiControl as controller 1. */
+typedef void (*BjMidiFn)(int controller, int oper, int value);
+void bjSetMidiCallback(BjMidiFn fn);
+void bjInitSynth(void);
+void bjSetSynthWindow(void *win);
+
+/* Create the Brighton Mini interface. bitmapRoot is a directory that
+ * contains bitmaps/ (the real Brighton XPMs); it is exported as the
+ * BRIGHTON environment variable Brighton itself uses to find them.
+ * Returns an opaque window handle, or NULL on failure.
+ * NOTE: Brighton uses globals (one display list, one guiSynth), so this
+ * POC supports one live Brighton window at a time. */
+void *bjCreate(const char *bitmapRoot);
+void bjDestroy(void *win);
+
+/* Mouse injection. type: 0=press, 1=release, 2=motion. Coordinates are
+ * in Brighton window pixels (700x400). button: 1=left, 2=middle, 3=right.
+ * Each call pumps Brighton's event manager. */
+void bjMouse(void *win, int type, int x, int y, int button);
+
+/* Pump Brighton's event manager (timers, queued events). */
+void bjPump(void *win);
+
+/* Host -> GUI: set a Mini panel device (index in brightonMini.c
+ * locations table, panel 0) to value (0..1, or 0..to for buttons).
+ * This goes through Brighton's own brightonParamChange(), so the device
+ * redraws and its callback fires exactly as in Bristol. */
+void bjSetDevice(void *win, int deviceIndex, float value);
+
+/* Brighton memory slots (panel Memory buttons). Slots live in the
+ * shim (1000 locations x 42 active devices, Bristol memory layout);
+ * the processor copies them into/out of host state so they persist
+ * with the DAW project. Export/import use a flat float buffer of
+ * BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE floats plus an occupied byte
+ * per slot. */
+#define BJ_MEMORY_SLOTS 1000
+#define BJ_MEMORY_ACTIVE 42
+void bjMemoryExport(float *slots, unsigned char *occupied);
+void bjMemoryImport(const float *slots, const unsigned char *occupied);
+/* After the editor first syncs host params into the panel, replace an
+ * auto-seeded slot 0 with the real current panel state (factory
+ * memory equivalent). No-op if slot 0 came from host state. */
+void bjMemorySeedFromCurrent(void);
+
+/* Framebuffer access for the editor paint routine. */
+const uint32_t *bjFramebuffer(int *width, int *height);
+int bjFramebufferDirty(void);
+void bjFramebufferClearDirty(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

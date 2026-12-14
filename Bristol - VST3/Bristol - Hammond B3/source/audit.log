@@ -1,0 +1,102 @@
+AUDIT startup hammondB30.mem sounds all manuals      WORKS vol=0.489 upper=8/8 lower=8 bass=5 rmsU=0.00478 rmsL=0.00697 rmsP=0.00771 peak=0.016
+AUDIT bitmap manifest symbols resolve                WORKS 108/108 symbols
+AUDIT program 1 recalls hammondB31.mem               WORKS vol=1.000 upper16=8
+AUDIT program 22 recalls hammondB322.mem             WORKS bass16=5 vol=1.000
+AUDIT program 12 damaged short .mem seeded as-is     WORKS damaged slot12 vol=0.000 vibra=3
+AUDIT program 99 is FRE (no change)                  WORKS vol 0.000 -> 0.000
+AUDIT program 0 recalls + sounds                     WORKS vol=0.489 rms=0.00901
+AUDIT upper drawbar 0 DSP                            WORKS goertzel 131Hz 0.00001 -> 0.00062 rms=0.01295
+AUDIT upper drawbar 1 DSP                            WORKS goertzel 392Hz 0.00001 -> 0.00045 rms=0.01196
+AUDIT upper drawbar 2 DSP                            WORKS goertzel 262Hz 0.00004 -> 0.00057 rms=0.01236
+AUDIT upper drawbar 3 DSP                            WORKS goertzel 523Hz 0.00000 -> 0.00037 rms=0.01196
+AUDIT upper drawbar 4 DSP                            WORKS goertzel 785Hz 0.00000 -> 0.00009 rms=0.01215
+AUDIT upper drawbar 5 DSP                            WORKS goertzel 1047Hz 0.00000 -> 0.00015 rms=0.01218
+AUDIT upper drawbar 6 DSP                            WORKS goertzel 1308Hz 0.00000 -> 0.00025 rms=0.01247
+AUDIT upper drawbar 7 DSP                            WORKS goertzel 1570Hz 0.00000 -> 0.00026 rms=0.01270
+AUDIT upper drawbar 8 DSP                            WORKS goertzel 2093Hz 0.00000 -> 0.00025 rms=0.01282
+AUDIT lower drawbar 0 DSP                            WORKS goertzel 131Hz 0.00001 -> 0.00062 rms=0.01295
+AUDIT lower drawbar 1 DSP                            WORKS goertzel 392Hz 0.00001 -> 0.00045 rms=0.01196
+AUDIT lower drawbar 2 DSP                            WORKS goertzel 262Hz 0.00004 -> 0.00057 rms=0.01236
+AUDIT lower drawbar 3 DSP                            WORKS goertzel 523Hz 0.00000 -> 0.00037 rms=0.01196
+AUDIT lower drawbar 4 DSP                            WORKS goertzel 785Hz 0.00000 -> 0.00009 rms=0.01215
+AUDIT lower drawbar 5 DSP                            WORKS goertzel 1047Hz 0.00000 -> 0.00015 rms=0.01218
+AUDIT lower drawbar 6 DSP                            WORKS goertzel 1308Hz 0.00000 -> 0.00025 rms=0.01247
+AUDIT lower drawbar 7 DSP                            WORKS goertzel 1570Hz 0.00000 -> 0.00026 rms=0.01270
+AUDIT lower drawbar 8 DSP                            WORKS goertzel 2093Hz 0.00000 -> 0.00025 rms=0.01282
+AUDIT bass drawbar 0 DSP                             WORKS goertzel 131Hz 0.00063 rms=0.01294
+AUDIT bass drawbar 1 DSP                             WORKS goertzel 392Hz 0.00045 rms=0.01192
+AUDIT volume DSP                                     WORKS lo=0.00233 hi=0.02272
+AUDIT CC4 foot pedal gain                            WORKS cc4lo=0.00179 hi=0.02272
+AUDIT pitch bend +2st DSP                            WORKS 262=0.00006 294=0.00060
+AUDIT modwheel CC1 leslie speed DSP                  WORKS dMw=0.00636
+AUDIT leslie rocker 18 DSP                           WORKS d18=0.01272
+AUDIT reverb rocker 19 DSP                           WORKS d19=0.04388
+AUDIT bright rocker 21 + form DSP                    WORKS d21=0.02555
+AUDIT perc 4 rocker 22 DSP                           WORKS dPerc0=0.01322
+AUDIT perc 2 2/3 rocker 23 DSP                       WORKS dPerc1=0.01592
+AUDIT leslie fast/slow switch 76 DSP                 WORKS d76=0.01237
+AUDIT leslie type sync 36 DSP                        WORKS d36=0.01016
+AUDIT leslie type nobass 37 DSP                      WORKS d37=0.00965
+AUDIT leslie brake 38 DSP                            WORKS d38=0.00090
+AUDIT leslie crossover 39 DSP                        WORKS d39=0.00418
+AUDIT leslie inertia 40 DSP                          WORKS d40=0.00122
+AUDIT leslie highfreq 41 DSP                         WORKS d41=0.00129
+AUDIT leslie highdepth 42 DSP                        WORKS d42=0.00105
+AUDIT leslie highphase 43 DSP                        WORKS d43=0.00123
+AUDIT leslie overdrive 44 DSP                        WORKS d44=0.02607
+AUDIT leslie lowfreq 45 DSP                          WORKS d45=0.00137
+AUDIT leslie lowdepth 46 DSP                         WORKS d46=0.00157
+AUDIT leslie lowphase 47 DSP                         WORKS d47=0.00147
+AUDIT leslie tphase 59 DSP                           WORKS d59=0.00115
+AUDIT reverb decay 62 DSP                            WORKS d62=0.00483
+AUDIT reverb drive 63 DSP                            WORKS d63=0.00420
+AUDIT reverb crossover 64 DSP                        WORKS d64=0.00439
+AUDIT reverb feedback/wet 65 DSP                     WORKS d65=0.04302
+AUDIT reverb wet gain 66 DSP                         WORKS d66=0.00469
+AUDIT vibrachorus selector 0 DSP                     WORKS sel0 d=0.01178
+AUDIT vibrachorus selector 1 DSP                     WORKS sel1 d=0.01004
+AUDIT vibrachorus selector 2 DSP                     WORKS sel2 d=0.00734
+AUDIT vibrachorus selector 4 DSP                     WORKS sel4 d=0.01617
+AUDIT vibrachorus selector 5 DSP                     WORKS sel5 d=0.01708
+AUDIT vibrachorus selector 6 DSP                     WORKS sel6 d=0.01610
+AUDIT vibrachorus phase 48 DSP                       WORKS d48=0.01591
+AUDIT vibrachorus LC 49 DSP                          WORKS d49=0.00620
+AUDIT vibrachorus depth/gain 50 DSP                  WORKS d50=0.00130
+AUDIT vibrachorus PD/rate 61 DSP                     WORKS d61=0.01595
+AUDIT perc slow 24 + decay knobs 51/52 DSP           WORKS tailFast=0.01183 tailSlow=0.01303 d51=0.00660 d52=0.00660
+AUDIT perc soft 25 + grooming knobs 53/54 DSP        WORKS earlyFast=0.10513 earlySlow=0.00025 d53=0.04813 d54=0.04813
+AUDIT preacher 55 DSP                                WORKS d55=0.02398
+AUDIT compression 56 + damping 60 DSP (preacher)     WORKS dComp=0.00495 dDamp=0.00650
+AUDIT bright form 57 DSP                             WORKS d57=0.02491
+AUDIT click 58 DSP                                   WORKS dClick=0.15532
+AUDIT withdrawn dummies 28/67 no DSP                 WORKS dDummy=0.000000
+AUDIT polyphony dual manual no clip                  WORKS rms=0.25243 peak=0.8782
+AUDIT sustain pedal holds note                       WORKS susRms=0.01185
+AUDIT CC123 release + tail ends                      WORKS tail=0.00000
+AUDIT CC120 sound off silence                        WORKS rms=0.000000
+AUDIT panic silence                                  WORKS rms=0.000000
+AUDIT memory slot persists in host state             WORKS vol=0.420 d11=5
+brightonInterface(cli)
+brighton 0x59a92c7e9980 765 400
+display is 1920 by 1080 pixels (0, 0)
+Window is w 1024, h 768, d 24, 0 0 0
+Initialise the hammondB3 link to bristol: 0x59a968f70dd0
+going operational: 0x59a92c96bc00, 0x59a968f70dd0
+AUDIT brighton panel creates                         WORKS .
+AUDIT panel framebuffer 765x400                      WORKS 765x400
+AUDIT mouse lower drawbar                            WORKS d0=7.00
+AUDIT mouse upper drawbar                            WORKS d9=7.00
+AUDIT mouse bass drawbar                             WORKS d26=7.00
+AUDIT mouse leslie rocker                            WORKS d18=1.00 @(39,108)
+AUDIT mouse reverb rocker                            WORKS d19=1.00 @(72,108)
+AUDIT mouse bright rocker                            WORKS d21=1.00 @(165,108)
+AUDIT mouse perc rocker                              WORKS d22=1.00 @(621,108)
+AUDIT mouse vibrachorus rotary                       WORKS d20=4.00
+AUDIT mouse volume knob                              WORKS d75=0.506
+AUDIT mouse leslie fast/slow switch                  WORKS d76=1.00
+AUDIT mouse upper keyboard momentary                 WORKS on=0.01179 offTail=0.00024
+AUDIT mouse preset key loads memory 0 drawbars       WORKS d9=8 d11=8
+AUDIT mouse options leslie sync button               WORKS d36=1.00
+AUDIT mouse options knob                             WORKS d39=0.706
+AUDIT mouse memory digit+load slot 2                 WORKS vol=1.000
+AUDIT RESULT 95/95 checks passed

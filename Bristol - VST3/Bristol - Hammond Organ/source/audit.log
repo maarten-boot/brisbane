@@ -1,0 +1,56 @@
+AUDIT startup hammond1.mem sounds                    WORKS vol=0.0791 drawbars=7/3/7 rms=0.00490 peak=0.0112
+AUDIT bitmap manifest symbols resolve                WORKS 98/98 symbols
+AUDIT program 2 recalls hammond2.mem                 WORKS vol=0.3658 type1=1 sel=2
+AUDIT program 0 is FRE (no change)                   WORKS slot0 empty as Bristol
+AUDIT program 1 recalls hammond1.mem                 WORKS vol=0.3658 type1=1 sel=2
+AUDIT slot1 note sounds after recall                 WORKS vol=0.3658 type1=1 sel=2
+AUDIT drawbar slider 0 DSP                           WORKS goertzel 131Hz 0.00000 -> 0.00089 rms=0.01128
+AUDIT drawbar slider 1 DSP                           WORKS goertzel 392Hz 0.00000 -> 0.00007 rms=0.00931
+AUDIT drawbar slider 2 DSP                           WORKS goertzel 262Hz 0.00000 -> 0.00037 rms=0.00779
+AUDIT drawbar slider 3 DSP                           WORKS goertzel 523Hz 0.00000 -> 0.00007 rms=0.00694
+AUDIT drawbar slider 4 DSP                           WORKS goertzel 785Hz 0.00000 -> 0.00009 rms=0.00570
+AUDIT drawbar slider 5 DSP                           WORKS goertzel 1047Hz 0.00000 -> 0.00015 rms=0.00399
+AUDIT drawbar slider 6 DSP                           WORKS goertzel 1308Hz 0.00000 -> 0.00011 rms=0.00258
+AUDIT drawbar slider 7 DSP                           WORKS goertzel 1308Hz 0.00000 -> 0.00064 rms=0.01040
+AUDIT drawbar slider 8 DSP                           WORKS goertzel 1570Hz 0.00009 -> 0.00076 rms=0.01217
+AUDIT volume DSP                                     WORKS lo=0.00126 hi=0.01431
+AUDIT CC4 foot pedal gain                            WORKS lo=0.00126 hi=0.01431
+AUDIT pitch bend +2st DSP                            WORKS 261=0.00000 293=0.00032
+AUDIT bright rocker + form DSP                       WORKS dOff=0.01030 dForm=0.01045
+AUDIT click rocker + level DSP                       WORKS dOn=0.38615 dLvl=0.38615
+AUDIT percussion bus 3 DSP                           WORKS early=0.00417 late=0.00116 dOff=0.00622
+AUDIT percussion bus 4 DSP                           WORKS early=0.00635 late=0.00117 dOff=0.00517
+AUDIT percussion decay A/B + selector DSP            WORKS tailFast=0.00115 tailSlow=0.00592 tailSelB=0.00592
+AUDIT grooming attack A/B + selector DSP             WORKS earlyFast=0.00607 earlySlow=0.00020 earlySelB=0.00020
+AUDIT vibrato on/selector/depths DSP                 WORKS dOn=0.00577 dSel1=0.00841 dSel2=0.00828 d13=0.00563 d14=0.00715 d15=0.00049
+AUDIT leslie on/types/fast DSP                       WORKS dOff=0.00252 dT2=0.00344 dT3=0.00347 dFast=0.00544
+AUDIT leslie speed/depth/phase/crossover DSP         WORKS d6=0.00527 d7=0.00559 d8=0.00349 d10=0.00252 d11=0.00626 d12=0.00343 d4=0.00411
+AUDIT leslie inertia + rotor brake DSP               WORKS dInertia=0.00528 dBrake=0.00518
+AUDIT modwheel CC1 leslie speed DSP                  WORKS dMw=0.00605
+AUDIT overdrive rocker + level DSP                   WORKS dOn=0.03309 dLvl=0.03309
+AUDIT reverb rockers + levels DSP (leslie feedback)  WORKS d1=0.12336 dk1=0.12336 d2=0.12336 dk2=0.12336 d3=0.12336 dk3=0.12336
+AUDIT preacher + compress DSP                        WORKS preachRms=0.00356 dPreach=0.04377 dComp=0.00569 peak=0.009
+AUDIT polyphony full drawbars no clip                WORKS rms=0.42652 peak=0.6747
+AUDIT sustain pedal holds note                       WORKS rms=0.42652 peak=0.6747
+AUDIT CC123 release + tail ends                      WORKS rms=0.42652 peak=0.6747
+AUDIT CC120 sound off silence                        WORKS rms=0.42652 peak=0.6747
+AUDIT panic silence                                  WORKS rms=0.42652 peak=0.6747
+AUDIT memory slot persists in host state             WORKS vol=0.420 d29=5
+AUDIT brighton panel creates                         WORKS .
+AUDIT panel framebuffer 808x259                      WORKS 808x259
+AUDIT mouse drawbar slider                           WORKS d27=1.00
+AUDIT mouse leslie rocker                            WORKS d36=1.00 @(439,39)
+AUDIT mouse leslie fast rocker                       WORKS d37=1.00 @(516,39)
+AUDIT mouse vibrato rocker                           WORKS d39=1.00 @(671,39)
+AUDIT mouse chorus rocker                            WORKS d40=1.00 @(748,39)
+AUDIT mouse reverb rocker                            WORKS d45=1.00 @(439,86)
+AUDIT mouse click rocker                             WORKS d47=1.00 @(748,86)
+AUDIT mouse percussion rocker                        WORKS d41=1.00 @(439,132)
+AUDIT mouse bright rocker                            WORKS d48=1.00 @(671,132)
+AUDIT mouse overdrive rocker                         WORKS d49=1.00 @(748,132)
+AUDIT mouse vibrato selector knob                    WORKS d38=1.00
+AUDIT mouse volume knob                              WORKS d50=0.511
+AUDIT mouse memory down loads slot                   WORKS vol 0.511 -> 0.420 d29=5
+AUDIT mouse options leslie type button               WORKS d1=1.00
+AUDIT mouse options knob                             WORKS d6=0.532
+AUDIT RESULT 55/55 checks passed

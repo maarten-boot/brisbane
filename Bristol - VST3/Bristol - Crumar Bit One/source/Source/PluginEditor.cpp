@@ -1,0 +1,361 @@
+#include "PluginEditor.h"
+#include "BitmapManifest.h"
+#include "BjLog.h"
+
+namespace
+{
+// Extract the real Brighton XPM bitmaps (embedded via BinaryData)
+// to a temp directory once; Brighton finds them through
+// $BRIGHTON/bitmaps/, exactly as in the standalone GUI. Returns
+// the number verified on disk. The caller must check this:
+// Brighton calls _exit(0) when a bitmap is missing, which kills
+// the host DAW. Never call bjCreate() unless extraction is
+// complete.
+int extractBitmaps(juce::File& rootOut)
+{
+    static juce::File root;
+    static int extractedCount = -1;
+    if (extractedCount >= 0)
+    {
+        rootOut = root;
+        return extractedCount;
+    }
+    root = juce::File::getSpecialLocation(juce::File::tempDirectory)
+               .getChildFile("bristol-crumar-bit-one-brighton");
+    int ok = 0;
+    for (const auto& b : kBjBitmaps)
+    {
+        int size = 0;
+        const char* data = BinaryData::getNamedResource(b.symbol, size);
+        if (data == nullptr || size <= 0)
+        {
+            bjLog((juce::String("extractBitmaps: resource missing: ")
+                   + b.symbol).toRawUTF8());
+            continue;
+        }
+        auto file = root.getChildFile(b.relPath);
+        file.getParentDirectory().createDirectory();
+        if (file.replaceWithData(data, (size_t) size)
+            && file.existsAsFile() && file.getSize() == size)
+            ++ok;
+        else
+            bjLog((juce::String("extractBitmaps: write failed: ")
+                   + file.getFullPathName()).toRawUTF8());
+    }
+    extractedCount = ok;
+    rootOut = root;
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
+           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
+           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    return ok;
+}
+constexpr int kNumBitmaps =
+    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+
+BitOneProcessor* g_processorForBrighton = nullptr;
+void brightonCallback(int controller, int oper, int value, int chan)
+{
+    if (g_processorForBrighton != nullptr)
+        g_processorForBrighton->handleBrightonMsg(controller, oper,
+                                                  value, chan);
+}
+} // namespace
+
+BitOneEditor::BitOneEditor(BitOneProcessor& p)
+    : AudioProcessorEditor(&p), processor_(p)
+{
+    bjLog("editor ctor: start");
+    juce::File root;
+    int extracted = extractBitmaps(root);
+    // Host-protection guard: Brighton _exit(0)s the whole DAW if
+    // a bitmap is missing. Only start Brighton complete.
+    if (extracted == kNumBitmaps)
+    {
+        g_processorForBrighton = &processor_;
+        bjSetMidiCallback(&brightonCallback);
+        bjLog("editor ctor: bjInitSynth");
+        bjInitSynth();
+        bjLog("editor ctor: bjCreate");
+        // Brighton configure loads slot 0 and shims every
+        // address. Suppress those callbacks so they cannot
+        // clobber host state; syncParamsToGui() injects host
+        // differences into the panel scratchpads instead.
+        processor_.syncingToGui = true;
+        brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
+        processor_.syncingToGui = false;
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
+                                      : "editor ctor: bjCreate FAILED");
+    }
+    else
+    {
+        bjLog("editor ctor: bitmap extraction incomplete, Brighton NOT started");
+    }
+    frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
+    setResizable(true, true);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
+                    BJ_HEIGHT * 2);
+    if (auto* c = getConstrainer())
+        c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
+    setSize(BJ_WIDTH, BJ_HEIGHT);
+    if (brightonWin_ != nullptr)
+    {
+        syncParamsToGui();
+        startTimerHz(30);
+    }
+    bjLog("editor ctor: end");
+}
+
+BitOneEditor::~BitOneEditor()
+{
+    stopTimer();
+    processor_.requestPanic(); // no stuck notes after editor close
+    bjDestroy(brightonWin_);   // no-op: Brighton window is reused
+    if (g_processorForBrighton == &processor_)
+        g_processorForBrighton = nullptr;
+}
+
+void BitOneEditor::paint(juce::Graphics& g)
+{
+    if (brightonWin_ == nullptr)
+    {
+        g.fillAll(juce::Colours::darkgrey);
+        g.setColour(juce::Colours::white);
+        g.setFont(16.0f);
+        g.drawFittedText(
+            "Bristol - Crumar Bit One: Brighton bitmaps failed to extract.\n"
+            "The synth still plays; see bristol-crumar-bit-one-log.txt in "
+            "%TEMP% (DiagLog build).",
+            getLocalBounds().reduced(20),
+            juce::Justification::centred, 3);
+        return;
+    }
+    int w = 0, h = 0;
+    const uint32_t* fb = bjFramebuffer(&w, &h);
+    {
+        juce::Image::BitmapData bd(frame_,
+                                   juce::Image::BitmapData::writeOnly);
+        for (int y = 0; y < h; ++y)
+        {
+            auto* row = (uint32_t*) bd.getLinePointer(y);
+            for (int x = 0; x < w; ++x)
+            {
+                uint32_t argb = fb[y * w + x];
+                // Brighton framebuffer and JUCE Image::ARGB both
+                // hold 0xAARRGGBB; copy straight through (forcing
+                // opaque). Swapping R/B was the bluish-UI bug.
+                row[x] = 0xff000000u | (argb & 0x00ffffffu);
+            }
+        }
+    }
+    bjFramebufferClearDirty();
+    g.setImageResamplingQuality(juce::Graphics::mediumResamplingQuality);
+    g.drawImage(frame_, getLocalBounds().toFloat());
+}
+
+juce::Point<int> BitOneEditor::toBrighton(juce::Point<float> pos) const
+{
+    return {juce::jlimit(0, BJ_WIDTH - 1,
+                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1,
+                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+}
+
+void BitOneEditor::mouseDown(const juce::MouseEvent& e)
+{
+    if (brightonWin_ == nullptr) return;
+    auto pt = toBrighton(e.position);
+    pressPoint_ = pt;
+    // Keyboard panel: x>=11, y>=238 in 788x350 pixels.
+    pressWasKeyboard_ = pt.x >= 11 && pt.y >= 238;
+    int button = e.mods.isRightButtonDown() ? 3
+                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    bjMouse(brightonWin_, 0, pt.x, pt.y, button);
+    repaint();
+}
+
+void BitOneEditor::mouseUp(const juce::MouseEvent& e)
+{
+    if (brightonWin_ == nullptr) return;
+    auto pt = toBrighton(e.position);
+    bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
+    if (pressWasKeyboard_)
+    {
+        // Momentary panel keyboard: Brighton keys toggle on
+        // press and ignore release, so re-press the same key
+        // to switch it off.
+        bjMouse(brightonWin_, 0, pressPoint_.x, pressPoint_.y, 1);
+        bjMouse(brightonWin_, 1, pressPoint_.x, pressPoint_.y, 1);
+        pressWasKeyboard_ = false;
+    }
+    pollMemToParams();
+    repaint();
+}
+
+void BitOneEditor::mouseDrag(const juce::MouseEvent& e)
+{
+    if (brightonWin_ == nullptr) return;
+    auto pt = toBrighton(e.position);
+    bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
+    repaint();
+}
+
+void BitOneEditor::mouseMove(const juce::MouseEvent& e)
+{
+    if (brightonWin_ == nullptr) return;
+    auto pt = toBrighton(e.position);
+    bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
+    if (bjFramebufferDirty())
+        repaint();
+}
+
+// Brighton mem -> host params for values whose dispatch does not
+// carry the full address value: panel globals and the extended
+// addresses (stereo gains, flags) that live in synth mem.
+void BitOneEditor::pollMemToParams()
+{
+    if (brightonWin_ == nullptr)
+        return;
+    auto setHost = [this](const juce::String& id, float v) {
+        if (auto* p = processor_.apvts.getParameter(id))
+            p->setValueNotifyingHost(p->convertTo0to1(
+                juce::jlimit(0.0f, 1.0f, v)));
+    };
+    // Mode buttons 200 (split) / 201 (layer).
+    const float split = bjMemParam(200);
+    const float layer = bjMemParam(201);
+    if (split >= 0.0f && layer >= 0.0f)
+    {
+        const float mode = split > 0.5f ? 1.0f : layer > 0.5f ? 2.0f : 0.0f;
+        auto it = lastSynced_.find("mem:keyMode");
+        const float host =
+            processor_.apvts.getRawParameterValue("keyMode")->load();
+        if (it != lastSynced_.end()
+            && std::abs(it->second - host) < 0.01f
+            && std::abs(mode - host) > 0.01f)
+            setHost("keyMode", mode);
+        lastSynced_["mem:keyMode"] =
+            processor_.apvts.getRawParameterValue("keyMode")->load();
+    }
+    struct Poll { const char* id; int mem; };
+    static const Poll kPolls[] = {
+        {"stereo", 202}, {"masterTune", 203},
+        {"volumeL", 206}, {"volumeR", 207},
+        {"modSlider", 226}, {"bendSlider", 227},
+    };
+    for (const auto& poll : kPolls)
+    {
+        const float gui = bjMemParam(poll.mem);
+        if (gui < 0.0f)
+            continue;
+        const float host =
+            processor_.apvts.getRawParameterValue(poll.id)->load();
+        const juce::String key = juce::String("mem:") + poll.id;
+        auto it = lastSynced_.find(key);
+        if (it != lastSynced_.end()
+            && std::abs(it->second - host) < 0.001f
+            && std::abs(gui - host) > 0.001f)
+            setHost(poll.id, gui);
+        lastSynced_[key] =
+            processor_.apvts.getRawParameterValue(poll.id)->load();
+    }
+    // Extended addresses in lower synth mem (100..199): memory
+    // loads and extended entry write them there; mirror to host
+    // so stereo/flag logic and state stay current. Only when the
+    // panel value changed since last poll, so host automation
+    // waiting for injection is not clobbered.
+    for (int addr = 100; addr < 200; ++addr)
+    {
+        const float gui = bjMemParam(addr);
+        if (gui < 0.0f || gui > 1.0f)
+            continue;
+        const juce::String key = "ext:" + juce::String(addr);
+        auto it = lastSynced_.find(key);
+        if (it == lastSynced_.end())
+        {
+            lastSynced_[key] = gui;
+            continue;
+        }
+        if (std::abs(it->second - gui) > 0.0001f)
+        {
+            lastSynced_[key] = gui;
+            setHost("a_p" + juce::String(addr), gui);
+            processor_.panelSyncDone(0, addr, gui);
+        }
+    }
+}
+
+void BitOneEditor::syncParamsToGui()
+{
+    if (brightonWin_ == nullptr)
+        return;
+    pollMemToParams();
+    processor_.syncingToGui = true;
+    // Panel globals.
+    auto syncGlobal = [this](const char* id, int device) {
+        const float v =
+            processor_.apvts.getRawParameterValue(id)->load();
+        auto it = lastSynced_.find(id);
+        if (it == lastSynced_.end() || std::abs(it->second - v) > 0.001f)
+        {
+            bjSetDevice(brightonWin_, device, v);
+            lastSynced_[id] = v;
+        }
+    };
+    const float mode =
+        processor_.apvts.getRawParameterValue("keyMode")->load();
+    auto itMode = lastSynced_.find("keyMode");
+    if (itMode == lastSynced_.end()
+        || std::abs(itMode->second - mode) > 0.01f)
+    {
+        if ((int) mode == 1)
+            bjSetDevice(brightonWin_, 200, 1.0f);
+        else if ((int) mode == 2)
+            bjSetDevice(brightonWin_, 201, 1.0f);
+        else
+        {
+            bjSetDevice(brightonWin_, 200, 0.0f);
+            bjSetDevice(brightonWin_, 201, 0.0f);
+        }
+        lastSynced_["keyMode"] = mode;
+    }
+    syncGlobal("stereo", 202);
+    syncGlobal("masterTune", 203);
+    syncGlobal("volumeL", 206);
+    syncGlobal("volumeR", 207);
+    syncGlobal("modSlider", 226);
+    syncGlobal("bendSlider", 227);
+    // Address values through the data-entry path. Upper-layer
+    // injection needs split/layer mode (panel refuses upper
+    // selection in single mode); leave those pending.
+    int layers[400];
+    int addrs[400];
+    float values[400];
+    const int n = processor_.pendingPanelSync(layers, addrs, values);
+    int currentLayer = -1;
+    for (int i = 0; i < n; ++i)
+    {
+        if (layers[i] == 1 && processor_.keyMode() == 0)
+            continue;
+        if (layers[i] != currentLayer)
+        {
+            bjSetDevice(brightonWin_, layers[i] == 1 ? 221 : 220, 1.0f);
+            currentLayer = layers[i];
+        }
+        bjSetDevice(brightonWin_, addrs[i], 1.0f); // select address
+        bjSetDevice(brightonWin_, 208, values[i]); // entry pot
+        processor_.panelSyncDone(layers[i], addrs[i], values[i]);
+    }
+    if (n > 0)
+        bjSetMemParam(0, 0.0f); // exit extended entry flag
+    processor_.syncingToGui = false;
+}
+
+void BitOneEditor::timerCallback()
+{
+    if (brightonWin_ == nullptr) return;
+    bjPump(brightonWin_);
+    if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+        syncParamsToGui();
+    if (bjFramebufferDirty())
+        repaint();
+}
