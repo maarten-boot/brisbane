@@ -62,7 +62,8 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
   - inetClient: no perror on ECONNREFUSED (expected while waiting); midiTCPDevMan: "connfailed" DEBUG only, unix-socket path closes fd on failure
   - help/README document the env var; test `tools/connect-wait.sh`
   - fixed smoke-all.sh P2.5 regression: unset ENGARGS under `set -u` killed the engine start
-- [ ] P2.7 Headless test runner over all emulations [S-R8]
+- [x] P2.7 Headless test runner over all emulations [S-R8]
+  - full rerun on final Phase 2 build (02d80dc): 38/43, summary identical to Phase 1 (`tmp/p2.7/`); 5 FAIL = Phase 7
 
 ## Phase 3 — Linux VST3 build infrastructure
 - [ ] P3.1 VST3 work tree + top-level CMake, JUCE 7.0.12 pinned [S-V1, S-V2]
