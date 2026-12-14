@@ -634,7 +634,7 @@ polyInit(brightonWindow *win)
 
 	if (synth == 0)
 	{
-		synth = findSynth(global.synths, (int) 0);
+		synth = findSynth(global.synths, NULL);
 		if (synth == 0)
 		{
 			printf("cannot init\n");

@@ -41,7 +41,7 @@
  * The 'param' is not per operator local memory, it is per voice local memory
  * and we need to review how this is being used.
  */
-#pragma param structures need to be revisited
+/* TODO (original note): param structures need to be revisited */
 #include <math.h>
 
 #include "bristol.h"

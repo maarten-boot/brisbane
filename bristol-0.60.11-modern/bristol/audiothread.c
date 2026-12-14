@@ -623,7 +623,7 @@ parabolaMap(float map[128])
 #define V_COUNT 500
 #define R_COUNT 1000
 void
-mapVelocityCurve(int velocity, float map[128])
+mapVelocityCurve(int velocity, float map[])
 {
 	int v = velocity, r = 0;
 

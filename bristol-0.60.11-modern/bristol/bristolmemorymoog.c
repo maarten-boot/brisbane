@@ -493,7 +493,7 @@ operateOneMemoryMoog(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, 
 
 	if (baudio->mixflags & MMOOG_PM_CONTOUR)
 	{
-#pragma Need inverse envelope here as well.
+		/* TODO (original note): Need inverse envelope here as well. */
 		/*
 		 * Apply contour to osc3. Reuse the amplifier.
 		 */

@@ -928,9 +928,9 @@ main(int argc, char **argv)
 		/* Master Bank Index */
 		if ((strcmp(argv[argCount], "-mbi") == 0) && (argCount < argc))
 		{
-			int mbi;
+			int mbi = 0;
 
-			if (argCount < argc)
+			if (argCount + 1 < argc)
 				mbi = atoi(argv[argCount + 1]) * 1000;
 
 			if ((global.synths->mbi != 0) && (global.synths->mbi != mbi))

@@ -26,6 +26,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <stdint.h>
 
 #include "bristolmessages.h"
 #include "bristol.h"
@@ -161,7 +162,7 @@ bristolMidiJackOpen(
 		}
 		printf("registered jack midi name %s\n", devname);
 
-		jack_set_process_callback(client, jackMidiRoutine, (void *) dev);
+		jack_set_process_callback(client, jackMidiRoutine, (void *) (intptr_t) dev);
 
 		jack_on_shutdown(client, jack_midi_shutdown, 0);
 

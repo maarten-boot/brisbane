@@ -644,8 +644,6 @@ quantuminit(bristolOP **operator, int index, int samplerate, int samplecount)
 
 	*operator = bristolOPinit(operator, index, samplecount);
 
-	samplerate = samplerate;
-
 #ifdef BRISTOL_DBG
 	printf("quantuminit(%x(%x), %i, %i, %i)\n", operator, *operator, index, samplerate, samplecount);
 #endif
