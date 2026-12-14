@@ -24,7 +24,7 @@ Scripts live in `project-bristol/tools/` and `project-bristol/tests/`.
 - T-R6 [S-R6] startBristol from build tree and from install prefix detects JACK; no "Illegal number". Result: PASS (no-JACK build-tree wrapper → "not compiled into bristol", rc=1)
 - T-R7 [S-R7] `-alsa` without `-audiodev` opens `default`; `-audiodev` overrides. Result: PASS 2026-12-14 (`AUDIO=alsa smoke-all.sh … mini`: log `opening device default`; `ENGARGS="-audiodev plughw:0,0"` and `"-audiodev pulse"` also PASS; output `tmp/p2.5/`)
 - T-R8 [S-R8] `tools/smoke-all.sh` headless runner over every emulation: engine+GUI alive, JACK ports registered, clean SIGINT exit. Result after phase 1: 38/43 PASS; FAIL ms20, cs80, granular, aks, mixer (no ports, identical in original build → Phase 7). Output `tmp/smoke-p1/`.
-- T-R9 [S-R9] GUI started 3 s before engine still connects. Result: —
+- T-R9 [S-R9] GUI started 3 s before engine still connects; with no engine and `BRIGHTON_CONNECT_TIMEOUT=2` GUI gives up in 2–6 s. Result: PASS 2026-12-15 (`tools/connect-wait.sh`, output `tmp/p2.6/`; smoke 5/5 mini b3 juno prophet dx)
 
 ## VST3 (phases 3–4)
 - T-V1 [S-V1, S-V2] Top-level CMake configure+build, all 40 targets. Result: —

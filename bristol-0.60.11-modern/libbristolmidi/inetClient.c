@@ -150,10 +150,14 @@ printf("TCP port: %i\n", service->s_port);
 	if (connect(socket_descriptor, (struct sockaddr *) &connect_socket_addr,
 			sizeof(connect_socket_addr)) == -1)
 	{
-		char errtext[1024];
+		/* ECONNREFUSED is expected while the caller waits for the engine */
+		if (errno != ECONNREFUSED)
+		{
+			char errtext[1024];
 
-		sprintf(errtext, "connect failed on %i", port);
-		perror(errtext);
+			snprintf(errtext, sizeof(errtext), "connect failed on %i", port);
+			perror(errtext);
+		}
 		(void) close(socket_descriptor);
 		return(-2);
 	}

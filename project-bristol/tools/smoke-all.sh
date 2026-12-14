@@ -13,6 +13,7 @@ P=$1; O=$2; shift 2
 EMUS=${*:-mini explorer voyager memory sonic6 mg1 hammond b3 prophet pro52 pro10 pro1 rhodes rhodesbass roadrunner bitone bit99 bit100 stratus trilogy obx obxa axxe odyssey arp2600 solina polysix poly800 monopoly ms20 vox voxM2 juno jupiter bme700 bm dx cs80 sidney melbourne granular aks mixer}
 WAIT=${WAIT:-6}
 AUDIO=${AUDIO:-jack}
+ENGARGS=${ENGARGS:-}
 mkdir -p "$O"
 export PATH=$P/bin:$PATH BRISTOL=$P/share/bristol BRIGHTON=$P/share/bristol
 export BRISTOL_CACHE=$O/cache BRISTOL_LOG_CONSOLE=true

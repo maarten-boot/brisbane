@@ -877,10 +877,33 @@ connectengine(guimain *global)
 	if ((global->controlfd = bristolMidiOpen(global->host,
 		flags, global->port, -1, brightonMidiCallback, global)) < 0)
 	{
-		printf("opening link to engine: %i\n", global->port);
-		if ((global->controlfd = bristolMidiOpen(global->host,
-			flags, global->port, -1, brightonMidiCallback, global)) < 0)
-			cleanupBristol();
+		/*
+		 * Engine not listening yet (e.g. GUI started first): retry for a
+		 * bounded time instead of giving up. BRIGHTON_CONNECT_TIMEOUT sets
+		 * the limit in seconds (default 10, 0 = one retry only).
+		 */
+		char *env = getenv("BRIGHTON_CONNECT_TIMEOUT");
+		int timeout = 10, tries;
+
+		if ((env != NULL) && (*env != '\0'))
+			timeout = atoi(env);
+		if (timeout < 0)
+			timeout = 0;
+		tries = timeout * 4 + 1;
+
+		printf("opening link to engine: %i, waiting up to %is\n",
+			global->port, timeout);
+		while (tries-- > 0)
+		{
+			if ((global->controlfd = bristolMidiOpen(global->host,
+				flags, global->port, -1, brightonMidiCallback, global)) >= 0)
+				return;
+			if (tries > 0)
+				usleep(250000);
+		}
+		printf("engine not reachable on port %i after %is\n",
+			global->port, timeout);
+		cleanupBristol();
 	} else
 		printf("%s already active (%i)\n", BRISTOL_ENGINE, global->controlfd);
 }

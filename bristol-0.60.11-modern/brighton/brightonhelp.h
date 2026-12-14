@@ -310,6 +310,10 @@ Setting the environment variable BRISTOL_LOG_CONSOLE to any value will result\n\
 in the bristol logging output going to your console window without formatted\n\
 timestamps\n\
 \n\
+If the GUI starts before the engine it waits for the engine control socket,\n\
+by default up to 10 seconds; BRIGHTON_CONNECT_TIMEOUT sets the limit in\n\
+seconds (0 tries once more and gives up).\n\
+\n\
 Korg Inc. of Japan is the rightful owner of the Korg and Vox trademarks, and\n\
 the Polysix, Mono/Poly, Poly-800, MS-20 and Continental tradenames. Their own\n\
 Vintage Collection provides emulations for a selection of their classic\n\

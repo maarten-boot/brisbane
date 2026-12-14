@@ -133,7 +133,9 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 	{
 		if ((bmidi.dev[dev].fd = initControlPort(host, chan)) < 0)
 		{
+#ifdef DEBUG
 			printf("connfailed\n");
+#endif
 			return(BRISTOL_MIDI_CHANNEL);
 		}
 		bmidi.dev[dev].flags = BRISTOL_CONN_TCP;
@@ -163,6 +165,8 @@ bristolMidiCallback callback, void *param, int dev, int handle)
 		if (connect(bmidi.dev[dev].fd, &address, sizeof(struct sockaddr)) < 0)
 		{
 			printf("Could not connect to the bristol control socket\n");
+			close(bmidi.dev[dev].fd);
+			bmidi.dev[dev].fd = -1;
 			return(BRISTOL_MIDI_CHANNEL);
 		}
 		bmidi.dev[dev].flags = BRISTOL_CONN_TCP;

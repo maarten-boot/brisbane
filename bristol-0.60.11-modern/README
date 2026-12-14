@@ -4815,6 +4815,10 @@ Setting the environment variable BRISTOL_LOG_CONSOLE to any value will result
 in the bristol logging output going to your console window without formatted
 timestamps
 
+If the GUI starts before the engine it waits for the engine control socket,
+by default up to 10 seconds; BRIGHTON_CONNECT_TIMEOUT sets the limit in
+seconds (0 tries once more and gives up).
+
 Korg Inc. of Japan is the rightful owner of the Korg and Vox trademarks, and
 the Polysix, Mono/Poly, Poly-800, MS-20 and Continental tradenames. Their own
 Vintage Collection provides emulations for a selection of their classic

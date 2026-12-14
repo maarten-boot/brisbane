@@ -57,7 +57,11 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
   - `bAAD` plughw:0,0 → `default` (bristol.h); help text + README "equivalent to" examples updated; explicit examples kept
   - engine opens PCM only after GUI connects, so test needs engine+GUI; smoke-all.sh got `ENGARGS`
   - this VM: `default` = dmix/dsnoop (pipewire-alsa not installed); `-audiodev pulse` → pipewire-pulse works; with pipewire-alsa, `default` routes via PipeWire
-- [ ] P2.6 brighton waits for engine socket [S-R9]
+- [x] P2.6 brighton waits for engine socket [S-R9]
+  - `connectengine` (brightonRoutines.c): retry every 250 ms up to `BRIGHTON_CONNECT_TIMEOUT` s (default 10), one wait line + one give-up line
+  - inetClient: no perror on ECONNREFUSED (expected while waiting); midiTCPDevMan: "connfailed" DEBUG only, unix-socket path closes fd on failure
+  - help/README document the env var; test `tools/connect-wait.sh`
+  - fixed smoke-all.sh P2.5 regression: unset ENGARGS under `set -u` killed the engine start
 - [ ] P2.7 Headless test runner over all emulations [S-R8]
 
 ## Phase 3 — Linux VST3 build infrastructure
