@@ -1,8 +1,9 @@
 #											   -*- Autoconf -*-
 # Process this file with autoconf to produce a configure script.
 
-#AC_PREREQ(2.60)
-AC_INIT(brighton/brightonhelp.h)
+AC_PREREQ([2.69])
+AC_INIT([bristol],[0.60.11])
+AC_CONFIG_SRCDIR([brighton/brightonhelp.h])
 
 BRISTOL_MAJOR_VERSION=0
 BRISTOL_MINOR_VERSION=60
@@ -22,13 +23,12 @@ AC_SUBST(BRISTOL_VERSION)
 BRISTOL_SO_VERSION=${BRISTOL_API_CURRENT}:${BRISTOL_API_REVISION}:${BRISTOL_API_AGE}
 AC_SUBST(BRISTOL_SO_VERSION)
 
-#AM_INIT_AUTOMAKE([-Wall -Werror foreign])
-AM_INIT_AUTOMAKE(bristol,${BRISTOL_VERSION})
+AM_INIT_AUTOMAKE
 
-AM_CONFIG_HEADER([config.h])
+AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_MACRO_DIR([m4])
 # Checks for libraries.
-AC_PROG_LIBTOOL
+LT_INIT
 
 # Checks for programs.
 AC_PROG_CC
@@ -62,9 +62,9 @@ AC_ARG_ENABLE(version_check, [  --disable-version-check	ignore preinstalled vers
 if test "x$TRY_VC" = 'xyes'
 then
 	which startBristol > /dev/null 2>&1
-	if test $? == 0; then showErrMsg1; fi
+	if test $? = 0; then showErrMsg1; fi
 	which bristol > /dev/null 2>&1
-	if test $? == 0; then showErrMsg1; fi
+	if test $? = 0; then showErrMsg1; fi
 	if test -f ${prefix}/bin/bristol; then showErrMsg1; fi
 fi
 
@@ -166,7 +166,7 @@ AC_SUBST(_BRISTOL_VOICES)
 
 BRISTOL_LIN_ATTACK=-DBRISTOL_LIN_ATTACK
 AC_ARG_ENABLE(exp-attack, [  --enable-exp-attack		enable exponential attack], USE_EXP_ATTACK=yes , USE_EXP_ATTACK=no )
-if test "x$USE_EXP_ATTACK" == "xyes"
+if test "x$USE_EXP_ATTACK" = "xyes"
 then
 	BRISTOL_LIN_ATTACK=
 fi
@@ -176,7 +176,7 @@ BRISTOL_SEM_OPEN=
 BRISTOL_SEMAPHORE=
 AC_ARG_ENABLE(semaphore, [  --enable-semaphore		enable engine semaphores ],
 			USE_SEMAPHORE=yes , USE_SEMAPHORE=no )
-if test "x$USE_SEMAPHORE" == "xyes"
+if test "x$USE_SEMAPHORE" = "xyes"
 then
 	BRISTOL_SEMAPHORE=-DBRISTOL_SEMAPHORE
 
@@ -194,7 +194,7 @@ AC_SUBST(BRISTOL_SEMAPHORE)
 BRISTOL_BARRIER=
 AC_ARG_ENABLE(memory-barrier, [  --enable-memory-barrier	enable ringbuffer barrier],
 			USE_BARRIER=yes , USE_BARRIER=no )
-if test "x$USE_BARRIER" == "xyes"
+if test "x$USE_BARRIER" = "xyes"
 then
 	BRISTOL_BARRIER=-DUSE_MLOCK
 fi
@@ -294,7 +294,13 @@ then
 	AC_SUBST(JACK_LIBS)
 	AC_SUBST(BRISTOL_HAS_JACK)
 
-	AC_CHECK_HEADER(jack/session.h, jack_session_found="true", jack_session_found="false") 
+	# JACK Session is deprecated in JACK2 (>= 1.9.13) and not provided by
+	# PipeWire's JACK: opt-in only.
+	AC_ARG_ENABLE(jack-session, [  --enable-jack-session		enable deprecated JACK Session support],
+		TRY_JACK_SESSION=$enableval , TRY_JACK_SESSION=no )
+	if test "x$TRY_JACK_SESSION" = "xyes"; then
+		AC_CHECK_HEADER(jack/session.h, jack_session_found="true", jack_session_found="false")
+	fi
  	if test "$jack_session_found" = "true"; then 
 		AC_DEFINE(JACK_SESSION, 1, [Define to enable jack session support]) 
 		BRISTOL_HAS_JACK_SESSION=-D_BRISTOL_JACK_SESSION
@@ -362,6 +368,8 @@ AC_ARG_ENABLE(pulseaudio, [  --enable-pulseaudio		enable pulse audio drivers], T
 AC_CHECK_HEADER(pulse/pulseaudio.h, [HAVE_PA_HEADERS=true], [HAVE_PA_HEADERS=false])
 if test x$TRY_PA = 'xyes'
 then
+	# libbristolpulse/ is referenced here but not shipped in 0.60.11.
+	AC_MSG_ERROR([--enable-pulseaudio: the pulseaudio driver sources (libbristolpulse) are not part of this release; use JACK (PipeWire) or ALSA])
 	if test $HAVE_PA_HEADERS = 'true'
 	then
 		BRISTOL_HAS_PA=-DBRISTOL_PA
@@ -369,7 +377,7 @@ then
 		BRISTOL_LIB_PA='-lbristolpulse -lpulse -lpulse-simple'
 		BRISTOL_LIBPALIBS=-L$BPALIBS
 	else
-		$TRY_PA=no
+		TRY_PA=no
 	fi
 fi
 AC_SUBST(BRISTOL_HAS_PA)
@@ -427,7 +435,7 @@ echo \| Build with sem_open ............................ : true
 fi
 fi
 
-if test $USE_BARRIER == "yes"; then
+if test "x$USE_BARRIER" = "xyes"; then
 echo \| Build with jrb memory barrier .................. : true
 fi
 
@@ -454,7 +462,7 @@ echo \| Default voicecount ............................. : BRISTOL_VOICECOUNT=$_
 if test $BRR != 10; then
 echo \| Envelope max ramp time ......................... : $BRR seconds
 fi
-if test x$USE_EXP_ATTACK == "xyes"; then
+if test "x$USE_EXP_ATTACK" = "xyes"; then
 echo \| Envelope attack type ........................... : exponential
 fi
 echo \| author ......................................... : Nick Copeland

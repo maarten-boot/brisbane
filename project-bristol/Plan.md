@@ -16,8 +16,8 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
 - [x] P1.3 Missing declarations (doPitchWheel, others found) [S-B3]
 - [x] P1.4 Remaining type errors in brighton*/bristol* files [S-B1]
 - [x] P1.5 Single definition of globals, build with default `-fno-common` [S-B5]
-- [ ] P1.6 `autoreconf -fi`, configure.ac refresh [S-B8]
-- [ ] P1.7 Verify gnu17, JACK/no-JACK builds, warning count [S-B6, S-B7, S-B9]
+- [x] P1.6 `autoreconf -fi`, configure.ac refresh [S-B8]
+- [x] P1.7 Verify gnu17, JACK/no-JACK builds, warning count [S-B6, S-B7, S-B9]
 
 ### P1 progress log
 - protofix.py from gcc `-aux-info`: 305 declarations in 84 files given real prototypes; 55 never-defined legacy decls left as is.
@@ -38,9 +38,14 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
 - Common symbols (-fno-common): note_diff, samplecount, pidsr, wave1/2, event → static per file;
   granulardco samplerate → extern (it relied on the engine rate from midihandlers.c); blo → extern + one definition in blo.c.
 
+### P1.6/P1.7 notes
+- configure.ac modernised: AC_INIT with version, AC_CONFIG_HEADERS, LT_INIT, plain AM_INIT_AUTOMAKE; `==` bashisms → `=` (dash);
+  `$TRY_PA=no` typo fixed; `--enable-pulseaudio` now errors clearly (libbristolpulse/ not shipped). Generated files committed so `./configure` works without autotools.
+- Builds: default 225 warnings; `-std=gnu17` OK; `--disable-jack` OK; `--enable-jack-session` OK (7 deprecation warnings, opt-in).
+
 ## Phase 2 — Realtime and audio runtime
 - [x] P2.1 Remove `alsa/iatomic.h` [S-R1] (done early: blocked compile)
-- [ ] P2.2 `--disable-jack-session` [S-R2]
+- [x] P2.2 JACK Session opt-in: `--enable-jack-session` (default off) [S-R2]
 - [ ] P2.3 Portable sched_priority + rtkit fallback + clear log [S-R3, S-R4]
 - [ ] P2.4 startBristol LD_LIBRARY_PATH, JACK detection, exit code [S-R5, S-R6]
 - [ ] P2.5 ALSA default device [S-R7]

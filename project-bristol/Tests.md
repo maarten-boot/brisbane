@@ -8,15 +8,15 @@ Scripts live in `project-bristol/tools/` and `project-bristol/tests/`.
 - T-B2 [S-B3] Build log contains none of: implicit-int, implicit-function-declaration, incompatible-pointer-types, int-conversion, return-mismatch. Result: PASS 2026-12-14
 - T-B3 [S-B4] Build with `-Werror=strict-prototypes -Werror=old-style-definition` on library code. Result: —
 - T-B4 [S-B5] Build with `-fno-common` (default) links; `nm` shows no duplicate data symbols across libs. Result: PASS (bufferInfo duplicate in libbristolaudio made static)
-- T-B5 [S-B6] Build with `CFLAGS=-std=gnu17` → exit 0. Result: —
+- T-B5 [S-B6] Build with `CFLAGS=-std=gnu17` → exit 0. Result: PASS
 - T-B6 [S-B7] Warning count ≤ baseline (P0.3). Result: PASS 233 ≤ 261
-- T-B7 [S-B8] `autoreconf -fi && ./configure && make` → exit 0. Result: —
-- T-B8 [S-B9] Build with JACK headers hidden (`--disable-jack`) → exit 0. Result: —
+- T-B7 [S-B8] `autoreconf -fi && ./configure && make` → exit 0. Result: PASS (autoconf 2.72, automake 1.18.1)
+- T-B8 [S-B9] Build with JACK headers hidden (`--disable-jack`) → exit 0. Result: PASS
 - T-B9 [S-B1] `make install DESTDIR=…` installs bristol, brighton, startBristol, libs, bitmaps, memory. Result: PASS after Makefile.am fix (out-of-tree install was broken)
 
 ## Runtime (phase 2)
-- T-R1 [S-R1] `grep -r iatomic` in source → no hits; JACK build OK. Result: —
-- T-R2 [S-R2] `--disable-jack-session` build: no `jack_session` symbols referenced, no deprecation warnings. Result: —
+- T-R1 [S-R1] `grep -r iatomic` in source → no hits; JACK build OK. Result: PASS
+- T-R2 [S-R2] `--disable-jack-session` build: no `jack_session` symbols referenced, no deprecation warnings. Result: PASS (default = session off; `--enable-jack-session` still builds)
 - T-R3 [S-R3, S-R4] With `ulimit -r 0`: engine logs one realtime-refused/rtkit message and keeps running. Result: —
 - T-R4 [S-R4] With rtprio allowed (bare metal, later): audio/MIDI threads show `FF` class in `ps -L`. Result: —
 - T-R5 [S-R5] `pw-jack startBristol -mini -jack` → ports `bristol:out_left/out_right` appear (pw-link). Result: —
