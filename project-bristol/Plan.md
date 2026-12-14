@@ -46,7 +46,11 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
 ## Phase 2 — Realtime and audio runtime
 - [x] P2.1 Remove `alsa/iatomic.h` [S-R1] (done early: blocked compile)
 - [x] P2.2 JACK Session opt-in: `--enable-jack-session` (default off) [S-R2]
-- [ ] P2.3 Portable sched_priority + rtkit fallback + clear log [S-R3, S-R4]
+- [x] P2.3 Portable sched_priority + rtkit fallback + clear log [S-R3, S-R4]
+  - new `libbristol/bristolrt.c` `bristolRealtimeSelf(prio, name)`: SCHED_FIFO → rtkit (D-Bus, SCHED_RR, capped at MaxRealtimePriority, RLIMIT_RTTIME set) → one log line with hint
+  - `spawnThread` starts threads via a trampoline that calls it from inside the thread (rtkit needs the kernel tid); jack-midi block uses it too
+  - `--without-rtkit` / `--with-rtkit` (default auto, needs dbus-1 dev files)
+  - rtkit success path untested here: SSH session is remote, polkit says "Not authorized" (correct). Test from a local desktop session.
 - [ ] P2.4 startBristol LD_LIBRARY_PATH, JACK detection, exit code [S-R5, S-R6]
 - [ ] P2.5 ALSA default device [S-R7]
 - [ ] P2.6 brighton waits for engine socket [S-R9]

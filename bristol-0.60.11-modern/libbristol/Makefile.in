@@ -114,7 +114,7 @@ libbristol_a_RANLIB = $(RANLIB)
 libbristol_a_LIBADD =
 am_libbristol_a_OBJECTS = audioRoutines.$(OBJEXT) \
 	bristolcdefs.$(OBJEXT) debugging.$(OBJEXT) \
-	mixroutines.$(OBJEXT) opmgt.$(OBJEXT)
+	mixroutines.$(OBJEXT) opmgt.$(OBJEXT) bristolrt.$(OBJEXT)
 libbristol_a_OBJECTS = $(am_libbristol_a_OBJECTS)
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
@@ -132,8 +132,9 @@ DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__maybe_remake_depfiles = depfiles
 am__depfiles_remade = ./$(DEPDIR)/audioRoutines.Po \
-	./$(DEPDIR)/bristolcdefs.Po ./$(DEPDIR)/debugging.Po \
-	./$(DEPDIR)/mixroutines.Po ./$(DEPDIR)/opmgt.Po
+	./$(DEPDIR)/bristolcdefs.Po ./$(DEPDIR)/bristolrt.Po \
+	./$(DEPDIR)/debugging.Po ./$(DEPDIR)/mixroutines.Po \
+	./$(DEPDIR)/opmgt.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -212,6 +213,7 @@ BRISTOL_HAS_JACK_SESSION = @BRISTOL_HAS_JACK_SESSION@
 BRISTOL_HAS_LIBLO = @BRISTOL_HAS_LIBLO@
 BRISTOL_HAS_OSS = @BRISTOL_HAS_OSS@
 BRISTOL_HAS_PA = @BRISTOL_HAS_PA@
+BRISTOL_HAS_RTKIT = @BRISTOL_HAS_RTKIT@
 BRISTOL_JACK_DEFAULT = @BRISTOL_JACK_DEFAULT@
 BRISTOL_JACK_DEFAULT_MIDI = @BRISTOL_JACK_DEFAULT_MIDI@
 BRISTOL_JACK_MULTI_CLOSE = @BRISTOL_JACK_MULTI_CLOSE@
@@ -234,6 +236,8 @@ CPPFLAGS = @CPPFLAGS@
 CSCOPE = @CSCOPE@
 CTAGS = @CTAGS@
 CYGPATH_W = @CYGPATH_W@
+DBUS_CFLAGS = @DBUS_CFLAGS@
+DBUS_LIBS = @DBUS_LIBS@
 DEFAULT_AUDIO_FLAG = @DEFAULT_AUDIO_FLAG@
 DEFS = @DEFS@
 DEPDIR = @DEPDIR@
@@ -350,11 +354,11 @@ top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 AUTOMAKE_OPTIONS = foreign
-AM_CFLAGS = -pthread -Wall -g -I$(srcdir)/../include/bristol -I$(srcdir)/../include/slab -DBRISTOL_HAS_ALSA=@BRISTOL_HAS_ALSA@ @BRISTOL_HAS_PA@
+AM_CFLAGS = -pthread -Wall -g -I$(srcdir)/../include/bristol -I$(srcdir)/../include/slab -DBRISTOL_HAS_ALSA=@BRISTOL_HAS_ALSA@ @BRISTOL_HAS_PA@ @BRISTOL_HAS_RTKIT@ @DBUS_CFLAGS@
 #libbristol_a_LDFLAGS=-export-dynamic -version-info @BRISTOL_SO_VERSION@ -march=core2 -msse -msse2 -mfpmath=sse -ffast-math -fomit-frame-pointer -O3
 #libbristol_la_LIBADD=$(top_builddir)/libbristol/libbristol.la
 noinst_LIBRARIES = libbristol.a
-libbristol_a_SOURCES = audioRoutines.c bristolcdefs.c debugging.c mixroutines.c opmgt.c
+libbristol_a_SOURCES = audioRoutines.c bristolcdefs.c debugging.c mixroutines.c opmgt.c bristolrt.c
 all: all-am
 
 .SUFFIXES:
@@ -405,6 +409,7 @@ distclean-compile:
 
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/audioRoutines.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/bristolcdefs.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/bristolrt.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/debugging.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mixroutines.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/opmgt.Po@am__quote@ # am--include-marker
@@ -569,6 +574,7 @@ clean-am: clean-generic clean-libtool clean-noinstLIBRARIES \
 distclean: distclean-am
 	-rm -f ./$(DEPDIR)/audioRoutines.Po
 	-rm -f ./$(DEPDIR)/bristolcdefs.Po
+	-rm -f ./$(DEPDIR)/bristolrt.Po
 	-rm -f ./$(DEPDIR)/debugging.Po
 	-rm -f ./$(DEPDIR)/mixroutines.Po
 	-rm -f ./$(DEPDIR)/opmgt.Po
@@ -619,6 +625,7 @@ installcheck-am:
 maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/audioRoutines.Po
 	-rm -f ./$(DEPDIR)/bristolcdefs.Po
+	-rm -f ./$(DEPDIR)/bristolrt.Po
 	-rm -f ./$(DEPDIR)/debugging.Po
 	-rm -f ./$(DEPDIR)/mixroutines.Po
 	-rm -f ./$(DEPDIR)/opmgt.Po

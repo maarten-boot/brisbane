@@ -358,6 +358,25 @@ AM_CONDITIONAL(HAVE_JACK_MIDI, $HAVE_JACK_MIDI)
 AC_SUBST(DEFAULT_AUDIO_FLAG)
 AC_SUBST(BRISTOL_JACK_MULTI_CLOSE)
 
+## rtkit (realtime via D-Bus) as fallback when SCHED_FIFO is not permitted
+AC_ARG_WITH(rtkit, [  --without-rtkit		do not ask rtkit for realtime scheduling],
+	TRY_RTKIT=$withval , TRY_RTKIT=auto )
+HAVE_RTKIT=false
+BRISTOL_HAS_RTKIT=
+if test "x$TRY_RTKIT" != "xno"; then
+	PKG_CHECK_MODULES(DBUS, dbus-1,
+		[HAVE_RTKIT=true
+		 BRISTOL_HAS_RTKIT=-DBRISTOL_HAS_RTKIT],
+		[if test "x$TRY_RTKIT" = "xyes"; then
+			AC_MSG_ERROR([--with-rtkit needs the dbus-1 development files])
+		 fi
+		 DBUS_CFLAGS=
+		 DBUS_LIBS=])
+fi
+AC_SUBST(DBUS_CFLAGS)
+AC_SUBST(DBUS_LIBS)
+AC_SUBST(BRISTOL_HAS_RTKIT)
+
 ## See about pulse audio
 TRY_PA=no
 BRISTOL_HAS_PA=
@@ -411,6 +430,7 @@ echo \| Build with JACK MIDI support ................... : $HAVE_JACK_MIDI
 #
 # This will be 0.50.5
 echo \| Build with JACK Session support ................ : $jack_session_found
+echo \| Realtime fallback via rtkit ..................... : $HAVE_RTKIT
 
 if test x$TRY_PA = 'xyes' ; then
 echo \| Build with PA support .......................... : true

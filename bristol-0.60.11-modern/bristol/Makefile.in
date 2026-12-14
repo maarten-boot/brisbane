@@ -279,6 +279,7 @@ BRISTOL_HAS_JACK_SESSION = @BRISTOL_HAS_JACK_SESSION@
 BRISTOL_HAS_LIBLO = @BRISTOL_HAS_LIBLO@
 BRISTOL_HAS_OSS = @BRISTOL_HAS_OSS@
 BRISTOL_HAS_PA = @BRISTOL_HAS_PA@
+BRISTOL_HAS_RTKIT = @BRISTOL_HAS_RTKIT@
 BRISTOL_JACK_DEFAULT = @BRISTOL_JACK_DEFAULT@
 BRISTOL_JACK_DEFAULT_MIDI = @BRISTOL_JACK_DEFAULT_MIDI@
 BRISTOL_JACK_MULTI_CLOSE = @BRISTOL_JACK_MULTI_CLOSE@
@@ -301,6 +302,8 @@ CPPFLAGS = @CPPFLAGS@
 CSCOPE = @CSCOPE@
 CTAGS = @CTAGS@
 CYGPATH_W = @CYGPATH_W@
+DBUS_CFLAGS = @DBUS_CFLAGS@
+DBUS_LIBS = @DBUS_LIBS@
 DEFAULT_AUDIO_FLAG = @DEFAULT_AUDIO_FLAG@
 DEFS = @DEFS@
 DEPDIR = @DEPDIR@
@@ -420,7 +423,7 @@ AUTOMAKE_OPTIONS = foreign
 AM_CFLAGS = -pthread -Wall -g -I$(srcdir)/../include/slab -I$(srcdir)/../include/bristol -I. -DBRISTOL_VOICECOUNT=@_BRISTOL_VOICES@ @BRISTOL_JACK_DEFAULT_MIDI@ @BRISTOL_JACK_DEFAULT@ @BRISTOL_JACK_MULTI_CLOSE@ @BRISTOL_SEMAPHORE@ @BRISTOL_SEM_OPEN@ @BRISTOL_BARRIER@ @BRISTOL_HAS_PA@ -DBRISTOL_RAMP_RATE=@BRR@ @BRISTOL_LIN_ATTACK@ @BRISTOL_HAS_DRAIN@ @BRISTOL_HAS_JACK@ @BRISTOL_HAS_JACK_MIDI@ @BRISTOL_HAS_JACK_SESSION@ -DBRISTOL_HAS_ALSA=@BRISTOL_HAS_ALSA@ @JACK_CFLAGS@ @ALSA_CFLAGS@ -msse -mfpmath=sse -ffast-math -fomit-frame-pointer -O2
 #bristol_LDFLAGS = -Bdynamic -L../libbristolmidi/.libs -L../libbristolaudio/.libs -L../libbristol -L../libbristolic
 bristol_LDFLAGS = `pkg-config --silence-errors --libs alsa` @BRISTOL_LIBPALIBS@ @BRISTOL_LIB_PA@ @ALSA_LIBS@ -L../libbristolmidi/.libs -L../libbristolaudio -L../libbristol -L../libbristolic -lbristolmidi -lbristolaudio -lbristol -lm -lpthread `pkg-config --silence-errors --libs jack`
-bristol_LDADD = -lbristolic -lbristol -lbristolmidi -lbristolaudio @BRISTOL_LIB_PA@ @JACK_LIBS@ @ALSA_LIBS@  -lm -lpthread
+bristol_LDADD = -lbristolic -lbristol -lbristolmidi -lbristolaudio @BRISTOL_LIB_PA@ @JACK_LIBS@ @ALSA_LIBS@ @DBUS_LIBS@ -lm -lpthread
 bristol_SOURCES = aksdco.c aksenv.c aksfilter.c aksreverb.c arpdco.c \
 	audioEngine.c audiothread.c bristolaks.c bristolarp2600.c \
 	bristolaxxe.c bristoldx.c bristolexplorer.c bristolhammond.c \

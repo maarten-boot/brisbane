@@ -17,7 +17,8 @@ Scripts live in `project-bristol/tools/` and `project-bristol/tests/`.
 ## Runtime (phase 2)
 - T-R1 [S-R1] `grep -r iatomic` in source → no hits; JACK build OK. Result: PASS
 - T-R2 [S-R2] `--disable-jack-session` build: no `jack_session` symbols referenced, no deprecation warnings. Result: PASS (default = session off; `--enable-jack-session` still builds)
-- T-R3 [S-R3, S-R4] With `ulimit -r 0`: engine logs one realtime-refused/rtkit message and keeps running. Result: —
+- T-R3 [S-R3, S-R4] With `ulimit -r 0`: engine logs one realtime-refused/rtkit message and keeps running. Result: PASS (one `realtime: <thread>: refused (...)` line per thread; engine, GUI and ports OK; smoke 5/5 in `tmp/smoke-p2.3`)
+- T-R3b [S-R4] From a local desktop session (not SSH) with rtkit running: `ps -L -o tid,cls,rtprio` shows `RR` for audio/midi threads, log says `via rtkit`. Result: — (needs user, local session)
 - T-R4 [S-R4] With rtprio allowed (bare metal, later): audio/MIDI threads show `FF` class in `ps -L`. Result: —
 - T-R5 [S-R5] `pw-jack startBristol -mini -jack` → ports `bristol:out_left/out_right` appear (pw-link). Result: —
 - T-R6 [S-R6] startBristol from build tree and from install prefix detects JACK; no "Illegal number". Result: —

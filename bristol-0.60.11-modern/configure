@@ -658,6 +658,9 @@ BRISTOL_LIBPALIBS
 BRISTOL_LIB_PA
 BRISTOL_PA_DIR
 BRISTOL_HAS_PA
+BRISTOL_HAS_RTKIT
+DBUS_LIBS
+DBUS_CFLAGS
 BRISTOL_JACK_MULTI_CLOSE
 DEFAULT_AUDIO_FLAG
 HAVE_JACK_FALSE
@@ -855,6 +858,7 @@ enable_jack_midi
 enable_jack_single_close
 enable_jack_default_audio
 enable_jack_default_midi
+with_rtkit
 enable_pulseaudio
 '
       ac_precious_vars='build_alias
@@ -874,7 +878,9 @@ ALSA_LIBS
 LIBLO_CFLAGS
 LIBLO_LIBS
 JACK_CFLAGS
-JACK_LIBS'
+JACK_LIBS
+DBUS_CFLAGS
+DBUS_LIBS'
 
 
 # Initialize some variables set by options.
@@ -1545,6 +1551,7 @@ Optional Packages:
   --with-gnu-ld           assume the C compiler uses GNU ld [default=no]
   --with-sysroot[=DIR]    Search for dependent libraries within DIR (or the
                           compiler's sysroot if not specified).
+  --without-rtkit		do not ask rtkit for realtime scheduling
 
 Some influential environment variables:
   CC          C compiler command
@@ -1568,6 +1575,8 @@ Some influential environment variables:
   LIBLO_LIBS  linker flags for LIBLO, overriding pkg-config
   JACK_CFLAGS C compiler flags for JACK, overriding pkg-config
   JACK_LIBS   linker flags for JACK, overriding pkg-config
+  DBUS_CFLAGS C compiler flags for DBUS, overriding pkg-config
+  DBUS_LIBS   linker flags for DBUS, overriding pkg-config
 
 Use these variables to override the choices made by 'configure' or to help
 it to find libraries and programs with nonstandard names/locations.
@@ -15747,6 +15756,105 @@ fi
 
 
 
+## rtkit (realtime via D-Bus) as fallback when SCHED_FIFO is not permitted
+
+# Check whether --with-rtkit was given.
+if test ${with_rtkit+y}
+then :
+  withval=$with_rtkit; TRY_RTKIT=$withval
+else case e in #(
+  e) TRY_RTKIT=auto  ;;
+esac
+fi
+
+HAVE_RTKIT=false
+BRISTOL_HAS_RTKIT=
+if test "x$TRY_RTKIT" != "xno"; then
+
+pkg_failed=no
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for dbus-1" >&5
+printf %s "checking for dbus-1... " >&6; }
+
+if test -n "$DBUS_CFLAGS"; then
+    pkg_cv_DBUS_CFLAGS="$DBUS_CFLAGS"
+ elif test -n "$PKG_CONFIG"; then
+    if test -n "$PKG_CONFIG" && \
+    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"dbus-1\""; } >&5
+  ($PKG_CONFIG --exists --print-errors "dbus-1") 2>&5
+  ac_status=$?
+  printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; then
+  pkg_cv_DBUS_CFLAGS=`$PKG_CONFIG --cflags "dbus-1" 2>/dev/null`
+		      test "x$?" != "x0" && pkg_failed=yes
+else
+  pkg_failed=yes
+fi
+ else
+    pkg_failed=untried
+fi
+if test -n "$DBUS_LIBS"; then
+    pkg_cv_DBUS_LIBS="$DBUS_LIBS"
+ elif test -n "$PKG_CONFIG"; then
+    if test -n "$PKG_CONFIG" && \
+    { { printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$PKG_CONFIG --exists --print-errors \"dbus-1\""; } >&5
+  ($PKG_CONFIG --exists --print-errors "dbus-1") 2>&5
+  ac_status=$?
+  printf "%s\n" "$as_me:${as_lineno-$LINENO}: \$? = $ac_status" >&5
+  test $ac_status = 0; }; then
+  pkg_cv_DBUS_LIBS=`$PKG_CONFIG --libs "dbus-1" 2>/dev/null`
+		      test "x$?" != "x0" && pkg_failed=yes
+else
+  pkg_failed=yes
+fi
+ else
+    pkg_failed=untried
+fi
+
+
+
+if test $pkg_failed = yes; then
+        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+
+if $PKG_CONFIG --atleast-pkgconfig-version 0.20; then
+        _pkg_short_errors_supported=yes
+else
+        _pkg_short_errors_supported=no
+fi
+        if test $_pkg_short_errors_supported = yes; then
+                DBUS_PKG_ERRORS=`$PKG_CONFIG --short-errors --print-errors --cflags --libs "dbus-1" 2>&1`
+        else
+                DBUS_PKG_ERRORS=`$PKG_CONFIG --print-errors --cflags --libs "dbus-1" 2>&1`
+        fi
+        # Put the nasty error message in config.log where it belongs
+        echo "$DBUS_PKG_ERRORS" >&5
+
+        if test "x$TRY_RTKIT" = "xyes"; then
+			as_fn_error $? "--with-rtkit needs the dbus-1 development files" "$LINENO" 5
+		 fi
+		 DBUS_CFLAGS=
+		 DBUS_LIBS=
+elif test $pkg_failed = untried; then
+        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+        if test "x$TRY_RTKIT" = "xyes"; then
+			as_fn_error $? "--with-rtkit needs the dbus-1 development files" "$LINENO" 5
+		 fi
+		 DBUS_CFLAGS=
+		 DBUS_LIBS=
+else
+        DBUS_CFLAGS=$pkg_cv_DBUS_CFLAGS
+        DBUS_LIBS=$pkg_cv_DBUS_LIBS
+        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+printf "%s\n" "yes" >&6; }
+        HAVE_RTKIT=true
+		 BRISTOL_HAS_RTKIT=-DBRISTOL_HAS_RTKIT
+fi
+fi
+
+
+
+
 ## See about pulse audio
 TRY_PA=no
 BRISTOL_HAS_PA=
@@ -18146,6 +18254,7 @@ echo \| Build with JACK MIDI support ................... : $HAVE_JACK_MIDI
 #
 # This will be 0.50.5
 echo \| Build with JACK Session support ................ : $jack_session_found
+echo \| Realtime fallback via rtkit ..................... : $HAVE_RTKIT
 
 if test x$TRY_PA = 'xyes' ; then
 echo \| Build with PA support .......................... : true

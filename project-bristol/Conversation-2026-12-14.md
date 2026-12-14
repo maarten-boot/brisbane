@@ -94,3 +94,8 @@ User: write findings to `project-bristol/` in the current directory. Git handled
 - smoke-all.sh: 38 of 43 pass. ms20, cs80, granular, aks and mixer register no JACK ports, the same as in the original build.
 - User: add all unfinished synths to the todo plan. Added as Phase 7.
 - User: continue with Phase 2 after the commit.
+
+## 16. Phase 2 started
+- P1.6/P1.7: configure.ac modernised, autoreconf OK. Builds pass with gnu17, no-JACK and with JACK session.
+- P2.2: JACK Session is now opt-in.
+- P2.3: realtime helper tries SCHED_FIFO first, then rtkit, otherwise logs one clear line. rtkit refuses over SSH (polkit, remote session). That is correct; a local-session test is left to the user (T-R3b).

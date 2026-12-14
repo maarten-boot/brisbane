@@ -37,6 +37,7 @@
 #include "bristolhelp.h"
 #include "bristolmidi.h"
 #include "bristolblo.h"
+#include "bristolrt.h"
 
 static char defaultcdev[16];
 
@@ -55,7 +56,7 @@ extern void *midiThread (audioMain *audiomain);
 extern void doNoteChanges (bristolVoice *voice);
 extern int bristolMidiTerminate (void);
 
-pthread_t spawnThread (void *(*threadcode) (void *), int priority);
+pthread_t spawnThread (void *(*threadcode) (void *), int priority, const char *name);
 
 /* pthread entry adapters: thread code takes audioMain *, pthread wants void * */
 static void *audioThreadEntry(void *p) { audioThread((audioMain *) p); return(NULL); }
@@ -670,7 +671,7 @@ main(int argc, char **argv)
 	midithread = spawnThread(midiThreadEntry,
 		audiomain.priority == 0? 0:
 			audiomain.priority > 25? audiomain.priority - 25:
-				audiomain.priority - 1);
+				audiomain.priority - 1, "midi");
 
 	signal(SIGINT, inthandlerSignal);
 	signal(SIGPIPE, SIG_IGN);
@@ -731,7 +732,8 @@ main(int argc, char **argv)
 
 				if (audiomain.debuglevel)
 					printf("spawning audio thread\n");
-				audiothread = spawnThread(audioThreadEntry, audiomain.priority);
+				audiothread = spawnThread(audioThreadEntry, audiomain.priority,
+					"audio");
 
 				while (audiomain.atStatus != BRISTOL_OK)
 				{
@@ -790,22 +792,7 @@ main(int argc, char **argv)
 					audiomain.midiHandle = jh;
 
 #if defined(linux)
-					if (audiomain.priority - 1 > 0)
-					{
-						struct sched_param schedparam;
-
-						if (sched_getparam(0, &schedparam) != 0)
-							printf("Scheduler getparam failed...\n");
-
-						schedparam.__sched_priority = audiomain.priority - 1;
-						if (sched_setscheduler(0, SCHED_FIFO, &schedparam) == 0)
-						{
-							if (audiomain.debuglevel)
-								printf("set jmidi thread priority\n");
-						} else
-							printf("could not set jmidi thread priority\n");
-					} else
-						printf("no request to set jmidi thread priority\n");
+					bristolRealtimeSelf(audiomain.priority - 1, "jack-midi");
 #endif
 				}
 			}
@@ -965,56 +952,48 @@ main(int argc, char **argv)
 	return(0);
 }
 
-pthread_t spawnThread(void * (*threadcode)(void *), int priority)
+/*
+ * Threads make themselves realtime from inside (bristolRealtimeSelf), so
+ * that rtkit, which works on kernel thread ids, can be used as a fallback.
+ */
+struct bristolThreadStart {
+	void *(*code)(void *);
+	int priority;
+	const char *name;
+};
+
+static void *
+bristolThreadTrampoline(void *arg)
+{
+	struct bristolThreadStart start = *(struct bristolThreadStart *) arg;
+
+	free(arg);
+	bristolRealtimeSelf(start.priority, start.name);
+	return(start.code(&audiomain));
+}
+
+pthread_t spawnThread(void * (*threadcode)(void *), int priority,
+const char *name)
 {
 	int retcode;
 	pthread_t thread;
-	int policy;
+	struct bristolThreadStart *start;
 
-#if defined(linux)
-	struct sched_param schedparam;
-#endif
-
-	/*
-	 * Create thread, detach it.
-	 */
-	retcode = pthread_create(&thread, NULL, threadcode, &audiomain);
-	if (retcode != 0)
-		fprintf(stderr, "create a failed %d\n", retcode);
-
-//	retcode = pthread_detach(thread);
-//	if (retcode != 0)
-//		fprintf(stderr, "detach failed %d\n", retcode);
-
-#if defined(linux)
-	if (pthread_getschedparam(thread, &policy, &schedparam) != 0)
+	if ((start = malloc(sizeof(struct bristolThreadStart))) == NULL)
 	{
-		printf("could not get thread schedule\n");
-
-		return(thread);
+		fprintf(stderr, "spawnThread: out of memory\n");
+		exit(-1);
 	}
-#endif
+	start->code = threadcode;
+	start->priority = priority;
+	start->name = name;
 
-	/*
-	 * This may have to go into a subroutine as the midi thread may need to 
-	 * reuse it to ensure we do not get priority inversion. At the moment both
-	 * threads are RT FIFO though.
-	 */
-#if defined(linux)
-	if (priority != 0)
+	retcode = pthread_create(&thread, NULL, bristolThreadTrampoline, start);
+	if (retcode != 0)
 	{
-		policy = SCHED_FIFO;
-		schedparam.__sched_priority = priority;
-
-		if (pthread_setschedparam(thread, policy, &schedparam) == 0)
-			printf("rescheduled thread: %i\n", schedparam.__sched_priority);
-		else
-			printf("could not reschedule thread\n");
-	} else
-		printf("no requested to reschedule thread\n");
-#else
-	printf("will not reschedule thread\n");
-#endif
+		fprintf(stderr, "create a failed %d\n", retcode);
+		free(start);
+	}
 
 	return(thread);
 }
