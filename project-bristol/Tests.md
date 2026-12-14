@@ -1,12 +1,12 @@
 # Bristol modernisation — Tests
 
 Each test traces to Spec items. Result column updated as phases complete.
-Scripts live in `project-bristol/tools/` and `project-bristol/tests/`.
+Scripts live in `project-bristol/tools/`.
 
 ## Build (phase 1)
 - T-B1 [S-B1, S-B2] `./configure && make` with default CFLAGS on gcc 15 → exit 0. Result: PASS 2026-12-14 (out-of-tree, JACK on)
 - T-B2 [S-B3] Build log contains none of: implicit-int, implicit-function-declaration, incompatible-pointer-types, int-conversion, return-mismatch. Result: PASS 2026-12-14
-- T-B3 [S-B4] Build with `-Werror=strict-prototypes -Werror=old-style-definition` on library code. Result: —
+- T-B3 [S-B4] Build with `-Wstrict-prototypes -Wold-style-definition` → 0 such warnings. Result: PASS 2026-12-15 (`tmp/tb3/make.log`)
 - T-B4 [S-B5] Build with `-fno-common` (default) links; `nm` shows no duplicate data symbols across libs. Result: PASS (bufferInfo duplicate in libbristolaudio made static)
 - T-B5 [S-B6] Build with `CFLAGS=-std=gnu17` → exit 0. Result: PASS
 - T-B6 [S-B7] Warning count ≤ baseline (P0.3). Result: PASS 233 ≤ 261

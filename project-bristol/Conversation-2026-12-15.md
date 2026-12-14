@@ -7,3 +7,8 @@
 - P2.6: brighton retries the engine connection up to BRIGHTON_CONNECT_TIMEOUT (default 10 s). T-R9 PASS via new tools/connect-wait.sh.
 - Found and fixed my P2.5 regression in smoke-all.sh (unset ENGARGS under set -u stopped the engine start). Smoke 5/5 after fix.
 - P2.6 pushed. P2.7: full smoke on final Phase 2 build: 38/43, identical to Phase 1. Phase 2 done except T-R3b (user, local session).
+
+## 2. Crosscheck end of Phase 2
+- Report in Crosscheck-2026-12-15.md. Doc mismatches fixed (S-R2, S-R8, C6, Tests paths, Plan tool list). T-B3 run: PASS.
+- Open gaps: G1 modification notices (129 files), G2 top-level README/CREDITS/COPYING (repo public), G3 `brisbane` launcher unplanned.
+- User: add a no-functional-change phase to normalise code style ("k&k" read as K&R, line length 120, clang-format) and a clang check build. Drafted as Phase 2b, pending confirmation.

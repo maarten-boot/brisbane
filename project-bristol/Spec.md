@@ -8,7 +8,7 @@ Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 - C3 Original trees `bristol-0.60.11/` and `Bristol - VST3/` stay untouched as reference.
 - C4 Work trees: `bristol-0.60.11-modern/` (original port), VST3 work tree to be defined in phase 3.
 - C5 Reference platform: Ubuntu 26.04, gcc 15, PipeWire 1.6 + JACK2 1.9.22 headers, X11 (Xvfb for tests).
-- C6 Git layout deferred; until then changes are tracked by `diff -ru` against the reference tree.
+- C6 Git: `main` holds upstream imports only (tags `upstream-*`), `modernise` holds the work; `tools/mkdiff.sh` still diffs against the pristine tree.
 
 ## S-N: Name and credits
 - S-N1 Project name **Brisbane** (a play on Bristol and Brighton): repository, new components (patch engine, super synth, 9P service), launcher `brisbane`.
@@ -29,13 +29,13 @@ Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 
 ## S-R: Runtime and realtime (phase 2)
 - S-R1 Builds against current alsa-lib (no `alsa/iatomic.h`).
-- S-R2 JACK Session API is optional: `--disable-jack-session` configure switch; build without deprecation warnings when disabled.
+- S-R2 JACK Session API is optional: off by default, `--enable-jack-session` turns it on; build without deprecation warnings when off.
 - S-R3 Thread priority uses the portable `sched_priority` field.
 - S-R4 When SCHED_FIFO is refused, bristol tries rtkit (if available) and logs one clear message stating the result; it keeps running.
 - S-R5 `startBristol` keeps the caller's `LD_LIBRARY_PATH` (prepends its own paths), so `pw-jack startBristol …` uses PipeWire's libjack.
 - S-R6 `startBristol` detects JACK support correctly (also for libtool wrapper scripts) and never runs `exit -1`.
 - S-R7 ALSA audio default device is `default` (works under PipeWire); `-audiodev` still overrides.
-- S-R8 Every emulation starts headless (Xvfb), registers its JACK ports, connects GUI to engine, and exits cleanly on SIGINT.
+- S-R8 Every emulation starts headless (Xvfb), registers its JACK ports, connects GUI to engine, and exits cleanly on SIGINT. Known exceptions (no ports, also in the original): ms20, cs80, granular, aks, mixer → Phase 7.
 - S-R9 `brighton` waits (bounded) for the engine control socket instead of exiting on the first refused connect.
 
 ## S-V: Linux VST3 (phases 3–4)

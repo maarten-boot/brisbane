@@ -6,7 +6,7 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
 - [x] P0.1 Working copy `bristol-0.60.11-modern/`, build artefacts removed [C3, C4]
 - [x] P0.2 Spec.md, Plan.md, Tests.md in `project-bristol/`
 - [x] P0.3 Baseline: build log + warning count of unmodified copy with permissive flags [S-B7]
-- [x] P0.4 Helpers: `tools/mkdiff.sh`, `tools/build-modern.sh` (out-of-tree), `tools/protofix.py` [C6]
+- [x] P0.4 Helpers: `tools/mkdiff.sh`, `tools/build-modern.sh` (out-of-tree), `tools/protofix.py`, later `krfix.py`, `cc-aux.sh`, `smoke-all.sh` [S-R8], `connect-wait.sh` [S-R9] [C6]
   - Baseline (permissive gnu17 + JACK): 261 warnings, `logs/baseline-p0-permissive-jack.make.log`
   - Default gcc 15 start: 4286 errors
 
@@ -64,6 +64,14 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
   - fixed smoke-all.sh P2.5 regression: unset ENGARGS under `set -u` killed the engine start
 - [x] P2.7 Headless test runner over all emulations [S-R8]
   - full rerun on final Phase 2 build (02d80dc): 38/43, summary identical to Phase 1 (`tmp/p2.7/`); 5 FAIL = Phase 7
+
+## Phase 2b — Code style normalisation, clang check build (PROPOSED, pending user confirm)
+No functional change. Bristol C code only (not the VST3/JUCE tree, not generated autotools files).
+- [ ] P2b.1 `.clang-format`: K&R braces (function brace on own line), line length 120, tabs kept (current majority: 207 of 227 .c files use tabs)
+- [ ] P2b.2 Check build with clang 21 (`CC=clang`), fix real warnings only; keep gcc 15 build at 0 errors
+- [ ] P2b.3 Reformat in one commit per directory; `.git-blame-ignore-revs` lists them
+- [ ] P2b.4 Proof of no change: object code identical before/after (`-g0` build, compare `objdump -d` / .o hashes), smoke 38/43
+- [ ] P2b.5 Pristine diff stays usable: `mkdiff.sh` option to clang-format both trees before diffing
 
 ## Phase 3 — Linux VST3 build infrastructure
 - [ ] P3.1 VST3 work tree + top-level CMake, JUCE 7.0.12 pinned [S-V1, S-V2]
