@@ -33,7 +33,7 @@ destroyRibbon(brightonDevice *dev)
 		brightonFreeBitmap(dev->bwin, dev->image);
 	dev->image = NULL;
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -42,17 +42,18 @@ displayRibben(brightonDevice *dev)
 	brightonIResource *panel;
 
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
-		return(0);
+		return (0);
 
 	panel = &dev->bwin->app->resources[dev->panel];
 
 	dev->lastvalue = dev->value;
 	dev->lastposition = dev->position;
 
-	return(0);
+	return (0);
 }
 
-static void considercallback(brightonDevice *dev)
+static void
+considercallback(brightonDevice *dev)
 {
 	brightonIResource *panel = &dev->bwin->app->resources[dev->panel];
 
@@ -60,9 +61,10 @@ static void considercallback(brightonDevice *dev)
 	{
 		if (panel->devlocn[dev->index].callback)
 		{
-			panel->devlocn[dev->index].callback(dev->bwin, dev->panel,
-				dev->index, dev->value);
-		} else {
+			panel->devlocn[dev->index].callback(dev->bwin, dev->panel, dev->index, dev->value);
+		}
+		else
+		{
 			if (panel->callback)
 				panel->callback(dev->bwin, dev->panel, dev->index, dev->value);
 		}
@@ -121,29 +123,32 @@ getRibbonKey(int x, int y, int w, int h)
 	int v;
 
 	if ((x <= 0) || (x >= w) || (y <= 0) || (y >= h))
-		return(-1.0f);
+		return (-1.0f);
 
 	if (((v = x * 20 / w) < 0) || (v >= 20))
-		return(-1.0f);
+		return (-1.0f);
 
-	if ((y << 1) < h) {
+	if ((y << 1) < h)
+	{
 		/* Black key */
-		return(rbckeymap[v + 20]);
-	} else {
+		return (rbckeymap[v + 20]);
+	}
+	else
+	{
 		/* White key */
-		return(rbckeymap[v]);
+		return (rbckeymap[v]);
 	}
 
-	return(-1.0f);
+	return (-1.0f);
 }
 
 static int
 configure(brightonDevice *dev, brightonEvent *event)
 {
-//printf("configureRibbon(%i)\n", event->command);
+	//printf("configureRibbon(%i)\n", event->command);
 
 	if (event->command == -1)
-		return(-1);
+		return (-1);
 
 	if (event->command == BRIGHTON_RESIZE)
 	{
@@ -155,60 +160,60 @@ configure(brightonDevice *dev, brightonEvent *event)
 		dev->width = event->w;
 		dev->height = event->h;
 
-//printf("Ribben resize %i %i, %i %i, %i %i: %f\n",
-//event->x, event->y, dev->x, dev->y, dev->width, dev->height, dev->value);
+		//printf("Ribben resize %i %i, %i %i, %i %i: %f\n",
+		//event->x, event->y, dev->x, dev->y, dev->width, dev->height, dev->value);
 
 		dev->lastvalue = -1;
 		displayRibben(dev);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_BUTTONPRESS)
 	{
 		if (dev->width == 0)
-			return(0);
+			return (0);
 
 		dev->value = getRibbonKey(event->x, event->y, dev->width, dev->height);
 
-//printf("Ribben press %i %i, %i %i, %i %i: %f\n",
-//event->x, event->y, dev->x, dev->y, dev->width, dev->height, dev->value);
+		//printf("Ribben press %i %i, %i %i, %i %i: %f\n",
+		//event->x, event->y, dev->x, dev->y, dev->width, dev->height, dev->value);
 
 		considercallback(dev);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_BUTTONRELEASE)
 	{
-//printf("Ribben release %i %i, %i %i, %i %i: %f\n",
-//event->x, event->y, dev->x, dev->y, dev->width, dev->height, dev->value);
+		//printf("Ribben release %i %i, %i %i, %i %i: %f\n",
+		//event->x, event->y, dev->x, dev->y, dev->width, dev->height, dev->value);
 
 		dev->value = -1;
 
 		considercallback(dev);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_MOTION)
 	{
-//printf("Ribben motion %i %i, %i %i, %i %i: %f\n",
-//event->x, event->y, dev->x, dev->y, dev->width, dev->height, dev->value);
+		//printf("Ribben motion %i %i, %i %i, %i %i: %f\n",
+		//event->x, event->y, dev->x, dev->y, dev->width, dev->height, dev->value);
 
 		dev->value = getRibbonKey(event->x, event->y, dev->width, dev->height);
 
 		considercallback(dev);
 
-		return(0);
+		return (0);
 	}
-	return(0);
+	return (0);
 }
 
 int *
 createRibbon(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 {
-//printf("createRibbon(%s): %i\n", bitmap, index);
+	//printf("createRibbon(%s): %i\n", bitmap, index);
 
 	winwidth = bwin->display->width / 2;
 	winheight = bwin->display->height / 2;
@@ -228,11 +233,12 @@ createRibbon(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 		 * Open the default bitmap
 		 */
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image != 0)
-			dev->image =
-				bwin->app->resources[dev->panel].devlocn[dev->index].image;
+			dev->image = bwin->app->resources[dev->panel].devlocn[dev->index].image;
 		if (dev->image == 0)
 			dev->image = brightonReadImage(bwin, "bitmaps/images/pointer.xpm");
-	} else {
+	}
+	else
+	{
 		if (dev->image)
 			brightonFreeBitmap(bwin, dev->image);
 		dev->image = brightonReadImage(bwin, bitmap);
@@ -243,6 +249,6 @@ createRibbon(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	dev->lastvalue = -1;
 	dev->lastposition = 0;
 
-	return(0);
+	return (0);
 }
 

@@ -25,7 +25,8 @@
 extern void bvgRenderInt(brightonWindow *, char *, brightonBitmap *);
 
 #define MY_CALL 0x01
-struct {
+struct
+{
 	unsigned int flags;
 	int px, py;
 	brightonBitmap frame;
@@ -42,13 +43,12 @@ brightonCreatePanel(int x, int y, char *image)
 }
 
 int
-brightonDevUndraw(brightonWindow *bwin, brightonBitmap *dest, int ix, int iy,
-int w, int h)
+brightonDevUndraw(brightonWindow *bwin, brightonBitmap *dest, int ix, int iy, int w, int h)
 {
 	int x, y, z, dy, s = dest->width * dest->height;
 
-/*printf("undraw %x %x %x, %i %i %i %i\n", */
-/*bwin, dest, dest->pixels, ix, iy, w, h); */
+	/*printf("undraw %x %x %x, %i %i %i %i\n", */
+	/*bwin, dest, dest->pixels, ix, iy, w, h); */
 
 	for (y = iy; y <= (iy + h - 1); y++)
 	{
@@ -61,12 +61,11 @@ int w, int h)
 			dest->pixels[z] = -1;
 		}
 	}
-	return(0);
+	return (0);
 }
 
 void
-brightonPanelLocation(brightonWindow *bwin, int panel, int index,
-int x, int y, int width, int height)
+brightonPanelLocation(brightonWindow *bwin, int panel, int index, int x, int y, int width, int height)
 {
 	bwin->app->resources[panel].devlocn[index].ax = x;
 	bwin->app->resources[panel].devlocn[index].ay = y;
@@ -77,8 +76,7 @@ int x, int y, int width, int height)
 static brightonILocations *ldid = 0;
 
 static int
-configurePanel(brightonWindow *bwin, brightonIResource *panel,
-	brightonEvent *event)
+configurePanel(brightonWindow *bwin, brightonIResource *panel, brightonEvent *event)
 {
 	int dev;
 	brightonILocations *device;
@@ -91,7 +89,7 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 		{
 			if (event->intvalue)
 			{
-//printf("	REQ EXPOSE %x %x\n", (size_t) event, (size_t) panel);
+				//printf("	REQ EXPOSE %x %x\n", (size_t) event, (size_t) panel);
 				panel->flags &= ~BRIGHTON_WITHDRAWN;
 
 				event->command = BRIGHTON_RESIZE;
@@ -101,10 +99,8 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 				event->w = panel->sw;
 				event->h = panel->sh;
 
-				brightonDevUndraw(bwin, bwin->dlayer,
-					event->x, event->y, event->w, event->h);
-				brightonDevUndraw(bwin, bwin->slayer,
-					event->x, event->y, event->w, event->h);
+				brightonDevUndraw(bwin, bwin->dlayer, event->x, event->y, event->w, event->h);
+				brightonDevUndraw(bwin, bwin->slayer, event->x, event->y, event->w, event->h);
 
 				/*
 				 * We should also go through all the tools in the panel and
@@ -113,11 +109,12 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 				for (dev = 0; dev < panel->ndevices; dev++)
 				{
 					if (panel->devlocn[dev].type == 0)
-						brightonRenderShadow(
-							(brightonDevice *) panel->devlocn[dev].dev, 0);
+						brightonRenderShadow((brightonDevice *) panel->devlocn[dev].dev, 0);
 				}
-			} else {
-//printf("	REQ UNEXPOSE %x %x\n", (size_t) event, (size_t) panel);
+			}
+			else
+			{
+				//printf("	REQ UNEXPOSE %x %x\n", (size_t) event, (size_t) panel);
 				panel->flags |= BRIGHTON_WITHDRAWN;
 				/*
 				 * On unexpose events we dont do any redraws? Conceptually we
@@ -125,10 +122,11 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 				 * pairs - the next event on another panel will draw over the
 				 * top of me.
 				 */
-				return(0);
+				return (0);
 			}
-		} else
-			return(0);
+		}
+		else
+			return (0);
 	}
 
 	if (event->command == BRIGHTON_RESIZE)
@@ -165,20 +163,19 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 				event->w = (int) panel->devlocn[dev].width * panel->sw / 1000;
 				event->h = (int) panel->devlocn[dev].height * panel->sh / 1000;
 
-				brightonPanelLocation(bwin,
-					panel->devlocn[dev].panel, panel->devlocn[dev].index,
-					event->x, event->y, event->w, event->h);
+				brightonPanelLocation(
+					bwin, panel->devlocn[dev].panel, panel->devlocn[dev].index, event->x, event->y, event->w, event->h);
 
-				((brightonDevice *) panel->devlocn[dev].dev)->configure(
-					panel->devlocn[dev].dev, event);
+				((brightonDevice *) panel->devlocn[dev].dev)->configure(panel->devlocn[dev].dev, event);
 			}
-			return(0);
+			return (0);
 		}
 
 		/*
 		 * Render our panel canvas.
 		 */
-		if (panel->surface == NULL) {
+		if (panel->surface == NULL)
+		{
 			/*
 			 * A few panels do not use a surface. This works, it gets filled as
 			 * 'Blue' and never gets rendered. It caused problems with the
@@ -189,15 +186,14 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 			 * into the backing store, most of which can be resolved by correct
 			 * placement of these elements in the image stacking order.
 			 */
-			brightonTesselate(bwin, bwin->canvas, panel->canvas, 0, 0,
-				panel->sw, panel->sh, panel->flags);
-		} else {
+			brightonTesselate(bwin, bwin->canvas, panel->canvas, 0, 0, panel->sw, panel->sh, panel->flags);
+		}
+		else
+		{
 			if (panel->flags & BRIGHTON_STRETCH)
-				brightonStretch(bwin, panel->surface, panel->canvas, 0, 0,
-					panel->sw, panel->sh, panel->flags);
+				brightonStretch(bwin, panel->surface, panel->canvas, 0, 0, panel->sw, panel->sh, panel->flags);
 			else
-				brightonTesselate(bwin, panel->surface, panel->canvas, 0, 0,
-					panel->sw, panel->sh, panel->flags);
+				brightonTesselate(bwin, panel->surface, panel->canvas, 0, 0, panel->sw, panel->sh, panel->flags);
 		}
 
 		/*
@@ -205,13 +201,10 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 		 * can look rather grizzly. Also, if we don't have a surface then we
 		 * should create a dummy one to allow for antialiasing.
 		 */
-		if ((bwin->display->flags & BRIGHTON_ANTIALIAS_5)
-			|| (bwin->display->flags & BRIGHTON_ANTIALIAS_2))
-			brightonStretchAlias(bwin, panel->image, panel->canvas, 0, 0,
-				panel->sw, panel->sh, 0.2);
+		if ((bwin->display->flags & BRIGHTON_ANTIALIAS_5) || (bwin->display->flags & BRIGHTON_ANTIALIAS_2))
+			brightonStretchAlias(bwin, panel->image, panel->canvas, 0, 0, panel->sw, panel->sh, 0.2);
 		else
-			brightonStretch(bwin, panel->image, panel->canvas, 0, 0,
-				panel->sw, panel->sh, 0);
+			brightonStretch(bwin, panel->image, panel->canvas, 0, 0, panel->sw, panel->sh, 0);
 
 		if (panel->image)
 			bvgRenderInt(bwin, rindex(panel->image->name, '/'), panel->canvas);
@@ -219,8 +212,8 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 		/*
 		 * And then render it onto the window cavas area
 		 */
-		brightonStretch(bwin, panel->canvas, bwin->canvas, panel->sx, panel->sy,
-			panel->sw, panel->sh, BRIGHTON_ANTIALIAS);
+		brightonStretch(
+			bwin, panel->canvas, bwin->canvas, panel->sx, panel->sy, panel->sw, panel->sh, BRIGHTON_ANTIALIAS);
 
 		brightonFinalRender(bwin, panel->sx, panel->sy, panel->sw, panel->sh);
 
@@ -234,25 +227,22 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 			event->w = (int) panel->devlocn[dev].width * panel->sw / 1000;
 			event->h = (int) panel->devlocn[dev].height * panel->sh / 1000;
 
-			brightonPanelLocation(bwin,
-				panel->devlocn[dev].panel, panel->devlocn[dev].index,
-				event->x, event->y, event->w, event->h);
+			brightonPanelLocation(
+				bwin, panel->devlocn[dev].panel, panel->devlocn[dev].index, event->x, event->y, event->w, event->h);
 
-			((brightonDevice *) panel->devlocn[dev].dev)->configure(
-				panel->devlocn[dev].dev, event);
+			((brightonDevice *) panel->devlocn[dev].dev)->configure(panel->devlocn[dev].dev, event);
 		}
 
-		return(0);
+		return (0);
 	}
 
-	device = brightonDeviceLocator(panel,
-		event->x - panel->sx, event->y - panel->sy);
+	device = brightonDeviceLocator(panel, event->x - panel->sx, event->y - panel->sy);
 
 	if ((panel->flags & BRIGHTON_KEY_PANEL) || ldid)
 	{
 		brightonEvent nEv;
 
-//printf("keypanel\n");
+		//printf("keypanel\n");
 		/*
 		 * We may have to reinterpret some events. We want to have motion
 		 * tracking to move from key to key which means if the device ID changes
@@ -261,7 +251,7 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 		 */
 		if (device != ldid)
 		{
-//printf("release button\n");
+			//printf("release button\n");
 			memcpy(&nEv, event, sizeof(brightonEvent));
 
 			nEv.command = BRIGHTON_BUTTONRELEASE;
@@ -270,14 +260,13 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 			nEv.y -= panel->sy;
 
 			if (bwin->activedev)
-				((brightonDevice *) bwin->activedev->dev)->configure
-					(bwin->activedev->dev, &nEv);
+				((brightonDevice *) bwin->activedev->dev)->configure(bwin->activedev->dev, &nEv);
 		}
 		if ((panel->flags & BRIGHTON_KEY_PANEL) && device)
 		{
 			if (ldid != device)
 			{
-//printf("press button\n");
+				//printf("press button\n");
 				memcpy(&nEv, event, sizeof(brightonEvent));
 
 				nEv.command = BRIGHTON_BUTTONPRESS;
@@ -287,12 +276,13 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 
 				ldid = bwin->activedev = device;
 
-				((brightonDevice *) device->dev)->configure
-					(device->dev, &nEv);
+				((brightonDevice *) device->dev)->configure(device->dev, &nEv);
 
-				return(0);
+				return (0);
 			}
-		} else {
+		}
+		else
+		{
 			ldid = 0;
 			bwin->activedev = 0;
 		}
@@ -303,13 +293,11 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 		/*printf("panel button release: %i\n", bwin->activedev); */
 
 		if (bwin->activedev == 0)
-			return(0);
+			return (0);
 
 		/* This should be simplified to Deliver the Event */
-		if ((bwin->app->resources[bwin->activedev->panel].devlocn[
-			bwin->activedev->index].flags & BRIGHTON_CENTER)
-			|| (bwin->app->resources[bwin->activedev->panel].devlocn[
-				bwin->activedev->index].type == 5))
+		if ((bwin->app->resources[bwin->activedev->panel].devlocn[bwin->activedev->index].flags & BRIGHTON_CENTER)
+			|| (bwin->app->resources[bwin->activedev->panel].devlocn[bwin->activedev->index].type == 5))
 		{
 			/*
 			 * Deliver the event.
@@ -317,40 +305,40 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 			event->x -= panel->sx;
 			event->y -= panel->sy;
 
-			((brightonDevice *) bwin->activedev->dev)->configure
-				(bwin->activedev->dev, event);
-		} else if (device == bwin->activedev) {
+			((brightonDevice *) bwin->activedev->dev)->configure(bwin->activedev->dev, event);
+		}
+		else if (device == bwin->activedev)
+		{
 			/*
 			 * Deliver the event.
 			 */
 			event->x -= panel->sx;
 			event->y -= panel->sy;
 
-			((brightonDevice *) bwin->activedev->dev)->configure
-				(bwin->activedev->dev, event);
-		} else {
+			((brightonDevice *) bwin->activedev->dev)->configure(bwin->activedev->dev, event);
+		}
+		else
+		{
 			/*
 			 * Deliver the event.
 			 */
 			event->x -= panel->sx;
 			event->y -= panel->sy;
 
-			((brightonDevice *) bwin->activedev->dev)->configure
-				(bwin->activedev->dev, event);
+			((brightonDevice *) bwin->activedev->dev)->configure(bwin->activedev->dev, event);
 		}
 
 		bwin->activedev = 0;
 
-		return(0);
+		return (0);
 	}
 
-	if ((event->command == BRIGHTON_BUTTONPRESS)
-		|| (event->command == BRIGHTON_BUTTONRELEASE))
+	if ((event->command == BRIGHTON_BUTTONPRESS) || (event->command == BRIGHTON_BUTTONRELEASE))
 	{
 		/*printf("panel button press\n"); */
 
 		if ((bwin->activedev = device) == 0)
-			return(0);
+			return (0);
 
 		/*
 		 * Deliver the event.
@@ -358,10 +346,9 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 		event->x -= panel->sx;
 		event->y -= panel->sy;
 
-		((brightonDevice *) bwin->activedev->dev)->configure
-			(bwin->activedev->dev, event);
+		((brightonDevice *) bwin->activedev->dev)->configure(bwin->activedev->dev, event);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_MOTION)
@@ -379,19 +366,20 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 				if (device != bwin->activedev)
 				{
 					event->command = BRIGHTON_LEAVE;
-					((brightonDevice *) bwin->activedev->dev)->configure
-						(bwin->activedev->dev, event);
-				} else {
-					event->command = BRIGHTON_ENTER;
-					((brightonDevice *) bwin->activedev->dev)->configure
-						(bwin->activedev->dev, event);
+					((brightonDevice *) bwin->activedev->dev)->configure(bwin->activedev->dev, event);
 				}
-			} else {
-				((brightonDevice *) bwin->activedev->dev)->configure
-					(bwin->activedev->dev, event);
+				else
+				{
+					event->command = BRIGHTON_ENTER;
+					((brightonDevice *) bwin->activedev->dev)->configure(bwin->activedev->dev, event);
+				}
+			}
+			else
+			{
+				((brightonDevice *) bwin->activedev->dev)->configure(bwin->activedev->dev, event);
 			}
 		}
-/*
+		/*
 			else {
 			if (device->flags & BRIGHTON_TRACKING)
 			{
@@ -400,7 +388,7 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 			}
 		}
 */
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_KEYRELEASE)
@@ -413,13 +401,12 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 
 		if (bwin->activedev)
 		{
-			((brightonDevice *) bwin->activedev->dev)->configure
-				(bwin->activedev->dev, event);
-			return(0);
+			((brightonDevice *) bwin->activedev->dev)->configure(bwin->activedev->dev, event);
+			return (0);
 		}
 
 		if (device == 0)
-			return(0);
+			return (0);
 
 		((brightonDevice *) device->dev)->configure(device->dev, event);
 	}
@@ -434,17 +421,16 @@ configurePanel(brightonWindow *bwin, brightonIResource *panel,
 
 		if (bwin->activedev)
 		{
-			((brightonDevice *) bwin->activedev->dev)->configure
-				(bwin->activedev->dev, event);
-			return(0);
+			((brightonDevice *) bwin->activedev->dev)->configure(bwin->activedev->dev, event);
+			return (0);
 		}
 
 		if (device == 0)
-			return(0);
+			return (0);
 
 		((brightonDevice *) device->dev)->configure(device->dev, event);
 	}
-	return(0);
+	return (0);
 }
 
 static int
@@ -453,10 +439,10 @@ brightonCreateDevices(brightonWindow *bwin, brightonResource *res, int index)
 	int i;
 	brightonLocations *dev = res->devlocn;
 
-/*printf("brightonCreateDevices(%x, %x, %i)\n", bwin, res, index); */
+	/*printf("brightonCreateDevices(%x, %x, %i)\n", bwin, res, index); */
 
-	bwin->app->resources[index].devlocn = (brightonILocations *)
-		brightonmalloc(res->ndevices * sizeof(brightonILocations));
+	bwin->app->resources[index].devlocn
+		= (brightonILocations *) brightonmalloc(res->ndevices * sizeof(brightonILocations));
 
 	for (i = 0; i < res->ndevices; i++)
 	{
@@ -482,20 +468,17 @@ brightonCreateDevices(brightonWindow *bwin, brightonResource *res, int index)
 		bwin->app->resources[index].devlocn[i].callback = dev[i].callback;
 		bwin->app->resources[index].devlocn[i].flags = dev[i].flags;
 
-		bwin->app->resources[index].devlocn[i].image =
-			brightonReadImage(bwin, dev[i].image);
+		bwin->app->resources[index].devlocn[i].image = brightonReadImage(bwin, dev[i].image);
 
 		if (dev[i].image2 != 0)
 		{
-			bwin->app->resources[index].devlocn[i].image2 =
-				brightonReadImage(bwin, dev[i].image2);
+			bwin->app->resources[index].devlocn[i].image2 = brightonReadImage(bwin, dev[i].image2);
 		}
 
-		bwin->app->resources[index].devlocn[i].dev =
-			(struct BrightonDevice *)
-			brightonCreateDevice(bwin, dev[i].device, index, i, dev[i].image);
+		bwin->app->resources[index].devlocn[i].dev
+			= (struct BrightonDevice *) brightonCreateDevice(bwin, dev[i].device, index, i, dev[i].image);
 	}
-	return(0);
+	return (0);
 }
 
 int
@@ -505,9 +488,9 @@ brightonCreateInterface(brightonWindow *bwin, brightonApp *app)
 	brightonResource *res;
 
 	if (app == 0)
-		return(0);
+		return (0);
 
-/*printf("brightonCreateInterface(%x, %x)\n", bwin, app); */
+	/*printf("brightonCreateInterface(%x, %x)\n", bwin, app); */
 
 	bwin->template = app;
 	bwin->app = (brightonIApp *) brightonmalloc(sizeof(brightonIApp));
@@ -516,10 +499,9 @@ brightonCreateInterface(brightonWindow *bwin, brightonApp *app)
 	bwin->app->flags = app->flags;
 	bwin->app->init = app->init;
 
-/*	if (bwin->app->init) */
-/*		bwin->app->init(bwin); */
-	bwin->app->resources = (brightonIResource *)
-		brightonmalloc(bwin->app->nresources * sizeof(brightonIResource));
+	/*	if (bwin->app->init) */
+	/*		bwin->app->init(bwin); */
+	bwin->app->resources = (brightonIResource *) brightonmalloc(bwin->app->nresources * sizeof(brightonIResource));
 
 	/*
 	 * Go through each panel on the app panels list, generate them, then do the
@@ -555,7 +537,7 @@ brightonCreateInterface(brightonWindow *bwin, brightonApp *app)
 
 		brightonCreateDevices(bwin, res, i);
 	}
-	return(0);
+	return (0);
 }
 
 static int
@@ -575,17 +557,15 @@ brightonDestroyDevices(brightonWindow *bwin, brightonIResource *res)
 		brightonFreeBitmap(bwin, device->image);
 		brightonFreeBitmap(bwin, device->image2);
 
-		brightonFreeBitmap(bwin,
-			bwin->app->resources[device->panel].devlocn[device->index].image);
-		brightonFreeBitmap(bwin,
-			bwin->app->resources[device->panel].devlocn[device->index].image2);
+		brightonFreeBitmap(bwin, bwin->app->resources[device->panel].devlocn[device->index].image);
+		brightonFreeBitmap(bwin, bwin->app->resources[device->panel].devlocn[device->index].image2);
 
-/*		brightoneDestroyDevice(bwin, dev->device); */
+		/*		brightoneDestroyDevice(bwin, dev->device); */
 	}
 
 	brightonfree(res->devlocn);
 
-	return(0);
+	return (0);
 }
 
 int
@@ -612,6 +592,6 @@ brightonDestroyInterface(brightonWindow *bwin)
 	brightonfree(bwin->app->resources);
 	brightonfree(bwin->app);
 
-	return(0);
+	return (0);
 }
 

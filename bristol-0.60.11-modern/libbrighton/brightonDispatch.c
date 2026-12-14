@@ -22,31 +22,28 @@
 #include "brightoninternals.h"
 
 brightonILocations *
-brightonDeviceLocator(register brightonIResource *panel,
-register int x, register int y)
+brightonDeviceLocator(register brightonIResource *panel, register int x, register int y)
 {
 	register int index;
 	register brightonILocations *locn;
 
 	//printf("brightonDeviceLocator(%i, %i)\n", x, y);
 
-	if (((panel->flags & BRIGHTON_ACTIVE) == 0)
-		|| (panel->flags & BRIGHTON_WITHDRAWN))
-		return(0);
+	if (((panel->flags & BRIGHTON_ACTIVE) == 0) || (panel->flags & BRIGHTON_WITHDRAWN))
+		return (0);
 
 	for (index = 0; index < panel->ndevices; index++)
 	{
 		locn = &panel->devlocn[index];
 
-//printf("dev location %i %i %i %i\n", locn->ax, locn->ay, locn->aw, locn->ah);
-		if ((locn->ax <= x) && ((locn->ax + locn->aw) > x)
-			&& (locn->ay <= y) && ((locn->ay + locn->ah) > y))
+		//printf("dev location %i %i %i %i\n", locn->ax, locn->ay, locn->aw, locn->ah);
+		if ((locn->ax <= x) && ((locn->ax + locn->aw) > x) && (locn->ay <= y) && ((locn->ay + locn->ah) > y))
 		{
-//printf("found device %i\n", index);
-			return(locn);
+			//printf("found device %i\n", index);
+			return (locn);
 		}
 	}
-	return(0);
+	return (0);
 }
 
 brightonIResource *
@@ -55,27 +52,25 @@ brightonPanelLocator(brightonWindow *bwin, int x, int y)
 	register int index;
 	register brightonIResource *locn;
 
-/*	printf("brightonLocator(%i, %i)\n", x, y); */
+	/*	printf("brightonLocator(%i, %i)\n", x, y); */
 
 	for (index = 0; index < bwin->app->nresources; index++)
 	{
 		locn = &bwin->app->resources[index];
 
-		if (((locn->flags & BRIGHTON_ACTIVE) == 0)
-			|| (locn->flags & BRIGHTON_WITHDRAWN))
+		if (((locn->flags & BRIGHTON_ACTIVE) == 0) || (locn->flags & BRIGHTON_WITHDRAWN))
 			continue;
 
-		if ((locn->sx <= x) && ((locn->sx + locn->sw) > x)
-			&& (locn->sy <= y) && ((locn->sy + locn->sh) > y))
+		if ((locn->sx <= x) && ((locn->sx + locn->sw) > x) && (locn->sy <= y) && ((locn->sy + locn->sh) > y))
 		{
-/*printf("found panel %i\n", index); */
+			/*printf("found panel %i\n", index); */
 			/*
 			 * Found the panel. Now go look for the device
 			 */
-			return(locn);
+			return (locn);
 		}
 	}
-	return(0);
+	return (0);
 }
 
 /*
@@ -88,26 +83,24 @@ brightonLocator(brightonWindow *bwin, int x, int y)
 	register int index;
 	register brightonIResource *locn;
 
-/*	printf("brightonLocator(%i, %i)\n", x, y); */
+	/*	printf("brightonLocator(%i, %i)\n", x, y); */
 
 	for (index = 0; index < bwin->app->nresources; index++)
 	{
 		locn = &bwin->app->resources[index];
 
-		if (((locn->flags & BRIGHTON_ACTIVE) == 0)
-			|| (locn->flags & BRIGHTON_WITHDRAWN))
+		if (((locn->flags & BRIGHTON_ACTIVE) == 0) || (locn->flags & BRIGHTON_WITHDRAWN))
 			continue;
 
-		if ((locn->sx <= x) && ((locn->sx + locn->sw) > x)
-			&& (locn->sy <= y) && ((locn->sy + locn->sh) > y))
+		if ((locn->sx <= x) && ((locn->sx + locn->sw) > x) && (locn->sy <= y) && ((locn->sy + locn->sh) > y))
 		{
-/*printf("found panel %i\n", index); */
+			/*printf("found panel %i\n", index); */
 			/*
 			 * Found the panel. Now go look for the device
 			 */
-			return(brightonDeviceLocator(locn, x - locn->sx, y - locn->sy));
+			return (brightonDeviceLocator(locn, x - locn->sx, y - locn->sy));
 		}
 	}
-	return(0);
+	return (0);
 }
 

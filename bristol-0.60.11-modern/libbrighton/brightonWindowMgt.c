@@ -28,13 +28,13 @@
 static int id = 0;
 brightonWindow *winlist = 0;
 
-extern void clearout (int result);
+extern void clearout(int result);
 extern int brightonCloseDisplay(brightonDisplay *);
 extern int BGetGeometry(brightonDisplay *, brightonWindow *);
 
 brightonWindow *
-brightonCreateWindow(brightonDisplay *display, brightonApp *app,
-int cmapsize, int flags, int quality, int gs, int x, int y)
+brightonCreateWindow(
+	brightonDisplay *display, brightonApp *app, int cmapsize, int flags, int quality, int gs, int x, int y)
 {
 	brightonWindow *bwin;
 
@@ -47,27 +47,27 @@ int cmapsize, int flags, int quality, int gs, int x, int y)
 	display->bwin = bwin;
 	((brightonWindow *) display->bwin)->display = (brightonDisplay *) display;
 
-	printf("display is %i by %i pixels (%i, %i)\n",
-		display->width, display->height, x, y);
+	printf("display is %i by %i pixels (%i, %i)\n", display->width, display->height, x, y);
 
 	if (BGetGeometry(display, bwin) < 0)
 		printf("cannot get root window geometry\n");
 	else
-		printf("Window is w %i, h %i, d %i, %i %i %i\n",
-			bwin->width, bwin->height, bwin->depth, bwin->x, bwin->y,
+		printf("Window is w %i, h %i, d %i, %i %i %i\n", bwin->width, bwin->height, bwin->depth, bwin->x, bwin->y,
 			bwin->border);
 
-	if ((display->palette = brightonInitColormap(bwin, bwin->cmap_size))
-		== NULL)
+	if ((display->palette = brightonInitColormap(bwin, bwin->cmap_size)) == NULL)
 		clearout(-1);
 
 	bwin->image = brightonReadImage(bwin, app->image);
 	bwin->surface = brightonReadImage(bwin, app->surface);
 
-	if (bwin->image) {
+	if (bwin->image)
+	{
 		bwin->width = bwin->image->width;
 		bwin->height = bwin->image->height;
-	} else {
+	}
+	else
+	{
 		bwin->width = app->width;
 		bwin->height = app->height;
 	}
@@ -89,7 +89,7 @@ int cmapsize, int flags, int quality, int gs, int x, int y)
 		brightonfree(bwin);
 		bwin = 0;
 		clearout(-1);
-		return(0);
+		return (0);
 	}
 
 	bwin->flags |= BRIGHTON_ACTIVE;
@@ -106,7 +106,7 @@ int cmapsize, int flags, int quality, int gs, int x, int y)
 
 	BFlush((brightonDisplay *) display);
 
-	return(bwin);
+	return (bwin);
 }
 
 void
@@ -137,13 +137,13 @@ brightonDestroyWindow(brightonWindow *bwin)
 
 	bitmap = bwin->bitmaps;
 
-	while (bitmap) {
+	while (bitmap)
+	{
 		bitmap = brightonFreeBitmap(bwin, bitmap);
 	}
 
 	if (bwin->bitmaps)
-		printf("Bitmap list is not empty on window exit: %s\n",
-			bwin->bitmaps->name);
+		printf("Bitmap list is not empty on window exit: %s\n", bwin->bitmaps->name);
 
 	bwin->flags = 0;
 	brightonfree(bwin);

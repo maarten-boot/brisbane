@@ -37,8 +37,7 @@ brightonCreateBitmap(brightonWindow *bwin, int width, int height)
 
 	bitmap->width = width;
 	bitmap->height = height;
-	bitmap->pixels = (int *) brightonmalloc((2 + width) * (2 + height)
-		* sizeof(int));
+	bitmap->pixels = (int *) brightonmalloc((2 + width) * (2 + height) * sizeof(int));
 	bitmap->ncolors = 0;
 	bitmap->ctabsize = BRIGHTON_QR_COLORS;
 	bitmap->colormap = (int *) brightonmalloc(BRIGHTON_QR_COLORS * sizeof(int));
@@ -52,7 +51,7 @@ brightonCreateBitmap(brightonWindow *bwin, int width, int height)
 	bitmap->next = bwin->bitmaps;
 	bwin->bitmaps = bitmap;
 
-	return(bitmap);
+	return (bitmap);
 }
 
 brightonBitmap *
@@ -65,7 +64,7 @@ brightonCreateNamedBitmap(brightonWindow *bwin, int width, int height, char *nam
 	bitmap->name = brightonmalloc(strlen(name) + 1);
 	sprintf(bitmap->name, "%s", name);
 
-	return(bitmap);
+	return (bitmap);
 }
 
 brightonBitmap *
@@ -77,13 +76,14 @@ brightonReadImage(brightonWindow *bwin, char *filename)
 	/* printf("brightonReadImage(%x, %s)\n", bwin, filename); */
 
 	if (filename == 0)
-		return(0);
+		return (0);
 
 	if (filename[0] == '/')
 		sprintf(file, "%s", filename);
-	else {
+	else
+	{
 		if (brightonhome == 0)
-	 		brightonhome = getenv("BRIGHTON");
+			brightonhome = getenv("BRIGHTON");
 
 		sprintf(file, "%s/%s", brightonhome, filename);
 	}
@@ -99,7 +99,7 @@ brightonReadImage(brightonWindow *bwin, char *filename)
 		{
 			bitmap->uses++;
 			/* printf("ReUse Bitmap: %s %i\n", bitmap->name, bitmap->uses); */
-			return(bitmap);
+			return (bitmap);
 		}
 		bitmap = bitmap->next;
 	}
@@ -109,15 +109,15 @@ brightonReadImage(brightonWindow *bwin, char *filename)
 	 * the caller.
 	 */
 	if ((extension = rindex(file, (int) '.')) == 0)
-		return(0);
+		return (0);
 
 	if (strcmp(".xpm", extension) == 0)
-		return(xpmread(bwin, file));
+		return (xpmread(bwin, file));
 
 	/*
 	 * Add in any other handlers for gif/bmp, etc.
 	 */
-	return(0);
+	return (0);
 }
 
 brightonBitmap *
@@ -126,7 +126,7 @@ brightonFreeBitmap(brightonWindow *bwin, brightonBitmap *bitmap)
 	brightonBitmap *bitmaplist = bwin->bitmaps, *next = NULL;
 
 	if (bitmap == 0)
-		return(0);
+		return (0);
 
 	/* printf("brightonFreeBitmap(%x)\n", bitmap->name); */
 
@@ -150,7 +150,7 @@ brightonFreeBitmap(brightonWindow *bwin, brightonBitmap *bitmap)
 					bwin->bitmaps = bitmaplist->next;
 
 				if (bitmaplist->colormap)
-					for (i = 0; i < bitmaplist->ncolors;i++)
+					for (i = 0; i < bitmaplist->ncolors; i++)
 					{
 						brightonFreeGC(bwin, bitmaplist->colormap[i]);
 					}
@@ -167,16 +167,16 @@ brightonFreeBitmap(brightonWindow *bwin, brightonBitmap *bitmap)
 				brightonfree(bitmaplist);
 			}
 #ifdef DEBUG
-			else {
-				printf("bitmap %s has uses %i\n", bitmaplist->name,
-					bitmaplist->uses);
+			else
+			{
+				printf("bitmap %s has uses %i\n", bitmaplist->name, bitmaplist->uses);
 			}
 #endif
-			return(next);
+			return (next);
 		}
 		bitmaplist = bitmaplist->next;
 	}
 
-	return(0);
+	return (0);
 }
 

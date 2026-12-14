@@ -29,12 +29,13 @@
  */
 
 #define KEYTAB_SIZE 256
-#define KEY_HEIGHT 5
+#define KEY_HEIGHT  5
 
-#define BIT_ON 1
+#define BIT_ON  1
 #define BIT_OFF 2
 
-typedef struct Bkey {
+typedef struct Bkey
+{
 	int map;
 	int width;
 	unsigned char bitmap[KEY_HEIGHT];
@@ -43,8 +44,8 @@ typedef struct Bkey {
 bkey key[KEYTAB_SIZE];
 
 void
-brightonsetkey(int index, int width, unsigned char ch0, unsigned char ch1,
-unsigned char ch2, unsigned char ch3, unsigned char ch4)
+brightonsetkey(
+	int index, int width, unsigned char ch0, unsigned char ch1, unsigned char ch2, unsigned char ch3, unsigned char ch4)
 {
 	if (index >= KEYTAB_SIZE)
 		return;
@@ -170,6 +171,5 @@ initkeys(void)
 	key['x'].map = 'X';
 	key['y'].map = 'Y';
 	key['z'].map = 'Z';
-
 }
 

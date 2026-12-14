@@ -31,17 +31,15 @@
 extern int BSendEvent(brightonDisplay *, brightonWindow *, brightonEvent *);
 
 static int
-brightonInitDevice(brightonWindow *bwin, brightonDevice *device, int index,
-char *bitmap)
+brightonInitDevice(brightonWindow *bwin, brightonDevice *device, int index, char *bitmap)
 {
 	if (device->device == -1)
-		return(0);
+		return (0);
 
 	/*
 	 * Then call the generic inheritances.
-	 */ 
-	if ((brightonDevTable[device->device].from >= 0)
-		&& (brightonDevTable[device->device].from != index))
+	 */
+	if ((brightonDevTable[device->device].from >= 0) && (brightonDevTable[device->device].from != index))
 	{
 		int orgdev = device->device;
 
@@ -57,20 +55,19 @@ char *bitmap)
 	 */
 	brightonDevTable[device->device].create(bwin, device, index, bitmap);
 
-	return(0);
+	return (0);
 }
 
 brightonDevice *
-brightonCreateDevice(brightonWindow *bwin, int type, int panel,
-	int index, char *bitmap)
+brightonCreateDevice(brightonWindow *bwin, int type, int panel, int index, char *bitmap)
 {
 	brightonDevice *device;
 
-/*	printf("brightonCreateDevice(%x, %i, %i, %s)\n", */
-/*		bwin, type, index, bitmap); */
+	/*	printf("brightonCreateDevice(%x, %i, %i, %s)\n", */
+	/*		bwin, type, index, bitmap); */
 
 	if ((type < 0) || (type >= BRIGHTON_DEVTABLE_SIZE))
-		return(0);
+		return (0);
 
 	device = brightonmalloc(sizeof(brightonDevice));
 	device->device = type;
@@ -79,10 +76,11 @@ brightonCreateDevice(brightonWindow *bwin, int type, int panel,
 	device->flags |= BRIGHTON_DEV_INITED;
 
 	if (brightonInitDevice(bwin, device, index, bitmap) == 0)
-		return(device);
-	else {
+		return (device);
+	else
+	{
 		brightonDestroyDevice(device);
-		return(0);
+		return (0);
 	}
 }
 
@@ -90,13 +88,12 @@ static void
 brightonDestroyDevices(brightonDevice *device)
 {
 #warning we return early here, that may have to be resolved
-printf("destroying %p\n", device);
-return;
+	printf("destroying %p\n", device);
+	return;
 	if ((device == 0) || (device->device == -1))
 		return;
 
-	if ((brightonDevTable[device->device].from >= 0)
-		&& (brightonDevTable[device->device].from != device->device))
+	if ((brightonDevTable[device->device].from >= 0) && (brightonDevTable[device->device].from != device->device))
 	{
 		int index = device->device;
 
@@ -146,40 +143,35 @@ brightonDeviceEvent(brightonDevice *dev, brightonEvent *event)
 }
 
 int
-brightonSendEvent(brightonWindow* bwin, int panel, int index, brightonEvent *event)
+brightonSendEvent(brightonWindow *bwin, int panel, int index, brightonEvent *event)
 {
 	/*
 	 * This needs to go to BSendEvent(), this will evaluate global x/y location
 	 * so that the correct device receives the even.
 	 */
-	event->x = bwin->app->resources[panel].devlocn[index].x
-		+ bwin->app->resources[panel].x + 1;
+	event->x = bwin->app->resources[panel].devlocn[index].x + bwin->app->resources[panel].x + 1;
 
-	event->y = bwin->app->resources[panel].devlocn[index].y
-		+ bwin->app->resources[panel].y;
+	event->y = bwin->app->resources[panel].devlocn[index].y + bwin->app->resources[panel].y;
 
-	return(BSendEvent(bwin->display, bwin, event));
+	return (BSendEvent(bwin->display, bwin, event));
 }
 
 /*
  * This will make the GUI reflect the new value being given.
  */
 int
-brightonParamChange(brightonWindow *bwin, int panel, int index,
-brightonEvent *event)
+brightonParamChange(brightonWindow *bwin, int panel, int index, brightonEvent *event)
 {
 	char *image = "bitmaps/images/cable.xpm";
 
-	if (((index < 0) && (event->type != BRIGHTON_EXPOSE))
-		|| (panel < 0)
-		|| (bwin == NULL))
-		return(-1);
+	if (((index < 0) && (event->type != BRIGHTON_EXPOSE)) || (panel < 0) || (bwin == NULL))
+		return (-1);
 
 	if (panel >= bwin->app->nresources)
 	{
 		if (bwin->flags & BRIGHTON_DEBUG)
 			printf("panel count %i over %i\n", panel, bwin->app->nresources);
-		return(-1);
+		return (-1);
 	}
 
 	if (index >= bwin->app->resources[panel].ndevices)
@@ -189,13 +181,13 @@ brightonEvent *event)
 		printf("index %i over panel count %i (transposed keyboard?)\n",
 			index, bwin->app->resources[panel].ndevices);
 		 */
-		return(-1);
+		return (-1);
 	}
 
-/*	if (bwin->flags & BRIGHTON_BUSY) */
-/*		return(-1); */
+	/*	if (bwin->flags & BRIGHTON_BUSY) */
+	/*		return(-1); */
 
-/*	printf("brightonParamChange(%x, %i): link\n", bwin, index); */
+	/*	printf("brightonParamChange(%x, %i): link\n", bwin, index); */
 
 	if (event->type == BRIGHTON_LINK)
 	{
@@ -211,23 +203,20 @@ brightonEvent *event)
 		 * We have the brightonWindow which gives us all our resources, and
 		 * we should know which devices we are linking together.
 		 */
- 		if ((i2 = event->intvalue) < 0)
-			return(0);
+		if ((i2 = event->intvalue) < 0)
+			return (0);
 
- 		x1 = bwin->app->resources[panel].devlocn[index].x
-			* bwin->app->resources[panel].sw / 1000
+		x1 = bwin->app->resources[panel].devlocn[index].x * bwin->app->resources[panel].sw / 1000
 			+ bwin->app->resources[panel].sx;
- 		y1 = bwin->app->resources[panel].devlocn[index].y
-			* bwin->app->resources[panel].sh / 1000
+		y1 = bwin->app->resources[panel].devlocn[index].y * bwin->app->resources[panel].sh / 1000
 			+ bwin->app->resources[panel].sy;
- 		x2 = bwin->app->resources[panel].devlocn[i2].x
-			* bwin->app->resources[panel].sw / 1000
+		x2 = bwin->app->resources[panel].devlocn[i2].x * bwin->app->resources[panel].sw / 1000
 			+ bwin->app->resources[panel].sx;
- 		y2 = bwin->app->resources[panel].devlocn[i2].y
-			* bwin->app->resources[panel].sh / 1000
+		y2 = bwin->app->resources[panel].devlocn[i2].y * bwin->app->resources[panel].sh / 1000
 			+ bwin->app->resources[panel].sy;
 
-		if (x2 < x1) {
+		if (x2 < x1)
+		{
 			xh = x2;
 			x2 = x1;
 			x1 = xh;
@@ -235,7 +224,8 @@ brightonEvent *event)
 			y2 = y1;
 			y1 = xh;
 			image = "bitmaps/images/cablered.xpm";
-		} else
+		}
+		else
 			image = "bitmaps/images/cableyellow.xpm";
 
 		/*
@@ -244,7 +234,8 @@ brightonEvent *event)
 		 * be slid rather than shifted, and the endpoints need to have some
 		 * constants added. Plus we want to give organised coord (x1 < x2).
 		 */
-		if (x2 < x1) {
+		if (x2 < x1)
+		{
 			int w, h, xh = x2, yh = y2;
 
 			image = "bitmaps/images/cableyellow.xpm";
@@ -258,19 +249,24 @@ brightonEvent *event)
 			if ((h = y2 - y1) < 0)
 				h = -h;
 
-			if (w < h) {
+			if (w < h)
+			{
 				x1 += 1;
 				y1 -= 0;
 				x2 += 3;
 				y2 += 8;
 				image = "bitmaps/images/cableV.xpm";
-			} else {
+			}
+			else
+			{
 				x1 += 2;
 				y1 += 0;
 				x2 += 9;
 				y2 -= 1;
 			}
-		} else {
+		}
+		else
+		{
 			int w, h;
 
 			w = x2 - x1;
@@ -278,30 +274,38 @@ brightonEvent *event)
 			if ((h = y2 - y1) < 0)
 				h = -h;
 
-			if (w < h) {
- 				if (bwin->app->resources[panel].devlocn[i2].x <
- 					bwin->app->resources[panel].devlocn[index].x)
+			if (w < h)
+			{
+				if (bwin->app->resources[panel].devlocn[i2].x < bwin->app->resources[panel].devlocn[index].x)
 					image = "bitmaps/images/cableVred.xpm";
 				else
 					image = "bitmaps/images/cableVyellow.xpm";
-				if (y1 < y2) {
+				if (y1 < y2)
+				{
 					x1 += 2;
 					y1 += 1;
 					x2 += 3;
 					y2 += 7;
-				} else {
+				}
+				else
+				{
 					x1 += 1;
 					y1 += 7;
 					x2 += 2;
 					y2 += 1;
 				}
-			} else {
-				if (y1 < y2) {
+			}
+			else
+			{
+				if (y1 < y2)
+				{
 					x1 += 2;
 					y1 += 0;
 					x2 += 8;
 					y2 += 2;
-				} else {
+				}
+				else
+				{
 					x1 += 2;
 					y1 -= 0;
 					x2 += 8;
@@ -310,20 +314,19 @@ brightonEvent *event)
 			}
 		}
 
-		return(brightonPlace(bwin, image, x1, y1, x2, y2));
+		return (brightonPlace(bwin, image, x1, y1, x2, y2));
 	}
 
 	if (event->type == BRIGHTON_UNLINK)
 	{
 		brightonRemove(bwin, event->intvalue);
-		return(-1);
+		return (-1);
 	}
 
-	if ((event->command != BRIGHTON_SLOW_TIMER)
-		&& (event->command != BRIGHTON_FAST_TIMER))
+	if ((event->command != BRIGHTON_SLOW_TIMER) && (event->command != BRIGHTON_FAST_TIMER))
 		event->command = BRIGHTON_PARAMCHANGE;
 
-/*
+	/*
 	if (type == 0)
 		param.args.f = value;
 	else if (type == 1)
@@ -331,13 +334,13 @@ brightonEvent *event)
 */
 
 	if (panel >= bwin->app->nresources)
-		return(-1);
+		return (-1);
 
 	if (index >= bwin->app->resources[panel].ndevices)
-		return(-1);
+		return (-1);
 
 	if (bwin->app->resources[panel].devlocn[index].type == -1)
-		return(-1);
+		return (-1);
 
 	/*
 	 * See if this is a panel configuration event.
@@ -345,13 +348,12 @@ brightonEvent *event)
 	if (index == -1)
 	{
 		if (bwin->app->resources[panel].configure)
-			bwin->app->resources[panel].configure
-				(bwin, &bwin->app->resources[panel], event);
-
-	} else
+			bwin->app->resources[panel].configure(bwin, &bwin->app->resources[panel], event);
+	}
+	else
 		((brightonDevice *) bwin->app->resources[panel].devlocn[index].dev)
 			->configure(bwin->app->resources[panel].devlocn[index].dev, event);
 
-	return(0);
+	return (0);
 }
 

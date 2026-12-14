@@ -33,7 +33,7 @@ destroyTouch(brightonDevice *dev)
 		brightonFreeBitmap(dev->bwin, dev->image);
 	dev->image = NULL;
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -43,7 +43,7 @@ displaytouch(brightonDevice *dev)
 	float dv, dv2;
 
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
-		return(0);
+		return (0);
 
 	panel = &dev->bwin->app->resources[dev->panel];
 
@@ -53,21 +53,15 @@ displaytouch(brightonDevice *dev)
 		{
 			brightonDevUndraw(dev->bwin, dev->bwin->dlayer,
 
-				dev->x + ((int) dev->lastposition2)
-					+ dev->bwin->app->resources[dev->panel].sx,
-				dev->y + ((int) dev->lastposition)
-					+ dev->bwin->app->resources[dev->panel].sy,
-				dev->image->width, dev->image->height);
-
-			brightonFinalRender(dev->bwin,
-				dev->x + dev->lastposition2
-					+ dev->bwin->app->resources[dev->panel].sx,
-				dev->y + dev->lastposition
-					+ dev->bwin->app->resources[dev->panel].sy,
-				dev->image->width,
+				dev->x + ((int) dev->lastposition2) + dev->bwin->app->resources[dev->panel].sx,
+				dev->y + ((int) dev->lastposition) + dev->bwin->app->resources[dev->panel].sy, dev->image->width,
 				dev->image->height);
 
-			return(0);
+			brightonFinalRender(dev->bwin, dev->x + dev->lastposition2 + dev->bwin->app->resources[dev->panel].sx,
+				dev->y + dev->lastposition + dev->bwin->app->resources[dev->panel].sy, dev->image->width,
+				dev->image->height);
+
+			return (0);
 		}
 	}
 
@@ -76,26 +70,19 @@ displaytouch(brightonDevice *dev)
 	 * on the to/from values.
 	 */
 	if ((dev->value == dev->lastvalue) && (dev->value2 == dev->lastvalue2))
-		return(0);
+		return (0);
 
 	dv = dev->value;
-	dv2 =  1 - dev->value2;
+	dv2 = 1 - dev->value2;
 
 	if ((dev->lastposition >= 0) && (dev->lastposition2 >= 0))
 		brightonDevUndraw(dev->bwin, dev->bwin->dlayer,
-			dev->x + ((int) dev->lastposition2)
-				+ dev->bwin->app->resources[dev->panel].sx,
-			dev->y + ((int) dev->lastposition)
-				+ dev->bwin->app->resources[dev->panel].sy,
-			dev->image->width, dev->image->height);
+			dev->x + ((int) dev->lastposition2) + dev->bwin->app->resources[dev->panel].sx,
+			dev->y + ((int) dev->lastposition) + dev->bwin->app->resources[dev->panel].sy, dev->image->width,
+			dev->image->height);
 
-	brightonFinalRender(dev->bwin,
-		dev->x + dev->lastposition2
-			+ dev->bwin->app->resources[dev->panel].sx,
-		dev->y + dev->lastposition
-			+ dev->bwin->app->resources[dev->panel].sy,
-		dev->image->width,
-		dev->image->height);
+	brightonFinalRender(dev->bwin, dev->x + dev->lastposition2 + dev->bwin->app->resources[dev->panel].sx,
+		dev->y + dev->lastposition + dev->bwin->app->resources[dev->panel].sy, dev->image->width, dev->image->height);
 
 	dev->position = dv * (dev->height - dev->image->height);
 	dev->position2 = dv2 * (dev->width - dev->image->width);
@@ -103,32 +90,24 @@ displaytouch(brightonDevice *dev)
 	/*
 	 * Only draw fixed number of steps.
 	 */
-	brightonRender(dev->bwin, dev->image,
-		dev->bwin->dlayer,
-		(int) (dev->x + dev->position2
-			+ dev->bwin->app->resources[dev->panel].sx),
-		(int) (dev->y + dev->position
-			+ dev->bwin->app->resources[dev->panel].sy),
-		dev->image->width, dev->image->height,
-		dev->position);
+	brightonRender(dev->bwin, dev->image, dev->bwin->dlayer,
+		(int) (dev->x + dev->position2 + dev->bwin->app->resources[dev->panel].sx),
+		(int) (dev->y + dev->position + dev->bwin->app->resources[dev->panel].sy), dev->image->width,
+		dev->image->height, dev->position);
 
-	brightonFinalRender(dev->bwin,
-		dev->x + dev->position2
-			+ dev->bwin->app->resources[dev->panel].sx,
-		dev->y + dev->position
-			+ dev->bwin->app->resources[dev->panel].sy,
-		dev->image->width,
-		dev->image->height);
+	brightonFinalRender(dev->bwin, dev->x + dev->position2 + dev->bwin->app->resources[dev->panel].sx,
+		dev->y + dev->position + dev->bwin->app->resources[dev->panel].sy, dev->image->width, dev->image->height);
 
 	dev->lastvalue = dev->value;
 	dev->lastposition = dev->position;
 	dev->lastvalue2 = dev->value2;
 	dev->lastposition2 = dev->position2;
 
-	return(0);
+	return (0);
 }
 
-static void considercallback(brightonDevice *dev)
+static void
+considercallback(brightonDevice *dev)
 {
 	brightonIResource *panel = &dev->bwin->app->resources[dev->panel];
 
@@ -147,17 +126,15 @@ static void considercallback(brightonDevice *dev)
 	{
 		if (panel->devlocn[dev->index].callback)
 		{
-			panel->devlocn[dev->index].callback(dev->bwin, dev->panel,
-				dev->index, 1 - dev->value);
-			panel->devlocn[dev->index].callback(dev->bwin, dev->panel,
-				dev->index + 1, 1 - dev->value2);
-		} else {
+			panel->devlocn[dev->index].callback(dev->bwin, dev->panel, dev->index, 1 - dev->value);
+			panel->devlocn[dev->index].callback(dev->bwin, dev->panel, dev->index + 1, 1 - dev->value2);
+		}
+		else
+		{
 			if (panel->callback)
-				panel->callback(dev->bwin, dev->panel, dev->index,
-					1 - dev->value);
+				panel->callback(dev->bwin, dev->panel, dev->index, 1 - dev->value);
 			if (panel->callback)
-				panel->callback(dev->bwin, dev->panel, dev->index + 1,
-					1 - dev->value2);
+				panel->callback(dev->bwin, dev->panel, dev->index + 1, 1 - dev->value2);
 		}
 	}
 }
@@ -165,10 +142,10 @@ static void considercallback(brightonDevice *dev)
 static int
 configure(brightonDevice *dev, brightonEvent *event)
 {
-/*printf("configureTouch(%i)\n", event->command); */
+	/*printf("configureTouch(%i)\n", event->command); */
 
 	if (event->command == -1)
-		return(-1);
+		return (-1);
 
 	if (event->command == BRIGHTON_RESIZE)
 	{
@@ -197,13 +174,12 @@ configure(brightonDevice *dev, brightonEvent *event)
 		dev->lastvalue = -1;
 		displaytouch(dev);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_BUTTONRELEASE)
 	{
-		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CENTER)
+		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CENTER)
 		{
 			dev->value = 0.5;
 			dev->value2 = 0.5;
@@ -211,7 +187,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 			considercallback(dev);
 
 			displaytouch(dev);
-		} else {
+		}
+		else
+		{
 			if ((dev->flags & BRIGHTON_WIDE) == 0)
 				dev->value = -1;
 
@@ -220,7 +198,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 
 		sx = sy = -1;
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_MOTION)
@@ -232,8 +210,8 @@ configure(brightonDevice *dev, brightonEvent *event)
 				sx = event->x;
 				sy = event->y;
 			}
-/*printf("aks motion %i %i, %i %i, %i %i: %f\n", */
-/*event->x, event->y, dev->x, dev->y, winwidth, winheight, dev->value); */
+			/*printf("aks motion %i %i, %i %i, %i %i: %f\n", */
+			/*event->x, event->y, dev->x, dev->y, winwidth, winheight, dev->value); */
 
 			if ((dev->value = ((float) event->y - sy) / winheight + 0.5) < 0)
 				dev->value = 0;
@@ -254,30 +232,30 @@ configure(brightonDevice *dev, brightonEvent *event)
 			 * Need to to reverse value due to co-ordinate space
 			 */
 			dev->value2 = 1.0 - dev->value2;
-		} else {
-			if ((dev->value = (((float) (event->y - dev->y)) / dev->height))
-				< 0)
+		}
+		else
+		{
+			if ((dev->value = (((float) (event->y - dev->y)) / dev->height)) < 0)
 				dev->value = 0;
 			else if (dev->value > 1.0)
 				dev->value = 1.0;
-			if ((dev->value2 = (((float) (event->x - dev->x)) / dev->width))
-				< 0)
+			if ((dev->value2 = (((float) (event->x - dev->x)) / dev->width)) < 0)
 				dev->value2 = 0;
 			else if (dev->value2 > 1.0)
 				dev->value2 = 1.0;
 			dev->value2 = 1.0 - dev->value2;
 		}
 
-/*printf("touch motion %i %i, %i %i, %i %i: %f\n", */
-/*event->x, event->y, dev->x, dev->y, dev->width, dev->height, dev->value); */
+		/*printf("touch motion %i %i, %i %i, %i %i: %f\n", */
+		/*event->x, event->y, dev->x, dev->y, dev->width, dev->height, dev->value); */
 
 		considercallback(dev);
 
 		displaytouch(dev);
 
-		return(0);
+		return (0);
 	}
-	return(0);
+	return (0);
 }
 
 int *
@@ -297,8 +275,7 @@ createTouch(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	/*
 	 * Notch has been reused, should give it another name here
 	 */
-	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-		& BRIGHTON_WIDE)
+	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_WIDE)
 		dev->flags |= BRIGHTON_WIDE;
 
 	if (bitmap == 0)
@@ -310,11 +287,12 @@ createTouch(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 		 * Open the default bitmap
 		 */
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image != 0)
-			dev->image =
-				bwin->app->resources[dev->panel].devlocn[dev->index].image;
+			dev->image = bwin->app->resources[dev->panel].devlocn[dev->index].image;
 		if (dev->image == 0)
 			dev->image = brightonReadImage(bwin, "bitmaps/images/pointer.xpm");
-	} else {
+	}
+	else
+	{
 		if (dev->image)
 			brightonFreeBitmap(bwin, dev->image);
 		dev->image = brightonReadImage(bwin, bitmap);
@@ -325,12 +303,12 @@ createTouch(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	/*
 	 * These will force an update when we first display ourselves.
 	 */
-	if (bwin->app->resources[dev->panel].devlocn[dev->index].flags
-		& BRIGHTON_CENTER)
+	if (bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CENTER)
 	{
 		dev->value = 0.5;
 		dev->value2 = 0.5;
-	} else
+	}
+	else
 		dev->value = 0;
 
 	if (dev->flags & BRIGHTON_WIDE)
@@ -346,6 +324,6 @@ createTouch(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	dev->lastvalue2 = -1;
 	dev->lastposition2 = 0;
 
-	return(0);
+	return (0);
 }
 

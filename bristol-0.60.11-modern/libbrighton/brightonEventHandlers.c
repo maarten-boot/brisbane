@@ -74,7 +74,9 @@ brightonKeyPress(brightonWindow *bwin, brightonEvent *event)
 		bwin->opacity = opacity;
 		opacity = hold;
 		brightonFinalRender(bwin, 0, 0, bwin->width, bwin->height);
-	} else if ((event->key == 'o') && (event->flags & BRIGHTON_MOD_CONTROL)) {
+	}
+	else if ((event->key == 'o') && (event->flags & BRIGHTON_MOD_CONTROL))
+	{
 		/*
 		 * 'O' should be to make more opaque, 'o' more transparent. This is not
 		 * as * trivial as it seems since the shift key is always a separate
@@ -87,7 +89,9 @@ brightonKeyPress(brightonWindow *bwin, brightonEvent *event)
 			else if ((bwin->opacity += 0.1f) > 1.0f)
 				bwin->opacity = 1.0f;
 			brightonFinalRender(bwin, 0, 0, bwin->width, bwin->height);
-		} else {
+		}
+		else
+		{
 			if (bwin->opacity <= 0.21f)
 				bwin->opacity = 1.0f;
 			else if ((bwin->opacity -= 0.2f) < 0.2f)
@@ -104,8 +108,8 @@ brightonKeyPress(brightonWindow *bwin, brightonEvent *event)
 	if ((bwin->flags & BRIGHTON_DEV_ACTIVE) && (bwin->activepanel != 0))
 	{
 		bwin->activepanel->configure(bwin, bwin->activepanel, event);
-	} else if ((panel = brightonPanelLocator(bwin, event->x, event->y))
-		> (brightonIResource *) NULL)
+	}
+	else if ((panel = brightonPanelLocator(bwin, event->x, event->y)) > (brightonIResource *) NULL)
 	{
 		if (panel->configure)
 			panel->configure(bwin, panel, event);
@@ -117,8 +121,7 @@ brightonKeyPress(brightonWindow *bwin, brightonEvent *event)
 	 * mapping. We should only really do this from the keyboard panel, but that
 	 * if for later study.
 	 */
-	if ((event->flags & BRIGHTON_MOD_CONTROL)
-		&& (event->flags & BRIGHTON_MOD_SHIFT))
+	if ((event->flags & BRIGHTON_MOD_CONTROL) && (event->flags & BRIGHTON_MOD_SHIFT))
 		brightonControlShiftKeyInput(bwin, event->key, 1, event->flags);
 	else if (event->flags & BRIGHTON_MOD_CONTROL)
 		brightonControlKeyInput(bwin, event->key, 1);
@@ -127,7 +130,7 @@ brightonKeyPress(brightonWindow *bwin, brightonEvent *event)
 	else
 		brightonKeyInput(bwin, event->key, 1);
 
-	return(0);
+	return (0);
 }
 
 int
@@ -140,8 +143,7 @@ brightonKeyRelease(brightonWindow *bwin, brightonEvent *event)
 
 	if ((bwin->flags & BRIGHTON_DEV_ACTIVE) && (bwin->activepanel != 0))
 		bwin->activepanel->configure(bwin, bwin->activepanel, event);
-	else if ((panel = brightonPanelLocator(bwin, event->x, event->y))
-		> (brightonIResource *) NULL)
+	else if ((panel = brightonPanelLocator(bwin, event->x, event->y)) > (brightonIResource *) NULL)
 	{
 		if (panel->configure)
 			panel->configure(bwin, panel, event);
@@ -150,7 +152,7 @@ brightonKeyRelease(brightonWindow *bwin, brightonEvent *event)
 	if (~event->flags & BRIGHTON_MOD_CONTROL)
 		brightonKeyInput(bwin, event->key, 0);
 
-	return(0);
+	return (0);
 }
 
 int
@@ -173,8 +175,7 @@ brightonButtonPress(brightonWindow *bwin, brightonEvent *event)
 	 */
 	bwin->activepanel = 0;
 
-	if ((bwin->activepanel = brightonPanelLocator(bwin, event->x, event->y))
-		> (brightonIResource *) NULL)
+	if ((bwin->activepanel = brightonPanelLocator(bwin, event->x, event->y)) > (brightonIResource *) NULL)
 	{
 		bwin->flags |= BRIGHTON_DEV_ACTIVE;
 
@@ -182,9 +183,10 @@ brightonButtonPress(brightonWindow *bwin, brightonEvent *event)
 
 		if (bwin->activepanel->configure)
 			bwin->activepanel->configure(bwin, bwin->activepanel, event);
-	} else
+	}
+	else
 		bwin->flags &= ~BRIGHTON_DEV_ACTIVE;
-	return(0);
+	return (0);
 }
 
 int
@@ -193,10 +195,7 @@ brightonButtonRelease(brightonWindow *bwin, brightonEvent *event)
 	if (bwin->flags & BRIGHTON_DEBUG)
 	{
 		if ((bwin) && (bwin->activepanel))
-			printf("brightonButtonRelease(%p, %p, %p)\n",
-				bwin,
-				bwin->activepanel,
-				bwin->activepanel->configure); 
+			printf("brightonButtonRelease(%p, %p, %p)\n", bwin, bwin->activepanel, bwin->activepanel->configure);
 	}
 
 	event->command = BRIGHTON_BUTTONRELEASE;
@@ -215,7 +214,7 @@ brightonButtonRelease(brightonWindow *bwin, brightonEvent *event)
 
 	bwin->flags &= ~BRIGHTON_DEV_ACTIVE;
 	bwin->activepanel = 0;
-	return(0);
+	return (0);
 }
 
 int
@@ -226,7 +225,7 @@ brightonMotionNotify(brightonWindow *bwin, brightonEvent *event)
 		if (bwin->activepanel->configure)
 			bwin->activepanel->configure(bwin, bwin->activepanel, event);
 	}
-	return(0);
+	return (0);
 }
 
 static void
@@ -234,17 +233,18 @@ brightonFillRatios(brightonWindow *win)
 {
 	float wfact, hfact;
 
-	wfact = ((float) win->display->width) * 0.95
-		/ ((float) win->template->width);
-	hfact = ((float) win->display->height) * 0.95
-		/ ((float) win->template->height);
+	wfact = ((float) win->display->width) * 0.95 / ((float) win->template->width);
+	hfact = ((float) win->display->height) * 0.95 / ((float) win->template->height);
 
-	if (hfact > wfact) {
+	if (hfact > wfact)
+	{
 		win->maxw = win->display->width * 0.95;
 		win->minw = win->template->width;
 		win->minh = win->template->height;
 		win->maxh = win->template->height * wfact;
-	} else {
+	}
+	else
+	{
 		win->maxh = win->display->height * 0.95;
 		win->minw = win->template->width;
 		win->minh = win->template->height;
@@ -264,49 +264,49 @@ brightonEnterNotify(brightonWindow *bwin, brightonEvent *event)
 		if (bwin->flags & BRIGHTON_DEBUG)
 			printf("AutoZoom\n");
 
-		// Make sure we are initted 
+		// Make sure we are initted
 		if ((bwin->minh == 0) || (bwin->maxh == 0))
 			brightonFillRatios(bwin);
 
 		bwin->display->flags |= BRIGHTON_ANTIALIAS_5;
 
-		brightonRequestResize(bwin,
-			bwin->template->width,
-			bwin->template->height);
+		brightonRequestResize(bwin, bwin->template->width, bwin->template->height);
 
 		if (bwin->flags & BRIGHTON_SET_RAISE)
 			BRaiseWindow(bwin->display, bwin);
-	} else
+	}
+	else
 #endif
-	if (~bwin->flags & BRIGHTON_NO_ASPECT) {
+		if (~bwin->flags & BRIGHTON_NO_ASPECT)
+	{
 		float aspect = ((float) bwin->width) / bwin->height;
 
-	    if ((aspect / bwin->aspect < 0.98) || ((aspect / bwin->aspect) > 1.02))
+		if ((aspect / bwin->aspect < 0.98) || ((aspect / bwin->aspect) > 1.02))
 		{
 			/* Ratio has changed */
-			if (bwin->flags & _BRIGHTON_SET_HEIGHT) {
-				if ((bwin->height * bwin->aspect)
-					< ((brightonDisplay *) bwin->display)->width)
+			if (bwin->flags & _BRIGHTON_SET_HEIGHT)
+			{
+				if ((bwin->height * bwin->aspect) < ((brightonDisplay *) bwin->display)->width)
 					bwin->width = bwin->height * bwin->aspect;
-				else {
-					bwin->width =
-						((brightonDisplay *) bwin->display)->width - 10;
+				else
+				{
+					bwin->width = ((brightonDisplay *) bwin->display)->width - 10;
 					bwin->height = bwin->width / bwin->aspect;
 				}
-			} else {
-				if ((bwin->width / bwin->aspect)
-					< ((brightonDisplay *) bwin->display)->height)
+			}
+			else
+			{
+				if ((bwin->width / bwin->aspect) < ((brightonDisplay *) bwin->display)->height)
 					bwin->height = bwin->width / bwin->aspect;
-				else {
-					bwin->height =
-						((brightonDisplay *) bwin->display)->height - 10;
+				else
+				{
+					bwin->height = ((brightonDisplay *) bwin->display)->height - 10;
 					bwin->width = bwin->height * bwin->aspect;
 				}
 			}
 
 			if (bwin->flags & BRIGHTON_DEBUG)
-				printf("changed aspect ratio: %f %i %i\n",
-					aspect, bwin->width, bwin->height);
+				printf("changed aspect ratio: %f %i %i\n", aspect, bwin->width, bwin->height);
 
 			BResizeWindow(bwin->display, bwin, bwin->width, bwin->height);
 			brightonWorldChanged(bwin, bwin->width, bwin->height);
@@ -318,12 +318,12 @@ brightonEnterNotify(brightonWindow *bwin, brightonEvent *event)
 	if (bwin->flags & BRIGHTON_EXITING)
 	{
 		BAutoRepeat(bwin->display, 1);
-		return(0);
+		return (0);
 	}
 
 	BAutoRepeat(bwin->display, 0);
 
-	return(0);
+	return (0);
 }
 
 int
@@ -338,46 +338,48 @@ brightonLeaveNotify(brightonWindow *bwin, brightonEvent *event)
 		if (bwin->flags & BRIGHTON_DEBUG)
 			printf("AutoZoom\n");
 
-		// Make sure we are initted 
+		// Make sure we are initted
 		if ((bwin->minh == 0) || (bwin->maxh == 0))
 			brightonFillRatios(bwin);
 
-		// Flip the window size 
+		// Flip the window size
 		brightonRequestResize(bwin, bwin->minw, bwin->minh);
 
 		if (bwin->flags & BRIGHTON_SET_LOWER)
 			BLowerWindow(bwin->display, bwin);
-	} else
+	}
+	else
 #endif
-	if (~bwin->flags & BRIGHTON_NO_ASPECT) {
+		if (~bwin->flags & BRIGHTON_NO_ASPECT)
+	{
 		float aspect = ((float) bwin->width) / bwin->height;
 
-	    if ((aspect / bwin->aspect < 0.98) || ((aspect / bwin->aspect) > 1.02))
+		if ((aspect / bwin->aspect < 0.98) || ((aspect / bwin->aspect) > 1.02))
 		{
 			/* Ratio has changed */
-			if (bwin->flags & _BRIGHTON_SET_HEIGHT) {
-				if ((bwin->height * bwin->aspect)
-					< ((brightonDisplay *) bwin->display)->width)
+			if (bwin->flags & _BRIGHTON_SET_HEIGHT)
+			{
+				if ((bwin->height * bwin->aspect) < ((brightonDisplay *) bwin->display)->width)
 					bwin->width = bwin->height * bwin->aspect;
-				else {
-					bwin->width =
-						((brightonDisplay *) bwin->display)->width - 10;
+				else
+				{
+					bwin->width = ((brightonDisplay *) bwin->display)->width - 10;
 					bwin->height = bwin->width / bwin->aspect;
 				}
-			} else {
-				if ((bwin->width / bwin->aspect)
-					< ((brightonDisplay *) bwin->display)->height)
+			}
+			else
+			{
+				if ((bwin->width / bwin->aspect) < ((brightonDisplay *) bwin->display)->height)
 					bwin->height = bwin->width / bwin->aspect;
-				else {
-					bwin->height =
-						((brightonDisplay *) bwin->display)->height - 10;
+				else
+				{
+					bwin->height = ((brightonDisplay *) bwin->display)->height - 10;
 					bwin->width = bwin->height * bwin->aspect;
 				}
 			}
 
 			if (bwin->flags & BRIGHTON_DEBUG)
-				printf("changed aspect ratio: %f %i %i\n",
-					aspect, bwin->width, bwin->height);
+				printf("changed aspect ratio: %f %i %i\n", aspect, bwin->width, bwin->height);
 
 			BResizeWindow(bwin->display, bwin, bwin->width, bwin->height);
 			brightonWorldChanged(bwin, bwin->width, bwin->height);
@@ -387,7 +389,7 @@ brightonLeaveNotify(brightonWindow *bwin, brightonEvent *event)
 	bwin->flags &= ~_BRIGHTON_SET_HEIGHT;
 
 	BAutoRepeat(bwin->display, 1);
-	return(0);
+	return (0);
 }
 
 int
@@ -398,7 +400,7 @@ brightonFocusIn(brightonWindow *bwin, brightonEvent *event)
 
 	brightonEnterNotify(bwin, event);
 
-	return(0);
+	return (0);
 }
 
 int
@@ -409,7 +411,7 @@ brightonFocusOut(brightonWindow *bwin, brightonEvent *event)
 
 	brightonLeaveNotify(bwin, event);
 
-	return(0);
+	return (0);
 }
 
 int
@@ -417,19 +419,17 @@ brightonKeymapNotify(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonKeymapNotify()\n");
-	return(0);
+	return (0);
 }
 
 int
 brightonExpose(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
-		printf("brightonExpose(%i %i %i %i)\n",
-			event->x, event->y, event->w, event->h);
+		printf("brightonExpose(%i %i %i %i)\n", event->x, event->y, event->w, event->h);
 
-	BCopyArea(bwin->display, 
-		event->x, event->y, event->w, event->h, event->x, event->y);
-	return(0);
+	BCopyArea(bwin->display, event->x, event->y, event->w, event->h, event->x, event->y);
+	return (0);
 }
 
 int
@@ -437,7 +437,7 @@ brightonGraphicsExpose(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonGraphicsExpose()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -445,7 +445,7 @@ brightonNoExpose(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonNoExpose()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -453,7 +453,7 @@ brightonVisibilityNotify(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonVisibilityNotify()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -461,7 +461,7 @@ brightonCreateNotify(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonCreateNotify()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -475,7 +475,7 @@ brightonDestroyNotify(brightonWindow *bwin, brightonEvent *event)
 	 */
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonDestroyNotify()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -483,7 +483,7 @@ brightonUnmapNotify(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonUnmapNotify()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -491,7 +491,7 @@ brightonMapNotify(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonMapNotify()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -499,7 +499,7 @@ brightonMapRequest(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonMapRequest()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -507,30 +507,29 @@ brightonReparentNotify(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonReparentNotify()\n");
-	return(0);
+	return (0);
 }
 
 int
 brightonConfigureNotify(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
-		printf("brightonConfigureNotify(%i, %i, %i, %i)\n",
-			event->x, event->y, event->w, event->h);
+		printf("brightonConfigureNotify(%i, %i, %i, %i)\n", event->x, event->y, event->w, event->h);
 
 	if (bwin->flags & BRIGHTON_SET_SIZE)
 	{
 		bwin->flags &= ~BRIGHTON_SET_SIZE;
-		return(0);
+		return (0);
 	}
 
 	if ((bwin->width != event->w) || (bwin->height != event->h))
 		brightonWorldChanged(bwin, event->w, event->h);
 
 	/* This is wrong. */
-//	if ((bwin->width != event->w) || (bwin->height != event->h))
-//		BResizeWindow(bwin->display, bwin, bwin->width, bwin->height);
+	//	if ((bwin->width != event->w) || (bwin->height != event->h))
+	//		BResizeWindow(bwin->display, bwin, bwin->width, bwin->height);
 
-	return(0);
+	return (0);
 }
 
 int
@@ -538,7 +537,7 @@ brightonConfigureRequest(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonConfigureRequest()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -546,7 +545,7 @@ brightonGravityNotify(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonGravityNotify()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -567,7 +566,7 @@ brightonRequestResize(brightonWindow *bwin, int w, int h)
 		BResizeWindow(bwin->display, bwin, w, h);
 		brightonWorldChanged(bwin, w, h);
 	}
-	return(0);
+	return (0);
 }
 
 int
@@ -584,12 +583,12 @@ brightonResizeRequest(brightonWindow *bwin, brightonEvent *event)
 		 */
 		brightonWorldChanged(bwin, event->w, event->h);
 
-/*
+		/*
 		if ((bwin->width != event->w) || (bwin->height != event->h))
 			BResizeWindow(bwin->display, bwin->win, bwin->width, bwin->height);
 */
 	}
-	return(0);
+	return (0);
 }
 
 int
@@ -597,7 +596,7 @@ brightonCirculateNotify(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonCirculateNotify()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -605,7 +604,7 @@ brightonCirculateRequest(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonCirculateRequest()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -613,7 +612,7 @@ brightonPropertyNotify(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonPropertyNotify()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -621,7 +620,7 @@ brightonSelectionClear(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonSelectionClear()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -629,7 +628,7 @@ brightonSelectionRequest(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonSelectionRequest()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -637,7 +636,7 @@ brightonSelectionNotify(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonSelectionNotify()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -645,7 +644,7 @@ brightonColormapNotify(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonColormapNotify()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -653,7 +652,7 @@ brightonClientMessage(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonClientMessage()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -661,7 +660,7 @@ brightonMappingNotify(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonMappingNotify()\n");
-	return(0);
+	return (0);
 }
 
 int
@@ -669,7 +668,7 @@ brightonNullHandler(brightonWindow *bwin, brightonEvent *event)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
 		printf("brightonNullHandler()\n");
-	return(0);
+	return (0);
 }
 
 typedef int (*eventRoutine)(brightonWindow *, brightonEvent *);
@@ -678,45 +677,17 @@ typedef int (*eventRoutine)(brightonWindow *, brightonEvent *);
  * Check out the bEvent from the library, it can mask some events that are
  * considered "not important", but actually may be.
  */
-eventRoutine defaultHandlers[BLASTEvent] = {
-	brightonNullHandler,
-	brightonNullHandler,
-	brightonKeyPress,
-	brightonKeyRelease,
-	brightonButtonPress,
-	brightonButtonRelease,
-	brightonMotionNotify,
-	brightonEnterNotify,
-	brightonLeaveNotify,
-	brightonFocusIn,
-	brightonFocusOut,
-	brightonKeymapNotify,
-	brightonExpose,
-	brightonGraphicsExpose,
-	brightonNoExpose,
-	brightonVisibilityNotify,
-	brightonCreateNotify,
-	brightonDestroyNotify,
-	brightonUnmapNotify,
-	brightonMapNotify,
-	brightonMapRequest,
-	brightonReparentNotify,
-	brightonConfigureNotify,
-	brightonConfigureRequest,
-	brightonGravityNotify,
-	brightonResizeRequest,
-	brightonCirculateNotify,
-	brightonCirculateRequest,
-	brightonPropertyNotify,
-	brightonSelectionClear,
-	brightonSelectionRequest,
-	brightonSelectionNotify,
-	brightonColormapNotify,
-	brightonClientMessage,
-	brightonMappingNotify
-};
+eventRoutine defaultHandlers[BLASTEvent] = {brightonNullHandler, brightonNullHandler, brightonKeyPress,
+	brightonKeyRelease, brightonButtonPress, brightonButtonRelease, brightonMotionNotify, brightonEnterNotify,
+	brightonLeaveNotify, brightonFocusIn, brightonFocusOut, brightonKeymapNotify, brightonExpose,
+	brightonGraphicsExpose, brightonNoExpose, brightonVisibilityNotify, brightonCreateNotify, brightonDestroyNotify,
+	brightonUnmapNotify, brightonMapNotify, brightonMapRequest, brightonReparentNotify, brightonConfigureNotify,
+	brightonConfigureRequest, brightonGravityNotify, brightonResizeRequest, brightonCirculateNotify,
+	brightonCirculateRequest, brightonPropertyNotify, brightonSelectionClear, brightonSelectionRequest,
+	brightonSelectionNotify, brightonColormapNotify, brightonClientMessage, brightonMappingNotify};
 
-void brightonInitDefHandlers(brightonWindow *bwin)
+void
+brightonInitDefHandlers(brightonWindow *bwin)
 {
 	int i;
 
@@ -731,7 +702,8 @@ brightonOldEventLoop(brightonDisplay **dlist)
 	brightonEvent event;
 	brightonWindow *bwin = (*dlist)->bwin;
 
-	while (1) {
+	while (1)
+	{
 		/*
 		 * BNextEvent will block due to it using XNextEvent. This makes the
 		 * use of other functions rather difficult. Will rework this to use
@@ -768,8 +740,7 @@ brightonOldEventLoop(brightonDisplay **dlist)
 			if (event.wid == ((brightonWindow *) display->bwin)->win)
 				break;
 
-			if ((event.type == BRIGHTON_DESTROY)
-				&& (((brightonWindow *) display->bwin)->parentwin == event.wid))
+			if ((event.type == BRIGHTON_DESTROY) && (((brightonWindow *) display->bwin)->parentwin == event.wid))
 				break;
 
 			display = display->next;
@@ -778,8 +749,7 @@ brightonOldEventLoop(brightonDisplay **dlist)
 		if ((display == 0 || (event.type < 0) || (event.type >= BLASTEvent)))
 			continue;
 
-		((brightonWindow *) display->bwin)->callbacks[event.type]
-			(display->bwin, &event);
+		((brightonWindow *) display->bwin)->callbacks[event.type](display->bwin, &event);
 
 		bwin->flags &= ~BRIGHTON_BUSY;
 	}
@@ -792,8 +762,8 @@ brightonEventLoop(brightonDisplay **dlist)
 	brightonEvent event;
 	brightonWindow *bwin = (*dlist)->bwin;
 
-/*	while (1) { */
-		/*
+	/*	while (1) { */
+	/*
 		 * BNextEvent will block due to it using XNextEvent. This makes the
 		 * use of other functions rather difficult. Will rework this to use
 		 * XCheckMaskEvent which will not block.
@@ -808,54 +778,50 @@ brightonEventLoop(brightonDisplay **dlist)
 		 * will select on the ALSA SEQ port looking for controller changes so
 		 * that they can modify the GUI display.
 		 */
-		while (BNextEvent(bwin->display, &event) > 0)
-		{
-			if (event.command == BRIGHTON_NONE)
-				continue;
+	while (BNextEvent(bwin->display, &event) > 0)
+	{
+		if (event.command == BRIGHTON_NONE)
+			continue;
 
-			/*
+		/*
 			 * This may need to be changed to a semaphore, but I am hoping all
 			 * GUI activity can occupy a single thread only.
 			 */
-			bwin->flags |= BRIGHTON_BUSY;
+		bwin->flags |= BRIGHTON_BUSY;
 
-			/*
+		/*
 			 * Look for the right window.
 			 */
-			display = *dlist;
+		display = *dlist;
 
-			while (display != 0)
-			{
-				if (event.wid == ((brightonWindow *) display->bwin)->win)
-					break;
+		while (display != 0)
+		{
+			if (event.wid == ((brightonWindow *) display->bwin)->win)
+				break;
 
-				if ((event.type == BRIGHTON_DESTROY)
-					&& (((brightonWindow *) display->bwin)->parentwin
-						== event.wid))
-					break;
+			if ((event.type == BRIGHTON_DESTROY) && (((brightonWindow *) display->bwin)->parentwin == event.wid))
+				break;
 
-				display = display->next;
-			}
+			display = display->next;
+		}
 
-			if ((display == 0 || (event.type < 0)
-				|| (event.type >= BLASTEvent)))
-				continue;
+		if ((display == 0 || (event.type < 0) || (event.type >= BLASTEvent)))
+			continue;
 
-			((brightonWindow *) display->bwin)->callbacks[event.type]
-				(display->bwin, &event);
+		((brightonWindow *) display->bwin)->callbacks[event.type](display->bwin, &event);
 
-			bwin->flags &= ~BRIGHTON_BUSY;
+		bwin->flags &= ~BRIGHTON_BUSY;
 
-			/*
+		/*
 			 * Configure events are typically big resizes which are long events.
 			 * If we handle all of them (they come in buckets) at once it is
 			 * possible the engine will detect GUI failure from active sense
 			 */
-			if (event.command == BRIGHTON_CONFIGURE)
-				return(1);
-		}
+		if (event.command == BRIGHTON_CONFIGURE)
+			return (1);
+	}
 
-		/*
+	/*
 		 * This will now become a select on the ALSA SEQ socket looking for 
 		 * MIDI events. Not certain how they will be linked into the GUI at
 		 * the moment. For now this is just a sleep until the ALSA SEQ interface
@@ -875,8 +841,8 @@ brightonEventLoop(brightonDisplay **dlist)
 		 * dispatch the events.
 		 * We should try and have a vkeydb type X event keymap.
 		 */
-/*		usleep(10000); */
-/*	} */
-	return(0);
+	/*		usleep(10000); */
+	/*	} */
+	return (0);
 }
 

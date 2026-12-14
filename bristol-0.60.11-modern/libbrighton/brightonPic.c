@@ -34,7 +34,7 @@ destroyPic(brightonDevice *dev)
 
 	dev->image = NULL;
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -42,37 +42,29 @@ displayPic(brightonDevice *dev)
 {
 	brightonIResource *panel;
 
-/*printf("displayPic\n"); */
+	/*printf("displayPic\n"); */
 	/*
 	 * We should render any text we desire into the bmap, and then have it
 	 * painted
 	 */
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
-		return(0);
+		return (0);
 
 	panel = &dev->bwin->app->resources[dev->panel];
 
-	brightonDevUndraw(dev->bwin, dev->bwin->dlayer,
-		dev->x + dev->bwin->app->resources[dev->panel].sx,
-		dev->y + dev->bwin->app->resources[dev->panel].sy,
-		dev->width, dev->height);
+	brightonDevUndraw(dev->bwin, dev->bwin->dlayer, dev->x + dev->bwin->app->resources[dev->panel].sx,
+		dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width, dev->height);
 
 	/*
 	 * Only draw fixed number of steps.
 	 */
-	brightonStretch(dev->bwin, dev->image,
-		dev->bwin->dlayer,
-		dev->x + dev->bwin->app->resources[dev->panel].sx,
-		dev->y + dev->bwin->app->resources[dev->panel].sy,
-		dev->width, dev->height,
-		dev->position);
+	brightonStretch(dev->bwin, dev->image, dev->bwin->dlayer, dev->x + dev->bwin->app->resources[dev->panel].sx,
+		dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width, dev->height, dev->position);
 
-	brightonFinalRender(dev->bwin,
-		dev->x + dev->bwin->app->resources[dev->panel].sx,
-		dev->y + dev->bwin->app->resources[dev->panel].sy,
-		dev->width, dev->height);
+	brightonFinalRender(dev->bwin, dev->x + dev->bwin->app->resources[dev->panel].sx,
+		dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width, dev->height);
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -81,7 +73,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 	/*printf("configurePic(%i)\n", event->command); */
 
 	if (event->command == -1)
-		return(-1);
+		return (-1);
 
 	if (event->command == BRIGHTON_RESIZE)
 	{
@@ -95,7 +87,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 
 		displayPic(dev);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_PARAMCHANGE)
@@ -114,7 +106,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 		}
 	}
 
-	return(0);
+	return (0);
 }
 
 int *
@@ -140,6 +132,6 @@ createPic(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	dev->lastvalue = -1;
 	dev->lastposition = -1;
 
-	return(0);
+	return (0);
 }
 

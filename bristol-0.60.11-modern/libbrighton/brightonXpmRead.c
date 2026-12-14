@@ -29,7 +29,7 @@
 #include "brightoninternals.h"
 
 static int hex2num(char);
-static int xpmchar2num(brightonBitmap *,char);
+static int xpmchar2num(brightonBitmap *, char);
 static int convertindex(brightonBitmap *, char *, int);
 static int convertcolor(char *);
 
@@ -63,7 +63,8 @@ xpmread(brightonWindow *bwin, char *filename)
 	if ((fd = brightonfopen(filename, "r")) == (FILE *) NULL)
 	{
 		int status;
-		char tfn[256];;
+		char tfn[256];
+		;
 		pid_t child;
 		char *params[10];
 
@@ -71,7 +72,7 @@ xpmread(brightonWindow *bwin, char *filename)
 		sprintf(tfn, "/tmp/bbm_%i.xpm.gz", getpid());
 
 		if ((fd = brightonfopen(line, "r")) == (FILE *) NULL)
-			return(NULL);
+			return (NULL);
 
 		brightonfclose(fd);
 
@@ -82,14 +83,17 @@ xpmread(brightonWindow *bwin, char *filename)
 			params[2] = line;
 			params[3] = tfn;
 			params[4] = NULL;
-			if ((child = execvp("cp", params)) < 0) {
+			if ((child = execvp("cp", params)) < 0)
+			{
 				printf("\nCannot spool the compressed source bitmap\n\n");
 			}
 			exit(1);
-		} else
+		}
+		else
 			waitpid(child, &status, 0);
 
-		if (status) {
+		if (status)
+		{
 			printf("Error copying %s to %s: %i\n", line, tfn, status);
 			exit(1);
 		}
@@ -100,12 +104,14 @@ xpmread(brightonWindow *bwin, char *filename)
 			params[1] = "-f";
 			params[2] = tfn;
 			params[3] = NULL;
-			if ((child = execvp("gunzip", params)) < 0) {
+			if ((child = execvp("gunzip", params)) < 0)
+			{
 				printf("\nCannot finding the gunzip binary, install it or ");
 				printf("email author for an\nalternative resolution\n\n");
 			}
 			exit(1);
-		} else
+		}
+		else
 			waitpid(child, &status, 0);
 
 		if (status)
@@ -117,7 +123,7 @@ xpmread(brightonWindow *bwin, char *filename)
 		if ((fd = brightonfopen(tfn, "r")) == (FILE *) NULL)
 		{
 			unlink(tfn);
-			return(NULL);
+			return (NULL);
 		}
 
 		unlink(tfn);
@@ -132,7 +138,8 @@ xpmread(brightonWindow *bwin, char *filename)
 		 */
 		if (!isdigit(line[1]))
 			continue;
-		else {
+		else
+		{
 			/*
 			 * Should be able to get width, height, colors and planes from this
 			 * line of text.
@@ -142,7 +149,7 @@ xpmread(brightonWindow *bwin, char *filename)
 			if (line[i++] != ' ')
 			{
 				brightonfclose(fd);
-				return(0);
+				return (0);
 			}
 
 			while (isdigit(line[i]))
@@ -150,7 +157,7 @@ xpmread(brightonWindow *bwin, char *filename)
 			if (line[i++] != ' ')
 			{
 				brightonfclose(fd);
-				return(0);
+				return (0);
 			}
 
 			while (isdigit(line[i]))
@@ -158,7 +165,7 @@ xpmread(brightonWindow *bwin, char *filename)
 			if (line[i++] != ' ')
 			{
 				brightonfclose(fd);
-				return(0);
+				return (0);
 			}
 
 			while (isdigit(line[i]))
@@ -186,7 +193,7 @@ xpmread(brightonWindow *bwin, char *filename)
 				if (line[i] != '"')
 				{
 					brightonfclose(fd);
-					return(0);
+					return (0);
 				}
 			}
 
@@ -197,8 +204,7 @@ xpmread(brightonWindow *bwin, char *filename)
 	bitmap = brightonCreateBitmap(bwin, width, height);
 
 	if (bitmap->pixels == NULL)
-		bitmap->pixels = (int *) brightonmalloc((2 + width) * (2 + height)
-			* sizeof(int));
+		bitmap->pixels = (int *) brightonmalloc((2 + width) * (2 + height) * sizeof(int));
 	bitmap->width = width;
 	bitmap->height = height;
 	bitmap->ncolors = colors;
@@ -206,13 +212,16 @@ xpmread(brightonWindow *bwin, char *filename)
 	bitmap->uses = 0;
 
 	bitmap->istatic = innerstatic;
-	bitmap->ostatic = width > height? height / 2: width /2;
+	bitmap->ostatic = width > height ? height / 2 : width / 2;
 	if (outerstatic != -1)
 	{
-		if (width > height) {
+		if (width > height)
+		{
 			if (outerstatic < (height / 2))
 				bitmap->ostatic = outerstatic;
-		} else {
+		}
+		else
+		{
 			if (outerstatic < (width / 2))
 				bitmap->ostatic = outerstatic;
 		}
@@ -231,7 +240,7 @@ xpmread(brightonWindow *bwin, char *filename)
 	 */
 	bitmap->name = brightonmalloc(CTAB_SIZE * sizeof(char));
 
-	for (i = 0; i < colors;i++)
+	for (i = 0; i < colors; i++)
 	{
 		short r, g, b;
 
@@ -239,15 +248,15 @@ xpmread(brightonWindow *bwin, char *filename)
 		{
 			brightonfclose(fd);
 			printf("e1: %s\n", filename);
-			return(bitmap);
+			return (bitmap);
 		}
 
-		if (((line[bpcolor + 1] != '\t') && (line[bpcolor + 1] != ' ')) ||
-			((line[bpcolor + 2] != 'c') && (line[bpcolor + 2] != 'g')))
+		if (((line[bpcolor + 1] != '\t') && (line[bpcolor + 1] != ' '))
+			|| ((line[bpcolor + 2] != 'c') && (line[bpcolor + 2] != 'g')))
 		{
 			brightonfclose(fd);
 			printf("e2: %s: %i %i, %s\n", filename, bpcolor, colors, line);
-			return(bitmap);
+			return (bitmap);
 		}
 
 		if (strncmp("None", &line[4 + bpcolor], 4) == 0)
@@ -267,7 +276,9 @@ xpmread(brightonWindow *bwin, char *filename)
 		{
 			line[strlen(line) - 3] = '\0';
 			colormap[i] = brightonGetGCByName(bwin, &line[bpcolor + 4]);
-		} else {
+		}
+		else
+		{
 
 			/*
 			 * Call the color manager to get a GC with this color for eventual
@@ -288,28 +299,32 @@ xpmread(brightonWindow *bwin, char *filename)
 		}
 	}
 
-	for (i = 0; i < height;i++)
+	for (i = 0; i < height; i++)
 	{
 		if (brightonfgets(line, BUFSIZE, fd) == 0)
 		{
 			brightonfclose(fd);
 			printf("e3: %s\n", filename);
-			return(bitmap);
+			return (bitmap);
 		}
 		if (line[0] != '\"')
 			continue;
-		for (j = 0; j < width * bpcolor; j+=bpcolor)
+		for (j = 0; j < width * bpcolor; j += bpcolor)
 		{
 			color = convertindex(bitmap, &line[j + 1], bpcolor);
 			if (color < 0)
 			{
 				brightonfclose(fd);
 				printf("e4: %s, %i/%i\n", filename, color, colors);
-				return(bitmap);
-			} else if (color >= colors) {
-//				printf("e5: %s, %i/%i\n", filename, color, colors);
+				return (bitmap);
+			}
+			else if (color >= colors)
+			{
+				//				printf("e5: %s, %i/%i\n", filename, color, colors);
 				bitmap->pixels[i * width + j / bpcolor] = colormap[colors - 1];
-			} else {
+			}
+			else
+			{
 				bitmap->pixels[i * width + j / bpcolor] = colormap[color];
 			}
 		}
@@ -321,13 +336,13 @@ xpmread(brightonWindow *bwin, char *filename)
 	bitmap->name = (char *) brightonmalloc(strlen(filename) + 1);
 	sprintf(bitmap->name, "%s", filename);
 
-/*	bitmap->colormap = colormap; */
+	/*	bitmap->colormap = colormap; */
 
 	bitmap->uses = 1;
 
 	brightonfclose(fd);
 
-	return(bitmap);
+	return (bitmap);
 }
 
 static int
@@ -335,7 +350,8 @@ hex2num(char c)
 {
 	if (isxdigit(c))
 	{
-		switch (c) {
+		switch (c)
+		{
 			case '0':
 			case '1':
 			case '2':
@@ -346,19 +362,19 @@ hex2num(char c)
 			case '7':
 			case '8':
 			case '9':
-				return(c - '0');
+				return (c - '0');
 			case 'a':
 			case 'b':
 			case 'c':
 			case 'd':
 			case 'e':
 			case 'f':
-				return(c - 'a' + 10);
+				return (c - 'a' + 10);
 			default:
-				return(c - 'A' + 10);
+				return (c - 'A' + 10);
 		}
 	}
-	return(-1);
+	return (-1);
 }
 
 static int
@@ -367,25 +383,25 @@ convertcolor(char *line)
 	int i = 0, color = 0, digit;
 
 	if (strcmp(line, "none") == 0)
-		return(0);
+		return (0);
 	else if (strcmp(line, "None") == 0)
-		return(0);
+		return (0);
 
 	if (line[0] != '#')
-		return(-1);
+		return (-1);
 
 	line++;
 
 	while (line[i] != '"')
 	{
 		if ((digit = hex2num(line[i])) < 0)
-			return(0);
+			return (0);
 
 		color = color * 16 + digit;
 		i++;
 	}
 
-	return(color);
+	return (color);
 }
 
 static int
@@ -400,7 +416,7 @@ convertindex(brightonBitmap *bitmap, char *line, int bpc)
 		i++;
 	}
 
-	return(cindex);
+	return (cindex);
 }
 
 int
@@ -410,22 +426,22 @@ xpmchar2num(brightonBitmap *bitmap, char c)
 
 	for (i = 0; i < bitmap->uses; i++)
 		if (c == bitmap->name[i])
-			return(i);
+			return (i);
 
-/*printf("", bitmap->uses, i); */
+	/*printf("", bitmap->uses, i); */
 	/*
 	 * If we got here then the character has not been assigned yet.
 	 */
 	bitmap->name[bitmap->uses] = (int) c;
 	bitmap->uses++;
 
-	return(i);
+	return (i);
 }
 
 int
 writeLine(int fd, char *line)
 {
-	return(write(fd, line, strlen(line)));
+	return (write(fd, line, strlen(line)));
 }
 
 #define SAVE_IMAGE
@@ -446,8 +462,8 @@ brightonXpmWrite(brightonWindow *bwin, char *file)
 
 	sprintf(filename, "/tmp/%s.xpm", bwin->template->name);
 
-	if ((fd = open(filename, O_WRONLY|O_CREAT|O_TRUNC, 0770)) < 0)
-		return(0);
+	if ((fd = open(filename, O_WRONLY | O_CREAT | O_TRUNC, 0770)) < 0)
+		return (0);
 
 	points = brightonmalloc(sizeof(long) * bwin->width * bwin->height);
 	line = brightonmalloc(sizeof(char) * (bwin->width + 10) * 2);
@@ -521,7 +537,7 @@ brightonXpmWrite(brightonWindow *bwin, char *file)
 			cagg = points[x + y * bwin->render->width] % 90;
 			coff = points[x + y * bwin->render->width] / 90;
 			sprintf(&line[lindex], "%c%c", coff + 35, cagg + 35);
-			lindex+=2;
+			lindex += 2;
 		}
 
 		sprintf(&line[lindex], "\"\n");
@@ -538,7 +554,7 @@ brightonXpmWrite(brightonWindow *bwin, char *file)
 	printf("Image written to %s, %i colors\n", filename, ccnt);
 	printf("Width %i, Height %i\n", bwin->width, bwin->height);
 
-	return(0);
+	return (0);
 }
 #endif /* SAVE_IMAGE */
 

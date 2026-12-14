@@ -39,8 +39,7 @@
 extern int brightonInitBitmap(brightonBitmap *, int);
 
 int
-brightonSRotate(brightonWindow *bwin, brightonBitmap *src, brightonBitmap *dst,
-int a, int b, int c, int d)
+brightonSRotate(brightonWindow *bwin, brightonBitmap *src, brightonBitmap *dst, int a, int b, int c, int d)
 {
 	float x1, y1, x2, y2;
 	float xstep, ystep, srcx;
@@ -58,9 +57,17 @@ int a, int b, int c, int d)
 		/*
 		 * Let c/d become the starting point
 		 */
-		x1 = c; y1 = d; x2 = a; y2 = b;
-	} else {
-		x1 = a; y1 = b; x2 = c; y2 = d;
+		x1 = c;
+		y1 = d;
+		x2 = a;
+		y2 = b;
+	}
+	else
+	{
+		x1 = a;
+		y1 = b;
+		x2 = c;
+		y2 = d;
 	}
 
 	/*
@@ -80,8 +87,7 @@ int a, int b, int c, int d)
 	 * the bitmap to the desired length and then shear it to the desired target
 	 * elevation.
 	 */
-	if (((height >= 9) && (length >= height))
-		|| ((height < 0) && (length > -height)))
+	if (((height >= 9) && (length >= height)) || ((height < 0) && (length > -height)))
 	{
 		shearx = ((float) src->width - 10) / (length - 10);
 
@@ -95,10 +101,14 @@ int a, int b, int c, int d)
 				{
 					srcx = src->width - (cdown--);
 					offset = (int) (ystep * src->width + srcx);
-				} else if (xstep < 5) {
+				}
+				else if (xstep < 5)
+				{
 					srcx = xstep;
 					offset = (int) (ystep * src->width + srcx);
-				} else {
+				}
+				else
+				{
 					srcx = 5 + (xstep - 5) * shearx;
 					offset = (int) (ystep * src->width + srcx);
 				}
@@ -106,16 +116,16 @@ int a, int b, int c, int d)
 				if (isblue(offset, bwin->display->palette, src->pixels))
 					continue;
 
-				if ((p = ((int) ((y1 + ystep
-					+ ((int) ((height * xstep)/length)))
-					* dst->width + x1 + xstep)))
+				if ((p = ((int) ((y1 + ystep + ((int) ((height * xstep) / length))) * dst->width + x1 + xstep)))
 					> dst->width * dst->height)
 					continue;
 
 				dst->pixels[p] = src->pixels[offset];
 			}
 		}
-	} else {
+	}
+	else
+	{
 		int oy;
 		int h = 1;
 
@@ -153,12 +163,15 @@ int a, int b, int c, int d)
 				{
 					offset = (src->height - cdown) * src->width + xstep;
 					oy = length - 1;
-				} else if (ystep < 5) {
+				}
+				else if (ystep < 5)
+				{
 					offset = (int) ystep * src->width + xstep;
 					oy = 0;
-				} else {
-					offset = (5 + (int) ((ystep - 5) * shearx)) * src->width
-						+ xstep;
+				}
+				else
+				{
+					offset = (5 + (int) ((ystep - 5) * shearx)) * src->width + xstep;
 					oy = length * (ystep - 5) / (height - 10);
 				}
 
@@ -167,15 +180,14 @@ int a, int b, int c, int d)
 				if (isblue(offset, bwin->display->palette, src->pixels))
 					continue;
 
-				if ((p = ((int) ((y1 + ystep) * dst->width
-					+ x1 + xstep + oy))) >= dst->width * dst->height)
+				if ((p = ((int) ((y1 + ystep) * dst->width + x1 + xstep + oy))) >= dst->width * dst->height)
 					continue;
 
 				dst->pixels[p] = src->pixels[offset];
 			}
 		}
 	}
-	return(0);
+	return (0);
 }
 
 /*
@@ -200,7 +212,7 @@ brightonPut(brightonWindow *bwin, char *image, int x, int y, int w, int h)
 		/*
 		 * Consider returning zero?
 		 */
-		return(0);
+		return (0);
 	}
 
 	bwin->items[i].id = 1;
@@ -218,9 +230,7 @@ brightonPut(brightonWindow *bwin, char *image, int x, int y, int w, int h)
 	 * we should just put a default red patch cable in. The use of ReadImage
 	 * ensures we can share bitmaps if they already exist.
 	 */
-	if ((image == NULL) || 
-		((bwin->items[i].image = brightonReadImage(bwin, image))
-			== (brightonBitmap *) NULL))
+	if ((image == NULL) || ((bwin->items[i].image = brightonReadImage(bwin, image)) == (brightonBitmap *) NULL))
 	{
 		/*
 		 * If image is NULL then we could open a default bitmap however that
@@ -228,7 +238,7 @@ brightonPut(brightonWindow *bwin, char *image, int x, int y, int w, int h)
 		 */
 		printf("Failed to open any transparency bitmap\n");
 		bwin->items[i].id = 0;
-		return(0);
+		return (0);
 	}
 
 	brightonStretch(bwin, bwin->items[i].image, bwin->tlayer, x, y, w, h, 0);
@@ -239,7 +249,7 @@ brightonPut(brightonWindow *bwin, char *image, int x, int y, int w, int h)
 	if ((w == bwin->width) && (h == bwin->height))
 		bwin->items[i].flags |= BRIGHTON_LAYER_ALL;
 
-	return(i);
+	return (i);
 }
 
 /*
@@ -263,7 +273,7 @@ brightonPlace(brightonWindow *bwin, char *image, int x, int y, int w, int h)
 		/*
 		 * Consider returning zero?
 		 */
-		return(0);
+		return (0);
 	}
 
 	bwin->items[i].id = 1;
@@ -280,9 +290,7 @@ brightonPlace(brightonWindow *bwin, char *image, int x, int y, int w, int h)
 	 * If an image is specified then we should try to read it, otherwise we
 	 * we should just put a default red patch cable in.
 	 */
-	if ((image == NULL) || 
-		((bwin->items[i].image = brightonReadImage(bwin, image))
-			== (brightonBitmap *) NULL))
+	if ((image == NULL) || ((bwin->items[i].image = brightonReadImage(bwin, image)) == (brightonBitmap *) NULL))
 	{
 		/*
 		 * If image is NULL then we could open a default bitmap however that
@@ -290,7 +298,7 @@ brightonPlace(brightonWindow *bwin, char *image, int x, int y, int w, int h)
 		 */
 		printf("Failed to open any transparency bitmap\n");
 		bwin->items[i].id = 0;
-		return(0);
+		return (0);
 	}
 
 	/*
@@ -299,22 +307,25 @@ brightonPlace(brightonWindow *bwin, char *image, int x, int y, int w, int h)
 	 * from the source onto the dest. This is not really a function that 
 	 * should be in here, but we will put it here for now.
 	 */
-	if (y == h) {
+	if (y == h)
+	{
 		/*
 		 * Just stretch it to fit the given area. We may need to check for a
 		 * similar case with vertical?
 		 */
-		brightonRender(bwin, bwin->items[i].image, bwin->tlayer, x, y, w,
-			bwin->items[i].image->height, 0);
-	} else
+		brightonRender(bwin, bwin->items[i].image, bwin->tlayer, x, y, w, bwin->items[i].image->height, 0);
+	}
+	else
 		brightonSRotate(bwin, bwin->items[i].image, bwin->tlayer, x, y, w, h);
 
-	if (c < a) {
+	if (c < a)
+	{
 		a = c;
 		c = x;
 	}
 	c += 10;
-	if (d < b) {
+	if (d < b)
+	{
 		d = b;
 		b = h;
 	}
@@ -324,7 +335,7 @@ brightonPlace(brightonWindow *bwin, char *image, int x, int y, int w, int h)
 
 	bwin->items[i].flags = BRIGHTON_LAYER_PLACE;
 
-	return(i);
+	return (i);
 }
 
 /*
@@ -344,11 +355,11 @@ brightonRemove(brightonWindow *bwin, int id)
 		brightonInitBitmap(bwin->tlayer, -1);
 		brightonFinalRender(bwin, 0, 0, bwin->width, bwin->height);
 
-		return(0);
+		return (0);
 	}
 
 	if (bwin->items[id].id <= 0)
-		return(0);
+		return (0);
 
 	bwin->items[id].id = 0;
 
@@ -362,28 +373,27 @@ brightonRemove(brightonWindow *bwin, int id)
 	for (i = 0; i < BRIGHTON_ITEM_COUNT; i++)
 	{
 		if (bwin->items[i].id > 0)
-			brightonSRotate(bwin, bwin->items[i].image, bwin->tlayer,
-				bwin->items[i].x, 
-				bwin->items[i].y, 
-				bwin->items[i].w, 
-				bwin->items[i].h);
+			brightonSRotate(bwin, bwin->items[i].image, bwin->tlayer, bwin->items[i].x, bwin->items[i].y,
+				bwin->items[i].w, bwin->items[i].h);
 	}
 
-	if (c < a) {
+	if (c < a)
+	{
 		a = c;
 		c = bwin->items[id].x;
 	}
 	c += 10;
-	if (d < b) {
+	if (d < b)
+	{
 		d = b;
 		b = bwin->items[id].h;
 	}
 	d += bwin->items[id].image->height;
 
-/*	brightonFinalRender(bwin, 0, 0, bwin->width, bwin->height); */
+	/*	brightonFinalRender(bwin, 0, 0, bwin->width, bwin->height); */
 	brightonFinalRender(bwin, a, b, c - a + 6, d - b);
 
-	return(0);
+	return (0);
 }
 
 static char tImage[1024];
@@ -402,11 +412,14 @@ brightonRePlace(brightonWindow *bwin)
 		if (bwin->items[id].id > 0)
 		{
 			flags = bwin->items[id].flags;
-			if (flags & BRIGHTON_LAYER_ALL) {
+			if (flags & BRIGHTON_LAYER_ALL)
+			{
 				x = y = 0;
 				w = bwin->width;
 				h = bwin->height;
-			} else {
+			}
+			else
+			{
 				scale = ((float) bwin->width) / ((float) bwin->items[id].scale);
 				w = ((float) bwin->items[id].w) * scale;
 				h = ((float) bwin->items[id].h) * scale;
@@ -422,13 +435,15 @@ brightonRePlace(brightonWindow *bwin)
 			{
 				brightonRemove(bwin, id);
 				brightonPlace(bwin, tImage, x, y, w, h);
-			} else {
+			}
+			else
+			{
 				bwin->items[id].id = 0;
 				brightonPut(bwin, tImage, x, y, w, h);
 			}
 		}
 	}
 
-	return(0);
+	return (0);
 }
 

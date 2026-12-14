@@ -35,7 +35,7 @@ destroyLever(brightonDevice *dev)
 		brightonFreeBitmap(dev->bwin, dev->image);
 	dev->image = NULL;
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -45,11 +45,10 @@ displaylever(brightonDevice *dev)
 	float displayvalue;
 
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
-		return(0);
+		return (0);
 
-	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-		& BRIGHTON_WITHDRAWN)
-		return(0);
+	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_WITHDRAWN)
+		return (0);
 
 	panel = &dev->bwin->app->resources[dev->panel];
 
@@ -59,11 +58,11 @@ displaylever(brightonDevice *dev)
 	 */
 
 	if (dev->value == dev->lastvalue)
-		return(0);
+		return (0);
 
 	displayvalue = dev->value;
 
-/*
+	/*
 	brightonFinalRender(dev->bwin,
 		dev->x + dev->bwin->app->resources[dev->panel].sx,
 		dev->y + dev->lastposition + dev->bwin->app->resources[dev->panel].sy,
@@ -75,16 +74,13 @@ displaylever(brightonDevice *dev)
 	 * direction of movement. Perhaps that should change as the direction of
 	 * movement is counterintuitive
 	 */
-	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-		& BRIGHTON_VERTICAL)
+	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_VERTICAL)
 	{
 		if (dev->lastposition >= 0)
 		{
 			brightonDevUndraw(dev->bwin, dev->bwin->dlayer,
-				dev->x + ((int) dev->lastposition)
-					+ dev->bwin->app->resources[dev->panel].sx,
-				dev->y + dev->bwin->app->resources[dev->panel].sy,
-				dev->width / 8, dev->height);
+				dev->x + ((int) dev->lastposition) + dev->bwin->app->resources[dev->panel].sx,
+				dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width / 8, dev->height);
 			brightonRenderShadow(dev, 1);
 		}
 
@@ -93,13 +89,9 @@ displaylever(brightonDevice *dev)
 		/*
 		 * Only draw fixed number of steps. Panned. Just draw it.....
 		 */
-		brightonStretch(dev->bwin, dev->image,
-			dev->bwin->dlayer,
-			(int)(dev->x + dev->position
-				+ dev->bwin->app->resources[dev->panel].sx),
-			dev->y + dev->bwin->app->resources[dev->panel].sy,
-			dev->width / 8, dev->height,
-			1);
+		brightonStretch(dev->bwin, dev->image, dev->bwin->dlayer,
+			(int) (dev->x + dev->position + dev->bwin->app->resources[dev->panel].sx),
+			dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width / 8, dev->height, 1);
 
 		brightonRenderShadow(dev, 0);
 
@@ -112,25 +104,21 @@ displaylever(brightonDevice *dev)
 			 * We have to render from the last position up to the current one
 			 * adding in bits for shade.
 			 */
-			brightonFinalRender(dev->bwin,
-				dev->x + dev->lastposition
-					+ dev->bwin->app->resources[dev->panel].sx,
+			brightonFinalRender(dev->bwin, dev->x + dev->lastposition + dev->bwin->app->resources[dev->panel].sx,
 				dev->y + dev->bwin->app->resources[dev->panel].sy,
-				dev->position - dev->lastposition + (dev->width >> 2),
-				dev->height + 5);
-		} else {
-			brightonFinalRender(dev->bwin,
-				dev->x + dev->position
-					+ dev->bwin->app->resources[dev->panel].sx,
-				dev->y + dev->bwin->app->resources[dev->panel].sy,
-				dev->lastposition - dev->position + (dev->width >> 2),
-				dev->height + 5);
+				dev->position - dev->lastposition + (dev->width >> 2), dev->height + 5);
 		}
-	} else {
-		brightonDevUndraw(dev->bwin, dev->bwin->dlayer,
-			dev->x + dev->bwin->app->resources[dev->panel].sx,
-			dev->y + dev->bwin->app->resources[dev->panel].sy,
-			dev->width, dev->height + 2);
+		else
+		{
+			brightonFinalRender(dev->bwin, dev->x + dev->position + dev->bwin->app->resources[dev->panel].sx,
+				dev->y + dev->bwin->app->resources[dev->panel].sy,
+				dev->lastposition - dev->position + (dev->width >> 2), dev->height + 5);
+		}
+	}
+	else
+	{
+		brightonDevUndraw(dev->bwin, dev->bwin->dlayer, dev->x + dev->bwin->app->resources[dev->panel].sx,
+			dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width, dev->height + 2);
 		brightonRenderShadow(dev, 1);
 
 		dev->position = displayvalue * (dev->height - dev->height / 4);
@@ -151,44 +139,33 @@ displaylever(brightonDevice *dev)
 		 * up to 5/8.
 		 */
 		if (displayvalue < 0.5)
-			brightonStretch(dev->bwin, dev->image2 == 0?
-				dev->image: dev->image2,
-				dev->bwin->dlayer,
+			brightonStretch(dev->bwin, dev->image2 == 0 ? dev->image : dev->image2, dev->bwin->dlayer,
 				dev->x + dev->bwin->app->resources[dev->panel].sx,
-				(int) (dev->y + dev->bwin->app->resources[dev->panel].sy
-					+ (dev->height * 6 / 8) * displayvalue),
+				(int) (dev->y + dev->bwin->app->resources[dev->panel].sy + (dev->height * 6 / 8) * displayvalue),
 				dev->width,
-				(int) (dev->height * 1 / 4 +
-					dev->height * 6 / 8 * (0.5 - displayvalue))
+				(int) (dev->height * 1 / 4 + dev->height * 6 / 8 * (0.5 - displayvalue))
 					- dev->height * (0.5 - displayvalue) / 2,
 				0);
 		else
-			brightonStretch(dev->bwin, dev->image, dev->bwin->dlayer,
-				dev->x + dev->bwin->app->resources[dev->panel].sx,
-				(int) (dev->y + dev->bwin->app->resources[dev->panel].sy
-					+ dev->height * 3 / 8)
+			brightonStretch(dev->bwin, dev->image, dev->bwin->dlayer, dev->x + dev->bwin->app->resources[dev->panel].sx,
+				(int) (dev->y + dev->bwin->app->resources[dev->panel].sy + dev->height * 3 / 8)
 					+ dev->height * (displayvalue - 0.5) / 2,
 				dev->width,
-				dev->height * displayvalue - dev->height * 2 / 8
-					- dev->height * (displayvalue - 0.5) * 6 / 8,
-				0);
+				dev->height * displayvalue - dev->height * 2 / 8 - dev->height * (displayvalue - 0.5) * 6 / 8, 0);
 
 		brightonRenderShadow(dev, 0);
 
 		/*
 		 * And request the panel to put this onto the respective image.
 		 */
-		brightonFinalRender(dev->bwin,
-			dev->x + dev->bwin->app->resources[dev->panel].sx,
-			dev->y + dev->bwin->app->resources[dev->panel].sy,
-			dev->width * 2 + 1,
-			dev->height + dev->height / 4);
+		brightonFinalRender(dev->bwin, dev->x + dev->bwin->app->resources[dev->panel].sx,
+			dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width * 2 + 1, dev->height + dev->height / 4);
 	}
 
 	dev->lastvalue = dev->value;
 	dev->lastposition = dev->position;
 
-	return(0);
+	return (0);
 }
 
 static void
@@ -209,17 +186,14 @@ considercallback(brightonDevice *dev)
 	 * Due to the co-ordinate system, if we do NOT have the reverse flags
 	 * then we need to reverse the value.
 	 */
-	if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-		& BRIGHTON_REVERSE) == 0)
+	if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_REVERSE) == 0)
 		callvalue = 1.0 - dev->value;
 	else
 		callvalue = dev->value;
 
 	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].to != 1.0)
 	{
-		callvalue =
-			(callvalue
-			* dev->bwin->app->resources[dev->panel].devlocn[dev->index].to);
+		callvalue = (callvalue * dev->bwin->app->resources[dev->panel].devlocn[dev->index].to);
 
 		if ((callvalue - ((int) callvalue)) > 0.5)
 			callvalue = ((float) ((int) callvalue) + 1);
@@ -231,9 +205,10 @@ considercallback(brightonDevice *dev)
 	{
 		if (panel->devlocn[dev->index].callback)
 		{
-			panel->devlocn[dev->index].callback(dev->bwin, dev->panel,
-				dev->index, callvalue);
-		} else {
+			panel->devlocn[dev->index].callback(dev->bwin, dev->panel, dev->index, callvalue);
+		}
+		else
+		{
 			if (panel->callback)
 				panel->callback(dev->bwin, dev->panel, dev->index, callvalue);
 		}
@@ -246,10 +221,10 @@ static float sval;
 static int
 configure(brightonDevice *dev, brightonEvent *event)
 {
-/*	printf("configureLever(%i, %f)\n", event->command, event->value); */
+	/*	printf("configureLever(%i, %f)\n", event->command, event->value); */
 
 	if (event->command == -1)
-		return(-1);
+		return (-1);
 
 	if (event->command == BRIGHTON_RESIZE)
 	{
@@ -277,7 +252,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 		dev->lastvalue = -1;
 		displaylever(dev);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_KEYRELEASE)
@@ -286,7 +261,8 @@ configure(brightonDevice *dev, brightonEvent *event)
 		 * This is a little bit 'happens they work'. We should fix these key
 		 * mappings for keycodes.
 		 */
-		switch(event->key) {
+		switch (event->key)
+		{
 			default:
 				break;
 			case 37:
@@ -316,7 +292,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 		if (event->key == BRIGHTON_BUTTON2)
 			brightonRegisterController(dev);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_BUTTONRELEASE)
@@ -324,8 +300,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 		cx = cy = sval = -1;
 		dev->flags &= ~BRIGHTON_CONTROLKEY;
 
-		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CENTER)
+		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CENTER)
 		{
 			dev->value = 0.5;
 
@@ -334,12 +309,13 @@ configure(brightonDevice *dev, brightonEvent *event)
 			displaylever(dev);
 		}
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_KEYPRESS)
 	{
-		switch(event->key) {
+		switch (event->key)
+		{
 			default:
 				break;
 			case 37:
@@ -364,7 +340,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 						dev->value -= ((float) 256) / 16384;
 					else
 						dev->value -= ((float) 1) / 16384;
-				} else {
+				}
+				else
+				{
 					if (dev->flags & BRIGHTON_SHIFTKEY)
 						dev->value += ((float) 256) / 16384;
 					else
@@ -380,7 +358,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 						dev->value += ((float) 256) / 16384;
 					else
 						dev->value += ((float) 1) / 16384;
-				} else {
+				}
+				else
+				{
 					if (dev->flags & BRIGHTON_SHIFTKEY)
 						dev->value -= ((float) 256) / 16384;
 					else
@@ -396,9 +376,8 @@ configure(brightonDevice *dev, brightonEvent *event)
 
 	if (event->command == BRIGHTON_MOTION)
 	{
-		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_VERTICAL)
-	 	{
+		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_VERTICAL)
+		{
 			/*
 			 * Need to add in an optional central dead spot. This should be a
 			 * small fraction of either side of the pot. It will be where
@@ -422,13 +401,13 @@ configure(brightonDevice *dev, brightonEvent *event)
 				deltax = ((float) (event->x - cx)) / 16383.0f;
 
 				dev->value = sval + deltax;
-			} else if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_NOTCH)
+			}
+			else if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_NOTCH)
 			{
 				/*
 				 * When we are passing zero we should hold for a bit.
 				 */
-				dev->value = (((float) (event->x + 5 - dev->x - (dev->width / 8)))
-					/ (dev->width - dev->width / 4));
+				dev->value = (((float) (event->x + 5 - dev->x - (dev->width / 8))) / (dev->width - dev->width / 4));
 
 				if (dev->value > 0.6)
 					dev->value -= 0.1;
@@ -436,10 +415,12 @@ configure(brightonDevice *dev, brightonEvent *event)
 					dev->value += 0.1;
 				else
 					dev->value = 0.5;
-			} else
-				dev->value = (((float) (event->x + 5 - dev->x - (dev->width / 8)))
-					/ (dev->width - dev->width / 4));
-		} else {
+			}
+			else
+				dev->value = (((float) (event->x + 5 - dev->x - (dev->width / 8))) / (dev->width - dev->width / 4));
+		}
+		else
+		{
 			if (dev->flags & BRIGHTON_CONTROLKEY)
 			{
 				float deltax;
@@ -454,10 +435,10 @@ configure(brightonDevice *dev, brightonEvent *event)
 				deltax = ((float) (event->y - cy)) / 16383.0f;
 
 				dev->value = sval + deltax;
-			} else if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_NOTCH)
+			}
+			else if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_NOTCH)
 			{
-				dev->value = (((float) (event->y - dev->y - (dev->height / 8)))
-					/ (dev->height - dev->height / 4));
+				dev->value = (((float) (event->y - dev->y - (dev->height / 8))) / (dev->height - dev->height / 4));
 
 				if (dev->value > 0.6)
 					dev->value -= 0.1;
@@ -465,13 +446,13 @@ configure(brightonDevice *dev, brightonEvent *event)
 					dev->value += 0.1;
 				else
 					dev->value = 0.5;
-			} else
-				dev->value = (((float) (event->y - dev->y - (dev->height / 8)))
-					/ (dev->height - dev->height / 4));
+			}
+			else
+				dev->value = (((float) (event->y - dev->y - (dev->height / 8))) / (dev->height - dev->height / 4));
 		}
 
-/*printf("lever motion %i %i, %i %i, %i %i: %f\n", */
-/*event->x, event->y, dev->x, dev->y, dev->width, dev->height, dev->value); */
+		/*printf("lever motion %i %i, %i %i, %i %i: %f\n", */
+		/*event->x, event->y, dev->x, dev->y, dev->width, dev->height, dev->value); */
 
 		/*
 		 * We now need to consider rounding this to the resolution of this
@@ -480,9 +461,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 		 */
 		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].to != 1.0)
 		{
-			dev->value = (float) ((int)
-				(dev->value
-				* dev->bwin->app->resources[dev->panel].devlocn[dev->index].to))
+			dev->value = (float) ((int) (dev->value * dev->bwin->app->resources[dev->panel].devlocn[dev->index].to))
 				/ dev->bwin->app->resources[dev->panel].devlocn[dev->index].to;
 		}
 
@@ -490,25 +469,23 @@ configure(brightonDevice *dev, brightonEvent *event)
 
 		displaylever(dev);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_PARAMCHANGE)
 	{
-		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_REVERSE)
-			dev->value = event->value
-				/ dev->bwin->app->resources[dev->panel].devlocn[dev->index].to;
-		else {
-			if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].to
-				!= 1.0)
+		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_REVERSE)
+			dev->value = event->value / dev->bwin->app->resources[dev->panel].devlocn[dev->index].to;
+		else
+		{
+			if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].to != 1.0)
 			{
-				dev->value =
-					(dev->bwin->app->resources[dev->panel].devlocn[dev->index].to - event->value)
-				/ dev->bwin->app->resources[dev->panel].devlocn[dev->index].to;
-			} else {
-				dev->value = (1.0 - event->value) /
-					dev->bwin->app->resources[dev->panel].devlocn[dev->index].to;
+				dev->value = (dev->bwin->app->resources[dev->panel].devlocn[dev->index].to - event->value)
+					/ dev->bwin->app->resources[dev->panel].devlocn[dev->index].to;
+			}
+			else
+			{
+				dev->value = (1.0 - event->value) / dev->bwin->app->resources[dev->panel].devlocn[dev->index].to;
 			}
 		}
 
@@ -516,15 +493,15 @@ configure(brightonDevice *dev, brightonEvent *event)
 
 		displaylever(dev);
 
-		return(0);
+		return (0);
 	}
-	return(0);
+	return (0);
 }
 
 int *
 createLever(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 {
-/*	printf("createLever(%s)\n", bitmap); */
+	/*	printf("createLever(%s)\n", bitmap); */
 
 	dev->destroy = destroyLever;
 	dev->configure = configure;
@@ -540,26 +517,24 @@ createLever(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 		 * Open the default bitmap
 		 */
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image != 0)
-			dev->image =
-				bwin->app->resources[dev->panel].devlocn[dev->index].image;
+			dev->image = bwin->app->resources[dev->panel].devlocn[dev->index].image;
 		else
 			dev->image = brightonReadImage(bwin, "bitmaps/knobs/slider1.xpm");
 
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image2 != 0)
-			dev->image2 = brightonReadImage(bwin,
-			bwin->template->resources[dev->panel].devlocn[dev->index].image2);
-	} else {
+			dev->image2 = brightonReadImage(bwin, bwin->template->resources[dev->panel].devlocn[dev->index].image2);
+	}
+	else
+	{
 		if (dev->image)
 			brightonFreeBitmap(bwin, dev->image);
 		dev->image = brightonReadImage(bwin, bitmap);
 
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image2 != 0)
-			dev->image2 = brightonReadImage(bwin,
-			bwin->template->resources[dev->panel].devlocn[dev->index].image2);
+			dev->image2 = brightonReadImage(bwin, bwin->template->resources[dev->panel].devlocn[dev->index].image2);
 	}
 
-	if (bwin->app->resources[dev->panel].devlocn[dev->index].flags &
-		BRIGHTON_HSCALE)
+	if (bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_HSCALE)
 	{
 		if (dev->image2)
 			brightonFreeBitmap(bwin, dev->image2);
@@ -569,8 +544,7 @@ createLever(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	/*
 	 * These will force an update when we first display ourselves.
 	 */
-	if (bwin->app->resources[dev->panel].devlocn[dev->index].flags
-		& BRIGHTON_CENTER)
+	if (bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CENTER)
 		dev->value = 0.5;
 	else
 		dev->value = 0;
@@ -580,6 +554,6 @@ createLever(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	dev->lastvalue = -1;
 	dev->lastposition = 0;
 
-	return(0);
+	return (0);
 }
 

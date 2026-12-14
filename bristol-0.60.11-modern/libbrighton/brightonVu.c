@@ -46,7 +46,7 @@ destroyVu(brightonDevice *dev)
 	dev->image = NULL;
 	dev->image2 = NULL;
 
-	return(0);
+	return (0);
 }
 
 static int
@@ -54,36 +54,30 @@ displayvu(brightonDevice *dev)
 {
 	brightonIResource *panel;
 
-/*	printf("displayvu()\n"); */
+	/*	printf("displayvu()\n"); */
 
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
-		return(0);
+		return (0);
 
 	panel = &dev->bwin->app->resources[dev->panel];
 
 	/*
 	 * Only draw fixed number of steps.
 	 */
-	brightonStretch(dev->bwin, dev->image2,
-		dev->bwin->dlayer,
-		dev->x + dev->bwin->app->resources[dev->panel].sx,
-		(int)(dev->y + dev->bwin->app->resources[dev->panel].sy),
-		dev->width, dev->height, 0);
+	brightonStretch(dev->bwin, dev->image2, dev->bwin->dlayer, dev->x + dev->bwin->app->resources[dev->panel].sx,
+		(int) (dev->y + dev->bwin->app->resources[dev->panel].sy), dev->width, dev->height, 0);
 
-	brightonFinalRender(dev->bwin,
-		dev->x + dev->bwin->app->resources[dev->panel].sx,
-		dev->y + dev->bwin->app->resources[dev->panel].sy,
-		dev->width * 2,
-		(dev->height >> 2) + 1 + (dev->width >> 1));
+	brightonFinalRender(dev->bwin, dev->x + dev->bwin->app->resources[dev->panel].sx,
+		dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width * 2, (dev->height >> 2) + 1 + (dev->width >> 1));
 
-	return(0);
+	return (0);
 }
 
 static void
 pbm(brightonDevice *dev, register int o, register int c)
 {
 	register int *pixels2 = dev->image2->pixels;
-/*
+	/*
 	dev->image2->pixels[o + 0] = dev->image->pixels[o + 0];
 	dev->image2->pixels[o + 1] = dev->image->pixels[o + 1];
 	dev->image2->pixels[o + 2] = dev->image->pixels[o + 2];
@@ -183,11 +177,11 @@ cbm(brightonDevice *dev)
 		j = i * 160;
 		c = dev->image2->colormap[0];
 
-/*		pbm(dev, j, c); */
+		/*		pbm(dev, j, c); */
 		pbm(dev, j + 20, c);
-/*		pbm(dev, j + 20, c); */
-/*		pbm(dev, j + 40, c); */
-/*		pbm(dev, j + 90, c); */
+		/*		pbm(dev, j + 20, c); */
+		/*		pbm(dev, j + 40, c); */
+		/*		pbm(dev, j + 90, c); */
 	}
 }
 
@@ -197,7 +191,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 	printf("configureVu()\n");
 
 	if (event->command == -1)
-		return(-1);
+		return (-1);
 
 	if (event->command == BRIGHTON_RESIZE)
 	{
@@ -208,7 +202,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 		dev->y = event->y;
 		dev->width = event->w;
 		dev->height = event->h;
-printf("vuMeter width = %i, height = %i\n", dev->width, dev->height);
+		printf("vuMeter width = %i, height = %i\n", dev->width, dev->height);
 		/*
 		 * We should now delete our existing bitmap and create a new one for
 		 * the size of this window.
@@ -223,7 +217,7 @@ printf("vuMeter width = %i, height = %i\n", dev->width, dev->height);
 
 		displayvu(dev);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_KEYRELEASE)
@@ -242,8 +236,7 @@ printf("vuMeter width = %i, height = %i\n", dev->width, dev->height);
 	{
 	}
 
-	if ((event->command == BRIGHTON_PARAMCHANGE) ||
-		(event->command == BRIGHTON_KEYPRESS))
+	if ((event->command == BRIGHTON_PARAMCHANGE) || (event->command == BRIGHTON_KEYPRESS))
 	{
 		cbm(dev);
 		cbm(dev);
@@ -258,9 +251,9 @@ printf("vuMeter width = %i, height = %i\n", dev->width, dev->height);
 
 		displayvu(dev);
 
-		return(0);
+		return (0);
 	}
-	return(0);
+	return (0);
 }
 
 int *
@@ -284,20 +277,19 @@ createVu(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 		 * Open the default bitmap
 		 */
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image != 0)
-			dev->image =
-				bwin->app->resources[dev->panel].devlocn[dev->index].image;
+			dev->image = bwin->app->resources[dev->panel].devlocn[dev->index].image;
 
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image2 != 0)
-			dev->image2 =
-				bwin->app->resources[dev->panel].devlocn[dev->index].image2;
-	} else {
+			dev->image2 = bwin->app->resources[dev->panel].devlocn[dev->index].image2;
+	}
+	else
+	{
 		if (dev->image)
 			brightonFreeBitmap(bwin, dev->image);
 		dev->image = brightonReadImage(bwin, bitmap);
 
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image2 != 0)
-			dev->image2 =
-				bwin->app->resources[dev->panel].devlocn[dev->index].image2;
+			dev->image2 = bwin->app->resources[dev->panel].devlocn[dev->index].image2;
 	}
 
 	/*
@@ -307,6 +299,6 @@ createVu(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 
 	fbm(dev);
 
-	return(0);
+	return (0);
 }
 

@@ -28,9 +28,9 @@
 
 #include "brightoninternals.h"
 
-extern void brightonPanelLocation (brightonWindow *bwin, int panel, int index, int x, int y, int width, int height);
+extern void brightonPanelLocation(brightonWindow *bwin, int panel, int index, int x, int y, int width, int height);
 
-char  *tbm;
+char *tbm;
 
 int
 destroyHButton(brightonDevice *dev)
@@ -44,7 +44,7 @@ destroyHButton(brightonDevice *dev)
 	dev->image = NULL;
 	dev->image2 = NULL;
 
-	return(0);
+	return (0);
 }
 
 static void
@@ -62,11 +62,8 @@ displayhbutton(brightonDevice *dev)
 	 * This is not needed except for moving parts - sliders primarily, but 
 	 * also touch panels. Rotary and hbuttons are located and stay that way.
 	 */
-	brightonDevUndraw(dev->bwin, dev->bwin->dlayer,
-		dev->x + dev->bwin->app->resources[dev->panel].sx,
-		dev->y + ((int) dev->lastposition)
-			+ dev->bwin->app->resources[dev->panel].sy,
-		dev->width, dev->height);
+	brightonDevUndraw(dev->bwin, dev->bwin->dlayer, dev->x + dev->bwin->app->resources[dev->panel].sx,
+		dev->y + ((int) dev->lastposition) + dev->bwin->app->resources[dev->panel].sy, dev->width, dev->height);
 
 	/*
 	if (dev->value)
@@ -76,24 +73,14 @@ displayhbutton(brightonDevice *dev)
 		brightonRemove(dev->bwin, id);
 	 */
 	if (dev->value)
-		brightonStretch(dev->bwin, dev->image2,
-			dev->bwin->dlayer,
-			dev->x + dev->bwin->app->resources[dev->panel].sx,
-			dev->y + dev->bwin->app->resources[dev->panel].sy,
-			dev->width, dev->height,
-			flags);
+		brightonStretch(dev->bwin, dev->image2, dev->bwin->dlayer, dev->x + dev->bwin->app->resources[dev->panel].sx,
+			dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width, dev->height, flags);
 	else
-		brightonStretch(dev->bwin, dev->image,
-			dev->bwin->dlayer,
-			dev->x + dev->bwin->app->resources[dev->panel].sx,
-			dev->y + dev->bwin->app->resources[dev->panel].sy,
-			dev->width, dev->height,
-			flags);
+		brightonStretch(dev->bwin, dev->image, dev->bwin->dlayer, dev->x + dev->bwin->app->resources[dev->panel].sx,
+			dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width, dev->height, flags);
 
-	brightonFinalRender(dev->bwin,
-		dev->x + dev->bwin->app->resources[dev->panel].sx,
-		dev->y + dev->bwin->app->resources[dev->panel].sy,
-		dev->width, dev->height);
+	brightonFinalRender(dev->bwin, dev->x + dev->bwin->app->resources[dev->panel].sx,
+		dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width, dev->height);
 
 	dev->lastvalue = dev->value;
 	dev->lastposition = dev->position;
@@ -108,17 +95,16 @@ renderHighlights(brightonWindow *bwin, brightonDevice *dev)
 	float d, streak, dx, dy;
 	brightonCoord p[8];
 
-	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags &
-		(BRIGHTON_CHECKBUTTON|BRIGHTON_NOSHADOW|BRIGHTON_WITHDRAWN))
-		return(0);
+	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
+		& (BRIGHTON_CHECKBUTTON | BRIGHTON_NOSHADOW | BRIGHTON_WITHDRAWN))
+		return (0);
 
 	dx = dev->x - bwin->lightX;
 	dy = dev->y - bwin->lightY;
 
 	d = sqrt((double) (dx * dx + dy * dy));
 
-	streak = (dev->width * 2.0 * d / bwin->lightH)
-		/ (1 - dev->width * 2.0 / bwin->lightH);
+	streak = (dev->width * 2.0 * d / bwin->lightH) / (1 - dev->width * 2.0 / bwin->lightH);
 
 	p[0].x = dev->x;
 	p[0].y = dev->y + dev->height;
@@ -127,46 +113,46 @@ renderHighlights(brightonWindow *bwin, brightonDevice *dev)
 	p[2].x = dev->x + dx * streak / d;
 	p[2].y = dev->y + dy * streak / d;
 
-/*	XFillPolygon(bwin->display, bwin->background, bwin->cheap_shade, */
-/*		(XPoint *) &p, 3, Complex, CoordModeOrigin); */
-	return(0);
+	/*	XFillPolygon(bwin->display, bwin->background, bwin->cheap_shade, */
+	/*		(XPoint *) &p, 3, Complex, CoordModeOrigin); */
+	return (0);
 }
 
-static int considercallback(brightonDevice *dev)
+static int
+considercallback(brightonDevice *dev)
 {
 	brightonIResource *panel = &dev->bwin->app->resources[dev->panel];
 
-	if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-		& BRIGHTON_WITHDRAWN)
+	if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_WITHDRAWN)
 		|| (dev->bwin->flags & BRIGHTON_NO_DRAW))
-		return(0);
+		return (0);
 
 	if ((dev->lastvalue != dev->value)
-			|| (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CHECKBUTTON))
+		|| (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON))
 	{
 		if (panel->devlocn[dev->index].callback)
 		{
-			panel->devlocn[dev->index].callback(dev->bwin, dev->panel,
-				dev->index, dev->value);
-		} else {
+			panel->devlocn[dev->index].callback(dev->bwin, dev->panel, dev->index, dev->value);
+		}
+		else
+		{
 			if (panel->callback)
 				panel->callback(dev->bwin, dev->panel, dev->index, dev->value);
 		}
 	}
-	return(0);
+	return (0);
 }
 
 static int
 configure(brightonDevice *dev, brightonEvent *event)
 {
-/*	printf("configureHButton(%i, %f)\n", dev->index, dev->value); */
+	/*	printf("configureHButton(%i, %f)\n", dev->index, dev->value); */
 
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
-		return(0);
+		return (0);
 
 	if (event->command == -1)
-		return(-1);
+		return (-1);
 
 	if (event->command == BRIGHTON_RESIZE)
 	{
@@ -178,12 +164,10 @@ configure(brightonDevice *dev, brightonEvent *event)
 		 * We should consider altering the locations structure, so that
 		 * event dispatching is correct.
 		 */
-		if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CHECKBUTTON) == 0)
+		if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON) == 0)
 			considercallback(dev);
 
-		brightonPanelLocation(dev->bwin,
-			dev->panel, dev->index, dev->x, dev->y, dev->width, dev->height);
+		brightonPanelLocation(dev->bwin, dev->panel, dev->index, dev->x, dev->y, dev->width, dev->height);
 
 		/*
 		 * We need to build in some shadow, to prevent the hbutton from looking
@@ -194,48 +178,44 @@ configure(brightonDevice *dev, brightonEvent *event)
 		dev->lastvalue = -1;
 		displayhbutton(dev);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_LEAVE)
 	{
-		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CHECKBUTTON)
+		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON)
 		{
 			dev->value = 0;
 
 			displayhbutton(dev);
 		}
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_ENTER)
 	{
-		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CHECKBUTTON)
+		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON)
 		{
 			dev->value = 1;
 
 			displayhbutton(dev);
 		}
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_BUTTONRELEASE)
 	{
-		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CHECKBUTTON)
+		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON)
 		{
 			dev->value = 0;
 
 			displayhbutton(dev);
 
-			if ((event->x >= dev->x) && (event->y >= dev->y)
-				&& (event->x < (dev->x + dev->width))
+			if ((event->x >= dev->x) && (event->y >= dev->y) && (event->x < (dev->x + dev->width))
 				&& (event->y < (dev->y + dev->height)))
 				considercallback(dev);
 		}
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_BUTTONPRESS)
@@ -246,7 +226,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 		{
 			brightonRegisterController(dev);
 
-			return(0);
+			return (0);
 		}
 
 		if (dev->value == 0)
@@ -254,13 +234,12 @@ configure(brightonDevice *dev, brightonEvent *event)
 		else
 			dev->value = panel->devlocn[dev->index].from;
 
-		if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CHECKBUTTON) == 0)
+		if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON) == 0)
 			considercallback(dev);
 
 		displayhbutton(dev);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_KEYPRESS)
@@ -278,7 +257,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 
 			displayhbutton(dev);
 
-			return(0);
+			return (0);
 		}
 		/*
 		 * If this was not a space bar which we use to activate and de-activate
@@ -300,45 +279,42 @@ configure(brightonDevice *dev, brightonEvent *event)
 		 */
 		if (event->key == 0x20)
 		{
-			if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-				& BRIGHTON_CHECKBUTTON)
+			if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON)
 			{
 				dev->value = 0;
 
 				displayhbutton(dev);
 
-/*				considercallback(dev); */
+				/*				considercallback(dev); */
 			}
 		}
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_PARAMCHANGE)
 	{
-		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CHECKBUTTON)
+		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON)
 		{
 			dev->value = 0;
 
 			displayhbutton(dev);
 
 			considercallback(dev);
-			return(0);
+			return (0);
 		}
 
 		dev->value = event->value;
 		dev->lastvalue = -1;
 
-		if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CHECKBUTTON) == 0)
+		if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON) == 0)
 			considercallback(dev);
 
 		displayhbutton(dev);
 
-		return(0);
+		return (0);
 	}
 
-	return(0);
+	return (0);
 }
 
 int *
@@ -350,7 +326,8 @@ createHButton(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap
 	dev->configure = configure;
 	dev->bwin = bwin;
 
-	if (bitmap == NULL) {
+	if (bitmap == NULL)
+	{
 		if (dev->image)
 			brightonFreeBitmap(bwin, dev->image);
 		/*
@@ -358,35 +335,31 @@ createHButton(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap
 		 * use it.
 		 */
 		if (panel->devlocn[dev->index].image != 0)
-			dev->image =
-				bwin->app->resources[dev->panel].devlocn[dev->index].image;
+			dev->image = bwin->app->resources[dev->panel].devlocn[dev->index].image;
 		else
-			dev->image = brightonReadImage(bwin,
-				"bitmaps/hbuttons/rockerred.xpm");
+			dev->image = brightonReadImage(bwin, "bitmaps/hbuttons/rockerred.xpm");
 		if (panel->devlocn[dev->index].image2 != 0)
-			dev->image2 =
-				bwin->app->resources[dev->panel].devlocn[dev->index].image2;
+			dev->image2 = bwin->app->resources[dev->panel].devlocn[dev->index].image2;
 		else
-			dev->image =
-				brightonReadImage(bwin, "bitmaps/hbuttons/rockerred.xpm");
-tbm =  bitmap;
-	} else {
+			dev->image = brightonReadImage(bwin, "bitmaps/hbuttons/rockerred.xpm");
+		tbm = bitmap;
+	}
+	else
+	{
 		if (dev->image)
 			brightonFreeBitmap(bwin, dev->image);
 
 		if (panel->devlocn[dev->index].image != 0)
-			dev->image =
-				bwin->app->resources[dev->panel].devlocn[dev->index].image;
+			dev->image = bwin->app->resources[dev->panel].devlocn[dev->index].image;
 		else
 			dev->image = brightonReadImage(bwin, bitmap);
 
 		if (dev->image2)
 			brightonFreeBitmap(bwin, dev->image2);
 
-		dev->image2 = brightonReadImage(bwin,
-			bwin->template->resources[dev->panel].devlocn[dev->index].image2);
+		dev->image2 = brightonReadImage(bwin, bwin->template->resources[dev->panel].devlocn[dev->index].image2);
 
-/*
+		/*
 		if (panel->devlocn[dev->index].image2 != 0)
 			dev->image2 =
 				bwin->app->resources[dev->panel].devlocn[dev->index].image2;
@@ -400,6 +373,6 @@ tbm =  bitmap;
 	dev->lastvalue = -1;
 	dev->lastposition = -1;
 
-	return(0);
+	return (0);
 }
 

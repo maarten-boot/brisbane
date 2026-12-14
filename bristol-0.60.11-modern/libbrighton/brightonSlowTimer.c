@@ -29,7 +29,8 @@
  */
 #include "brightoninternals.h"
 
-static struct {
+static struct
+{
 	brightonWindow *win;
 	int panel;
 	int index;
@@ -41,18 +42,17 @@ brightonScanTimerList(void)
 	int i;
 	brightonEvent event;
 
-//printf("Brighton ST Clock scan\n");
+	//printf("Brighton ST Clock scan\n");
 
 	for (i = BRIGHTON_ST_FIRST; i < 1024; i++)
 	{
 		if (brightonSTL[i].win != 0)
 		{
-//printf("matched on %i/%i\n", brightonSTL[i].panel, brightonSTL[i].index);
+			//printf("matched on %i/%i\n", brightonSTL[i].panel, brightonSTL[i].index);
 
 			event.command = BRIGHTON_SLOW_TIMER;
 			event.value = 0;
-			brightonParamChange(brightonSTL[i].win, brightonSTL[i].panel,
-				brightonSTL[i].index, &event);
+			brightonParamChange(brightonSTL[i].win, brightonSTL[i].panel, brightonSTL[i].index, &event);
 		}
 	}
 }
@@ -71,22 +71,21 @@ brightonSTRegister(brightonWindow *bwin, brightonDevice *dev)
 		if ((brightonSTL[i].win == NULL) && (free == 0))
 			free = i;
 
-		if ((brightonSTL[i].win == bwin)
-			&& (brightonSTL[i].panel == dev->panel)
+		if ((brightonSTL[i].win == bwin) && (brightonSTL[i].panel == dev->panel)
 			&& (brightonSTL[i].index == dev->index))
-			return(i);
+			return (i);
 	}
 
 	if (free == 0)
-		return(-1);
+		return (-1);
 
 	brightonSTL[free].win = bwin;
 	brightonSTL[free].panel = dev->panel;
 	brightonSTL[free].index = dev->index;
 
-//printf("Register slow timer %i: %x/%i/%i\n", free, (size_t) bwin, brightonSTL[free].panel, brightonSTL[free].index);
+	//printf("Register slow timer %i: %x/%i/%i\n", free, (size_t) bwin, brightonSTL[free].panel, brightonSTL[free].index);
 
-	return(-1);
+	return (-1);
 }
 
 static int
@@ -94,13 +93,11 @@ brightonSTDegister(brightonWindow *bwin, brightonDevice *dev, int id)
 {
 	int i;
 
-	if ((brightonSTL[id].win == bwin)
-		&& (brightonSTL[id].panel == dev->panel)
-		&& (brightonSTL[id].index == dev->index))
+	if ((brightonSTL[id].win == bwin) && (brightonSTL[id].panel == dev->panel) && (brightonSTL[id].index == dev->index))
 	{
-//printf("Deregister slow timer %i: %i/%i\n", id, brightonSTL[id].panel, brightonSTL[id].index);
+		//printf("Deregister slow timer %i: %i/%i\n", id, brightonSTL[id].panel, brightonSTL[id].index);
 		brightonSTL[id].win = NULL;
-		return(id);
+		return (id);
 	}
 
 	/*
@@ -109,40 +106,40 @@ brightonSTDegister(brightonWindow *bwin, brightonDevice *dev, int id)
 	 */
 	for (i = BRIGHTON_ST_FIRST; i < 1024; i++)
 	{
-		if ((brightonSTL[i].win == bwin)
-			&& (brightonSTL[i].panel == dev->panel)
+		if ((brightonSTL[i].win == bwin) && (brightonSTL[i].panel == dev->panel)
 			&& (brightonSTL[i].index == dev->index))
 		{
-//printf("Deregister slow timer %i: %i/%i\n", i, brightonSTL[i].panel, brightonSTL[i].index);
+			//printf("Deregister slow timer %i: %i/%i\n", i, brightonSTL[i].panel, brightonSTL[i].index);
 			brightonSTL[i].win = NULL;
-			return(i);
+			return (i);
 		}
 	}
 
-//printf("Failed to deregister slow timer %i/%i\n", brightonSTL[id].panel, brightonSTL[id].index);
+	//printf("Failed to deregister slow timer %i/%i\n", brightonSTL[id].panel, brightonSTL[id].index);
 
-	return(-1);
+	return (-1);
 }
 
 int
 brightonSlowTimer(brightonWindow *bwin, brightonDevice *dev, int command)
 {
-//printf("brightonSlowTimer(%i)\n", command);
+	//printf("brightonSlowTimer(%i)\n", command);
 
 	if (command < 0)
-		return(command);
+		return (command);
 
-	switch (command) {
+	switch (command)
+	{
 		case BRIGHTON_ST_CLOCK:
 			brightonScanTimerList();
 			break;
 		case BRIGHTON_ST_REQ:
-			return(brightonSTRegister(bwin, dev));
+			return (brightonSTRegister(bwin, dev));
 		case BRIGHTON_ST_CANCEL:
 		default:
-			return(brightonSTDegister(bwin, dev, command));
+			return (brightonSTDegister(bwin, dev, command));
 	}
 
-	return(0);
+	return (0);
 }
 

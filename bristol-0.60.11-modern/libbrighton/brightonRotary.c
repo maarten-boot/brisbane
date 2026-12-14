@@ -42,33 +42,28 @@ destroyRotary(brightonDevice *dev)
 		brightonFreeBitmap(dev->bwin, dev->image);
 	dev->image = NULL;
 
-	return(0);
+	return (0);
 }
 
 static int
 displayrotary(brightonDevice *dev)
 {
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
-		return(0);
+		return (0);
 
-	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-		& BRIGHTON_WITHDRAWN)
-		return(0);
+	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_WITHDRAWN)
+		return (0);
 
 	/*
 	 * Build up a smooth position for the pot. We may need to adjust this based
 	 * on the to/from values.
 	 */
-	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-		& BRIGHTON_STEPPED)
+	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_STEPPED)
 	{
-		dev->position = dev->value < 0.5?
-			1 * M_PI * (1 - 2 * dev->value) / 3:
-			M_PI * (7 - dev->value * 2) / 3;
-	} else
-		dev->position = dev->value < 0.5?
-			7 * M_PI * (1 - 2 * dev->value) / 8:
-			M_PI * (23 - dev->value * 14) / 8;
+		dev->position = dev->value < 0.5 ? 1 * M_PI * (1 - 2 * dev->value) / 3 : M_PI * (7 - dev->value * 2) / 3;
+	}
+	else
+		dev->position = dev->value < 0.5 ? 7 * M_PI * (1 - 2 * dev->value) / 8 : M_PI * (23 - dev->value * 14) / 8;
 
 	/*
 	 * Only draw fixed number of steps.
@@ -77,13 +72,10 @@ displayrotary(brightonDevice *dev)
 	{
 		brightonIResource *panel;
 
-		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_REDRAW)
+		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_REDRAW)
 		{
-			brightonDevUndraw(dev->bwin, dev->bwin->dlayer,
-				dev->x + dev->bwin->app->resources[dev->panel].sx,
-				dev->y + dev->bwin->app->resources[dev->panel].sy,
-				dev->width, dev->height);
+			brightonDevUndraw(dev->bwin, dev->bwin->dlayer, dev->x + dev->bwin->app->resources[dev->panel].sx,
+				dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width, dev->height);
 		}
 
 		panel = &dev->bwin->app->resources[dev->panel];
@@ -95,42 +87,32 @@ displayrotary(brightonDevice *dev)
 		 * background into place first.
 		 */
 		brightonRender(dev->bwin, dev->bwin->dlayer, dev->bwin->dlayer,
-			dev->x + dev->bwin->app->resources[dev->panel].sx,
-			dev->y + dev->bwin->app->resources[dev->panel].sy,
+			dev->x + dev->bwin->app->resources[dev->panel].sx, dev->y + dev->bwin->app->resources[dev->panel].sy,
 			dev->width, dev->height, 0);
-		brightonRotate(dev->bwin, dev->image,
-			dev->bwin->dlayer,
-			dev->x + dev->bwin->app->resources[dev->panel].sx,
-			dev->y + dev->bwin->app->resources[dev->panel].sy,
-			dev->width, dev->height,
-			dev->position);
+		brightonRotate(dev->bwin, dev->image, dev->bwin->dlayer, dev->x + dev->bwin->app->resources[dev->panel].sx,
+			dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width, dev->height, dev->position);
 
 		/*
 		 * We can consider the alpha layer here.
 		 */
 		if (dev->image2 != 0)
 		{
-			brightonAlphaLayer(dev->bwin, dev->image2,
-				dev->bwin->dlayer,
-				dev->x + dev->bwin->app->resources[dev->panel].sx,
-				dev->y + dev->bwin->app->resources[dev->panel].sy,
-				dev->width, dev->height,
-				dev->position);
+			brightonAlphaLayer(dev->bwin, dev->image2, dev->bwin->dlayer,
+				dev->x + dev->bwin->app->resources[dev->panel].sx, dev->y + dev->bwin->app->resources[dev->panel].sy,
+				dev->width, dev->height, dev->position);
 		}
 
 		/*
 		 * And request the panel to put this onto the respective image.
 		 */
-		brightonFinalRender(dev->bwin,
-			dev->x + dev->bwin->app->resources[dev->panel].sx,
-			dev->y + dev->bwin->app->resources[dev->panel].sy,
-			dev->width, dev->height);
+		brightonFinalRender(dev->bwin, dev->x + dev->bwin->app->resources[dev->panel].sx,
+			dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width, dev->height);
 	}
 
 	dev->lastvalue = dev->value;
 	dev->lastposition = dev->position;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -169,29 +151,22 @@ renderHighlights(brightonWindow *bwin, brightonDevice *dev)
 	dev->shadow.coords[1].x = ox - dy * ho2 / d;
 	dev->shadow.coords[1].y = oy + dx * ho2 / d;
 
-	streak = (dev->width * 1.6 * d / bwin->lightH)
-		/ (1 - dev->width * 1.6 / bwin->lightH);
+	streak = (dev->width * 1.6 * d / bwin->lightH) / (1 - dev->width * 1.6 / bwin->lightH);
 
-	dev->shadow.coords[2].x = dev->shadow.coords[1].x
-		+ streak * dx / d + dy * ho2 * 0.4 / d;
-	dev->shadow.coords[2].y = dev->shadow.coords[1].y
-		+ streak * dy / d - dx * ho2 * 0.4 / d;
+	dev->shadow.coords[2].x = dev->shadow.coords[1].x + streak * dx / d + dy * ho2 * 0.4 / d;
+	dev->shadow.coords[2].y = dev->shadow.coords[1].y + streak * dy / d - dx * ho2 * 0.4 / d;
 
-	dev->shadow.coords[6].x = dev->shadow.coords[0].x
-		+ streak * dx / d - dy * ho2 * 0.4 / d;
-	dev->shadow.coords[6].y = dev->shadow.coords[0].y
-		+ streak * dy / d + dx * ho2 * 0.4 / d;
+	dev->shadow.coords[6].x = dev->shadow.coords[0].x + streak * dx / d - dy * ho2 * 0.4 / d;
+	dev->shadow.coords[6].y = dev->shadow.coords[0].y + streak * dy / d + dx * ho2 * 0.4 / d;
 
-	streak = (dev->width * 2.07 * d / bwin->lightH)
-		/ (1 - dev->width * 2.07 / bwin->lightH);
+	streak = (dev->width * 2.07 * d / bwin->lightH) / (1 - dev->width * 2.07 / bwin->lightH);
 
 	dev->shadow.coords[3].x = ox + (streak * dx / d) - dy * ho2 * 0.5 / d;
 	dev->shadow.coords[3].y = oy + (streak * dy / d) + dx * ho2 * 0.5 / d;
 	dev->shadow.coords[5].x = ox + (streak * dx / d) + dy * ho2 * 0.5 / d;
 	dev->shadow.coords[5].y = oy + (streak * dy / d) - dx * ho2 * 0.5 / d;
 
-	streak = (dev->width * 2.2 * d / bwin->lightH)
-		/ (1 - dev->width * 2.2 / bwin->lightH);
+	streak = (dev->width * 2.2 * d / bwin->lightH) / (1 - dev->width * 2.2 / bwin->lightH);
 
 	dev->shadow.coords[4].x = ox + (streak * dx / d);
 	dev->shadow.coords[4].y = oy + (streak * dy / d);
@@ -232,16 +207,13 @@ considercallback(brightonDevice *dev)
 	 */
 	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].to != 1.0)
 	{
-		dev->value =
-			(dev->value
-			* dev->bwin->app->resources[dev->panel].devlocn[dev->index].to);
+		dev->value = (dev->value * dev->bwin->app->resources[dev->panel].devlocn[dev->index].to);
 
 		if ((dev->value - ((int) dev->value)) > 0.5)
-			dev->value = ((float) ((int) dev->value) + 1)
-				/ dev->bwin->app->resources[dev->panel].devlocn[dev->index].to;
+			dev->value
+				= ((float) ((int) dev->value) + 1) / dev->bwin->app->resources[dev->panel].devlocn[dev->index].to;
 		else
-			dev->value = ((float) ((int) dev->value))
-				/ dev->bwin->app->resources[dev->panel].devlocn[dev->index].to;
+			dev->value = ((float) ((int) dev->value)) / dev->bwin->app->resources[dev->panel].devlocn[dev->index].to;
 	}
 
 	/*
@@ -253,12 +225,12 @@ considercallback(brightonDevice *dev)
 	{
 		if (panel->devlocn[dev->index].callback)
 		{
-			panel->devlocn[dev->index].callback(dev->bwin,
-				dev->panel, dev->index,
-				dev->value * panel->devlocn[dev->index].to);
-		} else if (panel->callback) {
-			panel->callback(dev->bwin, dev->panel, dev->index,
-				dev->value * panel->devlocn[dev->index].to);
+			panel->devlocn[dev->index].callback(
+				dev->bwin, dev->panel, dev->index, dev->value * panel->devlocn[dev->index].to);
+		}
+		else if (panel->callback)
+		{
+			panel->callback(dev->bwin, dev->panel, dev->index, dev->value * panel->devlocn[dev->index].to);
 		}
 	}
 }
@@ -269,10 +241,10 @@ static float sval;
 static int
 configure(brightonDevice *dev, brightonEvent *event)
 {
-/*printf("configureRotary(%i)\n", event->command); */
+	/*printf("configureRotary(%i)\n", event->command); */
 
 	if (event->command == -1)
-		return(-1);
+		return (-1);
 
 	if (event->command == BRIGHTON_BUTTONPRESS)
 	{
@@ -286,14 +258,14 @@ configure(brightonDevice *dev, brightonEvent *event)
 		if (event->key == BRIGHTON_BUTTON2)
 			brightonRegisterController(dev);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_BUTTONRELEASE)
 	{
 		cx = cy = sval = -1;
 		dev->flags &= ~BRIGHTON_CONTROLKEY;
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_RESIZE)
@@ -311,12 +283,16 @@ configure(brightonDevice *dev, brightonEvent *event)
 			dev->y = event->y;
 			dev->width = event->w & ~0x01;
 			dev->height = event->w & ~0x01;
-		} else if (event->w > event->h) {
+		}
+		else if (event->w > event->h)
+		{
 			dev->x = event->x;
 			dev->y = event->y;
 			dev->width = event->h & ~0x01;
 			dev->height = event->h & ~0x01;
-		} else {
+		}
+		else
+		{
 			dev->x = event->x;
 			dev->y = event->y;
 			dev->width = event->w & ~0x01;
@@ -327,14 +303,12 @@ configure(brightonDevice *dev, brightonEvent *event)
 		 * We should now rework our parent understanding of our window, since
 		 * it will have altered.
 		 */
-		brightonPanelLocation(dev->bwin,
-			dev->panel, dev->index, dev->x, dev->y, dev->width, dev->height);
+		brightonPanelLocation(dev->bwin, dev->panel, dev->index, dev->x, dev->y, dev->width, dev->height);
 
 		considercallback(dev);
 
-		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_WITHDRAWN)
-			return(0);
+		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_WITHDRAWN)
+			return (0);
 
 		/*
 		 * We need to build in some shadow, to prevent the rotary from looking
@@ -345,12 +319,13 @@ configure(brightonDevice *dev, brightonEvent *event)
 		dev->lastvalue = -1;
 		displayrotary(dev);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_KEYRELEASE)
 	{
-		switch(event->key) {
+		switch (event->key)
+		{
 			default:
 				break;
 			case 37:
@@ -370,7 +345,8 @@ configure(brightonDevice *dev, brightonEvent *event)
 
 	if (event->command == BRIGHTON_KEYPRESS)
 	{
-		switch(event->key) {
+		switch (event->key)
+		{
 			default:
 				break;
 			case 37:
@@ -398,7 +374,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 				{
 					if ((dev->value += ((float) 256) / 16384) > 1.0)
 						dev->value = 1.0;
-				} else {
+				}
+				else
+				{
 					if ((dev->value += ((float) 1) / 16384) > 1.0)
 						dev->value = 1.0;
 				}
@@ -415,7 +393,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 				{
 					if ((dev->value -= ((float) 256) / 16384) < 0)
 						dev->value = 0;
-				} else {
+				}
+				else
+				{
 					if ((dev->value -= ((float) 1) / 16384) < 0)
 						dev->value = 0;
 				}
@@ -426,7 +406,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 				{
 					if ((dev->value -= ((float) 2048) / 16384) < 0)
 						dev->value = 0;
-				} else {
+				}
+				else
+				{
 					if ((dev->value -= ((float) 32) / 16384) < 0)
 						dev->value = 0;
 				}
@@ -437,7 +419,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 				{
 					if ((dev->value += ((float) 2048) / 16384) > 1.0)
 						dev->value = 1.0;
-				} else {
+				}
+				else
+				{
 					if ((dev->value += ((float) 32) / 16384) > 1.0)
 						dev->value = 1.0;
 				}
@@ -474,14 +458,14 @@ configure(brightonDevice *dev, brightonEvent *event)
 
 			dev->value = sval + deltax;
 
-/*printf("Controlled motion from (%i, %i) to (%i, %i): %f\n", */
-/*cx, cy, event->x, event->y, deltax); */
-		} else if (dev->bwin->flags & BRIGHTON_ROTARY_UD) {
-			if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-				& BRIGHTON_NOTCH)
+			/*printf("Controlled motion from (%i, %i) to (%i, %i): %f\n", */
+			/*cx, cy, event->x, event->y, deltax); */
+		}
+		else if (dev->bwin->flags & BRIGHTON_ROTARY_UD)
+		{
+			if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_NOTCH)
 			{
-				dev->value = 1.0f - ((float) (event->y)) * 1.1f
-					/ (dev->bwin->height);
+				dev->value = 1.0f - ((float) (event->y)) * 1.1f / (dev->bwin->height);
 
 				/* If in range 0.45/0.55 - interpret 0.5 */
 				if (dev->value > 0.55)
@@ -495,16 +479,19 @@ configure(brightonDevice *dev, brightonEvent *event)
 					dev->value = 0.0f;
 				else if (dev->value > 1.0f)
 					dev->value = 1.0f;
-			} else {
-				if ((dev->value = 1.0f - ((float) event->y)
-					/ (dev->bwin->height)) < 0)
+			}
+			else
+			{
+				if ((dev->value = 1.0f - ((float) event->y) / (dev->bwin->height)) < 0)
 					dev->value = 0.0f;
 				else if (dev->value > 1.0f)
 					dev->value = 1.0f;
 			}
 			//printf("%f %i %i, %i %i\n", dev->value,
-				//event->x, event->y, event->ox, event->oy);
-		} else {
+			//event->x, event->y, event->ox, event->oy);
+		}
+		else
+		{
 			double angle, diffx, diffy;
 
 			diffx = event->x - (dev->width / 2 + dev->x);
@@ -523,8 +510,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 			/*
 			 * To correct to clock rotating angles, with stop points.
 			 */
-			if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-				& BRIGHTON_STEPPED)
+			if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_STEPPED)
 			{
 				/*
 				 * Stepped controllers have limited motion, not from 145 to 
@@ -536,7 +522,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 					dev->value = (M_PI / 3 - angle) / 2;
 				else
 					dev->value = (7 * M_PI / 3 - angle) / 2;
-			} else {
+			}
+			else
+			{
 				/*
 				 * If the angle is negative then we are PM on clockface and
 				 * we have motion up to 7/8 of M_PI.
@@ -552,8 +540,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 					dev->value = (23 * M_PI / 8 - angle) * 4 / (M_PI * 7);
 			}
 
-			if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-				& BRIGHTON_NOTCH)
+			if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_NOTCH)
 			{
 				if (dev->value > 0.55)
 					dev->value -= 0.05;
@@ -573,22 +560,21 @@ configure(brightonDevice *dev, brightonEvent *event)
 
 		displayrotary(dev);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_PARAMCHANGE)
 	{
-		dev->value = event->value
-			/ dev->bwin->app->resources[dev->panel].devlocn[dev->index].to;
+		dev->value = event->value / dev->bwin->app->resources[dev->panel].devlocn[dev->index].to;
 
 		considercallback(dev);
 
 		displayrotary(dev);
 
-		return(0);
+		return (0);
 	}
 
-	return(0);
+	return (0);
 }
 
 int *
@@ -609,11 +595,12 @@ createRotary(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 		 * Open the default bitmap
 		 */
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image != 0)
-			dev->image =
-				bwin->app->resources[dev->panel].devlocn[dev->index].image;
+			dev->image = bwin->app->resources[dev->panel].devlocn[dev->index].image;
 		else
 			dev->image = brightonReadImage(bwin, "bitmaps/knobs/knob.xpm");
-	} else {
+	}
+	else
+	{
 		if (dev->image)
 			brightonFreeBitmap(bwin, dev->image);
 		dev->image = brightonReadImage(bwin, bitmap);
@@ -624,8 +611,7 @@ createRotary(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	 * a single bitmap, the second may be used as an alpha layer.
 	 */
 	if (bwin->app->resources[dev->panel].devlocn[dev->index].image2 != 0)
-		dev->image2 = 
-			bwin->app->resources[dev->panel].devlocn[dev->index].image2;
+		dev->image2 = bwin->app->resources[dev->panel].devlocn[dev->index].image2;
 
 	/*
 	 * These will force an update when we first display ourselves.
@@ -634,6 +620,6 @@ createRotary(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	dev->lastvalue = -1;
 	dev->lastposition = -1;
 
-	return(0);
+	return (0);
 }
 

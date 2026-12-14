@@ -26,28 +26,32 @@
 #include "brightonX11.h"
 
 #define COLOR_START 8
-#define SHIFT_BITS 12
+#define SHIFT_BITS  12
 /* This is silly, should be cleared out */
 #define SCAN_R r
 #define SCAN_G g
 #define SCAN_B b
 
-typedef struct CCEntry {
+typedef struct CCEntry
+{
 	short last, next;
 	short p_index;
 	unsigned short g, b;
 } cc_entry;
 
-typedef struct CCRow {
+typedef struct CCRow
+{
 	unsigned short count;
 	unsigned short start;
 	cc_entry *entry;
 } c_row;
 
-struct {
+struct
+{
 	int redshift; /* defines cache tablesize */
 	unsigned short mask; /* defines color matching mask, f(redshift) */
-	struct {
+	struct
+	{
 		int hits;
 		int miss_no_row;
 		int miss_no_color;
@@ -88,7 +92,9 @@ initColorCache(brightonWindow *bwin, int shift)
 }
 
 extern int xcolorcount;
-#define ASD c_table.stats.depth = c_table.stats.depth * 0.99999f + d * 0.00001f; c_table.stats.lsd = d
+#define ASD \
+	c_table.stats.depth = c_table.stats.depth * 0.99999f + d * 0.00001f; \
+	c_table.stats.lsd = d
 
 void
 printColorCacheStats(brightonWindow *bwin)
@@ -118,12 +124,8 @@ printColorCacheStats(brightonWindow *bwin)
 	printf("    miss color:  %8i    ", c_table.stats.miss_no_color);
 	printf("    new buckets: %8i\n", c_table.stats.rerows);
 	printf("    misses total:%8i    ",
-		c_table.stats.miss_eol +
-		c_table.stats.miss_no_row +
-		c_table.stats.miss_no_color +
-		c_table.stats.miss_no_entry +
-		c_table.stats.miss_no_green +
-		c_table.stats.miss_no_blue);
+		c_table.stats.miss_eol + c_table.stats.miss_no_row + c_table.stats.miss_no_color + c_table.stats.miss_no_entry
+			+ c_table.stats.miss_no_green + c_table.stats.miss_no_blue);
 	printf("    inserts:     %8i\n", c_table.stats.inserts);
 	printf("\n");
 	printf("    ASD:         %8.1f    ", c_table.stats.depth);
@@ -132,34 +134,25 @@ printColorCacheStats(brightonWindow *bwin)
 	printf("Red bucket stats:\n");
 	printf("----------------------------------");
 	printf("----------------------------------\n");
-	for (i = 0; i < (rcount>>1); i++)
+	for (i = 0; i < (rcount >> 1); i++)
 	{
 		occ = 0;
 		if (c_table.row[i].count > 0)
 		{
-			for (j = c_table.row[i].start;
-					j >= 0;
-					j = c_table.row[i].entry[j].next)
+			for (j = c_table.row[i].start; j >= 0; j = c_table.row[i].entry[j].next)
 				occ++;
 		}
-		printf("%3i: sz %5i, st %3i, occ %5i | ", i,
-			c_table.row[i].count,
-			c_table.row[i].start,
-			occ);
+		printf("%3i: sz %5i, st %3i, occ %5i | ", i, c_table.row[i].count, c_table.row[i].start, occ);
 		cum += occ;
 
 		occ = 0;
-		if (c_table.row[i+(rcount>>1)].count > 0)
+		if (c_table.row[i + (rcount >> 1)].count > 0)
 		{
-			for (j = c_table.row[i+(rcount>>1)].start;
-					j >= 0;
-					j = c_table.row[i+(rcount>>1)].entry[j].next)
+			for (j = c_table.row[i + (rcount >> 1)].start; j >= 0; j = c_table.row[i + (rcount >> 1)].entry[j].next)
 				occ++;
 		}
-		printf("%3i: sz %5i, st %3i, occ %5i\n", i+(rcount>>1),
-			c_table.row[i+(rcount>>1)].count,
-			c_table.row[i+(rcount>>1)].start,
-			occ);
+		printf("%3i: sz %5i, st %3i, occ %5i\n", i + (rcount >> 1), c_table.row[i + (rcount >> 1)].count,
+			c_table.row[i + (rcount >> 1)].start, occ);
 		cum += occ;
 	}
 	printf("----------------------------------");
@@ -171,9 +164,8 @@ printColorCacheStats(brightonWindow *bwin)
 	 */
 	occ = 0;
 	for (i = 0; i < bwin->cmap_size; i++)
-		if ((bwin->display->palette[i].uses > 0) &&
-			((bwin->display->palette[i].gc == 0) &&
-			 (bwin->display->palette[i].pixel < 0)))
+		if ((bwin->display->palette[i].uses > 0)
+			&& ((bwin->display->palette[i].gc == 0) && (bwin->display->palette[i].pixel < 0)))
 			occ++;
 
 	/*
@@ -197,8 +189,7 @@ printColorCacheStats(brightonWindow *bwin)
 	 * difference of '1' due to the use of 'Blue' as transparency, hence never
 	 * rendered.
 	 */
-	printf("Total cache entries: %i, Window System %i, no GC (unused): %i\n",
-		cum, xcolorcount, occ);
+	printf("Total cache entries: %i, Window System %i, no GC (unused): %i\n", cum, xcolorcount, occ);
 
 	printf("\n");
 }
@@ -212,8 +203,7 @@ cacheReRow(unsigned short row)
 	cc_entry *n_entry;
 	int i, new = 0;
 
-	n_entry = brightonmalloc(sizeof(cc_entry)
-		* (c_table.row[row].count += COLOR_START));
+	n_entry = brightonmalloc(sizeof(cc_entry) * (c_table.row[row].count += COLOR_START));
 
 	/*
 	 * Initialise the new table
@@ -255,7 +245,7 @@ cacheReRow(unsigned short row)
 
 	c_table.stats.rerows++;
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -265,8 +255,7 @@ cacheReRow(unsigned short row)
  * hue and convert the existing one over. Hm.
  */
 int
-cacheInsertColor(unsigned short r, unsigned short g, unsigned short b,
-unsigned short p_index)
+cacheInsertColor(unsigned short r, unsigned short g, unsigned short b, unsigned short p_index)
 {
 	c_row *row;
 	cc_entry *entry;
@@ -288,7 +277,7 @@ unsigned short p_index)
 
 	if ((entry = row->entry) <= 0)
 	{
-//printf("insert NEW: 0 (%i)\n", r>>c_table.redshift);
+		//printf("insert NEW: 0 (%i)\n", r>>c_table.redshift);
 		/*
 		 * Create the row if it has not been done, by implication this already
 		 * means we should generate a new color, done in the calling party.
@@ -296,12 +285,10 @@ unsigned short p_index)
 		row->count = COLOR_START;
 		row->start = 0;
 
-		c_table.row[SCAN_R >> c_table.redshift].entry =
-			brightonmalloc(sizeof(cc_entry) * COLOR_START);
+		c_table.row[SCAN_R >> c_table.redshift].entry = brightonmalloc(sizeof(cc_entry) * COLOR_START);
 
 		for (i = 0; i < COLOR_START; i++)
-			row->entry[i].last = row->entry[i].next = row->entry[i].p_index
-				= -1;
+			row->entry[i].last = row->entry[i].next = row->entry[i].p_index = -1;
 
 		row = &c_table.row[SCAN_R >> c_table.redshift];
 
@@ -313,7 +300,7 @@ unsigned short p_index)
 		c_table.stats.rowinserts++;
 		c_table.stats.inserts++;
 
-		return(0);
+		return (0);
 	}
 
 	/*
@@ -330,8 +317,8 @@ unsigned short p_index)
 	if (free == row->count)
 	{
 		c_table.stats.missedinserts++;
-	
-		cacheReRow(r>>c_table.redshift);
+
+		cacheReRow(r >> c_table.redshift);
 
 		entry = row->entry;
 	}
@@ -348,8 +335,7 @@ unsigned short p_index)
 	 *
 	 * We have to start with the first entry since it may need extra processing.
 	 */
-	if ((entry[row->start].g > g) ||
-		((entry[row->start].g == g) && (entry[row->start].b > b)))
+	if ((entry[row->start].g > g) || ((entry[row->start].g == g) && (entry[row->start].b > b)))
 	{
 		/*
 		 * If start is already greater then insert our new entry.
@@ -359,9 +345,9 @@ unsigned short p_index)
 		entry[row->start].last = free;
 		row->start = free;
 
-//printf("insert SOL: %i (%i)\n", free, r>>c_table.redshift);
+		//printf("insert SOL: %i (%i)\n", free, r>>c_table.redshift);
 		c_table.stats.inserts++;
-		return(free);
+		return (free);
 	}
 
 	j = row->start;
@@ -375,10 +361,10 @@ unsigned short p_index)
 		{
 			entry[j].next = free;
 			entry[free].last = j;
-//printf("insert EOS: %i (%i)\n", free, r>>c_table.redshift);
+			//printf("insert EOS: %i (%i)\n", free, r>>c_table.redshift);
 
 			c_table.stats.inserts++;
-			return(free);
+			return (free);
 		}
 
 		j = entry[j].next;
@@ -395,19 +381,18 @@ unsigned short p_index)
 		 * Check green still matches. If it doesn't then insert the new entry
 		 * behind this one?
 		 */
-		if ((entry[j].SCAN_G != SCAN_G) ||
-			(entry[j].SCAN_B > SCAN_B))
+		if ((entry[j].SCAN_G != SCAN_G) || (entry[j].SCAN_B > SCAN_B))
 		{
 			entry[free].next = j;
 			entry[free].last = entry[j].last;
 			entry[entry[j].last].next = free;
 			entry[j].last = free;
 
-//printf("insert INL: %i (%i) %i: %x %x/%x %x\n", free, r>>c_table.redshift,
-//SCAN_R>>c_table.redshift, SCAN_G, entry[j].SCAN_G, SCAN_B, entry[j].SCAN_B);
+			//printf("insert INL: %i (%i) %i: %x %x/%x %x\n", free, r>>c_table.redshift,
+			//SCAN_R>>c_table.redshift, SCAN_G, entry[j].SCAN_G, SCAN_B, entry[j].SCAN_B);
 
 			c_table.stats.inserts++;
-			return(free);
+			return (free);
 		}
 
 		/*
@@ -417,10 +402,10 @@ unsigned short p_index)
 		{
 			entry[free].last = j;
 			entry[j].next = free;
-//printf("insert EOL: %i (%i)\n", free, r>>c_table.redshift);
+			//printf("insert EOL: %i (%i)\n", free, r>>c_table.redshift);
 
 			c_table.stats.inserts++;
-			return(free);
+			return (free);
 		}
 	}
 
@@ -429,7 +414,7 @@ unsigned short p_index)
 	printf("colour cache insert: we should not have got here\n");
 	 */
 	c_table.stats.errors++;
-	return(0);
+	return (0);
 }
 
 static void
@@ -461,7 +446,7 @@ cacheFindColor(unsigned short r, unsigned short g, unsigned short b, int cm)
 	unsigned short mask = c_table.mask; // 0xffff << (16 - cm);
 
 	if ((r == 0) && (g == 0) && (b == 0xff00))
-		return(0);
+		return (0);
 
 	/*
 	 * First select the row using a hash of the red value
@@ -469,7 +454,7 @@ cacheFindColor(unsigned short r, unsigned short g, unsigned short b, int cm)
 	if ((row = &c_table.row[SCAN_R >> c_table.redshift]) <= 0)
 	{
 		c_table.stats.miss_no_row++;
-		return(-1);
+		return (-1);
 	}
 
 	/*
@@ -485,7 +470,7 @@ cacheFindColor(unsigned short r, unsigned short g, unsigned short b, int cm)
 	if ((entry = row->entry) <= 0)
 	{
 		c_table.stats.miss_no_entry++;
-		return(-1);
+		return (-1);
 	}
 
 	/*
@@ -495,7 +480,7 @@ cacheFindColor(unsigned short r, unsigned short g, unsigned short b, int cm)
 	for (j = row->start; j >= 0; j = entry[j].next)
 	{
 		if ((d++) > 10000)
-			return(-1);
+			return (-1);
 
 		if (entry[j].SCAN_G == SCAN_G)
 			break;
@@ -504,7 +489,7 @@ cacheFindColor(unsigned short r, unsigned short g, unsigned short b, int cm)
 		{
 			c_table.stats.miss_no_green++;
 			ASD;
-			return(-1);
+			return (-1);
 		}
 
 		/*
@@ -515,7 +500,7 @@ cacheFindColor(unsigned short r, unsigned short g, unsigned short b, int cm)
 		{
 			c_table.stats.miss_eol++;
 			ASD;
-			return(-1);
+			return (-1);
 		}
 	}
 
@@ -527,20 +512,20 @@ cacheFindColor(unsigned short r, unsigned short g, unsigned short b, int cm)
 	for (; j >= 0; j = entry[j].next)
 	{
 		if ((d++) > 10000)
-			return(-1);
+			return (-1);
 
 		/* Check green still matches */
 		if (entry[j].SCAN_G != SCAN_G)
 		{
 			c_table.stats.miss_no_color++;
 			ASD;
-			return(-1);
+			return (-1);
 		}
 		if (entry[j].SCAN_B > SCAN_B)
 		{
 			c_table.stats.miss_no_blue++;
 			ASD;
-			return(-1);
+			return (-1);
 		}
 
 		/*
@@ -551,8 +536,8 @@ cacheFindColor(unsigned short r, unsigned short g, unsigned short b, int cm)
 			c_table.stats.hits++;
 
 			ASD;
-//printf("found %i\n", entry[j].p_index);
-			return(entry[j].p_index);
+			//printf("found %i\n", entry[j].p_index);
+			return (entry[j].p_index);
 		}
 	}
 
@@ -564,7 +549,7 @@ cacheFindColor(unsigned short r, unsigned short g, unsigned short b, int cm)
 	 * the new color however we will leave that to the calling party as we
 	 * don't have a palette index.
 	 */
-	return(-1);
+	return (-1);
 }
 
 /*
@@ -580,14 +565,14 @@ cacheFindColor(unsigned short r, unsigned short g, unsigned short b, int cm)
  * We should add another call to insert a hashed entry.
  */
 int
-brightonFindColor(brightonPalette *palette, int ncolors,
-unsigned short r, unsigned short g, unsigned short b, int match)
+brightonFindColor(
+	brightonPalette *palette, int ncolors, unsigned short r, unsigned short g, unsigned short b, int match)
 {
 	register int i;
 	register unsigned short rmin, rmax, gmin, gmax, bmin, bmax;
-	float lesser = match , greater = 1 / match;
+	float lesser = match, greater = 1 / match;
 
-	return(cacheFindColor(r, g, b, match));
+	return (cacheFindColor(r, g, b, match));
 
 	/* printf("find %i, %i, %i %f %i\n", r, g, b, match, ncolors); */
 
@@ -617,15 +602,11 @@ unsigned short r, unsigned short g, unsigned short b, int match)
 		if (palette[i].flags & BRIGHTON_INACTIVE_COLOR)
 			continue;
 
-		if ((palette[i].red >= rmin) &&
-			(palette[i].red <= rmax) &&
-			(palette[i].green >= gmin) &&
-			(palette[i].green <= gmax) &&
-			(palette[i].blue >= bmin) &&
-			(palette[i].blue <= bmax))
-			return(i);
+		if ((palette[i].red >= rmin) && (palette[i].red <= rmax) && (palette[i].green >= gmin)
+			&& (palette[i].green <= gmax) && (palette[i].blue >= bmin) && (palette[i].blue <= bmax))
+			return (i);
 	}
-	return(-1);
+	return (-1);
 }
 
 int
@@ -635,29 +616,26 @@ brightonFindFreeColor(brightonPalette *palette, int ncolors)
 
 	for (i = 0; i < ncolors; i++)
 		if (palette[i].flags & BRIGHTON_INACTIVE_COLOR)
-			return(i);
+			return (i);
 
-	return(-1);
+	return (-1);
 }
 
 int
 brightonFreeGC(brightonWindow *bwin, int index)
 {
 	if (index < 0)
-		return(0);
+		return (0);
 	if (index >= bwin->cmap_size)
-		return(0);
+		return (0);
 	if (--bwin->display->palette[index].uses == 0)
 	{
 		BFreeColor(bwin->display, &bwin->display->palette[index]);
 
-		cacheFreeColor(
-			bwin->display->palette[index].red,
-			bwin->display->palette[index].green,
-			bwin->display->palette[index].blue,
-			index);
+		cacheFreeColor(bwin->display->palette[index].red, bwin->display->palette[index].green,
+			bwin->display->palette[index].blue, index);
 	}
-	return(0);
+	return (0);
 }
 
 /*
@@ -672,8 +650,7 @@ brightonFreeGC(brightonWindow *bwin, int index)
  * children, ie, share the same contexts.
  */
 int
-brightonGetGC(brightonWindow *bwin,
-unsigned short r, unsigned short g, unsigned short b)
+brightonGetGC(brightonWindow *bwin, unsigned short r, unsigned short g, unsigned short b)
 {
 	register int pindex;
 
@@ -685,7 +662,7 @@ unsigned short r, unsigned short g, unsigned short b)
 	if ((pindex = cacheFindColor(r, g, b, bwin->quality)) >= 0)
 	{
 		bwin->display->palette[pindex].uses++;
-		return(pindex);
+		return (pindex);
 	}
 	/*
 	if ((pindex = brightonFindColor(bwin->display->palette, bwin->cmap_size,
@@ -699,11 +676,10 @@ unsigned short r, unsigned short g, unsigned short b)
 	/*
 	 * If we have no free colors, then palette[0] is the default
 	 */
-	if ((pindex =
-		brightonFindFreeColor(bwin->display->palette, bwin->cmap_size)) < 0)
-		return(0);
+	if ((pindex = brightonFindFreeColor(bwin->display->palette, bwin->cmap_size)) < 0)
+		return (0);
 
-	bwin->display->palette[pindex].red =  r;
+	bwin->display->palette[pindex].red = r;
 	bwin->display->palette[pindex].green = g;
 	bwin->display->palette[pindex].blue = b;
 	bwin->display->palette[pindex].uses++;
@@ -713,7 +689,7 @@ unsigned short r, unsigned short g, unsigned short b)
 
 	cacheInsertColor(r, g, b, pindex);
 
-	return(pindex);
+	return (pindex);
 }
 
 /*
@@ -738,16 +714,15 @@ brightonGetGCByName(brightonWindow *bwin, char *name)
 		 * from multiple bitmaps.
 		 */
 		bwin->display->palette[haveblue].uses++;
-		return(haveblue);
+		return (haveblue);
 	}
 
 	/*
 	 * If we have no free colors, then palette[0] is the default. This is
 	 * typically "Blue" which may have been a bad choice.....
 	 */
-	if ((pindex =
-		brightonFindFreeColor(bwin->display->palette, bwin->cmap_size)) < 0)
-		return(0);
+	if ((pindex = brightonFindFreeColor(bwin->display->palette, bwin->cmap_size)) < 0)
+		return (0);
 
 	bwin->display->palette[pindex].uses++;
 
@@ -759,7 +734,7 @@ brightonGetGCByName(brightonWindow *bwin, char *name)
 	if (strcmp(name, "Blue") == 0)
 		haveblue = pindex;
 
-	return(pindex);
+	return (pindex);
 }
 
 /*
@@ -777,8 +752,7 @@ brightonInitColormap(brightonWindow *bwin, int ncolors)
 	{
 		int i;
 
-		bwin->display->palette = (brightonPalette *)
-			brightonmalloc(ncolors * sizeof(brightonPalette));
+		bwin->display->palette = (brightonPalette *) brightonmalloc(ncolors * sizeof(brightonPalette));
 
 		for (i = 0; i < ncolors; i++)
 		{
@@ -787,15 +761,13 @@ brightonInitColormap(brightonWindow *bwin, int ncolors)
 		}
 	}
 
-	return(BInitColorMap(bwin->display));
+	return (BInitColorMap(bwin->display));
 }
 
 void
 brightonSprintColor(brightonWindow *bwin, char *cstring, int pixel)
 {
-	sprintf(cstring, "#%02x%02x%02x",
-		bwin->display->palette[pixel].red >> 8,
-		bwin->display->palette[pixel].green >> 8,
+	sprintf(cstring, "#%02x%02x%02x", bwin->display->palette[pixel].red >> 8, bwin->display->palette[pixel].green >> 8,
 		bwin->display->palette[pixel].blue >> 8);
 }
 

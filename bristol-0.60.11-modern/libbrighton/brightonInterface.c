@@ -29,8 +29,7 @@ extern void cleanout(brightonWindow *);
 brightonDisplay *dlist = 0;
 
 brightonWindow *
-brightonInterface(brightonApp *app, int quality, int library, int aa, float aad,
-int gs, int x, int y)
+brightonInterface(brightonApp *app, int quality, int library, int aa, float aad, int gs, int x, int y)
 {
 	brightonDisplay *display;
 
@@ -43,9 +42,11 @@ int gs, int x, int y)
 		printf("brightonInterface(cli)\n");
 		display = brightonOpenDisplay("cli");
 		display->flags |= _BRIGHTON_WINDOW;
-	} else if ((display = brightonOpenDisplay(NULL)) == 0) {
+	}
+	else if ((display = brightonOpenDisplay(NULL)) == 0)
+	{
 		printf("brightonInterface() failed\n");
-		return(0);
+		return (0);
 	}
 #else
 	app->flags |= BRIGHTON_WINDOW;
@@ -74,7 +75,8 @@ int gs, int x, int y)
 	}
 	aa &= ~BRIGHTON_LIB_DEBUG;
 
-	switch (aa) {
+	switch (aa)
+	{
 		case 1:
 			display->flags |= BRIGHTON_ANTIALIAS_1;
 			break;
@@ -92,15 +94,12 @@ int gs, int x, int y)
 			break;
 	};
 
-printf("brighton %p %i %i\n", app, app->width, app->height);
+	printf("brighton %p %i %i\n", app, app->width, app->height);
 	/*
 	 * Request a new toplevel window for this app.
 	 */
-	if ((display->bwin = brightonCreateWindow(display,
-		app,
-		BRIGHTON_CMAP_SIZE,
-		BRIGHTON_DEFAULT_ICON,
-		quality, gs, x, y)))
+	if ((display->bwin
+			= brightonCreateWindow(display, app, BRIGHTON_CMAP_SIZE, BRIGHTON_DEFAULT_ICON, quality, gs, x, y)))
 	{
 		if (display->flags & BRIGHTON_LIB_DEBUG)
 			display->bwin->flags |= BRIGHTON_DEBUG;
@@ -124,16 +123,16 @@ printf("brighton %p %i %i\n", app, app->width, app->height);
 
 		/*brightonEventLoop(&dlist); */
 
-		return(display->bwin);
+		return (display->bwin);
 	}
 
-	return(0);
+	return (0);
 }
 
 int
 brightonEventMgr(void)
 {
-	return(brightonEventLoop(&dlist));
+	return (brightonEventLoop(&dlist));
 }
 
 int
@@ -141,13 +140,12 @@ brightonRemoveInterface(brightonWindow *bwin)
 {
 	brightonDisplay *d;
 
-printf("brightonRemoveInterface(%p)\n", bwin);
+	printf("brightonRemoveInterface(%p)\n", bwin);
 
 	bwin->flags |= BRIGHTON_EXITING;
 
-	if ((d = brightonFindDisplay(dlist, (brightonDisplay *) bwin->display))
-		== 0)
-		return(0);
+	if ((d = brightonFindDisplay(dlist, (brightonDisplay *) bwin->display)) == 0)
+		return (0);
 
 	if (bwin->template->destroy != 0)
 		bwin->template->destroy(bwin);
@@ -177,7 +175,7 @@ printf("brightonRemoveInterface(%p)\n", bwin);
 	 */
 	brightonDestroyWindow(bwin);
 
-	return(0);
+	return (0);
 }
 
 /*
@@ -191,7 +189,8 @@ printf("brightonRemoveInterface(%p)\n", bwin);
 #include <sys/time.h>
 
 #define DC_TIMERS 128
-struct {
+struct
+{
 	struct timeval time;
 	int timeout;
 } dc_timers[DC_TIMERS];
@@ -206,11 +205,11 @@ brightonGetDCTimer(int timeout)
 		{
 			dc_timers[dcth].time.tv_sec = timeout / 1000000;
 			dc_timers[dcth].time.tv_usec = timeout % 1000000;
-//			dc_timers[dcth].time.tv_usec = 0;
+			//			dc_timers[dcth].time.tv_usec = 0;
 			dc_timers[dcth].timeout = timeout;
-			return(dcth);
+			return (dcth);
 		}
-	return(0);
+	return (0);
 }
 
 void
@@ -226,7 +225,7 @@ brightonDoubleClick(int dcth)
 	int delta_uS;
 
 	if ((dcth < 0) || (dcth >= DC_TIMERS))
-		return(0);
+		return (0);
 
 	gettimeofday(&current, NULL);
 
@@ -236,7 +235,7 @@ brightonDoubleClick(int dcth)
 		dc_timers[dcth].time.tv_sec = current.tv_sec;
 		dc_timers[dcth].time.tv_usec = current.tv_usec;
 
-		return(0);
+		return (0);
 	}
 
 	/*
@@ -249,12 +248,12 @@ brightonDoubleClick(int dcth)
 		delta_uS = current.tv_usec + (1000000 - dc_timers[dcth].time.tv_usec);
 
 	if (delta_uS < dc_timers[dcth].timeout)
-		return(1);
+		return (1);
 
 	dc_timers[dcth].time.tv_sec = current.tv_sec;
 	dc_timers[dcth].time.tv_usec = current.tv_usec;
 
-	return(0);
+	return (0);
 }
 
 /*

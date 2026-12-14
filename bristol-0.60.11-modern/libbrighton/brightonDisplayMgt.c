@@ -26,7 +26,7 @@
 #include "brightoninternals.h"
 #include "brightonX11.h"
 
-extern void initSqrtTab (void);
+extern void initSqrtTab(void);
 
 brightonDisplay *
 brightonOpenDisplay(char *displayname)
@@ -48,27 +48,26 @@ brightonOpenDisplay(char *displayname)
 
 	sprintf(&display->name[0], "%s", displayname);
 
-	if ((display->display = (void *)
-		BOpenDisplay(display, displayname)) == NULL)
+	if ((display->display = (void *) BOpenDisplay(display, displayname)) == NULL)
 	{
 		printf("brightonOpenDisplay(): cannot open %s\n", displayname);
 		brightonfree(display);
-		return(0);
+		return (0);
 	}
 
-	return(display);
+	return (display);
 }
 
 brightonDisplay *
 brightonFindDisplay(brightonDisplay *dlist, brightonDisplay *display)
 {
 	if (dlist == 0)
-		return(0);
+		return (0);
 
 	if (dlist == display)
-		return(display);
+		return (display);
 
-	return(brightonFindDisplay(dlist->next, display));
+	return (brightonFindDisplay(dlist->next, display));
 }
 
 int
@@ -78,6 +77,6 @@ brightonCloseDisplay(brightonDisplay *display)
 
 	brightonfree(display);
 
-	return(0);
+	return (0);
 }
 

@@ -28,7 +28,7 @@
 
 #include "brightoninternals.h"
 
-extern void brightonPanelLocation (brightonWindow *bwin, int panel, int index, int x, int y, int width, int height);
+extern void brightonPanelLocation(brightonWindow *bwin, int panel, int index, int x, int y, int width, int height);
 
 int
 destroyLedblock(brightonDevice *dev)
@@ -62,7 +62,7 @@ destroyLedblock(brightonDevice *dev)
 	dev->image = NULL;
 	dev->image2 = NULL;
 
-	return(0);
+	return (0);
 }
 
 static void
@@ -74,11 +74,11 @@ displayledblock(brightonDevice *dev)
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
 		return;
 
-	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-		& BRIGHTON_WITHDRAWN)
+	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_WITHDRAWN)
 		return;
 
-	switch ((int) dev->value) {
+	switch ((int) dev->value)
+	{
 		default:
 			choice = dev->imagec;
 			break;
@@ -119,55 +119,51 @@ displayledblock(brightonDevice *dev)
 
 	brightonStretch(dev->bwin, choice,
 		/*dev->bwin->app->resources[dev->panel].canvas, */
-		dev->bwin->dlayer,
-		dev->x + dev->bwin->app->resources[dev->panel].sx,
-		dev->y + dev->bwin->app->resources[dev->panel].sy,
-		dev->width, dev->height, flags);
+		dev->bwin->dlayer, dev->x + dev->bwin->app->resources[dev->panel].sx,
+		dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width, dev->height, flags);
 
-	brightonFinalRender(dev->bwin,
-		dev->x + dev->bwin->app->resources[dev->panel].sx,
-		dev->y + dev->bwin->app->resources[dev->panel].sy,
-		dev->width, dev->height);
+	brightonFinalRender(dev->bwin, dev->x + dev->bwin->app->resources[dev->panel].sx,
+		dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width, dev->height);
 
 	dev->lastvalue = dev->value;
 	dev->lastposition = dev->position;
 }
 
-static int considercallback(brightonDevice *dev)
+static int
+considercallback(brightonDevice *dev)
 {
 	brightonIResource *panel = &dev->bwin->app->resources[dev->panel];
 
-	if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-		& BRIGHTON_WITHDRAWN)
+	if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_WITHDRAWN)
 		|| (dev->bwin->flags & BRIGHTON_NO_DRAW))
-		return(0);
+		return (0);
 
 	if ((dev->lastvalue != dev->value)
-			|| (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CHECKBUTTON))
+		|| (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON))
 	{
 		if (panel->devlocn[dev->index].callback)
 		{
-			panel->devlocn[dev->index].callback(dev->bwin, dev->panel,
-				dev->index, dev->value);
-		} else {
+			panel->devlocn[dev->index].callback(dev->bwin, dev->panel, dev->index, dev->value);
+		}
+		else
+		{
 			if (panel->callback)
 				panel->callback(dev->bwin, dev->panel, dev->index, dev->value);
 		}
 	}
-	return(0);
+	return (0);
 }
 
 static int
 configure(brightonDevice *dev, brightonEvent *event)
 {
-/* printf("configureLedblock(%i, %f)\n", dev->index, dev->value); */
+	/* printf("configureLedblock(%i, %f)\n", dev->index, dev->value); */
 
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
-		return(0);
+		return (0);
 
 	if (event->command == -1)
-		return(-1);
+		return (-1);
 
 	if (event->command == BRIGHTON_RESIZE)
 	{
@@ -179,47 +175,42 @@ configure(brightonDevice *dev, brightonEvent *event)
 		 * We should consider altering the locations structure, so that
 		 * event dispatching is correct.
 		 */
-		if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CHECKBUTTON) == 0)
+		if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON) == 0)
 			considercallback(dev);
 
-		brightonPanelLocation(dev->bwin,
-			dev->panel, dev->index, dev->x, dev->y, dev->width, dev->height);
+		brightonPanelLocation(dev->bwin, dev->panel, dev->index, dev->x, dev->y, dev->width, dev->height);
 
 		dev->lastvalue = -1;
 		displayledblock(dev);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_LEAVE)
 	{
-		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CHECKBUTTON)
+		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON)
 		{
 			dev->value = 0;
 
 			displayledblock(dev);
 		}
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_ENTER)
 	{
-		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CHECKBUTTON)
+		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON)
 		{
 			dev->value = 1;
 
 			displayledblock(dev);
 		}
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_BUTTONRELEASE)
 	{
-		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CHECKBUTTON)
+		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON)
 		{
 			dev->value = 0;
 
@@ -227,7 +218,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 
 			considercallback(dev);
 		}
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_BUTTONPRESS)
@@ -238,7 +229,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 		{
 			brightonRegisterController(dev);
 
-			return(0);
+			return (0);
 		}
 
 		if (dev->value == 0)
@@ -246,13 +237,12 @@ configure(brightonDevice *dev, brightonEvent *event)
 		else
 			dev->value = panel->devlocn[dev->index].from;
 
-		if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CHECKBUTTON) == 0)
+		if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON) == 0)
 			considercallback(dev);
 
 		displayledblock(dev);
 
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_KEYPRESS)
@@ -270,7 +260,7 @@ configure(brightonDevice *dev, brightonEvent *event)
 
 			displayledblock(dev);
 
-			return(0);
+			return (0);
 		}
 		/*
 		 * If this was not a space bar which we use to activate and de-activate
@@ -292,17 +282,16 @@ configure(brightonDevice *dev, brightonEvent *event)
 		 */
 		if (event->key == 0x20)
 		{
-			if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-				& BRIGHTON_CHECKBUTTON)
+			if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON)
 			{
 				dev->value = 0;
 
 				displayledblock(dev);
 
-/*				considercallback(dev); */
+				/*				considercallback(dev); */
 			}
 		}
-		return(0);
+		return (0);
 	}
 
 	if (event->command == BRIGHTON_PARAMCHANGE)
@@ -310,22 +299,21 @@ configure(brightonDevice *dev, brightonEvent *event)
 		dev->value = event->value;
 		dev->lastvalue = -1;
 
-		if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_CHECKBUTTON) == 0)
+		if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CHECKBUTTON) == 0)
 			considercallback(dev);
 
 		displayledblock(dev);
 
-		return(0);
+		return (0);
 	}
 
-	return(0);
+	return (0);
 }
 
 int *
 createLedblock(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 {
-/* printf("createLedblock()\n"); */
+	/* printf("createLedblock()\n"); */
 
 	dev->destroy = destroyLedblock;
 	dev->configure = configure;
@@ -352,41 +340,29 @@ createLedblock(brightonWindow *bwin, brightonDevice *dev, int index, char *bitma
 	if (dev->image9)
 		brightonFreeBitmap(bwin, dev->image9);
 
-	if ((dev->image0
-		= brightonReadImage(bwin, "bitmaps/digits/redled0.xpm")) == 0)
+	if ((dev->image0 = brightonReadImage(bwin, "bitmaps/digits/redled0.xpm")) == 0)
 		printf("could not load redled image\n");
-	if ((dev->image1
-		= brightonReadImage(bwin, "bitmaps/digits/redled1.xpm")) == 0)
+	if ((dev->image1 = brightonReadImage(bwin, "bitmaps/digits/redled1.xpm")) == 0)
 		printf("could not load redled image\n");
-	if ((dev->image2
-		= brightonReadImage(bwin, "bitmaps/digits/redled2.xpm")) == 0)
+	if ((dev->image2 = brightonReadImage(bwin, "bitmaps/digits/redled2.xpm")) == 0)
 		printf("could not load redled image\n");
-	if ((dev->image3
-		= brightonReadImage(bwin, "bitmaps/digits/redled3.xpm")) == 0)
+	if ((dev->image3 = brightonReadImage(bwin, "bitmaps/digits/redled3.xpm")) == 0)
 		printf("could not load redled image\n");
-	if ((dev->image4
-		= brightonReadImage(bwin, "bitmaps/digits/redled4.xpm")) == 0)
+	if ((dev->image4 = brightonReadImage(bwin, "bitmaps/digits/redled4.xpm")) == 0)
 		printf("could not load redled image\n");
-	if ((dev->image5
-		= brightonReadImage(bwin, "bitmaps/digits/redled5.xpm")) == 0)
+	if ((dev->image5 = brightonReadImage(bwin, "bitmaps/digits/redled5.xpm")) == 0)
 		printf("could not load redled image\n");
-	if ((dev->image6
-		= brightonReadImage(bwin, "bitmaps/digits/redled6.xpm")) == 0)
+	if ((dev->image6 = brightonReadImage(bwin, "bitmaps/digits/redled6.xpm")) == 0)
 		printf("could not load redled image\n");
-	if ((dev->image7
-		= brightonReadImage(bwin, "bitmaps/digits/redled7.xpm")) == 0)
+	if ((dev->image7 = brightonReadImage(bwin, "bitmaps/digits/redled7.xpm")) == 0)
 		printf("could not load redled image\n");
-	if ((dev->image8
-		= brightonReadImage(bwin, "bitmaps/digits/redled8.xpm")) == 0)
+	if ((dev->image8 = brightonReadImage(bwin, "bitmaps/digits/redled8.xpm")) == 0)
 		printf("could not load redled image\n");
-	if ((dev->image9
-		= brightonReadImage(bwin, "bitmaps/digits/redled9.xpm")) == 0)
+	if ((dev->image9 = brightonReadImage(bwin, "bitmaps/digits/redled9.xpm")) == 0)
 		printf("could not load redled image\n");
-	if ((dev->imagec
-		= brightonReadImage(bwin, "bitmaps/digits/redledoff.xpm")) == 0)
+	if ((dev->imagec = brightonReadImage(bwin, "bitmaps/digits/redledoff.xpm")) == 0)
 		printf("could not load redled image\n");
-	if ((dev->imagee
-		= brightonReadImage(bwin, "bitmaps/digits/redledE.xpm")) == 0)
+	if ((dev->imagee = brightonReadImage(bwin, "bitmaps/digits/redledE.xpm")) == 0)
 		printf("could not load redled image\n");
 
 	/*
@@ -396,6 +372,6 @@ createLedblock(brightonWindow *bwin, brightonDevice *dev, int index, char *bitma
 	dev->lastvalue = -1;
 	dev->lastposition = -1;
 
-	return(0);
+	return (0);
 }
 

@@ -30,7 +30,8 @@
  * structure.
  */
 #define BRIGHTON_MENUPOSTED 0x0001
-typedef struct BrightonMenuCtl {
+typedef struct BrightonMenuCtl
+{
 	unsigned int flags;
 	int origx, origy;
 	int postx, posty;
@@ -51,12 +52,11 @@ brightonMenu(brightonWindow *bwin, int x, int y, int w, int h)
 	{
 		brightonInitBitmap(bwin->mlayer, -1);
 
-		brightonDoFinalRender(bwin, menu.postx, menu.posty,
-			menu.postw, menu.posth);
+		brightonDoFinalRender(bwin, menu.postx, menu.posty, menu.postw, menu.posth);
 
 		menu.flags &= ~BRIGHTON_MENUPOSTED;
 
-		return(-1);
+		return (-1);
 	}
 
 	menu.origx = x;
@@ -68,13 +68,11 @@ brightonMenu(brightonWindow *bwin, int x, int y, int w, int h)
 	 * Do some bounds checking to make sure the menubox even fits the window.
 	 * The rhodesbass is small and all can be resized.
 	 */
-	if (((y + h) >= bwin->height) &&
-		((y = bwin->height - h - 1) < 0))
-		return(-1);
+	if (((y + h) >= bwin->height) && ((y = bwin->height - h - 1) < 0))
+		return (-1);
 
-	if (((x + w) >= bwin->width) &&
-		((x = bwin->width - w - 1) < 0))
-		return(-1);
+	if (((x + w) >= bwin->width) && ((x = bwin->width - w - 1) < 0))
+		return (-1);
 
 	/*
 	 * Put a box in to represent a menu, just to test the results.
@@ -128,6 +126,6 @@ brightonMenu(brightonWindow *bwin, int x, int y, int w, int h)
 
 	menu.flags |= BRIGHTON_MENUPOSTED;
 
-	return(-1);
+	return (-1);
 }
 

@@ -25,7 +25,7 @@
 
 #include "brightoninternals.h"
 
-#define S_D 6
+#define S_D  6
 #define S_D2 20
 #define S_D3 23
 #define S_D4 8
@@ -44,19 +44,17 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 	register brightonWindow *bwin = dev->bwin;
 	register brightonPalette *palette = bwin->display->palette;
 
-/*	printf("brightonRenderShadow(%x, %i, %i, %i, %i, %i, %i)\n", dev, */
-/*		dev->x, dev->y, dev->width, dev->height, */
-/*		dev->bwin->app->resources[dev->panel].sx, */
-/*		dev->bwin->app->resources[dev->panel].sy); */
+	/*	printf("brightonRenderShadow(%x, %i, %i, %i, %i, %i, %i)\n", dev, */
+	/*		dev->x, dev->y, dev->width, dev->height, */
+	/*		dev->bwin->app->resources[dev->panel].sx, */
+	/*		dev->bwin->app->resources[dev->panel].sy); */
 
 	if ((bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
-		|| (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_NOSHADOW)
-		|| (dev->device == -1))
-		return(0);
+		|| (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_NOSHADOW) || (dev->device == -1))
+		return (0);
 
 	if (dev->device == -1)
-		return(0);
+		return (0);
 
 	/*
 	 * If it is a rotary:
@@ -69,15 +67,16 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 		ys = dev->y + dev->bwin->app->resources[dev->panel].sy;
 		xs = dev->x + dev->bwin->app->resources[dev->panel].sx;
 
-/*		tw = dev->width * 4/3; */
-/*		th = dev->height * 4/3; */
+		/*		tw = dev->width * 4/3; */
+		/*		th = dev->height * 4/3; */
 
-		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_HALFSHADOW)
+		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_HALFSHADOW)
 		{
 			tw = dev->width * 7 / 8;
 			th = dev->height * 7 / 8;
-		} else {
+		}
+		else
+		{
 			tw = dev->width;
 			th = dev->height;
 		}
@@ -122,22 +121,18 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 				else if (((x == tw) || (x == tw - 1)) && (y == 0))
 					sfact = S_D4 - 1;
 
-				pf = (ys + y + yo + 1) * bwin->slayer->width
-					+ xs + x + 2 + xo;
+				pf = (ys + y + yo + 1) * bwin->slayer->width + xs + x + 2 + xo;
 
-				bwin->slayer->pixels[pf]
-					= brightonGetGC(bwin,
-						palette[bwin->canvas->pixels[pf]].red *sfact/S_D4,
-						palette[bwin->canvas->pixels[pf]].green *sfact/S_D4,
-						palette[bwin->canvas->pixels[pf]].blue *sfact/S_D4);
+				bwin->slayer->pixels[pf] = brightonGetGC(bwin, palette[bwin->canvas->pixels[pf]].red * sfact / S_D4,
+					palette[bwin->canvas->pixels[pf]].green * sfact / S_D4,
+					palette[bwin->canvas->pixels[pf]].blue * sfact / S_D4);
 
 				if (x != tw - 1)
 				{
 					bwin->slayer->pixels[pf + 1]
-						= brightonGetGC(bwin,
-						palette[bwin->canvas->pixels[pf + 1]].red *sfact/S_D4,
-						palette[bwin->canvas->pixels[pf + 1]].green *sfact/S_D4,
-						palette[bwin->canvas->pixels[pf + 1]].blue *sfact/S_D4);
+						= brightonGetGC(bwin, palette[bwin->canvas->pixels[pf + 1]].red * sfact / S_D4,
+							palette[bwin->canvas->pixels[pf + 1]].green * sfact / S_D4,
+							palette[bwin->canvas->pixels[pf + 1]].blue * sfact / S_D4);
 				}
 				xo++;
 			}
@@ -149,9 +144,9 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 			 * This triangulates the shadow.
 			 */
 			if (x < tw / 2)
-				cy+=2;
+				cy += 2;
 			else if (x > tw / 2)
-				cy-=2;
+				cy -= 2;
 
 			/*
 			 * This shortens the outer edges
@@ -161,12 +156,14 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 			else if ((dy2 -= 1.0) < 0)
 				dy2 = 0;
 		}
-	} else if (dev->device == 2) {
+	}
+	else if (dev->device == 2)
+	{
 		int height = dev->height;
 		int width = dev->width;
 
 		if ((width < 5) || (height < 5))
-			return(0);
+			return (0);
 
 		/*
 		 * Buttons. These give their real size and shape but want light 
@@ -186,7 +183,7 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 
 			sfact = S_D;
 
-/*			for (x = xs; x < xs + width + po; x++) */
+			/*			for (x = xs; x < xs + width + po; x++) */
 			for (x = xs + width + po; x != xs + 4; x--)
 			{
 				if (--sfact < 0)
@@ -200,11 +197,9 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 				if (flags)
 					bwin->slayer->pixels[pf] = -1;
 				else
-					bwin->slayer->pixels[pf]
-						= brightonGetGC(bwin,
-							palette[bwin->canvas->pixels[pf]].red *sfact/S_D,
-							palette[bwin->canvas->pixels[pf]].green *sfact/S_D,
-							palette[bwin->canvas->pixels[pf]].blue *sfact/S_D);
+					bwin->slayer->pixels[pf] = brightonGetGC(bwin, palette[bwin->canvas->pixels[pf]].red * sfact / S_D,
+						palette[bwin->canvas->pixels[pf]].green * sfact / S_D,
+						palette[bwin->canvas->pixels[pf]].blue * sfact / S_D);
 			}
 			if (po < width / 6)
 				po++;
@@ -241,46 +236,44 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 				if (flags)
 					bwin->slayer->pixels[pf] = -1;
 				else
-					bwin->slayer->pixels[pf]
-						= brightonGetGC(bwin,
-							palette[bwin->canvas->pixels[pf]].red *sfact/S_D,
-							palette[bwin->canvas->pixels[pf]].green *sfact/S_D,
-							palette[bwin->canvas->pixels[pf]].blue *sfact/S_D);
+					bwin->slayer->pixels[pf] = brightonGetGC(bwin, palette[bwin->canvas->pixels[pf]].red * sfact / S_D,
+						palette[bwin->canvas->pixels[pf]].green * sfact / S_D,
+						palette[bwin->canvas->pixels[pf]].blue * sfact / S_D);
 			}
 			wr++;
 		}
-	} else {
+	}
+	else
+	{
 		int height = dev->height;
 		int width = dev->width;
 		int div = 4;
 
 		if ((width < 5) || (height < 5))
-			return(0);
+			return (0);
 
 		/*
 		 * for a brightonScale we have to cater for vertical and horizontal 
 		 * movements.
 		 */
-		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-			& BRIGHTON_VERTICAL)
+		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_VERTICAL)
 		{
 			height = dev->width * 2 / 3;
 			width = dev->height * 2 / 3;
-			xs = dev->x + dev->bwin->app->resources[dev->panel].sx
-				+ (int) dev->position;
+			xs = dev->x + dev->bwin->app->resources[dev->panel].sx + (int) dev->position;
 			ys = dev->y + dev->bwin->app->resources[dev->panel].sy;
-		} else {
-			if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags
-				& BRIGHTON_HALFSHADOW)
+		}
+		else
+		{
+			if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_HALFSHADOW)
 			{
-				ys = dev->y + dev->bwin->app->resources[dev->panel].sy
-					+ dev->height / 16
-					+ (int) dev->position;
+				ys = dev->y + dev->bwin->app->resources[dev->panel].sy + dev->height / 16 + (int) dev->position;
 				div = 8;
 				xs = dev->x + dev->bwin->app->resources[dev->panel].sx;
-			} else {
-				ys = dev->y + dev->bwin->app->resources[dev->panel].sy
-					+ (int) dev->position;
+			}
+			else
+			{
+				ys = dev->y + dev->bwin->app->resources[dev->panel].sy + (int) dev->position;
 				xs = dev->x + dev->bwin->app->resources[dev->panel].sx;
 			}
 		}
@@ -291,7 +284,7 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 
 			sfact = S_D;
 
-/*			for (x = xs; x < xs + width + po; x++) */
+			/*			for (x = xs; x < xs + width + po; x++) */
 			for (x = xs + width + po; x != xs + 4; x--)
 			{
 				if (--sfact < 0)
@@ -305,11 +298,9 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 				if (flags)
 					bwin->slayer->pixels[pf] = -1;
 				else
-					bwin->slayer->pixels[pf]
-						= brightonGetGC(bwin,
-							palette[bwin->canvas->pixels[pf]].red *sfact/S_D,
-							palette[bwin->canvas->pixels[pf]].green *sfact/S_D,
-							palette[bwin->canvas->pixels[pf]].blue *sfact/S_D);
+					bwin->slayer->pixels[pf] = brightonGetGC(bwin, palette[bwin->canvas->pixels[pf]].red * sfact / S_D,
+						palette[bwin->canvas->pixels[pf]].green * sfact / S_D,
+						palette[bwin->canvas->pixels[pf]].blue * sfact / S_D);
 			}
 			if (po < width / 2)
 				po++;
@@ -321,7 +312,7 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 
 			sfact = S_D;
 
-/*			for (x = xs; x < xs + width + po - wr; x++) */
+			/*			for (x = xs; x < xs + width + po - wr; x++) */
 			for (x = xs + width + po - wr; x != xs; x--)
 			{
 				if (--sfact < 0)
@@ -349,16 +340,13 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 				if (flags)
 					bwin->slayer->pixels[pf] = -1;
 				else
-					bwin->slayer->pixels[pf]
-						= brightonGetGC(bwin,
-							palette[bwin->canvas->pixels[pf]].red *sfact/S_D,
-							palette[bwin->canvas->pixels[pf]].green *sfact/S_D,
-							palette[bwin->canvas->pixels[pf]].blue *sfact/S_D);
+					bwin->slayer->pixels[pf] = brightonGetGC(bwin, palette[bwin->canvas->pixels[pf]].red * sfact / S_D,
+						palette[bwin->canvas->pixels[pf]].green * sfact / S_D,
+						palette[bwin->canvas->pixels[pf]].blue * sfact / S_D);
 			}
 			wr++;
 		}
-
 	}
-	return(0);
+	return (0);
 }
 
