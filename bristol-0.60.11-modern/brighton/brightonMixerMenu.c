@@ -125,25 +125,25 @@ typedef struct Menu {
 int currentMenu = -1;
 int currentTrack = 0;
 
-char *setInt0()
+char *setInt0(void)
 {
 	vuInterval = 0;
 	return(NULL);
 }
 
-char *setInt50()
+char *setInt50(void)
 {
 	vuInterval = 50000;
 	return(NULL);
 }
 
-char *setInt100()
+char *setInt100(void)
 {
 	vuInterval = 100000;
 	return(NULL);
 }
 
-char *setInt200()
+char *setInt200(void)
 {
 	vuInterval = 200000;
 	return(NULL);
@@ -1182,7 +1182,7 @@ removeInterface(guiSynth *synth)
 brightonEvent event;
 
 int
-doAlarm()
+doAlarm(void)
 {
 	event.type = BRIGHTON_FLOAT;
 	event.value = 0.0;

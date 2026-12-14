@@ -186,7 +186,7 @@ typedef struct BrightonLayerItem {
 
 typedef struct BrightonNRPcontrol {
 	int nrp;
-	struct brightonDevice *device;
+	struct BrightonDevice *device;
 } brightonNRPcontrol;
 
 #define BRIGHTON_NRP_COUNT 128
@@ -224,7 +224,7 @@ typedef struct BrightonWindow {
 	char *window_name;
 	int lightX, lightY, lightH;
 	float lightI;
-	brightonRoutine callbacks[BLASTEvent];
+	brightonEventHandler callbacks[BLASTEvent];
 	brightonIApp *app;
 	brightonApp *template;
 	brightonIResource *activepanel;
@@ -238,7 +238,7 @@ typedef struct BrightonWindow {
 	 */
 	int GM2values[128];
 	/* These are for CC tracking */
-	struct brightonDevice *midicontrol[128][BRIGHTON_GANG_COUNT];
+	struct BrightonDevice *midicontrol[128][BRIGHTON_GANG_COUNT];
 	float midicontrolval[128][BRIGHTON_GANG_COUNT];
 	float midicontrolscaler[128];
 	/* These are for NRP tracking */
@@ -250,7 +250,10 @@ typedef struct BrightonWindow {
 	int dcTimeout;
 } brightonWindow;
 
-typedef int (*brightonDeviceAlgo)();
+struct BrightonDevice;
+typedef int (*brightonDeviceAlgo)(struct BrightonDevice *);	/* destroy */
+typedef int (*brightonDeviceConfigure)(struct BrightonDevice *,
+	struct BrightonEvent *);
 
 /*
  * Global structure for any given renderable object.
@@ -293,7 +296,7 @@ typedef struct BrightonDevice {
 	char text[64]; /* displayable name for device. */
 	int varindex; /* index into global variable table - device's tracking var. */
 	brightonDeviceAlgo destroy;
-	brightonDeviceAlgo configure;
+	brightonDeviceConfigure configure;
 	brightonShadow shadow;
 } brightonDevice;
 
@@ -363,8 +366,8 @@ extern int brightonDoFinalRender(brightonWindow *, int, int, int, int);
 
 extern int BAutoRepeat(brightonDisplay *, int);
 
-extern int brightonGetDCTimer();
-extern int brightonDoubleClick();
+extern int brightonGetDCTimer (int timeout);
+extern int brightonDoubleClick (int dcth);
 extern void brightonfree(void *);
 
 extern void brightonRegisterController(brightonDevice *);

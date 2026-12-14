@@ -20,11 +20,12 @@
  */
 
 #include <stdlib.h> /* only for init library */
+#include <strings.h>
 
 #include "bristol.h"
 
 void *
-bristolmalloc(size)
+bristolmalloc(int size)
 {
 	char *mem;
 
@@ -38,7 +39,7 @@ bristolmalloc(size)
 }
 
 void *
-bristolmalloc0(size)
+bristolmalloc0(int size)
 {
 	char *mem;
 
@@ -69,7 +70,7 @@ bristolfree(void *mem)
 }
 
 void
-bristolbzero(char *mem, int count)
+bristolbzero(void *mem, int count)
 {
 #ifdef DEBUG
 	printf("bristolzero: %x\n", mem);

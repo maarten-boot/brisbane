@@ -32,12 +32,12 @@
 struct sockaddr address;
 
 extern bristolMidiMain bmidi;
-extern int bristolMidiTCPPassive();
-int bristolMidiTCPActive();
-extern int bristolMidiFindDev();
-extern int initControlPort();
-extern int bristolFreeHandle();
-extern int bristolFreeDevice();
+extern int bristolMidiTCPPassive (char *devname, int conntype, int chan, int msgs, int (*callback) (), void *param, int dev, int handle);
+int bristolMidiTCPActive (char *host, int conntype, int chan, int msgs, int (*callback) (), void *param, int dev, int handle);
+extern int bristolMidiFindDev (char *name);
+extern int initControlPort (char *host, int port);
+extern int bristolFreeHandle (int handle);
+extern int bristolFreeDevice (int dev);
 
 extern void checkcallbacks(bristolMidiMsg *);
 

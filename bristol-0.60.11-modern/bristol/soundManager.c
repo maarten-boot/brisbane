@@ -22,7 +22,7 @@
 #include "bristol.h"
 
 extern audioMain audiomain;
-extern void midithreadexit();
+extern void midithreadexit (void);
 
 bristolSound *
 dropBristolOp(int op, bristolOP *palette[])

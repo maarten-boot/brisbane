@@ -28,8 +28,8 @@
 #include "brightonMini.h"
 #include "brightoninternals.h"
 
-static int sAksInit();
-static int sAksConfigure();
+static int sAksInit (brightonWindow *win);
+static int sAksConfigure (brightonWindow *win);
 static int sAksCallback(brightonWindow *, int, int, float);
 
 extern guimain global;

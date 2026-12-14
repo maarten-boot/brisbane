@@ -26,15 +26,15 @@
 #include <bristolmidiapidata.h>
 #include <bristolmidi.h>
 
-extern void inthandler();
-extern void initBristolAudio();
+extern void inthandler (void);
+extern void initBristolAudio (audioMain *audiomain, Baudio *baudio);
 #ifdef BRISTOL_PA
 extern int bristolPulseInterface();
 #endif
 #ifdef _BRISTOL_JACK
-extern int bristolJackInterface();
+extern int bristolJackInterface (audioMain *audiomain);
 #endif
-extern void allNotesOff();
+extern void allNotesOff (audioMain *audiomain, int channel);
 
 static int initCount = 0;
 

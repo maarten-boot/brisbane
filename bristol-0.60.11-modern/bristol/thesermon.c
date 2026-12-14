@@ -1295,7 +1295,7 @@ bristolHammondGetMap(char *file, char *match, float points[], int count)
  * doing this for two gearboxes, normal and bright.
  */
 static void
-initGearbox()
+initGearbox(void)
 {
 	int i, start = 21, j, b;
 

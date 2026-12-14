@@ -64,7 +64,7 @@ unsigned char ch2, unsigned char ch3, unsigned char ch4)
 }
 
 void
-initkeys()
+initkeys(void)
 {
 	int i;
 

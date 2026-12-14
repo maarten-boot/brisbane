@@ -130,7 +130,7 @@ printf("brighton %p %i %i\n", app, app->width, app->height);
 }
 
 int
-brightonEventMgr()
+brightonEventMgr(void)
 {
 	return(brightonEventLoop(&dlist));
 }

@@ -30,9 +30,9 @@
 #include "bristol.h"
 #include "bristolmidi.h"
 
-extern int acceptConnection();
-extern int bristolMidiDevRead();
-extern int checkcallbacks();
+extern int acceptConnection (int acceptdev);
+extern int bristolMidiDevRead (int dev, bristolMidiMsg *msg);
+extern void checkcallbacks (bristolMidiMsg *msg);
 
 int midiMode;
 
@@ -47,7 +47,7 @@ extern bristolMidiMain bmidi;
  * This needs to go into a separate midi management interface.
  */
 int
-midiCheck()
+midiCheck(void)
 {
 	int i, max = 0, opens = 0, count = 0;
 

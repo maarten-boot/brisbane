@@ -26,8 +26,8 @@
 #include "brightonMini.h"
 #include "brightoninternals.h"
 
-static int rBassInit();
-static int rBassConfigure();
+static int rBassInit (brightonWindow *win);
+static int rBassConfigure (brightonWindow *win);
 static int rBassCallback(brightonWindow *, int, int, float);
 static int rBassMidiCallback(brightonWindow *, int, int, float);
 

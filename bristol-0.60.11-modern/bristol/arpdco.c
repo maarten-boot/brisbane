@@ -64,7 +64,7 @@ float note_diff, *zbuf;
 
 #define DCO_WAVE_COUNT 6
 
-static void fillWave();
+static void fillWave (float *mem, int count, int type);
 
 /*
  * We should not be doing this however I need a quick resolution to some issues

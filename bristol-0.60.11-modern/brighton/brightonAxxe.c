@@ -29,8 +29,8 @@
 
 static int initmem;
 
-static int axxeInit();
-static int axxeConfigure();
+static int axxeInit (brightonWindow *win);
+static int axxeConfigure (brightonWindow *win);
 static int axxeCallback(brightonWindow *, int, int, float);
 /*static int keyCallback(void *, int, int, float); */
 static int midiCallback(brightonWindow *, int, int, float);

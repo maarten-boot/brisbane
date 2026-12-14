@@ -29,7 +29,7 @@
 
 #include "brightoninternals.h"
 
-extern int brightonPanelLocation();
+extern void brightonPanelLocation (brightonWindow *bwin, int panel, int index, int x, int y, int width, int height);
 
 int
 destroyButton(brightonDevice *dev)

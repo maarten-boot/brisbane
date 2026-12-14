@@ -69,7 +69,7 @@ static struct {
 } abufs;
 
 static int
-arp2600ClearPatchtable()
+arp2600ClearPatchtable(void)
 {
 	int i, v;
 

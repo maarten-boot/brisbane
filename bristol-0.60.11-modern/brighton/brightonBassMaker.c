@@ -54,8 +54,8 @@
 #include "brightoninternals.h"
 #include "brightonledstates.h"
 
-static int bmInit();
-static int bmConfigure();
+static int bmInit (brightonWindow *win);
+static int bmConfigure (brightonWindow *win);
 static int bmCallback(brightonWindow *, int, int, float);
 
 extern guimain global;

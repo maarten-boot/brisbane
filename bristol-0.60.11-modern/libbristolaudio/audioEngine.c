@@ -82,9 +82,7 @@ static char *SLAB_SND_LABELS[SLAB_NRDEVICES] =	SLAB_DEVICE_LABELS;
  * sample size.
  */
 int
-initAudioDevice2(audioDev, devID, fragSize)
-duplexDev *audioDev;
-int devID;
+initAudioDevice2(duplexDev *audioDev, int devID, int fragSize)
 {
 	/*
 	 * The device is basically just opened for the first call of this routine.
@@ -116,8 +114,7 @@ int devID;
 }
 
 int
-setAudioStart2(audioDev, devID)
-duplexDev *audioDev;
+setAudioStart2(duplexDev *audioDev, int devID)
 {
 	int enable;
 
@@ -160,8 +157,7 @@ duplexDev *audioDev;
 }
 
 int
-setAudioStop2(audioDev, devID)
-duplexDev *audioDev;
+setAudioStop2(duplexDev *audioDev, int devID)
 {
 	int enable;
 

@@ -21,14 +21,15 @@
 
 #ifndef __BRISTOL_AS_H
 #define __BRISTOL_AS_H
+#include "bristolfwd.h"
 
 /*
  * The access method for active sensing uses operator 124.
  */
 #define BRISTOL_ACTIVE_SENSE	124
 
-extern int bristolActiveSense();
-extern int bristolActiveSenseCheck();
+extern int bristolActiveSense (audioMain *audiomain, bristolMidiMsg *msg);
+extern int bristolActiveSenseCheck (audioMain *audiomain, Baudio *baudio);
 
 #endif
 

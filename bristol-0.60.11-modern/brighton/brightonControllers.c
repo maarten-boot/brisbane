@@ -40,7 +40,7 @@ static float confval[BRIGHTON_GANG_COUNT];
 extern guimain global;
 
 extern void printBrightonHelp(int);
-extern void printBrightonReadme();
+extern void printBrightonReadme (void);
 extern void brightonSetCLIcode(char *);
 extern void brightonGetCLIcodes(int);
 
@@ -227,7 +227,7 @@ int channel, char *param)
 		if (bwin->nrpcontrol[i].device == NULL)
 		{
 			bwin->nrpcontrol[i].device
-				= ((struct brightonDevice *) p->devlocn[ind].dev);
+				= ((struct BrightonDevice *) p->devlocn[ind].dev);
 			bwin->nrpcontrol[i].nrp = cc;
 			break;
 		}
@@ -310,7 +310,7 @@ int channel, char *param)
 		if (bwin->midicontrol[cc][i] == NULL)
 		{
 			bwin->midicontrol[cc][i]
-				= ((struct brightonDevice *) p->devlocn[ind].dev);
+				= ((struct BrightonDevice *) p->devlocn[ind].dev);
 			bwin->midicontrolval[cc][i] = value;
 /*				= ((brightonDevice *) p->devlocn[ind].dev)->value; */
 			break;
@@ -320,7 +320,7 @@ int channel, char *param)
 	if (i == BRIGHTON_GANG_COUNT)
 	{
 		bwin->midicontrol[cc][(i = BRIGHTON_GANG_COUNT - 1)]
-			= ((struct brightonDevice *) p->devlocn[ind].dev);
+			= ((struct BrightonDevice *) p->devlocn[ind].dev);
 		bwin->midicontrolval[cc][i] = value;
 	}
 
@@ -1457,7 +1457,7 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 				{
 					synth->win->nrpcontrol[i].nrp = msg->GM2.coarse;
 					synth->win->nrpcontrol[i].device
-						= (struct brightonDevice *) confdev[0];
+						= (struct BrightonDevice *) confdev[0];
 					printf("NRP Controller Registration Honoured: %i@%p\n",
 						synth->win->nrpcontrol[i].nrp,
 						synth->win->nrpcontrol[i].device);
@@ -1507,7 +1507,7 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 					}
 
 					synth->win->midicontrol[msg->GM2.c_id][i]
-						= (struct brightonDevice *) confdev[j];
+						= (struct BrightonDevice *) confdev[j];
 					synth->win->midicontrolval[msg->GM2.c_id][i]
 						= confval[j];
 /*						= ((brightonDevice *) confdev[j])->value; */

@@ -84,7 +84,7 @@ bristolMidiDevSanity(int dev)
 }
 
 void
-bristolMidiPrintHandle(handle)
+bristolMidiPrintHandle(int handle)
 {
 	printf("	Handle:	 %i\n", bmidi.handle[handle].handle);
 	printf("	State:   %i\n", bmidi.handle[handle].state);
@@ -102,7 +102,7 @@ bristolMidiPrintHandle(handle)
 }
 
 int
-bristolMidiSanity(handle)
+bristolMidiSanity(int handle)
 {
 #ifdef DEBUG
 	printf("bristolMidiSanity(%i)\n", handle);
@@ -137,7 +137,7 @@ bristolMidiSanity(handle)
 }
 
 int
-bristolMidiFindFreeHandle()
+bristolMidiFindFreeHandle(void)
 {
 	int i;
 

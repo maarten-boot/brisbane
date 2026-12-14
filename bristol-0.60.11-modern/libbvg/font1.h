@@ -652,7 +652,7 @@ bvgVect *font1[128] = {
 };
 
 void
-initFont1()
+initFont1(void)
 {
 	int i, j;
 

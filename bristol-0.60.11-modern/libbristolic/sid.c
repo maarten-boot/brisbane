@@ -134,8 +134,8 @@
 #include "bristolsid.h"
 #include "bristol.h"
 
-extern void * bristolmalloc();
-extern void bristolfree();
+extern void *bristolmalloc (int size);
+extern void bristolfree (void *mem);
 
 #define B_SID_RAMP		0
 #define B_SID_TRI		1

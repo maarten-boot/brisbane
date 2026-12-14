@@ -26,8 +26,8 @@
 #include "brightonMini.h"
 #include "brightoninternals.h"
 
-static int dxInit();
-static int dxConfigure();
+static int dxInit (brightonWindow *win);
+static int dxConfigure (brightonWindow *win);
 static int dxCallback(brightonWindow * , int, int, float);
 static int dxMidiCallback(brightonWindow * , int, int, float);
 

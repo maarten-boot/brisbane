@@ -39,7 +39,7 @@
 
 #ifdef _BRISTOL_JACK
 #if (BRISTOL_HAS_ALSA == 1)
-#include <alsa/iatomic.h>
+/* alsa/iatomic.h removed from alsa-lib; the atomic code below is disabled (DONT_USE_THIS) */
 #endif
 
 /*
@@ -339,7 +339,7 @@ audioShim(jack_nframes_t nframes, void *jd)
 }
 
 static void
-bristolIntJackClose()
+bristolIntJackClose(void)
 {
 	int i;
 

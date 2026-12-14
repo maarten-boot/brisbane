@@ -32,7 +32,7 @@ typedef struct BrightonILocations {
 	brightonBitmap *image;
 	brightonBitmap *image2;
 	unsigned int flags;
-	struct brightonDevice *dev;
+	struct BrightonDevice *dev;
 } brightonILocations;
 
 typedef struct brightonIResource {
@@ -40,8 +40,8 @@ typedef struct brightonIResource {
 	brightonBitmap *surface;
 	brightonBitmap *canvas;
 	unsigned int flags;
-	brightonRoutine init;
-	brightonRoutine configure;
+	brightonAppRoutine init;
+	brightonPanelRoutine configure;
 	brightonCallback callback;
 	int x, y, width, height;
 	int sx, sy, sw, sh;
@@ -51,7 +51,7 @@ typedef struct brightonIResource {
 
 typedef struct BrightonIApp {
 	unsigned int flags;
-	brightonRoutine init;
+	brightonAppRoutine init;
 	int width, height;
 	int nresources;
 	brightonIResource *resources; /* This is actually a pointer to an array */

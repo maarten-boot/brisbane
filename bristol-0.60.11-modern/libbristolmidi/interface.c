@@ -38,36 +38,36 @@
 
 bristolMidiMain bmidi;
 
-extern int bristolMidiFindDev();
-extern int bristolMidiFindFreeHandle();
+extern int bristolMidiFindDev (char *name);
+extern int bristolMidiFindFreeHandle (void);
 
-extern int bristolMidiTCPOpen();
-extern int bristolMidiOSSOpen();
-extern int bristolMidiALSAOpen();
-extern int bristolMidiSeqOpen();
-extern int bristolMidiSeqKeyEvent();
-extern int bristolMidiSeqPressureEvent();
-extern int bristolMidiSeqPPressureEvent();
-extern int bristolMidiSeqCCEvent();
+extern int bristolMidiTCPOpen (char *host, int flags, int chan, int msgs, int (*callback) (), void *param, int dev, int handle);
+extern int bristolMidiOSSOpen (char *devname, int flags, int chan, int messages, int (*callback) (), void *param, int dev, int handle);
+extern int bristolMidiALSAOpen (char *devname, int flags, int chan, int messages, int (*callback) (), void *param, int dev, int handle);
+extern int bristolMidiSeqOpen (char *devname, int flags, int chan, int messages, int (*callback) (), void *param, int dev, int handle);
+extern int bristolMidiSeqKeyEvent (int dev, int op, int ch, int key, int velocity);
+extern int bristolMidiSeqPressureEvent (int dev, int op, int ch, int p);
+extern int bristolMidiSeqPPressureEvent (int dev, int op, int ch, int k, int p);
+extern int bristolMidiSeqCCEvent (int dev, int op, int ch, int CC, int CV);
 #ifdef _BRISTOL_JACK_MIDI
-extern int bristolMidiJackOpen();
+extern int bristolMidiJackOpen (char *devname, int flags, int chan, int messages, int (*callback) (), void *param, int dev, int handle);
 #endif
 
-extern int bristolMidiTCPClose();
-extern int bristolMidiOSSClose();
-extern int bristolMidiALSAClose();
-extern int bristolMidiSeqClose();
+extern int bristolMidiTCPClose (int handle);
+extern int bristolMidiOSSClose (int handle);
+extern int bristolMidiALSAClose (int handle);
+extern int bristolMidiSeqClose (int handle);
 #ifdef _BRISTOL_JACK_MIDI
-extern int bristolMidiJackClose();
+extern int bristolMidiJackClose (int handle);
 #endif
 
-extern int bristolMidiSanity();
-extern int bristolMidiDevSanity();
-extern int bristolMidiALSARead();
-extern int bristolMidiSeqRead();
-extern int bristolPhysWrite();
+extern int bristolMidiSanity (int handle);
+extern int bristolMidiDevSanity (int dev);
+extern int bristolMidiALSARead (int dev, bristolMidiMsg *msg);
+extern int bristolMidiSeqRead (int dev, bristolMidiMsg *msg);
+extern int bristolPhysWrite (int fd, unsigned char *message, int size);
 
-extern int initMidiLib();
+extern void initMidiLib (int flags);
 
 static char devname[64] = "localhost";
 
@@ -501,7 +501,7 @@ bristolMidiRead(int handle, bristolMidiMsg *msg)
 }
 
 int
-bristolMidiTerminate()
+bristolMidiTerminate(void)
 {
 	printf("terminate MIDI signalling\n");
 	/*

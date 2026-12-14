@@ -26,8 +26,8 @@
 #include "brightonMini.h"
 #include "brightoninternals.h"
 
-static int voxInit();
-static int voxConfigure();
+static int voxInit (brightonWindow *win);
+static int voxConfigure (brightonWindow *win);
 static int voxCallback(brightonWindow *, int, int, float);
 static int midiCallback(brightonWindow *, int, int, float);
 

@@ -98,7 +98,7 @@ brightonApp *synthesisers[BRISTOL_SYNTHCOUNT];
 
 static char *defname = "bristol";
 
-void *eventMgr();
+void *eventMgr (void);
 
 static int readMe = 0;
 static int gmc = 0;
@@ -128,7 +128,7 @@ static char defaultcdev[16];
 
 extern int vuInterval;
 void printBrightonHelp(int);
-void printBrightonReadme();
+void printBrightonReadme (void);
 
 extern int brightonMidiInput(bristolMidiMsg *);
 extern void brightonControlKeyInput(brightonWindow *, int, int);
@@ -144,7 +144,7 @@ static int asc, emStart = 0, midiHandle = -1;
 volatile sig_atomic_t ladiRequest = 0;
 
 static void
-savehandler()
+savehandler(void)
 {
 	if (global.synths->flags & LADI_ENABLE && global.synths->ladimode)
 		ladiRequest = 1;
@@ -153,7 +153,7 @@ savehandler()
 }
 
 static void
-loadhandler()
+loadhandler(void)
 {
 	if (global.synths->flags & LADI_ENABLE && global.synths->ladimode)
 		ladiRequest = 2;
@@ -162,7 +162,7 @@ loadhandler()
 }
 
 static void
-printSummaryText()
+printSummaryText(void)
 {
 	int i;
 
@@ -1822,7 +1822,7 @@ main(int argc, char **argv)
 }
 
 void *
-eventMgr()
+eventMgr(void)
 {
 	bristolMidiMsg msg;
 	int i = 50, r;
@@ -2080,7 +2080,7 @@ printBrightonHelp(int synth)
 }
 
 void
-printBrightonReadme()
+printBrightonReadme(void)
 {
 	int i;
 

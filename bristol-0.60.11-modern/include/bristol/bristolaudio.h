@@ -19,14 +19,16 @@
  *
  */
 
-extern int bristolAudioOpen();
-extern void initAudioThread();
-extern int bristolAudioWrite();
-extern int bristolAudioStart();
-extern int bristolAudioRead();
-extern int bristolAudioClose();
-extern int doAudioOps();
-extern void freeSoundAlgo();
+#include "bristolfwd.h"
 
-extern int bristolOPprint();
+extern int bristolAudioOpen (char *device, int rate, int count, int flags);
+extern void initAudioThread (audioMain *audiomain);
+extern int bristolAudioWrite (register float *buf, register int count);
+extern int bristolAudioStart (void);
+extern int bristolAudioRead (register float *buf, register int count);
+extern int bristolAudioClose (void);
+extern int doAudioOps (audioMain *audiomain, float *outbuf, float *startbuf);
+extern void freeSoundAlgo (Baudio *baudio, int algo, bristolSound **sound);
+
+extern int bristolOPprint (bristolOP *operator);
 

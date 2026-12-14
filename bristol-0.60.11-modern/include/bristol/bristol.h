@@ -426,7 +426,19 @@ typedef struct BristolIO {
 	bristolModSpec modifiers; /* Midi modifiers to streamed input */
 } bristolIO;
 
-typedef int (*bristolAlgo)();
+typedef int (*bristolAlgo)();	/* legacy, untyped: avoid in new code */
+
+/* Typed operator/voice callbacks (C23 needs real prototypes). */
+struct BristolOP;
+struct BAudio;
+struct AudioMain;
+struct BristolVoice;
+struct BristolOPParams;
+typedef int (*bristolOPDestroy)(struct BristolOP *);
+typedef int (*bristolOPReset)(struct BristolOP *, struct BristolOPParams *);
+typedef int (*bristolVoiceAlgo)(struct AudioMain *, struct BAudio *,
+	struct BristolVoice *, float *);
+typedef int (*bristolVoiceDestroy)(struct AudioMain *, struct BAudio *);
 
 /*
  * These are used for templating, not for operational control. We could change
@@ -500,16 +512,16 @@ typedef struct BristolOP {
 	/*
 	 * A number of routines called to manage the operator
 	 */
-	bristolAlgo init;
-	bristolAlgo destroy;
-	bristolAlgo reset;
+	bristolAlgo init; /* unused */
+	bristolOPDestroy destroy;
+	bristolOPReset reset;
 	int (*param)(struct BristolOP *, bristolOPParams *, unsigned char, float);
 	int (*operate)(struct BristolOP *, bristolVoice *, bristolOPParams *,
 		void *);
 } bristolOP;
 
-extern bristolOP *bristolOPinit();
-extern bristolIO *bristolIOinit();
+extern bristolOP *bristolOPinit (bristolOP **operator, int index, int samplecount);
+extern bristolIO *bristolIOinit (bristolIO **io, int index, char *name, int rate, int samplecount);
 
 /*
  * This are mixflags: the system reserves the space 0xffff0000.00000000, and
@@ -551,10 +563,10 @@ typedef struct BAudio {
 	bristolSound **sound; /* operator instance sequences */
 	bristolSound **effect;
 	int (*param)(struct BAudio *, u_char, u_char, float); /* param change */
-	bristolAlgo preops; /* Pre polyphonic (ie, monophonic) voicing routine */
-	bristolAlgo operate; /* Polyphonic voice mixing routine */
-	bristolAlgo postops; /* Post polyphonic voicing routine: FX, etc. */
-	bristolAlgo destroy; /* Voice destruction routine */
+	bristolVoiceAlgo preops; /* Pre polyphonic (ie, monophonic) voicing routine */
+	bristolVoiceAlgo operate; /* Polyphonic voice mixing routine */
+	bristolVoiceAlgo postops; /* Post polyphonic voicing routine: FX, etc. */
+	bristolVoiceDestroy destroy; /* Voice destruction routine */
 	bristolVoice *firstVoice;
 	int debuglevel;
 	/*
@@ -680,7 +692,7 @@ typedef struct AudioMain {
 	char *controldev;
 } audioMain;
 
-extern int cleanup();
+extern int cleanup (bristolOP *operator);
 
 extern Baudio *findBristolAudio(Baudio *, int, int);
 extern Baudio *findBristolAudioByChan(Baudio *, int);
@@ -688,16 +700,16 @@ extern int bufmerge(float *, float, float *, float, int);
 extern int bufadd(float *, float, int);
 extern int bufset(float *, float, int);
 
-extern void * bristolmalloc();
-extern void * bristolmalloc0();
-extern void bristolfree();
-extern void bristolbzero();
+extern void *bristolmalloc (int size);
+extern void *bristolmalloc0 (int size);
+extern void bristolfree (void *mem);
+extern void bristolbzero (void *mem, int count);
 
-extern void alterAllNotes();
-extern int fillFreqTable();
-extern int fillFreqBuf();
+extern void alterAllNotes (Baudio *baudio);
+extern int fillFreqTable (Baudio *baudio, register bristolVoice *voice, register float *buf, register int size, int glide);
+extern int fillFreqBuf (Baudio *baudio, register bristolVoice *voice, register float *buf, register int size, int glide);
 
-extern void initSoundAlgo();
+extern void initSoundAlgo (int algo, int index, Baudio *baudio, audioMain *audiomain, bristolSound **sound);
 
 #ifndef NULL
 #define NULL 0

@@ -32,10 +32,10 @@
 static int voyagerInit();
 static int voyagerCallback(brightonWindow *, int, int, float);
 */
-static int voyagerConfigure();
+static int voyagerConfigure (brightonWindow *win);
 
-extern int explorerInit();
-extern int explorerConfigure();
+extern int explorerInit (brightonWindow *win);
+extern int explorerConfigure (brightonWindow *win);
 extern int explorerCallback(brightonWindow *, int, int, float);
 
 static int midiCallback(brightonWindow *, int, int, float);

@@ -35,7 +35,7 @@ static struct {
 } brightonSTL[1024];
 
 static void
-brightonScanTimerList()
+brightonScanTimerList(void)
 {
 	int i;
 	brightonEvent event;

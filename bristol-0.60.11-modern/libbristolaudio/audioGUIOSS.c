@@ -70,10 +70,7 @@ static char *SLAB_SND_LABELS[SLAB_NRDEVICES] =	SOUND_DEVICE_LABELS;
  * Setup audio parameters with device support.
  */
 void
-setAudioOSSparam(audioDev, devID, param, left, right)
-duplexDev *audioDev;
-int param, devID;
-short left, right;
+setAudioOSSparam(duplexDev *audioDev, int devID, int param, short int left, short int right)
 {
 	if (audioDev->mixerFD > 0)
 		setAudioOSS(audioDev->mixerFD, audioDev, param, left, right);
@@ -90,8 +87,7 @@ short left, right;
  * of this file.
  */
 static int
-setAudioOSS(fd, audioDev, param, valueL, valueR)
-duplexDev *audioDev;
+setAudioOSS(int fd, duplexDev *audioDev, int param, int valueL, int valueR)
 {
 #if (BRISTOL_HAS_OSS == 1)
 	int value, command;
@@ -151,9 +147,7 @@ duplexDev *audioDev;
 }
 
 void
-checkAudioOSScaps(audioDev, devID, fd)
-duplexDev *audioDev;
-int devID, fd;
+checkAudioOSScaps(duplexDev *audioDev, int devID, int fd)
 {
 #if (BRISTOL_HAS_OSS == 1)
 	int stereodevs = 0;
@@ -225,8 +219,7 @@ int devID, fd;
 }
 
 char *
-getOSSName(controller)
-int controller;
+getOSSName(int controller)
 {
 	char *name = NULL;
 
@@ -240,9 +233,7 @@ int controller;
 }
 
 int
-getOSSCapByName(audioDev, name)
-duplexDev *audioDev;
-char *name;
+getOSSCapByName(duplexDev *audioDev, char *name)
 {
 #if (BRISTOL_HAS_OSS == 1)
 	int i;
@@ -257,8 +248,7 @@ char *name;
 }
 
 int
-getOSSCapability(audioDev, controller)
-duplexDev *audioDev;
+getOSSCapability(duplexDev *audioDev, int controller)
 {
 	if ((audioDev->stereoCaps | audioDev->monoCaps) & (1 << controller))
 		return controller;
@@ -266,8 +256,7 @@ duplexDev *audioDev;
 }
 
 int
-getOSSRecordability(audioDev, cont)
-duplexDev *audioDev;
+getOSSRecordability(duplexDev *audioDev, int cont)
 {
 	if (audioDev->cflags & SLAB_AUDIODBG)
 		printf("getOSSRecordability(%i, %i)\n", audioDev->devID, cont);

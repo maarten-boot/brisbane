@@ -34,7 +34,15 @@
 #include "brightonevents.h"
 
 struct BrightonWindow;
-typedef int (*brightonRoutine)();
+typedef int (*brightonRoutine)();	/* legacy, untyped: avoid in new code */
+/* Typed callbacks (C23 needs real prototypes). */
+struct brightonIResource;
+struct BrightonEvent;
+typedef int (*brightonAppRoutine)(struct BrightonWindow *);
+typedef int (*brightonPanelRoutine)(struct BrightonWindow *,
+	struct brightonIResource *, struct BrightonEvent *);
+typedef int (*brightonEventHandler)(struct BrightonWindow *,
+	struct BrightonEvent *);
 typedef int (*brightonCallback)(struct BrightonWindow *, int, int, float);
 
 typedef struct BrightonLocations {
@@ -56,8 +64,10 @@ typedef struct brightonResource {
 	char *image;
 	char *surface;
 	unsigned int flags;
-	brightonRoutine init;
-	brightonRoutine configure;
+	brightonAppRoutine init;
+	/* Template only: never called, libbrighton installs configurePanel()
+	 * in the runtime brightonIResource. Panels put app-style routines here. */
+	brightonAppRoutine configure;
 	brightonCallback callback;
 	int x, y, width, height;
 	int ndevices;
@@ -83,10 +93,10 @@ typedef struct BrightonApp {
 	char *image;
 	char *surface;
 	unsigned int flags;
-	brightonRoutine init;
-	brightonRoutine configure;
+	brightonAppRoutine init;
+	brightonAppRoutine configure;
 	brightonCallback callback;
-	brightonRoutine destroy;
+	brightonAppRoutine destroy;
 	brightonEmulation emulate;
 	int width, height, x, y;
 	/*
@@ -104,7 +114,7 @@ extern int brightonOpacity(struct BrightonWindow *, float);
 extern int brightonColorQuality(struct BrightonWindow *, int);
 extern struct BrightonWindow *brightonInterface(brightonApp *, int, int, int, float, int, int, int);
 extern void brightonLogo(struct BrightonWindow *);
-extern int brightonEventMgr();
+extern int brightonEventMgr (void);
 
 #endif /* BRIGHTON_H */
 

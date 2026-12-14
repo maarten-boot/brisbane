@@ -42,7 +42,7 @@ double sqrttab[SQRT_TAB_SIZE][SQRT_TAB_SIZE];
 extern int cacheInsertColor(unsigned short, unsigned short, unsigned short, int);
 
 void
-initSqrtTab()
+initSqrtTab(void)
 {
 	int i, j;
 

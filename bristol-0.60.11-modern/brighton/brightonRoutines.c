@@ -46,7 +46,7 @@ struct sockaddr address;
  * potentially sending a disconnect request.
  */
 void
-cleanupBristolQuietly()
+cleanupBristolQuietly(void)
 {
 	/*
 	 * This comes from a sigpipe only. This means we have lost our socket to
@@ -66,7 +66,7 @@ cleanupBristolQuietly()
 }
 
 void
-cleanupBristol()
+cleanupBristol(void)
 {
 	bristolMidiMsg msg;
 
@@ -217,7 +217,7 @@ findSynth(guiSynth *synth, brightonWindow* win)
 static char *myHome = NULL;
 
 char *
-oldgetBristolCache()
+oldgetBristolCache(void)
 {
 	/*
 	 * See if we have a valid private directory, if we do not find one then 

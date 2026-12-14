@@ -26,20 +26,23 @@
 #include "brightoninternals.h"
 #include "bristol.h"
 
+typedef struct GuiSynth guiSynth;
+typedef struct guiMain guimain;
+
 #define BRIGHTON_POLYPHONIC 0
 #define BRIGHTON_LNP 1
 #define BRIGHTON_HNP 2
 
-extern int configureGlobals();
-extern int initConnection();
+extern int configureGlobals (guiSynth *synth);
+extern int initConnection (guimain *global, guiSynth *synth);
 
-extern void cleanupBristol();
-extern void cleanupBristolQuietly();
+extern void cleanupBristol (void);
+extern void cleanupBristolQuietly (void);
 
-extern int bristolMidiSendControlMsg();
-extern int bristolMidiSendNRP();
-extern int bristolMidiSendRP();
-extern int bristolMidiSendMsg();
+extern int bristolMidiSendControlMsg (int handle, int channel, int ctrl, int value);
+extern int bristolMidiSendNRP (int handle, int channel, int nrp, int value);
+extern int bristolMidiSendRP (int handle, int channel, int nrp, int value);
+extern int bristolMidiSendMsg (int handle, int channel, int operator, int controller, int value);
 extern int destroySynth(brightonWindow *);
 
 typedef int (*synthRoutine)(void *, int, int, int, int, int);
@@ -172,7 +175,7 @@ extern int displayPanelText(guiSynth *, char *, int, int, int);
 extern void brightonReadConfiguration(brightonWindow *, brightonApp *, int, char *, char *);
 extern void brightonWriteConfiguration(brightonWindow *, char *, int, char *);
 
-extern int doAlarm();
+extern int doAlarm (void);
 
 #endif /* BRIGHTONMINI_H */
 

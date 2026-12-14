@@ -37,7 +37,7 @@ extern int bristolPulseInterface();
 #endif
 
 #ifdef _BRISTOL_JACK
-extern int bristolJackInterface();
+extern int bristolJackInterface (audioMain *audiomain);
 #endif
 
 /*int atStatus = 0; */
@@ -47,10 +47,10 @@ extern char *outputfile;
 extern int buildCurrentTable(Baudio *, float);
 extern void initMicrotonalTable(fTab []);
 
-static void initPalette();
-static void freePalette();
-static void resetAudioThread();
-static void initMidiVoices();
+static void initPalette (audioMain *audiomain, bristolOP **palette);
+static void freePalette (audioMain *audiomain, bristolOP **palette);
+static void resetAudioThread (audioMain *audiomain);
+static void initMidiVoices (audioMain *audiomain);
 
 void mapVelocityCurve(int, float []);
 

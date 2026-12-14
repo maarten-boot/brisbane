@@ -56,7 +56,7 @@ extern int audioRead(duplexDev *, char *, int);
 extern int setAudioStart2(duplexDev *, int);
 
 int
-bristolAudioClose()
+bristolAudioClose(void)
 {
 	return(audioClose(&audioDev));
 }
@@ -123,7 +123,7 @@ bristolAudioOpen(char *device, int rate, int count, int flags)
 }
 
 int
-bristolAudioStart()
+bristolAudioStart(void)
 {
 	return(setAudioStart2(&audioDev, 0));
 }

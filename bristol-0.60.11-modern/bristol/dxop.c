@@ -66,7 +66,7 @@ static float note_diff;
 #define DXOP_ATTACK2	10
 #define DXOP_L2			11
 
-static void fillWave();
+static void fillWave (float *mem, int count, int type);
 
 /*
  * Reset any local memory information.

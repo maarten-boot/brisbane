@@ -139,7 +139,7 @@ static char *b_blank = "                                                        
 brightonEvent event;
 extern void printBrightonHelp(int);
 
-typedef int (*clicom)();
+typedef int (*clicom)(guimain *, int, char **);
 
 static int bttyInterpret(guimain *, char *);
 static int execHelp(guimain *, int, char **);
@@ -636,7 +636,7 @@ bttyManageHistory(char *comm)
 }
 
 void
-brightonCLIcleanup()
+brightonCLIcleanup(void)
 {
 	if (btty.flags & B_TTY_SAVE_HIST)
 	{

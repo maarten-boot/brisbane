@@ -1,0 +1,40 @@
+# Bristol modernisation — Tests
+
+Each test traces to Spec items. Result column updated as phases complete.
+Scripts live in `project-bristol/tools/` and `project-bristol/tests/`.
+
+## Build (phase 1)
+- T-B1 [S-B1, S-B2] `./configure && make` with default CFLAGS on gcc 15 → exit 0. Result: —
+- T-B2 [S-B3] Build log contains none of: implicit-int, implicit-function-declaration, incompatible-pointer-types, int-conversion, return-mismatch. Result: —
+- T-B3 [S-B4] Build with `-Werror=strict-prototypes -Werror=old-style-definition` on library code. Result: —
+- T-B4 [S-B5] Build with `-fno-common` (default) links; `nm` shows no duplicate data symbols across libs. Result: —
+- T-B5 [S-B6] Build with `CFLAGS=-std=gnu17` → exit 0. Result: —
+- T-B6 [S-B7] Warning count ≤ baseline (P0.3). Result: —
+- T-B7 [S-B8] `autoreconf -fi && ./configure && make` → exit 0. Result: —
+- T-B8 [S-B9] Build with JACK headers hidden (`--disable-jack`) → exit 0. Result: —
+- T-B9 [S-B1] `make install DESTDIR=…` installs bristol, brighton, startBristol, libs, bitmaps, memory. Result: —
+
+## Runtime (phase 2)
+- T-R1 [S-R1] `grep -r iatomic` in source → no hits; JACK build OK. Result: —
+- T-R2 [S-R2] `--disable-jack-session` build: no `jack_session` symbols referenced, no deprecation warnings. Result: —
+- T-R3 [S-R3, S-R4] With `ulimit -r 0`: engine logs one realtime-refused/rtkit message and keeps running. Result: —
+- T-R4 [S-R4] With rtprio allowed (bare metal, later): audio/MIDI threads show `FF` class in `ps -L`. Result: —
+- T-R5 [S-R5] `pw-jack startBristol -mini -jack` → ports `bristol:out_left/out_right` appear (pw-link). Result: —
+- T-R6 [S-R6] startBristol from build tree and from install prefix detects JACK; no "Illegal number". Result: —
+- T-R7 [S-R7] `-alsa` without `-audiodev` opens `default`. Result: —
+- T-R8 [S-R8] Headless runner over every emulation: engine+GUI alive after 10 s, JACK ports registered, clean SIGINT exit. Result: —
+- T-R9 [S-R9] GUI started 3 s before engine still connects. Result: —
+
+## VST3 (phases 3–4)
+- T-V1 [S-V1, S-V2] Top-level CMake configure+build, all 40 targets. Result: —
+- T-V2 [S-V3] Only one brighton static library target. Result: —
+- T-V3 [S-V4] `nm -D --defined-only` on each .so → only VST3/JUCE entry points. Result: —
+- T-V4 [S-V5] No `%TEMP%`/`_WIN32` path left untested on Linux; log file appears under `$XDG_CACHE_HOME` or `/tmp`-equivalent. Result: —
+- T-V5 [S-V6] Bundle layout check; `cmake --install` to `~/.vst3`. Result: —
+- T-V6 [S-V7] llvm-mingw cross build still produces x86_64-win bundles. Result: —
+- T-V7 [S-V8] Steinberg validator passes for all 40. Result: —
+- T-V8 [S-V9] mini-daw script: scan, load, render take, output non-silent, per plugin. Result: —
+- T-V9 [S-V4] mini-daw script: two different Bristol plugins on two tracks, both sound. Result: —
+- T-V10 [S-V10] mini-daw: editor open/close/reopen 3×, knob change still affects sound. Result: —
+- T-V11 [S-V10] mini-daw: project save, reload, render identical (within tolerance). Result: —
+- T-V12 [S-V11] `*_audit_test` all WORKS. Result: —

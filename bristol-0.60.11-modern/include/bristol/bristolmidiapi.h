@@ -26,21 +26,22 @@
 
 #ifndef _BRISTOL_MIDI_API_H
 #define _BRISTOL_MIDI_API_H
+#include "bristolfwd.h"
 
 #include <time.h>
 #include <string.h>
 
 #include "bristolmessages.h"
 
-extern int bristolMidiOpen();
-extern int bristolMidiClose();
-extern int bristolMidiRead();
-extern int bristolMidiRawWrite();
-extern int bristolMidiWrite();
+extern int bristolMidiOpen (char *dev, int flags, int chan, int msgs, int (*callback) (), void *param);
+extern int bristolMidiClose (int handle);
+extern int bristolMidiRead (int handle, bristolMidiMsg *msg);
+extern int bristolMidiRawWrite (int dev, bristolMidiMsg *msg, int size);
+extern int bristolMidiWrite (int dev, bristolMsg *msg, int size);
 
-extern void bristolMidiPrint();
-extern void bristolMsgPrint();
-extern void bristolMidiPrintGM2();
+extern void bristolMidiPrint (bristolMidiMsg *msg);
+extern void bristolMsgPrint (bristolMsg *msg);
+extern void bristolMidiPrintGM2 (bristolMidiMsg *msg);
 
 #define MIDI_CONTROLLER_COUNT 128
 #define CONTROLLER_RANGE 16384

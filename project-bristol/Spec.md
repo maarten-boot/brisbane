@@ -1,0 +1,64 @@
+# Bristol modernisation — Specification
+
+Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
+
+## Context and constraints
+- C1 Licence: GPLv3 (Bristol "v3 or later"; VST3 port GPLv3). No commercial use planned.
+- C2 JUCE 7.0.12 (GPLv3) for phases 3–4. JUCE 8 (AGPLv3) only as a later, separate step.
+- C3 Original trees `bristol-0.60.11/` and `Bristol - VST3/` stay untouched as reference.
+- C4 Work trees: `bristol-0.60.11-modern/` (original port), VST3 work tree to be defined in phase 3.
+- C5 Reference platform: Ubuntu 26.04, gcc 15, PipeWire 1.6 + JACK2 1.9.22 headers, X11 (Xvfb for tests).
+- C6 Git layout deferred; until then changes are tracked by `diff -ru` against the reference tree.
+
+## S-B: Build of the original (phase 1)
+- S-B1 `./configure && make` succeeds with gcc 15 default flags (C23), no extra CFLAGS.
+- S-B2 No use of `-fcommon`, `-std=gnu17` or `-Wno-error=*` to make it compile.
+- S-B3 No `-Wimplicit-int`, `-Wimplicit-function-declaration`, `-Wincompatible-pointer-types`, `-Wint-conversion`, `-Wreturn-mismatch` diagnostics.
+- S-B4 Every function has a prototype; declarations in headers match definitions.
+- S-B5 Global variables are defined exactly once (`extern` in headers).
+- S-B6 Build also succeeds with `-std=gnu17` (older compilers keep working).
+- S-B7 The total warning count does not grow and is tracked per phase.
+- S-B8 `autoreconf -fi` regenerates the build system without errors.
+- S-B9 Builds with JACK present and with JACK absent (ALSA-only).
+
+## S-R: Runtime and realtime (phase 2)
+- S-R1 Builds against current alsa-lib (no `alsa/iatomic.h`).
+- S-R2 JACK Session API is optional: `--disable-jack-session` configure switch; build without deprecation warnings when disabled.
+- S-R3 Thread priority uses the portable `sched_priority` field.
+- S-R4 When SCHED_FIFO is refused, bristol tries rtkit (if available) and logs one clear message stating the result; it keeps running.
+- S-R5 `startBristol` keeps the caller's `LD_LIBRARY_PATH` (prepends its own paths), so `pw-jack startBristol …` uses PipeWire's libjack.
+- S-R6 `startBristol` detects JACK support correctly (also for libtool wrapper scripts) and never runs `exit -1`.
+- S-R7 ALSA audio default device is `default` (works under PipeWire); `-audiodev` still overrides.
+- S-R8 Every emulation starts headless (Xvfb), registers its JACK ports, connects GUI to engine, and exits cleanly on SIGINT.
+- S-R9 `brighton` waits (bounded) for the engine control socket instead of exiting on the first refused connect.
+
+## S-V: Linux VST3 (phases 3–4)
+- S-V1 One top-level CMake project builds all 40 plugins on Linux x86_64.
+- S-V2 JUCE 7.0.12 fetched once, pinned by tag/hash.
+- S-V3 Brighton/libbvg code shared as one static library, not 40 copies.
+- S-V4 Plugins export only VST3 entry points (hidden visibility); two Bristol plugins load in one process without symbol clashes.
+- S-V5 Log and bitmap extraction paths use the platform temp/cache directory (no `%TEMP%`).
+- S-V6 Bundle layout `<name>.vst3/Contents/x86_64-linux/<name>.so`; installable to `~/.vst3`.
+- S-V7 Windows cross build (llvm-mingw) keeps working from the same CMake project.
+- S-V8 Every plugin passes the Steinberg VST3 validator.
+- S-V9 Every plugin loads, plays and renders non-silent audio in mini-daw (Linux, X11).
+- S-V10 Editor open/close/reopen works without crash; state save/load restores sound.
+- S-V11 Existing `*_audit_test` console tests pass on Linux.
+
+## S-L: Later (phase 5, separate decisions)
+- S-L1 JUCE 8 migration. S-L2 macOS build. S-L3 Optional libbristol engine wrap. S-L4 GitHub publication with COPYING in each source folder, no binaries in history.
+
+## S-X: Module reference and super synth (phase 6)
+- S-X1 Every palette operator is documented from its own spec (generated, not hand-written).
+- S-X2 Each emulation's routing is documented as a patch (normalled patch).
+- S-X3 A text patch format describes operators, cables (output → input, level) and parameters by dotted path.
+- S-X4 One engine runs any patch; a patch-file emulation renders within tolerance of the hard-coded original.
+- S-X5 Patches can be loaded at start and changed at runtime without audio dropouts (no locks/allocation in the audio thread).
+- S-X6 Parameters and cables are reachable over 9P2000 as files; changes applied off the audio thread.
+- S-X7 New GUI follows the global colour rule: white background, black text, WCAG AA minimum, presets AA/AAA/Max + custom, config file.
+- Licence note: LMW-Synth is AGPL-3.0-or-later only because it uses JUCE 9 (AGPL option); VST3 SDK is MIT (2025).
+  The user owns LMW-Synth's own code and may reuse it here under GPLv3. Keep the patch engine, 9P server and matrix
+  model in plain C/C++ (no JUCE dependency) so Bristol stays GPLv3; only JUCE >= 8 code would bring AGPL.
+
+## Out of scope
+- Restyling Brighton panels (photo-realistic bitmaps are kept). The global white-background/contrast rule applies to new UI we add, not to the emulated panels.

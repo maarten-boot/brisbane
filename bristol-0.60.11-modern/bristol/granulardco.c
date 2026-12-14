@@ -97,7 +97,7 @@ float samplerate;
 #define GDCO_WAVEFORM		10
 #define GDCO_BANKSEL		11
 
-static void fillWave();
+static void fillWave (float *mem, int count, int type);
 
 /*
  * Reset any local memory information.

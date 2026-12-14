@@ -46,7 +46,7 @@ static int samplecount, samplerate;
 static char *regname = "bgetstats";
 
 static int
-bristolJackTest()
+bristolJackTest(void)
 {
 	if ((handle = jack_client_open(regname, 0, NULL)) == 0)
 		return(-1);

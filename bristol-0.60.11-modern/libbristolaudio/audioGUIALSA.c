@@ -49,9 +49,7 @@
 static struct adev alsaDev[MAX_DEVICES + 1];
 
 int
-checkAudioALSAcaps(audioDev, devID, fd)
-duplexDev *audioDev;
-int devID, fd;
+checkAudioALSAcaps(duplexDev *audioDev, int devID, int fd)
 {
 	return(0);
 }
@@ -334,8 +332,7 @@ printf("setDeviceName(%s)\n", alsaDev[audioDev->devID].name);
 }
 
 int
-closeALSAmixer(audioDev)
-duplexDev *audioDev;
+closeALSAmixer(duplexDev *audioDev)
 {
 	if (audioDev->cflags & SLAB_AUDIODBG)
 		printf("closeALSAmixer(): %p\n", alsaDev[audioDev->devID].mh);

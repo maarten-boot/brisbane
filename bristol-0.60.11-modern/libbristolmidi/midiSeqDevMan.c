@@ -33,9 +33,9 @@
 #define DEBUG
 
 extern bristolMidiMain bmidi;
-extern int bristolFreeHandle();
-extern int bristolFreeDevice();
-extern int checkcallbacks();
+extern int bristolFreeHandle (int handle);
+extern int bristolFreeDevice (int dev);
+extern void checkcallbacks (bristolMidiMsg *msg);
 
 /*
  * This is the ALSA code. Should separate it out already.

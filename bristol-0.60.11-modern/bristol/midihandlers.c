@@ -27,11 +27,11 @@
 #include "bristolmidi.h"
 #include "bristolmidieventnames.h"
 
-extern int midiNoteOn();
-extern int midiNoteOff();
-extern void allNotesOff();
-extern void sustainedNotesOff();
-extern void sustainedNotesOff();
+extern int midiNoteOn (audioMain *audiomain, bristolMidiMsg *msg);
+extern int midiNoteOff (audioMain *audiomain, bristolMidiMsg *msg);
+extern void allNotesOff (audioMain *audiomain, int channel);
+extern void sustainedNotesOff (audioMain *audiomain, int channel);
+extern void sustainedNotesOff (audioMain *audiomain, int channel);
 extern int bristolSystem(audioMain *, bristolMidiMsg *);
 
 int buildCurrentTable(Baudio *, float);

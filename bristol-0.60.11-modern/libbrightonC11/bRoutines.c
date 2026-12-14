@@ -23,7 +23,7 @@
 #include <strings.h>
 
 void *
-brightonX11malloc(size)
+brightonX11malloc(int size)
 {
 	void *mem;
 

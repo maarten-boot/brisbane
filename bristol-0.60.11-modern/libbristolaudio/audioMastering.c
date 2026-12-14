@@ -102,8 +102,8 @@ static int d;
 #include <unistd.h>
 
 static void writeWaveHdr(duplexDev *, int, int);
-static void cdrFormat();
-static void cdrPad();
+static void cdrFormat (register char *buffer, register int count);
+static void cdrPad (int fd, int size);
 
 /*
  * Note that the count parameter is the current songlength. This is only needed
@@ -282,9 +282,7 @@ closeMaster(duplexDev *audioDev, int fd, int type, int count)
 
 #ifdef MASTERING
 void
-static cdrFormat(buffer, count)
-register int count;
-register char *buffer;
+static cdrFormat(char *buffer, int count)
 {
 #if defined(__i386) || defined(__i486) || defined(__i586) || defined(__i686) \
 	|| defined(__pentium) || defined(__pentiumpro)

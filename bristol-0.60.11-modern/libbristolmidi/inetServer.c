@@ -36,7 +36,7 @@
 extern bristolMidiMain bmidi;
 extern int open_remote_socket(char *, int, int, int);
 extern int bristolMidiFindDev(char *);
-extern int bristolMidiFindFreeHandle();
+extern int bristolMidiFindFreeHandle (void);
 
 static char bristol_sockname[128];
 

@@ -56,8 +56,8 @@
 #include "brightonMini.h"
 #include "brightoninternals.h"
 
-int explorerInit();
-int explorerConfigure();
+int explorerInit (brightonWindow *win);
+int explorerConfigure (brightonWindow *win);
 int explorerCallback(brightonWindow *, int, int, float);
 static int midiCallback(brightonWindow *, int, int, float);
 

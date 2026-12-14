@@ -30,8 +30,8 @@
 #include "dco.h"
 
 extern tableEntry defaultTable[];
-extern void freeBristolAudio();
-static void a440();
+extern void freeBristolAudio (audioMain *audiomain, Baudio *baudio);
+static void a440 (audioMain *audiomain, float *buf, int count);
 
 #ifndef BRISTOL_SEMAPHORE
 extern void rbMidiNote(audioMain *, bristolMidiMsg *);

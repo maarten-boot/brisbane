@@ -491,7 +491,7 @@ brightonCreateDevices(brightonWindow *bwin, brightonResource *res, int index)
 		}
 
 		bwin->app->resources[index].devlocn[i].dev =
-			(struct brightonDevice *)
+			(struct BrightonDevice *)
 			brightonCreateDevice(bwin, dev[i].device, index, i, dev[i].image);
 	}
 	return(0);

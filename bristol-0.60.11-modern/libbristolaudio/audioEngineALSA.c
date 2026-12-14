@@ -485,10 +485,7 @@ void showstat(snd_pcm_t *handle, size_t frames)
 #endif /* BRISTOL_HAS_ALSA */
 
 int
-audioWrite(audioDev, buffer, count)
-duplexDev *audioDev;
-char *buffer;
-int count;
+audioWrite(duplexDev *audioDev, char *buffer, int count)
 {
 	if (audioDev->flags & AUDIO_DUMMY)
 		return(count);
@@ -537,10 +534,7 @@ int count;
 }
 
 int
-audioRead(audioDev, buffer, count)
-duplexDev *audioDev;
-char *buffer;
-int count;
+audioRead(duplexDev *audioDev, char *buffer, int count)
 {
 	int result;
 

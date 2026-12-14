@@ -36,7 +36,7 @@ extern int bristolGlobalController(struct BAudio *, u_char, u_char, float);
 extern int initthesermon(int, int, int);
 
 static int sineform = 0, samplecount, samplerate;
-static int operateHammondPostops();
+static int operateHammondPostops (audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf);
 
 int
 hammondGlobalController(Baudio *baudio, u_char controller,

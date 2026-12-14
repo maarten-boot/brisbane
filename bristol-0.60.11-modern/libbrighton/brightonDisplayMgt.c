@@ -25,7 +25,7 @@
 #include "brightoninternals.h"
 #include "brightonX11.h"
 
-extern void initSqrtTab();
+extern void initSqrtTab (void);
 
 brightonDisplay *
 brightonOpenDisplay(char *displayname)

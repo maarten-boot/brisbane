@@ -35,50 +35,50 @@
 /*
  * Effects operators.
  */
-extern bristolOP * leslieinit();
+extern bristolOP *leslieinit (bristolOP **operator, int index, int samplerate, int samplecount);
 
 /*
  * Synth operators
  */
-extern bristolOP * bristolinit();
-extern bristolOP * noiseinit();
-extern bristolOP * dcoinit();
-extern bristolOP * envinit();
-extern bristolOP * dcainit();
-extern bristolOP * filterinit();
-extern bristolOP * hammondinit();
-extern bristolOP * resinit();
-extern bristolOP * prophetdcoinit();
-extern bristolOP * dxopinit();
-extern bristolOP * hpfinit();
-extern bristolOP * junodcoinit();
-extern bristolOP * chorusinit();
-extern bristolOP * vchorusinit();
-extern bristolOP * filter2init();
-extern bristolOP * expdcoinit();
-extern bristolOP * lfoinit();
-extern bristolOP * voxdcoinit();
-extern bristolOP * sdcoinit();
-extern bristolOP * arpdcoinit();
-extern bristolOP * ringmodinit();
-extern bristolOP * eswitchinit();
-extern bristolOP * reverbinit();
-extern bristolOP * followerinit();
-extern bristolOP * aksdcoinit();
-extern bristolOP * aksenvinit();
-extern bristolOP * aksreverbinit();
-extern bristolOP * aksfilterinit();
-extern bristolOP * hammondchorusinit();
-extern bristolOP * quantuminit();
-extern bristolOP * bit1oscinit();
-extern bristolOP * cs80oscinit();
-extern bristolOP * cs80envinit();
-extern bristolOP * trilogyoscinit();
-extern bristolOP * env5stageinit();
-extern bristolOP * nroinit();
+/* bristolinit(): declared but never defined, removed */
+extern bristolOP *noiseinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *dcoinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *envinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *dcainit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *filterinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *hammondinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *resinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *prophetdcoinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *dxopinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *hpfinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *junodcoinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *chorusinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *vchorusinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *filter2init (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *expdcoinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *lfoinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *voxdcoinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *sdcoinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *arpdcoinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *ringmodinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *eswitchinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *reverbinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *followerinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *aksdcoinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *aksenvinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *aksreverbinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *aksfilterinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *hammondchorusinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *quantuminit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *bit1oscinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *cs80oscinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *cs80envinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *trilogyoscinit (bristolOP **operator, int index, int samplerate, int samplecount);
+extern bristolOP *env5stageinit (bristolOP **operator, int index, int sr, int samplecount);
+extern bristolOP *nroinit (bristolOP **operator, int index, int samplerate, int samplecount);
 
 struct bristolPalette {
-	bristolOP * (*initialise)();
+	bristolOP * (*initialise)(bristolOP **, int, int, int);
 } bristolPalette[BRISTOL_SYNTHCOUNT] = {
 	{dcoinit},
 	{envinit},
@@ -149,43 +149,43 @@ struct bristolPalette {
 /*
  * Synth algorithms
  */
-extern int bristolMMInit();
-extern int bristolHammondInit();
-extern int bristolProphetInit();
-extern int bristolProphet52Init();
-extern int bristolDXInit();
-extern int bristolRhodesInit();
-extern int bristolJunoInit();
-extern int bristolExpInit();
-extern int bristolHammondB3Init();
-extern int bristolVoxInit();
-extern int bristolSamplerInit();
-extern int bristolMixerInit();
-extern int bristolOBXInit();
-extern int bristolOBXaInit();
-extern int bristolPolyInit();
-extern int bristolPoly6Init();
-extern int bristolAxxeInit();
-extern int bristolOdysseyInit();
-extern int bristolMemoryMoogInit();
-extern int bristolArp2600Init();
-extern int bristolAksInit();
-extern int bristolSolinaInit();
-extern int bristolRoadrunnerInit();
-extern int bristolGranularInit();
-extern int bristolMg1Init();
-extern int bristolVoxM2Init();
-extern int bristolJupiterInit();
-extern int bristolBitoneInit();
-extern int bristolCs80Init();
-extern int bristolPro1Init();
-extern int bristolSonic6Init();
-extern int bristolTrilogyInit();
-extern int bristolTrilogyODCInit();
-extern int bristolPoly800Init();
-extern int bristolBme700Init();
-extern int bristolBassMakerInit();
-extern int bristolSidInit();
+extern int bristolMMInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolHammondInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolProphetInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolProphet52Init (audioMain *audiomain, Baudio *baudio);
+extern int bristolDXInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolRhodesInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolJunoInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolExpInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolHammondB3Init (audioMain *audiomain, Baudio *baudio);
+extern int bristolVoxInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolSamplerInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolMixerInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolOBXInit (audioMain *audiomain, Baudio *baudio);
+/* bristolOBXaInit(): declared but never defined, removed */
+extern int bristolPolyInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolPoly6Init (audioMain *audiomain, Baudio *baudio);
+extern int bristolAxxeInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolOdysseyInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolMemoryMoogInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolArp2600Init (audioMain *audiomain, Baudio *baudio);
+extern int bristolAksInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolSolinaInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolRoadrunnerInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolGranularInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolMg1Init (audioMain *audiomain, Baudio *baudio);
+extern int bristolVoxM2Init (audioMain *audiomain, Baudio *baudio);
+extern int bristolJupiterInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolBitoneInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolCs80Init (audioMain *audiomain, Baudio *baudio);
+extern int bristolPro1Init (audioMain *audiomain, Baudio *baudio);
+extern int bristolSonic6Init (audioMain *audiomain, Baudio *baudio);
+extern int bristolTrilogyInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolTrilogyODCInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolPoly800Init (audioMain *audiomain, Baudio *baudio);
+extern int bristolBme700Init (audioMain *audiomain, Baudio *baudio);
+extern int bristolBassMakerInit (audioMain *audiomain, Baudio *baudio);
+extern int bristolSidInit (audioMain *audiomain, Baudio *baudio);
 
 struct bristolAlgos {
 	int (*initialise)(audioMain *, Baudio *);
@@ -258,7 +258,7 @@ struct bristolAlgos {
 };
 
 void
-newPalette()
+newPalette(void)
 {
 	/*
 	 * This is defined in fatboy headers, here we only have a null call

@@ -56,8 +56,8 @@ float note_diff;
 
 #define SDCO_WAVE_COUNT 6
 
-static void fillWave();
-extern int convertWave();
+static void fillWave (sampleData *mem, int type);
+extern int convertWave (sampleData *sd, char *file, int type, int loc, int layer);
 
 /*
  * Reset any local memory information.

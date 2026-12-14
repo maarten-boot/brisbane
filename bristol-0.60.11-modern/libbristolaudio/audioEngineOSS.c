@@ -46,9 +46,7 @@ int newInitAudioDevice2(duplexDev *, int, int);
 static void checkAudioCaps2(duplexDev *, int, int);
 
 int
-ossAudioInit(audioDev, devID, fragSize)
-duplexDev *audioDev;
-int devID;
+ossAudioInit(duplexDev *audioDev, int devID, int fragSize)
 {
 #if (BRISTOL_HAS_OSS == 1)
 	int results, data = 0, mode;
@@ -249,9 +247,7 @@ int devID;
  * Needs to be ALSAfied - ie, binned if we have alsa - this is GUI stuff.
  */
 static void
-checkAudioCaps2(audioDev, devID, fd)
-duplexDev *audioDev;
-int devID, fd;
+checkAudioCaps2(duplexDev *audioDev, int devID, int fd)
 {
 	int i, stereodevs = 0;
 

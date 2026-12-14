@@ -35,8 +35,8 @@ static char sem_short_name[32];
 
 extern int midiExitReq;
 
-extern int midiCheck();
-extern void initMidiRoutines();
+extern int midiCheck (void);
+extern void initMidiRoutines (audioMain *audiomain, midiHandler *midiRoutines);
 extern void checkcallbacks(bristolMidiMsg *);
 
 extern audioMain audiomain;

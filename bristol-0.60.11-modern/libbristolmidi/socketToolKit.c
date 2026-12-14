@@ -55,9 +55,7 @@ struct  sockaddr_un local_socket_addr;
  * This is called from the serverSide.c routines.
  */
 int
-open_remote_socket(name, port, listens, reqsig)
-char		*name; /* service name, must be known */
-int 		listens; /* Parameter for the number of connections accepted */
+open_remote_socket(char *name, int port, int listens, int reqsig)
 {
 	struct	servent		*service, service_tmp;
 	struct  sockaddr_in remote_socket_addr;

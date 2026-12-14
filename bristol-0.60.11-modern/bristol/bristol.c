@@ -41,19 +41,19 @@
 static char defaultcdev[16];
 
 extern int dupfd;
-void inthandler();
+void inthandler (void);
 
 int exitReq = 0;
 static int jh = -1, execreq = 1;
 
-extern void *audioThread();
+extern void audioThread (audioMain *audiomain);
 extern void midiThreadSaveReq(audioMain *);
 extern void midiThreadLoadReq(audioMain *);
-extern void *midiThread();
-extern void doNoteChanges();
-extern int bristolMidiTerminate();
+extern void *midiThread (audioMain *audiomain);
+extern void doNoteChanges (bristolVoice *voice);
+extern int bristolMidiTerminate (void);
 
-pthread_t spawnThread();
+pthread_t spawnThread (void *(*threadcode) (void *), int priority);
 
 audioMain audiomain;
 static char sessionfile[1024];
@@ -65,9 +65,9 @@ extern int bristolPulseInterface();
 #endif
 
 #ifdef _BRISTOL_JACK
-extern int bristolJackInterface();
+extern int bristolJackInterface (audioMain *audiomain);
 #ifdef _BRISTOL_JACK_SESSION
-extern int bristolJackSessionCheck();
+extern int bristolJackSessionCheck (audioMain *audiomain);
 #endif
 #endif
 static int jsmd = 200;
@@ -84,7 +84,7 @@ int sessmgrmode = 1;
 volatile sig_atomic_t ladiRequest = 0;
 
 static void
-savehandler()
+savehandler(void)
 {
 	if (sessmgrmode)
 		ladiRequest = 1;
@@ -96,7 +96,7 @@ savehandler()
  * LADI does not support this, neither is it likely to
  */
 static void
-loadhandler()
+loadhandler(void)
 {
 	if (sessmgrmode)
 		ladiRequest = 2;
@@ -1012,7 +1012,7 @@ pthread_t spawnThread(void * (*threadcode)(void *), int priority)
 }
 
 void
-midithreadexit()
+midithreadexit(void)
 {
 	printf("Null palette\n");
 	audiomain.atReq = BRISTOL_REQSTOP;
@@ -1024,7 +1024,7 @@ midithreadexit()
 }
 
 void
-inthandler()
+inthandler(void)
 {
 	int i = 50;
 
