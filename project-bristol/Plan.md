@@ -53,7 +53,10 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
   - rtkit success path untested here: SSH session is remote, polkit says "Not authorized" (correct). Test from a local desktop session.
 - [x] P2.4 startBristol LD_LIBRARY_PATH, JACK detection, exit code [S-R5, S-R6]
   - keeps caller's LD_LIBRARY_PATH (binaries have RUNPATH); JACK check greps the binary (follows libtool .libs/); `exit 1` (dash: `exit -1` = "Illegal number"); port probe exact-match, ss or netstat
-- [ ] P2.5 ALSA default device [S-R7]
+- [x] P2.5 ALSA default device [S-R7]
+  - `bAAD` plughw:0,0 → `default` (bristol.h); help text + README "equivalent to" examples updated; explicit examples kept
+  - engine opens PCM only after GUI connects, so test needs engine+GUI; smoke-all.sh got `ENGARGS`
+  - this VM: `default` = dmix/dsnoop (pipewire-alsa not installed); `-audiodev pulse` → pipewire-pulse works; with pipewire-alsa, `default` routes via PipeWire
 - [ ] P2.6 brighton waits for engine socket [S-R9]
 - [ ] P2.7 Headless test runner over all emulations [S-R8]
 

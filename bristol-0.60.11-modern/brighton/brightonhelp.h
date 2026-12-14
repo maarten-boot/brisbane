@@ -252,14 +252,14 @@ char *helptext = "\nA synthesiser emulation package.\n\
 \n\
         Run a minimoog using ALSA interface for audio and midi seq. This is\n\
         equivalent to all the following options:\n\
-        -mini -alsa -audiodev plughw:0,0 -midi seq -count 256 -preload 8 \n\
+        -mini -alsa -audiodev default -midi seq -count 256 -preload 8 \n\
         -port 5028 -voices 32 -channel 1 -rate 44100 -gain 4 -ingain 4\n\
 \n\
     startBristol -alsa -mini\n\
 \n\
         Run a minimoog using ALSA interface for audio and midi. This is\n\
         equivalent to all the following options:\n\
-        -mini -audio alsa -audiodev plughw:0,0 -midi alsa -mididev hw:0\n\
+        -mini -audio alsa -audiodev default -midi alsa -mididev hw:0\n\
         -count 256 -preload 8 -port 5028 -voices 32 -channel 1 -rate 44100\n\
 \n\
     startBristol -explorer -voices 1 -oss\n\

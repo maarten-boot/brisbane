@@ -4757,14 +4757,14 @@ A synthesiser emulation package.
 
         Run a minimoog using ALSA interface for audio and midi seq. This is
         equivalent to all the following options:
-        -mini -alsa -audiodev plughw:0,0 -midi seq -count 256 -preload 8 
+        -mini -alsa -audiodev default -midi seq -count 256 -preload 8 
         -port 5028 -voices 32 -channel 1 -rate 44100 -gain 4 -ingain 4
 
     startBristol -alsa -mini
 
         Run a minimoog using ALSA interface for audio and midi. This is
         equivalent to all the following options:
-        -mini -audio alsa -audiodev plughw:0,0 -midi alsa -mididev hw:0
+        -mini -audio alsa -audiodev default -midi alsa -mididev hw:0
         -count 256 -preload 8 -port 5028 -voices 32 -channel 1 -rate 44100
 
     startBristol -explorer -voices 1 -oss

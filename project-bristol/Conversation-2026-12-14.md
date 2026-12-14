@@ -102,3 +102,14 @@ User: write findings to `project-bristol/` in the current directory. Git handled
 - P2.4: startBristol keeps LD_LIBRARY_PATH (pw-jack works now), detects JACK by grepping the binary, uses exit 1 and an exact port probe.
 - User asked: VST3 as separate binaries, or one binary that configures itself by its file name (symlinks), including on Windows/mac? Answer and decision are under Plan.md "Open points".
 - User is moving the repo to a path with GitHub config. Wrote Handover.md and kept cc-aux.sh in tools/. Deleted stale builds (absolute paths) from ./tmp and the scratchpad; kept the smoke-test results in ./tmp.
+
+## 17. Session resumed after folder move
+- Read Handover.md, Plan, Spec, Tests. Memories recreated under new project key.
+- `git ls-remote origin` → Permission denied (publickey) from Claude's shell: no SSH key here. First push still pending, by user.
+- User pushed main, modernise and both tags. Verified via gh; repo description typo fixed. No releases, no CI artifacts.
+- Rebuilt in tmp/bm after the move: 0 errors, 225 warnings (unchanged).
+
+## 18. P2.5 ALSA default device
+- `bAAD` changed from plughw:0,0 to `default`; help/README defaults updated. smoke-all.sh got ENGARGS.
+- T-R7 PASS: default, plughw:0,0 override and pulse all work. On this VM `default` is dmix (no pipewire-alsa package).
+- Note for crosscheck: S-N4 dated modification notices not yet in any modified original file.

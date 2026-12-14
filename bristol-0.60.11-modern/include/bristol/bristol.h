@@ -61,7 +61,7 @@
 
 #if (BRISTOL_HAS_ALSA == 1)
 #define bAMD "hw:0,0"
-#define bAAD "plughw:0,0"
+#define bAAD "default" /* was plughw:0,0; "default" follows PipeWire/ALSA routing */
 #endif /* BRISTOL_HAS_ALSA */
 
 #define bOMD "/dev/midi"

@@ -6,7 +6,8 @@
 # both exit.
 #
 # usage: smoke-all.sh <install-prefix> <outdir> [emulation ...]
-# env:   WAIT (seconds alive, default 6), AUDIO (jack|alsa, default jack)
+# env:   WAIT (seconds alive, default 6), AUDIO (jack|alsa, default jack),
+#        ENGARGS (extra engine args, e.g. "-audiodev plughw:0,0")
 set -u
 P=$1; O=$2; shift 2
 EMUS=${*:-mini explorer voyager memory sonic6 mg1 hammond b3 prophet pro52 pro10 pro1 rhodes rhodesbass roadrunner bitone bit99 bit100 stratus trilogy obx obxa axxe odyssey arp2600 solina polysix poly800 monopoly ms20 vox voxM2 juno jupiter bme700 bm dx cs80 sidney melbourne granular aks mixer}
@@ -25,7 +26,7 @@ pass=0; fail=0
 printf "%-12s %-6s %-6s %-6s %-9s %s\n" emulation engine gui ports exit result > "$O/summary.txt"
 for e in $EMUS; do
 	PORT=$((PORT + 1)); d=$O/$e; mkdir -p "$d"
-	stdbuf -oL -eL bristol -rate 48000 -count 1024 -$e -$AUDIO -midi seq -port $PORT > "$d/eng.log" 2>&1 & ENG=$!
+	stdbuf -oL -eL bristol -rate 48000 -count 1024 -$e -$AUDIO -midi seq -port $PORT $ENGARGS > "$d/eng.log" 2>&1 & ENG=$!
 	for i in $(seq 50); do grep -q "Opened listening control socket" "$d/eng.log" && break; sleep 0.2; done
 	stdbuf -oL -eL brighton -$e -$AUDIO -port $PORT > "$d/gui.log" 2>&1 & GUI=$!
 	sleep "$WAIT"
