@@ -77,7 +77,9 @@ bristolAudioOpen(char *device, int rate, int count, int flags)
 	audioDev.writeSampleRate = rate;
 	audioDev.devID = 0;
 	if ((audioDev.preLoad = flags & 0x00ff) == 0)
+	{
 		audioDev.preLoad = 4;
+	}
 	audioDev.fd2 = -1;
 	/*
 	 * need to keep the as well, and need to reference the format to make sure
@@ -91,11 +93,15 @@ bristolAudioOpen(char *device, int rate, int count, int flags)
 	audioDev.OSegmentSize = audioDev.fragSize;
 #if (BRISTOL_HAS_ALSA == 1)
 	if (flags & BRISTOL_ALSA)
+	{
 		audioDev.siflags = AUDIO_ALSA;
+	}
 #endif
 #ifdef BRISTOL_PA
 	if (flags & BRISTOL_PULSE_S)
+	{
 		audioDev.siflags = AUDIO_PULSE;
+	}
 #endif
 	audioDev.cflags |= SLAB_SUBFRAGMENT;
 	audioDev.cflags |= SLAB_AUDIODBG;
@@ -111,10 +117,14 @@ bristolAudioOpen(char *device, int rate, int count, int flags)
 	audioDev.flags = SLAB_FULL_DUPLEX;
 
 	if (flags & BRISTOL_DUMMY)
+	{
 		audioDev.flags |= AUDIO_DUMMY;
+	}
 
 	if (audioOpen(&audioDev, 0, SLAB_ORDWR) < 0)
+	{
 		return (-1);
+	}
 
 	printf("opened audio device with a fragment size of %i, buffer %p, fd %i/%i\n", audioDev.fragSize, audioDev.fragBuf,
 		audioDev.fd, audioDev.fd2);
@@ -137,7 +147,9 @@ bristolAudioWrite(register float *buf, register int count)
 	register int clipped = 0, result, Count = count;
 
 	if (audioDev.flags & SLAB_AUDIODBG2)
+	{
 		printf("bristolAudioWrite(%p, %i), %i\n", buf, count, audioDev.samplecount);
+	}
 
 	/*
 	 * Based on the assumption that we are always going to be working with
@@ -158,7 +170,9 @@ bristolAudioWrite(register float *buf, register int count)
 		 */
 		*(audioBuf++) = (short) (*buf > 32767 ? 32767 : *buf < -32767 ? -32767 : *buf);
 		if ((*buf > 32767) || (*buf < -32768))
+		{
 			clipped = 1;
+		}
 		buf++;
 		*(audioBuf++) = (short) (*buf > 32767 ? 32767 : *buf < -32767 ? -32767 : *buf);
 		buf++;
@@ -166,17 +180,23 @@ bristolAudioWrite(register float *buf, register int count)
 		buf++;
 		*(audioBuf++) = (short) (*buf > 32767 ? 32767 : *buf < -32767 ? -32767 : *buf);
 		if ((*buf > 32767) || (*buf < -32768))
+		{
 			clipped = 1;
+		}
 		buf++;
 		*(audioBuf++) = (short) (*buf > 32767 ? 32767 : *buf < -32767 ? -32767 : *buf);
 		buf++;
 		*(audioBuf++) = (short) (*buf > 32767 ? 32767 : *buf < -32767 ? -32767 : *buf);
 		if ((*buf > 32767) || (*buf < -32768))
+		{
 			clipped = 1;
+		}
 		buf++;
 		*(audioBuf++) = (short) (*buf > 32767 ? 32767 : *buf < -32767 ? -32767 : *buf);
 		if ((*buf > 32767) || (*buf < -32768))
+		{
 			clipped = 1;
+		}
 		buf++;
 		*(audioBuf++) = (short) (*buf > 32767 ? 32767 : *buf < -32767 ? -32767 : *buf);
 		buf++;
@@ -207,14 +227,20 @@ bristolAudioWrite(register float *buf, register int count)
 		Count = count;
 
 		for (; Count > 0; Count--)
+		{
 			accum += *sbuf++ / 2;
+		}
 
 		if (accum != 0)
+		{
 			d = write(dupfd, audioDev.fragBuf, audioDev.fragSize);
+		}
 	}
 #endif
 	if (clipped)
+	{
 		printf("Clipping output\n");
+	}
 
 	return (0);
 }
@@ -227,7 +253,9 @@ bristolAudioRead(register float *buf, register int count)
 	register float norm = 12.0f / 32768.0f;
 
 	if (audioDev.flags & SLAB_AUDIODBG2)
+	{
 		printf("bristolAudioRead(%i), %i\n", count, audioDev.samplecount);
+	}
 
 	/*
 	 * Based on the assumption that we are always going to be working with
@@ -295,11 +323,17 @@ bristolAudioOption(int option, int value)
 	{
 		case BRISTOL_NRP_REQ_DEBUG:
 			if (value == 0)
+			{
 				audioDev.cflags &= ~SLAB_AUDIODBG;
+			}
 			else if (value == 1)
+			{
 				audioDev.cflags |= SLAB_AUDIODBG;
+			}
 			else
+			{
 				audioDev.cflags |= SLAB_AUDIODBG | SLAB_AUDIODBG2;
+			}
 			break;
 	}
 

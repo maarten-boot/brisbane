@@ -63,10 +63,14 @@ bristolfree(void *mem)
 #endif
 
 	if (mem != NULL)
+	{
 		free(mem);
+	}
 #ifdef DEBUG
 	else
+	{
 		printf("attempt to free (null)\n");
+	}
 #endif
 }
 
@@ -78,7 +82,9 @@ bristolbzero(void *mem, int count)
 #endif
 
 	if (mem == NULL)
+	{
 		return;
+	}
 
 	bzero(mem, count);
 }

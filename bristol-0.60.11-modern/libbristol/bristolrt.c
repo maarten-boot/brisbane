@@ -46,12 +46,16 @@ rtkitProperty(DBusConnection *bus, const char *property, long long dflt)
 	long long value = dflt;
 
 	if ((m = dbus_message_new_method_call(RTKIT_SERVICE, RTKIT_PATH, "org.freedesktop.DBus.Properties", "Get")) == NULL)
+	{
 		return (dflt);
+	}
 	dbus_message_append_args(m, DBUS_TYPE_STRING, &iface, DBUS_TYPE_STRING, &property, DBUS_TYPE_INVALID);
 	r = dbus_connection_send_with_reply_and_block(bus, m, 1000, NULL);
 	dbus_message_unref(m);
 	if (r == NULL)
+	{
 		return (dflt);
+	}
 	if (dbus_message_iter_init(r, &it) && dbus_message_iter_get_arg_type(&it) == DBUS_TYPE_VARIANT)
 	{
 		dbus_message_iter_recurse(&it, &sub);
@@ -137,7 +141,9 @@ rtkitMakeRealtime(int priority, const char **why)
 		*why = reason;
 	}
 	else
+	{
 		dbus_message_unref(r);
+	}
 
 	dbus_connection_close(bus);
 	dbus_connection_unref(bus);
@@ -153,7 +159,9 @@ bristolRealtimeSelf(int priority, const char *name)
 	const char *why = "built without rtkit support";
 
 	if (name == NULL)
+	{
 		name = "thread";
+	}
 
 	if (priority <= 0)
 	{
@@ -161,7 +169,9 @@ bristolRealtimeSelf(int priority, const char *name)
 		return (BRISTOL_RT_NONE);
 	}
 	if (priority > 99)
+	{
 		priority = 99;
+	}
 
 	memset(&sp, 0, sizeof(sp));
 	sp.sched_priority = priority;

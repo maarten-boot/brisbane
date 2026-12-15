@@ -79,10 +79,14 @@ bristolSpecPrint(bristolOPSpec *specs)
 	printf("		lclsize	%i\n", specs->localsize);
 
 	for (i = 0; i < specs->iocount; i++)
+	{
 		bristolIOprint(&specs->io[i]);
+	}
 
 	for (i = 0; i < specs->pcount; i++)
+	{
 		bristolParamPrint(&specs->param[i]);
+	}
 
 	return (0);
 }
