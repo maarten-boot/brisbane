@@ -521,7 +521,9 @@ initFont1(void)
 	int i, j;
 
 	for (i = 0; i < 128; i++)
+	{
 		font1[i] = &box;
+	}
 
 	font1['A'] = &font1A;
 	font1['a'] = &font1A;
@@ -628,8 +630,12 @@ initFont1(void)
 	for (i = 0; i < 128; i++)
 	{
 		for (j = 0; j < font1[i]->count; j++)
+		{
 			if (font1[i]->coords[j].x >= 0)
+			{
 				font1[i]->coords[j].x = font1[i]->coords[j].x * 17 / 20;
+			}
+		}
 	}
 }
 
