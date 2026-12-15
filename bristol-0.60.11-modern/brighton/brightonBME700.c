@@ -353,7 +353,9 @@ BME700KeyCallback(brightonWindow *win, int panel, int index, float value)
 	guiSynth *synth = findSynth(global.synths, win);
 
 	if (global.libtest)
+	{
 		return (0);
+	}
 
 	/*
 	 * So we have a single key event and two MIDI channels. Just send the
@@ -428,7 +430,9 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 	{
 		case MIDI_PROGRAM:
 			if (synth->mem.param[87] == 0)
+			{
 				return (0);
+			}
 			/*
 			 * We should accept 0..74 as lower layer and above that as dual
 			 * loading requests.
@@ -462,7 +466,9 @@ BME700ModCallback(brightonWindow *win, int panel, int index, float value)
 	int start = synth->location;
 
 	if (global.libtest)
+	{
 		printf("BME700ModCallback(%i, %f)\n", index, value);
+	}
 
 	if (synth->dispatch[ACTIVE_DEVS].other2)
 	{
@@ -480,7 +486,9 @@ BME700ModCallback(brightonWindow *win, int panel, int index, float value)
 				optsShim(synth);
 			}
 			else
+			{
 				printf("%i %i\n", synth->bank, synth->location);
+			}
 			loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location, OPTS_START, 0, BRISTOL_FORCE);
 			break;
 		case 1:
@@ -499,9 +507,13 @@ BME700ModCallback(brightonWindow *win, int panel, int index, float value)
 				synth->dispatch[ACTIVE_DEVS].other2 = 1;
 
 				if (synth->dispatch[ACTIVE_DEVS].other1 != index)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, panel, synth->dispatch[ACTIVE_DEVS].other1, &event);
 			}
@@ -520,7 +532,9 @@ BME700ModCallback(brightonWindow *win, int panel, int index, float value)
 			 * Save on doubleclick
 			 */
 			if (brightonDoubleClick(dc) != 0)
+			{
 				saveMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location, 0);
+			}
 			break;
 		case 10:
 			/*
@@ -529,12 +543,16 @@ BME700ModCallback(brightonWindow *win, int panel, int index, float value)
 			while (++synth->location != start)
 			{
 				if (synth->location > 8)
+				{
 					synth->location = 1;
+				}
 
 				if (loadMemory(synth, synth->resources->name, 0, synth->bank + synth->location, synth->mem.active, 0,
 						BRISTOL_STAT)
 					>= 0)
+				{
 					break;
+				}
 			}
 
 			loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location, synth->mem.active, 0, BRISTOL_FORCE);
@@ -550,12 +568,16 @@ BME700ModCallback(brightonWindow *win, int panel, int index, float value)
 			while (--synth->location != start)
 			{
 				if (synth->location < 1)
+				{
 					synth->location = 8;
+				}
 
 				if (loadMemory(synth, synth->resources->name, 0, synth->bank + synth->location, synth->mem.active, 0,
 						BRISTOL_STAT)
 					>= 0)
+				{
 					break;
+				}
 			}
 
 			loadMemory(synth, SYNTH_NAME, 0, synth->bank + synth->location, OPTS_START, 0, BRISTOL_FORCE);
@@ -589,25 +611,39 @@ BME700Callback(brightonWindow *win, int panel, int index, float value)
 	int sendvalue;
 
 	if (global.libtest)
+	{
 		printf("BME700Callback(%i, %f)\n", index, value);
+	}
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= OPTS_START) && (index < ACTIVE_DEVS))
+	{
 		return (0);
+	}
 
 	if (panel == 3)
+	{
 		index += OPTS_START;
+	}
 
 	//	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
 	if (index >= DEVICE_COUNT)
+	{
 		return (0);
+	}
 
 	if (bme700App.resources[0].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
@@ -659,7 +695,9 @@ pwm(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	}
 
 	if (synth->mem.param[14] != 0)
+	{
 		source = 1;
+	}
 
 	bristolMidiSendMsg(fd, synth->sid, 2, 13, (int) (pw * C_RANGE_MIN_1));
 	bristolMidiSendMsg(fd, synth->sid, 126, 29, (int) (synth->mem.param[9] * 0.9 * C_RANGE_MIN_1));
@@ -691,11 +729,15 @@ footage(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		{
 			detune = (synth->mem.param[48] * synth->mem.param[48] * C_RANGE_MIN_1);
 			if (synth->mem.param[16] == 0)
+			{
 				/* 4' */
 				f4 = f8;
+			}
 			else
+			{
 				/* 16' */
 				f16 = f8;
+			}
 		}
 
 		/* Mix in separate strands */
@@ -713,11 +755,15 @@ footage(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if (synth->mem.param[15] == 0)
 		{
 			if (synth->mem.param[16] == 0)
+			{
 				/* 4' */
 				transp = 24;
+			}
 			else
+			{
 				/* 16' */
 				transp = 0;
+			}
 		}
 
 		/* 8' only */
@@ -817,7 +863,9 @@ BME700Init(brightonWindow *win)
 	if (!global.libtest)
 	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
 	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
@@ -1081,11 +1129,15 @@ BME700Configure(brightonWindow *win)
 	{
 		synth->bank = ((synth->location / 10) * 10) % 100;
 		if (((synth->location = synth->location % 10) == 0) || (synth->location > 8))
+		{
 			synth->location = 1;
+		}
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

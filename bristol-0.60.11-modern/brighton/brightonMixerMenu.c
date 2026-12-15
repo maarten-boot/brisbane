@@ -351,7 +351,9 @@ int
 functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 {
 	if ((synth->flags && OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	/*	printf("functionOp(%x, %i, %i, %i, %f)\n", */
 	/*		synth, panel, index, operator, value); */
@@ -383,10 +385,14 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 		if (index == 25)
 		{
 			if (memCount < 0)
+			{
 				memoryBuildList(synth);
+			}
 
 			if (++memIndex > memCount)
+			{
 				memIndex = 0;
+			}
 
 			sprintf(memscratch, "%s", memList[memIndex]);
 			loadMixerMemory(synth, memList[memIndex], 0);
@@ -398,10 +404,14 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 		if (index == 24)
 		{
 			if (memCount < 0)
+			{
 				memoryBuildList(synth);
+			}
 
 			if (--memIndex < 0)
+			{
 				memIndex = memCount;
+			}
 
 			sprintf(memscratch, "%s", memList[memIndex]);
 			loadMixerMemory(synth, memList[memIndex], 0);
@@ -443,13 +453,17 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 				 * Should be backspace/delete
 				 */
 				if (i > 0)
+				{
 					scratch[i - 1] = '\0';
+				}
 			}
 			else if (i == 15)
+			{
 				/*
 				 * If max length then return now
 				 */
 				return (0);
+			}
 			else
 			{
 				scratch[i] = value;
@@ -480,10 +494,14 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 			if ((value == 0xff08) || (value == -1))
 			{
 				if (i > 0)
+				{
 					memscratch[i - 1] = '\0';
+				}
 			}
 			else if (i == 15)
+			{
 				return (0);
+			}
 			else
 			{
 				memscratch[i] = value;
@@ -504,7 +522,9 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 			for (j = 0; j <= memCount; j++)
 			{
 				if (++i > memCount)
+				{
 					i = 0;
+				}
 
 				if (memList[i][0] == value)
 				{
@@ -522,7 +542,9 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 			for (j = 0; j <= memCount; j++)
 			{
 				if (++i > memCount)
+				{
 					i = 0;
+				}
 
 				if (memList[i][1] == value)
 				{
@@ -540,7 +562,9 @@ functionOp(guiSynth *synth, int panel, int index, int operator, float value)
 			for (j = 0; j <= memCount; j++)
 			{
 				if (++i > memCount)
+				{
 					i = 0;
+				}
 
 				for (k = 0; memList[i][k] != '\0'; k++)
 				{
@@ -774,7 +798,9 @@ static char *
 trackDown(guiSynth *synth)
 {
 	if (--currentTrack < 0)
+	{
 		currentTrack = 15;
+	}
 
 	printTrackMenu(synth);
 	return (NULL);
@@ -784,7 +810,9 @@ static char *
 trackUp(guiSynth *synth)
 {
 	if (++currentTrack == 16)
+	{
 		currentTrack = 0;
+	}
 
 	printTrackMenu(synth);
 	return (NULL);
@@ -794,7 +822,9 @@ static char *
 midiUp(guiSynth *synth)
 {
 	if (++synth->midichannel == 16)
+	{
 		synth->midichannel = 15;
+	}
 
 	printMidiMenu(synth);
 	return (NULL);
@@ -804,7 +834,9 @@ static char *
 midiDown(guiSynth *synth)
 {
 	if (--synth->midichannel < 0)
+	{
 		synth->midichannel = 0;
+	}
 
 	printMidiMenu(synth);
 	return (NULL);
@@ -832,7 +864,9 @@ printTrackMenu(guiSynth *synth)
 	char scratch[32];
 
 	if ((currentTrack + 4) < 0)
+	{
 		return (NULL);
+	}
 
 	sprintf(scratch, "%s", getMixerMemory((mixerMem *) synth->mem.param, currentTrack + 4, 79));
 
@@ -873,7 +907,9 @@ songSel2(guiSynth *synth)
 
 	memIndex += 1;
 	if (memIndex > memCount)
+	{
 		memIndex -= memCount + 1;
+	}
 	loadMixerMemory(synth, memList[memIndex], 1);
 	memoryList(synth);
 	return (NULL);
@@ -884,7 +920,9 @@ songSel3(guiSynth *synth)
 	currentMenu = 20;
 	memIndex += 2;
 	if (memIndex > memCount)
+	{
 		memIndex -= memCount + 1;
+	}
 	loadMixerMemory(synth, memList[memIndex], 1);
 	memoryList(synth);
 	return (NULL);
@@ -895,7 +933,9 @@ songSel4(guiSynth *synth)
 	currentMenu = 20;
 	memIndex += 3;
 	if (memIndex > memCount)
+	{
 		memIndex -= memCount + 1;
+	}
 	loadMixerMemory(synth, memList[memIndex], 1);
 	memoryList(synth);
 	return (NULL);
@@ -925,7 +965,9 @@ memorySel2(guiSynth *synth)
 
 	memIndex += 1;
 	if (memIndex > memCount)
+	{
 		memIndex -= memCount + 1;
+	}
 	sprintf(memscratch, "%s", memList[memIndex]);
 
 	printMemMenu(synth);
@@ -938,7 +980,9 @@ memorySel3(guiSynth *synth)
 
 	memIndex += 2;
 	if (memIndex > memCount)
+	{
 		memIndex -= memCount + 1;
+	}
 	sprintf(memscratch, "%s", memList[memIndex]);
 
 	printMemMenu(synth);
@@ -951,7 +995,9 @@ memorySel4(guiSynth *synth)
 
 	memIndex += 3;
 	if (memIndex > memCount)
+	{
 		memIndex -= memCount + 1;
+	}
 	sprintf(memscratch, "%s", memList[memIndex]);
 
 	printMemMenu(synth);
@@ -966,7 +1012,9 @@ songBuildList(guiSynth *synth)
 	memCount = -1;
 
 	while ((entry = getMixerMemory((mixerMem *) synth->mem.param, MM_GETLIST, 1)) != 0)
+	{
 		sprintf(memList[++memCount], "%s", entry);
+	}
 	/*while ((entry = ((char *) mixerMemory(synth, MM_GET, MM_GETLIST, 1, 0)))
 		!= 0)
 		sprintf(memList[++memCount], "%s", entry); */
@@ -981,7 +1029,9 @@ memoryBuildList(guiSynth *synth)
 	memCount = -1;
 
 	while ((entry = (getMixerMemory((mixerMem *) synth->mem.param, MM_GETLIST, 0))) != 0)
+	{
 		sprintf(memList[++memCount], "%s", entry);
+	}
 	return (NULL);
 }
 
@@ -991,7 +1041,9 @@ songShowList(guiSynth *synth)
 	int mi = memIndex;
 
 	if (memCount < 0)
+	{
 		songBuildList(synth);
+	}
 
 	/*
 	 * Then show the memory entries in the panel from the list with the 
@@ -1002,13 +1054,19 @@ songShowList(guiSynth *synth)
 
 	displayPanel(synth, memList[mi], 0, FUNCTION_PANEL, DISPLAY2);
 	if (mi++ >= memCount)
+	{
 		mi = 0;
+	}
 	displayPanel(synth, memList[mi], 0, FUNCTION_PANEL, DISPLAY3);
 	if (mi++ >= memCount)
+	{
 		mi = 0;
+	}
 	displayPanel(synth, memList[mi], 0, FUNCTION_PANEL, DISPLAY4);
 	if (mi++ >= memCount)
+	{
 		mi = 0;
+	}
 	displayPanel(synth, memList[mi], 0, FUNCTION_PANEL, DISPLAY5);
 
 	displayPanel(synth, functionMenu[21].line[4].title, 0, FUNCTION_PANEL, DISPLAY6);
@@ -1021,7 +1079,9 @@ memoryShowList(guiSynth *synth)
 	int mi = memIndex;
 
 	if (memCount < 0)
+	{
 		memoryBuildList(synth);
+	}
 
 	/*
 	 * Then show the memory entries in the panel from the list with the 
@@ -1032,13 +1092,19 @@ memoryShowList(guiSynth *synth)
 
 	displayPanel(synth, memList[mi], 0, FUNCTION_PANEL, DISPLAY2);
 	if (mi++ >= memCount)
+	{
 		mi = 0;
+	}
 	displayPanel(synth, memList[mi], 0, FUNCTION_PANEL, DISPLAY3);
 	if (mi++ >= memCount)
+	{
 		mi = 0;
+	}
 	displayPanel(synth, memList[mi], 0, FUNCTION_PANEL, DISPLAY4);
 	if (mi++ >= memCount)
+	{
 		mi = 0;
+	}
 	displayPanel(synth, memList[mi], 0, FUNCTION_PANEL, DISPLAY5);
 
 	displayPanel(synth, functionMenu[20].line[4].title, 0, FUNCTION_PANEL, DISPLAY6);
@@ -1084,7 +1150,9 @@ memoryListDown(guiSynth *synth)
 	 * Cycle upwards though our list and show the names.
 	 */
 	if (++memIndex > memCount)
+	{
 		memIndex = 0;
+	}
 
 	memoryShowList(synth);
 
@@ -1098,7 +1166,9 @@ memoryListUp(guiSynth *synth)
 	 * Cycle downwards though our list and show the names.
 	 */
 	if (--memIndex < 0)
+	{
 		memIndex = memCount;
+	}
 
 	memoryShowList(synth);
 

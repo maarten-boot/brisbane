@@ -59,17 +59,27 @@ saveMixerMemory(guiSynth *synth, char *name)
 	sprintf(path, "%s/memory/%s/%s/%s.mem", getBristolCache("midicontrollermap"), "mixer", songDir, name);
 	sprintf(synth->mem.algo, "mixer");
 	if (name == NULL)
+	{
 		sprintf(synth->mem.name, "no name");
+	}
 	else
+	{
 		sprintf(synth->mem.name, "%s", name);
+	}
 
 	if ((fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0660)) < 0)
+	{
 		return (-1);
+	}
 
 	if (write(fd, &synth->mem, sizeof(struct Memory) - sizeof(float *)) < 0)
+	{
 		printf("write failed 1\n");
+	}
 	if (write(fd, synth->mem.param, sizeof(mixerMem)) < 0)
+	{
 		printf("write failed 1\n");
+	}
 
 	close(fd);
 
@@ -131,8 +141,10 @@ doLoadMixerMemory(guiSynth *synth)
 		else
 		{
 			if (new->bus[channel].b.clear.algorithm != prev->bus[channel].b.clear.algorithm)
+			{
 				brightonParamChange(
 					synth->win, BUS_PANEL, channel * 30 + 6 + new->bus[channel].b.clear.algorithm, &event);
+			}
 		}
 
 		/*
@@ -354,19 +366,29 @@ loadMixerMemory(guiSynth *synth, char *name, int param)
 	{
 		sprintf(path, "%s/memory/%s/%s/%s.mem", global.home, "mixer", songDir, name);
 		if ((fd = open(path, O_RDONLY, 0770)) < 0)
+		{
 			return (-1);
+		}
 	}
 
 	if (read(fd, &synth->mem.algo[0], 32) < 0)
+	{
 		printf("read failed\n");
+	}
 	if (read(fd, &synth->mem.name[0], 32) < 0)
+	{
 		printf("read failed\n");
+	}
 
 	if (read(fd, new, 2 * sizeof(int)) < 0)
+	{
 		printf("read failed\n");
+	}
 
 	if (read(fd, new, sizeof(mixerMem)) < 0)
+	{
 		printf("read failed\n");
+	}
 
 	bcopy(synth->mem.param, prev, sizeof(mixerMem));
 
@@ -387,11 +409,17 @@ initMixerMemory(int count)
 	mixerMem *m;
 
 	if ((m = (mixerMem *) malloc(sizeof(mixerMem))) == NULL)
+	{
 		return (0);
+	}
 	if ((new = (mixerMem *) malloc(sizeof(mixerMem))) == NULL)
+	{
 		return (0);
+	}
 	if ((prev = (mixerMem *) malloc(sizeof(mixerMem))) == NULL)
+	{
 		return (0);
+	}
 
 	bzero(m, sizeof(mixerMem));
 
@@ -409,7 +437,9 @@ initMixerMemory(int count)
 		sprintf(&m->chan[i].scratch[0], "Trk: %i", i + 1);
 	}
 	for (i = 0; i < MAX_VBUS_COUNT; i++)
+	{
 		m->bus[i].b.clear.algorithm = -1;
+	}
 
 	bcopy(m, prev, sizeof(mixerMem));
 
@@ -430,12 +460,18 @@ getMixerMemory(mixerMem *m, int op, int param)
 				 * See if we want to list songs or memories in a song dir
 				 */
 				if (param == 1)
+				{
 					sprintf(path, "%s/memory/%s", global.home, "mixer");
+				}
 				else
+				{
 					sprintf(path, "%s/memory/%s/%s", global.home, "mixer", songDir);
+				}
 
 				if ((memlist = opendir(path)) == NULL)
+				{
 					return (0);
+				}
 			}
 
 			if ((entry = readdir(memlist)) == 0)
@@ -456,7 +492,9 @@ getMixerMemory(mixerMem *m, int op, int param)
 			}
 
 			if ((dotptr = index(entry->d_name, '.')) != NULL)
+			{
 				*dotptr = '\0';
+			}
 
 			/*
 			 * Call a set of routines that will open the directory and then
@@ -500,19 +538,25 @@ setMixerMemory(mixerMem *m, int op, int param, float *value, char *text)
 			offset = param % 30;
 
 			if (offset < 6)
+			{
 				/*
 				 * Continuous controllers
 				 */
 				m->bus[channel].b.opaque[offset] = *value;
+			}
 			else if (offset < 14)
 			{
 				/*
 				 * FX Selector, single value
 				 */
 				if (*value == 0)
+				{
 					m->bus[channel].b.clear.algorithm = -1;
+				}
 				else
+				{
 					m->bus[channel].b.clear.algorithm = offset - 6;
+				}
 			}
 			else if (offset < 30)
 			{
@@ -641,7 +685,9 @@ setMixerMemory(mixerMem *m, int op, int param, float *value, char *text)
 			else if (offset == 79)
 			{
 				if (text != NULL)
+				{
 					sprintf(m->chan[channel].scratch, "%s", text);
+				}
 			}
 			break;
 	}

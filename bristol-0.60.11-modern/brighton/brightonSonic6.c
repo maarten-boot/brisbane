@@ -406,26 +406,40 @@ sonic6Callback(brightonWindow *win, int panel, int index, float value)
 	/* printf("sonic6Callback(%i, %i, %f)\n", panel, index, value); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 	if (index >= DEVICE_COUNT)
+	{
 		return (0);
+	}
 
 	if (sonic6App.resources[0].devlocn[index].to == 1.0)
+	{
 		sendvalue = value * (CONTROLLER_RANGE - 1);
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 	else
+	{
 		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 	return (0);
 }
 
@@ -435,17 +449,23 @@ sonic6Midi(guiSynth *synth, int fd, int chan, int c, int o, int value)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	if (c == 1)
 	{
 		if ((newchan = synth->midichannel - 1) < 0)
+		{
 			newchan = synth->midichannel = 0;
+		}
 	}
 	else
 	{
 		if ((newchan = synth->midichannel + 1) >= 16)
+		{
 			newchan = synth->midichannel = 15;
+		}
 	}
 
 	if (global.libtest == 0)
@@ -467,30 +487,46 @@ sonic6LFOFreq(guiSynth *synth, int fd, int chan, int o, int c, int v)
 	{
 		default:
 			if (synth->mem.param[3] == 2)
+			{
 				bristolMidiSendMsg(global.controlfd, synth->sid, 7, 0,
 					(int) (synth->mem.param[0] * synth->mem.param[2] * C_RANGE_MIN_1));
+			}
 			else
+			{
 				bristolMidiSendMsg(global.controlfd, synth->sid, 7, 0, (int) (synth->mem.param[2] * C_RANGE_MIN_1));
+			}
 
 			if (synth->mem.param[6] == 2)
+			{
 				bristolMidiSendMsg(global.controlfd, synth->sid, 8, 0,
 					(int) (synth->mem.param[0] * synth->mem.param[4] * C_RANGE_MIN_1));
+			}
 			else
+			{
 				bristolMidiSendMsg(global.controlfd, synth->sid, 8, 0, (int) (synth->mem.param[4] * C_RANGE_MIN_1));
+			}
 			break;
 		case 7:
 			if (synth->mem.param[3] == 2)
+			{
 				bristolMidiSendMsg(global.controlfd, synth->sid, 7, 0,
 					(int) (synth->mem.param[0] * synth->mem.param[2] * C_RANGE_MIN_1));
+			}
 			else
+			{
 				bristolMidiSendMsg(global.controlfd, synth->sid, 7, 0, (int) (synth->mem.param[2] * C_RANGE_MIN_1));
+			}
 			break;
 		case 8:
 			if (synth->mem.param[3] == 2)
+			{
 				bristolMidiSendMsg(global.controlfd, synth->sid, 8, 0,
 					(int) (synth->mem.param[0] * synth->mem.param[4] * C_RANGE_MIN_1));
+			}
 			else
+			{
 				bristolMidiSendMsg(global.controlfd, synth->sid, 8, 0, (int) (synth->mem.param[4] * C_RANGE_MIN_1));
+			}
 			break;
 	}
 }
@@ -633,9 +669,13 @@ static void
 sonic6Filter(guiSynth *synth, int fd, int chan, int o, int c, int v)
 {
 	if (v == 0)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 4, 3, v);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 4, 3, 8192);
+	}
 }
 
 static void
@@ -649,9 +689,13 @@ sonic6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	event.type = BRISTOL_FLOAT;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (synth->dispatch[MEM_START].other2)
 	{
@@ -676,9 +720,13 @@ sonic6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[MEM_START].other2 = 1;
 
 				if (synth->dispatch[MEM_START].other1 != o)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(
 					synth->win, synth->panel, synth->dispatch[MEM_START].other1 + MEM_START - 1, &event);
@@ -695,9 +743,13 @@ sonic6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					if (loadMemory(
 							synth, "sonic6", 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_STAT)
 						< 0)
+					{
 						displayText(synth, "FREE MEM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+					}
 					else
+					{
 						displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+					}
 				}
 				else
 				{
@@ -708,33 +760,51 @@ sonic6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			else
 			{
 				if (synth->bank < 1)
+				{
 					synth->bank = 1;
+				}
 				synth->location = o;
 				if (loadMemory(
 						synth, "sonic6", 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_STAT)
 					< 0)
+				{
 					displayText(synth, "FREE MEM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+				}
 				else
+				{
 					displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+				}
 			}
 			break;
 		case 1:
 			if (synth->bank < 1)
+			{
 				synth->bank = 1;
+			}
 			if (synth->location == 0)
+			{
 				synth->location = 1;
+			}
 			if (loadMemory(synth, "sonic6", 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_FORCE)
 				< 0)
+			{
 				displayText(synth, "FREE MEM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+			}
 			else
+			{
 				displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+			}
 			synth->flags &= ~BANK_SELECT;
 			break;
 		case 2:
 			if (synth->bank < 1)
+			{
 				synth->bank = 1;
+			}
 			if (synth->location == 0)
+			{
 				synth->location = 1;
+			}
 			saveMemory(synth, "sonic6", 0, synth->bank * 10 + synth->location, 0);
 			displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
 			synth->flags &= ~BANK_SELECT;
@@ -746,9 +816,13 @@ sonic6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				if (loadMemory(
 						synth, "sonic6", 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_STAT)
 					< 0)
+				{
 					displayText(synth, "FREE MEM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+				}
 				else
+				{
 					displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+				}
 			}
 			else
 			{
@@ -762,7 +836,9 @@ sonic6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			{
 				location = 8;
 				if (--bank < 1)
+				{
 					bank = 88;
+				}
 			}
 			while (loadMemory(synth, "sonic6", 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT) < 0)
 			{
@@ -770,10 +846,14 @@ sonic6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				{
 					location = 8;
 					if (--bank < 1)
+					{
 						bank = 88;
+					}
 				}
 				if ((bank * 10 + location) == (synth->bank * 10 + synth->location))
+				{
 					break;
+				}
 			}
 			displayText(synth, "PROGRAM", bank * 10 + location, DISPLAY_DEV);
 			synth->bank = bank;
@@ -786,7 +866,9 @@ sonic6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			{
 				location = 1;
 				if (++bank > 88)
+				{
 					bank = 1;
+				}
 			}
 			while (loadMemory(synth, "sonic6", 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT) < 0)
 			{
@@ -794,10 +876,14 @@ sonic6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				{
 					location = 1;
 					if (++bank > 88)
+					{
 						bank = 1;
+					}
 				}
 				if ((bank * 10 + location) == (synth->bank * 10 + synth->location))
+				{
 					break;
+				}
 			}
 			displayText(synth, "PROGRAM", bank * 10 + location, DISPLAY_DEV);
 			synth->bank = bank;
@@ -811,7 +897,9 @@ sonic6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			{
 				location = 1;
 				if (++bank > 88)
+				{
 					bank = 1;
+				}
 			}
 
 			while (loadMemory(synth, "sonic6", 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT) >= 0)
@@ -820,16 +908,24 @@ sonic6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				{
 					location = 1;
 					if (++bank > 88)
+					{
 						bank = 1;
+					}
 				}
 				if ((bank * 10 + location) == (synth->bank * 10 + synth->location))
+				{
 					break;
+				}
 			}
 
 			if (loadMemory(synth, "sonic6", 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT) >= 0)
+			{
 				displayText(synth, "PROGRAM", bank * 10 + location, DISPLAY_DEV);
+			}
 			else
+			{
 				displayText(synth, "FREE MEM", bank * 10 + location, DISPLAY_DEV);
+			}
 
 			synth->bank = bank;
 			synth->location = location;
@@ -865,7 +961,9 @@ sonic6Init(brightonWindow *win)
 	}
 
 	if ((initmem = synth->location) == 0)
+	{
 		initmem = 11;
+	}
 
 	synth->win = win;
 
@@ -884,8 +982,12 @@ sonic6Init(brightonWindow *win)
 	 *	3. MIDI pipe.
 	 */
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
 	{
@@ -1144,7 +1246,9 @@ sonic6Configure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

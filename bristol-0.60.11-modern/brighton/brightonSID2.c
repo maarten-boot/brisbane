@@ -671,7 +671,9 @@ sid2KeyCallback(brightonWindow *win, int panel, int index, float value)
 	guiSynth *synth = findSynth(global.synths, win);
 
 	if (global.libtest)
+	{
 		return (0);
+	}
 
 	/*
 	 * So we have a single key event and two MIDI channels. Just send the
@@ -744,7 +746,9 @@ loadMemoryShim(guiSynth *synth)
 	bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 68, synth->mem.param[149] == 0 ? 0 : 1);
 	bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 69, synth->mem.param[149] == 0 ? 0 : 1);
 	if (synth->mem.param[146] != 0)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 66, 1);
+	}
 
 	/* And we should enforce mod waveform */
 	bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 66, synth->mem.param[173] == 0 ? 0 : 1);
@@ -752,7 +756,9 @@ loadMemoryShim(guiSynth *synth)
 	bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 68, synth->mem.param[175] == 0 ? 0 : 1);
 	bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 69, synth->mem.param[176] == 0 ? 0 : 1);
 	if (synth->mem.param[173] != 0)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 66, 1);
+	}
 
 	/* See if we have to force memory variables */
 	if (synth->mem.param[70] != 0)
@@ -785,7 +791,9 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 	{
 		case MIDI_PROGRAM:
 			if (synth->mem.param[87] == 0)
+			{
 				return (0);
+			}
 			/*
 			 * We should accept 0..74 as lower layer and above that as dual
 			 * loading requests.
@@ -806,7 +814,9 @@ static int
 sid2MidiNull(void *synth, int fd, int chan, int c, int o, int v)
 {
 	if (global.libtest)
+	{
 		printf("This is a null callback on %i id %i\n", c, o);
+	}
 
 	return (0);
 }
@@ -829,7 +839,9 @@ sid2VoiceShim(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (synth->mem.param[70] != 0)
 	{
 		if (vexclude)
+		{
 			return;
+		}
 
 		event.value = synth->mem.param[o - 10];
 
@@ -875,9 +887,13 @@ sid2LFOWave(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	event.type = BRISTOL_FLOAT;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (synth->dispatch[146].other2)
 	{
@@ -898,9 +914,13 @@ sid2LFOWave(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		synth->dispatch[146].other2 = 1;
 
 		if (synth->dispatch[146].other1 != o)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		brightonParamChange(synth->win, synth->panel, synth->dispatch[146].other1 + 146, &event);
 		bristolMidiSendMsg(fd, synth->sid2, 126, 66 + synth->dispatch[146].other1, 0);
@@ -922,9 +942,13 @@ sid2Mode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	event.type = BRISTOL_FLOAT;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (synth->dispatch[135].other2)
 	{
@@ -945,9 +969,13 @@ sid2Mode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		synth->dispatch[135].other2 = 1;
 
 		if (synth->dispatch[135].other1 != o)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		brightonParamChange(synth->win, synth->panel, synth->dispatch[135].other1 + 135, &event);
 	}
@@ -967,25 +995,33 @@ sid2Mode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * Sync voices in engine
 		 */
 		if (mode != 1)
+		{
 			for (i = 0; i < 20; i++)
 			{
 				if (sid2App.resources[0].devlocn[i].to == 1)
+				{
 					sv = synth->mem.param[i + 40] * C_RANGE_MIN_1;
+				}
 				else
+				{
 					sv = synth->mem.param[i + 40];
+				}
 
 				bristolMidiSendMsg(fd, synth->sid2, 126, i + 10, sv);
 				bristolMidiSendMsg(fd, synth->sid2, 126, i + 30, sv);
 			}
+		}
 	}
 	else
 	{
 		if (mode == 1)
+		{
 			for (i = 0; i < 60; i++)
 			{
 				event.value = synth->mem.param[i];
 				brightonParamChange(synth->win, synth->panel, i, &event);
 			}
+		}
 	}
 
 	mode = o;
@@ -1002,9 +1038,13 @@ sid2Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	event.type = BRISTOL_FLOAT;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (synth->dispatch[MEM_START].other2)
 	{
@@ -1029,9 +1069,13 @@ sid2Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[MEM_START].other2 = 1;
 
 				if (synth->dispatch[MEM_START].other1 != o)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(
 					synth->win, synth->panel, synth->dispatch[MEM_START].other1 + MEM_START - 1, &event);
@@ -1048,9 +1092,13 @@ sid2Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					if (loadMemory(synth, SYNTH_NAME, 0, synth->bank * 10 + synth->location, synth->mem.active, 0,
 							BRISTOL_STAT)
 						< 0)
+					{
 						displayText(synth, "FREE MEM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+					}
 					else
+					{
 						displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+					}
 				}
 				else
 				{
@@ -1061,25 +1109,37 @@ sid2Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			else
 			{
 				if (synth->bank < 1)
+				{
 					synth->bank = 1;
+				}
 				synth->location = o;
 				if (loadMemory(
 						synth, SYNTH_NAME, 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_STAT)
 					< 0)
+				{
 					displayText(synth, "FREE MEM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+				}
 				else
+				{
 					displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+				}
 			}
 			break;
 		case 1:
 			if (synth->bank < 1)
+			{
 				synth->bank = 1;
+			}
 			if (synth->location == 0)
+			{
 				synth->location = 1;
+			}
 			if (loadMemory(
 					synth, SYNTH_NAME, 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_FORCE)
 				< 0)
+			{
 				displayText(synth, "FREE MEM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+			}
 			else
 			{
 				loadMemoryShim(synth);
@@ -1089,14 +1149,20 @@ sid2Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 			/* Doubleclick on load will toggle debugging */
 			if (brightonDoubleClick(dc) != 0)
+			{
 				bristolMidiSendMsg(fd, synth->sid2, 126, 4, 1);
+			}
 
 			break;
 		case 2:
 			if (synth->bank < 1)
+			{
 				synth->bank = 1;
+			}
 			if (synth->location == 0)
+			{
 				synth->location = 1;
+			}
 			if (brightonDoubleClick(dc) != 0)
 			{
 				synth->mem.param[M_VERS] = 1.0;
@@ -1112,9 +1178,13 @@ sid2Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				if (loadMemory(
 						synth, SYNTH_NAME, 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_STAT)
 					< 0)
+				{
 					displayText(synth, "FREE MEM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+				}
 				else
+				{
 					displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+				}
 			}
 			else
 			{
@@ -1128,7 +1198,9 @@ sid2Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			{
 				location = 8;
 				if (--bank < 1)
+				{
 					bank = 88;
+				}
 			}
 			while (loadMemory(synth, SYNTH_NAME, 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT) < 0)
 			{
@@ -1136,10 +1208,14 @@ sid2Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				{
 					location = 8;
 					if (--bank < 1)
+					{
 						bank = 88;
+					}
 				}
 				if ((bank * 10 + location) == (synth->bank * 10 + synth->location))
+				{
 					break;
+				}
 			}
 			displayText(synth, "PROGRAM", bank * 10 + location, DISPLAY_DEV);
 			synth->bank = bank;
@@ -1153,7 +1229,9 @@ sid2Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			{
 				location = 1;
 				if (++bank > 88)
+				{
 					bank = 1;
+				}
 			}
 			while (loadMemory(synth, SYNTH_NAME, 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT) < 0)
 			{
@@ -1161,10 +1239,14 @@ sid2Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				{
 					location = 1;
 					if (++bank > 88)
+					{
 						bank = 1;
+					}
 				}
 				if ((bank * 10 + location) == (synth->bank * 10 + synth->location))
+				{
 					break;
+				}
 			}
 			displayText(synth, "PROGRAM", bank * 10 + location, DISPLAY_DEV);
 			synth->bank = bank;
@@ -1179,7 +1261,9 @@ sid2Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			{
 				location = 1;
 				if (++bank > 88)
+				{
 					bank = 1;
+				}
 			}
 
 			while (loadMemory(synth, SYNTH_NAME, 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT) >= 0)
@@ -1188,16 +1272,24 @@ sid2Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				{
 					location = 1;
 					if (++bank > 88)
+					{
 						bank = 1;
+					}
 				}
 				if ((bank * 10 + location) == (synth->bank * 10 + synth->location))
+				{
 					break;
+				}
 			}
 
 			if (loadMemory(synth, SYNTH_NAME, 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT) >= 0)
+			{
 				displayText(synth, "PROGRAM", bank * 10 + location, DISPLAY_DEV);
+			}
 			else
+			{
 				displayText(synth, "FREE MEM", bank * 10 + location, DISPLAY_DEV);
+			}
 
 			synth->bank = bank;
 			synth->location = location;
@@ -1229,7 +1321,9 @@ sid2ModCallback(brightonWindow *win, int panel, int index, float value)
 			/* LFO Select - these should actually just flag the engine */
 			bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 98, value == 0 ? 0 : 1);
 			if ((synth->mem.param[M_SHAD + index] = value) == 0)
+			{
 				return (0);
+			}
 
 			bristolMidiControl(global.controlfd, synth->midichannel, 0, 1,
 				((int) (synth->mem.param[M_SHAD] * (C_RANGE_MIN_1 - 1))) >> 7);
@@ -1238,7 +1332,9 @@ sid2ModCallback(brightonWindow *win, int panel, int index, float value)
 			/* ENV Select - these should actually just flag the engine */
 			bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 99, value == 0 ? 0 : 1);
 			if ((synth->mem.param[M_SHAD + index] = value) == 0)
+			{
 				return (0);
+			}
 
 			bristolMidiControl(global.controlfd, synth->midichannel, 0, 1,
 				((int) (synth->mem.param[M_SHAD] * (C_RANGE_MIN_1 - 1))) >> 7);
@@ -1246,7 +1342,9 @@ sid2ModCallback(brightonWindow *win, int panel, int index, float value)
 		case 4:
 			/* Center spring */
 			if (value == 0)
+			{
 				win->app->resources[panel].devlocn[0].flags &= ~BRIGHTON_CENTER;
+			}
 			else
 			{
 				win->app->resources[panel].devlocn[0].flags |= BRIGHTON_CENTER;
@@ -1274,21 +1372,33 @@ sid2Callback(brightonWindow *win, int panel, int index, float value)
 	int sendvalue;
 
 	if (global.libtest)
+	{
 		printf("sid2Callback(%i, %i, %f)\n", panel, index, value);
+	}
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if ((index >= 111) && (index <= 114))
+	{
 		return (sid2ModCallback(win, MODS_PANEL, index - M_SHAD, value));
+	}
 
 	if (sid2App.resources[0].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
@@ -1303,14 +1413,20 @@ static void
 sid2MidiChannel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if ((c == 0) && (++synth->midichannel > 15))
+	{
 		synth->midichannel = 15;
+	}
 	else if ((c == 1) && (--synth->midichannel < 0))
+	{
 		synth->midichannel = 0;
+	}
 
 	displayText(synth, "MIDI CHAN", synth->midichannel + 1, DISPLAY_DEV);
 
 	if (global.libtest)
+	{
 		return;
+	}
 
 	bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, BRISTOL_MIDICHANNEL | synth->midichannel);
 }
@@ -1358,7 +1474,9 @@ sid2Init(brightonWindow *win)
 	if (!global.libtest)
 	{
 		if ((synth->sid2 = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
 	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
@@ -1725,13 +1843,19 @@ sid2Configure(brightonWindow *win)
 	{
 		mbh = (synth->location / 100) * 100;
 		if ((synth->bank = synth->location / 10) > 10)
+		{
 			synth->bank = synth->bank % 10;
+		}
 		if (((synth->location = synth->location % 10) == 0) || (synth->location > 8))
+		{
 			synth->location = 1;
+		}
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

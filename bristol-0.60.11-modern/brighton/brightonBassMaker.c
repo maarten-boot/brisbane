@@ -656,7 +656,9 @@ bmStuffCallbacks(guiSynth *synth)
 	int seq, inc = 0;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 
 	/*
 	 * The next two changes would disable the sequence if we change it, that
@@ -721,43 +723,75 @@ bmStuffCallbacks(guiSynth *synth)
 	{
 		/* Stuff the straight sequence */
 		if (bm->control.active[0] != 0)
+		{
 			bmStuffPage(synth, 0, BM_DIR_UP);
+		}
 		if (bm->control.active[1] != 0)
+		{
 			bmStuffPage(synth, 1, BM_DIR_UP);
+		}
 		if (bm->control.active[2] != 0)
+		{
 			bmStuffPage(synth, 2, BM_DIR_UP);
+		}
 		if (bm->control.active[3] != 0)
+		{
 			bmStuffPage(synth, 3, BM_DIR_UP);
+		}
 	}
 	else if (bm->control.down != 0)
 	{
 		if (bm->control.active[0] != 0)
+		{
 			bmStuffPage(synth, 0, BM_DIR_DOWN);
+		}
 		if (bm->control.active[1] != 0)
+		{
 			bmStuffPage(synth, 1, BM_DIR_DOWN);
+		}
 		if (bm->control.active[2] != 0)
+		{
 			bmStuffPage(synth, 2, BM_DIR_DOWN);
+		}
 		if (bm->control.active[3] != 0)
+		{
 			bmStuffPage(synth, 3, BM_DIR_DOWN);
+		}
 	}
 	else if (bm->control.updown != 0)
 	{
 		if (bm->control.active[0] != 0)
+		{
 			bmStuffPage(synth, 0, BM_DIR_UP);
+		}
 		if (bm->control.active[1] != 0)
+		{
 			bmStuffPage(synth, 1, BM_DIR_UP);
+		}
 		if (bm->control.active[2] != 0)
+		{
 			bmStuffPage(synth, 2, BM_DIR_UP);
+		}
 		if (bm->control.active[3] != 0)
+		{
 			bmStuffPage(synth, 3, BM_DIR_UP);
+		}
 		if (bm->control.active[3] != 0)
+		{
 			bmStuffPage(synth, 3, BM_DIR_DOWN);
+		}
 		if (bm->control.active[2] != 0)
+		{
 			bmStuffPage(synth, 2, BM_DIR_DOWN);
+		}
 		if (bm->control.active[1] != 0)
+		{
 			bmStuffPage(synth, 1, BM_DIR_DOWN);
+		}
 		if (bm->control.active[0] != 0)
+		{
 			bmStuffPage(synth, 0, BM_DIR_DOWN);
+		}
 	}
 	else if (bm->control.rand != 0)
 	{
@@ -773,7 +807,9 @@ bmStuffCallbacks(guiSynth *synth)
 	printf("\n");
 
 	if (bm->control.start != 0)
+	{
 		brightonFastTimer(0, 0, 0, BRIGHTON_FT_START, 0);
+	}
 }
 
 static int rmi = 0;
@@ -784,9 +820,13 @@ bmMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	printf("bmMemory(%i %i %i %i %i)\n", fd, chan, c, o, v);
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return (0);
+	}
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	/*
 	 * We have 12 buttons, 0..9, load, save.
@@ -809,7 +849,9 @@ bmMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->location = c;
 			}
 			else if ((synth->location = synth->location * 10 + c) >= 1000)
+			{
 				synth->location = c;
+			}
 			displayPanelText(synth, "MEM", synth->location, 4, DISPLAY_DEV);
 			break;
 		case 10:
@@ -819,9 +861,13 @@ bmMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			 */
 			bristolMidiSendMsg(fd, synth->sid, 127, 0, BRISTOL_ALL_NOTES_OFF);
 			if (loadMemory(synth, "bassmaker", 0, synth->location, synth->mem.active, 0, BRISTOL_FORCE) < 0)
+			{
 				displayPanelText(synth, "FREE", synth->location, 4, DISPLAY_DEV);
+			}
 			else
+			{
 				displayPanelText(synth, "LOAD", synth->location, 4, DISPLAY_DEV);
+			}
 			bmStuffCallbacks(synth);
 			bmMemShim(synth);
 			rmi = 1;
@@ -855,7 +901,9 @@ bmCallback(brightonWindow *win, int panel, int index, float value)
 	//printf("bmCallback(%i, %i, %f) %x\n", panel, index, value, synth);
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	switch (panel)
 	{
@@ -874,12 +922,18 @@ bmCallback(brightonWindow *win, int panel, int index, float value)
 	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (bmApp.resources[panel].devlocn[index].to == 1.0)
+	{
 		sendvalue = value * (CONTROLLER_RANGE - 1);
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
@@ -980,7 +1034,9 @@ bmSendControl(guiSynth *synth, bmMem *bm, int c, int o)
 			 * Channel is the 'cc' setting here.
 			 */
 			if ((chan = bm->control.cc) > 15)
+			{
 				chan = 15;
+			}
 			note = (int) (bm->page[c].step[o].cont * 12);
 			velocity = (int) (bm->page[c].step[o].velocity * 127);
 
@@ -1125,7 +1181,9 @@ bmCallLed(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				bristolMidiSendKeyMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYON, note, velocity);
 			}
 			else
+			{
 				bristolMidiSendKeyMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYOFF, note, velocity);
+			}
 			break;
 		case 1:
 			/* Dont' send note off */
@@ -1161,7 +1219,9 @@ bmCallButton(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	event.type = BRIGHTON_FLOAT;
 
 	if (++synth->mem.param[c * TOTAL_DEVS + o * OP_COUNT + 4] > 3)
+	{
 		synth->mem.param[c * TOTAL_DEVS + o * OP_COUNT + 4] = 0;
+	}
 
 	event.value = synth->mem.param[c * TOTAL_DEVS + o * OP_COUNT + 4];
 
@@ -1208,7 +1268,9 @@ bmDirection(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	brightonEvent event;
 
 	if (v == 0)
+	{
 		return;
+	}
 
 	/*
 	 * Clear all the LED, light this one, stuff the callback table
@@ -1262,7 +1324,9 @@ bmCopyPage(guiSynth *synth, int fd, int chan, bmMem *bm, int from, int to)
 	brightonEvent event;
 
 	if (from == to)
+	{
 		return;
+	}
 
 	event.type = BRIGHTON_FLOAT;
 	for (i = 0; i < PAGE_STEP; i++)
@@ -1340,14 +1404,18 @@ bmMultiMenuMove(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if (v == 0)
 		{
 			if (--mainMenu.current < 0)
+			{
 				mainMenu.current = mainMenu.count - 1;
+			}
 
 			displayPanel(synth, mainMenu.item[mainMenu.current].title, synth->location, 4, DISPLAY_DEV);
 		}
 		else
 		{
 			if (++mainMenu.current >= mainMenu.count)
+			{
 				mainMenu.current = 0;
+			}
 
 			displayPanel(synth, mainMenu.item[mainMenu.current].title, synth->location, 4, DISPLAY_DEV);
 		}
@@ -1360,14 +1428,18 @@ bmMultiMenuMove(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if (v == 0)
 		{
 			if (--mainMenu.sub < 0)
+			{
 				mainMenu.sub = mainMenu.item[mainMenu.current].count - 1;
+			}
 
 			displayPanel(synth, mainMenu.item[mainMenu.current].content[mainMenu.sub], synth->location, 4, DISPLAY_DEV);
 		}
 		else
 		{
 			if (++mainMenu.sub >= mainMenu.item[mainMenu.current].count)
+			{
 				mainMenu.sub = 0;
+			}
 
 			displayPanel(synth, mainMenu.item[mainMenu.current].content[mainMenu.sub], synth->location, 4, DISPLAY_DEV);
 		}
@@ -1433,9 +1505,13 @@ bmMultiMenuEnter(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					while (loadMemory(synth, "bassmaker", 0, ++location, synth->mem.active, 0, BRISTOL_STAT) < 0)
 					{
 						if (location == synth->location)
+						{
 							break;
+						}
 						if (location == 1023)
+						{
 							location = -1;
+						}
 					}
 					synth->location = location;
 					displayPanelText(synth, "Mem", synth->location, 4, DISPLAY_DEV);
@@ -1447,14 +1523,20 @@ bmMultiMenuEnter(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					int location;
 
 					if ((location = synth->location) == 0)
+					{
 						location = 1024;
+					}
 
 					while (loadMemory(synth, "bassmaker", 0, --location, synth->mem.active, 0, BRISTOL_STAT) < 0)
 					{
 						if (location == synth->location)
+						{
 							break;
+						}
 						if (location == 0)
+						{
 							location = 1024;
+						}
 					}
 					synth->location = location;
 					displayPanelText(synth, "Mem", synth->location, 4, DISPLAY_DEV);
@@ -1468,9 +1550,13 @@ bmMultiMenuEnter(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					while (loadMemory(synth, "bassmaker", 0, ++location, synth->mem.active, 0, BRISTOL_STAT) >= 0)
 					{
 						if (location == synth->location)
+						{
 							break;
+						}
 						if (location == 1023)
+						{
 							location = 0;
+						}
 					}
 					synth->location = location;
 					displayPanelText(synth, "Free", synth->location, 4, DISPLAY_DEV);
@@ -1609,9 +1695,13 @@ bmPageSelect(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 	event.type = BRIGHTON_FLOAT;
 	if (v == 0)
+	{
 		event.value = BRIGHTON_LED_OFF;
+	}
 	else
+	{
 		event.value = BRIGHTON_LED_GREEN;
+	}
 	brightonParamChange(synth->win, 4, 20 + c, &event);
 
 	bmStuffCallbacks(synth);
@@ -1755,11 +1845,17 @@ bmInit(brightonWindow *win)
 	 *	3. MIDI pipe.
 	 */
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = bmMidiSendMsg;
+	}
 
 	for (i = 0; i < PAGE_STEP * PAGE_COUNT * OP_COUNT; i++)
 	{
@@ -1851,7 +1947,9 @@ bmConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

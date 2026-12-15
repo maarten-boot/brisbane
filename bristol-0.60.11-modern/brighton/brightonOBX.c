@@ -363,11 +363,17 @@ obxModCallback(brightonWindow *win, int panel, int index, float value)
 	{
 		case 0:
 			if (narrow != 0)
+			{
 				sendvalue = C_RANGE_MIN_1 / 2 + (int) (((value - 0.5) / 3) * C_RANGE_MIN_1);
+			}
 			else
+			{
 				sendvalue = (int) ((value * C_RANGE_MIN_1));
+			}
 			if (osc2 == 0)
+			{
 				bristolMidiSendMsg(global.controlfd, synth->sid, 0, 11, sendvalue);
+			}
 			bristolMidiSendMsg(global.controlfd, synth->sid, 1, 11, sendvalue);
 			break;
 		case 1:
@@ -376,17 +382,25 @@ obxModCallback(brightonWindow *win, int panel, int index, float value)
 			 * the 'mod' controller but appears to affect Osc-1 tranpose
 			 */
 			if (narrow != 0)
+			{
 				/*sendvalue = (int) ((value * C_RANGE_MIN_1)) >> 3; */
 				sendvalue = C_RANGE_MIN_1 / 2 + (int) (((value - 0.5) / 3) * C_RANGE_MIN_1);
+			}
 			else
+			{
 				sendvalue = (int) ((value * C_RANGE_MIN_1));
+			}
 			bristolMidiSendMsg(global.controlfd, synth->midichannel, 2, 0, sendvalue);
 			break;
 		case 2: /* Narrow */
 			if (value != 0.0)
+			{
 				narrow = 4;
+			}
 			else
+			{
 				narrow = 0;
+			}
 			break;
 		case 3: /* Osc2 */
 			/*
@@ -403,9 +417,13 @@ obxModCallback(brightonWindow *win, int panel, int index, float value)
 			break;
 		case 4: /* Transpose */
 			if (value != 0.0)
+			{
 				synth->transpose = 48;
+			}
 			else
+			{
 				synth->transpose = 36;
+			}
 			break;
 	}
 	return (0);
@@ -417,14 +435,20 @@ static void
 obxHold(guiSynth *synth)
 {
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	/*printf("obxHold %x\n", synth); */
 
 	if (synth->mem.param[KEY_HOLD])
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 1);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 0);
+	}
 }
 
 static int dreset = 0;
@@ -462,12 +486,18 @@ obxDecay(void *synth, int fd, int chan, int c, int o, int v)
 	else
 	{
 		if (dreset == 0)
+		{
 			bristolMidiSendMsg(fd, chan, c, o, v);
+		}
 
 		if (c == 3)
+		{
 			d1 = v;
+		}
 		else
+		{
 			d2 = v;
+		}
 	}
 }
 
@@ -486,7 +516,9 @@ obxWaveform(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (c == 15)
 	{
 		if (synth->flags & MEM_LOADING)
+		{
 			return;
+		}
 		synth->mem.param[15] = v;
 		if (pwSelect == 0)
 		{
@@ -510,9 +542,13 @@ obxWaveform(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * and if going off then it will cotrol the other
 		 */
 		if (v != 0)
+		{
 			pwSelect = c;
+		}
 		else
+		{
 			pwSelect = 1 - c;
+		}
 	}
 
 	/*
@@ -529,12 +565,16 @@ obxWaveform(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if (c == 0)
 		{
 			if ((synth->mem.param[17] == 0) && (synth->mem.param[18] == 0))
+			{
 				bristolMidiSendMsg(fd, chan, c, 5, 1);
+			}
 		}
 		else
 		{
 			if ((synth->mem.param[21] == 0) && (synth->mem.param[22] == 0))
+			{
 				bristolMidiSendMsg(fd, chan, c, 5, 1);
+			}
 		}
 	}
 }
@@ -552,7 +592,9 @@ multiTune(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	brightonEvent event;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 
 	/*
 	 * Configures all the tune settings to zero (ie, 0.5).
@@ -621,9 +663,13 @@ obxMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[RADIOSET_1].other2 = 1;
 
 				if (synth->dispatch[RADIOSET_1].other1 != o)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_1].other1, &event);
 			}
@@ -651,9 +697,13 @@ obxMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[RADIOSET_2].other2 = 1;
 
 				if (synth->dispatch[RADIOSET_2].other1 != o)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_2].other1, &event);
 			}
@@ -674,7 +724,9 @@ obxMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (c == 1)
 	{
@@ -717,26 +769,38 @@ obxCallback(brightonWindow *win, int panel, int index, float value)
 	/* printf("obxCallback(%i, %f): %x\n", index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (obxApp.resources[0].devlocn[index].to == 1.0)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%x,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -767,7 +831,9 @@ obxInit(brightonWindow *win)
 	}
 
 	if ((initmem = synth->location) == 0)
+	{
 		initmem = 11;
+	}
 
 	synth->win = win;
 
@@ -788,11 +854,15 @@ obxInit(brightonWindow *win)
 	if (!global.libtest)
 	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
 	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = obxMidiSendMsg;
+	}
 
 	/* Glide and Unison, done */
 	dispatch[FIRST_DEV].controller = 126;
@@ -999,7 +1069,9 @@ obxConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

@@ -176,14 +176,18 @@ memCallback(brightonWindow *win, int panel, int index, float value)
 	/*		synth->mem.active, synth->resources->name); */
 
 	if (synth->flags & SUPPRESS)
+	{
 		return (0);
+	}
 
 	/*
 	 * We need to convert the index into an offset into the mem structure.
 	 * To do this we make a simple parse of the panels preceeding this panel.
 	 */
 	for (i = 0; i < panel; i++)
+	{
 		memindex += synth->resources->resources[i].ndevices;
+	}
 
 	/*	printf("memindex is %i\n", memindex); */
 
@@ -209,22 +213,32 @@ memCallback(brightonWindow *win, int panel, int index, float value)
 			synth->dispatch[memindex].other2 = 1;
 
 			if (synth->dispatch[memindex].other1 != index)
+			{
 				event.value = 0;
+			}
 			else
+			{
 				event.value = 1;
+			}
 
 			brightonParamChange(synth->win, panel, synth->dispatch[memindex].other1, &event);
 		}
 		synth->dispatch[memindex].other1 = index;
 
 		if ((synth->location = synth->location * 10 + index) >= 1000)
+		{
 			synth->location = index;
+		}
 
 		if (loadMemory(synth, synth->resources->name, 0, synth->location, synth->mem.active, FIRST_DEV, BRISTOL_STAT)
 			< 0)
+		{
 			displayPanelText(synth, "FREE", synth->location, panel, MEM_COUNT - 1);
+		}
 		else
+		{
 			displayPanelText(synth, "PROG", synth->location, panel, MEM_COUNT - 1);
+		}
 	}
 	else
 	{
@@ -290,13 +304,17 @@ memCallback(brightonWindow *win, int panel, int index, float value)
 				 * next programmed memory.
 				 */
 				if (--synth->location < 0)
+				{
 					synth->location = 999;
+				}
 				synth->flags |= MEM_LOADING;
 				while (
 					loadMemory(synth, synth->resources->name, 0, synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
 				{
 					if (--synth->location < 0)
+					{
 						synth->location = 999;
+					}
 				}
 				synth->flags &= ~MEM_LOADING;
 				displayPanelText(synth, "PROG", synth->location, panel, MEM_COUNT - 1);
@@ -306,13 +324,17 @@ memCallback(brightonWindow *win, int panel, int index, float value)
 				 * Mem Up - seek routine, find next programmed memory.
 				 */
 				if (++synth->location >= 1000)
+				{
 					synth->location = 0;
+				}
 				synth->flags |= MEM_LOADING;
 				while (
 					loadMemory(synth, synth->resources->name, 0, synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
 				{
 					if (++synth->location >= 1000)
+					{
 						synth->location = 0;
+					}
 				}
 				synth->flags &= ~MEM_LOADING;
 				displayPanelText(synth, "PROG", synth->location, panel, MEM_COUNT - 1);
@@ -397,15 +419,23 @@ voxCallback(brightonWindow *win, int panel, int index, float value)
 	/*	printf("voxCallback(%i, %i, %f): %x\n", panel, index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (voxApp.resources[panel].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	switch (panel)
 	{
@@ -424,13 +454,17 @@ voxCallback(brightonWindow *win, int panel, int index, float value)
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 #define DEBUG
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -537,11 +571,17 @@ voxInit(brightonWindow *win)
 	 *	3. MIDI pipe.
 	 */
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = voxMidiSendMsg;
+	}
 
 	/*
 	 * First parameter are for the single oscillator. This should pass through
@@ -616,7 +656,9 @@ voxConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

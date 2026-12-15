@@ -191,10 +191,14 @@ masterLoadMem(guiSynth *synth, char *algo, char *name, int location, int active,
 	op = loadMemory(synth, algo, name, location, active, skip, BRISTOL_STAT);
 
 	if (flags == 2)
+	{
 		return (op);
+	}
 
 	if (op < 0)
+	{
 		return (op);
+	}
 
 	event.type = BRIGHTON_FLOAT;
 	event.value = 0.0;
@@ -227,7 +231,9 @@ masterLoadMem(guiSynth *synth, char *algo, char *name, int location, int active,
 	}
 
 	if (loadMemory(synth, algo, name, location, active, skip, flags) == 0)
+	{
 		return (0);
+	}
 
 	/*
 	 * Load failed, return the gain parameters to their previous values.
@@ -283,17 +289,27 @@ masterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			synth->location = synth->location * 10 + o;
 
 			if (synth->location >= 1000)
+			{
 				synth->location = o;
+			}
 			if (masterLoadMem(synth, "master", 0, synth->location, synth->mem.active, FIRST_DEV, BRISTOL_STAT) < 0)
+			{
 				displayPanelText(synth, "FRE", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
+			}
 			else
+			{
 				displayPanelText(synth, "PRG", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
+			}
 			break;
 		case 1:
 			if (masterLoadMem(synth, "master", 0, synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
+			{
 				displayPanelText(synth, "FRE", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
+			}
 			else
+			{
 				displayPanelText(synth, "PRG", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
+			}
 			break;
 		case 2:
 			saveMemory(synth, "master", 0, synth->location, FIRST_DEV);
@@ -303,7 +319,9 @@ masterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (masterLoadMem(synth, "master", 0, --synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
 			{
 				if (synth->location < 0)
+				{
 					synth->location = 999;
+				}
 			}
 			displayPanelText(synth, "PRG", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
 			break;
@@ -311,7 +329,9 @@ masterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (masterLoadMem(synth, "master", 0, ++synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
 			{
 				if (synth->location > 999)
+				{
 					synth->location = -1;
+				}
 			}
 			displayPanelText(synth, "PRG", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
 			break;
@@ -324,7 +344,9 @@ masterMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	if (c == 1)
 	{
@@ -369,12 +391,18 @@ masterCallback(brightonWindow *win, int panel, int index, float value)
 	int sendvalue;
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if (masterApp.resources[panel].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	switch (panel)
 	{
@@ -398,7 +426,9 @@ masterCallback(brightonWindow *win, int panel, int index, float value)
 	}
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	/*	printf("masterCallback(%i, %f): %x\n", index, value, synth); */
 
@@ -432,16 +462,22 @@ masterAlgo(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	}
 
 	if (v == 0)
+	{
 		return;
+	}
 
 	if (synth->dispatch[ALGO_START].other1 >= 0)
 	{
 		synth->dispatch[ALGO_START].other2 = 1;
 
 		if (synth->dispatch[ALGO_START].other1 != o)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		/*printf("other one is %i\n", synth->dispatch[ALGO_START].other1); */
 		brightonParamChange(synth->win, ALGOS_PANEL, synth->dispatch[ALGO_START].other1, &event);
@@ -531,11 +567,17 @@ masterInit(brightonWindow *win)
 	 *	3. MIDI pipe.
 	 */
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = masterMidiSendMsg;
+	}
 
 	/* algo panel */
 	dispatch[ALGO_START].operator = 0;
@@ -843,7 +885,9 @@ masterConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational %p %p\n", synth, synth->win);
 

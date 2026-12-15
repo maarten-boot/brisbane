@@ -270,18 +270,26 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 			printf("midi program: %x, %i\n", controller, value);
 			synth->location = value;
 			if (loadMemory(synth, "juno", 0, synth->bank + synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
+			{
 				displayText(synth, "FRE", synth->location, DISPLAY_DEV);
+			}
 			else
+			{
 				displayText(synth, "PRG", synth->location, DISPLAY_DEV);
+			}
 			break;
 		case MIDI_BANK_SELECT:
 			printf("midi banksel: %x, %i\n", controller, value);
 			synth->bank = value;
 			synth->location = (synth->location % 10) + value * 10;
 			if (loadMemory(synth, "juno", 0, synth->bank + synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
+			{
 				displayText(synth, "FRE", synth->location, DISPLAY_DEV);
+			}
 			else
+			{
 				displayText(synth, "PRG", synth->location, DISPLAY_DEV);
+			}
 			break;
 	}
 	return (0);
@@ -299,9 +307,13 @@ static void
 junoMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	switch (c)
 	{
@@ -310,18 +322,28 @@ junoMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			synth->location = synth->location * 10 + o;
 
 			if (synth->location >= 1000)
+			{
 				synth->location = o;
+			}
 			if (loadMemory(synth, "juno", 0, synth->bank + synth->location, synth->mem.active, FIRST_DEV, BRISTOL_STAT)
 				< 0)
+			{
 				displayText(synth, "FRE", synth->location, DISPLAY_DEV);
+			}
 			else
+			{
 				displayText(synth, "PRG", synth->location, DISPLAY_DEV);
+			}
 			break;
 		case 1:
 			if (loadMemory(synth, "juno", 0, synth->bank + synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
+			{
 				displayText(synth, "FRE", synth->location, DISPLAY_DEV);
+			}
 			else
+			{
 				displayText(synth, "PRG", synth->bank + synth->location, DISPLAY_DEV);
+			}
 			break;
 		case 2:
 			saveMemory(synth, "juno", 0, synth->bank + synth->location, FIRST_DEV);
@@ -331,7 +353,9 @@ junoMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (loadMemory(synth, "juno", 0, --synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
 			{
 				if (synth->location < 0)
+				{
 					synth->location = 1000;
+				}
 			}
 			displayText(synth, "PRG", synth->location, DISPLAY_DEV);
 			break;
@@ -339,7 +363,9 @@ junoMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (loadMemory(synth, "juno", 0, ++synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
 			{
 				if (synth->location > 999)
+				{
 					synth->location = -1;
+				}
 			}
 			displayText(synth, "PRG", synth->location, DISPLAY_DEV);
 			break;
@@ -352,7 +378,9 @@ junoMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (c == 1)
 	{
@@ -397,26 +425,38 @@ junoCallback(brightonWindow *win, int panel, int index, float value)
 	/*printf("junoCallback(%i, %f): %x\n", index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (junoApp.resources[0].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 #define DEBUG
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -428,11 +468,17 @@ junoChorus(guiSynth *synth)
 	int value = 0;
 
 	if (synth->mem.param[CHORUS])
+	{
 		value++;
+	}
 	if (synth->mem.param[CHORUS + 1])
+	{
 		value += 2;
+	}
 	if (synth->mem.param[CHORUS + 2])
+	{
 		value += 4;
+	}
 
 	bristolMidiSendMsg(global.controlfd, synth->sid, 100, 0, value);
 }
@@ -455,7 +501,9 @@ static void
 junoTranspose(guiSynth *synth)
 {
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	//printf("junoTranspose %f\n", synth->mem.param[KEY_TRANSPOSE]);
 
@@ -476,14 +524,20 @@ static void
 junoHold(guiSynth *synth)
 {
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	/*printf("junoHold %x\n", synth); */
 
 	if (synth->mem.param[KEY_HOLD])
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 1);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 0);
+	}
 }
 
 /*
@@ -527,11 +581,17 @@ junoInit(brightonWindow *win)
 	 *	3. MIDI pipe.
 	 */
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = junoMidiSendMsg;
+	}
 
 	dispatch[FIRST_DEV].controller = 126;
 	dispatch[FIRST_DEV + 0].operator = 17;
@@ -686,7 +746,9 @@ junoConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

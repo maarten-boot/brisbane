@@ -554,7 +554,9 @@ stratusModCallback(brightonWindow *win, int panel, int dev, float value)
 	int sendvalue, index;
 
 	if (synth == NULL)
+	{
 		return (0);
+	}
 
 	/*
 printf("stratusModCallback(%i, %i, %f) %x\n", panel, dev, value,
@@ -578,7 +580,9 @@ printf("stratusModCallback(%i, %i, %f) %x\n", panel, dev, value,
 				/* Envelope parameters, we need to send these */
 				synth->mem.param[MODS_OFFSET + dev] = value;
 				if (!global.libtest)
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid, 2, dev, (int) (value * C_RANGE_MIN_1));
+				}
 				break;
 			case 4:
 				/* Panelswitch */
@@ -590,28 +594,38 @@ printf("stratusModCallback(%i, %i, %f) %x\n", panel, dev, value,
 				 * send controller-1 and let the engine decipher it.
 				 */
 				if (!global.libtest)
+				{
 					bristolMidiSendControlMsg(
 						global.controlfd, synth->midichannel, 1, ((int) (value * C_RANGE_MIN_1)) >> 7);
+				}
 				break;
 			case 6:
 				/* Joystick X motion - pitchbend */
 				if (!global.libtest)
+				{
 					bristolMidiSendMsg(
 						global.controlfd, synth->midichannel, BRISTOL_EVENT_PITCH, 0, (int) (value * C_RANGE_MIN_1));
+				}
 				break;
 		}
 		return (0);
 	}
 
 	if (stratusApp.resources[panel].devlocn[dev].to == 1.0)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	index = OPTS_OFFSET + dev;
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	synth->mem.param[index] = value;
 
@@ -625,14 +639,18 @@ printf("stratusModCallback(%i, %i, %f) %x\n", panel, dev, value,
 				synth->dispatch[index].operator, sendvalue);
 		}
 		else
+		{
 			synth->dispatch[index].routine(synth, global.controlfd,
 				synth->dispatch[index].other1, /* The SID is buried here */
 				synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+		}
 	}
 	else
+	{
 		printf("dispatch2[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd,
 			synth->dispatch[index].other1, /* The SID is buried here */
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 
 	return (0);
 }
@@ -674,7 +692,9 @@ printf("trilogy wave %i/%i %i\n", c, o, v);
 		bristolMidiSendMsg(global.controlfd, synth->sid2, 2, 1, v);
 	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid2, 2, 12, v);
+	}
 }
 
 /*
@@ -712,9 +732,13 @@ stratusMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	event.type = BRISTOL_FLOAT;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (synth->dispatch[MEM_START].other2)
 	{
@@ -739,9 +763,13 @@ stratusMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[MEM_START].other2 = 1;
 
 				if (synth->dispatch[MEM_START].other1 != o)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(
 					synth->win, synth->panel, synth->dispatch[MEM_START].other1 + MEM_START - 1, &event);
@@ -758,9 +786,13 @@ stratusMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					if (loadMemory(synth, synth->resources->name, 0, synth->bank * 10 + synth->location,
 							synth->mem.active, 0, BRISTOL_STAT)
 						< 0)
+					{
 						displayText(synth, "FREE", synth->bank * 10 + synth->location, DISPLAY_DEV);
+					}
 					else
+					{
 						displayText(synth, "PROG", synth->bank * 10 + synth->location, DISPLAY_DEV);
+					}
 				}
 				else
 				{
@@ -771,37 +803,57 @@ stratusMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			else
 			{
 				if (synth->bank < 1)
+				{
 					synth->bank = 1;
+				}
 				synth->location = o;
 				if (loadMemory(synth, synth->resources->name, 0, synth->bank * 10 + synth->location, synth->mem.active,
 						0, BRISTOL_STAT)
 					< 0)
+				{
 					displayText(synth, "FREE", synth->bank * 10 + synth->location, DISPLAY_DEV);
+				}
 				else
+				{
 					displayText(synth, "PROG", synth->bank * 10 + synth->location, DISPLAY_DEV);
+				}
 			}
 			break;
 		case 1:
 			if (synth->bank < 1)
+			{
 				synth->bank = 1;
+			}
 			if (synth->location == 0)
+			{
 				synth->location = 1;
+			}
 			if (loadMemory(synth, synth->resources->name, 0, synth->bank * 10 + synth->location, synth->mem.active, 0,
 					BRISTOL_FORCE)
 				< 0)
+			{
 				displayText(synth, "FREE", synth->bank * 10 + synth->location, DISPLAY_DEV);
+			}
 			else
+			{
 				displayText(synth, "PROG", synth->bank * 10 + synth->location, DISPLAY_DEV);
+			}
 
 			if (brightonDoubleClick(dc))
+			{
 				stratusLoadMemory(synth, global.controlfd, synth->midichannel, 0, 0, 0);
+			}
 			synth->flags &= ~BANK_SELECT;
 			break;
 		case 2:
 			if (synth->bank < 1)
+			{
 				synth->bank = 1;
+			}
 			if (synth->location == 0)
+			{
 				synth->location = 1;
+			}
 			if (brightonDoubleClick(dc))
 			{
 				saveMemory(synth, synth->resources->name, 0, synth->bank * 10 + synth->location, 0);
@@ -816,9 +868,13 @@ stratusMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				if (loadMemory(synth, synth->resources->name, 0, synth->bank * 10 + synth->location, synth->mem.active,
 						0, BRISTOL_STAT)
 					< 0)
+				{
 					displayText(synth, "FREE", synth->bank * 10 + synth->location, DISPLAY_DEV);
+				}
 				else
+				{
 					displayText(synth, "PROG", synth->bank * 10 + synth->location, DISPLAY_DEV);
+				}
 			}
 			else
 			{
@@ -832,7 +888,9 @@ stratusMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			{
 				location = 8;
 				if (--bank < 1)
+				{
 					bank = 88;
+				}
 			}
 			while (
 				loadMemory(synth, synth->resources->name, 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT)
@@ -842,10 +900,14 @@ stratusMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				{
 					location = 8;
 					if (--bank < 1)
+					{
 						bank = 88;
+					}
 				}
 				if ((bank * 10 + location) == (synth->bank * 10 + synth->location))
+				{
 					break;
+				}
 			}
 			displayText(synth, "PROG", bank * 10 + location, DISPLAY_DEV);
 			synth->bank = bank;
@@ -860,7 +922,9 @@ stratusMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			{
 				location = 1;
 				if (++bank > 88)
+				{
 					bank = 1;
+				}
 			}
 			while (
 				loadMemory(synth, synth->resources->name, 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT)
@@ -870,10 +934,14 @@ stratusMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				{
 					location = 1;
 					if (++bank > 88)
+					{
 						bank = 1;
+					}
 				}
 				if ((bank * 10 + location) == (synth->bank * 10 + synth->location))
+				{
 					break;
+				}
 			}
 			displayText(synth, "PROG", bank * 10 + location, DISPLAY_DEV);
 			synth->bank = bank;
@@ -889,7 +957,9 @@ stratusMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			{
 				location = 1;
 				if (++bank > 88)
+				{
 					bank = 1;
+				}
 			}
 
 			while (
@@ -900,17 +970,25 @@ stratusMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				{
 					location = 1;
 					if (++bank > 88)
+					{
 						bank = 1;
+					}
 				}
 				if ((bank * 10 + location) == (synth->bank * 10 + synth->location))
+				{
 					break;
+				}
 			}
 
 			if (loadMemory(synth, synth->resources->name, 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT)
 				>= 0)
+			{
 				displayText(synth, "PROG", bank * 10 + location, DISPLAY_DEV);
+			}
 			else
+			{
 				displayText(synth, "FREE", bank * 10 + location, DISPLAY_DEV);
+			}
 
 			synth->bank = bank;
 			synth->location = location;
@@ -993,7 +1071,9 @@ stratusMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	if (c == 1)
 	{
@@ -1041,19 +1121,29 @@ stratusCallback(brightonWindow *win, int panel, int index, float value)
 	int sendvalue;
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (stratusApp.resources[0].devlocn[index].to == 1.0)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	/* We need to keep a hole for the shadowed opts */
 	if ((index < ACTIVE_DEVS - 4) && (index >= STRATUS_DEVS))
+	{
 		return (0);
+	}
 
 	synth->mem.param[index] = value;
 
@@ -1067,14 +1157,18 @@ stratusCallback(brightonWindow *win, int panel, int index, float value)
 				synth->dispatch[index].operator, sendvalue);
 		}
 		else
+		{
 			synth->dispatch[index].routine(synth, global.controlfd,
 				synth->dispatch[index].other1, /* The SID is buried here */
 				synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+		}
 	}
 	else
+	{
 		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd,
 			synth->dispatch[index].other1, /* The SID is buried here */
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 
 	return (0);
 }
@@ -1099,11 +1193,15 @@ panelSwitch(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 		brightonParamChange(synth->win, 0, -1, &event);
 
 		if (strstr(synth->resources->name, "stratus") != 0)
+		{
 			shade_id = brightonPut(
 				synth->win, "bitmaps/blueprints/stratusshade.xpm", 0, 0, synth->win->width, synth->win->height);
+		}
 		else if (strstr(synth->resources->name, "trilogy") != 0)
+		{
 			shade_id = brightonPut(
 				synth->win, "bitmaps/blueprints/trilogyshade.xpm", 0, 0, synth->win->width, synth->win->height);
+		}
 	}
 	else
 	{
@@ -1141,7 +1239,9 @@ stratusInit(brightonWindow *win)
 	}
 
 	if ((initmem = synth->location) == 0)
+	{
 		initmem = 11;
+	}
 
 	synth->win = win;
 
@@ -1152,7 +1252,9 @@ stratusInit(brightonWindow *win)
 	synth->mem.active = ACTIVE_DEVS;
 
 	if (synth->voices == BRISTOL_VOICECOUNT)
+	{
 		synth->voices = 6;
+	}
 
 	synth->dispatch = (dispatcher *) brightonmalloc(DEVICE_COUNT * sizeof(dispatcher));
 	dispatch = synth->dispatch;
@@ -1178,7 +1280,9 @@ stratusInit(brightonWindow *win)
 		printf("Initialise the strilogy synth circuits\n");
 		bcopy(&global, &manual, sizeof(guimain));
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
 
 		/*
 		 * We have to tweak the voicecount as we use the same synth definition
@@ -1192,7 +1296,9 @@ stratusInit(brightonWindow *win)
 		synth->synthtype = BRISTOL_TRILOGY_ODC;
 		synth->voices = BRISTOL_VOICECOUNT;
 		if ((synth->sid2 = initConnection(&manual, synth)) < 0)
+		{
 			return (-1);
+		}
 
 		global.manualfd = manual.controlfd;
 		global.manual = &manual;
@@ -1203,9 +1309,13 @@ stratusInit(brightonWindow *win)
 		 * the correct profiles.
 		 */
 		if (strcmp("stratus", synth->resources->name) == 0)
+		{
 			synth->synthtype = BRISTOL_STRATUS;
+		}
 		else
+		{
 			synth->synthtype = BRISTOL_TRILOGY;
+		}
 		synth->voices = voices;
 	}
 
@@ -1499,7 +1609,9 @@ stratusConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	synth->flags |= OPERATIONAL;
 	synth->keypanel = 1;
@@ -1516,9 +1628,13 @@ stratusConfigure(brightonWindow *win)
 	brightonParamChange(synth->win, synth->panel, MEM_START + synth->location - 1, &event);
 
 	if (strstr(synth->resources->name, "stratus") != NULL)
+	{
 		shade_id = brightonPut(win, "bitmaps/blueprints/stratusshade.xpm", 0, 0, win->width, win->height);
+	}
 	else if (strstr(synth->resources->name, "trilogy") != NULL)
+	{
 		shade_id = brightonPut(win, "bitmaps/blueprints/trilogyshade.xpm", 0, 0, win->width, win->height);
+	}
 
 	/*
 	 * Hm. This is a hack for a few bits of bad rendering of a keyboard. Only

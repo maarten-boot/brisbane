@@ -461,9 +461,13 @@ odysseyMemory(brightonWindow *win, int panel, int index, float value)
 				synth->dispatch[RADIOSET_1].other2 = 1;
 
 				if (synth->dispatch[RADIOSET_1].other1 != index)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, 5, synth->dispatch[RADIOSET_1].other1 + MEM_START, &event);
 			}
@@ -488,9 +492,13 @@ odysseyMemory(brightonWindow *win, int panel, int index, float value)
 				synth->dispatch[RADIOSET_2].other2 = 1;
 
 				if (synth->dispatch[RADIOSET_2].other1 != index)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, 5, synth->dispatch[RADIOSET_2].other1 + MEM_START, &event);
 			}
@@ -526,7 +534,9 @@ odysseyMidi(guiSynth *synth, int c)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	if (c == 1)
 	{
@@ -628,7 +638,9 @@ odysseyCallback(brightonWindow *win, int panel, int index, float value)
 	/*printf("odysseyCallback(%i, %f): %x\n", index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if (panel != 0)
 	{
@@ -652,7 +664,9 @@ odysseyCallback(brightonWindow *win, int panel, int index, float value)
 		 * layer
 		 */
 		if (calling)
+		{
 			return (0);
+		}
 
 		calling = 1;
 
@@ -664,23 +678,33 @@ odysseyCallback(brightonWindow *win, int panel, int index, float value)
 	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (odysseyApp.resources[0].devlocn[index].to == 1.0)
+	{
 		sendvalue = value * (CONTROLLER_RANGE - 1);
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%x,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -690,9 +714,13 @@ static void
 odysseyLFO(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (v == 0)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 0, 1, 10);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 0, 1, 2);
+	}
 }
 
 static void
@@ -726,9 +754,13 @@ odysseyFiltOpt(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * Continuous.
 		 */
 		if (synth->mem.param[43] == 0)
+		{
 			bristolMidiSendMsg(global.controlfd, synth->sid, 126, 23, v);
+		}
 		else
+		{
 			bristolMidiSendMsg(global.controlfd, synth->sid, 3, 3, v);
+		}
 	}
 	else
 	{
@@ -812,7 +844,9 @@ odysseyInit(brightonWindow *win)
 	}
 
 	if ((initmem = synth->location) == 0)
+	{
 		initmem = 11;
+	}
 
 	synth->win = win;
 
@@ -834,7 +868,9 @@ odysseyInit(brightonWindow *win)
 	if (!global.libtest)
 	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
 	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
@@ -1061,7 +1097,9 @@ odysseyConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

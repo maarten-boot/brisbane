@@ -395,9 +395,13 @@ ms20Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	/*	printf("ms20Memory(%i %i %i %i %i)\n", fd, chan, c, o, v); */
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return (0);
+	}
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	if (synth->dispatch[MEM_START].other2)
 	{
@@ -415,9 +419,13 @@ ms20Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[MEM_START].other2 = 1;
 
 				if (synth->dispatch[MEM_START].other1 != c)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, synth->panel, synth->dispatch[MEM_START].other1, &event);
 			}
@@ -426,18 +434,28 @@ ms20Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			synth->location = synth->location * 10 + o;
 
 			if (synth->location >= 1000)
+			{
 				synth->location = o;
+			}
 
 			if (loadMemory(synth, "ms20", 0, synth->location, synth->mem.active, FIRST_DEV, BRISTOL_STAT) < 0)
+			{
 				displayText(synth, "FRE", synth->location, DISPLAY1);
+			}
 			else
+			{
 				displayText(synth, "PRG", synth->location, DISPLAY1);
+			}
 			break;
 		case 1:
 			if (loadMemory(synth, "ms20", 0, synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
+			{
 				displayText(synth, "FRE", synth->location, DISPLAY2);
+			}
 			else
+			{
 				displayText(synth, "PRG", synth->location, DISPLAY2);
+			}
 			/*			synth->location = 0; */
 			break;
 		case 2:
@@ -449,7 +467,9 @@ ms20Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (loadMemory(synth, "ms20", 0, ++synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
 			{
 				if (synth->location > 999)
+				{
 					synth->location = -1;
+				}
 			}
 			displayText(synth, "PRG", synth->location, DISPLAY2);
 			break;
@@ -457,7 +477,9 @@ ms20Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (loadMemory(synth, "ms20", 0, --synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
 			{
 				if (synth->location < 0)
+				{
 					synth->location = 999;
+				}
 			}
 			displayText(synth, "PRG", synth->location, DISPLAY2);
 			break;
@@ -481,27 +503,41 @@ ms20Callback(brightonWindow *win, int panel, int index, float value)
 	/*	printf("ms20Callback(%i, %i, %f): %i %x\n", panel, index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 	if (index >= DEVICE_COUNT)
+	{
 		return (0);
+	}
 
 	if (ms20App.resources[0].devlocn[index].to == 1.0)
+	{
 		sendvalue = value * (CONTROLLER_RANGE - 1);
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
 	/*	if ((!global.libtest) || (index >= ACTIVE_DEVS)) */
 	if ((!global.libtest) || (index >= 40))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 	else
+	{
 		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 
 	return (0);
 }
@@ -512,7 +548,9 @@ ms20Midi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	printf("ms20Midi(%i %i %i %i %i)\n", fd, chan, c, o, v);
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (synth->dispatch[MEM_START + 14].other1 == MEM_START + 14)
 	{
@@ -551,7 +589,9 @@ ms20Midi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (locations[--synth->dispatch[MEM_START + 15].other2].name[0] == '\0')
 			{
 				if (synth->dispatch[MEM_START + 15].other2 < 0)
+				{
 					synth->dispatch[MEM_START + 15].other2 = 49;
+				}
 			}
 		}
 		else
@@ -559,7 +599,9 @@ ms20Midi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (locations[++synth->dispatch[MEM_START + 15].other2].name[0] == '\0')
 			{
 				if (synth->dispatch[MEM_START + 15].other2 >= 49)
+				{
 					synth->dispatch[MEM_START + 15].other2 = 0;
+				}
 			}
 		}
 		displayText(synth, locations[synth->dispatch[MEM_START + 15].other2].name,
@@ -607,9 +649,13 @@ ms20PanelSelect(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		synth->dispatch[MEM_START + 14].other2 = 1;
 
 		if (synth->dispatch[MEM_START + 14].other1 != c)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		brightonParamChange(synth->win, synth->panel, synth->dispatch[MEM_START + 14].other1, &event);
 	}
@@ -618,7 +664,9 @@ ms20PanelSelect(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (c == MEM_START + 15)
 	{
 		if (synth->dispatch[MEM_START + 15].other1 > 1)
+		{
 			synth->dispatch[MEM_START + 15].other1 = 0;
+		}
 
 		switch (synth->dispatch[MEM_START + 15].other1)
 		{
@@ -643,7 +691,9 @@ ms20IOSelect(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	/*	printf("ms20IOSelect(%i, %i, %i)\n", c, o, v); */
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	event.command = BRIGHTON_PARAMCHANGE;
 
@@ -675,9 +725,13 @@ ms20IOSelect(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (c == 1)
 	{
 		if (v > 0)
+		{
 			oselect = o;
+		}
 		else
+		{
 			oselect = -1;
+		}
 
 		/*
 		 * If we select an output that is assigned then clear it.
@@ -796,8 +850,12 @@ ms20Init(brightonWindow *win)
 	 *	3. MIDI pipe.
 	 */
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	/*	for (i = 0; i < DEVICE_COUNT; i++) */
 	/*		synth->dispatch[i].routine = ms20MidiSendMsg; */
@@ -826,7 +884,9 @@ ms20Init(brightonWindow *win)
 			synth->dispatch[i].routine = (synthRoutine) ms20IOSelect;
 		}
 		else
+		{
 			synth->dispatch[i].routine = ms20MidiSendMsg;
+		}
 	}
 
 	/* memory */
@@ -890,7 +950,9 @@ ms20Configure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

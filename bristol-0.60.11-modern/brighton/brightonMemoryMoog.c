@@ -416,53 +416,93 @@ postMemory(guiSynth *synth)
 	event.value = 1;
 
 	if (synth->mem.param[0])
+	{
 		i = 0;
+	}
 	else if (synth->mem.param[1])
+	{
 		i = 1;
+	}
 	else if (synth->mem.param[2])
+	{
 		i = 2;
+	}
 	else
+	{
 		i = 3;
+	}
 	brightonParamChange(synth->win, 0, i, &event);
 
 	if (synth->mem.param[9])
+	{
 		i = 9;
+	}
 	else if (synth->mem.param[10])
+	{
 		i = 10;
+	}
 	else if (synth->mem.param[11])
+	{
 		i = 11;
+	}
 	else
+	{
 		i = 12;
+	}
 	brightonParamChange(synth->win, 0, i, &event);
 
 	if (synth->mem.param[18])
+	{
 		i = 18;
+	}
 	else if (synth->mem.param[19])
+	{
 		i = 19;
+	}
 	else if (synth->mem.param[20])
+	{
 		i = 20;
+	}
 	else
+	{
 		i = 21;
+	}
 	brightonParamChange(synth->win, 0, i, &event);
 
 	if (synth->mem.param[53])
+	{
 		i = 53;
+	}
 	else if (synth->mem.param[54])
+	{
 		i = 54;
+	}
 	else if (synth->mem.param[55])
+	{
 		i = 55;
+	}
 	else if (synth->mem.param[56])
+	{
 		i = 56;
+	}
 	else
+	{
 		i = 57;
+	}
 	brightonParamChange(synth->win, 0, i, &event);
 
 	if (synth->mem.param[86])
+	{
 		i = 86;
+	}
 	else if (synth->mem.param[87])
+	{
 		i = 87;
+	}
 	else
+	{
 		i = 88;
+	}
 	brightonParamChange(synth->win, 0, i, &event);
 }
 
@@ -544,7 +584,9 @@ memMoogMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int cmem = synth->location;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 
 	switch (c)
 	{
@@ -553,11 +595,17 @@ memMoogMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			synth->location = synth->location * 10 + o;
 
 			if (synth->location >= 1000)
+			{
 				synth->location = o;
+			}
 			if (loadMemory(synth, "memoryMoog", 0, synth->location, synth->mem.active, 0, BRISTOL_STAT) < 0)
+			{
 				displayPanelText(synth, "FRE", synth->location, 0, DISPLAY);
+			}
 			else
+			{
 				displayPanelText(synth, "PRG", synth->location, 0, DISPLAY);
+			}
 			break;
 		case 1:
 			loadMemory(synth, "memoryMoog", 0, synth->location, synth->mem.active, 0, 0);
@@ -574,9 +622,13 @@ memMoogMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (loadMemory(synth, "memoryMoog", 0, --synth->location, synth->mem.active, 0, 0) < 0)
 			{
 				if (synth->location < 0)
+				{
 					synth->location = 1000;
+				}
 				if (synth->location == cmem)
+				{
 					break;
+				}
 			}
 			postMemory(synth);
 			displayPanelText(synth, "PRG", synth->location, 0, DISPLAY);
@@ -585,9 +637,13 @@ memMoogMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (loadMemory(synth, "memoryMoog", 0, ++synth->location, synth->mem.active, 0, 0) < 0)
 			{
 				if (synth->location > 999)
+				{
 					synth->location = -1;
+				}
 				if (synth->location == cmem)
+				{
 					break;
+				}
 			}
 			postMemory(synth);
 			displayPanelText(synth, "PRG", synth->location, 0, DISPLAY);
@@ -601,7 +657,9 @@ memMoogMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (c == 1)
 	{
@@ -648,25 +706,37 @@ memMoogCallback(brightonWindow *win, int panel, int index, float value)
 	/*printf("memMoogCallback(%i, %f): %x\n", index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (memMoogApp.resources[panel].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%x,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -683,13 +753,21 @@ memMoogOsc3LFO(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * LFO off, find the desired transpose
 		 */
 		if (synth->mem.param[18])
+		{
 			value = 0;
+		}
 		else if (synth->mem.param[19])
+		{
 			value = 1;
+		}
 		else if (synth->mem.param[20])
+		{
 			value = 2;
+		}
 		else if (synth->mem.param[21])
+		{
 			value = 3;
+		}
 	}
 	else
 	{
@@ -709,7 +787,9 @@ memMoogOscTranspose(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int value;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 
 	/*
 	 * We need to configure the radio set and then request the tranpose value.
@@ -727,9 +807,13 @@ memMoogOscTranspose(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		synth->dispatch[c].other2 = 1;
 
 		if (synth->dispatch[c].other1 != o)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		brightonParamChange(synth->win, synth->panel, synth->dispatch[c].other1, &event);
 	}
@@ -741,14 +825,22 @@ memMoogOscTranspose(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * Osc 3 - tranpose depends on mem[27]
 		 */
 		if (synth->mem.param[27])
+		{
 			return;
+		}
 		else
+		{
 			value = o - 18;
+		}
 	}
 	else if (o > 4)
+	{
 		value = o - 9;
+	}
 	else
+	{
 		value = o;
+	}
 
 	bristolMidiSendMsg(fd, chan, c, 1, value);
 }
@@ -759,7 +851,9 @@ memMoogLFOWave(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	brightonEvent event;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 
 	/*
 	 * We need to configure the radio set and then request the tranpose value.
@@ -777,9 +871,13 @@ memMoogLFOWave(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		synth->dispatch[c].other2 = 1;
 
 		if (synth->dispatch[c].other1 != o)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		brightonParamChange(synth->win, synth->panel, synth->dispatch[c].other1, &event);
 	}
@@ -794,7 +892,9 @@ memMoogTranspose(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	brightonEvent event;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 
 	/*
 	 * We need to configure the radio set and then request the tranpose value.
@@ -812,9 +912,13 @@ memMoogTranspose(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		synth->dispatch[c].other2 = 1;
 
 		if (synth->dispatch[c].other1 != o)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		brightonParamChange(synth->win, synth->panel, synth->dispatch[c].other1, &event);
 	}
@@ -844,30 +948,44 @@ static void
 keyHold(guiSynth *synth)
 {
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (synth->mem.param[82])
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 1);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 0);
+	}
 }
 
 static void
 memoryGlide(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (c == 126)
 	{
 		if (synth->mem.param[85] != 0)
+		{
 			bristolMidiSendMsg(fd, chan, 126, 0, v);
+		}
 		return;
 	}
 	if (v != 0)
+	{
 		bristolMidiSendMsg(fd, chan, 126, 0, (int) (synth->mem.param[84] * C_RANGE_MIN_1));
+	}
 	else
+	{
 		bristolMidiSendMsg(fd, chan, 126, 0, 0);
+	}
 }
 
 static void
@@ -886,13 +1004,19 @@ jointRelease(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (c == 45)
 	{
 		if (synth->mem.param[49] == 0)
+		{
 			bristolMidiSendMsg(fd, chan, 6, 3, v);
+		}
 		return;
 	}
 	if (v == 0)
+	{
 		bristolMidiSendMsg(fd, chan, 6, 3, (int) (synth->mem.param[45] * C_RANGE_MIN_1));
+	}
 	else
+	{
 		bristolMidiSendMsg(fd, chan, 6, 3, 10);
+	}
 }
 
 /*
@@ -937,11 +1061,17 @@ memMoogInit(brightonWindow *win)
 	 */
 	synth->voices = 6;
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = memMoogMidiSendMsg;
+	}
 
 	/* Osc - first transpose options */
 	dispatch[0].controller = 0;
@@ -1248,7 +1378,9 @@ memMoogConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

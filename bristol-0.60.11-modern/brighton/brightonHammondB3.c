@@ -380,7 +380,9 @@ commonPresets(brightonWindow *win, guiSynth *synth, int index, float value)
 	if (value == 0.0)
 	{
 		if (index != 23)
+		{
 			commonPreset = -1;
+		}
 		return;
 	}
 
@@ -396,7 +398,9 @@ commonPresets(brightonWindow *win, guiSynth *synth, int index, float value)
 		if (index == 23)
 		{
 			if (brightonDoubleClick(dc))
+			{
 				saveMemory(synth, "hammondB3", 0, synth->bank + synth->location, FIRST_DEV);
+			}
 
 			brightonParamChange(synth->win, KEY_PANEL2, index - 12, &event);
 
@@ -404,11 +408,15 @@ commonPresets(brightonWindow *win, guiSynth *synth, int index, float value)
 		}
 
 		if (commonPreset < 12)
+		{
 			/* Key release upper manual */
 			brightonParamChange(synth->win, KEY_PANEL1, commonPreset, &event);
+		}
 		else
+		{
 			/* Key release lower manual, commonPreset - 12 */
 			brightonParamChange(synth->win, KEY_PANEL2, commonPreset - 12, &event);
+		}
 	}
 
 	synth->location = commonPreset = index;
@@ -422,10 +430,14 @@ umCallback(brightonWindow *win, int panel, int index, float value)
 	guiSynth *synth = findSynth(global.synths, win);
 
 	if (global.libtest)
+	{
 		return (0);
+	}
 
 	if (synth->flags & REQ_MIDI_DEBUG)
+	{
 		printf("umCallback(%i, %i, %f)\n", global.libtest, index, value);
+	}
 
 	/*
 	 * If the code from 0 to 11 then this will become the preset section and
@@ -443,9 +455,13 @@ umCallback(brightonWindow *win, int panel, int index, float value)
 	 * Want to send a note event, on or off, for this index + transpose.
 	 */
 	if (value)
+	{
 		bristolMidiSendMsg(manual.controlfd, synth->midichannel, BRISTOL_EVENT_KEYON, 0, index + synth->transpose);
+	}
 	else
+	{
 		bristolMidiSendMsg(manual.controlfd, synth->midichannel, BRISTOL_EVENT_KEYOFF, 0, index + synth->transpose);
+	}
 
 	return (0);
 }
@@ -456,10 +472,14 @@ lmCallback(brightonWindow *win, int panel, int index, float value)
 	guiSynth *synth = findSynth(global.synths, win);
 
 	if (global.libtest)
+	{
 		return (0);
+	}
 
 	if (synth->flags & REQ_MIDI_DEBUG)
+	{
 		printf("lmCallback(%i, %i, %f)\n", panel, index, value);
+	}
 
 	/*
 	 * If the code from 0 to 11 then this will become the preset section and
@@ -478,9 +498,13 @@ lmCallback(brightonWindow *win, int panel, int index, float value)
 	 * Want to send a note event, on or off, for this index + transpose.
 	 */
 	if (value)
+	{
 		bristolMidiSendMsg(manual.controlfd, synth->midichannel + 1, BRISTOL_EVENT_KEYON, 0, index + synth->transpose);
+	}
 	else
+	{
 		bristolMidiSendMsg(manual.controlfd, synth->midichannel + 1, BRISTOL_EVENT_KEYOFF, 0, index + synth->transpose);
+	}
 
 	return (0);
 }
@@ -507,15 +531,21 @@ b3PedalCallback(brightonWindow *win, int panel, int index, float value)
 	guiSynth *synth = findSynth(global.synths, win);
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	/*
 	 * Want to send a note event, on or off, for this index + transpose.
 	 */
 	if (value > 0)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel + 1, BRISTOL_EVENT_KEYON, 0, index);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel + 1, BRISTOL_EVENT_KEYOFF, 0, index);
+	}
 
 	return (0);
 }
@@ -604,9 +634,13 @@ hammondB3Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[RADIOSET_1].other2 = 1;
 
 				if (synth->dispatch[RADIOSET_1].other1 != o)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, DISPLAY_PAN, synth->dispatch[RADIOSET_1].other1, &event);
 			}
@@ -621,9 +655,13 @@ hammondB3Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					if (loadMemory(synth, "hammondB3", 0, synth->bank + synth->location, synth->mem.active, FIRST_DEV,
 							BRISTOL_STAT)
 						< 0)
+					{
 						displayPanelText(synth, "FRE", synth->bank + synth->location, DISPLAY_PAN, DISPLAY_DEV);
+					}
 					else
+					{
 						displayPanelText(synth, "PRG", synth->bank + synth->location, DISPLAY_PAN, DISPLAY_DEV);
+					}
 				}
 				else
 				{
@@ -631,9 +669,13 @@ hammondB3Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					if (loadMemory(synth, "hammondB3", 0, synth->bank + synth->location, synth->mem.active, FIRST_DEV,
 							BRISTOL_STAT)
 						< 0)
+					{
 						displayPanelText(synth, "FRE", synth->bank + synth->location, DISPLAY_PAN, DISPLAY_DEV);
+					}
 					else
+					{
 						displayPanelText(synth, "BANK", synth->bank + synth->location, DISPLAY_PAN, DISPLAY_DEV);
+					}
 				}
 			}
 			else
@@ -642,17 +684,25 @@ hammondB3Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				if (loadMemory(synth, "hammondB3", 0, synth->bank + synth->location, synth->mem.active, FIRST_DEV,
 						BRISTOL_STAT)
 					< 0)
+				{
 					displayPanelText(synth, "FRE", synth->bank + synth->location, DISPLAY_PAN, DISPLAY_DEV);
+				}
 				else
+				{
 					displayPanelText(synth, "PRG", synth->bank + synth->location, DISPLAY_PAN, DISPLAY_DEV);
+				}
 			}
 			break;
 		case 1:
 			synth->flags |= MEM_LOADING;
 			if (loadMemory(synth, "hammondB3", 0, synth->bank + synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
+			{
 				displayPanelText(synth, "FRE", synth->bank + synth->location, DISPLAY_PAN, DISPLAY_DEV);
+			}
 			else
+			{
 				displayPanelText(synth, "PRG", synth->bank + synth->location, DISPLAY_PAN, DISPLAY_DEV);
+			}
 			synth->flags &= ~MEM_LOADING;
 			synth->flags &= ~BANK_SELECT;
 			break;
@@ -668,9 +718,13 @@ hammondB3Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				if (loadMemory(synth, "hammondB3", 0, synth->bank + synth->location, synth->mem.active, FIRST_DEV,
 						BRISTOL_STAT)
 					< 0)
+				{
 					displayPanelText(synth, "FRE", synth->bank + synth->location, DISPLAY_PAN, DISPLAY_DEV);
+				}
 				else
+				{
 					displayPanelText(synth, "PRG", synth->bank + synth->location, DISPLAY_PAN, DISPLAY_DEV);
+				}
 			}
 			else
 			{
@@ -691,7 +745,9 @@ hammondB3Midi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	/*	printf("hammondB3Midi(%i %i %i %i %i)\n", fd, chan, c, o, v); */
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (c == 1)
 	{
@@ -741,15 +797,23 @@ hammondB3Callback(brightonWindow *win, int panel, int index, float value)
 	/*printf("hammondB3Callback(%i, %i, %f): %x\n", panel, index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (hammondB3App.resources[panel].devlocn[index].to == 1.0)
+	{
 		sendvalue = value * (CONTROLLER_RANGE - 1);
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	switch (panel)
 	{
@@ -774,13 +838,17 @@ hammondB3Callback(brightonWindow *win, int panel, int index, float value)
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS) || (index == 18))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%x,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -950,7 +1018,9 @@ doLeslieSpeed(guiSynth *synth)
 	 * If we do not yet have another option, configure this as default
 	 */
 	if (synth->dispatch[OPTS_START + 1].other1 == 0)
+	{
 		synth->dispatch[OPTS_START + 1].other1 = 1;
+	}
 
 	bristolMidiSendMsg(global.controlfd, synth->sid, 100, 7, (int) (synth->dispatch[OPTS_START + 1].other1));
 
@@ -978,7 +1048,9 @@ doReverbParam(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 {
 	/*printf("doReverbParam(%i, %i, %i)\n", cont, op, value); */
 	if (op == 4)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 101, 5, value);
+	}
 	bristolMidiSendMsg(global.controlfd, synth->sid, 101, op, value);
 }
 
@@ -986,10 +1058,14 @@ static void
 doReverb(guiSynth *synth)
 {
 	if (synth->mem.param[DEVICE_START + 19] == 0)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 101, 3, 0);
+	}
 	else
+	{
 		bristolMidiSendMsg(
 			global.controlfd, synth->sid, 101, 3, (int) (synth->mem.param[OPTS_START + 30] * C_RANGE_MIN_1));
+	}
 }
 
 static void
@@ -1005,7 +1081,9 @@ doClick(guiSynth *synth)
 	float scale = 1.0;
 
 	if (synth->mem.param[DEVICE_START + 20] != 3)
+	{
 		scale = 0.1;
+	}
 
 	/*
 	 * If we have VC enabled then reduce the click volume by half, otherwise
@@ -1108,27 +1186,39 @@ doPerc(guiSynth *synth)
 	 * 4 foot percussive
 	 */
 	if (synth->mem.param[DEVICE_START + 22] == 0)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 0, 3, 24);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 0, 3, 25);
+	}
 
 	/*
 	 * 2 1/3 foot percussive
 	 */
 	if (synth->mem.param[DEVICE_START + 23] == 0)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 0, 3, 32);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 0, 3, 33);
+	}
 
 	/*
 	 * Slow fast decay
 	 */
 	if (synth->mem.param[DEVICE_START + 24] == 0)
+	{
 		bristolMidiSendMsg(
 			global.controlfd, synth->sid, 4, 1, (int) (synth->mem.param[OPTS_START + 16] * C_RANGE_MIN_1));
+	}
 	else
+	{
 		bristolMidiSendMsg(
 			global.controlfd, synth->sid, 4, 1, (int) (synth->mem.param[OPTS_START + 17] * C_RANGE_MIN_1));
+	}
 }
 
 static void
@@ -1157,9 +1247,13 @@ hammondOption(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 				{
 					event.command = BRIGHTON_PARAMCHANGE;
 					if (synth->dispatch[OPTS_START].other1 != (op - 1))
+					{
 						event.value = 0;
+					}
 					else
+					{
 						event.value = 1;
+					}
 					brightonParamChange(synth->win, OPTS_PANEL, synth->dispatch[OPTS_START].other1, &event);
 				}
 			}
@@ -1170,7 +1264,9 @@ hammondOption(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 				synth->dispatch[OPTS_START + 1].other1 = op;
 
 				if (synth->mem.param[LESLIE_ONOFF] == 0)
+				{
 					bristolMidiSendMsg(global.controlfd, chan, 100, 7, 0);
+				}
 				else
 				{
 					bristolMidiSendMsg(global.controlfd, chan, 100, 7, op);
@@ -1184,9 +1280,13 @@ hammondOption(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 			 * Rotor break. Send 100.7 = 4 off, 100.7 = 5 on.
 			 */
 			if (value == 0)
+			{
 				bristolMidiSendMsg(global.controlfd, chan, 100, 7, 4);
+			}
 			else
+			{
 				bristolMidiSendMsg(global.controlfd, chan, 100, 7, 5);
+			}
 			break;
 		case OPTS_START + 4:
 		case OPTS_START + 5:
@@ -1283,7 +1383,9 @@ hammondB3Init(brightonWindow *win)
 
 			synth->synthtype = BRISTOL_HAMMOND;
 			if ((synth->sid = initConnection(&global, synth)) < 0)
+			{
 				return (-1);
+			}
 
 			/*
 			 * send a hello, with a voice count, then request starting of the
@@ -1297,7 +1399,9 @@ hammondB3Init(brightonWindow *win)
 			synth->midichannel++;
 			synth->synthtype = BRISTOL_HAMMONDB3;
 			if ((synth->sid2 = initConnection(&manual, synth)) < 0)
+			{
 				return (-1);
+			}
 			synth->midichannel--;
 			global.manualfd = manual.controlfd;
 			global.manual = &manual;
@@ -1306,7 +1410,9 @@ hammondB3Init(brightonWindow *win)
 		else
 		{
 			if ((synth->sid2 = initConnection(&manual, synth)) < 0)
+			{
 				return (-1);
+			}
 		}
 	}
 
@@ -1579,7 +1685,9 @@ hammondB3Configure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational: %p, %p\n", synth, win);
 

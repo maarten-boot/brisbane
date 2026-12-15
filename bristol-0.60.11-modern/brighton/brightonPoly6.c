@@ -307,12 +307,18 @@ static void
 poly6Hold(guiSynth *synth)
 {
 	if (((synth->flags & OPERATIONAL) == 0) || (global.libtest))
+	{
 		return;
+	}
 
 	if (synth->mem.param[KEY_HOLD])
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 1);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 0);
+	}
 }
 
 static void
@@ -323,9 +329,13 @@ fixModes(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * to the engine.
 	 */
 	if (synth->mem.param[18] != 0)
+	{
 		bristolMidiSendMsg(fd, chan, 126, 7, 1);
+	}
 	else
+	{
 		bristolMidiSendMsg(fd, chan, 126, 8, 1);
+	}
 
 	poly6Hold(synth);
 }
@@ -352,7 +362,9 @@ poly6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	brightonEvent event;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 
 	switch (c)
 	{
@@ -383,9 +395,13 @@ poly6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[RADIOSET_1].other2 = 1;
 
 				if (synth->dispatch[RADIOSET_1].other1 != c)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_1].other1 + MEM_START, &event);
 			}
@@ -410,9 +426,13 @@ poly6Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[RADIOSET_2].other2 = 1;
 
 				if (synth->dispatch[RADIOSET_2].other1 != c)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_2].other1 + MEM_START, &event);
 			}
@@ -443,7 +463,9 @@ poly6Waveform(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * Subosc 2 == off
 		 */
 		if (v == 2)
+		{
 			bristolMidiSendMsg(fd, chan, 1, 6, 0);
+		}
 		if (v == 1)
 		{
 			bristolMidiSendMsg(fd, chan, 1, 1, 1);
@@ -499,7 +521,9 @@ poly6Midi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	if (c == 1)
 	{
@@ -544,26 +568,38 @@ poly6Callback(brightonWindow *win, int panel, int index, float value)
 	/* printf("poly6Callback(%i, %f): %x\n", index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (poly6App.resources[0].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 #define DEBUG
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -609,7 +645,9 @@ poly6Gain(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			break;
 		case 99:
 			if (synth->mem.param[28] == 0)
+			{
 				bristolMidiSendMsg(global.controlfd, synth->sid, 6, o, v);
+			}
 			bristolMidiSendMsg(global.controlfd, synth->sid, 8, 3, v);
 			break;
 	}
@@ -621,19 +659,27 @@ poly6Mode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	brightonEvent event;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return (0);
+	}
 
 	if (synth->dispatch[RADIOSET_3].other2)
+	{
 		return (synth->dispatch[RADIOSET_3].other2 = 0);
+	}
 
 	if (synth->dispatch[RADIOSET_3].other1 != -1)
 	{
 		synth->dispatch[RADIOSET_3].other2 = 1;
 
 		if (synth->dispatch[RADIOSET_3].other1 != c)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_3].other1, &event);
 	}
@@ -680,7 +726,9 @@ poly6Init(brightonWindow *win)
 	}
 
 	if ((initmem = synth->location) == 0)
+	{
 		initmem = 11;
+	}
 
 	synth->win = win;
 
@@ -700,13 +748,21 @@ poly6Init(brightonWindow *win)
 	 */
 
 	if (synth->voices == BRISTOL_VOICECOUNT)
+	{
 		synth->voices = 6;
+	}
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = poly6MidiSendMsg;
+	}
 
 	/* Vol tune bend - NOT FINNISHED */
 	dispatch[0].controller = 6;
@@ -873,7 +929,9 @@ poly6Configure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

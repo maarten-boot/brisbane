@@ -111,7 +111,9 @@ brightonMapKeyboard(brightonWindow *bwin, brightonApp *app, int channel, char *p
 	from = param[0];
 
 	if ((param = index(param, ' ')) == NULL)
+	{
 		return;
+	}
 
 	to = atoi(param);
 
@@ -149,7 +151,9 @@ brightonMapControl(brightonWindow *bwin, brightonApp *app, int channel, char *pa
 	to = atoi(param);
 
 	if ((from < 0) || (from > 127) || (to < 0) || (to > 127))
+	{
 		return;
+	}
 
 	bwin->midimap[from] = to;
 
@@ -207,7 +211,9 @@ brightonSetNRPControl(brightonWindow *bwin, brightonApp *app, int channel, char 
 	 */
 	if ((cc < 0) || (cc > bwin->nrpcount) || (panel < 0) || (panel >= app->nresources) || (ind < 0)
 		|| (ind >= app->resources[panel].ndevices))
+	{
 		return;
+	}
 	/*
 	 * We now have what looks to be a valid tuple cc/panel/index. Find
 	 * the configuration code for that device and plug it into our
@@ -288,7 +294,9 @@ brightonSetControl(brightonWindow *bwin, brightonApp *app, int channel, char *pa
 	 */
 	if ((cc < 0) || (cc > 127) || (panel < 0) || (panel >= app->nresources) || (ind < 0)
 		|| (ind >= app->resources[panel].ndevices))
+	{
 		return;
+	}
 	/*
 	 * We now have what looks to be a valid tuple cc/panel/index. Find
 	 * the configuration code for that device and plug it into our
@@ -323,13 +331,19 @@ brightonSetControl(brightonWindow *bwin, brightonApp *app, int channel, char *pa
 	for (i = 0; i < BRIGHTON_GANG_COUNT; i++)
 	{
 		if (bwin->midicontrolval[cc][i] > maxvalue)
+		{
 			maxvalue = bwin->midicontrolval[cc][i];
+		}
 	}
 
 	if (maxvalue == 0.0)
+	{
 		bwin->midicontrolscaler[cc] = 1.0;
+	}
 	else
+	{
 		bwin->midicontrolscaler[cc] = 1.0 / maxvalue;
+	}
 
 	/*
 	for (i = 0; i < BRIGHTON_GANG_COUNT; i++)
@@ -360,9 +374,13 @@ brightonReadConfiguration(brightonWindow *bwin, brightonApp *app, int channel, c
 	int kmnotdone = 1, i;
 
 	if (filename == NULL)
+	{
 		printf("Read Configuration: %s (no filename)\n", synth);
+	}
 	else
+	{
 		printf("Read Configuration: %s %s\n", synth, filename);
+	}
 
 	/*
 	 * The build the value mapping table
@@ -374,9 +392,13 @@ brightonReadConfiguration(brightonWindow *bwin, brightonApp *app, int channel, c
 	 * will look for a factory version
 	 */
 	if (filename == NULL)
+	{
 		sprintf(path, "%s/memory/profiles/%s", getBristolCache(synth), synth);
+	}
 	else
+	{
 		sprintf(path, "%s", filename);
+	}
 
 	if ((fd = fopen(path, "r")) == NULL)
 	{
@@ -384,7 +406,9 @@ brightonReadConfiguration(brightonWindow *bwin, brightonApp *app, int channel, c
 		 * If we could not read an explicit profile then return.
 		 */
 		if (filename != NULL)
+		{
 			return;
+		}
 
 		sprintf(path, "%s/memory/profiles/%s", getenv("BRISTOL"), synth);
 
@@ -454,21 +478,31 @@ brightonReadConfiguration(brightonWindow *bwin, brightonApp *app, int channel, c
 	while (fgets(param, 256, fd) != NULL)
 	{
 		if (param[0] == '#')
+		{
 			continue;
+		}
 
 		/*		printf("read line %s", param); */
 
 		if (strncmp(param, "CC", 2) == 0)
+		{
 			brightonSetControl(bwin, app, channel, &param[4]);
+		}
 
 		if (strncmp(param, "CLI", 3) == 0)
+		{
 			brightonSetCLIcode(&param[5]);
+		}
 
 		if (strncmp(param, "NRP", 3) == 0)
+		{
 			brightonSetNRPControl(bwin, app, channel, &param[5]);
+		}
 
 		if (strncmp(param, "CM", 2) == 0)
+		{
 			brightonMapControl(bwin, app, channel, &param[4]);
+		}
 
 		if (strncmp(param, "KM", 2) == 0)
 		{
@@ -563,12 +597,18 @@ brightonWriteConfiguration(brightonWindow *bwin, char *synth, int channel, char 
 	char param[256];
 
 	if (global.synths->flags & REQ_MIDI_DEBUG)
+	{
 		printf("Write CC Configuration file: %s\n", synth);
+	}
 
 	if (filename == NULL)
+	{
 		sprintf(path, "%s/memory/profiles/%s", getBristolCache(synth), synth);
+	}
 	else
+	{
 		sprintf(path, "%s", filename);
+	}
 
 	if ((fd = open(path, O_WRONLY | O_TRUNC | O_CREAT, 0644)) < 0)
 	{
@@ -577,7 +617,9 @@ brightonWriteConfiguration(brightonWindow *bwin, char *synth, int channel, char 
 		 * permissions or path?) then return.
 		 */
 		if (filename != NULL)
+		{
 			return;
+		}
 
 		sprintf(path, "%s/memory/profiles/%s", getenv("BRISTOL"), synth);
 		/*
@@ -585,7 +627,9 @@ brightonWriteConfiguration(brightonWindow *bwin, char *synth, int channel, char 
 		 * with no alternative we will have a go
 		 */
 		if ((fd = open(path, O_WRONLY | O_TRUNC | O_CREAT, 0644)) < 0)
+		{
 			return;
+		}
 	}
 
 	/*
@@ -596,11 +640,15 @@ brightonWriteConfiguration(brightonWindow *bwin, char *synth, int channel, char 
 	for (i = 0; i < 128; i++)
 	{
 		if (bwin->midimap[i] == i)
+		{
 			continue;
+		}
 
 		sprintf(param, "CM: %i	   %i\n", i, bwin->midimap[i]);
 		if (global.synths->flags & REQ_MIDI_DEBUG)
+		{
 			printf("%s", param);
+		}
 		null = write(fd, param, strlen(param));
 	}
 
@@ -613,7 +661,9 @@ brightonWriteConfiguration(brightonWindow *bwin, char *synth, int channel, char 
 				sprintf(param, "CC: %i	   %i/%i %i\n", i, ((brightonDevice *) bwin->midicontrol[i][j])->panel,
 					((brightonDevice *) bwin->midicontrol[i][j])->index, (int) (bwin->midicontrolval[i][j] * 16384));
 				if (global.synths->flags & REQ_MIDI_DEBUG)
+				{
 					printf("%s", param);
+				}
 				null = write(fd, param, strlen(param));
 			}
 		}
@@ -627,7 +677,9 @@ brightonWriteConfiguration(brightonWindow *bwin, char *synth, int channel, char 
 				((brightonDevice *) bwin->nrpcontrol[i].device)->panel,
 				((brightonDevice *) bwin->nrpcontrol[i].device)->index);
 			if (global.synths->flags & REQ_MIDI_DEBUG)
+			{
 				printf("%s", param);
+			}
 			null = write(fd, param, strlen(param));
 		}
 	}
@@ -655,7 +707,9 @@ brightonControlShiftKeyInput(brightonWindow *cid, int asckey, int on, int flags)
 	guiSynth *synth = findSynth(global.synths, cid);
 
 	if ((synth->flags & REQ_DEBUG_MASK) >= REQ_DEBUG_2)
+	{
 		printf("control shift key handler\n");
+	}
 }
 
 static void
@@ -688,7 +742,9 @@ brightonShiftKeyInput(brightonWindow *cid, int asckey, int on, int flags)
 	guiSynth *synth = findSynth(global.synths, cid);
 
 	if ((synth->flags & REQ_DEBUG_MASK) >= REQ_DEBUG_2)
+	{
 		printf("shift key handler\n");
+	}
 
 	switch (asckey)
 	{
@@ -697,12 +753,18 @@ brightonShiftKeyInput(brightonWindow *cid, int asckey, int on, int flags)
 			int nw, nh;
 
 			if ((synth->flags & REQ_DEBUG_MASK) >= REQ_DEBUG_3)
+			{
 				printf("Increase window size\n");
+			}
 
 			if ((nw = synth->win->width * 1.1) > (synth->win->display->width * 0.9))
+			{
 				return;
+			}
 			if ((nh = synth->win->height * 1.1) > (synth->win->display->height * 0.9))
+			{
 				return;
+			}
 
 			synth->win->template->width = nw;
 			synth->win->template->height = nh;
@@ -716,12 +778,18 @@ brightonShiftKeyInput(brightonWindow *cid, int asckey, int on, int flags)
 			int nw, nh;
 
 			if ((synth->flags & REQ_DEBUG_MASK) >= REQ_DEBUG_3)
+			{
 				printf("Decrease window size\n");
+			}
 
 			if ((nw = synth->win->width * 0.9) < (synth->win->display->width * 0.1))
+			{
 				return;
+			}
 			if ((nh = synth->win->height * 0.9) < (synth->win->display->height * 0.1))
+			{
 				return;
+			}
 
 			synth->win->template->width = nw;
 			synth->win->template->height = nh;
@@ -739,33 +807,45 @@ brightonShiftKeyInput(brightonWindow *cid, int asckey, int on, int flags)
 			{
 				/* Go native size */
 				if ((synth->flags & REQ_DEBUG_MASK) >= REQ_DEBUG_3)
+				{
 					printf("t: %i %i\nw: %i %i\nd: %i %i\n", synth->win->template->width, synth->win->template->height,
 						synth->win->width, synth->win->height, synth->win->display->width, synth->win->display->height);
+				}
 
 				if ((synth->win->minw == 0) || (synth->win->maxw == 0))
+				{
 					brightonFillRatios(synth->win);
+				}
 
 				brightonRequestResize(synth->win, synth->win->minw, synth->win->minh);
 
 				if ((synth->flags & REQ_DEBUG_MASK) >= REQ_DEBUG_1)
+				{
 					printf("go %i %i\n", synth->win->minw, synth->win->minh);
+				}
 			}
 			else
 			{
 				/* Go full screen */
 				if ((synth->flags & REQ_DEBUG_MASK) >= REQ_DEBUG_3)
+				{
 					printf("t: %i %i\nw: %i %i\nd: %i %i\n", synth->win->minw, synth->win->minh, synth->win->width,
 						synth->win->height, synth->win->display->width, synth->win->display->height);
+				}
 
 				if ((synth->win->minw == 0) || (synth->win->maxw == 0))
+				{
 					brightonFillRatios(synth->win);
+				}
 
 				synth->win->display->flags |= BRIGHTON_ANTIALIAS_5;
 
 				brightonRequestResize(synth->win, synth->win->maxw, synth->win->maxh);
 
 				if ((synth->flags & REQ_DEBUG_MASK) >= REQ_DEBUG_1)
+				{
 					printf("go %i %i\n", synth->win->maxw, synth->win->maxh);
+				}
 			}
 			break;
 	}
@@ -780,7 +860,9 @@ brightonControlKeyInput(brightonWindow *cid, int asckey, int on)
 	guiSynth *synth = findSynth(global.synths, cid);
 
 	if ((synth->flags & REQ_DEBUG_MASK) >= REQ_DEBUG_2)
+	{
 		printf("control key event %i/%i\n", asckey, on);
+	}
 
 	/*
 	 * So, we are going to be looking for diverse key settings to do some stuff.
@@ -809,24 +891,36 @@ brightonControlKeyInput(brightonWindow *cid, int asckey, int on)
 			//brightonRequestResize(synth->win, synth->win->width *= 1.1,
 			//synth->win->height*=1.1);
 			if ((synth->flags & REQ_DEBUG_MASK) > REQ_DEBUG_2)
+			{
 				printf("mem up\n");
+			}
 			if (synth->loadMemory != NULL)
+			{
 				synth->loadMemory(synth, synth->resources->name, 0, synth->cmem + 1, synth->mem.active, 0, 0);
+			}
 			else
+			{
 				loadMemory(synth, synth->resources->name, 0, synth->cmem + 1, synth->mem.active, 0, 0);
+			}
 			break;
 		case '-': /* mem down */
 		case '_': /* mem down */
 			//brightonRequestResize(synth->win, synth->win->width *= 0.9,
 			//synth->win->height*=0.9);
 			if ((synth->flags & REQ_DEBUG_MASK) > REQ_DEBUG_2)
+			{
 				printf("mem down\n");
+			}
 			if (synth->loadMemory != NULL)
+			{
 				synth->loadMemory(synth, synth->resources->name, 0, synth->cmem - 1 < 0 ? 0 : synth->cmem - 1,
 					synth->mem.active, 0, 0);
+			}
 			else
+			{
 				loadMemory(synth, synth->resources->name, 0, synth->cmem - 1 < 0 ? 0 : synth->cmem - 1,
 					synth->mem.active, 0, 0);
+			}
 			break;
 		case 'h': /* help */
 		case '/': /* help */
@@ -858,34 +952,52 @@ brightonControlKeyInput(brightonWindow *cid, int asckey, int on)
 			break;
 		case 's': /* Save */
 			if ((synth->flags & REQ_DEBUG_MASK) > REQ_DEBUG_2)
+			{
 				printf("excepted save memory\n");
+			}
 			if (synth->saveMemory != NULL)
+			{
 				synth->saveMemory(synth, synth->resources->name, 0, synth->cmem, 0);
+			}
 			else
+			{
 				saveMemory(synth, synth->resources->name, 0, synth->cmem, 0);
+			}
 			break;
 		case 'l': /* load */
 		case 'u': /* load */
 			if ((synth->flags & REQ_DEBUG_MASK) > REQ_DEBUG_2)
+			{
 				printf("excepted Control load memory: %s\n", synth->resources->name);
+			}
 			if (synth->loadMemory != NULL)
+			{
 				synth->loadMemory(synth, synth->resources->name, 0, synth->cmem, synth->mem.active, 0, 0);
+			}
 			else
+			{
 				loadMemory(synth, synth->resources->name, 0, synth->cmem, synth->mem.active, 0, 0);
+			}
 			break;
 		case 'x': /* Toggle */
 		{
 			int cmem;
 
 			if ((synth->flags & REQ_DEBUG_MASK) > REQ_DEBUG_2)
+			{
 				printf("excepted Control switch memory: %s\n", synth->resources->name);
+			}
 
 			cmem = synth->cmem;
 
 			if (synth->loadMemory != NULL)
+			{
 				synth->loadMemory(synth, synth->resources->name, 0, synth->lmem, synth->mem.active, 0, 0);
+			}
 			else
+			{
 				loadMemory(synth, synth->resources->name, 0, synth->lmem, synth->mem.active, 0, 0);
+			}
 			synth->lmem = cmem;
 			break;
 		}
@@ -918,10 +1030,14 @@ brightonKeyInput(brightonWindow *cid, int asckey, int on)
 	event.value = 1.0;
 
 	if ((asckey < 0) || (asckey > 255))
+	{
 		return;
+	}
 
 	if ((cid->kbdmap[asckey][KM_KEY] < 0) || (cid->kbdmap[asckey][KM_KEY] > 127))
+	{
 		return;
+	}
 
 	/*
 	 * In release -121 this just sent the MIDI note on/off to start the voices
@@ -953,16 +1069,22 @@ brightonKeyInput(brightonWindow *cid, int asckey, int on)
 			 * those anyway to mimic some other well known qwerty mappings.
 			 */
 			if (synth->keypanel < 0)
+			{
 				bristolMidiSendMsg(global.controlfd, synth->midichannel + cid->kbdmap[asckey][KM_CHAN],
 					BRISTOL_EVENT_KEYON, 0, cid->kbdmap[asckey][KM_KEY]);
+			}
 			else
 			{
 				if ((cid->kbdmap[asckey][KM_CHAN] == 0) || (synth->keypanel2 < 0))
+				{
 					brightonParamChange(synth->win, synth->keypanel, cid->kbdmap[asckey][KM_KEY], &event);
+				}
 				else
 				{
 					if (synth->keypanel2 > 0)
+					{
 						brightonParamChange(synth->win, synth->keypanel2, cid->kbdmap[asckey][KM_KEY], &event);
+					}
 				}
 			}
 			kbdstate[cid->kbdmap[asckey][KM_KEY]] |= 1 << cid->kbdmap[asckey][KM_CHAN];
@@ -973,16 +1095,22 @@ brightonKeyInput(brightonWindow *cid, int asckey, int on)
 		event.value = 0.0;
 
 		if (synth->keypanel < 0)
+		{
 			bristolMidiSendMsg(global.controlfd, synth->midichannel + cid->kbdmap[asckey][KM_CHAN],
 				BRISTOL_EVENT_KEYOFF, 0, cid->kbdmap[asckey][KM_KEY]);
+		}
 		else
 		{
 			if ((cid->kbdmap[asckey][KM_CHAN] == 0) || (synth->keypanel2 < 0))
+			{
 				brightonParamChange(synth->win, synth->keypanel, cid->kbdmap[asckey][KM_KEY], &event);
+			}
 			else
 			{
 				if (synth->keypanel2 > 0)
+				{
 					brightonParamChange(synth->win, synth->keypanel2, cid->kbdmap[asckey][KM_KEY], &event);
+				}
 			}
 		}
 		kbdstate[cid->kbdmap[asckey][KM_KEY]] &= ~(1 << cid->kbdmap[asckey][KM_CHAN]);
@@ -1004,13 +1132,17 @@ brightonMidiNoteEvent(guimain *global, bristolMidiMsg *msg)
 	int flag;
 
 	if (global->home == NULL)
+	{
 		return;
+	}
 
 	event.type = BRIGHTON_FLOAT;
 	event.value = 1.0;
 
 	if (global->synths->flags & REQ_MIDI_DEBUG)
+	{
 		printf("brightonMidiNoteEvent(%i, %i) %i\n", msg->command, msg->params.key.key, msg->channel);
+	}
 
 	/*
 	 * This tracking can only work for the first synth on the list. That is
@@ -1023,13 +1155,17 @@ brightonMidiNoteEvent(guimain *global, bristolMidiMsg *msg)
 	if ((global->synths == NULL) || (global->synths->flags & NO_KEYTRACK))
 	 */
 	if (global->synths->flags & NO_KEYTRACK)
+	{
 		return;
+	}
 
 	flag = global->libtest;
 
 	global->libtest = 1;
 	if (global->manual != 0)
+	{
 		global->manual->libtest = 1;
+	}
 
 	if (msg->command == MIDI_NOTE_ON)
 	{
@@ -1040,16 +1176,24 @@ brightonMidiNoteEvent(guimain *global, bristolMidiMsg *msg)
 		*/
 
 		if (msg->params.key.velocity == 0)
+		{
 			event.value = 0.0;
+		}
 		else
+		{
 			event.value = ((float) msg->params.key.velocity) / 127;
+		}
 
 		if (msg->channel == global->synths->midichannel)
+		{
 			brightonParamChange(
 				global->synths->win, global->synths->keypanel, msg->params.key.key - global->synths->transpose, &event);
+		}
 		else if ((global->synths->keypanel2 >= 0) && (msg->channel == global->synths->midichannel + 1))
+		{
 			brightonParamChange(global->synths->win, global->synths->keypanel2,
 				msg->params.key.key - global->synths->transpose, &event);
+		}
 	}
 	else
 	{
@@ -1061,16 +1205,22 @@ brightonMidiNoteEvent(guimain *global, bristolMidiMsg *msg)
 
 		event.value = 0.0;
 		if (msg->channel == global->synths->midichannel)
+		{
 			brightonParamChange(
 				global->synths->win, global->synths->keypanel, msg->params.key.key - global->synths->transpose, &event);
+		}
 		else if ((global->synths->keypanel2 >= 0) && (msg->channel == global->synths->midichannel + 1))
+		{
 			brightonParamChange(global->synths->win, global->synths->keypanel2,
 				msg->params.key.key - global->synths->transpose, &event);
+		}
 	}
 
 	global->libtest = flag;
 	if (global->manual != 0)
+	{
 		global->manual->libtest = flag;
+	}
 
 	return;
 }
@@ -1086,28 +1236,44 @@ brightonChangeParam(guiSynth *synth, int panel, int ind, float value)
 	event.value = value;
 
 	if (panel < 0)
+	{
 		return;
+	}
 	if (panel >= synth->win->app->nresources)
+	{
 		return;
+	}
 	if (ind < 0)
+	{
 		return;
+	}
 	if (ind >= synth->win->app->resources[panel].ndevices)
+	{
 		return;
+	}
 
 	p = (brightonIResource *) &synth->win->app->resources[panel];
 
 	if ((p->devlocn[ind].type == 2) && (~p->devlocn[ind].flags & BRIGHTON_THREEWAY))
 	{
 		if (value < ((brightonDevice *) synth->win->app->resources[panel].devlocn[ind].dev)->value)
+		{
 			event.value = 0.0f;
+		}
 		else
+		{
 			event.value = 1.0f;
+		}
 	}
 
 	if (event.value < 0)
+	{
 		event.value = 0.0f;
+	}
 	if (event.value > p->devlocn[ind].to)
+	{
 		event.value = p->devlocn[ind].to;
+	}
 
 	/*
 	 * This might look odd, but if the 'to' is not 1.0 then the
@@ -1148,18 +1314,24 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 	guiSynth *synth;
 
 	if (global->synths == 0)
+	{
 		return;
+	}
 
 	if (global->synths->flags & REQ_MIDI_DEBUG)
+	{
 		printf("brightonMidiInput: %x %i: from %i, cfg %i\n", msg->command, msg->channel, msg->params.bristol.from,
 			global->controlfd);
+	}
 
 	if (msg->command == MIDI_SYSTEM)
 	{
 		int memHold = global->synths->cmem;
 
 		if (global->synths->flags & REQ_MIDI_DEBUG)
+		{
 			printf("brightonMidiInput sysex\n");
+		}
 		/*
 		printf("brightonMidiInput sysex: %i %i, %i\n",
 			msg->command,
@@ -1231,17 +1403,25 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 	}
 
 	if (global == NULL)
+	{
 		return;
+	}
 
 #warning that we need to scan the synths to match the MIDI channel
 	if ((synth = global->synths) == NULL)
+	{
 		return;
+	}
 
 	if (~synth->flags & OPERATIONAL)
+	{
 		return;
+	}
 
 	if (global->synths->flags & REQ_DEBUG_3)
+	{
 		printf("not sysex: %x\n", msg->command);
+	}
 
 	/*
 	 * We should consider what to do with channel changes, but we are not
@@ -1256,7 +1436,9 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 	if (((msg->command & MIDI_COMMAND_MASK) == MIDI_NOTE_ON) || ((msg->command & MIDI_COMMAND_MASK) == MIDI_NOTE_OFF))
 	{
 		if (global->synths->flags & REQ_DEBUG_3)
+		{
 			printf("note event: %x\n", msg->command);
+		}
 		brightonMidiNoteEvent(global, msg);
 		return;
 	}
@@ -1276,7 +1458,9 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 			 * value?
 			 */
 			if ((msg->channel == synth->midichannel) && (synth->win->template->callback != 0))
+			{
 				synth->win->template->callback(synth->win, msg->command, msg->params.program.p_id, 0);
+			}
 		}
 		return;
 	}
@@ -1298,7 +1482,9 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 	 * the event is potentially for the second manual.
 	 */
 	if (msg->channel != synth->midichannel)
+	{
 		return;
+	}
 
 	/*printf("Midi Ctrl: %i\n", msg->GM2.c_id); */
 
@@ -1325,7 +1511,9 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 		 */
 		if ((msg->params.controller.c_id == MIDI_GM_DATAENTRY) || (msg->params.controller.c_id == MIDI_GM_NRP)
 			|| (msg->params.controller.c_id == MIDI_GM_NRP_F) || (msg->params.controller.c_id == MIDI_GM_RP_F))
+		{
 			return;
+		}
 
 		/*
 		 * React to MIDI_GM_DATAENTRY_F, find NRP, find value, decide where
@@ -1383,7 +1571,9 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 			}
 
 			if (confdev[0] == NULL)
+			{
 				return;
+			}
 
 			for (i = 0; i < synth->win->nrpcount; i++)
 			{
@@ -1415,7 +1605,9 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 		for (j = 0; j < BRIGHTON_GANG_COUNT; j++)
 		{
 			if (confdev[j] == 0)
+			{
 				continue;
+			}
 
 			for (i = 0; i < BRIGHTON_GANG_COUNT; i++)
 			{
@@ -1431,7 +1623,9 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 					if (synth->win->midicontrol[msg->GM2.c_id][i] != 0)
 					{
 						if (synth->win->midicontrolval[msg->GM2.c_id][i] > maxvalue)
+						{
 							maxvalue = synth->win->midicontrolval[msg->GM2.c_id][i];
+						}
 
 						continue;
 					}
@@ -1454,7 +1648,9 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 		for (i = 0; i < BRIGHTON_GANG_COUNT; i++)
 		{
 			if (synth->win->midicontrolval[msg->GM2.c_id][i] > maxvalue)
+			{
 				maxvalue = synth->win->midicontrolval[msg->GM2.c_id][i];
+			}
 			confdev[i] = 0;
 		}
 		/*
@@ -1477,15 +1673,21 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 		if ((msg->params.controller.c_id == MIDI_GM_DATAENTRY) || (msg->params.controller.c_id == MIDI_GM_NRP)
 			|| (msg->params.controller.c_id == MIDI_GM_NRP_F) || (msg->params.controller.c_id == MIDI_GM_RP)
 			|| (msg->params.controller.c_id == MIDI_GM_RP_F))
+		{
 			return;
+		}
 
 		if (msg->GM2.c_id == MIDI_GM_NRP)
 		{
 			if (~synth->flags & GUI_NRP)
+			{
 				return;
+			}
 
 			if (synth->flags & REQ_MIDI_DEBUG)
+			{
 				printf("NRP Message %i\n", msg->GM2.coarse);
+			}
 
 			for (i = 0; i < synth->win->nrpcount; i++)
 			{
@@ -1495,7 +1697,9 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 					int panel, cc, ind, channel;
 
 					if (synth->flags & REQ_MIDI_DEBUG)
+					{
 						printf("Found %i@%p\n", synth->win->nrpcontrol[i].nrp, synth->win->nrpcontrol[i].device);
+					}
 
 					panel = ((brightonDevice *) synth->win->nrpcontrol[i].device)->panel;
 
@@ -1516,14 +1720,18 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 				 * them on a case by case basis.
 				 */
 					if (p->devlocn[ind].flags & BRIGHTON_REVERSE)
+					{
 						event.value = 1.0 - event.value;
+					}
 					/*
 				 * This might look odd, but if the 'to' is not 1.0 then the
 				 * interface expects 'N' integral steps so we have to round
 				 * value here. We perhaps should use 'truncf()'.
 				 */
 					if (p->devlocn[ind].to != 1.0)
+					{
 						event.value = (float) ((int) (event.value * p->devlocn[ind].to));
+					}
 
 					/*
 				if (((brightonDevice *)
@@ -1553,7 +1761,9 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 		if (msg->GM2.c_id == 0)
 		{
 			if ((msg->channel == synth->midichannel) && (synth->win->template->callback != 0))
+			{
 				synth->win->template->callback(synth->win, MIDI_BANK_SELECT, msg->GM2.intvalue, 0);
+			}
 			return;
 		}
 
@@ -1586,7 +1796,9 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 				if ((event.value = msg->GM2.value * synth->win->midicontrolval[msg->GM2.c_id][i]
 							* synth->win->midicontrolscaler[msg->GM2.c_id])
 					> 1.0)
+				{
 					event.value = 1.0;
+				}
 				event.command = event.type = BRIGHTON_PARAMCHANGE;
 
 				p = (brightonIResource *) &synth->win->app->resources[panel];
@@ -1598,14 +1810,18 @@ brightonMidiInput(bristolMidiMsg *msg, guimain *global)
 				 * them on a case by case basis.
 				 */
 				if (p->devlocn[ind].flags & BRIGHTON_REVERSE)
+				{
 					event.value = 1.0 - event.value;
+				}
 				/*
 				 * This might look odd, but if the 'to' is not 1.0 then the
 				 * interface expects 'N' integral steps so we have to round
 				 * value here. We perhaps should use 'truncf()'.
 				 */
 				if (p->devlocn[ind].to != 1.0)
+				{
 					event.value = (float) ((int) (event.value * p->devlocn[ind].to));
+				}
 
 				/*
 				if (((brightonDevice *)
@@ -1656,7 +1872,9 @@ brightonRegisterController(brightonDevice *dev)
 			{
 				confflag = 0;
 				for (i = 0; i < BRIGHTON_GANG_COUNT; i++)
+				{
 					confdev[i] = 0;
+				}
 			}
 
 			return;
@@ -1677,12 +1895,18 @@ brightonRegisterController(brightonDevice *dev)
 			confdev[i] = dev;
 
 			if (dev->device == 1)
+			{
 				confval[i] = 1.0 - dev->value;
+			}
 			else
+			{
 				confval[i] = dev->value;
+			}
 
 			if (confval[i] == 0.0)
+			{
 				confval[i] = 1.0;
+			}
 
 			break;
 		}

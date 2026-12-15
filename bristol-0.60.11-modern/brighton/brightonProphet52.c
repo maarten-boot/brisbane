@@ -313,9 +313,13 @@ prophet52Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	/* printf("prophet52Memory(%i)\n", c); */
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (synth->dispatch[RADIOSET_1].other2)
 	{
@@ -340,9 +344,13 @@ prophet52Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[RADIOSET_1].other2 = 1;
 
 				if (synth->dispatch[RADIOSET_1].other1 != o)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(
 					synth->win, synth->panel, synth->dispatch[RADIOSET_1].other1 + LAST_DEV + 2, &event);
@@ -359,9 +367,13 @@ prophet52Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					if (loadMemory(synth, "prophet52", 0, synth->bank + synth->location, synth->mem.active, FIRST_DEV,
 							BRISTOL_STAT)
 						< 0)
+					{
 						displayText(synth, "FRE", synth->bank + synth->location, DISPLAY_DEV);
+					}
 					else
+					{
 						displayText(synth, "PRG", synth->bank + synth->location, DISPLAY_DEV);
+					}
 				}
 				else
 				{
@@ -372,32 +384,50 @@ prophet52Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			else
 			{
 				if (synth->bank < 10)
+				{
 					synth->bank = 10;
+				}
 				synth->location = o;
 				if (loadMemory(synth, "prophet52", 0, synth->bank + synth->location, synth->mem.active, FIRST_DEV,
 						BRISTOL_STAT)
 					< 0)
+				{
 					displayText(synth, "FRE", synth->bank + synth->location, DISPLAY_DEV);
+				}
 				else
+				{
 					displayText(synth, "PRG", synth->bank + synth->location, DISPLAY_DEV);
+				}
 			}
 			break;
 		case 1:
 			if (synth->bank < 10)
+			{
 				synth->bank = 10;
+			}
 			if (synth->location == 0)
+			{
 				synth->location = 1;
+			}
 			if (loadMemory(synth, "prophet52", 0, synth->bank + synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
+			{
 				displayText(synth, "FRE", synth->bank + synth->location, DISPLAY_DEV);
+			}
 			else
+			{
 				displayText(synth, "PRG", synth->bank + synth->location, DISPLAY_DEV);
+			}
 			synth->flags &= ~BANK_SELECT;
 			break;
 		case 2:
 			if (synth->bank < 10)
+			{
 				synth->bank = 10;
+			}
 			if (synth->location == 0)
+			{
 				synth->location = 1;
+			}
 			saveMemory(synth, "prophet52", 0, synth->bank + synth->location, FIRST_DEV);
 			displayText(synth, "PRG", synth->bank + synth->location, DISPLAY_DEV);
 			synth->flags &= ~BANK_SELECT;
@@ -409,9 +439,13 @@ prophet52Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				if (loadMemory(synth, "prophet52", 0, synth->bank + synth->location, synth->mem.active, FIRST_DEV,
 						BRISTOL_STAT)
 					< 0)
+				{
 					displayText(synth, "FRE", synth->bank + synth->location, DISPLAY_DEV);
+				}
 				else
+				{
 					displayText(synth, "PRG", synth->bank + synth->location, DISPLAY_DEV);
+				}
 			}
 			else
 			{
@@ -431,7 +465,9 @@ prophet52Midi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	if (c == 1)
 	{
@@ -481,26 +517,38 @@ prophet52Callback(brightonWindow *win, int panel, int index, float value)
 	/* printf("prophet52Callback(%i, %f): %x\n", index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (prophet52App.resources[0].devlocn[index].to == 1.0)
+	{
 		sendvalue = value * (CONTROLLER_RANGE - 1);
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -539,7 +587,9 @@ prophet52Init(brightonWindow *win)
 	synth->win = win;
 
 	if ((initmem = synth->location) == 0)
+	{
 		initmem = 11;
+	}
 
 	printf("Initialise the prophet52 link to bristol: %p\n", synth->win);
 
@@ -558,7 +608,9 @@ prophet52Init(brightonWindow *win)
 	if (!global.libtest)
 	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
 	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
@@ -738,7 +790,9 @@ prophet52Configure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

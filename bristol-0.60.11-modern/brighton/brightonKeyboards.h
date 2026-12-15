@@ -1650,18 +1650,24 @@ modCallback(brightonWindow *win, int panel, int index, float value)
 	/*	printf("modCallback(%x, %i, %i, %f)\n", synth, panel, index, value); */
 
 	if (global.libtest)
+	{
 		return (0);
+	}
 
 	/*
 	 * If this is controller 0 it is the frequency control, otherwise a 
 	 * generic controller 1.
 	 */
 	if (index == 0)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_PITCH, 0, (int) (value * C_RANGE_MIN_1));
+	}
 	else
 	{
 		if (synth->flags & NO_KEYTRACK)
+		{
 			return (0);
+		}
 		bristolMidiControl(global.controlfd, synth->midichannel, 0, 1, ((int) (value * (C_RANGE_MIN_1 - 1))) >> 7);
 	}
 
@@ -1674,19 +1680,27 @@ keyCallback(brightonWindow *win, int panel, int index, float value)
 	guiSynth *synth = findSynth(global.synths, win);
 
 	if (global.libtest)
+	{
 		return (0);
+	}
 
 	if (global.synths->flags & REQ_MIDI_DEBUG2)
+	{
 		printf("keycallback(%p, %i, %i, %f): %i %i - %i\n", synth, panel, index, value, synth->transpose,
 			global.controlfd, index + synth->transpose);
+	}
 
 	/*
 	 * Want to send a note event, on or off, for this index + transpose.
 	 */
 	if (value)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYON, 0, index + synth->transpose);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYOFF, 0, index + synth->transpose);
+	}
 
 	return (0);
 }

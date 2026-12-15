@@ -637,7 +637,9 @@ cs80panelswitch(brightonWindow *win, int panel, int index, float value)
 	}
 
 	if (width != win->width)
+	{
 		brightonPut(win, "bitmaps/blueprints/cs80shade.xpm", 0, 0, win->width, win->height);
+	}
 
 	width = win->width;
 
@@ -648,7 +650,9 @@ static int
 cs80Debug(guiSynth *synth, int level)
 {
 	if (debuglevel >= level)
+	{
 		return (1);
+	}
 	return (0);
 }
 
@@ -680,20 +684,26 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 	guiSynth *synth = findSynth(global.synths, win);
 
 	if (cs80Debug(synth, 1))
+	{
 		printf("midi callback: %x, %i\n", controller, value);
+	}
 
 	switch (controller)
 	{
 		case MIDI_PROGRAM:
 			if (cs80Debug(synth, 2))
+			{
 				printf("midi program: %x, %i\n", controller, value);
+			}
 			synth->location = value;
 			loadMemory(synth, "cs80", 0, synth->bank + synth->location + mw, synth->mem.active, 0, 0);
 			modPanelFix(win, synth);
 			break;
 		case MIDI_BANK_SELECT:
 			if (cs80Debug(synth, 2))
+			{
 				printf("midi banksel: %x, %i\n", controller, value);
+			}
 			synth->bank = value;
 			break;
 	}
@@ -708,14 +718,18 @@ cs80ButtonPanel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	event.type = BRIGHTON_FLOAT;
 
 	if (cs80Debug(synth, 1))
+	{
 		printf("cs80ButtonPanel(%i, %i, %i)\n", c, o, v);
+	}
 
 	switch (c)
 	{
 		case 0:
 			/* patch selector */
 			if (cs80Debug(synth, 2))
+			{
 				printf("memory\n");
+			}
 			/*
 			 * Force exclusion
 			 */
@@ -729,9 +743,13 @@ cs80ButtonPanel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[MEM_MGT + c].other2 = 1;
 
 				if (synth->dispatch[MEM_MGT + c].other1 != MEM_MGT + o)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, synth->panel, synth->dispatch[MEM_MGT + c].other1, &event);
 			}
@@ -743,7 +761,9 @@ cs80ButtonPanel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		case 1:
 			/* Bank selector */
 			if (cs80Debug(synth, 2))
+			{
 				printf("bank\n");
+			}
 			/*
 			 * Force exclusion
 			 */
@@ -757,9 +777,13 @@ cs80ButtonPanel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[MEM_MGT + c].other2 = 1;
 
 				if (synth->dispatch[MEM_MGT + c].other1 != MEM_MGT + o + 9)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, synth->panel, synth->dispatch[MEM_MGT + c].other1, &event);
 			}
@@ -859,7 +883,9 @@ cs80MemoryLoadLayer(guiSynth *synth, int layer, int bank, int patch)
 		offset = 26;
 	}
 	else
+	{
 		printf("load into channel-I\n");
+	}
 
 	for (i = 0; i < 26; i++)
 	{
@@ -903,13 +929,19 @@ cs80Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	event.type = BRIGHTON_FLOAT;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (cs80Debug(synth, 1))
+	{
 		printf("cs80Memory(%i, %i, %i)\n", c, o, v);
+	}
 	printf("cs80Memory(%i, %i, %i)\n", c, o, v);
 
 	/*
@@ -930,7 +962,9 @@ cs80Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			printf("cs80Memory(load)\n");
 
 			if (currentLayer == LOWER_BANK)
+			{
 				off = 163;
+			}
 
 			for (i = 0; i < 4; i++)
 			{
@@ -942,9 +976,13 @@ cs80Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			}
 
 			if (currentLayer == LOWER_BANK)
+			{
 				off = 167;
+			}
 			else
+			{
 				off = 151;
+			}
 
 			for (i = 0; i < 10; i++)
 			{
@@ -956,20 +994,28 @@ cs80Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			}
 
 			if (brightonDoubleClick(dc1))
+			{
 				cs80MemoryLoad(synth, currentLayer, b, p);
+			}
 			else
+			{
 				cs80MemoryLoadLayer(synth, currentLayer, b, p);
+			}
 			break;
 		case CS_SAVE:
 			if (currentLayer == NO_BANK)
+			{
 				return;
+			}
 
 			if (brightonDoubleClick(dc1))
 			{
 				printf("cs80Memory(save)\n");
 
 				if (currentLayer == LOWER_BANK)
+				{
 					off = 163;
+				}
 
 				for (i = 0; i < 4; i++)
 				{
@@ -981,9 +1027,13 @@ cs80Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				}
 
 				if (currentLayer == LOWER_BANK)
+				{
 					off = 167;
+				}
 				else
+				{
 					off = 151;
+				}
 
 				for (i = 0; i < 10; i++)
 				{
@@ -1027,9 +1077,13 @@ cs80Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[RADIO_UB].other2 = 1;
 
 				if (synth->dispatch[RADIO_UB].other1 != o)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, 1, synth->dispatch[RADIO_UB].other1, &event);
 			}
@@ -1066,9 +1120,13 @@ cs80Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[RADIO_LB].other2 = 1;
 
 				if (synth->dispatch[RADIO_LB].other1 != o)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, 1, synth->dispatch[RADIO_LB].other1, &event);
 			}
@@ -1105,9 +1163,13 @@ cs80Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[RADIO_UP].other2 = 1;
 
 				if (synth->dispatch[RADIO_UP].other1 != o)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, 1, synth->dispatch[RADIO_UP].other1, &event);
 			}
@@ -1144,9 +1206,13 @@ cs80Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[RADIO_LP].other2 = 1;
 
 				if (synth->dispatch[RADIO_LP].other1 != o)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, 1, synth->dispatch[RADIO_LP].other1, &event);
 			}
@@ -1165,12 +1231,16 @@ cs80Midi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (c == 1)
 	{
 		if ((newchan = synth->midichannel - 1) < 0)
+		{
 			newchan = synth->midichannel = 0;
+		}
 	}
 	else
 	{
@@ -1179,7 +1249,9 @@ cs80Midi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * midi channel 15.
 		 */
 		if ((newchan = synth->midichannel + 1) >= 14)
+		{
 			newchan = synth->midichannel = 14;
+		}
 	}
 
 	if (global.libtest == 0)
@@ -1205,10 +1277,14 @@ cs80Callback(brightonWindow *win, int panel, int index, float value)
 	int sendvalue;
 
 	if ((synth == 0) || (synth->flags & SUPPRESS))
+	{
 		return (0);
+	}
 
 	if (cs80Debug(synth, 2))
+	{
 		printf("cs80Callback(%i, %i, %f)\n", panel, index, value);
+	}
 	printf("cs80Callback(%i, %i, %f)\n", panel, index, value);
 
 	if (panel == 0)
@@ -1224,9 +1300,13 @@ cs80Callback(brightonWindow *win, int panel, int index, float value)
 	else
 	{
 		if (cs80App.resources[panel].devlocn[index].to == 1.0)
+		{
 			sendvalue = value * C_RANGE_MIN_1;
+		}
 		else
+		{
 			sendvalue = value;
+		}
 	}
 
 	/*
@@ -1257,16 +1337,24 @@ cs80WaveLevel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			if (o == 0)
 			{
 				if (synth->mem.param[3] == 0)
+				{
 					v = 0;
+				}
 				else
+				{
 					v = synth->mem.param[80] * C_RANGE_MIN_1;
+				}
 			}
 			else
 			{
 				if (synth->mem.param[4] == 0)
+				{
 					v = 0;
+				}
 				else
+				{
 					v = synth->mem.param[81] * C_RANGE_MIN_1;
+				}
 			}
 		}
 		else
@@ -1275,16 +1363,24 @@ cs80WaveLevel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			if (o == 0)
 			{
 				if (synth->mem.param[29] == 0)
+				{
 					v = 0;
+				}
 				else
+				{
 					v = synth->mem.param[96] * C_RANGE_MIN_1;
+				}
 			}
 			else
 			{
 				if (synth->mem.param[30] == 0)
+				{
 					v = 0;
+				}
 				else
+				{
 					v = synth->mem.param[97] * C_RANGE_MIN_1;
+				}
 			}
 		}
 	}
@@ -1361,7 +1457,9 @@ static void
 cs80Pitchbend(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (global.libtest)
+	{
 		return;
+	}
 
 	bristolMidiSendMsg(global.controlfd, synth->sid, BRISTOL_EVENT_PITCH, 0, v);
 }
@@ -1429,7 +1527,9 @@ cs80Init(brightonWindow *win)
 	if (!global.libtest)
 	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
 	}
 	printf("	The SID are %i and %i\n", synth->sid, synth->sid2);
 
@@ -1932,7 +2032,9 @@ cs80Configure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 
@@ -1946,7 +2048,9 @@ cs80Configure(brightonWindow *win)
 	else if (synth->location > 0)
 	{
 		if ((mw = synth->location / 10) == 0)
+		{
 			synth->bank = 10;
+		}
 		else
 		{
 			synth->bank = mw % 10;
@@ -1955,11 +2059,15 @@ cs80Configure(brightonWindow *win)
 			synth->bank *= 10;
 		}
 		if ((synth->location = (synth->location % 10)) == 0)
+		{
 			synth->location = 1;
+		}
 	}
 
 	if (cs80Debug(synth, 2))
+	{
 		printf("weight %i, bank %i, mem %i\n", mw, synth->bank, synth->location);
+	}
 
 	configureGlobals(synth);
 
@@ -2007,7 +2115,9 @@ cs80Configure(brightonWindow *win)
 	cs80MemoryLoad(synth, 0, 0, 0);
 
 	if (cs80Debug(synth, 3))
+	{
 		printf("dct = %i\n", win->dcTimeout);
+	}
 
 	return (0);
 }

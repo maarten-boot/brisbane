@@ -826,7 +826,9 @@ busOp(guiSynth *synth, int panel, int track, int operator, float value)
 	int param = operator % 30;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (-1);
+	}
 
 	/*	printf("busOp(%x, %i, %i, %i, (%i) %f)\n", */
 	/*		synth, panel, track, operator, param, value); */
@@ -907,7 +909,9 @@ static void
 trackOp(guiSynth *synth, int panel, int track, int operator, float value)
 {
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	/*	printf("trackOp(%x, %i, %i, %i, %f)\n", */
 	/*		synth, panel, track, operator, value); */
@@ -1129,14 +1133,20 @@ mixCallback(brightonWindow *win, int panel, int index, float value)
 	int sendvalue;
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	/* printf("1: mixCallback(%i, %i, %f): %x\n", panel, index, value, synth); */
 
 	if (mixApp.resources[panel].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	switch (panel)
 	{
@@ -1187,7 +1197,9 @@ mixCallback(brightonWindow *win, int panel, int index, float value)
 	}
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	/* printf("2: mixCallback(%i, %f): %x\n", index, value, synth); */
 
@@ -1280,8 +1292,12 @@ mixInit(brightonWindow *win)
 	 *	3. MIDI pipe.
 	 */
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	/*	for (i = 0; i < DEVICE_COUNT; i++) */
 	/*		synth->dispatch[i].routine = (synthRoutine) mixSendMsg; */
@@ -1305,7 +1321,9 @@ mixConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational %p %p\n", synth, synth->win);
 

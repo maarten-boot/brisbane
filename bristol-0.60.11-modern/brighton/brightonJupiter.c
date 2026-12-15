@@ -589,7 +589,9 @@ static int
 jupiterDebug(guiSynth *synth, int level)
 {
 	if (debuglevel >= level)
+	{
 		return (1);
+	}
 	return (0);
 }
 
@@ -605,15 +607,21 @@ jupiterSeqInsert(guiSynth *synth, int note)
 	}
 
 	if (seq->s_max == 0)
+	{
 		seq->s_dif = note + synth->transpose;
+	}
 
 	seq->sequence[(int) (seq->s_max)] = (float) (note + synth->transpose - seq->s_dif);
 
 	if (jupiterDebug(synth, 0))
+	{
 		printf("Seq put %i into %i\n", (int) seq->sequence[(int) (seq->s_max)], (int) (seq->s_max));
+	}
 
 	if ((seq->s_max += 1) >= BRISTOL_SEQ_MAX)
+	{
 		seq->s_max = BRISTOL_SEQ_MAX;
+	}
 }
 
 static void
@@ -622,18 +630,26 @@ jupiterChordInsert(guiSynth *synth, int note)
 	arpeggiatorMemory *seq = (arpeggiatorMemory *) synth->seq1.param;
 
 	if (synth->mem.param[HOLD_LOWER] == 0)
+	{
 		seq = (arpeggiatorMemory *) synth->seq2.param;
+	}
 
 	if (seq->c_count == 0)
+	{
 		seq->c_dif = note + synth->transpose;
+	}
 
 	seq->chord[(int) (seq->c_count)] = (float) (note + synth->transpose - seq->c_dif);
 
 	if (jupiterDebug(synth, 0))
+	{
 		printf("Chord put %i into %i\n", (int) seq->chord[(int) (seq->c_count)], (int) (seq->c_count));
+	}
 
 	if ((seq->c_count += 1) >= BRISTOL_CHORD_MAX)
+	{
 		seq->c_count = BRISTOL_CHORD_MAX;
+	}
 }
 
 static int
@@ -644,30 +660,44 @@ jupiterKeyCallback(brightonWindow *win, int panel, int index, float value)
 	if (setsplit != 0)
 	{
 		if (jupiterDebug(synth, 1))
+		{
 			printf("setSplit at %i\n", index);
+		}
 		synth->mem.param[SPLIT_POINT] = index;
 		jupiterSetSplit(synth);
 	}
 
 	if ((chordLearn) && (value != 0))
+	{
 		jupiterChordInsert(synth, index);
+	}
 
 	if ((seqLearn) && (value != 0))
+	{
 		jupiterSeqInsert(synth, index);
+	}
 
 	if (global.libtest)
+	{
 		return (0);
+	}
 
 	if (jupiterDebug(synth, 2))
+	{
 		printf("keyCallback(%i)\n", index);
+	}
 
 	/*
 	 * Want to send a note event, on or off, for this index + transpose.
 	 */
 	if (value)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYON, 0, index + synth->transpose);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYOFF, 0, index + synth->transpose);
+	}
 
 	return (0);
 }
@@ -683,7 +713,9 @@ static void
 midiRelease(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (jupiterDebug(synth, 1))
+	{
 		printf("midiRelease()\n");
+	}
 
 	if (!global.libtest)
 	{
@@ -717,20 +749,26 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 	guiSynth *synth = findSynth(global.synths, win);
 
 	if (jupiterDebug(synth, 1))
+	{
 		printf("midi callback: %x, %i\n", controller, value);
+	}
 
 	switch (controller)
 	{
 		case MIDI_PROGRAM:
 			if (jupiterDebug(synth, 2))
+			{
 				printf("midi program: %x, %i\n", controller, value);
+			}
 			synth->location = value;
 			loadMemory(synth, "jupiter8", 0, synth->bank + synth->location, synth->mem.active, 0, 0);
 			modPanelFix(win, synth);
 			break;
 		case MIDI_BANK_SELECT:
 			if (jupiterDebug(synth, 2))
+			{
 				printf("midi banksel: %x, %i\n", controller, value);
+			}
 			synth->bank = value + 10;
 			loadMemory(synth, "jupiter8", 0, synth->bank + synth->location, synth->mem.active, 0, 0);
 			modPanelFix(win, synth);
@@ -743,12 +781,18 @@ static int
 jupiterMidiSendMsg(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (jupiterDebug(synth, 5))
+	{
 		printf("%i, %i, %i\n", c, o, v);
+	}
 
 	if (synth->mem.param[PANEL_SELECT] != 0)
+	{
 		bristolMidiSendMsg(fd, synth->sid2, c, o, v);
+	}
 	else
+	{
 		bristolMidiSendMsg(fd, synth->sid, c, o, v);
+	}
 	return (0);
 }
 
@@ -758,7 +802,9 @@ jupiterSetDisplay(guiSynth *synth)
 	brightonEvent event;
 
 	if (jupiterDebug(synth, 3))
+	{
 		printf("jupiterSetDisplay(%f, %f)\n", synth->mem.param[MY_MEM], synth->mem.param[MEM_LINK]);
+	}
 
 	event.type = BRIGHTON_FLOAT;
 
@@ -835,7 +881,9 @@ jupiterFunctionKey(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	brightonEvent event;
 
 	if (jupiterDebug(synth, 1))
+	{
 		printf("jupiterFunctionKey(%i, %i, %i)\n", c, o, v);
+	}
 
 	if (synth->win->width != width)
 	{
@@ -844,7 +892,9 @@ jupiterFunctionKey(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	}
 
 	if (exclude == 1)
+	{
 		return;
+	}
 
 	if ((c == 2) && (v != 0))
 	{
@@ -911,26 +961,36 @@ jupiterFunctionKey(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (c == 0)
 	{
 		if (v != 0)
+		{
 			/*
 			 * Prog functions on, keep mask to track them.
 			 */
 			fPmask |= 0x01 << o;
+		}
 		if (v == 0)
+		{
 			/*
 			 * Prog functions off.
 			 */
 			fPmask &= ~(0x01 << o);
+		}
 
 		if (jupiterDebug(synth, 1))
 		{
 			if (v != 0)
+			{
 				printf("call f(p): %i, %i ON\n", functions.pFuncs[o].c, functions.pFuncs[o].o);
+			}
 			else
+			{
 				printf("call f(p): %i, %i OFF\n", functions.pFuncs[o].c, functions.pFuncs[o].o);
+			}
 		}
 
 		if (exclude == 0)
+		{
 			jupiterDualSend(synth, synth->sid, functions.pFuncs[o].c, functions.pFuncs[o].o, v);
+		}
 
 		return;
 	}
@@ -938,29 +998,39 @@ jupiterFunctionKey(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (c == 1)
 	{
 		if (v != 0)
+		{
 			/*
 			 * Prog functions on, keep mask to track them.
 			 */
 			fBmask |= 0x01 << o;
+		}
 		if (v == 0)
+		{
 			/*
 			 * Prog functions off.
 			 */
 			fBmask &= ~(0x01 << o);
+		}
 
 		if (jupiterDebug(synth, 1))
 		{
 			if (v != 0)
+			{
 				printf("call f(p): %i, %i ON\n", functions.bFuncs[o].c, functions.bFuncs[o].o);
+			}
 			else
+			{
 				printf("call f(b): %i, %i OFF\n", functions.bFuncs[o].c, functions.bFuncs[o].o);
+			}
 		}
 
 		/* LFO-2 (mods) keyboard control */
 		if (o == 4)
 		{
 			if (v != 0)
+			{
 				v = 1;
+			}
 
 			/* LFO sync, LFO frequency tracking KBD, Env tracking */
 			jupiterDualSend(synth, synth->sid, 1, 1, v);
@@ -974,7 +1044,9 @@ jupiterFunctionKey(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if (o == 5)
 		{
 			if (v != 0)
+			{
 				v = 1;
+			}
 			if (!global.libtest)
 			{
 				bristolMidiSendNRP(global.controlfd, synth->sid, BRISTOL_NRP_ENABLE_NRP, v);
@@ -987,7 +1059,9 @@ jupiterFunctionKey(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if (o == 6)
 		{
 			if (v != 0)
+			{
 				v = 1;
+			}
 			if (!global.libtest)
 			{
 				bristolMidiSendNRP(global.controlfd, synth->sid, BRISTOL_NRP_DEBUG, v);
@@ -1018,9 +1092,13 @@ jupiterSetFuncs(guiSynth *synth)
 	int i;
 
 	for (i = 0; i < 8; i++)
+	{
 		jupiterFunctionKey(synth, global.controlfd, synth->sid, 0, i, fPmask & (1 << i));
+	}
 	for (i = 0; i < 8; i++)
+	{
 		jupiterFunctionKey(synth, global.controlfd, synth->sid, 1, i, fBmask & (1 << i));
+	}
 }
 
 static void
@@ -1031,17 +1109,23 @@ jupiterButtonPanel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	event.type = BRIGHTON_FLOAT;
 
 	if (jupiterDebug(synth, 1))
+	{
 		printf("jupiterButtonPanel(%i, %i, %i)\n", c, o, v);
+	}
 
 	if (synth->mem.param[FUNCTION] != 0)
+	{
 		return (jupiterFunctionKey(synth, fd, chan, c, o, v));
+	}
 
 	switch (c)
 	{
 		case 0:
 			/* patch selector */
 			if (jupiterDebug(synth, 2))
+			{
 				printf("memory\n");
+			}
 			/*
 			 * Force exclusion
 			 */
@@ -1055,9 +1139,13 @@ jupiterButtonPanel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[MEM_MGT + c].other2 = 1;
 
 				if (synth->dispatch[MEM_MGT + c].other1 != MEM_MGT + o)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, synth->panel, synth->dispatch[MEM_MGT + c].other1, &event);
 			}
@@ -1069,7 +1157,9 @@ jupiterButtonPanel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		case 1:
 			/* Bank selector */
 			if (jupiterDebug(synth, 2))
+			{
 				printf("bank\n");
+			}
 			/*
 			 * Force exclusion
 			 */
@@ -1083,9 +1173,13 @@ jupiterButtonPanel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[MEM_MGT + c].other2 = 1;
 
 				if (synth->dispatch[MEM_MGT + c].other1 != MEM_MGT + o + 9)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, synth->panel, synth->dispatch[MEM_MGT + c].other1, &event);
 			}
@@ -1112,19 +1206,25 @@ jupiterPanelSwitch(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	mylink = synth->mem.param[MEM_LINK];
 
 	if (jupiterDebug(synth, 1))
+	{
 		printf("jupiterPanelSwitch(%i, %i, %i) %f\n", c, o, v, synth->mem.param[PANEL_SELECT]);
+	}
 
 	if (jupiterDebug(synth, 5))
 	{
 		int i;
 
 		for (i = 0; i < LAYER_DEVS; i += 8)
+		{
 			printf("%f %f %f %f %f %f %f %f\n", pcache[i], pcache[i + 1], pcache[i + 2], pcache[i + 3], pcache[i + 4],
 				pcache[i + 5], pcache[i + 6], pcache[i + 7]);
+		}
 		printf("\n");
 		for (i = 0; i < LAYER_DEVS; i += 8)
+		{
 			printf("%f %f %f %f %f %f %f %f\n", scache[i], scache[i + 1], scache[i + 2], scache[i + 3], scache[i + 4],
 				scache[i + 5], scache[i + 6], scache[i + 7]);
+		}
 	}
 
 	/*
@@ -1134,7 +1234,9 @@ jupiterPanelSwitch(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (v != 0)
 	{
 		if (jupiterDebug(synth, 1))
+		{
 			printf("converge secondary layer\n");
+		}
 
 		/*
 		 * Save pcache, copy in the scache
@@ -1142,7 +1244,9 @@ jupiterPanelSwitch(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		bcopy(synth->mem.param, pcache, LAYER_DEVS * sizeof(float));
 
 		if (jupiterDebug(synth, 3))
+		{
 			printf("PS: my mem is %f, will be %f\n", synth->mem.param[MY_MEM], synth->mem.param[MEM_LINK]);
+		}
 
 		event.type = BRIGHTON_FLOAT;
 		for (i = 0; i < LAYER_DEVS; i++)
@@ -1154,7 +1258,9 @@ jupiterPanelSwitch(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	else
 	{
 		if (jupiterDebug(synth, 1))
+		{
 			printf("converge primary layer\n");
+		}
 
 		/*
 		 * Save scache, copy in the pcache
@@ -1162,7 +1268,9 @@ jupiterPanelSwitch(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		bcopy(synth->mem.param, scache, LAYER_DEVS * sizeof(float));
 
 		if (jupiterDebug(synth, 3))
+		{
 			printf("PS: my mem is %f, will be %f\n", synth->mem.param[MY_MEM], synth->mem.param[MEM_LINK]);
+		}
 
 		event.type = BRIGHTON_FLOAT;
 		for (i = 0; i < LAYER_DEVS; i++)
@@ -1178,23 +1286,31 @@ jupiterPanelSwitch(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	event.type = BRIGHTON_FLOAT;
 	event.value = 1.0;
 	if (((i = (mylink / 10) - 1) >= 0) && (i < 8))
+	{
 		brightonParamChange(synth->win, 0, BANK_BUTTONS + i, &event);
+	}
 	event.type = BRIGHTON_FLOAT;
 	event.value = 1.0;
 	if (((i = (mylink % 10) - 1) >= 0) && (i < 8))
+	{
 		brightonParamChange(synth->win, 0, PATCH_BUTTONS + i, &event);
+	}
 
 	if (jupiterDebug(synth, 5))
 	{
 		int i;
 
 		for (i = 0; i < LAYER_DEVS; i += 8)
+		{
 			printf("%f %f %f %f %f %f %f %f\n", pcache[i], pcache[i + 1], pcache[i + 2], pcache[i + 3], pcache[i + 4],
 				pcache[i + 5], pcache[i + 6], pcache[i + 7]);
+		}
 		printf("\n");
 		for (i = 0; i < LAYER_DEVS; i += 8)
+		{
 			printf("%f %f %f %f %f %f %f %f\n", scache[i], scache[i + 1], scache[i + 2], scache[i + 3], scache[i + 4],
 				scache[i + 5], scache[i + 6], scache[i + 7]);
+		}
 	}
 
 	jupiterSetDisplay(synth);
@@ -1204,20 +1320,28 @@ static void
 jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (jupiterDebug(synth, 1))
+	{
 		printf("jupiterMemory(%i, %i, %i)\n", c, o, v);
+	}
 
 	switch (c)
 	{
 		case 2:
 			/* Memory load */
 			if (jupiterDebug(synth, 2))
+			{
 				printf("load\n");
+			}
 
 			/*
 			 * Changed some of the original logic here. Rather than load all
@@ -1238,7 +1362,9 @@ jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				int flags = BRISTOL_SEQLOAD | BRISTOL_SEQFORCE;
 
 				if (synth->mem.param[PANEL_SELECT] != 0)
+				{
 					flags |= BRISTOL_SID2;
+				}
 
 				/*
 				 * Do a full load of my memory, fix any mod panel controls,
@@ -1248,8 +1374,10 @@ jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					>= 0)
 				{
 					if (jupiterDebug(synth, 2))
+					{
 						printf("am %2.0f (%i), peer layer loading %2.0f\n", synth->mem.param[MY_MEM],
 							synth->bank + synth->location, synth->mem.param[MEM_LINK]);
+					}
 
 					modPanelFix(synth->win, synth);
 
@@ -1257,13 +1385,17 @@ jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					fPmask = ((int) synth->mem.param[FUNCTION_SAVE]) & 0x00ff;
 
 					if (jupiterDebug(synth, 4))
+					{
 						printf(
 							"loading functions %x %x from %x\n", fBmask, fPmask, (int) synth->mem.param[FUNCTION_SAVE]);
+					}
 
 					jupiterSetFuncs(synth);
 				}
 				else
+				{
 					return;
+				}
 
 				/*
 				 * Build our links and also set our display values.
@@ -1291,11 +1423,15 @@ jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					 */
 
 					if (jupiterDebug(synth, 2))
+					{
 						printf("dual load %i (%i), peer layer is %2.0f\n", mylink, synth->bank + synth->location,
 							synth->mem.param[MEM_LINK]);
+					}
 
 					if (synth->mem.param[PANEL_SELECT] != 0)
+					{
 						flags |= BRISTOL_SID2;
+					}
 
 					loadMemory(synth, "jupiter8", 0, mylink + mw, LAYER_DEVS, 0, flags);
 
@@ -1321,13 +1457,17 @@ jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				int link = synth->mem.param[MEM_LINK];
 
 				if (jupiterDebug(synth, 1))
+				{
 					printf("Single load %i of %i params\n", synth->bank + synth->location + mw, LAYER_DEVS);
+				}
 
 				loadMemory(synth, "jupiter8", 0, synth->bank + synth->location + mw, LAYER_DEVS, 0, 0);
 
 				if (jupiterDebug(synth, 1))
+				{
 					printf("am %2.0f (%i), no peer layer loading (%2.0f)\n", synth->mem.param[MY_MEM],
 						synth->bank + synth->location, synth->mem.param[MEM_LINK]);
+				}
 
 				/*
 				 * Build our links and also set our display values.
@@ -1341,10 +1481,14 @@ jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			if (brightonDoubleClick(dc1))
 			{
 				if (jupiterDebug(synth, 2))
+				{
 					printf("save\n");
+				}
 
 				if (synth->flags & MEM_LOADING)
+				{
 					return;
+				}
 
 				/*
 				 * I have my memory setup, I need to make sure that my linked
@@ -1354,27 +1498,39 @@ jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->mem.param[MY_MEM] = synth->bank + synth->location;
 
 				if (synth->mem.param[PANEL_SELECT] != 0)
+				{
 					synth->mem.param[MEM_LINK]
 						= synth->mem.param[DISPLAY_DEV + 0] * 10 + synth->mem.param[DISPLAY_DEV + 1];
+				}
 				else
+				{
 					synth->mem.param[MEM_LINK]
 						= synth->mem.param[DISPLAY_DEV + 2] * 10 + synth->mem.param[DISPLAY_DEV + 3];
+				}
 
 				if (jupiterDebug(synth, 4))
+				{
 					printf("saving functions %x %x\n", fBmask, fPmask);
+				}
 
 				synth->mem.param[FUNCTION_SAVE] = (fBmask << 8) + fPmask;
 
 				saveMemory(synth, "jupiter8", 0, synth->bank + synth->location + mw, 0);
 
 				if (synth->mem.param[PANEL_SELECT] != 0)
+				{
 					saveSequence(synth, "jupiter8", synth->bank + synth->location + mw, BRISTOL_SID2);
+				}
 				else
+				{
 					saveSequence(synth, "jupiter8", synth->bank + synth->location + mw, 0);
+				}
 
 				if (jupiterDebug(synth, 1))
+				{
 					printf("	am %2.0f (%i), peer layer saved %2.0f\n", synth->mem.param[MY_MEM],
 						synth->bank + synth->location, synth->mem.param[MEM_LINK]);
+				}
 			}
 			break;
 	}
@@ -1421,12 +1577,16 @@ jupiterMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (c == 1)
 	{
 		if ((newchan = synth->midichannel - 1) < 0)
+		{
 			newchan = synth->midichannel = 0;
+		}
 	}
 	else
 	{
@@ -1435,7 +1595,9 @@ jupiterMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * midi channel 15.
 		 */
 		if ((newchan = synth->midichannel + 1) >= 14)
+		{
 			newchan = synth->midichannel = 14;
+		}
 	}
 
 	if (global.libtest == 0)
@@ -1461,13 +1623,19 @@ jupiterCallback(brightonWindow *win, int panel, int index, float value)
 	int sendvalue;
 
 	if ((synth == 0) || (synth->flags & SUPPRESS))
+	{
 		return (0);
+	}
 
 	if (jupiterDebug(synth, 2))
+	{
 		printf("jupiterCallback(%i, %i, %f)\n", panel, index, value);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (panel == 2)
 	{
@@ -1477,9 +1645,13 @@ jupiterCallback(brightonWindow *win, int panel, int index, float value)
 	else
 	{
 		if (jupiterApp.resources[0].devlocn[index].to == 1)
+		{
 			sendvalue = value * C_RANGE_MIN_1;
+		}
 		else
+		{
 			sendvalue = value;
+		}
 	}
 
 	/*
@@ -1505,39 +1677,59 @@ jupiterSeqMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int sid = synth->sid;
 
 	if (jupiterDebug(synth, 1))
+	{
 		printf("jupiterSeqMode(%i, %i)\n", c, v);
+	}
 
 	event.type = BRIGHTON_FLOAT;
 
 	if (synth->mem.param[PANEL_SELECT] == 0)
+	{
 		sid = synth->sid;
+	}
 	else
+	{
 		sid = synth->sid2;
+	}
 
 	if (synth->mem.param[FUNCTION] != 0)
 	{
 		if (v != 0)
 		{
 			if ((synth->flags & OPERATIONAL) == 0)
+			{
 				return;
+			}
 			if (synth->flags & MEM_LOADING)
+			{
 				return;
+			}
 
 			if (jupiterDebug(synth, 0))
+			{
 				printf("Arpeg learn mode requested %x\n", synth->flags);
+			}
 
 			if (synth->seq1.param == NULL)
+			{
 				loadSequence(&synth->seq1, "jupiter8", 0, 0);
+			}
 			if (synth->seq2.param == NULL)
+			{
 				loadSequence(&synth->seq2, "jupiter8", 0, BRISTOL_SID2);
+			}
 
 			seqLearn = 1;
 
 			/* Reset the counter */
 			if (synth->mem.param[PANEL_SELECT] == 0)
+			{
 				synth->seq1.param[0] = 0;
+			}
 			else
+			{
 				synth->seq2.param[0] = 0;
+			}
 
 			/*
 			 * Stop the arpeggiator and send a learn request
@@ -1582,7 +1774,9 @@ jupiterSeqMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * then disable the arpeggiator, otherwise do nothing.
 		 */
 		if (synth->dispatch[ARPEG_MODE].other1 == c)
+		{
 			bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_ENABLE, 0);
+		}
 		return;
 	}
 }
@@ -1617,14 +1811,20 @@ jupiterArpegMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	}
 
 	if (jupiterDebug(synth, 1))
+	{
 		printf("jupiterArpegMode(%i, %i)\n", c, v);
+	}
 
 	event.type = BRIGHTON_FLOAT;
 
 	if (synth->mem.param[PANEL_SELECT] == 0)
+	{
 		sid = synth->sid;
+	}
 	else
+	{
 		sid = synth->sid2;
+	}
 
 	if (v != 0)
 	{
@@ -1633,9 +1833,13 @@ jupiterArpegMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			synth->dispatch[ARPEG_MODE].other2 = 1;
 
 			if (synth->dispatch[ARPEG_MODE].other1 != c)
+			{
 				event.value = 0;
+			}
 			else
+			{
 				event.value = 1;
+			}
 
 			brightonParamChange(synth->win, synth->panel, synth->dispatch[ARPEG_MODE].other1, &event);
 		}
@@ -1654,11 +1858,13 @@ jupiterArpegMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * mode and start it.
 	 */
 	if ((v == 0) && (synth->dispatch[ARPEG_MODE].other1 == c))
+	{
 		/*
 		 * OK, the value is zero. If this is the same controller going off
 		 * then disable the arpeggiator, otherwise do nothing.
 		 */
 		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_ENABLE, 0);
+	}
 }
 
 static void
@@ -1668,7 +1874,9 @@ jupiterArpegRange(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int sid;
 
 	if (jupiterDebug(synth, 1))
+	{
 		printf("jupiterArpegRange(%i, %i) %i\n", c, o, v);
+	}
 
 	event.type = BRIGHTON_FLOAT;
 
@@ -1696,9 +1904,13 @@ jupiterArpegRange(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		synth->dispatch[ARPEG_RANGE].other2 = 1;
 
 		if (synth->dispatch[ARPEG_RANGE].other1 != c)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		brightonParamChange(synth->win, 0, synth->dispatch[ARPEG_RANGE].other1, &event);
 	}
@@ -1708,9 +1920,13 @@ jupiterArpegRange(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * Then do whatever 
 	 */
 	if (synth->mem.param[PANEL_SELECT] == 0)
+	{
 		sid = synth->sid;
+	}
 	else
+	{
 		sid = synth->sid2;
+	}
 
 	bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RANGE, o);
 	bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_RANGE, o);
@@ -1728,11 +1944,17 @@ jupiterSetVoices(guiSynth *synth)
 	 * we need to look at the layer selection.
 	 */
 	if (synth->mem.param[KEY_MODE + 2] != 0)
+	{
 		sid = synth->sid;
+	}
 	else if (synth->mem.param[PANEL_SELECT] == 0)
+	{
 		sid = synth->sid;
+	}
 	else
+	{
 		sid = synth->sid2;
+	}
 
 	/*
 	 * Take a peek at the Poly and Key modes to set either:
@@ -1759,9 +1981,13 @@ jupiterSetVoices(guiSynth *synth)
 		 */
 		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_POLY_2, 0);
 		if (synth->mem.param[KEY_MODE + 2] != 0)
+		{
 			bristolMidiSendMsg(global.controlfd, sid, 126, 2, 1);
+		}
 		else
+		{
 			bristolMidiSendMsg(global.controlfd, sid, 126, 2, 0);
+		}
 		bristolMidiSendMsg(global.controlfd, sid, 126, 7, 1);
 	}
 	else if (synth->mem.param[POLY_MODE + 2] != 0)
@@ -1771,9 +1997,13 @@ jupiterSetVoices(guiSynth *synth)
 		 */
 		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_POLY_2, 0);
 		if (synth->mem.param[KEY_MODE + 2] != 0)
+		{
 			bristolMidiSendMsg(global.controlfd, sid, 126, 2, 1);
+		}
 		else
+		{
 			bristolMidiSendMsg(global.controlfd, sid, 126, 2, 0);
+		}
 		bristolMidiSendMsg(global.controlfd, sid, 126, 7, 0);
 	}
 	else if (synth->mem.param[POLY_MODE + 3] != 0)
@@ -1808,7 +2038,9 @@ jupiterUniPoly(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	brightonEvent event;
 
 	if (jupiterDebug(synth, 2))
+	{
 		printf("jupiterUniPoly(%i, %i)\n", c, v);
+	}
 
 	event.type = BRIGHTON_FLOAT;
 	/*
@@ -1828,16 +2060,22 @@ jupiterUniPoly(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			brightonParamChange(synth->win, synth->panel, c, &event);
 		}
 		else
+		{
 			return;
+		}
 	}
 	if (synth->dispatch[POLY_MODE].other1 != -1)
 	{
 		synth->dispatch[POLY_MODE].other2 = 1;
 
 		if (synth->dispatch[POLY_MODE].other1 != c)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		brightonParamChange(synth->win, synth->panel, synth->dispatch[POLY_MODE].other1, &event);
 	}
@@ -1845,7 +2083,9 @@ jupiterUniPoly(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	synth->dispatch[POLY_MODE].other1 = c;
 
 	if (v == 0)
+	{
 		return;
+	}
 
 	/*
 	 * Do what needs to be done
@@ -1854,7 +2094,9 @@ jupiterUniPoly(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	{
 		case 0:
 			if (jupiterDebug(synth, 1))
+			{
 				printf("Solo Mode\n");
+			}
 			/*
 			 * Set single voice, no uni
 			 */
@@ -1862,7 +2104,9 @@ jupiterUniPoly(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			break;
 		case 1:
 			if (jupiterDebug(synth, 1))
+			{
 				printf("Uni Mode\n");
+			}
 			/*
 			 * Set X voices depending on mode, unison all of them
 			 */
@@ -1870,7 +2114,9 @@ jupiterUniPoly(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			break;
 		case 2:
 			if (jupiterDebug(synth, 1))
+			{
 				printf("Poly-1 Mode\n");
+			}
 			/*
 			 * Set X voices depending on mode, no Unison
 			 */
@@ -1878,7 +2124,9 @@ jupiterUniPoly(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			break;
 		case 3:
 			if (jupiterDebug(synth, 1))
+			{
 				printf("Poly-2 Mode\n");
+			}
 			/*
 			 * Not implemented
 			 */
@@ -1895,11 +2143,15 @@ jupiterSetSplit(guiSynth *synth)
 	int lsp, usp;
 
 	if (jupiterDebug(synth, 1))
+	{
 		printf("setSplit: %i\n", (int) synth->mem.param[SPLIT_POINT]);
+	}
 
 	if (mode == MODE_SINGLE)
+	{
 		/* We could consider clearing any splitpoints here as well */
 		return;
+	}
 
 	/*
 	 * Find and apply split points
@@ -1934,7 +2186,9 @@ jupiterKeyMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	brightonEvent event;
 
 	if (jupiterDebug(synth, 1))
+	{
 		printf("jupiterKeyMode(%i, %i)\n", c, v);
+	}
 
 	event.type = BRIGHTON_FLOAT;
 	/*
@@ -1954,7 +2208,9 @@ jupiterKeyMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			brightonParamChange(synth->win, synth->panel, c, &event);
 		}
 		else
+		{
 			return;
+		}
 	}
 
 	if (synth->dispatch[KEY_MODE].other1 != -1)
@@ -1962,9 +2218,13 @@ jupiterKeyMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		synth->dispatch[KEY_MODE].other2 = 1;
 
 		if (synth->dispatch[KEY_MODE].other1 != c)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		brightonParamChange(synth->win, synth->panel, synth->dispatch[KEY_MODE].other1, &event);
 	}
@@ -1978,7 +2238,9 @@ jupiterKeyMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	{
 		case 0:
 			if (jupiterDebug(synth, 1))
+			{
 				printf("Dual mode\n");
+			}
 			mode = MODE_DUAL;
 
 			/*
@@ -1996,7 +2258,9 @@ jupiterKeyMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			break;
 		case 1:
 			if (jupiterDebug(synth, 1))
+			{
 				printf("Split mode\n");
+			}
 			mode = MODE_SPLIT;
 
 			/*
@@ -2009,10 +2273,14 @@ jupiterKeyMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			if (brightonDoubleClick(dc1))
 			{
 				if (synth->flags & MEM_LOADING)
+				{
 					return;
+				}
 
 				if (jupiterDebug(synth, 1))
+				{
 					printf("Split mode\n");
+				}
 
 				synth->mem.param[SPLIT_POINT] = 0;
 				setsplit = 1;
@@ -2023,7 +2291,9 @@ jupiterKeyMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			break;
 		case 2:
 			if (jupiterDebug(synth, 1))
+			{
 				printf("All mode\n");
+			}
 			mode = MODE_SINGLE;
 
 			/*
@@ -2048,16 +2318,22 @@ static void
 jupiterBend(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (jupiterDebug(synth, 4))
+	{
 		printf("bend %i\n", v);
+	}
 	if (global.libtest == 0)
+	{
 		bristolMidiControl(global.controlfd, synth->midichannel, 0, 1, v >> 7);
+	}
 }
 
 static void
 jupiterGlide(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (jupiterDebug(synth, 4))
+	{
 		printf("glide %i %f to %i/%i\n", v, synth->mem.param[LAYER_DEVS + 11], synth->sid, synth->sid2);
+	}
 
 	/*
 	 * Glide can be up/off/on, which I don't like (since it is in the memory)
@@ -2097,7 +2373,9 @@ static void
 jupiterLFODelay(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (jupiterDebug(synth, 4))
+	{
 		printf("LFODelay %i\n", v);
+	}
 
 	jupiterDualSend(synth, synth->sid, 3, 0, v);
 }
@@ -2106,9 +2384,13 @@ static void
 jupiterUME(guiSynth *synth, int sid, int chan, int c, int o, int v)
 {
 	if (o == 40)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, c, 40, v);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid2, c, 40, v);
+	}
 }
 
 /*
@@ -2119,7 +2401,9 @@ static void
 jupiterDSM(guiSynth *synth, int sid, int c, int o, int v)
 {
 	if (--v < 0)
+	{
 		v = 0;
+	}
 
 	bristolMidiSendMsg(global.controlfd, synth->sid, c, o, v);
 	bristolMidiSendMsg(global.controlfd, synth->sid2, c, o, v);
@@ -2131,14 +2415,20 @@ jupiterLFOVCF(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	float depth;
 
 	if (jupiterDebug(synth, 4))
+	{
 		printf("LFOVCF %i\n", v);
+	}
 
 	depth = synth->mem.param[LAYER_DEVS + 3];
 
 	if (synth->mem.param[LAYER_DEVS + 8] != 0)
+	{
 		jupiterDSM(synth, synth->sid, 126, 27, depth * C_RANGE_MIN_1);
+	}
 	else
+	{
 		jupiterDSM(synth, synth->sid, 126, 27, 0); // VCF
+	}
 }
 
 static void
@@ -2147,14 +2437,20 @@ jupiterLFOVCO(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	float depth;
 
 	if (jupiterDebug(synth, 4))
+	{
 		printf("LFOVCO %i\n", v);
+	}
 
 	depth = synth->mem.param[LAYER_DEVS + 2];
 
 	if (synth->mem.param[LAYER_DEVS + 7] != 0)
+	{
 		jupiterDSM(synth, synth->sid, 126, 26, depth * C_RANGE_MIN_1);
+	}
 	else
+	{
 		jupiterDSM(synth, synth->sid, 126, 26, 0); // VCF
+	}
 }
 
 static void
@@ -2163,14 +2459,20 @@ jupiterBendVCF(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	float depth;
 
 	if (jupiterDebug(synth, 4))
+	{
 		printf("BendVCF %i\n", v);
+	}
 
 	depth = synth->mem.param[LAYER_DEVS + 1];
 
 	if (synth->mem.param[LAYER_DEVS + 6] != 0)
+	{
 		jupiterDSM(synth, synth->sid, 126, 25, depth * C_RANGE_MIN_1);
+	}
 	else
+	{
 		jupiterDSM(synth, synth->sid, 126, 25, 0); // VCF
+	}
 }
 
 static void
@@ -2179,7 +2481,9 @@ jupiterBendVCO(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	float depth;
 
 	if (jupiterDebug(synth, 4))
+	{
 		printf("BendVCO %i\n", v);
+	}
 
 	/*
 	 * We expect 3 operators here, they are depth of bend plus direction.
@@ -2188,14 +2492,22 @@ jupiterBendVCO(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	depth = synth->mem.param[LAYER_DEVS];
 
 	if (synth->mem.param[LAYER_DEVS + 4] != 0)
+	{
 		jupiterDSM(synth, synth->sid, 126, 23, depth * C_RANGE_MIN_1);
+	}
 	else
+	{
 		jupiterDSM(synth, synth->sid, 126, 23, 0); // VCO 1 level;
+	}
 
 	if (synth->mem.param[LAYER_DEVS + 5] != 0)
+	{
 		jupiterDSM(synth, synth->sid, 126, 24, depth * C_RANGE_MIN_1);
+	}
 	else
+	{
 		jupiterDSM(synth, synth->sid, 126, 24, 0); // VCO 2 level;
+	}
 }
 
 static void
@@ -2205,7 +2517,9 @@ jupiterVolume(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	float balance = synth->mem.param[102];
 
 	if (jupiterDebug(synth, 4))
+	{
 		printf("Volume %i\n", v);
+	}
 
 	/*
 	 * We have to consider layer balance and volume here, they multiply out.
@@ -2220,7 +2534,9 @@ static void
 jupiterPW(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (jupiterDebug(synth, 4))
+	{
 		printf("PW %i\n", v);
+	}
 
 	jupiterMidiSendMsg(synth, fd, chan, 4, 7, v);
 	jupiterMidiSendMsg(synth, fd, chan, 5, 7, v);
@@ -2236,18 +2552,24 @@ static void
 jupiterTranspose(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (v > 2)
+	{
 		v = 2;
+	}
 
 	if (c == 0)
 	{
 		if (jupiterDebug(synth, 2))
+		{
 			printf("lower transpose %i\n", (v - 1) * 12);
+		}
 		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_TRANSPOSE + ((v - 1) * 12));
 	}
 	else
 	{
 		if (jupiterDebug(synth, 2))
+		{
 			printf("upper transpose %i\n", (v - 1) * 12);
+		}
 		bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, BRISTOL_TRANSPOSE + ((v - 1) * 12));
 	}
 }
@@ -2258,34 +2580,52 @@ jupiterChord(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int sid = synth->sid;
 
 	if (jupiterDebug(synth, 1))
+	{
 		printf("Chord request: %i\n", v);
+	}
 
 	if (c == 81)
+	{
 		sid = synth->sid2;
+	}
 
 	if (synth->mem.param[FUNCTION] != 0)
 	{
 		if (v != 0)
 		{
 			if ((synth->flags & OPERATIONAL) == 0)
+			{
 				return;
+			}
 			if (synth->flags & MEM_LOADING)
+			{
 				return;
+			}
 
 			if (synth->seq1.param == NULL)
+			{
 				loadSequence(&synth->seq1, "jupiter8", 0, 0);
+			}
 			if (synth->seq2.param == NULL)
+			{
 				loadSequence(&synth->seq2, "jupiter8", 0, BRISTOL_SID2);
+			}
 
 			chordLearn = 1;
 
 			if (jupiterDebug(synth, 0))
+			{
 				printf("Chord learn requested %x\n", synth->flags);
+			}
 
 			if (c == 81)
+			{
 				synth->seq2.param[1] = 0;
+			}
 			else
+			{
 				synth->seq1.param[1] = 0;
+			}
 
 			/*
 			 * This is to start a re-seq of the chord.
@@ -2321,9 +2661,13 @@ jupiterFilter(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int sid;
 
 	if ((synth->mem.param[PANEL_SELECT] == 0) || (mode == MODE_SINGLE))
+	{
 		sid = synth->sid;
+	}
 	else
+	{
 		sid = synth->sid2;
+	}
 
 	/*
 	 * The preferred filter is the Houvilainen however as of 0.20.8 this only
@@ -2425,7 +2769,9 @@ jupiterInit(brightonWindow *win)
 		((guiSynth *) synth->second)->voices = 4;
 	}
 	else
+	{
 		((guiSynth *) synth->second)->voices = synth->voices >> 1;
+	}
 
 	pcache = (float *) brightonmalloc(LAYER_DEVS * sizeof(float));
 	scache = (float *) brightonmalloc(LAYER_DEVS * sizeof(float));
@@ -2443,7 +2789,9 @@ jupiterInit(brightonWindow *win)
 		bcopy(&global, &manual, sizeof(guimain));
 
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
 
 		/*
 		 * We have to tweak the voicecount as we use the same synth definition
@@ -2455,7 +2803,9 @@ jupiterInit(brightonWindow *win)
 		manual.host = global.host;
 
 		if ((synth->sid2 = initConnection(&manual, synth)) < 0)
+		{
 			return (-1);
+		}
 
 		global.manualfd = manual.controlfd;
 		global.manual = &manual;
@@ -2868,7 +3218,9 @@ jupiterConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 
@@ -2880,7 +3232,9 @@ jupiterConfigure(brightonWindow *win)
 	else
 	{
 		if ((mw = synth->location / 10) == 0)
+		{
 			synth->bank = 10;
+		}
 		else
 		{
 			synth->bank = mw % 10;
@@ -2889,11 +3243,15 @@ jupiterConfigure(brightonWindow *win)
 			synth->bank *= 10;
 		}
 		if ((synth->location = (synth->location % 10)) == 0)
+		{
 			synth->location = 1;
+		}
 	}
 
 	if (jupiterDebug(synth, 2))
+	{
 		printf("weight %i, bank %i, mem %i\n", mw, synth->bank, synth->location);
+	}
 
 	configureGlobals(synth);
 
@@ -2925,14 +3283,22 @@ jupiterConfigure(brightonWindow *win)
 
 	/* Set up the load buttons for an initial memory load */
 	if ((offset = synth->location - 1) > 7)
+	{
 		offset = 0;
+	}
 	if (offset < 0)
+	{
 		offset = 0;
+	}
 	brightonParamChange(synth->win, 0, PATCH_BUTTONS + offset, &event);
 	if ((offset = synth->bank - 1) > 7)
+	{
 		offset = 0;
+	}
 	if (offset < 0)
+	{
 		offset = 0;
+	}
 	brightonParamChange(synth->win, 0, BANK_BUTTONS + offset, &event);
 	/* And this will appear as a double click */
 	jupiterMemory(synth, global.controlfd, synth->sid, 2, 0, 1);
@@ -2944,12 +3310,16 @@ jupiterConfigure(brightonWindow *win)
 		int i;
 
 		for (i = 0; i < LAYER_DEVS; i += 8)
+		{
 			printf("%f %f %f %f %f %f %f %f\n", pcache[i], pcache[i + 1], pcache[i + 2], pcache[i + 3], pcache[i + 4],
 				pcache[i + 5], pcache[i + 6], pcache[i + 7]);
+		}
 		printf("\n");
 		for (i = 0; i < LAYER_DEVS; i += 8)
+		{
 			printf("%f %f %f %f %f %f %f %f\n", scache[i], scache[i + 1], scache[i + 2], scache[i + 3], scache[i + 4],
 				scache[i + 5], scache[i + 6], scache[i + 7]);
+		}
 	}
 
 	/*
@@ -2973,7 +3343,9 @@ jupiterConfigure(brightonWindow *win)
 	brightonParamChange(synth->win, 0, 103, &event);
 
 	if (jupiterDebug(synth, 3))
+	{
 		printf("dct = %i\n", win->dcTimeout);
+	}
 
 	return (0);
 }

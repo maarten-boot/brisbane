@@ -455,7 +455,9 @@ axxeMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	brightonEvent event;
 
 	if ((synth->flags | OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	/*	printf("	axxeMemory(B: %i L %i: %i, %i)\n", */
 	/*		synth->bank, synth->location, c, o); */
@@ -488,9 +490,13 @@ axxeMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[RADIOSET_1].other2 = 1;
 
 				if (synth->dispatch[RADIOSET_1].other1 != c)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_1].other1 + MEM_START, &event);
 			}
@@ -515,9 +521,13 @@ axxeMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[RADIOSET_2].other2 = 1;
 
 				if (synth->dispatch[RADIOSET_2].other1 != c)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_2].other1 + MEM_START, &event);
 			}
@@ -535,7 +545,9 @@ axxeMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	if (c == 1)
 	{
@@ -588,26 +600,38 @@ axxeCallback(brightonWindow *win, int panel, int index, float value)
 	/*printf("axxeCallback(%i, %f): %x\n", index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (axxeApp.resources[0].devlocn[index].to == 1.0)
+	{
 		sendvalue = value * (CONTROLLER_RANGE - 1);
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%x,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -685,7 +709,9 @@ axxeInit(brightonWindow *win)
 	 * is drawn
 	 */
 	if ((initmem = synth->location) == 0)
+	{
 		initmem = 11;
+	}
 
 	synth->win = win;
 
@@ -706,7 +732,9 @@ axxeInit(brightonWindow *win)
 	if (!global.libtest)
 	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
 	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
@@ -867,13 +895,17 @@ axxeConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 
 	synth->bank = 10;
 	if (synth->location == 0)
+	{
 		synth->location = 11;
+	}
 
 	synth->flags |= OPERATIONAL;
 	synth->keypanel = 1;

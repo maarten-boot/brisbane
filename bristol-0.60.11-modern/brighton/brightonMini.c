@@ -212,18 +212,26 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 			//printf("midi program: %x, %i\n", controller, value);
 			synth->location = value + synth->bank * 10;
 			if (loadMemory(synth, synth->resources->name, 0, synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
+			{
 				displayText(synth, "FRE", synth->location, FIRST_DEV + 59);
+			}
 			else
+			{
 				displayText(synth, "PRG", synth->location, FIRST_DEV + 59);
+			}
 			break;
 		case MIDI_BANK_SELECT:
 			//printf("midi banksel: %x, %i\n", controller, value);
 			synth->bank = value;
 			synth->location = (synth->location % 10) + value * 10;
 			if (loadMemory(synth, synth->resources->name, 0, synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
+			{
 				displayText(synth, "FRE", synth->location, FIRST_DEV + 59);
+			}
 			else
+			{
 				displayText(synth, "PRG", synth->location, FIRST_DEV + 59);
+			}
 			break;
 	}
 	return (0);
@@ -244,9 +252,13 @@ miniDualFilterDecay(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	bristolMidiSendMsg(fd, chan, c, 1, v);
 
 	if (synth->mem.param[FIRST_DEV + 37])
+	{
 		bristolMidiSendMsg(fd, chan, c, 3, v);
+	}
 	else
+	{
 		bristolMidiSendMsg(fd, chan, c, 3, 1024);
+	}
 }
 
 static void
@@ -255,9 +267,13 @@ miniDualDecay(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	bristolMidiSendMsg(fd, chan, 5, 1, (int) (synth->mem.param[FIRST_DEV + 23] * C_RANGE_MIN_1));
 
 	if (synth->mem.param[FIRST_DEV + 37])
+	{
 		bristolMidiSendMsg(fd, chan, 5, 3, (int) (synth->mem.param[FIRST_DEV + 23] * C_RANGE_MIN_1));
+	}
 	else
+	{
 		bristolMidiSendMsg(fd, chan, 5, 3, 1024);
+	}
 }
 
 static void
@@ -272,11 +288,17 @@ miniMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			synth->location = synth->location * 10 + o;
 
 			if (synth->location >= 1000)
+			{
 				synth->location = o;
+			}
 			if (loadMemory(synth, "mini", 0, synth->location, synth->mem.active, FIRST_DEV, BRISTOL_STAT) < 0)
+			{
 				displayText(synth, "FRE", synth->location, FIRST_DEV + 59);
+			}
 			else
+			{
 				displayText(synth, "PRG", synth->location, FIRST_DEV + 59);
+			}
 			break;
 		case 1:
 			loadMemory(synth, "mini", 0, synth->location, synth->mem.active, FIRST_DEV, 0);
@@ -321,7 +343,9 @@ miniMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	/*	printf("miniMidi(%x, %i %i %i %i %i)\n", synth, fd, chan, c, o, v); */
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (c == 1)
 	{
@@ -367,23 +391,35 @@ miniCallback(brightonWindow *win, int panel, int index, float value)
 	/*		win, synth, panel, index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 	if (synth->dispatch[index].controller >= DEVICE_COUNT)
+	{
 		return (0);
+	}
 
 	if (miniApp.resources[0].devlocn[index].to == 1.0)
+	{
 		sendvalue = value * (CONTROLLER_RANGE - 1);
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 	/*
 	else
 		printf("dispatch[%x,%i](%i, %i, %i, %i, %i)\n", synth, index,
@@ -437,11 +473,17 @@ miniInit(brightonWindow *win)
 	 *	3. MIDI pipe.
 	 */
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = miniMidiSendMsg;
+	}
 
 	/* Tune, Glide, Modmix */
 	dispatch[FIRST_DEV + 0].controller = 10;
@@ -587,22 +629,30 @@ static void
 configureKeylatch(guiSynth *synth)
 {
 	if (synth->keypanel < 0)
+	{
 		return;
+	}
 
 	if (synth->flags & NO_LATCHING_KEYS)
 	{
 		int i, p = synth->keypanel;
 
 		for (i = 0; i < synth->win->app->resources[p].ndevices; i++)
+		{
 			synth->win->app->resources[p].devlocn[i].flags |= BRIGHTON_NO_TOGGLE;
+		}
 
 		if (synth->keypanel2 < 0)
+		{
 			return;
+		}
 
 		p = synth->keypanel2;
 
 		for (i = 0; i < synth->win->app->resources[p].ndevices; i++)
+		{
 			synth->win->app->resources[p].devlocn[i].flags |= BRIGHTON_NO_TOGGLE;
+		}
 	}
 }
 
@@ -624,13 +674,19 @@ configureGlobals(guiSynth *synth)
 		{
 			usleep(100000);
 			if (--count == 0)
+			{
 				break;
+			}
 		}
 
 		if (count)
+		{
 			printf(", cleared\n");
+		}
 		else
+		{
 			printf("\n");
+		}
 	}
 
 	if (!global.libtest)
@@ -641,25 +697,33 @@ configureGlobals(guiSynth *synth)
 		{
 			bristolMidiSendNRP(global.controlfd, synth->midichannel, BRISTOL_NRP_DEBUG, 1);
 			if (synth->sid2 != 0)
+			{
 				bristolMidiSendNRP(global.manualfd, synth->midichannel + 1, BRISTOL_NRP_DEBUG, 1);
+			}
 		}
 		if (synth->flags & REQ_MIDI_DEBUG2)
 		{
 			bristolMidiSendNRP(global.controlfd, synth->midichannel, BRISTOL_NRP_DEBUG, 2);
 			if (synth->sid2 != 0)
+			{
 				bristolMidiSendNRP(global.manualfd, synth->midichannel + 1, BRISTOL_NRP_DEBUG, 2);
+			}
 		}
 
 		/* Send debug level request to engine and also setup local debugging */
 		bristolMidiSendMsg(global.controlfd, synth->sid, BRISTOL_SYSTEM, 0,
 			BRISTOL_REQ_DEBUG | ((synth->flags & REQ_DEBUG_MASK) >> 12));
 		if (synth->sid2 != 0)
+		{
 			bristolMidiSendMsg(global.manualfd, synth->sid2, BRISTOL_SYSTEM, 0,
 				BRISTOL_REQ_DEBUG | ((synth->flags & REQ_DEBUG_MASK) >> 12));
+		}
 
 		bristolMidiOption(global.controlfd, BRISTOL_NRP_DEBUG, (synth->flags & REQ_DEBUG_MASK) >> 12);
 		if (synth->sid2 != 0)
+		{
 			bristolMidiOption(global.manualfd, BRISTOL_NRP_DEBUG, (synth->flags & REQ_DEBUG_MASK) >> 12);
+		}
 
 		bristolMidiSendNRP(global.controlfd, synth->midichannel, BRISTOL_NRP_GLIDE, synth->glide * C_RANGE_MIN_1 / 30);
 		bristolMidiSendNRP(global.controlfd, synth->midichannel, BRISTOL_NRP_GAIN, synth->gain);
@@ -677,9 +741,13 @@ configureGlobals(guiSynth *synth)
 		bristolMidiOption(global.controlfd, BRISTOL_NRP_FORWARD, synth->flags & REQ_FORWARD ? 1 : 0);
 
 		if (synth->flags & MIDI_NRP)
+		{
 			bristolMidiSendNRP(global.controlfd, synth->midichannel, BRISTOL_NRP_ENABLE_NRP, 1);
+		}
 		else
+		{
 			bristolMidiSendNRP(global.controlfd, synth->midichannel, BRISTOL_NRP_ENABLE_NRP, 0);
+		}
 
 		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_LOWKEY | synth->lowkey);
 		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HIGHKEY | synth->highkey);
@@ -694,9 +762,13 @@ configureGlobals(guiSynth *synth)
 			bristolMidiSendNRP(global.controlfd, synth->midichannel + 1, BRISTOL_NRP_VELOCITY, synth->velocity);
 			bristolMidiSendNRP(global.controlfd, synth->midichannel + 1, BRISTOL_NRP_LWF, synth->lwf);
 			if (synth->flags & MIDI_NRP)
+			{
 				bristolMidiSendNRP(global.controlfd, synth->midichannel + 1, BRISTOL_NRP_ENABLE_NRP, 1);
+			}
 			else
+			{
 				bristolMidiSendNRP(global.controlfd, synth->midichannel + 1, BRISTOL_NRP_ENABLE_NRP, 0);
+			}
 
 			bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, BRISTOL_LOWKEY | synth->lowkey);
 			bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, BRISTOL_HIGHKEY | synth->highkey);
@@ -711,7 +783,9 @@ configureGlobals(guiSynth *synth)
 
 		/* Forwarding options for this emulator */
 		if (synth->flags & REQ_REMOTE_FORWARD)
+		{
 			bristolMidiSendMsg(global.controlfd, synth->sid, BRISTOL_SYSTEM, 0, BRISTOL_REQ_FORWARD | 1);
+		}
 
 		/* Forwarding options disabled for second manual, local and remote */
 		if (global.manualfd != 0)
@@ -756,7 +830,9 @@ miniConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational: %p, %p\n", synth, win);
 

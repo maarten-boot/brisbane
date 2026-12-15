@@ -302,7 +302,9 @@ memCallback(brightonWindow *win, int panel, int index, float value)
 	guiSynth *synth = findSynth(global.synths, win);
 
 	if (synth->flags & SUPPRESS)
+	{
 		return (0);
+	}
 
 	/*
 	 * The first ten buttons are exclusive highlighting, we use the first mem
@@ -347,9 +349,13 @@ memCallback(brightonWindow *win, int panel, int index, float value)
 			synth->dispatch[MEM_START].other2 = 1;
 
 			if (synth->dispatch[MEM_START].other1 != index)
+			{
 				event.value = 0;
+			}
 			else
+			{
 				event.value = 1;
+			}
 
 			brightonParamChange(synth->win, panel, synth->dispatch[MEM_START].other1, &event);
 		}
@@ -380,9 +386,13 @@ memCallback(brightonWindow *win, int panel, int index, float value)
 			synth->dispatch[MEM_START + 1].other2 = 1;
 
 			if (synth->dispatch[MEM_START + 1].other1 != index)
+			{
 				event.value = 0;
+			}
 			else
+			{
 				event.value = 1;
+			}
 
 			brightonParamChange(synth->win, panel, synth->dispatch[MEM_START + 1].other1, &event);
 		}
@@ -502,13 +512,19 @@ granularMods(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	for (i = 0; i < 9; i++)
 	{
 		if (synth->mem.param[o + i] != 0)
+		{
 			flags |= (0x01 << i);
+		}
 	}
 
 	if (c == 15)
+	{
 		bristolMidiSendMsg(fd, chan, 0, 10, flags);
+	}
 	else
+	{
 		bristolMidiSendMsg(fd, chan, 126, c, flags);
+	}
 
 	return (0);
 }
@@ -571,28 +587,42 @@ granularCallback(brightonWindow *win, int panel, int index, float value)
 	int sendvalue;
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (granularApp.resources[panel].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	if (index >= MEM_START)
+	{
 		return (memCallback(win, panel, index, value));
+	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -639,8 +669,12 @@ granularInit(brightonWindow *win)
 	 *	3. MIDI pipe.
 	 */
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
 	{
@@ -816,7 +850,9 @@ granularConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

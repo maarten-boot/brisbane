@@ -263,7 +263,9 @@ memCallback(brightonWindow *win, int panel, int index, float value)
 	/* synth->mem.active, synth->resources->name); */
 
 	if (synth->flags & SUPPRESS)
+	{
 		return (0);
+	}
 
 	/*
 	 * The first ten buttons are exclusive highlighting, we use the first mem
@@ -313,9 +315,13 @@ memCallback(brightonWindow *win, int panel, int index, float value)
 			synth->dispatch[MEM_START].other2 = 1;
 
 			if (synth->dispatch[MEM_START].other1 != index)
+			{
 				event.value = 0;
+			}
 			else
+			{
 				event.value = 1;
+			}
 
 			brightonParamChange(synth->win, panel, synth->dispatch[MEM_START].other1, &event);
 		}
@@ -526,9 +532,13 @@ static int
 roadrunnerMidiDetune(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if ((v = 8192 - v) >= 8192)
+	{
 		v = 8191;
+	}
 	if (v <= -8191)
+	{
 		v = -8191;
+	}
 
 	bristolMidiSendMsg(global.controlfd, synth->sid, 0, 2, 8192);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 1, 2, 8192 + v);
@@ -557,22 +567,28 @@ roadrunnerMidiWF(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			{
 				case 0:
 					if (synth->mem.param[OPTS_START + 4] == 0)
+					{
 						/*
 						 * Tri on, rest off
 						 */
 						tri = 1;
+					}
 					else
+					{
 						/*
 						 * Tri off, ramp off, square on
 						 */
 						square = 1;
+					}
 					break;
 				default:
 					if (synth->mem.param[OPTS_START + 4] == 0)
+					{
 						/*
 						 * ramp on, rest off
 						 */
 						ramp = 1;
+					}
 					else
 					{
 						/*
@@ -592,17 +608,21 @@ roadrunnerMidiWF(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			{
 				case 0:
 					if (synth->mem.param[OPTS_START + 6] != 0)
+					{
 						/*
 						 * Tri off, ramp off, square on
 						 */
 						square = 1;
+					}
 					break;
 				default:
 					if (synth->mem.param[OPTS_START + 6] == 0.0)
+					{
 						/*
 						 * ramp on, rest off
 						 */
 						ramp = 1;
+					}
 					else
 					{
 						/*
@@ -622,22 +642,28 @@ roadrunnerMidiWF(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			{
 				case 0:
 					if (synth->mem.param[OPTS_START + 8] == 0)
+					{
 						/*
 						 * Tri on, rest off
 						 */
 						tri = 1;
+					}
 					else
+					{
 						/*
 						 * Tri off, ramp off, square on
 						 */
 						square = 1;
+					}
 					break;
 				default:
 					if (synth->mem.param[OPTS_START + 8] == 0)
+					{
 						/*
 						 * ramp on, rest off
 						 */
 						ramp = 1;
+					}
 					else
 					{
 						/*
@@ -689,15 +715,23 @@ roadrunnerCallback(brightonWindow *win, int panel, int index, float value)
 	int sendvalue;
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (roadrunnerApp.resources[panel].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	switch (panel)
 	{
@@ -718,19 +752,25 @@ roadrunnerCallback(brightonWindow *win, int panel, int index, float value)
 				return (0);
 			}
 			else
+			{
 				index += MEM_START;
+			}
 	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 #define DEBUG
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -777,11 +817,17 @@ roadrunnerInit(brightonWindow *win)
 	 *	3. MIDI pipe.
 	 */
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = roadrunnerMidiNull;
+	}
 
 	/* Front panel - tune, lfo, vibrato, volume */
 	synth->dispatch[MODS_START + 0].controller = 126; /* Tuning */
@@ -897,7 +943,9 @@ roadrunnerConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

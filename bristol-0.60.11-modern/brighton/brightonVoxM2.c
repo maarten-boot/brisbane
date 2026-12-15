@@ -275,7 +275,9 @@ memCallback(brightonWindow *win, int panel, int index, float value)
 	guiSynth *synth = findSynth(global.synths, win);
 
 	if (synth->flags & SUPPRESS)
+	{
 		return (0);
+	}
 
 	/*
 	 * The first ten buttons are exclusive highlighting, we use the first mem
@@ -319,9 +321,13 @@ memCallback(brightonWindow *win, int panel, int index, float value)
 			synth->dispatch[MEM_START].other2 = 1;
 
 			if (synth->dispatch[MEM_START].other1 != index)
+			{
 				event.value = 0;
+			}
 			else
+			{
 				event.value = 1;
+			}
 
 			brightonParamChange(synth->win, panel, synth->dispatch[MEM_START].other1, &event);
 		}
@@ -354,15 +360,21 @@ voxPedalCallback(brightonWindow *win, int panel, int index, float value)
 	guiSynth *synth = findSynth(global.synths, win);
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	/*
 	 * Want to send a note event, on or off, for this index + transpose.
 	 */
 	if (value > 0)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYON, 0, index + 24);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYOFF, 0, index + 24);
+	}
 
 	return (0);
 }
@@ -374,7 +386,9 @@ voxkeyCallback(brightonWindow *win, int panel, int index, float value)
 	int chan = 0, transp = 0;
 
 	if (global.libtest)
+	{
 		return (0);
+	}
 
 	if (panel == KEY_PANEL2)
 	{
@@ -389,11 +403,15 @@ voxkeyCallback(brightonWindow *win, int panel, int index, float value)
 	 * Want to send a note event, on or off, for this index + transpose.
 	 */
 	if (value)
+	{
 		bristolMidiSendMsg(
 			global.controlfd, synth->midichannel + chan, BRISTOL_EVENT_KEYON, 0, index + synth->transpose + transp);
+	}
 	else
+	{
 		bristolMidiSendMsg(
 			global.controlfd, synth->midichannel + chan, BRISTOL_EVENT_KEYOFF, 0, index + synth->transpose + transp);
+	}
 
 	return (0);
 }
@@ -528,18 +546,28 @@ voxM2Callback(brightonWindow *win, int panel, int index, float value)
 	int sendvalue;
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (voxM2App.resources[panel].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	if (panel == OPTS_PANEL)
+	{
 		index += 19;
+	}
 
 	if (index == 22)
 	{
@@ -549,7 +577,9 @@ voxM2Callback(brightonWindow *win, int panel, int index, float value)
 	}
 
 	if (panel == VARS_PANEL)
+	{
 		index += 23;
+	}
 
 	synth->mem.param[index] = value;
 
@@ -560,13 +590,17 @@ voxM2Callback(brightonWindow *win, int panel, int index, float value)
 	}
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 #define DEBUG
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -664,7 +698,9 @@ voxM2Option(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 			 */
 			actual = synth->mem.param[27] * C_RANGE_MIN_1 / 2;
 			if (synth->mem.param[17] == 0)
+			{
 				bristolMidiSendMsg(global.controlfd, synth->sid2, 3, 1, actual);
+			}
 			return;
 		case 28:
 			/*
@@ -672,7 +708,9 @@ voxM2Option(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 			 */
 			actual = synth->mem.param[28] * C_RANGE_MIN_1 / 2;
 			if (synth->mem.param[17] != 0)
+			{
 				bristolMidiSendMsg(global.controlfd, synth->sid2, 3, 1, actual);
+			}
 			return;
 		case 29:
 			/*
@@ -680,7 +718,9 @@ voxM2Option(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 			 */
 			actual = synth->mem.param[29] * C_RANGE_MIN_1;
 			if (synth->mem.param[18] != 0)
+			{
 				bristolMidiSendMsg(global.controlfd, synth->sid2, 3, 4, actual);
+			}
 			return;
 		case 30:
 			/*
@@ -688,7 +728,9 @@ voxM2Option(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 			 */
 			actual = synth->mem.param[30] * C_RANGE_MIN_1;
 			if (synth->mem.param[18] == 0)
+			{
 				bristolMidiSendMsg(global.controlfd, synth->sid2, 3, 4, actual);
+			}
 			return;
 	}
 }
@@ -706,9 +748,13 @@ voxM2Waves(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 		bristolMidiSendMsg(global.controlfd, synth->sid2, cont, op, value);
 		/* We just set the percussive option, must also send full on drawbar */
 		if (op == 2)
+		{
 			bristolMidiSendMsg(global.controlfd, synth->sid2, 0, 0, 2 * 16 + 8);
+		}
 		else
+		{
 			bristolMidiSendMsg(global.controlfd, synth->sid2, 0, 0, 6 * 16 + 8);
+		}
 		return;
 	}
 
@@ -719,9 +765,13 @@ voxM2Waves(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 	bristolMidiSendMsg(global.controlfd, synth->sid2, cont, op, value);
 
 	if (op == 2)
+	{
 		tval = 2 * 16 + synth->mem.param[8];
+	}
 	else
+	{
 		tval = 6 * 16 + synth->mem.param[9];
+	}
 	bristolMidiSendMsg(global.controlfd, synth->sid2, 0, 0, tval);
 }
 
@@ -754,15 +804,23 @@ voxM2Perc(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 	{
 		default:
 			if (value == 0)
+			{
 				v = synth->mem.param[27] * C_RANGE_MIN_1 / 4;
+			}
 			else
+			{
 				v = synth->mem.param[28] * C_RANGE_MIN_1 / 4;
+			}
 			break;
 		case 4:
 			if (value == 0)
+			{
 				v = synth->mem.param[30] * C_RANGE_MIN_1;
+			}
 			else
+			{
 				v = synth->mem.param[29] * C_RANGE_MIN_1;
+			}
 			break;
 	}
 	bristolMidiSendMsg(global.controlfd, synth->sid2, cont, op, v);
@@ -817,11 +875,15 @@ voxM2Init(brightonWindow *win)
 	if (!global.libtest)
 	{
 		if (synth->midichannel > 14)
+		{
 			synth->midichannel--;
+		}
 		bcopy(&global, &manual, sizeof(guimain));
 		synth->synthtype = BRISTOL_VOX;
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
 
 		/* Crank up another VOX for the upper manual */
 		manual.flags |= BRISTOL_CONN_FORCE | BRIGHTON_NOENGINE;
@@ -831,7 +893,9 @@ voxM2Init(brightonWindow *win)
 		synth->midichannel++;
 
 		if ((synth->sid2 = initConnection(&manual, synth)) < 0)
+		{
 			return (-1);
+		}
 
 		global.manualfd = manual.controlfd;
 		global.manual = &manual;
@@ -841,7 +905,9 @@ voxM2Init(brightonWindow *win)
 	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = voxM2MidiSendMsg;
+	}
 
 	/* Lower manual basic VOX oscillator */
 	synth->dispatch[MOD_START + 0].operator = 0;
@@ -1014,7 +1080,9 @@ voxM2Configure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

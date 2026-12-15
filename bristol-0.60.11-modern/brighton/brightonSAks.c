@@ -351,9 +351,13 @@ aksManualStart(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	printf("trigger %i\n", v);
 	if (v == 0)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYOFF, 0, 6);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYON, 0, 6);
+	}
 }
 
 static int
@@ -372,7 +376,9 @@ sAksMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	/*printf("mem(%i, %i, %i)\n", c, o, v); */
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 
 	switch (c)
 	{
@@ -381,11 +387,17 @@ sAksMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			synth->location = synth->location * 10 + o;
 
 			if (synth->location >= 1000)
+			{
 				synth->location = o;
+			}
 			if (loadMemory(synth, "aks", 0, synth->location, synth->mem.active, 0, BRISTOL_STAT) < 0)
+			{
 				displayPanelText(synth, "FRE", synth->location, 0, DISPLAY);
+			}
 			else
+			{
 				displayPanelText(synth, "PRG", synth->location, 0, DISPLAY);
+			}
 			break;
 		case 1:
 			loadMemory(synth, "aks", 0, synth->location, synth->mem.active, 0, 0);
@@ -401,9 +413,13 @@ sAksMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (loadMemory(synth, "aks", 0, --synth->location, synth->mem.active, 0, 0) < 0)
 			{
 				if (synth->location < 0)
+				{
 					synth->location = 1000;
+				}
 				if (synth->location == cmem)
+				{
 					break;
+				}
 			}
 			displayPanelText(synth, "PRG", synth->location, 0, DISPLAY);
 			break;
@@ -411,9 +427,13 @@ sAksMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (loadMemory(synth, "aks", 0, ++synth->location, synth->mem.active, 0, 0) < 0)
 			{
 				if (synth->location > 999)
+				{
 					synth->location = -1;
+				}
 				if (synth->location == cmem)
+				{
 					break;
+				}
 			}
 			displayPanelText(synth, "PRG", synth->location, 0, DISPLAY);
 			break;
@@ -479,7 +499,9 @@ sAksMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	if (c == 1)
 	{
@@ -528,25 +550,37 @@ sAksCallback(brightonWindow *win, int panel, int index, float value)
 	/*printf("sAksCallback(%i, %f): %x\n", index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (sAksApp.resources[panel].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -594,11 +628,17 @@ sAksInit(brightonWindow *win)
 	 */
 	synth->voices = 1;
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = sAksMidiSendMsg;
+	}
 
 	/* Filter */
 	dispatch[0].controller = 3;
@@ -793,7 +833,9 @@ sAksConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

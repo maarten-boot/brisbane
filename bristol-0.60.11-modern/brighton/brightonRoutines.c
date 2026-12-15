@@ -75,10 +75,14 @@ cleanupBristol(void)
 	close(0);
 
 	if (global.synths->win != 0)
+	{
 		global.synths->win->flags |= BRIGHTON_EXITING;
+	}
 
 	if (global.synths->flags & REQ_DEBUG_MASK)
+	{
 		printf("cleanupBrighton()\n");
+	}
 
 	if (global.libtest)
 	{
@@ -103,7 +107,9 @@ cleanupBristol(void)
 	{
 		bristolMidiSendMsg(global.manualfd, global.synths->sid2, 127, 0, BRISTOL_EXIT_ALGO);
 		if (global.synths->flags & REQ_DEBUG_MASK)
+		{
 			printf("Secondary layer removed\n");
+		}
 		/* OK, so sleep is lax, we used to wait for a message */
 		bristolMidiRead(global.controlfd, &msg);
 	}
@@ -113,14 +119,18 @@ cleanupBristol(void)
 
 	bristolMidiSendMsg(global.controlfd, global.synths->sid, 127, 0, BRISTOL_EXIT_ALGO);
 	if (global.synths->flags & REQ_DEBUG_MASK)
+	{
 		printf("Primary layer removed\n");
+	}
 	/* We used to wait for a message however it is of no interest now */
 	//bristolMidiRead(global.controlfd, &msg);
 
 	usleep(250000);
 
 	if ((global.manualfd != 0) && (global.manualfd != global.controlfd))
+	{
 		bristolMidiClose(global.manualfd);
+	}
 	bristolMidiClose(global.controlfd);
 
 	printf("brighton exiting\n");
@@ -148,7 +158,9 @@ destroySynth(brightonWindow *win)
 	bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_EXIT_ALGO);
 
 	if (bristolMidiRead(global.controlfd, &msg) < 0)
+	{
 		printf("socket closed\n");
+	}
 
 	return (0);
 }
@@ -204,10 +216,14 @@ findSynth(guiSynth *synth, brightonWindow *win)
 {
 	/*printf("findSynth(%x, %x)\n", synth, reference); */
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if (synth->win == win)
+	{
 		return (synth);
+	}
 
 	return (findSynth(synth->next, win));
 }
@@ -260,14 +276,20 @@ oldgetBristolCache(void)
 				if (stat(path, &statbuf) == 0)
 				{
 					if (((statbuf.st_uid != getuid()) || ((statbuf.st_mode & 0600) != 0600)))
+					{
 						envcache = NULL;
+					}
 					else
+					{
 						strcpy(myHome, envcache);
+					}
 				}
 				else
 				{
 					if (mkdir(path, 0755) != 0)
+					{
 						envcache = NULL;
+					}
 					else
 					{
 						sprintf(path, "%s/memory/profiles", envcache);
@@ -283,7 +305,9 @@ oldgetBristolCache(void)
 				 * can create it.
 				 */
 				if (mkdir(envcache, 0755) != 0)
+				{
 					envcache = NULL;
+				}
 				else
 				{
 					sprintf(path, "%s/memory", envcache);
@@ -306,7 +330,9 @@ oldgetBristolCache(void)
 			if ((envcache = getenv("HOME")) == NULL)
 			{
 				if (envcache == NULL)
+				{
 					envcache = global.home;
+				}
 			}
 			else
 			{
@@ -346,7 +372,9 @@ getMemoryLocation(char *algo, char *name, int location, int perms)
 	 * a public copy.
 	 */
 	if ((name != 0) && (name[0] == '/'))
+	{
 		sprintf(path, "%s", name);
+	}
 	else
 	{
 		struct stat statbuf;
@@ -369,7 +397,9 @@ getMemoryLocation(char *algo, char *name, int location, int perms)
 		}
 
 		if (name != NULL)
+		{
 			ext = name;
+		}
 
 		sprintf(path, "%s/memory/%s/%s%i.%s", ppath, algo, algo, location, ext);
 	}
@@ -460,7 +490,9 @@ static int
 checkSeqMem(arpeggiatorMemory *mem)
 {
 	if ((mem->s_max < 0) || (mem->s_max > BRISTOL_SEQ_MAX) || (mem->c_count < 0) || (mem->c_count > BRISTOL_CHORD_MAX))
+	{
 		return (-1);
+	}
 
 	return (0);
 }
@@ -478,7 +510,9 @@ fillSequencer(guiSynth *synth, arpeggiatorMemory *mem, int flags)
 	int i;
 
 	if (flags & BRISTOL_NOCALLS)
+	{
 		return (0);
+	}
 
 	if (checkSeqMem(mem) < 0)
 	{
@@ -487,10 +521,14 @@ fillSequencer(guiSynth *synth, arpeggiatorMemory *mem, int flags)
 	}
 
 	if (flags & BRISTOL_SID2)
+	{
 		sid = synth->sid2;
+	}
 
 	if ((synth->flags & REQ_DEBUG_MASK) > REQ_MIDI_DEBUG2)
+	{
 		printf("Sending Arpeggiation to engine: %i events\n", (int) mem->s_max);
+	}
 
 	printf("fill sequence %i\n", (int) mem->s_max);
 
@@ -510,7 +548,9 @@ fillSequencer(guiSynth *synth, arpeggiatorMemory *mem, int flags)
 	bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RESEQ, 0);
 
 	if ((synth->flags & REQ_DEBUG_MASK) > REQ_MIDI_DEBUG2)
+	{
 		printf("Sending Chord to engine: %i events\n", (int) mem->c_count);
+	}
 
 	if (mem->c_count > 0)
 	{
@@ -545,7 +585,9 @@ loadSequence(memory *seq, char *algo, int location, int flags)
 	}
 
 	if ((fd = getMemoryLocation(algo, "seq", location, O_RDONLY)) < 0)
+	{
 		return (-1);
+	}
 
 	if (read(fd, &tmem.algo[0], 32) < 0)
 	{
@@ -579,9 +621,13 @@ loadSequence(memory *seq, char *algo, int location, int flags)
 	if (strcmp(&tmem.algo[0], "bristol sequencer") != 0)
 	{
 		if (tmem.algo[0] == '\0')
+		{
 			printf("Attempt to read (noname) into sequencer\n");
+		}
 		else
+		{
 			printf("Attempt to read %s into sequencer\n", &tmem.algo[0]);
+		}
 
 		if ((flags & BRISTOL_SEQFORCE) == 0)
 		{
@@ -597,15 +643,21 @@ loadSequence(memory *seq, char *algo, int location, int flags)
 	}
 
 	if (seq->count != tmem.count)
+	{
 		printf("Sequence structure size mismatched %i vs %i\n", seq->count, tmem.count);
+	}
 
 	if (tmem.count > seq->count)
+	{
 		tmem.count = seq->count;
+	}
 
 	seq->vers = tmem.vers;
 
 	if (read(fd, &seq->param[0], tmem.count * sizeof(float)) < 0)
+	{
 		printf("read failed\n");
+	}
 
 	close(fd);
 
@@ -624,7 +676,9 @@ loadMemory(guiSynth *synth, char *algo, char *name, int location, int active, in
 
 	/*printf("loadmemory %i: %s %x\n", location, synth->resources->name, flags); */
 	if (active == 0)
+	{
 		active = synth->mem.active;
+	}
 
 	synth->lmem = synth->cmem;
 	synth->cmem = location;
@@ -634,21 +688,29 @@ loadMemory(guiSynth *synth, char *algo, char *name, int location, int active, in
 		if (BRISTOL_SID2)
 		{
 			if (loadSequence(&synth->seq2, algo, location, flags) >= 0)
+			{
 				/*
 				 * These should now have given us a half valid arpeggioMemory
 				 * structure, pass it off to some code to do a sanity check
 				 * and then send the keys to the engine
 				 */
 				fillSequencer(synth, (arpeggiatorMemory *) synth->seq2.param, flags);
+			}
 			else
+			{
 				printf("sequencer memory not found\n");
+			}
 		}
 		else
 		{
 			if (loadSequence(&synth->seq1, algo, location, flags) >= 0)
+			{
 				fillSequencer(synth, (arpeggiatorMemory *) synth->seq1.param, flags);
+			}
 			else
+			{
 				printf("sequencer memory not found\n");
+			}
 		}
 	}
 
@@ -657,7 +719,9 @@ loadMemory(guiSynth *synth, char *algo, char *name, int location, int active, in
 	if (location >= 0)
 	{
 		if ((fd = getMemoryLocation(algo, name, location, O_RDONLY)) < 0)
+		{
 			return (-1);
+		}
 
 		if (flags & BRISTOL_STAT)
 		{
@@ -700,9 +764,13 @@ loadMemory(guiSynth *synth, char *algo, char *name, int location, int active, in
 			if ((flags & BRISTOL_FORCE) == 0)
 			{
 				if (tmem.algo[0] == '\0')
+				{
 					printf("Attempt to read (noname) into %s algorithm\n", algo);
+				}
 				else
+				{
 					printf("Attempt to read %s into %s algo\n", &tmem.algo[0], algo);
+				}
 
 				close(fd);
 				return (-1);
@@ -718,19 +786,27 @@ loadMemory(guiSynth *synth, char *algo, char *name, int location, int active, in
 		synth->mem.vers = tmem.vers;
 
 		if (((synth->flags & REQ_DEBUG_MASK) > REQ_MIDI_DEBUG2) && (synth->mem.active != tmem.active))
+		{
 			printf("Active count changed. Overriding\n");
+		}
 		/*	synth->mem.active = tmem.active; */
 
 		if (read(fd, &synth->mem.param[skip], active * sizeof(float)) < 0)
+		{
 			printf("read failed\n");
+		}
 
 		close(fd);
 
 		if (flags & BRISTOL_NOCALLS)
+		{
 			return (0);
+		}
 	}
 	else
+	{
 		memset(synth->mem.param, 0, active * sizeof(float));
+	}
 
 	synth->flags |= MEM_LOADING;
 	/*
@@ -747,7 +823,9 @@ loadMemory(guiSynth *synth, char *algo, char *name, int location, int active, in
 		 * multiple then we need to go through them all.
 		 */
 		if (synth->resources->nresources == 1)
+		{
 			brightonParamChange(synth->win, synth->panel, i, &event);
+		}
 		else
 		{
 			index = i;
@@ -760,7 +838,9 @@ loadMemory(guiSynth *synth, char *algo, char *name, int location, int active, in
 					 * If this is a text panel, skip it.
 					 */
 					if (synth->resources->resources[panel].devlocn[index].device == 3)
+					{
 						continue;
+					}
 					/*
 					 * The next is odd, and could break a couple of the synth
 					 * memories, but if the value that is in the newly loaded
@@ -771,12 +851,16 @@ loadMemory(guiSynth *synth, char *algo, char *name, int location, int active, in
 							< synth->resources->resources[panel].devlocn[index].to)
 						&& ((synth->resources->resources[panel].devlocn[index].from > event.value)
 							|| (synth->resources->resources[panel].devlocn[index].to < event.value)))
+					{
 						continue;
+					}
 					brightonParamChange(synth->win, panel, index, &event);
 					break;
 				}
 				else
+				{
 					index -= synth->resources->resources[panel].ndevices;
+				}
 			}
 		}
 	}
@@ -793,7 +877,9 @@ saveSequence(guiSynth *synth, char *algo, int location, int flags)
 	int fd;
 
 	if (flags & BRISTOL_SID2)
+	{
 		seq = &synth->seq2;
+	}
 
 	/*
 	 * Try and save our sequencer information.
@@ -801,15 +887,21 @@ saveSequence(guiSynth *synth, char *algo, int location, int flags)
 	if (seq->param != NULL)
 	{
 		if ((fd = getMemoryLocation(algo, "seq", location, O_WRONLY | O_CREAT | O_TRUNC)) < 0)
+		{
 			return (-1);
+		}
 
 		if (checkSeqMem((arpeggiatorMemory *) seq->param) >= 0)
 		{
 			printf("Saving %i steps\n", (int) ((arpeggiatorMemory *) seq->param)->s_max);
 			if (write(fd, seq, sizeof(struct Memory) - sizeof(float *)) < 0)
+			{
 				printf("seq write failed 1\n");
+			}
 			if (write(fd, seq->param, sizeof(arpeggiatorMemory)) < 0)
+			{
 				printf("seq write failed 2\n");
+			}
 		}
 		else
 		{
@@ -829,17 +921,25 @@ saveMemory(guiSynth *synth, char *algo, char *name, int location, int skip)
 	int fd;
 
 	if (location < 0)
+	{
 		return (0);
+	}
 
 	location += synth->mbi;
 
 	if ((fd = getMemoryLocation(algo, name, location, O_WRONLY | O_CREAT | O_TRUNC)) < 0)
+	{
 		return (-1);
+	}
 
 	if (write(fd, &synth->mem, sizeof(struct Memory) - sizeof(float *)) < 0)
+	{
 		printf("mem write failed 1\n");
+	}
 	if (write(fd, &synth->mem.param[skip], synth->mem.active * sizeof(float)) < 0)
+	{
 		printf("mem write failed 2\n");
+	}
 
 	/*
 	 * Save global profile with controller registrations. No filename is given
@@ -870,9 +970,13 @@ connectengine(guimain *global)
 		int timeout = 10, tries;
 
 		if ((env != NULL) && (*env != '\0'))
+		{
 			timeout = atoi(env);
+		}
 		if (timeout < 0)
+		{
 			timeout = 0;
+		}
 		tries = timeout * 4 + 1;
 
 		printf("opening link to engine: %i, waiting up to %is\n", global->port, timeout);
@@ -881,15 +985,21 @@ connectengine(guimain *global)
 			if ((global->controlfd
 					= bristolMidiOpen(global->host, flags, global->port, -1, brightonMidiCallback, global))
 				>= 0)
+			{
 				return;
+			}
 			if (tries > 0)
+			{
 				usleep(250000);
+			}
 		}
 		printf("engine not reachable on port %i after %is\n", global->port, timeout);
 		cleanupBristol();
 	}
 	else
+	{
 		printf("%s already active (%i)\n", BRISTOL_ENGINE, global->controlfd);
+	}
 }
 
 int
@@ -911,7 +1021,9 @@ initConnection(guimain *global, guiSynth *synth)
 		127, 0, BRISTOL_HELLO | synth->voices);
 
 	if (synth->sid > 0)
+	{
 		synth->sid2 = global->controlfd + 1;
+	}
 
 	if (bristolMidiRead(global->controlfd, &msg) != BRISTOL_OK)
 	{

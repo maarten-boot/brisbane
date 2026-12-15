@@ -1398,7 +1398,9 @@ static int
 b1debug(guiSynth *synth, int level)
 {
 	if (b1decimal(109, synth->mem.param[109]) >= level)
+	{
 		return (1);
+	}
 	return (0);
 }
 
@@ -1411,16 +1413,24 @@ b1getScratch(guiSynth *synth)
 	if (synth->mem.param[101] != 0)
 	{
 		if (entryPoint == ENTER_UPPER)
+		{
 			return ((guiSynth *) synth->second);
+		}
 		else
+		{
 			return (synth);
+		}
 	}
 	else
 	{
 		if (entryPoint == ENTER_UPPER)
+		{
 			return (&prePark[1]);
+		}
 		else
+		{
 			return (&prePark[0]);
+		}
 	}
 }
 
@@ -1448,11 +1458,15 @@ b1SetSplit(guiSynth *synth)
 	int lsp, usp;
 
 	if (b1debug(synth, 1))
+	{
 		printf("setSplit: %i/%i\n", b1decimal(64, prePark[0].mem.param[64]), b1decimal(64, prePark[1].mem.param[64]));
+	}
 
 	if (mode == MODE_SINGLE)
+	{
 		/* We could consider clearing any splitpoints here as well */
 		return;
+	}
 
 	/*
 	 * Find and apply split points
@@ -1503,7 +1517,9 @@ seqInsert(arpeggiatorMemory *seq, int note, int transpose)
 {
 	printf("arpeg %i + %i at %i\n", note, transpose, (int) seq->s_max);
 	if (seq->s_max == 0)
+	{
 		seq->s_dif = note + transpose;
+	}
 
 	seq->sequence[(int) (seq->s_max)] = (float) (note + transpose - seq->s_dif);
 
@@ -1521,7 +1537,9 @@ chordInsert(arpeggiatorMemory *seq, int note, int transpose)
 {
 	printf("chord %i + %i at %i\n", note, transpose, (int) seq->c_count);
 	if (seq->c_count == 0)
+	{
 		seq->c_dif = note + transpose;
+	}
 
 	seq->chord[(int) (seq->c_count)] = (float) (note + transpose - seq->c_dif);
 
@@ -1549,29 +1567,43 @@ bitoneKeyCallback(brightonWindow *win, int panel, int index, float value)
 	if ((synth->mem.param[155] != 0) && (value != 0))
 	{
 		if (entryPoint == ENTER_UPPER)
+		{
 			seqInsert((arpeggiatorMemory *) synth->seq2.param, (int) index, synth->transpose);
+		}
 		else
+		{
 			seqInsert((arpeggiatorMemory *) synth->seq1.param, (int) index, synth->transpose);
+		}
 	}
 
 	if ((synth->mem.param[157] != 0) && (value != 0))
 	{
 		if (entryPoint == ENTER_UPPER)
+		{
 			chordInsert((arpeggiatorMemory *) synth->seq2.param, (int) index, synth->transpose);
+		}
 		else
+		{
 			chordInsert((arpeggiatorMemory *) synth->seq1.param, (int) index, synth->transpose);
+		}
 	}
 
 	if (global.libtest)
+	{
 		return (0);
+	}
 
 	if (b1debug(synth, 4))
+	{
 		printf("b1keycallback(%i, %i, %f): %i %i\n", panel, index, value, synth->transpose, global.controlfd);
+	}
 
 	if (setsplit != 0.0)
 	{
 		if (b1debug(synth, 1))
+		{
 			printf("setting (1) splitpoint to %i\n", index);
+		}
 		layer->mem.param[64] = index + synth->transpose;
 		setsplit = 0;
 
@@ -1587,16 +1619,22 @@ bitoneKeyCallback(brightonWindow *win, int panel, int index, float value)
 		 * where we use a single midi channel hence the logic.
 		 */
 		if (value)
+		{
 			bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYON, 0, index + synth->transpose);
+		}
 		else
+		{
 			bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYOFF, 0, index + synth->transpose);
+		}
 
 		return (0);
 	}
 
 	if (b1debug(synth, 2))
+	{
 		printf("key event to chan %i/%i (%0.0f)\n", synth->midichannel, ((guiSynth *) synth->second)->midichannel,
 			synth->mem.param[120]);
+	}
 
 	/*
 	 * So we have a single key event and two MIDI channels. Just send the
@@ -1661,7 +1699,9 @@ bitoneMemoryShim(guiSynth *synth, int from)
 	synth->mem.param[131] = prePark[0].mem.param[131] = prePark[1].mem.param[131] = 0;
 
 	if (b1debug(synth, 2))
+	{
 		printf("bitoneMemoryShim(%i)\n", from);
+	}
 
 	/*
 	 * Save the current display settings
@@ -1679,7 +1719,9 @@ bitoneMemoryShim(guiSynth *synth, int from)
 		scratch2 = &prePark[0];
 	}
 	else
+	{
 		scratch2 = &prePark[1];
+	}
 
 	synth->flags |= MEM_LOADING;
 	layer->flags |= MEM_LOADING;
@@ -1693,9 +1735,13 @@ bitoneMemoryShim(guiSynth *synth, int from)
 	for (i = from - 1; i >= 0; i--)
 	{
 		if ((bitoneRange[i].flags & B1_INACTIVE) != 0)
+		{
 			continue;
+		}
 		if ((bitoneRange[i].flags & B1_NO_LOAD) != 0)
+		{
 			continue;
+		}
 
 		synth->mem.param[DISPLAY_DEV + 2] = i / 10;
 		synth->mem.param[DISPLAY_DEV + 3] = i % 10;
@@ -1706,7 +1752,9 @@ bitoneMemoryShim(guiSynth *synth, int from)
 			synth->mem.param[EXTENDED_BUTTON] = 1.0;
 		}
 		else
+		{
 			synth->mem.param[EXTENDED_BUTTON] = 0;
+		}
 
 		/*
 		 * We really ought to consider rounding here? No, the entry pot will
@@ -1727,14 +1775,20 @@ bitoneMemoryShim(guiSynth *synth, int from)
 			if (bitoneRange[i].flags & B1_INHERIT_PRI)
 			{
 				if (b1debug(synth, 2))
+				{
 					printf("inherrit %i\n", i);
+				}
 				event.value = scratch->mem.param[i] = prePark[0].mem.param[i];
 			}
 
 			if ((bitoneRange[i].flags & B1_INACTIVE_PEER) != 0)
+			{
 				continue;
+			}
 			if ((bitoneRange[i].flags & B1_USE_PRI) != 0)
+			{
 				event.value = prePark[0].mem.param[i];
+			}
 		}
 
 		brightonParamChange(synth->win, 0, ENTRY_POT, &event);
@@ -1759,18 +1813,26 @@ bitoneMemoryShim(guiSynth *synth, int from)
 	{
 		loadSequence(&synth->seq1, SYNTH_NAME, 0, 0);
 		if (synth->seq2.param == NULL)
+		{
 			loadSequence(&synth->seq2, SYNTH_NAME, 0, BRISTOL_SID2);
+		}
 	}
 	else
 	{
 		if (entryPoint == ENTER_UPPER)
+		{
 			fillSequencer(synth, (arpeggiatorMemory *) synth->seq2.param, BRISTOL_SID2);
+		}
 		else
+		{
 			fillSequencer(synth, (arpeggiatorMemory *) synth->seq1.param, 0);
+		}
 	}
 
 	if (b1debug(synth, 2))
+	{
 		printf("bitoneMemoryShim done\n");
+	}
 }
 
 static int
@@ -1779,7 +1841,9 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 	guiSynth *synth = findSynth(global.synths, win);
 
 	if (b1debug(synth, 3))
+	{
 		printf("midi callback: %x, %i\n", controller, value);
+	}
 
 	switch (controller)
 	{
@@ -1787,7 +1851,9 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 			if (synth->mem.param[71] != 0)
 			{
 				if (b1debug(synth, 0))
+				{
 					printf("midi program change not active\n");
+				}
 				return (0);
 			}
 			/*
@@ -1804,7 +1870,9 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 			if (synth->mem.param[71] != 0)
 			{
 				if (b1debug(synth, 0))
+				{
 					printf("midi program change not active\n");
+				}
 				return (0);
 			}
 			printf("midi banksel: %x, %i\n", controller, value);
@@ -1889,7 +1957,9 @@ bitoneSplitDouble(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	}
 
 	if (b1debug(synth, 4))
+	{
 		printf("SD %i %i\n", c, o);
+	}
 
 	event.type = BRIGHTON_FLOAT;
 	event.value = 0.0;
@@ -1903,7 +1973,9 @@ bitoneSplitDouble(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		mode = MODE_SINGLE;
 
 		if (b1debug(synth, 1))
+		{
 			printf("mode single\n");
+		}
 
 		bitoneUpdateDisplay(synth, fd, chan, c, 6, -10);
 
@@ -1937,7 +2009,9 @@ bitoneSplitDouble(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		float lvol, rvol;
 
 		if ((synth->mem.param[RADIOSET_3 + 1] != 0) && (b1debug(synth, 3)))
+		{
 			printf("reset peer 1 and exclude\n");
+		}
 
 		synth->dispatch[RADIOSET_3].other2 = 1;
 		brightonParamChange(synth->win, 0, RADIOSET_3 + 1, &event);
@@ -1945,7 +2019,9 @@ bitoneSplitDouble(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		mode = MODE_SPLIT;
 
 		if (b1debug(synth, 1))
+		{
 			printf("mode split\n");
+		}
 
 		bitoneUpdateDisplay(synth, fd, chan, c, 6, (B1display[2] + 1) * CONTROLLER_RANGE / 100);
 
@@ -1975,8 +2051,10 @@ bitoneSplitDouble(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				rvol = prePark[0].mem.param[67] * synth->mem.param[115];
 			}
 			if (b1debug(synth, 4))
+			{
 				printf("split: %f %f, %f %f %f %f\n", lvol, rvol, prePark[0].mem.param[67], synth->mem.param[114],
 					prePark[0].mem.param[67], synth->mem.param[115]);
+			}
 		}
 		else
 		{
@@ -1993,8 +2071,10 @@ bitoneSplitDouble(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				rvol = layer->mem.param[67] * synth->mem.param[115];
 			}
 			if (b1debug(synth, 4))
+			{
 				printf("split: %f %f, %f %f %f %f\n", lvol, rvol, layer->mem.param[67], synth->mem.param[114],
 					layer->mem.param[67], synth->mem.param[115]);
+			}
 		}
 
 		bristolMidiSendMsg(fd, synth->sid2, 126, 5, (int) (C_RANGE_MIN_1 * lvol));
@@ -2004,9 +2084,13 @@ bitoneSplitDouble(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		bristolMidiSendMsg(fd, synth->sid2, 126, 2, 1);
 
 		if (synth->mem.param[64] == 0)
+		{
 			setsplit = 1.0;
+		}
 		else
+		{
 			b1SetSplit(synth);
+		}
 
 		return (0);
 	}
@@ -2016,7 +2100,9 @@ bitoneSplitDouble(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		float lvol, rvol;
 
 		if (synth->mem.param[RADIOSET_3] != 0)
+		{
 			printf("reset peer 2 and exclude\n");
+		}
 
 		synth->dispatch[RADIOSET_3].other2 = 1;
 		brightonParamChange(synth->win, 0, RADIOSET_3, &event);
@@ -2024,7 +2110,9 @@ bitoneSplitDouble(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		mode = MODE_LAYER;
 
 		if (b1debug(synth, 1))
+		{
 			printf("mode layer\n");
+		}
 
 		bitoneUpdateDisplay(synth, fd, chan, c, 6, (B1display[2] + 1) * CONTROLLER_RANGE / 100);
 
@@ -2047,8 +2135,10 @@ bitoneSplitDouble(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				rvol = prePark[0].mem.param[67] * synth->mem.param[115];
 			}
 			if (b1debug(synth, 4))
+			{
 				printf("split: %f %f, %f %f %f %f\n", lvol, rvol, prePark[0].mem.param[67], synth->mem.param[114],
 					prePark[0].mem.param[67], synth->mem.param[115]);
+			}
 		}
 		else
 		{
@@ -2065,8 +2155,10 @@ bitoneSplitDouble(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				rvol = layer->mem.param[67] * synth->mem.param[115];
 			}
 			if (b1debug(synth, 4))
+			{
 				printf("split: %f %f, %f %f %f %f\n", lvol, rvol, layer->mem.param[67], synth->mem.param[114],
 					layer->mem.param[67], synth->mem.param[115]);
+			}
 		}
 
 		bristolMidiSendMsg(fd, synth->sid2, 126, 5, (int) (C_RANGE_MIN_1 * lvol));
@@ -2106,7 +2198,9 @@ bitoneDAUpdate(guiSynth *synth)
 		event.value = synth->mem.param[address];
 	}
 	else
+	{
 		event.value = layer->mem.param[address];
+	}
 
 	event.type = BRIGHTON_FLOAT;
 
@@ -2169,9 +2263,13 @@ bitoneALU(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 		event.type = BRIGHTON_FLOAT;
 		if (synth->dispatch[RADIOSET_2].other1 != o)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_2].other1 + RADIOSET_2, &event);
 	}
@@ -2186,9 +2284,13 @@ bitoneALU(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	bitoneDAUpdate(synth);
 	bitoneUpdateDisplay(synth, fd, chan, c, 4, memLower * C_RANGE_MIN_1 / 99);
 	if (mode == MODE_SINGLE)
+	{
 		bitoneUpdateDisplay(synth, fd, chan, c, 6, -10);
+	}
 	else
+	{
 		bitoneUpdateDisplay(synth, fd, chan, c, 6, memUpper * C_RANGE_MIN_1 / 99);
+	}
 
 	return (0);
 }
@@ -2217,9 +2319,13 @@ bitoneEntry(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 		event.type = BRIGHTON_FLOAT;
 		if (synth->dispatch[RADIOSET_1].other1 != o)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_1].other1 + RADIOSET_1, &event);
 	}
@@ -2231,7 +2337,9 @@ bitoneEntry(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 */
 
 	if (B1display[4] < 0)
+	{
 		B1display[4] = c;
+	}
 	else
 	{
 		ho = synth->mem.param[DISPLAY_DEV + entryPoint * 2 + 2] = synth->mem.param[DISPLAY_DEV + entryPoint * 2 + 3];
@@ -2240,12 +2348,16 @@ bitoneEntry(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if (entryPoint == ENTER_ADDRESS)
 		{
 			if (B1display[4] > ENTRY_MAX)
+			{
 				B1display[4] = c;
+			}
 		}
 		else
 		{
 			while (B1display[4] >= 100)
+			{
 				B1display[4] = c;
+			}
 		}
 
 		/* 
@@ -2273,7 +2385,9 @@ static int
 bitoneMidiNull(void *synth, int fd, int chan, int c, int o, int v)
 {
 	if (global.libtest)
+	{
 		printf("This is a null callback on panel 0 id 0\n");
+	}
 
 	return (0);
 }
@@ -2282,7 +2396,9 @@ static void
 bitoneMidiShim(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (b1debug(synth, 3))
+	{
 		printf("bitoneMidiShim(%i, %i, %i)\n", c, o, v);
+	}
 	bristolMidiSendMsg(fd, synth->sid, c, o, v);
 }
 
@@ -2290,7 +2406,9 @@ static int
 bitoneMidiSendMsg(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if ((c == 0) && (o == 0))
+	{
 		return (0);
+	}
 
 	o = bitoneRange[c].cont;
 	c = bitoneRange[c].op;
@@ -2298,17 +2416,25 @@ bitoneMidiSendMsg(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (global.libtest)
 	{
 		if (b1debug(synth, 3))
+		{
 			printf("bristolMidiSendMsg(%i, %i, %i)\n", c, o, v);
+		}
 		return (0);
 	}
 
 	if (b1debug(synth, 4))
+	{
 		printf("bitoneMidiSendMsg(%i, %i, %i) %i\n", c, o, v, entryPoint);
+	}
 
 	if (entryPoint == ENTER_UPPER)
+	{
 		bristolMidiSendMsg(fd, synth->sid2, c, o, v);
+	}
 	else
+	{
 		bristolMidiSendMsg(fd, synth->sid, c, o, v);
+	}
 
 	return (0);
 }
@@ -2330,12 +2456,16 @@ bitoneExtendedEntry(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	index = synth->mem.param[DISPLAY_DEV + 2] * 10 + synth->mem.param[DISPLAY_DEV + 3];
 
 	if (b1debug(synth, 5))
+	{
 		printf("Extended 1 index %i %f (%i)\n", index, synth->mem.param[EXTENDED_BUTTON], v);
+	}
 
 	if ((index == EXTENDED_BUTTON) && (v != 0) && (synth->mem.param[EXTENDED_BUTTON] != 0))
 	{
 		if (b1debug(synth, 1))
+		{
 			printf("Exit extended data entry\n");
+		}
 
 		synth->mem.param[EXTENDED_BUTTON] = 0;
 		synth->mem.param[NON_EXTENDED_BUTTON] = 0;
@@ -2359,15 +2489,21 @@ bitoneExtendedEntry(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	decimal = bitoneRange[index].min + v * (bitoneRange[index].max - bitoneRange[index].min + 1) / CONTROLLER_RANGE;
 
 	if (b1debug(synth, 5))
+	{
 		printf("Extended 2 index/decimal %i: %f\n", index, decimal);
+	}
 
 	if (index == NON_EXTENDED_BUTTON)
 	{
 		if (b1debug(synth, 1))
+		{
 			printf("ExtendedEntry(%i, %i = %1.0f)\n", index, v, decimal);
+		}
 
 		if (b1debug(synth, 5))
+		{
 			printf("Extended 3 index/decimal %i: %f (%i)\n", index, decimal, mode);
+		}
 		if (mode == MODE_SINGLE)
 		{
 			if ((synth->mem.param[EXTENDED_BUTTON] = v) != 0.0)
@@ -2375,7 +2511,9 @@ bitoneExtendedEntry(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				brightonEvent event;
 
 				if (b1debug(synth, 1))
+				{
 					printf("Enter extended data entry\n");
+				}
 
 				event.type = BRIGHTON_FLOAT;
 				event.value = 10.0;
@@ -2390,7 +2528,9 @@ bitoneExtendedEntry(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		else
 		{
 			if ((v != 0) && (b1debug(synth, 1)))
+			{
 				printf("Extended DE (addr=00) not in split or double\n");
+			}
 			synth->mem.param[EXTENDED_BUTTON] = 0;
 			synth->mem.param[NON_EXTENDED_BUTTON] = 0;
 			scratch->mem.param[EXTENDED_BUTTON] = 0;
@@ -2414,14 +2554,20 @@ bitoneExtendedEntry(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * entry. If none is available then I just send the parameter index/value
 	 */
 	if (synth->dispatch[index].routine != NULL)
+	{
 		synth->dispatch[index].routine(
 			synth, global.controlfd, synth->sid, synth->dispatch[index].controller, synth->dispatch[index].operator, v);
+	}
 	else
+	{
 		bitoneMidiSendMsg(
 			synth, global.controlfd, synth->sid, synth->dispatch[index].controller, synth->dispatch[index].operator, v);
+	}
 
 	if ((synth->flags & MEM_LOADING) == 0)
+	{
 		bitoneUpdateDisplayDec(synth, fd, chan, 0, 0, decimal);
+	}
 
 	return (0);
 }
@@ -2439,21 +2585,29 @@ bitoneEntryPot(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	index = synth->mem.param[DISPLAY_DEV + 2] * 10 + synth->mem.param[DISPLAY_DEV + 3];
 
 	if (b1debug(synth, 5))
+	{
 		printf("EntryPot %i, %f\n", index, synth->mem.param[EXTENDED_BUTTON]);
+	}
 
 	/*
 	 * This should happen early and the extended interface should take care
 	 * of all of this.
 	 */
 	if ((synth->mem.param[EXTENDED_BUTTON] != 0) || (index == EXTENDED_BUTTON))
+	{
 		return (bitoneExtendedEntry(synth, fd, chan, 0, o, v));
+	}
 
 	if (entryPoint == ENTER_UPPER)
+	{
 		layer = (guiSynth *) synth->second;
+	}
 
 	if ((synth->mem.param[102] == 0) && (mode != MODE_SINGLE) && ((bitoneRange[index].flags & B1_ALWAYS) == 0)
 		&& ((synth->flags & MEM_LOADING) == 0))
+	{
 		v = scratch->mem.param[index] * CONTROLLER_RANGE;
+	}
 
 	/*
 	 * We have a value for the pot position and that has to be worked into 
@@ -2475,7 +2629,9 @@ bitoneEntryPot(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	}
 
 	if (b1debug(synth, 2))
+	{
 		printf("entryPot(%i, %i, %i): %i %2.0f, %x\n", c, o, v, index, decimal, synth->flags);
+	}
 
 	/*
 	 * What we now have to do is decide into which register to put this
@@ -2498,22 +2654,32 @@ bitoneEntryPot(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if (bitoneRange[index].flags & B1_INHERIT_120)
 		{
 			if (synth->mem.param[120] == 0)
+			{
 				prePark[0].mem.param[index] = ((float) v) / CONTROLLER_RANGE;
+			}
 		}
 		else if (bitoneRange[index].flags & B1_INHERIT_121)
 		{
 			if (synth->mem.param[121] == 0)
+			{
 				prePark[0].mem.param[index] = ((float) v) / CONTROLLER_RANGE;
+			}
 		}
 		else if (bitoneRange[index].flags & B1_INHERIT_122)
 		{
 			if (synth->mem.param[122] == 0)
+			{
 				prePark[0].mem.param[index] = ((float) v) / CONTROLLER_RANGE;
+			}
 		}
 		else if (bitoneRange[index].flags & B1_INHERIT_SEC)
+		{
 			prePark[0].mem.param[index] = ((float) v) / CONTROLLER_RANGE;
+		}
 		else if (bitoneRange[index].flags & B1_INHERIT_PRI)
+		{
 			layer->mem.param[index] = scratch->mem.param[index] = prePark[0].mem.param[index];
+		}
 	}
 	else
 	{
@@ -2533,24 +2699,34 @@ bitoneEntryPot(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if (bitoneRange[index].flags & B1_INHERIT_120)
 		{
 			if (synth->mem.param[120] == 0)
+			{
 				layer->mem.param[index] = scratch->mem.param[index] = prePark[0].mem.param[index];
+			}
 		}
 		else if (bitoneRange[index].flags & B1_INHERIT_121)
 		{
 			if (synth->mem.param[121] == 0)
+			{
 				layer->mem.param[index] = scratch->mem.param[index] = prePark[0].mem.param[index];
+			}
 		}
 		else if (bitoneRange[index].flags & B1_INHERIT_122)
 		{
 			if (synth->mem.param[122] == 0)
+			{
 				layer->mem.param[index] = scratch->mem.param[index] = prePark[0].mem.param[index];
+			}
 		}
 		else if (bitoneRange[index].flags & B1_INHERIT_PRI)
+		{
 			layer->mem.param[index] = scratch->mem.param[index] = prePark[0].mem.param[index];
+		}
 	}
 
 	if (bitoneRange[index].type == BITONE_STEPPED)
+	{
 		v = (int) decimal;
+	}
 
 	/*
 	 * We might not be able to send directly. The first 100 buttons are not
@@ -2559,11 +2735,15 @@ bitoneEntryPot(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * entry. If none is available then I just send the parameter index/value
 	 */
 	if (synth->dispatch[index].routine != NULL)
+	{
 		synth->dispatch[index].routine(
 			synth, global.controlfd, synth->sid, synth->dispatch[index].controller, synth->dispatch[index].operator, v);
+	}
 	else
+	{
 		bitoneMidiSendMsg(
 			synth, global.controlfd, synth->sid, synth->dispatch[index].controller, synth->dispatch[index].operator, v);
+	}
 
 	return (0);
 }
@@ -2583,12 +2763,18 @@ bitoneIncDec(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	event.type = BRIGHTON_FLOAT;
 
 	if (synth->mem.param[EXTENDED_BUTTON] != 0)
+	{
 		index += 100;
+	}
 
 	if ((v = synth->mem.param[DISPLAY_DEV + 0] * 10) < 0)
+	{
 		v = 0;
+	}
 	else if (v > 100)
+	{
 		v = 0;
+	}
 	v += synth->mem.param[DISPLAY_DEV + 1];
 
 	if (c == 0)
@@ -2597,7 +2783,9 @@ bitoneIncDec(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * Decrement.
 		 */
 		if (--v < bitoneRange[index].min)
+		{
 			v = bitoneRange[index].min;
+		}
 	}
 	else
 	{
@@ -2605,13 +2793,19 @@ bitoneIncDec(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * Increment.
 		 */
 		if (++v > bitoneRange[index].max)
+		{
 			v = bitoneRange[index].max;
+		}
 	}
 
 	if ((value = (v - bitoneRange[index].min) / (bitoneRange[index].max - bitoneRange[index].min)) > 1.0)
+	{
 		value = 1.0;
+	}
 	if (value < 0.0)
+	{
 		value = 0.0;
+	}
 
 	/*
 	 * This should happen early and the extended interface should take care
@@ -2633,7 +2827,9 @@ bitoneSelectExtended(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	guiSynth *layer = b1getScratch(synth);
 
 	if (b1debug(synth, 1))
+	{
 		printf("SelectExtended data entry %i %i\n", c, v);
+	}
 
 	selectExtended = 100;
 	synth->mem.param[EXTENDED_BUTTON] = 1.0;
@@ -2656,7 +2852,9 @@ bitoneSelect(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (synth->mem.param[EXTENDED_BUTTON] != 0)
 	{
 		if (b1debug(synth, 1))
+		{
 			printf("Extended data entry on address only\n");
+		}
 
 		if (selectExtended != 0)
 		{
@@ -2690,28 +2888,42 @@ bitoneSaveMemory(guiSynth *synth)
 		if (synth->mem.param[102] == 0)
 		{
 			if (b1debug(synth, 1))
+			{
 				printf("No save upper layer (DE 102)\n");
+			}
 			return;
 		}
 		layer = (guiSynth *) synth->second;
 		if ((loc = synth->mem.param[DISPLAY_DEV + 6] * 10 + synth->mem.param[DISPLAY_DEV + 7]) >= 100)
+		{
 			oloc %= 100;
+		}
 		if ((oloc = synth->mem.param[DISPLAY_DEV + 4] * 10 + synth->mem.param[DISPLAY_DEV + 5]) >= 100)
+		{
 			oloc = -1;
+		}
 	}
 	else
 	{
 		if ((loc = synth->mem.param[DISPLAY_DEV + 4] * 10 + synth->mem.param[DISPLAY_DEV + 5]) >= 100)
+		{
 			loc %= 100;
+		}
 		if ((oloc = synth->mem.param[DISPLAY_DEV + 6] * 10 + synth->mem.param[DISPLAY_DEV + 7]) >= 100)
+		{
 			oloc = -1;
+		}
 	}
 
 	layer->mem.param[SAVE_MODE] = mode;
 	if (mode != MODE_SINGLE)
+	{
 		layer->mem.param[SAVE_PEER] = oloc;
+	}
 	else
+	{
 		layer->mem.param[SAVE_PEER] = -1;
+	}
 	layer->mem.param[SAVE_STEREO] = synth->mem.param[STEREO_BUTTON];
 
 	/*
@@ -2726,16 +2938,24 @@ bitoneSaveMemory(guiSynth *synth)
 	layer->mem.param[NON_EXTENDED_BUTTON] = 0.0;
 
 	if ((dbg = synth->mem.param[109]) != 0)
+	{
 		printf("saving %i, peer %i\n", loc, oloc);
+	}
 	if (b1debug(synth, 5) == 0)
+	{
 		synth->mem.param[109] = 0;
+	}
 
 	saveMemory(layer, SYNTH_NAME, 0, loc, 0);
 
 	if (entryPoint == ENTER_UPPER)
+	{
 		saveSequence(synth, SYNTH_NAME, loc, BRISTOL_SID2);
+	}
 	else
+	{
 		saveSequence(synth, SYNTH_NAME, loc, 0);
+	}
 
 	synth->mem.param[109] = dbg;
 
@@ -2758,7 +2978,9 @@ bitoneMemoryKey(guiSynth *synth, char *algo, char *name, int location, int activ
 	{
 		memLower = location;
 		if (mode == MODE_SINGLE)
+		{
 			memUpper = -1;
+		}
 	}
 
 	/*
@@ -2768,16 +2990,22 @@ bitoneMemoryKey(guiSynth *synth, char *algo, char *name, int location, int activ
 		BRISTOL_FORCE | BRISTOL_NOCALLS | BRISTOL_SEQLOAD | BRISTOL_SEQFORCE);
 
 	if (b1debug(synth, 1))
+	{
 		printf("First load: %i: mode %2.0f, peer %2.0f, %i\n", location, layer->mem.param[SAVE_MODE],
 			layer->mem.param[SAVE_PEER], entryPoint);
+	}
 
 	synth->mem.param[109] = dbgH;
 
 	/* call a second shim first for extended data parameters? */
 	if (entryPoint == ENTER_UPPER)
+	{
 		bitoneMemoryShim(synth, ENTRY_MAX);
+	}
 	else
+	{
 		bitoneMemoryShim(synth, ACTIVE_DEVS - 10);
+	}
 
 	bitoneDAUpdate(synth);
 
@@ -2799,9 +3027,13 @@ bitoneMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int loc;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	/*
 	 * Saving memories requires that we take a peek at the split/double settings
@@ -2811,7 +3043,9 @@ bitoneMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (c == 0)
 	{
 		if (brightonDoubleClick(dc) != 0)
+		{
 			bitoneSaveMemory(synth);
+		}
 
 		return;
 	}
@@ -2836,7 +3070,9 @@ bitoneMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			{
 				memLower = loc = synth->mem.param[DISPLAY_DEV + 4] * 10 + synth->mem.param[DISPLAY_DEV + 5];
 				if (mode == MODE_SINGLE)
+				{
 					memUpper = -1;
+				}
 			}
 
 			/*
@@ -2846,16 +3082,22 @@ bitoneMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				BRISTOL_FORCE | BRISTOL_NOCALLS | BRISTOL_SEQLOAD | BRISTOL_SEQFORCE);
 
 			if (b1debug(synth, 1))
+			{
 				printf("First load: %i: mode %2.0f, peer %2.0f, %i\n", loc, layer->mem.param[SAVE_MODE],
 					layer->mem.param[SAVE_PEER], entryPoint);
+			}
 
 			synth->mem.param[109] = dbgH;
 
 			/* call a second shim first for extended data parameters? */
 			if (entryPoint == ENTER_UPPER)
+			{
 				bitoneMemoryShim(synth, ENTRY_MAX);
+			}
 			else
+			{
 				bitoneMemoryShim(synth, ACTIVE_DEVS - 10);
+			}
 
 			bitoneDAUpdate(synth);
 
@@ -2892,13 +3134,17 @@ bitoneMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				|| (other->mem.param[SAVE_PEER] < 0))
 			{
 				if (b1debug(synth, 1))
+				{
 					printf("not a dual loadable memory\n");
+				}
 				return;
 			}
 
 			if (b1debug(synth, 1))
+			{
 				printf("Dual load %1.0f, %1.0f: %f\n", other->mem.param[SAVE_MODE], other->mem.param[SAVE_PEER],
 					synth->mem.param[202]);
+			}
 			/*
 			 * Set the operative mode
 			 */
@@ -2909,7 +3155,9 @@ bitoneMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			brightonParamChange(synth->win, 0, RADIOSET_2 + peer, &event);
 
 			if (b1debug(synth, 1))
+			{
 				printf("Dual load now %i\n", entryPoint);
+			}
 			loadMemory(layer, SYNTH_NAME, 0, synth->bank * 100 + loc, ENTRY_MAX, 0,
 				BRISTOL_NOCALLS | BRISTOL_FORCE | BRISTOL_SEQLOAD | BRISTOL_SEQFORCE);
 
@@ -2938,21 +3186,29 @@ bitoneMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if (b1debug(synth, 1))
+	{
 		printf("bitoneMidi(%i, %i) %i\n", b1decimal(73, prePark[0].mem.param[73]),
 			b1decimal(73, prePark[1].mem.param[73]), entryPoint);
+	}
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (entryPoint == ENTER_UPPER)
 	{
 		if (b1debug(synth, 5))
+		{
 			printf("BitOne MIDI Upper: %i, %i, %i (%i)\n", c, o, v, entryPoint);
+		}
 		layer = (guiSynth *) synth->second;
 		scratch = &prePark[1];
 	}
 	else if (b1debug(synth, 5))
+	{
 		printf("BitOne MIDI Lower: %i, %i, %i (%i)\n", c, o, v, entryPoint);
+	}
 
 	/*
 	newchan = synth->mem.param[DISPLAY_DEV] * 10 +
@@ -2965,23 +3221,33 @@ bitoneMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * except when on upper layer with DE 120 set
 	 */
 	if ((entryPoint == ENTER_UPPER) && (synth->mem.param[120] == 0))
+	{
 		newchan = b1decimal(73, prePark[0].mem.param[73]);
+	}
 
 	if (newchan < 1)
+	{
 		newchan = 1;
+	}
 	newchan--;
 
 	if (newchan < 0)
+	{
 		newchan = 0;
+	}
 	if (newchan > 15)
+	{
 		newchan = 15;
+	}
 
 	if (layer->mem.param[72] != 0)
 	{
 		layer->midichannel = newchan;
 
 		if (b1debug(synth, 2))
+		{
 			printf("Midi channel request not active in OMNI: %i\n", newchan);
+		}
 		return;
 	}
 
@@ -2991,7 +3257,9 @@ bitoneMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (synth->mem.param[120] == 0)
 	{
 		if (b1debug(synth, 2))
+		{
 			printf("dual send %i\n", newchan);
+		}
 
 		/*
 		 * Send this to both channels. This is not always intuitive, we may
@@ -3007,7 +3275,9 @@ bitoneMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	else
 	{
 		if (b1debug(synth, 2))
+		{
 			printf("single send %i on %i\n", newchan, entryPoint);
+		}
 		/*
 		 * If we get here then we are only going to configure the channel for
 		 * the one layer and they can then be different.
@@ -3015,9 +3285,13 @@ bitoneMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if (global.libtest == 0)
 		{
 			if (entryPoint == ENTER_UPPER)
+			{
 				bristolMidiSendMsg(global.controlfd, layer->sid2, 127, 0, BRISTOL_MIDICHANNEL | newchan);
+			}
 			else
+			{
 				bristolMidiSendMsg(global.controlfd, layer->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
+			}
 		}
 	}
 
@@ -3042,15 +3316,23 @@ bitoneCallback(brightonWindow *win, int panel, int index, float value)
 	/*	printf("bitoneCallback(%i, %f): %x\n", index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (bitoneApp.resources[0].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	/*
 	 * See how the Split/Double is organised. If we are under the first 100
@@ -3062,7 +3344,9 @@ bitoneCallback(brightonWindow *win, int panel, int index, float value)
 		synth->mem.param[index] = value;
 
 		if (synth->dispatch[index].routine == NULL)
+		{
 			return (0);
+		}
 
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
@@ -3070,11 +3354,15 @@ bitoneCallback(brightonWindow *win, int panel, int index, float value)
 	else
 	{
 		if (index < 100)
+		{
 			bitoneSelect(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 				synth->dispatch[index].operator, sendvalue);
+		}
 		else
+		{
 			bitoneSelectExtended(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 				synth->dispatch[index].operator, sendvalue);
+		}
 	}
 
 	return (0);
@@ -3099,28 +3387,38 @@ bitonePark(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * memory only if it is the lower layer in some circumstances.
 		 */
 		if ((entryPoint != ENTER_UPPER) || (synth->mem.param[102] != 0))
+		{
 			bitoneSaveMemory(synth);
+		}
 		else if (b1debug(synth, 1))
+		{
 			printf("No save upper layers (DE 102)\n");
+		}
 		return;
 	}
 
 	if ((synth->mem.param[102] == 0) && (mode != MODE_SINGLE))
 	{
 		if (b1debug(synth, 1))
+		{
 			printf("no parking layer edits (DE 102)\n");
+		}
 		return;
 	}
 
 	if (synth->mem.param[101] != 0)
 	{
 		if (b1debug(synth, 1))
+		{
 			printf("no park/compare scratchpad\n");
+		}
 		return;
 	}
 
 	if (b1debug(synth, 2))
+	{
 		printf("bitonePark(%i)\n", v);
+	}
 
 	if (entryPoint == ENTER_UPPER)
 	{
@@ -3139,7 +3437,9 @@ bitonePark(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		guiSynth *p1 = &prePark[0], *p2 = &prePark[2];
 
 		if (b1debug(synth, 1))
+		{
 			printf("Parking with Compare, discard edits, keep original\n");
+		}
 
 		/* 
 		 * Parking when compared means dump the edits we made. Copy 0->2 or
@@ -3152,7 +3452,9 @@ bitonePark(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		}
 
 		for (i = 0; i < ENTRY_MAX; i++)
+		{
 			p2->mem.param[i] = p1->mem.param[i];
+		}
 
 		bitoneCompareOff(synth);
 	}
@@ -3164,7 +3466,9 @@ bitonePark(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * cache.
 	 */
 	for (i = 0; i < ENTRY_MAX; i++)
+	{
 		layer->mem.param[i] = scratch->mem.param[i];
+	}
 }
 
 static void
@@ -3174,17 +3478,23 @@ bitoneCompare(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	guiSynth *scratch, *scratch2, *layer;
 
 	if ((synth->flags & MEM_LOADING) != 0)
+	{
 		return;
+	}
 
 	if (synth->mem.param[101] != 0)
 	{
 		if (b1debug(synth, 1))
+		{
 			printf("no park/compare scratchpad\n");
+		}
 		return;
 	}
 
 	if (b1debug(synth, 2))
+	{
 		printf("bitoneCompare(%i)\n", v);
+	}
 
 	if (v != 0)
 	{
@@ -3205,7 +3515,9 @@ bitoneCompare(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 		/* Save current scratchpad */
 		for (i = 0; i < ENTRY_MAX; i++)
+		{
 			scratch2->mem.param[i] = scratch->mem.param[i];
+		}
 
 		/* Call the memory shim to activate the memory values */
 		bitoneMemoryShim(synth, ENTRY_MAX);
@@ -3239,28 +3551,40 @@ bitoneCompare(guiSynth *synth, int fd, int chan, int c, int o, int v)
 
 	/* Save a copy of the real memory */
 	for (i = 0; i < ENTRY_MAX; i++)
+	{
 		scratch2->mem.param[i] = layer->mem.param[i];
+	}
 
 	/* Copy the layer scratch to the memory */
 	for (i = 0; i < ENTRY_MAX; i++)
+	{
 		layer->mem.param[i] = scratch->mem.param[i];
+	}
 
 	/* Call the memory shim to activate this stuff */
 	bitoneMemoryShim(synth, ENTRY_MAX);
 
 	/* Restore a copy of the real memory */
 	for (i = 0; i < ENTRY_MAX; i++)
+	{
 		layer->mem.param[i] = scratch2->mem.param[i];
+	}
 
 	/* Restore a copy of original scratch */
 	if (entryPoint == ENTER_UPPER)
+	{
 		scratch2 = &prePark[3];
+	}
 	else
+	{
 		scratch2 = &prePark[2];
+	}
 	scratch = b1getScratch(synth);
 	scratch = &prePark[0];
 	for (i = 0; i < ENTRY_MAX; i++)
+	{
 		scratch->mem.param[i] = scratch2->mem.param[i];
+	}
 
 	bitoneDAUpdate(synth);
 }
@@ -3280,7 +3604,9 @@ bitoneLFO(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int c0, c1, c2, c3;
 
 	if (v == 0)
+	{
 		return;
+	}
 
 	/*
 	 * Now we have to form exclusions
@@ -3331,7 +3657,9 @@ bitoneStereo(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	float ll, lr, ul, ur;
 
 	if (b1debug(synth, 1))
+	{
 		printf("bitoneStereo(%i, %i, %i)\n", c, o, v);
+	}
 
 	/* Intercept the requests to see if we want to rework the settings? */
 	if (o == 1)
@@ -3400,14 +3728,18 @@ bitoneStereo(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (mode != MODE_SINGLE)
 	{
 		if (b1debug(synth, 1))
+		{
 			printf("mode dual\n");
+		}
 		bristolMidiSendMsg(fd, synth->sid2, 126, 5, (int) (C_RANGE_MIN_1 * ul));
 		bristolMidiSendMsg(fd, synth->sid2, 126, 6, (int) (C_RANGE_MIN_1 * ur));
 	}
 	else
 	{
 		if (b1debug(synth, 1))
+		{
 			printf("mode single\n");
+		}
 		bristolMidiSendMsg(fd, synth->sid2, 126, 5, 0);
 		bristolMidiSendMsg(fd, synth->sid2, 126, 6, 0);
 	}
@@ -3462,10 +3794,14 @@ bitoneHarmonics(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	}
 
 	if (entryPoint == 2)
+	{
 		sid = synth->sid2;
+	}
 
 	if (b1debug(synth, 2))
+	{
 		printf("bitoneHarmonics(%i, %i, %i)\n", c, o, v);
+	}
 
 	/*
 	 * If we have the value 0 then we need to force exclusion on the different
@@ -3474,13 +3810,17 @@ bitoneHarmonics(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (c == 0)
 	{
 		if (b1debug(synth, 3))
+		{
 			printf("control\n");
+		}
 
 		/*
 		 * Select which osc to manipulate
 		 */
 		if (o != 0)
+		{
 			oscIndex = 35;
+		}
 
 		/*
 		 * This is the controlling boolean. If this goes to one we need to 
@@ -3500,7 +3840,9 @@ bitoneHarmonics(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					/* Send event to engine */
 					/* Decrement the value - only the first hit will remain 1 */
 					if ((value -= 1.0) < 0)
+					{
 						value = 0.0;
+					}
 				}
 			}
 		}
@@ -3510,7 +3852,9 @@ bitoneHarmonics(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		int osc = 4, parm;
 
 		if (b1debug(synth, 3))
+		{
 			printf("DCO\n");
+		}
 		if (c >= 35)
 		{
 			oscIndex = 35;
@@ -3528,7 +3872,9 @@ bitoneHarmonics(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			/* Send value to engine unless its the last one */
 			if ((layer->mem.param[oscIndex] == 0) && (layer->mem.param[oscIndex + 1] == 0)
 				&& (layer->mem.param[oscIndex + 2] == 0) && (layer->mem.param[oscIndex + 3] == 0))
+			{
 				return;
+			}
 
 			bristolMidiSendMsg(fd, sid, osc, parm, v);
 
@@ -3546,13 +3892,17 @@ bitoneHarmonics(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if (c >= 35)
 		{
 			if (layer->mem.param[DCO_2_EXCLUSIVE] == 0.0)
+			{
 				return;
+			}
 			oscIndex = 35;
 		}
 		else
 		{
 			if (layer->mem.param[DCO_1_EXCLUSIVE] == 0.0)
+			{
 				return;
+			}
 			oscIndex = 24;
 		}
 
@@ -3561,7 +3911,9 @@ bitoneHarmonics(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		for (i = 0; i < 4; i++)
 		{
 			if ((oscIndex + i) == c)
+			{
 				continue;
+			}
 
 			if (layer->mem.param[oscIndex + i] != 0)
 			{
@@ -3577,10 +3929,14 @@ static void
 bitoneMod(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (global.libtest)
+	{
 		return;
+	}
 
 	if (v == 0)
+	{
 		v = 1;
+	}
 
 	/*
 	 * If this is controller 0 it is the frequency control, otherwise a 
@@ -3590,15 +3946,19 @@ bitoneMod(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_PITCH, 0, (int) (v * C_RANGE_MIN_1));
 		if ((synth->mem.param[120] != 0) && (synth->midichannel != ((guiSynth *) synth->second)->midichannel))
+		{
 			bristolMidiSendMsg(global.controlfd, ((guiSynth *) synth->second)->midichannel, BRISTOL_EVENT_PITCH, 0,
 				(int) (v * C_RANGE_MIN_1));
+		}
 	}
 	else
 	{
 		bristolMidiControl(global.controlfd, synth->midichannel, 0, 1, ((int) (v * C_RANGE_MIN_1)) >> 7);
 		if ((synth->mem.param[120] != 0) && (synth->midichannel != ((guiSynth *) synth->second)->midichannel))
+		{
 			bristolMidiControl(
 				global.controlfd, ((guiSynth *) synth->second)->midichannel, 0, 1, ((int) (v * C_RANGE_MIN_1)) >> 7);
+		}
 	}
 	return;
 }
@@ -3629,7 +3989,9 @@ bitoneVelocity(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	synth->velocity = v + 500;
 
 	if (global.libtest)
+	{
 		return;
+	}
 
 	if (mode == MODE_SINGLE)
 	{
@@ -3639,9 +4001,13 @@ bitoneVelocity(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	else
 	{
 		if (entryPoint == ENTER_UPPER)
+		{
 			bristolMidiSendNRP(global.controlfd, synth->sid2, BRISTOL_NRP_VELOCITY, synth->velocity);
+		}
 		else
+		{
 			bristolMidiSendNRP(global.controlfd, synth->sid, BRISTOL_NRP_VELOCITY, synth->velocity);
+		}
 	}
 }
 
@@ -3651,14 +4017,18 @@ bitoneTranspose(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int lt = -1, ut = -1;
 
 	if (b1debug(synth, 1))
+	{
 		printf("Transpose (%i, %f)\n", v, prePark[0].mem.param[65]);
+	}
 
 	if (v > 61)
+	{
 		/*
 		 * We have probably been given an integer from the pot range, convert
 		 * it to decimal.
 		 */
 		v = b1decimal(65, prePark[0].mem.param[65]);
+	}
 
 	/*
 	 * We are going to request transpose to the engine. At the moment this
@@ -3681,23 +4051,35 @@ bitoneTranspose(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if (synth->mem.param[122] != 0)
 		{
 			if (entryPoint == ENTER_UPPER)
+			{
 				ut = v;
+			}
 			else
+			{
 				lt = v;
+			}
 		}
 		else
+		{
 			ut = b1decimal(65, prePark[0].mem.param[65]);
+		}
 	}
 
 	if (b1debug(synth, 2))
+	{
 		printf("lt %i, ut %i\n", lt, ut);
+	}
 
 	if (!global.libtest)
 	{
 		if (lt != -1)
+		{
 			bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_TRANSPOSE + lt - 12);
+		}
 		else
+		{
 			bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, BRISTOL_TRANSPOSE + ut - 12);
+		}
 	}
 }
 
@@ -3710,13 +4092,17 @@ bitoneOmni(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (v != 0)
 	{
 		if (b1debug(synth, 1))
+		{
 			printf("OMNI On Requested\n");
+		}
 		channel = BRISTOL_CHAN_OMNI;
 	}
 	else
 	{
 		if (b1debug(synth, 1))
+		{
 			printf("OMNI Off Requested\n");
+		}
 	}
 
 	/*
@@ -3787,19 +4173,29 @@ bitoneGetMem(guiSynth *synth, int dir)
 	int i = synth->location;
 
 	if ((dir > 0) && (i >= 99))
+	{
 		i = -1;
+	}
 	if ((dir < 0) && (i <= 0))
+	{
 		i = 100;
+	}
 
 	while ((i += dir) != synth->location)
 	{
 		if (loadMemory(synth, SYNTH_NAME, 0, synth->bank * 100 + i, synth->mem.active, 0, BRISTOL_STAT) >= 0)
+		{
 			return (i);
+		}
 
 		if ((dir > 0) && (i >= 99))
+		{
 			i = -1;
+		}
 		if ((dir < 0) && (i <= 0))
+		{
 			i = 100;
+		}
 	}
 
 	return (-1);
@@ -3813,19 +4209,29 @@ bitoneGetFreeMem(guiSynth *synth, int dir)
 	start = i = synth->mem.param[DISPLAY_DEV + 4] * 10 + synth->mem.param[DISPLAY_DEV + 5];
 
 	if ((dir > 0) && (i >= 99))
+	{
 		i = -1;
+	}
 	if ((dir < 0) && (i <= 0))
+	{
 		i = 100;
+	}
 
 	while ((i += dir) != start)
 	{
 		if (loadMemory(synth, SYNTH_NAME, 0, synth->bank * 100 + i, synth->mem.active, 0, BRISTOL_STAT) < 0)
+		{
 			return (i);
+		}
 
 		if ((dir > 0) && (i >= 99))
+		{
 			i = -1;
+		}
 		if ((dir < 0) && (i <= 0))
+		{
 			i = 100;
+		}
 	}
 
 	return (-1);
@@ -3839,11 +4245,15 @@ bitoneMemSearch(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int i;
 
 	if ((synth->flags & MEM_LOADING) != 0)
+	{
 		return;
+	}
 
 	//	if ((v == 0) || (exclude != 0))
 	if (exclude != 0)
+	{
 		return;
+	}
 
 	/* This does not go in a memory */
 	synth->mem.param[c] = prePark[0].mem.param[c] = prePark[1].mem.param[c] = 0;
@@ -3854,21 +4264,29 @@ bitoneMemSearch(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (c == 74)
 	{
 		if ((i = bitoneGetMem(synth, 1)) < 0)
+		{
 			return;
+		}
 	}
 	else
 	{
 		if ((i = bitoneGetMem(synth, -1)) < 0)
+		{
 			return;
+		}
 	}
 
 	/*
 	 * Then stuff this into a display, exit extended and then load the memory.
 	 */
 	if (entryPoint == ENTER_UPPER)
+	{
 		bitoneUpdateDisplayDec(synth, synth->sid, synth->midichannel, 0, 6, i);
+	}
 	else
+	{
 		bitoneUpdateDisplayDec(synth, synth->sid, synth->midichannel, 0, 4, i);
+	}
 
 	synth->location = i;
 
@@ -3883,11 +4301,15 @@ bitoneMemFreeSearch(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int i;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 
 	//	if ((v == 0) || (exclude != 0))
 	if (exclude != 0)
+	{
 		return;
+	}
 
 	/* This does not go in a memory */
 	synth->mem.param[c] = prePark[0].mem.param[c] = prePark[1].mem.param[c] = 0;
@@ -3898,21 +4320,29 @@ bitoneMemFreeSearch(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (c == 130)
 	{
 		if ((i = bitoneGetFreeMem(synth, 1)) < 0)
+		{
 			return;
+		}
 	}
 	else
 	{
 		if ((i = bitoneGetFreeMem(synth, -1)) < 0)
+		{
 			return;
+		}
 	}
 
 	/*
 	 * Then stuff this into a display
 	 */
 	if (entryPoint == ENTER_UPPER)
+	{
 		bitoneUpdateDisplayDec(synth, synth->sid, synth->midichannel, 0, 6, i);
+	}
 	else
+	{
 		bitoneUpdateDisplayDec(synth, synth->sid, synth->midichannel, 0, 4, i);
+	}
 }
 
 static void
@@ -3925,7 +4355,9 @@ bitoneSaveOther(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * If we have extended entry and the value is zero then return.
 	 */
 	if ((synth->mem.param[DISPLAY_DEV + 5] * 10 + synth->mem.param[DISPLAY_DEV + 6] == 110) && (v == 0))
+	{
 		return;
+	}
 
 	synth->mem.param[c] = 0;
 
@@ -3944,9 +4376,13 @@ bitoneSaveOther(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * Copy over all the parameters.
 		 */
 		for (i = 0; i < ACTIVE_DEVS; i++)
+		{
 			prePark[5].mem.param[i] = scratch->mem.param[i];
+		}
 		for (; i < DEVICE_COUNT; i++)
+		{
 			prePark[5].mem.param[i] = synth->mem.param[i];
+		}
 
 		/*
 		 * Clean up the ones that do not apply to this synth
@@ -4004,7 +4440,9 @@ bitoneSaveOther(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		prePark[5].mem.param[118] = 0.0;
 
 		for (i = 120; i < ACTIVE_DEVS; i++)
+		{
 			prePark[5].mem.param[i] = 0;
+		}
 
 		/* Carry over glide and noise settings */
 		prePark[5].mem.param[136] = 0.0;
@@ -4027,9 +4465,13 @@ bitoneSaveOther(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * Copy over all the parameters.
 		 */
 		for (i = 0; i < ACTIVE_DEVS; i++)
+		{
 			prePark[5].mem.param[i] = scratch->mem.param[i];
+		}
 		for (; i < DEVICE_COUNT; i++)
+		{
 			prePark[5].mem.param[i] = synth->mem.param[i];
+		}
 
 		/*
 		 * Clean up the ones that do not apply to this synth
@@ -4054,7 +4496,9 @@ bitoneSaveOther(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		prePark[5].mem.param[118] = 0.0;
 
 		for (i = 120; i < ACTIVE_DEVS; i++)
+		{
 			prePark[5].mem.param[i] = 0;
+		}
 
 		/* Carry over glide */
 		prePark[5].mem.param[136] = 0.0;
@@ -4070,9 +4514,13 @@ bitoneSaveOther(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		prePark[5].bank = synth->bank;
 
 		for (i = 0; i < ACTIVE_DEVS; i++)
+		{
 			prePark[5].mem.param[i] = scratch->mem.param[i];
+		}
 		for (; i < DEVICE_COUNT; i++)
+		{
 			prePark[5].mem.param[i] = synth->mem.param[i];
+		}
 
 		prePark[5].resources = &bit100App;
 		prePark[5].win = synth->win;
@@ -4098,12 +4546,18 @@ static void
 bitoneSeqRelearn(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (b1debug(synth, 1))
+	{
 		printf("bitoneSeqRelearn\n");
+	}
 
 	if (synth->seq1.param == NULL)
+	{
 		loadSequence(&synth->seq1, SYNTH_NAME, 0, 0);
+	}
 	if (synth->seq2.param == NULL)
+	{
 		loadSequence(&synth->seq2, SYNTH_NAME, 0, BRISTOL_SID2);
+	}
 
 	/*
 	 * We need to turn off the arpeggiator to do this and reset one index
@@ -4126,21 +4580,31 @@ bitoneSeqRelearn(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	}
 
 	if (entryPoint == ENTER_UPPER)
+	{
 		bristolMidiSendMsg(fd, synth->sid2, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RESEQ, 0);
+	}
 	else
+	{
 		bristolMidiSendMsg(fd, synth->sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RESEQ, 0);
+	}
 }
 
 static void
 bitoneChordRelearn(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (b1debug(synth, 1))
+	{
 		printf("bitoneChordRelearn\n");
+	}
 
 	if (synth->seq1.param == NULL)
+	{
 		loadSequence(&synth->seq1, SYNTH_NAME, 0, 0);
+	}
 	if (synth->seq2.param == NULL)
+	{
 		loadSequence(&synth->seq2, SYNTH_NAME, 0, BRISTOL_SID2);
+	}
 
 	/*
 	 * We need to turn off chording to do this and reset one index
@@ -4163,36 +4627,52 @@ bitoneChordRelearn(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	}
 
 	if (entryPoint == ENTER_UPPER)
+	{
 		bristolMidiSendMsg(fd, synth->sid2, BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_RESEQ, 0);
+	}
 	else
+	{
 		bristolMidiSendMsg(fd, synth->sid, BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_RESEQ, 0);
+	}
 }
 
 static void
 bitoneFilter(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (v == 2)
+	{
 		v = 4;
+	}
 
 	if (entryPoint == ENTER_UPPER)
+	{
 		bristolMidiSendMsg(fd, synth->sid2, 6, 4, v);
+	}
 	else
+	{
 		bristolMidiSendMsg(fd, synth->sid, 6, 4, v);
+	}
 }
 
 static void
 bitoneRelease(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (b1debug(synth, 1))
+	{
 		printf("Midi Panic (%i)\n", v);
+	}
 
 	if (v == 0)
+	{
 		return;
+	}
 
 	prePark[0].mem.param[76] = 0;
 
 	if (!global.libtest)
+	{
 		bristolMidiSendMsg(fd, synth->sid, 127, 0, BRISTOL_ALL_NOTES_OFF);
+	}
 }
 
 /*
@@ -4252,7 +4732,9 @@ bitoneInit(brightonWindow *win)
 		((guiSynth *) synth->second)->voices = 3;
 	}
 	else
+	{
 		((guiSynth *) synth->second)->voices = synth->voices >> 1;
+	}
 
 	/*
 	 * We really want to have three connection mechanisms. These should be
@@ -4267,7 +4749,9 @@ bitoneInit(brightonWindow *win)
 		bcopy(&global, &manual, sizeof(guimain));
 
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
 
 		manual.flags |= BRISTOL_CONN_FORCE | BRIGHTON_NOENGINE;
 		manual.host = global.host;
@@ -4275,7 +4759,9 @@ bitoneInit(brightonWindow *win)
 
 		synth->voices = synth->voices >> 1;
 		if ((synth->sid2 = initConnection(&manual, synth)) < 0)
+		{
 			return (-1);
+		}
 
 		global.manualfd = manual.controlfd;
 		global.manual = &manual;
@@ -4295,7 +4781,9 @@ bitoneInit(brightonWindow *win)
 	synth->dispatch[ACTIVE_DEVS - 1].controller = 12;
 
 	for (; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = (synthRoutine) bitoneMidiShim;
+	}
 
 	synth->dispatch[0].routine = (synthRoutine) bitoneMidiNull;
 	synth->dispatch[73].routine = (synthRoutine) bitoneMidi;
@@ -4558,7 +5046,9 @@ bitoneConfigure(brightonWindow *win)
 	synth->location = synth->location % 100;
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 
@@ -4631,15 +5121,21 @@ bitoneConfigure(brightonWindow *win)
 	 * given a bit-99
 	 */
 	if (bit99App.resources[0].devlocn[STEREO_BUTTON].flags & BRIGHTON_WITHDRAWN)
+	{
 		/* We have a bit-1 */
 		brightonPut(win, "bitmaps/blueprints/bitoneshade.xpm", 0, 0, win->width, win->height);
+	}
 	else
 	{
 		if (strcmp("bit100", synth->resources->name) == 0)
+		{
 			/* bit99m2/bit100 */
 			brightonPut(win, "bitmaps/blueprints/bitoneshade.xpm", 0, 0, win->width, win->height);
+		}
 		else
+		{
 			brightonPut(win, "bitmaps/blueprints/bit99shade.xpm", 0, 0, win->width, win->height);
+		}
 	}
 
 	/*

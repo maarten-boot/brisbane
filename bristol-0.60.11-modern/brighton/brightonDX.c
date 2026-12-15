@@ -389,10 +389,14 @@ dxLoadMem(guiSynth *synth, char *algo, char *name, int location, int active, int
 	op = loadMemory(synth, algo, name, location, active, skip, BRISTOL_STAT);
 
 	if (flags == 2)
+	{
 		return (op);
+	}
 
 	if (op < 0)
+	{
 		return (op);
+	}
 
 	event.type = BRIGHTON_FLOAT;
 	event.value = 0.0;
@@ -425,7 +429,9 @@ dxLoadMem(guiSynth *synth, char *algo, char *name, int location, int active, int
 	}
 
 	if (loadMemory(synth, algo, name, location, active, skip, flags) == 0)
+	{
 		return (0);
+	}
 
 	/*
 	 * Load failed, return the gain parameters to their previous values.
@@ -481,17 +487,27 @@ dxMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			synth->location = synth->location * 10 + o;
 
 			if (synth->location >= 1000)
+			{
 				synth->location = o;
+			}
 			if (dxLoadMem(synth, "dx", 0, synth->location, synth->mem.active, FIRST_DEV, BRISTOL_STAT) < 0)
+			{
 				displayPanelText(synth, "FRE", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
+			}
 			else
+			{
 				displayPanelText(synth, "PRG", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
+			}
 			break;
 		case 1:
 			if (dxLoadMem(synth, "dx", 0, synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
+			{
 				displayPanelText(synth, "FRE", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
+			}
 			else
+			{
 				displayPanelText(synth, "PRG", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
+			}
 			break;
 		case 2:
 			saveMemory(synth, "dx", 0, synth->location, FIRST_DEV);
@@ -501,7 +517,9 @@ dxMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (dxLoadMem(synth, "dx", 0, --synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
 			{
 				if (synth->location < 0)
+				{
 					synth->location = 999;
+				}
 			}
 			displayPanelText(synth, "PRG", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
 			break;
@@ -509,7 +527,9 @@ dxMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (dxLoadMem(synth, "dx", 0, ++synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
 			{
 				if (synth->location > 999)
+				{
 					synth->location = -1;
+				}
 			}
 			displayPanelText(synth, "PRG", synth->location, DISPLAY_PANEL, DISPLAY_DEV);
 			break;
@@ -522,7 +542,9 @@ dxMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	if (c == 1)
 	{
@@ -542,7 +564,9 @@ dxMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	}
 
 	if (global.libtest == 0)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
+	}
 
 	synth->midichannel = newchan;
 
@@ -565,12 +589,18 @@ dxCallback(brightonWindow *win, int panel, int index, float value)
 	int sendvalue;
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if (dxApp.resources[panel].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	switch (panel)
 	{
@@ -594,7 +624,9 @@ dxCallback(brightonWindow *win, int panel, int index, float value)
 	}
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	/*	printf("dxCallback(%i, %f): %x\n", index, value, synth); */
 
@@ -628,16 +660,22 @@ dxAlgo(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	}
 
 	if (v == 0)
+	{
 		return;
+	}
 
 	if (synth->dispatch[ALGO_START].other1 >= 0)
 	{
 		synth->dispatch[ALGO_START].other2 = 1;
 
 		if (synth->dispatch[ALGO_START].other1 != o)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		/*printf("other one is %i\n", synth->dispatch[ALGO_START].other1); */
 		brightonParamChange(synth->win, ALGOS_PANEL, synth->dispatch[ALGO_START].other1, &event);
@@ -727,11 +765,17 @@ dxInit(brightonWindow *win)
 	 *	3. MIDI pipe.
 	 */
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = dxMidiSendMsg;
+	}
 
 	/* algo panel */
 	dispatch[ALGO_START].operator = 0;
@@ -1061,7 +1105,9 @@ dxConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational %p %p\n", synth, synth->win);
 

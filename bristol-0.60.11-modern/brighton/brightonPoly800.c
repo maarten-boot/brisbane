@@ -666,9 +666,13 @@ static void
 poly800ChordRelearn(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (synth->seq1.param == NULL)
+	{
 		loadSequence(&synth->seq1, SYNTH_NAME, 0, 0);
+	}
 	if (synth->seq2.param == NULL)
+	{
 		loadSequence(&synth->seq2, SYNTH_NAME, 0, BRISTOL_SID2);
+	}
 
 	// We need to turn off chording to do this and reset one index
 	if (v != 0)
@@ -688,7 +692,9 @@ poly800ChordInsert(arpeggiatorMemory *seq, int note, int transpose)
 {
 	//printf("chord %i + %i at %i\n", note, transpose, (int) seq->c_count);
 	if (seq->c_count == 0)
+	{
 		seq->c_dif = note + transpose;
+	}
 
 	seq->chord[(int) (seq->c_count)] = (float) (note + transpose - seq->c_dif);
 
@@ -727,7 +733,9 @@ poly800KeyCallback(brightonWindow *win, int panel, int index, float value)
 	}
 
 	if (global.libtest)
+	{
 		return (0);
+	}
 
 	/*
 	 * So we have a single key event and two MIDI channels. Just send the
@@ -772,7 +780,9 @@ loadMemoryShim(guiSynth *synth, int from)
 	for (i = 0; i < synth->mem.active; i++)
 	{
 		if (poly800Range[i].flags & P800_NO_LOAD)
+		{
 			continue;
+		}
 
 		synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 2] = i / 10;
 		synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 3] = i % 10;
@@ -806,7 +816,9 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 	{
 		case MIDI_PROGRAM:
 			if (synth->mem.param[87] == 0)
+			{
 				return (0);
+			}
 			/*
 			 * We should accept 0..74 as lower layer and above that as dual
 			 * loading requests.
@@ -889,7 +901,9 @@ static int
 poly800MidiNull(void *synth, int fd, int chan, int c, int o, int v)
 {
 	if (global.libtest)
+	{
 		printf("This is a null callback on panel 0 id 0\n");
+	}
 
 	return (0);
 }
@@ -907,7 +921,9 @@ poly800MidiSendMsg(guiSynth *synth, int fd, int chan, int o, int c, int v)
 	o = poly800Range[o].op;
 
 	if (global.libtest)
+	{
 		return (0);
+	}
 
 	bristolMidiSendMsg(fd, synth->sid, o, c, v);
 
@@ -928,7 +944,9 @@ poly800EntryPot(guiSynth *synth, int fd, int chan, int o, int c, float v)
 	 */
 	if ((index = synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 2] * 10 + synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 3])
 		< 11)
+	{
 		return (0);
+	}
 
 	if (poly800Range[index].flags & P800_INACTIVE)
 	{
@@ -966,22 +984,32 @@ poly800EntryPot(guiSynth *synth, int fd, int chan, int o, int c, float v)
 	{
 		value = (int) decimal;
 		if (poly800Range[index].flags & P800_REZERO)
+		{
 			value -= poly800Range[index].min;
+		}
 	}
 	else
+	{
 		value = (int) (v * C_RANGE_MIN_1);
+	}
 
 	//printf("EP %i %f = send %i\n", index, decimal, value);
 
 	if ((synth->flags & MEM_LOADING) == 0)
+	{
 		poly800UpdateDisplayDec(synth, fd, chan, c, 4, decimal);
+	}
 
 	if (synth->dispatch[index].routine != NULL)
+	{
 		synth->dispatch[index].routine(
 			synth, global.controlfd, synth->sid, poly800Range[index].op, poly800Range[index].cont, value);
+	}
 	else
+	{
 		poly800MidiSendMsg(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, value);
+	}
 
 	return (0);
 }
@@ -1015,9 +1043,13 @@ poly800Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	brightonEvent event;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	/*
 	 * Saving memories requires that we take a peek at the split/double settings
@@ -1034,7 +1066,9 @@ poly800Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 */
 
 		if (memSave < 0)
+		{
 			return;
+		}
 
 		if ((memSave = 1 - memSave) != 0)
 		{
@@ -1046,7 +1080,9 @@ poly800Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			 * Put back original memory
 			 */
 			if (synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV] <= 0)
+			{
 				poly800UpdateDisplayDec(synth, fd, chan, c, 0, synth->bank * 10 + synth->location);
+			}
 		}
 
 		return;
@@ -1182,7 +1218,9 @@ poly800ModCallback(brightonWindow *win, int panel, int index, float value)
 	brightonEvent event;
 
 	if (global.libtest)
+	{
 		printf("poly800ModCallback(%i, %f)\n", index, value);
+	}
 
 	synth->mem.param[ACTIVE_DEVS + index] = value;
 
@@ -1328,7 +1366,9 @@ poly800ModCallback(brightonWindow *win, int panel, int index, float value)
 				+ synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 5] + 1;
 
 			if (value > poly800Range[index].max)
+			{
 				value = poly800Range[index].max;
+			}
 
 			event.value = (value - poly800Range[index].min) / (poly800Range[index].max - poly800Range[index].min);
 
@@ -1345,7 +1385,9 @@ poly800ModCallback(brightonWindow *win, int panel, int index, float value)
 				+ synth->mem.param[ACTIVE_DEVS + DISPLAY_DEV + 5] - 1;
 
 			if (value < poly800Range[index].min)
+			{
 				value = poly800Range[index].min;
+			}
 
 			event.value
 				= (value - poly800Range[index].min) / ((float) poly800Range[index].max - poly800Range[index].min);
@@ -1357,14 +1399,18 @@ poly800ModCallback(brightonWindow *win, int panel, int index, float value)
 		case 22:
 			/* Mod */
 			if (!global.libtest)
+			{
 				bristolMidiSendControlMsg(
 					global.controlfd, synth->midichannel, 1, ((int) (value * C_RANGE_MIN_1)) >> 7);
+			}
 			break;
 		case 23:
 			/* Joystick X motion - pitchbend */
 			if (!global.libtest)
+			{
 				bristolMidiSendMsg(
 					global.controlfd, synth->midichannel, BRISTOL_EVENT_PITCH, 0, (int) (value * C_RANGE_MIN_1));
+			}
 			break;
 	}
 
@@ -1385,25 +1431,39 @@ poly800Callback(brightonWindow *win, int panel, int index, float value)
 	int sendvalue;
 
 	if (global.libtest)
+	{
 		printf("poly800Callback(%i, %f)\n", index, value);
+	}
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if (panel == MODS_PANEL)
+	{
 		return (poly800ModCallback(win, panel, index, value));
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (poly800App.resources[0].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	if (index < 100)
+	{
 		poly800Select(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 
 	return (0);
 }
@@ -1428,15 +1488,23 @@ static void
 p800midichannel(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (global.libtest)
+	{
 		return;
+	}
 
 	if (synth->mem.param[88] != 0)
+	{
 		v = BRISTOL_CHAN_OMNI;
+	}
 	else
+	{
 		v = synth->mem.param[86] * 15;
+	}
 
 	if (v == pmc)
+	{
 		return;
+	}
 
 	bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | v);
 
@@ -1466,9 +1534,13 @@ static void
 p800chorus(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (synth->mem.param[48] <= 0.5)
+	{
 		bristolMidiSendMsg(fd, synth->sid, 100, 3, 0);
+	}
 	else
+	{
 		bristolMidiSendMsg(fd, synth->sid, 100, 3, (int) (synth->mem.param[47] * C_RANGE_MIN_1));
+	}
 }
 
 static void
@@ -1477,11 +1549,17 @@ p800velocity(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int x = 0, y = 0, z = 0;
 
 	if (v & 0x01)
+	{
 		x = 1;
+	}
 	if (v & 0x02)
+	{
 		y = 1;
+	}
 	if (v & 0x04)
+	{
 		z = 1;
+	}
 
 	bristolMidiSendMsg(fd, synth->sid, 4, 10, x);
 	bristolMidiSendMsg(fd, synth->sid, 5, 10, y);
@@ -1510,10 +1588,14 @@ p800octave(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * We are delivered 0, 1 or 2, need to multiply by 12 notes
 	 */
 	if (c == 0)
+	{
 		bristolMidiSendMsg(fd, synth->sid, 0, 2, v * 12);
+	}
 	else
+	{
 		bristolMidiSendMsg(
 			fd, synth->sid, 1, 2, ((int) (synth->mem.param[21] * 2)) * 12 + (int) (synth->mem.param[31] * 12));
+	}
 }
 
 /*
@@ -1560,7 +1642,9 @@ poly800Init(brightonWindow *win)
 	{
 		bcopy(&global, &manual, sizeof(guimain));
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
 
 		manual.flags |= BRISTOL_CONN_FORCE | BRIGHTON_NOENGINE;
 		manual.port = global.port;
@@ -1595,7 +1679,9 @@ poly800Init(brightonWindow *win)
 	synth->dispatch[88].routine = (synthRoutine) p800midichannel;
 
 	for (; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = (synthRoutine) poly800MidiShim;
+	}
 
 	synth->dispatch[0].routine = (synthRoutine) poly800MidiNull;
 
@@ -1665,13 +1751,19 @@ poly800Configure(brightonWindow *win)
 	{
 		mbh = (synth->location / 100) * 100;
 		if ((synth->bank = synth->location / 10) > 10)
+		{
 			synth->bank = synth->bank % 10;
+		}
 		if (((synth->location = synth->location % 10) == 0) || (synth->location > 8))
+		{
 			synth->location = 1;
+		}
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

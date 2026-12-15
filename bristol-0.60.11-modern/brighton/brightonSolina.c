@@ -240,7 +240,9 @@ memCallback(brightonWindow *win, int panel, int index, float value)
 	/* synth->mem.active, synth->resources->name); */
 
 	if (synth->flags & SUPPRESS)
+	{
 		return (0);
+	}
 
 	/*
 	 * The first ten buttons are exclusive highlighting, we use the first mem
@@ -279,9 +281,13 @@ memCallback(brightonWindow *win, int panel, int index, float value)
 			synth->dispatch[MEM_START].other2 = 1;
 
 			if (synth->dispatch[MEM_START].other1 != index)
+			{
 				event.value = 0;
+			}
 			else
+			{
 				event.value = 1;
+			}
 
 			brightonParamChange(synth->win, panel, synth->dispatch[MEM_START].other1, &event);
 		}
@@ -459,9 +465,13 @@ static int
 solinaMidiDetune(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if ((v = 8192 - v) >= 8192)
+	{
 		v = 8191;
+	}
 	if (v <= -8191)
+	{
 		v = -8191;
+	}
 
 	bristolMidiSendMsg(global.controlfd, synth->sid, 0, 2, 8192);
 	bristolMidiSendMsg(global.controlfd, synth->sid, 1, 2, 8192 + v);
@@ -521,15 +531,23 @@ solinaCallback(brightonWindow *win, int panel, int index, float value)
 	int sendvalue;
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (solinaApp.resources[panel].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	switch (panel)
 	{
@@ -543,21 +561,29 @@ solinaCallback(brightonWindow *win, int panel, int index, float value)
 			break;
 		case MEM_PANEL:
 			if (index == 12)
+			{
 				panelSwitch(synth, 0, 0, 0, 0, value);
+			}
 			else
+			{
 				memCallback(win, panel, index, value);
+			}
 			return (0);
 	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -604,11 +630,17 @@ solinaInit(brightonWindow *win)
 	 *	3. MIDI pipe.
 	 */
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = solinaMidiNull;
+	}
 
 	/* Bass oscillator */
 	synth->dispatch[OPTS_START + 0].controller = 126; /* harmonic mix */
@@ -724,7 +756,9 @@ solinaConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

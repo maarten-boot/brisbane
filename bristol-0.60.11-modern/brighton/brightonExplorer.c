@@ -250,18 +250,26 @@ midiCallback(brightonWindow *win, int controller, int value, float n)
 			printf("midi program: %x, %i\n", controller, value);
 			synth->location = value + synth->bank * 10;
 			if (loadMemory(synth, "explorer", 0, synth->location, synth->mem.active, FIRST_DEV, BRISTOL_STAT) < 0)
+			{
 				displayText(synth, "FRE", synth->location, DISPLAY1);
+			}
 			else
+			{
 				displayText(synth, "PRG", synth->location, DISPLAY1);
+			}
 			break;
 		case MIDI_BANK_SELECT:
 			printf("midi banksel: %x, %i\n", controller, value);
 			synth->bank = value;
 			synth->location = (synth->location % 10) + value * 10;
 			if (loadMemory(synth, "explorer", 0, synth->location, synth->mem.active, FIRST_DEV, BRISTOL_STAT) < 0)
+			{
 				displayText(synth, "FRE", synth->location, DISPLAY1);
+			}
 			else
+			{
 				displayText(synth, "PRG", synth->location, DISPLAY1);
+			}
 			break;
 	}
 	return (0);
@@ -280,9 +288,13 @@ explorerMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	/*	printf("explorerMemory(%i %i %i %i %i)\n", fd, chan, c, o, v); */
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (synth->dispatch[MEM_START].other2)
 	{
@@ -300,9 +312,13 @@ explorerMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[MEM_START].other2 = 1;
 
 				if (synth->dispatch[MEM_START].other1 != c)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, synth->panel, synth->dispatch[MEM_START].other1, &event);
 			}
@@ -311,18 +327,28 @@ explorerMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			synth->location = synth->location * 10 + o;
 
 			if (synth->location >= 1000)
+			{
 				synth->location = o;
+			}
 
 			if (loadMemory(synth, "explorer", 0, synth->location, synth->mem.active, FIRST_DEV, BRISTOL_STAT) < 0)
+			{
 				displayText(synth, "FRE", synth->location, DISPLAY1);
+			}
 			else
+			{
 				displayText(synth, "PRG", synth->location, DISPLAY1);
+			}
 			break;
 		case 1:
 			if (loadMemory(synth, "explorer", 0, synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
+			{
 				displayText(synth, "FRE", synth->location, DISPLAY2);
+			}
 			else
+			{
 				displayText(synth, "PRG", synth->location, DISPLAY2);
+			}
 			/*			synth->location = 0; */
 			break;
 		case 2:
@@ -334,7 +360,9 @@ explorerMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (loadMemory(synth, "explorer", 0, ++synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
 			{
 				if (synth->location > 999)
+				{
 					synth->location = -1;
+				}
 			}
 			displayText(synth, "PRG", synth->location, DISPLAY2);
 			break;
@@ -342,7 +370,9 @@ explorerMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (loadMemory(synth, "explorer", 0, --synth->location, synth->mem.active, FIRST_DEV, 0) < 0)
 			{
 				if (synth->location < 0)
+				{
 					synth->location = 999;
+				}
 			}
 			displayText(synth, "PRG", synth->location, DISPLAY2);
 			break;
@@ -365,26 +395,40 @@ explorerCallback(brightonWindow *win, int panel, int index, float value)
 	/* printf("explorerCallback(%i, %i, %f)\n", panel, index, value); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 	if (index >= DEVICE_COUNT)
+	{
 		return (0);
+	}
 
 	if (explorerApp.resources[0].devlocn[index].to == 1.0)
+	{
 		sendvalue = value * (CONTROLLER_RANGE - 1);
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 	else
+	{
 		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 	return (0);
 }
 
@@ -394,7 +438,9 @@ explorerMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	printf("explorerMidi(%i %i %i %i %i)\n", fd, chan, c, o, v);
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (synth->dispatch[MEM_START + 14].other1 == MEM_START + 14)
 	{
@@ -418,7 +464,9 @@ explorerMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		}
 
 		if (global.libtest == 0)
+		{
 			bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_MIDICHANNEL | newchan);
+		}
 
 		synth->midichannel = newchan;
 
@@ -431,7 +479,9 @@ explorerMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (locations[--synth->dispatch[MEM_START + 15].other2].name[0] == '\0')
 			{
 				if (synth->dispatch[MEM_START + 15].other2 < 0)
+				{
 					synth->dispatch[MEM_START + 15].other2 = 49;
+				}
 			}
 		}
 		else
@@ -439,7 +489,9 @@ explorerMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			while (locations[++synth->dispatch[MEM_START + 15].other2].name[0] == '\0')
 			{
 				if (synth->dispatch[MEM_START + 15].other2 >= 49)
+				{
 					synth->dispatch[MEM_START + 15].other2 = 0;
+				}
 			}
 		}
 		displayText(synth, locations[synth->dispatch[MEM_START + 15].other2].name,
@@ -487,9 +539,13 @@ explorerPanelSelect(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		synth->dispatch[MEM_START + 14].other2 = 1;
 
 		if (synth->dispatch[MEM_START + 14].other1 != c)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		brightonParamChange(synth->win, synth->panel, synth->dispatch[MEM_START + 14].other1, &event);
 	}
@@ -498,7 +554,9 @@ explorerPanelSelect(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (c == MEM_START + 15)
 	{
 		if (synth->dispatch[MEM_START + 15].other1 > 1)
+		{
 			synth->dispatch[MEM_START + 15].other1 = 0;
+		}
 
 		switch (synth->dispatch[MEM_START + 15].other1)
 		{
@@ -591,9 +649,13 @@ explorerFilter(guiSynth *synth, int fd, int chan, int o, int c, int v)
 	value = (synth->mem.param[34] + (synth->mem.param[35] - 0.5f)) * C_RANGE_MIN_1;
 
 	if (value > C_RANGE_MIN_1)
+	{
 		value = C_RANGE_MIN_1;
+	}
 	else if (value < 0)
+	{
 		value = 0;
+	}
 
 	bristolMidiSendMsg(global.controlfd, synth->sid, 4, 0, value);
 	/*	bristolMidiSendMsg(global.controlfd, synth->sid, 4, 0, */
@@ -607,9 +669,13 @@ explorerRelease(guiSynth *synth, int fd, int chan, int o, int c, int v)
 	{
 		/* Filter/APM env release */
 		if (synth->mem.param[53] != 0)
+		{
 			bristolMidiSendMsg(global.controlfd, synth->sid, c, 3, v);
+		}
 		else
+		{
 			bristolMidiSendMsg(global.controlfd, synth->sid, c, 3, v / 10);
+		}
 	}
 	else
 	{
@@ -631,9 +697,13 @@ static void
 explorerGlide(guiSynth *synth)
 {
 	if (synth->mem.param[52] != 0)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 11, 0, (int) (synth->mem.param[3] * C_RANGE_MIN_1));
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 11, 0, 0);
+	}
 }
 
 /*
@@ -677,11 +747,17 @@ explorerInit(brightonWindow *win)
 	 *	3. MIDI pipe.
 	 */
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = explorerMidiSendMsg;
+	}
 
 	/* tune/glide */
 	dispatch[0].controller = 8;
@@ -893,7 +969,9 @@ explorerConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

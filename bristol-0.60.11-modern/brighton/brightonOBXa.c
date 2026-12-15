@@ -447,9 +447,13 @@ obxaLoadMemory(guiSynth *synth, char *name, char *d, int loc, int o, int x, int 
 		sprintf(path, "%s/memory/%s/%s%i.mem", getBristolCache("midicontrollermap"), name, name, loc);
 		sprintf(synth->mem.algo, "%s", name);
 		if (name == NULL)
+		{
 			sprintf(synth->mem.name, "no name");
+		}
 		else
+		{
 			sprintf(synth->mem.name, "%s", name);
+		}
 	}
 
 	if ((fd = open(path, O_RDONLY, 0770)) < 0)
@@ -466,7 +470,9 @@ obxaLoadMemory(guiSynth *synth, char *name, char *d, int loc, int o, int x, int 
 	lseek(fd, DEVICE_COUNT * sizeof(float), SEEK_SET);
 
 	if (read(fd, &synth->mem.param[DEVICE_COUNT], DEVICE_COUNT * sizeof(float)) < 0)
+	{
 		printf("read failed for 2nd layer\n");
+	}
 
 	close(fd);
 
@@ -507,14 +513,18 @@ obxaLoadMemory(guiSynth *synth, char *name, char *d, int loc, int o, int x, int 
 	 */
 	event.value = 1.0;
 	if (synth->mem.param[MOD_START + OB_MODCOUNT + 0])
+	{
 		brightonParamChange(synth->win, synth->panel, 45, &event);
+	}
 	else if (synth->mem.param[MOD_START + OB_MODCOUNT + 1])
 	{
 		brightonParamChange(synth->win, synth->panel, 46, &event);
 		splitPoint = synth->mem.param[MOD_START + OB_MODCOUNT + 5];
 	}
 	else if (synth->mem.param[MOD_START + OB_MODCOUNT + 2])
+	{
 		brightonParamChange(synth->win, synth->panel, 47, &event);
+	}
 
 	/*
 printf("Load %f %f %f %f\n", pw[0], pw[1], pw[2], pw[3]);
@@ -533,7 +543,9 @@ printf("Load %f %f %f %f\n", pw[0], pw[1], pw[2], pw[3]);
 	for (i = 0; i < OB_MODCOUNT; i++)
 	{
 		if ((i == 4) || (i == 5))
+		{
 			continue;
+		}
 
 		event.value = synth->mem.param[MOD_START + i];
 		brightonParamChange(synth->win, 2, i, &event);
@@ -580,10 +592,14 @@ index, value, synth->transpose, global.controlfd, index + synth->transpose);
 */
 
 	if ((seqLearn == 1) && (value != 0))
+	{
 		seqInsert((arpeggiatorMemory *) synth->seq1.param, (int) index, synth->transpose);
+	}
 
 	if ((chordLearn == 1) && (value != 0))
+	{
 		chordInsert((arpeggiatorMemory *) synth->seq1.param, (int) index, synth->transpose);
+	}
 
 	if (splitPoint == -2)
 	{
@@ -596,7 +612,9 @@ index, value, synth->transpose, global.controlfd, index + synth->transpose);
 
 	/* Don't send MIDI messages if we are testing */
 	if (global.libtest)
+	{
 		return (0);
+	}
 
 	/*
 	 * Want to send a note event, on or off, for this index + transpose.
@@ -607,9 +625,13 @@ index, value, synth->transpose, global.controlfd, index + synth->transpose);
 	 * Take the tranpose out of here.
 	 */
 	if (value)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYON, 0, index + synth->transpose);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYOFF, 0, index + synth->transpose);
+	}
 
 	return (0);
 }
@@ -667,19 +689,31 @@ obxaModCallback(brightonWindow *cid, int panel, int index, float value)
 			if (value != 0)
 			{
 				if (synth->mem.param[MOD_START + 6] != 0.0)
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 25, 1);
+				}
 				else
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 25, 0);
+				}
 
 				if (synth->mem.param[MOD_START + 7] != 0.0)
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 27, 1);
+				}
 				else
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 27, 0);
+				}
 
 				if (synth->mem.param[MOD_START + 8] != 0.0)
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 29, 1);
+				}
 				else
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 29, 0);
+				}
 			}
 			else
 			{
@@ -692,19 +726,31 @@ obxaModCallback(brightonWindow *cid, int panel, int index, float value)
 			if (value != 0.0)
 			{
 				if (synth->mem.param[MOD_START + 6] != 0.0)
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid, 126, 25, 1);
+				}
 				else
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid, 126, 25, 0);
+				}
 
 				if (synth->mem.param[MOD_START + 7] != 0.0)
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid, 126, 27, 1);
+				}
 				else
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid, 126, 27, 0);
+				}
 
 				if (synth->mem.param[MOD_START + 8] != 0.0)
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid, 126, 29, 1);
+				}
 				else
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid, 126, 29, 0);
+				}
 			}
 			else
 			{
@@ -715,9 +761,13 @@ obxaModCallback(brightonWindow *cid, int panel, int index, float value)
 			break;
 		case 3: /* Depth pot - Of LFO, affected by mod wheel */
 			if (synth->mem.param[MOD_START + 9] == 0)
+			{
 				sendvalue = value * C_RANGE_MIN_1;
+			}
 			else
+			{
 				sendvalue = C_RANGE_MIN_1 / 2 + (int) (((value - 0.5) / 3) * C_RANGE_MIN_1);
+			}
 
 			/*
 			 * This is a monolithic LFO, applies to both layers via preops
@@ -727,20 +777,32 @@ obxaModCallback(brightonWindow *cid, int panel, int index, float value)
 			break;
 		case 4: /* Freq wheel */
 			if (synth->mem.param[MOD_START + 9] == 0)
+			{
 				sendvalue = value * C_RANGE_MIN_1;
+			}
 			else
+			{
 				sendvalue = C_RANGE_MIN_1 / 2 + (int) (((value - 0.5) / 3) * C_RANGE_MIN_1);
+			}
 			/* Check on Layer switch and Osc settings */
 			if (synth->mem.param[MOD_START + 1] != 0)
+			{
 				bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_PITCH, 0, sendvalue);
+			}
 			if (synth->mem.param[MOD_START + 2] != 0)
+			{
 				bristolMidiSendMsg(global.controlfd, synth->midichannel + 1, BRISTOL_EVENT_PITCH, 0, sendvalue);
+			}
 			break;
 		case 5: /* Mod wheel */
 			if (synth->mem.param[MOD_START + 9] == 0)
+			{
 				sendvalue = value * C_RANGE_MIN_1;
+			}
 			else
+			{
 				sendvalue = value * C_RANGE_MIN_1 / 4;
+			}
 
 			/* Check on Layer switches */
 			bristolMidiControl(global.controlfd, synth->midichannel, 0, 1, ((int) (value * C_RANGE_MIN_1)) >> 7);
@@ -750,9 +812,13 @@ obxaModCallback(brightonWindow *cid, int panel, int index, float value)
 			if (value != 0)
 			{
 				if (synth->mem.param[MOD_START + 1] != 0.0)
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 25, 1);
+				}
 				else
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 25, 0);
+				}
 			}
 			else
 			{
@@ -762,9 +828,13 @@ obxaModCallback(brightonWindow *cid, int panel, int index, float value)
 			if (value != 0)
 			{
 				if (synth->mem.param[MOD_START + 2] != 0.0)
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid, 126, 25, 1);
+				}
 				else
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid, 126, 25, 0);
+				}
 			}
 			else
 			{
@@ -775,9 +845,13 @@ obxaModCallback(brightonWindow *cid, int panel, int index, float value)
 			if (value != 0)
 			{
 				if (synth->mem.param[MOD_START + 1] != 0.0)
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 27, 1);
+				}
 				else
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 27, 0);
+				}
 			}
 			else
 			{
@@ -787,9 +861,13 @@ obxaModCallback(brightonWindow *cid, int panel, int index, float value)
 			if (value != 0)
 			{
 				if (synth->mem.param[MOD_START + 2] != 0.0)
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid, 126, 27, 1);
+				}
 				else
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid, 126, 27, 0);
+				}
 			}
 			else
 			{
@@ -800,9 +878,13 @@ obxaModCallback(brightonWindow *cid, int panel, int index, float value)
 			if (value != 0)
 			{
 				if (synth->mem.param[MOD_START + 1] != 0.0)
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 29, 1);
+				}
 				else
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid2, 126, 29, 0);
+				}
 			}
 			else
 			{
@@ -812,9 +894,13 @@ obxaModCallback(brightonWindow *cid, int panel, int index, float value)
 			if (value != 0)
 			{
 				if (synth->mem.param[MOD_START + 2] != 0.0)
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid, 126, 29, 1);
+				}
 				else
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid, 126, 29, 0);
+				}
 			}
 			else
 			{
@@ -834,11 +920,13 @@ obxaModCallback(brightonWindow *cid, int panel, int index, float value)
 			if (value == 0)
 			{
 				if (synth->mem.param[MOD_START + 11] == 0)
+				{
 					/*
 					 * Default transpose
 					synth->transpose = 36;
 					 */
 					bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_TRANSPOSE);
+				}
 				bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, BRISTOL_TRANSPOSE);
 			}
 			else
@@ -859,8 +947,10 @@ obxaModCallback(brightonWindow *cid, int panel, int index, float value)
 			if (value == 0)
 			{
 				if (synth->mem.param[MOD_START + 10] == 0)
+				{
 					/* Default transpose */
 					bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_TRANSPOSE);
+				}
 				bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, BRISTOL_TRANSPOSE);
 			}
 			else
@@ -901,7 +991,9 @@ obxaModCallback(brightonWindow *cid, int panel, int index, float value)
 			break;
 		case 13: /* Copy lower layer parameters to upper layer */
 			if ((synth->flags & MEM_LOADING) == 0)
+			{
 				obxaCopyLayer(synth);
+			}
 			break;
 	}
 	return (0);
@@ -915,9 +1007,13 @@ obxaSetMode(guiSynth *synth)
 	if (selection == 0)
 	{
 		if (synth->mem.param[46] == 0)
+		{
 			selection = 3;
+		}
 		else
+		{
 			selection = 2;
+		}
 	}
 
 	switch (selection)
@@ -955,7 +1051,9 @@ obxaMode(guiSynth *synth, int c, int o, int value)
 	brightonEvent event;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 
 	synth->mem.param[c] = value;
 
@@ -977,9 +1075,13 @@ obxaMode(guiSynth *synth, int c, int o, int value)
 		synth->dispatch[RADIOSET_3].other2 = 1;
 
 		if (synth->dispatch[RADIOSET_3].other1 != c)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_3].other1, &event);
 	}
@@ -987,11 +1089,15 @@ obxaMode(guiSynth *synth, int c, int o, int value)
 
 	/* Bury this here as it has to go somewhere */
 	if (synth->win->width != width)
+	{
 		brightonPut(
 			synth->win, "bitmaps/blueprints/obxashade.xpm", 0, 0, width = synth->win->width, synth->win->height);
+	}
 
 	if (global.libtest)
+	{
 		return;
+	}
 
 	/*
 	 * If Poly then set upper split to 127-127, lower to 0-127, raise voices
@@ -1000,7 +1106,9 @@ obxaMode(guiSynth *synth, int c, int o, int value)
 	 * Layer then set upper and lower splits, lower voices on lower layer.
 	 */
 	if (value == 0)
+	{
 		return;
+	}
 
 	obxaSetMode(synth);
 
@@ -1022,13 +1130,19 @@ obxaWaveform(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (c == 15)
 	{
 		if (synth->flags & MEM_LOADING)
+		{
 			return;
+		}
 		if (pwSelect == 0)
 		{
 			if (synth->mem.param[LAYER_SWITCH] == 0)
+			{
 				synth->mem.param[15] = v;
+			}
 			else
+			{
 				synth->mem.param[DEVICE_COUNT + 15] = v;
+			}
 			bristolMidiSendMsg(fd, chan, 0, 0, v);
 		}
 		else
@@ -1049,9 +1163,13 @@ obxaWaveform(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		 * and if going off then it will cotrol the other
 		 */
 		if (v != 0)
+		{
 			pwSelect = c;
+		}
 		else
+		{
 			pwSelect = 1 - c;
+		}
 	}
 
 	/*
@@ -1067,17 +1185,23 @@ obxaWaveform(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		int layer = 0;
 
 		if (synth->mem.param[LAYER_SWITCH] != 0)
+		{
 			layer = DEVICE_COUNT;
+		}
 		bristolMidiSendMsg(fd, chan, c, o, v);
 		if (c == 0)
 		{
 			if ((synth->mem.param[layer + 17] == 0) && (synth->mem.param[layer + 18] == 0))
+			{
 				bristolMidiSendMsg(fd, chan, c, 5, 1);
+			}
 		}
 		else
 		{
 			if ((synth->mem.param[layer + 21] == 0) && (synth->mem.param[layer + 22] == 0))
+			{
 				bristolMidiSendMsg(fd, chan, c, 5, 1);
+			}
 		}
 	}
 }
@@ -1117,12 +1241,18 @@ obxaDecay(void *synth, int fd, int chan, int c, int o, int v)
 	else
 	{
 		if (dreset == 0)
+		{
 			bristolMidiSendMsg(fd, chan, c, o, v);
+		}
 
 		if (c == 3)
+		{
 			d1 = v;
+		}
 		else
+		{
 			d2 = v;
+		}
 	}
 }
 
@@ -1222,10 +1352,12 @@ obxaCopyLayer(guiSynth *synth)
 	 * Finally return to the original panel.
 	 */
 	if ((synth->mem.param[LAYER_SWITCH] = pSel) == 0)
+	{
 		/*
 		 * We should consider actually sending the button change action
 		 */
 		obxaPanelSwitch(synth, global.controlfd, synth->midichannel, 0, 0, 0);
+	}
 }
 
 static void
@@ -1264,9 +1396,13 @@ synth->mem.param[MOD_START + OB_MODCOUNT + 4]);
 		sprintf(path, "%s/memory/%s/%s%i.mem", getBristolCache("midicontrollermap"), name, name, loc);
 		sprintf(synth->mem.algo, "%s", name);
 		if (name == NULL)
+		{
 			sprintf(synth->mem.name, "no name");
+		}
 		else
+		{
 			sprintf(synth->mem.name, "%s", name);
+		}
 		//printf("saving second layer\n");
 	}
 
@@ -1282,7 +1418,9 @@ synth->mem.param[MOD_START + OB_MODCOUNT + 4]);
 	lseek(fd, DEVICE_COUNT * sizeof(float), SEEK_SET);
 
 	if (write(fd, &synth->mem.param[DEVICE_COUNT], DEVICE_COUNT * sizeof(float)) < 0)
+	{
 		printf("write failed 2\n");
+	}
 
 	close(fd);
 }
@@ -1305,9 +1443,13 @@ obxaSequence(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if (v != 0)
 		{
 			if ((synth->flags & OPERATIONAL) == 0)
+			{
 				return;
+			}
 			if (synth->flags & MEM_LOADING)
+			{
 				return;
+			}
 
 			printf("Sequence learn mode requested %x\n", synth->flags);
 
@@ -1430,9 +1572,13 @@ obxaArpOctave(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			synth->dispatch[OCTAVE_MODE].other2 = 1;
 
 			if (synth->dispatch[OCTAVE_MODE].other1 != c)
+			{
 				event.value = 0;
+			}
 			else
+			{
 				event.value = 1;
+			}
 
 			brightonParamChange(synth->win, synth->panel, synth->dispatch[OCTAVE_MODE].other1, &event);
 		}
@@ -1466,7 +1612,9 @@ obxaFilter(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	 * poles
 	 */
 	if (v != 0)
+	{
 		v = 16383;
+	}
 
 	bristolMidiSendMsg(fd, chan, 4, 4, 4);
 	bristolMidiSendMsg(fd, chan, 4, 7, v);
@@ -1505,9 +1653,13 @@ obxaArpeggiate(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			synth->dispatch[SEQ_MODE].other2 = 1;
 
 			if (synth->dispatch[SEQ_MODE].other1 != c)
+			{
 				event.value = 0;
+			}
 			else
+			{
 				event.value = 1;
+			}
 
 			brightonParamChange(synth->win, synth->panel, synth->dispatch[SEQ_MODE].other1, &event);
 		}
@@ -1517,9 +1669,13 @@ obxaArpeggiate(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		bristolMidiSendMsg(global.controlfd, synth->sid, BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_DIR, o);
 		/* And enable it */
 		if (synth->mem.param[SEQ_SEL] == 0)
+		{
 			bristolMidiSendMsg(global.controlfd, synth->sid, BRISTOL_ARPEGGIATOR, BRISTOL_ARPEG_ENABLE, 1);
+		}
 		else
+		{
 			bristolMidiSendMsg(global.controlfd, synth->sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_ENABLE, 1);
+		}
 
 		return;
 	}
@@ -1563,9 +1719,13 @@ obxaChord(guiSynth *synth, int fd, int chan, int c, int o, int v)
 		if (v != 0)
 		{
 			if ((synth->flags & OPERATIONAL) == 0)
+			{
 				return;
+			}
 			if (synth->flags & MEM_LOADING)
+			{
 				return;
+			}
 
 			chordLearn = 1;
 
@@ -1610,7 +1770,9 @@ obxaMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	brightonEvent event;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	switch (c)
 	{
@@ -1640,9 +1802,13 @@ obxaMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[RADIOSET_1].other2 = 1;
 
 				if (synth->dispatch[RADIOSET_1].other1 != o)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_1].other1, &event);
 			}
@@ -1667,9 +1833,13 @@ obxaMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[RADIOSET_2].other2 = 1;
 
 				if (synth->dispatch[RADIOSET_2].other1 != o)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_2].other1, &event);
 			}
@@ -1693,7 +1863,9 @@ obxaMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	/*
 	 * For this synth we are going to try and put everything on a single 
@@ -1750,18 +1922,28 @@ obxaCallback(brightonWindow *win, int panel, int index, float value)
 	//global.synths->mem.param[LAYER_SWITCH]);
 
 	if (synth->flags & SUPPRESS)
+	{
 		return (0);
+	}
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (obxaApp.resources[0].devlocn[index].to == 1.0)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	if (index == LAYER_SWITCH)
 	{
@@ -1780,14 +1962,18 @@ obxaCallback(brightonWindow *win, int panel, int index, float value)
 		 * the pulsewidth button.
 		 */
 		if (index != 15)
+		{
 			synth->mem.param[index] = value;
+		}
 		sid = synth->sid;
 	}
 	else
 	{
 		((guiSynth *) synth->second)->mem.param[index] = value;
 		if (index != 15)
+		{
 			synth->mem.param[DEVICE_COUNT + index] = value;
+		}
 		sid = synth->sid2;
 	}
 
@@ -1797,9 +1983,13 @@ obxaCallback(brightonWindow *win, int panel, int index, float value)
 		if (index == 46)
 		{
 			if (value != 0)
+			{
 				splitPoint = -2;
+			}
 			else
+			{
 				splitPoint = -1;
+			}
 		}
 
 		obxaMode(synth, synth->dispatch[index].controller, synth->dispatch[index].operator, value);
@@ -1810,13 +2000,17 @@ obxaCallback(brightonWindow *win, int panel, int index, float value)
 	}
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%x,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -1848,7 +2042,9 @@ obxaInit(brightonWindow *win)
 	}
 
 	if ((initmem = synth->location) == 0)
+	{
 		initmem = 11;
+	}
 
 	synth->win = win;
 
@@ -1883,14 +2079,18 @@ obxaInit(brightonWindow *win)
 			((guiSynth *) synth->second)->voices = 5;
 		}
 		else
+		{
 			((guiSynth *) synth->second)->voices = synth->voices >> 1;
+		}
 
 		v = synth->voices;
 
 		synth->synthtype = BRISTOL_OBX;
 		bcopy(&global, &manual, sizeof(guimain));
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
 
 		manual.flags |= BRISTOL_CONN_FORCE | BRIGHTON_NOENGINE;
 		manual.port = global.port;
@@ -1901,7 +2101,9 @@ obxaInit(brightonWindow *win)
 		 * had 3, 4 and 5 voices per layer originally.
 		 */
 		if ((synth->sid2 = initConnection(&manual, synth)) < 0)
+		{
 			return (-1);
+		}
 
 		global.manualfd = manual.controlfd;
 		global.manual = &manual;
@@ -1916,7 +2118,9 @@ obxaInit(brightonWindow *win)
 	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = obxaMidiSendMsg;
+	}
 
 	/* Glide and Unison, done */
 	dispatch[FIRST_DEV].controller = 126;
@@ -2191,7 +2395,9 @@ obxaConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational: %p, %p\n", synth, win);
 

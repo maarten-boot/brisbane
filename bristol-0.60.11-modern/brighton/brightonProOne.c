@@ -280,7 +280,9 @@ pro1SeqInsert(guiSynth *synth, int note, int layer)
 	arpeggiatorMemory *seq = (arpeggiatorMemory *) synth->seq1.param;
 
 	if (seq->s_max == 0)
+	{
 		seq->s_dif = note + synth->transpose;
+	}
 
 	seq->sequence[(int) (seq->s_max)] =
 		//		(float) (note + synth->transpose - seq->s_dif);
@@ -290,7 +292,9 @@ pro1SeqInsert(guiSynth *synth, int note, int layer)
 	printf("Seq put %i into %i\n", (int) seq->sequence[(int) (seq->s_max)], (int) (seq->s_max));
 
 	if ((seq->s_max += 1) >= BRISTOL_SEQ_MAX)
+	{
 		seq->s_max = BRISTOL_SEQ_MAX;
+	}
 }
 
 static int
@@ -299,20 +303,28 @@ proOneKeyCallback(brightonWindow *win, int panel, int index, float value)
 	guiSynth *synth = findSynth(global.synths, win);
 
 	if (global.libtest)
+	{
 		return (0);
+	}
 
 	//printf("proOneKeyCallback(%i, %i, %f) %i\n", panel, index, value, seqLearn);
 
 	if ((seqLearn) && (value != 0))
+	{
 		pro1SeqInsert(synth, index, panel);
+	}
 
 	/*
 	 * Want to send a note event, on or off, for this index + transpose.
 	 */
 	if (value)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYON, 0, index + synth->transpose);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYOFF, 0, index + synth->transpose);
+	}
 
 	return (0);
 }
@@ -395,7 +407,9 @@ pro1Sequence(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					bristolMidiSendMsg(global.controlfd, synth->sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_ENABLE, 1);
 				}
 				else
+				{
 					bristolMidiSendMsg(global.controlfd, synth->sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_ENABLE, 0);
+				}
 			}
 			else
 			{
@@ -456,9 +470,13 @@ pro1Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	event.type = BRISTOL_FLOAT;
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return;
+	}
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (synth->dispatch[MEM_START].other2)
 	{
@@ -483,9 +501,13 @@ pro1Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[MEM_START].other2 = 1;
 
 				if (synth->dispatch[MEM_START].other1 != o)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(
 					synth->win, synth->panel, synth->dispatch[MEM_START].other1 + MEM_START - 1, &event);
@@ -502,9 +524,13 @@ pro1Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 					if (loadMemory(
 							synth, "pro1", 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_STAT)
 						< 0)
+					{
 						displayText(synth, "FREE MEM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+					}
 					else
+					{
 						displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+					}
 				}
 				else
 				{
@@ -515,23 +541,35 @@ pro1Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			else
 			{
 				if (synth->bank < 1)
+				{
 					synth->bank = 1;
+				}
 				synth->location = o;
 				if (loadMemory(synth, "pro1", 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_STAT)
 					< 0)
+				{
 					displayText(synth, "FREE MEM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+				}
 				else
+				{
 					displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+				}
 			}
 			break;
 		case 1:
 			if (synth->bank < 1)
+			{
 				synth->bank = 1;
+			}
 			if (synth->location == 0)
+			{
 				synth->location = 1;
+			}
 			if (loadMemory(synth, "pro1", 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_FORCE)
 				< 0)
+			{
 				displayText(synth, "FREE MEM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+			}
 			else
 			{
 				displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
@@ -542,9 +580,13 @@ pro1Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			break;
 		case 2:
 			if (synth->bank < 1)
+			{
 				synth->bank = 1;
+			}
 			if (synth->location == 0)
+			{
 				synth->location = 1;
+			}
 			saveMemory(synth, "pro1", 0, synth->bank * 10 + synth->location, 0);
 			saveSequence(synth, "pro1", synth->bank * 10 + synth->location, 0);
 			displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
@@ -556,7 +598,9 @@ pro1Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->flags &= ~BANK_SELECT;
 				if (loadMemory(synth, "pro1", 0, synth->bank * 10 + synth->location, synth->mem.active, 0, BRISTOL_STAT)
 					< 0)
+				{
 					displayText(synth, "FREE MEM", synth->bank * 10 + synth->location, DISPLAY_DEV);
+				}
 				else
 				{
 					displayText(synth, "PROGRAM", synth->bank * 10 + synth->location, DISPLAY_DEV);
@@ -576,7 +620,9 @@ pro1Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			{
 				location = 8;
 				if (--bank < 1)
+				{
 					bank = 88;
+				}
 			}
 			while (loadMemory(synth, "pro1", 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT) < 0)
 			{
@@ -584,10 +630,14 @@ pro1Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				{
 					location = 8;
 					if (--bank < 1)
+					{
 						bank = 88;
+					}
 				}
 				if ((bank * 10 + location) == (synth->bank * 10 + synth->location))
+				{
 					break;
+				}
 			}
 			displayText(synth, "PROGRAM", bank * 10 + location, DISPLAY_DEV);
 			synth->bank = bank;
@@ -602,7 +652,9 @@ pro1Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			{
 				location = 1;
 				if (++bank > 88)
+				{
 					bank = 1;
+				}
 			}
 			while (loadMemory(synth, "pro1", 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT) < 0)
 			{
@@ -610,10 +662,14 @@ pro1Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				{
 					location = 1;
 					if (++bank > 88)
+					{
 						bank = 1;
+					}
 				}
 				if ((bank * 10 + location) == (synth->bank * 10 + synth->location))
+				{
 					break;
+				}
 			}
 			displayText(synth, "PROGRAM", bank * 10 + location, DISPLAY_DEV);
 			synth->bank = bank;
@@ -629,7 +685,9 @@ pro1Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			{
 				location = 1;
 				if (++bank > 88)
+				{
 					bank = 1;
+				}
 			}
 
 			while (loadMemory(synth, "pro1", 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT) >= 0)
@@ -638,16 +696,24 @@ pro1Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				{
 					location = 1;
 					if (++bank > 88)
+					{
 						bank = 1;
+					}
 				}
 				if ((bank * 10 + location) == (synth->bank * 10 + synth->location))
+				{
 					break;
+				}
 			}
 
 			if (loadMemory(synth, "pro1", 0, bank * 10 + location, synth->mem.active, 0, BRISTOL_STAT) >= 0)
+			{
 				displayText(synth, "PROGRAM", bank * 10 + location, DISPLAY_DEV);
+			}
 			else
+			{
 				displayText(synth, "FREE MEM", bank * 10 + location, DISPLAY_DEV);
+			}
 
 			synth->bank = bank;
 			synth->location = location;
@@ -664,7 +730,9 @@ pro1Midi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	if (c == 1)
 	{
@@ -702,21 +770,31 @@ pro1ShowParam(guiSynth *synth, int index, float value)
 	char showthis[64];
 
 	if (index >= pro1App.resources[0].ndevices)
+	{
 		return;
+	}
 
 	if (pro1App.resources[0].devlocn[index].name[0] == '\0')
 	{
 		if (pro1App.resources[0].devlocn[index].to == 1.0)
+		{
 			sprintf(showthis, "%i: %1.3f", index, value);
+		}
 		else
+		{
 			sprintf(showthis, "%i: %1.1f", index, value);
+		}
 	}
 	else
 	{
 		if (pro1App.resources[0].devlocn[index].to == 1.0)
+		{
 			sprintf(showthis, "%s: %1.3f", pro1App.resources[0].devlocn[index].name, value);
+		}
 		else
+		{
 			sprintf(showthis, "%s: %1.1f", pro1App.resources[0].devlocn[index].name, value);
+		}
 	}
 
 	displayPanel(synth, showthis, index, 0, DISPLAY_DEV);
@@ -738,29 +816,43 @@ pro1Callback(brightonWindow *win, int panel, int index, float value)
 	/* printf("pro1Callback(%i, %f): %x\n", index, value, synth); */
 
 	if ((synth->flags & MEM_LOADING) == 0)
+	{
 		pro1ShowParam(synth, index, value);
+	}
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (pro1App.resources[0].devlocn[index].to == 1.0)
+	{
 		sendvalue = value * (CONTROLLER_RANGE - 1);
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -770,12 +862,18 @@ static void
 pro1Hold(guiSynth *synth)
 {
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (synth->mem.param[34])
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 1);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_HOLD | 0);
+	}
 }
 
 /*
@@ -803,7 +901,9 @@ pro1Init(brightonWindow *win)
 	}
 
 	if ((initmem = synth->location) == 0)
+	{
 		initmem = 11;
+	}
 
 	synth->win = win;
 
@@ -824,11 +924,15 @@ pro1Init(brightonWindow *win)
 	if (!global.libtest)
 	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
 	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = pro1MidiSendMsg;
+	}
 
 	/* Mods source */
 	dispatch[0].controller = 3;
@@ -1020,7 +1124,9 @@ pro1Configure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

@@ -163,15 +163,23 @@ rBassCallback(brightonWindow *win, int panel, int index, float value)
 	/*	printf("rBassCallback(%i, %i, %f): %x\n", panel, index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (rhodesBassApp.resources[panel].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	switch (panel)
 	{
@@ -189,12 +197,16 @@ rBassCallback(brightonWindow *win, int panel, int index, float value)
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -219,9 +231,13 @@ rBassProgramme(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 			synth->dispatch[OPTS_START].other2 = 1;
 
 			if (synth->dispatch[OPTS_START].other1 != op)
+			{
 				event.value = 0;
+			}
 			else
+			{
 				event.value = 1;
+			}
 
 			brightonParamChange(synth->win, OPTS_PANEL, synth->dispatch[OPTS_START].other1, &event);
 		}
@@ -230,7 +246,9 @@ rBassProgramme(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 	}
 
 	if (synth->flags & SUPPRESS)
+	{
 		return;
+	}
 
 	if (value != 0)
 	{
@@ -428,8 +446,12 @@ rBassInit(brightonWindow *win)
 	 *	3. MIDI pipe.
 	 */
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
 	{
@@ -473,7 +495,9 @@ rBassConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

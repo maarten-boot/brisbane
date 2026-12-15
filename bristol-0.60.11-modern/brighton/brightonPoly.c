@@ -260,9 +260,13 @@ fixModes(guiSynth *synth)
 	 * called to configure them.
 	 */
 	if (synth->mem.param[54] != 0)
+	{
 		mode = 54;
+	}
 	else if (synth->mem.param[55] != 0)
+	{
 		mode = 55;
+	}
 
 	brightonParamChange(synth->win, synth->panel, mode, &event);
 }
@@ -310,7 +314,9 @@ polyModCallback(brightonWindow *win, int panel, int index, float value)
 	 * generic controller 1.
 	 */
 	if (index == 0)
+	{
 		bristolMidiControl(global.controlfd, synth->midichannel, 0, 2, ((int) (value * C_RANGE_MIN_1)) >> 7);
+	}
 	else
 	{
 		bristolMidiControl(global.controlfd, synth->midichannel, 0, 1, ((int) (value * C_RANGE_MIN_1)) >> 7);
@@ -370,7 +376,9 @@ polyWaveform(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	}
 
 	if ((offset = 22 + c) > 24)
+	{
 		offset = 25;
+	}
 
 	switch (v)
 	{
@@ -420,19 +428,27 @@ polyMode(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	}
 
 	if (synth->flags & MEM_LOADING)
+	{
 		return (0);
+	}
 
 	if (synth->dispatch[RADIOSET_3].other2)
+	{
 		return (synth->dispatch[RADIOSET_3].other2 = 0);
+	}
 
 	if (synth->dispatch[RADIOSET_3].other1 != -1)
 	{
 		synth->dispatch[RADIOSET_3].other2 = 1;
 
 		if (synth->dispatch[RADIOSET_3].other1 != c)
+		{
 			event.value = 0;
+		}
 		else
+		{
 			event.value = 1;
+		}
 
 		brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_3].other1, &event);
 	}
@@ -479,9 +495,13 @@ polyMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[RADIOSET_1].other2 = 1;
 
 				if (synth->dispatch[RADIOSET_1].other1 != c)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_1].other1 + MEM_START, &event);
 			}
@@ -505,9 +525,13 @@ polyMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 				synth->dispatch[RADIOSET_2].other2 = 1;
 
 				if (synth->dispatch[RADIOSET_2].other1 != c)
+				{
 					event.value = 0;
+				}
 				else
+				{
 					event.value = 1;
+				}
 
 				brightonParamChange(synth->win, synth->panel, synth->dispatch[RADIOSET_2].other1 + MEM_START, &event);
 			}
@@ -541,7 +565,9 @@ polyMidi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return;
+	}
 
 	if (c == 1)
 	{
@@ -593,26 +619,38 @@ polyCallback(brightonWindow *win, int panel, int index, float value)
 	/*printf("polyCallback(%i, %f): %x\n", index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (polyApp.resources[0].devlocn[index].to == 1.0)
+	{
 		sendvalue = value * (CONTROLLER_RANGE - 1);
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%x,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -645,7 +683,9 @@ polyInit(brightonWindow *win)
 	synth->win = win;
 
 	if ((initmem = synth->location) == 0)
+	{
 		initmem = 11;
+	}
 
 	printf("Initialise the poly link to bristol: %p\n", synth->win);
 
@@ -665,7 +705,9 @@ polyInit(brightonWindow *win)
 	{
 		synth->voices = 1;
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
 	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
@@ -920,7 +962,9 @@ polyConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

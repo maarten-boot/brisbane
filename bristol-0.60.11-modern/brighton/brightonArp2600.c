@@ -746,11 +746,17 @@ arp2600Memory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			synth->location = synth->location * 10 + o;
 
 			if (synth->location >= 1000)
+			{
 				synth->location = o;
+			}
 			if (loadMemory(synth, "arp2600", 0, synth->location, synth->mem.active, 0, BRISTOL_STAT) < 0)
+			{
 				displayText(synth, "FRE", synth->location, DISPLAY_DEV);
+			}
 			else
+			{
 				displayText(synth, "PRG", synth->location, DISPLAY_DEV);
+			}
 			break;
 		case 1:
 			arp2600LoadMemory(synth, "arp2600", 0, synth->location, synth->mem.active, 0, 0);
@@ -806,7 +812,9 @@ arp2600Midi(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	int newchan;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	if (c == 1)
 	{
@@ -862,27 +870,39 @@ arp2600Callback(brightonWindow *win, int panel, int index, float value)
 	/* printf("arp2600Callback(%i, %f): %x\n", index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (arp2600App.resources[0].devlocn[index].to == 1.0)
+	{
 		sendvalue = value * (CONTROLLER_RANGE - 1);
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	synth->mem.param[index] = value;
 
 	/*if ((!global.libtest) || (index >= ACTIVE_DEVS)) */
 	if ((!global.libtest) || (index >= 71))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%x,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -901,9 +921,13 @@ static int
 arp2600ManualStart(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	if (v == 0)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYOFF, 0, 40);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->midichannel, BRISTOL_EVENT_KEYON, 0, 40);
+	}
 	return (0);
 }
 
@@ -913,7 +937,9 @@ arp2600IOSelect(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	brightonEvent event;
 
 	if ((synth->flags & OPERATIONAL) == 0)
+	{
 		return (0);
+	}
 
 	/*	printf("arp2600IOSelect(%i, %i, %i)", c, o, v); */
 
@@ -947,9 +973,13 @@ arp2600IOSelect(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	if (c == 1)
 	{
 		if (v > 0)
+		{
 			oselect = o;
+		}
 		else
+		{
 			oselect = -1;
+		}
 
 		/*
 		 * If we select an output that is assigned then clear it.
@@ -1072,7 +1102,9 @@ arp2600Init(brightonWindow *win)
 	if (!global.libtest)
 	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
 	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
@@ -1099,7 +1131,9 @@ arp2600Init(brightonWindow *win)
 			synth->dispatch[i].routine = (synthRoutine) arp2600IOSelect;
 		}
 		else
+		{
 			synth->dispatch[i].routine = arp2600MidiSendMsg;
+		}
 	}
 
 	/* Env and Ringmod */
@@ -1368,7 +1402,9 @@ arp2600Configure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 

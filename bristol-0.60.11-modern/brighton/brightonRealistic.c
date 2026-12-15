@@ -206,15 +206,23 @@ realisticCallback(brightonWindow *win, int panel, int index, float value)
 	/*	printf("realisticCallback(%i, %i, %f): %x\n", panel, index, value, synth); */
 
 	if (synth == 0)
+	{
 		return (0);
+	}
 
 	if ((index >= DEVICE_COUNT) || ((synth->flags & OPERATIONAL) == 0))
+	{
 		return (0);
+	}
 
 	if (realisticApp.resources[panel].devlocn[index].to == 1)
+	{
 		sendvalue = value * C_RANGE_MIN_1;
+	}
 	else
+	{
 		sendvalue = value;
+	}
 
 	switch (panel)
 	{
@@ -226,13 +234,17 @@ realisticCallback(brightonWindow *win, int panel, int index, float value)
 	synth->mem.param[index] = value;
 
 	if ((!global.libtest) || (index >= ACTIVE_DEVS))
+	{
 		synth->dispatch[index].routine(synth, global.controlfd, synth->sid, synth->dispatch[index].controller,
 			synth->dispatch[index].operator, sendvalue);
+	}
 #define DEBUG
 #ifdef DEBUG
 	else
+	{
 		printf("dispatch[%p,%i](%i, %i, %i, %i, %i)\n", synth, index, global.controlfd, synth->sid,
 			synth->dispatch[index].controller, synth->dispatch[index].operator, sendvalue);
+	}
 #endif
 
 	return (0);
@@ -318,9 +330,13 @@ realisticDecay(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 	bristolMidiSendMsg(global.controlfd, synth->sid, 4, 3, iv);
 
 	if (synth->mem.param[14] == 0)
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 4, 2, 16383);
+	}
 	else
+	{
 		bristolMidiSendMsg(global.controlfd, synth->sid, 4, 2, 0);
+	}
 
 	return;
 	/*
@@ -406,7 +422,9 @@ realisticMemory(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 	printf("Memory: %i, %i\n", synth->location, value);
 
 	if (synth->flags & SUPPRESS)
+	{
 		return;
+	}
 
 	saveMemory(synth, "realistic", 0, synth->location, 0);
 }
@@ -477,11 +495,17 @@ realisticInit(brightonWindow *win)
 	 *	3. MIDI pipe.
 	 */
 	if (!global.libtest)
+	{
 		if ((synth->sid = initConnection(&global, synth)) < 0)
+		{
 			return (-1);
+		}
+	}
 
 	for (i = 0; i < DEVICE_COUNT; i++)
+	{
 		synth->dispatch[i].routine = realisticMidiSendMsg;
+	}
 
 	synth->dispatch[MOD_COUNT - 1].routine = (synthRoutine) realisticMemory;
 
@@ -624,7 +648,9 @@ realisticConfigure(brightonWindow *win)
 	}
 
 	if (synth->flags & OPERATIONAL)
+	{
 		return (0);
+	}
 
 	printf("going operational\n");
 
