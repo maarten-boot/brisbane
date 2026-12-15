@@ -125,7 +125,15 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - result: 40/40, 0 errors, 868 warnings (clean build); exports 40/40; IDs 40/40; GUI smoke 39 + Mixer SKIP;
     5 groups of 2-3 different plugins and 2 same-plugin pairs in one mini-daw PASS; co-load ring of 40 pairs: 0 clashes
   - tools: `check-vst3-exports.sh` (T-V3), `check-vst3-coload.sh` (T-V17), `gui-smoke-vst3.sh` A+B mode
-- [ ] P3.4 Platform temp/log paths [S-V5]
+- [x] P3.4 Platform temp/log paths [S-V5]
+  - found: on Linux JUCE's tempDirectory is $TMPDIR or /tmp, so all 40 wrote `/tmp/bristol-<name>-brighton` (fixed names in a shared
+    directory) and OB-Xa `/tmp/bristol-oberheim-ob-xa-memory`; the GUI smoke runs had left 40 such dirs in /tmp (removed)
+  - `vst3-modern/common/BjPaths.h` `bjCacheRoot()`: Linux `$XDG_CACHE_HOME/brisbane` or `~/.cache/brisbane`, macOS
+    `~/Library/Caches/brisbane`, Windows %TEMP% as delivered; used by the bitmap extraction (40 PluginEditor.cpp) and DiagLog (40 BjLog.h);
+    the editor's error text names the real directory instead of "%TEMP%"; OB-Xa's C memory root follows the same rule
+  - left: native audit tests write `/tmp/*.ppm` and Granular's test uses tempDirectory (test-only, Phase 4 / T-V12)
+  - result: 40/40, 0 errors; exports and IDs 40/40; GUI smoke 39 + Mixer SKIP with the T-V4 checks (bitmaps in `$HOME/.cache/brisbane`,
+    nothing new in /tmp); `XDG=1` run (Minimoog, OB-Xa, Minimoog+SID) uses `$XDG_CACHE_HOME/brisbane`; DiagLog build logs there too
 - [ ] P3.5 Linux bundle layout + install target [S-V6]
 - [ ] P3.6 Keep Windows cross build working [S-V7]
 

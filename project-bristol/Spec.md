@@ -1,6 +1,6 @@
 # Bristol modernisation — Specification
 
-Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
+Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 
 ## Context and constraints
 - C1 Licence: GPLv3 (Bristol "v3 or later"; VST3 port GPLv3). No commercial use planned.
@@ -51,6 +51,8 @@ Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-
 - S-V3 Brighton/libbvg code shared as one static library, not 40 copies.
 - S-V4 Plugins export only VST3 entry points (hidden visibility); two Bristol plugins load in one process without symbol clashes.
 - S-V5 Log and bitmap extraction paths use the platform temp/cache directory (no `%TEMP%`).
+  Linux/BSD: `$XDG_CACHE_HOME/brisbane` (absolute only) or `~/.cache/brisbane`; macOS `~/Library/Caches/brisbane`;
+  Windows keeps `%TEMP%`. No fixed names directly in a shared temp directory.
 - S-V6 Bundle layout `<name>.vst3/Contents/x86_64-linux/<name>.so`; installable to `~/.vst3`.
 - S-V7 Windows cross build (llvm-mingw) keeps working from the same CMake project.
 - S-V8 Every plugin passes the Steinberg VST3 validator.

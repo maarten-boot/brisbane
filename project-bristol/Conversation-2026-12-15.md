@@ -72,3 +72,10 @@
 - Version script on every VST3 module + hidden C visibility. Exports 533 → 3.
 - mini-daw (RTLD_LOCAL) showed no clash even before; LD_DEBUG co-load test (RTLD_GLOBAL) showed 462 cross-bindings before, 0 after.
 - Full build 40/40, 0 errors, 868 warnings. Exports, IDs, GUI smoke, multi-plugin groups, same-plugin pairs, co-load ring: all PASS.
+
+## 10. P3.4 paths
+- User pushed P3.3, deleted tmp/v3p2 on request. Start P3.4.
+- Found: all 40 plugins extract bitmaps to fixed `/tmp/bristol-*` names on Linux; my GUI smoke runs had left 40 dirs in /tmp: removed.
+- `common/BjPaths.h` `bjCacheRoot()` (XDG cache / macOS Caches / Windows %TEMP%), used for bitmaps, DiagLog and OB-Xa memories; editor text names the real dir.
+- Build 40/40, 0 errors. Smoke now also checks T-V4 (cache dir, no /tmp leak): 39 + Mixer SKIP. XDG run and DiagLog build PASS.
+- Noted for later: plugins `setenv("BRIGHTON")` in the host process.

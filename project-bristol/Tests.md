@@ -53,7 +53,10 @@ Scripts live in `project-bristol/tools/`.
   GetPluginFactory, ModuleEntry, ModuleExit, and `ldd -r` without undefined symbols. Result: PASS 2026-12-15 (P3.3: 40/40; P3.2 build: 0/40)
 - T-V17 [S-V4] `tools/check-vst3-coload.sh <builddir> A B`: A loaded RTLD_GLOBAL, then B RTLD_NOW; 0 symbols of B bound to A
   (LD_DEBUG=bindings). Result: PASS 2026-12-15 (P3.3: ring of 40 pairs, 0; P3.2 build Minimoog→SID: 462)
-- T-V4 [S-V5] No `%TEMP%`/`_WIN32` path left untested on Linux; log file appears under `$XDG_CACHE_HOME` or `/tmp`-equivalent. Result: —
+- T-V4 [S-V5] No `%TEMP%`/`_WIN32` path left untested on Linux; log file appears under `$XDG_CACHE_HOME` or `/tmp`-equivalent.
+  Checked by `gui-smoke-vst3.sh`: one bitmap dir per plugin in `$HOME/.cache/brisbane` (`XDG=1`: in `$XDG_CACHE_HOME/brisbane`), nothing new
+  named `bristol-*` in `$TMPDIR`/`/tmp`; DiagLog build (`-DBJ_ENABLE_LOG=ON`) writes its log there. Result: PASS 2026-12-15 (P3.4: 39 + Mixer SKIP;
+  XDG run 3/3 incl. OB-Xa memory dir; Minimoog DiagLog `bristol-mini-log.txt` in the cache dir)
 - T-V5 [S-V6] Bundle layout check; `cmake --install` to `~/.vst3`. Result: —
 - T-V6 [S-V7] llvm-mingw cross build still produces x86_64-win bundles. Result: —
 - T-V7 [S-V8] Steinberg validator passes for all 40. Result: —

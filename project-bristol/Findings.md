@@ -176,6 +176,14 @@ clang 21 warnings (line numbers as of 7fe811a):
 - mini-daw loads plugins RTLD_LOCAL, so the clash never showed there; a host loading RTLD_GLOBAL bound 462 of a second plugin's
   symbols to the first (Brighton globals included). Gone with the version script.
 
+### Paths (P3.4, 2026-12-15)
+- JUCE 7 on Linux: `tempDirectory` = `$TMPDIR` or `/tmp`. The port extracted bitmaps to fixed names there (`/tmp/bristol-<name>-brighton`):
+  shared between users and open to pre-created dirs or symlinks. Now `~/.cache/brisbane` (XDG).
+- Each plugin sets `BRIGHTON` with `setenv()` in the host process before creating its Brighton window, and libbrighton reads it once
+  (`brightonBitmaps.c`, cached in a static). Works because editors are created on the message thread, but `setenv` in a multithreaded
+  host is unsafe and changes the host's environment. Candidate: a setter in the shared libbrighton instead of the env var (later, P4).
+- Native audit tests write PPM files to fixed `/tmp` names (Minimoog, Pro-One, Juno harness): test-only, for T-V12.
+
 ## 3. Open decisions
 - Git layout: both trees from SourceForge tarballs/rar, GPL → plan: publish on user's GitHub later. Branch for planning docs pending.
 - JACK dev headers — done (libjack-jackd2-dev 1.9.22 installed by user, 2026-12-14).
