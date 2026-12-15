@@ -53,7 +53,7 @@ and "suggest /clear with an updated Handover.md at break points".
   Typical: `project-bristol/tools/build-modern.sh $PWD/tmp/bm && (cd tmp/bm && make install)`.
 - `smoke-all.sh <prefix> <outdir> [emus...]`: headless Xvfb test. Starts the engine, then the GUI; checks JACK ports and a clean SIGINT exit; writes `summary.txt`.
   Env vars: WAIT, AUDIO, ENGARGS. Run without emus for all 43.
-- `mkdiff.sh`: diff of the modern tree against the pristine reference.
+- `mkdiff.sh [-f]`: diff of the modern tree against the pristine reference; `-f` formats both first.
 - `connect-wait.sh <prefix> <outdir> [emu]`: T-R9, GUI before engine and no-engine timeout.
 - `modnotice.py [--check]`: S-N4 modification notices; re-run after each phase, `--check` before a release.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
@@ -63,11 +63,12 @@ and "suggest /clear with an updated Handover.md at break points".
   Default build: 0 errors, 225 warnings. Builds live in `tmp/bm` (prefix `tmp/bm/inst`).
 - Open for the user: T-R3b (rtkit from a local desktop session). Later: T-R4 (bare metal).
 - Crosscheck at end of Phase 2 done (`Crosscheck-2026-12-15.md`); G1/G2 done (notices, README/CREDITS/COPYING), launcher parked as P6.8.
-- **Next: Phase 2b**, style normalisation, no functional change (Plan.md):
-  - user decision: braces on their own line (majority custom), `else` on own line, return type on own line, tabs, 120 columns.
-  - clang-format 21 and clang 21 are installed. Pick details by trial on samples (least churn).
-  - prove no change: identical object code (`-g0`), smoke 38/43; `.git-blame-ignore-revs`; mkdiff option to format both trees.
-  - clang check build (P2b.2): fix real warnings only.
-  - after 2b: re-run `modnotice.py` (reformat touches every file → many more "modified" files).
-- **Then Phase 3**, Linux VST3 build infrastructure (P3.1–P3.6): shared static core plus 40 thin per-synth targets, keep CIDs.
+- **Phase 2b done** (P2b.1–P2b.6, S-C1..S-C4, T-C1..T-C6 PASS).
+  - `bristol-0.60.11-modern/.clang-format` (`Language: C`; C++ mode mangles `operator`/`new`/`template`) and `.clang-format-ignore` (3 data tables).
+  - Code is clang-format clean. Run `clang-format -i` on touched .c/.h before each commit.
+  - `-g0` objects byte-identical across the reformat. Smoke 38/43, identical to P2.7. gcc: 0 errors, 156 warnings. clang 21: 0 errors, 120 warnings.
+  - `git config blame.ignoreRevsFile .git-blame-ignore-revs` hides the 12 reformat commits in blame.
+  - `mkdiff.sh -f` diffs formatted copies of both trees.
+  - Suspect code for Phase 7 is in Findings.md ("Suspect code found in Phase 2b"), plus `logs/p2b-misleading-indentation.log`.
+- **Next: Phase 3**, Linux VST3 build infrastructure (P3.1–P3.6): shared static core plus 40 thin per-synth targets, keep CIDs.
 - Once CI and releases exist, run the CLAUDE.md CI/release cleanup check. Currently none.

@@ -27,6 +27,12 @@ Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 - S-B8 `autoreconf -fi` regenerates the build system without errors.
 - S-B9 Builds with JACK present and with JACK absent (ALSA-only).
 
+## S-C: Code style and clang check (phase 2b)
+- S-C1 The modern tree has a `.clang-format` matching the original majority custom; all .c/.h files are clang-format clean, except hand-laid data tables listed in `.clang-format-ignore`.
+- S-C2 The reformat changes no object code: the `-g0` objects are byte-identical before and after.
+- S-C3 The tree builds with clang 21 (`CC=clang`) without errors; real warnings are fixed or listed in Findings.md.
+- S-C4 Bulk reformat commits are listed in `.git-blame-ignore-revs`; `tools/mkdiff.sh -f` gives a pristine diff without formatting noise.
+
 ## S-R: Runtime and realtime (phase 2)
 - S-R1 Builds against current alsa-lib (no `alsa/iatomic.h`).
 - S-R2 JACK Session API is optional: off by default, `--enable-jack-session` turns it on; build without deprecation warnings when off.

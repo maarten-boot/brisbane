@@ -18,6 +18,14 @@ Scripts live in `project-bristol/tools/`.
 - T-B8 [S-B9] Build with JACK headers hidden (`--disable-jack`) → exit 0. Result: PASS
 - T-B9 [S-B1] `make install DESTDIR=…` installs bristol, brighton, startBristol, libs, bitmaps, memory. Result: PASS after Makefile.am fix (out-of-tree install was broken)
 
+## Code style (phase 2b)
+- T-C1 [S-C1] `clang-format --dry-run` over all tracked .c/.h in the modern tree → 0 warnings; `operator=` (C++-mode damage) occurs 0 times. Result: PASS 2026-12-15
+- T-C2 [S-C2] sha256 of all 222 `.o` from a `CFLAGS="-g0 -O2"` build before (ef4b6b0) and after the reformat → identical. Result: PASS 2026-12-15 (after P2b.2 fixes only `brighton.o` differs, as intended)
+- T-C3 [S-C2, S-R8] Smoke test on the final Phase 2b build → 38/43, same as Phase 2. Result: PASS 2026-12-15 (`tmp/p2b.4/`, per-emulation results identical to P2.7)
+- T-C4 [S-C3] `CC=clang` build → 0 errors. Result: PASS 2026-12-15 (120 warnings, nearly all unused-variable/-function; 4 suspects in Findings.md)
+- T-C5 [S-C4] `.git-blame-ignore-revs` lists the 12 reformat commits; `mkdiff.sh -f` → 165 files changed (raw: 355). Result: PASS 2026-12-15
+- T-C6 [S-B7] gcc 15 default build warnings ≤ Phase 2 (225). Result: PASS 156 (65 misleading-indentation gone after reformat, logged in `logs/p2b-misleading-indentation.log`)
+
 ## Runtime (phase 2)
 - T-R1 [S-R1] `grep -r iatomic` in source → no hits; JACK build OK. Result: PASS
 - T-R2 [S-R2] `--disable-jack-session` build: no `jack_session` symbols referenced, no deprecation warnings. Result: PASS (default = session off; `--enable-jack-session` still builds)

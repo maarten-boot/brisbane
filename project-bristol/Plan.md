@@ -69,15 +69,21 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
 - [x] PN.1 Modification notice in every changed original .c/.h: `tools/modnotice.py` (idempotent; `--check` before each release, re-run after each phase) [S-N4]
 - [x] PN.2 Top-level README.md, CREDITS, COPYING (GPLv3); ChangeLog entry in the modern tree [S-N4]
 
-## Phase 2b — Code style normalisation, clang check build (confirmed 2026-12-15)
+## Phase 2b — Code style normalisation, clang check build (confirmed 2026-12-15) [S-C1..S-C4]
 No functional change. Bristol C code only (not the VST3/JUCE tree, not generated autotools files).
-- [ ] P2b.1 `.clang-format` following the majority custom (user decision): braces on their own line (Allman: ~5940 own-line vs ~1095 same-line),
-  `else` on its own line (1461 vs 1156), return type on its own line for definitions, tabs (207 of 227 .c files), line length 120.
-  Remaining details (case indent, comment reflow off, include order untouched) chosen by trial on a sample, least churn wins.
-- [ ] P2b.2 Check build with clang 21 (`CC=clang`), fix real warnings only; keep gcc 15 build at 0 errors
-- [ ] P2b.3 Reformat in one commit per directory; `.git-blame-ignore-revs` lists them
-- [ ] P2b.4 Proof of no change: object code identical before/after (`-g0` build, compare `objdump -d` / .o hashes), smoke 38/43
-- [ ] P2b.5 Pristine diff stays usable: `mkdiff.sh` option to clang-format both trees before diffing
+- [x] P2b.1 `bristol-0.60.11-modern/.clang-format`, following the majority custom (user decision): Allman braces, `else` on its own line,
+  return type on its own line for definitions, tabs (width 4: only 2431 lines >80 cols vs 12407 at width 8), 120 columns.
+  Least-churn trial on 28 sample files decided: continuation indent 4, `case` indented, space after cast (3748 vs 22),
+  `T *p`, no space before call parens (19671 vs 3009), comment reflow and include sorting off, consecutive macros aligned.
+  - `Language: C`: C++ mode mangled the identifiers `operator`, `new` and `template` (2271 `operator=` sites) and skipped some regions. First attempt reset before push.
+  - `.clang-format-ignore`: click.h, granulardco.h, thesermon.h (hand-laid numeric tables).
+  - Known trade-off: the 120-column limit re-joins short wrapped lines (most of the churn); the user chose 120.
+- [x] P2b.2 clang 21 check build: 0 errors. Fixed: NULL for `(int) 0` pointers (8 panels), self-assign, int→void* cast, array-param mismatch,
+  `#pragma` notes → comments, `brighton -mbi` uninitialised/argv overread. Unclear-intent suspects → Findings.md (Phase 7).
+- [x] P2b.3 Reformat in one commit per directory (12); `.git-blame-ignore-revs` lists them
+- [x] P2b.4 Proof of no change: all 222 `-g0` objects byte-identical (T-C2); smoke on final build 38/43, identical to P2.7 (T-C3)
+- [x] P2b.5 `mkdiff.sh -f`: formats copies of both trees in `tmp/mkdiff-fmt` before diffing (165 vs 355 files)
+- [x] P2b.6 `modnotice.py` re-run: notices added to 190 files the reformat touched (316 modified originals in total)
 
 ## Phase 3 — Linux VST3 build infrastructure
 - [ ] P3.1 VST3 work tree + top-level CMake, JUCE 7.0.12 pinned [S-V1, S-V2]

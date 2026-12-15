@@ -14,3 +14,16 @@
 - User: add a no-functional-change phase to normalise code style ("k&k" read as K&R, line length 120, clang-format) and a clang check build. Drafted as Phase 2b, pending confirmation.
 - User: standardise on braces on their own line (the majority), keep tabs. Measured: own-line braces ~84%, else own line majority, return type own line. Phase 2b confirmed, P2b.1 updated. G1–G3 still open.
 - User: do G1 and G2, park the launcher in Phase 6. Done: modnotice.py (126 files), ChangeLog entry, README.md/CREDITS/COPYING, P6.8. T-N1, T-N2 PASS.
+
+## 3. Phase 2b (new session after /clear)
+- Handover read. modernise already pushed (ef4b6b0). No CI or releases yet.
+- User: start Phase 2b.
+- Baseline `-g0 -O2` build: 222 objects. A second identical build gives the same hashes, so the build is deterministic.
+- Least-churn clang-format trial on 28 files. The 120-column limit re-joins wrapped lines, which is most of the churn; kept because the user chose 120.
+- First reformat used C++ mode: objects were identical, but `*operator = x` became `*operator= x` (2271 sites) and `new ++` appeared.
+  Reset the 13 unpushed commits and redid everything with `Language: C`.
+- Final: 12 per-directory reformat commits, all 222 objects byte-identical, clang-format clean, idempotent. gcc warnings went from 225 to 156.
+  The 65 misleading-indentation warnings vanished; the pre-format list is saved in logs/.
+- clang 21 build: 0 errors. Safe fixes in P2b.2; 4 unclear suspects plus the argv pattern added to Findings.md for Phase 7.
+- mkdiff.sh -f, .git-blame-ignore-revs, and modnotice re-run (190 more files).
+- Spec S-C1..S-C4; Tests T-C1..T-C6, all PASS. Smoke on the final build: 38/43, identical to P2.7. Phase 2b done.
