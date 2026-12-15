@@ -10,6 +10,7 @@ usage: modnotice.py [--check] [base-rev]     (run from the repo top level)
   Brisbane (not in base-rev) are skipped; they carry their own copyright.
   --check: only list files that still need a notice, exit 1 if any.
 """
+import os
 import subprocess
 import sys
 
@@ -37,7 +38,8 @@ def changed(tree, base, keep):
     # include uncommitted changes too
     out += subprocess.run(["git", "diff", "--name-only", "--diff-filter=M", "--", tree],
                           check=True, capture_output=True, text=True).stdout.split()
-    return sorted({f for f in out if keep(f)
+    # os.path.exists: files deleted in the work tree (e.g. P3.2's removed copies) need no notice
+    return sorted({f for f in out if keep(f) and os.path.exists(f)
                    and subprocess.run(["git", "cat-file", "-e", "%s:%s" % (base, f)],
                                       capture_output=True).returncode == 0})
 
