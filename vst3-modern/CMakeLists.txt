@@ -57,5 +57,20 @@ foreach(_s IN LISTS _build_synths)
     endif()
     add_subdirectory(synths/${_s})
 endforeach()
+# --- Exports (P3.3, Spec S-V4): only the VST3 entry points, on ELF platforms ---
+# JUCE builds its own targets with hidden visibility; the version script also
+# hides what the static helper libraries and libstdc++ instantiations export.
+set(BRISBANE_VST3_EXPORTS_MAP ${CMAKE_CURRENT_SOURCE_DIR}/cmake/vst3-linux-exports.map)
+foreach(_s IN LISTS _build_synths)
+    set(_t Bristol${_s}_VST3)
+    if(NOT TARGET ${_t})
+        message(FATAL_ERROR "No target ${_t} for synth ${_s}")
+    endif()
+    if(NOT WIN32 AND NOT APPLE)
+        target_link_options(${_t} PRIVATE "LINKER:--version-script=${BRISBANE_VST3_EXPORTS_MAP}")
+        set_property(TARGET ${_t} APPEND PROPERTY LINK_DEPENDS ${BRISBANE_VST3_EXPORTS_MAP})
+    endif()
+endforeach()
+
 list(LENGTH _build_synths _n)
 message(STATUS "Brisbane VST3: ${_n} synth(s): ${_build_synths}")

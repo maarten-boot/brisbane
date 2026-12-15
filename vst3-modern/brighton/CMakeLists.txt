@@ -44,9 +44,12 @@ file(GLOB _libbrighton_sources ${_bd}/libbrighton/*.c)
 list(REMOVE_ITEM _libbrighton_sources ${_bd}/libbrighton/brightonC.c)
 add_library(brisbane_brighton STATIC ${_libbrighton_sources} ${_bd}/libbvg/bvg.c)
 target_link_libraries(brisbane_brighton PRIVATE brisbane_brighton_cflags)
+# P3.3: hidden by default (the module's version script hides them too).
+set_target_properties(brisbane_brighton PROPERTIES C_VISIBILITY_PRESET hidden)
 
 add_library(brisbane_brighton_alloc STATIC ${_bd}/libbrighton/brightonC.c)
 target_link_libraries(brisbane_brighton_alloc PRIVATE brisbane_brighton_cflags)
+set_target_properties(brisbane_brighton_alloc PROPERTIES C_VISIBILITY_PRESET hidden)
 
 # brisbane_add_brighton(<plugin target> PANELS <file.c>... [SOURCES <file.c>...] [NO_ALLOC])
 #   Creates <plugin target>_brighton (static): the panel files from
@@ -71,6 +74,7 @@ function(brisbane_add_brighton target)
     )
     target_include_directories(${target}_brighton PRIVATE Source)
     target_link_libraries(${target}_brighton PRIVATE brisbane_brighton_cflags)
+    set_target_properties(${target}_brighton PROPERTIES C_VISIBILITY_PRESET hidden)
     set(_libs ${target}_brighton brisbane_brighton)
     if(NOT A_NO_ALLOC)
         list(APPEND _libs brisbane_brighton_alloc)

@@ -20,6 +20,7 @@ brisbane_add_brighton(BristolSID
 # Brisbane P3.2: sid.c from the modernised Bristol tree (was a pristine copy
 # in voice/chip, which needed gnu17); voice/chip/bristol.h stays as its stub.
 add_library(BristolSID_sidchip STATIC ${BRISBANE_BRISTOL_DIR}/libbristolic/sid.c)
+set_target_properties(BristolSID_sidchip PROPERTIES C_VISIBILITY_PRESET hidden) # P3.3
 target_include_directories(BristolSID_sidchip PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../brighton/shim voice/chip)
 target_compile_options(BristolSID_sidchip PRIVATE
     -w -O1

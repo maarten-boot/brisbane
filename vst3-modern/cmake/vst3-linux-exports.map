@@ -1,0 +1,11 @@
+/* Brisbane P3.3 (Spec S-V4): a Linux VST3 module exports only its entry points.
+ * Everything else (Brighton C, voice code, libstdc++ instantiations) stays local,
+ * so two Bristol plugins in one host cannot bind to each other's symbols. */
+{
+    global:
+        GetPluginFactory;
+        ModuleEntry;
+        ModuleExit;
+    local:
+        *;
+};

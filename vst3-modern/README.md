@@ -63,6 +63,16 @@ cmake --build tmp/v3
   one group: `$<LINK_GROUP:RESCAN,...>` (CMake 3.24), in `<Target>_BRIGHTON_LIBS`.
 - GUI smoke test: `project-bristol/tools/gui-smoke-vst3.sh <builddir> <outdir>` (mini-daw on Xvfb with xfwm4).
 
+## Changes in P3.3: exports
+
+- Each Linux module exports only `GetPluginFactory`, `ModuleEntry` and `ModuleExit`: linker version script
+  `cmake/vst3-linux-exports.map` on every `<Target>_VST3` (set in the top-level CMakeLists, not on Windows/macOS).
+  Before: about 533 symbols per module (Brighton C globals, voice code, libstdc++ instantiations).
+- The Brighton libraries and SID's sidchip also compile with hidden visibility.
+- Why: with a host that loads plugins `RTLD_GLOBAL`, a second Bristol plugin bound 462 of its own symbols
+  to the first one (Minimoog then SID); now 0. Checks: `project-bristol/tools/check-vst3-exports.sh <builddir>`,
+  `check-vst3-coload.sh <builddir> <A> <B>`, `gui-smoke-vst3.sh <builddir> <outdir> A+B`.
+
 ## Synths
 
 | Folder | Plugin target | Original folder in `Bristol - VST3/` | PLUGIN_CODE |
