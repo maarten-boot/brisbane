@@ -33,3 +33,6 @@ KeepEmptyLines:
   AtStartOfBlock: true
   AtStartOfFile: true
 MaxEmptyLinesToKeep: 3
+# P2b.7 (user preference): braces on every if/else/for/while/do body, even one-line ones.
+# Applied only where object code stayed identical; see project-bristol/Plan.md.
+InsertBraces: true
