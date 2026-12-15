@@ -8,7 +8,7 @@
 #   cmake --build tmp/v3
 #
 # Build a subset:  -DBRISBANE_SYNTHS="MoogMinimoog;Juno"
-cmake_minimum_required(VERSION 3.24) # LINK_GROUP (P3.2)
+cmake_minimum_required(VERSION 3.28) # LINK_GROUP (P3.2), FetchContent EXCLUDE_FROM_ALL (P3.5)
 project(BrisbaneVST3 VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -24,6 +24,7 @@ include(FetchContent)
 FetchContent_Declare(JUCE
     GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
     GIT_TAG        4f43011b96eb0636104cb3e433894cda98243626 # 7.0.12
+    EXCLUDE_FROM_ALL # P3.5: cmake --install must not install JUCE's SDK files and tools
 )
 FetchContent_MakeAvailable(JUCE)
 if(NOT COMMAND juce_add_plugin)
@@ -77,6 +78,40 @@ foreach(_s IN LISTS _build_synths)
         set_property(TARGET ${_t} APPEND PROPERTY LINK_DEPENDS ${BRISBANE_VST3_EXPORTS_MAP})
     endif()
 endforeach()
+
+# --- Install (P3.5, Spec S-V6): whole bundles, <dir>/<name>.vst3/Contents/<arch>/<name>.<ext> ---
+#   cmake --install tmp/v3 [--strip]                       -> ~/.vst3 (Linux/BSD default)
+#   cmake --install tmp/v3 --prefix /usr/local  with -DBRISBANE_VST3_INSTALL_DIR=lib/vst3  (system-wide)
+#   DESTDIR=/some/stage cmake --install tmp/v3             (staging, packaging)
+# A relative BRISBANE_VST3_INSTALL_DIR is taken relative to CMAKE_INSTALL_PREFIX.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME MATCHES ".*BSD")
+    set(_vst3_default_dir "$ENV{HOME}/.vst3")
+    set(_vst3_arch_dir "${JUCE_TARGET_ARCHITECTURE}-linux")
+elseif(WIN32)
+    set(_vst3_default_dir "vst3") # under the prefix; copy to %CommonProgramFiles%\VST3 on the PC
+    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+        set(_vst3_arch_dir "x86_64-win")
+    else()
+        set(_vst3_arch_dir "x86-win")
+    endif()
+else()
+    set(_vst3_default_dir "")
+endif()
+# STRING, not PATH: a PATH cache entry turns a relative -D value into cwd/value.
+set(BRISBANE_VST3_INSTALL_DIR "${_vst3_default_dir}" CACHE STRING
+    "Where cmake --install puts the .vst3 bundles (relative = under CMAKE_INSTALL_PREFIX)")
+if(BRISBANE_VST3_INSTALL_DIR)
+    foreach(_s IN LISTS _build_synths)
+        get_target_property(_pname Bristol${_s} JUCE_PRODUCT_NAME)
+        install(TARGETS Bristol${_s}_VST3
+            LIBRARY DESTINATION "${BRISBANE_VST3_INSTALL_DIR}/${_pname}.vst3/Contents/${_vst3_arch_dir}"
+            RUNTIME DESTINATION "${BRISBANE_VST3_INSTALL_DIR}/${_pname}.vst3/Contents/${_vst3_arch_dir}"
+            COMPONENT vst3)
+    endforeach()
+    message(STATUS "Brisbane VST3: install dir ${BRISBANE_VST3_INSTALL_DIR}")
+else()
+    message(STATUS "Brisbane VST3: no install rule on ${CMAKE_SYSTEM_NAME} (set BRISBANE_VST3_INSTALL_DIR)")
+endif()
 
 list(LENGTH _build_synths _n)
 message(STATUS "Brisbane VST3: ${_n} synth(s): ${_build_synths}")

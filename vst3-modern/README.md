@@ -18,6 +18,9 @@ cmake --build tmp/v3
   `-DFETCHCONTENT_SOURCE_DIR_JUCE=$PWD/tmp/juce-7.0.12`. `project-bristol/tools/build-vst3.sh` does that.
 - Build a subset: `-DBRISBANE_SYNTHS="MoogMinimoog;SID"` (folder names below).
 - Output: `tmp/v3/synths/<Folder>/<Target>_artefacts/Release/VST3/<name>.vst3/Contents/x86_64-linux/<name>.so`.
+- Install (P3.5, Spec S-V6): `cmake --install tmp/v3 [--strip]` copies every bundle to `~/.vst3`.
+  Other place: `-DBRISBANE_VST3_INSTALL_DIR=<dir>` (relative = under `--prefix`, e.g. `lib/vst3` with `--prefix /usr/local`);
+  staging: `DESTDIR=<stage> cmake --install tmp/v3`. Check: `project-bristol/tools/check-vst3-install.sh <builddir> <outdir>`.
 - Linux build deps: X11, Xext, Xinerama, Xrandr, Xcursor, freetype2, fontconfig, ALSA dev packages.
 - Diagnostic variants per synth: `-D<Target>_PRODUCT_NAME=... -D<Target>_PLUGIN_CODE=...` plus the
   global `-DBJ_NO_GUI=ON` or `-DBJ_ENABLE_LOG=ON` (these apply to every synth in the build: combine with `BRISBANE_SYNTHS`).
@@ -72,6 +75,14 @@ cmake --build tmp/v3
 - Why: with a host that loads plugins `RTLD_GLOBAL`, a second Bristol plugin bound 462 of its own symbols
   to the first one (Minimoog then SID); now 0. Checks: `project-bristol/tools/check-vst3-exports.sh <builddir>`,
   `check-vst3-coload.sh <builddir> <A> <B>`, `gui-smoke-vst3.sh <builddir> <outdir> A+B`.
+
+## Changes in P3.5: install
+
+- JUCE already writes the Linux bundle layout; JUCE's `COPY_PLUGIN_AFTER_BUILD` stays off.
+- JUCE is fetched `EXCLUDE_FROM_ALL` (needs CMake 3.28), so `cmake --install` does not also install JUCE's SDK files and tools.
+- `install(TARGETS <Target>_VST3 ...)` per synth into `<dir>/<name>.vst3/Contents/<arch>/`, component `vst3`,
+  so `--strip` works (40 bundles: 248 MiB, stripped 215 MiB).
+- Default dir: `~/.vst3` on Linux/BSD, `<prefix>/vst3` on Windows (copy to `%CommonProgramFiles%\VST3` there).
 
 ## Synths
 
