@@ -91,7 +91,17 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - no files excluded; smoke not re-run (binaries identical)
 
 ## Phase 3 — Linux VST3 build infrastructure
-- [ ] P3.1 VST3 work tree + top-level CMake, JUCE 7.0.12 pinned [S-V1, S-V2]
+- [x] P3.1 VST3 work tree + top-level CMake, JUCE 7.0.12 pinned [S-V1, S-V2]
+  - decisions 2026-12-15: tree `vst3-modern/`; JUCE by FetchContent pinned to commit 4f43011b (tag 7.0.12), local copy `tmp/juce-7.0.12`;
+    porter's C++ style kept for now (decide in Phase 4)
+  - `vst3-modern/synths/<Folder>/` = verbatim copy of each `<Name>/source/` (import commit), Folder = target minus `Bristol`; logs left out
+  - top-level `CMakeLists.txt` adds all synths, `BRISBANE_SYNTHS` subset; per-synth CMakeLists: unique helper target names, no `../JUCE`
+  - bug found: `BJ_PRODUCT_NAME`/`BJ_PLUGIN_CODE` were CACHE vars, so in one build all 40 got the first synth's name and code → plain vars
+  - `shim/sys/wait.h` (empty, for MinGW) hid the system header on Linux → `#include_next` outside `_WIN32`
+  - temporary gnu17 for C (pristine brighton copies), removed in P3.2
+  - tools: `build-vst3.sh` (build + summary), `check-vst3-ids.sh` (T-V13)
+  - full build: 40/40 bundles, 0 errors, 864 warnings (JUCE recommended flags: float-equal, sign-conversion, overloaded-virtual), 35 min at -j4, 4.6 GB
+  - T-V1, T-V13, T-V14 PASS. Noted for P3.3: each .so exports 544 dynamic symbols
 - [ ] P3.2 Shared brighton static library [S-V3]
 - [ ] P3.3 Hidden visibility / version script [S-V4]
 - [ ] P3.4 Platform temp/log paths [S-V5]

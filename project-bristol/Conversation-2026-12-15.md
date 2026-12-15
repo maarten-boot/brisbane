@@ -40,3 +40,12 @@
 - InsertBraces: 14305 brace lines in 198 files, 11 commits, added to .git-blame-ignore-revs.
 - Objects identical in 4 configs: default, jack-session, no-JACK, and debug macros on. Debug mode does not compile in 3 files, before and after alike:
   original debug-only bugs, added to Findings. No files had to be left out.
+
+## 6. New session after /clear (Phase 3 start)
+- Handover read. Local modernise at 9b40e97 (handover commit), origin at 31562fc: one commit unpushed. No CI, no releases.
+- User agreed: tree `vst3-modern/`, JUCE by FetchContent (local copy in tmp), porter's C++ style kept for now. Start P3.1.
+- Import commit: 40 `source/` dirs copied verbatim to `vst3-modern/synths/<Folder>/`.
+- Top-level CMake, scripted per-synth edits (unique helper target names, no `../JUCE`).
+- Found: BJ_PRODUCT_NAME/BJ_PLUGIN_CODE as CACHE vars gave every synth the first one's name and code; fixed. Empty MinGW sys/wait.h shim hid the system header; fixed.
+- Pristine brighton C needs gnu17 under gcc 15: temporary until P3.2.
+- Full build 40/40, 0 errors; T-V1, T-V13, T-V14 PASS. FetchContent network path checked.

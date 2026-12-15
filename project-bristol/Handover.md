@@ -73,8 +73,13 @@ and "suggest /clear with an updated Handover.md at break points".
 - Crosscheck end of Phase 2b done (second section of `Crosscheck-2026-12-15.md`).
 - P2b.7 done: braces on every control body (`InsertBraces`), objects identical in 4 build configs.
 - User decision: the suspect bugs in Findings.md are fixed in Phase 7, not before.
-- **Next: Phase 3**, Linux VST3 build infrastructure (P3.1–P3.6): shared static core plus 40 thin per-synth targets, keep CIDs.
-  Start by reading Findings.md §2 (VST3 layout, risks), Spec S-V1..S-V7, Plan "Open points" (packaging decision).
-  `.clang-format` covers the Bristol C tree only; style for the VST3/JUCE C++ tree is still open.
+- **Phase 3 started.** P3.1 done: `vst3-modern/` (see its README.md), JUCE 7.0.12 via FetchContent pinned to 4f43011b,
+  local copy `tmp/juce-7.0.12`. Build: `project-bristol/tools/build-vst3.sh $PWD/tmp/v3 [synth...]`; IDs: `tools/check-vst3-ids.sh tmp/v3`.
+  All 40 build on Linux (35 min -j4), names/codes match the port. `tmp/v3` holds that full build.
+  C is temporarily gnu17 (pristine brighton copies) until P3.2.
+- **Next: P3.2** shared brighton static library from `bristol-0.60.11-modern/libbrighton` + libbvg (32 of 33 libbrighton files identical
+  across the 40 copies; one differs, find which; panels: brightonBassMaker.c modified by the porter; brighton_compat.h has 2 variants,
+  shim/BrightonBackend.c/BrightonShim.c differ per synth and stay per synth). Then drop gnu17. Then P3.3 (544 exported symbols per .so).
+  C++ style of the VST3 tree: porter's style kept, decide in Phase 4.
 - modernise pushed at 31562fc (end of Phase 2b).
 - Once CI and releases exist, run the CLAUDE.md CI/release cleanup check. Currently none.

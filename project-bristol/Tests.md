@@ -40,7 +40,7 @@ Scripts live in `project-bristol/tools/`.
 - T-R9 [S-R9] GUI started 3 s before engine still connects; with no engine and `BRIGHTON_CONNECT_TIMEOUT=2` GUI gives up in 2–6 s. Result: PASS 2026-12-15 (`tools/connect-wait.sh`, output `tmp/p2.6/`; smoke 5/5 mini b3 juno prophet dx)
 
 ## VST3 (phases 3–4)
-- T-V1 [S-V1, S-V2] Top-level CMake configure+build, all 40 targets. Result: —
+- T-V1 [S-V1, S-V2] Top-level CMake configure+build, all 40 targets. Result: PASS 2026-12-15 (P3.1: 40 bundles, 0 errors, 864 warnings from JUCE's recommended flags, `logs/p3.1-warnings.txt`; each .so has `GetPluginFactory`, no missing libs, dlopen OK; FetchContent download path also checked: checkout at 4f43011b)
 - T-V2 [S-V3] Only one brighton static library target. Result: —
 - T-V3 [S-V4] `nm -D --defined-only` on each .so → only VST3/JUCE entry points. Result: —
 - T-V4 [S-V5] No `%TEMP%`/`_WIN32` path left untested on Linux; log file appears under `$XDG_CACHE_HOME` or `/tmp`-equivalent. Result: —
@@ -52,3 +52,5 @@ Scripts live in `project-bristol/tools/`.
 - T-V10 [S-V10] mini-daw: editor open/close/reopen 3×, knob change still affects sound. Result: —
 - T-V11 [S-V10] mini-daw: project save, reload, render identical (within tolerance). Result: —
 - T-V12 [S-V11] `*_audit_test` all WORKS. Result: —
+- T-V13 [S-N3] `tools/check-vst3-ids.sh <builddir>`: every bundle keeps the port's product name, PLUGIN_CODE and manufacturer code `RtTo`. Result: PASS 2026-12-15 (40/40)
+- T-V14 [S-V2] `build-vst3.sh` refuses a JUCE copy not at commit 4f43011b; top-level CMake pins the same commit. Result: PASS 2026-12-15 (fake repo → "JUCE at …, expected 4f43011b", rc=2, no build dir)
