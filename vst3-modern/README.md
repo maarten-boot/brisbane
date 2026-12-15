@@ -20,7 +20,8 @@ cmake --build tmp/v3
 - Output: `tmp/v3/synths/<Folder>/<Target>_artefacts/Release/VST3/<name>.vst3/Contents/x86_64-linux/<name>.so`.
 - Linux build deps: X11, Xext, Xinerama, Xrandr, Xcursor, freetype2, fontconfig, ALSA dev packages.
 - Diagnostic variants per synth: `-D<Target>_PRODUCT_NAME=... -D<Target>_PLUGIN_CODE=...` plus the
-  global `-DBJ_NO_GUI=ON` or `-DBJ_ENABLE_LOG=ON`.
+  global `-DBJ_NO_GUI=ON` or `-DBJ_ENABLE_LOG=ON` (these apply to every synth in the build: combine with `BRISBANE_SYNTHS`).
+- Changed original files carry a dated notice (`project-bristol/tools/modnotice.py`, GPLv3 §5a).
 - Native tests: `-DBJ_BUILD_TESTS=ON` (Phase 4).
 
 ## Layout

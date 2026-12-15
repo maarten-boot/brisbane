@@ -1,3 +1,4 @@
+# Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history.
 cmake_minimum_required(VERSION 3.22)
 project(BristolRealisticMg1ConcertmateJUCE VERSION 0.1.0 LANGUAGES C CXX)
 
@@ -47,8 +48,8 @@ file(GLOB_RECURSE BITMAP_FILES bitmaps/*.xpm)
 juce_add_binary_data(BristolRealisticMg1Concertmate_Bitmaps SOURCES ${BITMAP_FILES})
 
 # Variant options (diagnostic builds):
-#   -DBJ_PRODUCT_NAME="Bristol - Realistic MG-1 Concertmate DiagNoGUI" -DBJ_PLUGIN_CODE=BsNG -DBJ_NO_GUI=1
-#   -DBJ_PRODUCT_NAME="Bristol - Realistic MG-1 Concertmate DiagLog"   -DBJ_PLUGIN_CODE=BsLG -DBJ_ENABLE_LOG=1
+#   -DBristolRealisticMg1Concertmate_PRODUCT_NAME="Bristol - Realistic MG-1 Concertmate DiagNoGUI" -DBristolRealisticMg1Concertmate_PLUGIN_CODE=BsNG -DBJ_NO_GUI=1
+#   -DBristolRealisticMg1Concertmate_PRODUCT_NAME="Bristol - Realistic MG-1 Concertmate DiagLog"   -DBristolRealisticMg1Concertmate_PLUGIN_CODE=BsLG -DBJ_ENABLE_LOG=1
 # Brisbane: plain variables, not CACHE: in the one top-level build a cache
 # entry set by the first synth would win for all 40 (same name and code).
 # Diagnostic override per synth: -DBristolRealisticMg1Concertmate_PRODUCT_NAME=... -DBristolRealisticMg1Concertmate_PLUGIN_CODE=...

@@ -1,3 +1,4 @@
+# Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history.
 cmake_minimum_required(VERSION 3.22)
 project(BristolOberheimObxJUCE VERSION 0.1.0 LANGUAGES C CXX)
 
@@ -47,8 +48,8 @@ file(GLOB_RECURSE BITMAP_FILES bitmaps/*.xpm)
 juce_add_binary_data(BristolOberheimObx_Bitmaps SOURCES ${BITMAP_FILES})
 
 # Variant options (diagnostic builds):
-#   -DBJ_PRODUCT_NAME="Bristol - Oberheim OB-X DiagNoGUI" -DBJ_PLUGIN_CODE=BsNO -DBJ_NO_GUI=1
-#   -DBJ_PRODUCT_NAME="Bristol - Oberheim OB-X DiagLog"   -DBJ_PLUGIN_CODE=BsLO -DBJ_ENABLE_LOG=1
+#   -DBristolOberheimObx_PRODUCT_NAME="Bristol - Oberheim OB-X DiagNoGUI" -DBristolOberheimObx_PLUGIN_CODE=BsNO -DBJ_NO_GUI=1
+#   -DBristolOberheimObx_PRODUCT_NAME="Bristol - Oberheim OB-X DiagLog"   -DBristolOberheimObx_PLUGIN_CODE=BsLO -DBJ_ENABLE_LOG=1
 # Brisbane: plain variables, not CACHE: in the one top-level build a cache
 # entry set by the first synth would win for all 40 (same name and code).
 # Diagnostic override per synth: -DBristolOberheimObx_PRODUCT_NAME=... -DBristolOberheimObx_PLUGIN_CODE=...

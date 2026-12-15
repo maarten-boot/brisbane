@@ -1,3 +1,4 @@
+# Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history.
 cmake_minimum_required(VERSION 3.22)
 project(BristolCrumarTrilogyJUCE VERSION 0.1.0 LANGUAGES C CXX)
 
@@ -49,8 +50,8 @@ file(GLOB_RECURSE BITMAP_FILES bitmaps/*.xpm)
 juce_add_binary_data(BristolCrumarTrilogy_Bitmaps SOURCES ${BITMAP_FILES})
 
 # Variant options (diagnostic builds):
-#   -DBJ_PRODUCT_NAME="Bristol - Crumar Trilogy DiagNoGUI" -DBJ_PLUGIN_CODE=BsNT -DBJ_NO_GUI=1
-#   -DBJ_PRODUCT_NAME="Bristol - Crumar Trilogy DiagLog"   -DBJ_PLUGIN_CODE=BsLT -DBJ_ENABLE_LOG=1
+#   -DBristolCrumarTrilogy_PRODUCT_NAME="Bristol - Crumar Trilogy DiagNoGUI" -DBristolCrumarTrilogy_PLUGIN_CODE=BsNT -DBJ_NO_GUI=1
+#   -DBristolCrumarTrilogy_PRODUCT_NAME="Bristol - Crumar Trilogy DiagLog"   -DBristolCrumarTrilogy_PLUGIN_CODE=BsLT -DBJ_ENABLE_LOG=1
 # Brisbane: plain variables, not CACHE: in the one top-level build a cache
 # entry set by the first synth would win for all 40 (same name and code).
 # Diagnostic override per synth: -DBristolCrumarTrilogy_PRODUCT_NAME=... -DBristolCrumarTrilogy_PLUGIN_CODE=...

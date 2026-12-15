@@ -1,3 +1,4 @@
+# Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history.
 cmake_minimum_required(VERSION 3.22)
 project(BristolSequentialProOneJUCE VERSION 0.1.0 LANGUAGES C CXX)
 
@@ -47,8 +48,8 @@ file(GLOB_RECURSE BITMAP_FILES bitmaps/*.xpm)
 juce_add_binary_data(BristolSequentialProOne_Bitmaps SOURCES ${BITMAP_FILES})
 
 # Variant options (diagnostic builds):
-#   -DBJ_PRODUCT_NAME="Bristol - Sequential Pro-One DiagNoGUI" -DBJ_PLUGIN_CODE=BsN1 -DBJ_NO_GUI=1
-#   -DBJ_PRODUCT_NAME="Bristol - Sequential Pro-One DiagLog"   -DBJ_PLUGIN_CODE=BsL1 -DBJ_ENABLE_LOG=1
+#   -DBristolSequentialProOne_PRODUCT_NAME="Bristol - Sequential Pro-One DiagNoGUI" -DBristolSequentialProOne_PLUGIN_CODE=BsN1 -DBJ_NO_GUI=1
+#   -DBristolSequentialProOne_PRODUCT_NAME="Bristol - Sequential Pro-One DiagLog"   -DBristolSequentialProOne_PLUGIN_CODE=BsL1 -DBJ_ENABLE_LOG=1
 # Brisbane: plain variables, not CACHE: in the one top-level build a cache
 # entry set by the first synth would win for all 40 (same name and code).
 # Diagnostic override per synth: -DBristolSequentialProOne_PRODUCT_NAME=... -DBristolSequentialProOne_PLUGIN_CODE=...

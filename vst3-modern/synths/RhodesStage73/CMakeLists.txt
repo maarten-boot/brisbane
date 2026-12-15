@@ -1,3 +1,4 @@
+# Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history.
 cmake_minimum_required(VERSION 3.22)
 project(BristolRhodesStage73JUCE VERSION 0.1.0 LANGUAGES C CXX)
 
@@ -48,8 +49,8 @@ file(GLOB_RECURSE BITMAP_FILES bitmaps/*.xpm)
 juce_add_binary_data(BristolRhodesStage73_Bitmaps SOURCES ${BITMAP_FILES})
 
 # Variant options (diagnostic builds):
-#   -DBJ_PRODUCT_NAME="Bristol - Rhodes Stage 73 DiagNoGUI" -DBJ_PLUGIN_CODE=BsRN -DBJ_NO_GUI=1
-#   -DBJ_PRODUCT_NAME="Bristol - Rhodes Stage 73 DiagLog"   -DBJ_PLUGIN_CODE=BsRL -DBJ_ENABLE_LOG=1
+#   -DBristolRhodesStage73_PRODUCT_NAME="Bristol - Rhodes Stage 73 DiagNoGUI" -DBristolRhodesStage73_PLUGIN_CODE=BsRN -DBJ_NO_GUI=1
+#   -DBristolRhodesStage73_PRODUCT_NAME="Bristol - Rhodes Stage 73 DiagLog"   -DBristolRhodesStage73_PLUGIN_CODE=BsRL -DBJ_ENABLE_LOG=1
 # Brisbane: plain variables, not CACHE: in the one top-level build a cache
 # entry set by the first synth would win for all 40 (same name and code).
 # Diagnostic override per synth: -DBristolRhodesStage73_PRODUCT_NAME=... -DBristolRhodesStage73_PLUGIN_CODE=...
