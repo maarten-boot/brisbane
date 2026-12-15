@@ -79,3 +79,11 @@
 - `common/BjPaths.h` `bjCacheRoot()` (XDG cache / macOS Caches / Windows %TEMP%), used for bitmaps, DiagLog and OB-Xa memories; editor text names the real dir.
 - Build 40/40, 0 errors. Smoke now also checks T-V4 (cache dir, no /tmp leak): 39 + Mixer SKIP. XDG run and DiagLog build PASS.
 - Noted for later: plugins `setenv("BRIGHTON")` in the host process.
+
+## 11. P3.5 install
+- New session after /clear; Handover read. User: start P3.5.
+- JUCE already writes the bundle layout. Added install rule per synth (`BRISBANE_VST3_INSTALL_DIR`, default `~/.vst3`).
+- First test: `cmake --install` also installed JUCE's SDK files and juceaide (to /usr/local, only in a DESTDIR stage), and a relative
+  dir became `<repo>/lib/vst3` (PATH cache type; removed). Fixed: JUCE `EXCLUDE_FROM_ALL` (CMake 3.28), STRING cache type.
+- `check-vst3-install.sh` (T-V5) 6/6. Exports and IDs 40/40; GUI smoke 39 + Mixer SKIP; `VST3DIR=` smoke from the stripped install PASS (5 runs).
+- Real `~/.vst3` not touched.

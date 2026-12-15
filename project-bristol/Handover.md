@@ -58,6 +58,7 @@ and "suggest /clear with an updated Handover.md at break points".
 - `modnotice.py [--check]`: S-N4 modification notices (Bristol tree and vst3-modern/synths); re-run after each phase, `--check` before a release.
 - `build-vst3.sh <builddir> [synth...]`, `check-vst3-ids.sh <builddir>`: VST3 build and T-V13 name/code check.
 - `gui-smoke-vst3.sh <builddir> <outdir> [synth | A+B ...]`: T-V15, mini-daw on Xvfb, load + editor open/close per plugin or group.
+- `check-vst3-install.sh <builddir> <outdir>` (T-V5): layout, staged/stripped/relative installs; never touches the real `~/.vst3`.
 - `check-vst3-exports.sh <builddir>` (T-V3), `check-vst3-coload.sh <builddir> A B` (T-V17): exports and RTLD_GLOBAL clash check.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
@@ -87,7 +88,10 @@ and "suggest /clear with an updated Handover.md at break points".
   `tmp/v3p3` holds the full P3.3 build. Checks: `check-vst3-exports.sh`, `check-vst3-coload.sh`, `gui-smoke-vst3.sh` (A+B mode).
 - **P3.4 done**: `vst3-modern/common/BjPaths.h` `bjCacheRoot()`; bitmaps, DiagLog and OB-Xa memories in `~/.cache/brisbane`
   (or `$XDG_CACHE_HOME/brisbane`), Windows unchanged. `gui-smoke-vst3.sh` checks this (T-V4; `XDG=1`, `CACHECHECK=0`).
-- **Next: P3.5** Linux bundle layout + install target to `~/.vst3` [S-V6]. Then P3.6 Windows cross build [S-V7].
+- **P3.5 done**: `cmake --install <builddir> [--strip]` puts the 40 bundles in `~/.vst3` (`BRISBANE_VST3_INSTALL_DIR`, DESTDIR, relative dir
+  under the prefix). JUCE fetched `EXCLUDE_FROM_ALL`, CMake ≥ 3.28. Check: `check-vst3-install.sh <builddir> <outdir>` (T-V5);
+  `VST3DIR=<dir> gui-smoke-vst3.sh` loads installed bundles. `tmp/v3p3` now holds the P3.5 build.
+- **Next: P3.6** Windows cross build [S-V7] (llvm-mingw; check the Windows install rule there, `<prefix>/vst3/<name>.vst3/Contents/x86_64-win/`).
   Later candidate (Findings): replace `setenv("BRIGHTON")` with a setter in libbrighton. C++ style: decide in Phase 4.
-- modernise pushed at 4860f9d (P3.3).
+- modernise pushed at 4dcb287 (P3.4).
 - Once CI and releases exist, run the CLAUDE.md CI/release cleanup check. Currently none.

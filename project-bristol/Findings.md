@@ -184,6 +184,14 @@ clang 21 warnings (line numbers as of 7fe811a):
   host is unsafe and changes the host's environment. Candidate: a setter in the shared libbrighton instead of the env var (later, P4).
 - Native audit tests write PPM files to fixed `/tmp` names (Minimoog, Pro-One, Juno harness): test-only, for T-V12.
 
+### Install (P3.5, 2026-12-15)
+- JUCE's own CMakeLists has install rules (headers, cmake files, juceaide). Pulled in by FetchContent they ran with every
+  `cmake --install` of the plugins, into `/usr/local` by default. `FetchContent_Declare(... EXCLUDE_FROM_ALL)` (CMake 3.28) drops them.
+- A `CACHE PATH` variable turns a relative `-D` value into an absolute path from the current directory (a first test installed
+  into `<repo>/lib/vst3`, removed). `BRISBANE_VST3_INSTALL_DIR` is `CACHE STRING`.
+- Stripping saves little (248 → 215 MiB for 40): the Release build has no debug info; the rest is symbol tables.
+- Reconfiguring regenerates every `juce_binarydata` file and juce header; ninja's restat keeps the rebuild small (4389 → about 81 steps).
+
 ## 3. Open decisions
 - Git layout: both trees from SourceForge tarballs/rar, GPL → plan: publish on user's GitHub later. Branch for planning docs pending.
 - JACK dev headers — done (libjack-jackd2-dev 1.9.22 installed by user, 2026-12-14).

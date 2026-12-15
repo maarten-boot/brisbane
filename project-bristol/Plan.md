@@ -134,7 +134,13 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - left: native audit tests write `/tmp/*.ppm` and Granular's test uses tempDirectory (test-only, Phase 4 / T-V12)
   - result: 40/40, 0 errors; exports and IDs 40/40; GUI smoke 39 + Mixer SKIP with the T-V4 checks (bitmaps in `$HOME/.cache/brisbane`,
     nothing new in /tmp); `XDG=1` run (Minimoog, OB-Xa, Minimoog+SID) uses `$XDG_CACHE_HOME/brisbane`; DiagLog build logs there too
-- [ ] P3.5 Linux bundle layout + install target [S-V6]
+- [x] P3.5 Linux bundle layout + install target [S-V6]
+  - JUCE already writes the layout; added `install(TARGETS <Target>_VST3 ...)` per synth into `<dir>/<name>.vst3/Contents/<arch>/`,
+    component `vst3`; `BRISBANE_VST3_INSTALL_DIR` (default `~/.vst3` on Linux/BSD, `vst3` under the prefix on Windows)
+  - JUCE fetched `EXCLUDE_FROM_ALL` (CMake minimum 3.28): without it `cmake --install` also put JUCE's headers, cmake files and
+    juceaide in `/usr/local`
+  - result: build 40/40, 0 errors; T-V5 6/6; exports and IDs 40/40; GUI smoke 39 + Mixer SKIP; smoke from the stripped install PASS
+  - tools: `check-vst3-install.sh` (T-V5), `gui-smoke-vst3.sh` `VST3DIR=`
 - [ ] P3.6 Keep Windows cross build working [S-V7]
 
 ## Phase 4 — Linux VST3 validation

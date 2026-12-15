@@ -57,7 +57,11 @@ Scripts live in `project-bristol/tools/`.
   Checked by `gui-smoke-vst3.sh`: one bitmap dir per plugin in `$HOME/.cache/brisbane` (`XDG=1`: in `$XDG_CACHE_HOME/brisbane`), nothing new
   named `bristol-*` in `$TMPDIR`/`/tmp`; DiagLog build (`-DBJ_ENABLE_LOG=ON`) writes its log there. Result: PASS 2026-12-15 (P3.4: 39 + Mixer SKIP;
   XDG run 3/3 incl. OB-Xa memory dir; Minimoog DiagLog `bristol-mini-log.txt` in the cache dir)
-- T-V5 [S-V6] Bundle layout check; `cmake --install` to `~/.vst3`. Result: —
+- T-V5 [S-V6] Bundle layout check; `cmake --install` to `~/.vst3`. `check-vst3-install.sh <builddir> <outdir>`: layout of the
+  build tree; default dir `~/.vst3`; `DESTDIR` install gives the same 40 bundles and nothing else; `--strip` keeps the 3 exports;
+  `-DBRISBANE_VST3_INSTALL_DIR=lib/vst3 --prefix` works. Then `VST3DIR=<stage>/~/.vst3 gui-smoke-vst3.sh` loads the stripped installed
+  bundles. Result: PASS 2026-12-15 (P3.5: 6/6; smoke from stripped install: Minimoog, SID, OB-Xa, DX7, Minimoog+SID).
+  The real `~/.vst3` was not touched.
 - T-V6 [S-V7] llvm-mingw cross build still produces x86_64-win bundles. Result: —
 - T-V7 [S-V8] Steinberg validator passes for all 40. Result: —
 - T-V8 [S-V9] mini-daw script: scan, load, render take, output non-silent, per plugin. Result: —
