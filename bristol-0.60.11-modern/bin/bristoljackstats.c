@@ -50,7 +50,9 @@ static int
 bristolJackTest(void)
 {
 	if ((handle = jack_client_open(regname, 0, NULL)) == 0)
+	{
 		return (-1);
+	}
 
 	samplerate = jack_get_sample_rate(handle);
 	samplecount = jack_get_buffer_size(handle);
@@ -85,7 +87,9 @@ main(int argc, char *argv[])
 	dup2(nullfd, STDERR_FILENO);
 
 	if (bristolJackTest() != 0)
+	{
 		return (-1);
+	}
 
 	snprintf(lbuf, 80, "JACKSTATS: %i %i\n", samplerate, samplecount);
 
