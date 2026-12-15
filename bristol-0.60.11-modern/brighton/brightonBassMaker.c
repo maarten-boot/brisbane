@@ -926,7 +926,9 @@ bmCallback(brightonWindow *win, int panel, int index, float value)
 		return (0);
 	}
 
-	if (bmApp.resources[panel].devlocn[index].to == 1.0)
+	/* Brisbane (from the VST3 port): index is already offset by panel above, so
+	 * devlocn[index] read out of bounds for panels 1..4. */
+	if (bmApp.resources[panel].devlocn[index - panel * TOTAL_DEVS].to == 1.0)
 	{
 		sendvalue = value * (CONTROLLER_RANGE - 1);
 	}

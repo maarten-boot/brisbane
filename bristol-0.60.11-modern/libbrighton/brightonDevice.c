@@ -380,7 +380,9 @@ brightonParamChange(brightonWindow *bwin, int panel, int index, brightonEvent *e
 		return (-1);
 	}
 
-	if (bwin->app->resources[panel].devlocn[index].type == -1)
+	/* Brisbane (from the VST3 port): index -1 is a panel configure event, handled
+	 * below; do not read devlocn[-1] (heap under-read, crashed Poly-800, B3, Granular). */
+	if ((index >= 0) && (bwin->app->resources[panel].devlocn[index].type == -1))
 	{
 		return (-1);
 	}
