@@ -2,7 +2,8 @@
 # GUI smoke test of built VST3 plugins in mini-daw, on a private Xvfb display.
 # Per plugin, in its own mini-daw run: scan, load on a MIDI track, open and
 # close the editor twice, check it is still loaded. No audio device (audio = Phase 4).
-# usage: gui-smoke-vst3.sh <builddir> <outdir> [synth folder ...]   (default: all built)
+# usage: gui-smoke-vst3.sh <builddir> <outdir> [synth folder | A+B[+...] ...]   (default: all built, one by one)
+#   A+B: load those plugins together in one mini-daw (S-V4: no clashes), editors open at the same time.
 # env: WM (window manager command, default xfwm4 --compositor=off), MINIDAW (default ../mini-daw/build/src/mini-daw next to this repo), WAIT (editor seconds, default 2)
 # Output: <outdir>/<synth>/{config, script, report, log}, <outdir>/summary.txt
 set -u
@@ -28,17 +29,25 @@ trap 'kill $WMP $XV 2>/dev/null' EXIT
 sleep 2
 
 : > "$O/summary.txt"
-for s in "$@"; do
-	bundle=$(find "$B/synths/$s" -path '*/VST3/*.vst3' -prune -name '*.vst3' 2>/dev/null | head -1)
+for arg in "$@"; do
+	# arg: one synth folder, or several joined by + (all loaded at once, editors open together)
+	IFS=+ read -r -a parts <<< "$arg"
+	s=$arg
 	W="$O/$s"; rm -rf "$W"; mkdir -p "$W/home" "$W/cfg" "$W/takes" "$W/project" "$W/vst3"
-	if [ -z "$bundle" ]; then
-		echo "NOBUNDLE $s" | tee -a "$O/summary.txt"; continue
+	names=(); skip=""
+	for p in "${parts[@]}"; do
+		bundle=$(find "$B/synths/$p" -path '*/VST3/*.vst3' -prune -name '*.vst3' 2>/dev/null | head -1)
+		[ -n "$bundle" ] || { skip="NOBUNDLE $p"; break; }
+		if grep -q "IS_SYNTH FALSE" "$TOP/vst3-modern/synths/$p/CMakeLists.txt" 2>/dev/null; then
+			skip="SKIP $p ($(basename "$bundle" .vst3): not an instrument, mini-daw loads instruments only)"; break
+		fi
+		names+=("$(basename "$bundle" .vst3)")
+		ln -sf "$bundle" "$W/vst3/"
+	done
+	if [ -n "$skip" ]; then
+		echo "$skip" | tee -a "$O/summary.txt"; continue
 	fi
-	name=$(basename "$bundle" .vst3)
-	if grep -q "IS_SYNTH FALSE" "$TOP/vst3-modern/synths/$s/CMakeLists.txt" 2>/dev/null; then
-		echo "SKIP $s ($name: not an instrument, mini-daw loads instruments only)" | tee -a "$O/summary.txt"; continue
-	fi
-	ln -s "$bundle" "$W/vst3/"
+	name=$(IFS=+; echo "${names[*]}")
 	cat > "$W/cfg/config.ini" <<-EOF
 	[audio]
 	input_device = (none)
@@ -54,20 +63,26 @@ for s in "$@"; do
 	   "midiOutput": "", "armed": false, "volumeDb": 0, "mute": false, "solo": false,
 	   "take": "", "takeStart": 0}]}
 	EOF
-	cat > "$W/script.txt" <<-EOF
-	stop-on-failure on
-	open "$W/project"
-	scan
-	instrument 1 "$name"
-	wait-for 20 tracks.1.loaded == true
-	edit 1
-	wait $WAIT
-	close-edit 1
-	edit 1
-	wait $WAIT
-	close-edit 1
-	expect tracks.1.loaded true
-	EOF
+	# instrument k (0-based) sits on MIDI track 2k+1; each load adds its sound track after it
+	{
+		echo "stop-on-failure on"
+		echo "open \"$W/project\""
+		echo "scan"
+		k=0
+		for n in "${names[@]}"; do
+			t=$((2 * k + 1))
+			[ $k -gt 0 ] && echo "add-track midi"
+			echo "instrument $t \"$n\""
+			echo "wait-for 20 tracks.$t.loaded == true"
+			k=$((k + 1))
+		done
+		for round in 1 2; do
+			for ((i = 0; i < k; i++)); do echo "edit $((2 * i + 1))"; done
+			echo "wait $WAIT"
+			for ((i = 0; i < k; i++)); do echo "close-edit $((2 * i + 1))"; done
+		done
+		for ((i = 0; i < k; i++)); do echo "expect tracks.$((2 * i + 1)).loaded true"; done
+	} > "$W/script.txt"
 	HOME="$W/home" XDG_CONFIG_HOME= timeout 120 "$MINIDAW" --config "$W/cfg/config.ini" \
 		--script "$W/script.txt" > "$W/stdout.log" 2>&1
 	rc=$?
