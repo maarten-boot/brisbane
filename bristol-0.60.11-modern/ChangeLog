@@ -16,7 +16,8 @@ continuation of Bristol/Brighton. Files changed against 0.60.11 carry a
 - brighton waits for the engine control socket, BRIGHTON_CONNECT_TIMEOUT
   seconds (default 10).
 - Code style: whole tree formatted with clang-format (.clang-format: Allman
-  braces, tabs, 120 columns). Layout only: object code is byte-identical.
+  braces, tabs, 120 columns), braces on every if/else/for/while body.
+  Layout only: object code is byte-identical.
 - clang 21 builds without errors; brighton -mbi no longer reads past argv.
 
 ﻿

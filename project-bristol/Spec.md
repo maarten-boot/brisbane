@@ -31,6 +31,7 @@ Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of finding
 - S-C1 The modern tree has a `.clang-format` matching the original majority custom; all .c/.h files are clang-format clean, except hand-laid data tables listed in `.clang-format-ignore`.
 - S-C2 The reformat changes no object code: the `-g0` objects are byte-identical before and after.
 - S-C3 The tree builds with clang 21 (`CC=clang`) without errors; real warnings are fixed or listed in Findings.md.
+- S-C5 Every if/else/for/while/do body has braces, also one-line bodies (user preference); added without changing object code.
 - S-C4 Bulk reformat commits are listed in `.git-blame-ignore-revs`; `tools/mkdiff.sh -f` gives a pristine diff without formatting noise.
 
 ## S-R: Runtime and realtime (phase 2)

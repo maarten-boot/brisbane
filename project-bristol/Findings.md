@@ -101,6 +101,8 @@ clang 21 warnings (line numbers as of 7fe811a):
   - `-Wstringop-overread`: `brighton/brightonMixerMemory.c:69`, `write` reads 72 bytes from a 32-byte object
   - `-Wnonnull`: `brighton/brightonControllers.c:143`, NULL passed where non-null required
   - `-Wtautological-compare`: `brighton/brightonAxxe.c:457`, bitwise test always false
+  - debug builds (`-DDEBUG`) fail to compile in the original too: `brighton/brightonDX.c` and `brighton/brightonMaster.c` have a dangling `else`
+    under `#ifdef DEBUG` whose `if` is commented out; `libbristolaudio/audioGUIOSS.c` uses an undeclared `i`.
   - `-Wrestrict` (sprintf into its own argument): `bristol/bristol.c:176`, `bristol/bristol.c:650`, `brighton/brightonCLI.c:2419`
 
 ## 2. `Bristol - VST3`

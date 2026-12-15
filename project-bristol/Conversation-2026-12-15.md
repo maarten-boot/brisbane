@@ -34,3 +34,9 @@
 - Gap: gcc's own suspect warnings (sequence-point, array overrun, overread, nonnull, restrict) were not in Findings; added.
 - User: prefers braces on every if/for/while body, even one-line ones; apply later where unambiguous.
   Trial with clang-format InsertBraces: only brace lines added, about 7150 pairs in 197 files. Planned as P2b.7, guarded by identical -g0 objects.
+
+## 5. P2b.7 braces
+- User: do P2b.7 now; the suspect bugs wait for Phase 7 (added as P7.9).
+- InsertBraces: 14305 brace lines in 198 files, 11 commits, added to .git-blame-ignore-revs.
+- Objects identical in 4 configs: default, jack-session, no-JACK, and debug macros on. Debug mode does not compile in 3 files, before and after alike:
+  original debug-only bugs, added to Findings. No files had to be left out.

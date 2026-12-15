@@ -63,7 +63,7 @@ and "suggest /clear with an updated Handover.md at break points".
   Default build at end of Phase 2: 0 errors, 225 warnings (156 after Phase 2b). `tmp/bm` is a Phase 2 build: rebuild before use.
 - Open for the user: T-R3b (rtkit from a local desktop session). Later: T-R4 (bare metal).
 - Crosscheck at end of Phase 2 done (`Crosscheck-2026-12-15.md`); G1/G2 done (notices, README/CREDITS/COPYING), launcher parked as P6.8.
-- **Phase 2b done** (P2b.1–P2b.6, S-C1..S-C4, T-C1..T-C6 PASS).
+- **Phase 2b done** (P2b.1–P2b.7, S-C1..S-C5, T-C1..T-C7 PASS).
   - `bristol-0.60.11-modern/.clang-format` (`Language: C`; C++ mode mangles `operator`/`new`/`template`) and `.clang-format-ignore` (3 data tables).
   - Code is clang-format clean. Run `clang-format -i` on touched .c/.h before each commit.
   - `-g0` objects byte-identical across the reformat. Smoke 38/43, identical to P2.7. gcc: 0 errors, 156 warnings. clang 21: 0 errors, 120 warnings.
@@ -71,7 +71,7 @@ and "suggest /clear with an updated Handover.md at break points".
   - `mkdiff.sh -f` diffs formatted copies of both trees.
   - Suspect code for Phase 7 is in Findings.md ("Suspect code found in Phase 2b"), plus `logs/p2b-misleading-indentation.log`.
 - Crosscheck end of Phase 2b done (second section of `Crosscheck-2026-12-15.md`).
-- Open: P2b.7 always-braces (user preference), `InsertBraces: true`, accept only with identical `-g0` objects. Do it before Phase 3, or later: user decides.
-- Open: fix the gcc and clang suspect bugs in Findings.md now, or in Phase 7: user decides.
+- P2b.7 done: braces on every control body (`InsertBraces`), objects identical in 4 build configs.
+- User decision: the suspect bugs in Findings.md are fixed in Phase 7, not before.
 - **Next: Phase 3**, Linux VST3 build infrastructure (P3.1–P3.6): shared static core plus 40 thin per-synth targets, keep CIDs.
 - Once CI and releases exist, run the CLAUDE.md CI/release cleanup check. Currently none.

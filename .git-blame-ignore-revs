@@ -12,3 +12,16 @@ c9adc22399291aaf20470d145ab9c0fd08426522 # P2b.3: clang-format bristol-0.60.11-m
 7e3a7f6b2fff06efe08e6c5cd037509d5129d596 # P2b.3: clang-format bristol-0.60.11-modern/libbristolmidi (whitespace/layout only, objects identical)
 a246be3f399bb9055cfb342586b0b1671621d103 # P2b.3: clang-format bristol-0.60.11-modern/libbvg (whitespace/layout only, objects identical)
 ac842d5b81aff29b730dc2a5103311d4bfb0102e # P2b.3: clang-format bristol-0.60.11-modern/bin (whitespace/layout only, objects identical)
+
+# P2b.7 brace insertion (clang-format InsertBraces; only { } lines added, object code identical).
+2452fc09ca743ef28c69cd14a7b94818bd6eb143 # P2b.7: braces on every control body in bristol-0.60.11-modern/brighton (objects identical)
+438a58c74a5ac22b889a42d74665aac82939fc87 # P2b.7: braces on every control body in bristol-0.60.11-modern/bristol (objects identical)
+42c8de62b6c37f8f5f5238855f4f7018fc55f372 # P2b.7: braces on every control body in bristol-0.60.11-modern/libbrighton (objects identical)
+4f4ddb884483b640b78db3ec5f756510a305ec2f # P2b.7: braces on every control body in bristol-0.60.11-modern/libbrightonC11 (objects identical)
+aa4ab1454475e4a2b30f31aad53df82136486770 # P2b.7: braces on every control body in bristol-0.60.11-modern/libbrightonX11 (objects identical)
+9e1f7e36f1ef8f04de7d76de07047fa86018ec5e # P2b.7: braces on every control body in bristol-0.60.11-modern/libbristol (objects identical)
+6f9e07774cb8fe7a13944a50fb56d9451af39353 # P2b.7: braces on every control body in bristol-0.60.11-modern/libbristolaudio (objects identical)
+1656bf8a12d56849df66ec74ccf34854e7da460d # P2b.7: braces on every control body in bristol-0.60.11-modern/libbristolic (objects identical)
+8623a988325a6a5e01dbabb062c4065edb09fccd # P2b.7: braces on every control body in bristol-0.60.11-modern/libbristolmidi (objects identical)
+cec0d02167862407578ddc0d3891dc017b5b88c8 # P2b.7: braces on every control body in bristol-0.60.11-modern/libbvg (objects identical)
+09c3652a1485fd8f095f718a6b4a14a9f6ece899 # P2b.7: braces on every control body in bristol-0.60.11-modern/bin (objects identical)
