@@ -1,0 +1,136 @@
+cmake_minimum_required(VERSION 3.22)
+project(BristolBassMakerJUCE VERSION 0.1.0 LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../JUCE
+                 ${CMAKE_CURRENT_BINARY_DIR}/JUCE)
+
+# --- Real Brighton code (Bristol 0.60.11, GPL), compiled verbatim ---
+# libbrighton device/render logic + brightonBassMaker.c panel + libbvg.
+# Only the platform layer is new: Source/BrightonBackend.c replaces
+# libbrightonX11, Source/BrightonShim.c replaces the brighton.c app
+# layer. See README.md for the exact file list.
+file(GLOB LIBBRIGHTON_SOURCES brighton/libbrighton/*.c)
+add_library(brighton STATIC
+    ${LIBBRIGHTON_SOURCES}
+    brighton/panel/brightonBassMaker.c
+    brighton/libbvg/bvg.c
+    Source/BrightonBackend.c
+    Source/BrightonShim.c
+)
+target_include_directories(brighton PRIVATE
+    shim
+    Source
+    brighton/include/brighton
+    brighton/include/bristol
+    brighton/panel
+    brighton/libbrighton
+    brighton/libbvg
+)
+target_compile_options(brighton PRIVATE
+    -w -O1 -fPIC
+    -include ${CMAKE_CURRENT_SOURCE_DIR}/shim/brighton_compat.h
+)
+
+# --- BassMaker bass voice core (finished Bristol sequencer, see voice header) ---
+file(GLOB VOICE_SOURCES voice/voices/*.cpp)
+
+# --- Brighton bitmaps embedded for extraction at editor creation ---
+file(GLOB_RECURSE BITMAP_FILES bitmaps/*.xpm)
+juce_add_binary_data(BrightonBitmaps SOURCES ${BITMAP_FILES})
+
+# Variant options (diagnostic builds):
+#   -DBJ_PRODUCT_NAME="Bristol - BassMaker DiagNoGUI" -DBJ_PLUGIN_CODE=BsNB -DBJ_NO_GUI=1
+#   -DBJ_PRODUCT_NAME="Bristol - BassMaker DiagLog"   -DBJ_PLUGIN_CODE=BsLB -DBJ_ENABLE_LOG=1
+set(BJ_PRODUCT_NAME "Bristol - BassMaker" CACHE STRING "Plugin product name")
+set(BJ_PLUGIN_CODE "BsBM" CACHE STRING "Plugin code (4 chars)")
+option(BJ_NO_GUI "Processor-only diagnostic: no custom editor" OFF)
+option(BJ_ENABLE_LOG "Stage logging to %TEMP%/bristol-bassmaker-log.txt" OFF)
+
+juce_add_plugin(BristolBassMaker
+    COMPANY_NAME "RetromelonToyz"
+    PLUGIN_MANUFACTURER_CODE RtTo
+    PLUGIN_CODE ${BJ_PLUGIN_CODE}
+    FORMATS VST3
+    PRODUCT_NAME "${BJ_PRODUCT_NAME}"
+    IS_SYNTH TRUE
+    NEEDS_MIDI_INPUT TRUE
+    NEEDS_MIDI_OUTPUT TRUE
+    IS_MIDI_EFFECT FALSE
+    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    VST3_AUTO_MANIFEST FALSE
+    VST3_CATEGORIES Instrument Synth
+)
+
+juce_generate_juce_header(BristolBassMaker)
+
+target_sources(BristolBassMaker PRIVATE
+    Source/PluginProcessor.cpp
+    Source/PluginEditor.cpp
+    ${VOICE_SOURCES}
+)
+target_include_directories(BristolBassMaker PRIVATE Source voice)
+# JUCE 7.0.12 relies on <type_traits> arriving transitively via
+# juce_core; llvm-mingw's libc++ no longer does that.
+target_compile_options(BristolBassMaker PRIVATE -include type_traits)
+target_compile_definitions(BristolBassMaker PUBLIC
+    # GPLv3 build (Bristol/Brighton GPL, full source shipped in the
+    # zip): no JUCE splash screen / logo on the editor.
+    JUCE_DISPLAY_SPLASH_SCREEN=0
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    BJ_NO_GUI=$<BOOL:${BJ_NO_GUI}>
+    BJ_ENABLE_LOG=$<BOOL:${BJ_ENABLE_LOG}>
+)
+target_link_libraries(BristolBassMaker PRIVATE
+    brighton
+    BrightonBitmaps
+    juce::juce_audio_utils
+    juce::juce_recommended_config_flags
+    juce::juce_recommended_lto_flags
+    juce::juce_recommended_warning_flags
+)
+if(MINGW)
+    # Static runtime: the .vst3 must not depend on libc++.dll /
+    # libunwind.dll from llvm-mingw on the user's PC.
+    if(TARGET BristolBassMaker_VST3)
+        target_link_options(BristolBassMaker_VST3 PRIVATE -static)
+    endif()
+endif()
+
+# --- Native audit tests (Linux only; not part of the VST3) ---
+option(BJ_BUILD_TESTS "Build native processor/voice tests" OFF)
+if(BJ_BUILD_TESTS AND NOT CMAKE_CROSSCOMPILING)
+    juce_add_console_app(BristolBassMakerTests PRODUCT_NAME "BristolBassMakerTests")
+    juce_generate_juce_header(BristolBassMakerTests)
+    target_sources(BristolBassMakerTests PRIVATE
+        test/bassmaker_audit_test.cpp
+        Source/PluginProcessor.cpp
+        Source/PluginEditor.cpp
+        ${VOICE_SOURCES}
+    )
+    target_include_directories(BristolBassMakerTests PRIVATE Source voice)
+    target_compile_options(BristolBassMakerTests PRIVATE -include type_traits)
+    target_compile_definitions(BristolBassMakerTests PRIVATE
+        JUCE_USE_XRANDR=0
+        JUCE_USE_XINERAMA=0
+        JUCE_DISPLAY_SPLASH_SCREEN=0
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+        BJ_NO_GUI=1
+        BJ_ENABLE_LOG=0
+    )
+    target_link_libraries(BristolBassMakerTests PRIVATE
+        brighton
+        BrightonBitmaps
+        juce::juce_audio_utils
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags
+    )
+endif()

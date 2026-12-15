@@ -1,0 +1,36 @@
+#pragma once
+#include <JuceHeader.h>
+#include "PluginProcessor.h"
+#include "BrightonBridge.h"
+
+// The editor is a window onto the real Brighton framebuffer: it paints
+// what libbrighton rendered (808x259, the hammondApp window size) and
+// injects mouse events into Brighton. No JUCE widgets replace
+// Brighton devices.
+class HammondEditor : public juce::AudioProcessorEditor,
+                   private juce::Timer
+{
+public:
+    explicit HammondEditor(HammondProcessor& p);
+    ~HammondEditor() override;
+
+    void paint(juce::Graphics& g) override;
+    void resized() override {}
+
+    void mouseDown(const juce::MouseEvent& e) override;
+    void mouseUp(const juce::MouseEvent& e) override;
+    void mouseDrag(const juce::MouseEvent& e) override;
+    void mouseMove(const juce::MouseEvent& e) override;
+
+private:
+    void timerCallback() override;
+    juce::Point<int> toBrighton(juce::Point<float> pos) const;
+    void syncParamsToGui();
+
+    HammondProcessor& processor_;
+    void* brightonWin_ = nullptr;
+    juce::Image frame_;
+    std::map<juce::String, float> lastSynced_;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(HammondEditor)
+};

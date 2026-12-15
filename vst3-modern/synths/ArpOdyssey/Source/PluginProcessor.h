@@ -1,0 +1,108 @@
+#pragma once
+#include <JuceHeader.h>
+#include "../voice/voices/odyssey_voice.h"
+#include "BrightonBridge.h"
+#include <atomic>
+#include <mutex>
+#include <vector>
+
+// Bristol - ARP Odyssey (Brighton GUI) JUCE VST3.
+// Voice core: OdysseyVoice (Bristol Odyssey port,
+// bristolodyssey.c). GUI: real Brighton code (see
+// BrightonBackend.c / BrightonShim.c), alternate-view panels
+// (main = Chamberlain filter, alt = Huovilainen) switched by the
+// memory-strip panel button exactly as brightonOdyssey.c does.
+// Monophonic, last-note priority, legato glide (value^2 * 5 s);
+// VCO2-Dual makes VCO2 take the other held extreme (duophonic,
+// bristolodyssey.c A_VCO_DUAL); multitrig (device 54) retriggers
+// envelopes on legato note changes.
+class OdysseyProcessor : public juce::AudioProcessor
+{
+public:
+    OdysseyProcessor();
+    ~OdysseyProcessor() override = default;
+
+    void prepareToPlay(double sampleRate, int samplesPerBlock) override;
+    void releaseResources() override {}
+    void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+
+    juce::AudioProcessorEditor* createEditor() override;
+#if BJ_NO_GUI
+    bool hasEditor() const override { return false; }
+#else
+    bool hasEditor() const override { return true; }
+#endif
+
+    const juce::String getName() const override
+    {
+        return "Bristol - ARP Odyssey";
+    }
+    bool acceptsMidi() const override { return true; }
+    bool producesMidi() const override { return false; }
+    bool isMidiEffect() const override { return false; }
+    double getTailLengthSeconds() const override { return 2.0; }
+
+    int getNumPrograms() override { return 1; }
+    int getCurrentProgram() override { return 0; }
+    void setCurrentProgram(int) override {}
+    const juce::String getProgramName(int) override { return {}; }
+    void changeProgramName(int, const juce::String&) override {}
+
+    void getStateInformation(juce::MemoryBlock& dest) override;
+    void setStateInformation(const void* data, int size) override;
+
+    juce::AudioProcessorValueTreeState apvts;
+
+    void handleBrightonMsg(int controller, int oper, int value);
+    bool syncingToGui = false;
+    void requestPanic() { panic_.store(true); }
+
+private:
+    static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
+    OdysseyVoice::Params readParams() const;
+    float rawParam(const char* id) const
+    {
+        return apvts.getRawParameterValue(id)->load();
+    }
+
+    void inputNoteOn(int note, float velocity);
+    void inputNoteOff(int note);
+    void releaseHeldNotes();
+    void allNotesOff(bool soundOff);
+    void startNote(int note, float velocity, bool retrigger);
+    int dualNote() const;
+    void renderSegment(juce::AudioBuffer<float>& buffer, int start, int num);
+
+    OdysseyVoice voice_;
+    int currentNote_ = -1;   // sounding/last note, kept in release
+    bool gate_ = false;
+    bool active_ = false;
+    bool triggerPending_ = false;
+    int gatePulse_ = 0; // forced-low gate samples (multitrig restrike)
+    float velocity_ = 1.0f;
+    float currentPitch_ = 0.5f; // normalized, for glide
+    float glideStep_ = 0.0f;
+    bool hasLastKey_ = false;
+    double sampleRate_ = 44100.0;
+
+    std::atomic<float> pitchWheel_{0.0f}; // -1..1, range +-2 st
+    std::atomic<float> modWheel_{0.0f};   // CC1 (no Bristol dest)
+    std::atomic<bool> panic_{false};
+    bool sustainPedal_ = false;
+
+    struct HeldNote
+    {
+        int input;
+        float velocity;
+        bool released = false;
+    };
+    std::vector<HeldNote> held_; // last = highest priority
+
+    struct GuiNote { int note; bool on; };
+    std::mutex guiMutex_;
+    std::vector<GuiNote> guiNotes_;
+
+    std::vector<float> gateBuf_, trigBuf_, pitchBuf_, pitch2Buf_, monoBuf_;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OdysseyProcessor)
+};

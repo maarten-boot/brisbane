@@ -1,0 +1,90 @@
+#pragma once
+#include <JuceHeader.h>
+#include "../voice/voices/trilogy_voice.h"
+#include "BrightonBridge.h"
+#include <atomic>
+#include <mutex>
+#include <vector>
+
+// Bristol - Crumar Trilogy (Brighton Trilogy GUI) JUCE VST3.
+// Voice: TrilogyVoice (bristoltrilogy.c port: 6-voice synth
+// section 2x bit1osc + filter + ADSR + LFO with glide/sync/
+// trill/alternate, plus 32-voice organ/string divider section
+// 2x trilogyosc + grooming envelopes, pan/space merges).
+// GUI: real Brighton (brightonTrilogy.c + brightonStratus.c
+// shared init/dispatch, 900x385, TRILOGY/Keyboard/Mods/Options/
+// Logo/Edge panels, transpose 24). Params: 70 active devices
+// in memory order (defaults trilogy11.mem). Memory: panel
+// buttons load bank*10+location (factory 11,15,16,17,18;
+// 12,13,14 algo-rejected FRE), double-click orange saves;
+// host MIDI program change recalls the slot directly (empty =
+// FRE, nothing changes); slots persist in host state.
+class TrilogyProcessor : public juce::AudioProcessor
+{
+public:
+    TrilogyProcessor();
+    ~TrilogyProcessor() override = default;
+    void prepareToPlay(double sampleRate, int samplesPerBlock) override;
+    void releaseResources() override {}
+    void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    juce::AudioProcessorEditor* createEditor() override;
+#if BJ_NO_GUI
+    bool hasEditor() const override { return false; }
+#else
+    bool hasEditor() const override { return true; }
+#endif
+    const juce::String getName() const override
+    {
+        return "Bristol - Crumar Trilogy";
+    }
+    bool acceptsMidi() const override { return true; }
+    bool producesMidi() const override { return false; }
+    bool isMidiEffect() const override { return false; }
+    double getTailLengthSeconds() const override { return 2.0; }
+    int getNumPrograms() override { return 1; }
+    int getCurrentProgram() override { return 0; }
+    void setCurrentProgram(int) override {}
+    const juce::String getProgramName(int) override { return {}; }
+    void changeProgramName(int, const juce::String&) override {}
+    void getStateInformation(juce::MemoryBlock& dest) override;
+    void setStateInformation(const void* data, int size) override;
+    juce::AudioProcessorValueTreeState apvts;
+    void handleBrightonMsg(int controller, int oper, int value);
+    bool syncingToGui = false;
+    void requestPanic() { panic_.store(true); }
+
+private:
+    static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
+    trilogyvoice::Params readParams() const;
+    float rawParam(const char* id) const
+    {
+        return apvts.getRawParameterValue(id)->load();
+    }
+    float dev(int i) const
+    {
+        char id[8];
+        std::snprintf(id, sizeof(id), "d%d", i);
+        return rawParam(id);
+    }
+    void setDevRaw(int device, float raw);
+    void inputNoteOn(int note, float velocity);
+    void inputNoteOff(int note);
+    void allNotesOff(bool soundOff);
+    void programChange(int program);
+    void renderSegment(juce::AudioBuffer<float>& buffer, int start, int num);
+
+    std::unique_ptr<trilogyvoice::TrilogyVoice> voice_ = std::make_unique<trilogyvoice::TrilogyVoice>();
+    double sampleRate_ = 44100.0;
+    std::atomic<float> pitchWheel_{0.0f};
+    std::atomic<float> modWheel_{0.0f};
+    std::atomic<float> expression_{0.0f};
+    std::atomic<bool> panic_{false};
+    bool sustainPedal_ = false;
+    struct HeldNote { int input; float velocity; bool released = false; };
+    std::vector<HeldNote> held_;
+    struct GuiNote { int note; bool on; };
+    std::mutex guiMutex_;
+    std::vector<GuiNote> guiNotes_;
+    std::vector<float> outLBuf_, outRBuf_;
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TrilogyProcessor)
+};

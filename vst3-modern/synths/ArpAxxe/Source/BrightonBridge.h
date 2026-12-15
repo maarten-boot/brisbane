@@ -1,0 +1,88 @@
+/* BrightonBridge.h — platform layer between the real Brighton GUI code
+ * (Bristol 0.60.11 libbrighton + brightonAxxe.c, compiled verbatim)
+ * and the JUCE plugin editor/processor.
+ *
+ * Brighton renders into an in-memory ARGB framebuffer (600x350, the
+ * axxeApp window size) via the B* backend functions in
+ * BrightonBackend.c, which replace libbrightonX11. Mouse input is
+ * injected as Brighton events. Device changes leave Brighton through
+ * the same seam they use in Bristol:
+ * bristolMidiSendMsg(controller, operator, value), forwarded to the
+ * callback registered with bjSetMidiCallback().
+ */
+#ifndef BRIGHTON_BRIDGE_H
+#define BRIGHTON_BRIDGE_H
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define BJ_WIDTH 600
+#define BJ_HEIGHT 350
+
+/* controller/operator/value exactly as brightonAxxe.c dispatches
+ * them (axxeInit dispatch table): sliders/buttons (to=1) send
+ * 0..16383, transpose (to=2) sends raw 0..2 but its routine sends
+ * nothing to the engine (it offsets the panel keyboard inside
+ * Brighton). LFO Freq and LFO Trig dispatch through axxeAutoTrig,
+ * which sends (126, 19, rate-or-0) plus (2, 0, lfoFreq). Keyboard
+ * is (BRISTOL_EVENT_KEYON=0xd00 / KEYOFF=0xe00, 0, note+transpose);
+ * pitch wheel is (BRISTOL_EVENT_PITCH=0xf00, 0, 0..16383);
+ * mod wheel arrives via bristolMidiControl, forwarded as 0x1001;
+ * MIDI channel buttons send (127, 0, BRISTOL_MIDICHANNEL|chan). */
+typedef void (*BjMidiFn)(int controller, int oper, int value);
+void bjSetMidiCallback(BjMidiFn fn);
+void bjInitSynth(void);
+void bjSetSynthWindow(void *win);
+
+/* Create the Brighton Axxe interface. bitmapRoot is a directory
+ * that contains bitmaps/ (the real Brighton XPMs); it is exported as
+ * the BRIGHTON environment variable Brighton itself uses to find
+ * them. Returns an opaque window handle, or NULL on failure.
+ * NOTE: Brighton uses globals (one display list, one guiSynth), so
+ * this supports one live Brighton window at a time. */
+void *bjCreate(const char *bitmapRoot);
+void bjDestroy(void *win);
+
+/* Mouse injection. type: 0=press, 1=release, 2=motion. Coordinates
+ * are in Brighton window pixels (600x350). button: 1=left,
+ * 2=middle, 3=right. Each call pumps Brighton's event manager. */
+void bjMouse(void *win, int type, int x, int y, int button);
+
+/* Pump Brighton's event manager (timers, queued events). */
+void bjPump(void *win);
+
+/* Host -> GUI: set an Axxe panel device (index in
+ * brightonAxxe.c locations table) to value (0..1, or 0..to for
+ * buttons). This goes through Brighton's own
+ * brightonParamChange(), so the device redraws and its callback
+ * fires exactly as in Bristol. */
+void bjSetDevice(void *win, int deviceIndex, float value);
+
+/* Brighton memory slots (panel Memory buttons). Slots live in the
+ * shim (1000 locations x 30 active devices, Bristol memory layout);
+ * the processor copies them into/out of host state so they persist
+ * with the DAW project. Export/import use a flat float buffer of
+ * BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE floats plus an occupied byte
+ * per slot. */
+#define BJ_MEMORY_SLOTS 1000
+#define BJ_MEMORY_ACTIVE 30
+void bjMemoryExport(float *slots, unsigned char *occupied);
+void bjMemoryImport(const float *slots, const unsigned char *occupied);
+/* After the editor first syncs host params into the panel, replace
+ * an auto-seeded slot 0 with the real current panel state (factory
+ * memory equivalent). No-op if slot 0 came from host state. */
+void bjMemorySeedFromCurrent(void);
+
+/* Framebuffer access for the editor paint routine. */
+const uint32_t *bjFramebuffer(int *width, int *height);
+int bjFramebufferDirty(void);
+void bjFramebufferClearDirty(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

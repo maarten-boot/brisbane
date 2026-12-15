@@ -1,0 +1,264 @@
+#include "PluginEditor.h"
+#include "BitmapManifest.h"
+#include "BjLog.h"
+
+namespace
+{
+// Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
+// temp directory once; Brighton finds them through $BRIGHTON/bitmaps/,
+// exactly as in the standalone GUI.
+// Returns the number of bitmaps successfully written AND verified on
+// disk. The caller must check this: Brighton calls _exit(0) when a
+// bitmap is missing (brightonDisplay.c createDisplay), which kills
+// the host DAW. Never call bjCreate() unless extraction is complete.
+int extractBitmaps(juce::File& rootOut)
+{
+    static juce::File root;
+    static int extractedCount = -1;
+    if (extractedCount >= 0)
+    {
+        rootOut = root;
+        return extractedCount;
+    }
+    root = juce::File::getSpecialLocation(juce::File::tempDirectory)
+               .getChildFile("bristol-korg-polysix-brighton");
+    int ok = 0;
+    for (const auto& b : kBjBitmaps)
+    {
+        int size = 0;
+        const char* data = BinaryData::getNamedResource(b.symbol, size);
+        if (data == nullptr || size <= 0)
+        {
+            bjLog((juce::String("extractBitmaps: resource missing: ")
+                   + b.symbol).toRawUTF8());
+            continue;
+        }
+        auto file = root.getChildFile(b.relPath);
+        file.getParentDirectory().createDirectory();
+        if (file.replaceWithData(data, (size_t) size)
+            && file.existsAsFile() && file.getSize() == size)
+            ++ok;
+        else
+            bjLog((juce::String("extractBitmaps: write failed: ")
+                   + file.getFullPathName()).toRawUTF8());
+    }
+    extractedCount = ok;
+    rootOut = root;
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
+           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
+           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    return ok;
+}
+constexpr int kNumBitmaps =
+    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+
+PolysixProcessor* g_processorForBrighton = nullptr;
+void brightonCallback(int controller, int oper, int value)
+{
+    if (g_processorForBrighton != nullptr)
+        g_processorForBrighton->handleBrightonMsg(controller, oper, value);
+}
+
+// APVTS param -> Brighton Polysix panel device index
+// (brightonPoly6.c locations table, devices 0..32; raw APVTS
+// values are in device units, stepped devices raw 0..3/0..2).
+// Memory/MIDI buttons (33..52) are Brighton-internal.
+struct DeviceSync { const char* param; int panel; int device; float scale; };
+const DeviceSync kDeviceSync[] = {
+    {"masterVolume", 0, 0, 1.0f}, {"masterTuning", 0, 1, 1.0f}, {"bendDepth", 0, 2, 1.0f}, {"transpose", 0, 3, 1.0f},
+    {"wave", 0, 4, 1.0f}, {"pwm", 0, 5, 1.0f}, {"oscTuning", 0, 6, 1.0f}, {"subwave", 0, 7, 1.0f},
+    {"noise", 0, 8, 1.0f}, {"lfoFreq", 0, 9, 1.0f}, {"lfoDelay", 0, 10, 1.0f}, {"lfoLevel", 0, 11, 1.0f},
+    {"lfoDest", 0, 12, 1.0f}, {"cutoff", 0, 13, 1.0f}, {"resonance", 0, 14, 1.0f}, {"vcfEnv", 0, 15, 1.0f},
+    {"vcfKbd", 0, 16, 1.0f}, {"hold", 0, 17, 1.0f}, {"modeMono", 0, 18, 1.0f}, {"modePoly", 0, 19, 1.0f},
+    {"vcfAttack", 0, 20, 1.0f}, {"vcfDecay", 0, 21, 1.0f}, {"vcfSustain", 0, 22, 1.0f}, {"vcfRelease", 0, 23, 1.0f},
+    {"vcaAttack", 0, 24, 1.0f}, {"vcaDecay", 0, 25, 1.0f}, {"vcaSustain", 0, 26, 1.0f}, {"vcaRelease", 0, 27, 1.0f},
+    {"ampGate", 0, 28, 1.0f}, {"ampGain", 0, 29, 1.0f}, {"chorusMode", 0, 30, 1.0f}, {"chorusDepth", 0, 31, 1.0f},
+    {"glide", 0, 32, 1.0f},
+};
+} // namespace
+
+PolysixEditor::PolysixEditor(PolysixProcessor& p) : AudioProcessorEditor(&p),
+                                           processor_(p)
+{
+    bjLog("editor ctor: start");
+    juce::File root;
+    int extracted = extractBitmaps(root);
+    // Host-protection guard: Brighton _exit(0)s the whole DAW if a
+    // bitmap is missing. Only start Brighton with a complete set.
+    if (extracted == kNumBitmaps)
+    {
+        g_processorForBrighton = &processor_;
+        bjSetMidiCallback(&brightonCallback);
+        bjLog("editor ctor: bjInitSynth");
+        bjInitSynth();
+        bjLog("editor ctor: bjCreate");
+        // Brighton init dispatches every device (including a memory
+        // load of slot 0). Suppress those callbacks so they cannot
+        // zero the host parameters; syncParamsToGui() below pushes
+        // the authoritative APVTS values into the panel instead.
+        processor_.syncingToGui = true;
+        brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
+        processor_.syncingToGui = false;
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
+                                      : "editor ctor: bjCreate FAILED");
+    }
+    else
+    {
+        bjLog("editor ctor: bitmap extraction incomplete, Brighton NOT started");
+    }
+
+    frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
+    setResizable(true, true);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
+                    BJ_HEIGHT * 2);
+    if (auto* c = getConstrainer())
+        c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
+    setSize(BJ_WIDTH, BJ_HEIGHT);
+    if (brightonWin_ != nullptr)
+    {
+        syncParamsToGui();
+        bjMemorySeedFromCurrent();
+        startTimerHz(30);
+    }
+    bjLog("editor ctor: end");
+}
+
+PolysixEditor::~PolysixEditor()
+{
+    stopTimer();
+    processor_.requestPanic(); // no stuck notes after editor close
+    bjDestroy(brightonWin_); // no-op: Brighton window is reused
+    if (g_processorForBrighton == &processor_)
+        g_processorForBrighton = nullptr;
+}
+
+void PolysixEditor::paint(juce::Graphics& g)
+{
+    static bool firstPaint = true;
+    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (brightonWin_ == nullptr)
+    {
+        g.fillAll(juce::Colours::darkgrey);
+        g.setColour(juce::Colours::white);
+        g.setFont(16.0f);
+        g.drawFittedText("Bristol - Korg Polysix: Brighton bitmaps failed to extract.\n"
+                         "The synth still plays; see bristol-korg-polysix-log.txt in %TEMP% "
+                         "(DiagLog build).",
+                         getLocalBounds().reduced(20),
+                         juce::Justification::centred, 3);
+        return;
+    }
+    int w = 0, h = 0;
+    const uint32_t* fb = bjFramebuffer(&w, &h);
+    {
+        juce::Image::BitmapData bd(frame_, juce::Image::BitmapData::writeOnly);
+        for (int y = 0; y < h; ++y)
+        {
+            auto* row = (uint32_t*) bd.getLinePointer(y);
+            for (int x = 0; x < w; ++x)
+            {
+                uint32_t argb = fb[y * w + x];
+                // Brighton framebuffer and JUCE Image::ARGB both hold
+                // 0xAARRGGBB in a uint32_t; copy straight through
+                // (forcing opaque). Swapping R/B here was the
+                // bluish-UI bug (fix round 2).
+                row[x] = 0xff000000u | (argb & 0x00ffffffu);
+            }
+        }
+    }
+    bjFramebufferClearDirty();
+    g.setImageResamplingQuality(juce::Graphics::mediumResamplingQuality);
+    g.drawImage(frame_, getLocalBounds().toFloat());
+}
+
+juce::Point<int> PolysixEditor::toBrighton(juce::Point<float> pos) const
+{
+    return {juce::jlimit(0, BJ_WIDTH - 1,
+                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1,
+                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+}
+
+void PolysixEditor::mouseDown(const juce::MouseEvent& e)
+{
+    if (brightonWin_ == nullptr) return;
+    auto pt = toBrighton(e.position);
+    pressPoint_ = pt;
+    // Keyboard panel (105,550,908,435) in 1000-scale; in
+    // 800x240 pixels: x>=84, y>=132. The Mods panel (bend/mod
+    // wheels, 15,550,90,435) is left of it at x<84 and must
+    // stay free of the momentary re-press.
+    pressWasKeyboard_ = pt.x >= 84 && pt.y >= 132;
+    int button = e.mods.isRightButtonDown() ? 3
+                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    bjMouse(brightonWin_, 0, pt.x, pt.y, button);
+    repaint();
+}
+
+void PolysixEditor::mouseUp(const juce::MouseEvent& e)
+{
+    if (brightonWin_ == nullptr) return;
+    auto pt = toBrighton(e.position);
+    bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
+    if (pressWasKeyboard_)
+    {
+        // Momentary panel keyboard: Brighton keys toggle on press
+        // and ignore release, so re-press the same key to switch it
+        // off. Without this a clicked key drones forever (the
+        // "something gets stuck" field report).
+        bjMouse(brightonWin_, 0, pressPoint_.x, pressPoint_.y, 1);
+        bjMouse(brightonWin_, 1, pressPoint_.x, pressPoint_.y, 1);
+        pressWasKeyboard_ = false;
+    }
+    repaint();
+}
+
+void PolysixEditor::mouseDrag(const juce::MouseEvent& e)
+{
+    if (brightonWin_ == nullptr) return;
+    auto pt = toBrighton(e.position);
+    bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
+    repaint();
+}
+
+void PolysixEditor::mouseMove(const juce::MouseEvent& e)
+{
+    if (brightonWin_ == nullptr) return;
+    auto pt = toBrighton(e.position);
+    bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
+    if (bjFramebufferDirty())
+        repaint();
+}
+
+void PolysixEditor::syncParamsToGui()
+{
+    if (brightonWin_ == nullptr)
+        return;
+    processor_.syncingToGui = true;
+    for (const auto& s : kDeviceSync)
+    {
+        float v = processor_.apvts.getRawParameterValue(s.param)->load();
+        const juce::String key = juce::String(s.param) + "@"
+                                 + juce::String(s.panel);
+        auto it = lastSynced_.find(key);
+        if (it == lastSynced_.end()
+            || std::abs(it->second - v) > 0.001f)
+        {
+            bjSetDevicePanel(brightonWin_, s.panel, s.device,
+                        s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f)
+                                       : v * s.scale);
+            lastSynced_[key] = v;
+        }
+    }
+    processor_.syncingToGui = false;
+}
+
+void PolysixEditor::timerCallback()
+{
+    if (brightonWin_ == nullptr) return;
+    bjPump(brightonWin_);
+    if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+        syncParamsToGui();
+    if (bjFramebufferDirty())
+        repaint();
+}

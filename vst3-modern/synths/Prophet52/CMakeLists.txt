@@ -1,0 +1,136 @@
+cmake_minimum_required(VERSION 3.22)
+project(BristolProphet52JUCE VERSION 0.1.0 LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../JUCE
+                 ${CMAKE_CURRENT_BINARY_DIR}/JUCE)
+
+# --- Real Brighton code (Bristol 0.60.11, GPL), compiled verbatim ---
+# libbrighton device/render logic + brightonProphet52.c panel + libbvg.
+# Only the platform layer is new: Source/BrightonBackend.c replaces
+# libbrightonX11, Source/BrightonShim.c replaces the brighton.c app
+# layer. See README.md for the exact file list.
+file(GLOB LIBBRIGHTON_SOURCES brighton/libbrighton/*.c)
+add_library(brighton STATIC
+    ${LIBBRIGHTON_SOURCES}
+    brighton/panel/brightonProphet52.c
+    brighton/libbvg/bvg.c
+    Source/BrightonBackend.c
+    Source/BrightonShim.c
+)
+target_include_directories(brighton PRIVATE
+    shim
+    Source
+    brighton/include/brighton
+    brighton/include/bristol
+    brighton/panel
+    brighton/libbrighton
+    brighton/libbvg
+)
+target_compile_options(brighton PRIVATE
+    -w -O1
+    -include ${CMAKE_CURRENT_SOURCE_DIR}/shim/brighton_compat.h
+)
+
+# --- Prophet-52 voice core (Bristol Prophet port + dimensionD chorus) ---
+file(GLOB VOICE_SOURCES voice/voices/*.cpp voice/engines/*.cpp)
+
+# --- Brighton bitmaps embedded for extraction at editor creation ---
+file(GLOB_RECURSE BITMAP_FILES bitmaps/*.xpm)
+juce_add_binary_data(BrightonBitmaps SOURCES ${BITMAP_FILES})
+
+# Variant options (diagnostic builds):
+#   -DBJ_PRODUCT_NAME="Bristol - Prophet-52 DiagNoGUI" -DBJ_PLUGIN_CODE=BsN2 -DBJ_NO_GUI=1
+#   -DBJ_PRODUCT_NAME="Bristol - Prophet-52 DiagLog"   -DBJ_PLUGIN_CODE=BsL2 -DBJ_ENABLE_LOG=1
+set(BJ_PRODUCT_NAME "Bristol - Prophet-52" CACHE STRING "Plugin product name")
+set(BJ_PLUGIN_CODE "Bs52" CACHE STRING "Plugin code (4 chars)")
+option(BJ_NO_GUI "Processor-only diagnostic: no custom editor" OFF)
+option(BJ_ENABLE_LOG "Stage logging to %TEMP%/bristol-prophet-52-log.txt" OFF)
+
+juce_add_plugin(BristolProphet52
+    COMPANY_NAME "RetromelonToyz"
+    PLUGIN_MANUFACTURER_CODE RtTo
+    PLUGIN_CODE ${BJ_PLUGIN_CODE}
+    FORMATS VST3
+    PRODUCT_NAME "${BJ_PRODUCT_NAME}"
+    IS_SYNTH TRUE
+    NEEDS_MIDI_INPUT TRUE
+    NEEDS_MIDI_OUTPUT FALSE
+    IS_MIDI_EFFECT FALSE
+    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    VST3_AUTO_MANIFEST FALSE
+    VST3_CATEGORIES Instrument Synth
+)
+
+juce_generate_juce_header(BristolProphet52)
+
+target_sources(BristolProphet52 PRIVATE
+    Source/PluginProcessor.cpp
+    Source/PluginEditor.cpp
+    ${VOICE_SOURCES}
+)
+target_include_directories(BristolProphet52 PRIVATE Source voice)
+# JUCE 7.0.12 relies on <type_traits> arriving transitively via
+# juce_core; llvm-mingw's libc++ no longer does that.
+target_compile_options(BristolProphet52 PRIVATE -include type_traits)
+target_compile_definitions(BristolProphet52 PUBLIC
+    # GPLv3 build (Bristol/Brighton GPL, full source shipped in the
+    # zip): no JUCE splash screen / logo on the editor.
+    JUCE_DISPLAY_SPLASH_SCREEN=0
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    BJ_NO_GUI=$<BOOL:${BJ_NO_GUI}>
+    BJ_ENABLE_LOG=$<BOOL:${BJ_ENABLE_LOG}>
+)
+target_link_libraries(BristolProphet52 PRIVATE
+    brighton
+    BrightonBitmaps
+    juce::juce_audio_utils
+    juce::juce_recommended_config_flags
+    juce::juce_recommended_lto_flags
+    juce::juce_recommended_warning_flags
+)
+if(MINGW)
+    # Static runtime: the .vst3 must not depend on libc++.dll /
+    # libunwind.dll from llvm-mingw on the user's PC.
+    if(TARGET BristolProphet52_VST3)
+        target_link_options(BristolProphet52_VST3 PRIVATE -static)
+    endif()
+endif()
+
+# --- Native audit tests (Linux only; not part of the VST3) ---
+option(BJ_BUILD_TESTS "Build native processor/voice tests" OFF)
+if(BJ_BUILD_TESTS AND NOT CMAKE_CROSSCOMPILING)
+    juce_add_console_app(BristolProphet52Tests PRODUCT_NAME "BristolProphet52Tests")
+    juce_generate_juce_header(BristolProphet52Tests)
+    target_sources(BristolProphet52Tests PRIVATE
+        test/prophet52_audit_test.cpp
+        Source/PluginProcessor.cpp
+        Source/PluginEditor.cpp
+        ${VOICE_SOURCES}
+    )
+    target_include_directories(BristolProphet52Tests PRIVATE Source voice)
+    target_compile_options(BristolProphet52Tests PRIVATE -include type_traits)
+    target_compile_definitions(BristolProphet52Tests PRIVATE
+        JUCE_USE_XRANDR=0
+        JUCE_USE_XINERAMA=0
+        JUCE_DISPLAY_SPLASH_SCREEN=0
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+        BJ_NO_GUI=1
+        BJ_ENABLE_LOG=0
+    )
+    target_link_libraries(BristolProphet52Tests PRIVATE
+        brighton
+        BrightonBitmaps
+        juce::juce_audio_utils
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags
+    )
+endif()

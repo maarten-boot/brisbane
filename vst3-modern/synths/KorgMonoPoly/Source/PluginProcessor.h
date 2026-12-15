@@ -1,0 +1,95 @@
+#pragma once
+#include <JuceHeader.h>
+#include "../voice/voices/monopoly_voice.h"
+#include "BrightonBridge.h"
+#include <atomic>
+#include <mutex>
+#include <vector>
+
+// Bristol - Korg Mono/Poly (Brighton GUI) JUCE VST3.
+// Bundle/product name uses Mono-Poly (slash would nest the
+// .vst3 path; see CMakeLists.txt / README.txt).
+// Voice core: MonoPolyVoice, one Bristol voice with 4-oscillator
+// key assignment (Mono unison / Poly / Share), chord Hold with
+// oscillator arpeggiator, single filter + 2 envelopes
+// (bristolpoly.c). GUI: real Brighton code (brightonPoly.c).
+// 56 APVTS params = panel devices 0..55, defaults monopoly11.mem.
+class MonoPolyProcessor : public juce::AudioProcessor
+{
+public:
+    MonoPolyProcessor();
+    ~MonoPolyProcessor() override = default;
+
+    void prepareToPlay(double sampleRate, int samplesPerBlock) override;
+    void releaseResources() override {}
+    void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+
+    juce::AudioProcessorEditor* createEditor() override;
+#if BJ_NO_GUI
+    bool hasEditor() const override { return false; }
+#else
+    bool hasEditor() const override { return true; }
+#endif
+
+    const juce::String getName() const override
+    {
+        return "Bristol - Korg Mono-Poly";
+    }
+    bool acceptsMidi() const override { return true; }
+    bool producesMidi() const override { return false; }
+    bool isMidiEffect() const override { return false; }
+    double getTailLengthSeconds() const override { return 2.0; }
+
+    int getNumPrograms() override { return 1; }
+    int getCurrentProgram() override { return 0; }
+    void setCurrentProgram(int) override {}
+    const juce::String getProgramName(int) override { return {}; }
+    void changeProgramName(int, const juce::String&) override {}
+
+    void getStateInformation(juce::MemoryBlock& dest) override;
+    void setStateInformation(const void* data, int size) override;
+
+    juce::AudioProcessorValueTreeState apvts;
+
+    void handleBrightonMsg(int controller, int oper, int value);
+    bool syncingToGui = false;
+    void requestPanic() { panic_.store(true); }
+
+private:
+    static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
+    MonoPolyVoice::Params readParams() const;
+    float rawParam(const char* id) const
+    {
+        return apvts.getRawParameterValue(id)->load();
+    }
+
+    void inputNoteOn(int note, float velocity);
+    void inputNoteOff(int note);
+    void releaseHeldNotes();
+    void allNotesOff(bool soundOff);
+    void renderSegment(juce::AudioBuffer<float>& buffer, int start, int num);
+
+    MonoPolyVoice voice_;
+    double sampleRate_ = 44100.0;
+
+    std::atomic<float> pitchWheel_{0.0f}; // -1..1 (bend dest/depth)
+    std::atomic<float> modWheel_{0.0f};   // 0..1 (CC1 / panel wheel)
+    std::atomic<bool> panic_{false};
+    bool sustainPedal_ = false;
+
+    struct HeldNote
+    {
+        int input;
+        float velocity;
+        bool released = false;
+    };
+    std::vector<HeldNote> held_;
+
+    struct GuiNote { int note; bool on; };
+    std::mutex guiMutex_;
+    std::vector<GuiNote> guiNotes_;
+
+    std::vector<float> monoBuf_;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MonoPolyProcessor)
+};

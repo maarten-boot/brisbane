@@ -1,0 +1,83 @@
+/* BrightonBridge.h - platform layer between the real Brighton GUI
+ * code (Bristol 0.60.11 libbrighton + brightonVox.c,
+ * compiled verbatim) and the JUCE plugin editor/processor.
+ *
+ * Brighton renders into an in-memory ARGB framebuffer (550x250,
+ * the voxApp window size) via BrightonBackend.c, which
+ * replaces libbrightonX11. Panels: Opts (4 devices, withdrawn
+ * at startup), Mods (8 drawbar/rocker devices), Mem (17,
+ * withdrawn), Keyboard (48 vkeys, transpose 36), red/orange
+ * leather picture panels and backing. ACTIVE_DEVS 11 in memory
+ * order: Opts 0..3, drawbars 4..9, vibrato rocker 10 (device
+ * 11, the panel-switch rocker, is GUI-only and not stored).
+ * Device changes leave Brighton through the same seam they use
+ * in Bristol: bristolMidiSendMsg(operator, controller, value)
+ * with the brightonVox.c dispatch table, forwarded to
+ * bjSetMidiCallback(). In addition the shim diffs
+ * synth->mem.param for devices 0..10 after every
+ * mouse/device/pump call and forwards changes as controller
+ * 0x1002, operator = device index, value = mem.param*1000000
+ * (bjPollMemParams, platform layer only), so host parameters
+ * track the panel exactly, including memory loads.
+ */
+#ifndef BRIGHTON_BRIDGE_H
+#define BRIGHTON_BRIDGE_H
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define BJ_WIDTH 550
+#define BJ_HEIGHT 250
+
+typedef void (*BjMidiFn)(int controller, int oper, int value);
+void bjSetMidiCallback(BjMidiFn fn);
+void bjInitSynth(void);
+void bjSetSynthWindow(void *win);
+
+/* Create the Brighton Vox Continental interface. bitmapRoot
+ * contains bitmaps/ (real Brighton XPMs), exported as $BRIGHTON
+ * exactly as Brighton itself expects. One live Brighton window
+ * at a time (Brighton globals). */
+void *bjCreate(const char *bitmapRoot);
+void bjDestroy(void *win);
+
+/* Mouse injection. type: 0=press, 1=release, 2=motion.
+ * Coordinates in Brighton window pixels (550x250). */
+void bjMouse(void *win, int type, int x, int y, int button);
+void bjPump(void *win);
+
+/* Host -> GUI device set via brightonParamChange. */
+void bjSetDevice(void *win, int deviceIndex, float value);
+void bjSetDevicePanel(void *win, int panel, int deviceIndex, float value);
+
+/* Forward any synth->mem.param changes (devices 0..10) since
+ * the last poll. Called by the backend after mouse/device/pump;
+ * also callable directly. */
+void bjPollMemParams(void);
+
+/* Memory slots (1000 x 11 active devices, Bristol layout),
+ * persisted through host state. Empty slot = FRE. The Mem
+ * panel digits select location 0..999, Load/Save and mem
+ * up/down search occupied slots, MIDI buttons change channel.
+ * Factory slots 0..3 (vox0..3.mem). Host MIDI program change
+ * also sets location and recalls (processor). */
+#define BJ_MEMORY_SLOTS 1000
+#define BJ_MEMORY_ACTIVE 11
+void bjMemoryExport(float *slots, unsigned char *occupied);
+void bjMemoryImport(const float *slots, const unsigned char *occupied);
+void bjMemorySeedFromCurrent(void);
+void bjMemorySeedFactory(void);
+void bjSetMemoryLocation(int location);
+
+const uint32_t *bjFramebuffer(int *width, int *height);
+int bjFramebufferDirty(void);
+void bjFramebufferClearDirty(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

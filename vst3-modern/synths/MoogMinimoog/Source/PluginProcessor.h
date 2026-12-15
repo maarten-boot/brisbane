@@ -1,0 +1,105 @@
+#pragma once
+#include <JuceHeader.h>
+#include "../voice/voices/mini_voice.h"
+#include "BrightonBridge.h"
+#include <atomic>
+#include <mutex>
+#include <vector>
+
+// Bristol - Moog Minimoog (Brighton GUI) JUCE VST3.
+// Voice core: MiniVoice (Bristol Mini port, bristolmm.c).
+// GUI: real Brighton code (see BrightonBackend.c / BrightonShim.c).
+// Monophonic, last-note priority, legato glide; Multitrig switch
+// retriggers envelopes on legato note changes (Bristol
+// BRISTOL_MULTITRIG / KEYREON semantics).
+class MiniProcessor : public juce::AudioProcessor
+{
+public:
+    MiniProcessor();
+    ~MiniProcessor() override = default;
+
+    void prepareToPlay(double sampleRate, int samplesPerBlock) override;
+    void releaseResources() override {}
+    void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+
+    juce::AudioProcessorEditor* createEditor() override;
+#if BJ_NO_GUI
+    bool hasEditor() const override { return false; }
+#else
+    bool hasEditor() const override { return true; }
+#endif
+
+    const juce::String getName() const override
+    {
+        return "Bristol - Moog Minimoog";
+    }
+    bool acceptsMidi() const override { return true; }
+    bool producesMidi() const override { return false; }
+    bool isMidiEffect() const override { return false; }
+    double getTailLengthSeconds() const override { return 2.0; }
+
+    int getNumPrograms() override { return 1; }
+    int getCurrentProgram() override { return 0; }
+    void setCurrentProgram(int) override {}
+    const juce::String getProgramName(int) override { return {}; }
+    void changeProgramName(int, const juce::String&) override {}
+
+    void getStateInformation(juce::MemoryBlock& dest) override;
+    void setStateInformation(const void* data, int size) override;
+
+    juce::AudioProcessorValueTreeState apvts;
+
+    void handleBrightonMsg(int controller, int oper, int value);
+    bool syncingToGui = false;
+    void requestPanic() { panic_.store(true); }
+
+private:
+    static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
+    MiniVoice::Params readParams() const;
+    float rawParam(const char* id) const
+    {
+        return apvts.getRawParameterValue(id)->load();
+    }
+    bool powerOn() const { return rawParam("power") > 0.5f; }
+
+    void inputNoteOn(int note, float velocity);
+    void inputNoteOff(int note);
+    void releaseHeldNotes();
+    void allNotesOff(bool soundOff);
+    void startNote(int note, float velocity, bool retrigger);
+    void renderSegment(juce::AudioBuffer<float>& buffer, int start, int num);
+
+    MiniVoice voice_;
+    int currentNote_ = -1;   // sounding/last note, kept in release
+    bool gate_ = false;
+    bool active_ = false;
+    bool triggerPending_ = false;
+    int gatePulse_ = 0; // forced-low gate samples (multitrig restrike)
+    float velocity_ = 1.0f;
+    float currentPitch_ = 0.5f; // normalized, for glide
+    float glideStep_ = 0.0f;
+    bool hasLastKey_ = false;
+    double sampleRate_ = 44100.0;
+    double a440Phase_ = 0.0;
+
+    std::atomic<float> pitchWheel_{0.0f}; // -1..1, range +-2 st default
+    std::atomic<float> modWheel_{0.5f};   // CC1, Bristol default 0.5
+    std::atomic<bool> panic_{false};
+    bool sustainPedal_ = false;
+
+    struct HeldNote
+    {
+        int input;
+        float velocity;
+        bool released = false;
+    };
+    std::vector<HeldNote> held_; // last = highest priority
+
+    struct GuiNote { int note; bool on; };
+    std::mutex guiMutex_;
+    std::vector<GuiNote> guiNotes_;
+
+    std::vector<float> gateBuf_, trigBuf_, pitchBuf_, monoBuf_;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MiniProcessor)
+};

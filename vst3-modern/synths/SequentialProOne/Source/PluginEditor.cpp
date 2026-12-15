@@ -1,0 +1,306 @@
+#include "PluginEditor.h"
+#include "BitmapManifest.h"
+#include "BjLog.h"
+
+namespace
+{
+// Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
+// temp directory once; Brighton finds them through $BRIGHTON/bitmaps/,
+// exactly as in the standalone GUI.
+// Returns the number of bitmaps successfully written AND verified on
+// disk. The caller must check this: Brighton calls _exit(0) when a
+// bitmap is missing (brightonDisplay.c createDisplay), which kills
+// the host DAW. Never call bjCreate() unless extraction is complete.
+int extractBitmaps(juce::File& rootOut)
+{
+    static juce::File root;
+    static int extractedCount = -1;
+    if (extractedCount >= 0)
+    {
+        rootOut = root;
+        return extractedCount;
+    }
+    root = juce::File::getSpecialLocation(juce::File::tempDirectory)
+               .getChildFile("bristol-sequential-pro-one-brighton");
+    int ok = 0;
+    for (const auto& b : kBjBitmaps)
+    {
+        int size = 0;
+        const char* data = BinaryData::getNamedResource(b.symbol, size);
+        if (data == nullptr || size <= 0)
+        {
+            bjLog((juce::String("extractBitmaps: resource missing: ")
+                   + b.symbol).toRawUTF8());
+            continue;
+        }
+        auto file = root.getChildFile(b.relPath);
+        file.getParentDirectory().createDirectory();
+        if (file.replaceWithData(data, (size_t) size)
+            && file.existsAsFile() && file.getSize() == size)
+            ++ok;
+        else
+            bjLog((juce::String("extractBitmaps: write failed: ")
+                   + file.getFullPathName()).toRawUTF8());
+    }
+    extractedCount = ok;
+    rootOut = root;
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
+           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
+           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    return ok;
+}
+constexpr int kNumBitmaps =
+    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+
+ProOneProcessor* g_processorForBrighton = nullptr;
+void brightonCallback(int controller, int oper, int value)
+{
+    if (g_processorForBrighton != nullptr)
+        g_processorForBrighton->handleBrightonMsg(controller, oper, value);
+}
+
+// APVTS param -> Brighton Pro-One panel device index
+// (brightonProOne.c locations table, devices 0..53). Raw APVTS
+// values are already in device units: knobs 0..1, buttons 0/1,
+// mod/arp sliders 0..2, octave 0..3.
+struct DeviceSync { const char* param; int device; float scale; };
+const DeviceSync kDeviceSync[] = {
+    {"modFiltEnv", 0, 1.0f},
+    {"filtEnvWheel", 1, 1.0f},
+    {"modOscB", 2, 1.0f},
+    {"oscBWheel", 3, 1.0f},
+    {"modLfo", 4, 1.0f},
+    {"lfoWheel", 5, 1.0f},
+    {"modOscAFreq", 6, 1.0f},
+    {"modOscAPW", 7, 1.0f},
+    {"modOscBFreq", 8, 1.0f},
+    {"modOscBPW", 9, 1.0f},
+    {"modFilter", 10, 1.0f},
+    {"oscAFine", 11, 1.0f},
+    {"oscAOct", 12, 1.0f},
+    {"oscASaw", 13, 1.0f},
+    {"oscAPulse", 14, 1.0f},
+    {"oscAPW", 15, 1.0f},
+    {"oscASync", 16, 1.0f},
+    {"oscBFine", 17, 1.0f},
+    {"oscBOct", 18, 1.0f},
+    {"oscBSaw", 19, 1.0f},
+    {"oscBTri", 20, 1.0f},
+    {"oscBPulse", 21, 1.0f},
+    {"oscBPW", 22, 1.0f},
+    {"oscBLfo", 23, 1.0f},
+    {"oscBKey", 24, 1.0f},
+    {"lfoRate", 25, 1.0f},
+    {"lfoSaw", 26, 1.0f},
+    {"lfoTri", 27, 1.0f},
+    {"lfoPulse", 28, 1.0f},
+    {"seqOn", 29, 1.0f},
+    {"recPlay", 30, 1.0f},
+    {"upDown", 31, 1.0f},
+    {"metro", 32, 1.0f},
+    {"repeat", 33, 1.0f},
+    {"drone", 34, 1.0f},
+    {"mixA", 35, 1.0f},
+    {"mixB", 36, 1.0f},
+    {"mixNoise", 37, 1.0f},
+    {"glide", 38, 1.0f},
+    {"glideAuto", 39, 1.0f},
+    {"cutoff", 40, 1.0f},
+    {"emphasis", 41, 1.0f},
+    {"envAmt", 42, 1.0f},
+    {"keyAmt", 43, 1.0f},
+    {"filtAttack", 44, 1.0f},
+    {"filtDecay", 45, 1.0f},
+    {"filtSustain", 46, 1.0f},
+    {"filtRelease", 47, 1.0f},
+    {"attack", 48, 1.0f},
+    {"decay", 49, 1.0f},
+    {"sustain", 50, 1.0f},
+    {"release", 51, 1.0f},
+    {"tune", 52, 1.0f},
+    {"masterVolume", 53, 1.0f},
+};
+} // namespace
+
+ProOneEditor::ProOneEditor(ProOneProcessor& p) : AudioProcessorEditor(&p),
+                                           processor_(p)
+{
+    bjLog("editor ctor: start");
+    juce::File root;
+    int extracted = extractBitmaps(root);
+    // Host-protection guard: Brighton _exit(0)s the whole DAW if a
+    // bitmap is missing. Only start Brighton with a complete set.
+    if (extracted == kNumBitmaps)
+    {
+        g_processorForBrighton = &processor_;
+        bjSetMidiCallback(&brightonCallback);
+        bjLog("editor ctor: bjInitSynth");
+        bjInitSynth();
+        bjLog("editor ctor: bjCreate");
+        // Brighton init dispatches every device (including a memory
+        // load of slot 0). Suppress those callbacks so they cannot
+        // zero the host parameters; syncParamsToGui() below pushes
+        // the authoritative APVTS values into the panel instead.
+        processor_.syncingToGui = true;
+        brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
+        processor_.syncingToGui = false;
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
+                                      : "editor ctor: bjCreate FAILED");
+    }
+    else
+    {
+        bjLog("editor ctor: bitmap extraction incomplete, Brighton NOT started");
+    }
+
+    frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
+    setResizable(true, true);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
+                    BJ_HEIGHT * 2);
+    if (auto* c = getConstrainer())
+        c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
+    setSize(BJ_WIDTH, BJ_HEIGHT);
+    if (brightonWin_ != nullptr)
+    {
+        syncParamsToGui();
+        bjMemorySeedFromCurrent();
+        startTimerHz(30);
+    }
+    bjLog("editor ctor: end");
+}
+
+ProOneEditor::~ProOneEditor()
+{
+    stopTimer();
+    processor_.requestPanic(); // no stuck notes after editor close
+    bjDestroy(brightonWin_); // no-op: Brighton window is reused
+    if (g_processorForBrighton == &processor_)
+        g_processorForBrighton = nullptr;
+}
+
+void ProOneEditor::paint(juce::Graphics& g)
+{
+    static bool firstPaint = true;
+    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (brightonWin_ == nullptr)
+    {
+        g.fillAll(juce::Colours::darkgrey);
+        g.setColour(juce::Colours::white);
+        g.setFont(16.0f);
+        g.drawFittedText("Bristol - Sequential Pro-One: Brighton bitmaps failed to extract.\n"
+                         "The synth still plays; see bristol-pro-one-log.txt in %TEMP% "
+                         "(DiagLog build).",
+                         getLocalBounds().reduced(20),
+                         juce::Justification::centred, 3);
+        return;
+    }
+    int w = 0, h = 0;
+    const uint32_t* fb = bjFramebuffer(&w, &h);
+    {
+        juce::Image::BitmapData bd(frame_, juce::Image::BitmapData::writeOnly);
+        for (int y = 0; y < h; ++y)
+        {
+            auto* row = (uint32_t*) bd.getLinePointer(y);
+            for (int x = 0; x < w; ++x)
+            {
+                uint32_t argb = fb[y * w + x];
+                // Brighton framebuffer and JUCE Image::ARGB both hold
+                // 0xAARRGGBB in a uint32_t; copy straight through
+                // (forcing opaque). Swapping R/B here was the
+                // bluish-UI bug (fix round 2).
+                row[x] = 0xff000000u | (argb & 0x00ffffffu);
+            }
+        }
+    }
+    bjFramebufferClearDirty();
+    g.setImageResamplingQuality(juce::Graphics::mediumResamplingQuality);
+    g.drawImage(frame_, getLocalBounds().toFloat());
+}
+
+juce::Point<int> ProOneEditor::toBrighton(juce::Point<float> pos) const
+{
+    return {juce::jlimit(0, BJ_WIDTH - 1,
+                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1,
+                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+}
+
+void ProOneEditor::mouseDown(const juce::MouseEvent& e)
+{
+    if (brightonWin_ == nullptr) return;
+    auto pt = toBrighton(e.position);
+    pressPoint_ = pt;
+    // Keyboard panel: brightonProOne.c pro1App panels in 1000-scale:
+    // Keyboard at (140,680) size 845x300, Mods at (25,680) 110x320.
+    // In 895x500 pixels: keyboard x>=125, y>=340.
+    pressWasKeyboard_ = pt.x >= 125 && pt.y >= 340;
+    int button = e.mods.isRightButtonDown() ? 3
+                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    bjMouse(brightonWin_, 0, pt.x, pt.y, button);
+    repaint();
+}
+
+void ProOneEditor::mouseUp(const juce::MouseEvent& e)
+{
+    if (brightonWin_ == nullptr) return;
+    auto pt = toBrighton(e.position);
+    bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
+    if (pressWasKeyboard_)
+    {
+        // Momentary panel keyboard: Brighton keys toggle on press
+        // and ignore release, so re-press the same key to switch it
+        // off. Without this a clicked key drones forever (the
+        // "something gets stuck" field report).
+        bjMouse(brightonWin_, 0, pressPoint_.x, pressPoint_.y, 1);
+        bjMouse(brightonWin_, 1, pressPoint_.x, pressPoint_.y, 1);
+        pressWasKeyboard_ = false;
+    }
+    repaint();
+}
+
+void ProOneEditor::mouseDrag(const juce::MouseEvent& e)
+{
+    if (brightonWin_ == nullptr) return;
+    auto pt = toBrighton(e.position);
+    bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
+    repaint();
+}
+
+void ProOneEditor::mouseMove(const juce::MouseEvent& e)
+{
+    if (brightonWin_ == nullptr) return;
+    auto pt = toBrighton(e.position);
+    bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
+    if (bjFramebufferDirty())
+        repaint();
+}
+
+void ProOneEditor::syncParamsToGui()
+{
+    if (brightonWin_ == nullptr)
+        return;
+    processor_.syncingToGui = true;
+    for (const auto& s : kDeviceSync)
+    {
+        float v = processor_.apvts.getRawParameterValue(s.param)->load();
+        auto it = lastSynced_.find(s.param);
+        if (it == lastSynced_.end()
+            || std::abs(it->second - v) > 0.001f)
+        {
+            bjSetDevice(brightonWin_, s.device,
+                        s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f)
+                                       : v * s.scale);
+            lastSynced_[s.param] = v;
+        }
+    }
+    processor_.syncingToGui = false;
+}
+
+void ProOneEditor::timerCallback()
+{
+    if (brightonWin_ == nullptr) return;
+    bjPump(brightonWin_);
+    if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+        syncParamsToGui();
+    if (bjFramebufferDirty())
+        repaint();
+}
