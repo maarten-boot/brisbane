@@ -170,6 +170,12 @@ clang 21 warnings (line numbers as of 7fe811a):
   when the panel path changes.
 - Hosts without a window manager: JUCE editors die on X `BadAtom` (atom 0, `X_GetProperty`); GUI tests on Xvfb need a WM.
 
+### Exports (P3.3, 2026-12-15)
+- JUCE's own targets were already hidden (`*_VISIBILITY_PRESET hidden`); the exports came from the static Brighton/voice/sidchip
+  libraries and libstdc++ template instantiations (incl. one `STB_GNU_UNIQUE`); the version script makes all of them local.
+- mini-daw loads plugins RTLD_LOCAL, so the clash never showed there; a host loading RTLD_GLOBAL bound 462 of a second plugin's
+  symbols to the first (Brighton globals included). Gone with the version script.
+
 ## 3. Open decisions
 - Git layout: both trees from SourceForge tarballs/rar, GPL → plan: publish on user's GitHub later. Branch for planning docs pending.
 - JACK dev headers — done (libjack-jackd2-dev 1.9.22 installed by user, 2026-12-14).

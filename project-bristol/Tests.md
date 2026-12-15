@@ -44,10 +44,15 @@ Scripts live in `project-bristol/tools/`.
 - T-V2 [S-V3] Only one brighton static library target. Result: PASS 2026-12-15 (P3.2: `brisbane_brighton` + `brisbane_brighton_alloc`
   in `vst3-modern/brighton`; no `libbrighton`/`libbvg` source under `vst3-modern/synths`; per synth only panel + platform layer)
 - T-V15 [S-V3, S-V10] `tools/gui-smoke-vst3.sh <builddir> <outdir>`: per plugin in mini-daw on Xvfb: scan, load, editor open/close twice,
-  still loaded. Result: PASS 2026-12-15 (P3.1 build and P3.2 build both 39 PASS + Mixer SKIP, an effect; mini-daw loads instruments only)
+  still loaded. Result: PASS 2026-12-15 (P3.1 build and P3.2 build both 39 PASS + Mixer SKIP, an effect; mini-daw loads instruments only; P3.3 build the same).
+  `A+B[+C]` mode: plugins together in one mini-daw, editors open at once. Result: PASS 2026-12-15 (P3.3: 5 groups of 2-3 synths,
+  Minimoog×2 and SID×2; audio not checked, that is T-V9)
 - T-V16 [S-V3] Native Bristol still builds and runs with the porter's fixes moved into the modern tree. Result: PASS 2026-12-15
   (0 errors, 156 warnings; smoke bassmaker, poly800, b3, mini PASS; granular fails as before, Phase 7)
-- T-V3 [S-V4] `nm -D --defined-only` on each .so → only VST3/JUCE entry points. Result: —
+- T-V3 [S-V4] `nm -D --defined-only` on each .so → only VST3/JUCE entry points. `tools/check-vst3-exports.sh <builddir>`: exactly
+  GetPluginFactory, ModuleEntry, ModuleExit, and `ldd -r` without undefined symbols. Result: PASS 2026-12-15 (P3.3: 40/40; P3.2 build: 0/40)
+- T-V17 [S-V4] `tools/check-vst3-coload.sh <builddir> A B`: A loaded RTLD_GLOBAL, then B RTLD_NOW; 0 symbols of B bound to A
+  (LD_DEBUG=bindings). Result: PASS 2026-12-15 (P3.3: ring of 40 pairs, 0; P3.2 build Minimoog→SID: 462)
 - T-V4 [S-V5] No `%TEMP%`/`_WIN32` path left untested on Linux; log file appears under `$XDG_CACHE_HOME` or `/tmp`-equivalent. Result: —
 - T-V5 [S-V6] Bundle layout check; `cmake --install` to `~/.vst3`. Result: —
 - T-V6 [S-V7] llvm-mingw cross build still produces x86_64-win bundles. Result: —

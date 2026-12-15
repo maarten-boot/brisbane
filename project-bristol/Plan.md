@@ -117,7 +117,14 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - result: 40/40 bundles, 0 errors; IDs 40/40; no undefined symbols; GUI smoke 39 PASS + Mixer SKIP, same as P3.1;
     native Bristol 0 errors / 156 warnings, smoke bassmaker/poly800/b3/mini PASS (granular fails as before)
   - new tool `gui-smoke-vst3.sh` (mini-daw on Xvfb + xfwm4); `modnotice.py` skips deleted files
-- [ ] P3.3 Hidden visibility / version script [S-V4]
+- [x] P3.3 Hidden visibility / version script [S-V4]
+  - JUCE already builds its targets hidden; the ~533 exports came from the static helpers and libstdc++ instantiations
+  - linker version script `vst3-modern/cmake/vst3-linux-exports.map` on every `<Target>_VST3` (ELF only): exports
+    GetPluginFactory, ModuleEntry, ModuleExit; plus `C_VISIBILITY_PRESET hidden` on the Brighton libs and SID's sidchip
+  - proof of the clash it removes: RTLD_GLOBAL load of Minimoog then SID bound 462 SID symbols to Minimoog (P3.2 build); now 0
+  - result: 40/40, 0 errors, 868 warnings (clean build); exports 40/40; IDs 40/40; GUI smoke 39 + Mixer SKIP;
+    5 groups of 2-3 different plugins and 2 same-plugin pairs in one mini-daw PASS; co-load ring of 40 pairs: 0 clashes
+  - tools: `check-vst3-exports.sh` (T-V3), `check-vst3-coload.sh` (T-V17), `gui-smoke-vst3.sh` A+B mode
 - [ ] P3.4 Platform temp/log paths [S-V5]
 - [ ] P3.5 Linux bundle layout + install target [S-V6]
 - [ ] P3.6 Keep Windows cross build working [S-V7]

@@ -66,3 +66,9 @@
 - New `gui-smoke-vst3.sh`: mini-daw needs a window manager on Xvfb (JUCE BadAtom otherwise) and an audio device to play (left out).
   P3.1 and P3.2 builds both 39 PASS + Mixer SKIP.
 - Native Bristol rebuilt: 0 errors, 156 warnings; smoke of affected emulations PASS (granular as before).
+
+## 9. P3.3 exports
+- User pushed (712105d), deleted tmp/v3 on request. Start P3.3.
+- Version script on every VST3 module + hidden C visibility. Exports 533 → 3.
+- mini-daw (RTLD_LOCAL) showed no clash even before; LD_DEBUG co-load test (RTLD_GLOBAL) showed 462 cross-bindings before, 0 after.
+- Full build 40/40, 0 errors, 868 warnings. Exports, IDs, GUI smoke, multi-plugin groups, same-plugin pairs, co-load ring: all PASS.
