@@ -55,7 +55,8 @@ and "suggest /clear with an updated Handover.md at break points".
   Env vars: WAIT, AUDIO, ENGARGS. Run without emus for all 43.
 - `mkdiff.sh [-f]`: diff of the modern tree against the pristine reference; `-f` formats both first.
 - `connect-wait.sh <prefix> <outdir> [emu]`: T-R9, GUI before engine and no-engine timeout.
-- `modnotice.py [--check]`: S-N4 modification notices; re-run after each phase, `--check` before a release.
+- `modnotice.py [--check]`: S-N4 modification notices (Bristol tree and vst3-modern/synths); re-run after each phase, `--check` before a release.
+- `build-vst3.sh <builddir> [synth...]`, `check-vst3-ids.sh <builddir>`: VST3 build and T-V13 name/code check.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
 ## Status

@@ -6,7 +6,7 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
 - [x] P0.1 Working copy `bristol-0.60.11-modern/`, build artefacts removed [C3, C4]
 - [x] P0.2 Spec.md, Plan.md, Tests.md in `project-bristol/`
 - [x] P0.3 Baseline: build log + warning count of unmodified copy with permissive flags [S-B7]
-- [x] P0.4 Helpers: `tools/mkdiff.sh`, `tools/build-modern.sh` (out-of-tree), `tools/protofix.py`, later `krfix.py`, `cc-aux.sh`, `smoke-all.sh` [S-R8], `connect-wait.sh` [S-R9] [C6]
+- [x] P0.4 Helpers: `tools/mkdiff.sh`, `tools/build-modern.sh` (out-of-tree), `tools/protofix.py`, later `krfix.py`, `cc-aux.sh`, `smoke-all.sh` [S-R8], `connect-wait.sh` [S-R9], `build-vst3.sh`, `check-vst3-ids.sh` [S-N3] [C6]
   - Baseline (permissive gnu17 + JACK): 261 warnings, `logs/baseline-p0-permissive-jack.make.log`
   - Default gcc 15 start: 4286 errors
 
@@ -67,6 +67,7 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
 
 ## Credits and notices (crosscheck G1/G2, 2026-12-15)
 - [x] PN.1 Modification notice in every changed original .c/.h: `tools/modnotice.py` (idempotent; `--check` before each release, re-run after each phase) [S-N4]
+  - crosscheck P3.1: extended to `vst3-modern/synths` (base 55c1c47, also .cpp and CMakeLists.txt): 80 notices
 - [x] PN.2 Top-level README.md, CREDITS, COPYING (GPLv3); ChangeLog entry in the modern tree [S-N4]
 
 ## Phase 2b — Code style normalisation, clang check build (confirmed 2026-12-15) [S-C1..S-C4]

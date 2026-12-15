@@ -10,6 +10,10 @@ VST3 port of the Bristol emulations ("Bristol - VST3/")
     Retromelon's TOYZ, made with Muse (https://muse.ai)
     https://payhip.com/RetromelonsTOYZ
     GPLv3, JUCE 7.0.12 (GPLv3 option).
+    Work copy with Brisbane changes: vst3-modern/.
+
+JUCE 7.0.12 (Raw Material Software), fetched at build time, not in this repository
+    https://github.com/juce-framework/JUCE   GPLv3 option.
 
 LMW-Synth (patch matrix, 9P remote access, MCP ideas for phase 6)
     https://github.com/maarten-boot/software-synth-LMW

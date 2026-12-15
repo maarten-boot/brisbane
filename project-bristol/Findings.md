@@ -148,6 +148,15 @@ clang 21 warnings (line numbers as of 7fe811a):
 ### macOS (later)
 - Framebuffer backend platform-neutral → feasible; needs macOS SDK, JUCE, code signing / notarisation, universal binary.
 
+### Linux build of the port (P3.1, 2026-12-15)
+- JUCE 7.0.12 builds with gcc 15.2 and CMake 4.2 without changes; JUCE's recommended warning flags give 864 warnings over 40 plugins
+  (float-equal, sign-conversion in the voices; overloaded-virtual in juce_AudioProcessor.h).
+- The brighton copies are pristine 0.60.11 C: they fail under C23 (empty prototypes, K&R), as Phase 1 found for the original.
+- `shim/sys/wait.h` is an empty MinGW stub; first on the include path, it hid the system header on Linux (`waitpid` undeclared).
+- `BJ_PRODUCT_NAME`/`BJ_PLUGIN_CODE` were CACHE variables: harmless in 40 separate builds, wrong in one combined build.
+- 16 of the 40 brighton targets lacked `-fPIC` (fine for MinGW, not for a Linux .so); `CMAKE_POSITION_INDEPENDENT_CODE` covers all.
+- Each plugin .so exports 544 dynamic symbols (Risk 2 confirmed, P3.3).
+
 ## 3. Open decisions
 - Git layout: both trees from SourceForge tarballs/rar, GPL → plan: publish on user's GitHub later. Branch for planning docs pending.
 - JACK dev headers — done (libjack-jackd2-dev 1.9.22 installed by user, 2026-12-14).
@@ -162,5 +171,5 @@ clang 21 warnings (line numbers as of 7fe811a):
 - Do not commit prebuilt `.vst3` binaries into source history (use GitHub Releases).
 
 ## Artifacts
-- Scratch build: `/tmp/claude-1000/s/607436332246/scratchpad/build-orig` (logs: configure*.log, make*.log; install prefix `inst/`;
+- (gone: session scratchpad cleared; builds now go to `./tmp/`) Scratch build: `/tmp/claude-1000/s/607436332246/scratchpad/build-orig` (logs: configure*.log, make*.log; install prefix `inst/`;
   test runner `run-direct.sh <prefix> <emulation> <outdir>`, outputs `out-mini/`, `out-alsa/`). Kept until planning done.

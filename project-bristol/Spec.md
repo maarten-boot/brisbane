@@ -1,12 +1,12 @@
 # Bristol modernisation — Specification
 
-Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
+Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 
 ## Context and constraints
 - C1 Licence: GPLv3 (Bristol "v3 or later"; VST3 port GPLv3). No commercial use planned.
 - C2 JUCE 7.0.12 (GPLv3) for phases 3–4. JUCE 8 (AGPLv3) only as a later, separate step.
 - C3 Original trees `bristol-0.60.11/` and `Bristol - VST3/` stay untouched as reference.
-- C4 Work trees: `bristol-0.60.11-modern/` (original port), VST3 work tree to be defined in phase 3.
+- C4 Work trees: `bristol-0.60.11-modern/` (original port), `vst3-modern/` (VST3 port; `synths/<Folder>/` from `Bristol - VST3/<Name>/source/`).
 - C5 Reference platform: Ubuntu 26.04, gcc 15, PipeWire 1.6 + JACK2 1.9.22 headers, X11 (Xvfb for tests).
 - C6 Git: `main` holds upstream imports only (tags `upstream-*`), `modernise` holds the work; `tools/mkdiff.sh` still diffs against the pristine tree.
 
@@ -14,7 +14,7 @@ Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of finding
 - S-N1 Project name **Brisbane** (a play on Bristol and Brighton): repository, new components (patch engine, super synth, 9P service), launcher `brisbane`.
 - S-N2 Original program names stay for compatibility: `bristol`, `brighton`, `startBristol`, `BRISTOL`/`BRIGHTON` env vars, memory file formats, control protocol.
 - S-N3 VST3 display names may become "Brisbane - <synth>"; PLUGIN_CODE and manufacturer code stay unchanged so saved host projects still resolve.
-- S-N4 Credits in README and CREDITS: Bristol/Brighton by Nick Copeland (bristol.sf.net), VST3 port by Retromelon's TOYZ, matrix/9P ideas from LMW-Synth. Original copyright headers kept; modified files carry a dated modification notice (GPLv3 §5a).
+- S-N4 Credits in README and CREDITS: Bristol/Brighton by Nick Copeland (bristol.sf.net), VST3 port by Retromelon's TOYZ, matrix/9P ideas from LMW-Synth. Original copyright headers kept; modified files carry a dated modification notice (GPLv3 §5a), in both work trees (sources and CMakeLists.txt).
 
 ## S-B: Build of the original (phase 1)
 - S-B1 `./configure && make` succeeds with gcc 15 default flags (C23), no extra CFLAGS.
@@ -57,6 +57,7 @@ Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of finding
 - S-V9 Every plugin loads, plays and renders non-silent audio in mini-daw (Linux, X11).
 - S-V10 Editor open/close/reopen works without crash; state save/load restores sound.
 - S-V11 Existing `*_audit_test` console tests pass on Linux.
+- Note: S-B1/S-B2 (no gnu17) apply to the VST3 C code once P3.2 builds it from the modernised tree; until then the pristine brighton copies need gnu17.
 
 ## S-L: Later (phase 5, separate decisions)
 - S-L1 JUCE 8 migration. S-L2 macOS build. S-L3 Optional libbristol engine wrap. S-L4 GitHub publication with COPYING in each source folder, no binaries in history.

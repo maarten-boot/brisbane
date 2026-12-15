@@ -49,3 +49,8 @@
 - Found: BJ_PRODUCT_NAME/BJ_PLUGIN_CODE as CACHE vars gave every synth the first one's name and code; fixed. Empty MinGW sys/wait.h shim hid the system header; fixed.
 - Pristine brighton C needs gnu17 under gcc 15: temporary until P3.2.
 - Full build 40/40, 0 errors; T-V1, T-V13, T-V14 PASS. FetchContent network path checked.
+
+## 7. Crosscheck after P3.1
+- User pushed (07dbd13). Crosscheck appended to Crosscheck-2026-12-15.md.
+- Fixed: S-N4 notices missing in 80 changed VST3 files (modnotice.py extended), stale override comments, Spec C4/version, tool lists, CREDITS (vst3-modern, JUCE), Findings (P3.1 notes, stale path).
+- Gaps G8 (COPYING in vst3-modern, at S-L4) and G9 (per-synth project() leftovers, P3.2).

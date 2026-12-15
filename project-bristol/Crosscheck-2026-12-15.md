@@ -48,3 +48,27 @@
   stringop-overread, nonnull, tautological-compare, restrict (3). Now listed in Findings ("Suspect code"); fixing them = behaviour change → Phase 7 or a separate bug-fix step, user decision.
 - G6 User preference (raised during this crosscheck): always braces on if/else/for/while/do bodies. Planned as P2b.7 (todo), guarded by identical objects.
 - G7 T-R3b and T-R4 still open (user / bare metal), unchanged.
+
+# Crosscheck Spec / Plan / Tests / code, after P3.1 (2026-12-15, after 07dbd13)
+
+## OK
+- S-V1: one top-level CMake builds all 40 on Linux x86_64 (T-V1). S-V2: JUCE pinned to 4f43011b in CMake and in `build-vst3.sh` (T-V14); FetchContent download checked.
+- S-N3: product names, PLUGIN_CODEs and manufacturer code `RtTo` match the delivered port for all 40 (T-V13). All 40 codes unique.
+- S-V6 (already, from JUCE): bundles are `<name>.vst3/Contents/x86_64-linux/<name>.so`. Install target still P3.5.
+- C3: `Bristol - VST3/` and `bristol-0.60.11/` identical to their upstream tags.
+- Copy integrity: `vst3-modern/synths` vs `Bristol - VST3/*/source`: 7750 files identical, 80 changed (40 CMakeLists.txt, 40 shim/sys/wait.h, as intended), 14 left out (7 audit.log, 7 validator.log), 0 extra.
+- Bristol tree untouched by P3.1; `modnotice.py --check` on it: 0 needed.
+
+## Doc / code mismatches, fixed in this commit
+- S-N4: the 80 changed VST3 port files had no dated modification notice. `modnotice.py` extended to `vst3-modern/synths` (base 55c1c47, .c/.h/.cpp and CMakeLists.txt); 80 notices added; T-N1 PASS (396 files). Minimoog rebuilt OK after.
+- The "Variant options" comments in the 40 CMakeLists still showed `-DBJ_PRODUCT_NAME=`, which no longer overrides; now `-D<Target>_PRODUCT_NAME=`.
+- Spec C4 still said "VST3 work tree to be defined"; now `vst3-modern/`. Spec 0.3. Spec note: S-B1/S-B2 (no gnu17) reach the VST3 C code only after P3.2.
+- Plan P0.4 tool list and Handover tool list lacked `build-vst3.sh`, `check-vst3-ids.sh`.
+- CREDITS: no mention of `vst3-modern/` or of JUCE itself; added (JUCE fetched at build time, not in the repo).
+- vst3-modern/README: `BJ_NO_GUI`/`BJ_ENABLE_LOG` are global for the build; said so.
+- Findings: P3.1 build findings added (C23, wait.h shim, CACHE vars, 16 targets without -fPIC, 544 exported symbols); stale scratchpad path in "Artifacts" marked gone.
+
+## Gaps
+- G8 `vst3-modern/` has no COPYING of its own (S-L4 asks for one per source folder at publication). Top-level COPYING covers it now; add at S-L4.
+- G9 Per-synth CMakeLists keep `if(NOT CMAKE_BUILD_TYPE) set(... Release)` and their own `project()`; harmless under the top level, cleaned up when P3.2 replaces them with thin targets.
+- G7 T-R3b and T-R4 still open (user / bare metal), unchanged.
