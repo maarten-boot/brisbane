@@ -141,6 +141,14 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     juceaide in `/usr/local`
   - result: build 40/40, 0 errors; T-V5 6/6; exports and IDs 40/40; GUI smoke 39 + Mixer SKIP; smoke from the stripped install PASS
   - tools: `check-vst3-install.sh` (T-V5), `gui-smoke-vst3.sh` `VST3DIR=`
+- [x] P3.5b Linux builds for older systems [S-V12]
+  - found by the user: the 26.04 build fails on Ubuntu 24.04, `GLIBC_2.43` not found (`atan2f`, `sqrtf` got new versions in glibc 2.43)
+  - `build-vst3-compat.sh`: builds in a rootless podman Ubuntu 24.04 container (`tools/containers/build-u2404.Containerfile`)
+  - checks: `check-vst3-abi.sh` (T-V18), `check-vst3-distros.sh` + `vst3load.c` (T-V19)
+  - result `tmp/v3c`: 40/40, 0 errors, 904 warnings (gcc 13); ABI 40/40; loads 40/40 on all 4 systems; exports, IDs 40/40;
+    GUI smoke 39 + Mixer SKIP; T-V5 6/6
+  - the container gets the host `HOME`: the default install dir is fixed at configure time (an install-time `$ENV{HOME}`
+    is taken as relative by CMake and prefixed)
 - [ ] P3.6 Keep Windows cross build working [S-V7]
 
 ## Phase 4 — Linux VST3 validation

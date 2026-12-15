@@ -184,12 +184,23 @@ clang 21 warnings (line numbers as of 7fe811a):
   host is unsafe and changes the host's environment. Candidate: a setter in the shared libbrighton instead of the env var (later, P4).
 - Native audit tests write PPM files to fixed `/tmp` names (Minimoog, Pro-One, Juno harness): test-only, for T-V12.
 
+### Older systems (P3.5b, 2026-12-16)
+- User report: the 26.04 build does not load on Ubuntu 24.04 (`GLIBC_2.43` not found). Only `atan2f` and `sqrtf` need 2.43
+  (new symbol versions in glibc 2.43); the rest needs 2.38 and `GLIBCXX_3.4.32`.
+- Fixed by building in an Ubuntu 24.04 container (rootless podman). Symbol pinning
+  (`.symver`) was the other option: rejected, it breaks again with the next new symbol version.
+- The network intercepts TLS (company CA in the host trust store): Fedora's dnf fails in containers unless the host CA bundle is
+  mounted (`check-vst3-distros.sh` does that, env `CA_BUNDLE`). apt in the Ubuntu/Debian images uses http, not affected.
+- The plugins need only libc, libm, libgcc_s, libstdc++ and libfreetype at load time; JUCE opens X11 itself when the editor opens.
+
 ### Install (P3.5, 2026-12-15)
 - JUCE's own CMakeLists has install rules (headers, cmake files, juceaide). Pulled in by FetchContent they ran with every
   `cmake --install` of the plugins, into `/usr/local` by default. `FetchContent_Declare(... EXCLUDE_FROM_ALL)` (CMake 3.28) drops them.
 - A `CACHE PATH` variable turns a relative `-D` value into an absolute path from the current directory (a first test installed
   into `<repo>/lib/vst3`, removed). `BRISBANE_VST3_INSTALL_DIR` is `CACHE STRING`.
 - Stripping saves little (248 → 215 MiB for 40): the Release build has no debug info; the rest is symbol tables.
+- Install dir default `~/.vst3` is resolved when configuring. A `$ENV{HOME}` left for install time does not work:
+  CMake sees a relative DESTINATION and puts `${CMAKE_INSTALL_PREFIX}/` in front.
 - Reconfiguring regenerates every `juce_binarydata` file and juce header; ninja's restat keeps the rebuild small (4389 → about 81 steps).
 
 ## 3. Open decisions

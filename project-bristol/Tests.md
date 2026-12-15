@@ -51,6 +51,12 @@ Scripts live in `project-bristol/tools/`.
   (0 errors, 156 warnings; smoke bassmaker, poly800, b3, mini PASS; granular fails as before, Phase 7)
 - T-V3 [S-V4] `nm -D --defined-only` on each .so → only VST3/JUCE entry points. `tools/check-vst3-exports.sh <builddir>`: exactly
   GetPluginFactory, ModuleEntry, ModuleExit, and `ldd -r` without undefined symbols. Result: PASS 2026-12-15 (P3.3: 40/40; P3.2 build: 0/40)
+- T-V18 [S-V12] `tools/check-vst3-abi.sh <builddir>`: highest symbol versions and NEEDED libraries per module within the S-V12 limits.
+  Result: PASS 2026-12-16 (container build 40/40: max GLIBC_2.38, GLIBCXX_3.4.32; host 26.04 build 0/40: GLIBC_2.43 `atan2f`, `sqrtf`)
+- T-V19 [S-V12] `tools/check-vst3-distros.sh <builddir> <outdir>`: `vst3load` (dlopen, ModuleEntry, factory, classes, ModuleExit) of every module
+  in ubuntu:24.04, debian:13, fedora:44, fedora:45 containers with only the runtime libraries.
+  Result: PASS 2026-12-16 (container build: 40/40 on Ubuntu 24.04.5/glibc 2.39, Debian 13/2.41, Fedora 44/2.43, Fedora 45/2.44;
+  host 26.04 build on ubuntu:24.04 fails as the user saw)
 - T-V17 [S-V4] `tools/check-vst3-coload.sh <builddir> A B`: A loaded RTLD_GLOBAL, then B RTLD_NOW; 0 symbols of B bound to A
   (LD_DEBUG=bindings). Result: PASS 2026-12-15 (P3.3: ring of 40 pairs, 0; P3.2 build Minimoog→SID: 462)
 - T-V4 [S-V5] No `%TEMP%`/`_WIN32` path left untested on Linux; log file appears under `$XDG_CACHE_HOME` or `/tmp`-equivalent.

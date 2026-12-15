@@ -1,7 +1,7 @@
-# Brisbane: session handover (updated 2026-12-15)
+# Brisbane: session handover (updated 2026-12-16)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
-the latest Conversation-YYYY-MM-DD.md and Crosscheck-2026-12-15.md, all in this folder.
+the latest Conversation-YYYY-MM-DD.md (2026-12-16) and Crosscheck-2026-12-15.md, all in this folder.
 
 ## What the project is
 - **Brisbane** is a continuation of Bristol/Brighton 0.60.11 (Nick Copeland, GPLv3+) and of the
@@ -13,7 +13,7 @@ the latest Conversation-YYYY-MM-DD.md and Crosscheck-2026-12-15.md, all in this 
   3. macOS, later.
   4. Super synth: module docs plus a dynamically configured engine holding all synths. Phase 6, inspired by LMW-Synth.
   5. Finish the unfinished emulations. Phase 7, a todo list; we decide later what to finish.
-- Platform: Ubuntu 26.04 KVM/libvirt VM.
+- Platform: Ubuntu 26.04 KVM/libvirt VM (dev). Plugin targets: Ubuntu 24.04+, Debian 13+, Fedora 44/45 (S-V12). User also runs Ubuntu 24.04.
   - gcc 15 (C23 default), autoconf 2.72, automake 1.18.1.
   - PipeWire 1.6.2 with pipewire-jack; JACK2 1.9.22 headers.
   - `ulimit -r 0`; rtkit is running.
@@ -58,6 +58,8 @@ and "suggest /clear with an updated Handover.md at break points".
 - `modnotice.py [--check]`: S-N4 modification notices (Bristol tree and vst3-modern/synths); re-run after each phase, `--check` before a release.
 - `build-vst3.sh <builddir> [synth...]`, `check-vst3-ids.sh <builddir>`: VST3 build and T-V13 name/code check.
 - `gui-smoke-vst3.sh <builddir> <outdir> [synth | A+B ...]`: T-V15, mini-daw on Xvfb, load + editor open/close per plugin or group.
+- `build-vst3-compat.sh <builddir> [synth...]`: same as build-vst3.sh, in the Ubuntu 24.04 container (S-V12).
+- `check-vst3-abi.sh <builddir>` (T-V18), `check-vst3-distros.sh <builddir> <outdir> [image...]` + `vst3load.c` (T-V19).
 - `check-vst3-install.sh <builddir> <outdir>` (T-V5): layout, staged/stripped/relative installs; never touches the real `~/.vst3`.
 - `check-vst3-exports.sh <builddir>` (T-V3), `check-vst3-coload.sh <builddir> A B` (T-V17): exports and RTLD_GLOBAL clash check.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
@@ -91,6 +93,11 @@ and "suggest /clear with an updated Handover.md at break points".
 - **P3.5 done**: `cmake --install <builddir> [--strip]` puts the 40 bundles in `~/.vst3` (`BRISBANE_VST3_INSTALL_DIR`, DESTDIR, relative dir
   under the prefix). JUCE fetched `EXCLUDE_FROM_ALL`, CMake ≥ 3.28. Check: `check-vst3-install.sh <builddir> <outdir>` (T-V5);
   `VST3DIR=<dir> gui-smoke-vst3.sh` loads installed bundles. `tmp/v3p3` now holds the P3.5 build.
+- **P3.5b done** [S-V12]: plugins for others are built in an Ubuntu 24.04 container: `project-bristol/tools/build-vst3-compat.sh $PWD/tmp/v3c`
+  (rootless podman, image `localhost/brisbane-build-u2404:1`, builddir must be inside the repo and made by this script).
+  They run on Ubuntu 24.04+, Debian 13+, Fedora 44/45. Host (26.04) builds need glibc 2.43: local use only.
+  Checks: `check-vst3-abi.sh <builddir>` (T-V18), `check-vst3-distros.sh <builddir> <outdir>` (T-V19, containers; host CA bundle mounted for dnf).
+  `tmp/v3c` = full container build, `tmp/v3p3` = full host build (P3.5).
 - **Next: P3.6** Windows cross build [S-V7] (llvm-mingw; check the Windows install rule there, `<prefix>/vst3/<name>.vst3/Contents/x86_64-win/`).
   Later candidate (Findings): replace `setenv("BRIGHTON")` with a setter in libbrighton. C++ style: decide in Phase 4.
 - modernise pushed at 4dcb287 (P3.4).
