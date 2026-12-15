@@ -79,7 +79,7 @@ and "suggest /clear with an updated Handover.md at break points".
   local copy `tmp/juce-7.0.12`. Build: `project-bristol/tools/build-vst3.sh $PWD/tmp/v3 [synth...]`; IDs: `tools/check-vst3-ids.sh tmp/v3`.
   All 40 build on Linux (35 min -j4), names/codes match the port. `tmp/v3` holds that full build.
 - **P3.2 done**: one Brighton library `vst3-modern/brighton/` from the modernised tree (`brisbane_add_brighton()` per synth,
-  LINK_GROUP RESCAN), shared `shim/`, gnu17 gone, 40 copies removed. `tmp/v3p2` holds the full P3.2 build; `tmp/v3` (P3.1) is obsolete.
+  LINK_GROUP RESCAN), shared `shim/`, gnu17 gone, 40 copies removed. `tmp/v3p2` holds the full P3.2 build; `tmp/v3` (P3.1) deleted.
   GUI smoke: `project-bristol/tools/gui-smoke-vst3.sh tmp/v3p2 tmp/gs-p32` (needs mini-daw at ../mini-daw/build/src, Xvfb, xfwm4).
   Porter's README.txt/README.md inside each synth folder still describe the old file list (left as delivered).
 - **Next: P3.3** hidden visibility / version script (533 exported symbols per .so). Then P3.4..P3.6.
