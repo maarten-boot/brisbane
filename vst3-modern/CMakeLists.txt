@@ -85,7 +85,7 @@ endforeach()
 #   DESTDIR=/some/stage cmake --install tmp/v3             (staging, packaging)
 # A relative BRISBANE_VST3_INSTALL_DIR is taken relative to CMAKE_INSTALL_PREFIX.
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME MATCHES ".*BSD")
-    set(_vst3_default_dir "$ENV{HOME}/.vst3")
+    set(_vst3_default_dir "$ENV{HOME}/.vst3") # fixed when configuring: reconfigure with -DBRISBANE_VST3_INSTALL_DIR for another user
     set(_vst3_arch_dir "${JUCE_TARGET_ARCHITECTURE}-linux")
 elseif(WIN32)
     set(_vst3_default_dir "vst3") # under the prefix; copy to %CommonProgramFiles%\VST3 on the PC

@@ -22,6 +22,9 @@ cmake --build tmp/v3
   Other place: `-DBRISBANE_VST3_INSTALL_DIR=<dir>` (relative = under `--prefix`, e.g. `lib/vst3` with `--prefix /usr/local`);
   staging: `DESTDIR=<stage> cmake --install tmp/v3`. Check: `project-bristol/tools/check-vst3-install.sh <builddir> <outdir>`.
 - Linux build deps: X11, Xext, Xinerama, Xrandr, Xcursor, freetype2, fontconfig, ALSA dev packages.
+- Plugins to give to others: build with `project-bristol/tools/build-vst3-compat.sh <builddir>` (Ubuntu 24.04 container, rootless podman).
+  They then run on Ubuntu 24.04+, Debian 13+ and Fedora 44/45 (Spec S-V12). A build on a newer system needs that system's glibc
+  (26.04: glibc 2.43). Checks: `check-vst3-abi.sh <builddir>`, `check-vst3-distros.sh <builddir> <outdir>`.
 - Diagnostic variants per synth: `-D<Target>_PRODUCT_NAME=... -D<Target>_PLUGIN_CODE=...` plus the
   global `-DBJ_NO_GUI=ON` or `-DBJ_ENABLE_LOG=ON` (these apply to every synth in the build: combine with `BRISBANE_SYNTHS`).
 - Changed original files carry a dated notice (`project-bristol/tools/modnotice.py`, GPLv3 §5a).
