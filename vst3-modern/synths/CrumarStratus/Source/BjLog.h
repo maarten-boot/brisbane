@@ -1,14 +1,16 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // BjLog.h — optional stage logging for diagnostic builds.
 // Enabled with BJ_ENABLE_LOG (DiagLog variant). Appends timestamped
-// lines to %TEMP%\bristol-crumar-stratus-log.txt (Windows) so a host crash
+// lines to <cache>/bristol-crumar-stratus-log.txt so a host crash
 // leaves a trail showing the last stage reached. No-op otherwise.
 #pragma once
 #include <JuceHeader.h>
+#include "BjPaths.h" // Brisbane P3.4: <cache> = bjCacheRoot()
 
 #if BJ_ENABLE_LOG
 inline void bjLog(const char* stage)
 {
-    auto file = juce::File::getSpecialLocation(juce::File::tempDirectory)
+    auto file = bjCacheRoot()
                     .getChildFile("bristol-crumar-stratus-log.txt");
     file.appendText(juce::Time::getCurrentTime().toString(true, true, true, true)
                     + "  " + stage + "\n");

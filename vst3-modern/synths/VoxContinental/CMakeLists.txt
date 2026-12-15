@@ -38,7 +38,7 @@ if(DEFINED BristolVoxContinental_PLUGIN_CODE)
     set(BJ_PLUGIN_CODE "${BristolVoxContinental_PLUGIN_CODE}")
 endif()
 option(BJ_NO_GUI "Processor-only diagnostic: no custom editor" OFF)
-option(BJ_ENABLE_LOG "Stage logging to %TEMP%/bristol-vox-continental-log.txt" OFF)
+option(BJ_ENABLE_LOG "Stage logging to bristol-vox-continental-log.txt in the cache dir (common/BjPaths.h)" OFF)
 
 juce_add_plugin(BristolVoxContinental
     COMPANY_NAME "RetromelonToyz"

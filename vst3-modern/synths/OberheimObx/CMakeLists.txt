@@ -37,7 +37,7 @@ if(DEFINED BristolOberheimObx_PLUGIN_CODE)
     set(BJ_PLUGIN_CODE "${BristolOberheimObx_PLUGIN_CODE}")
 endif()
 option(BJ_NO_GUI "Processor-only diagnostic: no custom editor" OFF)
-option(BJ_ENABLE_LOG "Stage logging to %TEMP%/bristol-oberheim-ob-x-log.txt" OFF)
+option(BJ_ENABLE_LOG "Stage logging to bristol-oberheim-ob-x-log.txt in the cache dir (common/BjPaths.h)" OFF)
 
 juce_add_plugin(BristolOberheimObx
     COMPANY_NAME "RetromelonToyz"

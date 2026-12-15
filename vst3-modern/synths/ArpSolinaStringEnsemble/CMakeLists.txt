@@ -37,7 +37,7 @@ if(DEFINED BristolArpSolinaStringEnsemble_PLUGIN_CODE)
     set(BJ_PLUGIN_CODE "${BristolArpSolinaStringEnsemble_PLUGIN_CODE}")
 endif()
 option(BJ_NO_GUI "Processor-only diagnostic: no custom editor" OFF)
-option(BJ_ENABLE_LOG "Stage logging to %TEMP%/bristol-arp-solina-string-ensemble-log.txt" OFF)
+option(BJ_ENABLE_LOG "Stage logging to bristol-arp-solina-string-ensemble-log.txt in the cache dir (common/BjPaths.h)" OFF)
 
 juce_add_plugin(BristolArpSolinaStringEnsemble
     COMPANY_NAME "RetromelonToyz"

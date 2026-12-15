@@ -41,7 +41,7 @@ if(DEFINED BristolCrumarBitOne_PLUGIN_CODE)
     set(BJ_PLUGIN_CODE "${BristolCrumarBitOne_PLUGIN_CODE}")
 endif()
 option(BJ_NO_GUI "Processor-only diagnostic: no custom editor" OFF)
-option(BJ_ENABLE_LOG "Stage logging to %TEMP%/bristol-crumar-bit-one-log.txt" OFF)
+option(BJ_ENABLE_LOG "Stage logging to bristol-crumar-bit-one-log.txt in the cache dir (common/BjPaths.h)" OFF)
 
 juce_add_plugin(BristolCrumarBitOne
     COMPANY_NAME "RetromelonToyz"

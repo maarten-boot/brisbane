@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 /* BrightonShim.c — Bristol GUI application layer shim.
  *
  * brightonOBXa.c (compiled verbatim) talks to the Bristol engine
@@ -47,26 +48,54 @@ static BjMidiFn bj_midi_fn = 0;
 
 void bjSetMidiCallback(BjMidiFn fn) { bj_midi_fn = fn; }
 
-/* Temp root for materialized Bristol memory files. */
+/* Root for materialized Bristol memory files.
+ * Brisbane P3.4 (Spec S-V5): on Linux/BSD $XDG_CACHE_HOME/brisbane (absolute
+ * only) or ~/.cache/brisbane, on macOS ~/Library/Caches/brisbane, as
+ * common/BjPaths.h does for the bitmaps; Windows keeps %TEMP% as delivered.
+ * Was $TMPDIR or /tmp: a fixed name in a shared directory. */
 static char bj_root[512];
 static const char *bjRoot(void)
 {
 	const char *tmp;
 	if (bj_root[0])
 		return bj_root;
+#ifdef _WIN32
 	tmp = getenv("TMPDIR");
 	if (!tmp || !tmp[0])
 		tmp = getenv("TEMP");
 	if (!tmp || !tmp[0])
 		tmp = getenv("TMP");
 	if (!tmp || !tmp[0])
-#ifdef _WIN32
 		tmp = ".";
-#else
-		tmp = "/tmp";
-#endif
 	snprintf(bj_root, sizeof(bj_root),
 		"%s/bristol-oberheim-ob-xa-memory", tmp);
+#else
+	{
+		char base[400];
+		const char *xdg = getenv("XDG_CACHE_HOME");
+		const char *home = getenv("HOME");
+#ifdef __APPLE__
+		xdg = 0;
+#endif
+		if (xdg && xdg[0] == '/')
+			snprintf(base, sizeof(base), "%s", xdg);
+		else if (home && home[0] == '/')
+		{
+#ifdef __APPLE__
+			snprintf(base, sizeof(base), "%s/Library/Caches", home);
+#else
+			snprintf(base, sizeof(base), "%s/.cache", home);
+#endif
+		}
+		else
+			snprintf(base, sizeof(base), "/tmp"); /* no HOME: last resort */
+		bj_mkdir(base);
+		strncat(base, "/brisbane", sizeof(base) - strlen(base) - 1);
+		bj_mkdir(base);
+		snprintf(bj_root, sizeof(bj_root),
+			"%s/bristol-oberheim-ob-xa-memory", base);
+	}
+#endif
 	return bj_root;
 }
 

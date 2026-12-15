@@ -41,7 +41,7 @@ if(DEFINED BristolMixer_PLUGIN_CODE)
     set(BJ_PLUGIN_CODE "${BristolMixer_PLUGIN_CODE}")
 endif()
 option(BJ_NO_GUI "Processor-only diagnostic: no custom editor" OFF)
-option(BJ_ENABLE_LOG "Stage logging to %TEMP%/bristol-mixer-log.txt" OFF)
+option(BJ_ENABLE_LOG "Stage logging to bristol-mixer-log.txt in the cache dir (common/BjPaths.h)" OFF)
 
 juce_add_plugin(BristolMixer
     COMPANY_NAME "RetromelonToyz"

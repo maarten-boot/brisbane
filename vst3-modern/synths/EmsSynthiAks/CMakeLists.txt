@@ -37,7 +37,7 @@ if(DEFINED BristolEmsSynthiAks_PLUGIN_CODE)
     set(BJ_PLUGIN_CODE "${BristolEmsSynthiAks_PLUGIN_CODE}")
 endif()
 option(BJ_NO_GUI "Processor-only diagnostic: no custom editor" OFF)
-option(BJ_ENABLE_LOG "Stage logging to %TEMP%/bristol-ems-synthi-aks-log.txt" OFF)
+option(BJ_ENABLE_LOG "Stage logging to bristol-ems-synthi-aks-log.txt in the cache dir (common/BjPaths.h)" OFF)
 
 juce_add_plugin(BristolEmsSynthiAks
     COMPANY_NAME "RetromelonToyz"

@@ -37,7 +37,7 @@ if(DEFINED BristolMoogMinimoog_PLUGIN_CODE)
     set(BJ_PLUGIN_CODE "${BristolMoogMinimoog_PLUGIN_CODE}")
 endif()
 option(BJ_NO_GUI "Processor-only diagnostic: no custom editor" OFF)
-option(BJ_ENABLE_LOG "Stage logging to %TEMP%/bristol-mini-log.txt" OFF)
+option(BJ_ENABLE_LOG "Stage logging to bristol-mini-log.txt in the cache dir (common/BjPaths.h)" OFF)
 
 juce_add_plugin(BristolMoogMinimoog
     COMPANY_NAME "RetromelonToyz"

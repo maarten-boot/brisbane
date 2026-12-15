@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
@@ -20,7 +21,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = juce::File::getSpecialLocation(juce::File::tempDirectory)
+    root = bjCacheRoot()
                .getChildFile("bristol-sequential-prophet-10-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
@@ -158,7 +159,7 @@ void Prophet10Editor::paint(juce::Graphics& g)
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol - Sequential Prophet-10: Brighton bitmaps failed to extract.\n"
-                         "The synth still plays; see bristol-prophet-10-log.txt in %TEMP% "
+                         "The synth still plays; see bristol-prophet-10-log.txt in " + bjCacheRoot().getFullPathName() + " "
                          "(DiagLog build).",
                          getLocalBounds().reduced(20),
                          juce::Justification::centred, 3);

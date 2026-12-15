@@ -38,7 +38,7 @@ if(DEFINED BristolYamahaDX7_PLUGIN_CODE)
     set(BJ_PLUGIN_CODE "${BristolYamahaDX7_PLUGIN_CODE}")
 endif()
 option(BJ_NO_GUI "Processor-only diagnostic: no custom editor" OFF)
-option(BJ_ENABLE_LOG "Stage logging to %TEMP%/bristol-yamaha-dx7-log.txt" OFF)
+option(BJ_ENABLE_LOG "Stage logging to bristol-yamaha-dx7-log.txt in the cache dir (common/BjPaths.h)" OFF)
 
 juce_add_plugin(BristolYamahaDX7
     COMPANY_NAME "RetromelonToyz"

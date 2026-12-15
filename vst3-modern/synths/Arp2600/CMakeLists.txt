@@ -37,7 +37,7 @@ if(DEFINED BristolArp2600_PLUGIN_CODE)
     set(BJ_PLUGIN_CODE "${BristolArp2600_PLUGIN_CODE}")
 endif()
 option(BJ_NO_GUI "Processor-only diagnostic: no custom editor" OFF)
-option(BJ_ENABLE_LOG "Stage logging to %TEMP%/bristol-arp-2600-log.txt" OFF)
+option(BJ_ENABLE_LOG "Stage logging to bristol-arp-2600-log.txt in the cache dir (common/BjPaths.h)" OFF)
 
 juce_add_plugin(BristolArp2600
     COMPANY_NAME "RetromelonToyz"

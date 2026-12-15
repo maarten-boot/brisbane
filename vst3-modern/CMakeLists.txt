@@ -62,6 +62,12 @@ endforeach()
 # hides what the static helper libraries and libstdc++ instantiations export.
 set(BRISBANE_VST3_EXPORTS_MAP ${CMAKE_CURRENT_SOURCE_DIR}/cmake/vst3-linux-exports.map)
 foreach(_s IN LISTS _build_synths)
+    # P3.4: common/BjPaths.h (cache dir) for the plugin and its native tests
+    foreach(_ct Bristol${_s} Bristol${_s}Tests)
+        if(TARGET ${_ct})
+            target_include_directories(${_ct} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/common)
+        endif()
+    endforeach()
     set(_t Bristol${_s}_VST3)
     if(NOT TARGET ${_t})
         message(FATAL_ERROR "No target ${_t} for synth ${_s}")

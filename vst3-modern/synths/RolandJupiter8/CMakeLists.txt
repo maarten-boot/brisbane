@@ -37,7 +37,7 @@ if(DEFINED BristolRolandJupiter8_PLUGIN_CODE)
     set(BJ_PLUGIN_CODE "${BristolRolandJupiter8_PLUGIN_CODE}")
 endif()
 option(BJ_NO_GUI "Processor-only diagnostic: no custom editor" OFF)
-option(BJ_ENABLE_LOG "Stage logging to %TEMP%/bristol-roland-jupiter-8-log.txt" OFF)
+option(BJ_ENABLE_LOG "Stage logging to bristol-roland-jupiter-8-log.txt in the cache dir (common/BjPaths.h)" OFF)
 
 juce_add_plugin(BristolRolandJupiter8
     COMPANY_NAME "RetromelonToyz"

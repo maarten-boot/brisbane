@@ -37,7 +37,7 @@ if(DEFINED BristolMoogVoyager_PLUGIN_CODE)
     set(BJ_PLUGIN_CODE "${BristolMoogVoyager_PLUGIN_CODE}")
 endif()
 option(BJ_NO_GUI "Processor-only diagnostic: no custom editor" OFF)
-option(BJ_ENABLE_LOG "Stage logging to %TEMP%/bristol-moog-voyager-log.txt" OFF)
+option(BJ_ENABLE_LOG "Stage logging to bristol-moog-voyager-log.txt in the cache dir (common/BjPaths.h)" OFF)
 
 juce_add_plugin(BristolMoogVoyager
     COMPANY_NAME "RetromelonToyz"
