@@ -48,7 +48,9 @@ brightonsetkey(
 	int index, int width, unsigned char ch0, unsigned char ch1, unsigned char ch2, unsigned char ch3, unsigned char ch4)
 {
 	if (index >= KEYTAB_SIZE)
+	{
 		return;
+	}
 
 	key[index].map = index;
 

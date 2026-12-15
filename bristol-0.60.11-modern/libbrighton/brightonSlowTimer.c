@@ -69,15 +69,21 @@ brightonSTRegister(brightonWindow *bwin, brightonDevice *dev)
 	for (i = BRIGHTON_ST_FIRST; i < 1024; i++)
 	{
 		if ((brightonSTL[i].win == NULL) && (free == 0))
+		{
 			free = i;
+		}
 
 		if ((brightonSTL[i].win == bwin) && (brightonSTL[i].panel == dev->panel)
 			&& (brightonSTL[i].index == dev->index))
+		{
 			return (i);
+		}
 	}
 
 	if (free == 0)
+	{
 		return (-1);
+	}
 
 	brightonSTL[free].win = bwin;
 	brightonSTL[free].panel = dev->panel;
@@ -126,7 +132,9 @@ brightonSlowTimer(brightonWindow *bwin, brightonDevice *dev, int command)
 	//printf("brightonSlowTimer(%i)\n", command);
 
 	if (command < 0)
+	{
 		return (command);
+	}
 
 	switch (command)
 	{

@@ -50,13 +50,19 @@ brightonCreateWindow(
 	printf("display is %i by %i pixels (%i, %i)\n", display->width, display->height, x, y);
 
 	if (BGetGeometry(display, bwin) < 0)
+	{
 		printf("cannot get root window geometry\n");
+	}
 	else
+	{
 		printf("Window is w %i, h %i, d %i, %i %i %i\n", bwin->width, bwin->height, bwin->depth, bwin->x, bwin->y,
 			bwin->border);
+	}
 
 	if ((display->palette = brightonInitColormap(bwin, bwin->cmap_size)) == NULL)
+	{
 		clearout(-1);
+	}
 
 	bwin->image = brightonReadImage(bwin, app->image);
 	bwin->surface = brightonReadImage(bwin, app->surface);
@@ -73,16 +79,26 @@ brightonCreateWindow(
 	}
 	bwin->aspect = ((float) bwin->width) / bwin->height;
 	if (x > 0)
+	{
 		bwin->x = x;
+	}
 	else if (x < 0)
+	{
 		bwin->x = display->width + x - app->width;
+	}
 	if (y > 0)
+	{
 		bwin->y = y;
+	}
 	else if (y < 0)
+	{
 		bwin->y = display->height + y - app->height;
+	}
 
 	if (app->flags & BRIGHTON_POST_WINDOW)
+	{
 		bwin->flags |= _BRIGHTON_POST;
+	}
 
 	if (BOpenWindow(display, bwin, app->name) == 0)
 	{
@@ -143,7 +159,9 @@ brightonDestroyWindow(brightonWindow *bwin)
 	}
 
 	if (bwin->bitmaps)
+	{
 		printf("Bitmap list is not empty on window exit: %s\n", bwin->bitmaps->name);
+	}
 
 	bwin->flags = 0;
 	brightonfree(bwin);

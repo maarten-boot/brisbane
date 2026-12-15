@@ -70,10 +70,14 @@ brightonMenu(brightonWindow *bwin, int x, int y, int w, int h)
 	 * The rhodesbass is small and all can be resized.
 	 */
 	if (((y + h) >= bwin->height) && ((y = bwin->height - h - 1) < 0))
+	{
 		return (-1);
+	}
 
 	if (((x + w) >= bwin->width) && ((x = bwin->width - w - 1) < 0))
+	{
 		return (-1);
+	}
 
 	/*
 	 * Put a box in to represent a menu, just to test the results.
@@ -94,7 +98,9 @@ brightonMenu(brightonWindow *bwin, int x, int y, int w, int h)
 	for (; h > 0; h--)
 	{
 		for (cw = 0; cw < w; cw++)
+		{
 			mlayer->pixels[dy + dx + cw] = color;
+		}
 
 		dy += mlayer->width;
 	}
@@ -115,7 +121,9 @@ brightonMenu(brightonWindow *bwin, int x, int y, int w, int h)
 	for (h = ch; h > 2; h--)
 	{
 		for (cw = 0; cw < (w - 2); cw++)
+		{
 			mlayer->pixels[dy + dx + cw] = color;
+		}
 
 		dy += mlayer->width;
 	}

@@ -29,15 +29,25 @@ destroyLed(brightonDevice *dev)
 	printf("destroyLed()\n");
 
 	if (dev->image0)
+	{
 		brightonFreeBitmap(dev->bwin, dev->image0);
+	}
 	if (dev->image1)
+	{
 		brightonFreeBitmap(dev->bwin, dev->image1);
+	}
 	if (dev->image2)
+	{
 		brightonFreeBitmap(dev->bwin, dev->image2);
+	}
 	if (dev->image3)
+	{
 		brightonFreeBitmap(dev->bwin, dev->image3);
+	}
 	if (dev->image4)
+	{
 		brightonFreeBitmap(dev->bwin, dev->image4);
+	}
 
 	dev->image = NULL;
 
@@ -51,13 +61,19 @@ displayled(brightonDevice *dev)
 	brightonBitmap *choice = NULL;
 
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
+	{
 		return;
+	}
 
 	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_WITHDRAWN)
+	{
 		return;
+	}
 
 	if (((int) dev->value) & BRIGHTON_LED_FLASH_FAST)
+	{
 		choice = dev->image4;
+	}
 	else if (((int) dev->value) & BRIGHTON_LED_FLASH)
 	{
 		if (((int) dev->value) & BRIGHTON_LED_FLASHING)
@@ -66,7 +82,9 @@ displayled(brightonDevice *dev)
 			dev->value = ((int) dev->value) & ~BRIGHTON_LED_FLASHING;
 		}
 		else
+		{
 			dev->value = ((int) dev->value) | BRIGHTON_LED_FLASHING;
+		}
 	}
 
 	if (choice == NULL)
@@ -108,17 +126,23 @@ considercallback(brightonDevice *dev)
 	int callvalue = 0;
 
 	if (((int) dev->value) & BRIGHTON_LED_FLASH_FAST)
+	{
 		callvalue = 1;
+	}
 
 	if (panel->callback)
+	{
 		panel->callback(dev->bwin, dev->panel, dev->index, callvalue);
+	}
 }
 
 static int
 configure(brightonDevice *dev, brightonEvent *event)
 {
 	if (event->command == -1)
+	{
 		return (-1);
+	}
 
 	//printf("configureLed(%i, %f)\n", event->command, event->value);
 
@@ -143,9 +167,13 @@ configure(brightonDevice *dev, brightonEvent *event)
 		 * callback value since these are used for note on and note off events.
 		 */
 		if (event->value == 0)
+		{
 			dev->value = ((int) dev->value) & ~BRIGHTON_LED_FLASH_FAST;
+		}
 		else
+		{
 			dev->value = ((int) dev->value) | BRIGHTON_LED_FLASH_FAST;
+		}
 
 		considercallback(dev);
 		displayled(dev);
@@ -180,9 +208,13 @@ configure(brightonDevice *dev, brightonEvent *event)
 		{
 			brightonSlowTimer(dev->bwin, dev, BRIGHTON_ST_REQ);
 			if ((iv & BRIGHTON_LED_MASK) == 0)
+			{
 				dev->value = ((int) dev->value) | BRIGHTON_LED_FLASH;
+			}
 			else
+			{
 				dev->value = event->value;
+			}
 		}
 		else
 		{
@@ -209,26 +241,46 @@ createLed(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	dev->bwin = bwin;
 
 	if (dev->image0)
+	{
 		brightonFreeBitmap(bwin, dev->image0);
+	}
 	if (dev->image1)
+	{
 		brightonFreeBitmap(bwin, dev->image1);
+	}
 	if (dev->image2)
+	{
 		brightonFreeBitmap(bwin, dev->image2);
+	}
 	if (dev->image3)
+	{
 		brightonFreeBitmap(bwin, dev->image3);
+	}
 	if (dev->image4)
+	{
 		brightonFreeBitmap(bwin, dev->image4);
+	}
 
 	if ((dev->image0 = brightonReadImage(bwin, "bitmaps/images/offled.xpm")) == 0)
+	{
 		printf("could not load offled image\n");
+	}
 	if ((dev->image1 = brightonReadImage(bwin, "bitmaps/images/redled.xpm")) == 0)
+	{
 		printf("could not load redled image\n");
+	}
 	if ((dev->image2 = brightonReadImage(bwin, "bitmaps/images/greenled.xpm")) == 0)
+	{
 		printf("could not load greenled image\n");
+	}
 	if ((dev->image3 = brightonReadImage(bwin, "bitmaps/images/yellowled.xpm")) == 0)
+	{
 		printf("could not load yellowled image\n");
+	}
 	if ((dev->image4 = brightonReadImage(bwin, "bitmaps/images/blueled.xpm")) == 0)
+	{
 		printf("could not load blueled image\n");
+	}
 
 	dev->value = 0.500001;
 

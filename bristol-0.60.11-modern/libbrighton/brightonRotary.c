@@ -40,7 +40,9 @@ destroyRotary(brightonDevice *dev)
 	printf("destroyRotary()\n");
 
 	if (dev->image)
+	{
 		brightonFreeBitmap(dev->bwin, dev->image);
+	}
 	dev->image = NULL;
 
 	return (0);
@@ -50,10 +52,14 @@ static int
 displayrotary(brightonDevice *dev)
 {
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
+	{
 		return (0);
+	}
 
 	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_WITHDRAWN)
+	{
 		return (0);
+	}
 
 	/*
 	 * Build up a smooth position for the pot. We may need to adjust this based
@@ -64,7 +70,9 @@ displayrotary(brightonDevice *dev)
 		dev->position = dev->value < 0.5 ? 1 * M_PI * (1 - 2 * dev->value) / 3 : M_PI * (7 - dev->value * 2) / 3;
 	}
 	else
+	{
 		dev->position = dev->value < 0.5 ? 7 * M_PI * (1 - 2 * dev->value) / 8 : M_PI * (23 - dev->value * 14) / 8;
+	}
 
 	/*
 	 * Only draw fixed number of steps.
@@ -126,7 +134,9 @@ renderHighlights(brightonWindow *bwin, brightonDevice *dev)
 	float ox, oy, dx, dy;
 
 	if (dev->shadow.coords == 0)
+	{
 		dev->shadow.coords = brightonmalloc(7 * sizeof(brightonCoord));
+	}
 	dev->shadow.ccount = 7;
 	dev->shadow.flags = BRIGHTON_STATIC;
 
@@ -196,10 +206,14 @@ considercallback(brightonDevice *dev)
 	brightonIResource *panel = &dev->bwin->app->resources[dev->panel];
 
 	if (dev->bwin->flags & BRIGHTON_NO_DRAW)
+	{
 		return;
+	}
 
 	if (dev->value < 0)
+	{
 		dev->value = 0;
+	}
 
 	/*
 	 * We now need to consider rounding this to the resolution of this
@@ -211,10 +225,14 @@ considercallback(brightonDevice *dev)
 		dev->value = (dev->value * dev->bwin->app->resources[dev->panel].devlocn[dev->index].to);
 
 		if ((dev->value - ((int) dev->value)) > 0.5)
+		{
 			dev->value
 				= ((float) ((int) dev->value) + 1) / dev->bwin->app->resources[dev->panel].devlocn[dev->index].to;
+		}
 		else
+		{
 			dev->value = ((float) ((int) dev->value)) / dev->bwin->app->resources[dev->panel].devlocn[dev->index].to;
+		}
 	}
 
 	/*
@@ -245,7 +263,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 	/*printf("configureRotary(%i)\n", event->command); */
 
 	if (event->command == -1)
+	{
 		return (-1);
+	}
 
 	if (event->command == BRIGHTON_BUTTONPRESS)
 	{
@@ -257,7 +277,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 		 * does the GUI need to know about this?
 		 */
 		if (event->key == BRIGHTON_BUTTON2)
+		{
 			brightonRegisterController(dev);
+		}
 
 		return (0);
 	}
@@ -309,7 +331,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 		considercallback(dev);
 
 		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_WITHDRAWN)
+		{
 			return (0);
+		}
 
 		/*
 		 * We need to build in some shadow, to prevent the rotary from looking
@@ -374,12 +398,16 @@ configure(brightonDevice *dev, brightonEvent *event)
 				if (dev->flags & BRIGHTON_SHIFTKEY)
 				{
 					if ((dev->value += ((float) 256) / 16384) > 1.0)
+					{
 						dev->value = 1.0;
+					}
 				}
 				else
 				{
 					if ((dev->value += ((float) 1) / 16384) > 1.0)
+					{
 						dev->value = 1.0;
+					}
 				}
 				break;
 			case 0x6a:
@@ -393,12 +421,16 @@ configure(brightonDevice *dev, brightonEvent *event)
 				if (dev->flags & BRIGHTON_SHIFTKEY)
 				{
 					if ((dev->value -= ((float) 256) / 16384) < 0)
+					{
 						dev->value = 0;
+					}
 				}
 				else
 				{
 					if ((dev->value -= ((float) 1) / 16384) < 0)
+					{
 						dev->value = 0;
+					}
 				}
 				break;
 			case 0xff51:
@@ -406,12 +438,16 @@ configure(brightonDevice *dev, brightonEvent *event)
 				if (dev->flags & BRIGHTON_SHIFTKEY)
 				{
 					if ((dev->value -= ((float) 2048) / 16384) < 0)
+					{
 						dev->value = 0;
+					}
 				}
 				else
 				{
 					if ((dev->value -= ((float) 32) / 16384) < 0)
+					{
 						dev->value = 0;
+					}
 				}
 				break;
 			case 0xff53:
@@ -419,12 +455,16 @@ configure(brightonDevice *dev, brightonEvent *event)
 				if (dev->flags & BRIGHTON_SHIFTKEY)
 				{
 					if ((dev->value += ((float) 2048) / 16384) > 1.0)
+					{
 						dev->value = 1.0;
+					}
 				}
 				else
 				{
 					if ((dev->value += ((float) 32) / 16384) > 1.0)
+					{
 						dev->value = 1.0;
+					}
 				}
 				break;
 		}
@@ -470,23 +510,37 @@ configure(brightonDevice *dev, brightonEvent *event)
 
 				/* If in range 0.45/0.55 - interpret 0.5 */
 				if (dev->value > 0.55)
+				{
 					dev->value -= 0.05;
+				}
 				else if (dev->value < 0.45)
+				{
 					dev->value += 0.05;
+				}
 				else
+				{
 					dev->value = 0.5;
+				}
 
 				if (dev->value < 0.0f)
+				{
 					dev->value = 0.0f;
+				}
 				else if (dev->value > 1.0f)
+				{
 					dev->value = 1.0f;
+				}
 			}
 			else
 			{
 				if ((dev->value = 1.0f - ((float) event->y) / (dev->bwin->height)) < 0)
+				{
 					dev->value = 0.0f;
+				}
 				else if (dev->value > 1.0f)
+				{
 					dev->value = 1.0f;
+				}
 			}
 			//printf("%f %i %i, %i %i\n", dev->value,
 			//event->x, event->y, event->ox, event->oy);
@@ -504,9 +558,13 @@ configure(brightonDevice *dev, brightonEvent *event)
 			 * mid top.
 			 */
 			if (((diffx < 0) && (diffy < 0)) || ((diffx < 0) && (diffy >= 0)))
+			{
 				angle = M_PI / 2 - angle;
+			}
 			else
+			{
 				angle = 3 * M_PI / 2 - angle;
+			}
 
 			/*
 			 * To correct to clock rotating angles, with stop points.
@@ -520,9 +578,13 @@ configure(brightonDevice *dev, brightonEvent *event)
 				 * The '7' is 2M_PI + M_PI/3
 				 */
 				if (angle < M_PI)
+				{
 					dev->value = (M_PI / 3 - angle) / 2;
+				}
 				else
+				{
 					dev->value = (7 * M_PI / 3 - angle) / 2;
+				}
 			}
 			else
 			{
@@ -536,26 +598,40 @@ configure(brightonDevice *dev, brightonEvent *event)
 				 * The '23' is 2M_PI + 7M_PI/8
 				 */
 				if (angle < M_PI)
+				{
 					dev->value = (7 * M_PI / 8 - angle) * 4 / (M_PI * 7);
+				}
 				else
+				{
 					dev->value = (23 * M_PI / 8 - angle) * 4 / (M_PI * 7);
+				}
 			}
 
 			if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_NOTCH)
 			{
 				if (dev->value > 0.55)
+				{
 					dev->value -= 0.05;
+				}
 				else if (dev->value < 0.45)
+				{
 					dev->value += 0.05;
+				}
 				else
+				{
 					dev->value = 0.5;
+				}
 			}
 		}
 
 		if (dev->value < 0)
+		{
 			dev->value = 0;
+		}
 		else if (dev->value > 1.0)
+		{
 			dev->value = 1.0;
+		}
 
 		considercallback(dev);
 
@@ -591,19 +667,27 @@ createRotary(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	if (bitmap == 0)
 	{
 		if (dev->image)
+		{
 			brightonFreeBitmap(bwin, dev->image);
+		}
 		/*
 		 * Open the default bitmap
 		 */
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image != 0)
+		{
 			dev->image = bwin->app->resources[dev->panel].devlocn[dev->index].image;
+		}
 		else
+		{
 			dev->image = brightonReadImage(bwin, "bitmaps/knobs/knob.xpm");
+		}
 	}
 	else
 	{
 		if (dev->image)
+		{
 			brightonFreeBitmap(bwin, dev->image);
+		}
 		dev->image = brightonReadImage(bwin, bitmap);
 	}
 
@@ -612,7 +696,9 @@ createRotary(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	 * a single bitmap, the second may be used as an alpha layer.
 	 */
 	if (bwin->app->resources[dev->panel].devlocn[dev->index].image2 != 0)
+	{
 		dev->image2 = bwin->app->resources[dev->panel].devlocn[dev->index].image2;
+	}
 
 	/*
 	 * These will force an update when we first display ourselves.

@@ -33,7 +33,9 @@ destroyLever(brightonDevice *dev)
 	printf("destroyLever()\n");
 
 	if (dev->image)
+	{
 		brightonFreeBitmap(dev->bwin, dev->image);
+	}
 	dev->image = NULL;
 
 	return (0);
@@ -46,10 +48,14 @@ displaylever(brightonDevice *dev)
 	float displayvalue;
 
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
+	{
 		return (0);
+	}
 
 	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_WITHDRAWN)
+	{
 		return (0);
+	}
 
 	panel = &dev->bwin->app->resources[dev->panel];
 
@@ -59,7 +65,9 @@ displaylever(brightonDevice *dev)
 	 */
 
 	if (dev->value == dev->lastvalue)
+	{
 		return (0);
+	}
 
 	displayvalue = dev->value;
 
@@ -140,6 +148,7 @@ displaylever(brightonDevice *dev)
 		 * up to 5/8.
 		 */
 		if (displayvalue < 0.5)
+		{
 			brightonStretch(dev->bwin, dev->image2 == 0 ? dev->image : dev->image2, dev->bwin->dlayer,
 				dev->x + dev->bwin->app->resources[dev->panel].sx,
 				(int) (dev->y + dev->bwin->app->resources[dev->panel].sy + (dev->height * 6 / 8) * displayvalue),
@@ -147,12 +156,15 @@ displaylever(brightonDevice *dev)
 				(int) (dev->height * 1 / 4 + dev->height * 6 / 8 * (0.5 - displayvalue))
 					- dev->height * (0.5 - displayvalue) / 2,
 				0);
+		}
 		else
+		{
 			brightonStretch(dev->bwin, dev->image, dev->bwin->dlayer, dev->x + dev->bwin->app->resources[dev->panel].sx,
 				(int) (dev->y + dev->bwin->app->resources[dev->panel].sy + dev->height * 3 / 8)
 					+ dev->height * (displayvalue - 0.5) / 2,
 				dev->width,
 				dev->height * displayvalue - dev->height * 2 / 8 - dev->height * (displayvalue - 0.5) * 6 / 8, 0);
+		}
 
 		brightonRenderShadow(dev, 0);
 
@@ -176,30 +188,44 @@ considercallback(brightonDevice *dev)
 	float callvalue;
 
 	if (dev->bwin->flags & BRIGHTON_NO_DRAW)
+	{
 		return;
+	}
 
 	if (dev->value > 1.0)
+	{
 		dev->value = 1.0;
+	}
 	else if (dev->value < 0)
+	{
 		dev->value = 0.0;
+	}
 
 	/*
 	 * Due to the co-ordinate system, if we do NOT have the reverse flags
 	 * then we need to reverse the value.
 	 */
 	if ((dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_REVERSE) == 0)
+	{
 		callvalue = 1.0 - dev->value;
+	}
 	else
+	{
 		callvalue = dev->value;
+	}
 
 	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].to != 1.0)
 	{
 		callvalue = (callvalue * dev->bwin->app->resources[dev->panel].devlocn[dev->index].to);
 
 		if ((callvalue - ((int) callvalue)) > 0.5)
+		{
 			callvalue = ((float) ((int) callvalue) + 1);
+		}
 		else
+		{
 			callvalue = ((float) ((int) callvalue));
+		}
 	}
 
 	if (dev->lastvalue != dev->value)
@@ -211,7 +237,9 @@ considercallback(brightonDevice *dev)
 		else
 		{
 			if (panel->callback)
+			{
 				panel->callback(dev->bwin, dev->panel, dev->index, callvalue);
+			}
 		}
 	}
 }
@@ -225,7 +253,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 	/*	printf("configureLever(%i, %f)\n", event->command, event->value); */
 
 	if (event->command == -1)
+	{
 		return (-1);
+	}
 
 	if (event->command == BRIGHTON_RESIZE)
 	{
@@ -291,7 +321,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 		 * does the GUI need to know about this?
 		 */
 		if (event->key == BRIGHTON_BUTTON2)
+		{
 			brightonRegisterController(dev);
+		}
 
 		return (0);
 	}
@@ -338,16 +370,24 @@ configure(brightonDevice *dev, brightonEvent *event)
 				if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_VERTICAL)
 				{
 					if (dev->flags & BRIGHTON_SHIFTKEY)
+					{
 						dev->value -= ((float) 256) / 16384;
+					}
 					else
+					{
 						dev->value -= ((float) 1) / 16384;
+					}
 				}
 				else
 				{
 					if (dev->flags & BRIGHTON_SHIFTKEY)
+					{
 						dev->value += ((float) 256) / 16384;
+					}
 					else
+					{
 						dev->value += ((float) 1) / 16384;
+					}
 				}
 				break;
 			case 0x6b:
@@ -356,16 +396,24 @@ configure(brightonDevice *dev, brightonEvent *event)
 				if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_VERTICAL)
 				{
 					if (dev->flags & BRIGHTON_SHIFTKEY)
+					{
 						dev->value += ((float) 256) / 16384;
+					}
 					else
+					{
 						dev->value += ((float) 1) / 16384;
+					}
 				}
 				else
 				{
 					if (dev->flags & BRIGHTON_SHIFTKEY)
+					{
 						dev->value -= ((float) 256) / 16384;
+					}
 					else
+					{
 						dev->value -= ((float) 1) / 16384;
+					}
 				}
 				break;
 		}
@@ -411,14 +459,22 @@ configure(brightonDevice *dev, brightonEvent *event)
 				dev->value = (((float) (event->x + 5 - dev->x - (dev->width / 8))) / (dev->width - dev->width / 4));
 
 				if (dev->value > 0.6)
+				{
 					dev->value -= 0.1;
+				}
 				else if (dev->value < 0.4)
+				{
 					dev->value += 0.1;
+				}
 				else
+				{
 					dev->value = 0.5;
+				}
 			}
 			else
+			{
 				dev->value = (((float) (event->x + 5 - dev->x - (dev->width / 8))) / (dev->width - dev->width / 4));
+			}
 		}
 		else
 		{
@@ -442,14 +498,22 @@ configure(brightonDevice *dev, brightonEvent *event)
 				dev->value = (((float) (event->y - dev->y - (dev->height / 8))) / (dev->height - dev->height / 4));
 
 				if (dev->value > 0.6)
+				{
 					dev->value -= 0.1;
+				}
 				else if (dev->value < 0.4)
+				{
 					dev->value += 0.1;
+				}
 				else
+				{
 					dev->value = 0.5;
+				}
 			}
 			else
+			{
 				dev->value = (((float) (event->y - dev->y - (dev->height / 8))) / (dev->height - dev->height / 4));
+			}
 		}
 
 		/*printf("lever motion %i %i, %i %i, %i %i: %f\n", */
@@ -476,7 +540,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 	if (event->command == BRIGHTON_PARAMCHANGE)
 	{
 		if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_REVERSE)
+		{
 			dev->value = event->value / dev->bwin->app->resources[dev->panel].devlocn[dev->index].to;
+		}
 		else
 		{
 			if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].to != 1.0)
@@ -513,32 +579,46 @@ createLever(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	if (bitmap == 0)
 	{
 		if (dev->image)
+		{
 			brightonFreeBitmap(bwin, dev->image);
+		}
 		/*
 		 * Open the default bitmap
 		 */
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image != 0)
+		{
 			dev->image = bwin->app->resources[dev->panel].devlocn[dev->index].image;
+		}
 		else
+		{
 			dev->image = brightonReadImage(bwin, "bitmaps/knobs/slider1.xpm");
+		}
 
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image2 != 0)
+		{
 			dev->image2 = brightonReadImage(bwin, bwin->template->resources[dev->panel].devlocn[dev->index].image2);
+		}
 	}
 	else
 	{
 		if (dev->image)
+		{
 			brightonFreeBitmap(bwin, dev->image);
+		}
 		dev->image = brightonReadImage(bwin, bitmap);
 
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image2 != 0)
+		{
 			dev->image2 = brightonReadImage(bwin, bwin->template->resources[dev->panel].devlocn[dev->index].image2);
+		}
 	}
 
 	if (bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_HSCALE)
 	{
 		if (dev->image2)
+		{
 			brightonFreeBitmap(bwin, dev->image2);
+		}
 		dev->image2 = brightonReadImage(bwin, "bitmaps/knobs/extend.xpm");
 	}
 
@@ -546,9 +626,13 @@ createLever(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	 * These will force an update when we first display ourselves.
 	 */
 	if (bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_CENTER)
+	{
 		dev->value = 0.5;
+	}
 	else
+	{
 		dev->value = 0;
+	}
 
 	dev->value = 0.500001;
 

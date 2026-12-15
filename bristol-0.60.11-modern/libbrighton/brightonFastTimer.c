@@ -54,7 +54,9 @@ brightonScanTimerList(int ms)
 
 	//printf("ScanFastTimerList(%i): %i/%i\n", ms, brightonFTL.tick, brightonFTL.duty);
 	if (brightonFTL.total == 0)
+	{
 		return;
+	}
 
 	if ((brightonFTL.current += ms) >= brightonFTL.tick)
 	{
@@ -70,7 +72,9 @@ brightonScanTimerList(int ms)
 		}
 
 		if (++brightonFTL.out >= brightonFTL.total)
+		{
 			brightonFTL.out = 0;
+		}
 
 		brightonFTL.current = 0;
 		brightonFTL.flags |= _BRIGHTON_FT_ON;
@@ -106,7 +110,9 @@ brightonFTRegister(brightonWindow *win, int panel, int index)
 	//printf("Req: %i %i/%i\n", brightonFTL.in, panel, index);
 
 	if (brightonFTL.in >= _BRIGHTON_FT_COUNT)
+	{
 		return (-1);
+	}
 
 	brightonFTL.ftl[brightonFTL.in].win = win;
 	brightonFTL.ftl[brightonFTL.in].panel = panel;
@@ -135,7 +141,9 @@ brightonFastTimer(brightonWindow *win, int panel, int index, int command, int ms
 	{
 		case BRIGHTON_FT_CLOCK:
 			if (brightonFTL.flags & _BRIGHTON_FT_GO)
+			{
 				brightonScanTimerList(ms);
+			}
 			break;
 		case BRIGHTON_FT_TICKTIME:
 			brightonFTL.tick = ms;
@@ -145,9 +153,13 @@ brightonFastTimer(brightonWindow *win, int panel, int index, int command, int ms
 			break;
 		case BRIGHTON_FT_START:
 			if (brightonFTL.flags & _BRIGHTON_FT_GO)
+			{
 				brightonFTL.flags &= ~_BRIGHTON_FT_GO;
+			}
 			else
+			{
 				brightonFTL.flags |= _BRIGHTON_FT_GO;
+			}
 			break;
 		case BRIGHTON_FT_STOP:
 		default:

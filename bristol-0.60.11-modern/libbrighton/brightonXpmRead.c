@@ -73,7 +73,9 @@ xpmread(brightonWindow *bwin, char *filename)
 		sprintf(tfn, "/tmp/bbm_%i.xpm.gz", getpid());
 
 		if ((fd = brightonfopen(line, "r")) == (FILE *) NULL)
+		{
 			return (NULL);
+		}
 
 		brightonfclose(fd);
 
@@ -91,7 +93,9 @@ xpmread(brightonWindow *bwin, char *filename)
 			exit(1);
 		}
 		else
+		{
 			waitpid(child, &status, 0);
+		}
 
 		if (status)
 		{
@@ -113,10 +117,14 @@ xpmread(brightonWindow *bwin, char *filename)
 			exit(1);
 		}
 		else
+		{
 			waitpid(child, &status, 0);
+		}
 
 		if (status)
+		{
 			exit(1);
+		}
 
 		unlink(tfn); /* unlink the zipped file - on error may exist */
 		sprintf(tfn, "/tmp/bbm_%i.xpm", getpid());
@@ -138,7 +146,9 @@ xpmread(brightonWindow *bwin, char *filename)
 		 * We are looking for numbers:
 		 */
 		if (!isdigit(line[1]))
+		{
 			continue;
+		}
 		else
 		{
 			/*
@@ -146,7 +156,9 @@ xpmread(brightonWindow *bwin, char *filename)
 			 * line of text.
 			 */
 			while (isdigit(line[i]))
+			{
 				width = width * 10 + line[i++] - '0';
+			}
 			if (line[i++] != ' ')
 			{
 				brightonfclose(fd);
@@ -154,7 +166,9 @@ xpmread(brightonWindow *bwin, char *filename)
 			}
 
 			while (isdigit(line[i]))
+			{
 				height = height * 10 + line[i++] - '0';
+			}
 			if (line[i++] != ' ')
 			{
 				brightonfclose(fd);
@@ -162,7 +176,9 @@ xpmread(brightonWindow *bwin, char *filename)
 			}
 
 			while (isdigit(line[i]))
+			{
 				colors = colors * 10 + line[i++] - '0';
+			}
 			if (line[i++] != ' ')
 			{
 				brightonfclose(fd);
@@ -170,25 +186,35 @@ xpmread(brightonWindow *bwin, char *filename)
 			}
 
 			while (isdigit(line[i]))
+			{
 				bpcolor = bpcolor * 10 + line[i++] - '0';
+			}
 
 			if (line[i] != '"')
 			{
 				while (line[i] == ' ')
+				{
 					i++;
+				}
 				innerstatic = 0;
 
 				while (isdigit(line[i]))
+				{
 					innerstatic = innerstatic * 10 + line[i++] - '0';
+				}
 
 				if (line[i] != '"')
 				{
 					while (line[i] == ' ')
+					{
 						i++;
+					}
 					outerstatic = 0;
 
 					while (isdigit(line[i]))
+					{
 						outerstatic = outerstatic * 10 + line[i++] - '0';
+					}
 				}
 
 				if (line[i] != '"')
@@ -205,7 +231,9 @@ xpmread(brightonWindow *bwin, char *filename)
 	bitmap = brightonCreateBitmap(bwin, width, height);
 
 	if (bitmap->pixels == NULL)
+	{
 		bitmap->pixels = (int *) brightonmalloc((2 + width) * (2 + height) * sizeof(int));
+	}
 	bitmap->width = width;
 	bitmap->height = height;
 	bitmap->ncolors = colors;
@@ -219,18 +247,24 @@ xpmread(brightonWindow *bwin, char *filename)
 		if (width > height)
 		{
 			if (outerstatic < (height / 2))
+			{
 				bitmap->ostatic = outerstatic;
+			}
 		}
 		else
 		{
 			if (outerstatic < (width / 2))
+			{
 				bitmap->ostatic = outerstatic;
+			}
 		}
 	}
 
 	colormap = (int *) brightonmalloc(colors * sizeof(int));
 	if (bitmap->colormap)
+	{
 		brightonfree(bitmap->colormap);
+	}
 	bitmap->colormap = colormap;
 
 	/*
@@ -309,7 +343,9 @@ xpmread(brightonWindow *bwin, char *filename)
 			return (bitmap);
 		}
 		if (line[0] != '\"')
+		{
 			continue;
+		}
 		for (j = 0; j < width * bpcolor; j += bpcolor)
 		{
 			color = convertindex(bitmap, &line[j + 1], bpcolor);
@@ -384,19 +420,27 @@ convertcolor(char *line)
 	int i = 0, color = 0, digit;
 
 	if (strcmp(line, "none") == 0)
+	{
 		return (0);
+	}
 	else if (strcmp(line, "None") == 0)
+	{
 		return (0);
+	}
 
 	if (line[0] != '#')
+	{
 		return (-1);
+	}
 
 	line++;
 
 	while (line[i] != '"')
 	{
 		if ((digit = hex2num(line[i])) < 0)
+		{
 			return (0);
+		}
 
 		color = color * 16 + digit;
 		i++;
@@ -426,8 +470,12 @@ xpmchar2num(brightonBitmap *bitmap, char c)
 	int i;
 
 	for (i = 0; i < bitmap->uses; i++)
+	{
 		if (c == bitmap->name[i])
+		{
 			return (i);
+		}
+	}
 
 	/*printf("", bitmap->uses, i); */
 	/*
@@ -464,7 +512,9 @@ brightonXpmWrite(brightonWindow *bwin, char *file)
 	sprintf(filename, "/tmp/%s.xpm", bwin->template->name);
 
 	if ((fd = open(filename, O_WRONLY | O_CREAT | O_TRUNC, 0770)) < 0)
+	{
 		return (0);
+	}
 
 	points = brightonmalloc(sizeof(long) * bwin->width * bwin->height);
 	line = brightonmalloc(sizeof(char) * (bwin->width + 10) * 2);

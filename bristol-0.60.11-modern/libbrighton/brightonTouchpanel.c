@@ -31,7 +31,9 @@ destroyTouch(brightonDevice *dev)
 	printf("destroyTouch()\n");
 
 	if (dev->image)
+	{
 		brightonFreeBitmap(dev->bwin, dev->image);
+	}
 	dev->image = NULL;
 
 	return (0);
@@ -44,7 +46,9 @@ displaytouch(brightonDevice *dev)
 	float dv, dv2;
 
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
+	{
 		return (0);
+	}
 
 	panel = &dev->bwin->app->resources[dev->panel];
 
@@ -71,16 +75,20 @@ displaytouch(brightonDevice *dev)
 	 * on the to/from values.
 	 */
 	if ((dev->value == dev->lastvalue) && (dev->value2 == dev->lastvalue2))
+	{
 		return (0);
+	}
 
 	dv = dev->value;
 	dv2 = 1 - dev->value2;
 
 	if ((dev->lastposition >= 0) && (dev->lastposition2 >= 0))
+	{
 		brightonDevUndraw(dev->bwin, dev->bwin->dlayer,
 			dev->x + ((int) dev->lastposition2) + dev->bwin->app->resources[dev->panel].sx,
 			dev->y + ((int) dev->lastposition) + dev->bwin->app->resources[dev->panel].sy, dev->image->width,
 			dev->image->height);
+	}
 
 	brightonFinalRender(dev->bwin, dev->x + dev->lastposition2 + dev->bwin->app->resources[dev->panel].sx,
 		dev->y + dev->lastposition + dev->bwin->app->resources[dev->panel].sy, dev->image->width, dev->image->height);
@@ -113,7 +121,9 @@ considercallback(brightonDevice *dev)
 	brightonIResource *panel = &dev->bwin->app->resources[dev->panel];
 
 	if ((dev->value < 0) || (dev->value2 < 0))
+	{
 		return;
+	}
 
 	/*
 	 * Due to the co-ordinate system, if we do NOT have the reverse flags
@@ -133,9 +143,13 @@ considercallback(brightonDevice *dev)
 		else
 		{
 			if (panel->callback)
+			{
 				panel->callback(dev->bwin, dev->panel, dev->index, 1 - dev->value);
+			}
 			if (panel->callback)
+			{
 				panel->callback(dev->bwin, dev->panel, dev->index + 1, 1 - dev->value2);
+			}
 		}
 	}
 }
@@ -146,7 +160,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 	/*printf("configureTouch(%i)\n", event->command); */
 
 	if (event->command == -1)
+	{
 		return (-1);
+	}
 
 	if (event->command == BRIGHTON_RESIZE)
 	{
@@ -192,7 +208,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 		else
 		{
 			if ((dev->flags & BRIGHTON_WIDE) == 0)
+			{
 				dev->value = -1;
+			}
 
 			displaytouch(dev);
 		}
@@ -215,9 +233,13 @@ configure(brightonDevice *dev, brightonEvent *event)
 			/*event->x, event->y, dev->x, dev->y, winwidth, winheight, dev->value); */
 
 			if ((dev->value = ((float) event->y - sy) / winheight + 0.5) < 0)
+			{
 				dev->value = 0;
+			}
 			else if (dev->value > 1.0)
+			{
 				dev->value = 1.0;
+			}
 
 			/*
 			 * Our motion started from sx, we should look for a value
@@ -225,9 +247,13 @@ configure(brightonDevice *dev, brightonEvent *event)
 			 *	sx + event->x / winwidth
 			 */
 			if ((dev->value2 = ((float) event->x - sx) / winwidth + 0.5) < 0)
+			{
 				dev->value2 = 0;
+			}
 			else if (dev->value2 > 1.0)
+			{
 				dev->value2 = 1.0;
+			}
 
 			/*
 			 * Need to to reverse value due to co-ordinate space
@@ -237,13 +263,21 @@ configure(brightonDevice *dev, brightonEvent *event)
 		else
 		{
 			if ((dev->value = (((float) (event->y - dev->y)) / dev->height)) < 0)
+			{
 				dev->value = 0;
+			}
 			else if (dev->value > 1.0)
+			{
 				dev->value = 1.0;
+			}
 			if ((dev->value2 = (((float) (event->x - dev->x)) / dev->width)) < 0)
+			{
 				dev->value2 = 0;
+			}
 			else if (dev->value2 > 1.0)
+			{
 				dev->value2 = 1.0;
+			}
 			dev->value2 = 1.0 - dev->value2;
 		}
 
@@ -277,28 +311,40 @@ createTouch(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	 * Notch has been reused, should give it another name here
 	 */
 	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_WIDE)
+	{
 		dev->flags |= BRIGHTON_WIDE;
+	}
 
 	if (bitmap == 0)
 	{
 		if (dev->image)
+		{
 			brightonFreeBitmap(bwin, dev->image);
+		}
 
 		/*
 		 * Open the default bitmap
 		 */
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image != 0)
+		{
 			dev->image = bwin->app->resources[dev->panel].devlocn[dev->index].image;
+		}
 		if (dev->image == 0)
+		{
 			dev->image = brightonReadImage(bwin, "bitmaps/images/pointer.xpm");
+		}
 	}
 	else
 	{
 		if (dev->image)
+		{
 			brightonFreeBitmap(bwin, dev->image);
+		}
 		dev->image = brightonReadImage(bwin, bitmap);
 		if (dev->image == 0)
+		{
 			dev->image = brightonReadImage(bwin, "bitmaps/images/pointer.xpm");
+		}
 	}
 
 	/*
@@ -310,7 +356,9 @@ createTouch(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 		dev->value2 = 0.5;
 	}
 	else
+	{
 		dev->value = 0;
+	}
 
 	if (dev->flags & BRIGHTON_WIDE)
 	{
@@ -318,7 +366,9 @@ createTouch(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 		dev->value2 = 0.5;
 	}
 	else
+	{
 		dev->value = -1;
+	}
 
 	dev->lastvalue = -1;
 	dev->lastposition = 0;

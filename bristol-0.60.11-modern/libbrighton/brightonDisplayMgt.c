@@ -43,8 +43,12 @@ brightonOpenDisplay(char *displayname)
 	display = (brightonDisplay *) brightonmalloc(sizeof(brightonDisplay));
 
 	if (displayname == NULL)
+	{
 		if ((displayname = getenv("DISPLAY")) == NULL)
+		{
 			displayname = BRIGHTON_DEFAULT_DISPLAY;
+		}
+	}
 
 	sprintf(&display->name[0], "%s", displayname);
 
@@ -62,10 +66,14 @@ brightonDisplay *
 brightonFindDisplay(brightonDisplay *dlist, brightonDisplay *display)
 {
 	if (dlist == 0)
+	{
 		return (0);
+	}
 
 	if (dlist == display)
+	{
 		return (display);
+	}
 
 	return (brightonFindDisplay(dlist->next, display));
 }

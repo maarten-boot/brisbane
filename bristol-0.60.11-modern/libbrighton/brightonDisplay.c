@@ -36,7 +36,9 @@ destroyDisplay(brightonDevice *dev)
 	printf("destroyDisplay()\n");
 
 	if (dev->image)
+	{
 		brightonFreeBitmap(dev->bwin, dev->image);
+	}
 
 	dev->image = NULL;
 
@@ -62,7 +64,9 @@ renderDot(brightonDevice *dev, int xoff, int yoff, int onoff, int dsize)
 		while (xcount--)
 		{
 			if (yoff + xoff + xcount >= dev->width * dev->height)
+			{
 				return;
+			}
 			dev->image->pixels[yoff + xoff + xcount] = color;
 		}
 		xcount = dsize;
@@ -77,10 +81,14 @@ renderChar(brightonDevice *dev, char ch, int xoffset, int dsize, int dspace)
 	unsigned char bitmask = 0x80, btarget;
 
 	if ((ch = key[(int) ch].map) == -1)
+	{
 		ch = 0;
+	}
 
 	if ((((key[(int) ch].width + 1) * dsize + dspace) + xoff) >= dev->width)
+	{
 		return (key[(int) ch].width + dsize);
+	}
 
 	btarget = bitmask >> key[(int) ch].width;
 
@@ -120,7 +128,9 @@ renderText(brightonDevice *dev, char *text)
 	char ch;
 
 	if ((text == (char *) 0) || (text == (char *) -1))
+	{
 		return;
+	}
 
 	if (dev->height < 7)
 	{
@@ -138,7 +148,9 @@ renderText(brightonDevice *dev, char *text)
 	while ((ch = *text++) != '\0')
 	{
 		if ((xoffset += renderChar(dev, ch, xoffset, dotsize, dotspace)) >= dev->width)
+		{
 			return;
+		}
 	}
 	/*
 	 * Clear out any remaining text by rendering spaces.
@@ -153,10 +165,14 @@ static int
 displaydisplay(brightonDevice *dev)
 {
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
+	{
 		return (-1);
+	}
 
 	if (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_WITHDRAWN)
+	{
 		return (-1);
+	}
 
 	renderText(dev, &dev->text[0]);
 	/*	renderText(dev, "test"); */
@@ -193,7 +209,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 	/*	printf("configureDisplay(%i)\n", event->command); */
 
 	if (event->command == -1)
+	{
 		return (-1);
+	}
 
 	if (event->command == BRIGHTON_RESIZE)
 	{
@@ -212,7 +230,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 		dev->image->height = dev->height;
 		dev->image->pixels = (int *) brightonmalloc(dev->width * dev->height * sizeof(int));
 		for (i = 0; i < dev->width * dev->height; i++)
+		{
 			dev->image->pixels[i] = dev->value2;
+		}
 		/*
 		 * We should consider altering the locations structure, so that
 		 * event dispatching is correct.
@@ -245,13 +265,19 @@ configure(brightonDevice *dev, brightonEvent *event)
 		char *string;
 
 		if (event->type != BRIGHTON_MEM)
+		{
 			return (-1);
+		}
 
 		if ((string = (char *) event->m) == 0)
+		{
 			return (-1);
+		}
 
 		if (strlen(string) > 64)
+		{
 			string[64] = '\0';
+		}
 
 		sprintf(&dev->text[0], "%s", string);
 
@@ -273,12 +299,18 @@ createDisplay(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap
 	dev->bwin = bwin;
 
 	if (dev->image)
+	{
 		brightonFreeBitmap(bwin, dev->image);
+	}
 
 	if (bwin->app->resources[dev->panel].devlocn[dev->index].image != 0)
+	{
 		dev->image = bwin->app->resources[dev->panel].devlocn[dev->index].image;
+	}
 	else
+	{
 		dev->image = brightonReadImage(bwin, "bitmaps/digits/display.xpm");
+	}
 
 	if (dev->image == 0)
 	{
@@ -292,7 +324,9 @@ createDisplay(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap
 	 * bitmaps, the second may be used as an alpha layer.
 	 */
 	if (bwin->app->resources[dev->panel].devlocn[dev->index].image2 != 0)
+	{
 		dev->image2 = bwin->app->resources[dev->panel].devlocn[dev->index].image2;
+	}
 
 	initkeys();
 	/*
@@ -307,7 +341,9 @@ createDisplay(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap
 	 * we have multiple windows.
 	 */
 	if (dev->lastvalue == -1)
+	{
 		dev->lastvalue = brightonGetGC(dev->bwin, 0, 0, 0);
+	}
 
 	return (0);
 }

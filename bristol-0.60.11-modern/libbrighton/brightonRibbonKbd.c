@@ -31,7 +31,9 @@ destroyRibbon(brightonDevice *dev)
 	printf("destroyRibbon()\n");
 
 	if (dev->image)
+	{
 		brightonFreeBitmap(dev->bwin, dev->image);
+	}
 	dev->image = NULL;
 
 	return (0);
@@ -43,7 +45,9 @@ displayRibben(brightonDevice *dev)
 	brightonIResource *panel;
 
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
+	{
 		return (0);
+	}
 
 	panel = &dev->bwin->app->resources[dev->panel];
 
@@ -67,7 +71,9 @@ considercallback(brightonDevice *dev)
 		else
 		{
 			if (panel->callback)
+			{
 				panel->callback(dev->bwin, dev->panel, dev->index, dev->value);
+			}
 		}
 	}
 
@@ -124,10 +130,14 @@ getRibbonKey(int x, int y, int w, int h)
 	int v;
 
 	if ((x <= 0) || (x >= w) || (y <= 0) || (y >= h))
+	{
 		return (-1.0f);
+	}
 
 	if (((v = x * 20 / w) < 0) || (v >= 20))
+	{
 		return (-1.0f);
+	}
 
 	if ((y << 1) < h)
 	{
@@ -149,7 +159,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 	//printf("configureRibbon(%i)\n", event->command);
 
 	if (event->command == -1)
+	{
 		return (-1);
+	}
 
 	if (event->command == BRIGHTON_RESIZE)
 	{
@@ -173,7 +185,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 	if (event->command == BRIGHTON_BUTTONPRESS)
 	{
 		if (dev->width == 0)
+		{
 			return (0);
+		}
 
 		dev->value = getRibbonKey(event->x, event->y, dev->width, dev->height);
 
@@ -228,23 +242,33 @@ createRibbon(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	if (bitmap == 0)
 	{
 		if (dev->image)
+		{
 			brightonFreeBitmap(bwin, dev->image);
+		}
 
 		/*
 		 * Open the default bitmap
 		 */
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image != 0)
+		{
 			dev->image = bwin->app->resources[dev->panel].devlocn[dev->index].image;
+		}
 		if (dev->image == 0)
+		{
 			dev->image = brightonReadImage(bwin, "bitmaps/images/pointer.xpm");
+		}
 	}
 	else
 	{
 		if (dev->image)
+		{
 			brightonFreeBitmap(bwin, dev->image);
+		}
 		dev->image = brightonReadImage(bwin, bitmap);
 		if (dev->image == 0)
+		{
 			dev->image = brightonReadImage(bwin, "bitmaps/images/pointer.xpm");
+		}
 	}
 
 	dev->lastvalue = -1;

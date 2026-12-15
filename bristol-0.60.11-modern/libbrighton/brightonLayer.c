@@ -78,7 +78,9 @@ brightonSRotate(brightonWindow *bwin, brightonBitmap *src, brightonBitmap *dst, 
 	height = y2 - y1;
 
 	if (length < 0)
+	{
 		length = -length;
+	}
 
 	/*
 	 * Go stepping through the virtual src bitmap, taking the pixal value from
@@ -115,11 +117,15 @@ brightonSRotate(brightonWindow *bwin, brightonBitmap *src, brightonBitmap *dst, 
 				}
 
 				if (isblue(offset, bwin->display->palette, src->pixels))
+				{
 					continue;
+				}
 
 				if ((p = ((int) ((y1 + ystep + ((int) ((height * xstep) / length))) * dst->width + x1 + xstep)))
 					> dst->width * dst->height)
+				{
 					continue;
+				}
 
 				dst->pixels[p] = src->pixels[offset];
 			}
@@ -156,7 +162,9 @@ brightonSRotate(brightonWindow *bwin, brightonBitmap *src, brightonBitmap *dst, 
 		for (ystep = 0; ystep < height; ystep++)
 		{
 			if (ystep >= height - 5)
+			{
 				--cdown;
+			}
 
 			for (xstep = 0; xstep < src->width; xstep++)
 			{
@@ -179,10 +187,14 @@ brightonSRotate(brightonWindow *bwin, brightonBitmap *src, brightonBitmap *dst, 
 				oy *= h;
 
 				if (isblue(offset, bwin->display->palette, src->pixels))
+				{
 					continue;
+				}
 
 				if ((p = ((int) ((y1 + ystep) * dst->width + x1 + xstep + oy))) >= dst->width * dst->height)
+				{
 					continue;
+				}
 
 				dst->pixels[p] = src->pixels[offset];
 			}
@@ -204,8 +216,12 @@ brightonPut(brightonWindow *bwin, char *image, int x, int y, int w, int h)
 	 * Find free layer item
 	 */
 	for (i = 0; i < BRIGHTON_ITEM_COUNT; i++)
+	{
 		if (bwin->items[i].id == 0)
+		{
 			break;
+		}
+	}
 
 	if (i == BRIGHTON_ITEM_COUNT)
 	{
@@ -224,7 +240,9 @@ brightonPut(brightonWindow *bwin, char *image, int x, int y, int w, int h)
 	bwin->items[i].scale = bwin->width;
 
 	if (bwin->items[i].image != NULL)
+	{
 		brightonFreeBitmap(bwin, bwin->items[i].image);
+	}
 
 	/*
 	 * If an image is specified then we should try to read it, otherwise we
@@ -248,7 +266,9 @@ brightonPut(brightonWindow *bwin, char *image, int x, int y, int w, int h)
 
 	bwin->items[i].flags = BRIGHTON_LAYER_PUT;
 	if ((w == bwin->width) && (h == bwin->height))
+	{
 		bwin->items[i].flags |= BRIGHTON_LAYER_ALL;
+	}
 
 	return (i);
 }
@@ -265,8 +285,12 @@ brightonPlace(brightonWindow *bwin, char *image, int x, int y, int w, int h)
 	 * Find free layer item
 	 */
 	for (i = 0; i < BRIGHTON_ITEM_COUNT; i++)
+	{
 		if (bwin->items[i].id == 0)
+		{
 			break;
+		}
+	}
 
 	if (i == BRIGHTON_ITEM_COUNT)
 	{
@@ -285,7 +309,9 @@ brightonPlace(brightonWindow *bwin, char *image, int x, int y, int w, int h)
 	bwin->items[i].scale = bwin->width;
 
 	if (bwin->items[i].image != NULL)
+	{
 		brightonFreeBitmap(bwin, bwin->items[i].image);
+	}
 
 	/*
 	 * If an image is specified then we should try to read it, otherwise we
@@ -317,7 +343,9 @@ brightonPlace(brightonWindow *bwin, char *image, int x, int y, int w, int h)
 		brightonRender(bwin, bwin->items[i].image, bwin->tlayer, x, y, w, bwin->items[i].image->height, 0);
 	}
 	else
+	{
 		brightonSRotate(bwin, bwin->items[i].image, bwin->tlayer, x, y, w, h);
+	}
 
 	if (c < a)
 	{
@@ -351,7 +379,9 @@ brightonRemove(brightonWindow *bwin, int id)
 	if ((id < 0) || (id >= BRIGHTON_ITEM_COUNT))
 	{
 		for (i = 0; i < BRIGHTON_ITEM_COUNT; i++)
+		{
 			bwin->items[i].id = 0;
+		}
 
 		brightonInitBitmap(bwin->tlayer, -1);
 		brightonFinalRender(bwin, 0, 0, bwin->width, bwin->height);
@@ -360,7 +390,9 @@ brightonRemove(brightonWindow *bwin, int id)
 	}
 
 	if (bwin->items[id].id <= 0)
+	{
 		return (0);
+	}
 
 	bwin->items[id].id = 0;
 
@@ -374,8 +406,10 @@ brightonRemove(brightonWindow *bwin, int id)
 	for (i = 0; i < BRIGHTON_ITEM_COUNT; i++)
 	{
 		if (bwin->items[i].id > 0)
+		{
 			brightonSRotate(bwin, bwin->items[i].image, bwin->tlayer, bwin->items[i].x, bwin->items[i].y,
 				bwin->items[i].w, bwin->items[i].h);
+		}
 	}
 
 	if (c < a)

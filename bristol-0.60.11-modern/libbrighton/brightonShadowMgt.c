@@ -52,10 +52,14 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 
 	if ((bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
 		|| (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_NOSHADOW) || (dev->device == -1))
+	{
 		return (0);
+	}
 
 	if (dev->device == -1)
+	{
 		return (0);
+	}
 
 	/*
 	 * If it is a rotary:
@@ -96,11 +100,17 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 			for (y = 0; y < th - dy2; y++)
 			{
 				if (y < cy)
+				{
 					sfact = 1;
+				}
 				else if ((sfact = y - cy) < 2)
+				{
 					sfact = 1;
+				}
 				else if (sfact >= S_D4)
+				{
 					sfact = S_D4 - 1;
+				}
 
 				/*
 				 * As y reaches the end of the shadow we need to tail it off.
@@ -108,19 +118,31 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 				 * Salt graduates the tip
 				 */
 				if ((salt = S_D4 - (th - y + 1)) < 2)
+				{
 					salt = 1;
+				}
 				else if (salt > S_D4)
+				{
 					salt = S_D4 - 1;
+				}
 
 				if (salt > sfact)
+				{
 					sfact = salt;
+				}
 
 				if ((x < 2) && (y < 2))
+				{
 					sfact = S_D4 - 1;
+				}
 				if ((x < 2) && (y < 3))
+				{
 					sfact = S_D4 - 2;
+				}
 				else if (((x == tw) || (x == tw - 1)) && (y == 0))
+				{
 					sfact = S_D4 - 1;
+				}
 
 				pf = (ys + y + yo + 1) * bwin->slayer->width + xs + x + 2 + xo;
 
@@ -145,17 +167,25 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 			 * This triangulates the shadow.
 			 */
 			if (x < tw / 2)
+			{
 				cy += 2;
+			}
 			else if (x > tw / 2)
+			{
 				cy -= 2;
+			}
 
 			/*
 			 * This shortens the outer edges
 			 */
 			if (x > tw * 5 / 8)
+			{
 				dy2 += 1.0;
+			}
 			else if ((dy2 -= 1.0) < 0)
+			{
 				dy2 = 0;
+			}
 		}
 	}
 	else if (dev->device == 2)
@@ -164,7 +194,9 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 		int width = dev->width;
 
 		if ((width < 5) || (height < 5))
+		{
 			return (0);
+		}
 
 		/*
 		 * Buttons. These give their real size and shape but want light 
@@ -188,7 +220,9 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 			for (x = xs + width + po; x != xs + 4; x--)
 			{
 				if (--sfact < 0)
+				{
 					sfact = 0;
+				}
 
 				pf = py + x;
 				/*
@@ -196,14 +230,20 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 				 * put that into the shadow area.
 				 */
 				if (flags)
+				{
 					bwin->slayer->pixels[pf] = -1;
+				}
 				else
+				{
 					bwin->slayer->pixels[pf] = brightonGetGC(bwin, palette[bwin->canvas->pixels[pf]].red * sfact / S_D,
 						palette[bwin->canvas->pixels[pf]].green * sfact / S_D,
 						palette[bwin->canvas->pixels[pf]].blue * sfact / S_D);
+				}
 			}
 			if (po < width / 6)
+			{
 				po++;
+			}
 		}
 
 		for (; y < ys + height + width / 5; y++)
@@ -215,19 +255,31 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 			for (x = xs + width + po - wr; x != xs; x--)
 			{
 				if (--sfact < 0)
+				{
 					sfact = 0;
+				}
 
 				if (y == (ys + height + width / 5) - 3)
+				{
 					sfact = S_D - 3;
+				}
 				else if (y == (ys + height + width / 5) - 2)
+				{
 					sfact = S_D - 2;
+				}
 
 				if (y == (ys + height + width / 5) - 1)
+				{
 					sfact = S_D - 1;
+				}
 				else if (x == (xs + width + po - wr))
+				{
 					sfact = S_D - 1;
+				}
 				else if (x == (xs + width + po - wr) - 1)
+				{
 					sfact = S_D - 2;
+				}
 
 				pf = py + x + wr;
 				/*
@@ -235,11 +287,15 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 				 * put that into the shadow area.
 				 */
 				if (flags)
+				{
 					bwin->slayer->pixels[pf] = -1;
+				}
 				else
+				{
 					bwin->slayer->pixels[pf] = brightonGetGC(bwin, palette[bwin->canvas->pixels[pf]].red * sfact / S_D,
 						palette[bwin->canvas->pixels[pf]].green * sfact / S_D,
 						palette[bwin->canvas->pixels[pf]].blue * sfact / S_D);
+				}
 			}
 			wr++;
 		}
@@ -251,7 +307,9 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 		int div = 4;
 
 		if ((width < 5) || (height < 5))
+		{
 			return (0);
+		}
 
 		/*
 		 * for a brightonScale we have to cater for vertical and horizontal 
@@ -289,7 +347,9 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 			for (x = xs + width + po; x != xs + 4; x--)
 			{
 				if (--sfact < 0)
+				{
 					sfact = 0;
+				}
 
 				pf = py + x;
 				/*
@@ -297,14 +357,20 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 				 * put that into the shadow area.
 				 */
 				if (flags)
+				{
 					bwin->slayer->pixels[pf] = -1;
+				}
 				else
+				{
 					bwin->slayer->pixels[pf] = brightonGetGC(bwin, palette[bwin->canvas->pixels[pf]].red * sfact / S_D,
 						palette[bwin->canvas->pixels[pf]].green * sfact / S_D,
 						palette[bwin->canvas->pixels[pf]].blue * sfact / S_D);
+				}
 			}
 			if (po < width / 2)
+			{
 				po++;
+			}
 		}
 
 		for (; y < ys + height / div + width / 2; y++)
@@ -317,21 +383,35 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 			for (x = xs + width + po - wr; x != xs; x--)
 			{
 				if (--sfact < 0)
+				{
 					sfact = 0;
+				}
 
 				if (y == (ys + height / div + width / 2) - 4)
+				{
 					sfact = S_D - 4;
+				}
 				else if (y == (ys + height / div + width / 2) - 3)
+				{
 					sfact = S_D - 3;
+				}
 				else if (y == (ys + height / div + width / 2) - 2)
+				{
 					sfact = S_D - 2;
+				}
 
 				if (y == (ys + height / div + width / 2) - 1)
+				{
 					sfact = S_D - 1;
+				}
 				else if (x == (xs + width + po - wr))
+				{
 					sfact = S_D - 1;
+				}
 				else if (x == (xs + width + po - wr) - 1)
+				{
 					sfact = S_D - 2;
+				}
 
 				pf = py + x + wr;
 				/*
@@ -339,11 +419,15 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 				 * put that into the shadow area.
 				 */
 				if (flags)
+				{
 					bwin->slayer->pixels[pf] = -1;
+				}
 				else
+				{
 					bwin->slayer->pixels[pf] = brightonGetGC(bwin, palette[bwin->canvas->pixels[pf]].red * sfact / S_D,
 						palette[bwin->canvas->pixels[pf]].green * sfact / S_D,
 						palette[bwin->canvas->pixels[pf]].blue * sfact / S_D);
+				}
 			}
 			wr++;
 		}

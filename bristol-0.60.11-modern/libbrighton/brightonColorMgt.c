@@ -89,7 +89,9 @@ initColorCache(brightonWindow *bwin, int shift)
 	 * are good enough to implement it now, ie, later.
 	 */
 	for (i = 0; i < rcount; i++)
+	{
 		c_table.row[i].count = 0;
+	}
 }
 
 extern int xcolorcount;
@@ -141,7 +143,9 @@ printColorCacheStats(brightonWindow *bwin)
 		if (c_table.row[i].count > 0)
 		{
 			for (j = c_table.row[i].start; j >= 0; j = c_table.row[i].entry[j].next)
+			{
 				occ++;
+			}
 		}
 		printf("%3i: sz %5i, st %3i, occ %5i | ", i, c_table.row[i].count, c_table.row[i].start, occ);
 		cum += occ;
@@ -150,7 +154,9 @@ printColorCacheStats(brightonWindow *bwin)
 		if (c_table.row[i + (rcount >> 1)].count > 0)
 		{
 			for (j = c_table.row[i + (rcount >> 1)].start; j >= 0; j = c_table.row[i + (rcount >> 1)].entry[j].next)
+			{
 				occ++;
+			}
 		}
 		printf("%3i: sz %5i, st %3i, occ %5i\n", i + (rcount >> 1), c_table.row[i + (rcount >> 1)].count,
 			c_table.row[i + (rcount >> 1)].start, occ);
@@ -165,9 +171,13 @@ printColorCacheStats(brightonWindow *bwin)
 	 */
 	occ = 0;
 	for (i = 0; i < bwin->cmap_size; i++)
+	{
 		if ((bwin->display->palette[i].uses > 0)
 			&& ((bwin->display->palette[i].gc == 0) && (bwin->display->palette[i].pixel < 0)))
+		{
 			occ++;
+		}
+	}
 
 	/*
 	 * Color stats: the numbers typically appear to not add up, the cache has
@@ -210,7 +220,9 @@ cacheReRow(unsigned short row)
 	 * Initialise the new table
 	 */
 	for (i = 0; i < c_table.row[row].count; i++)
+	{
 		n_entry[i].last = n_entry[i].next = n_entry[i].p_index = -1;
+	}
 
 	/*
 	 * Insert the first entry
@@ -289,7 +301,9 @@ cacheInsertColor(unsigned short r, unsigned short g, unsigned short b, unsigned 
 		c_table.row[SCAN_R >> c_table.redshift].entry = brightonmalloc(sizeof(cc_entry) * COLOR_START);
 
 		for (i = 0; i < COLOR_START; i++)
+		{
 			row->entry[i].last = row->entry[i].next = row->entry[i].p_index = -1;
+		}
 
 		row = &c_table.row[SCAN_R >> c_table.redshift];
 
@@ -308,8 +322,12 @@ cacheInsertColor(unsigned short r, unsigned short g, unsigned short b, unsigned 
 	 * We need a free entry in this row to proceed
 	 */
 	for (free = 0; free < row->count; free++)
+	{
 		if (row->entry[free].p_index < 0)
+		{
 			break;
+		}
+	}
 
 	/*
 	 * If we passed the end of row then it is full. We need to rebuild the row
@@ -447,7 +465,9 @@ cacheFindColor(unsigned short r, unsigned short g, unsigned short b, int cm)
 	unsigned short mask = c_table.mask; // 0xffff << (16 - cm);
 
 	if ((r == 0) && (g == 0) && (b == 0xff00))
+	{
 		return (0);
+	}
 
 	/*
 	 * First select the row using a hash of the red value
@@ -481,10 +501,14 @@ cacheFindColor(unsigned short r, unsigned short g, unsigned short b, int cm)
 	for (j = row->start; j >= 0; j = entry[j].next)
 	{
 		if ((d++) > 10000)
+		{
 			return (-1);
+		}
 
 		if (entry[j].SCAN_G == SCAN_G)
+		{
 			break;
+		}
 
 		if (entry[j].SCAN_G > SCAN_G)
 		{
@@ -513,7 +537,9 @@ cacheFindColor(unsigned short r, unsigned short g, unsigned short b, int cm)
 	for (; j >= 0; j = entry[j].next)
 	{
 		if ((d++) > 10000)
+		{
 			return (-1);
+		}
 
 		/* Check green still matches */
 		if (entry[j].SCAN_G != SCAN_G)
@@ -579,33 +605,51 @@ brightonFindColor(
 
 	rmin = (lesser * ((float) r));
 	if ((greater * ((float) r)) > 65535)
+	{
 		rmax = 65535;
+	}
 	else
+	{
 		rmax = (greater * ((float) r));
+	}
 
 	gmin = (lesser * ((float) g));
 	if ((greater * ((float) g)) > 65535)
+	{
 		gmax = 65535;
+	}
 	else
+	{
 		gmax = (greater * ((float) g));
+	}
 
 	bmin = (lesser * ((float) b));
 	if ((greater * ((float) b)) > 65535)
+	{
 		bmax = 65535;
+	}
 	else
+	{
 		bmax = (greater * ((float) b));
+	}
 
 	if (lesser > greater)
+	{
 		lesser = greater = 1.0;
+	}
 
 	for (i = 0; i < ncolors; i++)
 	{
 		if (palette[i].flags & BRIGHTON_INACTIVE_COLOR)
+		{
 			continue;
+		}
 
 		if ((palette[i].red >= rmin) && (palette[i].red <= rmax) && (palette[i].green >= gmin)
 			&& (palette[i].green <= gmax) && (palette[i].blue >= bmin) && (palette[i].blue <= bmax))
+		{
 			return (i);
+		}
 	}
 	return (-1);
 }
@@ -616,8 +660,12 @@ brightonFindFreeColor(brightonPalette *palette, int ncolors)
 	int i;
 
 	for (i = 0; i < ncolors; i++)
+	{
 		if (palette[i].flags & BRIGHTON_INACTIVE_COLOR)
+		{
 			return (i);
+		}
+	}
 
 	return (-1);
 }
@@ -626,9 +674,13 @@ int
 brightonFreeGC(brightonWindow *bwin, int index)
 {
 	if (index < 0)
+	{
 		return (0);
+	}
 	if (index >= bwin->cmap_size)
+	{
 		return (0);
+	}
 	if (--bwin->display->palette[index].uses == 0)
 	{
 		BFreeColor(bwin->display, &bwin->display->palette[index]);
@@ -678,7 +730,9 @@ brightonGetGC(brightonWindow *bwin, unsigned short r, unsigned short g, unsigned
 	 * If we have no free colors, then palette[0] is the default
 	 */
 	if ((pindex = brightonFindFreeColor(bwin->display->palette, bwin->cmap_size)) < 0)
+	{
 		return (0);
+	}
 
 	bwin->display->palette[pindex].red = r;
 	bwin->display->palette[pindex].green = g;
@@ -723,7 +777,9 @@ brightonGetGCByName(brightonWindow *bwin, char *name)
 	 * typically "Blue" which may have been a bad choice.....
 	 */
 	if ((pindex = brightonFindFreeColor(bwin->display->palette, bwin->cmap_size)) < 0)
+	{
 		return (0);
+	}
 
 	bwin->display->palette[pindex].uses++;
 
@@ -733,7 +789,9 @@ brightonGetGCByName(brightonWindow *bwin, char *name)
 	bwin->display->palette[pindex].uses++;
 
 	if (strcmp(name, "Blue") == 0)
+	{
 		haveblue = pindex;
+	}
 
 	return (pindex);
 }

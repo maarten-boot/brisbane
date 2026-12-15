@@ -52,7 +52,9 @@ initSqrtTab(void)
 		for (i = 0; i < SQRT_TAB_SIZE; i++)
 		{
 			if ((sqrttab[i][j] = sqrt((double) (i * i + j * j))) == 0)
+			{
 				sqrttab[i][j] = 0.0001;
+			}
 		}
 	}
 }
@@ -63,7 +65,9 @@ brightonInitBitmap(brightonBitmap *bitmap, int value)
 	register int pindex, total = bitmap->width * bitmap->height;
 
 	for (pindex = 0; pindex < total; pindex++)
+	{
 		bitmap->pixels[pindex] = value;
+	}
 
 	return (0);
 }
@@ -75,8 +79,10 @@ int
 brightonWorldChanged(brightonWindow *bwin, int width, int height)
 {
 	if (bwin->flags & BRIGHTON_DEBUG)
+	{
 		printf("brightonWorldChanged(%i %i %i %i) %i %i\n", width, height, bwin->width, bwin->height,
 			bwin->template->width, bwin->template->height);
+	}
 
 	/*
 	 * We need to maintain aspect ratio. First take the new width, and build
@@ -96,10 +102,14 @@ brightonWorldChanged(brightonWindow *bwin, int width, int height)
 	 * at that point.
 	 */
 	if (bwin->flags & BRIGHTON_DEBUG)
+	{
 		printf("%i %i, %i %i\n", width, height, bwin->width, bwin->height);
+	}
 
 	if (bwin->height != height)
+	{
 		bwin->flags |= _BRIGHTON_SET_HEIGHT;
+	}
 
 	/* This is the KDE Postage Stamp fix */
 	if ((height < 30) || (width < 50))
@@ -132,7 +142,9 @@ brightonWorldChanged(brightonWindow *bwin, int width, int height)
 	}
 
 	if (bwin->opacity == 0)
+	{
 		bwin->opacity = 0.5f;
+	}
 
 	/*
 	 * Our device and shadow layer need to be initialised with -1
@@ -155,14 +167,22 @@ brightonWorldChanged(brightonWindow *bwin, int width, int height)
 	 * blueprints. These are rendered onto our canvas.
 	 */
 	if (bwin->app->flags & BRIGHTON_STRETCH)
+	{
 		brightonStretch(bwin, bwin->surface, bwin->canvas, 0, 0, bwin->width, bwin->height, bwin->app->flags);
+	}
 	else
+	{
 		brightonTesselate(bwin, bwin->surface, bwin->canvas, 0, 0, bwin->width, bwin->height, bwin->app->flags);
+	}
 
 	if ((bwin->display->flags & BRIGHTON_ANTIALIAS_5) || (bwin->display->flags & BRIGHTON_ANTIALIAS_3))
+	{
 		brightonStretchAlias(bwin, bwin->image, bwin->canvas, 0, 0, bwin->width, bwin->height, 0.8);
+	}
 	else
+	{
 		brightonStretch(bwin, bwin->image, bwin->canvas, 0, 0, bwin->width, bwin->height, 0);
+	}
 
 	brightonRender(bwin, bwin->canvas, bwin->render, 0, 0, bwin->width, bwin->height, 0);
 
@@ -199,7 +219,9 @@ brightonWorldChanged(brightonWindow *bwin, int width, int height)
 	 * world changed.
 	 */
 	if (bwin->template->configure)
+	{
 		bwin->template->configure(bwin);
+	}
 
 	return (0);
 }
@@ -208,9 +230,13 @@ int
 brightonColorQuality(brightonWindow *bwin, int quality)
 {
 	if ((bwin->quality = quality) < 2)
+	{
 		bwin->quality = 2;
+	}
 	else if (bwin->quality > 8)
+	{
 		bwin->quality = 8;
+	}
 
 	return (0);
 }
@@ -219,9 +245,13 @@ int
 brightonOpacity(brightonWindow *bwin, float opacity)
 {
 	if ((bwin->opacity = opacity) < 0.01f)
+	{
 		bwin->opacity = 0.01f;
+	}
 	else if (bwin->opacity > 1.0f)
+	{
 		bwin->opacity = 1.0f;
+	}
 
 	return (0);
 }
@@ -240,10 +270,14 @@ antialias(brightonWindow *bwin, brightonBitmap *b, int x, int y, float primary)
 	float secondary;
 
 	if ((primary <= 0) || (primary > 1.0))
+	{
 		return (color);
+	}
 
 	if ((x == 0) || (x >= bwin->width - 1) || (y == 0) || (y >= bwin->height - 1))
+	{
 		return (0);
+	}
 
 	dy = x + y * bwin->width;
 
@@ -295,7 +329,9 @@ antialias(brightonWindow *bwin, brightonBitmap *b, int x, int y, float primary)
 	 * If we have no free colors, then palette[0] is the default
 	 */
 	if ((pindex = brightonFindFreeColor(palette, bwin->cmap_size)) < 0)
+	{
 		return (0);
+	}
 
 	palette[pindex].red = nr;
 	palette[pindex].green = ng;
@@ -320,7 +356,9 @@ brightonAliasArea(brightonWindow *bwin, int x, int y, int width, int height)
 	register int *dest;
 
 	if (bwin->renderalias == NULL)
+	{
 		bwin->renderalias = brightonCreateBitmap(bwin, bwin->width, bwin->height);
+	}
 
 	dest = bwin->renderalias->pixels;
 
@@ -340,14 +378,18 @@ brightonAliasArea(brightonWindow *bwin, int x, int y, int width, int height)
 	for (j = y; j < (y + height); j++)
 	{
 		if (j >= (bwin->height - 1))
+		{
 			break;
+		}
 
 		dy = j * bwin->width;
 
 		for (i = x; i < (x + width); i++)
 		{
 			if (i >= (bwin->width - 1))
+			{
 				break;
+			}
 
 			dest[i + dy] = antialias(bwin, bwin->render, i, j, bwin->antialias);
 		}
@@ -423,7 +465,9 @@ makeMonoChrome(brightonWindow *bwin, int dest)
 	 * If we have no free colors, then palette[0] is the default
 	 */
 	if ((pindex = brightonFindFreeColor(palette, bwin->cmap_size)) < 0)
+	{
 		return (0);
+	}
 
 	palette[pindex].red = r;
 	palette[pindex].green = g;
@@ -446,7 +490,9 @@ makeTransparent(brightonWindow *bwin, int dest, int tlayer, float opacity)
 	register brightonPalette *palette = bwin->display->palette;
 
 	if (opacity >= 0.99)
+	{
 		return (tlayer);
+	}
 
 	/*
 	 * Take the color selections between the two values, the more opaque the
@@ -471,7 +517,9 @@ makeTransparent(brightonWindow *bwin, int dest, int tlayer, float opacity)
 	 * If we have no free colors, then palette[0] is the default
 	 */
 	if ((pindex = brightonFindFreeColor(palette, bwin->cmap_size)) < 0)
+	{
 		return (0);
+	}
 
 	palette[pindex].red = nr;
 	palette[pindex].green = ng;
@@ -515,7 +563,9 @@ makeMenuPixel(brightonWindow *bwin, int x, int y, int dy)
 	 * The code may need to be put into brightonMenu.c
 	 */
 	if ((x == 0) || (x >= bwin->width - 1) || (y == 0) || (y == bwin->height - 1))
+	{
 		return (0);
+	}
 
 	/*
 	 * Antialias the color:
@@ -547,16 +597,24 @@ makeMenuPixel(brightonWindow *bwin, int x, int y, int dy)
 			break;
 		case 4:
 			if (nr < ng)
+			{
 				nr = nr < nb ? nr : nb;
+			}
 			else
+			{
 				nr = ng < nb ? ng : nb;
+			}
 			ng = nb = nr;
 			break;
 		case 5:
 			if (nr > ng)
+			{
 				nr = nr > nb ? nr : nb;
+			}
 			else
+			{
 				nr = ng > nb ? ng : nb;
+			}
 			ng = nb = nr;
 			break;
 	}
@@ -585,7 +643,9 @@ makeMenuPixel(brightonWindow *bwin, int x, int y, int dy)
 	 * If we have no free colors, then palette[0] is the default
 	 */
 	if ((color = brightonFindFreeColor(palette, bwin->cmap_size)) < 0)
+	{
 		return (0);
+	}
 
 	palette[color].red = nr;
 	palette[color].green = ng;
@@ -656,23 +716,35 @@ brightonDoFinalRender(brightonWindow *bwin, register int x, register int y, regi
 	{
 		usleep(25000);
 		if (--count == 0)
+		{
 			lock = 0;
+		}
 	}
 
 	lock = 1;
 
 	if (bwin == NULL)
+	{
 		return (lock = 0);
+	}
 
 	if (bwin->canvas)
+	{
 		src = bwin->canvas->pixels;
+	}
 	else
+	{
 		return (lock = 0);
+	}
 
 	if (bwin->render)
+	{
 		dest = bwin->render->pixels;
+	}
 	else
+	{
 		return (lock = 0);
+	}
 
 	device = bwin->dlayer->pixels;
 	shadow = bwin->slayer->pixels;
@@ -680,21 +752,27 @@ brightonDoFinalRender(brightonWindow *bwin, register int x, register int y, regi
 	menu = bwin->mlayer->pixels;
 
 	if ((width < 0) || (height < 0))
+	{
 		return (lock = 0);
+	}
 
 	aa = bwin->display->flags & (BRIGHTON_ANTIALIAS_1 | BRIGHTON_ANTIALIAS_2);
 
 	for (j = y; j < (y + height); j++)
 	{
 		if (j >= bwin->height)
+		{
 			break;
+		}
 
 		dy = j * bwin->width;
 
 		for (i = x; i < (x + width); i++)
 		{
 			if (i >= bwin->width)
+			{
 				break;
+			}
 
 			/*pindex = i + j * bwin->width; */
 			pindex = i + dy;
@@ -726,16 +804,26 @@ brightonDoFinalRender(brightonWindow *bwin, register int x, register int y, regi
 			 * as more than real. Optional total smoothing is also possible.
 			 */
 			if (device[pindex] >= 0)
+			{
 				dest[i + dy] = device[pindex];
+			}
 			else if (shadow[pindex] >= 0)
+			{
 				dest[i + dy] = shadow[pindex];
+			}
 			else if (aa && ((i > 0) && (i < bwin->width - 1)) && ((j > 0) && (j < bwin->height - 1)))
+			{
 				dest[i + dy] = antialias(bwin, bwin->canvas, i, j, bwin->antialias);
+			}
 			else
+			{
 				dest[i + dy] = src[pindex];
+			}
 
 			if (top[pindex] >= 0)
+			{
 				dest[i + dy] = makeTransparent(bwin, dest[i + dy], top[pindex], bwin->opacity);
+			}
 
 			/*
 			 * Now look for floating or other menus. These should generally be
@@ -779,11 +867,13 @@ brightonDoFinalRender(brightonWindow *bwin, register int x, register int y, regi
 		BDrawArea(bwin->display, bwin->renderalias, x, y, width, height, x, y);
 	}
 	else
+	{
 		/*
 		 * Finally call the B library, of which currently only one version, the
 		 * B11 interface to X11.
 		 */
 		BDrawArea(bwin->display, bwin->render, x, y, width, height, x, y);
+	}
 
 #ifdef STATS2
 	statFunction(1, "Library");
@@ -799,7 +889,9 @@ brightonFinalRender(brightonWindow *bwin, register int x, register int y, regist
 	 * scan the whole lot again anyway
 	 */
 	if (bwin->flags & BRIGHTON_NO_DRAW)
+	{
 		return (0);
+	}
 
 	/*	if (bwin->flags & BRIGHTON_BUSY) */
 	/*		return(0); */
@@ -824,7 +916,9 @@ brightonTesselate(register brightonWindow *bwin, register brightonBitmap *src, r
 	register int *pixels;
 
 	if ((src == 0) || (dest == 0))
+	{
 		return (0);
+	}
 
 	/*printf("brightonTesselate()\n"); */
 
@@ -833,7 +927,9 @@ brightonTesselate(register brightonWindow *bwin, register brightonBitmap *src, r
 	for (j = 0; j < height; j += src->height)
 	{
 		if (((j + y) >= dest->height) || (j >= height))
+		{
 			break;
+		}
 
 		dy = (j + y) * dest->width;
 
@@ -841,19 +937,29 @@ brightonTesselate(register brightonWindow *bwin, register brightonBitmap *src, r
 		 * Bounds check for reduction of last image to be rendered.
 		 */
 		if (j + src->height >= height)
+		{
 			h = height - j;
+		}
 		else
+		{
 			h = src->height;
+		}
 
 		for (i = 0; i < width; i += src->width)
 		{
 			if (((i + x) >= dest->width) || (i >= width))
+			{
 				break;
+			}
 
 			if (i + src->width >= width)
+			{
 				w = width - i;
+			}
 			else
+			{
 				w = src->width;
+			}
 
 			brightonRender(bwin, src, dest, i + x, j + y, w, h, direction);
 		}
@@ -873,7 +979,9 @@ brightonRender(register brightonWindow *bwin, register brightonBitmap *src, regi
 	register int *pixels;
 
 	if ((src == 0) || (dest == 0) || (dest == src))
+	{
 		return (0);
+	}
 
 	/*printf("	render %i %i %i %i, %i %i, %i %i %x\n", x, y, width, height, */
 	/*src->width, src->height, dest->width, dest->height, src->pixels); */
@@ -884,17 +992,23 @@ brightonRender(register brightonWindow *bwin, register brightonBitmap *src, regi
 	for (j = 0; j < height; j++)
 	{
 		if (((j + y) >= dest->height) || (j >= height))
+		{
 			break;
+		}
 
 		dy = (j + y) * dest->width + x;
 
 		for (i = 0; i < width; i++)
 		{
 			if (((i + x) >= dest->width) || (i >= width))
+			{
 				break;
+			}
 
 			if (isblue(i + j * src->width, bwin->display->palette, pixels))
+			{
 				continue;
+			}
 
 			dest->pixels[i + dy] = src->pixels[i + j * src->width];
 		}
@@ -911,7 +1025,9 @@ brightonround(float x)
 	float fx = ix;
 
 	if (x - fx >= 0.5)
+	{
 		return (ix + 1);
+	}
 
 	return (ix);
 }
@@ -934,7 +1050,9 @@ brightonStretchAlias(register brightonWindow *bwin, brightonBitmap *src, registe
 	register int *scratch;
 
 	if ((src == 0) || (dest == 0) || (src == dest))
+	{
 		return;
+	}
 
 	/*
 printf("	stretchAlias %i %i %i %i, %i %i: p %f\n", x, y, width, height,
@@ -948,7 +1066,9 @@ src->width, src->height, primary);
 	 * go over outer edges.
 	 */
 	if ((x < 0) || (x >= bwin->width) || (y < 0) || (y >= bwin->height))
+	{
 		return;
+	}
 
 	/*
 	 * Scratch should be allocated and only reallocated if it inceases in size
@@ -967,12 +1087,18 @@ src->width, src->height, primary);
 		iy = fy;
 
 		if ((iy = fy) >= src->height)
+		{
 			break;
+		}
 
 		if ((fy -= iy) < 0.5)
+		{
 			py = fy;
+		}
 		else
+		{
 			py = 1.0 - fy;
+		}
 
 		for (i = x; i <= (x + width - 1); i++)
 		{
@@ -986,7 +1112,9 @@ src->width, src->height, primary);
 			 */
 			fx = (i - x) * ((float) src->width) / ((float) width);
 			if ((ix = fx) >= src->width)
+			{
 				break;
+			}
 
 			/* 
 			 * Set pixel. Since we are using brightonBitmaps we do not have to
@@ -995,14 +1123,22 @@ src->width, src->height, primary);
 			 * We may want to put in here isblue then destpixel;continue;
 			 */
 			if (isblue(ix + iy * src->width, palette, pixels))
+			{
 				c = scratch[(int) (i + j * dest->width)];
+			}
 			else
+			{
 				c = pixels[ix + iy * src->width];
+			}
 			if (c >= bwin->cmap_size)
+			{
 				c = 1;
+			}
 
 			if (c < 0)
+			{
 				continue;
+			}
 
 			if (iy <= 0)
 			{
@@ -1011,47 +1147,77 @@ src->width, src->height, primary);
 			else
 			{
 				if (isblue(ix + (iy - 1) * src->width, palette, pixels))
+				{
 					n = scratch[(int) (i + (j - 1) * dest->width)];
+				}
 				else
+				{
 					n = pixels[ix + (iy - 1) * src->width];
+				}
 				if ((n < 0) || (n >= bwin->cmap_size))
+				{
 					continue;
+				}
 			}
 
 			if ((iy >= src->height - 1) || (j >= dest->height - 1))
+			{
 				s = c;
+			}
 			else
 			{
 				if (isblue(ix + (iy + 1) * src->width, palette, pixels))
+				{
 					s = scratch[(int) (i + (j + 1) * dest->width)];
+				}
 				else
+				{
 					s = pixels[ix + (iy + 1) * src->width];
+				}
 				if ((s < 0) || (s >= bwin->cmap_size))
+				{
 					continue;
+				}
 			}
 
 			if (ix >= src->width - 1)
+			{
 				e = c;
+			}
 			else
 			{
 				if (isblue(ix + 1 + iy * src->width, palette, pixels))
+				{
 					e = scratch[(int) (i + j * dest->width)];
+				}
 				else
+				{
 					e = pixels[ix + 1 + iy * src->width];
+				}
 				if ((e < 0) || (e >= bwin->cmap_size))
+				{
 					continue;
+				}
 			}
 
 			if (ix <= 0)
+			{
 				w = c;
+			}
 			else
 			{
 				if (isblue(ix - 1 + iy * src->width, palette, pixels))
+				{
 					w = scratch[(int) (i - 1 + j * dest->width)];
+				}
 				else
+				{
 					w = pixels[ix - 1 + iy * src->width];
+				}
 				if ((w < 0) || (w >= bwin->cmap_size))
+				{
 					continue;
+				}
 			}
 
 			/*
@@ -1080,9 +1246,13 @@ printf("%f %i: %f\n", fy, iy, (fy - iy));
 printf("%f %f: %f %i, %f %i\n",  px, py, fx, ix, fy, iy);
 			 */
 			if ((fx -= ix) < 0.5)
+			{
 				px = fx;
+			}
 			else
+			{
 				px = 1.0 - fx;
+			}
 
 			nr = (int) (((float) palette[c].red) * (py + px) + ((float) palette[n].red) * (1.0 - fy) * (0.5 - py)
 				+ ((float) palette[s].red) * fy * (0.5 - py) + ((float) palette[w].red) * (1.0 - fx) * (0.5 - px)
@@ -1111,7 +1281,9 @@ printf("%f %f: %f %i, %f %i\n",  px, py, fx, ix, fy, iy);
 			 * If we have no free colors, then palette[0] is the default
 			 */
 			if ((pindex = brightonFindFreeColor(palette, bwin->cmap_size)) < 0)
+			{
 				continue;
+			}
 
 			palette[pindex].red = nr;
 			palette[pindex].green = ng;
@@ -1146,20 +1318,26 @@ brightonStretch(register brightonWindow *bwin, brightonBitmap *src, register bri
 	register int *pixels;
 
 	if ((src == 0) || (dest == 0) || (src == dest))
+	{
 		return;
+	}
 
 	/*printf("	stretch %i %i %i %i, %i %i: flags %x\n", x, y, width, height, */
 	/*src->width, src->height, flags); */
 
 	if ((pixels = src->pixels) == NULL)
+	{
 		return;
+	}
 
 	/*
 	 * Do not support rendering outside of the panel area, excepting where we
 	 * go over outer edges.
 	 */
 	if ((x < 0) || (x >= bwin->width) || (y < 0) || (y >= bwin->height))
+	{
 		return;
+	}
 
 	/*
 	 * We now have the test bitmap, and it should have generated a palette.
@@ -1182,9 +1360,13 @@ brightonStretch(register brightonWindow *bwin, brightonBitmap *src, register bri
 				{
 					y1 = (i - y) / height * src->width;
 					if (y1 < src->width / 2)
+					{
 						y1 += src->width / 2;
+					}
 					else
+					{
 						y1 -= src->width / 2;
+					}
 				}
 				else
 				{
@@ -1211,12 +1393,18 @@ brightonStretch(register brightonWindow *bwin, brightonBitmap *src, register bri
 					{
 						x1 = (j - x) / width * src->width;
 						if (x1 < src->width / 2)
+						{
 							x1 += y1 + src->width / 2;
+						}
 						else
+						{
 							x1 += y1 - src->width / 2;
+						}
 
 						if (x1 >= src->width * src->height)
+						{
 							x1 = src->width * src->height - 1;
+						}
 					}
 					else
 					{
@@ -1236,7 +1424,9 @@ brightonStretch(register brightonWindow *bwin, brightonBitmap *src, register bri
 			 * go around using X library calls to set the pixel states.
 			 */
 			if (!isblue(ix1, palette, pixels))
+			{
 				dest->pixels[(int) (i * dest->width + j)] = src->pixels[ix1];
+			}
 			/*   
 				dest->pixels[(int) (i * dest->width + j)] = src->pixels[ix1];
 				 * What I want to do here is take my source pixel and give it
@@ -1290,7 +1480,9 @@ brightonAlphaLayer(register brightonWindow *bwin, register brightonBitmap *src, 
 		j = py * src->height / height;
 
 		if (py >= dest->height)
+		{
 			break;
+		}
 
 		ty = (dy + py) * dest->width + dx;
 
@@ -1299,7 +1491,9 @@ brightonAlphaLayer(register brightonWindow *bwin, register brightonBitmap *src, 
 			i = px * src->width / width;
 
 			if ((dp = dest->pixels[ty + px]) < 0)
+			{
 				continue;
+			}
 
 			sp = src->pixels[i + j * src->width];
 
@@ -1307,7 +1501,9 @@ brightonAlphaLayer(register brightonWindow *bwin, register brightonBitmap *src, 
 			/*				&& (palette[sp].green == 0) */
 			/*				&& (palette[sp].blue == 0xff)) */
 			if (isblue(i + j * src->width, palette, src->pixels))
+			{
 				continue;
+			}
 
 			/*
 			 * The coloring wants to be white, but as the alpha layer gets 
@@ -1396,7 +1592,9 @@ brightonRotate(register brightonWindow *bwin, register brightonBitmap *src, regi
 	/*dx, dy, src->width, src->height); */
 
 	if ((src == 0) || (dest == 0))
+	{
 		return (0);
+	}
 
 	pixels = src->pixels;
 	ho2 = src->height / 2;
@@ -1411,15 +1609,21 @@ brightonRotate(register brightonWindow *bwin, register brightonBitmap *src, regi
 	}
 
 	if (width & 0x01)
+	{
 		width--;
+	}
 	if (height & 0x01)
+	{
 		height--;
+	}
 
 	/*
 	 * This is for 'wobble' on the pot cap as it rotates.
 	 */
 	if ((roll += rinc) > 0.3)
+	{
 		rinc = -rinc;
+	}
 	else if (roll < 0)
 	{
 		rinc = -rinc;
@@ -1436,7 +1640,9 @@ brightonRotate(register brightonWindow *bwin, register brightonBitmap *src, regi
 		naty = j - ho2;
 
 		if (py >= dest->height)
+		{
 			break;
+		}
 
 		for (px = 0; px < width; px++)
 		{
@@ -1444,7 +1650,9 @@ brightonRotate(register brightonWindow *bwin, register brightonBitmap *src, regi
 			natx = i - ho2;
 
 			if ((r = sqrttab[natx < 0 ? -natx : natx][naty < 0 ? -naty : naty]) > ho2)
+			{
 				continue;
+			}
 
 			/*
 			 * Rotate this point, and then put them back into native coords.
@@ -1507,10 +1715,14 @@ brightonRotate(register brightonWindow *bwin, register brightonBitmap *src, regi
 			}
 
 			if ((x < 0) || (x >= src->height) || (y < 0) || (y >= src->height))
+			{
 				continue;
+			}
 
 			if (!isblue(x + y * src->width, palette, src->pixels))
+			{
 				dest->pixels[(int) (((dy + py) * dest->width) + dx + px)] = src->pixels[(int) (y * src->width + x)];
+			}
 		}
 	}
 	return (0);

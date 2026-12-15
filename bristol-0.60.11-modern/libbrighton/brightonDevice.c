@@ -35,7 +35,9 @@ static int
 brightonInitDevice(brightonWindow *bwin, brightonDevice *device, int index, char *bitmap)
 {
 	if (device->device == -1)
+	{
 		return (0);
+	}
 
 	/*
 	 * Then call the generic inheritances.
@@ -68,7 +70,9 @@ brightonCreateDevice(brightonWindow *bwin, int type, int panel, int index, char 
 	/*		bwin, type, index, bitmap); */
 
 	if ((type < 0) || (type >= BRIGHTON_DEVTABLE_SIZE))
+	{
 		return (0);
+	}
 
 	device = brightonmalloc(sizeof(brightonDevice));
 	device->device = type;
@@ -77,7 +81,9 @@ brightonCreateDevice(brightonWindow *bwin, int type, int panel, int index, char 
 	device->flags |= BRIGHTON_DEV_INITED;
 
 	if (brightonInitDevice(bwin, device, index, bitmap) == 0)
+	{
 		return (device);
+	}
 	else
 	{
 		brightonDestroyDevice(device);
@@ -92,7 +98,9 @@ brightonDestroyDevices(brightonDevice *device)
 	printf("destroying %p\n", device);
 	return;
 	if ((device == 0) || (device->device == -1))
+	{
 		return;
+	}
 
 	if ((brightonDevTable[device->device].from >= 0) && (brightonDevTable[device->device].from != device->device))
 	{
@@ -113,17 +121,27 @@ brightonDestroyDevice(brightonDevice *device)
 	brightonDestroyDevices(device);
 
 	if (device->destroy)
+	{
 		device->destroy(device);
+	}
 
 	if (device->next)
+	{
 		device->next->last = device->last;
+	}
 	if (device->last)
+	{
 		device->last->next = device->next;
+	}
 
 	if (device->shadow.coords)
+	{
 		brightonfree(device->shadow.coords);
+	}
 	if (device->shadow.mask)
+	{
 		brightonfree(device->shadow.mask);
+	}
 
 	brightonfree(device);
 }
@@ -166,12 +184,16 @@ brightonParamChange(brightonWindow *bwin, int panel, int index, brightonEvent *e
 	char *image = "bitmaps/images/cable.xpm";
 
 	if (((index < 0) && (event->type != BRIGHTON_EXPOSE)) || (panel < 0) || (bwin == NULL))
+	{
 		return (-1);
+	}
 
 	if (panel >= bwin->app->nresources)
 	{
 		if (bwin->flags & BRIGHTON_DEBUG)
+		{
 			printf("panel count %i over %i\n", panel, bwin->app->nresources);
+		}
 		return (-1);
 	}
 
@@ -205,7 +227,9 @@ brightonParamChange(brightonWindow *bwin, int panel, int index, brightonEvent *e
 		 * we should know which devices we are linking together.
 		 */
 		if ((i2 = event->intvalue) < 0)
+		{
 			return (0);
+		}
 
 		x1 = bwin->app->resources[panel].devlocn[index].x * bwin->app->resources[panel].sw / 1000
 			+ bwin->app->resources[panel].sx;
@@ -227,7 +251,9 @@ brightonParamChange(brightonWindow *bwin, int panel, int index, brightonEvent *e
 			image = "bitmaps/images/cablered.xpm";
 		}
 		else
+		{
 			image = "bitmaps/images/cableyellow.xpm";
+		}
 
 		/*
 		 * We should correct positioning now: the aspect - if height is greater
@@ -248,7 +274,9 @@ brightonParamChange(brightonWindow *bwin, int panel, int index, brightonEvent *e
 
 			w = x2 - x1;
 			if ((h = y2 - y1) < 0)
+			{
 				h = -h;
+			}
 
 			if (w < h)
 			{
@@ -273,14 +301,20 @@ brightonParamChange(brightonWindow *bwin, int panel, int index, brightonEvent *e
 			w = x2 - x1;
 
 			if ((h = y2 - y1) < 0)
+			{
 				h = -h;
+			}
 
 			if (w < h)
 			{
 				if (bwin->app->resources[panel].devlocn[i2].x < bwin->app->resources[panel].devlocn[index].x)
+				{
 					image = "bitmaps/images/cableVred.xpm";
+				}
 				else
+				{
 					image = "bitmaps/images/cableVyellow.xpm";
+				}
 				if (y1 < y2)
 				{
 					x1 += 2;
@@ -325,7 +359,9 @@ brightonParamChange(brightonWindow *bwin, int panel, int index, brightonEvent *e
 	}
 
 	if ((event->command != BRIGHTON_SLOW_TIMER) && (event->command != BRIGHTON_FAST_TIMER))
+	{
 		event->command = BRIGHTON_PARAMCHANGE;
+	}
 
 	/*
 	if (type == 0)
@@ -335,13 +371,19 @@ brightonParamChange(brightonWindow *bwin, int panel, int index, brightonEvent *e
 */
 
 	if (panel >= bwin->app->nresources)
+	{
 		return (-1);
+	}
 
 	if (index >= bwin->app->resources[panel].ndevices)
+	{
 		return (-1);
+	}
 
 	if (bwin->app->resources[panel].devlocn[index].type == -1)
+	{
 		return (-1);
+	}
 
 	/*
 	 * See if this is a panel configuration event.
@@ -349,11 +391,15 @@ brightonParamChange(brightonWindow *bwin, int panel, int index, brightonEvent *e
 	if (index == -1)
 	{
 		if (bwin->app->resources[panel].configure)
+		{
 			bwin->app->resources[panel].configure(bwin, &bwin->app->resources[panel], event);
+		}
 	}
 	else
+	{
 		((brightonDevice *) bwin->app->resources[panel].devlocn[index].dev)
 			->configure(bwin->app->resources[panel].devlocn[index].dev, event);
+	}
 
 	return (0);
 }

@@ -59,14 +59,20 @@ brightonInterface(brightonApp *app, int quality, int library, int aa, float aad,
 	 */
 	display->next = dlist;
 	if (dlist)
+	{
 		dlist->last = display;
+	}
 	dlist = display;
 
 	/* This should be made into an option and needs to be stuffed early */
 	if ((library != 0) && (display->flags & BRIGHTON_BIMAGE))
+	{
 		display->flags |= BRIGHTON_BIMAGE;
+	}
 	else
+	{
 		display->flags &= ~BRIGHTON_BIMAGE;
+	}
 
 	if (aa & BRIGHTON_LIB_DEBUG)
 	{
@@ -102,15 +108,23 @@ brightonInterface(brightonApp *app, int quality, int library, int aa, float aad,
 			= brightonCreateWindow(display, app, BRIGHTON_CMAP_SIZE, BRIGHTON_DEFAULT_ICON, quality, gs, x, y)))
 	{
 		if (display->flags & BRIGHTON_LIB_DEBUG)
+		{
 			display->bwin->flags |= BRIGHTON_DEBUG;
+		}
 
 		if ((display->bwin->quality = quality) < 2)
+		{
 			display->bwin->quality = 2;
+		}
 		else if (display->bwin->quality > 8)
+		{
 			display->bwin->quality = 8;
+		}
 
 		if (app->init)
+		{
 			app->init(display->bwin);
+		}
 
 		((brightonWindow *) display->bwin)->display = display;
 
@@ -145,10 +159,14 @@ brightonRemoveInterface(brightonWindow *bwin)
 	bwin->flags |= BRIGHTON_EXITING;
 
 	if ((d = brightonFindDisplay(dlist, (brightonDisplay *) bwin->display)) == 0)
+	{
 		return (0);
+	}
 
 	if (bwin->template->destroy != 0)
+	{
 		bwin->template->destroy(bwin);
+	}
 
 	BAutoRepeat(bwin->display, 1);
 	brightonDestroyInterface(bwin);
@@ -157,12 +175,18 @@ brightonRemoveInterface(brightonWindow *bwin)
 	 * Unlink the display
 	 */
 	if (d->next)
+	{
 		d->next->last = d->last;
+	}
 
 	if (d->last)
+	{
 		d->last->next = d->next;
+	}
 	else
+	{
 		dlist = d->next;
+	}
 
 	if (dlist == 0)
 	{
@@ -201,6 +225,7 @@ brightonGetDCTimer(int timeout)
 	int dcth;
 
 	for (dcth = 0; dcth < DC_TIMERS; dcth++)
+	{
 		if (dc_timers[dcth].timeout == 0)
 		{
 			dc_timers[dcth].time.tv_sec = timeout / 1000000;
@@ -209,6 +234,7 @@ brightonGetDCTimer(int timeout)
 			dc_timers[dcth].timeout = timeout;
 			return (dcth);
 		}
+	}
 	return (0);
 }
 
@@ -225,7 +251,9 @@ brightonDoubleClick(int dcth)
 	int delta_uS;
 
 	if ((dcth < 0) || (dcth >= DC_TIMERS))
+	{
 		return (0);
+	}
 
 	gettimeofday(&current, NULL);
 
@@ -243,12 +271,18 @@ brightonDoubleClick(int dcth)
 	 * within the limit of the timer.
 	 */
 	if (current.tv_sec == dc_timers[dcth].time.tv_sec)
+	{
 		delta_uS = current.tv_usec - dc_timers[dcth].time.tv_usec;
+	}
 	else
+	{
 		delta_uS = current.tv_usec + (1000000 - dc_timers[dcth].time.tv_usec);
+	}
 
 	if (delta_uS < dc_timers[dcth].timeout)
+	{
 		return (1);
+	}
 
 	dc_timers[dcth].time.tv_sec = current.tv_sec;
 	dc_timers[dcth].time.tv_usec = current.tv_usec;

@@ -31,7 +31,9 @@ destroyKbd(brightonDevice *dev)
 	printf("destroyKbd()\n");
 
 	if (dev->image)
+	{
 		brightonFreeBitmap(dev->bwin, dev->image);
+	}
 
 	dev->image = NULL;
 
@@ -49,7 +51,9 @@ displayKbd(brightonDevice *dev)
 	 * painted
 	 */
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
+	{
 		return (0);
+	}
 
 	panel = &dev->bwin->app->resources[dev->panel];
 
@@ -74,7 +78,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 	/*printf("configureKbd(%i)\n", event->command); */
 
 	if (event->command == -1)
+	{
 		return (-1);
+	}
 
 	if (event->command == BRIGHTON_RESIZE)
 	{
@@ -98,7 +104,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 		if ((event->type == BRIGHTON_MEM) && (event->m != 0))
 		{
 			if (dev->image)
+			{
 				brightonFreeBitmap(dev->bwin, dev->image);
+			}
 
 			dev->image = brightonReadImage(dev->bwin, event->m);
 
@@ -121,7 +129,9 @@ createKbd(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	if (bitmap != 0)
 	{
 		if (dev->image)
+		{
 			brightonFreeBitmap(bwin, dev->image);
+		}
 		dev->image = brightonReadImage(bwin, bitmap);
 	}
 

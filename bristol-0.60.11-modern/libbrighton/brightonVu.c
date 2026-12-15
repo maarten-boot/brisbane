@@ -40,9 +40,13 @@ destroyVu(brightonDevice *dev)
 	printf("destroyVu()\n");
 
 	if (dev->image)
+	{
 		brightonFreeBitmap(dev->bwin, dev->image);
+	}
 	if (dev->image2)
+	{
 		brightonFreeBitmap(dev->bwin, dev->image2);
+	}
 
 	dev->image = NULL;
 	dev->image2 = NULL;
@@ -58,7 +62,9 @@ displayvu(brightonDevice *dev)
 	/*	printf("displayvu()\n"); */
 
 	if (dev->bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
+	{
 		return (0);
+	}
 
 	panel = &dev->bwin->app->resources[dev->panel];
 
@@ -192,7 +198,9 @@ configure(brightonDevice *dev, brightonEvent *event)
 	printf("configureVu()\n");
 
 	if (event->command == -1)
+	{
 		return (-1);
+	}
 
 	if (event->command == BRIGHTON_RESIZE)
 	{
@@ -271,26 +279,38 @@ createVu(brightonWindow *bwin, brightonDevice *dev, int index, char *bitmap)
 	if (bitmap == 0)
 	{
 		if (dev->image)
+		{
 			brightonFreeBitmap(bwin, dev->image);
+		}
 		if (dev->image2)
+		{
 			brightonFreeBitmap(bwin, dev->image2);
+		}
 		/*
 		 * Open the default bitmap
 		 */
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image != 0)
+		{
 			dev->image = bwin->app->resources[dev->panel].devlocn[dev->index].image;
+		}
 
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image2 != 0)
+		{
 			dev->image2 = bwin->app->resources[dev->panel].devlocn[dev->index].image2;
+		}
 	}
 	else
 	{
 		if (dev->image)
+		{
 			brightonFreeBitmap(bwin, dev->image);
+		}
 		dev->image = brightonReadImage(bwin, bitmap);
 
 		if (bwin->app->resources[dev->panel].devlocn[dev->index].image2 != 0)
+		{
 			dev->image2 = bwin->app->resources[dev->panel].devlocn[dev->index].image2;
+		}
 	}
 
 	/*

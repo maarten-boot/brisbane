@@ -48,7 +48,9 @@ brightonCreateBitmap(brightonWindow *bwin, int width, int height)
 	 * Link it in to our window.
 	 */
 	if (bwin->bitmaps != NULL)
+	{
 		bwin->bitmaps->last = bitmap;
+	}
 	bitmap->next = bwin->bitmaps;
 	bwin->bitmaps = bitmap;
 
@@ -77,14 +79,20 @@ brightonReadImage(brightonWindow *bwin, char *filename)
 	/* printf("brightonReadImage(%x, %s)\n", bwin, filename); */
 
 	if (filename == 0)
+	{
 		return (0);
+	}
 
 	if (filename[0] == '/')
+	{
 		sprintf(file, "%s", filename);
+	}
 	else
 	{
 		if (brightonhome == 0)
+		{
 			brightonhome = getenv("BRIGHTON");
+		}
 
 		sprintf(file, "%s/%s", brightonhome, filename);
 	}
@@ -110,10 +118,14 @@ brightonReadImage(brightonWindow *bwin, char *filename)
 	 * the caller.
 	 */
 	if ((extension = rindex(file, (int) '.')) == 0)
+	{
 		return (0);
+	}
 
 	if (strcmp(".xpm", extension) == 0)
+	{
 		return (xpmread(bwin, file));
+	}
 
 	/*
 	 * Add in any other handlers for gif/bmp, etc.
@@ -127,7 +139,9 @@ brightonFreeBitmap(brightonWindow *bwin, brightonBitmap *bitmap)
 	brightonBitmap *bitmaplist = bwin->bitmaps, *next = NULL;
 
 	if (bitmap == 0)
+	{
 		return (0);
+	}
 
 	/* printf("brightonFreeBitmap(%x)\n", bitmap->name); */
 
@@ -144,24 +158,38 @@ brightonFreeBitmap(brightonWindow *bwin, brightonBitmap *bitmap)
 				 * Unlink the bitmap
 				 */
 				if (bitmaplist->next)
+				{
 					bitmaplist->next->last = bitmaplist->last;
+				}
 				if (bitmaplist->last)
+				{
 					bitmaplist->last->next = bitmaplist->next;
+				}
 				else
+				{
 					bwin->bitmaps = bitmaplist->next;
+				}
 
 				if (bitmaplist->colormap)
+				{
 					for (i = 0; i < bitmaplist->ncolors; i++)
 					{
 						brightonFreeGC(bwin, bitmaplist->colormap[i]);
 					}
+				}
 
 				if (bitmaplist->colormap)
+				{
 					brightonfree(bitmaplist->colormap);
+				}
 				if (bitmaplist->pixels)
+				{
 					brightonfree(bitmaplist->pixels);
+				}
 				if (bitmaplist->name)
+				{
 					brightonfree(bitmaplist->name);
+				}
 
 				next = bitmaplist->next;
 
