@@ -111,7 +111,9 @@ BOpenWindow(brightonDisplay *display, brightonWindow *bwin, char *programme)
 	XMapWindow(bd->display, bwin->win);
 
 	if (~bwin->flags & _BRIGHTON_POST)
+	{
 		XIconifyWindow(bd->display, bwin->win, bd->screen_num);
+	}
 
 	/* Incorrect location? Should maybe be in win structure? */
 	bwin->gc = DefaultGC(bd->display, bd->screen_num);
@@ -125,7 +127,9 @@ BCloseWindow(brightonDisplay *display, brightonWindow *bwin)
 	bdisplay *bd = display->display;
 
 	if (~display->flags & _BRIGHTON_WINDOW)
+	{
 		XDestroyWindow(bd->display, bwin->win);
+	}
 
 	return (0);
 }
@@ -136,7 +140,9 @@ BRaiseWindow(brightonDisplay *display, brightonWindow *bwin)
 	bdisplay *bd = display->display;
 
 	if (~display->flags & _BRIGHTON_WINDOW)
+	{
 		XRaiseWindow(bd->display, bwin->win);
+	}
 }
 
 void
@@ -145,7 +151,9 @@ BLowerWindow(brightonDisplay *display, brightonWindow *bwin)
 	bdisplay *bd = display->display;
 
 	if (~display->flags & _BRIGHTON_WINDOW)
+	{
 		XLowerWindow(bd->display, bwin->win);
+	}
 }
 
 int
@@ -158,7 +166,9 @@ BGetGeometry(brightonDisplay *display, brightonWindow *bwin)
 		if (XGetGeometry(bd->display, RootWindow(bd->display, bd->screen_num), &bd->root, (int *) (&bd->x),
 				(int *) (&bd->y), &bd->width, &bd->height, &bd->border, &bd->depth)
 			< 0)
+		{
 			printf("cannot get root window geometry\n");
+		}
 
 		/*
 		 * I would prefer for these to come from the bitmap itself.
@@ -183,7 +193,9 @@ BFlush(brightonDisplay *display)
 	bdisplay *bd = (bdisplay *) display->display;
 
 	if (~display->flags & _BRIGHTON_WINDOW)
+	{
 		XFlush(bd->display);
+	}
 
 	return (0);
 }
@@ -194,7 +206,9 @@ BAutoRepeat(brightonDisplay *display, int onoff)
 	bdisplay *bd = display->display;
 
 	if (display->flags & _BRIGHTON_WINDOW)
+	{
 		return (0);
+	}
 
 	if (onoff)
 	{

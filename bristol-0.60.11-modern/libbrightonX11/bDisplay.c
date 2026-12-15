@@ -28,10 +28,14 @@ bdisplay *
 bFindDisplayByName(bdisplay *dlist, char *name)
 {
 	if (dlist == 0)
+	{
 		return (0);
+	}
 
 	if (strcmp(dlist->name, name) == 0)
+	{
 		return (dlist);
+	}
 
 	return (bFindDisplayByName(dlist->next, name));
 }
@@ -40,10 +44,14 @@ bdisplay *
 bFindDisplay(bdisplay *dlist, bdisplay *display)
 {
 	if (dlist == 0)
+	{
 		return (0);
+	}
 
 	if (dlist == display)
+	{
 		return (display);
+	}
 
 	return (bFindDisplay(dlist->next, display));
 }
@@ -90,7 +98,9 @@ BOpenDisplay(brightonDisplay *bd, char *displayname)
 	 */
 	display->next = displays;
 	if (displays)
+	{
 		displays->last = display;
+	}
 	displays = display;
 
 	sprintf(display->name, "%s", displayname);
@@ -105,7 +115,9 @@ BOpenDisplay(brightonDisplay *bd, char *displayname)
 		display->screen_ptr = DefaultScreenOfDisplay(display->display);
 	}
 	else
+	{
 		printf("not connected to display: cli\n");
+	}
 
 	bd->width = display->width;
 	bd->height = display->height;
@@ -128,7 +140,9 @@ BOpenDisplay(brightonDisplay *bd, char *displayname)
 			//				display->flags &= ~BRIGHTON_BIMAGE;
 		}
 		else
+		{
 			bd->flags &= ~BRIGHTON_BIMAGE;
+		}
 	}
 #endif
 #endif
@@ -145,7 +159,9 @@ BCloseDisplay(bdisplay *display)
 	 * Find the display
 	 */
 	if ((d = bFindDisplay(displays, display)) == 0)
+	{
 		return (0);
+	}
 
 	if (--d->uses == 0)
 	{
@@ -153,18 +169,26 @@ BCloseDisplay(bdisplay *display)
 		 * Free the display, disconnect, etc.
 		 */
 		if (~display->flags & _BRIGHTON_WINDOW)
+		{
 			XCloseDisplay(d->display);
+		}
 	}
 
 	/*
 	 * Unlink it.
 	 */
 	if (d->next)
+	{
 		d->next->last = d->last;
+	}
 	if (d->last)
+	{
 		d->last->next = d->next;
+	}
 	else
+	{
 		displays = d->next;
+	}
 
 	brightonX11free(d);
 

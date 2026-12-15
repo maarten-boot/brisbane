@@ -32,7 +32,9 @@ BFreeColor(brightonDisplay *display, brightonPalette *color)
 		XFreeColors(bd->display, bd->cm, (unsigned long *) &(color->pixel), 1, 0);
 
 		if (color->gc != NULL)
+		{
 			XFreeGC(bd->display, color->gc);
+		}
 	}
 
 	color->flags &= ~B_ALLOCATED;
@@ -61,7 +63,9 @@ BAllocColorByName(brightonDisplay *display, brightonPalette *color, char *name)
 	screen = (XColor *) brightonX11malloc(sizeof(XColor));
 
 	if (~display->flags & _BRIGHTON_WINDOW)
+	{
 		XAllocNamedColor(bd->display, bd->cm, name, screen, &exact);
+	}
 
 	color->red = exact.red;
 	color->green = exact.green;
@@ -99,18 +103,24 @@ BAllocGC(brightonDisplay *display, brightonPalette *color, unsigned short r, uns
 		screen->flags = DoRed | DoGreen | DoBlue;
 
 		if (~display->flags & _BRIGHTON_WINDOW)
+		{
 			XAllocColor(bd->display, bd->cm, screen);
+		}
 
 		color->color = screen;
 		color->pixel = screen->pixel;
 	}
 	else
+	{
 		screen = color->color;
+	}
 
 	values.foreground = screen->pixel;
 
 	if (~display->flags & _BRIGHTON_WINDOW)
+	{
 		color->gc = XCreateGC(bd->display, (Window) ((brightonWindow *) display->bwin)->win, valuemask, &values);
+	}
 
 	color->flags |= B_ALLOCATED;
 
@@ -177,7 +187,9 @@ BAllocColor(brightonDisplay *display, brightonPalette *color, unsigned short r, 
 		screen->flags = DoRed | DoGreen | DoBlue;
 
 		if (~display->flags & _BRIGHTON_WINDOW)
+		{
 			XAllocColor(bd->display, bd->cm, screen);
+		}
 
 		color->color = screen;
 		color->pixel = screen->pixel;
@@ -202,7 +214,9 @@ BInitColorMap(brightonDisplay *display)
 	}
 
 	if (display->flags & _BRIGHTON_WINDOW)
+	{
 		return (display->palette);
+	}
 
 	bd->cm = DefaultColormap(bd->display, bd->screen_num);
 

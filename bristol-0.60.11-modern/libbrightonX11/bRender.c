@@ -36,7 +36,9 @@ BCopyArea(brightonDisplay *display, int x, int y, int w, int h, int dx, int dy)
 	/*bd, display->image, x, y, w, h, dx, dy, bd->width, bd->height, bd->gc);*/
 
 	if ((display->image == NULL) || (display->flags & _BRIGHTON_WINDOW))
+	{
 		return (0);
+	}
 
 #ifdef BRIGHTON_XIMAGE
 	/* 0.10.7 code for XImage accelerators */
@@ -67,7 +69,9 @@ BResizeWindow(brightonDisplay *display, brightonWindow *bwin, int width, int hei
 	/*printf("BResizeWindow(%x, %x, %i, %i)\n", display, bwin, width, height);*/
 
 	if (~display->flags & _BRIGHTON_WINDOW)
+	{
 		XResizeWindow(bd->display, (Window) bwin->win, width, height);
+	}
 
 	return (0);
 }
@@ -90,7 +94,9 @@ BDrawImage(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int
 	//bitmap, sx, sy, sw, sh, destx, desty, bd->width, bd->height, bd->depth);
 
 	if (display->flags & _BRIGHTON_WINDOW)
+	{
 		return (0);
+	}
 
 	/*
 	 * See if we need an image or to resize the image
@@ -132,11 +138,15 @@ BDrawImage(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int
 		bd->shminfo.shmid = shmget(IPC_PRIVATE, image->bytes_per_line * image->height, IPC_CREAT | 0777);
 
 		if (bd->shminfo.shmid < 0)
+		{
 			return (0);
+		}
 		/* attach, and check for errrors */
 		bd->shminfo.shmaddr = image->data = (char *) shmat(bd->shminfo.shmid, 0, 0);
 		if (bd->shminfo.shmaddr == (char *) -1)
+		{
 			return 1;
+		}
 		/* set as read/write, and attach to the display */
 		bd->shminfo.readOnly = False;
 		XShmAttach(bd->display, &bd->shminfo);
@@ -177,11 +187,15 @@ BDrawImage(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int
 		/* Get the shared memory and check for errors */
 		bd->shminfo.shmid = shmget(IPC_PRIVATE, image->bytes_per_line * image->height, IPC_CREAT | 0777);
 		if (bd->shminfo.shmid < 0)
+		{
 			return (0);
+		}
 		/* attach, and check for errrors */
 		bd->shminfo.shmaddr = image->data = (char *) shmat(bd->shminfo.shmid, 0, 0);
 		if (bd->shminfo.shmaddr == (char *) -1)
+		{
 			return 1;
+		}
 		/* set as read/write, and attach to the display */
 		bd->shminfo.readOnly = False;
 		XShmAttach(bd->display, &bd->shminfo);
@@ -209,14 +223,18 @@ BDrawImage(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int
 	for (y = sy; y < (sy + sh); y++)
 	{
 		if (y >= bitmap->height)
+		{
 			break;
+		}
 
 		dx = destx;
 
 		for (x = sx; x < (sx + sw); x++)
 		{
 			if (x >= bitmap->width)
+			{
 				break;
+			}
 
 			pindex = y * bitmap->width + x;
 
@@ -265,7 +283,9 @@ BDrawImage(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int
 	//printf("BDrawImage(%x %x, (%i/%i/%i/%i) (%i/%i) (%i/%i) %i\n",
 	//bwin, bitmap, sx, sy, sw, sh, destx, desty, bd->width, bd->height, bd->depth);
 	if (display->flags & _BRIGHTON_WINDOW)
+	{
 		return (0);
+	}
 
 	/*
 	 * See if we need an image or to resize the image
@@ -347,14 +367,18 @@ BDrawImage(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int
 	for (y = sy; y < (sy + sh); y++)
 	{
 		if (y >= bitmap->height)
+		{
 			break;
+		}
 
 		dx = destx;
 
 		for (x = sx; x < (sx + sw); x++)
 		{
 			if (x >= bitmap->width)
+			{
 				break;
+			}
 
 			pindex = y * bitmap->width + x;
 
@@ -409,7 +433,9 @@ BDrawPixmap(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, in
 	/*bwin, bitmap, sx, sy, sw, sh, destx, desty, bd->width, bd->height, bd->depth);*/
 
 	if (display->flags & _BRIGHTON_WINDOW)
+	{
 		return (0);
+	}
 
 	if (qrender == 0)
 	{
@@ -454,14 +480,18 @@ BDrawPixmap(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, in
 	for (y = sy; y < (sy + sh); y++)
 	{
 		if (y >= bitmap->height)
+		{
 			break;
+		}
 
 		dx = destx;
 
 		for (x = sx; x < (sx + sw); x++)
 		{
 			if (x >= bitmap->width)
+			{
 				break;
+			}
 
 			pindex = y * bitmap->width + x;
 
@@ -488,7 +518,9 @@ BDrawPixmap(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, in
 			for (cindex = 0; cindex < ncolors; cindex++)
 			{
 				if (qrender[cindex].gc == tgc)
+				{
 					break;
+				}
 
 				if (qrender[cindex].gc == 0)
 				{
@@ -527,7 +559,9 @@ BDrawPixmap(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, in
 	for (cindex = 0; cindex < ncolors; cindex++)
 	{
 		if (qrender[cindex].count == 0)
+		{
 			continue;
+		}
 
 		XDrawPoints(bd->display, (Pixmap) display->image, qrender[cindex].gc, qrender[cindex].queue,
 			qrender[cindex].count, CoordModeOrigin);
@@ -552,12 +586,16 @@ int
 BDrawArea(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int sw, int sh, int destx, int desty)
 {
 	if (display->flags & _BRIGHTON_WINDOW)
+	{
 		return (0);
+	}
 
 #ifdef BRIGHTON_XIMAGE
 	/* 0.10.7 code for XImage accelerators */
 	if (display->flags & BRIGHTON_BIMAGE)
+	{
 		return (BDrawImage(display, bitmap, sx, sy, sw, sh, destx, desty));
+	}
 #endif
 
 	return (BDrawPixmap(display, bitmap, sx, sy, sw, sh, destx, desty));

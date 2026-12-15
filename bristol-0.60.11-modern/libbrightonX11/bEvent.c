@@ -38,7 +38,9 @@ BSendEvent(brightonDisplay *display, brightonWindow *bwin, brightonEvent *event)
 	XEvent xevent;
 
 	if ((bwin->flags & BRIGHTON_BUSY) || (display->flags & _BRIGHTON_WINDOW))
+	{
 		return (0);
+	}
 
 	xevent.xany.type = KeyPress;
 	xevent.xany.window = (Window) bwin->win;
@@ -47,7 +49,9 @@ BSendEvent(brightonDisplay *display, brightonWindow *bwin, brightonEvent *event)
 	xevent.xkey.keycode = 'u';
 
 	if (XSendEvent(bd->display, (Window) bwin->win, False, KeyPressMask, &xevent) == 0)
+	{
 		printf("send failed\n");
+	}
 
 	XFlush(bd->display);
 
@@ -79,7 +83,9 @@ OldBNextEvent(brightonDisplay *display, brightonEvent *event)
 			 * Left shift for right shift
 			 */
 			if (event->key == 65506)
+			{
 				event->key = 65505;
+			}
 			break;
 		case ButtonPress:
 		case ButtonRelease:
@@ -124,7 +130,9 @@ BNextEvent(brightonDisplay *display, brightonEvent *event)
 	long int l, n;
 
 	if (display->flags & _BRIGHTON_WINDOW)
+	{
 		return (0);
+	}
 
 	l = LastKnownRequestProcessed(bd->display);
 	n = XNextRequest(bd->display);
@@ -163,7 +171,9 @@ BNextEvent(brightonDisplay *display, brightonEvent *event)
 				 * Left shift for right shift
 				 */
 				if (event->key == 65506)
+				{
 					event->key = 65505;
+				}
 				break;
 			case ButtonPress:
 			case ButtonRelease:
@@ -187,7 +197,9 @@ BNextEvent(brightonDisplay *display, brightonEvent *event)
 					event->key = 0x6a;
 				}
 				else
+				{
 					event->key = xevent.xbutton.button;
+				}
 				break;
 			case MotionNotify:
 				event->x = xevent.xmotion.x;
