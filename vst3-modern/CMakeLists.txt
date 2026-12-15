@@ -8,16 +8,11 @@
 #   cmake --build tmp/v3
 #
 # Build a subset:  -DBRISBANE_SYNTHS="MoogMinimoog;Juno"
-cmake_minimum_required(VERSION 3.22)
+cmake_minimum_required(VERSION 3.24) # LINK_GROUP (P3.2)
 project(BrisbaneVST3 VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-# TEMPORARY (P3.1): the per-synth brighton copies are pristine Bristol 0.60.11
-# C (K&R, empty-parameter prototypes) and fail under gcc 15's C23 default.
-# P3.2 replaces them with the modernised libbrighton, then this goes.
-set(CMAKE_C_STANDARD 17)
-set(CMAKE_C_EXTENSIONS ON)
 # Static helper libraries (brighton, sidchip) are linked into the plugin .so.
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -34,6 +29,9 @@ FetchContent_MakeAvailable(JUCE)
 if(NOT COMMAND juce_add_plugin)
     message(FATAL_ERROR "JUCE did not provide juce_add_plugin")
 endif()
+
+# --- Shared Brighton GUI library from the modernised Bristol tree (S-V3) ---
+add_subdirectory(brighton)
 
 # --- Synths ---
 file(GLOB _synth_dirs LIST_DIRECTORIES true RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/synths

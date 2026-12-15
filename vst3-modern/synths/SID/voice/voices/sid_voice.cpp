@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // sid_voice.cpp - see sid_voice.h. Transcription of Bristol
 // 0.60.11 bristol/bristolsid1.c over the verbatim chip
 // emulator in ../chip/sid.c. Function/flag names follow the
@@ -12,7 +13,9 @@ extern "C" {
 #include "../chip/bristolsid.h"
 // bristolmalloc/bristolfree: Bristol's allocator seam used by
 // the verbatim chip code; plain malloc/free in the plugin.
-void* bristolmalloc(size_t size) { return std::malloc(size); }
+// Brisbane P3.2: int, as Bristol's own bristolmalloc() and the prototype in
+// the modernised sid.c (was size_t: mismatched C linkage signature).
+void* bristolmalloc(int size) { return std::malloc(static_cast<size_t>(size)); }
 void bristolfree(void* p) { std::free(p); }
 }
 

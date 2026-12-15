@@ -1,43 +1,18 @@
 # Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history.
-cmake_minimum_required(VERSION 3.22)
-project(BristolOberheimObxJUCE VERSION 0.1.0 LANGUAGES C CXX)
-
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE Release)
-endif()
+# Brisbane P3.2: added by ../../CMakeLists.txt; project(), C++ standard and build type come from there.
 
 # Brisbane: JUCE comes from the top-level vst3-modern/CMakeLists.txt.
 if(NOT COMMAND juce_add_plugin)
     message(FATAL_ERROR "Configure from vst3-modern/ (top level); it provides JUCE 7.0.12.")
 endif()
 
-# --- Real Brighton code (Bristol 0.60.11, GPL), compiled verbatim ---
-# libbrighton device/render logic + brightonOBX.c panel + libbvg.
-# Only the platform layer is new: Source/BrightonBackend.c replaces
-# libbrightonX11, Source/BrightonShim.c replaces the brighton.c app
-# layer. See README.md for the exact file list.
-file(GLOB LIBBRIGHTON_SOURCES brighton/libbrighton/*.c)
-add_library(BristolOberheimObx_brighton STATIC
-    ${LIBBRIGHTON_SOURCES}
-    brighton/panel/brightonOBX.c
-    brighton/libbvg/bvg.c
-    Source/BrightonBackend.c
-    Source/BrightonShim.c
-)
-target_include_directories(BristolOberheimObx_brighton PRIVATE
-    shim
-    Source
-    brighton/include/brighton
-    brighton/include/bristol
-    brighton/panel
-    brighton/libbrighton
-    brighton/libbvg
-)
-target_compile_options(BristolOberheimObx_brighton PRIVATE
-    -w -O1
-    -include ${CMAKE_CURRENT_SOURCE_DIR}/shim/brighton_compat.h
+# --- Brighton GUI (Bristol 0.60.11, GPL) ---
+# Brisbane P3.2: libbrighton + libbvg come from the shared library in
+# vst3-modern/brighton (modernised Bristol tree); only the panel and the
+# porter's platform layer are built here: Source/BrightonBackend.c replaces
+# libbrightonX11, Source/BrightonShim.c replaces the brighton.c app layer.
+brisbane_add_brighton(BristolOberheimObx
+    PANELS brightonOBX.c
 )
 
 # --- OB-X voice core (Bristol OB-X port) ---
@@ -101,7 +76,7 @@ target_compile_definitions(BristolOberheimObx PUBLIC
     BJ_ENABLE_LOG=$<BOOL:${BJ_ENABLE_LOG}>
 )
 target_link_libraries(BristolOberheimObx PRIVATE
-    BristolOberheimObx_brighton
+    ${BristolOberheimObx_BRIGHTON_LIBS}
     BristolOberheimObx_Bitmaps
     juce::juce_audio_utils
     juce::juce_recommended_config_flags
@@ -139,7 +114,7 @@ if(BJ_BUILD_TESTS AND NOT CMAKE_CROSSCOMPILING)
         BJ_ENABLE_LOG=0
     )
     target_link_libraries(BristolOberheimObxTests PRIVATE
-        BristolOberheimObx_brighton
+        ${BristolOberheimObx_BRIGHTON_LIBS}
         BristolOberheimObx_Bitmaps
         juce::juce_audio_utils
         juce::juce_recommended_config_flags

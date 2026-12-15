@@ -26,8 +26,13 @@ cmake --build tmp/v3
 
 ## Layout
 
-- `CMakeLists.txt`: top level; provides JUCE and adds `synths/*`.
-- `synths/<Folder>/`: copy of `Bristol - VST3/<Original>/source/`, with Brisbane changes marked `Brisbane:` in the files.
+- `CMakeLists.txt`: top level; provides JUCE, adds `brighton/` and `synths/*`.
+- `brighton/`: the one Brighton GUI library for all plugins (P3.2, Spec S-V3), built from
+  `../bristol-0.60.11-modern/` (libbrighton + libbvg; panels per synth). `brighton/shim/`: the porter's
+  platform shim (`brighton_compat.h`, `config.h`, `sys/wait.h`), one copy for all.
+  `brisbane_add_brighton()` builds a synth's panel(s) and platform layer.
+- `synths/<Folder>/`: copy of `Bristol - VST3/<Original>/source/` without its `brighton/` and `shim/`
+  copies, with Brisbane changes marked `Brisbane:` in the files.
   Folder = plugin target without the `Bristol` prefix.
 
 ## Changes from the delivered port (P3.1)
@@ -38,9 +43,25 @@ cmake --build tmp/v3
   and code would be used for all 40.
 - `shim/sys/wait.h`: empty only on Windows; elsewhere `#include_next` the system header.
 - `CMAKE_POSITION_INDEPENDENT_CODE ON` (static helpers linked into the plugin `.so`).
-- **Temporary:** C code compiles as gnu17, because the brighton copies are pristine 0.60.11 C. P3.2 replaces
-  the 40 copies with one library built from the modernised `bristol-0.60.11-modern/` code.
+- (P3.1 had C at gnu17 for the pristine brighton copies; gone in P3.2, C uses the compiler default, gnu23 on gcc 15.)
 - PLUGIN_CODE and manufacturer code `RtTo` are unchanged, so hosts' saved projects still find the plugins (Spec S-N3).
+
+## Changes in P3.2: one shared Brighton library
+
+- The 40 copies of `brighton/` (libbrighton, libbvg, include, panel) and `shim/` are removed. Libbrighton and
+  libbvg are built once (`brisbane_brighton`); each synth builds only its panel file(s) from
+  `../bristol-0.60.11-modern/brighton/` plus `Source/BrightonBackend.c` and `Source/BrightonShim.c`.
+- The porter's changes to the copies are carried into the modernised Bristol tree:
+  - `libbrighton/brightonDevice.c`: no `devlocn[-1]` read for the panel configure event (index -1); was in the
+    HammondB3, KorgPoly800 and Granular copies, now for all.
+  - `brighton/brightonBassMaker.c`: page offset removed before `devlocn[]` (out-of-bounds read for pages 1..4).
+  - CrumarBitOne keeps its own `Source/BrightonC.c` (allocator slack for the panel's `dispatch[239]` write):
+    `brightonC.c` is the separate library `brisbane_brighton_alloc`, which CrumarBitOne leaves out (`NO_ALLOC`).
+- `BRISTOL_VOICECOUNT=32` for all (was in 5 `config.h`, 3 CMakeLists and 10 `brighton_compat.h` copies).
+- Brighton is compiled at `-O1` as before (the porter's choice), now with the compiler's default warnings (was `-w`).
+- The synth library and the shared ones call each other (libbrighton calls the backend), so they are linked as
+  one group: `$<LINK_GROUP:RESCAN,...>` (CMake 3.24), in `<Target>_BRIGHTON_LIBS`.
+- GUI smoke test: `project-bristol/tools/gui-smoke-vst3.sh <builddir> <outdir>` (mini-daw on Xvfb with xfwm4).
 
 ## Synths
 

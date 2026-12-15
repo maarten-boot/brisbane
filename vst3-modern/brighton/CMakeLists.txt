@@ -1,0 +1,80 @@
+# Brisbane P3.2: requires CMake 3.24 ($<LINK_GROUP>), set in ../CMakeLists.txt.
+# Brisbane: one Brighton GUI library for all VST3 plugins (Spec S-V3, Plan P3.2).
+#
+# Built from the modernised Bristol tree (../bristol-0.60.11-modern), not from
+# 40 pristine copies. Per synth only the panel file(s) and the porter's
+# platform layer (Source/BrightonBackend.c, Source/BrightonShim.c) remain;
+# brisbane_add_brighton() below builds those.
+#
+# Targets:
+#   brisbane_brighton        libbrighton (without brightonC.c) + libbvg
+#   brisbane_brighton_alloc  libbrighton/brightonC.c (brightonmalloc etc.);
+#                            separate so a synth can replace it (CrumarBitOne)
+#   brisbane_brighton_cflags INTERFACE: C include dirs, forced compat header,
+#                            BRISTOL_VOICECOUNT; C sources only
+set(BRISBANE_BRISTOL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../bristol-0.60.11-modern
+    CACHE PATH "Modernised Bristol 0.60.11 tree")
+set(_bd ${BRISBANE_BRISTOL_DIR})
+if(NOT EXISTS ${_bd}/libbrighton/brightonDevice.c)
+    message(FATAL_ERROR "BRISBANE_BRISTOL_DIR=${_bd} is not a Bristol tree")
+endif()
+set(_shim ${CMAKE_CURRENT_SOURCE_DIR}/shim)
+
+add_library(brisbane_brighton_cflags INTERFACE)
+target_include_directories(brisbane_brighton_cflags INTERFACE
+    $<$<COMPILE_LANGUAGE:C>:${_shim}>
+    $<$<COMPILE_LANGUAGE:C>:${_bd}/include/brighton>
+    $<$<COMPILE_LANGUAGE:C>:${_bd}/include/bristol>
+    $<$<COMPILE_LANGUAGE:C>:${_bd}/brighton>
+    $<$<COMPILE_LANGUAGE:C>:${_bd}/libbrighton>
+    $<$<COMPILE_LANGUAGE:C>:${_bd}/libbvg>
+)
+target_compile_options(brisbane_brighton_cflags INTERFACE
+    # Porter's choice (-O1); Bristol's own libbrighton Makefile uses -O0.
+    $<$<COMPILE_LANGUAGE:C>:-O1>
+    "$<$<COMPILE_LANGUAGE:C>:SHELL:-include ${_shim}/brighton_compat.h>"
+)
+target_compile_definitions(brisbane_brighton_cflags INTERFACE
+    # Bristol configure default (_BRISTOL_VOICES=32); some panels
+    # (OBXa, Prophet10, Poly800, Poly6, MemoryMoog) compare against it.
+    $<$<COMPILE_LANGUAGE:C>:BRISTOL_VOICECOUNT=32>
+)
+
+file(GLOB _libbrighton_sources ${_bd}/libbrighton/*.c)
+list(REMOVE_ITEM _libbrighton_sources ${_bd}/libbrighton/brightonC.c)
+add_library(brisbane_brighton STATIC ${_libbrighton_sources} ${_bd}/libbvg/bvg.c)
+target_link_libraries(brisbane_brighton PRIVATE brisbane_brighton_cflags)
+
+add_library(brisbane_brighton_alloc STATIC ${_bd}/libbrighton/brightonC.c)
+target_link_libraries(brisbane_brighton_alloc PRIVATE brisbane_brighton_cflags)
+
+# brisbane_add_brighton(<plugin target> PANELS <file.c>... [SOURCES <file.c>...] [NO_ALLOC])
+#   Creates <plugin target>_brighton (static): the panel files from
+#   ${BRISBANE_BRISTOL_DIR}/brighton plus Source/BrightonBackend.c,
+#   Source/BrightonShim.c and SOURCES of the calling synth.
+#   Sets <plugin target>_BRIGHTON_LIBS in the caller's scope: pass it to
+#   target_link_libraries of the plugin (and test) target. The libraries
+#   reference each other (libbrighton calls the backend), so they are
+#   linked as one rescanned group.
+#   NO_ALLOC: the synth provides its own brightonC.c replacement in SOURCES.
+function(brisbane_add_brighton target)
+    cmake_parse_arguments(PARSE_ARGV 1 A "NO_ALLOC" "" "PANELS;SOURCES")
+    set(_panels "")
+    foreach(_p IN LISTS A_PANELS)
+        list(APPEND _panels ${BRISBANE_BRISTOL_DIR}/brighton/${_p})
+    endforeach()
+    add_library(${target}_brighton STATIC
+        ${_panels}
+        Source/BrightonBackend.c
+        Source/BrightonShim.c
+        ${A_SOURCES}
+    )
+    target_include_directories(${target}_brighton PRIVATE Source)
+    target_link_libraries(${target}_brighton PRIVATE brisbane_brighton_cflags)
+    set(_libs ${target}_brighton brisbane_brighton)
+    if(NOT A_NO_ALLOC)
+        list(APPEND _libs brisbane_brighton_alloc)
+    endif()
+    list(JOIN _libs "," _libs)
+    set(${target}_BRIGHTON_LIBS "$<LINK_GROUP:RESCAN,${_libs}>" PARENT_SCOPE)
+endfunction()

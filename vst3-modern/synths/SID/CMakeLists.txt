@@ -1,52 +1,29 @@
 # Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history.
-cmake_minimum_required(VERSION 3.22)
-project(BristolSIDJUCE VERSION 0.1.0 LANGUAGES C CXX)
-
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE Release)
-endif()
+# Brisbane P3.2: added by ../../CMakeLists.txt; project(), C++ standard and build type come from there.
 
 # Brisbane: JUCE comes from the top-level vst3-modern/CMakeLists.txt.
 if(NOT COMMAND juce_add_plugin)
     message(FATAL_ERROR "Configure from vst3-modern/ (top level); it provides JUCE 7.0.12.")
 endif()
 
-# --- Real Brighton code (Bristol 0.60.11, GPL), compiled verbatim ---
-# libbrighton device/render logic + brightonSID.c panel + libbvg.
-# Only the platform layer is new: Source/BrightonBackend.c replaces
-# libbrightonX11, Source/BrightonShim.c replaces the brighton.c app
-# layer. See README.txt for the exact file list.
-file(GLOB LIBBRIGHTON_SOURCES brighton/libbrighton/*.c)
-add_library(BristolSID_brighton STATIC
-    ${LIBBRIGHTON_SOURCES}
-    brighton/panel/brightonSID.c
-    brighton/libbvg/bvg.c
-    Source/BrightonBackend.c
-    Source/BrightonShim.c
-)
-target_include_directories(BristolSID_brighton PRIVATE
-    shim
-    Source
-    brighton/include/brighton
-    brighton/include/bristol
-    brighton/panel
-    brighton/libbrighton
-    brighton/libbvg
-)
-target_compile_options(BristolSID_brighton PRIVATE
-    -w -O1 -fPIC
-    -include ${CMAKE_CURRENT_SOURCE_DIR}/shim/brighton_compat.h
+# --- Brighton GUI (Bristol 0.60.11, GPL) ---
+# Brisbane P3.2: libbrighton + libbvg come from the shared library in
+# vst3-modern/brighton (modernised Bristol tree); only the panel and the
+# porter's platform layer are built here: Source/BrightonBackend.c replaces
+# libbrightonX11, Source/BrightonShim.c replaces the brighton.c app layer.
+brisbane_add_brighton(BristolSID
+    PANELS brightonSID.c
 )
 
-# --- SID voice core: verbatim Bristol chip emulator
-# (libbristolic/sid.c) + bristolsid1.c transcription ---
-add_library(BristolSID_sidchip STATIC voice/chip/sid.c)
-target_include_directories(BristolSID_sidchip PRIVATE shim voice/chip)
+# --- SID voice core: Bristol chip emulator (libbristolic/sid.c)
+# + bristolsid1.c transcription ---
+# Brisbane P3.2: sid.c from the modernised Bristol tree (was a pristine copy
+# in voice/chip, which needed gnu17); voice/chip/bristol.h stays as its stub.
+add_library(BristolSID_sidchip STATIC ${BRISBANE_BRISTOL_DIR}/libbristolic/sid.c)
+target_include_directories(BristolSID_sidchip PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../brighton/shim voice/chip)
 target_compile_options(BristolSID_sidchip PRIVATE
-    -w -O1 -fPIC
-    -include ${CMAKE_CURRENT_SOURCE_DIR}/shim/brighton_compat.h
+    -w -O1
+    -include ${CMAKE_CURRENT_SOURCE_DIR}/../../brighton/shim/brighton_compat.h
 )
 file(GLOB VOICE_SOURCES voice/voices/*.cpp)
 
@@ -108,7 +85,7 @@ target_compile_definitions(BristolSID PUBLIC
     BJ_ENABLE_LOG=$<BOOL:${BJ_ENABLE_LOG}>
 )
 target_link_libraries(BristolSID PRIVATE
-    BristolSID_brighton
+    ${BristolSID_BRIGHTON_LIBS}
     BristolSID_sidchip
     BristolSID_Bitmaps
     juce::juce_audio_utils
@@ -147,7 +124,7 @@ if(BJ_BUILD_TESTS AND NOT CMAKE_CROSSCOMPILING)
         BJ_ENABLE_LOG=0
     )
     target_link_libraries(BristolSIDTests PRIVATE
-        BristolSID_brighton
+        ${BristolSID_BRIGHTON_LIBS}
         BristolSID_sidchip
         BristolSID_Bitmaps
         juce::juce_audio_utils
