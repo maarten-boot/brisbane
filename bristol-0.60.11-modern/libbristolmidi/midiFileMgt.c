@@ -58,12 +58,16 @@ void
 resetBristolCache(char *dir)
 {
 	if (dir == NULL)
+	{
 		return;
+	}
 
 	setenv("BRISTOL_CACHE", dir, 1);
 
 	if (myHome == NULL)
+	{
 		return;
+	}
 
 	free(myHome);
 	myHome = NULL;
@@ -101,9 +105,13 @@ getBristolCache(char *file)
 	 *	$BRISTOL/memory/profiles - return $BRISTOL
 	 */
 	if (myHome == NULL)
+	{
 		myHome = (char *) calloc(BUFSZE, 1);
+	}
 	else
+	{
 		return (myHome);
+	}
 
 	/*
 	 * See if we have an env configured:
@@ -248,14 +256,20 @@ bristolGetMap(char *file, char *match, float *points, int count, int flags)
 		char param[256];
 
 		for (i = 0; i < count; i++)
+		{
 			points[i] = 0;
+		}
 
 		while (fgets(param, 256, fd) != NULL)
 		{
 			if (param[0] == '#')
+			{
 				continue;
+			}
 			if (strlen(param) < 5)
+			{
 				continue;
+			}
 
 			if (strncmp(param, match, strlen(match)) == 0)
 			{
@@ -269,16 +283,24 @@ bristolGetMap(char *file, char *match, float *points, int count, int flags)
 				if ((offset = strpbrk(param, " 	")) == NULL)
 				 */
 				if ((offset = index(param, ' ')) == NULL)
+				{
 					continue;
+				}
 
 				if ((wheel = atoi(offset)) < 0)
+				{
 					continue;
+				}
 				if (wheel >= count)
+				{
 					continue;
+				}
 
 				/*if ((offset = strpbrk(param, " 	")) == NULL) */
 				if ((offset = index(++offset, ' ')) == NULL)
+				{
 					continue;
+				}
 
 				value = atof(offset);
 
@@ -292,12 +314,16 @@ bristolGetMap(char *file, char *match, float *points, int count, int flags)
 		}
 	}
 	else
+	{
 		return (0);
+	}
 
 	fclose(fd);
 
 	if (flags & NO_INTERPOLATE)
+	{
 		return (mapped);
+	}
 
 	from = points[0];
 
@@ -317,12 +343,16 @@ bristolGetMap(char *file, char *match, float *points, int count, int flags)
 			 * and fill from there.
 			 */
 			if (from == 0)
+			{
 				from = points[0] = points[i];
+			}
 
 			delta = (points[i] - points[n]) / (i - n);
 
 			for (++n; n < i; n++)
+			{
 				points[n] = (from += delta);
+			}
 
 			from = points[i];
 		}
@@ -332,7 +362,9 @@ bristolGetMap(char *file, char *match, float *points, int count, int flags)
 	 * If no end point defined then fill from last value.
 	 */
 	for (++n; n < count; n++)
+	{
 		points[n] = points[n - 1];
+	}
 
 	/*
 if (mapped)
@@ -426,7 +458,9 @@ invertMap(u_char map[128])
 	int j;
 
 	for (j = 0; j < 128; j++)
+	{
 		map[j] = (u_char) (127 - map[j]);
+	}
 }
 
 static void
@@ -440,7 +474,9 @@ logMap(u_char map[128])
 	 * 127
 	 */
 	for (i = 1; i < 129; i++)
+	{
 		map[i - 1] = (u_char) (logf((float) i) * scaler);
+	}
 }
 
 static void
@@ -452,7 +488,9 @@ exponentialMap(u_char map[128])
 	 * We are going to take exponential scale
 	 */
 	for (i = 0; i < 128; i++)
+	{
 		map[i] = (u_char) (i * i / 127.0);
+	}
 }
 
 static void
@@ -465,7 +503,9 @@ parabolaMap(u_char map[128])
 	 * We are going to take a parabolic scale. Not sure if it will be use....
 	 */
 	for (i = 0; i < 128; i++)
+	{
 		map[i] = (u_char) (((float) ((i - 64) * (i - 64))) * scaler);
+	}
 }
 
 void
@@ -478,8 +518,12 @@ bristolMidiValueMappingTable(u_char valuemap[128][128], int midimap[128], char *
 	sprintf(name, "%s.mcm", synth);
 
 	for (i = 0; i < 128; i++)
+	{
 		for (j = 0; j < 128; j++)
+		{
 			valuemap[i][j] = j;
+		}
+	}
 
 	/*
 	 * We first want to look for predefined curves:
@@ -500,16 +544,22 @@ bristolMidiValueMappingTable(u_char valuemap[128][128], int midimap[128], char *
 		for (i = 0; i < 128; i++)
 		{
 			if (tmap[i] >= 0.0)
+			{
 				midimap[i] = (int) tmap[i];
+			}
 			else
+			{
 				midimap[i] = i;
+			}
 		}
 		bzero(tmap, sizeof(tmap));
 	}
 	else
 	{
 		for (i = 0; i < 128; i++)
+		{
 			midimap[i] = i;
+		}
 	}
 
 	if (bristolGetMap(name, "inverseLinear", &tmap[0], 128, NO_INTERPOLATE) > 0)
@@ -518,7 +568,9 @@ bristolMidiValueMappingTable(u_char valuemap[128][128], int midimap[128], char *
 		for (i = 0; i < 128; i++)
 		{
 			if (tmap[i] >= 1.0)
+			{
 				invertMap(&valuemap[i][0]);
+			}
 		}
 		bzero(tmap, sizeof(tmap));
 	}
@@ -528,7 +580,9 @@ bristolMidiValueMappingTable(u_char valuemap[128][128], int midimap[128], char *
 		for (i = 0; i < 128; i++)
 		{
 			if (tmap[i] >= 1.0)
+			{
 				logMap(&valuemap[i][0]);
+			}
 		}
 		bzero(tmap, sizeof(tmap));
 	}
@@ -550,7 +604,9 @@ bristolMidiValueMappingTable(u_char valuemap[128][128], int midimap[128], char *
 		for (i = 0; i < 128; i++)
 		{
 			if (tmap[i] >= 1.0)
+			{
 				exponentialMap(&valuemap[i][0]);
+			}
 		}
 		bzero(tmap, sizeof(tmap));
 	}
@@ -572,7 +628,9 @@ bristolMidiValueMappingTable(u_char valuemap[128][128], int midimap[128], char *
 		for (i = 0; i < 128; i++)
 		{
 			if (tmap[i] >= 1.0)
+			{
 				parabolaMap(&valuemap[i][0]);
+			}
 		}
 		bzero(tmap, sizeof(tmap));
 	}
@@ -597,7 +655,9 @@ bristolMidiValueMappingTable(u_char valuemap[128][128], int midimap[128], char *
 	for (i = 0; i < 128; i++)
 	{
 		if (controllerName[i] == NULL)
+		{
 			continue;
+		}
 
 		if (bristolGetMap(name, controllerName[i], &tmap[0], 128, 0) > 0)
 		{
@@ -606,8 +666,12 @@ bristolMidiValueMappingTable(u_char valuemap[128][128], int midimap[128], char *
 			 * converging the values
 			 */
 			for (j = 0; j < 128; j++)
+			{
 				if ((tmap[j] >= 0) && (tmap[j] < 128))
+				{
 					valuemap[i][j] = (u_char) tmap[j];
+				}
+			}
 			bzero(tmap, sizeof(tmap));
 		}
 	}
@@ -664,8 +728,10 @@ logthread(char *process)
 			sprintf(filename, "%s/.bristol/log/%s.log", getenv("HOME"), process);
 
 			if ((f_out = open(filename, O_TRUNC | O_CREAT | O_WRONLY, 0644)) < 0)
+			{
 				/* All failed, open /dev/null */
 				f_out = open("/dev/null", O_WRONLY);
+			}
 		}
 	}
 
@@ -701,9 +767,13 @@ logthread(char *process)
 	while (fgets(inputtext, BUFSZE, logInput) > 0)
 	{
 		if (((len = strlen(inputtext)) > 0) && (inputtext[len - 1] != '\n'))
+		{
 			sprintf(inputtext, "(suppressed excess message %i bytes)", len);
+		}
 		else
+		{
 			inputtext[len - 1] = '\0';
+		}
 
 		gettimeofday(&tv, NULL);
 
@@ -747,10 +817,14 @@ logthread(char *process)
 			inputtext);
 
 		if (std_out < 0)
+		{
 			continue;
+		}
 
 		if (write(std_out, outputtext, strlen(outputtext)) < 0)
+		{
 			pthread_exit(0);
+		}
 		fsync(std_out);
 	}
 
@@ -775,7 +849,9 @@ logthread(char *process)
 	 */
 
 	if (bsyslog)
+	{
 		closelog();
+	}
 	else
 	{
 		close(std_out);
@@ -795,13 +871,17 @@ bristolOpenStdio(int mode)
 	int count = 40;
 
 	if (lcons)
+	{
 		return (0);
+	}
 
 	switch (mode)
 	{
 		case BRISTOL_LOG_TERMINATE:
 			if (lthread != 0)
+			{
 				pthread_cancel(lthread);
+			}
 			return (0);
 		case BRISTOL_LOG_DISYNTHEGRATE:
 			sprintf(procname, "%s", "disynthegrate");
@@ -836,7 +916,9 @@ bristolOpenStdio(int mode)
 	printf("starting logging thread [@%i.%i]\n", (int) tv.tv_sec, (int) tv.tv_usec);
 
 	if (pipe(pipefds) < 0)
+	{
 		return (0);
+	}
 
 	fcntl(pipefds[0], F_SETFL, O_RDONLY);
 	fcntl(pipefds[1], F_SETFL, O_WRONLY | O_NDELAY);
@@ -847,7 +929,9 @@ bristolOpenStdio(int mode)
 	dup2(pipefds[1], STDERR_FILENO);
 
 	if ((logInput = fdopen(STDIN_FILENO, "r")) == NULL)
+	{
 		printf("Could not fdopen() log fd\n");
+	}
 
 	dup2(pipefds[1], STDOUT_FILENO);
 	close(pipefds[0]);
@@ -859,7 +943,9 @@ bristolOpenStdio(int mode)
 	{
 		usleep(100000);
 		if (--count < 0)
+		{
 			break;
+		}
 	}
 
 	printf("starting console logging [@%i.%i]\n", (int) tv.tv_sec, (int) tv.tv_usec);

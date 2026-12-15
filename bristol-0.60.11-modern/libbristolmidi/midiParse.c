@@ -75,7 +75,9 @@ bristolMidiPrint(bristolMidiMsg *msg)
 				bristolMsgPrint(&msg->params.bristol);
 			}
 			else
+			{
 				printf("\n");
+			}
 			break;
 		case MIDI_NOTE_ON:
 			printf("%s (%i) ch %i: %i, velocity %i\n", eventNames[command], msg->sequence, msg->channel,
@@ -91,11 +93,15 @@ bristolMidiPrint(bristolMidiMsg *msg)
 			break;
 		case MIDI_CONTROL:
 			if (controllerName[msg->params.controller.c_id] == NULL)
+			{
 				printf("%s (%i) ch %i: c_id %i, c_val %i\n", eventNames[command], msg->sequence, msg->channel,
 					msg->params.controller.c_id, msg->params.controller.c_val);
+			}
 			else
+			{
 				printf("%s (%i) ch %i: %s, value %i\n", eventNames[command], msg->sequence, msg->channel,
 					controllerName[msg->params.controller.c_id], msg->params.controller.c_val);
+			}
 			break;
 		case MIDI_PROGRAM:
 			printf(
@@ -147,9 +153,13 @@ bristolMidiToGM2(int GM2values[128], int midimap[128], u_char valuemap[128][128]
 	 * be initialised
 	 */
 	if (valuemap != NULL)
+	{
 		msg->params.controller.c_val = valuemap[msg->params.controller.c_id][msg->params.controller.c_val];
+	}
 	if (midimap != NULL)
+	{
 		msg->params.controller.c_id = midimap[msg->params.controller.c_id];
+	}
 
 	/*
 	 * Keep a copy of the controller setting for later use.
@@ -179,7 +189,9 @@ bristolMidiToGM2(int GM2values[128], int midimap[128], u_char valuemap[128][128]
 	}
 
 	if (msg->params.controller.c_id < 32)
+	{
 		return;
+	}
 
 	/*
 	 * Fine controls for the first 14 coarse/fine controllers.
@@ -210,7 +222,9 @@ bristolMidiToGM2(int GM2values[128], int midimap[128], u_char valuemap[128][128]
 	}
 
 	if (msg->params.controller.c_id < 80)
+	{
 		return;
+	}
 
 	/*
 	 * These are 4 buttons.
@@ -225,7 +239,9 @@ bristolMidiToGM2(int GM2values[128], int midimap[128], u_char valuemap[128][128]
 	 */
 
 	if (msg->params.controller.c_id < 96)
+	{
 		return;
+	}
 
 	/*
 	 * These are 2 data entry buttons.
@@ -307,11 +323,17 @@ buildOneMsg(unsigned char p1, unsigned char p2, int dev, bristolMidiMsg *msg)
 		msg->params.key.key = p1;
 		msg->params.key.velocity = p2;
 		if (bmidi.dev[dev].flags & BRISTOL_CONN_JACK)
+		{
 			msg->params.key.flags = BRISTOL_KF_JACK;
+		}
 		else if (bmidi.dev[dev].flags & BRISTOL_CONN_TCP)
+		{
 			msg->params.key.flags = BRISTOL_KF_TCP;
+		}
 		else
+		{
 			msg->params.key.flags = BRISTOL_KF_RAW;
+		}
 	}
 
 	switch (msg->command)
@@ -405,7 +427,9 @@ bristolMidiRawToMsg(unsigned char *buff, int count, int index, int dev, bristolM
 	 * message then return the number we have parsed.
 	 */
 	if (count <= 0)
+	{
 		return (0);
+	}
 
 #ifdef DEBUG
 	printf("bristolMidiRawToMsg(%x, %i, %i, %i) [%x]\n", (size_t) buff, count, index, dev, buff[index]);
@@ -456,7 +480,9 @@ bristolMidiRawToMsg(unsigned char *buff, int count, int index, int dev, bristolM
 					 * if we do not have enough bytes, return.
 					 */
 					if ((count - parsed) < 2)
+					{
 						return (0);
+					}
 
 					/*
 					 * Otherwise, go get the command, checking for buffer wrap.
@@ -467,16 +493,24 @@ bristolMidiRawToMsg(unsigned char *buff, int count, int index, int dev, bristolM
 					if ((index + 1) == BRISTOL_MIDI_BUFSIZE)
 					{
 						if (buff[0] & MIDI_STATUS_MASK)
+						{
 							break;
+						}
 						else
+						{
 							buildOneMsg(buff[index], buff[0], dev, msg);
+						}
 					}
 					else
 					{
 						if (buff[index + 1] & MIDI_STATUS_MASK)
+						{
 							break;
+						}
 						else
+						{
 							buildOneMsg(buff[index], buff[index + 1], dev, msg);
+						}
 					}
 
 					return (parsed + 2);
@@ -495,7 +529,9 @@ bristolMidiRawToMsg(unsigned char *buff, int count, int index, int dev, bristolM
 					 * error handling!
 					 */
 					if (bmidi.dev[dev].sysex.count < 12)
+					{
 						((char *) &msg->params.bristol)[bmidi.dev[dev].sysex.count] = buff[index];
+					}
 					bmidi.dev[dev].sysex.count++;
 
 					if (bmidi.dev[dev].sysex.count == 4)
@@ -528,7 +564,9 @@ bristolMidiRawToMsg(unsigned char *buff, int count, int index, int dev, bristolM
 						{
 							//printf("Received a type 2 message\n");
 							if ((index += 1) >= BRISTOL_MIDI_BUFSIZE)
+							{
 								index = 0;
+							}
 							parsed++;
 							continue;
 						}
@@ -591,7 +629,9 @@ bristolMidiRawToMsg(unsigned char *buff, int count, int index, int dev, bristolM
 		 * Look after our indices
 		 */
 		if ((index += 1) >= BRISTOL_MIDI_BUFSIZE)
+		{
 			index = 0;
+		}
 
 		parsed++;
 	}

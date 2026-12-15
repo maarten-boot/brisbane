@@ -68,7 +68,9 @@ bristolMidiTCPClose(int handle)
 	bmidi.dev[bmidi.handle[handle].dev].fd = -1;
 
 	if (bmidi.dev[bmidi.handle[handle].dev].flags & BRISTOL_ACCEPT_SOCKET)
+	{
 		unlink(bristol_sockname);
+	}
 
 	bristolFreeDevice(bmidi.handle[handle].dev);
 	bristolFreeHandle(handle);
@@ -114,9 +116,13 @@ bristolMidiTCPActive(
 #endif
 
 	if ((conntype & BRISTOL_CONN_UNIX) || ((strncmp("unix", host, 4) == 0) && (strlen(host) > 4) && (host[4] == ':')))
+	{
 		conntype = 0;
+	}
 	else
+	{
 		conntype = 1;
+	}
 
 	/*
 	 * Otherwise try and find a device that is free.
@@ -127,7 +133,9 @@ bristolMidiTCPActive(
 	bmidi.dev[dev].flags |= BRISTOL_CONN_TCP;
 
 	if (chan == -1)
+	{
 		chan = 5028;
+	}
 
 	if (conntype)
 	{
@@ -158,9 +166,13 @@ bristolMidiTCPActive(
 
 		address.sa_family = AF_LOCAL;
 		if ((strlen(host) > 5) && (host[4] == ':'))
+		{
 			snprintf(bristol_sockname, 128, "/tmp/br.%s", &host[5]);
+		}
 		else
+		{
 			snprintf(bristol_sockname, 128, "%s", BRISTOL_SOCKNAME);
+		}
 
 		snprintf(&address.sa_data[0], 14, "%s", bristol_sockname);
 
@@ -180,7 +192,9 @@ bristolMidiTCPActive(
 	blinger.l_linger = 2;
 
 	if (setsockopt(bmidi.dev[dev].fd, SOL_SOCKET, SO_LINGER, &blinger, sizeof(struct linger)) < 0)
+	{
 		printf("client linger failed\n");
+	}
 
 	return (handle);
 }
@@ -222,23 +236,33 @@ bristolMidiTCPRead(bristolMidiMsg *msg)
 	timeout.tv_usec = 1000;
 
 	if (dc == 0)
+	{
 		return (-1);
+	}
 
 	if (select(dev + 1, read_set, NULL, NULL, &timeout) == 0)
+	{
 		return (0);
+	}
 
 	/* We have data somewhere. Get it */
 	for (dev = 0; dev < BRISTOL_MIDI_DEVCOUNT; dev++)
 	{
 		if (bmidi.dev[dev].fd < 0)
+		{
 			continue;
+		}
 		if (FD_ISSET(bmidi.dev[dev].fd, read_set))
 		{
 			if ((offset = bmidi.dev[dev].bufindex + bmidi.dev[dev].bufcount) >= BRISTOL_MIDI_BUFSIZE)
+			{
 				offset -= BRISTOL_MIDI_BUFSIZE;
+			}
 
 			if ((space = BRISTOL_MIDI_BUFSIZE - offset) > sizeof(bristolMidiMsg))
+			{
 				space = sizeof(bristolMidiMsg);
+			}
 
 			if ((space = read(bmidi.dev[dev].fd, &bmidi.dev[dev].buffer[offset], space)) < 0)
 			{
@@ -286,7 +310,9 @@ printf("\n");
 				 * Wrap index as necessary.
 				 */
 				if ((bmidi.dev[dev].bufindex += parsed) >= BRISTOL_MIDI_BUFSIZE)
+				{
 					bmidi.dev[dev].bufindex -= BRISTOL_MIDI_BUFSIZE;
+				}
 
 				/*
 				 * We should now go through all the handles, and find out who
@@ -298,7 +324,9 @@ printf("\n");
 				/*				bristolMidiToGM2(msg); */
 
 				if (msg->params.bristol.msgLen == 0)
+				{
 					msg->params.bristol.msgLen = parsed;
+				}
 
 				if (msg->command != 0x0ff)
 				{

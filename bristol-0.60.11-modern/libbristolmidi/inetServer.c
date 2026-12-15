@@ -51,12 +51,18 @@ bristolMidiTCPPassive(
 
 	if ((conntype & BRISTOL_CONN_UNIX)
 		|| ((strncmp("unix", devname, 4) == 0) && (strlen(devname) > 4) && (devname[4] == ':')))
+	{
 		conntype = 0;
+	}
 	else
+	{
 		conntype = 1;
+	}
 
 	if (chan <= 0)
+	{
 		chan = 5028;
+	}
 
 	if (conntype)
 	{
@@ -66,7 +72,9 @@ bristolMidiTCPPassive(
 		{
 			printf("Could not open control socket, count %i\n", count);
 			if (--count <= 0)
+			{
 				break;
+			}
 			sleep(10);
 		}
 
@@ -76,7 +84,9 @@ bristolMidiTCPPassive(
 			return (-1);
 		}
 		else
+		{
 			printf("Opened listening control socket: %i\n", chan);
+		}
 	}
 	else
 	{
@@ -95,27 +105,41 @@ bristolMidiTCPPassive(
 		 * Make it non-blocking
 		 */
 		if (fcntl(bmidi.dev[dev].fd, F_SETFL, O_NONBLOCK | O_ASYNC) < 0)
+		{
 			printf("Could not set non-blocking\n");
+		}
 
 		printf("Opened Unix named control socket\n");
 
 		address.sa_family = AF_LOCAL;
 		if ((strlen(devname) > 5) && (devname[4] == ':'))
+		{
 			snprintf(bristol_sockname, 64, "/tmp/br.%s", &devname[5]);
+		}
 		else
+		{
 			sprintf(bristol_sockname, "%s", BRISTOL_SOCKNAME);
+		}
 
 		snprintf(&address.sa_data[0], 14, "%s", bristol_sockname);
 
 		if (bind(bmidi.dev[dev].fd, &address, sizeof(struct sockaddr)))
+		{
 			printf("Could not bind name: %s\n", bristol_sockname);
+		}
 		else
+		{
 			printf("Bound name to socket: %s\n", bristol_sockname);
+		}
 
 		if (listen(bmidi.dev[dev].fd, 8) < 0)
+		{
 			printf("Could not configure listens\n");
+		}
 		else
+		{
 			printf("Activated listens on socket\n");
+		}
 
 		/*
 		 * Make it world read/writeable.
@@ -173,13 +197,17 @@ acceptConnection(int acceptdev)
 	 * Make sure we have a handle available
 	 */
 	if ((handle = bristolMidiFindFreeHandle()) < 0)
+	{
 		return (handle);
+	}
 
 	for (chandle = 0; chandle < BRISTOL_MIDI_HANDLES; chandle++)
 	{
 		if ((bmidi.handle[chandle].dev == acceptdev)
 			&& (bmidi.dev[bmidi.handle[chandle].dev].flags & BRISTOL_ACCEPT_SOCKET))
+		{
 			break;
+		}
 	}
 	if (chandle == BRISTOL_MIDI_HANDLES)
 	{
@@ -203,7 +231,9 @@ acceptConnection(int acceptdev)
 	blinger.l_linger = 2;
 
 	if (setsockopt(bmidi.dev[dev].fd, SOL_SOCKET, SO_LINGER, &blinger, sizeof(struct linger)) < 0)
+	{
 		printf("server linger failed\n");
+	}
 
 	//printf("inetServer received: %i %i %i\n", handle, bmidi.handle[handle].dev, bmidi.dev[bmidi.handle[handle].dev].fd);
 

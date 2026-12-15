@@ -78,7 +78,9 @@ getScalaFreq(char *line)
 
 	/* See if we have a decimal and treat it then as cents */
 	if (index(line, '.') != NULL)
+	{
 		return (1.0 + atof(line) / 1200);
+	}
 
 	/* Assume we have a raw number */
 	return (atoi(line));
@@ -90,7 +92,9 @@ spanWhiteSpace(char *line)
 	int i = 0;
 
 	while (isspace(line[i]))
+	{
 		i++;
+	}
 
 	return (&line[i]);
 }
@@ -106,7 +110,9 @@ scalaParse(FILE *fd, float *freq)
 	while ((fgets(line, BUFSIZE, fd)) != 0)
 	{
 		if (line[0] == '!')
+		{
 			continue;
+		}
 
 		switch (lineid++)
 		{
@@ -117,7 +123,9 @@ scalaParse(FILE *fd, float *freq)
 			case 1:
 				scan = spanWhiteSpace(line);
 				if ((count = atoi(scan)) < 0)
+				{
 					return (-1);
+				}
 				if (count > 128)
 				{
 					printf("Scala: cannot converge %i notes\n", count);
@@ -129,7 +137,9 @@ scalaParse(FILE *fd, float *freq)
 				/* The rest should be frequencies */
 				scan = spanWhiteSpace(line);
 				if ((freq[freqindex] = getScalaFreq(scan)) <= 0)
+				{
 					continue;
+				}
 				freqindex++;
 				break;
 		}

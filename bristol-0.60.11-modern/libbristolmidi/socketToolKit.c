@@ -98,7 +98,9 @@ open_remote_socket(char *name, int port, int listens, int reqsig)
 	}
 
 	if (listen(remote_socket_descriptor, listens) < 0)
+	{
 		printf("Cannot listen to socket\n");
+	}
 
 	//fcntl(remote_socket_descriptor, F_SETFL, O_NONBLOCK);
 

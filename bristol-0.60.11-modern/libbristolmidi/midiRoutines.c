@@ -34,9 +34,13 @@ bristolMidiFindDev(char *name)
 
 #ifdef DEBUG
 	if (name == (char *) NULL)
+	{
 		printf("bristolMidiFindDev(NULL)\n");
+	}
 	else
+	{
 		printf("bristolMidiFindDev(\"%s\")\n", name);
+	}
 #endif
 
 	/*
@@ -48,7 +52,9 @@ bristolMidiFindDev(char *name)
 		if (bmidi.dev[i].state == -1)
 		{
 			if (name == (char *) NULL)
+			{
 				return (i);
+			}
 		}
 		else
 		{
@@ -76,13 +82,21 @@ bristolMidiDevSanity(int dev)
 #endif
 
 	if ((dev < 0) || (dev > BRISTOL_MIDI_DEVCOUNT))
+	{
 		return (BRISTOL_MIDI_DEV);
+	}
 	if (bmidi.dev[dev].state < 0)
+	{
 		return (BRISTOL_MIDI_DEV);
+	}
 	if (bmidi.dev[dev].flags <= 0)
+	{
 		return (BRISTOL_MIDI_DEV);
+	}
 	if (bmidi.dev[dev].fd <= 0)
+	{
 		return (BRISTOL_MIDI_DEV);
+	}
 	return (BRISTOL_MIDI_OK);
 }
 
@@ -96,7 +110,9 @@ bristolMidiPrintHandle(int handle)
 	printf("	Flags:   %x\n", bmidi.handle[handle].flags);
 
 	if ((bmidi.handle[handle].dev < 0) || (bmidi.handle[handle].dev >= BRISTOL_MIDI_DEVCOUNT))
+	{
 		return;
+	}
 
 	printf("		devfd:  %i\n", bmidi.dev[bmidi.handle[handle].dev].fd);
 	printf("		state:  %i\n", bmidi.dev[bmidi.handle[handle].dev].state);
@@ -111,7 +127,9 @@ bristolMidiSanity(int handle)
 #endif
 
 	if ((handle < 0) || (handle > BRISTOL_MIDI_HANDLES))
+	{
 		return (BRISTOL_MIDI_HANDLE);
+	}
 
 	/*
 	 * So we can at least print it
@@ -119,19 +137,29 @@ bristolMidiSanity(int handle)
 	 */
 
 	if (bmidi.handle[handle].state < 0)
+	{
 		return (BRISTOL_MIDI_HANDLE);
+	}
 
 	if ((bmidi.handle[handle].handle < 0) || (bmidi.handle[handle].handle >= BRISTOL_MIDI_HANDLES))
+	{
 		return (BRISTOL_MIDI_HANDLE);
+	}
 
 	if ((bmidi.handle[handle].dev < 0) || (bmidi.handle[handle].dev >= BRISTOL_MIDI_DEVCOUNT))
+	{
 		return (BRISTOL_MIDI_DEVICE);
+	}
 
 	if (bmidi.dev[bmidi.handle[handle].dev].state < 0)
+	{
 		return (BRISTOL_MIDI_DEVICE);
+	}
 
 	if (bmidi.dev[bmidi.handle[handle].dev].handleCount < 1)
+	{
 		return (BRISTOL_MIDI_DEVICE);
+	}
 
 	return (BRISTOL_MIDI_OK);
 }
@@ -146,8 +174,12 @@ bristolMidiFindFreeHandle(void)
 #endif
 
 	for (i = 0; i < BRISTOL_MIDI_HANDLES; i++)
+	{
 		if (bmidi.handle[i].state == -1)
+		{
 			return (i);
+		}
+	}
 
 	return (BRISTOL_MIDI_HANDLE);
 }
@@ -178,7 +210,9 @@ bristolFreeDevice(int dev)
 #endif
 
 	if (bmidi.dev[dev].fd > 0)
+	{
 		close(bmidi.dev[dev].fd);
+	}
 
 	bmidi.dev[dev].lastcommand = -1;
 	bmidi.dev[dev].lastcommstate = -1;
@@ -203,7 +237,9 @@ initMidiLib(int flags)
 	int i;
 
 	if (bmidi.flags & BRISTOL_MIDI_INITTED)
+	{
 		return;
+	}
 
 	bmidi.msgforwarder = NULL;
 	bmidi.flags = 0;
@@ -214,9 +250,13 @@ initMidiLib(int flags)
 	 */
 
 	for (i = 0; i < BRISTOL_MIDI_DEVCOUNT; i++)
+	{
 		bristolFreeDevice(i);
+	}
 	for (i = 0; i < BRISTOL_MIDI_HANDLES; i++)
+	{
 		bristolFreeHandle(i);
+	}
 
 	bmidi.flags |= BRISTOL_MIDI_INITTED | (BRISTOL_MIDI_WAIT & flags);
 }

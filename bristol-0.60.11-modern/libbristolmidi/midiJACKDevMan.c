@@ -61,7 +61,9 @@ jackMidiRoutine(jack_nframes_t nframes, void *arg)
 	bristolMidiMsg msg;
 
 	if (input_port == NULL)
+	{
 		return (0);
+	}
 
 	port_buf = jack_port_get_buffer(input_port, nframes);
 	event_count = jack_midi_get_event_count(port_buf);
@@ -69,7 +71,9 @@ jackMidiRoutine(jack_nframes_t nframes, void *arg)
 	bmidi.dev[deviceIndex].flags = BRISTOL_CONN_JACK | 0x40000000;
 
 	if (event_count <= 0)
+	{
 		return (0);
+	}
 
 	/*
 	else
@@ -81,7 +85,9 @@ jackMidiRoutine(jack_nframes_t nframes, void *arg)
 		memset(&msg, 0, sizeof(bristolMidiMsg));
 
 		if (jack_midi_event_get(&in_event, port_buf, i) != 0)
+		{
 			continue;
+		}
 
 		/*
 		printf("    event %d time is %d. %x/%i/%i (%i)\n", i, in_event.time,
@@ -107,7 +113,9 @@ jackMidiRoutine(jack_nframes_t nframes, void *arg)
 			checkcallbacks(&msg);
 		}
 		else if (bmidi.flags & BRISTOL_BMIDI_DEBUG)
+		{
 			printf("unknown jack midi event\n");
+		}
 	}
 
 	/*

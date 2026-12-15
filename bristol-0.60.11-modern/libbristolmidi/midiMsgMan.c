@@ -65,6 +65,7 @@ midiCheck(void)
 		count = 0, max = 0;
 
 		for (i = 0; i < BRISTOL_MIDI_DEVCOUNT; i++)
+		{
 			if (bmidi.dev[i].fd > 0)
 			{
 				/*
@@ -73,9 +74,12 @@ midiCheck(void)
 				 */
 				FD_SET(bmidi.dev[i].fd, &Input_fds);
 				if (bmidi.dev[i].fd > max)
+				{
 					max = bmidi.dev[i].fd;
+				}
 				count++;
 			}
+		}
 
 		if (count == 0)
 		{
@@ -98,7 +102,9 @@ midiCheck(void)
 					if (bmidi.dev[i].flags & BRISTOL_ACCEPT_SOCKET)
 					{
 						if (acceptConnection(i) >= 0)
+						{
 							opens++;
+						}
 					}
 					else
 					{

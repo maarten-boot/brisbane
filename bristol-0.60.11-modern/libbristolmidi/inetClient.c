@@ -82,10 +82,14 @@ initControlPort(char *host, int port)
 	 * See if we have been given new ones.
 	 */
 	if (host != (char *) NULL)
+	{
 		strcpy(hostname, host);
+	}
 
 	if (port <= 0)
+	{
 		port = 5028;
+	}
 
 	printf("hostname is %s, %s\n", hostname, SERVICE);
 
@@ -94,7 +98,9 @@ initControlPort(char *host, int port)
 		*tport = '\0';
 
 		if ((port = atoi(++tport)) <= 0)
+		{
 			port = 5028;
+		}
 	}
 
 	/*
