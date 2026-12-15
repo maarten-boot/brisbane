@@ -118,7 +118,9 @@ openMaster(duplexDev *audioDev, int type, char *fileName, int count)
 	int fd;
 
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("openMaster(%i, %s, %i)\n", type, fileName, count);
+	}
 
 #ifdef MASTER_WAV
 #ifdef MASTER_MP3ONLINE
@@ -208,7 +210,9 @@ writeMaster(duplexDev *audioDev, int type, int fd, void *buffer, int size)
 	int d;
 
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("writeMaster(%i, %i, %p, %i)\n", type, fd, buffer, size);
+	}
 
 	switch (type & MASTERING_MASK)
 	{
@@ -247,7 +251,9 @@ void
 closeMaster(duplexDev *audioDev, int fd, int type, int count)
 {
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("closeMaster(%i, %i, %i)\n", type, fd, count);
+	}
 
 	switch (type & MASTERING_MASK)
 	{
@@ -341,7 +347,9 @@ cdrPad(int fd, int size)
 	 * This is the number of bytes, converted into samples, modulo sectorsize.
 	 */
 	if ((outCount = CD_R_OUTPUT - (size % CD_R_OUTPUT)) == CD_R_OUTPUT)
+	{
 		return;
+	}
 #endif
 	extend[0] = 0;
 
@@ -367,11 +375,15 @@ static void
 writeWaveHdr(duplexDev *audioDev, int fd, int count)
 {
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("writeWavHdr(%i, %i, %i): %i, %i\n", audioDev->devID, fd, count, audioDev->channels,
 			audioDev->writeSampleRate);
+	}
 
 	if (audioDev->channels == 0)
+	{
 		audioDev->channels = 2;
+	}
 
 	lseek(fd, (long) 0, SEEK_SET);
 

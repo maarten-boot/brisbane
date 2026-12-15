@@ -74,7 +74,9 @@ void
 setAudioOSSparam(duplexDev *audioDev, int devID, int param, short int left, short int right)
 {
 	if (audioDev->mixerFD > 0)
+	{
 		setAudioOSS(audioDev->mixerFD, audioDev, param, left, right);
+	}
 }
 
 /*
@@ -133,7 +135,9 @@ setAudioOSS(int fd, duplexDev *audioDev, int param, int valueL, int valueR)
 #if (BRISTOL_HAS_OSS == 1)
 #ifdef IOCTL_DBG
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("ioctl(%i, MIXER_WRITE(%i), %i)\n", fd, command, value);
+	}
 #endif
 	if (ioctl(fd, MIXER_WRITE(command), &value) == -1)
 	{
@@ -169,7 +173,9 @@ checkAudioOSScaps(duplexDev *audioDev, int devID, int fd)
 	{
 #ifdef IOCTL_DBG
 		if (audioDev->cflags & SLAB_AUDIODBG)
+		{
 			printf("Capabilities: %08x\n", stereodevs);
+		}
 #endif
 		audioDev->stereoCaps = stereodevs;
 	}
@@ -179,7 +185,9 @@ checkAudioOSScaps(duplexDev *audioDev, int devID, int fd)
 	for (i = 1; i < 131072; i = i << 1)
 	{
 		if (i & stereodevs)
+		{
 			printf("Found stereo dev %08x\n", i);
+		}
 	}
 #endif
 
@@ -195,7 +203,9 @@ checkAudioOSScaps(duplexDev *audioDev, int devID, int fd)
 	{
 #ifdef IOCTL_DBG
 		if (audioDev->cflags & SLAB_AUDIODBG)
+		{
 			printf("Mono Capabilities: %08x\n", stereodevs);
+		}
 #endif
 		audioDev->monoCaps = stereodevs;
 	}
@@ -213,7 +223,9 @@ checkAudioOSScaps(duplexDev *audioDev, int devID, int fd)
 	{
 #ifdef IOCTL_DBG
 		if (audioDev->cflags & SLAB_AUDIODBG)
+		{
 			printf("Record Caps: %08x\n", stereodevs);
+		}
 #endif
 		audioDev->recordCaps = stereodevs;
 	}
@@ -222,7 +234,9 @@ checkAudioOSScaps(duplexDev *audioDev, int devID, int fd)
 	for (i = 1; i < 131072; i = i << 1)
 	{
 		if (i & stereodevs)
+		{
 			printf("Found mono dev %08x\n", i);
+		}
 	}
 #endif /* DEBUG */
 #endif /* linux */
@@ -235,7 +249,9 @@ getOSSName(int controller)
 
 #if (BRISTOL_HAS_OSS == 1)
 	if ((controller < 0) || (controller > SOUND_MIXER_NRDEVICES))
+	{
 		return ("none");
+	}
 
 	name = SLAB_SND_LABELS[controller];
 #endif
@@ -251,7 +267,9 @@ getOSSCapByName(duplexDev *audioDev, char *name)
 	for (i = 0; i < SOUND_MIXER_NRDEVICES; i++)
 	{
 		if (strcmp(SLAB_SND_LABELS[i], name) == 0)
+		{
 			return i;
+		}
 	}
 #endif
 	return (-1);
@@ -261,7 +279,9 @@ int
 getOSSCapability(duplexDev *audioDev, int controller)
 {
 	if ((audioDev->stereoCaps | audioDev->monoCaps) & (1 << controller))
+	{
 		return controller;
+	}
 	return (-1);
 }
 
@@ -269,10 +289,14 @@ int
 getOSSRecordability(duplexDev *audioDev, int cont)
 {
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("getOSSRecordability(%i, %i)\n", audioDev->devID, cont);
+	}
 
 	if (audioDev->recordCaps & (1 << cont))
+	{
 		return (1);
+	}
 	/*
 	 * -2 indicates no support
 	 */

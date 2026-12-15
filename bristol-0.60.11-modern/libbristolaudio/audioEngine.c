@@ -97,7 +97,9 @@ initAudioDevice2(duplexDev *audioDev, int devID, int fragSize)
 	 */
 #ifdef BRISTOL_PA
 	if (audioDev->siflags & AUDIO_PULSE)
+	{
 		return (0);
+	}
 #endif
 #if (BRISTOL_HAS_ALSA == 1)
 	/*
@@ -105,7 +107,9 @@ initAudioDevice2(duplexDev *audioDev, int devID, int fragSize)
 	 * already configured what we want from the open request on the device.
 	 */
 	if (audioDev->siflags & AUDIO_ALSA)
+	{
 		return (0);
+	}
 #endif
 
 	/*
@@ -121,15 +125,21 @@ setAudioStart2(duplexDev *audioDev, int devID)
 
 #ifdef IOCTL_DBG
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("setAudioStart2(%i)\n", devID);
+	}
 #endif
 
 	if (audioDev->flags & AUDIO_DUMMY)
+	{
 		return (0);
+	}
 
 #ifdef BRISTOL_PA
 	if (audioDev->siflags & AUDIO_PULSE)
+	{
 		return (0);
+	}
 #endif
 #if (BRISTOL_HAS_ALSA == 1)
 	if (audioDev->siflags & AUDIO_ALSA)
@@ -139,7 +149,9 @@ setAudioStart2(duplexDev *audioDev, int devID)
 	}
 #endif
 	if (audioDev->fd < 0)
+	{
 		return (0);
+	}
 
 #if (BRISTOL_HAS_OSS == 1)
 	if ((audioDev->genCaps & SNDCTL_DSP_SETTRIGGER) && (audioDev->Command == 1))
@@ -147,7 +159,9 @@ setAudioStart2(duplexDev *audioDev, int devID)
 		enable = (PCM_ENABLE_OUTPUT | PCM_ENABLE_INPUT);
 #ifdef IOCTL_DBG
 		if (audioDev->cflags & SLAB_AUDIODBG)
+		{
 			printf("ioctl(%i, SNDCTL_DSP_SETTRIGGER, &%08x)\n", audioDev->fd, enable);
+		}
 #endif
 		ioctl(audioDev->fd, SNDCTL_DSP_SETTRIGGER, &enable);
 	}
@@ -162,15 +176,21 @@ setAudioStop2(duplexDev *audioDev, int devID)
 
 #ifdef IOCTL_DBG
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("setAudioStop2(%i)\n", devID);
+	}
 #endif
 
 	if (audioDev->siflags & AUDIO_DUMMY)
+	{
 		return (0);
+	}
 
 #ifdef BRISTOL_PA
 	if (audioDev->siflags & AUDIO_PULSE)
+	{
 		return (0);
+	}
 #endif
 #if (BRISTOL_HAS_ALSA == 1)
 	if (audioDev->siflags & AUDIO_ALSA)
@@ -183,14 +203,18 @@ setAudioStop2(duplexDev *audioDev, int devID)
 		 * could use the "pause" calls.
 		 */
 		if (audioDev->cflags & SLAB_AUDIODBG)
+		{
 			printf("ALSA device, returning from setAudioStop2\n");
+		}
 #endif
 		return (0);
 	}
 #endif
 
 	if (audioDev->fd < 0)
+	{
 		return (0);
+	}
 
 #if (BRISTOL_HAS_OSS == 1)
 	if ((audioDev->genCaps & SNDCTL_DSP_SETTRIGGER) && (audioDev->Command == 1))
@@ -198,7 +222,9 @@ setAudioStop2(duplexDev *audioDev, int devID)
 		enable = ~(PCM_ENABLE_OUTPUT | PCM_ENABLE_INPUT);
 #ifdef IOCTL_DBG
 		if (audioDev->cflags & SLAB_AUDIODBG)
+		{
 			printf("ioctl(%i, SNDCTL_DSP_SETTRIGGER, &%08x)\n", audioDev->fd, enable);
+		}
 #endif
 		ioctl(audioDev->fd, SNDCTL_DSP_SETTRIGGER, &enable);
 #ifdef IOCTL_DBG
@@ -218,7 +244,9 @@ int
 audioClose(duplexDev *audioDev)
 {
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("audioClose(%p, %i, %s)\n", audioDev, audioDev->devID, audioDev->devName);
+	}
 
 	if (audioDev->flags & AUDIO_DUMMY)
 	{
@@ -263,25 +291,37 @@ int
 audioOpen(duplexDev *audioDev, int device, int flags)
 {
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("audioOpen(%p, %i, %i): %s\n", audioDev, device, flags, audioDev->devName);
+	}
 
 	if (audioDev->flags & AUDIO_DUMMY)
 	{
 		printf("using AUDIO_DUMMY interface\n");
 
 		if (audioDev->fragBuf)
+		{
 			bristolfree(audioDev->fragBuf);
+		}
 
 		if (audioDev->channels == 0)
+		{
 			audioDev->channels = 2;
+		}
 
 		if (audioDev->fragSize == 0)
+		{
 			audioDev->fragSize = 1024;
+		}
 
 		if (audioDev->writeSampleRate == 0)
+		{
 			audioDev->writeSampleRate = 44100;
+		}
 		if (audioDev->readSampleRate == 0)
+		{
 			audioDev->readSampleRate = 44100;
+		}
 
 		audioDev->fragBuf = (char *) bristolmalloc(audioDev->fragSize);
 
@@ -290,21 +330,31 @@ audioOpen(duplexDev *audioDev, int device, int flags)
 
 #ifdef BRISTOL_PA
 	if (audioDev->siflags & AUDIO_PULSE)
+	{
 		return (pulseDevOpen(audioDev, device, flags, audioDev->fragSize));
+	}
 #endif
 #if (BRISTOL_HAS_ALSA == 1)
 	if ((audioDev->siflags & AUDIO_ALSA) && (audioDev->devName[0] != '/'))
+	{
 		return (alsaDevOpen(audioDev, device, flags, audioDev->fragSize));
+	}
 #endif
 	/*
 	 * We need to "mung" the flags.
 	 */
 	if (flags == SLAB_OWRONLY)
+	{
 		flags = O_WRONLY;
+	}
 	else if (flags == SLAB_ORDONLY)
+	{
 		flags = O_RDONLY;
+	}
 	else if (flags == SLAB_ORDWR)
+	{
 		flags = O_RDWR;
+	}
 	else
 	{
 		printf("	WHAT WERE THOSE FLAGS: %x\n", flags);
@@ -315,7 +365,9 @@ audioOpen(duplexDev *audioDev, int device, int flags)
 		flags = O_RDWR;
 	}
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("flags are now %i\n", flags);
+	}
 	/*
 	 * Open the device.
 	 */
@@ -328,7 +380,9 @@ audioOpen(duplexDev *audioDev, int device, int flags)
 		return (-10);
 #ifdef IOCTL_DBG
 		if (audioDev->cflags & SLAB_AUDIODBG)
+		{
 			printf("Opened audio device \"%s\"\n", audioDev->devName);
+		}
 #endif
 	}
 
@@ -338,7 +392,9 @@ audioOpen(duplexDev *audioDev, int device, int flags)
 	 * configure that on all the other devices.
 	 */
 	if (audioDev->fragSize == 0)
+	{
 		audioDev->fragSize = 1024;
+	}
 	audioDev->flags = flags;
 
 	bristolfree(audioDev->fragBuf);

@@ -85,9 +85,13 @@ void
 SL_setAudioDevParam2(duplexDev *audioDev, int devID, int param, short int left, short int right)
 {
 	if ((devID < 0) || (devID >= MAX_DEVICES))
+	{
 		return;
+	}
 	if (audioDev->cflags & SLAB_NO_CONTROLS)
+	{
 		return;
+	}
 
 #if (BRISTOL_HAS_ALSA == 1)
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
@@ -114,7 +118,9 @@ mixerClose(duplexDev *audioDev)
 {
 #if (BRISTOL_HAS_ALSA == 1)
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("mixerClose()\n");
+	}
 
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
 	{
@@ -124,7 +130,9 @@ mixerClose(duplexDev *audioDev)
 #endif
 	{
 		if (audioDev->mixerFD > 0)
+		{
 			close(audioDev->mixerFD);
+		}
 	}
 	audioDev->mixerFD = -1;
 }
@@ -134,7 +142,9 @@ mixerOpen(duplexDev *audioDev)
 {
 #if (BRISTOL_HAS_ALSA == 1)
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("mixerOpen()\n");
+	}
 
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
 	{
@@ -159,7 +169,9 @@ getControllerName(duplexDev *audioDev, int controller)
 {
 #if (BRISTOL_HAS_ALSA == 1)
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
+	{
 		return ((char *) getAlsaName(audioDev, controller));
+	}
 #endif
 
 	return (char *) getOSSName(controller);
@@ -170,7 +182,9 @@ setRecordSource(duplexDev *audioDev, int controller, int position)
 {
 #if (BRISTOL_HAS_ALSA == 1)
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
+	{
 		return setAlsaRecordSource(audioDev, controller, position);
+	}
 #endif
 
 	return -1;
@@ -181,7 +195,9 @@ getRecordability(duplexDev *audioDev, int controller)
 {
 #if (BRISTOL_HAS_ALSA == 1)
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
+	{
 		return getAlsaRecordability(audioDev, controller);
+	}
 #endif
 
 	return getOSSRecordability(audioDev, controller);
@@ -192,7 +208,9 @@ getMutability(duplexDev *audioDev, int controller)
 {
 #if (BRISTOL_HAS_ALSA == 1)
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
+	{
 		return getAlsaMutability(audioDev, controller);
+	}
 #endif
 	/*
 	 * -3 indicates no ALSA support
@@ -205,7 +223,9 @@ getStereoStatus(duplexDev *audioDev, int controller)
 {
 #if (BRISTOL_HAS_ALSA == 1)
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
+	{
 		return getAlsaStereoStatus(audioDev, controller);
+	}
 #endif
 	return -1;
 }
@@ -215,7 +235,9 @@ getValue(duplexDev *audioDev, int controller, int side)
 {
 #if (BRISTOL_HAS_ALSA == 1)
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
+	{
 		return getAlsaValue(audioDev, controller, side);
+	}
 #endif
 	return -1;
 }
@@ -224,7 +246,9 @@ int
 setAudioValue(duplexDev *audioDev, int controller, int side, int value)
 {
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("setAudioValue(%p, %i, %i, %i)\n", audioDev, controller, side, value);
+	}
 	if (audioDev->cflags & SLAB_NO_CONTROLS)
 	{
 		return 0;
@@ -232,7 +256,9 @@ setAudioValue(duplexDev *audioDev, int controller, int side, int value)
 
 #if (BRISTOL_HAS_ALSA == 1)
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
+	{
 		return setAlsaValue(audioDev, controller, side, value);
+	}
 #endif
 	return -1;
 }
@@ -241,11 +267,15 @@ int
 setAudioMute(duplexDev *audioDev, int controller, int value)
 {
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("setAudioMute()\n");
+	}
 
 #if (BRISTOL_HAS_ALSA == 1)
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
+	{
 		return setAlsaMute(audioDev, controller, value);
+	}
 #endif
 	return -1;
 }
@@ -254,11 +284,15 @@ int
 getAudioCapByName(duplexDev *audioDev, char *name)
 {
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("getAudioCapByName(%s, %s)\n", audioDev->devName, name);
+	}
 
 #if (BRISTOL_HAS_ALSA == 1)
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
+	{
 		return getAlsaCapByName(audioDev, name);
+	}
 #endif
 	return getOSSCapByName(audioDev, name);
 }
@@ -267,7 +301,9 @@ int
 getAudioCapability(duplexDev *audioDev, int controller)
 {
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("getAudioCapability(%s, %i)\n", audioDev->devName, controller);
+	}
 
 #if (BRISTOL_HAS_ALSA == 1)
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
@@ -283,7 +319,9 @@ validDev(duplexDev *audioDev, int index)
 {
 #if (BRISTOL_HAS_ALSA == 1)
 	if ((audioDev->flags & AUDIO_ALSA) != 0)
+	{
 		return validAlsaDev(audioDev, index);
+	}
 #endif
 	return (0);
 }

@@ -110,7 +110,9 @@ printf("	alsaDevClose(%08x): %08x, %08x\n",
 		if (alsaDev[audioDev->devID].chandle != (snd_pcm_t *) NULL)
 		{
 			if (audioDev->cflags & SLAB_AUDIODBG)
+			{
 				printf("closing alsa capture channel\n");
+			}
 
 			/* snd_pcm_unlink((void *) alsaDev[audioDev->devID].chandle); */
 			snd_pcm_drop((void *) alsaDev[audioDev->devID].chandle);
@@ -124,7 +126,9 @@ printf("	alsaDevClose(%08x): %08x, %08x\n",
 	if (alsaDev[audioDev->devID].phandle != (snd_pcm_t *) NULL)
 	{
 		if (audioDev->cflags & SLAB_AUDIODBG)
+		{
 			printf("closing alsa playback channel\n");
+		}
 		snd_pcm_drain((void *) alsaDev[audioDev->devID].phandle);
 		snd_pcm_hw_free((void *) alsaDev[audioDev->devID].phandle);
 		snd_pcm_close((void *) alsaDev[audioDev->devID].phandle);
@@ -157,14 +161,20 @@ alsaChannelConfigure(
 	memset(*s_params, 0, sizeof(snd_pcm_hw_params));
 
 	if (audioDev->fragSize == 0)
+	{
 		audioDev->fragSize = DEF_FRAGSIZE;
+	}
 
 	devicename = strdup(audioDev->devName);
 
 	if (strcmp(dir, "capture") == 0)
+	{
 		stream = SND_PCM_STREAM_CAPTURE;
+	}
 	else
+	{
 		stream = SND_PCM_STREAM_PLAYBACK;
+	}
 
 	/*
 	 * Open the device. This use of handle may cause a small memory leak when
@@ -296,13 +306,17 @@ alsaChannelConfigure(
 	{
 		audioDev->fd2 = pfds[0].fd;
 		if (snd_pcm_prepare(*handle) < 0)
+		{
 			printf("prepare failure on capture channel\n");
+		}
 	}
 	else
 	{
 		audioDev->fd = pfds[0].fd;
 		if (snd_pcm_prepare(*handle) < 0)
+		{
 			printf("prepare failure on playback channel\n");
+		}
 	}
 
 	bristolfree(pfds);
@@ -325,7 +339,9 @@ alsaDevOpen(duplexDev *audioDev, int devID, int flags, int fragSize)
 	 */
 
 	if (audioDev->cflags & SLAB_AUDIODBG)
+	{
 		printf("opening device %s, flags %08x\n", audioDev->devName, audioDev->flags);
+	}
 
 	if (adInit)
 	{
@@ -335,19 +351,31 @@ alsaDevOpen(duplexDev *audioDev, int devID, int flags, int fragSize)
 	}
 
 	if (audioDev->channels == 0)
+	{
 		audioDev->channels = 2;
+	}
 
 	if (audioDev->writeSampleRate == 0)
+	{
 		audioDev->writeSampleRate = 44100;
+	}
 	if (audioDev->readSampleRate == 0)
+	{
 		audioDev->readSampleRate = 44100;
+	}
 
 	if (flags == SLAB_OWRONLY)
+	{
 		flags = SLAB_OWRONLY;
+	}
 	else if (flags == SLAB_ORDONLY)
+	{
 		flags = SLAB_RDONLY;
+	}
 	else if (flags == SLAB_ORDWR)
+	{
 		flags = SLAB_OWRONLY | SLAB_RDONLY;
+	}
 
 	bristolfree(output);
 	output = NULL;
@@ -359,12 +387,16 @@ alsaDevOpen(duplexDev *audioDev, int devID, int flags, int fragSize)
 	if (flags & SLAB_OWRONLY)
 	{
 		if (audioDev->cflags & SLAB_AUDIODBG)
+		{
 			printf("open playback on %s, pre %i\n", audioDev->devName, audioDev->preLoad);
+		}
 
 		if (alsaChannelConfigure(audioDev, &alsaDev[audioDev->devID].phandle, &alsaDev[audioDev->devID].p_params,
 				&alsaDev[audioDev->devID].p_swparams, "playback")
 			< 0)
+		{
 			return (-1);
+		}
 	}
 
 	/*
@@ -373,15 +405,21 @@ alsaDevOpen(duplexDev *audioDev, int devID, int flags, int fragSize)
 	if ((flags & SLAB_RDONLY) && (strcmp(audioDev->devName, "plug:dmix") != 0))
 	{
 		if (audioDev->cflags & SLAB_AUDIODBG)
+		{
 			printf("open capture on %s: pre %i\n", audioDev->devName, audioDev->preLoad);
+		}
 
 		if (alsaChannelConfigure(audioDev, &alsaDev[audioDev->devID].chandle, &alsaDev[audioDev->devID].c_params,
 				&alsaDev[audioDev->devID].c_swparams, "capture")
 			< 0)
+		{
 			return (-1);
+		}
 	}
 	else
+	{
 		dummycapture = 1;
+	}
 
 	bristolfree(audioDev->fragBuf);
 
@@ -410,7 +448,9 @@ alsaDevAudioStart(duplexDev *audioDev)
 	snd_pcm_prepare(alsaDev[audioDev->devID].phandle);
 
 	for (i = 0; i < audioDev->preLoad; i++)
+	{
 		snd_pcm_writei(alsaDev[audioDev->devID].phandle, audioDev->fragBuf, audioDev->samplecount);
+	}
 
 	if (dummycapture == 0)
 	{
@@ -481,10 +521,14 @@ int
 audioWrite(duplexDev *audioDev, char *buffer, int count)
 {
 	if (audioDev->flags & AUDIO_DUMMY)
+	{
 		return (count);
+	}
 
 	if (audioDev->flags & SLAB_AUDIODBG2)
+	{
 		printf("audioWrite(%i)\n", count);
+	}
 
 #if (BRISTOL_HAS_ALSA == 1)
 	/*
@@ -499,7 +543,9 @@ audioWrite(duplexDev *audioDev, char *buffer, int count)
 		 * we now work in samples.
 		 */
 		while ((r = snd_pcm_writei(alsaDev[audioDev->devID].phandle, buffer, count)) == EAGAIN)
+		{
 			printf("Do again\n");
+		}
 
 		if (r < 0)
 		{
@@ -512,7 +558,9 @@ audioWrite(duplexDev *audioDev, char *buffer, int count)
 
 #ifdef BRISTOL_PA
 	if (audioDev->siflags & AUDIO_PULSE)
+	{
 		return (pulseDevWrite(audioDev->fd, buffer, count));
+	}
 #endif
 
 	/*
@@ -530,7 +578,9 @@ audioRead(duplexDev *audioDev, char *buffer, int count)
 	int result;
 
 	if (audioDev->flags & SLAB_AUDIODBG2)
+	{
 		printf("audioRead(%i)\n", count);
+	}
 
 	if (audioDev->flags & AUDIO_DUMMY)
 	{
@@ -549,12 +599,16 @@ audioRead(duplexDev *audioDev, char *buffer, int count)
 		return (count);
 	}
 	if (audioDev->siflags & AUDIO_ALSA)
+	{
 		return (snd_pcm_readi(alsaDev[audioDev->devID].chandle, buffer, count));
+	}
 #endif
 
 #ifdef BRISTOL_PA
 	if (audioDev->siflags & AUDIO_PULSE)
+	{
 		return (pulseDevRead(audioDev->fd2, buffer, count));
+	}
 #endif
 
 	/*
