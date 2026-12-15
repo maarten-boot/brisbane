@@ -32,7 +32,9 @@ dropBristolOp(int op, bristolOP *palette[])
 	int i = 5;
 
 	if (palette == NULL)
+	{
 		midithreadexit();
+	}
 
 	if (palette[op] == NULL)
 	{
@@ -50,9 +52,13 @@ dropBristolOp(int op, bristolOP *palette[])
 		}
 
 		if (palette[0] == NULL)
+		{
 			printf("Null zero palette entry\n");
+		}
 		else
+		{
 			printf("%s\n", palette[0]->specs->opname);
+		}
 
 		i = 5;
 
@@ -118,12 +124,16 @@ printSoundList(Baudio *baudio, bristolSound *sound[])
 	int i;
 
 	if ((audiomain.debuglevel & BRISTOL_DEBUG_MASK) <= BRISTOL_DEBUG3)
+	{
 		return;
+	}
 
 	for (i = 0; i < baudio->soundCount; i++)
 	{
 		if (sound[i] == NULL)
+		{
 			return;
+		}
 
 		printf("	name	%s\n", sound[i]->name);
 		printf("	index	%i\n", sound[i]->index);
@@ -148,7 +158,9 @@ initSoundAlgo(int algo, int index, Baudio *baudio, audioMain *audiomain, bristol
 	if (sound[index] != (bristolSound *) NULL)
 	{
 		if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG3)
+		{
 			printf("freeing existing sound structure\n");
+		}
 
 		/* was freeSoundAlgo(baudio, index, sound[index]): passed one
 		 * element where the array was expected. Free only this slot. */
@@ -166,15 +178,23 @@ void
 freeSoundAlgo(Baudio *baudio, int algo, bristolSound *sound[])
 {
 	if (algo >= baudio->soundCount)
+	{
 		return;
+	}
 
 	if (sound == NULL)
+	{
 		return;
+	}
 
 	if (sound[algo] != (bristolSound *) NULL)
+	{
 		freeSoundAlgo(baudio, algo + 1, sound);
+	}
 	else
+	{
 		return;
+	}
 	/*	if (sound[algo] == NULL) */
 	/*		return; */
 
@@ -190,7 +210,9 @@ freeOneSound(bristolSound **slot)
 	bristolSound *s = *slot;
 
 	if (s == NULL)
+	{
 		return;
+	}
 
 	/*
 	 * See if we have assigned parameters, which is normal.
@@ -206,7 +228,9 @@ freeOneSound(bristolSound **slot)
 		for (j = 0; j < BRISTOL_PARAM_COUNT; j++)
 		{
 			if (s->param->param[j].mem != NULL)
+			{
 				bristolfree(s->param->param[j].mem);
+			}
 			s->param->param[j].mem = NULL;
 		}
 

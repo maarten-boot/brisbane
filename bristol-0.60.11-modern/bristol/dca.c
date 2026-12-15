@@ -100,7 +100,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 	 * Gain parameter, not used at the moment.....
 	 */
 	if (index == 0)
+	{
 		param->param[0].float_val = value;
+	}
 
 	return (0);
 }

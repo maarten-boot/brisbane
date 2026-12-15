@@ -110,7 +110,9 @@ bitoneController(Baudio *baudio, u_char operator, u_char controller, float value
 #endif
 
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -129,13 +131,19 @@ bitoneController(Baudio *baudio, u_char operator, u_char controller, float value
 			 * otherwise just three.
 			 */
 			if (value > 0.0)
+			{
 				baudio->voicecount = ((bmods *) baudio->mixlocals)->voicecount;
+			}
 			else
 			{
 				if (((bmods *) baudio->mixlocals)->flags & BITONE_LOWER_LAYER)
+				{
 					baudio->voicecount = ((bmods *) baudio->mixlocals)->voicecount >> 1;
+				}
 				else
+				{
 					baudio->voicecount = ((bmods *) baudio->mixlocals)->voicecount;
+				}
 			}
 			break;
 		case 3:
@@ -156,9 +164,13 @@ bitoneController(Baudio *baudio, u_char operator, u_char controller, float value
 			break;
 		case 7:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BRISTOL_V_UNISON;
+			}
 			else
+			{
 				baudio->mixflags |= BRISTOL_V_UNISON;
+			}
 			break;
 		case 8:
 			((bmods *) baudio->mixlocals)->noisegain = value * 48.0;
@@ -168,7 +180,9 @@ bitoneController(Baudio *baudio, u_char operator, u_char controller, float value
 			break;
 		case 13:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO1_TRI;
+			}
 			else
 			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO1_MASK;
@@ -177,7 +191,9 @@ bitoneController(Baudio *baudio, u_char operator, u_char controller, float value
 			break;
 		case 14:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO1_RAMP;
+			}
 			else
 			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO1_MASK;
@@ -186,7 +202,9 @@ bitoneController(Baudio *baudio, u_char operator, u_char controller, float value
 			break;
 		case 15:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO1_SQR;
+			}
 			else
 			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO1_MASK;
@@ -195,7 +213,9 @@ bitoneController(Baudio *baudio, u_char operator, u_char controller, float value
 			break;
 		case 16:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO1_SH;
+			}
 			else
 			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO1_MASK;
@@ -216,7 +236,9 @@ bitoneController(Baudio *baudio, u_char operator, u_char controller, float value
 			break;
 		case 21:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO2_TRI;
+			}
 			else
 			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO2_MASK;
@@ -225,7 +247,9 @@ bitoneController(Baudio *baudio, u_char operator, u_char controller, float value
 			break;
 		case 22:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO2_RAMP;
+			}
 			else
 			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO2_MASK;
@@ -234,7 +258,9 @@ bitoneController(Baudio *baudio, u_char operator, u_char controller, float value
 			break;
 		case 23:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO2_SQR;
+			}
 			else
 			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO2_MASK;
@@ -243,7 +269,9 @@ bitoneController(Baudio *baudio, u_char operator, u_char controller, float value
 			break;
 		case 24:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO2_SH;
+			}
 			else
 			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO2_MASK;
@@ -264,21 +292,33 @@ bitoneController(Baudio *baudio, u_char operator, u_char controller, float value
 			break;
 		case 29:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO1_UNI;
+			}
 			else
+			{
 				((bmods *) baudio->mixlocals)->flags |= BITONE_LFO1_UNI;
+			}
 			break;
 		case 30:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_LFO2_UNI;
+			}
 			else
+			{
 				((bmods *) baudio->mixlocals)->flags |= BITONE_LFO2_UNI;
+			}
 			break;
 		case 31:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_NOISE_UNI;
+			}
 			else
+			{
 				((bmods *) baudio->mixlocals)->flags |= BITONE_NOISE_UNI;
+			}
 			break;
 		case 32:
 			((bmods *) baudio->mixlocals)->dco1EnvPWM = value * 64;
@@ -300,15 +340,23 @@ bitoneController(Baudio *baudio, u_char operator, u_char controller, float value
 			break;
 		case 38:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_SYNC;
+			}
 			else
+			{
 				((bmods *) baudio->mixlocals)->flags |= BITONE_SYNC;
+			}
 			break;
 		case 39:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~BITONE_ENV_INV;
+			}
 			else
+			{
 				((bmods *) baudio->mixlocals)->flags |= BITONE_ENV_INV;
+			}
 			break;
 		case 40:
 			((bmods *) baudio->mixlocals)->dco1fm = value * 0.01;
@@ -325,9 +373,13 @@ bitoneController(Baudio *baudio, u_char operator, u_char controller, float value
 			 * This has moved into BRISTOL_NRP_VELOCITY.
 			 */
 			if (tval < 0)
+			{
 				tval = 0;
+			}
 			else if (tval > 25)
+			{
 				tval = 25;
+			}
 			mapVelocityCurve(tval + 500, &baudio->velocitymap[0]);
 			break;
 		}
@@ -346,7 +398,9 @@ int
 bitonePreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if (freqbuf == NULL)
+	{
 		return (0);
+	}
 
 	bristolbzero(((bmods *) baudio->mixlocals)->lout, audiomain->segmentsize);
 	bristolbzero(((bmods *) baudio->mixlocals)->rout, audiomain->segmentsize);
@@ -486,7 +540,9 @@ operateOneBitone(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regi
 	 * extend the features.
 	 */
 	if (freqbuf == NULL)
+	{
 		return (0);
+	}
 
 	/* printf("operate %i, %x\n", voice->index, baudio); */
 	bristolbzero(dco1buf, audiomain->segmentsize);
@@ -632,7 +688,9 @@ operateOneBitone(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regi
 		int i, s = audiomain->samplecount;
 
 		for (i = 0; i < s; i++)
+		{
 			adsr1buf[i] = -adsr1buf[i];
+		}
 	}
 
 	/* DCO-1 processing */
@@ -644,28 +702,40 @@ operateOneBitone(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regi
 
 	bufmerge(freqbuf, 1.0, scratchbuf, 0.0, audiomain->samplecount);
 	if (((bmods *) baudio->mixlocals)->lfo1DCO1gain != 0.0)
+	{
 		bufmerge(lfo1buf,
 			(((bmods *) baudio->mixlocals)->lfo1DCO1gain
 				* ((1.0 - ((bmods *) baudio->mixlocals)->wheelgain)
 					+ baudio->contcontroller[1] * ((bmods *) baudio->mixlocals)->wheelgain))
 				* 0.05,
 			scratchbuf, 1.0, audiomain->samplecount);
+	}
 	if (((bmods *) baudio->mixlocals)->lfo2DCO1gain != 0.0)
+	{
 		bufmerge(lfo2buf,
 			(((bmods *) baudio->mixlocals)->lfo2DCO1gain
 				* ((1.0 - ((bmods *) baudio->mixlocals)->wheelgain)
 					+ baudio->contcontroller[1] * ((bmods *) baudio->mixlocals)->wheelgain))
 				* 0.05,
 			scratchbuf, 1.0, audiomain->samplecount);
+	}
 
 	if (((bmods *) baudio->mixlocals)->lfo1dco1PWMgain != 0.0)
+	{
 		bufmerge(lfo1buf, ((bmods *) baudio->mixlocals)->lfo1dco1PWMgain, pwmbuf, 0.0, audiomain->samplecount);
+	}
 	else
+	{
 		bristolbzero(pwmbuf, audiomain->segmentsize);
+	}
 	if (((bmods *) baudio->mixlocals)->dco1EnvPWM != 0.0)
+	{
 		bufmerge(adsr1buf, ((bmods *) baudio->mixlocals)->dco1EnvPWM, pwmbuf, 1.0, audiomain->samplecount);
+	}
 	if (((bmods *) baudio->mixlocals)->lfo2dco1PWMgain != 0.0)
+	{
 		bufmerge(lfo2buf, ((bmods *) baudio->mixlocals)->lfo2dco1PWMgain, pwmbuf, 1.0, audiomain->samplecount);
+	}
 
 	audiomain->palette[30]->specs->io[0].buf = scratchbuf;
 	audiomain->palette[30]->specs->io[1].buf = dco1buf;
@@ -683,38 +753,56 @@ operateOneBitone(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regi
 	 */
 	bufmerge(freqbuf, 1.0, scratchbuf, 0.0, audiomain->samplecount);
 	if (((bmods *) baudio->mixlocals)->lfo1DCO2gain != 0.0)
+	{
 		bufmerge(lfo1buf,
 			(((bmods *) baudio->mixlocals)->lfo1DCO2gain
 				* ((1.0 - ((bmods *) baudio->mixlocals)->wheelgain)
 					+ baudio->contcontroller[1] * ((bmods *) baudio->mixlocals)->wheelgain))
 				* 0.05,
 			scratchbuf, 1.0, audiomain->samplecount);
+	}
 	if (((bmods *) baudio->mixlocals)->lfo2DCO2gain != 0.0)
+	{
 		bufmerge(lfo2buf,
 			(((bmods *) baudio->mixlocals)->lfo2DCO2gain
 				* ((1.0 - ((bmods *) baudio->mixlocals)->wheelgain)
 					+ baudio->contcontroller[1] * ((bmods *) baudio->mixlocals)->wheelgain))
 				* 0.05,
 			scratchbuf, 1.0, audiomain->samplecount);
+	}
 	if (((bmods *) baudio->mixlocals)->dco1fm != 0.0)
+	{
 		bufmerge(dco1buf, ((bmods *) baudio->mixlocals)->dco1fm, scratchbuf, 1.0, audiomain->samplecount);
+	}
 
 	if (((bmods *) baudio->mixlocals)->dco2EnvPWM != 0.0)
+	{
 		bufmerge(adsr1buf, ((bmods *) baudio->mixlocals)->dco2EnvPWM, pwmbuf, 0.0, audiomain->samplecount);
+	}
 	else
+	{
 		bristolbzero(pwmbuf, audiomain->segmentsize);
+	}
 	if (((bmods *) baudio->mixlocals)->lfo1dco2PWMgain != 0.0)
+	{
 		bufmerge(lfo1buf, ((bmods *) baudio->mixlocals)->lfo1dco2PWMgain, pwmbuf, 1.0, audiomain->samplecount);
+	}
 	if (((bmods *) baudio->mixlocals)->lfo2dco2PWMgain != 0.0)
+	{
 		bufmerge(lfo2buf, ((bmods *) baudio->mixlocals)->lfo2dco2PWMgain, pwmbuf, 1.0, audiomain->samplecount);
+	}
 
 	audiomain->palette[30]->specs->io[0].buf = scratchbuf;
 	audiomain->palette[30]->specs->io[1].buf = dco2buf;
 	audiomain->palette[30]->specs->io[2].buf = pwmbuf; /* PWM buff */
 	if (((bmods *) baudio->mixlocals)->flags & BITONE_SYNC)
+	{
 		audiomain->palette[30]->specs->io[3].buf = syncbuf; /* Sync buff */
+	}
 	else
+	{
 		audiomain->palette[30]->specs->io[3].buf = zerobuf;
+	}
 	audiomain->palette[30]->specs->io[4].buf = NULL;
 
 	(*baudio->sound[5])
@@ -726,13 +814,19 @@ operateOneBitone(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regi
 
 	/* Add in the noise */
 	if (((bmods *) baudio->mixlocals)->noisegain != 0.0)
+	{
 		bufmerge(noisebuf, ((bmods *) baudio->mixlocals)->noisegain, dco2buf, 1.0, audiomain->samplecount);
+	}
 
 	/* Filter processing */
 	if (((bmods *) baudio->mixlocals)->lfo1VCFgain != 0.0)
+	{
 		bufmerge(lfo1buf, ((bmods *) baudio->mixlocals)->lfo1VCFgain, adsr1buf, 1.0, audiomain->samplecount);
+	}
 	if (((bmods *) baudio->mixlocals)->lfo2VCFgain != 0.0)
+	{
 		bufmerge(lfo2buf, ((bmods *) baudio->mixlocals)->lfo2VCFgain, adsr1buf, 1.0, audiomain->samplecount);
+	}
 
 	/*
 	 * Run the DCO output through the filter using the first ADSR
@@ -746,9 +840,13 @@ operateOneBitone(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regi
 
 	/* VCA processing */
 	if (((bmods *) baudio->mixlocals)->lfo1VCAgain != 0.0)
+	{
 		bufmerge(lfo1buf, ((bmods *) baudio->mixlocals)->lfo1VCAgain, adsr2buf, 1.0, audiomain->samplecount);
+	}
 	if (((bmods *) baudio->mixlocals)->lfo2VCAgain != 0.0)
+	{
 		bufmerge(lfo2buf, ((bmods *) baudio->mixlocals)->lfo2VCAgain, adsr2buf, 1.0, audiomain->samplecount);
+	}
 
 	/*
 	 * Run filter output through the AMP using the second ADSR
@@ -799,9 +897,13 @@ operateOneBitone(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regi
 	}
 
 	if (lg != 0.0)
+	{
 		bufmerge(outbuf, lg, ((bmods *) baudio->mixlocals)->lout, 1.0, audiomain->samplecount);
+	}
 	if (rg != 0.0)
+	{
 		bufmerge(outbuf, rg, ((bmods *) baudio->mixlocals)->rout, 1.0, audiomain->samplecount);
+	}
 	/* Panning */
 
 	return (0);
@@ -811,7 +913,9 @@ int
 bitonePostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if (freqbuf == NULL)
+	{
 		return (0);
+	}
 
 	bufmerge(((bmods *) baudio->mixlocals)->lout, ((bmods *) baudio->mixlocals)->lgain * 0.003125, baudio->leftbuf, 1.0,
 		audiomain->samplecount);
@@ -837,33 +941,61 @@ int static bristolBitoneDestroy(audioMain *audiomain, Baudio *baudio)
 	return (0);
 
 	if (freqbuf != NULL)
+	{
 		bristolfree(freqbuf);
+	}
 	if (adsr1buf != NULL)
+	{
 		bristolfree(adsr1buf);
+	}
 	if (adsr2buf != NULL)
+	{
 		bristolfree(adsr2buf);
+	}
 	if (filtbuf != NULL)
+	{
 		bristolfree(filtbuf);
+	}
 	if (dco2buf != NULL)
+	{
 		bristolfree(dco2buf);
+	}
 	if (dco1buf != NULL)
+	{
 		bristolfree(dco1buf);
+	}
 	if (zerobuf != NULL)
+	{
 		bristolfree(zerobuf);
+	}
 	if (outbuf != NULL)
+	{
 		bristolfree(outbuf);
+	}
 	if (lfo2buf != NULL)
+	{
 		bristolfree(lfo2buf);
+	}
 	if (lfo1buf != NULL)
+	{
 		bristolfree(lfo1buf);
+	}
 	if (noisebuf != NULL)
+	{
 		bristolfree(noisebuf);
+	}
 	if (scratchbuf != NULL)
+	{
 		bristolfree(scratchbuf);
+	}
 	if (pwmbuf != NULL)
+	{
 		bristolfree(pwmbuf);
+	}
 	if (syncbuf != NULL)
+	{
 		bristolfree(syncbuf);
+	}
 
 	freqbuf = NULL;
 	adsr1buf = NULL;
@@ -943,7 +1075,9 @@ bristolBitoneInit(audioMain *audiomain, Baudio *baudio)
 	 * and needs to be flagged here to ensure correct 'stereo' panning.
 	 */
 	if (freqbuf == NULL)
+	{
 		((bmods *) baudio->mixlocals)->flags |= BITONE_LOWER_LAYER;
+	}
 
 	((bmods *) baudio->mixlocals)->lout = (float *) bristolmalloc0(audiomain->segmentsize);
 	((bmods *) baudio->mixlocals)->rout = (float *) bristolmalloc0(audiomain->segmentsize);
@@ -954,33 +1088,61 @@ bristolBitoneInit(audioMain *audiomain, Baudio *baudio)
 	 * And request any buffer space we want
 	 */
 	if (freqbuf == NULL)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (adsr1buf == NULL)
+	{
 		adsr1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (adsr2buf == NULL)
+	{
 		adsr2buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (filtbuf == NULL)
+	{
 		filtbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (dco2buf == NULL)
+	{
 		dco2buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (dco1buf == NULL)
+	{
 		dco1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (zerobuf == NULL)
+	{
 		zerobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (outbuf == NULL)
+	{
 		outbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (noisebuf == NULL)
+	{
 		noisebuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfo2buf == NULL)
+	{
 		lfo2buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfo1buf == NULL)
+	{
 		lfo1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (scratchbuf == NULL)
+	{
 		scratchbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (pwmbuf == NULL)
+	{
 		pwmbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (syncbuf == NULL)
+	{
 		syncbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	baudio->mixflags |= BRISTOL_STEREO;
 

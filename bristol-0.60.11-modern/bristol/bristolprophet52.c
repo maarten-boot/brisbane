@@ -76,19 +76,33 @@ bristolProphet52Init(audioMain *audiomain, Baudio *baudio)
 	initSoundAlgo(12, 0, baudio, audiomain, baudio->effect);
 
 	if (freqbuf == 0)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (scratchbuf == 0)
+	{
 		scratchbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (pmodbuf == 0)
+	{
 		pmodbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (adsrbuf == 0)
+	{
 		adsrbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (filtbuf == 0)
+	{
 		filtbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (oscbbuf == 0)
+	{
 		oscbbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (oscabuf == 0)
+	{
 		oscabuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(pmods));
 	((pmods *) baudio->mixlocals)->pan = 0.0;

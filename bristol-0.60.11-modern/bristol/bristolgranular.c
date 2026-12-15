@@ -96,7 +96,9 @@ baudio, controller, operator, value);
 			baudio->effect[0]->param->param[controller].int_val = 1;
 		}
 		else
+		{
 			baudio->effect[0]->param->param[controller].float_val = value;
+		}
 		/*
 printf("F %f, C %f, W %f, G %f ? %f\n",
 baudio->effect[0]->param->param[1].float_val,
@@ -110,7 +112,9 @@ baudio->effect[0]->param->param[5].float_val);
 	}
 
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -125,15 +129,23 @@ baudio->effect[0]->param->param[5].float_val);
 			break;
 		case 3:
 			if (value == 0.0)
+			{
 				baudio->mixflags &= ~KEY_TRACKING;
+			}
 			else
+			{
 				baudio->mixflags |= KEY_TRACKING;
+			}
 			break;
 		case 4:
 			if (value == 0.0)
+			{
 				baudio->mixflags &= ~MULTI_LFO;
+			}
 			else
+			{
 				baudio->mixflags |= MULTI_LFO;
+			}
 			break;
 		case 10:
 			/*
@@ -182,7 +194,9 @@ operateGranularPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice,
 #endif
 
 	if (lfobuf == NULL)
+	{
 		return (0);
+	}
 
 	if ((baudio->mixflags & MULTI_LFO) == 0)
 	{
@@ -206,8 +220,12 @@ modRoute(float *source, unsigned int flags, int sc)
 	int i;
 
 	for (i = 0; i < 9; i++)
+	{
 		if ((flags & (1 << i)) != 0)
+		{
 			bufmerge(source, 1.0, busbuf[i], 1.0, sc);
+		}
+	}
 }
 
 /*
@@ -225,12 +243,16 @@ operateOneGranularVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voic
 #endif
 
 	for (i = 0; i < 9; i++)
+	{
 		bristolbzero(busbuf[i], audiomain->segmentsize);
+	}
 
 	bristolbzero(startbuf, audiomain->segmentsize);
 
 	if (lfobuf == NULL)
+	{
 		return (0);
+	}
 
 	if ((baudio->mixflags & MULTI_LFO) != 0)
 	{
@@ -310,8 +332,10 @@ operateGranularPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 #endif
 
 	if (baudio->mixlocals == NULL)
+	{
 		/* ((void *) baudio->mixlocals) = voice->locals[voice->index]; */
 		baudio->mixlocals = (float *) voice->locals[voice->index];
+	}
 
 	return (0);
 }
@@ -322,11 +346,15 @@ destroyOneGranularVoice(audioMain *audiomain, Baudio *baudio)
 	baudio->mixlocals = NULL;
 	return (0);
 	if (freqbuf != NULL)
+	{
 		bristolfree(freqbuf);
+	}
 	freqbuf = NULL;
 
 	if (baudio->mixlocals != NULL)
+	{
 		bristolfree(baudio->mixlocals);
+	}
 
 	baudio->mixlocals = NULL;
 
@@ -384,33 +412,61 @@ bristolGranularInit(audioMain *audiomain, Baudio *baudio)
 	 * Get some workspace
 	 */
 	if (freqbuf == (float *) NULL)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (zerobuf == (float *) NULL)
+	{
 		zerobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfobuf == (float *) NULL)
+	{
 		lfobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (adsrbuf == (float *) NULL)
+	{
 		adsrbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (noisebuf == (float *) NULL)
+	{
 		noisebuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (bus1buf == (float *) NULL)
+	{
 		bus1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (bus2buf == (float *) NULL)
+	{
 		bus2buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (bus3buf == (float *) NULL)
+	{
 		bus3buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (bus4buf == (float *) NULL)
+	{
 		bus4buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (bus5buf == (float *) NULL)
+	{
 		bus5buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (bus6buf == (float *) NULL)
+	{
 		bus6buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (bus7buf == (float *) NULL)
+	{
 		bus7buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (bus8buf == (float *) NULL)
+	{
 		bus8buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (bus9buf == (float *) NULL)
+	{
 		bus9buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	busbuf[0] = bus1buf;
 	busbuf[1] = bus2buf;

@@ -118,10 +118,14 @@ reset(bristolOP *operator, bristolOPParams *param)
 
 	param->param[0].int_val = ARPDCO_WAVE_SZE / 2;
 	if (param->param[0].mem != NULL)
+	{
 		bristolfree(param->param[0].mem);
+	}
 	param->param[0].mem = bristolmalloc0(sizeof(float) * ARPDCO_WAVE_SZE);
 	if (param->param[1].mem != NULL)
+	{
 		bristolfree(param->param[1].mem);
+	}
 	param->param[1].mem = bristolmalloc0(sizeof(float) * ARPDCO_WAVE_SZE);
 	param->param[1].float_val = 1.0;
 	param->param[2].float_val = 1.0;
@@ -200,15 +204,23 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			for (i = 0; i < 7; i++)
 			{
 				if (tune > 0)
+				{
 					notes *= note_diff;
+				}
 				else
+				{
 					notes /= note_diff;
+				}
 			}
 
 			if (tune > 0)
+			{
 				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			}
 			else
+			{
 				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+			}
 
 			break;
 		}
@@ -228,9 +240,13 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			break;
 		case 7: /* sync flag */
 			if (value == 0)
+			{
 				param->param[index].int_val = 0;
+			}
 			else
+			{
 				param->param[index].int_val = 1;
+			}
 			break;
 		/* case 8: used for waveform mix. */
 		case 9: /* semitone tuning. */
@@ -261,14 +277,22 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 				 * Up or down 7 notes.
 				 */
 				if (tune > 0)
+				{
 					notes *= note_diff;
+				}
 				else
+				{
 					notes /= note_diff;
+				}
 
 				if (tune > 0)
+				{
 					param->param[index].float_val = 1.0 + (notes - 1) * tune;
+				}
 				else
+				{
 					param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+				}
 
 				break;
 			}
@@ -285,15 +309,23 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			for (i = 0; i < 12; i++)
 			{
 				if (tune > 0)
+				{
 					notes *= note_diff;
+				}
 				else
+				{
 					notes /= note_diff;
+				}
 			}
 
 			if (tune > 0)
+			{
 				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			}
 			else
+			{
 				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+			}
 
 			break;
 		}
@@ -314,7 +346,9 @@ genSyncPoints(register float *sbuf, float *sb, register float lsv, register int 
 	 * the respective above and below zero values.
 	 */
 	for (; count > 0; count--, lsv = *sb++)
+	{
 		*sbuf++ = ((lsv < 0) && (*sb >= 0)) ? lsv / (lsv - *sb) : 0;
+	}
 
 	return (lsv);
 }
@@ -365,9 +399,13 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 	ob = specs->spec.io[DCO_OUT_RAMP].buf;
 	ob2 = specs->spec.io[DCO_OUT_SQUARE].buf;
 	if ((obsin = specs->spec.io[DCO_OUT_SINE].buf) == 0)
+	{
 		obsin = zbuf;
+	}
 	if ((obtri = specs->spec.io[DCO_OUT_TRIANGLE].buf) == 0)
+	{
 		obtri = zbuf;
+	}
 
 	lsv = local->lsv;
 
@@ -375,9 +413,13 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 	 * Hm, this was not necessary - could just have taken a zero bufptr.
 	 */
 	if ((param->param[7].int_val) && ((sb = specs->spec.io[DCO_SYNC_IND].buf) != 0))
+	{
 		local->lsv = genSyncPoints(sbuf, sb, lsv, count);
+	}
 	else
+	{
 		sb = 0;
+	}
 
 	width = param->param[0].float_val; /* Pulse width */
 	dosquare = param->param[6].int_val;
@@ -452,24 +494,38 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		 * phase offset related to the width.
 		 */
 		if ((wtpSqr = width + *mb++) < ARPDCO_WAVE_PWMIN)
+		{
 			wtpSqr = ARPDCO_WAVE_PWMIN;
+		}
 		else if (wtpSqr > ARPDCO_WAVE_PWMAX)
+		{
 			wtpSqr = ARPDCO_WAVE_PWMAX;
+		}
 
 		if ((wtpSqr = wtp + wtpSqr) > ARPDCO_WAVE_SZE_M)
+		{
 			wtpSqr -= ARPDCO_WAVE_SZE;
+		}
 
 		if (wtp >= ARPDCO_WAVE_SZE_M)
+		{
 			ob2[obp] += (ramp[(int) wtp] + (ramp[0] - ramp[(int) wtp]) * gdelta) * ssg;
+		}
 		else
+		{
 			ob2[obp] += (ramp[(int) wtp] + ((ramp[(int) wtp + 1] - ramp[(int) wtp]) * gdelta)) * ssg;
+		}
 
 		gdelta = wtpSqr - ((float) ((int) wtpSqr));
 
 		if (wtpSqr == ARPDCO_WAVE_SZE_M)
+		{
 			ob2[obp] -= (ramp[(int) wtpSqr] + (ramp[0] - ramp[(int) wtpSqr]) * gdelta) * ssg;
+		}
 		else
+		{
 			ob2[obp] -= (ramp[(int) wtpSqr] + ((ramp[(int) wtpSqr + 1] - ramp[(int) wtpSqr]) * gdelta)) * ssg;
+		}
 
 		if (sb && (sbuf[obp] != 0))
 		{
@@ -492,7 +548,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		if ((wtp += ib[obp] * transp) >= ARPDCO_WAVE_SZE)
 		{
 			while (wtp >= ARPDCO_WAVE_SZE)
+			{
 				wtp -= ARPDCO_WAVE_SZE;
+			}
 		}
 
 		/*
@@ -500,7 +558,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		 * oscillator backwards.
 		 */
 		while (wtp < 0)
+		{
 			wtp += ARPDCO_WAVE_SZE;
+		}
 	}
 
 	local->wtp = wtp;
@@ -528,7 +588,9 @@ arpdcoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	note_diff = pow(2, ((double) 1) / 12);
 
 	if (sbuf == NULL)
+	{
 		sbuf = bristolmalloc(sizeof(float) * samplecount);
+	}
 
 	/*
 	 * Then the local parameters specific to this operator. These will be
@@ -719,11 +781,17 @@ fillPDsine(float *mem, int count, int compress)
 		*mem++ = sinf(j) * BRISTOL_VPO;
 
 		if (i < compress)
+		{
 			j += inc1;
+		}
 		else if (i > (count - 2 * compress))
+		{
 			j += inc1;
+		}
 		else
+		{
 			j += inc2;
+		}
 	}
 }
 
@@ -749,7 +817,9 @@ fillWave(float *mem, int count, int type)
 			 * 		(2PI * i / count) * 2048.
 			 */
 			for (i = 0; i < count; i++)
+			{
 				mem[i] = sin(2 * M_PI * ((double) i) / count) * BRISTOL_VPO;
+			}
 			return;
 		case 1:
 		default:
@@ -761,14 +831,20 @@ fillWave(float *mem, int count, int type)
 			if (blo.flags & BRISTOL_BLO)
 			{
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = blosquare[i];
+				}
 				return;
 			}
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = (value * S_DEC);
+			}
 			value = -BRISTOL_SQR;
 			for (; i < count; i++)
+			{
 				mem[i] = (value * S_DEC);
+			}
 			return;
 		}
 		case 2:
@@ -776,9 +852,13 @@ fillWave(float *mem, int count, int type)
 			 * This is a pulse wave - the arp dco does pwm.
 			 */
 			for (i = 0; i < count / 5; i++)
+			{
 				mem[i] = BRISTOL_VPO * 2 / 3;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = -BRISTOL_VPO * 2 / 3;
+			}
 			return;
 		case 3:
 			/* 
@@ -799,7 +879,9 @@ fillWave(float *mem, int count, int type)
 			if (blo.flags & BRISTOL_BLO)
 			{
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = bloramp[i];
+				}
 				return;
 			}
 			fillPDsine(mem, count, 5);
@@ -812,13 +894,19 @@ fillWave(float *mem, int count, int type)
 			if (blo.flags & BRISTOL_BLO)
 			{
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = blotriangle[i];
+				}
 				return;
 			}
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = -BRISTOL_VPO + ((float) i / (count / 2)) * BRISTOL_VPO * 2;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = BRISTOL_VPO - (((float) (i - count / 2) * 2) / (count / 2)) * BRISTOL_VPO;
+			}
 			return;
 		case 5:
 			/*
@@ -832,14 +920,22 @@ fillWave(float *mem, int count, int type)
 				{
 					mem[i] = accum + (0.5 - (((float) i) / count)) * BRISTOL_VPO * 4;
 					if (i == count / 8)
+					{
 						accum = -BRISTOL_VPO * 3 / 4;
+					}
 					if (i == count / 4)
+					{
 						accum = -BRISTOL_VPO / 2;
+					}
 					if (i == count * 3 / 8)
+					{
 						accum = -BRISTOL_VPO / 4;
+					}
 				}
 				for (; i < count; i++)
+				{
 					mem[i] = -mem[count - i];
+				}
 			}
 			return;
 		case 6:
@@ -851,9 +947,13 @@ fillWave(float *mem, int count, int type)
 			for (i = 0; i < count; i++)
 			{
 				if ((mem[i] = tan(M_PI * ((double) i) / count) * BRISTOL_VPO / 16) > BRISTOL_VPO * 8)
+				{
 					mem[i] = BRISTOL_VPO * 6;
+				}
 				if (mem[i] < -(BRISTOL_VPO * 6))
+				{
 					mem[i] = -BRISTOL_VPO * 6;
+				}
 			}
 			return;
 		case 7:
@@ -861,7 +961,9 @@ fillWave(float *mem, int count, int type)
 			 * Sine wave - added as a part of the OBX extensions.
 			 */
 			for (i = 0; i < count; i++)
+			{
 				mem[i] = sin(2 * M_PI * ((double) i) / count) * BRISTOL_VPO;
+			}
 			return;
 	}
 }

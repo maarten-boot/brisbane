@@ -161,9 +161,13 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 		for (; count > 0; count -= 8)
 		{
 			if (*ib2++ >= 0)
+			{
 				*ob++ = *ib1++ * gain;
+			}
 			else
+			{
 				*ob++ = 0;
+			}
 		}
 	}
 	return (0);

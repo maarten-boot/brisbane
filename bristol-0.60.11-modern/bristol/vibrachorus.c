@@ -71,13 +71,19 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 		case 0:
 		case 1:
 			if ((param->param[index].int_val = value * 256) <= 0)
+			{
 				param->param[index].int_val = 1;
+			}
 			break;
 		case 2:
 			if (value == 0)
+			{
 				param->param[index].int_val = 0;
+			}
 			else
+			{
 				param->param[index].int_val = 1;
+			}
 			break;
 	}
 	return (0);
@@ -93,7 +99,9 @@ reset(bristolOP *operator, bristolOPParams *param)
 	printf("reset(%x)\n", operator);
 #endif
 	if (param->param[0].mem)
+	{
 		bristolfree(param->param[0].mem);
+	}
 
 	param->param[0].mem = bristolmalloc0(sizeof(float) * HISTSIZE);
 
@@ -138,7 +146,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 #endif
 
 	if (local == NULL)
+	{
 		return (0);
+	}
 
 	freq1 = local->Freq1;
 	histin = local->Histin;
@@ -162,18 +172,28 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		}
 
 		if (chorus)
+		{
 			*dest++ = *source + value;
+		}
 		else
+		{
 			*dest++ = value;
+		}
 
 		source++;
 
 		if (++histin >= HISTSIZE)
+		{
 			histin = 0;
+		}
 		if ((histout += freq1) >= HISTSIZE)
+		{
 			histout -= HISTSIZE;
+		}
 		if (histout < 0)
+		{
 			histout = 0;
+		}
 
 		/*
 		 * The output buffers get a filtered volume fraction, plus a phase 
@@ -206,7 +226,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 			printf(" adepth %f, step %f\n", delay, freq1);
 #endif
 			if (++scanp >= TABSIZE)
+			{
 				scanp = 0;
+			}
 		}
 	}
 
@@ -224,7 +246,9 @@ buildSineTable(float *table)
 	int i;
 
 	for (i = 260; i < (TABSIZE + 260); i++)
+	{
 		table[i - 260] = (float) sin(2 * M_PI * ((double) i) / TABSIZE);
+	}
 }
 
 /*

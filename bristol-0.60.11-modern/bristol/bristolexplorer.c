@@ -67,7 +67,9 @@ expGlobalController(Baudio *baudio, u_char controller, u_char operator, float va
 	}
 
 	if (controller == 11)
+	{
 		baudio->glide = value * value * baudio->glidemax;
+	}
 
 	if (controller == 12)
 	{
@@ -83,75 +85,119 @@ expGlobalController(Baudio *baudio, u_char controller, u_char operator, float va
 			 */
 			case 0:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~OSC3_TRACKING;
+				}
 				else
+				{
 					baudio->mixflags |= OSC3_TRACKING;
+				}
 				break;
 			/*
 			 * Master enable.
 			 */
 			case 1:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~MASTER_ONOFF;
+				}
 				else
+				{
 					baudio->mixflags |= MASTER_ONOFF;
+				}
 				break;
 			/*
 			 * Five mixer options.
 			 */
 			case 2:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~MIX_OSC1;
+				}
 				else
+				{
 					baudio->mixflags |= MIX_OSC1;
+				}
 				break;
 			case 3:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~MIX_OSC2;
+				}
 				else
+				{
 					baudio->mixflags |= MIX_OSC2;
+				}
 				break;
 			case 4:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~MIX_OSC3;
+				}
 				else
+				{
 					baudio->mixflags |= MIX_OSC3;
+				}
 				break;
 			case 5:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~MIX_EXT;
+				}
 				else
+				{
 					baudio->mixflags |= MIX_EXT;
+				}
 				break;
 			case 6:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~MIX_NOISE;
+				}
 				else
+				{
 					baudio->mixflags |= MIX_NOISE;
+				}
 				break;
 			case 7:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~MULTI_LFO;
+				}
 				else
+				{
 					baudio->mixflags |= MULTI_LFO;
+				}
 				break;
 			case 8:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~OSC3_LFO;
+				}
 				else
+				{
 					baudio->mixflags |= OSC3_LFO;
+				}
 				break;
 			case 9:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~SYNC_1_2;
+				}
 				else
+				{
 					baudio->mixflags |= SYNC_1_2;
+				}
 				break;
 			case 10:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~FM_3_1;
+				}
 				else
+				{
 					baudio->mixflags |= FM_3_1;
+				}
 				break;
 			case 11:
 				((bExp *) baudio->mixlocals)->fenvgain = (value - 0.5) * 2.0f;
@@ -159,9 +205,13 @@ expGlobalController(Baudio *baudio, u_char controller, u_char operator, float va
 			case 12:
 				/* Filter mode DLPF/HPF_LPF */
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~FILTER_MODE;
+				}
 				else
+				{
 					baudio->mixflags |= FILTER_MODE;
+				}
 				break;
 			case 13:
 				((bExp *) baudio->mixlocals)->noisegain = value;
@@ -177,7 +227,9 @@ expGlobalController(Baudio *baudio, u_char controller, u_char operator, float va
 	}
 
 	if (controller == 14)
+	{
 		baudio->extgain = value;
+	}
 
 	/*
 	 * Mod bus 1
@@ -410,7 +462,9 @@ operateOneExpVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 	{
 #ifdef DEBUG
 		if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG5)
+		{
 			printf("Mini Master OFF\n");
+		}
 #endif
 		return (0);
 	}
@@ -419,7 +473,9 @@ operateOneExpVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 	 * We need to have an external source gain change here.
 	 */
 	if (baudio->mixflags & MIX_EXT)
+	{
 		extsig = baudio->extgain;
+	}
 
 	for (i = 0; i < samplecount; i += 8)
 	{
@@ -466,10 +522,14 @@ operateOneExpVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 	 * NOT a source for the bus.
 	 */
 	if ((bexplorer->bus[0].flags & MOD_OSC3) == 0)
+	{
 		explorerMods(&bexplorer->bus[0], startbuf, mbuf1, audiomain->samplecount, baudio->contcontroller[1]);
+	}
 
 	if ((bexplorer->bus[1].flags & MOD_OSC3) == 0)
+	{
 		explorerMods(&bexplorer->bus[1], startbuf, mbuf2, audiomain->samplecount, 1.0);
+	}
 
 	/*
 	 * Third oscillator. We do this first, since it may be used to modulate
@@ -479,11 +539,17 @@ operateOneExpVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 	audiomain->palette[(*baudio->sound[2]).index]->specs->io[0].buf = freqbuf;
 	audiomain->palette[(*baudio->sound[2]).index]->specs->io[1].buf = osc3buf;
 	if (bexplorer->bus[1].flags & WAVE_1_MOD)
+	{
 		audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf = mbuf2;
+	}
 	else if (bexplorer->bus[0].flags & WAVE_1_MOD)
+	{
 		audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf = mbuf1;
+	}
 	else
+	{
 		audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf = zerobuf;
+	}
 	audiomain->palette[(*baudio->sound[2]).index]->specs->io[3].buf = zerobuf;
 
 	/*
@@ -498,7 +564,9 @@ operateOneExpVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 		bufptr = freqbuf;
 
 		if (baudio->mixflags & OSC3_LFO)
+		{
 			div = 4;
+		}
 
 		/*
 		 * If we do not have keyboard tracking of Osc-3, then put in a LFO
@@ -533,9 +601,13 @@ operateOneExpVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 	}
 
 	if (bexplorer->bus[1].flags & OSC_3_MOD)
+	{
 		bufmerge(mbuf2, 12.0 + (voice->press + voice->chanpressure), freqbuf, 1.0, samplecount);
+	}
 	if (bexplorer->bus[0].flags & OSC_3_MOD)
+	{
 		bufmerge(mbuf1, 12.0 + (voice->press + voice->chanpressure), freqbuf, 1.0, samplecount);
+	}
 
 	/*
 	 * And finally operate oscillator 3.
@@ -548,22 +620,32 @@ operateOneExpVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 	 * any existing ext source signal).
 	 */
 	if (baudio->mixflags & MIX_OSC3)
+	{
 		bufmerge(osc3buf, 1.0, startbuf, 1.0, samplecount);
+	}
 
 	if (bexplorer->bus[0].flags & MOD_OSC3)
+	{
 		explorerMods(&bexplorer->bus[0], startbuf, mbuf1, audiomain->samplecount, baudio->contcontroller[1]);
+	}
 	if (bexplorer->bus[1].flags & MOD_OSC3)
+	{
 		explorerMods(&bexplorer->bus[1], startbuf, mbuf2, audiomain->samplecount, 1.0);
+	}
 
 	if ((bexplorer->bus[0].flags & DEST_MASK) == (bexplorer->bus[1].flags & DEST_MASK))
+	{
 		bufmerge(mbuf1, 1.0, mbuf2, 1.0, samplecount);
+	}
 
 	/*
 	 * If we are mixing the noise source, put it into the startbuf (along with
 	 * any existing ext source signal).
 	 */
 	if (baudio->mixflags & MIX_NOISE)
+	{
 		bufmerge(noisebuf, bexplorer->noisegain, startbuf, 1.0, samplecount);
+	}
 
 	/*
 	 * First oscillator
@@ -571,11 +653,17 @@ operateOneExpVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[0].buf = freqbuf;
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[1].buf = osc1buf;
 	if (bexplorer->bus[1].flags & WAVE_1_MOD)
+	{
 		audiomain->palette[(*baudio->sound[0]).index]->specs->io[2].buf = mbuf2;
+	}
 	else if (bexplorer->bus[0].flags & WAVE_1_MOD)
+	{
 		audiomain->palette[(*baudio->sound[0]).index]->specs->io[2].buf = mbuf1;
+	}
 	else
+	{
 		audiomain->palette[(*baudio->sound[0]).index]->specs->io[2].buf = zerobuf;
+	}
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[3].buf = zerobuf;
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[4].buf = syncbuf;
 	/*
@@ -587,11 +675,17 @@ operateOneExpVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 	 * Put in any mods we want.
 	 */
 	if (bexplorer->bus[1].flags & OSC_1_MOD)
+	{
 		bufmerge(mbuf2, 12.0 + (voice->press + voice->chanpressure), freqbuf, 1.0, samplecount);
+	}
 	if (bexplorer->bus[0].flags & OSC_1_MOD)
+	{
 		bufmerge(mbuf1, 12.0 + (voice->press + voice->chanpressure), freqbuf, 1.0, samplecount);
+	}
 	if (baudio->mixflags & FM_3_1)
+	{
 		bufmerge(osc3buf, 1.0 + (voice->press + voice->chanpressure), freqbuf, 1.0, samplecount);
+	}
 
 	/*
 	 * Operate this oscillator
@@ -620,15 +714,25 @@ operateOneExpVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 		audiomain->palette[(*baudio->sound[1]).index]->specs->io[0].buf = freqbuf;
 		audiomain->palette[(*baudio->sound[1]).index]->specs->io[1].buf = startbuf;
 		if (bexplorer->bus[1].flags & WAVE_1_MOD)
+		{
 			audiomain->palette[(*baudio->sound[1]).index]->specs->io[2].buf = mbuf2;
+		}
 		else if (bexplorer->bus[0].flags & WAVE_1_MOD)
+		{
 			audiomain->palette[(*baudio->sound[1]).index]->specs->io[2].buf = mbuf1;
+		}
 		else
+		{
 			audiomain->palette[(*baudio->sound[1]).index]->specs->io[2].buf = zerobuf;
+		}
 		if (baudio->mixflags & SYNC_1_2)
+		{
 			audiomain->palette[(*baudio->sound[1]).index]->specs->io[3].buf = syncbuf;
+		}
 		else
+		{
 			audiomain->palette[(*baudio->sound[1]).index]->specs->io[3].buf = 0;
+		}
 		audiomain->palette[(*baudio->sound[1]).index]->specs->io[4].buf = 0;
 
 		/*
@@ -641,9 +745,13 @@ operateOneExpVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 		 * channelpressure?
 		 */
 		if (bexplorer->bus[1].flags & OSC_2_MOD)
+		{
 			bufmerge(mbuf2, 12.0 + (voice->press + voice->chanpressure), freqbuf, 1.0, samplecount);
+		}
 		if (bexplorer->bus[0].flags & OSC_2_MOD)
+		{
 			bufmerge(mbuf1, 12.0 + (voice->press + voice->chanpressure), freqbuf, 1.0, samplecount);
+		}
 
 		(*baudio->sound[1])
 			.operate((audiomain->palette)[15], voice, (*baudio->sound[1]).param, voice->locals[voice->index][1]);
@@ -660,9 +768,13 @@ operateOneExpVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 	bufmerge(onbuf, 0.0, startbuf, 96.0, samplecount);
 
 	if (bexplorer->bus[1].flags & FILTER_MOD)
+	{
 		bufmerge(mbuf2, 4.0 + (voice->press + voice->chanpressure), adsrbuf, 1.0f, samplecount);
+	}
 	if (bexplorer->bus[0].flags & FILTER_MOD)
+	{
 		bufmerge(mbuf1, 4.0 + (voice->press + voice->chanpressure), adsrbuf, 1.0f, samplecount);
+	}
 
 	/*
 	 * Run the mixed oscillators into the filter. Input and output buffers
@@ -682,9 +794,13 @@ operateOneExpVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 	 * under mod control, so we have to emulate that here.
 	 */
 	if (bexplorer->bus[1].flags & FSPACE_MOD)
+	{
 		bufmerge(mbuf2, 4.0, adsrbuf, 1.0, samplecount);
+	}
 	if (bexplorer->bus[0].flags & FSPACE_MOD)
+	{
 		bufmerge(mbuf1, 4.0, adsrbuf, 1.0, samplecount);
+	}
 
 	if (baudio->mixflags & FILTER_MODE)
 	{
@@ -727,7 +843,9 @@ operateOneExpVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 	 * to each channel. Otherwise pass the second filter buffer to the rightbuf.
 	 */
 	if ((baudio->mixflags & FILTER_MODE) == 0)
+	{
 		audiomain->palette[(*baudio->sound[6]).index]->specs->io[0].buf = filtbuf2;
+	}
 	audiomain->palette[(*baudio->sound[6]).index]->specs->io[2].buf = baudio->rightbuf;
 
 	(*baudio->sound[6])
@@ -813,33 +931,61 @@ bristolExpInit(audioMain *audiomain, Baudio *baudio)
 	baudio->postops = explorerPostops;
 
 	if (freqbuf == (float *) NULL)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (osc3buf == (float *) NULL)
+	{
 		osc3buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (noisebuf == (float *) NULL)
+	{
 		noisebuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (filtbuf == (float *) NULL)
+	{
 		filtbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (filtbuf2 == (float *) NULL)
+	{
 		filtbuf2 = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfotri == (float *) NULL)
+	{
 		lfotri = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lforamp == (float *) NULL)
+	{
 		lforamp = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfosh == (float *) NULL)
+	{
 		lfosh = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (adsrbuf == (float *) NULL)
+	{
 		adsrbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (mbuf1 == (float *) NULL)
+	{
 		mbuf1 = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (mbuf2 == (float *) NULL)
+	{
 		mbuf2 = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (osc1buf == (float *) NULL)
+	{
 		osc1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (zerobuf == (float *) NULL)
+	{
 		zerobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (syncbuf == (float *) NULL)
+	{
 		syncbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (onbuf == (float *) NULL)
 	{
 		int i;
@@ -847,7 +993,9 @@ bristolExpInit(audioMain *audiomain, Baudio *baudio)
 		onbuf = (float *) bristolmalloc0(audiomain->segmentsize);
 
 		for (i = 0; i < audiomain->samplecount; i++)
+		{
 			onbuf[i] = BRISTOL_VPO;
+		}
 	}
 
 	/* We need to flag this for the parallel filters */

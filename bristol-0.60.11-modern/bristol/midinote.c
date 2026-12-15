@@ -42,10 +42,14 @@ doMNL(bristolVoice *voice, int key, int velocity, int action, int offset)
 
 	offset = 99;
 	if (voice->baudio == NULL)
+	{
 		return (0);
+	}
 
 	if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
+	{
 		printf("monophonic note logic (%i %i)\n", key, action);
+	}
 
 	if (action == BRISTOL_ALL_NOTES_OFF)
 	{
@@ -53,14 +57,18 @@ doMNL(bristolVoice *voice, int key, int velocity, int action, int offset)
 		 * Clear out our table
 		 */
 		for (mn = 0; mn < 128; mn++)
+		{
 			baudio->notemap.key[mn] = 0;
+		}
 		baudio->notemap.count = 0;
 		voice->flags &= ~BRISTOL_KEYSUSTAIN;
 		return (0);
 	}
 
 	if ((voice->baudio->notemap.flags & (BRISTOL_MNL_LNP | BRISTOL_MNL_HNP)) == 0)
+	{
 		return (-1);
+	}
 
 	/* We never use this, the key actually stays on all the time anyway */
 	voice->flags &= ~BRISTOL_KEYSUSTAIN;
@@ -78,16 +86,22 @@ doMNL(bristolVoice *voice, int key, int velocity, int action, int offset)
 		{
 			baudio->notemap.count++;
 			if (mn < baudio->notemap.low)
+			{
 				baudio->notemap.low = mn;
+			}
 			if (mn > baudio->notemap.high)
+			{
 				baudio->notemap.high = mn;
+			}
 		}
 	}
 
 	if (baudio->notemap.flags & BRISTOL_MNL_LNP)
 	{
 		if ((baudio->notemap.extreme <= 0) || (baudio->notemap.extreme < baudio->notemap.high))
+		{
 			baudio->notemap.extreme = baudio->notemap.high;
+		}
 
 		if ((baudio->notemap.count == 0) && (baudio->contcontroller[BRISTOL_CC_HOLD1] < 0.5))
 		{
@@ -115,7 +129,9 @@ doMNL(bristolVoice *voice, int key, int velocity, int action, int offset)
 	else
 	{
 		if ((baudio->notemap.extreme <= 0) || (baudio->notemap.extreme > baudio->notemap.low))
+		{
 			baudio->notemap.extreme = baudio->notemap.low;
+		}
 
 		if ((baudio->notemap.count == 0) && (baudio->contcontroller[BRISTOL_CC_HOLD1] < 0.5))
 		{
@@ -136,17 +152,25 @@ doMNL(bristolVoice *voice, int key, int velocity, int action, int offset)
 	}
 
 	if (baudio->notemap.count == 0)
+	{
 		mn = baudio->notemap.extreme;
+	}
 
 	if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG2)
+	{
 		printf("(%i) mn %i, key %i\n", baudio->notemap.count, mn, key);
+	}
 
 	mn += baudio->transpose;
 
 	while (mn > 127)
+	{
 		mn -= 12;
+	}
 	while (mn < 0)
+	{
 		mn += 12;
+	}
 
 	voice->lastkey = voice->key.key;
 	voice->keyid = key;
@@ -214,7 +238,9 @@ doMNL(bristolVoice *voice, int key, int velocity, int action, int offset)
 		else
 		{
 			if (baudio->notemap.flags & BRISTOL_MNL_TRIG)
+			{
 				voice->flags |= BRISTOL_KEYREON;
+			}
 
 			/*
 			 * This means legato notes will follow each note velocity. Not sure
@@ -242,9 +268,13 @@ doMNL(bristolVoice *voice, int key, int velocity, int action, int offset)
 	}
 
 	if ((offset >= baudio->samplecount) || (offset < 0))
+	{
 		voice->offset = 0;
+	}
 	else
+	{
 		voice->offset = offset;
+	}
 
 	return (mn);
 }
@@ -308,13 +338,19 @@ printf("midiNoteOff %i\n", msg->params.key.key);
 		 * the note on event.
 		 */
 		if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG2)
+		{
 			printf("direct off call\n");
+		}
 		return (rbMidiNoteOff(audiomain, msg));
 	}
 	if (jack_ringbuffer_write_space(audiomain->rb) >= sizeof(bristolMidiMsg))
+	{
 		jack_ringbuffer_write(audiomain->rb, (char *) msg, sizeof(bristolMidiMsg));
+	}
 	else
+	{
 		printf("ringbuffer exhausted, note off event dropped\n");
+	}
 
 	return (0);
 }
@@ -348,7 +384,9 @@ rbMidiNoteOff(audioMain *audiomain, bristolMidiMsg *msg)
 			&& (voice->baudio->notemap.flags & (BRISTOL_MNL_LNP | BRISTOL_MNL_HNP)))
 		{
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
+			{
 				bristolMidiPrint(msg);
+			}
 			doMNL(voice, msg->params.key.key, -1, 0, msg->offset);
 			voice = voice->next;
 			continue;
@@ -359,10 +397,14 @@ rbMidiNoteOff(audioMain *audiomain, bristolMidiMsg *msg)
 		{
 			/* can't print the message until we know if there is debug on */
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
+			{
 				bristolMidiPrint(msg);
+			}
 
 			if ((voice->baudio->contcontroller[BRISTOL_CC_HOLD1] > 0.5) && (voice->baudio->voicecount > 1))
+			{
 				voice->flags |= BRISTOL_KEYSUSTAIN;
+			}
 			else
 			{
 				/*
@@ -421,23 +463,37 @@ rbMidiNoteOff(audioMain *audiomain, bristolMidiMsg *msg)
 				v = voice->next;
 
 				if (voice->next != NULL)
+				{
 					voice->next->last = voice->last;
+				}
 				else
+				{
 					audiomain->newlast = voice->last;
+				}
 				if (voice->last != NULL)
+				{
 					voice->last->next = voice->next;
+				}
 				else
+				{
 					audiomain->newlist = voice->next;
+				}
 
 				if ((voice->next = audiomain->freelist) == NULL)
+				{
 					audiomain->freelast = voice;
+				}
 				else
+				{
 					voice->next->last = voice;
+				}
 				voice->last = NULL;
 				audiomain->freelist = voice;
 
 				if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG2)
+				{
 					printf("mt: off: removed %p/%i from newlist\n", voice, voice->keyid);
+				}
 
 				voice = v;
 				continue;
@@ -446,7 +502,9 @@ rbMidiNoteOff(audioMain *audiomain, bristolMidiMsg *msg)
 			{
 				voice->flags |= BRISTOL_KEYOFF | BRISTOL_KEYSUSTAIN | BRISTOL_KEYREOFF;
 				if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG2)
+				{
 					printf("mt: off: %p->%p/%i was on newlist\n", voice, voice->next, voice->keyid);
+				}
 			}
 		}
 
@@ -497,7 +555,9 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 	}
 
 	if (baudio->midiflags & BRISTOL_MIDI_DEBUG2)
+	{
 		printPlayList(audiomain);
+	}
 
 	/*
 	 * We may have to do some foldback however steps of 12 would only work for
@@ -505,14 +565,22 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 	 * the edges though.
 	 */
 	if ((transposedkey = msg->params.key.key + baudio->transpose) > 127)
+	{
 		while (transposedkey > 127)
+		{
 			transposedkey -= 12;
+		}
+	}
 
 	while (transposedkey < 0)
+	{
 		transposedkey += 12;
+	}
 
 	if ((offset = msg->offset) >= audiomain->samplecount)
+	{
 		offset = 0;
+	}
 
 	/*
 	 * Get some operational values ready for the voice structures.
@@ -541,8 +609,12 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 		&& (baudio->notemap.flags & (BRISTOL_MNL_LNP | BRISTOL_MNL_HNP)))
 	{
 		while (voice->baudio != baudio)
+		{
 			if ((voice = voice->next) == NULL)
+			{
 				return (0);
+			}
+		}
 
 		doMNL(voice, key, velocity, 1, msg->offset);
 		return (0);
@@ -724,17 +796,25 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 		 * Relink the head of the freelist (which may now be empty)
 		 */
 		if ((audiomain->freelist = voice->next) != NULL)
+		{
 			voice->next->last = NULL;
+		}
 		else
+		{
 			audiomain->freelast = NULL;
+		}
 
 		/*
 		 * Link voice into the newlist
 		 */
 		if ((voice->next = audiomain->newlist) != NULL)
+		{
 			voice->next->last = voice;
+		}
 		else
+		{
 			audiomain->newlast = voice;
+		}
 		audiomain->newlist = voice;
 		voice->last = NULL;
 
@@ -807,12 +887,16 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 			}
 
 			if (voice->keyid == msg->params.key.key)
+			{
 				break;
+			}
 		}
 
 
 		if (voice->flags & (BRISTOL_DONE | BRISTOL_KEYOFFING))
+		{
 			donevoice = voice;
+		}
 
 		voice = voice->next;
 	}
@@ -824,11 +908,17 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 	if (voice == NULL)
 	{
 		if (donevoice != NULL) // Take a voice that is going off
+		{
 			voice = donevoice;
+		}
 		else if (last != NULL) // Take the last voice for this synth
+		{
 			voice = last;
+		}
 		else // Steal the oldest note
+		{
 			voice = audiomain->playlast;
+		}
 	}
 
 	if (voice != NULL)
@@ -837,25 +927,39 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 		 * Unlink this voice, refill it, put it on the head of the newlist.
 		 */
 		if (voice->next != NULL)
+		{
 			voice->next->last = voice->last;
+		}
 		else
+		{
 			audiomain->playlast = voice->last;
+		}
 
 		if (voice->last != NULL)
+		{
 			voice->last->next = voice->next;
+		}
 		else
+		{
 			audiomain->playlist = voice->next;
+		}
 
 		if ((voice->next = audiomain->newlist) != NULL)
+		{
 			voice->next->last = voice;
+		}
 		else
+		{
 			audiomain->newlast = voice;
+		}
 		audiomain->newlist = voice;
 		voice->last = NULL;
 
 		voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
 		if (voice->baudio == baudio)
+		{
 			voice->flags |= BRISTOL_KEYREON;
+		}
 
 		voice->keyid = key;
 		voice->offset = offset;
@@ -872,7 +976,9 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 		voice->detune = dTune;
 	}
 	else if (baudio->midiflags & BRISTOL_MIDI_DEBUG2)
+	{
 		printf("voicecount exceeded\n");
+	}
 
 #ifdef BRISTOL_SEMAPHORE
 	sem_post(audiomain->sem_long);
@@ -912,13 +1018,19 @@ midiNoteOn(audioMain *audiomain, bristolMidiMsg *msg)
 		 * the note on event.
 		 */
 		if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG2)
+		{
 			printf("direct on call\n");
+		}
 		return (rbMidiNoteOn(audiomain, msg));
 	}
 	if (jack_ringbuffer_write_space(audiomain->rb) >= sizeof(bristolMidiMsg))
+	{
 		jack_ringbuffer_write(audiomain->rb, (char *) msg, sizeof(bristolMidiMsg));
+	}
 	else
+	{
 		printf("ringbuffer exhausted, note on event dropped\n");
+	}
 
 	return (0);
 }
@@ -968,7 +1080,9 @@ rbMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg)
 			 * will send a different key number to each of the voices.
 			 */
 			if (baudio->mixflags & (BRISTOL_V_UNISON | BRISTOL_CHORD))
+			{
 				voices = baudio->voicecount;
+			}
 
 			bristolArpeggiatorNoteEvent(baudio, msg);
 
@@ -1010,7 +1124,9 @@ rbMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg)
 							baudio->arpeggio.c.notes[chordindex - 1].k);
 					 */
 					if (++chordindex > baudio->arpeggio.c.max)
+					{
 						break;
+					}
 				}
 				doMidiNoteOn(audiomain, msg, baudio, key);
 			}
@@ -1031,12 +1147,16 @@ sustainedNotesOff(audioMain *audiomain, int channel)
 		if ((channel == -1)
 			|| ((voice->baudio != NULL) && (voice->flags & BRISTOL_KEYSUSTAIN)
 				&& ((voice->baudio->midichannel == channel) || (voice->baudio->midichannel == BRISTOL_CHAN_OMNI))))
+		{
 			voice->flags |= BRISTOL_KEYOFF;
+		}
 		voice = voice->next;
 	}
 
 	if ((voice != NULL) && (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG2))
+	{
 		printf("midi sustained notes off\n");
+	}
 }
 
 void
@@ -1059,7 +1179,9 @@ allNotesOff(audioMain *audiomain, int channel)
 	}
 
 	if ((voice != NULL) && (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG2))
+	{
 		printf("midi all notes off\n");
+	}
 }
 
 #ifndef BRISTOL_SEMAPHORE
@@ -1067,12 +1189,18 @@ void
 rbMidiNote(audioMain *audiomain, bristolMidiMsg *msg)
 {
 	if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG2)
+	{
 		printf("rbMidiNote(%x) %x\n", msg->command, msg->params.key.flags);
+	}
 
 	if ((msg->command & MIDI_COMMAND_MASK) == MIDI_NOTE_ON)
+	{
 		rbMidiNoteOn(audiomain, msg);
+	}
 	else if ((msg->command & MIDI_COMMAND_MASK) == MIDI_NOTE_OFF)
+	{
 		rbMidiNoteOff(audiomain, msg);
+	}
 }
 #endif
 

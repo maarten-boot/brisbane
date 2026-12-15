@@ -130,7 +130,9 @@ reset(bristolOP *operator, bristolOPParams *param)
 	 * unique wavetables.
 	 */
 	if (param->param[0].mem != NULL)
+	{
 		bristolfree(param->param[0].mem);
+	}
 
 	param->param[0].mem = bristolmalloc0(sizeof(float) * CS80_WAVE_SZE);
 
@@ -202,14 +204,22 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 				 * Up or down 7 notes.
 				 */
 			if (tune > 0)
+			{
 				notes *= note_diff;
+			}
 			else
+			{
 				notes /= note_diff;
+			}
 
 			if (tune > 0)
+			{
 				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			}
 			else
+			{
 				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+			}
 
 			break;
 		}
@@ -235,12 +245,18 @@ genPWM(register float *ob, register float *ib, register float *pwb, register flo
 	register float gdelta;
 
 	if (gain == 0.0)
+	{
 		return (wtp);
+	}
 
 	while (wtp >= CS80_WAVE_SZE)
+	{
 		wtp -= CS80_WAVE_SZE;
+	}
 	while (wtp < 0)
+	{
 		wtp += CS80_WAVE_SZE;
+	}
 
 	for (obp = 0; obp < count; obp++)
 	{
@@ -256,31 +272,49 @@ genPWM(register float *ob, register float *ib, register float *pwb, register flo
 		 * phase offset related to the width.
 		 */
 		if ((wtpSqr = width + *pwb++) < 30)
+		{
 			wtpSqr = 30;
+		}
 		else if (wtpSqr > 1000)
+		{
 			wtpSqr = 1000;
+		}
 
 		if ((wtpSqr = wtp + wtpSqr) >= CS80_WAVE_SZE)
+		{
 			wtpSqr -= CS80_WAVE_SZE;
+		}
 
 		if (wtp == CS80_WAVE_SZE_M)
+		{
 			ob[obp] += (ramp[(int) wtp] + (ramp[0] - ramp[(int) wtp]) * gdelta) * gain;
+		}
 		else
+		{
 			ob[obp] += (ramp[(int) wtp] + ((ramp[(int) wtp + 1] - ramp[(int) wtp]) * gdelta)) * gain;
+		}
 
 		if (wtpSqr == CS80_WAVE_SZE_M)
+		{
 			ob[obp] -= (ramp[(int) wtpSqr] + (ramp[0] - ramp[(int) wtpSqr]) * gdelta) * gain;
+		}
 		else
+		{
 			ob[obp] -= (ramp[(int) wtpSqr] + ((ramp[(int) wtpSqr + 1] - ramp[(int) wtpSqr]) * gdelta)) * gain;
+		}
 
 		/*
 		 * Roll the buffers forward - need to consider frequency and tuning.
 		 */
 		if ((wtp += ib[obp] * 0.25 * tune) >= CS80_WAVE_SZE)
+		{
 			while ((wtp -= CS80_WAVE_SZE) >= CS80_WAVE_SZE)
 				;
+		}
 		while (wtp < 0)
+		{
 			wtp += CS80_WAVE_SZE;
+		}
 	}
 
 	return (wtp);
@@ -298,12 +332,18 @@ genWave(register float *ob, register float *ib, register float *wt1, register fl
 	register int obp;
 
 	if (gain == 0.0)
+	{
 		return (wtp);
+	}
 
 	while (wtp >= CS80_WAVE_SZE)
+	{
 		wtp -= CS80_WAVE_SZE;
+	}
 	while (wtp < 0)
+	{
 		wtp += CS80_WAVE_SZE;
+	}
 
 	for (obp = 0; obp < count; obp++)
 	{
@@ -323,10 +363,14 @@ genWave(register float *ob, register float *ib, register float *wt1, register fl
 		 * Roll the buffers forward - need to consider frequency and tuning.
 		 */
 		if ((wtp += ib[obp] * 0.25 * tune) >= CS80_WAVE_SZE)
+		{
 			while ((wtp -= CS80_WAVE_SZE) >= CS80_WAVE_SZE)
 				;
+		}
 		while (wtp < 0)
+		{
 			wtp += CS80_WAVE_SZE;
+		}
 	}
 
 	return (wtp);
@@ -384,7 +428,9 @@ printf("Voice %i %i: %1.2f %1.2f\n", voice->key.key,
 	transp = param->param[6].float_val * param->param[7].float_val;
 
 	if (voice->flags & BRISTOL_KEYON)
+	{
 		local->wtp0 = local->wtp1 = local->wtp2 = local->wtp3 = local->wtp4 = local->wtp5 = 0;
+	}
 
 	/*
 	 * This is the starting pulse width 50% to about 97% duty cycle. The PWM
@@ -665,7 +711,9 @@ fillWave(register float *mem, register int count, int type)
 				int i;
 
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = blosine[i];
+				}
 				return;
 			}
 			fillPDwave(mem, count, 1.0);
@@ -679,7 +727,9 @@ fillWave(register float *mem, register int count, int type)
 				int i;
 
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = bloramp[i];
+				}
 				return;
 			}
 			fillPDwave(mem, count, 20.0);
@@ -695,14 +745,20 @@ fillWave(register float *mem, register int count, int type)
 			if (blo.flags & BRISTOL_BLO)
 			{
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = blosquare[i];
+				}
 				return;
 			}
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = (value * S_DEC);
+			}
 			value = -8.0;
 			for (; i < count; i++)
+			{
 				mem[i] = (value * S_DEC);
+			}
 			return;
 		}
 		case 2:
@@ -712,14 +768,20 @@ fillWave(register float *mem, register int count, int type)
 			if (blo.flags & BRISTOL_BLO)
 			{
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = blotriangle[i];
+				}
 				return;
 			}
 
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = -CS80_WAVE_GAIN + ((float) i / (count / 2)) * CS80_WAVE_GAIN * 2;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = CS80_WAVE_GAIN - (((float) (i - count / 2) * 2) / (count / 2)) * CS80_WAVE_GAIN;
+			}
 		}
 		break;
 	}
@@ -762,11 +824,15 @@ buildCs80Sound(bristolOP *operator, bristolOPParams *param)
 		{
 			*dest++ = source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= CS80_WAVE_SZE)
+			{
 				oscindex -= CS80_WAVE_SZE;
+			}
 		}
 	}
 	else
+	{
 		bristolbzero(param->param[0].mem, CS80_WAVE_SZE * sizeof(float));
+	}
 
 	gain = param->param[2].float_val;
 
@@ -780,7 +846,9 @@ buildCs80Sound(bristolOP *operator, bristolOPParams *param)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= CS80_WAVE_SZE)
+			{
 				oscindex -= CS80_WAVE_SZE;
+			}
 		}
 	}
 }

@@ -132,7 +132,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 	int offset = (value * (CONTROLLER_RANGE - 1)) + 1;
 
 	if (offset >= CONTROLLER_RANGE)
+	{
 		offset = CONTROLLER_RANGE - 1;
+	}
 
 #ifdef BRISTOL_DBG
 	printf("dxopparam(%x, %x, %i, %f)\n", (size_t) operator, (size_t) param, index, value);
@@ -183,15 +185,23 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			for (i = 0; i < 7; i++)
 			{
 				if (tune > 0)
+				{
 					notes *= note_diff;
+				}
 				else
+				{
 					notes /= note_diff;
+				}
 			}
 
 			if (tune > 0)
+			{
 				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			}
 			else
+			{
 				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+			}
 
 			break;
 		}
@@ -199,7 +209,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			//param->param[index].float_val = value * value;
 			offset = (value * value * (CONTROLLER_RANGE - 1)) + 1;
 			if (offset >= CONTROLLER_RANGE)
+			{
 				offset = CONTROLLER_RANGE - 1;
+			}
 			param->param[index].float_val = gainTable[offset].rate;
 			break;
 		case 3: /* Decay */
@@ -217,7 +229,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			 */
 			offset = value * (CONTROLLER_RANGE - 1);
 			if (offset >= CONTROLLER_RANGE)
+			{
 				offset = CONTROLLER_RANGE - 1;
+			}
 			param->param[index].float_val = value * BRISTOL_VPO;
 			break;
 		case 5:
@@ -237,9 +251,13 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			 * Keytracking
 			 */
 			if (value == 0)
+			{
 				param->param[index].int_val = 0;
+			}
 			else
+			{
 				param->param[index].int_val = 1;
+			}
 			param->param[index].float_val = value;
 			break;
 		case 8:
@@ -271,7 +289,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			//param->param[9].float_val = value * value;
 			offset = (value * value * (CONTROLLER_RANGE - 1)) + 1;
 			if (offset >= CONTROLLER_RANGE)
+			{
 				offset = CONTROLLER_RANGE - 1;
+			}
 			param->param[index].float_val = gainTable[offset].rate;
 			break;
 		case 11:
@@ -294,9 +314,13 @@ buffermax(float *buf, float max, int count)
 		dngx1 ^= dngx2;
 
 		if (buf[count] > max)
+		{
 			buf[count] = max;
+		}
 		else if (-buf[count] > max)
+		{
 			buf[count] = -max;
+		}
 
 		//		buf[count] += dngx2 * scale;
 
@@ -338,7 +362,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 	buffermax(ib, DXOP_WAVE_SZE * 4, count);
 
 	if (ib[0] > 10000)
+	{
 		ib[0] = ib[1];
+	}
 
 	attack = param->param[DXOP_ATTACK].float_val;
 	decay = param->param[DXOP_DECAY].float_val;
@@ -384,7 +410,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 	 * ogc as a modified variable.
 	 */
 	if (param->param[DXOP_OGC].int_val)
+	{
 		gain *= voice->baudio->contcontroller[1];
+	}
 
 	/*
 	 * Egain is to smooth over changes to the velocity gain when we retrigger
@@ -392,16 +420,22 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 	 */
 	egain = local->egain;
 	if (egain < gain)
+	{
 		rampup = 1;
+	}
 	else if (egain > gain)
+	{
 		rampup = 0;
+	}
 
 	count = specs->spec.io[DXOP_OUT_IND].samplecount;
 	cgain = local->cgain;
 	ob = specs->spec.io[DXOP_OUT_IND].buf;
 
 	if (voice->flags & BRISTOL_KEYOFF)
+	{
 		local->cstate = STATE_RELEASE;
+	}
 
 	if (voice->flags & BRISTOL_KEYON)
 	{
@@ -415,7 +449,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		if ((~voice->flags & BRISTOL_KEYREON) && (voice->offset > 0) && (voice->offset < count))
 		{
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
+			{
 				printf("envelope trigger offset %i frames\n", voice->offset);
+			}
 
 			count -= voice->offset;
 			obp += voice->offset;
@@ -520,22 +556,32 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 							* egain);
 						 */
 						if (wtp >= DXOP_WAVE_SZE_M)
+						{
 							ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
 										   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 								* (((cgain *= release) - 1) * egain);
+						}
 						else
+						{
 							ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
 										   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 								* (((cgain *= release) - 1) * egain);
+						}
 
 						if ((wtp += ib[obp++] * transp) >= DXOP_WAVE_SZE)
+						{
 							while ((wtp -= DXOP_WAVE_SZE) > DXOP_WAVE_SZE)
 								;
+						}
 						while (wtp < 0)
+						{
 							wtp += DXOP_WAVE_SZE;
+						}
 					}
 					else
+					{
 						break;
+					}
 
 					if (rampup >= 0)
 					{
@@ -569,7 +615,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 					voice->flags |= BRISTOL_KEYDONE;
 				}
 				else
+				{
 					voice->flags &= ~BRISTOL_KEYDONE;
+				}
 				break;
 			case STATE_START:
 			case STATE_ATTACK:
@@ -590,22 +638,32 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 								* egain);
 							 */
 							if (wtp >= DXOP_WAVE_SZE_M)
+							{
 								ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
 											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= attack) - 1) * egain);
+							}
 							else
+							{
 								ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
 											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= attack) - 1) * egain);
+							}
 
 							if ((wtp += ib[obp++] * transp) >= DXOP_WAVE_SZE)
+							{
 								while ((wtp -= DXOP_WAVE_SZE) > DXOP_WAVE_SZE)
 									;
+							}
 							while (wtp < 0)
+							{
 								wtp += DXOP_WAVE_SZE;
+							}
 						}
 						else
+						{
 							break;
+						}
 
 						if (rampup >= 0)
 						{
@@ -628,7 +686,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 						}
 					}
 					if (cgain >= L1)
+					{
 						local->cstate = STATE_ATTACK2;
+					}
 				}
 				else
 				{
@@ -642,22 +702,32 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 								* egain);
 							 */
 							if (wtp >= DXOP_WAVE_SZE_M)
+							{
 								ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
 											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= delta) - 1) * egain);
+							}
 							else
+							{
 								ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
 											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= delta) - 1) * egain);
+							}
 
 							if ((wtp += ib[obp++] * transp) >= DXOP_WAVE_SZE)
+							{
 								while ((wtp -= DXOP_WAVE_SZE) > DXOP_WAVE_SZE)
 									;
+							}
 							while (wtp < 0)
+							{
 								wtp += DXOP_WAVE_SZE;
+							}
 						}
 						else
+						{
 							break;
+						}
 
 						if (rampup >= 0)
 						{
@@ -680,7 +750,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 						}
 					}
 					if (cgain <= L1)
+					{
 						local->cstate = STATE_ATTACK2;
+					}
 				}
 
 				/*
@@ -708,22 +780,32 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 								* egain);
 							 */
 							if (wtp >= DXOP_WAVE_SZE_M)
+							{
 								ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
 											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= attack2) - 1) * egain);
+							}
 							else
+							{
 								ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
 											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= attack2) - 1) * egain);
+							}
 
 							if ((wtp += ib[obp++] * transp) >= DXOP_WAVE_SZE)
+							{
 								while ((wtp -= DXOP_WAVE_SZE) > DXOP_WAVE_SZE)
 									;
+							}
 							while (wtp < 0)
+							{
 								wtp += DXOP_WAVE_SZE;
+							}
 						}
 						else
+						{
 							break;
+						}
 
 						if (rampup >= 0)
 						{
@@ -746,7 +828,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 						}
 					}
 					if (cgain >= L2)
+					{
 						local->cstate = STATE_DECAY;
+					}
 				}
 				else
 				{
@@ -761,22 +845,32 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 							 */
 
 							if (wtp >= DXOP_WAVE_SZE_M)
+							{
 								ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
 											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= delta) - 1) * egain);
+							}
 							else
+							{
 								ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
 											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= delta) - 1) * egain);
+							}
 
 							if ((wtp += ib[obp++] * transp) >= DXOP_WAVE_SZE)
+							{
 								while ((wtp -= DXOP_WAVE_SZE) > DXOP_WAVE_SZE)
 									;
+							}
 							while (wtp < 0)
+							{
 								wtp += DXOP_WAVE_SZE;
+							}
 						}
 						else
+						{
 							break;
+						}
 
 						if (rampup >= 0)
 						{
@@ -799,7 +893,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 						}
 					}
 					if (cgain <= L2)
+					{
 						local->cstate = STATE_DECAY;
+					}
 				}
 
 				/*
@@ -829,22 +925,32 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 							 */
 
 							if (wtp >= DXOP_WAVE_SZE_M)
+							{
 								ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
 											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= delta) - 1) * egain);
+							}
 							else
+							{
 								ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
 											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= delta) - 1) * egain);
+							}
 
 							if ((wtp += ib[obp++] * transp) >= DXOP_WAVE_SZE)
+							{
 								while ((wtp -= DXOP_WAVE_SZE) > DXOP_WAVE_SZE)
 									;
+							}
 							while (wtp < 0)
+							{
 								wtp += DXOP_WAVE_SZE;
+							}
 						}
 						else
+						{
 							break;
+						}
 
 						if (rampup >= 0)
 						{
@@ -867,7 +973,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 						}
 					}
 					if (cgain <= sustain)
+					{
 						local->cstate = STATE_SUSTAIN;
+					}
 				}
 				else
 				{
@@ -881,22 +989,32 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 							 */
 
 							if (wtp >= DXOP_WAVE_SZE_M)
+							{
 								ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
 											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= decay) - 1) * egain);
+							}
 							else
+							{
 								ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
 											   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 									* (((cgain *= decay) - 1) * egain);
+							}
 
 							if ((wtp += ib[obp++] * transp) >= DXOP_WAVE_SZE)
+							{
 								while ((wtp -= DXOP_WAVE_SZE) > DXOP_WAVE_SZE)
 									;
+							}
 							while (wtp < 0)
+							{
 								wtp += DXOP_WAVE_SZE;
+							}
 						}
 						else
+						{
 							break;
+						}
 
 						if (rampup >= 0)
 						{
@@ -919,7 +1037,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 						}
 					}
 					if (cgain >= sustain)
+					{
 						local->cstate = STATE_SUSTAIN;
+					}
 				}
 
 				voice->flags &= ~BRISTOL_KEYDONE;
@@ -940,9 +1060,11 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 					ob[obp] += wt[(int) wtp] * (sustain - 1) * egain;
 					 */
 					if (wtp >= DXOP_WAVE_SZE_M)
+					{
 						ob[obp] += (wt[0] * (wtp - ((float) ((int) wtp)))
 									   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 							* (sustain - 1) * egain;
+					}
 					else
 					{
 						/*
@@ -952,19 +1074,27 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 						 * time.
 						 */
 						while (wtp >= DXOP_WAVE_SZE_M)
+						{
 							wtp -= DXOP_WAVE_SZE_M;
+						}
 						while (wtp < 0)
+						{
 							wtp += DXOP_WAVE_SZE_M;
+						}
 						ob[obp] += (wt[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
 									   + wt[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 							* (sustain - 1) * egain;
 					}
 
 					if ((wtp += ib[obp++] * transp) >= DXOP_WAVE_SZE)
+					{
 						while ((wtp -= DXOP_WAVE_SZE) > DXOP_WAVE_SZE)
 							;
+					}
 					while (wtp < 0)
+					{
 						wtp += DXOP_WAVE_SZE;
+					}
 				}
 				voice->flags &= ~BRISTOL_KEYDONE;
 				break;
@@ -1184,7 +1314,9 @@ fillWave(float *mem, int count, int type)
 			 * 		(2PI * i / count) * 2048.
 			 */
 			for (i = 0; i < count; i++)
+			{
 				mem[i] = sin(2 * M_PI * ((double) i) / count) * BRISTOL_DPO;
+			}
 			return;
 		case 1:
 		default:
@@ -1192,18 +1324,26 @@ fillWave(float *mem, int count, int type)
 			 * This is a square wave.
 			 */
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = BRISTOL_DPO * 2 / 3;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = -BRISTOL_DPO * 2 / 3;
+			}
 			return;
 		case 2:
 			/* 
 			 * This is a pulse wave (we do not have PWM yet).
 			 */
 			for (i = 0; i < count / 5; i++)
+			{
 				mem[i] = BRISTOL_DPO * 2 / 3;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = -BRISTOL_DPO * 2 / 3;
+			}
 			return;
 		case 3:
 			/* 
@@ -1212,7 +1352,9 @@ fillWave(float *mem, int count, int type)
 			 * the ramp wave have a positive leading edge.
 			 */
 			for (i = count - 1; i >= 0; i--)
+			{
 				mem[i] = (((float) i / count) - 0.5) * BRISTOL_DPO * 2.0;
+			}
 			return;
 		case 4:
 			/*
@@ -1220,9 +1362,13 @@ fillWave(float *mem, int count, int type)
 			 * the ramp wave, then ramp down at same rate.
 			 */
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = -BRISTOL_DPO + ((float) i * 2 / (count / 2)) * BRISTOL_DPO;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = BRISTOL_DPO - (((float) (i - count / 2) * 2) / (count / 2)) * BRISTOL_DPO;
+			}
 			return;
 		case 5:
 			/*
@@ -1236,14 +1382,22 @@ fillWave(float *mem, int count, int type)
 				{
 					mem[i] = accum + (0.5 - (((float) i) / count)) * BRISTOL_DPO * 4;
 					if (i == count / 8)
+					{
 						accum = -BRISTOL_DPO * 3 / 4;
+					}
 					if (i == count / 4)
+					{
 						accum = -BRISTOL_DPO / 2;
+					}
 					if (i == count * 3 / 8)
+					{
 						accum = -BRISTOL_DPO / 4;
+					}
 				}
 				for (; i < count; i++)
+				{
 					mem[i] = -mem[count - i];
+				}
 			}
 			return;
 		case 6:
@@ -1255,9 +1409,13 @@ fillWave(float *mem, int count, int type)
 			for (i = 0; i < count; i++)
 			{
 				if ((mem[i] = tan(M_PI * ((double) i) / count) * BRISTOL_DPO / 16) > BRISTOL_DPO * 8)
+				{
 					mem[i] = BRISTOL_DPO * 6;
+				}
 				if (mem[i] < -(BRISTOL_DPO * 6))
+				{
 					mem[i] = -BRISTOL_DPO * 6;
+				}
 			}
 			return;
 		case 7:

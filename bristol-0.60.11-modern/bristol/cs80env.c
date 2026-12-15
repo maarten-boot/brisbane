@@ -100,9 +100,13 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 	int offset = (value * (CONTROLLER_RANGE - 1)) + 1;
 
 	if (offset >= CONTROLLER_RANGE)
+	{
 		offset = C_RANGE_MIN_1;
+	}
 	else if (offset < 0)
+	{
 		offset = 0;
+	}
 
 #ifdef BRISTOL_DBG
 	printf("param(%x, %f)\n", operator, value);
@@ -123,7 +127,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			 * I want this to be linear 0 to 5 seconds.
 			 */
 			if (value <= 0)
+			{
 				value = 1.0 / CONTROLLER_RANGE;
+			}
 			param->param[index].float_val = 5.0 / (value * sr);
 			break;
 		case 5:
@@ -175,7 +181,9 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 
 	attack = gainTable[(int) (C_RANGE_MIN_1 * param->param[2].float_val)].rate;
 	if (attack == 0.0)
+	{
 		attack = 1 / CONTROLLER_RANGE;
+	}
 	decay = param->param[3].float_val;
 	release = param->param[4].float_val;
 
@@ -189,10 +197,14 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 	}
 
 	if ((voice->flags & BRISTOL_KEYOFFING) && (local->cstate != STATE_ATTACK))
+	{
 		local->cstate = STATE_RELEASE;
+	}
 
 	if (voice->flags & BRISTOL_KEYREON)
+	{
 		local->cstate = STATE_ATTACK;
+	}
 	else if (voice->flags & BRISTOL_KEYON)
 	{
 		local->cstate = STATE_ATTACK;
@@ -202,7 +214,9 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 		if ((~voice->flags & BRISTOL_KEYREON) && (voice->offset > 0) && (voice->offset < count))
 		{
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
+			{
 				printf("envelope trigger offset %i frames\n", voice->offset);
+			}
 
 			memset(ob, 0.0f, voice->offset * sizeof(float));
 			ob += voice->offset;
@@ -227,9 +241,13 @@ printf("State release %f %f\n", cgain, 0.0);
 				while (cgain > 0.0)
 				{
 					if (count-- > 0)
+					{
 						*ob++ = (cgain -= release);
+					}
 					else
+					{
 						break;
+					}
 				}
 				if (cgain <= 0.0)
 				{
@@ -249,24 +267,36 @@ printf("State attack %f %f\n", cgain, al);
 					while (cgain < al)
 					{
 						if (count-- > 0)
+						{
 							*ob++ = (cgain += attack);
+						}
 						else
+						{
 							break;
+						}
 					}
 					if (cgain >= al)
+					{
 						local->cstate = STATE_DECAY;
+					}
 				}
 				else
 				{
 					while (cgain > al)
 					{
 						if (count-- > 0)
+						{
 							*ob++ = (cgain -= attack);
+						}
 						else
+						{
 							break;
+						}
 					}
 					if (cgain <= al)
+					{
 						local->cstate = STATE_DECAY;
+					}
 				}
 				/*
 				 * This just ensures that it is the last envelope in any given
@@ -284,24 +314,36 @@ printf("State decay %f %f\n", cgain, il);
 					while (cgain > il)
 					{
 						if (count-- > 0)
+						{
 							*ob++ = (cgain -= decay);
+						}
 						else
+						{
 							break;
+						}
 					}
 					if (cgain <= il)
+					{
 						local->cstate = STATE_SUSTAIN;
+					}
 				}
 				else
 				{
 					while (cgain < il)
 					{
 						if (count-- > 0)
+						{
 							*ob++ = (cgain += decay);
+						}
 						else
+						{
 							break;
+						}
 					}
 					if (cgain >= il)
+					{
 						local->cstate = STATE_SUSTAIN;
+					}
 				}
 				break;
 			case STATE_SUSTAIN:
@@ -310,7 +352,9 @@ printf("State decay %f %f\n", cgain, il);
 				 */
 				cgain = il;
 				while (count-- > 0)
+				{
 					*ob++ = il;
+				}
 				break;
 			default:
 				/*
@@ -320,7 +364,9 @@ printf("unknown state: %i, %i\n", voice->key.key, local->cstate);
 			case STATE_DONE:
 				local->cstate = STATE_DONE;
 				while (count-- > 0)
+				{
 					*ob++ = 0.0;
+				}
 				/* printf("state done: %i, %i\n", voice->key.key, local->cstate); */
 				break;
 		}

@@ -175,15 +175,23 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 		case 2: /* First percussive */
 		case 3: /* Second percussive */
 			if (value == 0.0)
+			{
 				param->param[index].int_val = 0;
+			}
 			else
+			{
 				param->param[index].int_val = 1;
+			}
 			break;
 		case 4: /* Mark-1 or Mark-II oscillator */
 			if (value == 0.0)
+			{
 				param->param[index].int_val = 0;
+			}
 			else
+			{
 				param->param[index].int_val = 1;
+			}
 			break;
 		case 5:
 			/* Wavefore - 0=infinite, X=deformed */
@@ -241,7 +249,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		if ((~voice->flags & BRISTOL_KEYREON) && (voice->offset > 0) && (voice->offset < count))
 		{
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
+			{
 				printf("envelope trigger offset %i frames\n", voice->offset);
+			}
 
 			//count += voice->offset;
 			obp += voice->offset;
@@ -272,7 +282,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		}
 
 		if ((wtp += ib[obp++] * 0.25) >= (float) VOX_WAVE_SZE)
+		{
 			wtp -= VOX_WAVE_SZE;
+		}
 	}
 
 	local->wtp = wtp;
@@ -505,7 +517,9 @@ buildVoxSound(bristolOP *operator, bristolOPParams *params, unsigned char parm)
 	if (parm != 0xff)
 	{
 		if ((controller = parm >> 4) > 16)
+		{
 			return;
+		}
 
 		/*
 		 * Mask out the level of this wave.
@@ -514,9 +528,13 @@ buildVoxSound(bristolOP *operator, bristolOPParams *params, unsigned char parm)
 	}
 
 	if (params->param[4].int_val == 0)
+	{
 		fillVoxWave(operator, params->param[5].int_val);
+	}
 	else
+	{
 		fillVoxM2Wave(operator, params);
+	}
 }
 
 static void
@@ -576,7 +594,9 @@ fillVoxWave(bristolOP *operator, int form)
 		dest = wave1;
 
 		if (gain == 0)
+		{
 			continue;
+		}
 
 		sweep = sweeps[i] * 2;
 
@@ -584,7 +604,9 @@ fillVoxWave(bristolOP *operator, int form)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= VOX_WAVE_SZE)
+			{
 				oscindex -= VOX_WAVE_SZE;
+			}
 		}
 	}
 
@@ -604,7 +626,9 @@ fillVoxWave(bristolOP *operator, int form)
 		gain = ((float) (wavelevel[i] * wavelevel[5])) / 64.0;
 
 		if (gain == 0)
+		{
 			continue;
+		}
 
 		sweep = sweeps[i] * 4;
 
@@ -612,7 +636,9 @@ fillVoxWave(bristolOP *operator, int form)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= VOX_WAVE_SZE)
+			{
 				oscindex -= VOX_WAVE_SZE;
+			}
 		}
 	}
 
@@ -622,7 +648,9 @@ fillVoxWave(bristolOP *operator, int form)
 	for (i = 3; i < 9; i++)
 	{
 		if ((i == 6) || (i == 7))
+		{
 			continue;
+		}
 
 		oscindex = 0;
 		/*
@@ -642,7 +670,9 @@ fillVoxWave(bristolOP *operator, int form)
 		dest = wave1;
 
 		if (gain == 0)
+		{
 			continue;
+		}
 
 		sweep = sweeps[i];
 
@@ -650,7 +680,9 @@ fillVoxWave(bristolOP *operator, int form)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= VOX_WAVE_SZE)
+			{
 				oscindex -= VOX_WAVE_SZE;
+			}
 		}
 	}
 
@@ -660,7 +692,9 @@ fillVoxWave(bristolOP *operator, int form)
 	for (i = 3; i < 9; i++)
 	{
 		if ((i == 6) || (i == 7))
+		{
 			continue;
+		}
 
 		oscindex = 0;
 		/*
@@ -673,7 +707,9 @@ fillVoxWave(bristolOP *operator, int form)
 		gain = ((float) (wavelevel[3] * wavelevel[5])) / 64.0;
 
 		if (gain == 0)
+		{
 			continue;
+		}
 
 		sweep = sweeps[i] * 2;
 
@@ -681,7 +717,9 @@ fillVoxWave(bristolOP *operator, int form)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= VOX_WAVE_SZE)
+			{
 				oscindex -= VOX_WAVE_SZE;
+			}
 		}
 	}
 }
@@ -741,12 +779,16 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 
 		dest = wave1;
 		if ((i == 2) && (params->param[2].int_val != 0))
+		{
 			dest = wave2;
+		}
 
 		gain = ((float) (wavelevel[i] * wavelevel[4])) / 64.0;
 
 		if (gain == 0)
+		{
 			continue;
+		}
 
 		sweep = sweeps[i] * 2;
 
@@ -754,7 +796,9 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= VOX_WAVE_SZE)
+			{
 				oscindex -= VOX_WAVE_SZE;
+			}
 		}
 	}
 
@@ -771,12 +815,16 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 
 		dest = wave1;
 		if ((i == 2) && (params->param[2].int_val != 0))
+		{
 			dest = wave2;
+		}
 
 		gain = ((float) (wavelevel[i] * wavelevel[5])) / 64.0;
 
 		if (gain == 0)
+		{
 			continue;
+		}
 
 		sweep = sweeps[i] * 4;
 
@@ -784,7 +832,9 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= VOX_WAVE_SZE)
+			{
 				oscindex -= VOX_WAVE_SZE;
+			}
 		}
 	}
 
@@ -802,7 +852,9 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 		source = specs->wave[0];
 		dest = wave1;
 		if (params->param[3].int_val != 0)
+		{
 			dest = wave2;
+		}
 
 		sweep = sweeps[3];
 
@@ -810,13 +862,17 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= VOX_WAVE_SZE)
+			{
 				oscindex -= VOX_WAVE_SZE;
+			}
 		}
 
 		oscindex = 0;
 		dest = wave1;
 		if (params->param[3].int_val != 0)
+		{
 			dest = wave2;
+		}
 
 		sweep = sweeps[7];
 
@@ -824,7 +880,9 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= VOX_WAVE_SZE)
+			{
 				oscindex -= VOX_WAVE_SZE;
+			}
 		}
 	}
 	gain = ((float) (wavelevel[6] * wavelevel[5])) / 64.0;
@@ -837,7 +895,9 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 		source = specs->wave[7];
 		dest = wave1;
 		if (params->param[3].int_val != 0)
+		{
 			dest = wave2;
+		}
 
 		sweep = sweeps[3] * 2;
 
@@ -845,13 +905,17 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= VOX_WAVE_SZE)
+			{
 				oscindex -= VOX_WAVE_SZE;
+			}
 		}
 
 		oscindex = 0;
 		dest = wave1;
 		if (params->param[3].int_val != 0)
+		{
 			dest = wave2;
+		}
 
 		sweep = sweeps[7] * 2;
 
@@ -859,7 +923,9 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= VOX_WAVE_SZE)
+			{
 				oscindex -= VOX_WAVE_SZE;
+			}
 		}
 	}
 
@@ -883,7 +949,9 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= VOX_WAVE_SZE)
+			{
 				oscindex -= VOX_WAVE_SZE;
+			}
 		}
 
 		oscindex = 0;
@@ -893,7 +961,9 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= VOX_WAVE_SZE)
+			{
 				oscindex -= VOX_WAVE_SZE;
+			}
 		}
 
 		oscindex = 0;
@@ -903,7 +973,9 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= VOX_WAVE_SZE)
+			{
 				oscindex -= VOX_WAVE_SZE;
+			}
 		}
 	}
 
@@ -922,7 +994,9 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= VOX_WAVE_SZE)
+			{
 				oscindex -= VOX_WAVE_SZE;
+			}
 		}
 
 		oscindex = 0;
@@ -932,7 +1006,9 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= VOX_WAVE_SZE)
+			{
 				oscindex -= VOX_WAVE_SZE;
+			}
 		}
 
 		oscindex = 0;
@@ -942,7 +1018,9 @@ fillVoxM2Wave(bristolOP *operator, bristolOPParams *params)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= VOX_WAVE_SZE)
+			{
 				oscindex -= VOX_WAVE_SZE;
+			}
 		}
 	}
 }

@@ -37,7 +37,9 @@ desequence(audioMain *am, Baudio *ba)
 	while (voice != NULL)
 	{
 		if (voice->baudio == ba)
+		{
 			voice->flags |= BRISTOL_KEYDONE;
+		}
 
 		voice = voice->next;
 	}
@@ -60,7 +62,9 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 	Baudio *baudio = findBristolAudio(audiomain->audiolist, msg->params.bristol.channel, 0);
 
 	if (baudio == NULL)
+	{
 		return;
+	}
 
 	tval = (msg->params.bristol.valueMSB << 7) + msg->params.bristol.valueLSB;
 	value = ((float) tval) / CONTROLLER_RANGE;
@@ -79,14 +83,20 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 				int i;
 
 				if (baudio->arpeggio.a.span == 0)
+				{
 					baudio->arpeggio.a.span = 1;
+				}
 
 				/*
 				 * Clear out the known key list
 				 */
 				if ((baudio->mixflags & BRISTOL_ARPEGGIATE) == 0)
+				{
 					for (i = 0; i < 127; i++)
+					{
 						baudio->arpeggio.a.notes[i].k = baudio->arpeggio.a.notes[i].v = -1;
+					}
+				}
 
 				baudio->arpeggio.a.current = 0;
 
@@ -143,22 +153,32 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 			break;
 		case BRISTOL_ARPEG_CLOCK:
 			if (value != 0)
+			{
 				baudio->arpeggio.flags |= BRISTOL_A_CLOCK;
+			}
 			else
+			{
 				baudio->arpeggio.flags &= ~BRISTOL_A_CLOCK;
+			}
 			break;
 		case BRISTOL_ARPEG_RATE:
 			/* rate */
 			baudio->arpeggio.a.rate = 2000 + (1.0 - value) * audiomain->samplerate;
 			if (baudio->arpeggio.a.rate < baudio->arpeggio.a.count)
+			{
 				baudio->arpeggio.a.count = baudio->arpeggio.a.rate;
+			}
 			break;
 		case BRISTOL_ARPEG_TRIGGER:
 			/* retrigger */
 			if (value != 0)
+			{
 				baudio->arpeggio.flags |= BRISTOL_A_TRIGGER;
+			}
 			else
+			{
 				baudio->arpeggio.flags &= ~BRISTOL_A_TRIGGER;
+			}
 			break;
 		case BRISTOL_ARPEG_POLY_2:
 			if (value != 0)
@@ -211,9 +231,13 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 			break;
 		case BRISTOL_SEQ_CLOCK:
 			if (value != 0)
+			{
 				baudio->arpeggio.flags |= BRISTOL_S_CLOCK;
+			}
 			else
+			{
 				baudio->arpeggio.flags &= ~BRISTOL_S_CLOCK;
+			}
 			break;
 		case BRISTOL_SEQ_RATE:
 			/* rate */
@@ -221,14 +245,20 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 			//			baudio->arpeggio.s.rate = baudio->arpeggio.s.count = tval * 5;
 			baudio->arpeggio.s.rate = 2000 + (1.0 - value) * audiomain->samplerate;
 			if (baudio->arpeggio.s.rate < baudio->arpeggio.s.count)
+			{
 				baudio->arpeggio.s.count = baudio->arpeggio.s.rate;
+			}
 			break;
 		case BRISTOL_SEQ_TRIGGER:
 			/* retrigger */
 			if (value != 0)
+			{
 				baudio->arpeggio.flags |= BRISTOL_S_TRIGGER;
+			}
 			else
+			{
 				baudio->arpeggio.flags &= ~BRISTOL_S_TRIGGER;
+			}
 			break;
 
 		case BRISTOL_SEQ_ENABLE:
@@ -238,7 +268,9 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 				baudio->mixflags &= ~BRISTOL_ARPEGGIATE;
 				baudio->arpeggio.flags &= ~BRISTOL_SEQ_LEARN;
 				if (baudio->arpeggio.s.span == 0)
+				{
 					baudio->arpeggio.s.span = 1;
+				}
 
 				baudio->mixflags |= BRISTOL_SEQUENCE;
 			}
@@ -273,7 +305,9 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 			if (tval == 0)
 			{
 				if (baudio->arpeggio.s.max == 0)
+				{
 					baudio->arpeggio.s.max = BRISTOL_SEQ_MIN;
+				}
 				baudio->arpeggio.flags &= ~BRISTOL_SEQ_LEARN;
 				return;
 			}
@@ -298,20 +332,28 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 			if (baudio->arpeggio.flags & BRISTOL_SEQ_LEARN)
 			{
 				if (baudio->arpeggio.s.max == 0)
+				{
 					baudio->arpeggio.s.dif = tval;
+				}
 				baudio->arpeggio.s.notes[baudio->arpeggio.s.max].k = tval - baudio->arpeggio.s.dif;
 				baudio->arpeggio.s.notes[baudio->arpeggio.s.max++].v = 120;
 				if (baudio->arpeggio.s.max > BRISTOL_SEQ_MAX)
+				{
 					baudio->arpeggio.s.max = BRISTOL_SEQ_MAX;
+				}
 				//printf("insert %i\n", tval - baudio->arpeggio.s.dif);
 			}
 			break;
 		case BRISTOL_CHORD_ENABLE:
 			/* on/off */
 			if (value != 0)
+			{
 				baudio->mixflags |= BRISTOL_CHORD;
+			}
 			else
+			{
 				baudio->mixflags &= ~BRISTOL_CHORD;
+			}
 			break;
 		case BRISTOL_CHORD_RESEQ:
 			/*
@@ -347,7 +389,9 @@ bristolArpeggiator(audioMain *audiomain, bristolMidiMsg *msg)
 				baudio->arpeggio.c.notes[baudio->arpeggio.c.max].k = tval;
 				baudio->arpeggio.c.notes[baudio->arpeggio.c.max].v = 120;
 				if (++baudio->arpeggio.c.max > BRISTOL_CHORD_MAX)
+				{
 					baudio->arpeggio.c.max = BRISTOL_CHORD_MAX;
+				}
 			}
 			break;
 	}
@@ -378,7 +422,9 @@ arpeggiatorRePoly2(arpSeq *seq, int voicecount)
 	{
 		vc -= (seq->notes[i].v = vc / (max - i));
 		for (; j < (voicecount - vc); j++)
+		{
 			seq->notes[j + BRISTOL_ARPEG_MAX].k = seq->notes[i].k;
+		}
 	}
 }
 
@@ -424,6 +470,7 @@ bristolArpeggiatorNoteEvent(Baudio *baudio, bristolMidiMsg *msg)
 			 * the list up.
 			 */
 			for (i = 0; i < 128; i++)
+			{
 				if ((arpeggio->a.notes[i].k == msg->params.key.key) || (arpeggio->a.notes[i].k == -1))
 				{
 					for (; i < 127; i++)
@@ -431,22 +478,31 @@ bristolArpeggiatorNoteEvent(Baudio *baudio, bristolMidiMsg *msg)
 						arpeggio->a.notes[i].k = arpeggio->a.notes[i + 1].k;
 						arpeggio->a.notes[i].v = arpeggio->a.notes[i + 1].v;
 						if (arpeggio->a.notes[i].k == -1)
+						{
 							break;
+						}
 					}
 					arpeggio->a.max = i;
 					break;
 				}
+			}
 
 			if (arpeggio->a.current >= i)
+			{
 				arpeggio->a.current = 0;
+			}
 
 			if (baudio->arpeggio.flags & BRISTOL_POLY_2)
+			{
 				arpeggiatorRePoly2(&arpeggio->a, baudio->voicecount);
+			}
 
 			/* Print the list for debugging * */
 			printf("Note %i, total %i:", msg->params.key.key, arpeggio->a.max);
 			for (i = 0; arpeggio->a.notes[i].k > 0; i++)
+			{
 				printf(" %i/%i ", arpeggio->a.notes[i].k, arpeggio->a.notes[i].v);
+			}
 			printf("\n");
 		}
 		return;
@@ -472,24 +528,32 @@ bristolArpeggiatorNoteEvent(Baudio *baudio, bristolMidiMsg *msg)
 		if (arpeggio->a.max >= baudio->voicecount)
 		{
 			for (i = 0; i < baudio->voicecount; i++)
+			{
 				arpeggio->a.notes[i].k = arpeggio->a.notes[i + 1].k;
+			}
 			arpeggio->a.notes[i].k = -1;
 			arpeggio->a.notes[arpeggio->a.max - 1].k = msg->params.key.key;
 			arpeggio->a.max = baudio->voicecount - 1;
 		}
 		else
+		{
 			arpeggio->a.notes[arpeggio->a.max].k = msg->params.key.key;
+		}
 
 		/* Terminate the list */
 		arpeggio->a.notes[++arpeggio->a.max].k = -1;
 
 		if (baudio->arpeggio.flags & BRISTOL_POLY_2)
+		{
 			arpeggiatorRePoly2(&arpeggio->a, baudio->voicecount);
+		}
 
 		/* Print the list for debugging */
 		printf("Note On total: %i:", arpeggio->a.max);
 		for (i = 0; arpeggio->a.notes[i].k > 0; i++)
+		{
 			printf(" %i/%i ", arpeggio->a.notes[i].k, arpeggio->a.notes[i].v);
+		}
 		printf("\n");
 	}
 
@@ -503,7 +567,9 @@ bristolArpeggiatorNoteEvent(Baudio *baudio, bristolMidiMsg *msg)
 		arpeggio->c.notes[arpeggio->c.max].k = msg->params.key.key - arpeggio->c.dif;
 		arpeggio->c.notes[arpeggio->c.max].v = msg->params.key.velocity - arpeggio->c.vdif;
 		if (++arpeggio->c.max > BRISTOL_CHORD_MAX)
+		{
 			arpeggio->c.max = BRISTOL_CHORD_MAX;
+		}
 	}
 
 	/*
@@ -521,7 +587,9 @@ bristolArpeggiatorNoteEvent(Baudio *baudio, bristolMidiMsg *msg)
 		//printf("live insert %i\n", arpeggio->s.notes[arpeggio->s.max].k);
 		arpeggio->s.notes[arpeggio->s.max].v = msg->params.key.velocity - arpeggio->s.vdif;
 		if (++arpeggio->s.max >= BRISTOL_SEQ_MAX)
+		{
 			arpeggio->s.max = BRISTOL_SEQ_MAX;
+		}
 	}
 	else if (baudio->mixflags & BRISTOL_SEQUENCE)
 	{
@@ -568,7 +636,9 @@ arpeggioCounterCheck(arpSeq *seq, int samplecount)
 					 * See if we need to move up an octave
 					 */
 					if (++seq->octave > seq->span)
+					{
 						seq->octave = 1;
+					}
 				}
 				break;
 			case BRISTOL_ARPEG_DOWN:
@@ -579,7 +649,9 @@ arpeggioCounterCheck(arpSeq *seq, int samplecount)
 					 * See if we need to move down an octave
 					 */
 					if (--seq->octave <= 0)
+					{
 						seq->octave = seq->span;
+					}
 				}
 				break;
 			case BRISTOL_ARPEG_UD:
@@ -603,8 +675,10 @@ arpeggioCounterCheck(arpSeq *seq, int samplecount)
 						seq->octave = 1;
 					}
 					else
+					{
 						/* Continue down through another octave */
 						seq->current = seq->max - 1;
+					}
 				}
 				else if (seq->current >= seq->max)
 				{
@@ -618,8 +692,10 @@ arpeggioCounterCheck(arpSeq *seq, int samplecount)
 						seq->octave = seq->span;
 					}
 					else
+					{
 						/* Continue up through this octave */
 						seq->current = 0;
+					}
 				}
 				break;
 			case BRISTOL_ARPEG_RND:
@@ -657,9 +733,13 @@ bristolArpegReAudio(audioMain *audiomain, Baudio *baudio)
 	if (baudio->mixflags & BRISTOL_ARPEGGIATE)
 	{
 		if (baudio->arpeggio.flags & BRISTOL_POLY_2)
+		{
 			baudio->arpeggio.a.count = 8;
+		}
 		else if (arpeggioCounterCheck(&baudio->arpeggio.a, audiomain->samplecount) >= 0)
+		{
 			baudio->arpeggio.flags |= BRISTOL_REQ_TRIGGER;
+		}
 		baudio->arpeggio.flags &= ~BRISTOL_DONE_FIRST;
 	}
 
@@ -672,10 +752,14 @@ bristolArpegReAudio(audioMain *audiomain, Baudio *baudio)
 	if (baudio->mixflags & BRISTOL_SEQUENCE)
 	{
 		if (baudio->arpeggio.flags & BRISTOL_SEQ_LEARN)
+		{
 			return (0);
+		}
 
 		if (arpeggioCounterCheck(&baudio->arpeggio.s, audiomain->samplecount) >= 0)
+		{
 			baudio->arpeggio.flags |= BRISTOL_REQ_TRIGGER;
+		}
 	}
 
 	return (0);
@@ -701,9 +785,13 @@ bristolArpegReVoice(Baudio *baudio, bristolVoice *voice, float sr)
 			 * they are assigned, will have to see.
 			 */
 			if (--baudio->arpeggio.a.count >= 0)
+			{
 				key = baudio->arpeggio.a.notes[BRISTOL_ARPEG_MAX + baudio->arpeggio.a.count].k;
+			}
 			else
+			{
 				return (-1);
+			}
 		}
 		else
 		{
@@ -713,7 +801,9 @@ bristolArpegReVoice(Baudio *baudio, bristolVoice *voice, float sr)
 			 * have to select the next available voice.
 			 */
 			if (baudio->arpeggio.flags & BRISTOL_DONE_FIRST)
+			{
 				return (-1);
+			}
 
 			baudio->arpeggio.flags |= BRISTOL_DONE_FIRST;
 			/*
@@ -721,7 +811,9 @@ bristolArpegReVoice(Baudio *baudio, bristolVoice *voice, float sr)
 			 * it through the frequencies of the keys held.
 			 */
 			if ((key = baudio->arpeggio.a.notes[baudio->arpeggio.a.current].k) < 0)
+			{
 				return (-1);
+			}
 			key += baudio->arpeggio.a.octave * 12;
 		}
 	}
@@ -737,9 +829,13 @@ bristolArpegReVoice(Baudio *baudio, bristolVoice *voice, float sr)
 	}
 
 	while (key < 0)
+	{
 		key += 12;
+	}
 	while (key >= 128)
+	{
 		key -= 12;
+	}
 
 	/*
 	 * This is used by arpeggiation to redefine the operating frequency of the
@@ -803,10 +899,14 @@ bristolArpegReVoice(Baudio *baudio, bristolVoice *voice, float sr)
 	if ((baudio->arpeggio.flags & BRISTOL_A_TRIGGER)
 		&& (((voice->flags & BRISTOL_KEYOFF) == 0) || (baudio->arpeggio.a.max >= 1))
 		&& (baudio->arpeggio.flags & BRISTOL_REQ_TRIGGER))
+	{
 		voice->flags |= BRISTOL_KEYREON;
+	}
 	if ((baudio->arpeggio.flags & BRISTOL_S_TRIGGER) && ((voice->flags & BRISTOL_KEYOFF) == 0)
 		&& (baudio->arpeggio.flags & BRISTOL_REQ_TRIGGER))
+	{
 		voice->flags |= BRISTOL_KEYREON;
+	}
 
 	return (0);
 }
@@ -824,7 +924,9 @@ bristolArpeggiatorInit(Baudio *baudio)
 	 * Clear out the arpeggiator known key list
 	 */
 	for (i = 0; i < 127; i++)
+	{
 		baudio->arpeggio.a.notes[i].k = baudio->arpeggio.a.notes[i].v = -1;
+	}
 
 	/*
 	 * Put in some default arpeggio sequence

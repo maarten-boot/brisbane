@@ -64,7 +64,9 @@ baudio, controller, operator, value);
 			baudio->effect[0]->param->param[controller].int_val = 1;
 		}
 		else
+		{
 			baudio->effect[0]->param->param[controller].float_val = value;
+		}
 		/*
 printf("F %f, C %f, W %f, G %f ? %f\n",
 baudio->effect[0]->param->param[1].float_val,
@@ -78,7 +80,9 @@ baudio->effect[0]->param->param[5].float_val);
 	}
 
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -96,9 +100,13 @@ baudio->effect[0]->param->param[5].float_val);
 			break;
 		case 4:
 			if (value == 0.0)
+			{
 				baudio->mixflags &= ~MULTI_LFO;
+			}
 			else
+			{
 				baudio->mixflags |= MULTI_LFO;
+			}
 			break;
 		case 5:
 			((solinamods *) baudio->mixlocals)->lowsplit = value * CONTROLLER_RANGE;
@@ -114,39 +122,63 @@ baudio->effect[0]->param->param[5].float_val);
 			break;
 		case 10:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~SOLINA_OSC1_SAW;
+			}
 			else
+			{
 				baudio->mixflags |= SOLINA_OSC1_SAW;
+			}
 			break;
 		case 11:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~SOLINA_OSC1_SQR;
+			}
 			else
+			{
 				baudio->mixflags |= SOLINA_OSC1_SQR;
+			}
 			break;
 		case 12:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~SOLINA_OSC2_SAW;
+			}
 			else
+			{
 				baudio->mixflags |= SOLINA_OSC2_SAW;
+			}
 			break;
 		case 13:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~SOLINA_OSC2_SQR;
+			}
 			else
+			{
 				baudio->mixflags |= SOLINA_OSC2_SQR;
+			}
 			break;
 		case 14:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~SOLINA_OSC3_SAW;
+			}
 			else
+			{
 				baudio->mixflags |= SOLINA_OSC3_SAW;
+			}
 			break;
 		case 15:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~SOLINA_OSC3_SQR;
+			}
 			else
+			{
 				baudio->mixflags |= SOLINA_OSC3_SQR;
+			}
 			break;
 	}
 	return (0);
@@ -232,9 +264,13 @@ operateOneSolinaVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice,
 			.operate((audiomain->palette)[19], voice, (*baudio->sound[0]).param, voice->locals[voice->index][0]);
 
 		if (baudio->mixflags & SOLINA_OSC1_SAW)
+		{
 			bufmerge(sawbuf, 12.0, baudio->rightbuf, 1.0, samplecount);
+		}
 		if (baudio->mixflags & SOLINA_OSC1_SQR)
+		{
 			bufmerge(sqrbuf, 12.0, baudio->rightbuf, 1.0, samplecount);
+		}
 
 		bristolbzero(sawbuf, audiomain->segmentsize);
 		bristolbzero(sqrbuf, audiomain->segmentsize);
@@ -243,9 +279,13 @@ operateOneSolinaVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice,
 			.operate((audiomain->palette)[19], voice, (*baudio->sound[1]).param, voice->locals[voice->index][1]);
 
 		if (baudio->mixflags & SOLINA_OSC2_SAW)
+		{
 			bufmerge(sawbuf, 12.0, baudio->rightbuf, 1.0, samplecount);
+		}
 		if (baudio->mixflags & SOLINA_OSC2_SQR)
+		{
 			bufmerge(sqrbuf, 12.0, baudio->rightbuf, 1.0, samplecount);
+		}
 	}
 
 
@@ -262,9 +302,13 @@ operateOneSolinaVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice,
 
 
 		if (baudio->mixflags & SOLINA_OSC3_SAW)
+		{
 			bufmerge(sawbuf, 12.0, baudio->rightbuf, 1.0, samplecount);
+		}
 		if (baudio->mixflags & SOLINA_OSC3_SQR)
+		{
 			bufmerge(sqrbuf, 12.0, baudio->rightbuf, 1.0, samplecount);
+		}
 	}
 
 	/* ADSR */
@@ -359,15 +403,25 @@ bristolSolinaInit(audioMain *audiomain, Baudio *baudio)
 	 * Get some workspace
 	 */
 	if (freqbuf == (float *) NULL)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (zerobuf == (float *) NULL)
+	{
 		zerobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (sawbuf == (float *) NULL)
+	{
 		sawbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (sqrbuf == (float *) NULL)
+	{
 		sqrbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfobuf == (float *) NULL)
+	{
 		lfobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(solinamods));
 

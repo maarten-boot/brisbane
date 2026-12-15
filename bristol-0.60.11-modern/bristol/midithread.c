@@ -51,7 +51,9 @@ midiThreadLoadReq(audioMain *audiomain)
 	bristolMidiMsg midiMsg;
 
 	if (audiomain->debuglevel)
+	{
 		printf("load was requested\n");
+	}
 
 	/*
 	 * Take the midiMsg, construct what we want to send and forward it. We use
@@ -66,9 +68,13 @@ midiThreadLoadReq(audioMain *audiomain)
 	midiMsg.params.bristol.channel = 0;
 	/* This is going to be awkward - need to find physical device */
 	if (audiomain->midiHandle > 0)
+	{
 		midiMsg.params.bristol.from = audiomain->midiHandle;
+	}
 	else
+	{
 		midiMsg.params.bristol.from = 0;
+	}
 
 	if (audiomain->sessionfile != NULL)
 	{
@@ -102,7 +108,9 @@ midiThreadSaveReq(audioMain *audiomain)
 	bristolMidiMsg midiMsg;
 
 	if (audiomain->debuglevel)
+	{
 		printf("save was requested\n");
+	}
 
 	/*
 	 * Take the midiMsg, construct what we want to send and forward it. We use
@@ -117,9 +125,13 @@ midiThreadSaveReq(audioMain *audiomain)
 	midiMsg.params.bristol.channel = 0;
 	/* This is going to be awkward - need to find physical device */
 	if (audiomain->midiHandle > 0)
+	{
 		midiMsg.params.bristol.from = audiomain->midiHandle;
+	}
 	else
+	{
 		midiMsg.params.bristol.from = 0;
+	}
 
 	if (audiomain->sessionfile != NULL)
 	{
@@ -157,7 +169,9 @@ midiMsgForwarder(bristolMidiMsg *msg)
 	 * buffer.
 	 */
 	if (jack_ringbuffer_write_space(audiomain.rbfp) >= sizeof(bristolMidiMsg))
+	{
 		jack_ringbuffer_write(audiomain.rbfp, (char *) msg, sizeof(bristolMidiMsg));
+	}
 
 	return (0);
 }
@@ -232,7 +246,9 @@ midiThread(audioMain *audiomain)
 	for (i = 0; i < 128; i++)
 	{
 		if (bristolMidiRoutines.bmr[7].floatmap[i] == 0)
+		{
 			continue;
+		}
 
 		bristolMidiRoutines.freq[i].freq = bristolMidiRoutines.bmr[7].floatmap[i];
 		bristolMidiRoutines.freq[i].step
@@ -252,9 +268,13 @@ midiThread(audioMain *audiomain)
 	 * events, see midinote.c for details, it regards voice starvation.
 	 */
 	if (audiomain->sem_long == NULL)
+	{
 		audiomain->sem_long = (sem_t *) bristolmalloc(sizeof(sem_t));
+	}
 	if (audiomain->sem_short == NULL)
+	{
 		audiomain->sem_short = (sem_t *) bristolmalloc(sizeof(sem_t));
+	}
 
 #ifdef BRISTOL_SEM_OPEN
 	sprintf(sem_long_name, "sem_long_%i", getpid());
@@ -317,13 +337,19 @@ midiThread(audioMain *audiomain)
 	{
 		flags = BRISTOL_CONN_SEQ;
 		if ((audiomain->mididev == (char *) NULL) || (audiomain->mididev[0] == '\0'))
+		{
 			device = "bristol";
+		}
 		else
+		{
 			device = audiomain->mididev;
+		}
 		printf("midi interface: %s\n", device);
 	}
 	else if (audiomain->mididev != (char *) NULL)
+	{
 		device = audiomain->mididev;
+	}
 
 	if (audiomain->flags & BRISTOL_MIDI_OSC)
 	{
@@ -358,7 +384,9 @@ midiThread(audioMain *audiomain)
 		pthread_exit(&exitstatus);
 	}
 	else
+	{
 		printf("opened control socket\n");
+	}
 
 	printf("midiOpen: %i(%x)\n", audiomain->port, flags);
 
@@ -375,7 +403,9 @@ midiThread(audioMain *audiomain)
 		pthread_exit(&exitstatus);
 	}
 	else
+	{
 		printf("opened midi device %s\n", device);
+	}
 
 #ifdef DEBUG
 	printf("opened midi device: %i/%i\n", audiomain->controlHandle, audiomain->midiHandle);
@@ -385,9 +415,13 @@ midiThread(audioMain *audiomain)
 
 #ifndef BRISTOL_SEMAPHORE
 	if (audiomain->flags & BRISTOL_JACK_DUAL)
+	{
 		bristolMidiRegisterForwarder(NULL);
+	}
 	else
+	{
 		bristolMidiRegisterForwarder(midiMsgForwarder);
+	}
 #endif
 
 	/*

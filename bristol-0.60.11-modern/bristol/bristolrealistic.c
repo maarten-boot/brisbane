@@ -60,7 +60,9 @@ mg1Controller(Baudio *baudio, u_char operator, u_char controller, float value)
 #endif
 
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -109,14 +111,18 @@ mg1Controller(Baudio *baudio, u_char operator, u_char controller, float value)
 			/* Trigger */
 			baudio->mixflags &= ~M_TRIG;
 			if (value == 0)
+			{
 				baudio->mixflags |= M_TRIG;
+			}
 			break;
 		case 10:
 			/* Gate or env */
 			printf("gate is %i\n", ivalue);
 			baudio->mixflags &= ~M_GATE;
 			if (ivalue == 1)
+			{
 				baudio->mixflags |= M_GATE;
+			}
 			((mg1mods *) baudio->mixlocals)->gated = ivalue;
 			break;
 		case 11:
@@ -268,18 +274,26 @@ mg1Postops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register f
 	 * See if we should recognise key off events.
 	 */
 	if (mods->gated == 0)
+	{
 		voice->flags &= ~(BRISTOL_KEYOFF | BRISTOL_KEYOFFING);
+	}
 
 	if ((mods->arAutoTransit < 0.0) && (*lfosquare > 0) && ((voice->flags & (BRISTOL_KEYOFF | BRISTOL_KEYOFFING)) == 0))
+	{
 		kflags |= BRISTOL_KEYREON;
+	}
 	else if ((mods->arAutoTransit > 0.0) && (*lfosquare < 0)
 		&& ((voice->flags & (BRISTOL_KEYOFF | BRISTOL_KEYOFFING)) == 0))
+	{
 		kflags |= BRISTOL_KEYOFF;
+	}
 
 	mods->arAutoTransit = *lfosquare;
 
 	if ((baudio->mixflags & M_TRIG) != 0)
+	{
 		voice->flags |= kflags;
+	}
 	/*
 	 * At this point we have the mix done. Now pump it through the filter and
 	 * envelope.
@@ -292,7 +306,9 @@ mg1Postops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register f
 	 * If we are using trigger then we do not want this voice to go off
 	 */
 	if (baudio->mixflags & M_TRIG)
+	{
 		voice->flags &= ~(BRISTOL_KEYOFF | BRISTOL_KEYDONE);
+	}
 	/* ADSR - OVER */
 
 	/* 
@@ -409,33 +425,61 @@ bristolMg1Init(audioMain *audiomain, Baudio *baudio)
 	baudio->postops = mg1Postops;
 
 	if (pfreqbuf == NULL)
+	{
 		pfreqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (freqbuf == NULL)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (filtbuf == NULL)
+	{
 		filtbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (noisebuf == NULL)
+	{
 		noisebuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (padsrbuf == NULL)
+	{
 		padsrbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (adsrbuf == NULL)
+	{
 		adsrbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfosh == NULL)
+	{
 		lfosh = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfosquare == NULL)
+	{
 		lfosquare = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lforamp == NULL)
+	{
 		lforamp = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (osc1buf == NULL)
+	{
 		osc1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (osc2buf == NULL)
+	{
 		osc2buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (oscpbuf == NULL)
+	{
 		oscpbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (scratch == NULL)
+	{
 		scratch = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (zerobuf == NULL)
+	{
 		zerobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(mg1mods));
 

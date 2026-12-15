@@ -203,14 +203,22 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 				 * Up or down one note
 				 */
 			if (tune > 0)
+			{
 				notes *= note_diff;
+			}
 			else
+			{
 				notes /= note_diff;
+			}
 
 			if (tune > 0)
+			{
 				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			}
 			else
+			{
 				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+			}
 		}
 		break;
 		case COARSETUNE: /* Coarse tuning in "small" amounts */
@@ -226,15 +234,23 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			for (i = 0; i < 11; i++)
 			{
 				if (tune > 0)
+				{
 					notes *= note_diff;
+				}
 				else
+				{
 					notes /= note_diff;
+				}
 			}
 
 			if (tune > 0)
+			{
 				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			}
 			else
+			{
 				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+			}
 
 			/* This might be superfluous? */
 			((bristolNRO *) operator->specs)->seq++;
@@ -247,14 +263,18 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 				float transpose;
 
 				if (semitone == param->param[index].int_val)
+				{
 					break;
+				}
 
 				param->param[index].int_val = semitone;
 
 				transpose = 1.0;
 
 				while (semitone-- > 0)
+				{
 					transpose *= (note_diff);
+				}
 
 				/* This check is now superfluous since we check the semi */
 				if (transpose != param->param[index].float_val)
@@ -285,9 +305,13 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 
 		case PW: /* Pulse Width */
 			if ((param->param[index].float_val = value) < 0.1)
+			{
 				param->param[index].float_val = 0.1;
+			}
 			else if ((param->param[index].float_val = value) > 0.9)
+			{
 				param->param[index].float_val = 0.9;
+			}
 			break;
 
 		case DRAIN: /* signal draining */
@@ -317,7 +341,9 @@ static float
 genSyncPoints(register float *dst, register float *src, register float lsv, register int count)
 {
 	for (; count > 0; count--, lsv = *src++)
+	{
 		*dst++ = ((lsv < 0) && (*src >= 0)) ? lsv / (lsv - *src) : 0;
+	}
 
 	return (lsv);
 }
@@ -378,28 +404,44 @@ addpwm(register float *dst, register float *src, register float value, register 
 	for (; c > 0; c -= 8)
 	{
 		if ((*dst = *src++ + value) > 0.9)
+		{
 			*dst = 0.9;
+		}
 		dst++;
 		if ((*dst = *src++ + value) > 0.9)
+		{
 			*dst = 0.9;
+		}
 		dst++;
 		if ((*dst = *src++ + value) > 0.9)
+		{
 			*dst = 0.9;
+		}
 		dst++;
 		if ((*dst = *src++ + value) > 0.9)
+		{
 			*dst = 0.9;
+		}
 		dst++;
 		if ((*dst = *src++ + value) > 0.9)
+		{
 			*dst = 0.9;
+		}
 		dst++;
 		if ((*dst = *src++ + value) > 0.9)
+		{
 			*dst = 0.9;
+		}
 		dst++;
 		if ((*dst = *src++ + value) > 0.9)
+		{
 			*dst = 0.9;
+		}
 		dst++;
 		if ((*dst = *src++ + value) > 0.9)
+		{
 			*dst = 0.9;
+		}
 		dst++;
 	}
 }
@@ -443,7 +485,9 @@ genSineTendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, float 
 	for (; c > 0; c--, fb++, sb++, mb++, ob++, t->cfc++)
 	{
 		if ((t->ls += *fb * t->tr) > 2 * M_PI)
+		{
 			t->ls -= 2 * M_PI;
+		}
 		*ob += sinf(t->ls) * gt->vpo * t->gn;
 	}
 }
@@ -475,17 +519,25 @@ genSquareTendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, floa
 			{
 				t->cfc = 1.0 - *sb;
 				if ((t->ls -= gt->ramp * t->cfc) < gt->llimit)
+				{
 					t->flags = TEND_STATE_RAMP_2;
+				}
 				else
+				{
 					t->flags = TEND_STATE_RAMP_1;
+				}
 				t->climit = gt->llimit;
 			}
 			else if (t->cfc > *fb * t->tr * *mb)
 			{
 				if ((t->ls -= gt->ramp * (t->cfc - *fb * t->tr * *mb)) < gt->llimit)
+				{
 					t->flags = TEND_STATE_RAMP_2;
+				}
 				else
+				{
 					t->flags = TEND_STATE_RAMP_1;
+				}
 				t->climit = gt->llimit;
 			}
 			else
@@ -494,7 +546,9 @@ genSquareTendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, floa
 				{
 					case TEND_STATE_RAMP_1:
 						if ((t->ls += gt->ramp) > gt->ulimit)
+						{
 							t->flags = TEND_STATE_RAMP_2;
+						}
 						break;
 					case TEND_STATE_RAMP_2:
 						t->ls = gt->ulimit;
@@ -513,18 +567,26 @@ genSquareTendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, floa
 				t->cfc = 1.0 - *sb;
 				//				t->cfc -= *fb * t->tr;
 				if ((t->ls += gt->ramp * t->cfc) > gt->ulimit)
+				{
 					t->flags = TEND_STATE_RAMP_2;
+				}
 				else
+				{
 					t->flags = TEND_STATE_RAMP_1;
+				}
 				t->climit = gt->ulimit;
 			}
 			else if (t->cfc > *fb * t->tr)
 			{
 				t->cfc -= *fb * t->tr;
 				if ((t->ls += gt->ramp * t->cfc) > gt->ulimit)
+				{
 					t->flags = TEND_STATE_RAMP_2;
+				}
 				else
+				{
 					t->flags = TEND_STATE_RAMP_1;
+				}
 				t->climit = gt->ulimit;
 			}
 			else
@@ -533,7 +595,9 @@ genSquareTendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, floa
 				{
 					case TEND_STATE_RAMP_1:
 						if ((t->ls -= gt->ramp) < gt->llimit)
+						{
 							t->flags = TEND_STATE_RAMP_2;
+						}
 						break;
 					case TEND_STATE_RAMP_2:
 						t->ls = gt->llimit;
@@ -576,17 +640,25 @@ genSquare2Tendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, flo
 			{
 				t->cfc = 1.0 - *sb;
 				if ((t->ls -= gt->ramp * t->cfc) < gt->llimit)
+				{
 					t->flags = TEND_STATE_RAMP_2;
+				}
 				else
+				{
 					t->flags = TEND_STATE_RAMP_1;
+				}
 				t->climit = gt->llimit;
 			}
 			else if (t->cfc > *fb * t->tr * *mb)
 			{
 				if ((t->ls -= gt->ramp * (t->cfc - *fb * t->tr * *mb)) < gt->llimit)
+				{
 					t->flags = TEND_STATE_RAMP_2;
+				}
 				else
+				{
 					t->flags = TEND_STATE_RAMP_1;
+				}
 				t->climit = gt->llimit;
 			}
 			else
@@ -595,7 +667,9 @@ genSquare2Tendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, flo
 				{
 					case TEND_STATE_RAMP_1:
 						if ((t->ls += gt->ramp) > gt->ulimit)
+						{
 							t->flags = TEND_STATE_RAMP_2;
+						}
 						break;
 					case TEND_STATE_RAMP_2:
 						t->ls = gt->ulimit;
@@ -614,18 +688,26 @@ genSquare2Tendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, flo
 				t->cfc = 1.0 - *sb;
 				//				t->cfc -= *fb * t->tr;
 				if ((t->ls += gt->ramp * t->cfc) > gt->ulimit)
+				{
 					t->flags = TEND_STATE_RAMP_2;
+				}
 				else
+				{
 					t->flags = TEND_STATE_RAMP_1;
+				}
 				t->climit = gt->ulimit;
 			}
 			else if (t->cfc > *fb * t->tr)
 			{
 				t->cfc -= *fb * t->tr;
 				if ((t->ls += gt->ramp * t->cfc) > gt->ulimit)
+				{
 					t->flags = TEND_STATE_RAMP_2;
+				}
 				else
+				{
 					t->flags = TEND_STATE_RAMP_1;
+				}
 				t->climit = gt->ulimit;
 			}
 			else
@@ -634,7 +716,9 @@ genSquare2Tendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, flo
 				{
 					case TEND_STATE_RAMP_1:
 						if ((t->ls -= gt->ramp) < gt->llimit)
+						{
 							t->flags = TEND_STATE_RAMP_2;
+						}
 						break;
 					case TEND_STATE_RAMP_2:
 						t->ls = gt->llimit;
@@ -664,17 +748,25 @@ genSawTendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, float *
 			t->cfc = 1.0 - *sb;
 			//			t->ls += gt->ramp * t->cfc;
 			if ((t->ls += gt->ramp * t->cfc) > gt->ulimit)
+			{
 				t->flags = TEND_STATE_RAMP_2;
+			}
 			else
+			{
 				t->flags = TEND_STATE_RAMP_1;
+			}
 		}
 		else if (t->cfc > *fb * t->tr)
 		{
 			t->cfc -= *fb * t->tr;
 			if ((t->ls += gt->ramp * t->cfc) > gt->ulimit)
+			{
 				t->flags = TEND_STATE_RAMP_2;
+			}
 			else
+			{
 				t->flags = TEND_STATE_RAMP_1;
+			}
 		}
 		else
 		{
@@ -682,7 +774,9 @@ genSawTendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, float *
 			{
 				case TEND_STATE_RAMP_1:
 					if ((t->ls += gt->ramp) > gt->ulimit)
+					{
 						t->flags = TEND_STATE_RAMP_2;
+					}
 					break;
 				case TEND_STATE_RAMP_2:
 					t->ls = gt->ulimit;
@@ -737,7 +831,9 @@ genTriTendency(bristolNRO *gt, bristolNROlocal *t, float *fb, float *mb, float *
 			t->ls += (t->climit - t->ls) * gt->damp * (1.0 - t->cfc);
 		}
 		else
+		{
 			*ob += (t->ls += (t->climit - t->ls) * gt->damp);
+		}
 		*ob += t->ls * t->gn;
 	}
 }
@@ -750,7 +846,9 @@ static void
 convertF2S(float *src, float *dst, float trans, float sr, int c)
 {
 	if (trans <= 0)
+	{
 		trans = 1;
+	}
 
 	for (; c > 0; c -= 8)
 	{
@@ -773,7 +871,9 @@ static void
 convertF2HS(float *src, float *dst, float trans, float sr, int c)
 {
 	if ((trans *= 2) <= 0)
+	{
 		trans = 2;
+	}
 
 	for (; c > 0; c -= 8)
 	{
@@ -792,9 +892,13 @@ static void
 convertF2Pi(float *src, float *dst, float trans, float sr, int c)
 {
 	if (trans >= 0)
+	{
 		trans *= 2 * M_PI / sr;
+	}
 	else
+	{
 		trans = 2 * M_PI / sr;
+	}
 
 	/*
 	 * Convert to a number of PI. We have the frequency and sample rate from 
@@ -890,7 +994,9 @@ initNROlocal(bristolNRO *gt, bristolNROlocal *t, int form, float pw, int flags)
 	//	t[0].pw = t[1].pw = t[2].pw = t[3].pw = t[4].pw = pw;
 
 	if ((gt->seq == t->seq) && ((flags & (BRISTOL_KEYON | BRISTOL_KEYREON)) == 0))
+	{
 		return;
+	}
 
 	for (i = 0; i < TENDENCY_COUNT; i++)
 	{
@@ -1078,9 +1184,11 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *p, void *lcl)
 	/* finally generate sync out signal */
 	gt->conv[0](gt->fb, gt->fbm, 2.0, gt->sr, gt->sc);
 	if (gt->spec.io[NRO_SYNC_OUT].buf)
+	{
 		gt->gen[0](gt, &t[TENDENCY_MAX], gt->fbm, gt->pwmb, /* No PWM thanks to the addbuf2() */
 			gt->zb, /* no sync */
 			gt->spec.io[NRO_SYNC_OUT].buf, gt->sc);
+	}
 
 	return (0);
 }

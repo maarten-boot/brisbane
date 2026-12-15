@@ -70,7 +70,9 @@ poly6Controller(Baudio *baudio, u_char operator, u_char controller, float value)
 	}
 
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -92,9 +94,13 @@ poly6Controller(Baudio *baudio, u_char operator, u_char controller, float value)
 			break;
 		case 5:
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P6_PWM;
+			}
 			else
+			{
 				baudio->mixflags |= P6_PWM;
+			}
 			break;
 		case 6:
 			baudio->mixflags &= ~(P6_M_VCO | P6_M_VCA | P6_M_VCF);
@@ -113,11 +119,15 @@ poly6Controller(Baudio *baudio, u_char operator, u_char controller, float value)
 			break;
 		case 7:
 			if (ivalue)
+			{
 				baudio->mixflags |= BRISTOL_V_UNISON;
+			}
 			break;
 		case 8:
 			if (ivalue)
+			{
 				baudio->mixflags &= ~BRISTOL_V_UNISON;
+			}
 			break;
 	}
 	return (0);
@@ -151,7 +161,9 @@ poly6Preops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register 
 	 */
 	if ((((p6mods *) baudio->mixlocals)->flags & HAVE_STARTED) && (voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
 		&& (baudio->lvoices != 0))
+	{
 		voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
+	}
 
 	if ((voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON)) && (baudio->lvoices == 0))
 	{
@@ -257,9 +269,13 @@ operateOnePoly6(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regis
 	/* OSC */
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[0].buf = freqbuf;
 	if (baudio->mixflags & P6_PWM)
+	{
 		audiomain->palette[(*baudio->sound[0]).index]->specs->io[1].buf = pmodbuf;
+	}
 	else
+	{
 		audiomain->palette[(*baudio->sound[0]).index]->specs->io[1].buf = baudio->rightbuf;
+	}
 	audiomain->palette[(*baudio->sound[0]).index]->specs->io[2].buf = oscabuf;
 
 	fillFreqTable(baudio, voice, freqbuf, audiomain->samplecount, 1);
@@ -270,7 +286,9 @@ operateOnePoly6(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regis
 	 * env. Hm.
 	 */
 	if (baudio->mixflags & P6_M_VCO)
+	{
 		bufmerge(mgbuf, baudio->contcontroller[1] * 1.0, freqbuf, 1.0, audiomain->samplecount);
+	}
 
 	(*baudio->sound[0])
 		.operate((audiomain->palette)[8], voice, (*baudio->sound[0]).param, voice->locals[voice->index][0]);
@@ -302,7 +320,9 @@ operateOnePoly6(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regis
 	audiomain->palette[(*baudio->sound[3]).index]->specs->io[2].buf = filtbuf;
 
 	if (baudio->mixflags & P6_M_VCF)
+	{
 		bufmerge(mgbuf, baudio->contcontroller[1], adsrbuf, 1.0, audiomain->samplecount);
+	}
 
 	(*baudio->sound[3])
 		.operate((audiomain->palette)[3], voice, (*baudio->sound[3]).param, voice->locals[voice->index][3]);
@@ -320,9 +340,13 @@ operateOnePoly6(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regis
 	/* ADSR - ENV - OVER */
 
 	if (baudio->mixflags & P6_M_VCA)
+	{
 		bufmerge(mgbuf, baudio->contcontroller[1] * 0.20, adsrbuf, 0.5, audiomain->samplecount);
+	}
 	else
+	{
 		bufmerge(mgbuf, baudio->contcontroller[1] * 0.0, adsrbuf, 0.5, audiomain->samplecount);
+	}
 
 	/* AMP */
 	audiomain->palette[(*baudio->sound[5]).index]->specs->io[0].buf = filtbuf;
@@ -394,21 +418,37 @@ bristolPoly6Init(audioMain *audiomain, Baudio *baudio)
 	initSoundAlgo(12, 0, baudio, audiomain, baudio->effect);
 
 	if (freqbuf == NULL)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (filtbuf == NULL)
+	{
 		filtbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (noisebuf == NULL)
+	{
 		noisebuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (pmodbuf == NULL)
+	{
 		pmodbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (adsrbuf == NULL)
+	{
 		adsrbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (oscabuf == NULL)
+	{
 		oscabuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (mgbuf == NULL)
+	{
 		mgbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfobuf == NULL)
+	{
 		lfobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	baudio->mixflags |= BRISTOL_STEREO;
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(p6mods));

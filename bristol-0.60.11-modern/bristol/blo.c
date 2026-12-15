@@ -72,7 +72,9 @@ generateBLOwaveforms(int harmonics, float gn, int cutin, float cutoff, int min, 
 		return;
 	}
 	else
+	{
 		blo.flags |= BRISTOL_BLO;
+	}
 
 	/*
 	 * See if we need to stuff our base waves.
@@ -94,7 +96,9 @@ generateBLOwaveforms(int harmonics, float gn, int cutin, float cutoff, int min, 
 	memset(blotriangle, 0, BRISTOL_BLO_SIZE * sizeof(float));
 	 */
 	for (i = 0; i < BRISTOL_BLO_SIZE; i++)
+	{
 		blosquare[i] = bloramp[i] = blotriangle[i] = 0;
+	}
 
 	/*
 	 * The square wave:
@@ -103,7 +107,9 @@ generateBLOwaveforms(int harmonics, float gn, int cutin, float cutoff, int min, 
 	for (j = 1; j <= harmonics; j++)
 	{
 		if ((j & 0x01) == 0)
+		{
 			continue;
+		}
 
 		k = 0;
 		gain = 1 / ((float) j);
@@ -112,7 +118,9 @@ generateBLOwaveforms(int harmonics, float gn, int cutin, float cutoff, int min, 
 		{
 			blosquare[i] += blosine[k] * gain;
 			if ((k += j) >= BRISTOL_BLO_SIZE)
+			{
 				k -= BRISTOL_BLO_SIZE;
+			}
 		}
 	}
 	/* Pulse */
@@ -127,7 +135,9 @@ generateBLOwaveforms(int harmonics, float gn, int cutin, float cutoff, int min, 
 			{
 				blopulse[i] += (blosine[k] - blosine[(k + 256) & 1023]) * gain;
 				if ((k += j) >= BRISTOL_BLO_SIZE)
+				{
 					k -= BRISTOL_BLO_SIZE;
+				}
 			}
 		}
 		else
@@ -136,7 +146,9 @@ generateBLOwaveforms(int harmonics, float gn, int cutin, float cutoff, int min, 
 			{
 				blopulse[i] -= (blosine[k] + blosine[(k + 256) & 1023]) * gain;
 				if ((k += j) >= BRISTOL_BLO_SIZE)
+				{
 					k -= BRISTOL_BLO_SIZE;
+				}
 			}
 		}
 	}
@@ -158,7 +170,9 @@ generateBLOwaveforms(int harmonics, float gn, int cutin, float cutoff, int min, 
 			{
 				blosaw[i] += blosine[k] * gain;
 				if ((k += j) >= BRISTOL_BLO_SIZE)
+				{
 					k -= BRISTOL_BLO_SIZE;
+				}
 			}
 		}
 		else
@@ -167,14 +181,18 @@ generateBLOwaveforms(int harmonics, float gn, int cutin, float cutoff, int min, 
 			{
 				blosaw[i] -= blosine[k] * gain;
 				if ((k += j) >= BRISTOL_BLO_SIZE)
+				{
 					k -= BRISTOL_BLO_SIZE;
+				}
 			}
 		}
 	}
 
 	/* Invert this for the ramp */
 	for (i = 0; i < BRISTOL_BLO_SIZE; i++)
+	{
 		bloramp[i] = -blosaw[i];
+	}
 
 	/*
 	 * Tri:
@@ -183,7 +201,9 @@ generateBLOwaveforms(int harmonics, float gn, int cutin, float cutoff, int min, 
 	k = 0;
 	gain = 1.0;
 	for (i = 0; i < BRISTOL_BLO_SIZE; i++)
+	{
 		blotriangle[i] = blosine[i];
+	}
 
 	for (j = 3; j <= harmonics; j += 2)
 	{
@@ -194,7 +214,9 @@ generateBLOwaveforms(int harmonics, float gn, int cutin, float cutoff, int min, 
 		{
 			blotriangle[i] += blocosine[k] * gain;
 			if ((k += j) >= BRISTOL_BLO_SIZE)
+			{
 				k -= BRISTOL_BLO_SIZE;
+			}
 		}
 	}
 }
@@ -203,7 +225,9 @@ int
 bristolBLOcheck(float step)
 {
 	if ((~blo.flags & BRISTOL_BLO) || (blo.harmonics == 0))
+	{
 		return (0);
+	}
 	return ((step * blo.harmonics) > blo.fraction);
 }
 
@@ -223,7 +247,9 @@ generateBLOwaveformF(float step, float *dst, int wf)
 	 * with rolling off harmonics.
 	 */
 	if ((~blo.flags & BRISTOL_BLO) || (blo.harmonics == 0))
+	{
 		return;
+	}
 
 	//printf("generateBLOwaveformF(%i, %p, %i)\n", blo.cutin, dst, harmonics);
 
@@ -236,7 +262,9 @@ generateBLOwaveformF(float step, float *dst, int wf)
 				k = 0;
 				gain = 1 / ((float) j);
 				if ((step * j) > blo.fraction)
+				{
 					break;
+				}
 
 				if (j & 0x01)
 				{
@@ -244,7 +272,9 @@ generateBLOwaveformF(float step, float *dst, int wf)
 					{
 						dst[i] += (blosine[k] - blosine[(k + 256) & 1023]) * gain;
 						if ((k += j) >= BRISTOL_BLO_SIZE)
+						{
 							k -= BRISTOL_BLO_SIZE;
+						}
 					}
 				}
 				else
@@ -253,7 +283,9 @@ generateBLOwaveformF(float step, float *dst, int wf)
 					{
 						dst[i] -= (blosine[k] + blosine[(k + 256) & 1023]) * gain;
 						if ((k += j) >= BRISTOL_BLO_SIZE)
+						{
 							k -= BRISTOL_BLO_SIZE;
+						}
 					}
 				}
 			}
@@ -266,10 +298,14 @@ generateBLOwaveformF(float step, float *dst, int wf)
 			for (j = 1; j <= harmonics; j++)
 			{
 				if ((j & 0x01) == 0)
+				{
 					continue;
+				}
 
 				if ((step * j) > blo.fraction)
+				{
 					return;
+				}
 
 				k = 0;
 				gain = 1 / ((float) j);
@@ -278,7 +314,9 @@ generateBLOwaveformF(float step, float *dst, int wf)
 				{
 					dst[i] += blosine[k] * gain;
 					if ((k += j) >= BRISTOL_BLO_SIZE)
+					{
 						k -= BRISTOL_BLO_SIZE;
+					}
 				}
 			}
 			return;
@@ -295,7 +333,9 @@ generateBLOwaveformF(float step, float *dst, int wf)
 				k = 0;
 				gain = 1 / ((float) j);
 				if ((step * ((float) j)) > blo.fraction)
+				{
 					break;
+				}
 
 				if (j & 0x01)
 				{
@@ -303,7 +343,9 @@ generateBLOwaveformF(float step, float *dst, int wf)
 					{
 						dst[i] += blosine[k] * gain;
 						if ((k += j) >= BRISTOL_BLO_SIZE)
+						{
 							k -= BRISTOL_BLO_SIZE;
+						}
 					}
 				}
 				else
@@ -312,7 +354,9 @@ generateBLOwaveformF(float step, float *dst, int wf)
 					{
 						dst[i] -= blosine[k] * gain;
 						if ((k += j) >= BRISTOL_BLO_SIZE)
+						{
 							k -= BRISTOL_BLO_SIZE;
+						}
 					}
 				}
 			}
@@ -323,7 +367,9 @@ generateBLOwaveformF(float step, float *dst, int wf)
 				k = 0;
 				gain = -1 / ((float) j);
 				if ((step * j) > blo.fraction)
+				{
 					return;
+				}
 
 				if (j & 0x01)
 				{
@@ -331,7 +377,9 @@ generateBLOwaveformF(float step, float *dst, int wf)
 					{
 						dst[i] += blosine[k] * gain;
 						if ((k += j) >= BRISTOL_BLO_SIZE)
+						{
 							k -= BRISTOL_BLO_SIZE;
+						}
 					}
 				}
 				else
@@ -340,7 +388,9 @@ generateBLOwaveformF(float step, float *dst, int wf)
 					{
 						dst[i] -= blosine[k] * gain;
 						if ((k += j) >= BRISTOL_BLO_SIZE)
+						{
 							k -= BRISTOL_BLO_SIZE;
+						}
 					}
 				}
 			}
@@ -353,12 +403,16 @@ generateBLOwaveformF(float step, float *dst, int wf)
 			k = 0;
 			gain = 1.0;
 			for (i = 0; i < BRISTOL_BLO_SIZE; i++)
+			{
 				dst[i] = blosine[i];
+			}
 
 			for (j = 3; j <= harmonics; j += 2)
 			{
 				if ((step * j) > 1024 * blo.fraction)
+				{
 					return;
+				}
 				k = 0;
 				gain = 1.0 / ((float) (j * j));
 
@@ -366,19 +420,25 @@ generateBLOwaveformF(float step, float *dst, int wf)
 				{
 					dst[i] += blocosine[k] * gain;
 					if ((k += j) >= BRISTOL_BLO_SIZE)
+					{
 						k -= BRISTOL_BLO_SIZE;
+					}
 				}
 			}
 			return;
 		case BLO_SINE:
 			gain = 1.0;
 			for (i = 0; i < BRISTOL_BLO_SIZE; i++)
+			{
 				dst[i] += blosine[i] * gain;
+			}
 			return;
 		case BLO_COSINE:
 			gain = 1.0;
 			for (i = 0; i < BRISTOL_BLO_SIZE; i++)
+			{
 				dst[i] += blocosine[i] * gain;
+			}
 			return;
 	}
 }
@@ -398,7 +458,9 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 	 * with rolling off harmonics.
 	 */
 	if ((~blo.flags & BRISTOL_BLO) || (blo.harmonics == 0) || (gn <= 0) || ((key -= blo.cutin) <= 0))
+	{
 		return;
+	}
 
 	Key = key;
 
@@ -412,7 +474,9 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 	if ((harmonics
 			= (blo.harmonics - Key * blo.cutoff) < blo.min ? blo.min : (int) (blo.harmonics - (Key * blo.cutoff)))
 		> blo.harmonics)
+	{
 		harmonics = blo.harmonics;
+	}
 
 	/* printf("generateBLOwaveform(%i, %i, %i)\n",key, blo.cutin, harmonics); */
 
@@ -426,10 +490,14 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 			for (j = 1; j <= harmonics; j++)
 			{
 				if ((j & 0x01) == 0)
+				{
 					continue;
+				}
 
 				if ((Key * j) > 512)
+				{
 					break;
+				}
 
 				k = 0;
 				gain = 1 / ((float) j);
@@ -438,7 +506,9 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 				{
 					dst[i] += blosine[k] * gain;
 					if ((k += j) >= BRISTOL_BLO_SIZE)
+					{
 						k -= BRISTOL_BLO_SIZE;
+					}
 				}
 			}
 			return;
@@ -461,7 +531,9 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 					{
 						dst[i] += blosine[k] * gain;
 						if ((k += j) >= BRISTOL_BLO_SIZE)
+						{
 							k -= BRISTOL_BLO_SIZE;
+						}
 					}
 				}
 				else
@@ -470,7 +542,9 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 					{
 						dst[i] -= blosine[k] * gain;
 						if ((k += j) >= BRISTOL_BLO_SIZE)
+						{
 							k -= BRISTOL_BLO_SIZE;
+						}
 					}
 				}
 			}
@@ -487,7 +561,9 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 					{
 						dst[i] += blosine[k] * gain;
 						if ((k += j) >= BRISTOL_BLO_SIZE)
+						{
 							k -= BRISTOL_BLO_SIZE;
+						}
 					}
 				}
 				else
@@ -496,7 +572,9 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 					{
 						dst[i] -= blosine[k] * gain;
 						if ((k += j) >= BRISTOL_BLO_SIZE)
+						{
 							k -= BRISTOL_BLO_SIZE;
+						}
 					}
 				}
 			}
@@ -509,7 +587,9 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 			k = 0;
 			gain = 1.0;
 			for (i = 0; i < BRISTOL_BLO_SIZE; i++)
+			{
 				dst[i] = blosine[i];
+			}
 
 			for (j = 3; j <= harmonics; j += 2)
 			{
@@ -520,19 +600,25 @@ generateBLOwaveformZ(int key, float *dst, float gn, int wf)
 				{
 					dst[i] += blocosine[k] * gain;
 					if ((k += j) >= BRISTOL_BLO_SIZE)
+					{
 						k -= BRISTOL_BLO_SIZE;
+					}
 				}
 			}
 			return;
 		case BLO_SINE:
 			gain = 1.0;
 			for (i = 0; i < BRISTOL_BLO_SIZE; i++)
+			{
 				dst[i] += blosine[i] * gain;
+			}
 			return;
 		case BLO_COSINE:
 			gain = 1.0;
 			for (i = 0; i < BRISTOL_BLO_SIZE; i++)
+			{
 				dst[i] += blocosine[i] * gain;
+			}
 			return;
 	}
 }

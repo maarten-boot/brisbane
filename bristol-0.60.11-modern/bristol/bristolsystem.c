@@ -45,14 +45,20 @@ bristolgetsid(Baudio *baudio, int sid)
 	int tsid;
 
 	if (baudio)
+	{
 		tsid = bristolgetsid(baudio->next, sid);
+	}
 	else
+	{
 		return (sid);
+	}
 
 	/*	printf("bristolgetsid(%x, %i): %i\n", baudio, sid, tsid); */
 
 	if (baudio->sid == tsid)
+	{
 		return (++tsid);
+	}
 
 	/*	printf("nomatch: %i\n", tsid); */
 
@@ -67,8 +73,10 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 	/*
 	*/
 	if (audiomain->debuglevel > 1)
+	{
 		printf("bristolSystem(%i, %i, %i) %x\n", msg->params.bristol.operator, msg->params.bristol.controller,
 			msg->params.bristol.from, (msg->params.bristol.valueMSB << 7) + msg->params.bristol.valueLSB);
+	}
 
 	/*
 	 * We are looking for a "hello" message from the GUI, which should include
@@ -76,7 +84,9 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 	 * for exit requests.
 	 */
 	if (msg->params.bristol.operator != BRISTOL_SYSTEM)
+	{
 		return (0);
+	}
 
 	if (msg->params.bristol.controller == 0)
 	{
@@ -105,7 +115,9 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 			baudio->sensecount = 15 * audiomain->samplerate;
 
 			if (audiomain->atStatus == BRISTOL_EXIT)
+			{
 				audiomain->midiflags |= BRISTOL_HELLO;
+			}
 
 			/*
 			 * We assume that anyone attempting a hello is going to want access
@@ -125,32 +137,48 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 			baudio->sid = result = bristolgetsid(audiomain->audiolist, 0);
 
 			if (baudio->sid == -1)
+			{
 				printf("SID failure....\n");
+			}
 			else if (audiomain->debuglevel > 2)
+			{
 				printf("	alloc SID %i\n", baudio->sid);
+			}
 
 			baudio->voicecount = (BRISTOL_PARAMMASK & flags);
 			if (audiomain->voiceCount <= 0)
 			{
 				if ((audiomain->voiceCount = (BRISTOL_PARAMMASK & flags)) < BRISTOL_VOICECOUNT)
+				{
 					audiomain->voiceCount = BRISTOL_VOICECOUNT;
+				}
 			}
 			if (audiomain->voiceCount > BRISTOL_MAXVOICECOUNT)
+			{
 				audiomain->voiceCount = BRISTOL_MAXVOICECOUNT;
+			}
 			if (baudio->voicecount > BRISTOL_MAXVOICECOUNT)
+			{
 				baudio->voicecount = BRISTOL_MAXVOICECOUNT;
+			}
 
 			if (audiomain->debuglevel)
+			{
 				printf("created %i voices: allocated %i to synth\n", audiomain->voiceCount, baudio->voicecount);
+			}
 
 			if (audiomain->voiceCount <= 1)
+			{
 				audiomain->voiceCount = 1;
+			}
 
 			baudio->controlid = msg->params.bristol.from;
 
 			baudio->next = audiomain->audiolist;
 			if (audiomain->audiolist != NULL)
+			{
 				audiomain->audiolist->last = baudio;
+			}
 			audiomain->audiolist = baudio;
 
 #ifndef BRISTOL_SEMAPHORE
@@ -165,7 +193,9 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 		}
 
 		if (audiomain->debuglevel > 2)
+		{
 			printf("commask %x\n", flags & BRISTOL_COMMASK);
+		}
 
 		/*
 		 * See what command we have, if any.
@@ -178,7 +208,9 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 					audiomain->atReq |= BRISTOL_REQSTART;
 
 					while (audiomain->atStatus != BRISTOL_OK)
+					{
 						usleep(100000);
+					}
 				}
 				break;
 			case BRISTOL_REQSTOP:
@@ -197,18 +229,26 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 				Baudio *baudio;
 
 				if (audiomain->voiceCount <= 0)
+				{
 					audiomain->voiceCount = (BRISTOL_PARAMMASK & flags);
+				}
 				if (audiomain->voiceCount <= 1)
+				{
 					audiomain->voiceCount = 1;
+				}
 
 				if (audiomain->debuglevel >= 0)
+				{
 					printf("configured %i voices\n", audiomain->voiceCount);
+				}
 
 				baudio = audiomain->audiolist;
 				while (baudio != NULL)
 				{
 					if ((baudio->sid == msg->params.bristol.channel) || (msg->params.bristol.channel == SYSTEM_CHANNEL))
+					{
 						break;
+					}
 
 					baudio = baudio->next;
 				}
@@ -222,7 +262,9 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 				{
 					baudio->voicecount = (BRISTOL_PARAMMASK & flags);
 					if (audiomain->debuglevel)
+					{
 						printf("configured %i channel voices\n", baudio->voicecount);
+					}
 				}
 
 				break;
@@ -232,10 +274,14 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 				Baudio *baudio;
 
 				if (audiomain->atStatus != BRISTOL_OK)
+				{
 					break;
+				}
 
 				if (audiomain->debuglevel)
+				{
 					printf("init request nr %i\n", initCount++);
+				}
 
 				baudio = audiomain->audiolist;
 				allNotesOff(audiomain, msg->params.bristol.channel);
@@ -243,7 +289,9 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 				while (baudio != NULL)
 				{
 					if (baudio->sid == msg->params.bristol.channel)
+					{
 						break;
+					}
 
 					baudio = baudio->next;
 				}
@@ -261,7 +309,9 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 				Baudio *baudio = findBristolAudio(audiomain->audiolist, msg->params.bristol.channel, 0);
 
 				if ((baudio == NULL) || (baudio->mixflags == 0))
+				{
 					return (0);
+				}
 
 				bristolMidiOption(0, BRISTOL_NRP_MIDI_GO, 0);
 
@@ -277,7 +327,9 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 				 * Flag that the audio thread remove the algorithm
 				 */
 				if (baudio != NULL)
+				{
 					baudio->mixflags = (BRISTOL_HOLDDOWN | BRISTOL_REMOVE);
+				}
 
 				/*
 				 * Check if this was the last emulator. If it was then do some
@@ -295,7 +347,9 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 						usleep(100000);
 
 						if (audiomain->audiolist != NULL)
+						{
 							printf("waiting for audiothread cleanup\n");
+						}
 
 						if (--i == 0)
 						{
@@ -344,7 +398,9 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 					int i = 20;
 
 					while ((baudio->mixflags & BRISTOL_REMOVE) && (--i > 0))
+					{
 						usleep(100000);
+					}
 				}
 
 				hclose = msg->params.bristol.from;
@@ -364,7 +420,9 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 				Baudio *baudio = findBristolAudio(audiomain->audiolist, msg->params.bristol.channel, 0);
 
 				if (baudio == NULL)
+				{
 					break;
+				}
 
 				/*
 				 * We should also consider restating existing frequencies but
@@ -377,7 +435,9 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 				baudio->transpose = ((int) (BRISTOL_PARAMMASK & flags)) - 24;
 
 				if (baudio->midiflags & BRISTOL_MIDI_DEBUG1)
+				{
 					printf("tranpose now %i\n", baudio->transpose);
+				}
 
 				break;
 			}
@@ -386,10 +446,14 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 				Baudio *baudio = findBristolAudio(audiomain->audiolist, msg->params.bristol.channel, 0);
 
 				if (baudio == NULL)
+				{
 					break;
+				}
 
 				if (BRISTOL_PARAMMASK & flags)
+				{
 					baudio->mixflags |= BRISTOL_KEYHOLD;
+				}
 				else
 				{
 					baudio->mixflags &= ~BRISTOL_KEYHOLD;
@@ -403,7 +467,9 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 				Baudio *baudio = findBristolAudio(audiomain->audiolist, msg->params.bristol.channel, 0);
 
 				if (baudio == NULL)
+				{
 					break;
+				}
 
 				baudio->lowkey = (BRISTOL_PARAMMASK & flags);
 
@@ -414,7 +480,9 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 				Baudio *baudio = findBristolAudio(audiomain->audiolist, msg->params.bristol.channel, 0);
 
 				if (baudio == NULL)
+				{
 					break;
+				}
 
 				baudio->highkey = (BRISTOL_PARAMMASK & flags);
 				break;
@@ -424,9 +492,13 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 				Baudio *baudio = findBristolAudio(audiomain->audiolist, msg->params.bristol.channel, 0);
 
 				if (msg->params.bristol.valueLSB > 0)
+				{
 					baudio->mixflags |= BRISTOL_V_UNISON;
+				}
 				else
+				{
 					baudio->mixflags &= ~BRISTOL_V_UNISON;
+				}
 				break;
 			}
 			case BRISTOL_ALL_NOTES_OFF:
@@ -443,7 +515,9 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 				while (baudio != NULL)
 				{
 					if (baudio->sid == msg->params.bristol.channel)
+					{
 						break;
+					}
 
 					baudio = baudio->next;
 				}
@@ -452,7 +526,9 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 				 * We may need to put an all notes off in here.
 				 */
 				if (baudio != NULL)
+				{
 					baudio->midichannel = flags & BRISTOL_PARAMMASK;
+				}
 
 				break;
 			}
@@ -463,14 +539,18 @@ bristolSystem(audioMain *audiomain, bristolMidiMsg *msg)
 				//printf("SETUP DEBUG LEVELS: %i\n", BRISTOL_PARAMMASK & flags);
 				audiomain->debuglevel = BRISTOL_PARAMMASK & flags;
 				if (audiomain->debuglevel >= 2)
+				{
 					bristolMidiOption(0, BRISTOL_NRP_DEBUG, audiomain->debuglevel - 2);
+				}
 				break;
 			default:
 				break;
 		}
 
 		if (audiomain->debuglevel > 2)
+		{
 			printf("cont 2: %i: res %i\n", msg->params.bristol.from, result);
+		}
 
 		/*
 		 * return a message, with the controlid assumably at the head

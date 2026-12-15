@@ -98,9 +98,13 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 	int offset = (value * (CONTROLLER_RANGE - 1)) + 1;
 
 	if (offset >= CONTROLLER_RANGE)
+	{
 		offset = CONTROLLER_RANGE - 1;
+	}
 	else if (offset < 0)
+	{
 		offset = 0;
+	}
 
 #ifdef BRISTOL_DBG
 	printf("param(%x, %f)\n", operator, value);
@@ -119,7 +123,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			 * Attack value must go from 88 to one secondsworth samples
 			 */
 			if (value < 0.002)
+			{
 				value = 0.002;
+			}
 			param->param[index].float_val = 1.0 / (value * rate);
 			/*printf("%i is %f\n", index, param->param[index].float_val); */
 			break;
@@ -135,7 +141,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			 * Decay
 			 */
 			if (value < ((float) 3.0f / 15000.0f))
+			{
 				value = ((float) 3.0) / 15000.0f;
+			}
 			param->param[index].float_val = 1.0f / (value * rate * 15);
 			/*printf("%i is %f\n", index, param->param[index].float_val); */
 			param->param[index].float_val = value;
@@ -145,12 +153,18 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			 * For manual trigger
 			 */
 			if (value == 1.0)
+			{
 				param->param[index].int_val = 0;
+			}
 			else
+			{
 				param->param[index].int_val = 1;
+			}
 
 			if ((value = value * rate * 5) < 440)
+			{
 				value = 440;
+			}
 
 			param->param[index].float_val = value;
 			/*printf("%i is %f\n", index, param->param[index].float_val); */
@@ -196,7 +210,9 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 	decay = param->param[2].float_val;
 	 */
 	if ((cgain = specs->spec.io[1].buf[0] * 0.01 + param->param[2].float_val) < ((float) 3.0f / 15000.0f))
+	{
 		cgain = ((float) 3.0) / 15000.0f;
+	}
 	decay = 1.0f / (cgain * rate * 15);
 
 	/*
@@ -208,9 +224,13 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 	oncount = local->oncount;
 
 	if (egain < cgain)
+	{
 		rampup = 1;
+	}
 	else if (egain > cgain)
+	{
 		rampup = 0;
+	}
 
 	count = specs->spec.io[AKSENV_OUT_IND].samplecount;
 	ob = specs->spec.io[AKSENV_OUT_IND].buf;
@@ -224,7 +244,9 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 		if ((~voice->flags & BRISTOL_KEYREON) && (voice->offset > 0) && (voice->offset < count))
 		{
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
+			{
 				printf("envelope trigger offset %i frames\n", voice->offset);
+			}
 
 			memset(ob, 0.0f, voice->offset * sizeof(float));
 			ob += voice->offset;
@@ -247,7 +269,9 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 	else
 	{
 		if (specs->spec.io[2].buf[0] <= 0)
+		{
 			local->estate = 0;
+		}
 	}
 
 	/*
@@ -274,7 +298,9 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 				{
 					*ob++ = cgain;
 					if (count-- <= 0)
+					{
 						break;
+					}
 				}
 				if (cgain >= 1.0)
 				{
@@ -287,17 +313,23 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 				{
 					*ob++ = 1.0f;
 					if (count-- <= 0)
+					{
 						break;
+					}
 				}
 				if (oncount <= 0)
+				{
 					local->cstate = STATE_DECAY;
+				}
 				break;
 			case STATE_DECAY:
 				while ((cgain -= decay) > 0.0f)
 				{
 					*ob++ = cgain;
 					if (count-- <= 0)
+					{
 						break;
+					}
 				}
 				if (cgain <= 0.0f)
 				{
@@ -310,12 +342,16 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 				{
 					*ob++ = 0.0f;
 					if (count-- <= 0)
+					{
 						break;
+					}
 				}
 				if (oncount <= 0)
 				{
 					if (param->param[3].int_val != 0)
+					{
 						local->cstate = STATE_ATTACK;
+					}
 				}
 				break;
 		}

@@ -58,7 +58,9 @@ prophetController(Baudio *baudio, u_char operator, u_char controller, float valu
 	printf("bristolProphetControl(%i, %i, %f)\n", operator, controller, value);
 #endif
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -67,9 +69,13 @@ prophetController(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 1:
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~BRISTOL_V_UNISON;
+			}
 			else
+			{
 				baudio->mixflags |= BRISTOL_V_UNISON;
+			}
 			break;
 		case 2:
 			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
@@ -79,7 +85,9 @@ prophetController(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 3:
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~A_440;
+			}
 			else
 			{
 				s440holder = 0;
@@ -104,66 +112,106 @@ prophetController(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 8:
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_PM_FREQ_A;
+			}
 			else
+			{
 				baudio->mixflags |= P_PM_FREQ_A;
+			}
 			break;
 		case 9:
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_PM_PW_A;
+			}
 			else
+			{
 				baudio->mixflags |= P_PM_PW_A;
+			}
 			break;
 		case 10:
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_PM_FILTER;
+			}
 			else
+			{
 				baudio->mixflags |= P_PM_FILTER;
+			}
 			break;
 		case 11:
 			((pmods *) baudio->mixlocals)->modmix = value;
 			break;
 		case 12:
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_WM_FREQ_A;
+			}
 			else
+			{
 				baudio->mixflags |= P_WM_FREQ_A;
+			}
 			break;
 		case 13:
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_WM_FREQ_B;
+			}
 			else
+			{
 				baudio->mixflags |= P_WM_FREQ_B;
+			}
 			break;
 		case 14:
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_WM_PW_A;
+			}
 			else
+			{
 				baudio->mixflags |= P_WM_PW_A;
+			}
 			break;
 		case 15:
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_WM_PW_B;
+			}
 			else
+			{
 				baudio->mixflags |= P_WM_PW_B;
+			}
 			break;
 		case 16:
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_WM_FILTER;
+			}
 			else
+			{
 				baudio->mixflags |= P_WM_FILTER;
+			}
 			break;
 		case 18:
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_LFO_B;
+			}
 			else
+			{
 				baudio->mixflags |= P_LFO_B;
+			}
 			break;
 		case 19:
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_KBD_B;
+			}
 			else
+			{
 				baudio->mixflags |= P_KBD_B;
+			}
 			break;
 		case 20:
 			((pmods *) baudio->mixlocals)->mix_a = value * 96.0;
@@ -179,21 +227,33 @@ prophetController(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 24:
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_LFO_RAMP;
+			}
 			else
+			{
 				baudio->mixflags |= P_LFO_RAMP;
+			}
 			break;
 		case 25:
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_LFO_TRI;
+			}
 			else
+			{
 				baudio->mixflags |= P_LFO_TRI;
+			}
 			break;
 		case 26:
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_LFO_SQR;
+			}
 			else
+			{
 				baudio->mixflags |= P_LFO_SQR;
+			}
 			break;
 		/*
 		 * The following are from the Prophet52 only.
@@ -224,9 +284,13 @@ prophetController(Baudio *baudio, u_char operator, u_char controller, float valu
 			 * otherwise just three.
 			 */
 			if (ivalue == 0)
+			{
 				baudio->voicecount = ((pmods *) baudio->mixlocals)->voicecount;
+			}
 			else
+			{
 				baudio->voicecount = ((pmods *) baudio->mixlocals)->voicecount >> 1;
+			}
 			break;
 		case 36:
 			((pmods *) baudio->mixlocals)->gain = value;
@@ -246,24 +310,40 @@ operateProphetPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, 
 
 #ifdef DEBUG
 	if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG5)
+	{
 		printf("operateProphetPreops(%x, %x, %x) %i\n", baudio, voice, startbuf, baudio->cvoices);
+	}
 #endif
 	if (freqbuf == (float *) NULL)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	bufptr = freqbuf;
 
 	if (noisebuf == (float *) NULL)
+	{
 		noisebuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (osc3buf == (float *) NULL)
+	{
 		osc3buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (wmodbuf == (float *) NULL)
+	{
 		wmodbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (sqrbuf == (float *) NULL)
+	{
 		sqrbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (rampbuf == (float *) NULL)
+	{
 		rampbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (tribuf == (float *) NULL)
+	{
 		tribuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	bristolbzero(osc3buf, audiomain->segmentsize);
 	bristolbzero(noisebuf, audiomain->segmentsize);
@@ -294,14 +374,22 @@ operateProphetPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, 
 	{
 		bristolbzero(osc3buf, audiomain->segmentsize);
 		if (baudio->mixflags & P_LFO_TRI)
+		{
 			bufmerge(tribuf, 12.0, osc3buf, 1.0, samplecount);
+		}
 		if (baudio->mixflags & P_LFO_SQR)
+		{
 			bufmerge(sqrbuf, 12.0, osc3buf, 1.0, samplecount);
+		}
 		if (baudio->mixflags & P_LFO_RAMP)
+		{
 			bufmerge(rampbuf, 12.0, osc3buf, 1.0, samplecount);
+		}
 	}
 	else
+	{
 		bufmerge(tribuf, 0.0, osc3buf, 12.0, samplecount);
+	}
 	/* LFO OVER */
 
 	/* NOISE - This should go in a preops call.... */
@@ -374,9 +462,13 @@ operateOneProphet(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 		 * See if glide is in unison.
 		 */
 		if (baudio->mixflags & P_UNISON)
+		{
 			fillFreqTable(baudio, voice, freqbuf, samplecount, 1);
+		}
 		else
+		{
 			fillFreqTable(baudio, voice, freqbuf, samplecount, 0);
+		}
 	}
 	else
 	{
@@ -397,15 +489,21 @@ operateOneProphet(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 	}
 
 	if (baudio->mixflags & P_LFO_B)
+	{
 		bufmerge(freqbuf, 0.0, freqbuf, 0.25, samplecount);
+	}
 
 	/*
 	 * Put in any mods we want.
 	 */
 	if (baudio->mixflags & P_WM_FREQ_B)
+	{
 		bufmerge(wmodbuf, 0.025, freqbuf, 1.0, samplecount);
+	}
 	if (baudio->mixflags & P_WM_PW_B)
+	{
 		bufmerge(wmodbuf, 16.0, scratchbuf, 0.0, samplecount);
+	}
 	/*
 	 * And finally operate this oscillator
 	 */
@@ -455,9 +553,13 @@ operateOneProphet(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 		bufmerge(oscbbuf, ((pmods *) baudio->mixlocals)->pm_oscb, scratchbuf, 1.0, samplecount);
 	}
 	if (baudio->mixflags & P_WM_FREQ_A)
+	{
 		bufmerge(wmodbuf, 0.025, freqbuf, 1.0, samplecount);
+	}
 	if (baudio->mixflags & P_WM_PW_A)
+	{
 		bufmerge(wmodbuf, 16.0, scratchbuf, (float) 0, samplecount);
+	}
 
 	(*baudio->sound[0])
 		.operate((audiomain->palette)[8], voice, (*baudio->sound[0]).param, voice->locals[voice->index][0]);
@@ -480,7 +582,9 @@ operateOneProphet(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 		bufmerge(oscbbuf, ((pmods *) baudio->mixlocals)->pm_oscb * 0.001, scratchbuf, 1.0, samplecount);
 	}
 	if (baudio->mixflags & P_WM_FILTER)
+	{
 		bufmerge(wmodbuf, 0.1 * baudio->contcontroller[1], scratchbuf, 1.0, samplecount);
+	}
 	/*
 	 * Run the mixed oscillators into the filter. Input and output buffers
 	 * are the same.
@@ -603,19 +707,33 @@ bristolProphetInit(audioMain *audiomain, Baudio *baudio)
 	baudio->postops = operateProphetPostops;
 
 	if (freqbuf == 0)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (scratchbuf == 0)
+	{
 		scratchbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (pmodbuf == 0)
+	{
 		pmodbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (adsrbuf == 0)
+	{
 		adsrbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (filtbuf == 0)
+	{
 		filtbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (oscbbuf == 0)
+	{
 		oscbbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (oscabuf == 0)
+	{
 		oscabuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(pmods));
 	((pmods *) baudio->mixlocals)->voicecount = baudio->voicecount;

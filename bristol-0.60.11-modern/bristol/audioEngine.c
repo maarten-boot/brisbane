@@ -63,14 +63,22 @@ bristolUnlinkVoice(audioMain *audiomain, bristolVoice *v)
 	 * Move to the tail of the freelist, unlink it first:
 	 */
 	if (v->next != NULL)
+	{
 		v->next->last = v->last;
+	}
 	else
+	{
 		audiomain->playlast = v->last;
+	}
 
 	if (v->last != NULL)
+	{
 		v->last->next = v->next;
+	}
 	else
+	{
 		audiomain->playlist = v->next;
+	}
 
 	vtp = v;
 	/* We have to move this to the next entry now */
@@ -79,9 +87,13 @@ bristolUnlinkVoice(audioMain *audiomain, bristolVoice *v)
 	/* Unlinked, put it on the tail of the freelist */
 	vtp->next = NULL;
 	if ((vtp->last = audiomain->freelast) != NULL)
+	{
 		vtp->last->next = vtp;
+	}
 	else
+	{
 		audiomain->freelist = vtp;
+	}
 	audiomain->freelast = vtp;
 }
 
@@ -117,7 +129,9 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 
 #ifdef DEBUG
 	if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG5)
+	{
 		printf("doAudioOps\n");
+	}
 #endif
 
 	/*
@@ -148,7 +162,9 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 	while (thisaudio != NULL)
 	{
 		if (bristolActiveSenseCheck(audiomain, thisaudio) == 0)
+		{
 			thisaudio->mixflags |= BRISTOL_REMOVE;
+		}
 
 		/*
 		 * See if we are finished with the baudio (typically gui has exit).
@@ -169,7 +185,9 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 			if ((audiomain->audiolist == NULL) && (audiomain->flags & BRISTOL_MIDI_WAIT))
 			{
 				if (audiomain->debuglevel > 5)
+				{
 					printf("Terminate\n");
+				}
 
 				audiomain->atStatus = BRISTOL_TERM;
 				holder->mixflags &= ~BRISTOL_REMOVE;
@@ -181,12 +199,20 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 			 * removed audio.
 			 */
 			for (vl = audiomain->playlist; vl != NULL; vl = vl->next)
+			{
 				if (vl->baudio == holder)
+				{
 					vl->baudio = NULL;
+				}
+			}
 
 			for (vl = audiomain->newlist; vl != NULL; vl = vl->next)
+			{
 				if (vl->baudio == holder)
+				{
 					vl->baudio = NULL;
+				}
+			}
 
 			holder->mixflags &= ~BRISTOL_REMOVE;
 
@@ -215,7 +241,9 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 	 * are pressed.
 	 */
 	if ((audiomain->audiolist != NULL) && (audiomain->audiolist->mixflags & A_440))
+	{
 		a440(audiomain, outbuf, audiomain->samplecount);
+	}
 
 	/*
 	 * Get the long semaphore over the whole polyphonic process. We need to 
@@ -248,7 +276,9 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 #ifdef NOT_ANDROID_NATIVE_LIBRARY
 #warning ANDROID PATCH, MAY HAVE TO BACK IT OUT
 			if (v->flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
+			{
 				v->flags &= ~BRISTOL_KEYDONE;
+			}
 			else
 #endif
 				if (v->flags & BRISTOL_KEYDONE)
@@ -272,14 +302,22 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 				 * Move to the tail of the freelist, unlink it first:
 				 */
 				if (v->next != NULL)
+				{
 					v->next->last = v->last;
+				}
 				else
+				{
 					audiomain->playlast = v->last;
+				}
 
 				if (v->last != NULL)
+				{
 					v->last->next = v->next;
+				}
 				else
+				{
 					audiomain->playlist = v->next;
+				}
 
 				vtp = v;
 				/* We have to move this to the next entry now */
@@ -288,9 +326,13 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 				/* Unlinked, put it on the tail of the freelist */
 				vtp->next = NULL;
 				if ((vtp->last = audiomain->freelast) != NULL)
+				{
 					vtp->last->next = vtp;
+				}
 				else
+				{
 					audiomain->freelist = vtp;
+				}
 				audiomain->freelast = vtp;
 
 				continue;
@@ -309,16 +351,22 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 			audiomain->newlist = v->next;
 
 			if ((v->next = audiomain->playlist) != NULL)
+			{
 				v->next->last = v;
+			}
 			else
+			{
 				audiomain->playlast = v;
+			}
 			v->last = NULL;
 			audiomain->playlist = v;
 
 			v->flags &= ~(BRISTOL_KEYDONE | BRISTOL_KEYOFF | BRISTOL_KEYOFFING | BRISTOL_KEYSUSTAIN);
 
 			if ((v->flags & BRISTOL_KEYREON) == 0)
+			{
 				v->flags |= BRISTOL_KEYON;
+			}
 
 			if (v->flags & BRISTOL_KEYREOFF)
 			{
@@ -379,7 +427,9 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 				&& (voice->baudio->contcontroller[BRISTOL_CC_HOLD1] < 0.5))
 			{
 				if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
+				{
 					printf("engine cleared MNL note\n");
+				}
 				voice->baudio->notemap.extreme = -1;
 				voice->flags |= BRISTOL_KEYOFF;
 				voice->flags &= ~BRISTOL_KEYSUSTAIN;
@@ -388,7 +438,9 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 			if (voice->baudio->mixflags & BRISTOL_MUST_PRE)
 			{
 				if (voice->baudio->preops)
+				{
 					voice->baudio->preops(audiomain, voice->baudio, voice, startbuf);
+				}
 
 				/*
 				 * Keep a pointer to the first voice that was active on any 
@@ -420,7 +472,9 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 				 * avoid this situation.
 				 */
 				if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG2)
+				{
 					printf("overvoice keydone\n");
+				}
 
 				voice->flags |= BRISTOL_KEYOFF;
 				voice = voice->next;
@@ -443,7 +497,9 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 
 			if ((voice->baudio->voicecount == 1)
 				&& (voice->baudio->notemap.flags & (BRISTOL_MNL_LNP | BRISTOL_MNL_HNP)))
+			{
 				voice->flags &= ~BRISTOL_KEYDONE;
+			}
 
 			/*
 			 * We should not do this, startbuf should be maintained across
@@ -465,7 +521,9 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 		{
 			if (((thisaudio->mixflags & (BRISTOL_HOLDDOWN | BRISTOL_REMOVE)) == 0)
 				&& (thisaudio->mixflags & BRISTOL_HAVE_OPED))
+			{
 				thisaudio->postops(audiomain, thisaudio, thisaudio->firstVoice, startbuf);
+			}
 		}
 		thisaudio = thisaudio->next;
 	}
@@ -549,9 +607,11 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 			}
 #warning - this voice may have been reassigned. check midi channel
 			if (thisaudio->firstVoice != NULL)
+			{
 				(*thisaudio->effect[0])
 					.operate(audiomain->palette[index], thisaudio->firstVoice, (*thisaudio->effect[0]).param,
 						thisaudio->FXlocals[0][0]);
+			}
 
 			/*
 			 * This is a quick hack to allow for two chained effects, it needs 
@@ -587,9 +647,11 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 				}
 #warning - this voice may have been reassigned. check midi channel
 				if (thisaudio->firstVoice != NULL)
+				{
 					(*thisaudio->effect[1])
 						.operate(audiomain->palette[index], thisaudio->firstVoice, (*thisaudio->effect[1]).param,
 							thisaudio->FXlocals[1][1]);
+				}
 			}
 
 			/*
@@ -601,12 +663,16 @@ doAudioOps(audioMain *audiomain, float *outbuf, float *startbuf)
 		else
 		{
 			if (thisaudio->mixflags & BRISTOL_STEREO)
+			{
 				rightch = thisaudio->rightbuf;
+			}
 			else
+			{
 				/*
 				 * Otherwise the synth is mono.
 				 */
 				rightch = thisaudio->leftbuf;
+			}
 		}
 
 		leftch = thisaudio->leftbuf;
@@ -700,12 +766,14 @@ fillFreqBuf(Baudio *baudio, register bristolVoice *voice, register float *buf, r
 			 * Glide frequency up at some rate.
 			 */
 			if (voice->cfreqmult < 1.0f)
+			{
 				/*
 				 * Frequency inversion, probably due to pitchbend, we have to
 				 * recalculate cfreqmult. This does lead to some stretching of
 				 * the overall glide.
 				 */
 				voice->cfreqmult = powf(M_E, logf(voice->dfreq / voice->cfreq) / (baudio->glide * baudio->samplerate));
+			}
 
 			if ((voice->cfreqmult >= 0.999999f) && (voice->cfreqmult <= 1.000001f))
 			{
@@ -732,7 +800,9 @@ fillFreqBuf(Baudio *baudio, register bristolVoice *voice, register float *buf, r
 					voice->cfreq = voice->dfreq;
 					voice->cFreq = voice->dFreq;
 					for (; i < size; i++)
+					{
 						*buf++ = voice->cfreq;
+					}
 					break;
 				}
 				/*
@@ -747,12 +817,14 @@ fillFreqBuf(Baudio *baudio, register bristolVoice *voice, register float *buf, r
 			 * Glide frequency down at some rate.
 			 */
 			if (voice->cfreqmult > 1.0f)
+			{
 				/*
 				 * Frequency inversion, probably due to pitchbend, we have to
 				 * recalculate cfreqmult. This does lead to some stretching of
 				 * the overall glide.
 				 */
 				voice->cfreqmult = powf(M_E, logf(voice->dfreq / voice->cfreq) / (baudio->glide * baudio->samplerate));
+			}
 
 			if ((voice->cfreqmult >= 0.999999f) && (voice->cfreqmult <= 1.000001f))
 			{
@@ -779,7 +851,9 @@ fillFreqBuf(Baudio *baudio, register bristolVoice *voice, register float *buf, r
 					voice->cfreq = voice->dfreq;
 					voice->cFreq = voice->dFreq;
 					for (; i < size; i++)
+					{
 						*buf++ = voice->cfreq;
+					}
 					break;
 				}
 				*buf++ = (voice->cfreq *= voice->cfreqmult);
@@ -835,12 +909,14 @@ printf("fft %f %f %1.12f\n", voice->cFreq, voice->dFreq, voice->cFreqmult);
 			 * Glide frequency up at some rate.
 			 */
 			if (voice->cFreqmult < 1.0f)
+			{
 				/*
 				 * Frequency inversion, probably due to pitchbend, we have to
 				 * recalculate cfreqmult. This does lead to some stretching of
 				 * the overall glide.
 				 */
 				voice->cFreqmult = powf(M_E, logf(voice->dFreq / voice->cFreq) / (baudio->glide * baudio->samplerate));
+			}
 
 			//printf("1: inversion %f %i\n", voice->cFreqmult, voice->cFreqmult == 1.0);
 			//limit 0.99999999
@@ -868,7 +944,9 @@ printf("fft %f %f %1.12f\n", voice->cFreq, voice->dFreq, voice->cFreqmult);
 					voice->cFreq = voice->dFreq;
 					voice->cfreq = voice->dfreq;
 					for (; i < size; i++)
+					{
 						*buf++ = voice->cFreq;
+					}
 					break;
 				}
 				*buf++ = (voice->cFreq *= voice->cFreqmult);
@@ -880,12 +958,14 @@ printf("fft %f %f %1.12f\n", voice->cFreq, voice->dFreq, voice->cFreqmult);
 			 * Glide frequency down at some rate.
 			 */
 			if (voice->cFreqmult > 1.0f)
+			{
 				/*
 				 * Frequency inversion, probably due to pitchbend, we have to
 				 * recalculate cfreqmult. This does lead to some stretching of
 				 * the overall glide.
 				 */
 				voice->cFreqmult = powf(M_E, logf(voice->dFreq / voice->cFreq) / (baudio->glide * baudio->samplerate));
+			}
 
 			//printf("2: inversion %f %i\n", voice->cFreqmult, voice->cFreqmult == 1.0);
 			if ((voice->cFreqmult >= 0.999999f) && (voice->cFreqmult <= 1.000001f))
@@ -912,7 +992,9 @@ printf("fft %f %f %1.12f\n", voice->cFreq, voice->dFreq, voice->cFreqmult);
 					voice->cFreq = voice->dFreq;
 					voice->cfreq = voice->dfreq;
 					for (; i < size; i++)
+					{
 						*buf++ = voice->cFreq;
+					}
 					break;
 				}
 				*buf++ = (voice->cFreq *= voice->cFreqmult);
@@ -947,7 +1029,9 @@ a440(audioMain *audiomain, float *buf, int count)
 		buf[obp++] = sine[(int) index] * 48;
 		buf[obp++] = sine[(int) index] * 48;
 		if ((index += step) > DCO_WAVE_SZE)
+		{
 			index -= DCO_WAVE_SZE;
+		}
 	}
 
 	s440holder = index;

@@ -129,7 +129,9 @@ reset(bristolOP *operator, bristolOPParams *param)
 	 * unique wavetables.
 	 */
 	if (param->param[0].mem != NULL)
+	{
 		bristolfree(param->param[0].mem);
+	}
 	param->param[0].mem = bristolmalloc0(sizeof(float) * TRILOGY_WAVE_SZE);
 
 	param->param[0].float_val = 1.0;
@@ -215,14 +217,22 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 				 * Up or down 7 notes.
 				 */
 			if (tune > 0)
+			{
 				notes *= note_diff;
+			}
 			else
+			{
 				notes /= note_diff;
+			}
 
 			if (tune > 0)
+			{
 				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			}
 			else
+			{
 				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+			}
 
 			break;
 		}
@@ -248,12 +258,18 @@ genWave(register float *ob, register float *ib, register float *sb, register flo
 	register int obp;
 
 	if (gain == 0.0)
+	{
 		return (wtp);
+	}
 
 	while (wtp >= TRILOGY_WAVE_SZE)
+	{
 		wtp -= TRILOGY_WAVE_SZE;
+	}
 	while (wtp < 0)
+	{
 		wtp += TRILOGY_WAVE_SZE;
+	}
 
 	for (obp = 0; obp < count; obp++)
 	{
@@ -268,26 +284,36 @@ genWave(register float *ob, register float *ib, register float *sb, register flo
 					* gain;
 		 */
 		if ((((int) wtp) == TRILOGY_WAVE_SZE_M) || ((lsv < 0) && (sb[obp] >= 0)))
+		{
 			ob[obp] += (wt1[0] * (wtp - ((float) ((int) wtp))) + wt1[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 				* gain;
+		}
 		else
+		{
 			ob[obp] += (wt1[(int) wtp + 1] * (wtp - ((float) ((int) wtp)))
 						   + wt1[(int) wtp] * (1.0 - (wtp - ((float) ((int) wtp)))))
 				* gain;
+		}
 
 		/*
 		 * Roll the buffers forward - need to consider frequency and tuning.
 		 */
 		if ((lsv < 0) && (sb[obp] >= 0))
+		{
 			wtp -= (float) ((int) wtp);
+		}
 		//			wtp = 0;
 		else
 		{
 			if ((wtp += ib[obp] * 0.5 * tune + modbuf[obp] * inv) >= TRILOGY_WAVE_SZE)
+			{
 				while ((wtp -= TRILOGY_WAVE_SZE) >= TRILOGY_WAVE_SZE)
 					;
+			}
 			while (wtp < 0)
+			{
 				wtp += TRILOGY_WAVE_SZE;
+			}
 		}
 
 		lsv = sb[obp];
@@ -660,7 +686,9 @@ fillWave(register float *mem, register int count, int type)
 				int i;
 
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = bloramp[i];
+				}
 				return;
 			}
 			fillPDwave(mem, count, 20.0);
@@ -676,14 +704,20 @@ fillWave(register float *mem, register int count, int type)
 			if (blo.flags & BRISTOL_BLO)
 			{
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = blosquare[i];
+				}
 				return;
 			}
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = (value * S_DEC);
+			}
 			value = -8.0;
 			for (; i < count; i++)
+			{
 				mem[i] = (value * S_DEC);
+			}
 			return;
 		}
 		case 2:
@@ -693,13 +727,19 @@ fillWave(register float *mem, register int count, int type)
 			if (blo.flags & BRISTOL_BLO)
 			{
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = blotriangle[i];
+				}
 				return;
 			}
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = -TRILOGY_WAVE_GAIN + ((float) i / (count / 2)) * TRILOGY_WAVE_GAIN * 2;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = TRILOGY_WAVE_GAIN - (((float) (i - count / 2) * 2) / (count / 2)) * TRILOGY_WAVE_GAIN;
+			}
 		}
 		break;
 	}
@@ -719,7 +759,9 @@ fillsquarewave(register float *mem, register int count, register float reach)
 	register float increment = 0.0;
 
 	if (reach < 0.025)
+	{
 		reach = 0.025;
+	}
 
 	/* 
 	 * at 0.5 this is a pure size, as the value goes down we tend to a pulse.
@@ -728,10 +770,14 @@ fillsquarewave(register float *mem, register int count, register float reach)
 	reach = 2.0 / (float) newcount;
 
 	for (i = 0; i < newcount; i++)
+	{
 		mem[i] = cosf(M_PI * (increment += reach)) * TRILOGY_WAVE_GAIN;
+	}
 
 	for (; i < count; i++)
+	{
 		mem[i] = TRILOGY_WAVE_GAIN;
+	}
 }
 
 static void
@@ -741,7 +787,9 @@ fillPDcos(float *mem, int count, float compress)
 	int comp = compress * count / 4;
 
 	if (comp < 1)
+	{
 		comp = 1;
+	}
 
 	/*
 	 * Resample the sine wave as per casio phase distortion algorithms.
@@ -762,9 +810,13 @@ fillPDcos(float *mem, int count, float compress)
 		*mem++ = cosf(j) * TRILOGY_WAVE_GAIN;
 
 		if (i < comp * 2)
+		{
 			j += inc1;
+		}
 		else
+		{
 			j += inc2;
+		}
 	}
 }
 
@@ -821,8 +873,12 @@ buildTrilogySound(bristolOP *operator, bristolOPParams *param)
 	bristolbzero(specs->wave[0], TRILOGY_WAVE_SZE * sizeof(float));
 
 	if (param->param[4].float_val > 0.5)
+	{
 		fillPDcos(specs->wave[0], TRILOGY_WAVE_SZE, 1.0 - (param->param[4].float_val - 0.5) * 2);
+	}
 	else
+	{
 		fillsquarewave(specs->wave[0], TRILOGY_WAVE_SZE, param->param[4].float_val * 2);
+	}
 }
 

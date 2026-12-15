@@ -76,7 +76,9 @@ void
 jack_ringbuffer_stop(jack_ringbuffer_t *rb)
 {
 	if (rb)
+	{
 		rb->flags |= JRB_STOPPED;
+	}
 }
 
 void

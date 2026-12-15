@@ -97,7 +97,9 @@ reset(bristolOP *operator, bristolOPParams *param)
 #endif
 
 	if (param->param[0].mem)
+	{
 		bristolfree(param->param[0].mem);
+	}
 
 	param->param[0].mem = bristolmalloc0(sizeof(float) * DMAX * DLINES);
 
@@ -190,7 +192,9 @@ local->end[4]);
 			linedata += history[local->lptr[j]];
 			history[local->lptr[j]] = (*source * wetdry) + (wet + history[local->lptr[j]]) * feedback;
 			if (++(local->lptr[j]) >= local->end[j])
+			{
 				local->lptr[j] = local->start[j];
+			}
 		}
 
 		/* 
@@ -202,7 +206,9 @@ local->end[4]);
 
 		history[local->lptr[5]] = linedata * 0.25 - wet * crossover;
 		if (++(local->lptr[5]) >= local->end[5])
+		{
 			local->lptr[5] = local->start[5];
+		}
 
 		/* 
 		 * And finally feed the output from the delay lines into the last line
@@ -210,7 +216,9 @@ local->end[4]);
 		 */
 		history[local->lptr[4]] = linedata * 0.25 - wet * crossover;
 		if (++(local->lptr[4]) >= local->end[4])
+		{
 			local->lptr[4] = local->start[4];
+		}
 
 		source++;
 	}

@@ -84,9 +84,13 @@ oContMod(odysseymods *mods, int index, float value)
 {
 	mods->mod[index].cgain = value;
 	if (mods->mod[index].oactive)
+	{
 		mods->mod[index].gain = mods->mod[index].o2gain * value * value;
+	}
 	else
+	{
 		mods->mod[index].gain = mods->mod[index].o1gain * value * value;
+	}
 	/*printf("contmod %i %f = %f\n", index, value, mods->mod[index].gain); */
 }
 
@@ -101,7 +105,9 @@ odysseyController(Baudio *baudio, u_char operator, u_char controller, float valu
 #endif
 
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -229,9 +235,13 @@ odysseyController(Baudio *baudio, u_char operator, u_char controller, float valu
 			{
 				/* Multi Env trigger */
 				if (ivalue == 0)
+				{
 					baudio->mixflags |= BRISTOL_MULTITRIG;
+				}
 				else
+				{
 					baudio->mixflags &= ~BRISTOL_MULTITRIG;
+				}
 			}
 			else
 			{
@@ -239,17 +249,25 @@ odysseyController(Baudio *baudio, u_char operator, u_char controller, float valu
 				 * Else multi lfo
 				 */
 				if (ivalue)
+				{
 					baudio->mixflags &= ~A_LFO_MULTI;
+				}
 				else
+				{
 					baudio->mixflags |= A_LFO_MULTI;
+				}
 			}
 			break;
 		case 57:
 			/* PPC Flatten */
 			if (ivalue)
+			{
 				ivalue = -1;
+			}
 			else
+			{
 				ivalue = 0;
+			}
 			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (ivalue * 2 - 1);
 
 			buildCurrentTable(baudio, baudio->gtune);
@@ -258,16 +276,24 @@ odysseyController(Baudio *baudio, u_char operator, u_char controller, float valu
 		case 58:
 			/* PPC trill */
 			if (ivalue)
+			{
 				baudio->mixflags |= A_LFO_TRILL;
+			}
 			else
+			{
 				baudio->mixflags &= ~A_LFO_TRILL;
+			}
 			break;
 		case 59:
 			/* PPC Sharpen */
 			if (ivalue)
+			{
 				ivalue = 1;
+			}
 			else
+			{
 				ivalue = 0;
+			}
 			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (ivalue * 2 - 1);
 
 			buildCurrentTable(baudio, baudio->gtune);
@@ -276,22 +302,34 @@ odysseyController(Baudio *baudio, u_char operator, u_char controller, float valu
 		case 53:
 			/* Auto ADSR Env repeat. */
 			if (ivalue == 0)
+			{
 				((odysseymods *) baudio->mixlocals)->adsrAuto = -1;
+			}
 			else
+			{
 				((odysseymods *) baudio->mixlocals)->adsrAuto = 0;
+			}
 			break;
 		case 55:
 			/* Auto AR Env repeat. */
 			if (ivalue == 0)
+			{
 				((odysseymods *) baudio->mixlocals)->arAuto = 0;
+			}
 			else
+			{
 				((odysseymods *) baudio->mixlocals)->arAuto = 1;
+			}
 			break;
 		case 60:
 			if (ivalue)
+			{
 				baudio->mixflags &= ~A_VCO_DUAL;
+			}
 			else
+			{
 				baudio->mixflags |= A_VCO_DUAL;
+			}
 			break;
 	}
 	return (0);
@@ -329,7 +367,9 @@ odysseyPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, registe
 			mods->dfreq = baudio->ctab[mods->low].freq;
 
 			if ((mods->low < mods->last) && (baudio->notemap.flags & BRISTOL_MNL_TRIG))
+			{
 				voice->flags |= BRISTOL_KEYREON;
+			}
 
 			mods->last = mods->low;
 		}
@@ -350,7 +390,9 @@ odysseyPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, registe
 			mods->dfreq = baudio->ctab[mods->high].freq;
 
 			if ((mods->high > mods->last) && (baudio->notemap.flags & BRISTOL_MNL_TRIG))
+			{
 				voice->flags |= BRISTOL_KEYREON;
+			}
 
 			mods->last = mods->high;
 		}
@@ -403,10 +445,14 @@ odysseyPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, registe
 			float v = mods->shkbd;
 
 			if (voice->flags & (BRISTOL_KEYREON | BRISTOL_KEYON))
+			{
 				v = mods->shkbd = *lfosh;
+			}
 
 			for (i = sc; i > 0; i--)
+			{
 				lfosh[i] = v;
+			}
 		}
 	}
 	return (0);
@@ -462,10 +508,14 @@ operateOneOdyssey(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 			float v = mods->shkbd;
 
 			if (voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
+			{
 				v = mods->shkbd = *lfosh;
+			}
 
 			for (i = sc; i > 0; i--)
+			{
 				lfosh[i] = v;
+			}
 		}
 	}
 	/* */
@@ -475,19 +525,27 @@ operateOneOdyssey(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 	 * Run the ADSR and AR.
 	 */
 	if ((mods->arAutoTransit < 0) && (*lfosquare > 0) && ((voice->flags & (BRISTOL_KEYOFF | BRISTOL_KEYOFFING)) == 0))
+	{
 		kflags |= BRISTOL_KEYREON;
+	}
 	mods->arAutoTransit = *lfosquare;
 
 	if (mods->arAuto)
+	{
 		voice->flags |= kflags;
+	}
 	audiomain->palette[(*baudio->sound[7]).index]->specs->io[0].buf = arbuf;
 	(*baudio->sound[7])
 		.operate((audiomain->palette)[1], voice, (*baudio->sound[7]).param, voice->locals[voice->index][7]);
 
 	if (mods->adsrAuto)
+	{
 		voice->flags |= kflags;
+	}
 	else
+	{
 		voice->flags &= ~kflags;
+	}
 	audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf = adsrbuf;
 	(*baudio->sound[4])
 		.operate((audiomain->palette)[1], voice, (*baudio->sound[4]).param, voice->locals[voice->index][4]);
@@ -536,7 +594,9 @@ operateOneOdyssey(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 		}
 	}
 	else
+	{
 		bufmerge(fmbuf, 1.0, freqbuf, 0.0, sc);
+	}
 
 	/*
 	 * Put in any desired mods. There are two, MG and Wheel mod. Wheel mod is
@@ -544,12 +604,18 @@ operateOneOdyssey(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 	 * env. Hm.
 	 */
 	if (baudio->mixflags & A_LFO_TRILL)
+	{
 		bufmerge(lfosine, 0.2, fmbuf, 1.0, sc);
+	}
 
 	if (mods->mod[0].gain != 0.0f)
+	{
 		bufmerge(mods->mod[0].buf, mods->mod[0].gain, fmbuf, 1.0, sc);
+	}
 	if (mods->mod[1].gain != 0.0f)
+	{
 		bufmerge(mods->mod[1].buf, mods->mod[1].gain, fmbuf, 1.0, sc);
+	}
 	bufmerge(mods->mod[2].buf, mods->mod[2].gain, scratch, 0.0, sc);
 
 	bristolbzero(osc1ramp, audiomain->segmentsize);
@@ -564,12 +630,18 @@ operateOneOdyssey(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 	audiomain->palette[(*baudio->sound[1]).index]->specs->io[4].buf = osc2puls;
 
 	if (baudio->mixflags & A_LFO_TRILL)
+	{
 		bufmerge(lfosine, 0.2, freqbuf, 1.0, sc);
+	}
 
 	if (mods->mod[3].gain != 0.0f)
+	{
 		bufmerge(mods->mod[3].buf, mods->mod[3].gain, freqbuf, 1.0, sc);
+	}
 	if (mods->mod[4].gain != 0.0f)
+	{
 		bufmerge(mods->mod[4].buf, mods->mod[4].gain, freqbuf, 1.0, sc);
+	}
 	bufmerge(mods->mod[5].buf, mods->mod[5].gain, scratch, 0.0, sc);
 
 	bristolbzero(osc2ramp, audiomain->segmentsize);
@@ -735,48 +807,86 @@ bristolOdysseyInit(audioMain *audiomain, Baudio *baudio)
 	baudio->preops = odysseyPreops;
 
 	if (freqbuf == NULL)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (fmbuf == NULL)
+	{
 		fmbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (filtbuf == NULL)
+	{
 		filtbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (noisebuf == NULL)
+	{
 		noisebuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (adsrbuf == NULL)
+	{
 		adsrbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (arbuf == NULL)
+	{
 		arbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (mixbuf == NULL)
+	{
 		mixbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (shmix == NULL)
+	{
 		shmix = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (zerobuf == NULL)
+	{
 		zerobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfosh == NULL)
+	{
 		lfosh = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfosquare == NULL)
+	{
 		lfosquare = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfosine == NULL)
+	{
 		lfosine = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (osc1ramp == NULL)
+	{
 		osc1ramp = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (osc1puls == NULL)
+	{
 		osc1puls = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (osc2ramp == NULL)
+	{
 		osc2ramp = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (osc2puls == NULL)
+	{
 		osc2puls = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (ringmod == NULL)
+	{
 		ringmod = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	if (scratch == NULL)
+	{
 		scratch = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(odysseymods));
 	mods = (odysseymods *) baudio->mixlocals;
 
 	for (i = 0; i < 20; i++)
+	{
 		mods->mod[i].o1gain = mods->mod[i].o2gain = 1.0;
+	}
 	mods->mod[2].o1gain = mods->mod[2].o2gain = 512.0;
 	mods->mod[5].o1gain = mods->mod[5].o2gain = 512.0;
 	return (0);

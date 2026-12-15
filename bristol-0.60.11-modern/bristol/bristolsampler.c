@@ -103,15 +103,21 @@ samplerController(Baudio *baudio, u_char operator, u_char controller, float valu
 				break;
 			case 5:
 				if (value == 0)
+				{
 					baudio->effect[0]->param->param[operator].int_val = 0;
+				}
 				else
+				{
 					baudio->effect[0]->param->param[operator].int_val = 1;
+				}
 				break;
 		}
 	}
 
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -126,15 +132,23 @@ samplerController(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 3:
 			if (value == 0)
+			{
 				((jmods *) baudio->mixlocals)->flags &= ~J_LFO_MAN;
+			}
 			else
+			{
 				((jmods *) baudio->mixlocals)->flags |= J_LFO_MAN;
+			}
 			break;
 		case 4:
 			if (value == 0)
+			{
 				((jmods *) baudio->mixlocals)->flags &= ~J_LFO_AUTO;
+			}
 			else
+			{
 				((jmods *) baudio->mixlocals)->flags |= J_LFO_AUTO;
+			}
 			break;
 		case 5:
 			((jmods *) baudio->mixlocals)->lfo_fgain = value / 128;
@@ -147,9 +161,13 @@ samplerController(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 8:
 			if (value == 0)
+			{
 				((jmods *) baudio->mixlocals)->envtype = 0;
+			}
 			else
+			{
 				((jmods *) baudio->mixlocals)->envtype = 1;
+			}
 			break;
 		case 9:
 			baudio->midi_pitch = value * 24;
@@ -159,9 +177,13 @@ samplerController(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 11:
 			if (value == 0)
+			{
 				((jmods *) baudio->mixlocals)->negenv = 0;
+			}
 			else
+			{
 				((jmods *) baudio->mixlocals)->negenv = 1;
+			}
 			break;
 		case 12:
 			((jmods *) baudio->mixlocals)->env2vcf = value / 4;
@@ -180,9 +202,13 @@ samplerController(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 17:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~MASTER_ONOFF;
+			}
 			else
+			{
 				baudio->mixflags |= MASTER_ONOFF;
+			}
 			break;
 	}
 	return (0);
@@ -218,7 +244,9 @@ samplerPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, registe
 		 */
 		if ((((jmods *) baudio->mixlocals)->flags & HAVE_STARTED) && (voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
 			&& (baudio->lvoices != 0))
+		{
 			voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
+		}
 
 		if ((voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON)) && (baudio->lvoices == 0))
 		{
@@ -325,7 +353,9 @@ operateOneSampler(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 	{
 #ifdef DEBUG
 		if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG5)
+		{
 			printf("Mini Master OFF\n");
+		}
 #endif
 		return (0);
 	}
@@ -608,19 +638,33 @@ bristolSamplerInit(audioMain *audiomain, Baudio *baudio)
 	initSoundAlgo(12, 0, baudio, audiomain, baudio->effect);
 
 	if (freqbuf == NULL)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (sbuf == NULL)
+	{
 		sbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (pmodbuf == NULL)
+	{
 		pmodbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (adsrbuf == NULL)
+	{
 		adsrbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (filtbuf == NULL)
+	{
 		filtbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (oscbbuf == NULL)
+	{
 		oscbbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (oscabuf == NULL)
+	{
 		oscabuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(jmods));
 	return (0);

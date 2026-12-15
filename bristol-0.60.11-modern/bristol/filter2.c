@@ -210,16 +210,22 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			break;
 		case 3:
 			if (value > 0)
+			{
 				param->param[index].int_val = 1;
+			}
 			else
+			{
 				param->param[index].int_val = 0;
+			}
 			param->param[index].float_val = value;
 			//printf("KBD: %f\n", value);
 			break;
 		case 4:
 			/* See if we are trying to avoid Huovilainen filters */
 			if ((intvalue == 4) && (blo.flags & BRISTOL_LWF))
+			{
 				intvalue = 0;
+			}
 			if (intvalue > 1)
 			{
 				param->param[index].int_val = intvalue;
@@ -235,7 +241,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 				 * changing the filter selection
 				 */
 				if ((param->param[0].float_val = floatvalue) < (float) 0.000122)
+				{
 					param->param[0].float_val = (float) 0.000122;
+				}
 
 				floatvalue = ((float) param->param[1].int_val) / (CONTROLLER_RANGE - 1);
 
@@ -304,9 +312,13 @@ chamberlain(
 	cutoff += param->param[3].float_val * voice->key.key / 512.0f;
 	 */
 	if (param->param[3].float_val == 0)
+	{
 		cutoff = param->param[0].float_val * param->param[0].float_val * 20000 / srate;
+	}
 	else
+	{
 		cutoff = param->param[3].float_val * param->param[0].float_val * 4 * voice->cfreq / srate;
+	}
 
 	for (; count > 0; count -= 1)
 	{
@@ -319,9 +331,13 @@ chamberlain(
 		freqcut = cutoff * 2.0f + *mb++ * Mod / 12.0f;
 
 		if (freqcut > VCF_FREQ_MAX)
+		{
 			freqcut = VCF_FREQ_MAX;
+		}
 		else if (freqcut <= 0.000001)
+		{
 			freqcut = 0.000001;
+		}
 
 		/* delay2/4 = lowpass output */
 		delay2 = delay2 + freqcut * delay1;
@@ -429,9 +445,13 @@ huovilainen24(
 		 * a function up to about 20KHz whatever the resampling rate.
 		 */
 		if ((kfc = coff + *mb++ * Mod) > _f_lim)
+		{
 			kfc = _f_lim;
+		}
 		else if (kfc < 0)
+		{
 			kfc = 0;
+		}
 
 		// frequency & amplitude correction
 		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
@@ -546,9 +566,13 @@ huovilainen24R(
 		 * a function up to about 20KHz whatever the resampling rate.
 		 */
 		if ((kfc = coff + *mb++ * Mod) > _f_lim_r)
+		{
 			kfc = _f_lim_r;
+		}
 		else if (kfc < 0)
+		{
 			kfc = 0;
+		}
 
 		// frequency & amplitude correction
 		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
@@ -684,9 +708,13 @@ huovilainen12R(
 		 * a function up to about 20KHz whatever the resampling rate.
 		 */
 		if ((kfc = coff + *mb++ * Mod) > _f_lim_r)
+		{
 			kfc = _f_lim_r;
+		}
 		else if (kfc < 0)
+		{
 			kfc = 0;
+		}
 
 		// frequency & amplitude correction
 		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
@@ -808,9 +836,13 @@ huovilainen12(
 		 * a function up to about 20KHz whatever the resampling rate.
 		 */
 		if ((kfc = coff + *mb++ * Mod) > _f_lim_r)
+		{
 			kfc = _f_lim_r;
+		}
 		else if (kfc < 0)
+		{
 			kfc = 0;
+		}
 
 		// frequency & amplitude correction
 		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
@@ -918,9 +950,13 @@ huovilainen24ROB(
 		 * a function up to about 20KHz whatever the resampling rate.
 		 */
 		if ((kfc = coff + *mb++ * Mod) > _f_lim_r)
+		{
 			kfc = _f_lim_r;
+		}
 		else if (kfc < 0)
+		{
 			kfc = 0;
+		}
 
 		// frequency & amplitude correction
 		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
@@ -1052,9 +1088,13 @@ huovilainen24OB(
 		 * a function up to about 20KHz whatever the resampling rate.
 		 */
 		if ((kfc = coff + *mb++ * Mod) > _f_lim_r)
+		{
 			kfc = _f_lim_r;
+		}
 		else if (kfc < 0)
+		{
 			kfc = 0;
+		}
 
 		// frequency & amplitude correction
 		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
@@ -1170,9 +1210,13 @@ huovilainen24ROB2(
 		 * a function up to about 20KHz whatever the resampling rate.
 		 */
 		if ((kfc = coff + *mb++ * Mod) > _f_lim_r)
+		{
 			kfc = _f_lim_r;
+		}
 		else if (kfc < 0)
+		{
 			kfc = 0;
+		}
 
 		// frequency & amplitude correction
 		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
@@ -1306,9 +1350,13 @@ huovilainen24OB2(
 		 * a function up to about 20KHz whatever the resampling rate.
 		 */
 		if ((kfc = coff + *mb++ * Mod) > _f_lim)
+		{
 			kfc = _f_lim;
+		}
 		else if (kfc < 0)
+		{
 			kfc = 0;
+		}
 
 		// frequency & amplitude correction
 		kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
@@ -1379,12 +1427,16 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 
 	/* See if we are limited to lightweight filters */
 	if (blo.flags & BRISTOL_LWF)
+	{
 		fselect = 0;
+	}
 	else
 	{
 		fselect = param->param[4].int_val;
 		if (srate > 80000)
+		{
 			fselect += 16;
+		}
 	}
 
 	/*

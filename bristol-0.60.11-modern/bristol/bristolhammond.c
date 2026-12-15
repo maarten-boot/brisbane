@@ -54,7 +54,9 @@ hammondGlobalController(Baudio *baudio, u_char controller, u_char operator, floa
 	if (controller == 100)
 	{
 		if (baudio->effect[1] == 0)
+		{
 			return (0);
+		}
 
 		switch (operator)
 		{
@@ -110,23 +112,31 @@ hammondGlobalController(Baudio *baudio, u_char controller, u_char operator, floa
 				break;
 			case 6: /* Crossover frequency */
 				if ((baudio->effect[1]->param->param[operator].float_val = value * 0.1) == 0)
+				{
 					baudio->effect[1]->param->param[operator].float_val = (float) 1.0 / CONTROLLER_RANGE;
+				}
 				/*printf("crossover now %f\n", */
 				/*baudio->effect[1]->param->param[operator].float_val); */
 				break;
 			case 7: /* flags 0=off, 1=normal, 2=SYNC, 3=HornOnly. */
 				if (((int) (value * CONTROLLER_RANGE)) == 4)
+				{
 					/*
 					 * Cheat here. Reuse the int val for depth, which is float.
 					 */
 					baudio->effect[1]->param->param[3].int_val = 0;
+				}
 				else if (((int) (value * CONTROLLER_RANGE)) == 5)
+				{
 					/*
 					 * Cheat here. Reuse the int val for depth, which is float.
 					 */
 					baudio->effect[1]->param->param[3].int_val = 1;
+				}
 				else
+				{
 					baudio->effect[1]->param->param[operator].int_val = value * CONTROLLER_RANGE;
+				}
 				/*printf("flags are now %i, %i\n", */
 				/*baudio->effect[1]->param->param[operator].int_val, */
 				/*baudio->effect[1]->param->param[3].int_val); */
@@ -145,7 +155,9 @@ hammondGlobalController(Baudio *baudio, u_char controller, u_char operator, floa
 			baudio->effect[0]->param->param[operator].int_val = 1;
 		}
 		else
+		{
 			baudio->effect[0]->param->param[operator].float_val = value;
+		}
 		/*
 printf("F %f, C %f, W %f, G %f ? %f\n",
 baudio->effect[0]->param->param[1].float_val,
@@ -164,30 +176,46 @@ baudio->effect[0]->param->param[5].float_val);
 		{
 			case 0:
 				if (value == 0)
+				{
 					baudio->mixflags &= ~HAMMOND_VIBRA;
+				}
 				else
+				{
 					baudio->mixflags |= HAMMOND_VIBRA;
+				}
 				break;
 			case 1:
 				if ((sineform = value * CONTROLLER_RANGE) < 0)
+				{
 					sineform = 0;
+				}
 				else if (sineform > 3)
+				{
 					sineform = 3;
+				}
 				break;
 			case 2:
 				/*
 				 * samplecount is a bit of a hack
 				 */
 				if (value == 0)
+				{
 					initthesermon(samplecount, samplerate, 0);
+				}
 				else
+				{
 					initthesermon(samplecount, samplerate, 1);
+				}
 				break;
 			case 3:
 				if (value == 0)
+				{
 					baudio->mixflags &= ~HAMMOND_SERMON;
+				}
 				else
+				{
 					baudio->mixflags |= HAMMOND_SERMON;
+				}
 				break;
 		}
 	}
@@ -211,7 +239,9 @@ operateHammondPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, 
 	/*	samplerate = audiomain->samplerate; */
 
 	if ((baudio->mixflags & HAMMOND_SERMON) && dosermon)
+	{
 		thesermon(audiomain->samplecount, sineform);
+	}
 
 	dosermon = 0;
 
@@ -227,7 +257,9 @@ operateHammondB3Postops(audioMain *audiomain, Baudio *baudio, bristolVoice *voic
 	 * before the lower manual.
 	 */
 	if (dosermon)
+	{
 		return (0);
+	}
 
 	/*
 	 * Hm. If the upper manual has not been played yet, then the lower manual
@@ -236,7 +268,9 @@ operateHammondB3Postops(audioMain *audiomain, Baudio *baudio, bristolVoice *voic
 	 * but for now....
 	 */
 	if (baudio->next->firstVoice == 0)
+	{
 		return (0);
+	}
 
 	operateHammondPostops(audiomain, baudio->next, baudio->next->firstVoice, startbuf);
 
@@ -257,7 +291,9 @@ operateHammondPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice,
 	therequiem(baudio->leftbuf, baudio->rightbuf, samplecount);
 
 	if (dosermon)
+	{
 		return (0);
+	}
 
 	dosermon = 1;
 
@@ -266,8 +302,10 @@ operateHammondPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice,
 #endif
 
 	if (baudio->mixlocals == NULL)
+	{
 		/* ((void *) baudio->mixlocals) = voice->locals[voice->index]; */
 		baudio->mixlocals = (float *) voice->locals[voice->index];
+	}
 
 	/*
 	 * Run the ADSR for the percussives. We have to play about a little, since
@@ -283,12 +321,16 @@ operateHammondPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice,
 	if (flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
 	{
 		if (baudio->lvoices != 0)
+		{
 			voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
+		}
 	}
 	else if (flags & BRISTOL_KEYOFF)
 	{
 		if (baudio->lvoices != 1)
+		{
 			voice->flags &= ~BRISTOL_KEYOFF;
+		}
 	}
 
 	audiomain->palette[(*baudio->sound[4]).index]->specs->io[0].buf = tmpbuf1;
@@ -410,9 +452,13 @@ operateOneHammondVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 	audiomain->palette[(*baudio->sound[2]).index]->specs->io[0].buf = tmpbuf2;
 
 	if ((*baudio->sound[4]).param->param[2].float_val == 0)
+	{
 		audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf = baudio->rightbuf;
+	}
 	else
+	{
 		audiomain->palette[(*baudio->sound[2]).index]->specs->io[2].buf = baudio->leftbuf;
+	}
 
 	(*baudio->sound[2])
 		.operate((audiomain->palette)[B_DCA], voice, (*baudio->sound[2]).param, voice->locals[voice->index][2]);
@@ -534,7 +580,9 @@ bristolHammondInit(audioMain *audiomain, Baudio *baudio)
 	baudio->effect = (bristolSound **) bristolmalloc0(sizeof(bristolOP *) * baudio->soundCount);
 
 	if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG3)
+	{
 		printf("malloced sound: %p\n", baudio->sound);
+	}
 
 	/*
 	 * Hammond oscillator

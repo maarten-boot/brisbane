@@ -73,7 +73,9 @@ cs80Controller(Baudio *baudio, u_char operator, u_char controller, float value)
 	printf("bristolcs80Control(%i, %i, %f)\n", operator, controller, value);
 
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -292,7 +294,9 @@ int
 cs80Preops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if (freqbuf == NULL)
+	{
 		return (0);
+	}
 
 	bristolbzero(((csmods *) baudio->mixlocals)->lout, audiomain->segmentsize);
 	bristolbzero(((csmods *) baudio->mixlocals)->rout, audiomain->segmentsize);
@@ -549,7 +553,9 @@ operateOneCs80(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, float 
 	int koflag = 0;
 
 	if (freqbuf == NULL)
+	{
 		return (0);
+	}
 
 	if ((mixlocal->flags & CS80_NOISE_MULTI) == 0)
 	{
@@ -614,16 +620,22 @@ operateOneCs80(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, float 
 	bufmerge(outbuf, mixlocal->channelmix * mixlocal->lpan[CH_I], mixlocal->lout, 1.0, audiomain->samplecount);
 	bufmerge(outbuf, mixlocal->channelmix * mixlocal->rpan[CH_I], mixlocal->rout, 1.0, audiomain->samplecount);
 	if (voice->flags & BRISTOL_KEYDONE)
+	{
 		koflag++;
+	}
 
 	operateOneCs80Channel(audiomain, baudio, voice, &(baudio->sound[6]), CH_II);
 	bufmerge(outbuf, (1.0 - mixlocal->channelmix) * mixlocal->lpan[CH_II], mixlocal->lout, 1.0, audiomain->samplecount);
 	bufmerge(outbuf, (1.0 - mixlocal->channelmix) * mixlocal->rpan[CH_II], mixlocal->rout, 1.0, audiomain->samplecount);
 	if (voice->flags & BRISTOL_KEYDONE)
+	{
 		koflag++;
+	}
 
 	if (koflag != 2)
+	{
 		voice->flags &= ~BRISTOL_KEYDONE;
+	}
 
 	return (0);
 }
@@ -632,7 +644,9 @@ int
 cs80Postops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if (freqbuf == NULL)
+	{
 		return (0);
+	}
 
 	/*
 	 * Panning and global effects. Note that the layers also have pan so as the
@@ -666,31 +680,57 @@ int static bristolCs80Destroy(audioMain *audiomain, Baudio *baudio)
 	return (0);
 
 	if (freqbuf != NULL)
+	{
 		bristolfree(freqbuf);
+	}
 	if (adsr1buf != NULL)
+	{
 		bristolfree(adsr1buf);
+	}
 	if (adsr2buf != NULL)
+	{
 		bristolfree(adsr2buf);
+	}
 	if (filtbuf != NULL)
+	{
 		bristolfree(filtbuf);
+	}
 	if (dco1buf != NULL)
+	{
 		bristolfree(dco1buf);
+	}
 	if (zerobuf != NULL)
+	{
 		bristolfree(zerobuf);
+	}
 	if (outbuf != NULL)
+	{
 		bristolfree(outbuf);
+	}
 	if (lfo2buf != NULL)
+	{
 		bristolfree(lfo2buf);
+	}
 	if (lfo1buf != NULL)
+	{
 		bristolfree(lfo1buf);
+	}
 	if (noisebuf != NULL)
+	{
 		bristolfree(noisebuf);
+	}
 	if (scratchbuf != NULL)
+	{
 		bristolfree(scratchbuf);
+	}
 	if (sinebuf != NULL)
+	{
 		bristolfree(sinebuf);
+	}
 	if (modbuf != NULL)
+	{
 		bristolfree(modbuf);
+	}
 
 	freqbuf = NULL;
 	adsr1buf = NULL;
@@ -836,33 +876,61 @@ bristolCs80Init(audioMain *audiomain, Baudio *baudio)
 	 * And request any buffer space we want
 	 */
 	if (freqbuf == NULL)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (adsr1buf == NULL)
+	{
 		adsr1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (adsr2buf == NULL)
+	{
 		adsr2buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (filtbuf == NULL)
+	{
 		filtbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (dco1buf == NULL)
+	{
 		dco1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (zerobuf == NULL)
+	{
 		zerobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (outbuf == NULL)
+	{
 		outbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (noisebuf == NULL)
+	{
 		noisebuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfo2buf == NULL)
+	{
 		lfo2buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfo1buf == NULL)
+	{
 		lfo1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (scratchbuf == NULL)
+	{
 		scratchbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (pwmbuf == NULL)
+	{
 		pwmbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (sinebuf == NULL)
+	{
 		sinebuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (modbuf == NULL)
+	{
 		modbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	baudio->mixflags |= BRISTOL_STEREO;
 

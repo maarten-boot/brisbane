@@ -84,7 +84,9 @@ arp2600ClearPatchtable(void)
 	for (i = 0; i < ARP_INCOUNT; i++)
 	{
 		for (v = 0; v < abufs.voiceCount; v++)
+		{
 			abufs.inputs[v][i] = &abufs.buf[abufs.defaults[i] + abufs.samplecount * v * ARP_OUTCNT];
+		}
 	}
 	return (0);
 }
@@ -143,7 +145,9 @@ arp2600Controller(Baudio *baudio, u_char operator, u_char controller, float valu
 				= baudio->effect[0]->param->param[controller].float_val = 1;
 			 */
 		else
+		{
 			baudio->effect[0]->param->param[controller].float_val = value;
+		}
 
 		/*
 printf("F %f, C %f, W %f, G %f ? %f\n",
@@ -169,16 +173,22 @@ baudio->effect[0]->param->param[5].float_val);
 	 * as they are difficult to track between GUI and engine.
 	 */
 	if (operator == 102)
+	{
 		/*
 		 * Clear to default patch table.
 		 */
 		return (arp2600ClearPatchtable());
+	}
 
 	if (operator == 100)
+	{
 		return (arp2600AddPatch(controller, value * CONTROLLER_RANGE));
+	}
 
 	if (operator == 101)
+	{
 		return (arp2600ClearPatch(controller, value * CONTROLLER_RANGE));
+	}
 
 	if (operator == 103)
 	{
@@ -190,7 +200,9 @@ baudio->effect[0]->param->param[5].float_val);
 	}
 
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -262,9 +274,13 @@ baudio->effect[0]->param->param[5].float_val);
 			 * Else multi lfo
 			 */
 			if (ivalue)
+			{
 				((arp2600mods *) baudio->mixlocals)->flags &= ~A_AR_MULTI;
+			}
 			else
+			{
 				((arp2600mods *) baudio->mixlocals)->flags |= A_AR_MULTI;
+			}
 			break;
 		case 8:
 			((arp2600mods *) baudio->mixlocals)->fxLpan = value;
@@ -356,7 +372,9 @@ operateOneArp2600(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 		for (i = 0; i < audiomain->iocount; i++)
 		{
 			if (audiomain->io_i[i] == NULL)
+			{
 				continue;
+			}
 
 			bufmerge(audiomain->io_i[i], 12.0f, //4.0 * audiomain->m_io_igc,
 				abufs.outputs[vindex][ARP_O_IN_1 + i], 0.0, sc);
@@ -438,9 +456,13 @@ operateOneArp2600(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 		 * We have a buffer, see if we need to detect edge.
 		 */
 		if ((*abufs.inputs[vindex][ARP_I_AR_GATE] > 0) && ((voice->flags & (BRISTOL_KEYOFF | BRISTOL_KEYOFFING)) == 0))
+		{
 			voice->flags |= BRISTOL_KEYREON;
+		}
 		if (*abufs.inputs[vindex][ARP_I_AR_GATE] < 0)
+		{
 			voice->flags |= BRISTOL_KEYOFF;
+		}
 	}
 
 	audiomain->palette[(*baudio->sound[7]).index]->specs->io[0].buf = abufs.outputs[vindex][ARP_O_AR];
@@ -491,7 +513,9 @@ operateOneArp2600(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 	fillFreqTable(baudio, voice, abufs.outputs[vindex][ARP_O_KBD_CV], sc, 1);
 
 	if (mods->flags & ARP_OSC1_TRACKING)
+	{
 		bufmerge(abufs.inputs[vindex][ARP_I_VCO1_KBD], 1.0, fmbuf, 0.0, sc);
+	}
 	else
 	{
 		register int i;
@@ -504,7 +528,9 @@ operateOneArp2600(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 		}
 
 		if (abufs.inputs[vindex][ARP_I_VCO1_KBD] == abufs.outputs[vindex][ARP_O_KBD_CV])
+		{
 			mult *= baudio->contcontroller[1];
+		}
 
 		mult += value;
 		/*
@@ -537,11 +563,17 @@ operateOneArp2600(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 	 * There are 3 FM (KBD CV separate) and 1 PM.
 	 */
 	if (abufs.gains[ARP_I_VCO1_SH] != 0.0f)
+	{
 		bufmerge(abufs.inputs[vindex][ARP_I_VCO1_SH], abufs.gains[ARP_I_VCO1_SH], fmbuf, 1.0, sc);
+	}
 	if (abufs.gains[ARP_I_VCO1_ADSR] != 0.0f)
+	{
 		bufmerge(abufs.inputs[vindex][ARP_I_VCO1_ADSR], abufs.gains[ARP_I_VCO1_ADSR], fmbuf, 1.0, sc);
+	}
 	if (abufs.gains[ARP_I_VCO1_VCO2] != 0.0f)
+	{
 		bufmerge(abufs.inputs[vindex][ARP_O_VCO2_SIN], abufs.gains[ARP_I_VCO1_VCO2], fmbuf, 1.0, sc);
+	}
 
 	bristolbzero(abufs.outputs[vindex][ARP_O_VCO1_SAW], ss);
 	bristolbzero(abufs.outputs[vindex][ARP_O_VCO1_SQR], ss);
@@ -563,7 +595,9 @@ operateOneArp2600(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 	 * Fill our fmbuf scratch table again.
 	 */
 	if (mods->flags & ARP_OSC2_TRACKING)
+	{
 		bufmerge(abufs.inputs[vindex][ARP_I_VCO2_KBD], 1.0, fmbuf, 0.0, sc);
+	}
 	else
 	{
 		register int i;
@@ -576,7 +610,9 @@ operateOneArp2600(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 		}
 
 		if (abufs.inputs[vindex][ARP_I_VCO2_KBD] == abufs.outputs[vindex][ARP_O_KBD_CV])
+		{
 			mult *= baudio->contcontroller[1];
+		}
 
 		mult += value;
 
@@ -603,13 +639,19 @@ operateOneArp2600(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 	}
 
 	if (abufs.gains[ARP_I_VCO2_SH] != 0.0f)
+	{
 		bufmerge(abufs.inputs[vindex][ARP_I_VCO2_SH], abufs.gains[ARP_I_VCO2_SH], fmbuf, 1.0, sc);
+	}
 
 	if (abufs.gains[ARP_I_VCO2_ADSR] != 0.0f)
+	{
 		bufmerge(abufs.inputs[vindex][ARP_I_VCO2_ADSR], abufs.gains[ARP_I_VCO2_ADSR], fmbuf, 1.0, sc);
+	}
 
 	if (abufs.gains[ARP_I_VCO2_VCO1] != 0.0f)
+	{
 		bufmerge(abufs.inputs[vindex][ARP_I_VCO2_VCO1], abufs.gains[ARP_I_VCO2_VCO1], fmbuf, 1.0, sc);
+	}
 
 	bufmerge(abufs.inputs[vindex][ARP_I_VCO2_NSE], abufs.gains[ARP_I_VCO2_NSE] * 48, scratch, 0.0, sc);
 
@@ -634,7 +676,9 @@ operateOneArp2600(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 	 * Fill our fmbuf scratch table again.
 	 */
 	if (mods->flags & ARP_OSC3_TRACKING)
+	{
 		bufmerge(abufs.inputs[vindex][ARP_I_VCO3_KBD], 1.0, fmbuf, 0.0, sc);
+	}
 	else
 	{
 		register int i;
@@ -647,7 +691,9 @@ operateOneArp2600(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 		}
 
 		if (abufs.inputs[vindex][ARP_I_VCO3_KBD] == abufs.outputs[vindex][ARP_O_KBD_CV])
+		{
 			mult *= baudio->contcontroller[1];
+		}
 
 		mult += value;
 
@@ -674,11 +720,17 @@ operateOneArp2600(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 	}
 
 	if (abufs.gains[ARP_I_VCO3_NSE] != 0.0f)
+	{
 		bufmerge(abufs.inputs[vindex][ARP_I_VCO3_NSE], abufs.gains[ARP_I_VCO3_NSE], fmbuf, 1.0, sc);
+	}
 	if (abufs.gains[ARP_I_VCO3_ADSR] != 0.0f)
+	{
 		bufmerge(abufs.inputs[vindex][ARP_I_VCO3_ADSR], abufs.gains[ARP_I_VCO3_ADSR], fmbuf, 1.0, sc);
+	}
 	if (abufs.gains[ARP_I_VCO3_SIN] != 0.0f)
+	{
 		bufmerge(abufs.inputs[vindex][ARP_I_VCO3_SIN], abufs.gains[ARP_I_VCO3_SIN], fmbuf, 1.0, sc);
+	}
 
 	bufmerge(abufs.inputs[vindex][ARP_I_VCO3_TRI], abufs.gains[ARP_I_VCO3_TRI] * 48, scratch, 0.0, sc);
 
@@ -894,35 +946,51 @@ operateOneArp2600(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 			for (i = 0; i < sc; i += 8)
 			{
 				if ((*d += *s * 0.04166667f + 0.5f) < 0)
+				{
 					*d = 0.0f;
+				}
 				s++;
 				d++;
 				if ((*d += *s * 0.04166667f + 0.5f) < 0)
+				{
 					*d = 0.0f;
+				}
 				s++;
 				d++;
 				if ((*d += *s * 0.04166667f + 0.5f) < 0)
+				{
 					*d = 0.0f;
+				}
 				s++;
 				d++;
 				if ((*d += *s * 0.04166667f + 0.5f) < 0)
+				{
 					*d = 0.0f;
+				}
 				s++;
 				d++;
 				if ((*d += *s * 0.04166667f + 0.5f) < 0)
+				{
 					*d = 0.0f;
+				}
 				s++;
 				d++;
 				if ((*d += *s * 0.04166667f + 0.5f) < 0)
+				{
 					*d = 0.0f;
+				}
 				s++;
 				d++;
 				if ((*d += *s * 0.04166667f + 0.5f) < 0)
+				{
 					*d = 0.0f;
+				}
 				s++;
 				d++;
 				if ((*d += *s * 0.04166667f + 0.5f) < 0)
+				{
 					*d = 0.0f;
+				}
 				s++;
 				d++;
 			}
@@ -937,35 +1005,51 @@ operateOneArp2600(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 			for (i = 0; i < sc; i += 8)
 			{
 				if ((*d += *s * 0.04166667f + 0.5f) < 0)
+				{
 					*d = 0.0f;
+				}
 				s++;
 				d++;
 				if ((*d += *s * 0.04166667f + 0.5f) < 0)
+				{
 					*d = 0.0f;
+				}
 				s++;
 				d++;
 				if ((*d += *s * 0.04166667f + 0.5f) < 0)
+				{
 					*d = 0.0f;
+				}
 				s++;
 				d++;
 				if ((*d += *s * 0.04166667f + 0.5f) < 0)
+				{
 					*d = 0.0f;
+				}
 				s++;
 				d++;
 				if ((*d += *s * 0.04166667f + 0.5f) < 0)
+				{
 					*d = 0.0f;
+				}
 				s++;
 				d++;
 				if ((*d += *s * 0.04166667f + 0.5f) < 0)
+				{
 					*d = 0.0f;
+				}
 				s++;
 				d++;
 				if ((*d += *s * 0.04166667f + 0.5f) < 0)
+				{
 					*d = 0.0f;
+				}
 				s++;
 				d++;
 				if ((*d += *s * 0.04166667f + 0.5f) < 0)
+				{
 					*d = 0.0f;
+				}
 				s++;
 				d++;
 			}
@@ -1152,19 +1236,29 @@ bristolArp2600Init(audioMain *audiomain, Baudio *baudio)
 		ringmod = (float *) bristolmalloc0(audiomain->segmentsize);
 	*/
 	if (zerobuf == NULL)
+	{
 		zerobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	/*
 	 * Noisebuf will be a single fixed offset into our buffer table? It should
 	 * only exist once anyway, not once per voice.
 	 */
 	if (noisebuf == NULL)
+	{
 		noisebuf = &abufs.buf[ARP_O_NOISE * audiomain->samplecount];
+	}
 	if (scratch == NULL)
+	{
 		scratch = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (mixbuf == NULL)
+	{
 		mixbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (fmbuf == NULL)
+	{
 		fmbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(arp2600mods));
 
@@ -1314,7 +1408,9 @@ bristolArp2600Init(audioMain *audiomain, Baudio *baudio)
 		}
 
 		for (v = 0; v < ARP_OUTCNT; v++)
+		{
 			((arp2600mods *) baudio->mixlocals)->mod[v].o1gain = 1.0;
+		}
 	}
 
 	((arp2600mods *) baudio->mixlocals)->mod[ARP_O_VCF].o1gain = 0.125;

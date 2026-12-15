@@ -85,13 +85,19 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			return (0);
 		case 1:
 			if ((param->param[index].int_val = value * 256) <= 0)
+			{
 				param->param[index].int_val = 1;
+			}
 			break;
 		case 2:
 			if (value == 0)
+			{
 				param->param[index].int_val = 0;
+			}
 			else
+			{
 				param->param[index].int_val = 1;
+			}
 			break;
 	}
 	param->param[index].float_val = value;
@@ -113,7 +119,9 @@ reset(bristolOP *operator, bristolOPParams *param)
 #endif
 
 	if (param->param[0].mem)
+	{
 		bristolfree(param->param[0].mem);
+	}
 
 	param->param[0].mem = bristolmalloc0(sizeof(float) * HISTSIZE);
 
@@ -123,7 +131,9 @@ reset(bristolOP *operator, bristolOPParams *param)
 
 	// Get a normalised sinewave.
 	for (i = 0; i < 1024; i++)
+	{
 		sinewave[i] = sinf(M_PI * ((float) i) * 2.0 / 1024.0f) + 1.0;
+	}
 
 	return (0);
 }
@@ -238,12 +248,16 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		if (dir == 0)
 		{
 			if ((cg += scan) > gain)
+			{
 				dir = 1;
+			}
 		}
 		else
 		{
 			if ((cg -= scan) < 0.0)
+			{
 				dir = 0;
+			}
 		}
 
 		if (scan == 0)
@@ -261,14 +275,22 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		source++;
 
 		if (++histin >= HISTSIZE)
+		{
 			histin = 0;
+		}
 
 		if ((histout = ((float) histin) - scanp) < 0)
+		{
 			while (histout < 0)
+			{
 				histout += HISTSIZE;
+			}
+		}
 
 		while (histout >= HISTSIZE)
+		{
 			histout -= HISTSIZE;
+		}
 
 		/*
 		 * Adjust the scan rate through memory. Initially out is zero, and we
@@ -284,7 +306,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		}
 		 */
 		if ((scanr += speed) >= 1024)
+		{
 			scanr -= 1024;
+		}
 		scanp = sinewave[(int) scanr] * depth;
 	}
 
@@ -304,7 +328,9 @@ buildSineTable(float *table)
 	int i;
 
 	for (i = 260; i < (TABSIZE + 260); i++)
+	{
 		table[i - 260] = (float) sin(2 * M_PI * ((double) i) / TABSIZE);
+	}
 }
 
 /*

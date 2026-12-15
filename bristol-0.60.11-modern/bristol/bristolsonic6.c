@@ -58,7 +58,9 @@ sonic6GlobalController(Baudio *baudio, u_char controller, u_char operator, float
 	if (controller == 101)
 	{
 		if (baudio->effect[0] == NULL)
+		{
 			return (0);
+		}
 
 		if (operator == 0)
 		{
@@ -66,7 +68,9 @@ sonic6GlobalController(Baudio *baudio, u_char controller, u_char operator, float
 			baudio->effect[0]->param->param[operator].int_val = 1;
 		}
 		else
+		{
 			baudio->effect[0]->param->param[operator].float_val = value;
+		}
 		/*
 printf("%f F %f, C %f, W %f, G %f ? %f\n",
 baudio->effect[0]->param->param[0].float_val,
@@ -81,7 +85,9 @@ baudio->effect[0]->param->param[5].float_val);
 	}
 
 	if (controller != 126)
+	{
 		return (0);
+	}
 
 	switch (operator)
 	{
@@ -135,16 +141,24 @@ baudio->effect[0]->param->param[5].float_val);
 		case 19:
 			/* Mod */
 			if (value == 0)
+			{
 				baudio->mixflags &= ~X_MULTI;
+			}
 			else
+			{
 				baudio->mixflags |= X_MULTI;
+			}
 			break;
 		case 20:
 			/* Mod */
 			if (value == 0)
+			{
 				baudio->mixflags &= ~Y_MULTI;
+			}
 			else
+			{
 				baudio->mixflags |= Y_MULTI;
+			}
 			break;
 		case 21:
 			SONICLOCAL->moda_xy = value * value * 50;
@@ -164,16 +178,24 @@ baudio->effect[0]->param->param[5].float_val);
 		case 26:
 			/* Mod */
 			if (value == 0)
+			{
 				baudio->mixflags |= RM_A;
+			}
 			else
+			{
 				baudio->mixflags &= ~RM_A;
+			}
 			break;
 		case 27:
 			/* Mod */
 			if (value == 0)
+			{
 				baudio->mixflags |= RM_XY;
+			}
 			else
+			{
 				baudio->mixflags &= ~RM_XY;
+			}
 			break;
 		case 28:
 			SONICLOCAL->mix_ab = value * 4;
@@ -190,9 +212,13 @@ baudio->effect[0]->param->param[5].float_val);
 		case 32:
 			baudio->mixflags &= ~(A_LFO | A_KBD);
 			if (ivalue == 2)
+			{
 				baudio->mixflags |= A_LFO;
+			}
 			else if (ivalue == 1)
+			{
 				baudio->mixflags |= A_KBD;
+			}
 			break;
 		case 33:
 			SONICLOCAL->fmodadsr = value * 2;
@@ -203,23 +229,35 @@ baudio->effect[0]->param->param[5].float_val);
 		case 35:
 			/* Mod */
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BYPASS;
+			}
 			else
+			{
 				baudio->mixflags |= BYPASS;
+			}
 			break;
 		case 36:
 			/* Mod */
 			if (value == 0)
+			{
 				baudio->mixflags &= ~X_TRIGGER;
+			}
 			else
+			{
 				baudio->mixflags |= X_TRIGGER;
+			}
 			break;
 		case 37:
 			/* Mod */
 			if (value == 0)
+			{
 				baudio->mixflags &= ~Y_TRIGGER;
+			}
 			else
+			{
 				baudio->mixflags |= Y_TRIGGER;
+			}
 			break;
 	}
 
@@ -405,19 +443,25 @@ operateOneSonic6Voice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice,
 	audiomain->palette[1]->specs->io[0].buf = SONICLOCAL->adsrbuf;
 
 	if (voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
+	{
 		SONICLOCAL->xtrigstate = SONICLOCAL->ytrigstate = 0;
+	}
 
 	if (baudio->mixflags & X_TRIGGER)
 	{
 		if ((SONICLOCAL->xtrigstate < 0.5) && (*(SONICLOCAL->lfoxbuf) > 0.5))
+		{
 			voice->flags |= BRISTOL_KEYREON;
+		}
 		SONICLOCAL->xtrigstate = *(SONICLOCAL->lfoxbuf);
 	}
 
 	if (baudio->mixflags & Y_TRIGGER)
 	{
 		if ((SONICLOCAL->ytrigstate < 0.5) && (*(SONICLOCAL->lfoybuf) > 0.5))
+		{
 			voice->flags |= BRISTOL_KEYREON;
+		}
 		SONICLOCAL->ytrigstate = *(SONICLOCAL->lfoybuf);
 	}
 
@@ -480,14 +524,18 @@ operateOneSonic6Voice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice,
 	 * We need to check for keyboard tracking, high (drone) or LFO settings.
 	 */
 	if (baudio->mixflags & A_KBD)
+	{
 		fillFreqTable(baudio, voice, SONICLOCAL->freqbuf, audiomain->samplecount, 0);
+	}
 	else
 	{
 		float freq = 10.0, *bufptr = SONICLOCAL->freqbuf;
 		int i = audiomain->samplecount;
 
 		if (baudio->mixflags & A_LFO)
+		{
 			freq = 1.0;
+		}
 
 		for (; i > 0; i -= 8)
 		{
@@ -517,9 +565,13 @@ operateOneSonic6Voice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice,
 		SONICLOCAL->scratch, 0.0, audiomain->samplecount);
 	 */
 	if (SONICLOCAL->genXY == 1.0)
+	{
 		bufmerge(SONICLOCAL->lfoxbuf, SONICLOCAL->moda_xy, SONICLOCAL->freqbuf, 1.0, audiomain->samplecount);
+	}
 	else
+	{
 		bufmerge(SONICLOCAL->lfoxybuf, SONICLOCAL->moda_xy, SONICLOCAL->freqbuf, 1.0, audiomain->samplecount);
+	}
 	bufmerge(SONICLOCAL->adsrbuf, SONICLOCAL->moda_adsr, SONICLOCAL->freqbuf, 1.0, audiomain->samplecount);
 
 	/*
@@ -532,7 +584,9 @@ operateOneSonic6Voice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice,
 	 * See if we need to put this into the direct output.
 	 */
 	if (SONICLOCAL->directA != 0)
+	{
 		bufmerge(SONICLOCAL->oscabuf, SONICLOCAL->directA, baudio->leftbuf, 1.0, audiomain->samplecount);
+	}
 	/* OSC A done */
 
 	/* OSC B */
@@ -551,9 +605,13 @@ operateOneSonic6Voice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice,
 	 * X->A and Y->B directly.
 	 */
 	if (SONICLOCAL->genXY == 1.0)
+	{
 		bufmerge(SONICLOCAL->lfoybuf, SONICLOCAL->modb_xy, SONICLOCAL->freqbuf, 1.0, audiomain->samplecount);
+	}
 	else
+	{
 		bufmerge(SONICLOCAL->lfoxybuf, SONICLOCAL->modb_xy, SONICLOCAL->freqbuf, 1.0, audiomain->samplecount);
+	}
 	bufmerge(SONICLOCAL->oscabuf, SONICLOCAL->modb_a, SONICLOCAL->freqbuf, 1.0, audiomain->samplecount);
 	bufmerge(SONICLOCAL->lfoxybuf, SONICLOCAL->modb_pwm, SONICLOCAL->scratch, 0.0, audiomain->samplecount);
 
@@ -567,21 +625,29 @@ operateOneSonic6Voice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice,
 	 * See if we need to put this into the direct output.
 	 */
 	if (SONICLOCAL->directB != 0)
+	{
 		bufmerge(SONICLOCAL->oscbbuf, SONICLOCAL->directB, baudio->leftbuf, 1.0, audiomain->samplecount);
+	}
 	/* OSC B done */
 
 	/* RING MOD */
 	if (baudio->mixflags & RM_A)
+	{
 		audiomain->palette[20]->specs->io[0].buf = SONICLOCAL->oscabuf;
+	}
 	else
+	{
 		audiomain->palette[20]->specs->io[0].buf = startbuf;
+	}
 	if (baudio->mixflags & RM_XY)
 	{
 		audiomain->palette[20]->specs->io[1].buf = SONICLOCAL->scratch;
 		bufmerge(SONICLOCAL->lfoxybuf, 12.0, SONICLOCAL->scratch, 0.0, audiomain->samplecount);
 	}
 	else
+	{
 		audiomain->palette[20]->specs->io[1].buf = SONICLOCAL->oscbbuf;
+	}
 
 	audiomain->palette[20]->specs->io[2].buf = SONICLOCAL->rmbuf;
 
@@ -592,7 +658,9 @@ operateOneSonic6Voice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice,
 	 * See if we need to put this into the direct output.
 	 */
 	if (SONICLOCAL->directRM != 0)
+	{
 		bufmerge(SONICLOCAL->rmbuf, SONICLOCAL->directRM, baudio->leftbuf, 1.0, audiomain->samplecount);
+	}
 	/* RING MOD done */
 
 	/* MIXER */
@@ -629,7 +697,9 @@ operateOneSonic6Voice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice,
 
 	/* AMP */
 	if (baudio->mixflags & BYPASS)
+	{
 		bufmerge(SONICLOCAL->filtbuf, 12.0, baudio->leftbuf, 1.0, audiomain->samplecount);
+	}
 	else
 	{
 		audiomain->palette[2]->specs->io[0].buf = SONICLOCAL->filtbuf;
@@ -730,31 +800,57 @@ bristolSonic6Init(audioMain *audiomain, Baudio *baudio)
 	initSoundAlgo(22, 0, baudio, audiomain, baudio->effect);
 
 	if (SONICLOCAL->oscabuf == (float *) NULL)
+	{
 		SONICLOCAL->oscabuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (SONICLOCAL->oscbbuf == (float *) NULL)
+	{
 		SONICLOCAL->oscbbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (SONICLOCAL->noisebuf == (float *) NULL)
+	{
 		SONICLOCAL->noisebuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (SONICLOCAL->freqbuf == (float *) NULL)
+	{
 		SONICLOCAL->freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (SONICLOCAL->filtbuf == (float *) NULL)
+	{
 		SONICLOCAL->filtbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (SONICLOCAL->rmbuf == (float *) NULL)
+	{
 		SONICLOCAL->rmbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (SONICLOCAL->lfoxbuf == (float *) NULL)
+	{
 		SONICLOCAL->lfoxbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (SONICLOCAL->lfoybuf == (float *) NULL)
+	{
 		SONICLOCAL->lfoybuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (SONICLOCAL->lfoxybuf == (float *) NULL)
+	{
 		SONICLOCAL->lfoxybuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (SONICLOCAL->adsrbuf == (float *) NULL)
+	{
 		SONICLOCAL->adsrbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (SONICLOCAL->outbuf == (float *) NULL)
+	{
 		SONICLOCAL->outbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (SONICLOCAL->zerobuf == (float *) NULL)
+	{
 		SONICLOCAL->zerobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (SONICLOCAL->scratch == (float *) NULL)
+	{
 		SONICLOCAL->scratch = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	return (0);
 }

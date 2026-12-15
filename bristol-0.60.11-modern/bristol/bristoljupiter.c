@@ -115,7 +115,9 @@ jupiterController(Baudio *baudio, u_char operator, u_char controller, float valu
 #endif
 
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -134,13 +136,21 @@ jupiterController(Baudio *baudio, u_char operator, u_char controller, float valu
 			 * otherwise just three.
 			 */
 			if (tval == 2)
+			{
 				baudio->voicecount = 1;
+			}
 			else if (tval == 1)
+			{
 				baudio->voicecount = ((bmods *) baudio->mixlocals)->voicecount;
+			}
 			else if (((bmods *) baudio->mixlocals)->flags & JUPITER_LOWER_LAYER)
+			{
 				baudio->voicecount = ((bmods *) baudio->mixlocals)->voicecount >> 1;
+			}
 			else
+			{
 				baudio->voicecount = ((bmods *) baudio->mixlocals)->voicecount;
+			}
 			break;
 		case 3:
 			((bmods *) baudio->mixlocals)->gain = value * 0.01625;
@@ -190,9 +200,13 @@ jupiterController(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 7:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BRISTOL_V_UNISON;
+			}
 			else
+			{
 				baudio->mixflags |= BRISTOL_V_UNISON;
+			}
 			break;
 		case 8:
 			((bmods *) baudio->mixlocals)->xmod = value * 0.4;
@@ -221,7 +235,9 @@ jupiterController(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 12:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_TRI;
+			}
 			else
 			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_MASK;
@@ -230,7 +246,9 @@ jupiterController(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 13:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_RAMP;
+			}
 			else
 			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_MASK;
@@ -239,7 +257,9 @@ jupiterController(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 14:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_SQR;
+			}
 			else
 			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_MASK;
@@ -248,7 +268,9 @@ jupiterController(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 15:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_SH;
+			}
 			else
 			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_MASK;
@@ -282,9 +304,13 @@ jupiterController(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 19:
 			if (tval == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags |= JUPITER_VCF_ENV1;
+			}
 			else
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_VCF_ENV1;
+			}
 			break;
 		case 20:
 			((bmods *) baudio->mixlocals)->vcfLFO = value * 0.7;
@@ -317,52 +343,84 @@ jupiterController(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 29:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_LFO1_UNI;
+			}
 			else
+			{
 				((bmods *) baudio->mixlocals)->flags |= JUPITER_LFO1_UNI;
+			}
 			break;
 		case 30:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_XMOD_ENV;
+			}
 			else
+			{
 				((bmods *) baudio->mixlocals)->flags |= JUPITER_XMOD_ENV;
+			}
 			break;
 		case 31:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_NOISE_UNI;
+			}
 			else
+			{
 				((bmods *) baudio->mixlocals)->flags |= JUPITER_NOISE_UNI;
+			}
 			break;
 		case 33:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags |= JUPITER_PWM_DCO1;
+			}
 			else
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_PWM_DCO1;
+			}
 			break;
 		case 34:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags |= JUPITER_PWM_DCO2;
+			}
 			else
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_PWM_DCO2;
+			}
 			break;
 		case 38:
 			((bmods *) baudio->mixlocals)->flags &= ~(JUPITER_SYNC_1_2_2 | JUPITER_SYNC_2_2_1);
 			if (tval == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags |= JUPITER_SYNC_1_2_2;
+			}
 			else if (tval == 2)
+			{
 				((bmods *) baudio->mixlocals)->flags |= JUPITER_SYNC_2_2_1;
+			}
 			break;
 		case 39:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_ENV_INV;
+			}
 			else
+			{
 				((bmods *) baudio->mixlocals)->flags |= JUPITER_ENV_INV;
+			}
 			break;
 		case 40:
 			if (value == 0)
+			{
 				((bmods *) baudio->mixlocals)->flags &= ~JUPITER_MOD_ENABLE;
+			}
 			else
+			{
 				((bmods *) baudio->mixlocals)->flags |= JUPITER_MOD_ENABLE;
+			}
 			break;
 		case 42:
 		{
@@ -373,9 +431,13 @@ jupiterController(Baudio *baudio, u_char operator, u_char controller, float valu
 			 * This has moved into BRISTOL_NRP_VELOCITY.
 			 */
 			if (tval < 0)
+			{
 				tval = 0;
+			}
 			else if (tval > 25)
+			{
 				tval = 25;
+			}
 			mapVelocityCurve(tval + 500, &baudio->velocitymap[0]);
 			break;
 		}
@@ -407,7 +469,9 @@ int
 jupiterPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if (freqbuf == NULL)
+	{
 		return (0);
+	}
 
 	bristolbzero(((bmods *) baudio->mixlocals)->lout, audiomain->segmentsize);
 	bristolbzero(((bmods *) baudio->mixlocals)->rout, audiomain->segmentsize);
@@ -478,7 +542,9 @@ jupiterPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, registe
 	}
 
 	if (lfo1exclusion)
+	{
 		return (0);
+	}
 
 	/*
 	 * LFO2, from the mod panel, sine only.
@@ -528,7 +594,9 @@ operateOneJupiter(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 	 * extend the features.
 	 */
 	if (freqbuf == NULL)
+	{
 		return (0);
+	}
 
 	/* printf("operate %i, %x\n", voice->index, baudio); */
 	bristolbzero(dco1buf, audiomain->segmentsize);
@@ -617,7 +685,9 @@ operateOneJupiter(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 		int i, s = audiomain->samplecount;
 
 		for (i = 0; i < s; i++)
+		{
 			adsr1buf[i] = -adsr1buf[i];
+		}
 	}
 	/* End of ADSR Processing */
 
@@ -631,20 +701,28 @@ operateOneJupiter(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 	{
 		bufmerge(lfo1buf, mixlocal->dcoLFO1FM, vcofmbuf, 0.0, audiomain->samplecount);
 		if (mixlocal->dcoEnv1FM != 0.0)
+		{
 			bufmerge(adsr1buf, mixlocal->dcoEnv1FM, vcofmbuf, 1.0, audiomain->samplecount);
+		}
 	}
 	else
 	{
 		if (mixlocal->dcoEnv1FM != 0.0)
+		{
 			bufmerge(adsr1buf, mixlocal->dcoEnv1FM, vcofmbuf, 0.0, audiomain->samplecount);
+		}
 		else
+		{
 			bristolbzero(vcofmbuf, audiomain->segmentsize);
+		}
 	}
 
 	if (mixlocal->pw != 0.0)
 	{
 		if (mixlocal->flags & JUPITER_PWM_ENV1)
+		{
 			bufmerge(adsr1buf, mixlocal->pw, pwmbuf, 0.0, audiomain->samplecount);
+		}
 		else if (mixlocal->flags & JUPITER_PWM_LFO1)
 		{
 			bufmerge(lfo1buf, mixlocal->pw, pwmbuf, 0.0, audiomain->samplecount);
@@ -656,11 +734,15 @@ operateOneJupiter(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 			register float *pwmb = pwmbuf;
 
 			for (i = 0; i < s; i++)
+			{
 				*pwmb++ = pw;
+			}
 		}
 	}
 	else
+	{
 		bristolbzero(pwmbuf, audiomain->segmentsize);
+	}
 
 	/* End DCO-1 MOD processing */
 
@@ -686,14 +768,20 @@ operateOneJupiter(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 				.operate((audiomain->palette)[2], voice, (*baudio->sound[8]).param, baudio->locals[voice->index][8]);
 		}
 		else
+		{
 			bufmerge(dco2buf, mixlocal->xmod, scratchbuf, 1.0, audiomain->samplecount);
+		}
 	}
 
 	if (mixlocal->flags & FREQ_MOD_VCO1)
+	{
 		bufmerge(vcofmbuf, 1.0, scratchbuf, 1.0, audiomain->samplecount);
+	}
 
 	if ((mixlocal->lfo2vco != 0) && (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
+	{
 		bufmerge(lfo2buf, mixlocal->lfo2vco, scratchbuf, 1.0, audiomain->samplecount);
+	}
 
 	if ((mixlocal->bendVco1 != 0) && (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
 	{
@@ -707,7 +795,9 @@ operateOneJupiter(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 		j = (baudio->contcontroller[1] - 0.5) * 2 * mixlocal->bendVco1;
 
 		for (i = 0; i < audiomain->samplecount; i++)
+		{
 			scratchbuf[i] += j;
+		}
 	}
 
 	audiomain->palette[30]->specs->io[0].buf = scratchbuf;
@@ -740,10 +830,14 @@ operateOneJupiter(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 	 * Freq mods can be two LFO, oscB and Env1
 	 */
 	if (mixlocal->flags & FREQ_MOD_VCO2)
+	{
 		bufmerge(vcofmbuf, 1.0, scratchbuf, 1.0, audiomain->samplecount);
+	}
 
 	if ((mixlocal->lfo2vco != 0) && (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
+	{
 		bufmerge(lfo2buf, mixlocal->lfo2vco, scratchbuf, 1.0, audiomain->samplecount);
+	}
 
 	if ((mixlocal->bendVco2 != 0) && (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
 	{
@@ -757,7 +851,9 @@ operateOneJupiter(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 		j = (baudio->contcontroller[1] - 0.5) * 2 * mixlocal->bendVco2;
 
 		for (i = 0; i < audiomain->samplecount; i++)
+		{
 			scratchbuf[i] += j;
+		}
 	}
 
 	audiomain->palette[30]->specs->io[0].buf = scratchbuf;
@@ -780,7 +876,9 @@ operateOneJupiter(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 
 	/* Add in the noise */
 	if (mixlocal->noisegain != 0.0)
+	{
 		bufmerge(noisebuf, mixlocal->noisegain, dco2buf, 1.0, audiomain->samplecount);
+	}
 
 	/* Add in DCO-1 */
 	bufmerge(dco2buf, mixlocal->rmix * 512.0, dco1buf, mixlocal->lmix * 512.0, audiomain->samplecount);
@@ -800,23 +898,35 @@ operateOneJupiter(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 	if (mixlocal->vcfEnv != 0.0)
 	{
 		if (mixlocal->flags & JUPITER_VCF_ENV1)
+		{
 			bufmerge(adsr1buf, mixlocal->vcfEnv, scratchbuf, 0.0, audiomain->samplecount);
+		}
 		else
+		{
 			bufmerge(adsr2buf, mixlocal->vcfEnv, scratchbuf, 0.0, audiomain->samplecount);
+		}
 
 		if (mixlocal->vcfLFO != 0.0)
+		{
 			bufmerge(lfo1buf, mixlocal->vcfLFO, scratchbuf, 1.0, audiomain->samplecount);
+		}
 	}
 	else
 	{
 		if (mixlocal->vcfLFO != 0.0)
+		{
 			bufmerge(lfo1buf, mixlocal->vcfLFO, scratchbuf, 0.0, audiomain->samplecount);
+		}
 		else
+		{
 			bristolbzero(scratchbuf, audiomain->segmentsize);
+		}
 	}
 
 	if ((mixlocal->lfo2vcf != 0) && (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
+	{
 		bufmerge(lfo2buf, mixlocal->lfo2vcf, scratchbuf, 1.0, audiomain->samplecount);
+	}
 
 	if ((mixlocal->bendVcf != 0) && (((bmods *) baudio->mixlocals)->flags & JUPITER_MOD_ENABLE))
 	{
@@ -830,7 +940,9 @@ operateOneJupiter(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 		j = (baudio->contcontroller[1] - 0.5) * 2 * mixlocal->bendVcf;
 
 		for (i = 0; i < audiomain->samplecount; i++)
+		{
 			scratchbuf[i] += j;
+		}
 	}
 
 	/*
@@ -871,7 +983,9 @@ int
 jupiterPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if (freqbuf == NULL)
+	{
 		return (0);
+	}
 
 	bufmerge(((bmods *) baudio->mixlocals)->lout, ((bmods *) baudio->mixlocals)->gain, baudio->leftbuf, 1.0,
 		audiomain->samplecount);
@@ -890,7 +1004,9 @@ int static bristolJupiterDestroy(audioMain *audiomain, Baudio *baudio)
 	printf("removing one jupiter\n");
 
 	for (i = 0; i < BRISTOL_VOICECOUNT; i++)
+	{
 		bristolfree(((bmods *) baudio->mixlocals)->dco2buf[i]);
+	}
 
 	bristolfree(((bmods *) baudio->mixlocals)->lout);
 	bristolfree(((bmods *) baudio->mixlocals)->rout);
@@ -908,33 +1024,61 @@ int static bristolJupiterDestroy(audioMain *audiomain, Baudio *baudio)
 	return (0);
 
 	if (freqbuf != NULL)
+	{
 		bristolfree(freqbuf);
+	}
 	if (adsr1buf != NULL)
+	{
 		bristolfree(adsr1buf);
+	}
 	if (adsr2buf != NULL)
+	{
 		bristolfree(adsr2buf);
+	}
 	if (filtbuf != NULL)
+	{
 		bristolfree(filtbuf);
+	}
 	if (dco1buf != NULL)
+	{
 		bristolfree(dco1buf);
+	}
 	if (zerobuf != NULL)
+	{
 		bristolfree(zerobuf);
+	}
 	if (outbuf != NULL)
+	{
 		bristolfree(outbuf);
+	}
 	if (lfo2buf != NULL)
+	{
 		bristolfree(lfo2buf);
+	}
 	if (lfo1buf != NULL)
+	{
 		bristolfree(lfo1buf);
+	}
 	if (noisebuf != NULL)
+	{
 		bristolfree(noisebuf);
+	}
 	if (scratchbuf != NULL)
+	{
 		bristolfree(scratchbuf);
+	}
 	if (vcofmbuf != NULL)
+	{
 		bristolfree(vcofmbuf);
+	}
 	if (modbuf != NULL)
+	{
 		bristolfree(modbuf);
+	}
 	if (syncbuf != NULL)
+	{
 		bristolfree(syncbuf);
+	}
 
 	freqbuf = NULL;
 	adsr1buf = NULL;
@@ -1009,14 +1153,18 @@ bristolJupiterInit(audioMain *audiomain, Baudio *baudio)
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(bmods));
 
 	for (i = 0; i < BRISTOL_VOICECOUNT; i++)
+	{
 		((bmods *) baudio->mixlocals)->dco2buf[i] = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	/*
 	 * If we were the first requested emulation then this is the lower layer
 	 * and needs to be flagged here to ensure correct 'stereo' panning.
 	 */
 	if (freqbuf == NULL)
+	{
 		((bmods *) baudio->mixlocals)->flags |= JUPITER_LOWER_LAYER;
+	}
 
 	((bmods *) baudio->mixlocals)->lout = (float *) bristolmalloc0(audiomain->segmentsize);
 	((bmods *) baudio->mixlocals)->rout = (float *) bristolmalloc0(audiomain->segmentsize);
@@ -1027,35 +1175,65 @@ bristolJupiterInit(audioMain *audiomain, Baudio *baudio)
 	 * And request any buffer space we want
 	 */
 	if (freqbuf == NULL)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (adsr1buf == NULL)
+	{
 		adsr1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (adsr2buf == NULL)
+	{
 		adsr2buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (filtbuf == NULL)
+	{
 		filtbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (dco1buf == NULL)
+	{
 		dco1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (zerobuf == NULL)
+	{
 		zerobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (outbuf == NULL)
+	{
 		outbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (noisebuf == NULL)
+	{
 		noisebuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfo2buf == NULL)
+	{
 		lfo2buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfo1buf == NULL)
+	{
 		lfo1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (scratchbuf == NULL)
+	{
 		scratchbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (pwmbuf == NULL)
+	{
 		pwmbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (vcofmbuf == NULL)
+	{
 		vcofmbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (modbuf == NULL)
+	{
 		modbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (syncbuf == NULL)
+	{
 		syncbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	baudio->mixflags |= BRISTOL_STEREO;
 

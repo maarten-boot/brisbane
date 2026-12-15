@@ -84,8 +84,12 @@ aksController(Baudio *baudio, u_char operator, u_char controller, float value)
 		int in, out;
 
 		for (in = 0; in < AKS_INCOUNT; in++)
+		{
 			for (out = 0; out < AKS_OUTCOUNT; out++)
+			{
 				abufs.matrix[in][out] = 0.0;
+			}
+		}
 
 		return (0);
 	}
@@ -99,21 +103,31 @@ aksController(Baudio *baudio, u_char operator, u_char controller, float value)
 		/*			printf("engine %i %i %f\n", in, out, value); */
 
 		if ((out < 0) || (out > 15))
+		{
 			return (0);
+		}
 
 		/* controller needs to map two values, in/out */
 		if (value == 1.0)
+		{
 			abufs.matrix[in][out] = -1.0f;
+		}
 		else if (value == 0.0f)
+		{
 			abufs.matrix[in][out] = 0.0;
+		}
 		else
+		{
 			abufs.matrix[in][out] = value;
+		}
 
 		return (0);
 	}
 
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -190,7 +204,9 @@ tof(float *buf, int size, float lim, float start)
 	float *buf2 = buf;
 
 	for (i = 0; i < size; i++)
+	{
 		*buf++ = (start += ((*buf2++ - start) * lim));
+	}
 
 	return (start);
 }
@@ -526,8 +542,10 @@ int
 operateAksPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if (baudio->mixlocals == NULL)
+	{
 		/* ((void *) baudio->mixlocals) = voice->locals[voice->index]; */
 		baudio->mixlocals = (float *) voice->locals[voice->index];
+	}
 	return (0);
 }
 
@@ -592,15 +610,25 @@ bristolAksInit(audioMain *audiomain, Baudio *baudio)
 	/*
 	 */
 	if (patchbuf1 == NULL)
+	{
 		patchbuf1 = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (patchbuf2 == NULL)
+	{
 		patchbuf2 = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (freqbuf == NULL)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (zerobuf == NULL)
+	{
 		zerobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (tmpbuf == NULL)
+	{
 		tmpbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	if (abufs.buf == NULL)
 	{

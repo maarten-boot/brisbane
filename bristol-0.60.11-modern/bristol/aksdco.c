@@ -108,9 +108,13 @@ reset(bristolOP *operator, bristolOPParams *param)
 #endif
 
 	if (param->param[0].mem != 0)
+	{
 		bristolfree(param->param[0].mem);
+	}
 	if (param->param[1].mem != 0)
+	{
 		bristolfree(param->param[1].mem);
+	}
 
 	param->param[0].mem = bristolmalloc0(sizeof(float) * AKSDCO_WAVE_SZE);
 	param->param[1].mem = bristolmalloc0(sizeof(float) * AKSDCO_WAVE_SZE);
@@ -169,15 +173,23 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 				for (i = 0; i < 80; i++)
 				{
 					if (tune > 0)
+					{
 						notes *= note_diff;
+					}
 					else
+					{
 						notes /= note_diff;
+					}
 				}
 
 				if (tune > 0)
+				{
 					param->param[index].float_val = 1.0 + (notes - 1) * tune;
+				}
 				else
+				{
 					param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+				}
 
 				break;
 			}
@@ -214,9 +226,13 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			break;
 		case 7: /* sync flag */
 			if (value == 0)
+			{
 				param->param[index].int_val = 0;
+			}
 			else
+			{
 				param->param[index].int_val = 1;
+			}
 			break;
 		/* case 8: used for waveform mix. */
 		case 9: /* semitone tuning. */
@@ -247,14 +263,22 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 				 * Up or down 7 notes.
 				 */
 				if (tune > 0)
+				{
 					notes *= note_diff;
+				}
 				else
+				{
 					notes /= note_diff;
+				}
 
 				if (tune > 0)
+				{
 					param->param[index].float_val = 1.0 + (notes - 1) * tune;
+				}
 				else
+				{
 					param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+				}
 
 				break;
 			}
@@ -271,15 +295,23 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			for (i = 0; i < 12; i++)
 			{
 				if (tune > 0)
+				{
 					notes *= note_diff;
+				}
 				else
+				{
 					notes /= note_diff;
+				}
 			}
 
 			if (tune > 0)
+			{
 				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			}
 			else
+			{
 				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+			}
 
 			break;
 		}
@@ -375,14 +407,18 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		if ((wtp += ib[obp] * transp) >= AKSDCO_WAVE_SZE)
 		{
 			while (wtp >= AKSDCO_WAVE_SZE)
+			{
 				wtp -= AKSDCO_WAVE_SZE;
+			}
 		}
 		/*
 		 * If we have gone negative, round back up. Allows us to run the 
 		 * oscillator backwards.
 		 */
 		while (wtp < 0)
+		{
 			wtp += AKSDCO_WAVE_SZE;
+		}
 	}
 
 	local->wtp = wtp;
@@ -538,9 +574,13 @@ fillPulseWave(float *mem, float count, float distort, float gain)
 	float j = 1.0, i;
 
 	if (distort <= SINE_LIM)
+	{
 		distort = SINE_LIM;
+	}
 	else if (distort >= 1.0 - SINE_LIM)
+	{
 		distort = 1.0 - SINE_LIM;
+	}
 
 	/*
 	 * For now this is going to be a quite mathematical pulse wave, when it
@@ -552,7 +592,9 @@ fillPulseWave(float *mem, float count, float distort, float gain)
 		*mem++ = j * gain;
 
 		if (i > distort * count)
+		{
 			j = -1.0;
+		}
 	}
 }
 
@@ -562,9 +604,13 @@ fillTriWave(float *mem, float count, float distort, float gain)
 	float j = -1.0, i, inc1, inc2, offset;
 
 	if (distort <= SINE_LIM)
+	{
 		distort = SINE_LIM;
+	}
 	else if (distort >= 1.0 - SINE_LIM)
+	{
 		distort = 1.0 - SINE_LIM;
+	}
 
 	/*
 	 * We start from a trough and ramp up to the designated midpoint, then back
@@ -584,9 +630,13 @@ fillTriWave(float *mem, float count, float distort, float gain)
 		*mem++ = j * gain;
 
 		if (i < offset)
+		{
 			j += inc1;
+		}
 		else
+		{
 			j += inc2;
+		}
 	}
 }
 
@@ -596,9 +646,13 @@ fillSineWave(float *mem, float count, float distort, float gain)
 	float j = 0, i, inc1, inc2;
 
 	if (distort <= SINE_LIM)
+	{
 		distort = SINE_LIM;
+	}
 	else if (distort >= 1.0 - SINE_LIM)
+	{
 		distort = 1.0 - SINE_LIM;
+	}
 
 	/*
 	 * We are going to distort the sine wave by altering the rate at which it
@@ -614,9 +668,13 @@ fillSineWave(float *mem, float count, float distort, float gain)
 		*mem++ = sinf(j) * gain;
 
 		if (j < M_PI)
+		{
 			j += inc1;
+		}
 		else
+		{
 			j += inc2;
+		}
 	}
 }
 
@@ -644,11 +702,17 @@ fillPDsine(float *mem, int count, int compress)
 		*mem++ = sinf(j);
 
 		if (i < compress)
+		{
 			j += inc1;
+		}
 		else if (i > (count - 2 * compress))
+		{
 			j += inc1;
+		}
 		else
+		{
 			j += inc2;
+		}
 	}
 }
 
@@ -674,7 +738,9 @@ fillWave(float *mem, int count, int type)
 			 * 		(2PI * i / count) * 2048.
 			 */
 			for (i = 0; i < count; i++)
+			{
 				mem[i] = sin(2 * M_PI * ((double) i) / count);
+			}
 			return;
 		case 1:
 		default:
@@ -684,10 +750,14 @@ fillWave(float *mem, int count, int type)
 			 * This is a square wave, with decaying plateaus.
 			 */
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = (value * S_DEC);
+			}
 			value = -BRISTOL_SQR;
 			for (; i < count; i++)
+			{
 				mem[i] = (value * S_DEC);
+			}
 			return;
 		}
 		case 2:
@@ -695,9 +765,13 @@ fillWave(float *mem, int count, int type)
 			 * This is a pulse wave - the aks dco does pwm.
 			 */
 			for (i = 0; i < count / 5; i++)
+			{
 				mem[i] = 1.0;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = -1.0;
+			}
 			return;
 		case 3:
 			/* 
@@ -722,9 +796,13 @@ fillWave(float *mem, int count, int type)
 			 * the ramp wave, then ramp down at same rate.
 			 */
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = (-1.0 + ((float) i * 2 / (count / 2))) * 2;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = (1.0 - (((float) (i - count / 2) * 2) / (count / 2))) * 2;
+			}
 			return;
 		case 5:
 			/*
@@ -738,14 +816,22 @@ fillWave(float *mem, int count, int type)
 				{
 					mem[i] = accum + (0.5 - (((float) i) / count)) * 4;
 					if (i == count / 8)
+					{
 						accum = -0.75;
+					}
 					if (i == count / 4)
+					{
 						accum = -0.5;
+					}
 					if (i == count * 3 / 8)
+					{
 						accum = -0.25;
+					}
 				}
 				for (; i < count; i++)
+				{
 					mem[i] = -mem[count - i];
+				}
 			}
 			return;
 		case 6:
@@ -755,7 +841,9 @@ fillWave(float *mem, int count, int type)
 			 * Sine wave - added as a part of the OBX extensions.
 			 */
 			for (i = 0; i < count; i++)
+			{
 				mem[i] = sin(2 * M_PI * ((double) i) / count);
+			}
 			return;
 	}
 }

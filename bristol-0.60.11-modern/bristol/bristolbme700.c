@@ -47,7 +47,9 @@ bme700Controller(Baudio *baudio, u_char operator, u_char controller, float value
 #endif
 
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -55,9 +57,13 @@ bme700Controller(Baudio *baudio, u_char operator, u_char controller, float value
 			((bme700mods *) baudio->mixlocals)->glide = value * value;
 
 			if (baudio->mixflags & BME700_GLIDE)
+			{
 				baudio->glide = ((bme700mods *) baudio->mixlocals)->glide * baudio->glidemax;
+			}
 			else
+			{
 				baudio->glide = 0;
+			}
 			break;
 		case 1:
 			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (value * 2 - 1);
@@ -82,109 +88,177 @@ bme700Controller(Baudio *baudio, u_char operator, u_char controller, float value
 			break;
 		case 7:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BME700_LFO1_MULTI;
+			}
 			else
+			{
 				baudio->mixflags |= BME700_LFO1_MULTI;
+			}
 			break;
 		case 8:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BME700_LFO2_MULTI;
+			}
 			else
+			{
 				baudio->mixflags |= BME700_LFO2_MULTI;
+			}
 			break;
 		case 9:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BME700_NOISE_MULTI;
+			}
 			else
+			{
 				baudio->mixflags |= BME700_NOISE_MULTI;
+			}
 			break;
 
 		case 10: /* inversed parameter */
 			if (value == 0)
+			{
 				baudio->mixflags |= BME700_VIBRA_ENV;
+			}
 			else
+			{
 				baudio->mixflags &= ~BME700_VIBRA_ENV;
+			}
 			break;
 		case 11:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BME700_VIBRA_TRI1;
+			}
 			else
+			{
 				baudio->mixflags |= BME700_VIBRA_TRI1;
+			}
 			break;
 		case 12:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BME700_VIBRA_TRI2;
+			}
 			else
+			{
 				baudio->mixflags |= BME700_VIBRA_TRI2;
+			}
 			break;
 		case 13:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BME700_PWM_TRI;
+			}
 			else
+			{
 				baudio->mixflags |= BME700_PWM_TRI;
+			}
 			break;
 		case 14: /* inversed parameter */
 			if (value == 0)
+			{
 				baudio->mixflags |= BME700_PWM_DOUBLE;
+			}
 			else
+			{
 				baudio->mixflags &= ~BME700_PWM_DOUBLE;
+			}
 			break;
 
 		case 15:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BME700_GLIDE;
+			}
 			else
+			{
 				baudio->mixflags |= BME700_GLIDE;
+			}
 
 			if (baudio->mixflags & BME700_GLIDE)
+			{
 				baudio->glide = ((bme700mods *) baudio->mixlocals)->glide * baudio->glidemax;
+			}
 			else
+			{
 				baudio->glide = 0;
+			}
 			break;
 
 		case 16:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BME700_PWM_MAN;
+			}
 			else
+			{
 				baudio->mixflags |= BME700_PWM_MAN;
+			}
 			break;
 		case 17:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BME700_PWM_ENV;
+			}
 			else
+			{
 				baudio->mixflags |= BME700_PWM_ENV;
+			}
 			break;
 
 		case 20:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BME700_FILT_TRI;
+			}
 			else
+			{
 				baudio->mixflags |= BME700_FILT_TRI;
+			}
 			break;
 		case 21:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BME700_FILT_MOD1;
+			}
 			else
+			{
 				baudio->mixflags |= BME700_FILT_MOD1;
+			}
 			break;
 		case 22:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BME700_FILT_KBD;
+			}
 			else
+			{
 				baudio->mixflags |= BME700_FILT_KBD;
+			}
 			break;
 
 		case 23:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BME700_TREM_MOD1;
+			}
 			else
+			{
 				baudio->mixflags |= BME700_TREM_MOD1;
+			}
 			break;
 		case 24:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~BME700_TREM_TRI;
+			}
 			else
+			{
 				baudio->mixflags |= BME700_TREM_TRI;
+			}
 			break;
 
 		case 25:
@@ -320,7 +394,9 @@ operateOneBme700(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regi
 	(*baudio->sound[7])
 		.operate((audiomain->palette)[B_ENV], voice, (*baudio->sound[7]).param, voice->locals[voice->index][7]);
 	if ((flags & BRISTOL_KEYDONE) == 0)
+	{
 		voice->flags &= ~BRISTOL_KEYDONE;
+	}
 	/* Envelopes Done */
 
 	/* Osc */
@@ -395,26 +471,34 @@ operateOneBme700(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regi
 	audiomain->palette[B_NRO]->specs->io[4].buf = NULL; /* no sync required */
 
 	if (baudio->mixflags & BME700_PWM_MAN)
+	{
 		audiomain->palette[B_NRO]->specs->io[2].buf = BME700LOCAL->zerobuf;
+	}
 	else
 	{
 		audiomain->palette[B_NRO]->specs->io[2].buf = BME700LOCAL->pwmbuf;
 
 		if (baudio->mixflags & BME700_PWM_ENV)
+		{
 			bufmerge(BME700LOCAL->adsr1buf, BME700LOCAL->pwm, BME700LOCAL->pwmbuf, 0.0, audiomain->samplecount);
+		}
 		else
 		{
 			if (baudio->mixflags & BME700_PWM_TRI)
 			{
 				bufmerge(BME700LOCAL->lfo1_tri, BME700LOCAL->pwm, BME700LOCAL->pwmbuf, 0.0, audiomain->samplecount);
 				if (baudio->mixflags & BME700_PWM_DOUBLE)
+				{
 					bufmerge(BME700LOCAL->lfo2_tri, BME700LOCAL->pwm, BME700LOCAL->pwmbuf, 1.0, audiomain->samplecount);
+				}
 			}
 			else
 			{
 				bufmerge(BME700LOCAL->lfo1_sqr, BME700LOCAL->pwm, BME700LOCAL->pwmbuf, 0.0, audiomain->samplecount);
 				if (baudio->mixflags & BME700_PWM_DOUBLE)
+				{
 					bufmerge(BME700LOCAL->lfo2_sqr, BME700LOCAL->pwm, BME700LOCAL->pwmbuf, 1.0, audiomain->samplecount);
+				}
 			}
 		}
 	}
@@ -449,20 +533,28 @@ operateOneBme700(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regi
 		if (baudio->mixflags & BME700_FILT_MOD1)
 		{
 			if (baudio->mixflags & BME700_FILT_TRI)
+			{
 				bufmerge(BME700LOCAL->lfo1_tri, f_mm - BME700LOCAL->f_modmix, BME700LOCAL->scratch, 1.0,
 					audiomain->samplecount);
+			}
 			else
+			{
 				bufmerge(BME700LOCAL->lfo1_sqr, f_mm - BME700LOCAL->f_modmix, BME700LOCAL->scratch, 1.0,
 					audiomain->samplecount);
+			}
 		}
 		else
 		{
 			if (baudio->mixflags & BME700_FILT_TRI)
+			{
 				bufmerge(BME700LOCAL->lfo2_tri, f_mm - BME700LOCAL->f_modmix, BME700LOCAL->scratch, 1.0,
 					audiomain->samplecount);
+			}
 			else
+			{
 				bufmerge(BME700LOCAL->lfo2_sqr, f_mm - BME700LOCAL->f_modmix, BME700LOCAL->scratch, 1.0,
 					audiomain->samplecount);
+			}
 		}
 	}
 
@@ -485,20 +577,28 @@ operateOneBme700(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regi
 	if (baudio->mixflags & BME700_TREM_MOD1)
 	{
 		if (baudio->mixflags & BME700_TREM_TRI)
+		{
 			bufmerge(BME700LOCAL->lfo1_tri, (1.0 - BME700LOCAL->a_modmix) * 4, BME700LOCAL->scratch, 1.0,
 				audiomain->samplecount);
+		}
 		else
+		{
 			bufmerge(BME700LOCAL->lfo1_sqr, (1.0 - BME700LOCAL->a_modmix) * 4, BME700LOCAL->scratch, 1.0,
 				audiomain->samplecount);
+		}
 	}
 	else
 	{
 		if (baudio->mixflags & BME700_TREM_TRI)
+		{
 			bufmerge(BME700LOCAL->lfo2_tri, (1.0 - BME700LOCAL->a_modmix) * 4, BME700LOCAL->scratch, 1.0,
 				audiomain->samplecount);
+		}
 		else
+		{
 			bufmerge(BME700LOCAL->lfo2_sqr, (1.0 - BME700LOCAL->a_modmix) * 4, BME700LOCAL->scratch, 1.0,
 				audiomain->samplecount);
+		}
 	}
 
 	audiomain->palette[B_DCA]->specs->io[0].buf = BME700LOCAL->filtbuf;

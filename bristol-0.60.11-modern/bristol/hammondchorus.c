@@ -142,15 +142,21 @@ param->param[index].int_val, param->param[index].float_val);
 			{
 				case 1:
 					if ((param->param[0].int_val = (param->param[0].float_val * 0.5)) < 2)
+					{
 						param->param[0].int_val = 2;
+					}
 					break;
 				case 2:
 					if ((param->param[0].int_val = 1 + (param->param[0].float_val)) < 3)
+					{
 						param->param[0].int_val = 3;
+					}
 					break;
 				case 3:
 					if ((param->param[0].int_val = 1 + (param->param[0].float_val * 2)) < 4)
+					{
 						param->param[0].int_val = 4;
+					}
 					break;
 			}
 			break;
@@ -161,7 +167,9 @@ param->param[index].int_val, param->param[index].float_val);
 			param->param[index].float_val = value;
 			tapfilt[0] = value;
 			for (i = 1; i < TAPS; i++)
+			{
 				tapfilt[i] = tapfilt[i - 1] * value;
+			}
 			/*
 			tapgain[0] = 1.0 / value;
 			for (i = 1; i < TAPS; i++)
@@ -186,7 +194,9 @@ param->param[index].int_val, param->param[index].float_val);
 					tap6 = ztap;
 					reDelay = 1;
 					if ((param->param[0].int_val = (param->param[0].float_val * 0.5)) < 2)
+					{
 						param->param[0].int_val = 2;
+					}
 					break;
 				case 2:
 					param->param[index].float_val = 0.95;
@@ -198,7 +208,9 @@ param->param[index].int_val, param->param[index].float_val);
 					tap6 = btap;
 					reDelay = 1;
 					if ((param->param[0].int_val = 1 + (param->param[0].float_val)) < 3)
+					{
 						param->param[0].int_val = 3;
+					}
 					break;
 				case 3:
 					param->param[index].float_val = 0.90;
@@ -210,7 +222,9 @@ param->param[index].int_val, param->param[index].float_val);
 					tap6 = btap;
 					reDelay = 1;
 					if ((param->param[0].int_val = 1 + (param->param[0].float_val * 2)) < 3)
+					{
 						param->param[0].int_val = 3;
+					}
 					break;
 			}
 			return (0);
@@ -260,7 +274,9 @@ param->param[index].int_val, param->param[index].float_val);
 		case 5:
 			scanrate = 65 + (1.0 - value) * 256;
 			if (upgain == NULL)
+			{
 				break;
+			}
 
 			fillGainTable(upgain, scanrate);
 			fillDrainTable(downgain, scanrate);
@@ -281,7 +297,9 @@ reset(bristolOP *operator, bristolOPParams *param)
 	printf("reset(%x)\n", operator);
 #endif
 	if (param->param[0].mem)
+	{
 		bristolfree(param->param[0].mem);
+	}
 
 	param->param[0].mem = bristolmalloc0(sizeof(float) * MEMSIZE);
 
@@ -355,7 +373,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		ph = *source;
 	}
 	else
+	{
 		ph = local->ph;
+	}
 
 #ifdef DEBUG
 	printf("hammondchorus(%i, %1.2f, %i)\n", rate, chorus);
@@ -372,7 +392,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 	g6 = local->g6;
 
 	if (tap1 == NULL)
+	{
 		return (0);
+	}
 
 	//printf("hammondchorus(%i, %i): %i, %i\n",
 	//rate, chorus, tcount, tap);
@@ -390,7 +412,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		for (j = 0; j <= TAPS; j++)
 		{
 			if (--local->mcur[j] < 0)
+			{
 				local->mcur[j] = MEMSIZE - 1;
+			}
 
 			phase[j].out += (history[local->mcur[j]] - phase[j].out) * tapfilt[j] * depth;
 		}
@@ -416,7 +440,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 			 * then move on.
 			 */
 			if (++tap >= 32)
+			{
 				tap = 0;
+			}
 
 			if (chorus)
 			{
@@ -489,7 +515,9 @@ fillGainTable(float table[], int count)
 
 	memset(table, 1.0f, 2048 * sizeof(float));
 	for (i = 0; i < count; i++)
+	{
 		table[i] = sinf(i * CROSS);
+	}
 }
 static void
 fillDrainTable(float table[], int count)
@@ -499,7 +527,9 @@ fillDrainTable(float table[], int count)
 
 	memset(table, 0.0f, 2048 * sizeof(float));
 	for (i = 0; i < count; i++)
+	{
 		table[i] = cosf(i * CROSS);
+	}
 }
 
 /*

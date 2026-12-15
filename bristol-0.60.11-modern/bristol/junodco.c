@@ -104,16 +104,24 @@ reset(bristolOP *operator, bristolOPParams *param)
 #endif
 
 	if (param->param[0].mem != NULL)
+	{
 		bristolfree(param->param[0].mem);
+	}
 	param->param[0].mem = bristolmalloc0(sizeof(float) * JUNODCO_WAVE_SZE);
 	if (param->param[1].mem != NULL)
+	{
 		bristolfree(param->param[1].mem);
+	}
 	param->param[1].mem = bristolmalloc0(sizeof(float) * JUNODCO_WAVE_SZE);
 	if (param->param[2].mem != NULL)
+	{
 		bristolfree(param->param[2].mem);
+	}
 	param->param[2].mem = bristolmalloc0(sizeof(float) * JUNODCO_WAVE_SZE);
 	if (param->param[3].mem != NULL)
+	{
 		bristolfree(param->param[3].mem);
+	}
 	param->param[3].mem = bristolmalloc0(sizeof(float) * JUNODCO_WAVE_SZE);
 
 	param->param[0].float_val = 512;
@@ -143,7 +151,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			 * Make sure we do not get a too small pulse.
 			 */
 			if ((param->param[index].float_val = value * JUNODCO_WAVE_SZE / 2) < 25)
+			{
 				param->param[index].float_val = 25;
+			}
 			/*printf("width is now %i\n", param->param[index].float_val); */
 			break;
 		case 1:
@@ -190,15 +200,23 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			for (i = 0; i < 7; i++)
 			{
 				if (tune > 0)
+				{
 					notes *= note_diff;
+				}
 				else
+				{
 					notes /= note_diff;
+				}
 			}
 
 			if (tune > 0)
+			{
 				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			}
 			else
+			{
 				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+			}
 
 			break;
 		}
@@ -217,9 +235,13 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 		case 7: /* mix PWM square */
 			printf("junodcoparam(%i, %f)\n", 3, param->param[3].float_val);
 			if (value == 0)
+			{
 				param->param[index].int_val = 0;
+			}
 			else
+			{
 				param->param[index].int_val = 1;
+			}
 			break;
 	}
 	return (0);
@@ -312,10 +334,14 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 			param->param[3].mem);
 	}
 	else
+	{
 		wt = (float *) param->param[0].mem;
+	}
 
 	if (voice->flags & BRISTOL_KEYON)
+	{
 		wtp = 0;
+	}
 
 	/*printf("%f, %f, %f\n", mb[0], mb[128], mb[200]); */
 	/*
@@ -340,13 +366,17 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 			if (wtp > width - *mb++)
 			{
 				if (cpwm <= 0)
+				{
 					cpwm = BRISTOL_SQR;
+				}
 				ob[obp] += (cpwm * 0.98) * gain * 4;
 			}
 			else
 			{
 				if (cpwm > 0)
+				{
 					cpwm = -BRISTOL_SQR;
+				}
 				ob[obp] += (cpwm * 0.98) * gain * 4;
 			}
 		}
@@ -359,13 +389,19 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		{
 			wtp -= JUNODCO_WAVE_SZE;
 			if (subw == 0)
+			{
 				subw = BRISTOL_SQR;
+			}
 			else
 			{
 				if (subw > 0)
+				{
 					subw = -BRISTOL_SQR;
+				}
 				else
+				{
 					subw = BRISTOL_SQR;
+				}
 			}
 		}
 		/*
@@ -373,7 +409,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		 * oscillator backwards.
 		 */
 		if (wtp < 0)
+		{
 			wtp += JUNODCO_WAVE_SZE;
+		}
 	}
 
 	local->wtp = wtp;
@@ -554,7 +592,9 @@ fillWave(float *mem, int count, int type)
 			 * 		(2PI * i / count) * 2048.
 			 */
 			for (i = 0; i < count; i++)
+			{
 				mem[i] = sin(2 * M_PI * ((double) i) / count) * BRISTOL_VPO;
+			}
 			return;
 		case 1:
 		default:
@@ -566,14 +606,20 @@ fillWave(float *mem, int count, int type)
 			if (blo.flags & BRISTOL_BLO)
 			{
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = blosquare[i];
+				}
 				return;
 			}
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = (value *= 0.98);
+			}
 			value = -BRISTOL_SQR;
 			for (; i < count; i++)
+			{
 				mem[i] = (value *= 0.98);
+			}
 			return;
 		}
 		case 2:
@@ -581,9 +627,13 @@ fillWave(float *mem, int count, int type)
 			 * This is a pulse wave - the juno dco does pwm separately.
 			 */
 			for (i = 0; i < count / 5; i++)
+			{
 				mem[i] = BRISTOL_VPO * 2 / 3;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = -BRISTOL_VPO * 2 / 3;
+			}
 			return;
 		case 3:
 			/* 
@@ -596,13 +646,19 @@ fillWave(float *mem, int count, int type)
 			if (blo.flags & BRISTOL_BLO)
 			{
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = bloramp[i];
+				}
 				return;
 			}
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = ((float) i / count) * BRISTOL_VPO * 2.0;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = ((float) i / count) * BRISTOL_VPO * 2.0 - BRISTOL_VPO * 2;
+			}
 			return;
 		case 4:
 			/*
@@ -612,13 +668,19 @@ fillWave(float *mem, int count, int type)
 			if (blo.flags & BRISTOL_BLO)
 			{
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = blotriangle[i];
+				}
 				return;
 			}
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = -BRISTOL_VPO + ((float) i * 2 / (count / 2)) * BRISTOL_VPO;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = BRISTOL_VPO - (((float) (i - count / 2) * 2) / (count / 2)) * BRISTOL_VPO;
+			}
 			return;
 		case 5:
 			/*
@@ -630,13 +692,17 @@ fillWave(float *mem, int count, int type)
 				int k = 0;
 
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = blotriangle[i];
+				}
 
 				for (i = 0; i < count; i++)
 				{
 					mem[i] += blotriangle[k];
 					if ((k += 2) >= BRISTOL_BLO_SIZE)
+					{
 						k -= BRISTOL_BLO_SIZE;
+					}
 				}
 				return;
 			}
@@ -647,14 +713,22 @@ fillWave(float *mem, int count, int type)
 				{
 					mem[i] = accum + (0.5 - (((float) i) / count)) * BRISTOL_VPO * 4;
 					if (i == count / 8)
+					{
 						accum = -BRISTOL_VPO * 3 / 4;
+					}
 					if (i == count / 4)
+					{
 						accum = -BRISTOL_VPO / 2;
+					}
 					if (i == count * 3 / 8)
+					{
 						accum = -BRISTOL_VPO / 4;
+					}
 				}
 				for (; i < count; i++)
+				{
 					mem[i] = -mem[count - i];
+				}
 			}
 			return;
 		case 6:

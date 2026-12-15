@@ -131,12 +131,18 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 	for (i = 0; i < count; i++)
 	{
 		if ((signal = *source++) < 0)
+		{
 			signal = -signal;
+		}
 
 		if (signal > envelope)
+		{
 			envelope *= attack;
+		}
 		else if (signal < envelope)
+		{
 			envelope *= decay;
+		}
 
 		*dest++ = envelope;
 	}

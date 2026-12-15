@@ -142,7 +142,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 #endif
 
 	if (index >= PCOUNT)
+	{
 		return (0);
+	}
 
 	switch (index)
 	{
@@ -166,21 +168,29 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			 * per decay and release.
 			 */
 			if ((param->param[index].float_val = value * value) == 0)
+			{
 				param->param[index].float_val = 1.0 / (CONTROLLER_RANGE * CONTROLLER_RANGE);
+			}
 
 			/*
 			 * This is now converted into a number of seconds up to 10
 			 */
 			if ((param->param[index].float_val = 1.0 / (param->param[index].float_val * samplerate * 10)) > 0.5)
+			{
 				param->param[index].float_val = 0.5;
+			}
 			break;
 		case 10:
 		case 11:
 		case 12:
 			if (value == 0)
+			{
 				param->param[index].int_val = 0;
+			}
 			else
+			{
 				param->param[index].int_val = 1;
+			}
 			break;
 	}
 #ifdef BRISTOL_DBG
@@ -223,16 +233,22 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 	current = local->current;
 
 	if (param->param[VELOCITY].int_val)
+	{
 		gain = param->param[GAIN].float_val * (voice->velocity + voice->press + voice->chanpressure);
+	}
 	else
+	{
 		gain = param->param[GAIN].float_val;
+	}
 
 	if (voice->flags & BRISTOL_KEYREON)
 	{
 		if (param->param[RETRIGGER].int_val)
 		{
 			if (param->param[REZERO].int_val != 0)
+			{
 				current = param->param[LEVEL_0].float_val;
+			}
 			local->state = ATTACK_STAGE;
 		}
 	}
@@ -256,7 +272,9 @@ param->param[LEVEL_4].float_val);
 		if ((~voice->flags & BRISTOL_KEYREON) && (voice->offset > 0) && (voice->offset < count))
 		{
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
+			{
 				printf("envelope trigger offset %i frames\n", voice->offset);
+			}
 
 			memset(ob, 0.0f, voice->offset * sizeof(float));
 			ob += voice->offset;
@@ -272,36 +290,48 @@ param->param[LEVEL_4].float_val);
 				if (current > param->param[LEVEL_1].float_val)
 				{
 					if ((*ob = (current -= param->param[RATE_0].float_val)) < param->param[LEVEL_1].float_val)
+					{
 						local->state++;
+					}
 				}
 				else
 				{
 					if ((*ob = (current += param->param[RATE_0].float_val)) >= param->param[LEVEL_1].float_val)
+					{
 						local->state++;
+					}
 				}
 				break;
 			case STAGE_1:
 				if (current > param->param[LEVEL_2].float_val)
 				{
 					if ((*ob = (current -= param->param[RATE_1].float_val)) < param->param[LEVEL_2].float_val)
+					{
 						local->state++;
+					}
 				}
 				else
 				{
 					if ((*ob = (current += param->param[RATE_1].float_val)) >= param->param[LEVEL_2].float_val)
+					{
 						local->state++;
+					}
 				}
 				break;
 			case STAGE_2:
 				if (current > param->param[LEVEL_3].float_val)
 				{
 					if ((*ob = (current -= param->param[RATE_2].float_val)) < param->param[LEVEL_3].float_val)
+					{
 						local->state++;
+					}
 				}
 				else
 				{
 					if ((*ob = (current += param->param[RATE_2].float_val)) >= param->param[LEVEL_3].float_val)
+					{
 						local->state++;
+					}
 				}
 				break;
 			case STAGE_3:
@@ -309,26 +339,36 @@ param->param[LEVEL_4].float_val);
 				if (current > param->param[LEVEL_3].float_val)
 				{
 					if ((*ob = (current -= param->param[RATE_2].float_val)) < param->param[LEVEL_3].float_val)
+					{
 						current = param->param[LEVEL_3].float_val;
+					}
 				}
 				else if (current < param->param[LEVEL_3].float_val)
 				{
 					if ((*ob = (current += param->param[RATE_2].float_val)) >= param->param[LEVEL_3].float_val)
+					{
 						current = param->param[LEVEL_3].float_val;
+					}
 				}
 				else
+				{
 					*ob = current;
+				}
 				break;
 			case STAGE_4:
 				if (current > param->param[LEVEL_4].float_val)
 				{
 					if ((*ob = (current -= param->param[RATE_3].float_val)) < param->param[LEVEL_4].float_val)
+					{
 						local->state++;
+					}
 				}
 				else
 				{
 					if ((*ob = (current += param->param[RATE_3].float_val)) >= param->param[LEVEL_4].float_val)
+					{
 						local->state++;
+					}
 				}
 				break;
 			case STAGE_5:
@@ -346,12 +386,16 @@ param->param[LEVEL_4].float_val);
 		if (cgain > gain)
 		{
 			if ((cgain -= 0.067) < gain)
+			{
 				cgain = gain;
+			}
 		}
 		else if (cgain < gain)
 		{
 			if ((cgain += 0.067) > gain)
+			{
 				cgain = gain;
+			}
 		}
 
 		*ob++ *= cgain * BRISTOL_VPO;
@@ -363,7 +407,9 @@ param->param[LEVEL_4].float_val);
 		voice->flags &= ~BRISTOL_KEYOFFING;
 	}
 	else
+	{
 		voice->flags &= ~(BRISTOL_KEYDONE | BRISTOL_KEYOFFING);
+	}
 
 	local->current = current;
 	local->cgain = cgain;

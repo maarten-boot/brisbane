@@ -107,13 +107,19 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			 */
 			param->param[index].float_val = value;
 			if (value == 0.0)
+			{
 				param->param[index].float_val = 0;
+			}
 			break;
 		case 3:
 			if (value > 0)
+			{
 				param->param[index].int_val = 1;
+			}
 			else
+			{
 				param->param[index].int_val = 0;
+			}
 			break;
 	}
 
@@ -193,16 +199,22 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 	{
 		cvdelta = cutoff * vdelta;
 		if ((ccut = (cutoff * (1 - mod)) + *mb * mod) < 0.001)
+		{
 			ccut = 0.001;
+		}
 		/*
 		 * Needs to build in a mass, and a velocity. Mass is implemented by 
 		 * vdelta, which limits the amount by which the velocity can change.
 		 */
 		velocity += ((*ib++ - output) * cvdelta);
 		if (velocity > ccut)
+		{
 			velocity = ccut;
+		}
 		if (velocity < -ccut)
+		{
 			velocity = -ccut;
+		}
 
 		*ob++ = (output += velocity) * gain;
 	}

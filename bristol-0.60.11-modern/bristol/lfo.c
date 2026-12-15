@@ -154,9 +154,13 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			break;
 		case 1:
 			if (value == 0)
+			{
 				param->param[index].int_val = 0;
+			}
 			else
+			{
 				param->param[index].int_val = 1;
+			}
 			break;
 		case 2: /* Velocity sensitive frequencies. */
 			param->param[index].float_val = value * 15;
@@ -215,17 +219,29 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 
 	ib = specs->spec.io[LFO_IN_IND].buf;
 	if ((ob = specs->spec.io[LFO_TRI_IND].buf) == NULL)
+	{
 		ob = bitbucket;
+	}
 	if ((sb = specs->spec.io[LFO_SQUARE_IND].buf) == NULL)
+	{
 		sb = bitbucket;
+	}
 	if ((shb = specs->spec.io[LFO_SH_IND].buf) == NULL)
+	{
 		shb = bitbucket;
+	}
 	if ((sine = specs->spec.io[LFO_SINE_IND].buf) == NULL)
+	{
 		sine = bitbucket;
+	}
 	if ((ramp = specs->spec.io[LFO_RAMP_IND].buf) == NULL)
+	{
 		ramp = bitbucket;
+	}
 	if ((dramp = specs->spec.io[LFO_DRAMP_IND].buf) == NULL)
+	{
 		dramp = bitbucket;
+	}
 
 	wt = specs->wave[4]; /* triwave */
 	wt2 = specs->wave[1]; /* square wave */
@@ -253,7 +269,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		if ((voice->offset > 0) && (voice->offset < count))
 		{
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
+			{
 				printf("lfo trigger offset %i frames\n", voice->offset);
+			}
 
 			obp += voice->offset;
 			memset(ob, 0.0f, voice->offset * sizeof(float));
@@ -289,7 +307,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		{
 			wtp -= LFO_WAVE_SZE;
 			if (ib)
+			{
 				sandh = ib[obp];
+			}
 		}
 
 		/*
@@ -297,7 +317,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		 * oscillator backwards.
 		 */
 		if (wtp < 0)
+		{
 			wtp += LFO_WAVE_SZE;
+		}
 	}
 
 	local->wtp = wtp;
@@ -323,7 +345,9 @@ lfoinit(bristolOP **operator, int index, int samplerate, int samplecount)
 	note_diff = pow(2, ((double) 1) / 12);
 
 	if (bitbucket == NULL)
+	{
 		bitbucket = bristolmalloc(sizeof(float) * samplecount);
+	}
 
 
 	/*
@@ -492,7 +516,9 @@ fillWave(float *mem, int count, int type)
 			 * 		(2PI * i / count) * 2048.
 			 */
 			for (i = 0; i < count; i++)
+			{
 				mem[i] = sin(2 * M_PI * ((double) i) / count) * BRISTOL_LFO;
+			}
 			return;
 		case 1:
 		default:
@@ -500,18 +526,26 @@ fillWave(float *mem, int count, int type)
 			 * This is a square wave.
 			 */
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = BRISTOL_LFO * 2.0 / 3.0;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = -BRISTOL_LFO * 2.0 / 3.0;
+			}
 			return;
 		case 2:
 			/* 
 			 * This is a pulse wave (we do not have PWM yet).
 			 */
 			for (i = 0; i < count / 3; i++)
+			{
 				mem[i] = BRISTOL_LFO * 2.0 / 3.0;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = -BRISTOL_LFO * 2.0 / 3.0;
+			}
 			return;
 		case 3:
 			/* 
@@ -520,7 +554,9 @@ fillWave(float *mem, int count, int type)
 			 * the ramp wave have a positive leading edge.
 			 */
 			for (i = count - 1; i >= 0; i--)
+			{
 				mem[i] = (((float) i / count) - 0.5) * BRISTOL_LFO * 2.0;
+			}
 			return;
 		case 4:
 			/*
@@ -528,9 +564,13 @@ fillWave(float *mem, int count, int type)
 			 * the ramp wave, then ramp down at same rate.
 			 */
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = -BRISTOL_LFO + ((float) i * 2 / (count / 2)) * BRISTOL_LFO;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = BRISTOL_LFO - (((float) (i - count / 2) * 2) / (count / 2)) * BRISTOL_LFO;
+			}
 			return;
 		case 5:
 			/*
@@ -544,14 +584,22 @@ fillWave(float *mem, int count, int type)
 				{
 					mem[i] = accum + (0.5 - (((float) i) / count)) * BRISTOL_LFO * 4;
 					if (i == count / 8)
+					{
 						accum = -BRISTOL_LFO * 3 / 4;
+					}
 					if (i == count / 4)
+					{
 						accum = -BRISTOL_LFO / 2;
+					}
 					if (i == count * 3 / 8)
+					{
 						accum = -BRISTOL_LFO / 4;
+					}
 				}
 				for (; i < count; i++)
+				{
 					mem[i] = -mem[count - i];
+				}
 			}
 			return;
 		case 6:
@@ -563,9 +611,13 @@ fillWave(float *mem, int count, int type)
 			for (i = 0; i < count; i++)
 			{
 				if ((mem[i] = tan(M_PI * ((double) i) / count) * BRISTOL_LFO / 16) > BRISTOL_LFO * 8)
+				{
 					mem[i] = BRISTOL_LFO * 6;
+				}
 				if (mem[i] < -(BRISTOL_LFO * 6))
+				{
 					mem[i] = -BRISTOL_LFO * 6;
+				}
 			}
 			return;
 		case 7:
@@ -576,7 +628,9 @@ fillWave(float *mem, int count, int type)
 				mem[i] = (((float) i / count) - 0.5) * BRISTOL_LFO * 2.0;
 			 */
 			for (i = 0; i < count; i++)
+			{
 				mem[i] = (0.5 - ((float) i / count)) * BRISTOL_LFO * 2.0;
+			}
 			return;
 	}
 }

@@ -41,7 +41,9 @@ mixerController(Baudio *baudio, u_char operator, u_char controller, float value)
 	 */
 
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -103,7 +105,9 @@ operateMixerPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 {
 #ifdef DEBUG
 	if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG5)
+	{
 		printf("operateMixerPreops(%x, %x, %x) %i\n", baudio, voice, startbuf, baudio->cvoices);
+	}
 #endif
 	return (0);
 }

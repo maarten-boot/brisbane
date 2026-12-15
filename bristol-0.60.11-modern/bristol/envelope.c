@@ -103,9 +103,13 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 	specs = (bristolENV *) operator->specs;
 
 	if (offset >= CONTROLLER_RANGE)
+	{
 		offset = C_RANGE_MIN_1;
+	}
 	else if (offset < 0)
+	{
 		offset = 0;
+	}
 
 #ifdef BRISTOL_DBG
 	printf("env param(%i, %f)\n", index, value);
@@ -156,9 +160,13 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			 * Velocity tracking gain. The lack of a break is intentional.
 			 */
 			if (value == 0)
+			{
 				param->param[index].int_val = 0;
+			}
 			else
+			{
 				param->param[index].int_val = 1;
+			}
 		case 6:
 		case 7:
 			/*
@@ -178,13 +186,19 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			break;
 		case 9:
 			if ((specs->duration = offset - 1) < 1)
+			{
 				specs->duration = 10;
+			}
 			break;
 		case 10:
 			if (value != 0)
+			{
 				specs->flags |= LINEAR_ATTACK;
+			}
 			else
+			{
 				specs->flags &= ~LINEAR_ATTACK;
+			}
 			break;
 	}
 #ifdef BRISTOL_DBG
@@ -218,13 +232,16 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 	if (specs->flags & LINEAR_ATTACK)
 	{
 		if (param->param[8].float_val == 0.0)
+		{
 			//attack = gainTable[
 			//	(int) (C_RANGE_MIN_1 * param->param[0].float_val)].rate;
 			attack = 12.0
 				/ (specs->samplerate * 0.0005
 					+ specs->duration * specs->samplerate * param->param[0].float_val * param->param[0].float_val
 						* param->param[0].float_val);
+		}
 		else
+		{
 			/*
 			 * Memory Moog uses this for keyboard controlled envelope. The
 			 * 'strict' specification was that parameters changed by note, not
@@ -241,17 +258,24 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 			attack = 12.0
 				/ (specs->samplerate * 0.0005
 					+ specs->duration * specs->samplerate * param->param[0].float_val * MM_PARAM);
+		}
 	}
 	else
 	{
 		if (param->param[8].float_val == 0.0)
+		{
 			attack = gainTable[(int) (C_RANGE_MIN_1 * param->param[0].float_val * param->param[0].float_val)].rate;
+		}
 		else
 		{
 			if ((attack = param->param[0].float_val * param->param[0].float_val * MM_PARAM) > 1.0)
+			{
 				attack = 1.0;
+			}
 			else if (attack < 0)
+			{
 				attack = 0;
+			}
 			attack = gainTable[(int) (attack * C_RANGE_MIN_1)].rate;
 		}
 	}
@@ -268,11 +292,15 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 	 * This gain figure is related to an option for key tracking?
 	 */
 	if (param->param[5].int_val)
+	{
 		gain = param->param[4].float_val * (voice->velocity + voice->press + voice->chanpressure)
 				* param->param[5].float_val
 			+ (1.0 - param->param[5].float_val);
+	}
 	else
+	{
 		gain = param->param[4].float_val;
+	}
 
 	/*
 	 * Egain is to smooth over changes to the velocity gain when we retrigger
@@ -280,9 +308,13 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 	 */
 	egain = local->egain;
 	if (egain < gain)
+	{
 		rampup = 1;
+	}
 	else if (egain > gain)
+	{
 		rampup = 0;
+	}
 
 	count = specs->spec.io[ENV_OUT_IND].samplecount;
 	cgain = local->cgain;
@@ -301,20 +333,28 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 		if (param->param[7].float_val != 0)
 		{
 			if (local->cstate != STATE_ATTACK)
+			{
 				local->cstate = STATE_RELEASE;
+			}
 		}
 		else
+		{
 			local->cstate = STATE_RELEASE;
+		}
 	}
 
 	if ((voice->flags & BRISTOL_KEYOFFING) && (param->param[7].float_val != 0) && (local->cstate != STATE_ATTACK))
+	{
 		local->cstate = STATE_RELEASE;
+	}
 
 	if (voice->flags & BRISTOL_KEYON)
 	{
 		/* There is some issue here - do we want to rezero? */
 		if ((voice->baudio->voicecount > 1) || (param->param[6].float_val != 0) || (cgain < 1.0f))
+		{
 			cgain = 1.0;
+		}
 
 		local->cstate = STATE_ATTACK;
 		/*
@@ -341,7 +381,9 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 		if ((~voice->flags & BRISTOL_KEYREON) && (voice->offset > 0) && (voice->offset < count))
 		{
 			if (voice->baudio->midiflags & BRISTOL_MIDI_DEBUG1)
+			{
 				printf("envelope trigger offset %i frames\n", voice->offset);
+			}
 
 			memset(ob, 0.0f, voice->offset * sizeof(float));
 			ob += voice->offset;
@@ -349,7 +391,9 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 		}
 	}
 	else if (voice->flags & BRISTOL_KEYREON)
+	{
 		local->cstate = STATE_ATTACK;
+	}
 
 	if (voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
 	{
@@ -360,7 +404,9 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 		 */
 		/* Rezero gain */
 		if (param->param[6].float_val != 0)
+		{
 			cgain = 1.0;
+		}
 
 		local->cstate = STATE_ATTACK;
 		voice->flags &= ~(BRISTOL_KEYDONE | BRISTOL_KEYOFFING);
@@ -382,9 +428,13 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 				while (cgain > 1.0)
 				{
 					if (count-- > 0)
+					{
 						*ob++ = ((cgain *= release) - 1) * egain;
+					}
 					else
+					{
 						break;
+					}
 					if (rampup >= 0)
 					{
 						if (rampup)
@@ -411,11 +461,15 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 					cgain = 1.0;
 					local->cstate = STATE_DONE;
 					if (~voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
+					{
 						voice->flags |= BRISTOL_KEYDONE;
+					}
 					voice->flags &= ~BRISTOL_KEYOFFING;
 				}
 				else
+				{
 					voice->flags &= ~(BRISTOL_KEYDONE);
+				}
 				break;
 			case STATE_START:
 			case STATE_ATTACK:
@@ -427,9 +481,13 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 					while (cgain < BRISTOL_VPO)
 					{
 						if (count-- > 0)
+						{
 							*ob++ = ((cgain += attack) - 1) * egain;
+						}
 						else
+						{
 							break;
+						}
 						if (rampup >= 0)
 						{
 							if (rampup)
@@ -456,9 +514,13 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 					while (cgain < BRISTOL_VPO)
 					{
 						if (count-- > 0)
+						{
 							*ob++ = ((cgain *= attack) - 1) * egain;
+						}
 						else
+						{
 							break;
+						}
 						if (rampup >= 0)
 						{
 							if (rampup)
@@ -482,7 +544,9 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 				}
 
 				if (cgain >= BRISTOL_VPO)
+				{
 					local->cstate = STATE_DECAY;
+				}
 				/*
 				 * This just ensures that it is the last envelope in any given
 				 * bristolSound chain that decides when to stop the audio
@@ -497,9 +561,13 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 				while (cgain > sustain)
 				{
 					if (count-- > 0)
+					{
 						*ob++ = ((cgain *= decay) - 1) * egain;
+					}
 					else
+					{
 						break;
+					}
 					if (rampup >= 0)
 					{
 						if (rampup)
@@ -521,7 +589,9 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 					}
 				}
 				if (cgain <= sustain)
+				{
 					local->cstate = STATE_SUSTAIN;
+				}
 				voice->flags &= ~(BRISTOL_KEYDONE);
 				break;
 			case STATE_SUSTAIN:
@@ -562,9 +632,13 @@ printf("unknown state: %i, %i\n", voice->key.key, local->cstate);
 			case STATE_DONE:
 				local->cstate = STATE_DONE;
 				while (count-- > 0)
+				{
 					*ob++ = 0.0;
+				}
 				if (~voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
+				{
 					voice->flags |= (BRISTOL_KEYDONE);
+				}
 
 				break;
 		}

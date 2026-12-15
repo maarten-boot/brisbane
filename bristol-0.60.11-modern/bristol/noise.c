@@ -103,18 +103,26 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 #endif
 
 	if (index == 0)
+	{
 		param->param[index].float_val = value * 0.00025;
+	}
 
 	if (index == 1)
 	{
 		if (value == 0)
+		{
 			param->param[index].int_val = 0;
+		}
 		else
+		{
 			param->param[index].int_val = 1;
+		}
 	}
 
 	if (index == 2)
+	{
 		param->param[index].float_val = value;
+	}
 
 	return (0);
 }
@@ -156,13 +164,17 @@ gennoise(register bristolOP *operator, bristolVoice *voice, bristolOPParams *par
 	}
 
 	if (param->param[1].int_val == 0)
+	{
 		return (0);
+	}
 
 	lp = param->param[2].float_val;
 	lsv = local->coff;
 
 	for (i = specs->spec.io[NOISE_OUT_IND].samplecount, ob = specs->spec.io[NOISE_OUT_IND].buf; i > 0; i--, ob++)
+	{
 		*ob = (lsv += ((*ob - lsv) * lp));
+	}
 
 	local->coff = lsv;
 

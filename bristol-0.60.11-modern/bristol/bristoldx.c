@@ -115,9 +115,13 @@ DXGlobalController(Baudio *baudio, u_char controller, u_char operator, float val
 			 * Key tracking (ie, may function as LFO).
 			 */
 			if (value != 0)
+			{
 				mix[op].flags &= ~DX_KEY;
+			}
 			else
+			{
 				mix[op].flags |= DX_KEY;
+			}
 			break;
 		case 2:
 			mix[op].pan = value;
@@ -127,9 +131,13 @@ DXGlobalController(Baudio *baudio, u_char controller, u_char operator, float val
 			 * Configure cont controller 1 to adust IGAIN.
 			 */
 			if (value == 0)
+			{
 				mix[op].flags &= ~DX_IGC;
+			}
 			else
+			{
 				mix[op].flags |= DX_IGC;
+			}
 			break;
 	}
 	return (0);
@@ -146,15 +154,21 @@ dxOpOne(
 	/*printf("dxOpOne(%i)\n", ind); */
 
 	if (mix[ind].flags & DX_IGC)
+	{
 		igain *= ba->contcontroller[1];
+	}
 
 	/*
 	 * Check on our mods,
 	 */
 	if (mix[ind].flags & DX_KEY)
+	{
 		bufmerge(kbuf, 1.0, modbuf, igain, count);
+	}
 	else
+	{
 		bufmerge(lfobuf, 1.0, modbuf, igain, count);
+	}
 
 	/*
 	 * Push in our pointers. Note that if we move the pointers into the
@@ -685,19 +699,33 @@ bristolDXInit(audioMain *audiomain, Baudio *baudio)
 	baudio->postops = DXalgoNpostops;
 
 	if (lfobuf == 0)
+	{
 		lfobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (op0buf == 0)
+	{
 		op0buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (op1buf == 0)
+	{
 		op1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (op2buf == 0)
+	{
 		op2buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (op3buf == 0)
+	{
 		op3buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (op4buf == 0)
+	{
 		op4buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (modbuf == 0)
+	{
 		modbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	baudio->mixlocals = (float *) bristolmalloc0(12 * sizeof(dxmix));
 	baudio->mixflags |= BRISTOL_STEREO;
@@ -738,19 +766,33 @@ bristolRhodesInit(audioMain *audiomain, Baudio *baudio)
 	baudio->postops = DXalgoNpostops;
 
 	if (lfobuf == 0)
+	{
 		lfobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (op0buf == 0)
+	{
 		op0buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (op1buf == 0)
+	{
 		op1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (op2buf == 0)
+	{
 		op2buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (op3buf == 0)
+	{
 		op3buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (op4buf == 0)
+	{
 		op4buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (modbuf == 0)
+	{
 		modbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	baudio->mixlocals = (float *) bristolmalloc0(12 * sizeof(dxmix));
 	baudio->mixflags |= BRISTOL_STEREO;

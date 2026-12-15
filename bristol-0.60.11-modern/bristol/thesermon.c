@@ -203,14 +203,20 @@ printf("Wheel %i: ct %2.2f\n", wheel, tonematrix[wheel].gain);
 			index = toneindeces[wheel];
 
 			if (tonematrix[wheel].percussive != 0)
+			{
 				dest = pbuf;
+			}
 			else
+			{
 				dest = buf;
+			}
 
 			gain = tonematrix[wheel].gain * 4;
 			if (tonematrix[wheel].usecount)
+			{
 				gain *= ((float) (24 / tonematrix[wheel].usecount))
 					/ (tonematrix[wheel].numerator + 24 / tonematrix[wheel].usecount);
+			}
 
 			if (tonematrix[wheel].percussive != 0)
 			{
@@ -218,7 +224,9 @@ printf("Wheel %i: ct %2.2f\n", wheel, tonematrix[wheel].gain);
 				gain *= 2;
 			}
 			else
+			{
 				dest = buf;
+			}
 
 			/*
 			 * For the clutching system the diverse axles are not in sync. This
@@ -237,28 +245,44 @@ printf("Wheel %i: ct %2.2f\n", wheel, tonematrix[wheel].gain);
 			{
 				*dest++ += source[(int) index] * gain;
 				if ((index += freq) > WAVE_SIZE)
+				{
 					index -= WAVE_SIZE;
+				}
 				*dest++ += source[(int) index] * gain;
 				if ((index += freq) > WAVE_SIZE)
+				{
 					index -= WAVE_SIZE;
+				}
 				*dest++ += source[(int) index] * gain;
 				if ((index += freq) > WAVE_SIZE)
+				{
 					index -= WAVE_SIZE;
+				}
 				*dest++ += source[(int) index] * gain;
 				if ((index += freq) > WAVE_SIZE)
+				{
 					index -= WAVE_SIZE;
+				}
 				*dest++ += source[(int) index] * gain;
 				if ((index += freq) > WAVE_SIZE)
+				{
 					index -= WAVE_SIZE;
+				}
 				*dest++ += source[(int) index] * gain;
 				if ((index += freq) > WAVE_SIZE)
+				{
 					index -= WAVE_SIZE;
+				}
 				*dest++ += source[(int) index] * gain;
 				if ((index += freq) > WAVE_SIZE)
+				{
 					index -= WAVE_SIZE;
+				}
 				*dest++ += source[(int) index] * gain;
 				if ((index += freq) > WAVE_SIZE)
+				{
 					index -= WAVE_SIZE;
+				}
 			} while ((count -= 8) > 0);
 
 			toneindeces[wheel] = index;
@@ -317,28 +341,44 @@ thesermon(int samplecount, int sineform)
 		{
 			*dest++ = source[(int) index];
 			if ((index += freq) > WAVE_SIZE)
+			{
 				index -= WAVE_SIZE;
+			}
 			*dest++ = source[(int) index];
 			if ((index += freq) > WAVE_SIZE)
+			{
 				index -= WAVE_SIZE;
+			}
 			*dest++ = source[(int) index];
 			if ((index += freq) > WAVE_SIZE)
+			{
 				index -= WAVE_SIZE;
+			}
 			*dest++ = source[(int) index];
 			if ((index += freq) > WAVE_SIZE)
+			{
 				index -= WAVE_SIZE;
+			}
 			*dest++ = source[(int) index];
 			if ((index += freq) > WAVE_SIZE)
+			{
 				index -= WAVE_SIZE;
+			}
 			*dest++ = source[(int) index];
 			if ((index += freq) > WAVE_SIZE)
+			{
 				index -= WAVE_SIZE;
+			}
 			*dest++ = source[(int) index];
 			if ((index += freq) > WAVE_SIZE)
+			{
 				index -= WAVE_SIZE;
+			}
 			*dest++ = source[(int) index];
 			if ((index += freq) > WAVE_SIZE)
+			{
 				index -= WAVE_SIZE;
+			}
 		} while ((count -= 8) > 0);
 
 		toneindeces[wheel] = index;
@@ -385,9 +425,13 @@ preach(register float *buf, register float *pbuf, int note, int *gains, int *per
 	 * toothwheel tables that are sized for 92 teeth.
 	 */
 	while (note < 0)
+	{
 		note += 12;
+	}
 	while (note > 60)
+	{
 		note -= 12;
+	}
 
 	/*
 	 * If we have a note on event then we need to reset our offset counters
@@ -430,14 +474,18 @@ preach(register float *buf, register float *pbuf, int note, int *gains, int *per
 		 * velocity).
 		 */
 		if ((btnote != note) && (++btdelay > 8))
+		{
 			btdelay = 0;
+		}
 
 		for (bus = 0; bus < BUS_COUNT; bus++)
 		{
 			drawbars.current[btdelay][note] = 0;
 			drawbars.tdelay[btdelay][note] = (int) drawbars.delay[bright][bus] * velocity;
 			if (++btdelay >= BUS_COUNT)
+			{
 				btdelay = 0;
+			}
 		}
 
 		btnote = note;
@@ -476,7 +524,9 @@ preach(register float *buf, register float *pbuf, int note, int *gains, int *per
 		 */
 	}
 	else
+	{
 		drawbars.offset[note] += count;
+	}
 #endif
 
 	for (bus = 0; bus < BUS_COUNT; bus++)
@@ -494,16 +544,22 @@ preach(register float *buf, register float *pbuf, int note, int *gains, int *per
 		THE TONEMATRIX IS BROKEN FOR THE NEW BUSDELAYS if (gains[bus] > 0) tonematrix[index].usecount++;
 
 		if (percs[bus])
+		{
 			tonematrix[index].percussive++;
+		}
 
 		/*
 			 * Numerator and denominator only work if tapers are defined as R
 			 * values, not gains, which for now is in the rtapers array.
 			 */
 		if (tonematrix[index].numerator == 0)
+		{
 			tonematrix[index].numerator = rtapers[note][bus];
+		}
 		else
+		{
 			tonematrix[index].numerator = 1 / (1 / rtapers[note][bus] + 1 / tonematrix[index].numerator);
+		}
 
 		tonematrix[index].gain += gn * busEQ[bright][bus] * gearbox[note].stops[gains[bus]] * tonegains[index]
 			* gearbox[note].taper[gains[bus]];
@@ -517,9 +573,13 @@ preach(register float *buf, register float *pbuf, int note, int *gains, int *per
 		 * finished.
 		 */
 		if (percs[bus])
+		{
 			dest = pbuf;
+		}
 		else
+		{
 			dest = buf;
+		}
 
 		source = tonewheel[index];
 
@@ -596,10 +656,14 @@ preach(register float *buf, register float *pbuf, int note, int *gains, int *per
 			int halfway = drawbars.tdelay[bus][note] + CLICK_SIZE - drawbars.offset[note];
 
 			for (j = 0; j > halfway; j++)
+			{
 				*dest++ += *source++ * gain + *clickp++ * clickg;
+			}
 
 			for (; j < count; j++)
+			{
 				*dest++ += *source++ * gain;
+			}
 		}
 		else if ((drawbars.offset[note] < drawbars.tdelay[bus][note])
 			&& ((drawbars.offset[note] + count) > drawbars.tdelay[bus][note]))
@@ -620,7 +684,9 @@ preach(register float *buf, register float *pbuf, int note, int *gains, int *per
 			j = count - (drawbars.tdelay[bus][note] - drawbars.offset[note]);
 
 			for (; j; j--)
+			{
 				*dest++ += *source++ * gain + *clickp++ * clickg;
+			}
 		}
 		else
 		{
@@ -663,12 +729,16 @@ gearbox[index].crosstalk[2].gain);
 		 * crosstalk.
 		 */
 	if ((gains[bus] == 0) || (drawbars.offset[note] < drawbars.tdelay[bus][note]))
+	{
 		continue;
+	}
 
 	for (i = 0; i < XT_COUNT; i++)
 	{
 		if ((i == XT_DRAWBAR) || (i == XT_FAR_2))
+		{
 			continue;
+		}
 
 		/*
 			 * Then seven lots of crosstalk. We could consider collapsing all
@@ -681,9 +751,13 @@ gearbox[index].crosstalk[2].gain);
 #else /* TONEMATRIX */
 				source = tonewheel[gearbox[index].crosstalk[bright][i].wheel];
 				if (percs[bus])
+				{
 					dest = pbuf;
+				}
 				else
+				{
 					dest = buf;
+				}
 				gain = gearbox[index].crosstalk[bright][i].gain;
 
 				for (j = count; j; j -= 16)
@@ -726,9 +800,13 @@ gearbox[index].crosstalk[2].gain);
 
 
 				if (percs[bus])
+				{
 					dest = pbuf;
+				}
 				else
+				{
 					dest = buf;
+				}
 
 				for (j = count; j; j -= 16)
 				{
@@ -761,9 +839,13 @@ gearbox[index].crosstalk[2].gain);
 
 
 				if (percs[bus])
+				{
 					dest = pbuf;
+				}
 				else
+				{
 					dest = buf;
+				}
 
 				for (j = count; j; j -= 16)
 				{
@@ -796,9 +878,13 @@ gearbox[index].crosstalk[2].gain);
 
 
 				if (percs[bus])
+				{
 					dest = pbuf;
+				}
 				else
+				{
 					dest = buf;
+				}
 
 				for (j = count; j; j -= 16)
 				{
@@ -823,9 +909,13 @@ gearbox[index].crosstalk[2].gain);
 				source = tonewheel[wheelnumbers[note + offsets[bus - 1]]];
 
 				if (percs[bus])
+				{
 					dest = pbuf;
+				}
 				else
+				{
 					dest = buf;
+				}
 
 #endif /* else TONEMATRIX */
 #ifdef TONEMATRIX
@@ -868,14 +958,18 @@ strnext(char *source)
 	 * string.
 	 */
 	if ((source == NULL) || (*source == '\0'))
+	{
 		return (NULL);
+	}
 
 	/*
 	 * So we have two valid strings. Find next occurence of whitespace and
 	 * then skip over it.
 	 */
 	if ((offset = strpbrk(source, " 	")) == NULL)
+	{
 		return (NULL);
+	}
 
 	return (offset + strspn(offset, " 	"));
 }
@@ -887,7 +981,9 @@ parseTaper(int comp, char *line)
 	int note, res, drawbar = 0;
 
 	if ((note = atoi(line)) != comp)
+	{
 		return;
+	}
 
 	offset = line;
 
@@ -898,7 +994,9 @@ parseTaper(int comp, char *line)
 	for (; drawbar < BUS_COUNT; drawbar++)
 	{
 		if ((offset = strnext(offset)) == NULL)
+		{
 			return;
+		}
 
 		/*
 		 * There are 3 possiblities, a literal floating value, an R followed 
@@ -908,10 +1006,14 @@ parseTaper(int comp, char *line)
 		if (*offset == 'R')
 		{
 			if ((res = atoi(++offset)) < 0)
+			{
 				return;
+			}
 
 			if (res < 6)
+			{
 				tapers[note][drawbar] = tresistors[res];
+			}
 			else
 			{
 				switch (res)
@@ -964,33 +1066,53 @@ parseCompartment(int comp, char *line, int bright)
 	float x1, x2, x3, x4;
 
 	if (comp != atoi(line))
+	{
 		return;
+	}
 
 	if ((wheel = atoi(offset = strnext(line))) >= 0)
+	{
 		compartments[comp][0] = wheel;
+	}
 	if ((wheel = atoi(offset = strnext(offset))) >= 0)
+	{
 		compartments[comp][1] = wheel;
+	}
 	if ((wheel = atoi(offset = strnext(offset))) >= 0)
+	{
 		compartments[comp][2] = wheel;
+	}
 	if ((wheel = atoi(offset = strnext(offset))) >= 0)
+	{
 		compartments[comp][3] = wheel;
+	}
 	if (*offset == '-')
+	{
 		compartments[comp][3] = -1;
+	}
 
 	/*
 	 * See if gain levels have been defined in the file.
 	 */
 	if ((offset = strnext(offset)) == 0)
+	{
 		return;
+	}
 	x1 = atof(offset);
 	if ((offset = strnext(offset)) == 0)
+	{
 		return;
+	}
 	x2 = atof(offset);
 	if ((offset = strnext(offset)) == 0)
+	{
 		return;
+	}
 	x3 = atof(offset);
 	if ((offset = strnext(offset)) == 0)
+	{
 		return;
+	}
 	x4 = atof(offset);
 
 	gearbox[compartments[comp][0]].crosstalk[bright][0].gain = x1;
@@ -1053,13 +1175,17 @@ parseWheel(char *line, tonewheels *gear)
 	 * subsequent blank space (<Space><tab>) and get the next parameter.
 	 */
 	if (*line != '-')
+	{
 		gear->freq = atof(line);
+	}
 
 	/*
 	 * Moved crosstalk to the compartments and crosstalk tables.
 	 */
 	if (*(line = strnext(line)) != '-')
+	{
 		gear->phase = atof(line);
+	}
 
 	/*
 	printf("%i %f %i %f %i %f: %f %f\n",
@@ -1093,15 +1219,21 @@ bristolHammondGetGears(char *file, char *match, tonewheels *gearbox, int count)
 	{
 		sprintf(path, "%s/memory/profiles/%s", getenv("BRISTOL"), file);
 		if ((fd = fopen(path, "r")) == NULL)
+		{
 			return;
+		}
 	}
 
 	while (fgets(param, 256, fd) != NULL)
 	{
 		if (param[0] == '#')
+		{
 			continue;
+		}
 		if (strlen(param) < 5)
+		{
 			continue;
+		}
 
 		if (strncmp(param, "taper", 5) == 0)
 		{
@@ -1131,16 +1263,24 @@ bristolHammondGetGears(char *file, char *match, tonewheels *gearbox, int count)
 			 * for the 192-teeth wheels as they had slightly flat frequency.
 			 */
 			if ((offset = strnext(param)) == NULL)
+			{
 				continue;
+			}
 
 			if ((wheel = atoi(offset)) < 0)
+			{
 				continue;
+			}
 
 			if (wheel >= count)
+			{
 				continue;
+			}
 
 			if ((offset = strnext(offset)) == NULL)
+			{
 				continue;
+			}
 
 			parseWheel(offset, &gearbox[wheel]);
 			/* printf("%i becomes %f\n", wheel, gearbox[wheel].freq); */
@@ -1173,18 +1313,26 @@ bristolHammondGetMap(char *file, char *match, float points[], int count)
 	{
 		sprintf(path, "%s/memory/profiles/%s", getenv("BRISTOL"), file);
 		if ((fd = fopen(path, "r")) == NULL)
+		{
 			return;
+		}
 	}
 
 	for (i = 0; i < count; i++)
+	{
 		points[i] = 0;
+	}
 
 	while (fgets(param, 256, fd) != NULL)
 	{
 		if (param[0] == '#')
+		{
 			continue;
+		}
 		if (strlen(param) < 5)
+		{
 			continue;
+		}
 
 		if (strncmp(param, match, strlen(match)) == 0)
 		{
@@ -1198,21 +1346,31 @@ bristolHammondGetMap(char *file, char *match, float points[], int count)
 			if ((offset = strpbrk(param, " 	")) == NULL)
 			 */
 			if ((offset = index(param, ' ')) == NULL)
+			{
 				continue;
+			}
 
 			if ((wheel = atoi(offset)) < 0)
+			{
 				continue;
+			}
 			if (wheel >= count)
+			{
 				continue;
+			}
 
 			/*if ((offset = strpbrk(param, " 	")) == NULL) */
 			if ((offset = index(++offset, ' ')) == NULL)
+			{
 				continue;
+			}
 
 			value = atof(offset);
 
 			if (value > 0)
+			{
 				points[wheel] = value;
+			}
 		}
 	}
 
@@ -1234,12 +1392,16 @@ bristolHammondGetMap(char *file, char *match, float points[], int count)
 			 * and fill from there.
 			 */
 			if (from == 0)
+			{
 				from = points[0] = points[i];
+			}
 
 			delta = (points[i] - points[n]) / (i - n);
 
 			for (++n; n < i; n++)
+			{
 				points[n] = (from += delta);
+			}
 
 			from = points[i];
 		}
@@ -1249,7 +1411,9 @@ bristolHammondGetMap(char *file, char *match, float points[], int count)
 	 * If no end point defined then fill from last value.
 	 */
 	for (++n; n < count; n++)
+	{
 		points[n] = points[n - 1];
+	}
 
 	/*
 	i = 0;
@@ -1337,7 +1501,9 @@ initGearbox(void)
 	 * The lower keys
 	 */
 	for (i = start - 1; i >= 0; i--)
+	{
 		gearbox[i].freq = gearbox[i + 12].freq / 2;
+	}
 
 	/*
 	 * The higher keys. This is a 'correctly' staged gearbox, however it needs
@@ -1345,7 +1511,9 @@ initGearbox(void)
 	 * tonewheel profile file later.
 	 */
 	for (i = start + 12; i < OSC_LIMIT; i++)
+	{
 		gearbox[i].freq = gearbox[i - 12].freq * 2;
+	}
 
 	for (i = 0; i < OSC_LIMIT; i++)
 	{
@@ -1612,7 +1780,9 @@ initthesermon(int sc, int sr, int compress)
 	 * bright should perhaps not re-eq the tonewheels but the busses?
 	 */
 	for (i = 0; i < OSC_LIMIT; i++)
+	{
 		toneEQ[NORMAL][i] = toneEQ[BRIGHT][i] = 0;
+	}
 	/* This is the default EQ map, overrides come from the 'tonewheel' file. */
 	toneEQ[NORMAL][0] = 3.0;
 	toneEQ[NORMAL][20] = 3.0;
@@ -1686,15 +1856,23 @@ initthesermon(int sc, int sr, int compress)
 		drawbars.delay[BRIGHT][i] = ((int) drawbars.delay[BRIGHT][i]) * sr / 1024;
 
 		if (drawbars.invert[NORMAL][i] >= 0.9)
+		{
 			drawbars.gain[NORMAL][i] = -drawbars.gain[NORMAL][i];
+		}
 		if (drawbars.invert[BRIGHT][i] >= 0.9)
+		{
 			drawbars.gain[BRIGHT][i] = -drawbars.gain[BRIGHT][i];
+		}
 
 		if ((drawbars.pulse[NORMAL][i] = (int) drawbars.wave[NORMAL][i]) >= C_PULSE_LIMIT)
+		{
 			drawbars.pulse[NORMAL][i] = C_PULSE_LIMIT - 1;
+		}
 
 		if ((drawbars.pulse[BRIGHT][i] = (int) drawbars.wave[BRIGHT][i]) >= C_PULSE_LIMIT)
+		{
 			drawbars.pulse[BRIGHT][i] = C_PULSE_LIMIT - 1;
+		}
 	}
 	/*
 printf("config:\n");
@@ -1739,7 +1917,9 @@ drawbars.gain[BRIGHT][8]);
 */
 
 	for (i = 0; i < OSC_LIMIT; i++)
+	{
 		wavepoints[0][i] = wavepoints[1][i] = 0;
+	}
 	/* This is the default tonewheel map, they also comes from the same file. */
 	wavepoints[NORMAL][0] = 0.8; /* wheel map, < 1.0 = Square, > 1.0 = ramp */
 	wavepoints[NORMAL][30] = 0.8;
@@ -1760,19 +1940,27 @@ drawbars.gain[BRIGHT][8]);
 	for (i = 0; i < OSC_LIMIT; i++)
 	{
 		if (wavepoints[NORMAL][i] > 1.0)
+		{
 			filltriwave(&wheeltemplates[NORMAL][i][0], WAVE_SIZE, wavepoints[NORMAL][i], compress);
+		}
 		else
+		{
 			fillsquarewave(&wheeltemplates[0][i][0], WAVE_SIZE, wavepoints[NORMAL][i],
 				compress); //wavepoints[NORMAL][i] > 0.55? 1:2);
+		}
 	}
 
 	for (i = 0; i < OSC_LIMIT; i++)
 	{
 		if (wavepoints[BRIGHT][i] >= 1.0)
+		{
 			filltriwave(&wheeltemplates[BRIGHT][i][0], WAVE_SIZE, wavepoints[BRIGHT][i], 0);
+		}
 		else
+		{
 			fillsquarewave(
 				&wheeltemplates[BRIGHT][i][0], WAVE_SIZE, wavepoints[BRIGHT][i], wavepoints[BRIGHT][i] > 0.55 ? 1 : 2);
+		}
 	}
 
 	bristolGetMap("tonewheel", "crosstalkNormal", defct[0], XT_COUNT, 0);
@@ -1805,10 +1993,14 @@ fillsquarewave(register float *mem, register int count, register double reach, i
 	reach = 2.0 / (float) newcount;
 
 	for (i = 0; i < newcount; i++)
+	{
 		mem[i] = cosf(M_PI * (increment += reach)) * HAMMOND_WAVE_GAIN;
+	}
 
 	for (; i < count; i++)
+	{
 		mem[i] = HAMMOND_WAVE_GAIN;
+	}
 
 	if (compress)
 	{

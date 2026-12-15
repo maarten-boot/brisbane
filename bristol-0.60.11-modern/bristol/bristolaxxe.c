@@ -54,7 +54,9 @@ axxeController(Baudio *baudio, u_char operator, u_char controller, float value)
 #endif
 
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -111,9 +113,13 @@ axxeController(Baudio *baudio, u_char operator, u_char controller, float value)
 			{
 				/* Multi Env trigger */
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~BRISTOL_MULTITRIG;
+				}
 				else
+				{
 					baudio->mixflags |= BRISTOL_MULTITRIG;
+				}
 			}
 			else
 			{
@@ -121,17 +127,25 @@ axxeController(Baudio *baudio, u_char operator, u_char controller, float value)
 				 * Else multi lfo
 				 */
 				if (ivalue)
+				{
 					baudio->mixflags &= ~A_LFO_MULTI;
+				}
 				else
+				{
 					baudio->mixflags |= A_LFO_MULTI;
+				}
 			}
 			break;
 		case 16:
 			/* PPC Flatten */
 			if (ivalue)
+			{
 				ivalue = -1;
+			}
 			else
+			{
 				ivalue = 0;
+			}
 			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (ivalue * 2);
 
 			buildCurrentTable(baudio, baudio->gtune);
@@ -140,16 +154,24 @@ axxeController(Baudio *baudio, u_char operator, u_char controller, float value)
 		case 17:
 			/* PPC trill */
 			if (ivalue)
+			{
 				baudio->mixflags |= A_LFO_TRILL;
+			}
 			else
+			{
 				baudio->mixflags &= ~A_LFO_TRILL;
+			}
 			break;
 		case 18:
 			/* PPC Sharpen */
 			if (ivalue)
+			{
 				ivalue = 1;
+			}
 			else
+			{
 				ivalue = 0;
+			}
 			baudio->gtune = 1.0 + (baudio->note_diff - 1) * (ivalue * 2);
 
 			buildCurrentTable(baudio, baudio->gtune);
@@ -229,7 +251,9 @@ axxePreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register f
 	if (((axxemods *) baudio->mixlocals)->lfoAuto >= 0)
 	{
 		if (++((axxemods *) baudio->mixlocals)->lfoAutoCount >= ((axxemods *) baudio->mixlocals)->lfoAuto)
+		{
 			((axxemods *) baudio->mixlocals)->lfoAutoCount = 0;
+		}
 	}
 	/* */
 	return (0);
@@ -274,7 +298,9 @@ operateOneAxxe(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 		if (mods->lfoAutoCount == 0)
 		{
 			if ((voice->flags & (BRISTOL_KEYOFF | BRISTOL_KEYOFFING)) == 0)
+			{
 				voice->flags |= BRISTOL_KEYREON;
+			}
 			/*			if ((voice->flags & (BRISTOL_KEYOFF|BRISTOL_KEYOFFING)) == 0) */
 			/*			{ */
 			/*				voice->flags |= BRISTOL_KEYREON; */
@@ -310,15 +336,25 @@ operateOneAxxe(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 	 * env. Hm.
 	 */
 	if (baudio->mixflags & A_LFO_TRILL)
+	{
 		bufmerge(lfosine, 0.2, freqbuf, 1.0, sc);
+	}
 	if (mods->o_f_sine != 0.0f)
+	{
 		bufmerge(lfosine, mods->o_f_sine, freqbuf, 1.0, sc);
+	}
 	if (mods->o_f_square != 0.0f)
+	{
 		bufmerge(lfosquare, mods->o_f_square, freqbuf, 1.0, sc);
+	}
 	if (mods->o_f_sh != 0.0f)
+	{
 		bufmerge(lfosh, mods->o_f_sh, freqbuf, 1.0, sc);
+	}
 	if (mods->o_f_adsr != 0.0f)
+	{
 		bufmerge(adsrbuf, mods->o_f_adsr, freqbuf, 1.0, sc);
+	}
 
 	(*baudio->sound[0])
 		.operate((audiomain->palette)[8], voice, (*baudio->sound[0]).param, voice->locals[voice->index][0]);
@@ -328,9 +364,13 @@ operateOneAxxe(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 	audiomain->palette[(*baudio->sound[1]).index]->specs->io[2].buf = osc2buf;
 
 	if (mods->o_pwm_sine != 0.0f)
+	{
 		bufmerge(lfosine, mods->o_pwm_sine, scratch, 0.0, sc);
+	}
 	if (mods->o_pwm_adsr != 0.0f)
+	{
 		bufmerge(adsrbuf, mods->o_pwm_adsr, scratch, 1.0, sc);
+	}
 
 	/*
 	 * This was called with sound 0 rather than 1, so had two different freq
@@ -353,9 +393,13 @@ operateOneAxxe(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 
 	bristolbzero(scratch, audiomain->segmentsize);
 	if (mods->f_sine != 0.0f)
+	{
 		bufmerge(lfosine, mods->f_sine, scratch, 0.0, sc);
+	}
 	if (mods->f_adsr != 0.0f)
+	{
 		bufmerge(adsrbuf, mods->f_adsr, scratch, 1.0, sc);
+	}
 
 	(*baudio->sound[3])
 		.operate((audiomain->palette)[3], voice, (*baudio->sound[3]).param, voice->locals[voice->index][3]);
@@ -460,25 +504,45 @@ bristolAxxeInit(audioMain *audiomain, Baudio *baudio)
 	baudio->preops = axxePreops;
 
 	if (freqbuf == NULL)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (filtbuf == NULL)
+	{
 		filtbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (noisebuf == NULL)
+	{
 		noisebuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (adsrbuf == NULL)
+	{
 		adsrbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfosh == NULL)
+	{
 		lfosh = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfosquare == NULL)
+	{
 		lfosquare = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (lfosine == NULL)
+	{
 		lfosine = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (osc1buf == NULL)
+	{
 		osc1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (osc2buf == NULL)
+	{
 		osc2buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (scratch == NULL)
+	{
 		scratch = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(axxemods));
 

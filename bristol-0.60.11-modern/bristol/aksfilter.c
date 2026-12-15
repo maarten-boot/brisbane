@@ -117,9 +117,13 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 	{
 		case 0:
 			if (intvalue == 0)
+			{
 				value = gainTable[intvalue].gain;
+			}
 			else
+			{
 				value = gainTable[intvalue - 1].gain;
+			}
 			param->param[0].float_val = value + param->param[2].float_val / 512.0f;
 			param->param[3].float_val = value;
 			break;
@@ -137,9 +141,13 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			break;
 		case 3:
 			if (value > 0)
+			{
 				param->param[index].int_val = 1;
+			}
 			else
+			{
 				param->param[index].int_val = 0;
+			}
 			/*			param->param[index].float_val = value; */
 			break;
 		case 4:
@@ -169,7 +177,9 @@ fillWave(float *mem, int count, int type)
 	 * We fill count + 1 samples to simplify the resampling.
 	 */
 	for (i = 0; i < count; i++)
+	{
 		mem[i] = cosf(2 * M_PI * ((float) i) / count);
+	}
 }
 
 /*
@@ -227,9 +237,13 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 	for (; count > 0; count--)
 	{
 		if ((freq = cutoff + *mb * 0.1) < 0)
+		{
 			freq = 0.00001f;
+		}
 		else if (freq > 1.0)
+		{
 			freq = 1.0f;
+		}
 
 		*ob = (Bout += ((*ib - Bout) * freq));
 
@@ -290,7 +304,9 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 		 */
 		/* The attraction g */
 		if ((roc += (*ob - Eout) * freq) > E_LIM)
+		{
 			roc = E_LIM;
+		}
 		Eout += roc;
 		/*		*ob += Eout * emphasis * 10.25; */
 		*ob += Eout * emphasis * 10.25;

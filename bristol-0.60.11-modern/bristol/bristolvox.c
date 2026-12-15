@@ -54,7 +54,9 @@ voxGlobalController(Baudio *baudio, u_char controller, u_char operator, float va
 	if (controller == 99)
 	{
 		if (baudio->effect[0] == NULL)
+		{
 			return (0);
+		}
 
 		if (operator == 0)
 		{
@@ -62,7 +64,9 @@ voxGlobalController(Baudio *baudio, u_char controller, u_char operator, float va
 			baudio->effect[0]->param->param[operator].int_val = 1;
 		}
 		else
+		{
 			baudio->effect[0]->param->param[operator].float_val = value;
+		}
 		/*
 printf("F %f, C %f, W %f, G %f ? %f\n",
 baudio->effect[0]->param->param[1].float_val,
@@ -81,9 +85,13 @@ baudio->effect[0]->param->param[5].float_val);
 		{
 			case 0:
 				if (value == 0)
+				{
 					baudio->mixflags &= ~VOX_VIBRA;
+				}
 				else
+				{
 					baudio->mixflags |= VOX_VIBRA;
+				}
 				break;
 		}
 	}
@@ -107,8 +115,10 @@ operateVoxM2Preops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 	vibraDone = 0;
 
 	if (baudio->mixlocals == NULL)
+	{
 		/* ((void *) baudio->mixlocals) = voice->locals[voice->index]; */
 		baudio->mixlocals = (float *) voice->locals[voice->index];
+	}
 
 	/*
 	 * Check our voice flags, we don't want rekeys, etc, for the pair of
@@ -122,12 +132,16 @@ operateVoxM2Preops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 	if (voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
 	{
 		if (baudio->lvoices != 0)
+		{
 			voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
+		}
 	}
 	else if (voice->flags & BRISTOL_KEYOFF)
 	{
 		if (baudio->lvoices != 1)
+		{
 			voice->flags &= ~BRISTOL_KEYOFF;
+		}
 	}
 
 	/*
@@ -146,8 +160,10 @@ int
 operateVoxPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, register float *startbuf)
 {
 	if (baudio->mixlocals == NULL)
+	{
 		/* ((void *) baudio->mixlocals) = voice->locals[voice->index]; */
 		baudio->mixlocals = (float *) voice->locals[voice->index];
+	}
 
 	vibraDone = 0;
 
@@ -225,12 +241,16 @@ operateOneVoxVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 			}
 
 			for (i = 0; i < lsam; i++)
+			{
 				outbuf[i] += vbuf[i];
+			}
 
 			voice->flags |= BRISTOL_KEYDONE;
 		}
 		else
+		{
 			bufmerge(vbuf, 1.0, outbuf, 1.0, audiomain->samplecount);
+		}
 	}
 	else
 	{
@@ -294,12 +314,16 @@ operateOneVoxVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 			}
 
 			for (i = 0; i < lsam; i++)
+			{
 				outbuf[i] += vbuf[i];
+			}
 
 			voice->flags |= BRISTOL_KEYDONE;
 		}
 		else
+		{
 			bufmerge(vbuf, 1.0, outbuf, 1.0, audiomain->samplecount);
+		}
 	}
 	return (0);
 }
@@ -349,7 +373,9 @@ operateOneVoxM2Voice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, 
 		.operate((audiomain->palette)[2], voice, (*baudio->sound[3]).param, voice->locals[voice->index][3]);
 
 	if (voice->flags & BRISTOL_KEYOFF)
+	{
 		voice->flags |= BRISTOL_KEYDONE;
+	}
 
 	return (0);
 }
@@ -362,11 +388,15 @@ operateVoxPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 #endif
 
 	if (baudio->mixlocals == NULL)
+	{
 		/* ((void *) baudio->mixlocals) = voice->locals[voice->index]; */
 		baudio->mixlocals = (float *) voice->locals[voice->index];
+	}
 
 	if (vibraDone)
+	{
 		return (0);
+	}
 
 	/* Volume level EQ */
 	bufmerge(outbuf, 0.0, outbuf, 4.0, audiomain->samplecount);
@@ -379,7 +409,9 @@ operateVoxPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 			.operate((audiomain->palette)[13], voice, (*baudio->sound[1]).param, ((void **) baudio->mixlocals)[1]);
 	}
 	else
+	{
 		bufmerge(outbuf, 1.0, baudio->leftbuf, 1.0, audiomain->samplecount);
+	}
 
 	vibraDone = 1;
 	bristolbzero(outbuf, audiomain->segmentsize);
@@ -395,11 +427,15 @@ operateVoxM2Postops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, r
 #endif
 
 	if (baudio->mixlocals == NULL)
+	{
 		/* ((void *) baudio->mixlocals) = voice->locals[voice->index]; */
 		baudio->mixlocals = (float *) voice->locals[voice->index];
+	}
 
 	if (vibraDone)
+	{
 		return (0);
+	}
 
 	/* Volume level EQ */
 	bufmerge(outbuf, 0.0, outbuf, 4.0, audiomain->samplecount);
@@ -412,7 +448,9 @@ operateVoxM2Postops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, r
 			.operate((audiomain->palette)[13], voice, (*baudio->sound[1]).param, ((void **) baudio->mixlocals)[1]);
 	}
 	else
+	{
 		bufmerge(outbuf, 1.0, baudio->leftbuf, 1.0, audiomain->samplecount);
+	}
 
 	vibraDone = 1;
 	bristolbzero(outbuf, audiomain->segmentsize);
@@ -432,25 +470,39 @@ destroyOneVoxVoice(audioMain *audiomain, Baudio *baudio)
 	return (0);
 
 	if (tmpbuf1 != NULL)
+	{
 		bristolfree(tmpbuf1);
+	}
 	tmpbuf1 = NULL;
 	if (vbuf != NULL)
+	{
 		bristolfree(vbuf);
+	}
 	vbuf = NULL;
 	if (outbuf != NULL)
+	{
 		bristolfree(outbuf);
+	}
 	outbuf = NULL;
 	if (percenv != NULL)
+	{
 		bristolfree(percenv);
+	}
 	percenv = NULL;
 	if (bassenv != NULL)
+	{
 		bristolfree(bassenv);
+	}
 	bassenv = NULL;
 	if (percbuf != NULL)
+	{
 		bristolfree(percbuf);
+	}
 	percbuf = NULL;
 	if (bassbuf != NULL)
+	{
 		bristolfree(bassbuf);
+	}
 	bassbuf = NULL;
 
 	return (0);
@@ -504,19 +556,33 @@ bristolVoxInit(audioMain *audiomain, Baudio *baudio)
 	 * Get some workspace
 	 */
 	if (tmpbuf1 == (float *) NULL)
+	{
 		tmpbuf1 = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (vbuf == (float *) NULL)
+	{
 		vbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (outbuf == (float *) NULL)
+	{
 		outbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (bassenv == (float *) NULL)
+	{
 		bassenv = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (percenv == (float *) NULL)
+	{
 		percenv = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (bassbuf == (float *) NULL)
+	{
 		bassbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (percbuf == (float *) NULL)
+	{
 		percbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	return (0);
 }
@@ -571,17 +637,29 @@ bristolVoxM2Init(audioMain *audiomain, Baudio *baudio)
 	 * Get some workspace
 	 */
 	if (tmpbuf1 == (float *) NULL)
+	{
 		tmpbuf1 = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (outbuf == (float *) NULL)
+	{
 		outbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (bassenv == (float *) NULL)
+	{
 		bassenv = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (percenv == (float *) NULL)
+	{
 		percenv = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (bassbuf == (float *) NULL)
+	{
 		bassbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (percbuf == (float *) NULL)
+	{
 		percbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	return (0);
 }

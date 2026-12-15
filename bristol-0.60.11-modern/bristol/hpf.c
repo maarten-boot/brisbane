@@ -109,9 +109,13 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			break;
 		case 3:
 			if (value > 0)
+			{
 				param->param[index].int_val = 1;
+			}
 			else
+			{
 				param->param[index].int_val = 0;
+			}
 			break;
 	}
 

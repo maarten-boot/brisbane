@@ -162,9 +162,13 @@ reset(bristolOP *operator, bristolOPParams *param)
 	printf("reset(%x)\n", operator);
 #endif
 	if (param->param[0].mem)
+	{
 		bristolfree(param->param[0].mem);
+	}
 	if (param->param[1].mem)
+	{
 		bristolfree(param->param[1].mem);
+	}
 
 	param->param[0].mem = bristolmalloc0(sizeof(float) * HISTSIZE);
 	param->param[1].mem = bristolmalloc0(sizeof(float) * HISTSIZE);
@@ -200,13 +204,21 @@ rotate(bristolLESLIElocal *local, float *history, float *ib, float *obl, float *
 	 * rotor, and should use them. Range is about 300.
 	 */
 	if ((revout = histin - TAP1) < 0)
+	{
 		revout = histin - TAP1 + HISTSIZE;
+	}
 	if ((revout1 = histin - TAP2) < 0)
+	{
 		revout1 = histin - TAP2 + HISTSIZE;
+	}
 	if ((revout2 = histin - TAP3) < 0)
+	{
 		revout2 = histin - TAP3 + HISTSIZE;
+	}
 	if ((revout3 = histin - TAP4) < 0)
+	{
 		revout3 = histin - TAP4 + HISTSIZE;
+	}
 
 	for (i = 0; i < count; i++)
 	{
@@ -245,21 +257,33 @@ rotate(bristolLESLIElocal *local, float *history, float *ib, float *obl, float *
 #endif
 
 		if (++histin >= HISTSIZE)
+		{
 			histin = 0;
+		}
 		if ((histout += freq1) >= HISTSIZE)
+		{
 			histout -= HISTSIZE;
+		}
 		/*
 		 * Revout should be made into a 4 tap delay line, potentially with dual
 		 * taps (ie, 8 tap), with feedback returned to first tap.
 		 */
 		if (++revout >= HISTSIZE)
+		{
 			revout = 0;
+		}
 		if (++revout1 >= HISTSIZE)
+		{
 			revout1 = 0;
+		}
 		if (++revout2 >= HISTSIZE)
+		{
 			revout2 = 0;
+		}
 		if (++revout3 >= HISTSIZE)
+		{
 			revout3 = 0;
+		}
 
 		/*
 		 * The output buffers get a filtered volume fraction, plus a phase 
@@ -293,9 +317,13 @@ rotate(bristolLESLIElocal *local, float *history, float *ib, float *obl, float *
 			printf(" adepth %f, step %f\n", depth, freq1);
 #endif
 			if ((scan > 400) && (scanp == (TABSIZE >> 1) + local->toff))
+			{
 				--scanp;
+			}
 			if (++scanp >= TABSIZE)
+			{
 				scanp = 0;
+			}
 		}
 	}
 
@@ -371,9 +399,13 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		}
 		Speed = param->param[SPEED].int_val + (127 - (voice->baudio->contcontroller[1] * 127));
 		if (param->param[SPEED].int_val == 532)
+		{
 			Speed = (532 - (voice->baudio->contcontroller[1] * 512));
+		}
 		else
+		{
 			Speed = param->param[SPEED].int_val + (127 - (voice->baudio->contcontroller[1] * 127));
+		}
 	}
 	Feedback = param->param[FEEDBACK].float_val;
 	Reverb = param->param[REVERB].float_val;
@@ -406,7 +438,9 @@ nSpeed, Speed, inertia, param->param[3].int_val, local->tinc);
 			{
 				local->inertia = 0;
 				if ((local->tinc -= param->param[INERTIA].float_val) < 0)
+				{
 					local->tinc = 0;
+				}
 
 				if ((nSpeed += 1) >= Speed)
 				{
@@ -423,7 +457,9 @@ nSpeed, Speed, inertia, param->param[3].int_val, local->tinc);
 				local->tinc += param->param[INERTIA].float_val;
 
 				if ((nSpeed -= 1) <= Speed)
+				{
 					nSpeed = Speed;
+				}
 			}
 		}
 	}
@@ -496,7 +532,9 @@ nSpeed, Speed, inertia, param->param[3].int_val, local->tinc);
 	 */
 	tbuf = source;
 	for (i = 0; i < count; i++)
+	{
 		*tbuf++ += 1;
+	}
 
 	/*
 	 * Put together a low pass and high pass for the crossover.
@@ -530,9 +568,13 @@ nSpeed, Speed, inertia, param->param[3].int_val, local->tinc);
 	else
 	{
 		if (param->param[7].int_val != 2)
+		{
 			inertia = nSpeed * 1.13;
+		}
 		else
+		{
 			inertia = nSpeed;
+		}
 
 		rotate(local, param->param[0].mem, local->tbuf, dest1, dest2, count, inertia, Feedback, Delay, Reverb);
 	}
@@ -547,7 +589,9 @@ iSnewValvify(register float *busData, register int count, register float valve)
 	register float div, *busData2 = busData;
 
 	if ((valve == 0) || (valve == 1))
+	{
 		return;
+	}
 
 	div = 1 / valve;
 
@@ -566,9 +610,13 @@ iSnewValvify(register float *busData, register int count, register float valve)
 		 * function.
 		 */
 		if (*busData > 0)
+		{
 			*busData++ = *busData2++ * valve;
+		}
 		else
+		{
 			*busData++ = *busData2++ * div;
+		}
 	}
 }
 
@@ -585,7 +633,9 @@ newValvify(register float *busData, register int count, register float valve)
 #endif
 
 	if ((div = (int) (valve * 3.0f)) >= 2)
+	{
 		return;
+	}
 
 	for (i = count; i > 0; i--, busData++)
 	{
@@ -613,7 +663,9 @@ buildSineTable(float *table)
 	int i;
 
 	for (i = 130; i < (TABSIZE + 130); i++)
+	{
 		table[i - 130] = (float) sin(2 * M_PI * ((double) i) / TABSIZE);
+	}
 }
 
 /*

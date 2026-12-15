@@ -49,7 +49,9 @@ trilogyGlobalController(Baudio *baudio, u_char controller, u_char operator, floa
 #endif
 
 	if (controller != 126)
+	{
 		return (0);
+	}
 
 	switch (operator)
 	{
@@ -92,29 +94,45 @@ trilogyGlobalController(Baudio *baudio, u_char controller, u_char operator, floa
 		case 11:
 			/* Sync */
 			if (value == 0)
+			{
 				baudio->mixflags &= ~VCO_SYNC;
+			}
 			else
+			{
 				baudio->mixflags |= VCO_SYNC;
+			}
 			break;
 		case 12:
 			/* Trill */
 			if (value == 0)
+			{
 				baudio->mixflags &= ~VCO_TRILL;
+			}
 			else
+			{
 				baudio->mixflags |= VCO_TRILL;
+			}
 			break;
 		case 13:
 			/* Alternate..... */
 			if (value == 0)
+			{
 				baudio->mixflags &= ~VCO_ALTERNATE;
+			}
 			else
+			{
 				baudio->mixflags |= VCO_ALTERNATE;
+			}
 			break;
 		case 14:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~VCO_LEGATO;
+			}
 			else
+			{
 				baudio->mixflags |= VCO_LEGATO;
+			}
 			break;
 		case 15:
 			TRILOGYLCL->lfoRouting = value;
@@ -134,9 +152,13 @@ trilogyGlobalController(Baudio *baudio, u_char controller, u_char operator, floa
 		case 16:
 			/* UniMulti */
 			if (value == 0)
+			{
 				baudio->mixflags &= ~MULTI_LFO;
+			}
 			else
+			{
 				baudio->mixflags |= MULTI_LFO;
+			}
 			break;
 		case 17:
 			/* LFO Waveform */
@@ -145,7 +167,9 @@ trilogyGlobalController(Baudio *baudio, u_char controller, u_char operator, floa
 			break;
 		case 18:
 			if ((TRILOGYLCL->lfoSlopeV = value * baudio->samplerate * 10) <= 0)
+			{
 				TRILOGYLCL->lfoSlopeV = baudio->samplecount;
+			}
 
 			TRILOGYLCL->lfoSlope = TRILOGYLCL->lfoGain / TRILOGYLCL->lfoSlopeV;
 			break;
@@ -165,14 +189,20 @@ trilogyGlobalController(Baudio *baudio, u_char controller, u_char operator, floa
 			break;
 		case 23:
 			if ((TRILOGYLCL->glideRate = value * value * baudio->samplerate * 10) < baudio->samplecount)
+			{
 				TRILOGYLCL->glideRate = baudio->samplecount - 1;
+			}
 			break;
 		case 24:
 			/* Legato style? Perhaps use normal glide */
 			if (ivalue == 0)
+			{
 				baudio->mixflags |= GLIDE_LEGATO;
+			}
 			else
+			{
 				baudio->mixflags &= ~GLIDE_LEGATO;
+			}
 			break;
 		case 25:
 			/* Legato Mode */
@@ -182,16 +212,24 @@ trilogyGlobalController(Baudio *baudio, u_char controller, u_char operator, floa
 		case 26:
 			/* Filter Pedal */
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~FILTER_PEDAL;
+			}
 			else
+			{
 				baudio->mixflags |= FILTER_PEDAL;
+			}
 			break;
 		case 27:
 			/* Velocitry tracking in emulator or envelope */
 			if (ivalue == 0)
+			{
 				baudio->mixflags |= TOUCH_SENSE;
+			}
 			else
+			{
 				baudio->mixflags &= ~TOUCH_SENSE;
+			}
 			break;
 	}
 
@@ -224,16 +262,24 @@ fillLFOgainTable(float *buf, float current, float slope, float target, int i)
 	for (; i > 0; i -= 4)
 	{
 		if ((current += slope) > target)
+		{
 			current = target;
+		}
 		*buf++ = current;
 		if ((current += slope) > target)
+		{
 			current = target;
+		}
 		*buf++ = current;
 		if ((current += slope) > target)
+		{
 			current = target;
+		}
 		*buf++ = current;
 		if ((current += slope) > target)
+		{
 			current = target;
+		}
 		*buf++ = current;
 	}
 	return (current);
@@ -572,7 +618,9 @@ operateOneTrilogyVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 					= powf(M_E, logf(voice->dFreq / TRILOGYLCL->glideCurrent[voice->index][1]) / TRILOGYLCL->glideRate);
 			}
 			else
+			{
 				TRILOGYLCL->glideCurrent[voice->index][0] = TRILOGYLCL->glideCurrent[voice->index][1] = voice->dFreq;
+			}
 		}
 
 		if ((baudio->mixflags & (VCO_GLIDE_A | VCO_GLIDE_D))
@@ -586,7 +634,9 @@ operateOneTrilogyVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 			{
 				if (((voice->dFreq < TRILOGYLCL->glideCurrent[voice->index][0]) && (TRILOGYLCL->glideScaler > 1.0))
 					|| ((voice->dFreq > TRILOGYLCL->glideCurrent[voice->index][0]) && (TRILOGYLCL->glideScaler < 1.0)))
+				{
 					TRILOGYLCL->glideScaler = 1 / TRILOGYLCL->glideScaler;
+				}
 
 				for (; i > 0; i--)
 				{
@@ -598,7 +648,9 @@ operateOneTrilogyVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 					else
 					{
 						for (; i > 0; i--)
+						{
 							*buf++ = voice->dFreq;
+						}
 						TRILOGYLCL->glideCurrent[voice->index][0] = voice->dFreq;
 						break;
 					}
@@ -608,7 +660,9 @@ operateOneTrilogyVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 			{
 				if (((voice->dFreq < TRILOGYLCL->glideCurrent[voice->index][0]) && (TRILOGYLCL->glideScaler > 1.0))
 					|| ((voice->dFreq > TRILOGYLCL->glideCurrent[voice->index][0]) && (TRILOGYLCL->glideScaler < 1.0)))
+				{
 					TRILOGYLCL->glideScaler = 1 / TRILOGYLCL->glideScaler;
+				}
 
 				for (; i > 0; i--)
 				{
@@ -620,7 +674,9 @@ operateOneTrilogyVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 					else
 					{
 						for (; i > 0; i--)
+						{
 							*buf++ = voice->dFreq;
+						}
 						TRILOGYLCL->glideCurrent[voice->index][0] = voice->dFreq;
 						break;
 					}
@@ -691,7 +747,9 @@ operateOneTrilogyVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 		{
 			if (((voice->dFreq < TRILOGYLCL->glideCurrent[voice->index][1]) && (TRILOGYLCL->glideScaler > 1.0))
 				|| ((voice->dFreq > TRILOGYLCL->glideCurrent[voice->index][1]) && (TRILOGYLCL->glideScaler < 1.0)))
+			{
 				TRILOGYLCL->glideScaler = 1 / TRILOGYLCL->glideScaler;
+			}
 
 			for (; i > 0; i--)
 			{
@@ -703,7 +761,9 @@ operateOneTrilogyVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 				else
 				{
 					for (; i > 0; i--)
+					{
 						*buf++ = voice->dFreq;
+					}
 					TRILOGYLCL->glideCurrent[voice->index][1] = voice->dFreq;
 					break;
 				}
@@ -713,7 +773,9 @@ operateOneTrilogyVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 		{
 			if (((voice->dFreq < TRILOGYLCL->glideCurrent[voice->index][1]) && (TRILOGYLCL->glideScaler > 1.0))
 				|| ((voice->dFreq > TRILOGYLCL->glideCurrent[voice->index][1]) && (TRILOGYLCL->glideScaler < 1.0)))
+			{
 				TRILOGYLCL->glideScaler = 1 / TRILOGYLCL->glideScaler;
+			}
 
 			for (; i > 0; i--)
 			{
@@ -725,7 +787,9 @@ operateOneTrilogyVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 				else
 				{
 					for (; i > 0; i--)
+					{
 						*buf++ = voice->dFreq;
+					}
 					TRILOGYLCL->glideCurrent[voice->index][1] = voice->dFreq;
 					break;
 				}
@@ -751,15 +815,21 @@ operateOneTrilogyVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 	}
 
 	if (baudio->mixflags & VCO_TRILL)
+	{
 		bufmerge(TRILOGYLCL->scratch, 2.0, TRILOGYLCL->freqbuf, 2.0, audiomain->samplecount);
+	}
 
 	audiomain->palette[30]->specs->io[0].buf = TRILOGYLCL->freqbuf;
 	audiomain->palette[30]->specs->io[1].buf = TRILOGYLCL->oscbbuf;
 	audiomain->palette[30]->specs->io[2].buf = TRILOGYLCL->zerobuf;
 	if (baudio->mixflags & VCO_SYNC)
+	{
 		audiomain->palette[30]->specs->io[3].buf = TRILOGYLCL->syncbuf;
+	}
 	else
+	{
 		audiomain->palette[30]->specs->io[3].buf = TRILOGYLCL->zerobuf;
+	}
 	audiomain->palette[30]->specs->io[4].buf = NULL;
 
 	(*baudio->sound[1])
@@ -789,21 +859,31 @@ operateOneTrilogyVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 				}
 			}
 			if (baudio->mixflags & ALTERNATE_A)
+			{
 				bufmerge(TRILOGYLCL->oscabuf, 24.0, TRILOGYLCL->oscbbuf, 0.0, audiomain->samplecount);
+			}
 			else
+			{
 				bufmerge(TRILOGYLCL->oscabuf, 0.0, TRILOGYLCL->oscbbuf, 24.0, audiomain->samplecount);
+			}
 		}
 		else
 		{
 			/* Select Oscillator based on voice index */
 			if (voice->index & 0x01)
+			{
 				bufmerge(TRILOGYLCL->oscabuf, 0.0, TRILOGYLCL->oscbbuf, 24.0, audiomain->samplecount);
+			}
 			else
+			{
 				bufmerge(TRILOGYLCL->oscabuf, 24.0, TRILOGYLCL->oscbbuf, 0.0, audiomain->samplecount);
+			}
 		}
 	}
 	else
+	{
 		bufmerge(TRILOGYLCL->oscabuf, 16.0, TRILOGYLCL->oscbbuf, 16.0, audiomain->samplecount);
+	}
 
 	/* ADSR */
 	audiomain->palette[1]->specs->io[0].buf = TRILOGYLCL->adsrbuf;
@@ -813,7 +893,9 @@ operateOneTrilogyVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 
 	/* Filter */
 	if (baudio->mixflags & FILTER_PEDAL)
+	{
 		bufadd(TRILOGYLCL->scratch, baudio->contcontroller[11], audiomain->samplecount);
+	}
 
 	bufmerge(TRILOGYLCL->lfobuf, (TRILOGYLCL->lfoRouteF + TRILOGYLCL->controlVCF) * 4.0, TRILOGYLCL->scratch, 0.0,
 		audiomain->samplecount);
@@ -829,7 +911,9 @@ operateOneTrilogyVoice(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 
 	/* Amp */
 	if (baudio->mixflags & TOUCH_SENSE)
+	{
 		bufmerge(TRILOGYLCL->adsrbuf, voice->velocity, TRILOGYLCL->adsrbuf, 0.0, audiomain->samplecount);
+	}
 
 	bufmerge(TRILOGYLCL->lfobuf, TRILOGYLCL->lfoRouteA * 6.0, TRILOGYLCL->adsrbuf, 1.0, audiomain->samplecount);
 	audiomain->palette[2]->specs->io[0].buf = TRILOGYLCL->filtbuf;

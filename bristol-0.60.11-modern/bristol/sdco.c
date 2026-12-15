@@ -191,15 +191,23 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			for (i = 0; i < 7; i++)
 			{
 				if (tune > 0)
+				{
 					notes *= note_diff;
+				}
 				else
+				{
 					notes /= note_diff;
+				}
 			}
 
 			if (tune > 0)
+			{
 				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			}
 			else
+			{
 				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+			}
 
 			break;
 		}
@@ -223,7 +231,9 @@ runlayer(bristolVoice *voice, bristolOPParams *param, bristolSDCOlocal *local, r
 
 	if (((wt = sd[sd[voice->key.key].layer[layer].refwave].layer[layer].wave) == 0)
 		|| ((sd[voice->key.key].layer[layer].refwave < 0)))
+	{
 		return;
+	}
 
 	transp = param->param[1].float_val * param->param[2].float_val;
 
@@ -252,7 +262,9 @@ runlayer(bristolVoice *voice, bristolOPParams *param, bristolSDCOlocal *local, r
 
 	sr = tsd->layer[layer].sr;
 	if (layer == 1)
+	{
 		sr *= 1.01;
+	}
 
 	/*
 	 * Incorporate layer
@@ -271,7 +283,9 @@ runlayer(bristolVoice *voice, bristolOPParams *param, bristolSDCOlocal *local, r
 		if ((wtp += tsd->layer[layer].sr * transp) >= rsd->layer[layer].count)
 		 */
 		if ((wtp += (sr + ib[obp]) * transp) >= rsd->layer[layer].count)
+		{
 			break;
+		}
 	}
 
 	local->wtptr[layer] = wtp;
@@ -319,7 +333,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 	ob = specs->spec.io[SDCO_OUT_IND].buf;
 
 	if (voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
+	{
 		local->wtptr[0] = local->wtptr[1] = 0;
+	}
 
 	runlayer(voice, param, local, count, ib, ob, sd, 0);
 	runlayer(voice, param, local, count, ib, ob, sd, 1);
@@ -444,7 +460,9 @@ fillWave(sampleData mem[], int type)
 			 * has a compound of multiple notes and layers.
 			 */
 			if (convertWave(mem, "/tmp/rhodespiano.raw", HINT_RHODES, 38, 1) < 0)
+			{
 				printf("issue loading rhodes piano sample\n");
+			}
 			/*			if (convertWave(mem, "/tmp/rhodes.raw", HINT_RHODES, 39, 0) < 0) */
 			/*				printf("issue loading rhodes forte samples\n"); */
 

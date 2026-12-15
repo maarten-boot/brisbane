@@ -36,20 +36,28 @@ bristolActiveSense(audioMain *audiomain, bristolMidiMsg *msg)
 	Baudio *baudio = findBristolAudio(audiomain->audiolist, msg->params.bristol.channel, 0);
 
 	if (baudio == NULL)
+	{
 		return (0);
+	}
 
 	if ((baudio->sensecount
 			= ((msg->params.bristol.valueMSB << 7) + msg->params.bristol.valueLSB) * audiomain->samplerate / 1000)
 		== 0)
+	{
 		baudio->mixflags &= ~BRISTOL_SENSE;
+	}
 	else
+	{
 		/*
 		 * Note that we are now receiving active sensing
 		 */
 		baudio->mixflags |= BRISTOL_SENSE;
+	}
 
 	if (audiomain->debuglevel > 5)
+	{
 		printf("ActiveSense %p: %i\n", baudio, baudio->sensecount);
+	}
 
 	return (0);
 }
@@ -58,14 +66,20 @@ int
 bristolActiveSenseCheck(audioMain *audiomain, Baudio *baudio)
 {
 	if (audiomain->debuglevel > 13)
+	{
 		printf("ActiveSenseCheck %p: %i\n", baudio, baudio->sensecount);
+	}
 
 	if ((~baudio->mixflags & BRISTOL_SENSE) || (baudio->sensecount == 0)
 		|| (baudio->mixflags & (BRISTOL_HOLDDOWN | BRISTOL_REMOVE)))
+	{
 		return (1);
+	}
 
 	if ((baudio->sensecount -= audiomain->samplecount) > 0)
+	{
 		return (1);
+	}
 
 	if ((audiomain->atReq & BRISTOL_REQSTOP) == 0)
 	{

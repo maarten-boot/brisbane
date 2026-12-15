@@ -136,17 +136,29 @@ reset(bristolOP *operator, bristolOPParams *param)
 #endif
 
 	if (param->param[0].mem)
+	{
 		bristolfree(param->param[0].mem);
+	}
 	if (param->param[1].mem)
+	{
 		bristolfree(param->param[1].mem);
+	}
 	if (param->param[2].mem)
+	{
 		bristolfree(param->param[2].mem);
+	}
 	if (param->param[3].mem)
+	{
 		bristolfree(param->param[3].mem);
+	}
 	if (param->param[4].mem)
+	{
 		bristolfree(param->param[4].mem);
+	}
 	if (param->param[5].mem)
+	{
 		bristolfree(param->param[5].mem);
+	}
 
 	/*
 	 * For the hammond we want to put in a few local memory variables for this
@@ -191,7 +203,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 	{
 		case 0:
 			if ((controller = parm >> 3) > 16)
+			{
 				return (0);
+			}
 			/*
 			 * Mask out the level of this wave.
 			((int *) *param->param[0].mem)[controller] = parm & 0x07;
@@ -216,7 +230,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			break;
 		case 3: /* Percussion on a given wave */
 			if ((controller = parm >> 3) > 16)
+			{
 				return (0);
+			}
 			/*
 			 * Mask out the level of this wave.
 			 */
@@ -228,10 +244,14 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			break;
 		case 5: /* rand */
 			if ((controller = parm >> 10) > 16)
+			{
 				return (0);
+			}
 
 			if ((waveindex[controller] = parm & 0x3ff) == HAMMOND_WAVE_SZE)
+			{
 				waveindex[controller] -= 1;
+			}
 			buildHammondSound(operator, -1);
 			break;
 		case 6: /* click */
@@ -241,7 +261,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			param->param[index].int_val = value * CONTROLLER_RANGE;
 
 			if (param->param[index].int_val)
+			{
 				break;
+			}
 	}
 
 	return (0);
@@ -335,7 +357,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 			if ((clicklev = param->param[6].float_val * gain) != 0)
 			{
 				for (i = 0; i < count; i++)
+				{
 					ob[i] += ((float) thisclick[i]) * clicklev;
+				}
 			}
 			clickset[voice->key.key] += count;
 		}
@@ -371,9 +395,13 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 			 * buffer for this sample.
 			 */
 			if ((wtp += ib[obp++] * 0.25) >= HAMMOND_WAVE_SZE)
+			{
 				wtp -= HAMMOND_WAVE_SZE;
+			}
 			if (wtp < 0)
+			{
 				wtp += HAMMOND_WAVE_SZE;
+			}
 		}
 	}
 
@@ -629,7 +657,9 @@ buildHammondSound(bristolOP *operator, unsigned char parm)
 	if (parm != 0xff)
 	{
 		if ((controller = parm / 9) > 8)
+		{
 			return;
+		}
 
 		value = parm - controller * 9;
 
@@ -700,13 +730,17 @@ percussion[5], percussion[6], percussion[7], percussion[8]);
 		source = specs->wave[sineform[i]];
 
 		if (percussion[i] == 1)
+		{
 			/*
 		if ((i > 1) && (i < 6))
 			 * Percussives.
 			 */
 			dest = wave2;
+		}
 		else
+		{
 			dest = wave1;
+		}
 
 		/*
 		 * This ensures we do not have direct phase relationships.
@@ -717,7 +751,9 @@ percussion[5], percussion[6], percussion[7], percussion[8]);
 		gain = ((float) wavelevel[i]) / 8.0;
 
 		if (gain == 0)
+		{
 			continue;
+		}
 
 		sweep = sweeps[i];
 
@@ -725,7 +761,9 @@ percussion[5], percussion[6], percussion[7], percussion[8]);
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= HAMMOND_WAVE_SZE)
+			{
 				oscindex -= HAMMOND_WAVE_SZE;
+			}
 		}
 	}
 }

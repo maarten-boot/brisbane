@@ -41,15 +41,21 @@ bristolGlobalController(Baudio *baudio, u_char controller, u_char operator, floa
 #endif
 
 	if (controller == 8)
+	{
 		baudio->extgain = value;
+	}
 
 	if (controller == 9)
 	{
 		if (baudio->glidemax == 0)
+		{
 			/* Take the default glide value */
 			baudio->glide = value * value * 5.0;
+		}
 		else
+		{
 			baudio->glide = value * value * baudio->glidemax;
+		}
 	}
 
 	if (controller == 10)
@@ -69,7 +75,9 @@ bristolGlobalController(Baudio *baudio, u_char controller, u_char operator, floa
 
 #warning fill this out with a structure for osc3 and noise mxing, etc.
 	if (controller == 11)
+	{
 		((mMods *) baudio->mixlocals)->mixmod = value;
+	}
 
 	if (controller == 12)
 	{
@@ -85,33 +93,53 @@ bristolGlobalController(Baudio *baudio, u_char controller, u_char operator, floa
 			 */
 			case 0:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~OSC3_TRACKING;
+				}
 				else
+				{
 					baudio->mixflags |= OSC3_TRACKING;
+				}
 				break;
 			case 1:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~OSC_1_MOD;
+				}
 				else
+				{
 					baudio->mixflags |= OSC_1_MOD;
+				}
 				break;
 			case 2:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~FILTER_MOD;
+				}
 				else
+				{
 					baudio->mixflags |= FILTER_MOD;
+				}
 				break;
 			case 3:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~FILTER_TRACKING;
+				}
 				else
+				{
 					baudio->mixflags |= FILTER_TRACKING;
+				}
 				break;
 			case 4:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~OSC_2_MOD;
+				}
 				else
+				{
 					baudio->mixflags |= OSC_2_MOD;
+				}
 				break;
 
 			/*
@@ -119,7 +147,9 @@ bristolGlobalController(Baudio *baudio, u_char controller, u_char operator, floa
 			 */
 			case 6:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~A_440;
+				}
 				else
 				{
 					s440holder = 0;
@@ -132,9 +162,13 @@ bristolGlobalController(Baudio *baudio, u_char controller, u_char operator, floa
 			 */
 			case 7:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~MASTER_ONOFF;
+				}
 				else
+				{
 					baudio->mixflags |= MASTER_ONOFF;
+				}
 				break;
 
 			/*
@@ -142,39 +176,63 @@ bristolGlobalController(Baudio *baudio, u_char controller, u_char operator, floa
 			 */
 			case 10:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~MIX_OSC1;
+				}
 				else
+				{
 					baudio->mixflags |= MIX_OSC1;
+				}
 				break;
 			case 11:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~MIX_OSC2;
+				}
 				else
+				{
 					baudio->mixflags |= MIX_OSC2;
+				}
 				break;
 			case 12:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~MIX_OSC3;
+				}
 				else
+				{
 					baudio->mixflags |= MIX_OSC3;
+				}
 				break;
 			case 13:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~MIX_EXT;
+				}
 				else
+				{
 					baudio->mixflags |= MIX_EXT;
+				}
 				break;
 			case 14:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~MIX_NOISE;
+				}
 				else
+				{
 					baudio->mixflags |= MIX_NOISE;
+				}
 				break;
 			case 15:
 				if (ivalue == 0)
+				{
 					baudio->mixflags &= ~BRISTOL_MULTITRIG;
+				}
 				else
+				{
 					baudio->mixflags |= BRISTOL_MULTITRIG;
+				}
 				break;
 			case 16:
 				((mMods *) baudio->mixlocals)->mixosc3 = value;
@@ -208,7 +266,9 @@ operateOneMMVoiceFinal(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 	{
 #ifdef DEBUG
 		if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG5)
+		{
 			printf("Mini Master OFF\n");
+		}
 #endif
 		return (0);
 	}
@@ -275,7 +335,9 @@ operateOneMMVoiceFinal(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 		}
 	}
 	else
+	{
 		fillFreqTable(baudio, voice, freqbuf, samplecount, 1);
+	}
 
 	/*
 	 * And finally operate oscillator 3.
@@ -289,7 +351,9 @@ operateOneMMVoiceFinal(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 	 */
 #warning correct the gain to bein the mix, not in the osc
 	if (baudio->mixflags & MIX_OSC3)
+	{
 		bufmerge(osc3buf, 1.0, scratch, 1.0, samplecount);
+	}
 
 	/*
 	 * Noise - we do this early for the same reason as oscillator 3
@@ -303,7 +367,9 @@ operateOneMMVoiceFinal(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 	 * any existing ext source signal).
 	 */
 	if (baudio->mixflags & MIX_NOISE)
+	{
 		bufmerge(noisebuf, 1.0, scratch, 1.0, samplecount);
+	}
 
 	/*
 	 * Mix osc3 and noise - these are both in the scratch if we have
@@ -316,7 +382,9 @@ operateOneMMVoiceFinal(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 	for (i = 0; i < samplecount; i += 8)
 	{
 		if ((((mMods *) baudio->mixlocals)->lsample < 0) && (osc3buf[i] >= 0))
+		{
 			((mMods *) baudio->mixlocals)->csample = noisebuf[i];
+		}
 
 		((mMods *) baudio->mixlocals)->lsample = osc3buf[i];
 
@@ -355,7 +423,9 @@ operateOneMMVoiceFinal(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 		 * channelpressure?
 		 */
 		if (baudio->mixflags & OSC_1_MOD)
+		{
 			bufmerge(modbuf, 0.5 + (voice->press + voice->chanpressure), freqbuf, 1.0, samplecount);
+		}
 
 		(*baudio->sound[0])
 			.operate((audiomain->palette)[0], voice, (*baudio->sound[0]).param, voice->locals[voice->index][0]);
@@ -377,7 +447,9 @@ operateOneMMVoiceFinal(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 		 * Put in any mods we want.
 		 */
 		if (baudio->mixflags & OSC_2_MOD)
+		{
 			bufmerge(modbuf, 0.5 + (voice->press + voice->chanpressure), freqbuf, 1.0, samplecount);
+		}
 
 		/*
 		 * And finally operate this oscillator
@@ -387,7 +459,9 @@ operateOneMMVoiceFinal(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 	}
 
 	if ((baudio->mixflags & BRISTOL_MULTITRIG) == 0)
+	{
 		voice->flags &= ~BRISTOL_KEYREON;
+	}
 
 	/*
 	 * Run the ADSR for the filter, reusing the scratch.
@@ -421,7 +495,9 @@ operateOneMMVoiceFinal(audioMain *audiomain, Baudio *baudio, bristolVoice *voice
 	}
 
 	if (baudio->mixflags & MIX_EXT)
+	{
 		bufmerge(startbuf, baudio->extgain * 2, scratch, 1.0, samplecount);
+	}
 	bufmerge(scratch, 256.0, scratch, 1.0, samplecount);
 
 	/*
@@ -466,15 +542,25 @@ destroyOneMMVoice(audioMain *audiomain, Baudio *baudio)
 	return (0);
 
 	if (freqbuf != NULL)
+	{
 		bristolfree(freqbuf);
+	}
 	if (modbuf != NULL)
+	{
 		bristolfree(modbuf);
+	}
 	if (osc3buf != NULL)
+	{
 		bristolfree(osc3buf);
+	}
 	if (noisebuf != NULL)
+	{
 		bristolfree(noisebuf);
+	}
 	if (scratch != NULL)
+	{
 		bristolfree(scratch);
+	}
 	freqbuf = NULL;
 	modbuf = NULL;
 	osc3buf = NULL;
@@ -514,15 +600,25 @@ bristolMMInit(audioMain *audiomain, Baudio *baudio)
 	baudio->operate = operateOneMMVoiceFinal;
 
 	if (freqbuf == (float *) NULL)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (modbuf == (float *) NULL)
+	{
 		modbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (osc3buf == (float *) NULL)
+	{
 		osc3buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (noisebuf == (float *) NULL)
+	{
 		noisebuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (scratch == (float *) NULL)
+	{
 		scratch = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	//	baudio->mixlocals = bristolmalloc0(sizeof(float));
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(mMods));

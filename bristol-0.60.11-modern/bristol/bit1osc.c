@@ -137,11 +137,15 @@ reset(bristolOP *operator, bristolOPParams *param)
 	 * unique wavetables.
 	 */
 	if (param->param[0].mem != NULL)
+	{
 		bristolfree(param->param[0].mem);
+	}
 	param->param[0].mem = bristolmalloc0(sizeof(float) * BITONE_WAVE_SZE);
 
 	if (param->param[1].mem != NULL)
+	{
 		bristolfree(param->param[1].mem);
+	}
 	param->param[1].mem = bristolmalloc0(sizeof(float) * BITONE_WAVE_SZE);
 
 	param->param[0].float_val = 1.0;
@@ -198,7 +202,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			 */
 			if (((param->param[index].float_val = value * 0.7) == 0.0) && (param->param[4].float_val == 0.0)
 				&& (param->param[5].float_val == 0.0))
+			{
 				buildBitoneSound(operator, param);
+			}
 
 			break;
 		case 7: /* Pulse width */
@@ -226,14 +232,22 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 				 * Up or down one note
 				 */
 			if (tune > 0)
+			{
 				notes *= note_diff;
+			}
 			else
+			{
 				notes /= note_diff;
+			}
 
 			if (tune > 0)
+			{
 				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			}
 			else
+			{
 				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+			}
 
 			break;
 		}
@@ -258,7 +272,9 @@ genSyncPoints(register float *sbuf, register float *sb, register float lsv, regi
 	 * the respective above and below zero values.
 	 */
 	for (; count > 0; count--, lsv = *sb++)
+	{
 		*sbuf++ = ((lsv < 0) && (*sb >= 0)) ? lsv / (lsv - *sb) : 0;
+	}
 
 	return (lsv);
 }
@@ -277,12 +293,18 @@ genPWM(register float *ob, register float *ib, register float *sb, register floa
 	register float gdelta, pdelta, wtpSqr;
 
 	if (gain == 0.0)
+	{
 		return (wtp);
+	}
 
 	while (wtp >= BITONE_WAVE_SZE)
+	{
 		wtp -= BITONE_WAVE_SZE;
+	}
 	while (wtp < 0)
+	{
 		wtp += BITONE_WAVE_SZE;
+	}
 
 	for (obp = 0; obp < count; obp++, pwmb++)
 	{
@@ -295,25 +317,39 @@ genPWM(register float *ob, register float *ib, register float *sb, register floa
 		wtpSqr = width + *pwmb;
 
 		if (wtpSqr < BITONE_WAVE_PWMIN)
+		{
 			wtpSqr = BITONE_WAVE_PWMIN;
+		}
 		else if (wtpSqr > BITONE_WAVE_PWMAX)
+		{
 			wtpSqr = BITONE_WAVE_PWMAX;
+		}
 
 		if ((wtpSqr = wtp + wtpSqr) >= BITONE_WAVE_SZE)
+		{
 			wtpSqr -= BITONE_WAVE_SZE;
+		}
 
 		gdelta = wtp - ((float) ((int) wtp));
 		pdelta = wtpSqr - ((float) ((int) wtpSqr));
 
 		if (wtp >= BITONE_WAVE_SZE_M)
+		{
 			ob[obp] += (ramp[(int) wtp] + (ramp[0] - ramp[(int) wtp]) * gdelta) * gain;
+		}
 		else
+		{
 			ob[obp] += (ramp[(int) wtp] + (ramp[(int) wtp + 1] - ramp[(int) wtp]) * gdelta) * gain;
+		}
 
 		if (wtpSqr >= BITONE_WAVE_SZE_M)
+		{
 			ob[obp] -= (ramp[(int) wtpSqr] + (ramp[0] - ramp[(int) wtpSqr]) * pdelta) * gain;
+		}
 		else
+		{
 			ob[obp] -= (ramp[(int) wtpSqr] + (ramp[(int) wtpSqr + 1] - ramp[(int) wtpSqr]) * pdelta) * gain;
+		}
 
 		if (sb[obp] != 0)
 		{
@@ -349,10 +385,14 @@ genPWM(register float *ob, register float *ib, register float *sb, register floa
 		 * Roll the buffers forward - need to consider frequency and tuning.
 		 */
 		if ((wtp += ib[obp] * 0.25 * tune) >= BITONE_WAVE_SZE)
+		{
 			while ((wtp -= BITONE_WAVE_SZE) >= BITONE_WAVE_SZE)
 				;
+		}
 		while (wtp < 0)
+		{
 			wtp += BITONE_WAVE_SZE;
+		}
 	}
 
 	return (wtp);
@@ -378,7 +418,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 	ob = specs->spec.io[BITONE_OUT_IND].buf;
 	sb = specs->spec.io[BITONE_SYNC_IND].buf;
 	if ((sob = specs->spec.io[BITONE_SYNC_OUT].buf) == NULL)
+	{
 		sob = specs->null;
+	}
 	pwmb = specs->spec.io[BITONE_PWM_IND].buf;
 	wt1 = (float *) param->param[0].mem;
 	wt2 = (float *) param->param[1].mem;
@@ -391,7 +433,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 	transp = param->param[8].float_val * param->param[9].float_val;
 
 	if (voice->flags & BRISTOL_KEYON)
+	{
 		local->wtp = wtp = local->wtppw1 = local->wtppw2 = local->wtppw3 = local->wtppw4 = local->wtppw5 = 0;
+	}
 
 	/*
 	 * This is not quite the crumar specification. It used < 50% PW with full
@@ -451,10 +495,14 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		 * Roll the buffers forward - need to consider frequency and tuning.
 		 */
 		if ((wtp += ib[obp] * 0.25 * transp) >= BITONE_WAVE_SZE)
+		{
 			while ((wtp -= BITONE_WAVE_SZE) >= BITONE_WAVE_SZE)
 				;
+		}
 		while (wtp < 0)
+		{
 			wtp += BITONE_WAVE_SZE;
+		}
 	}
 
 	local->wtp = wtp;
@@ -741,7 +789,9 @@ fillWave(register float *mem, register int count, int type)
 				int i;
 
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = bloramp[i];
+				}
 				return;
 			}
 			fillPDwave(mem, count, 20.0);
@@ -757,14 +807,20 @@ fillWave(register float *mem, register int count, int type)
 			if (blo.flags & BRISTOL_BLO)
 			{
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = blosquare[i];
+				}
 				return;
 			}
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = (value * S_DEC);
+			}
 			value = -8.0;
 			for (; i < count; i++)
+			{
 				mem[i] = (value * S_DEC);
+			}
 			return;
 		}
 		case 2:
@@ -774,13 +830,19 @@ fillWave(register float *mem, register int count, int type)
 			if (blo.flags & BRISTOL_BLO)
 			{
 				for (i = 0; i < count; i++)
+				{
 					mem[i] = blotriangle[i];
+				}
 				return;
 			}
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = -BITONE_WAVE_GAIN + ((float) i / (count / 2)) * BITONE_WAVE_GAIN * 2;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = BITONE_WAVE_GAIN - (((float) (i - count / 2) * 2) / (count / 2)) * BITONE_WAVE_GAIN;
+			}
 		}
 		break;
 	}
@@ -818,14 +880,20 @@ buildBitoneSound(bristolOP *operator, bristolOPParams *param)
 
 		/* Get the gain and beef it up a bit for the triwaves */
 		if (i == 4)
+		{
 			gain = param->param[12].float_val * param->param[4].float_val * 2;
+		}
 		else
+		{
 			gain = param->param[i].float_val * param->param[4].float_val * 2;
+		}
 
 		sweep = sweeps[i] * 2;
 
 		if (gain == 0)
+		{
 			continue;
+		}
 
 		done++;
 
@@ -833,7 +901,9 @@ buildBitoneSound(bristolOP *operator, bristolOPParams *param)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= BITONE_WAVE_SZE)
+			{
 				oscindex -= BITONE_WAVE_SZE;
+			}
 		}
 	}
 
@@ -848,14 +918,20 @@ buildBitoneSound(bristolOP *operator, bristolOPParams *param)
 		dest = param->param[0].mem;
 
 		if (i == 4)
+		{
 			gain = param->param[12].float_val * param->param[5].float_val;
+		}
 		else
+		{
 			gain = param->param[i].float_val * param->param[5].float_val;
+		}
 
 		sweep = sweeps[i] * 2;
 
 		if (gain == 0)
+		{
 			continue;
+		}
 
 		done++;
 
@@ -863,7 +939,9 @@ buildBitoneSound(bristolOP *operator, bristolOPParams *param)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= BITONE_WAVE_SZE)
+			{
 				oscindex -= BITONE_WAVE_SZE;
+			}
 		}
 	}
 
@@ -878,14 +956,20 @@ buildBitoneSound(bristolOP *operator, bristolOPParams *param)
 		dest = param->param[0].mem;
 
 		if (i == 4)
+		{
 			gain = param->param[12].float_val * param->param[11].float_val * 0.7;
+		}
 		else
+		{
 			gain = param->param[i].float_val * param->param[11].float_val * 0.7;
+		}
 
 		sweep = sweeps[i] * 2;
 
 		if (gain == 0)
+		{
 			continue;
+		}
 
 		done++;
 
@@ -893,7 +977,9 @@ buildBitoneSound(bristolOP *operator, bristolOPParams *param)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= BITONE_WAVE_SZE)
+			{
 				oscindex -= BITONE_WAVE_SZE;
+			}
 		}
 	}
 
@@ -914,7 +1000,9 @@ buildBitoneSound(bristolOP *operator, bristolOPParams *param)
 	{
 		*dest++ += source[(int) oscindex] * gain;
 		if ((oscindex += sweep) >= BITONE_WAVE_SZE)
+		{
 			oscindex -= BITONE_WAVE_SZE;
+		}
 	}
 
 	/*
@@ -922,7 +1010,9 @@ buildBitoneSound(bristolOP *operator, bristolOPParams *param)
 	 * at square and if that is also not requested then stuff in some sines.
 	 */
 	if ((done != 0) || (param->param[6].float_val != 0))
+	{
 		return;
+	}
 
 	source = specs->wave[0];
 	for (i = 0; i < 5; i++)
@@ -933,14 +1023,20 @@ buildBitoneSound(bristolOP *operator, bristolOPParams *param)
 
 
 		if (i == 4)
+		{
 			gain = param->param[12].float_val;
+		}
 		else
+		{
 			gain = param->param[i].float_val;
+		}
 
 		sweep = sweeps[i] * 2;
 
 		if (gain == 0)
+		{
 			continue;
+		}
 
 		done++;
 
@@ -948,7 +1044,9 @@ buildBitoneSound(bristolOP *operator, bristolOPParams *param)
 		{
 			*dest++ += source[(int) oscindex] * gain;
 			if ((oscindex += sweep) >= BITONE_WAVE_SZE)
+			{
 				oscindex -= BITONE_WAVE_SZE;
+			}
 		}
 	}
 }

@@ -86,9 +86,13 @@ reset(bristolOP *operator, bristolOPParams *param)
 #endif
 
 	if (param->param[0].mem)
+	{
 		bristolfree(param->param[0].mem);
+	}
 	if (param->param[1].mem)
+	{
 		bristolfree(param->param[1].mem);
+	}
 
 	param->param[0].mem = bristolmalloc0(sizeof(float) * HISTSIZE);
 	param->param[1].mem = bristolmalloc0(sizeof(float) * HISTSIZE);
@@ -172,9 +176,13 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 		 * for testing just make the output be the input with delay.
 		 */
 		if (++histin1 >= delay1)
+		{
 			histin1 = 0;
+		}
 		if (++histin2 >= delay2)
+		{
 			histin2 = 0;
+		}
 
 		*dest++ = (lhistory[histin1] + rhistory[histin2]) * line1;
 	}

@@ -220,9 +220,13 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			break;
 		case GDCO_THREADS:
 			if ((param->param[index].int_val = (value * CONTROLLER_RANGE + 1) * 2) >= MAX_GRAIN_THREAD)
+			{
 				param->param[index].int_val = MAX_GRAIN_THREAD;
+			}
 			if (param->param[index].int_val <= 0)
+			{
 				param->param[index].int_val = 2;
+			}
 			param->param[index].float_val = (float) param->param[index].int_val;
 			printf("threads %i\n", param->param[index].int_val);
 		case GDCO_TRANSPOSE:
@@ -280,15 +284,23 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			for (i = 0; i < 7; i++)
 			{
 				if (tune > 0)
+				{
 					notes *= note_diff;
+				}
 				else
+				{
 					notes /= note_diff;
+				}
 			}
 
 			if (tune > 0)
+			{
 				param->param[index].float_val = 1.0 + (notes - 1) * tune;
+			}
 			else
+			{
 				param->param[index].float_val = 1.0 - (1 - notes) * -tune;
+			}
 
 			break;
 		}
@@ -307,7 +319,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			 * will be a bitmask of the 8 waves plus random.
 			 */
 			if ((param->param[index].int_val = (int) (value * CONTROLLER_RANGE)) <= 0)
+			{
 				param->param[index].int_val = -1;
+			}
 			break;
 	}
 
@@ -387,16 +401,24 @@ regrain(bristolGRANULARDCOlocal *local, bristolGRANULARDCO *specs, bristolOPPara
 	 * wave that is configured when we do not have RAND selected.
 	 */
 	if ((param->param[GDCO_WAVEFORM].int_val & GDCO_WAVE_RAND) != 0)
+	{
 		wave = quantumrand[cri] & GDCO_WAVE_MASK;
+	}
 	else
+	{
 		wave = channel & GDCO_WAVE_MASK;
+	}
 
 	for (i = 0; i < GDCO_WAVE_COUNT; i++)
 	{
 		if ((param->param[GDCO_WAVEFORM].int_val & (GDCO_WAVE_1 << wave)) != 0)
+		{
 			break;
+		}
 		if (++wave >= GDCO_WAVE_COUNT)
+		{
 			wave = 0;
+		}
 	}
 	cwt = local->runtime[channel].cwt = specs->wave[wave & GDCO_WAVE_MASK];
 	local->runtime[channel].wave = wave;
@@ -410,7 +432,9 @@ regrain(bristolGRANULARDCOlocal *local, bristolGRANULARDCO *specs, bristolOPPara
 	gtp = gtp2 = local->runtime[channel].gtp = local->runtime[channel + 1].gtp = 0;
 
 	if ((cri += channel) >= GRAIN_COUNT)
+	{
 		cri %= GRAIN_COUNT;
+	}
 	local->runtime[channel].cri = cri;
 
 	wtp = local->runtime[channel].wtp = 0;
@@ -433,9 +457,13 @@ regrain(bristolGRANULARDCOlocal *local, bristolGRANULARDCO *specs, bristolOPPara
 								  * specs->spec.io[DURATION_SCATTERBUS].buf[count])
 							* 0.1 * samplerate))
 		< 0.227657)
+	{
 		gts = 0.227657;
+	}
 	else if (gts > 11.636364)
+	{
 		gts = 11.636364;
+	}
 
 	local->runtime[channel].gts = gts;
 
@@ -453,7 +481,9 @@ regrain(bristolGRANULARDCOlocal *local, bristolGRANULARDCO *specs, bristolOPPara
 				: 1.0 + param->param[DELAY_SCATTER].float_val * specs->spec.io[DELAY_SCATTERBUS].buf[count]);
 
 	if (++cri >= GRAIN_COUNT)
+	{
 		cri = 0;
+	}
 	local->runtime[channel + 1].cri = cri;
 
 	wtp2 = local->runtime[channel + 1].wtp = 0;
@@ -475,9 +505,13 @@ regrain(bristolGRANULARDCOlocal *local, bristolGRANULARDCO *specs, bristolOPPara
 								   * specs->spec.io[DURATION_SCATTERBUS].buf[count])
 							 * 0.1 * samplerate)))
 		< 0.227657)
+	{
 		gts2 = 0.227657;
+	}
 	else if (gts2 > 11.636364)
+	{
 		gts2 = 11.636364;
+	}
 	local->runtime[channel + 1].gts = gts2;
 
 	return (0.0);
@@ -569,7 +603,9 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 			 * wave table pointers have passed their full duty cycle.
 			 */
 			if ((gtp == GRANULARDCO_WAVE_SZE) && (gtp2 == GRANULARDCO_WAVE_SZE))
+			{
 				gtp = gtp2 = regrain(local, specs, param, offset, grain);
+			}
 
 			/*
 			 * The next two paragraphs are the sympathetic grain generation
@@ -588,10 +624,14 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 				/* Check for end of wave */
 				wtp += *wmb * wtr * tune;
 				while (wtp >= wts)
+				{
 					wtp -= wts;
+				}
 
 				if ((gtp += gts) > GRANULARDCO_WAVE_SZE)
+				{
 					gtp = GRANULARDCO_WAVE_SZE;
+				}
 			}
 
 			if (cdt2-- < 0)
@@ -605,10 +645,14 @@ operate(bristolOP *operator, bristolVoice *voice, bristolOPParams *param, void *
 				/* Check for end of wave */
 				wtp2 += *wmb * wtr2 * tune;
 				while (wtp2 >= wts)
+				{
 					wtp2 -= wts;
+				}
 
 				if ((gtp2 += gts2) > GRANULARDCO_WAVE_SZE)
+				{
 					gtp2 = GRANULARDCO_WAVE_SZE;
+				}
 			}
 
 			lbp++;
@@ -854,11 +898,17 @@ fillPDsine(float *mem, int count, int compress)
 		*mem++ = sinf(j) * BRISTOL_VPO;
 
 		if (i < compress)
+		{
 			j += inc1;
+		}
 		else if (i > (count - 2 * compress))
+		{
 			j += inc1;
+		}
 		else
+		{
 			j += inc2;
+		}
 	}
 }
 
@@ -884,7 +934,9 @@ fillWave(float *mem, int count, int type)
 			 * 		(2PI * i / count) * 2048.
 			 */
 			for (i = 0; i < count; i++)
+			{
 				mem[i] = sin(2 * M_PI * ((double) i) / count) * BRISTOL_VPO;
+			}
 			return;
 		case 1:
 		default:
@@ -894,10 +946,14 @@ fillWave(float *mem, int count, int type)
 			 * This is a square wave, with decaying plateaus.
 			 */
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = (value * S_DEC);
+			}
 			value = -BRISTOL_SQR;
 			for (; i < count; i++)
+			{
 				mem[i] = (value * S_DEC);
+			}
 			return;
 		}
 		case 2:
@@ -905,9 +961,13 @@ fillWave(float *mem, int count, int type)
 			 * This is a pulse wave - the granular dco does pwm.
 			 */
 			for (i = 0; i < count / 5; i++)
+			{
 				mem[i] = BRISTOL_VPO * 2 / 3;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = -BRISTOL_VPO * 2 / 3;
+			}
 			return;
 		case 3:
 			/* 
@@ -933,9 +993,13 @@ fillWave(float *mem, int count, int type)
 			 * the ramp wave, then ramp down at same rate.
 			 */
 			for (i = 0; i < count / 2; i++)
+			{
 				mem[i] = -BRISTOL_VPO + ((float) i / (count / 2)) * BRISTOL_VPO * 2;
+			}
 			for (; i < count; i++)
+			{
 				mem[i] = BRISTOL_VPO - (((float) (i - count / 2) * 2) / (count / 2)) * BRISTOL_VPO;
+			}
 			return;
 		case 5:
 		case 6:
@@ -950,14 +1014,22 @@ fillWave(float *mem, int count, int type)
 				{
 					mem[i] = accum + (0.5 - (((float) i) / count)) * BRISTOL_VPO * 4;
 					if (i == count / 8)
+					{
 						accum = -BRISTOL_VPO * 3 / 4;
+					}
 					if (i == count / 4)
+					{
 						accum = -BRISTOL_VPO / 2;
+					}
 					if (i == count * 3 / 8)
+					{
 						accum = -BRISTOL_VPO / 4;
+					}
 				}
 				for (; i < count; i++)
+				{
 					mem[i] = -mem[count - i];
+				}
 			}
 			return;
 		case 7:
@@ -965,7 +1037,9 @@ fillWave(float *mem, int count, int type)
 			 * Sine wave - added as a part of the OBX extensions.
 			 */
 			for (i = 0; i < count; i++)
+			{
 				mem[i] = sin(2 * M_PI * ((double) i) / count) * BRISTOL_VPO;
+			}
 			return;
 	}
 }

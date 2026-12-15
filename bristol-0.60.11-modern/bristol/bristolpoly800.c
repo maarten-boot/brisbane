@@ -49,7 +49,9 @@ poly800Controller(Baudio *baudio, u_char operator, u_char controller, float valu
 	if (operator == 100)
 	{
 		if (baudio->effect[0] == NULL)
+		{
 			return (0);
+		}
 
 		switch (controller)
 		{
@@ -67,7 +69,9 @@ poly800Controller(Baudio *baudio, u_char operator, u_char controller, float valu
 	}
 
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -85,9 +89,13 @@ poly800Controller(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 3:
 			if (value < 0.5)
+			{
 				P800LOCAL->bend = 1.0 - value;
+			}
 			else
+			{
 				P800LOCAL->bend = 1.0 + (value - 0.5) * 2;
+			}
 			break;
 		case 4:
 			P800LOCAL->dco1pwm = value * 0.5;
@@ -112,41 +120,61 @@ poly800Controller(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 11:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~P800_LFOMULTI;
+			}
 			else
+			{
 				baudio->mixflags |= P800_LFOMULTI;
+			}
 			break;
 		case 12:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~P800_FILTMULTI;
+			}
 			else
+			{
 				baudio->mixflags |= P800_FILTMULTI;
+			}
 			break;
 		case 13:
 			if (value == 0)
+			{
 				baudio->mixflags &= ~P800_SYNC;
+			}
 			else
+			{
 				baudio->mixflags |= P800_SYNC;
+			}
 			break;
 		case 20:
 			if (value != 0)
 			{
 				baudio->mixflags &= ~P800_POLARITY;
 				if (P800LOCAL->envamount < 0)
+				{
 					P800LOCAL->envamount = -P800LOCAL->envamount;
+				}
 			}
 			else
 			{
 				baudio->mixflags |= P800_POLARITY;
 				if (P800LOCAL->envamount > 0)
+				{
 					P800LOCAL->envamount = -P800LOCAL->envamount;
+				}
 			}
 			break;
 		case 21:
 			if (baudio->mixflags & P800_POLARITY)
+			{
 				P800LOCAL->envamount = -value * 2;
+			}
 			else
+			{
 				P800LOCAL->envamount = value * 2;
+			}
 			break;
 		case 22:
 			P800LOCAL->vcomod = value * value * 4;
@@ -156,9 +184,13 @@ poly800Controller(Baudio *baudio, u_char operator, u_char controller, float valu
 			break;
 		case 24:
 			if ((P800LOCAL->lfodelay = value * baudio->samplerate * 15) == 0)
+			{
 				P800LOCAL->lforate = 1;
+			}
 			else
+			{
 				P800LOCAL->lforate = 1 / (value * baudio->samplerate * 15);
+			}
 			break;
 	}
 	return (0);
@@ -170,16 +202,24 @@ fillLFOgainTable(float *buf, float current, float slope, float target, int i)
 	for (; i > 0; i -= 4)
 	{
 		if ((current += slope) > target)
+		{
 			current = target;
+		}
 		*buf++ = current;
 		if ((current += slope) > target)
+		{
 			current = target;
+		}
 		*buf++ = current;
 		if ((current += slope) > target)
+		{
 			current = target;
+		}
 		*buf++ = current;
 		if ((current += slope) > target)
+		{
 			current = target;
+		}
 		*buf++ = current;
 	}
 	return (current);
@@ -239,7 +279,9 @@ poly800Preops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, registe
 				.operate((audiomain->palette)[B_DCA], voice, (*baudio->sound[7]).param, baudio->locals[0][7]);
 		}
 		else
+		{
 			bristolbzero(P800LOCAL->lfobuf, audiomain->segmentsize);
+		}
 
 		bristolbzero(P800LOCAL->noisebuf, audiomain->segmentsize);
 		audiomain->palette[B_NOISE]->specs->io[0].buf = P800LOCAL->noisebuf;
@@ -344,7 +386,9 @@ operateOnePoly800(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 					(audiomain->palette)[B_DCA], voice, (*baudio->sound[7]).param, baudio->locals[voice->index][7]);
 		}
 		else
+		{
 			bristolbzero(P800LOCAL->lfobuf, audiomain->segmentsize);
+		}
 
 		bristolbzero(P800LOCAL->noisebuf, audiomain->segmentsize);
 		audiomain->palette[B_NOISE]->specs->io[0].buf = P800LOCAL->noisebuf;
@@ -418,7 +462,9 @@ operateOnePoly800(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 			audiomain->palette[B_NRO]->specs->io[3].buf = P800LOCAL->syncbuf;
 		}
 		else
+		{
 			audiomain->palette[B_NRO]->specs->io[3].buf = P800LOCAL->zerobuf;
+		}
 		audiomain->palette[B_NRO]->specs->io[4].buf = NULL; /* S-out */
 
 		(*baudio->sound[1])
@@ -432,7 +478,9 @@ operateOnePoly800(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 		 * We only want a key off event when both envs have terminated
 		 */
 		if (flags == 0)
+		{
 			voice->flags &= ~BRISTOL_KEYDONE;
+		}
 
 		bufmerge(P800LOCAL->lfobuf, P800LOCAL->dco2pwm, P800LOCAL->pwmbuf, 0.0, audiomain->samplecount);
 
@@ -506,7 +554,9 @@ poly800PostOps(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 		 * last was zero then this has to have a note on flag.
 		 */
 		if (baudio->lvoices != 0)
+		{
 			voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
+		}
 
 		audiomain->palette[B_ENV5S]->specs->io[0].buf = P800LOCAL->adsrbuf;
 		(*baudio->sound[6])
@@ -610,29 +660,53 @@ bristolPoly800Init(audioMain *audiomain, Baudio *baudio)
 	((p800mods *) baudio->mixlocals)->voicecount = baudio->voicecount;
 
 	if (P800LOCAL->freqbuf == NULL)
+	{
 		P800LOCAL->freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (P800LOCAL->oscabuf == NULL)
+	{
 		P800LOCAL->oscabuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (P800LOCAL->oscbbuf == NULL)
+	{
 		P800LOCAL->oscbbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (P800LOCAL->adsrbuf == NULL)
+	{
 		P800LOCAL->adsrbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (P800LOCAL->outbuf == NULL)
+	{
 		P800LOCAL->outbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (P800LOCAL->zerobuf == NULL)
+	{
 		P800LOCAL->zerobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (P800LOCAL->scratch == NULL)
+	{
 		P800LOCAL->scratch = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (P800LOCAL->syncbuf == NULL)
+	{
 		P800LOCAL->syncbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (P800LOCAL->pwmbuf == NULL)
+	{
 		P800LOCAL->pwmbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (P800LOCAL->lfobuf == NULL)
+	{
 		P800LOCAL->lfobuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (P800LOCAL->noisebuf == NULL)
+	{
 		P800LOCAL->noisebuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (P800LOCAL->filtbuf == NULL)
+	{
 		P800LOCAL->filtbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	return (0);
 }

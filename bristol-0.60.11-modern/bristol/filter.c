@@ -228,7 +228,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 #endif
 
 	if (blo.flags & BRISTOL_LWF)
+	{
 		param->param[4].int_val = 0;
+	}
 
 	switch (index)
 	{
@@ -247,7 +249,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 				/*param->param[index].float_val = */
 				/*	gainTable[(int) (value * (CONTROLLER_RANGE - 1))].gain; */
 				if ((param->param[index].float_val = value) < (float) 0.000122)
+				{
 					param->param[index].float_val = (float) 0.000122;
+				}
 			}
 			else
 			{
@@ -259,10 +263,14 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 		}
 		case 1:
 			if (param->param[4].int_val == 1)
+			{
 				param->param[index].float_val
 					= gainTable[CONTROLLER_RANGE - 1 - (int) (value * (CONTROLLER_RANGE - 1))].gain;
+			}
 			else
+			{
 				param->param[index].float_val = value;
+			}
 			param->param[index].int_val = intvalue;
 			break;
 		case 2:
@@ -271,15 +279,21 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 			break;
 		case 3:
 			if (value > 0)
+			{
 				param->param[index].int_val = 1;
+			}
 			else
+			{
 				param->param[index].int_val = 0;
+			}
 			param->param[index].float_val = value;
 			break;
 		case 4:
 			/* See if we are trying to avoid Huovilainen filters */
 			if ((intvalue == 4) && (blo.flags & BRISTOL_LWF))
+			{
 				intvalue = 0;
+			}
 			if (intvalue > 1)
 			{
 				param->param[index].int_val = intvalue;
@@ -295,7 +309,9 @@ param(bristolOP *operator, bristolOPParams *param, unsigned char index, float va
 				 * changing the filter selection
 				 */
 				if ((param->param[0].float_val = floatvalue) < (float) 0.000122)
+				{
 					param->param[0].float_val = (float) 0.000122;
+				}
 
 				floatvalue = ((float) param->param[1].int_val) / (CONTROLLER_RANGE - 1);
 
@@ -398,9 +414,13 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 	if (param->param[4].int_val != 3)
 	{
 		if ((blo.flags & BRISTOL_LWF) || (mode == 1))
+		{
 			param->param[4].int_val = 0;
+		}
 		else
+		{
 			param->param[4].int_val = 4;
+		}
 	}
 
 	if (param->param[4].int_val == 1)
@@ -415,12 +435,18 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 		if (param->param[3].int_val)
 		{
 			if ((BLim = param->param[0].float_val + voice->dFreq / (128 * param->param[3].float_val + 1)) > 1.0)
+			{
 				BLim = 1.0;
+			}
 			cutoff = param->param[0].float_val * voice->dFreq / (8 * param->param[3].float_val + 1);
 			if ((Res = param->param[1].float_val * voice->dFreq / (8 * param->param[3].float_val + 1)) == 0)
+			{
 				Res = 0.000030;
+			}
 			if (Res > 1.)
+			{
 				Res = 1.0;
+			}
 		}
 		else
 		{
@@ -454,12 +480,18 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 			 */
 			cvdelta = cutoff * Res;
 			if ((ccut = (cutoff * (1 - Mod)) + *mb * Mod) < 0.001)
+			{
 				ccut = 0.001;
+			}
 			velocity += ((*ib - output) * cvdelta);
 			if (velocity > ccut)
+			{
 				velocity = ccut;
+			}
 			if (velocity < -ccut)
+			{
 				velocity = -ccut;
+			}
 			output += velocity;
 
 			/*
@@ -471,9 +503,13 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 			 * Take the bass component using a rooney filter.
 			 */
 			if ((gain = (BLim * (1 - Mod) + (*mb++ * Mod))) > 1.0)
+			{
 				gain = 1.0;
+			}
 			else if (gain < 0.0)
+			{
 				gain = 0.0;
+			}
 			/*
 			 * Cross them over. Rooneys are a lot cleaner.
 			 */
@@ -500,14 +536,20 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 		fc = param->param[0].float_val;
 
 		if (voice->flags & BRISTOL_KEYON)
+		{
 			in1 = in2 = in3 = in4 = out1 = out2 = out3 = out4 = 0;
+		}
 
 		for (; count > 0; count -= 1)
 		{
 			if ((f = fc * 1.16 + *mb++ * Mod) > 1.0)
+			{
 				f = 1.0;
+			}
 			if (f < 0.0f)
+			{
 				f = 0.000001;
+			}
 			fb = res * (1.0 - 0.15 * f * f);
 
 			*ib /= 12;
@@ -544,10 +586,12 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 		/*		BLim = gainTable[(int) (BLim * 3 * (CONTROLLER_RANGE - 1))].gain; */
 
 		if (voice->flags & BRISTOL_KEYON)
+		{
 			/*
 			 * Do any relevant note_on initialisation.
 			 */
 			Bout = 0.0;
+		}
 
 		/*
 		 * subtract a delta from original signal?
@@ -623,9 +667,13 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 		coff = getcoff(param->param[0].float_val, param->param[3].float_val);
 		 */
 		if (param->param[3].float_val == 0)
+		{
 			coff = param->param[0].float_val * param->param[0].float_val * 20000 / srate;
+		}
 		else
+		{
 			coff = param->param[3].float_val * param->param[0].float_val * 4 * voice->cfreq / srate;
+		}
 
 		/*
 		if (param->param[3].int_val == 0)
@@ -652,9 +700,13 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 			 * a function up to about 20KHz whatever the resampling rate.
 			 */
 			if ((kfc = coff + *mb++ * Mod) > lim)
+			{
 				kfc = lim;
+			}
 			else if (kfc < 1e-10f)
+			{
 				kfc = 1e-10f;
+			}
 
 			// frequency & amplitude correction
 			kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
@@ -749,9 +801,13 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 		coff = getcoff(param->param[0].float_val, param->param[3].float_val);
 		 */
 		if (param->param[3].float_val == 0)
+		{
 			coff = param->param[0].float_val * param->param[0].float_val * 20000 / srate;
+		}
 		else
+		{
 			coff = param->param[3].float_val * param->param[0].float_val * 4 * voice->cfreq / srate;
+		}
 
 		/*
 		if (param->param[3].int_val == 0)
@@ -776,9 +832,13 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 			 * a function up to about 20KHz whatever the resampling rate.
 			 */
 			if ((kfc = coff + *mb++ * Mod) > 0.5)
+			{
 				kfc = 0.5;
+			}
 			else if (kfc < 1e-10f)
+			{
 				kfc = 1e-10f;
+			}
 
 			// frequency & amplitude correction
 			kfcr = kfc * (kfc * (1.8730 * kfc + 0.4955) - 0.6490) + 0.9988;
@@ -877,9 +937,13 @@ operate(register bristolOP *operator, bristolVoice *voice, bristolOPParams *para
 			freqcut = cutoff * 2.0f + *mb++ * Mod / 12.0f;
 
 			if (freqcut > VCF_FREQ_MAX)
+			{
 				freqcut = VCF_FREQ_MAX;
+			}
 			else if (freqcut <= 0.000001)
+			{
 				freqcut = 0.000001;
+			}
 
 			/* delay2/4 = lowpass output */
 			delay2 = delay2 + freqcut * delay1;

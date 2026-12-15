@@ -60,7 +60,9 @@ polyController(Baudio *baudio, u_char operator, u_char controller, float value)
 #endif
 
 	if (operator != 126)
+	{
 		return (0);
+	}
 
 	switch (controller)
 	{
@@ -116,9 +118,13 @@ polyController(Baudio *baudio, u_char operator, u_char controller, float value)
 			break;
 		case 8: /* General mods */
 			if (ivalue == 0)
+			{
 				baudio->mixflags |= P_MOD_ENV;
+			}
 			else
+			{
 				baudio->mixflags &= ~P_MOD_ENV;
+			}
 			break;
 		case 9: /* General mods */
 			baudio->mixflags &= ~PWM_MASK;
@@ -139,9 +145,13 @@ polyController(Baudio *baudio, u_char operator, u_char controller, float value)
 			break;
 		case 10: /* General mods */
 			if (ivalue == 0)
+			{
 				baudio->mixflags |= P_MOD_SING;
+			}
 			else
+			{
 				baudio->mixflags &= ~P_MOD_SING;
+			}
 			break;
 		case 11: /* Detune */
 			mods->detune = value / 4;
@@ -153,21 +163,33 @@ polyController(Baudio *baudio, u_char operator, u_char controller, float value)
 			break;
 		case 12: /* Trigger */
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_MULTI;
+			}
 			else
+			{
 				baudio->mixflags |= P_MULTI;
+			}
 			break;
 		case 13: /* Damp */
 			if (ivalue == 0)
+			{
 				baudio->mixflags |= P_DAMP;
+			}
 			else
+			{
 				baudio->mixflags &= ~P_DAMP;
+			}
 			break;
 		case 14: /* Effects */
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_EFFECTS;
+			}
 			else
+			{
 				baudio->mixflags |= P_EFFECTS;
+			}
 			break;
 		case 15: /* MG1/2 */
 			((pmods *) baudio->mixlocals)->bendintensity = value;
@@ -186,9 +208,13 @@ polyController(Baudio *baudio, u_char operator, u_char controller, float value)
 			 * MONO = Unison request
 			 */
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~P_UNISON;
+			}
 			else
+			{
 				baudio->mixflags |= P_UNISON;
+			}
 			baudio->mixflags &= ~P_SHARE;
 			break;
 		case 20:
@@ -213,9 +239,13 @@ polyController(Baudio *baudio, u_char operator, u_char controller, float value)
 			 * PWM application
 			 */
 			if (ivalue == 0)
+			{
 				baudio->mixflags &= ~(P_PWM_1 << (controller - 22));
+			}
 			else
+			{
 				baudio->mixflags |= (P_PWM_1 << (controller - 22));
+			}
 			break;
 		case 26:
 			((pmods *) baudio->mixlocals)->arpegtotal = 10 + (1.0 - value) * 300;
@@ -285,13 +315,21 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 		 * Find out how many keys are on
 		 */
 		if (mods->keydata[0].key != -1)
+		{
 			i++;
+		}
 		if (mods->keydata[1].key != -1)
+		{
 			i++;
+		}
 		if (mods->keydata[2].key != -1)
+		{
 			i++;
+		}
 		if (mods->keydata[3].key != -1)
+		{
 			i++;
+		}
 
 		/*
 		 * If this is the first note, keep it for eventual transpose.
@@ -360,7 +398,9 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 						mods->arpegstep = 0;
 					}
 					else
+					{
 						voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
+					}
 				}
 
 				return;
@@ -371,7 +411,9 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 				 * POLY:
 				 */
 				if ((delta = ++mods->nextosc) > 3)
+				{
 					delta = mods->nextosc = 0;
+				}
 
 				mods->keydata[delta].oFreq = voice->cFreq;
 				mods->keydata[delta].cFreq = voice->cFreq;
@@ -393,7 +435,9 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 					mods->arpegstep = 0;
 				}
 				else
+				{
 					voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
+				}
 
 				return;
 			}
@@ -402,7 +446,9 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 			 * If this is after the first voice then clear the trigger if nec.
 			 */
 			if (((baudio->mixflags & P_MULTI) == 0) && (i > 0))
+			{
 				voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
+			}
 
 			return;
 		}
@@ -419,7 +465,9 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 		 * If this is after the first voice then clear the trigger if nec.
 		 */
 		if (((baudio->mixflags & P_MULTI) == 0) && (i > 1))
+		{
 			voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
+		}
 
 		return;
 	}
@@ -453,13 +501,21 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 		 * Find out how many keys are on
 		 */
 		if (mods->keydata[0].key != -1)
+		{
 			i++;
+		}
 		if (mods->keydata[1].key != -1)
+		{
 			i++;
+		}
 		if (mods->keydata[2].key != -1)
+		{
 			i++;
+		}
 		if (mods->keydata[3].key != -1)
+		{
 			i++;
+		}
 		/*printf("keys: %i\n", i); */
 
 		/*
@@ -556,7 +612,9 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 				mods->keydata[i].lastkey = voice->lastkey;
 
 				if (++mods->nextosc > 3)
+				{
 					mods->nextosc = 0;
+				}
 			}
 		}
 		else
@@ -566,11 +624,17 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 			 * In this case we had one free key. Use it.
 			 */
 			if (mods->keydata[0].key == -1)
+			{
 				i = 0;
+			}
 			else if (mods->keydata[1].key == -1)
+			{
 				i = 1;
+			}
 			else if (mods->keydata[2].key == -1)
+			{
 				i = 2;
+			}
 
 			mods->keydata[i].cFreq = voice->cFreq;
 			mods->keydata[i].oFreq = voice->dFreq;
@@ -600,16 +664,24 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 						 * Bummer, all taken. Go for the next free.
 						 */
 						if ((osc = mods->nextosc++) >= 3)
+						{
 							mods->nextosc = 0;
+						}
 					}
 					else
+					{
 						osc = 3;
+					}
 				}
 				else
+				{
 					osc = 2;
+				}
 			}
 			else
+			{
 				osc = 1;
+			}
 		}
 		mods->keydata[osc].cFreq = voice->cFreq;
 		mods->keydata[osc].oFreq = voice->dFreq;
@@ -626,7 +698,9 @@ polyNoteOn(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 	 * If we are not multi trigger then clear this flag
 	 */
 	if (((baudio->mixflags & P_MULTI) == 0) && (baudio->lvoices > 0))
+	{
 		voice->flags &= ~(BRISTOL_KEYON | BRISTOL_KEYREON);
+	}
 }
 
 static void
@@ -640,13 +714,21 @@ polyNoteOff(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 	 * Find out how many keys are on
 	 */
 	if (mods->keydata[0].key != -1)
+	{
 		i++;
+	}
 	if (mods->keydata[1].key != -1)
+	{
 		i++;
+	}
 	if (mods->keydata[2].key != -1)
+	{
 		i++;
+	}
 	if (mods->keydata[3].key != -1)
+	{
 		i++;
+	}
 
 	/*
 	 * In chord we never turn off if we were in share mode. We only turn off
@@ -665,7 +747,9 @@ polyNoteOff(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 		 * was not the most recent key.
 		 */
 		if (i < 4)
+		{
 			voice->flags &= ~BRISTOL_KEYOFF;
+		}
 		else if (mods->lastchord != voice->key.key)
 		{
 			voice->flags &= ~BRISTOL_KEYOFF;
@@ -708,14 +792,20 @@ polyNoteOff(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 				 * be the unison note.
 				 */
 				if (mods->keydata[0].key == voice->key.key)
+				{
 					i = 2;
+				}
 				else if (mods->keydata[2].key == voice->key.key)
+				{
 					i = 0;
+				}
 				else
+				{
 					/*
 					 * Was an already dropped note
 					 */
 					return;
+				}
 
 				mods->keydata[0].cFreq = mods->keydata[1].cFreq = mods->keydata[2].cFreq = mods->keydata[3].cFreq
 					= mods->keydata[i].cFreq;
@@ -868,7 +958,9 @@ polyNoteOff(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 		 * clear the keyoff flag.
 		 */
 		if (mods->keydata[0].key != voice->key.key)
+		{
 			voice->flags &= ~BRISTOL_KEYOFF;
+		}
 	}
 	else
 	{
@@ -886,25 +978,33 @@ polyNoteOff(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 			if (mods->keydata[0].key == voice->key.key)
 			{
 				if ((baudio->mixflags & P_DAMP) == 0)
+				{
 					mods->keydata[0].key = -1;
+				}
 				voice->flags &= ~BRISTOL_K_VCO1;
 			}
 			if (mods->keydata[1].key == voice->key.key)
 			{
 				if ((baudio->mixflags & P_DAMP) == 0)
+				{
 					mods->keydata[1].key = -1;
+				}
 				voice->flags &= ~BRISTOL_K_VCO2;
 			}
 			if (mods->keydata[2].key == voice->key.key)
 			{
 				if ((baudio->mixflags & P_DAMP) == 0)
+				{
 					mods->keydata[2].key = -1;
+				}
 				voice->flags &= ~BRISTOL_K_VCO3;
 			}
 			if (mods->keydata[3].key == voice->key.key)
 			{
 				if ((baudio->mixflags & P_DAMP) == 0)
+				{
 					mods->keydata[3].key = -1;
+				}
 				voice->flags &= ~BRISTOL_K_VCO4;
 			}
 
@@ -912,7 +1012,9 @@ polyNoteOff(audioMain *audiomain, Baudio *baudio, bristolVoice *voice)
 			 * If that was not the last key then clear the KEYOFF event
 			 */
 			if (voice->flags & BRISTOL_VCO_MASK)
+			{
 				voice->flags &= ~BRISTOL_KEYOFF;
+			}
 		}
 	}
 }
@@ -925,7 +1027,9 @@ operatePolyPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 {
 #ifdef DEBUG
 	if ((audiomain->debuglevel & BRISTOL_DEBUG_MASK) > BRISTOL_DEBUG5)
+	{
 		printf("operatePolyPreops(%x, %x, %x) %i\n", baudio, voice, startbuf, baudio->cvoices);
+	}
 #endif
 
 	if (((pmods *) baudio->mixlocals)->mg1locals == 0)
@@ -938,10 +1042,14 @@ operatePolyPreops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, reg
 	}
 
 	if (voice->flags & (BRISTOL_KEYON | BRISTOL_KEYREON))
+	{
 		polyNoteOn(audiomain, baudio, voice);
+	}
 
 	if (voice->flags & BRISTOL_KEYOFF)
+	{
 		polyNoteOff(audiomain, baudio, voice);
+	}
 
 	bristolbzero(osc0buf, audiomain->segmentsize);
 	bristolbzero(osc1buf, audiomain->segmentsize);
@@ -1027,11 +1135,15 @@ operateOnePoly(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 				{
 					case P_ARPEG_UP:
 						if (++mods->arpegstep > 3)
+						{
 							mods->arpegstep = 0;
+						}
 						break;
 					case P_ARPEG_DOWN:
 						if (--mods->arpegstep < 0)
+						{
 							mods->arpegstep = 3;
+						}
 						break;
 					case P_ARPEG_UPDOWN:
 						if (++mods->arpegstep > 3)
@@ -1049,7 +1161,9 @@ operateOnePoly(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 						break;
 				}
 				if ((baudio->mixflags & P_MULTI) && ((voice->flags & BRISTOL_KEYOFF) == 0))
+				{
 					voice->flags |= BRISTOL_KEYREON;
+				}
 			}
 		}
 	}
@@ -1078,11 +1192,17 @@ operateOnePoly(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 	 * filter env.
 	 */
 	if (baudio->mixflags & PWM_MG1)
+	{
 		bufmerge(mg1buf, mods->pwmdepth * 128, scratchbuf, 0.0, sc);
+	}
 	else if (baudio->mixflags & PWM_MG2)
+	{
 		bufmerge(mg2buf, mods->pwmdepth * 128, scratchbuf, 0.0, sc);
+	}
 	else
+	{
 		bufmerge(adsrbuf, mods->pwmdepth * 128, scratchbuf, 0.0, sc);
+	}
 	/* PWM Scratchbuf - DONE */
 
 	kh = voice->key.key;
@@ -1098,7 +1218,9 @@ operateOnePoly(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 	for (o_act = 0; o_act < 4; o_act++)
 	{
 		if (mods->keydata[o_act].key == -1)
+		{
 			continue;
+		}
 
 		oper = o_act;
 
@@ -1131,9 +1253,13 @@ operateOnePoly(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 		 */
 		audiomain->palette[(*baudio->sound[oper]).index]->specs->io[0].buf = freqbuf;
 		if (baudio->mixflags & (P_PWM_1 << o_act))
+		{
 			audiomain->palette[(*baudio->sound[oper]).index]->specs->io[1].buf = scratchbuf;
+		}
 		else
+		{
 			audiomain->palette[(*baudio->sound[oper]).index]->specs->io[1].buf = baudio->rightbuf;
+		}
 		/*
 		 * Default is no sync, may be changed by mod routing later.
 		 */
@@ -1171,8 +1297,10 @@ operateOnePoly(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 				if (baudio->mixflags & P_MOD_SING)
 				{
 					if (o_act != 0)
+					{
 						bufmerge(mg1buf, mods->mg1intensity * mods->mfreq * baudio->contcontroller[CONTROL_MG1],
 							freqbuf, 1.0, sc);
+					}
 				}
 				else
 				{
@@ -1180,8 +1308,10 @@ operateOnePoly(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 					 * Dual, apply to 1 and 3.
 					 */
 					if ((o_act == 1) || (o_act == 3))
+					{
 						bufmerge(mg1buf, mods->mg1intensity * mods->mfreq * baudio->contcontroller[CONTROL_MG1],
 							freqbuf, 1.0, sc);
+					}
 				}
 			}
 			else
@@ -1190,7 +1320,9 @@ operateOnePoly(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 				 * Only apply to VCO-1
 				 */
 				if (o_act == 0)
+				{
 					bufmerge(mg1buf, mods->mg1intensity * baudio->contcontroller[CONTROL_MG1], freqbuf, 1.0, sc);
+				}
 			}
 		}
 
@@ -1267,16 +1399,22 @@ operateOnePoly(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 					 * a modulated frequency.
 					 */
 					if (baudio->mixflags & P_MOD_SYNC)
+					{
 						audiomain->palette[(*baudio->sound[oper]).index]->specs->io[3].buf = osc0buf;
+					}
 
 					/*
 					 * Put the fxbuf into the frequency buf for this osc.
 					 */
 					if (baudio->mixflags & P_MOD_XMOD)
+					{
 						bufmerge(osc0buf, mods->xmod, freqbuf, 1.0, sc);
+					}
 
 					if (baudio->mixflags & P_MOD_ENV)
+					{
 						bufmerge(adsrbuf, mods->mfreq * 2, freqbuf, 1.0, sc);
+					}
 				}
 			}
 			else
@@ -1288,15 +1426,21 @@ operateOnePoly(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 					 * a modulated frequency.
 					 */
 					if (baudio->mixflags & P_MOD_SYNC)
+					{
 						audiomain->palette[(*baudio->sound[oper]).index]->specs->io[3].buf = osc0buf;
+					}
 
 					/*
 					 * Put the fxbuf into the frequency buf for this osc.
 					 */
 					if (baudio->mixflags & P_MOD_XMOD)
+					{
 						bufmerge(osc0buf, mods->xmod, freqbuf, 1.0, sc);
+					}
 					if (baudio->mixflags & P_MOD_ENV)
+					{
 						bufmerge(adsrbuf, mods->mfreq * 2, freqbuf, 1.0, sc);
+					}
 				}
 				else if (o_act == 3)
 				{
@@ -1305,15 +1449,21 @@ operateOnePoly(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 					 * a modulated frequency.
 					 */
 					if (baudio->mixflags & P_MOD_SYNC)
+					{
 						audiomain->palette[(*baudio->sound[oper]).index]->specs->io[3].buf = osc2buf;
+					}
 
 					/*
 					 * Put the fxbuf into the frequency buf for this osc.
 					 */
 					if (baudio->mixflags & P_MOD_XMOD)
+					{
 						bufmerge(osc2buf, mods->xmod, freqbuf, 1.0, sc);
+					}
 					if (baudio->mixflags & P_MOD_ENV)
+					{
 						bufmerge(adsrbuf, mods->mfreq * 2, freqbuf, 1.0, sc);
+					}
 				}
 			}
 		}
@@ -1343,13 +1493,21 @@ operateOnePoly(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 		else
 		{
 			if (mods->arpegstep == 0)
+			{
 				bufmerge(osc0buf, mods->osc0gain, baudio->leftbuf, 0.0, sc);
+			}
 			else if (mods->arpegstep == 1)
+			{
 				bufmerge(osc1buf, mods->osc1gain, baudio->leftbuf, 0.0, sc);
+			}
 			else if (mods->arpegstep == 2)
+			{
 				bufmerge(osc2buf, mods->osc2gain, baudio->leftbuf, 0.0, sc);
+			}
 			else if (mods->arpegstep == 3)
+			{
 				bufmerge(osc3buf, mods->osc3gain, baudio->leftbuf, 0.0, sc);
+			}
 		}
 	}
 	else
@@ -1379,7 +1537,9 @@ operateOnePoly(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, regist
 	audiomain->palette[(*baudio->sound[4]).index]->specs->io[2].buf = baudio->rightbuf;
 
 	if (mods->mg1dst == DEST_FLT)
+	{
 		bufmerge(mg1buf, mods->mg1intensity * baudio->contcontroller[CONTROL_MG1] * 2, adsrbuf, 1.0, sc);
+	}
 
 	if (mods->benddst == DEST_FLT)
 	{
@@ -1453,7 +1613,9 @@ operatePolyPostops(audioMain *audiomain, Baudio *baudio, bristolVoice *voice, re
 			return (0);
 		}
 		if ((baudio->mixflags & P_CHORD) && ~(baudio->mixflags & P_UNISON))
+		{
 			baudio->mixflags |= P_REON;
+		}
 	}
 	return (0);
 }
@@ -1522,23 +1684,41 @@ bristolPolyInit(audioMain *audiomain, Baudio *baudio)
 	baudio->postops = operatePolyPostops; /* Env and Filter */
 
 	if (mg1buf == 0)
+	{
 		mg1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (mg2buf == 0)
+	{
 		mg2buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (freqbuf == 0)
+	{
 		freqbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (osc0buf == 0)
+	{
 		osc0buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (osc1buf == 0)
+	{
 		osc1buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (osc2buf == 0)
+	{
 		osc2buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (osc3buf == 0)
+	{
 		osc3buf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (adsrbuf == 0)
+	{
 		adsrbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 	if (scratchbuf == 0)
+	{
 		scratchbuf = (float *) bristolmalloc0(audiomain->segmentsize);
+	}
 
 	baudio->mixlocals = (float *) bristolmalloc0(sizeof(pmods));
 
