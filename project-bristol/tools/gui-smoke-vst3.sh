@@ -4,12 +4,15 @@
 # close the editor twice, check it is still loaded. No audio device (audio = Phase 4).
 # usage: gui-smoke-vst3.sh <builddir> <outdir> [synth folder | A+B[+...] ...]   (default: all built, one by one)
 #   A+B: load those plugins together in one mini-daw (S-V4: no clashes), editors open at the same time.
+# Also T-V4: bitmaps in $HOME/.cache/brisbane (one dir per distinct plugin), nothing new in $TMPDIR or /tmp
+#   (CACHECHECK=0 skips the cache part, for builds before P3.4; XDG=1 sets XDG_CACHE_HOME and expects them there).
 # env: WM (window manager command, default xfwm4 --compositor=off), MINIDAW (default ../mini-daw/build/src/mini-daw next to this repo), WAIT (editor seconds, default 2)
 # Output: <outdir>/<synth>/{config, script, report, log}, <outdir>/summary.txt
 set -u
 TOP=$(cd "$(dirname "$0")/../.." && pwd)
 MINIDAW=${MINIDAW:-$TOP/../mini-daw/build/src/mini-daw}
 WAIT=${WAIT:-2}
+SYSTMP=${TMPDIR:-/tmp}
 B=$(cd "$1" && pwd); O=$2; shift 2
 [ -x "$MINIDAW" ] || { echo "no mini-daw at $MINIDAW (set MINIDAW)"; exit 2; }
 mkdir -p "$O"; O=$(cd "$O" && pwd)
@@ -83,13 +86,30 @@ for arg in "$@"; do
 		done
 		for ((i = 0; i < k; i++)); do echo "expect tracks.$((2 * i + 1)).loaded true"; done
 	} > "$W/script.txt"
-	HOME="$W/home" XDG_CONFIG_HOME= timeout 120 "$MINIDAW" --config "$W/cfg/config.ini" \
+	tmpbefore=$(ls -d "$SYSTMP"/bristol-* 2>/dev/null)
+	# XDG=1: run with XDG_CACHE_HOME=$W/xdg and expect the bitmaps in $W/xdg/brisbane
+	xdg=""; cachedir="$W/home/.cache/brisbane"
+	if [ "${XDG:-0}" = 1 ]; then xdg="$W/xdg"; cachedir="$W/xdg/brisbane"; fi
+	HOME="$W/home" XDG_CONFIG_HOME= XDG_CACHE_HOME="$xdg" timeout 120 "$MINIDAW" --config "$W/cfg/config.ini" \
 		--script "$W/script.txt" > "$W/stdout.log" 2>&1
 	rc=$?
 	cp "$W/cfg/mini-daw.log" "$W/" 2>/dev/null
 	case $rc in
 	0) r=PASS ;; 124) r=TIMEOUT ;; 1) r=FAIL ;; *) r="RC$rc" ;;
 	esac
-	echo "$r $s ($name)" | tee -a "$O/summary.txt"
+	# T-V4 [S-V5]: bitmaps go to $HOME/.cache/brisbane, nothing new in the system temp dir
+	extra=""
+	tmpnew=$(comm -13 <(printf '%s\n' "$tmpbefore" | sort) <(ls -d "$SYSTMP"/bristol-* 2>/dev/null | sort) | grep .)
+	if [ -n "$tmpnew" ]; then
+		[ "$r" = PASS ] && r=FAIL
+		extra=" temp-dir leak: $(echo $tmpnew)"
+	fi
+	nb=$(ls -d "$cachedir"/*-brighton 2>/dev/null | wc -l)
+	nu=$(printf '%s\n' "${names[@]}" | sort -u | wc -l)
+	if [ "$nb" -ne "$nu" ] && [ "${CACHECHECK:-1}" = 1 ]; then
+		[ "$r" = PASS ] && r=FAIL
+		extra="$extra cache: $nb bitmap dir(s) in $cachedir, want $nu"
+	fi
+	echo "$r $s ($name)$extra" | tee -a "$O/summary.txt"
 done
 echo "pass=$(grep -c ^PASS "$O/summary.txt") skip=$(grep -c ^SKIP "$O/summary.txt") total=$(wc -l < "$O/summary.txt")" | tee -a "$O/summary.txt"
