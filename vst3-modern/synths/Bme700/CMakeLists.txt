@@ -7,8 +7,10 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../JUCE
-                 ${CMAKE_CURRENT_BINARY_DIR}/JUCE)
+# Brisbane: JUCE comes from the top-level vst3-modern/CMakeLists.txt.
+if(NOT COMMAND juce_add_plugin)
+    message(FATAL_ERROR "Configure from vst3-modern/ (top level); it provides JUCE 7.0.12.")
+endif()
 
 # --- Real Brighton code (Bristol 0.60.11, GPL), compiled verbatim ---
 # libbrighton device/render logic + brightonBME700.c panel + libbvg.
@@ -16,14 +18,14 @@ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../JUCE
 # libbrightonX11, Source/BrightonShim.c replaces the brighton.c app
 # layer. See README.txt for the exact file list.
 file(GLOB LIBBRIGHTON_SOURCES brighton/libbrighton/*.c)
-add_library(brighton STATIC
+add_library(BristolBme700_brighton STATIC
     ${LIBBRIGHTON_SOURCES}
     brighton/panel/brightonBME700.c
     brighton/libbvg/bvg.c
     Source/BrightonBackend.c
     Source/BrightonShim.c
 )
-target_include_directories(brighton PRIVATE
+target_include_directories(BristolBme700_brighton PRIVATE
     shim
     Source
     brighton/include/brighton
@@ -32,7 +34,7 @@ target_include_directories(brighton PRIVATE
     brighton/libbrighton
     brighton/libbvg
 )
-target_compile_options(brighton PRIVATE
+target_compile_options(BristolBme700_brighton PRIVATE
     -w -O1 -fPIC
     -include ${CMAKE_CURRENT_SOURCE_DIR}/shim/brighton_compat.h
 )
@@ -42,13 +44,22 @@ file(GLOB VOICE_SOURCES voice/voices/*.cpp)
 
 # --- Brighton bitmaps embedded for extraction at editor creation ---
 file(GLOB_RECURSE BITMAP_FILES bitmaps/*.xpm)
-juce_add_binary_data(BrightonBitmaps SOURCES ${BITMAP_FILES})
+juce_add_binary_data(BristolBme700_Bitmaps SOURCES ${BITMAP_FILES})
 
 # Variant options (diagnostic builds):
 #   -DBJ_PRODUCT_NAME="Bristol - BME-700 DiagNoGUI" -DBJ_PLUGIN_CODE=BsN7 -DBJ_NO_GUI=1
 #   -DBJ_PRODUCT_NAME="Bristol - BME-700 DiagLog"   -DBJ_PLUGIN_CODE=BsL7 -DBJ_ENABLE_LOG=1
-set(BJ_PRODUCT_NAME "Bristol - BME-700" CACHE STRING "Plugin product name")
-set(BJ_PLUGIN_CODE "BsB7" CACHE STRING "Plugin code (4 chars)")
+# Brisbane: plain variables, not CACHE: in the one top-level build a cache
+# entry set by the first synth would win for all 40 (same name and code).
+# Diagnostic override per synth: -DBristolBme700_PRODUCT_NAME=... -DBristolBme700_PLUGIN_CODE=...
+set(BJ_PRODUCT_NAME "Bristol - BME-700")
+set(BJ_PLUGIN_CODE "BsB7")
+if(DEFINED BristolBme700_PRODUCT_NAME)
+    set(BJ_PRODUCT_NAME "${BristolBme700_PRODUCT_NAME}")
+endif()
+if(DEFINED BristolBme700_PLUGIN_CODE)
+    set(BJ_PLUGIN_CODE "${BristolBme700_PLUGIN_CODE}")
+endif()
 option(BJ_NO_GUI "Processor-only diagnostic: no custom editor" OFF)
 option(BJ_ENABLE_LOG "Stage logging to %TEMP%/bristol-bme-700-log.txt" OFF)
 
@@ -89,8 +100,8 @@ target_compile_definitions(BristolBme700 PUBLIC
     BJ_ENABLE_LOG=$<BOOL:${BJ_ENABLE_LOG}>
 )
 target_link_libraries(BristolBme700 PRIVATE
-    brighton
-    BrightonBitmaps
+    BristolBme700_brighton
+    BristolBme700_Bitmaps
     juce::juce_audio_utils
     juce::juce_recommended_config_flags
     juce::juce_recommended_lto_flags
@@ -127,8 +138,8 @@ if(BJ_BUILD_TESTS AND NOT CMAKE_CROSSCOMPILING)
         BJ_ENABLE_LOG=0
     )
     target_link_libraries(BristolBme700Tests PRIVATE
-        brighton
-        BrightonBitmaps
+        BristolBme700_brighton
+        BristolBme700_Bitmaps
         juce::juce_audio_utils
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags

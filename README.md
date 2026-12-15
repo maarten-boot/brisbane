@@ -19,6 +19,7 @@ Status: work in progress, no release yet.
 | `bristol-0.60.11/` | Bristol 0.60.11 as released, untouched reference |
 | `bristol-0.60.11-modern/` | the working tree: Bristol, modernised |
 | `Bristol - VST3/` | the VST3 port by Retromelon's TOYZ, as delivered |
+| `vst3-modern/` | the VST3 work tree: all 40 plugins in one CMake build (Linux; see its README.md) |
 | `project-bristol/` | plan, specification, tests, logs and helper tools |
 
 Branch `main` holds the upstream imports only (tags `upstream-bristol-0.60.11`,

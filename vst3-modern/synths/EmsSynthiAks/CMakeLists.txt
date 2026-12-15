@@ -7,8 +7,10 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../JUCE
-                 ${CMAKE_CURRENT_BINARY_DIR}/JUCE)
+# Brisbane: JUCE comes from the top-level vst3-modern/CMakeLists.txt.
+if(NOT COMMAND juce_add_plugin)
+    message(FATAL_ERROR "Configure from vst3-modern/ (top level); it provides JUCE 7.0.12.")
+endif()
 
 # --- Real Brighton code (Bristol 0.60.11, GPL), compiled verbatim ---
 # libbrighton device/render logic + brightonSAks.c panel + libbvg.
@@ -16,14 +18,14 @@ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../JUCE
 # libbrightonX11, Source/BrightonShim.c replaces the brighton.c app
 # layer. See README.md for the exact file list.
 file(GLOB LIBBRIGHTON_SOURCES brighton/libbrighton/*.c)
-add_library(brighton STATIC
+add_library(BristolEmsSynthiAks_brighton STATIC
     ${LIBBRIGHTON_SOURCES}
     brighton/panel/brightonSAks.c
     brighton/libbvg/bvg.c
     Source/BrightonBackend.c
     Source/BrightonShim.c
 )
-target_include_directories(brighton PRIVATE
+target_include_directories(BristolEmsSynthiAks_brighton PRIVATE
     shim
     Source
     brighton/include/brighton
@@ -32,7 +34,7 @@ target_include_directories(brighton PRIVATE
     brighton/libbrighton
     brighton/libbvg
 )
-target_compile_options(brighton PRIVATE
+target_compile_options(BristolEmsSynthiAks_brighton PRIVATE
     -w -O1 -fPIC
     -include ${CMAKE_CURRENT_SOURCE_DIR}/shim/brighton_compat.h
 )
@@ -42,13 +44,22 @@ file(GLOB VOICE_SOURCES voice/voices/*.cpp)
 
 # --- Brighton bitmaps embedded for extraction at editor creation ---
 file(GLOB_RECURSE BITMAP_FILES bitmaps/*.xpm)
-juce_add_binary_data(BrightonBitmaps SOURCES ${BITMAP_FILES})
+juce_add_binary_data(BristolEmsSynthiAks_Bitmaps SOURCES ${BITMAP_FILES})
 
 # Variant options (diagnostic builds):
 #   -DBJ_PRODUCT_NAME="Bristol - EMS Synthi AKS DiagNoGUI" -DBJ_PLUGIN_CODE=BsN9 -DBJ_NO_GUI=1
 #   -DBJ_PRODUCT_NAME="Bristol - EMS Synthi AKS DiagLog"   -DBJ_PLUGIN_CODE=BsL9 -DBJ_ENABLE_LOG=1
-set(BJ_PRODUCT_NAME "Bristol - EMS Synthi AKS" CACHE STRING "Plugin product name")
-set(BJ_PLUGIN_CODE "BsAk" CACHE STRING "Plugin code (4 chars)")
+# Brisbane: plain variables, not CACHE: in the one top-level build a cache
+# entry set by the first synth would win for all 40 (same name and code).
+# Diagnostic override per synth: -DBristolEmsSynthiAks_PRODUCT_NAME=... -DBristolEmsSynthiAks_PLUGIN_CODE=...
+set(BJ_PRODUCT_NAME "Bristol - EMS Synthi AKS")
+set(BJ_PLUGIN_CODE "BsAk")
+if(DEFINED BristolEmsSynthiAks_PRODUCT_NAME)
+    set(BJ_PRODUCT_NAME "${BristolEmsSynthiAks_PRODUCT_NAME}")
+endif()
+if(DEFINED BristolEmsSynthiAks_PLUGIN_CODE)
+    set(BJ_PLUGIN_CODE "${BristolEmsSynthiAks_PLUGIN_CODE}")
+endif()
 option(BJ_NO_GUI "Processor-only diagnostic: no custom editor" OFF)
 option(BJ_ENABLE_LOG "Stage logging to %TEMP%/bristol-ems-synthi-aks-log.txt" OFF)
 
@@ -89,8 +100,8 @@ target_compile_definitions(BristolEmsSynthiAks PUBLIC
     BJ_ENABLE_LOG=$<BOOL:${BJ_ENABLE_LOG}>
 )
 target_link_libraries(BristolEmsSynthiAks PRIVATE
-    brighton
-    BrightonBitmaps
+    BristolEmsSynthiAks_brighton
+    BristolEmsSynthiAks_Bitmaps
     juce::juce_audio_utils
     juce::juce_recommended_config_flags
     juce::juce_recommended_lto_flags
@@ -127,8 +138,8 @@ if(BJ_BUILD_TESTS AND NOT CMAKE_CROSSCOMPILING)
         BJ_ENABLE_LOG=0
     )
     target_link_libraries(BristolEmsSynthiAksTests PRIVATE
-        brighton
-        BrightonBitmaps
+        BristolEmsSynthiAks_brighton
+        BristolEmsSynthiAks_Bitmaps
         juce::juce_audio_utils
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags
