@@ -6,12 +6,14 @@
 #   A+B: load those plugins together in one mini-daw (S-V4: no clashes), editors open at the same time.
 # Also T-V4: bitmaps in $HOME/.cache/brisbane (one dir per distinct plugin), nothing new in $TMPDIR or /tmp
 #   (CACHECHECK=0 skips the cache part, for builds before P3.4; XDG=1 sets XDG_CACHE_HOME and expects them there).
+# T-V5: VST3DIR=<dir> loads the bundles of that name from <dir> (an installed or staged ~/.vst3) instead of the build tree.
 # env: WM (window manager command, default xfwm4 --compositor=off), MINIDAW (default ../mini-daw/build/src/mini-daw next to this repo), WAIT (editor seconds, default 2)
 # Output: <outdir>/<synth>/{config, script, report, log}, <outdir>/summary.txt
 set -u
 TOP=$(cd "$(dirname "$0")/../.." && pwd)
 MINIDAW=${MINIDAW:-$TOP/../mini-daw/build/src/mini-daw}
 WAIT=${WAIT:-2}
+VST3DIR=${VST3DIR:-}
 SYSTMP=${TMPDIR:-/tmp}
 B=$(cd "$1" && pwd); O=$2; shift 2
 [ -x "$MINIDAW" ] || { echo "no mini-daw at $MINIDAW (set MINIDAW)"; exit 2; }
@@ -41,6 +43,10 @@ for arg in "$@"; do
 	for p in "${parts[@]}"; do
 		bundle=$(find "$B/synths/$p" -path '*/VST3/*.vst3' -prune -name '*.vst3' 2>/dev/null | head -1)
 		[ -n "$bundle" ] || { skip="NOBUNDLE $p"; break; }
+		if [ -n "$VST3DIR" ]; then
+			bundle="$VST3DIR/$(basename "$bundle")"
+			[ -d "$bundle" ] || { skip="NOBUNDLE $p (not in $VST3DIR)"; break; }
+		fi
 		if grep -q "IS_SYNTH FALSE" "$TOP/vst3-modern/synths/$p/CMakeLists.txt" 2>/dev/null; then
 			skip="SKIP $p ($(basename "$bundle" .vst3): not an instrument, mini-daw loads instruments only)"; break
 		fi
