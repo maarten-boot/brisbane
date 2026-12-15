@@ -7,7 +7,7 @@ Retromelon's TOYZ. The name is a play on Bristol and Brighton.
 Status: work in progress, no release yet.
 
 ## Goals
-1. The original Bristol builds and runs on a current Linux (gcc 15 / C23, PipeWire, JACK). **Done** (phases 1–2).
+1. The original Bristol builds and runs on a current Linux (gcc 15 / C23, PipeWire, JACK). **Done** (phases 1–2; phase 2b: clang-format style, clang build).
 2. Linux VST3 builds of the synths (phases 3–4).
 3. macOS, later.
 4. A "super synth": documented modules and one dynamically configured engine holding all synths (phase 6).

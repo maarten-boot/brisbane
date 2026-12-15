@@ -25,3 +25,26 @@
 - G1 done: tools/modnotice.py added the notice to 126 files (T-N1); bristolfwd.h got its own Brisbane copyright; ChangeLog entry.
 - G2 done: README.md, CREDITS, COPYING at top level (T-N2).
 - G3: launcher parked as P6.8.
+
+# Crosscheck Spec / Plan / Tests / code, end of Phase 2b (2026-12-15, after 7fe811a)
+
+## OK
+- S-C1: `.clang-format` (Language C) and `.clang-format-ignore` exist; `clang-format --dry-run` over the tracked .c/.h → 0 warnings (T-C1).
+- S-C2: 222 `-g0` objects identical across the reformat (T-C2); smoke 38/43, same per emulation as P2.7 (T-C3).
+- S-C3: clang 21 → 0 errors (T-C4).
+- S-C4: `.git-blame-ignore-revs` holds exactly the 12 `P2b.3` commits, all ancestors of HEAD; `mkdiff.sh -f` works (T-C5).
+- C3: `bristol-0.60.11/` and `Bristol - VST3/` unchanged since ef4b6b0.
+- Re-run after the reformat: T-B3 (0 strict-prototype/old-style warnings), T-B5 (gnu17), T-B8 (`--disable-jack`, 158 warnings): all rc=0. T-N1: 0 files need a notice.
+
+## Doc mismatches, fixed in this commit
+- Findings: clang suspect line numbers were off by one after the notice commit d9f1fe6. Updated; the line numbers now name the commit they apply to.
+- Tests T-N1 gave the old count (126); now also records 316 after Phase 2b. T-B3/T-B5/T-B8 re-run noted.
+- Handover gave 225 warnings as current and `tmp/bm` as the current build; now marked as the Phase 2 state.
+- Spec version line not bumped for S-C → 0.2.
+- `bristol-0.60.11-modern/ChangeLog` and top-level README.md did not mention Phase 2b → one entry each (public on next push).
+
+## Gaps
+- G5 S-C3 covers clang only. gcc 15 warnings that look like real bugs were never listed: sequence-point (3), aggressive-loop-optimizations (array overrun),
+  stringop-overread, nonnull, tautological-compare, restrict (3). Now listed in Findings ("Suspect code"); fixing them = behaviour change → Phase 7 or a separate bug-fix step, user decision.
+- G6 User preference (raised during this crosscheck): always braces on if/else/for/while/do bodies. Planned as P2b.7 (todo), guarded by identical objects.
+- G7 T-R3b and T-R4 still open (user / bare metal), unchanged.

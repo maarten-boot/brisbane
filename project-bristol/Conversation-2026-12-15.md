@@ -27,3 +27,10 @@
 - clang 21 build: 0 errors. Safe fixes in P2b.2; 4 unclear suspects plus the argv pattern added to Findings.md for Phase 7.
 - mkdiff.sh -f, .git-blame-ignore-revs, and modnotice re-run (190 more files).
 - Spec S-C1..S-C4; Tests T-C1..T-C6, all PASS. Smoke on the final build: 38/43, identical to P2.7. Phase 2b done.
+
+## 4. Crosscheck end of Phase 2b
+- Report appended to Crosscheck-2026-12-15.md. Re-ran T-B3, T-B5 and T-B8 after the reformat: all PASS.
+- Fixed: Findings line numbers (off by one after the notice commit), T-N1 count, Handover warning count and tmp/bm note, Spec version, ChangeLog and README entries.
+- Gap: gcc's own suspect warnings (sequence-point, array overrun, overread, nonnull, restrict) were not in Findings; added.
+- User: prefers braces on every if/for/while body, even one-line ones; apply later where unambiguous.
+  Trial with clang-format InsertBraces: only brace lines added, about 7150 pairs in 197 files. Planned as P2b.7, guarded by identical -g0 objects.

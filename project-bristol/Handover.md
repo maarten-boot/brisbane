@@ -60,7 +60,7 @@ and "suggest /clear with an updated Handover.md at break points".
 
 ## Status
 - **Phase 1 done. Phase 2 done** (P2.1–P2.7). Smoke 38/43, identical to Phase 1; ms20, cs80, granular, aks, mixer → Phase 7.
-  Default build: 0 errors, 225 warnings. Builds live in `tmp/bm` (prefix `tmp/bm/inst`).
+  Default build at end of Phase 2: 0 errors, 225 warnings (156 after Phase 2b). `tmp/bm` is a Phase 2 build: rebuild before use.
 - Open for the user: T-R3b (rtkit from a local desktop session). Later: T-R4 (bare metal).
 - Crosscheck at end of Phase 2 done (`Crosscheck-2026-12-15.md`); G1/G2 done (notices, README/CREDITS/COPYING), launcher parked as P6.8.
 - **Phase 2b done** (P2b.1–P2b.6, S-C1..S-C4, T-C1..T-C6 PASS).
@@ -70,5 +70,8 @@ and "suggest /clear with an updated Handover.md at break points".
   - `git config blame.ignoreRevsFile .git-blame-ignore-revs` hides the 12 reformat commits in blame.
   - `mkdiff.sh -f` diffs formatted copies of both trees.
   - Suspect code for Phase 7 is in Findings.md ("Suspect code found in Phase 2b"), plus `logs/p2b-misleading-indentation.log`.
+- Crosscheck end of Phase 2b done (second section of `Crosscheck-2026-12-15.md`).
+- Open: P2b.7 always-braces (user preference), `InsertBraces: true`, accept only with identical `-g0` objects. Do it before Phase 3, or later: user decides.
+- Open: fix the gcc and clang suspect bugs in Findings.md now, or in Phase 7: user decides.
 - **Next: Phase 3**, Linux VST3 build infrastructure (P3.1–P3.6): shared static core plus 40 thin per-synth targets, keep CIDs.
 - Once CI and releases exist, run the CLAUDE.md CI/release cleanup check. Currently none.

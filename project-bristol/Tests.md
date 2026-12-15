@@ -4,18 +4,18 @@ Each test traces to Spec items. Result column updated as phases complete.
 Scripts live in `project-bristol/tools/`.
 
 ## Names and credits
-- T-N1 [S-N4] `tools/modnotice.py --check` → 0 files need a notice. Result: PASS 2026-12-15 (126 files)
+- T-N1 [S-N4] `tools/modnotice.py --check` → 0 files need a notice. Result: PASS 2026-12-15 (126 files); after Phase 2b: PASS (316 files)
 - T-N2 [S-N4] Top-level README.md, CREDITS, COPYING exist and name Nick Copeland and Retromelon's TOYZ. Result: PASS 2026-12-15
 
 ## Build (phase 1)
 - T-B1 [S-B1, S-B2] `./configure && make` with default CFLAGS on gcc 15 → exit 0. Result: PASS 2026-12-14 (out-of-tree, JACK on)
 - T-B2 [S-B3] Build log contains none of: implicit-int, implicit-function-declaration, incompatible-pointer-types, int-conversion, return-mismatch. Result: PASS 2026-12-14
-- T-B3 [S-B4] Build with `-Wstrict-prototypes -Wold-style-definition` → 0 such warnings. Result: PASS 2026-12-15 (`tmp/tb3/make.log`)
+- T-B3 [S-B4] Build with `-Wstrict-prototypes -Wold-style-definition` → 0 such warnings. Result: PASS 2026-12-15 (`tmp/tb3/make.log`); re-run after Phase 2b: PASS
 - T-B4 [S-B5] Build with `-fno-common` (default) links; `nm` shows no duplicate data symbols across libs. Result: PASS (bufferInfo duplicate in libbristolaudio made static)
-- T-B5 [S-B6] Build with `CFLAGS=-std=gnu17` → exit 0. Result: PASS
+- T-B5 [S-B6] Build with `CFLAGS=-std=gnu17` → exit 0. Result: PASS; re-run after Phase 2b: PASS
 - T-B6 [S-B7] Warning count ≤ baseline (P0.3). Result: PASS 233 ≤ 261
 - T-B7 [S-B8] `autoreconf -fi && ./configure && make` → exit 0. Result: PASS (autoconf 2.72, automake 1.18.1)
-- T-B8 [S-B9] Build with JACK headers hidden (`--disable-jack`) → exit 0. Result: PASS
+- T-B8 [S-B9] Build with JACK headers hidden (`--disable-jack`) → exit 0. Result: PASS; re-run after Phase 2b: PASS
 - T-B9 [S-B1] `make install DESTDIR=…` installs bristol, brighton, startBristol, libs, bitmaps, memory. Result: PASS after Makefile.am fix (out-of-tree install was broken)
 
 ## Code style (phase 2b)

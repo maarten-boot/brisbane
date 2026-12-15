@@ -1,6 +1,6 @@
 # Bristol modernisation — Specification
 
-Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
+Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 
 ## Context and constraints
 - C1 Licence: GPLv3 (Bristol "v3 or later"; VST3 port GPLv3). No commercial use planned.

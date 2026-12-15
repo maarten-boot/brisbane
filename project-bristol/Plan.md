@@ -84,6 +84,11 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
 - [x] P2b.4 Proof of no change: all 222 `-g0` objects byte-identical (T-C2); smoke on final build 38/43, identical to P2.7 (T-C3)
 - [x] P2b.5 `mkdiff.sh -f`: formats copies of both trees in `tmp/mkdiff-fmt` before diffing (165 vs 355 files)
 - [x] P2b.6 `modnotice.py` re-run: notices added to 190 files the reformat touched (316 modified originals in total)
+- [ ] P2b.7 Always braces on if/else/for/while/do bodies, even one-line ones (user preference 2026-12-15, to avoid later errors).
+  Apply only where unambiguous. clang-format `InsertBraces: true`, trial at 7fe811a: adds only brace lines, ~14300 lines (~7150 pairs) in 197 files.
+  Ambiguity guard:
+  - accept only if all `-g0` objects stay byte-identical. A changed object means a multi-statement macro or `#ifdef` body, i.e. hidden behaviour: leave those files out and list them in Findings.
+  - one commit per directory, added to `.git-blame-ignore-revs`; re-run `modnotice.py --check`.
 
 ## Phase 3 — Linux VST3 build infrastructure
 - [ ] P3.1 VST3 work tree + top-level CMake, JUCE 7.0.12 pinned [S-V1, S-V2]
