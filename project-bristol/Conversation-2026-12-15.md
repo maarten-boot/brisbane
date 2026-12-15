@@ -54,3 +54,15 @@
 - User pushed (07dbd13). Crosscheck appended to Crosscheck-2026-12-15.md.
 - Fixed: S-N4 notices missing in 80 changed VST3 files (modnotice.py extended), stale override comments, Spec C4/version, tool lists, CREDITS (vst3-modern, JUCE), Findings (P3.1 notes, stale path).
 - Gaps G8 (COPYING in vst3-modern, at S-L4) and G9 (per-synth project() leftovers, P3.2).
+
+## 8. New session after /clear: P3.2
+- Handover read; start P3.2.
+- Survey: of the brighton copies only `brightonDevice.c` (index -1 guard in HammondB3, Poly800, Granular) and the BassMaker panel
+  differ from pristine; CrumarBitOne has its own `BrightonC.c` (malloc slack); shim variants only move `BRISTOL_VOICECOUNT`.
+- Porter's two fixes moved into the modern Bristol tree. Shared library in `vst3-modern/brighton`, `brisbane_add_brighton()` per synth,
+  LINK_GROUP RESCAN. 40 copies removed. gnu17 gone. G9 done.
+- First full build: SID (pristine sid.c copy, K&R) and Mixer (lost `functionOp` rename) failed; fixed: modern sid.c, property on new path.
+  Rebuild: 40/40, 0 errors, IDs 40/40.
+- New `gui-smoke-vst3.sh`: mini-daw needs a window manager on Xvfb (JUCE BadAtom otherwise) and an audio device to play (left out).
+  P3.1 and P3.2 builds both 39 PASS + Mixer SKIP.
+- Native Bristol rebuilt: 0 errors, 156 warnings; smoke of affected emulations PASS (granular as before).

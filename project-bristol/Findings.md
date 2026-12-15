@@ -157,6 +157,19 @@ clang 21 warnings (line numbers as of 7fe811a):
 - 16 of the 40 brighton targets lacked `-fPIC` (fine for MinGW, not for a Linux .so); `CMAKE_POSITION_INDEPENDENT_CODE` covers all.
 - Each plugin .so exports 544 dynamic symbols (Risk 2 confirmed, P3.3).
 
+### Shared Brighton library (P3.2, 2026-12-15)
+- Of the 33 libbrighton files in the 40 copies, 32 were identical to pristine 0.60.11. The odd one is `brightonDevice.c`:
+  HammondB3, KorgPoly800 and Granular each guard `devlocn[index]` against index -1 (panel configure event), in three wordings.
+- Panels: only `brightonBassMaker.c` was changed by the porter (page offset before `devlocn[]`). include/ and libbvg identical.
+- CrumarBitOne replaces `libbrighton/brightonC.c` by `Source/BrightonC.c`: `brightonmalloc` adds 256 bytes of slack for the
+  panel's write to `dispatch[239]` (array of 239). Kept as is; the real panel fix belongs to Phase 7.
+- `brighton_compat.h` (2 variants) and `config.h` (3 variants) differ only in where `BRISTOL_VOICECOUNT` (32) is defined.
+- SID's `voice/chip/sid.c` was a pristine copy of `libbristolic/sid.c` (K&R, needed gnu17); `sid_voice.cpp` defined
+  `bristolmalloc(size_t)` against Bristol's `bristolmalloc(int)`. Now the modernised sid.c and an `int` definition.
+- The Mixer menu panel is compiled with `-DfunctionOp=mixMenuFunctionOp` (porter's wrapper); per-source property, keep it
+  when the panel path changes.
+- Hosts without a window manager: JUCE editors die on X `BadAtom` (atom 0, `X_GetProperty`); GUI tests on Xvfb need a WM.
+
 ## 3. Open decisions
 - Git layout: both trees from SourceForge tarballs/rar, GPL → plan: publish on user's GitHub later. Branch for planning docs pending.
 - JACK dev headers — done (libjack-jackd2-dev 1.9.22 installed by user, 2026-12-14).

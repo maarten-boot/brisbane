@@ -103,7 +103,20 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - tools: `build-vst3.sh` (build + summary), `check-vst3-ids.sh` (T-V13)
   - full build: 40/40 bundles, 0 errors, 864 warnings (JUCE recommended flags: float-equal, sign-conversion, overloaded-virtual), 35 min at -j4, 4.6 GB
   - T-V1, T-V13, T-V14 PASS. Noted for P3.3: each .so exports 544 dynamic symbols
-- [ ] P3.2 Shared brighton static library [S-V3]
+- [x] P3.2 Shared brighton static library [S-V3]
+  - survey of the 40 copies: 32/33 libbrighton files pristine; `brightonDevice.c` has the same index -1 guard in HammondB3,
+    KorgPoly800, Granular; panels: only `brightonBassMaker.c` changed; CrumarBitOne replaces `brightonC.c`; shim variants differ
+    only in `BRISTOL_VOICECOUNT` (details in Findings)
+  - porter's two fixes moved into `bristol-0.60.11-modern` (brightonDevice.c guard, BassMaker devlocn index): native Bristol gets them too
+  - `vst3-modern/brighton/`: `brisbane_brighton` (libbrighton minus brightonC.c, libbvg), `brisbane_brighton_alloc` (brightonC.c),
+    `brisbane_brighton_cflags`, `brisbane_add_brighton()` for panel + platform layer per synth; one shared `shim/`
+  - link as `$<LINK_GROUP:RESCAN,...>` (libbrighton calls the per-synth backend); CMake minimum 3.24
+  - 40 `brighton/` + `shim/` copies removed (2685 files); SID uses the modernised `libbristolic/sid.c`
+    (`bristolmalloc(int)` in sid_voice.cpp); Mixer keeps its `functionOp` rename on the new panel path
+  - gnu17 removed: C at gcc 15's default (gnu23). Crosscheck gap G9 done (per-synth `project()`, C++ standard, build type removed)
+  - result: 40/40 bundles, 0 errors; IDs 40/40; no undefined symbols; GUI smoke 39 PASS + Mixer SKIP, same as P3.1;
+    native Bristol 0 errors / 156 warnings, smoke bassmaker/poly800/b3/mini PASS (granular fails as before)
+  - new tool `gui-smoke-vst3.sh` (mini-daw on Xvfb + xfwm4); `modnotice.py` skips deleted files
 - [ ] P3.3 Hidden visibility / version script [S-V4]
 - [ ] P3.4 Platform temp/log paths [S-V5]
 - [ ] P3.5 Linux bundle layout + install target [S-V6]

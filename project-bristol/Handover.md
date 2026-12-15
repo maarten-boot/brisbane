@@ -57,6 +57,7 @@ and "suggest /clear with an updated Handover.md at break points".
 - `connect-wait.sh <prefix> <outdir> [emu]`: T-R9, GUI before engine and no-engine timeout.
 - `modnotice.py [--check]`: S-N4 modification notices (Bristol tree and vst3-modern/synths); re-run after each phase, `--check` before a release.
 - `build-vst3.sh <builddir> [synth...]`, `check-vst3-ids.sh <builddir>`: VST3 build and T-V13 name/code check.
+- `gui-smoke-vst3.sh <builddir> <outdir> [synth...]`: T-V15, mini-daw on Xvfb, load + editor open/close per plugin.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
 ## Status
@@ -77,10 +78,11 @@ and "suggest /clear with an updated Handover.md at break points".
 - **Phase 3 started.** P3.1 done: `vst3-modern/` (see its README.md), JUCE 7.0.12 via FetchContent pinned to 4f43011b,
   local copy `tmp/juce-7.0.12`. Build: `project-bristol/tools/build-vst3.sh $PWD/tmp/v3 [synth...]`; IDs: `tools/check-vst3-ids.sh tmp/v3`.
   All 40 build on Linux (35 min -j4), names/codes match the port. `tmp/v3` holds that full build.
-  C is temporarily gnu17 (pristine brighton copies) until P3.2.
-- **Next: P3.2** shared brighton static library from `bristol-0.60.11-modern/libbrighton` + libbvg (32 of 33 libbrighton files identical
-  across the 40 copies; one differs, find which; panels: brightonBassMaker.c modified by the porter; brighton_compat.h has 2 variants,
-  shim/BrightonBackend.c/BrightonShim.c differ per synth and stay per synth). Then drop gnu17. Then P3.3 (544 exported symbols per .so).
+- **P3.2 done**: one Brighton library `vst3-modern/brighton/` from the modernised tree (`brisbane_add_brighton()` per synth,
+  LINK_GROUP RESCAN), shared `shim/`, gnu17 gone, 40 copies removed. `tmp/v3p2` holds the full P3.2 build; `tmp/v3` (P3.1) is obsolete.
+  GUI smoke: `project-bristol/tools/gui-smoke-vst3.sh tmp/v3p2 tmp/gs-p32` (needs mini-daw at ../mini-daw/build/src, Xvfb, xfwm4).
+  Porter's README.txt/README.md inside each synth folder still describe the old file list (left as delivered).
+- **Next: P3.3** hidden visibility / version script (533 exported symbols per .so). Then P3.4..P3.6.
   C++ style of the VST3 tree: porter's style kept, decide in Phase 4.
 - modernise pushed at 31562fc (end of Phase 2b).
 - Once CI and releases exist, run the CLAUDE.md CI/release cleanup check. Currently none.
