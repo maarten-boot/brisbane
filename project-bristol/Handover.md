@@ -67,11 +67,14 @@ and "suggest /clear with an updated Handover.md at break points".
   - `bristol-0.60.11-modern/.clang-format` (`Language: C`; C++ mode mangles `operator`/`new`/`template`) and `.clang-format-ignore` (3 data tables).
   - Code is clang-format clean. Run `clang-format -i` on touched .c/.h before each commit.
   - `-g0` objects byte-identical across the reformat. Smoke 38/43, identical to P2.7. gcc: 0 errors, 156 warnings. clang 21: 0 errors, 120 warnings.
-  - `git config blame.ignoreRevsFile .git-blame-ignore-revs` hides the 12 reformat commits in blame.
+  - `git config blame.ignoreRevsFile .git-blame-ignore-revs` hides the 23 reformat/brace commits in blame.
   - `mkdiff.sh -f` diffs formatted copies of both trees.
   - Suspect code for Phase 7 is in Findings.md ("Suspect code found in Phase 2b"), plus `logs/p2b-misleading-indentation.log`.
 - Crosscheck end of Phase 2b done (second section of `Crosscheck-2026-12-15.md`).
 - P2b.7 done: braces on every control body (`InsertBraces`), objects identical in 4 build configs.
 - User decision: the suspect bugs in Findings.md are fixed in Phase 7, not before.
 - **Next: Phase 3**, Linux VST3 build infrastructure (P3.1–P3.6): shared static core plus 40 thin per-synth targets, keep CIDs.
+  Start by reading Findings.md §2 (VST3 layout, risks), Spec S-V1..S-V7, Plan "Open points" (packaging decision).
+  `.clang-format` covers the Bristol C tree only; style for the VST3/JUCE C++ tree is still open.
+- modernise pushed at 31562fc (end of Phase 2b).
 - Once CI and releases exist, run the CLAUDE.md CI/release cleanup check. Currently none.
