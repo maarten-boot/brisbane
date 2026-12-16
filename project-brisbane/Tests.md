@@ -1,7 +1,7 @@
 # Bristol modernisation — Tests
 
 Each test traces to Spec items. Result column updated as phases complete.
-Scripts live in `project-bristol/tools/`.
+Scripts live in `project-brisbane/tools/`.
 
 ## Names and credits
 - T-N1 [S-N4] `tools/modnotice.py --check` → 0 files need a notice. Result: PASS 2026-12-15 (126 files); after Phase 2b: PASS (316 files); after P3.1 incl. vst3-modern: PASS (396 files)

@@ -86,7 +86,7 @@ if [ "${NOWINE:-0}" = 1 ]; then
 elif ! command -v wine > /dev/null; then
 	ko "wine not found (NOWINE=1 to skip)"
 else
-	"$LLVM_MINGW_DIR/bin/x86_64-w64-mingw32-clang" -O2 -Wall -Wextra -static -o "$O/vst3load.exe" "$TOP/project-bristol/tools/vst3load.c" ||
+	"$LLVM_MINGW_DIR/bin/x86_64-w64-mingw32-clang" -O2 -Wall -Wextra -static -o "$O/vst3load.exe" "$TOP/project-brisbane/tools/vst3load.c" ||
 		ko "build vst3load.exe"
 	export WINEPREFIX="$O/wineprefix" WINEDEBUG=-all
 	wineboot -i > "$O/wineboot.log" 2>&1

@@ -15,22 +15,22 @@ cmake --build tmp/v3
 
 - JUCE 7.0.12 is fetched by CMake FetchContent, pinned to commit `4f43011b` (tag 7.0.12).
   To use a local copy and skip the download, add
-  `-DFETCHCONTENT_SOURCE_DIR_JUCE=$PWD/tmp/juce-7.0.12`. `project-bristol/tools/build-vst3.sh` does that.
+  `-DFETCHCONTENT_SOURCE_DIR_JUCE=$PWD/tmp/juce-7.0.12`. `project-brisbane/tools/build-vst3.sh` does that.
 - Build a subset: `-DBRISBANE_SYNTHS="MoogMinimoog;SID"` (folder names below).
 - Output: `tmp/v3/synths/<Folder>/<Target>_artefacts/Release/VST3/<name>.vst3/Contents/x86_64-linux/<name>.so`.
 - Install (P3.5, Spec S-V6): `cmake --install tmp/v3 [--strip]` copies every bundle to `~/.vst3`.
   Other place: `-DBRISBANE_VST3_INSTALL_DIR=<dir>` (relative = under `--prefix`, e.g. `lib/vst3` with `--prefix /usr/local`);
-  staging: `DESTDIR=<stage> cmake --install tmp/v3`. Check: `project-bristol/tools/check-vst3-install.sh <builddir> <outdir>`.
+  staging: `DESTDIR=<stage> cmake --install tmp/v3`. Check: `project-brisbane/tools/check-vst3-install.sh <builddir> <outdir>`.
 - Linux build deps: X11, Xext, Xinerama, Xrandr, Xcursor, Xcomposite, freetype2, fontconfig, ALSA dev packages
-  (Ubuntu names: `project-bristol/tools/containers/build-u2404.Containerfile`).
+  (Ubuntu names: `project-brisbane/tools/containers/build-u2404.Containerfile`).
 - Linux runtime: libfreetype6 and libstdc++ to load; for the editor JUCE opens libX11, libXext, libXinerama, libXrandr,
   libXcursor, libXrender (and libXss if present) itself. All are on any X11 desktop.
-- Plugins to give to others: build with `project-bristol/tools/build-vst3-compat.sh <builddir>` (Ubuntu 24.04 container, rootless podman).
+- Plugins to give to others: build with `project-brisbane/tools/build-vst3-compat.sh <builddir>` (Ubuntu 24.04 container, rootless podman).
   They then run on Ubuntu 24.04+, Debian 13+ and Fedora 44/45 (Spec S-V12). A build on a newer system needs that system's glibc
   (26.04: glibc 2.43). Checks: `check-vst3-abi.sh <builddir>`, `check-vst3-distros.sh <builddir> <outdir>`.
 - Diagnostic variants per synth: `-D<Target>_PRODUCT_NAME=... -D<Target>_PLUGIN_CODE=...` plus the
   global `-DBJ_NO_GUI=ON` or `-DBJ_ENABLE_LOG=ON` (these apply to every synth in the build: combine with `BRISBANE_SYNTHS`).
-- Changed original files carry a dated notice (`project-bristol/tools/modnotice.py`, GPLv3 §5a).
+- Changed original files carry a dated notice (`project-brisbane/tools/modnotice.py`, GPLv3 §5a).
 - Native tests: `-DBJ_BUILD_TESTS=ON` (Phase 4).
 
 ## Layout
@@ -70,7 +70,7 @@ cmake --build tmp/v3
 - Brighton is compiled at `-O1` as before (the porter's choice), now with the compiler's default warnings (was `-w`).
 - The synth library and the shared ones call each other (libbrighton calls the backend), so they are linked as
   one group: `$<LINK_GROUP:RESCAN,...>` (CMake 3.24), in `<Target>_BRIGHTON_LIBS`.
-- GUI smoke test: `project-bristol/tools/gui-smoke-vst3.sh <builddir> <outdir>` (mini-daw on Xvfb with xfwm4).
+- GUI smoke test: `project-brisbane/tools/gui-smoke-vst3.sh <builddir> <outdir>` (mini-daw on Xvfb with xfwm4).
 
 ## Changes in P3.3: exports
 
@@ -79,7 +79,7 @@ cmake --build tmp/v3
   Before: about 533 symbols per module (Brighton C globals, voice code, libstdc++ instantiations).
 - The Brighton libraries and SID's sidchip also compile with hidden visibility.
 - Why: with a host that loads plugins `RTLD_GLOBAL`, a second Bristol plugin bound 462 of its own symbols
-  to the first one (Minimoog then SID); now 0. Checks: `project-bristol/tools/check-vst3-exports.sh <builddir>`,
+  to the first one (Minimoog then SID); now 0. Checks: `project-brisbane/tools/check-vst3-exports.sh <builddir>`,
   `check-vst3-coload.sh <builddir> <A> <B>`, `gui-smoke-vst3.sh <builddir> <outdir> A+B`.
 
 ## Changes in P3.5: install
@@ -95,9 +95,9 @@ cmake --build tmp/v3
 ```sh
 # llvm-mingw 20261202 (UCRT) from github.com/mstorsjo/llvm-mingw, unpacked anywhere
 LLVM_MINGW_DIR=/path/to/llvm-mingw-20261202-ucrt-ubuntu-22.04-x86_64 \
-  project-bristol/tools/build-vst3-win.sh $PWD/tmp/v3w            # or: cmake ... -DCMAKE_TOOLCHAIN_FILE=vst3-modern/cmake/toolchain-llvm-mingw.cmake
+  project-brisbane/tools/build-vst3-win.sh $PWD/tmp/v3w            # or: cmake ... -DCMAKE_TOOLCHAIN_FILE=vst3-modern/cmake/toolchain-llvm-mingw.cmake
 DESTDIR=$PWD/tmp/stage-win cmake --install tmp/v3w --prefix /x --strip   # bundles in tmp/stage-win/x/vst3
-project-bristol/tools/check-vst3-win.sh tmp/v3w tmp/t-v20         # T-V20, uses Wine
+project-brisbane/tools/check-vst3-win.sh tmp/v3w tmp/t-v20         # T-V20, uses Wine
 ```
 - One toolchain file for the project: `cmake/toolchain-llvm-mingw.cmake` (`LLVM_MINGW_DIR` from env or `-D`). The porter's
   per-synth `synths/*/toolchain-mingw64.cmake` (hard-coded path) were removed (user, 2026-12-16); the porter's

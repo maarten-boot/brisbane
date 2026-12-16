@@ -14,10 +14,10 @@ if [ -f "$B/CMakeCache.txt" ] && ! grep -q '^BRISBANE_BUILD_ENV:STRING=u2404' "$
 	echo "$B was configured outside the container: use a new builddir"; exit 2
 fi
 if ! podman image exists "$IMAGE"; then
-	podman build -q -t "$IMAGE" -f "$TOP/project-bristol/tools/containers/build-u2404.Containerfile" \
-		"$TOP/project-bristol/tools/containers" > /dev/null || { echo "image build FAILED"; exit 2; }
+	podman build -q -t "$IMAGE" -f "$TOP/project-brisbane/tools/containers/build-u2404.Containerfile" \
+		"$TOP/project-brisbane/tools/containers" > /dev/null || { echo "image build FAILED"; exit 2; }
 fi
 # JUCE copy: tmp/juce-7.0.12 inside the repo, so the one mount covers it.
 # HOME: the default install dir (~/.vst3) is taken from it at configure time.
 exec podman run --rm --userns=keep-id -v "$TOP:$TOP" -w "$TOP" -e HOME="$HOME" -e JOBS="${JOBS:-2}" -e CMAKE_ARGS="${CMAKE_ARGS:-} -DBRISBANE_BUILD_ENV:STRING=u2404" \
-	"$IMAGE" sh "$TOP/project-bristol/tools/build-vst3.sh" "$B" "$@"
+	"$IMAGE" sh "$TOP/project-brisbane/tools/build-vst3.sh" "$B" "$@"

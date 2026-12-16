@@ -12,4 +12,4 @@ LLVM_MINGW_DIR=${LLVM_MINGW_DIR:-$TOP/tmp/toolchains/llvm-mingw-20261202-ucrt-ub
 }
 export LLVM_MINGW_DIR
 CMAKE_ARGS="-DCMAKE_TOOLCHAIN_FILE=$TOP/vst3-modern/cmake/toolchain-llvm-mingw.cmake ${CMAKE_ARGS:-}" \
-	exec "$TOP/project-bristol/tools/build-vst3.sh" "$@"
+	exec "$TOP/project-brisbane/tools/build-vst3.sh" "$@"

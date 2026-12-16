@@ -4,7 +4,7 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
 
 ## Phase 0 — Setup
 - [x] P0.1 Working copy `bristol-0.60.11-modern/`, build artefacts removed [C3, C4]
-- [x] P0.2 Spec.md, Plan.md, Tests.md in `project-bristol/`
+- [x] P0.2 Spec.md, Plan.md, Tests.md in `project-brisbane/`
 - [x] P0.3 Baseline: build log + warning count of unmodified copy with permissive flags [S-B7]
 - [x] P0.4 Helpers: `tools/mkdiff.sh`, `tools/build-modern.sh` (out-of-tree), `tools/protofix.py`, later `krfix.py`, `cc-aux.sh`, `smoke-all.sh` [S-R8], `connect-wait.sh` [S-R9], `build-vst3.sh`, `check-vst3-ids.sh` [S-N3] [C6]; Phase 3 tools listed in Handover.md (incl. P3.6 `build-vst3-win.sh`, `check-vst3-win.sh`)
   - Baseline (permissive gnu17 + JACK): 261 warnings, `logs/baseline-p0-permissive-jack.make.log`

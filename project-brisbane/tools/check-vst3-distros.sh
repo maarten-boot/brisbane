@@ -15,7 +15,7 @@ B=$(cd "$1" && pwd); O=$2; shift 2
 mkdir -p "$O"; O=$(cd "$O" && pwd)
 CA_BUNDLE=${CA_BUNDLE-/etc/ssl/certs/ca-certificates.crt}
 podman image exists "$BUILD_IMAGE" || { echo "no $BUILD_IMAGE: run build-vst3-compat.sh once"; exit 2; }
-podman run --rm --userns=keep-id -v "$TOP/project-bristol/tools:/src:ro" -v "$O:/out" "$BUILD_IMAGE" \
+podman run --rm --userns=keep-id -v "$TOP/project-brisbane/tools:/src:ro" -v "$O:/out" "$BUILD_IMAGE" \
 	gcc -std=c11 -O2 -Wall -o /out/vst3load /src/vst3load.c -ldl || { echo "vst3load build FAILED"; exit 2; }
 find "$B/synths" -path '*/VST3/*.vst3/Contents/x86_64-linux/*.so' | sort | sed "s|^$B|/b|" > "$O/modules.txt"
 n=$(wc -l < "$O/modules.txt")

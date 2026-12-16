@@ -1,6 +1,6 @@
 # Brisbane code style (Phase 2b, P2b.1). Follows the majority custom of the
 # Bristol 0.60.11 sources: Allman braces, tabs (width 4), cast space, 120 cols.
-# Chosen by least-churn trial; see project-bristol/Plan.md.
+# Chosen by least-churn trial; see project-brisbane/Plan.md.
 BasedOnStyle: LLVM
 Language: C   # not Cpp: C++ mode mangles identifiers operator, new, template
 IndentWidth: 4
@@ -34,5 +34,5 @@ KeepEmptyLines:
   AtStartOfFile: true
 MaxEmptyLinesToKeep: 3
 # P2b.7 (user preference): braces on every if/else/for/while/do body, even one-line ones.
-# Applied only where object code stayed identical; see project-bristol/Plan.md.
+# Applied only where object code stayed identical; see project-brisbane/Plan.md.
 InsertBraces: true

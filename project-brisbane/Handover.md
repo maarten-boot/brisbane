@@ -21,8 +21,8 @@ the latest Conversation-YYYY-MM-DD.md (2026-12-16) and Crosscheck-2026-12-15.md,
 
 ## Working rules agreed with the user
 - Caveman-style replies; user's global CLAUDE.md applies (logs, Plan/Spec/Tests, contrast rules, CI cleanup warnings).
-- Docs live in `project-bristol/`, not `docs/planning/`.
-- Keep a daily log in `project-bristol/Conversation-YYYY-MM-DD.md`. Trace tests to Spec items.
+- Docs live in `project-brisbane/`, not `docs/planning/`.
+- Keep a daily log in `project-brisbane/Conversation-YYYY-MM-DD.md`. Trace tests to Spec items.
 - **Claude never pushes.** After commits, give the user the exact `git push` commands. Claude has read-only `gh` access for monitoring.
 - Temporary files, builds and test output go to `./tmp/` at the repo top level (gitignored), so the user can reach them.
 - Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
@@ -42,15 +42,15 @@ the latest Conversation-YYYY-MM-DD.md (2026-12-16) and Crosscheck-2026-12-15.md,
   - `bristol-0.60.11/`: pristine reference.
   - `bristol-0.60.11-modern/`: the working tree.
   - `Bristol - VST3/`: the Windows port as delivered.
-  - `project-bristol/`: docs and tools.
+  - `project-brisbane/`: docs and tools.
 
 ## Memory
 Claude memory (this project key) holds: project name, git workflow, docs location, related repos,
 and "suggest /clear with an updated Handover.md at break points".
 
-## Tools (project-bristol/tools)
+## Tools (project-brisbane/tools)
 - `build-modern.sh <builddir> [configure args]`: out-of-tree configure, `make -k`, error/warning summary. Install prefix is `<builddir>/inst`.
-  Typical: `project-bristol/tools/build-modern.sh $PWD/tmp/bm && (cd tmp/bm && make install)`.
+  Typical: `project-brisbane/tools/build-modern.sh $PWD/tmp/bm && (cd tmp/bm && make install)`.
 - `smoke-all.sh <prefix> <outdir> [emus...]`: headless Xvfb test. Starts the engine, then the GUI; checks JACK ports and a clean SIGINT exit; writes `summary.txt`.
   Env vars: WAIT, AUDIO, ENGARGS. Run without emus for all 43.
 - `mkdiff.sh [-f]`: diff of the modern tree against the pristine reference; `-f` formats both first.
