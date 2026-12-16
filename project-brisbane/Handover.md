@@ -75,12 +75,9 @@ and "suggest /clear with an updated Handover.md at break points".
 ## Status (snapshot 2026-12-16)
 - **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b (P2b.1–P2b.7), P3.1–P3.6 (Phase 3 complete), P3.5b, P4.1 (commit 918ee90). Crosschecks: end of Phase 2, Phase 2b, P3.1,
   P3.5/P3.5b, P3.6 (all in `Crosscheck-2026-12-15.md`; last one 2026-12-16, gaps G12–G14).
-- **Where it stopped**: P4.1 committed (push pending). Audit tests 42/42. G11 empty editors (BassMaker, Bme700, VoxContinental300,
-  YamahaCS80) fixed: case-only twin bitmaps restored. `tmp/v3p3` has the fix; **`tmp/v3c` rebuild was interrupted** at ~37% by the
-  shutdown (full rebuild, patched JUCE): rerun `project-brisbane/tools/build-vst3-compat.sh $PWD/tmp/v3c` (~1.5 h at -j2, run in background),
-  then `gui-smoke-vst3.sh tmp/v3c tmp/gs-v3c` (expect 39 PASS + Mixer SKIP), `check-vst3-abi.sh tmp/v3c`, and give the user v3c again.
-  Then rebuild `tmp/v3w` (`build-vst3-win.sh`) for the bitmaps, `check-vst3-win.sh`.
-- **Next**: after the rebuilds, P4.2 (VST3 validator [S-V8]). Still open in P4.5: Minimoog hanging notes with mouse play;
+- **Where it stopped**: P4.1 committed. After it, `tmp/v3c` and `tmp/v3w` rebuilt with the G11 bitmap fix (2026-12-16 evening):
+  v3c ABI 40/40, GUI smoke 39 PASS + Mixer SKIP (4 editors full bitmaps); v3w T-V20 9/9, Wine load 40/40. Test output deleted.
+- **Next**: P4.2 (VST3 validator [S-V8]). Still open in P4.5: Minimoog hanging notes with mouse play;
   G15 Windows/macOS twin bitmaps collide on extraction (wrong touch button images); user confirms the 4 editors on 24.04.
 - Crosscheck not yet done after P4.1: suggest one (Spec 0.8 S-V13, T-V12/T-V15b/T-V22).
 - **Open for the user**: try `tmp/v3w` on Windows after its rebuild (FL Studio: editor, sound; G12/G13, stage with `DESTDIR=$PWD/tmp/stage-win cmake --install tmp/v3w --prefix /x --strip`);

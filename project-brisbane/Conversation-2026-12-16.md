@@ -51,3 +51,9 @@
 - Mistake: `git stash` during a background build briefly reverted its inputs; rebuilt afterwards. Avoid stash while building.
 - `tmp/v3c` rebuild for the user started.
 - User: shutdown for the day. v3c rebuild interrupted at ~37%; Handover.md updated (rerun v3c, then v3w, then P4.2).
+
+## 7. Rebuilds after P4.1 (new session from Handover.md)
+- `tmp/v3c` rebuild resumed (ninja continued from ~37%): 40/40, 0 errors, 437 warnings. Podman "acquiring lock" refresh noise after reboot, harmless.
+- v3c: ABI 40/40 (max GLIBC_2.39, GLIBCXX_3.4.32); GUI smoke 39 PASS + Mixer SKIP, the 4 G11 editors full bitmap count. Ready for the user.
+- `tmp/v3w` rebuild: 40/40, 0 errors, 53 warnings. T-V20 9/9, Wine load 40/40, strip 457 -> 333 MiB.
+- Test output (t-v20 1.6G, gs-v3c) deleted.
