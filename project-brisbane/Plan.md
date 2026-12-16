@@ -158,7 +158,15 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - crosscheck 2026-12-16: gaps G12 (Windows editor/sound → P4.5), G13 (Windows `%TEMP%` path, with G12), G14 (closed: files removed)
 
 ## Phase 4 — Linux VST3 validation
-- [ ] P4.1 Build all 40, audit tests [S-V11]
+- [x] P4.1 Build all 40, audit tests [S-V11, S-V13] (2026-12-16)
+  - `-DBJ_BUILD_TESTS=ON` on `tmp/v3p3`: 42 test apps (Juno 3), ~80 min at -j2. Juno Tests3/Tests4 lacked the `common/` include (fixed)
+  - `tools/run-audit-tests.sh` (T-V12): first run 38/42; the 4 failures were all "bitmap symbols missing" and are the G11 empty editors
+  - cause: Bristol has case-only twin bitmaps (`touchnlG`/`touchnlg`, `voxM2`/`voxm2`); the port's copy (case-insensitive FS) kept one
+    per pair, some holding the twin's image. Restored from 0.60.11; lowercase twin stored as `<name>_lc.xpm`, extracted to its Bristol path
+  - tests wrote panel dumps into the source tree and `/tmp`: runner runs each in `<outdir>/<synth>`; Minimoog/ProOne PPM via `$TMPDIR`
+  - result: T-V12 42/42; T-V22 (`tools/check-vst3-bitmaps.py`) 40/40 + 4 WARN; T-V15b (`gui-smoke-vst3.sh` bitmap count) old v3c: exactly
+    the 4 FAIL, 35 PASS + Mixer SKIP; fixed build PASS. `tmp/v3c` rebuilt for the user; `tmp/v3w` still the old bitmaps (rebuild)
+  - left: Juno `voice_render_test.cpp`, `native_harness.c` not in CMake (porter's ad hoc; harness writes fixed `/tmp` PPMs)
 - [ ] P4.2 VST3 validator [S-V8]
 - [ ] P4.3 mini-daw script tests: load, render, two plugins, reopen, state [S-V4, S-V9, S-V10]
 - [ ] P4.4 ASan: Brighton teardown heap overflow [S-V10]
@@ -166,6 +174,9 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   later maybe mini-daw built in the container and run in the distro containers on Xvfb [S-V12, S-V9]
   - first result (user, 2026-12-16, v3c on Ubuntu 24.04): loads; some editors stay empty (YamahaCS80 at least);
     MoogMinimoog notes hang when played with the mouse. Host mini-daw. Collect the full list, then fix in P4.5 (Findings "First use")
+  - empty editors: full list = BassMaker, Bme700, VoxContinental300, YamahaCS80; fixed in P4.1 (user to confirm on 24.04 with new v3c)
+  - open: Minimoog hanging notes (mouse); G15 Windows/macOS: case-only twin bitmaps overwrite each other on extraction (wrong
+    button image on CS80/Bme700/BassMaker touch buttons, Vox300 panel); fix = case-unique extraction names + panel path mapping
 
 ## Phase 5 — Later (separate decisions)
 - [ ] JUCE 8 [S-L1]; macOS [S-L2]; libbristol wrap [S-L3]; GitHub publication [S-L4]

@@ -6,6 +6,11 @@
 #   A+B: load those plugins together in one mini-daw (S-V4: no clashes), editors open at the same time.
 # Also T-V4: bitmaps in $HOME/.cache/brisbane (one dir per distinct plugin), nothing new in $TMPDIR or /tmp
 #   (CACHECHECK=0 skips the cache part, for builds before P3.4; XDG=1 sets XDG_CACHE_HOME and expects them there).
+# T-V15b: the editor can draw. Its editor starts Brighton only when every bitmap of Source/BitmapManifest.h was
+#   extracted, else it shows "bitmaps failed to extract" on grey: so the cache must hold one file per manifest path.
+#   For a look, the root window is grabbed every second; the most colourful grab is kept as <outdir>/<synth>/screen.png
+#   (colour count reported only: it does not separate a drawn panel from an empty editor reliably).
+#   DRAWCHECK=0 skips both. The grab needs xwd and ImageMagick convert.
 # T-V5: VST3DIR=<dir> loads the bundles of that name from <dir> (an installed or staged ~/.vst3) instead of the build tree.
 # env: WM (window manager command, default xfwm4 --compositor=off), MINIDAW (default ../mini-daw/build/src/mini-daw next to this repo), WAIT (editor seconds, default 2)
 # Output: <outdir>/<synth>/{config, script, report, log}, <outdir>/summary.txt
@@ -97,7 +102,19 @@ for arg in "$@"; do
 	xdg=""; cachedir="$W/home/.cache/brisbane"
 	if [ "${XDG:-0}" = 1 ]; then xdg="$W/xdg"; cachedir="$W/xdg/brisbane"; fi
 	HOME="$W/home" XDG_CONFIG_HOME= XDG_CACHE_HOME="$xdg" timeout 120 "$MINIDAW" --config "$W/cfg/config.ini" \
-		--script "$W/script.txt" > "$W/stdout.log" 2>&1
+		--script "$W/script.txt" > "$W/stdout.log" 2>&1 &
+	mdp=$!
+	# T-V15b: grab the screen while the editors are open
+	best=0
+	while kill -0 $mdp 2>/dev/null; do
+		[ "${DRAWCHECK:-1}" = 1 ] || { sleep 1; continue; }
+		xwd -root -silent > "$W/grab.xwd" 2>/dev/null &&
+			k=$(convert "xwd:$W/grab.xwd" -format %k info: 2>/dev/null) &&
+			[ "${k:-0}" -gt "$best" ] && { best=$k; convert "xwd:$W/grab.xwd" "$W/screen.png" 2>/dev/null; }
+		sleep 1
+	done
+	rm -f "$W/grab.xwd"
+	wait $mdp
 	rc=$?
 	cp "$W/cfg/mini-daw.log" "$W/" 2>/dev/null
 	case $rc in
@@ -116,6 +133,19 @@ for arg in "$@"; do
 		[ "$r" = PASS ] && r=FAIL
 		extra="$extra cache: $nb bitmap dir(s) in $cachedir, want $nu"
 	fi
-	echo "$r $s ($name)$extra" | tee -a "$O/summary.txt"
+	if [ "${DRAWCHECK:-1}" = 1 ]; then
+		want=0
+		for p in $(printf '%s\n' "${parts[@]}" | sort -u); do
+			m=$(grep -oE '\{ *"bitmaps/[^"]+"' "$TOP/vst3-modern/synths/$p/Source/BitmapManifest.h" | sort -u | wc -l)
+			want=$((want + m))
+		done
+		got=$(find "$cachedir" -path '*-brighton/bitmaps/*' -type f 2>/dev/null | wc -l)
+		extra="$extra bitmaps=$got/$want colours=$best"
+		if [ "$got" -ne "$want" ]; then
+			[ "$r" = PASS ] && r=FAIL
+			extra="$extra (incomplete: editor stays empty, see screen.png)"
+		fi
+	fi
+	echo "$r $s (${names[*]})$extra" | tee -a "$O/summary.txt"
 done
 echo "pass=$(grep -c ^PASS "$O/summary.txt") skip=$(grep -c ^SKIP "$O/summary.txt") total=$(wc -l < "$O/summary.txt")" | tee -a "$O/summary.txt"

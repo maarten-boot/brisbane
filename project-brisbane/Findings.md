@@ -205,6 +205,13 @@ clang 21 warnings (line numbers as of 7fe811a):
   `build-vst3.sh` now prints the highest GLIBC version needed and warns above 2.39.
 - Not every plugin shows its editor; YamahaCS80 is one (the native `-cs80` is on the Phase 7 list too, P7.2).
 - MoogMinimoog: notes hang when played with the mouse on the editor keyboard (note-off lost?).
+- Empty editors, cause found in P4.1: 4 plugins (BassMaker, Bme700, VoxContinental300, YamahaCS80) miss 1-4 bitmaps in BinaryData:
+  Bristol 0.60.11 has case-only twins (`buttons/touchnl{G,O,R,W}` vs `touchnl{g,o,r,w}`, `blueprints/voxM2` vs `voxm2`); the port's
+  copy, made on a case-insensitive file system, kept one file per pair, sometimes with the twin's image (CS80 `touchnlG.xpm` held
+  `touchnlg`). The editor's guard starts Brighton only with all bitmaps, so the editor shows "bitmaps failed to extract".
+  Fixed: both restored from 0.60.11, lowercase twin stored as `<name>_lc.xpm`. On Windows/macOS the twins still collide on
+  extraction (G15). JUCE BinaryData names are case-sensitive and get `2`, `3` appended on repeats (juceaide).
+- The audit tests (P4.1) write panel dumps (`panel.png`, `*.ppm`) into the current dir, Minimoog/ProOne to fixed `/tmp` names.
 - Host: mini-daw (user's VST3 test host).  T-V15 passed CS80: it checks open/close only, not content → P4.5 needs a "editor draws something" check (screenshot non-blank). Full list of plugins without an editor still to collect; fix in P4.5 (user, 2026-12-16).
 
 ### Install (P3.5, 2026-12-15)

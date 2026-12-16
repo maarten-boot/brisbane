@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // mini_audit_test.cpp — Bristol - Moog Minimoog device-by-device audit.
 // Every Brighton panel device: dispatch (real Brighton mouse probe
 // where feasible) -> APVTS parameter -> measured DSP effect.
@@ -698,16 +699,22 @@ int main(int argc, char** argv)
             std::snprintf(detail, sizeof(detail),
                           "framebuffer %dx%d nonblack %ld", w, h, nonBlack);
             {
-                FILE* f = fopen("/tmp/mini-panel.ppm", "wb");
-                fprintf(f, "P6\n%d %d\n255\n", w, h);
-                for (int i = 0; i < w * h; ++i)
+                // Brisbane: $TMPDIR (JUCE tempDirectory), not a fixed /tmp name
+                const auto ppm = juce::File::getSpecialLocation(
+                    juce::File::tempDirectory).getChildFile("mini-panel.ppm");
+                FILE* f = fopen(ppm.getFullPathName().toRawUTF8(), "wb");
+                if (f != nullptr)
                 {
-                    unsigned char rgb[3] = {(unsigned char)(fb[i] >> 16),
-                                            (unsigned char)(fb[i] >> 8),
-                                            (unsigned char)fb[i]};
-                    fwrite(rgb, 1, 3, f);
+                    fprintf(f, "P6\n%d %d\n255\n", w, h);
+                    for (int i = 0; i < w * h; ++i)
+                    {
+                        unsigned char rgb[3] = {(unsigned char)(fb[i] >> 16),
+                                                (unsigned char)(fb[i] >> 8),
+                                                (unsigned char)fb[i]};
+                        fwrite(rgb, 1, 3, f);
+                    }
+                    fclose(f);
                 }
-                fclose(f);
             }
             audit("panel render",
                   w == BJ_WIDTH && h == BJ_HEIGHT && nonBlack > 100000,

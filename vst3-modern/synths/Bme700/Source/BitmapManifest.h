@@ -1,4 +1,10 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #pragma once
+// Brisbane (P4.1): Bristol has case-only twins (touchnlG/touchnlg,
+// voxM2/voxm2). The port's copy, made on a case-insensitive file
+// system, kept one file per pair, some with the twin's image. The
+// lowercase twin is now stored as <name>_lc.xpm (symbol <name>_lc_xpm)
+// and extracted to its real Bristol path; both restored from 0.60.11.
 // Brighton bitmaps referenced by brightonBME700.c,
 // brightonKeyboards.h, brightonVImages.h, libbrighton and headers.
 // Symbols use JUCE BinaryData sanitization: '-' removed,
@@ -22,10 +28,10 @@ static const BjBitmap kBjBitmaps[] = {
     {"bitmaps/buttons/touchnlO.xpm", "touchnlO_xpm"},
     {"bitmaps/buttons/touchnlR.xpm", "touchnlR_xpm"},
     {"bitmaps/buttons/touchnlW.xpm", "touchnlW_xpm"},
-    {"bitmaps/buttons/touchnlg.xpm", "touchnlg_xpm"},
-    {"bitmaps/buttons/touchnlo.xpm", "touchnlo_xpm"},
-    {"bitmaps/buttons/touchnlr.xpm", "touchnlr_xpm"},
-    {"bitmaps/buttons/touchnlw.xpm", "touchnlw_xpm"},
+    {"bitmaps/buttons/touchnlg.xpm", "touchnlg_lc_xpm"},
+    {"bitmaps/buttons/touchnlo.xpm", "touchnlo_lc_xpm"},
+    {"bitmaps/buttons/touchnlr.xpm", "touchnlr_lc_xpm"},
+    {"bitmaps/buttons/touchnlw.xpm", "touchnlw_lc_xpm"},
     {"bitmaps/digits/display.xpm", "display_xpm"},
     {"bitmaps/digits/redled0.xpm", "redled0_xpm"},
     {"bitmaps/digits/redled1.xpm", "redled1_xpm"},

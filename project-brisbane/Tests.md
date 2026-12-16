@@ -47,6 +47,10 @@ Scripts live in `project-brisbane/tools/`.
   still loaded. Result: PASS 2026-12-15 (P3.1 build and P3.2 build both 39 PASS + Mixer SKIP, an effect; mini-daw loads instruments only; P3.3 build the same).
   `A+B[+C]` mode: plugins together in one mini-daw, editors open at once. Result: PASS 2026-12-15 (P3.3: 5 groups of 2-3 synths,
   Minimoog×2 and SID×2; audio not checked, that is T-V9)
+  T-V15b [S-V13] same run: the plugin's cache holds one bitmap per manifest path (else the editor stays empty); `screen.png` kept
+  per plugin for a look. Result: PASS 2026-12-16 (P4.1: `tmp/v3c` before the fix 35 PASS + Mixer SKIP + 4 FAIL = the G11 empty
+  editors; `tmp/v3p3` after the fix those 4 + 5 others PASS, CS80 screenshot shows the panel). Screen colour count tried as the
+  signal: 948 empty vs 1181 drawn, too close, reported only.
 - T-V16 [S-V3] Native Bristol still builds and runs with the porter's fixes moved into the modern tree. Result: PASS 2026-12-15
   (0 errors, 156 warnings; smoke bassmaker, poly800, b3, mini PASS; granular fails as before, Phase 7)
 - T-V3 [S-V4] `nm -D --defined-only` on each .so → only VST3/JUCE entry points. `tools/check-vst3-exports.sh <builddir>`: exactly
@@ -82,6 +86,13 @@ Scripts live in `project-brisbane/tools/`.
 - T-V9 [S-V4] mini-daw script: two different Bristol plugins on two tracks, both sound. Result: —
 - T-V10 [S-V10] mini-daw: editor open/close/reopen 3×, knob change still affects sound. Result: —
 - T-V11 [S-V10] mini-daw: project save, reload, render identical (within tolerance). Result: —
-- T-V12 [S-V11] `*_audit_test` all WORKS. Result: —
+- T-V12 [S-V11] `tools/run-audit-tests.sh <builddir> <outdir>` on a build with `-DBJ_BUILD_TESTS=ON`: every `*Tests` console app
+  exits 0; nothing new in the source tree or `/tmp`. Result: PASS 2026-12-16 (P4.1, `tmp/v3p3`: 42/42 after fixes; first run 38/42,
+  BassMaker, Bme700, VoxContinental300, YamahaCS80 BROKEN "bitmap symbols" = G11 cause; first run also left 32 panel dumps in
+  the source tree, runner now runs each test in `<outdir>/<synth>`)
+- T-V22 [S-V13] `tools/check-vst3-bitmaps.py`: per synth every manifest symbol is the JUCE BinaryData name of a stored file
+  (juceaide rules emulated; checked equal to the generated `BinaryData.h` of all 40), no case-only twin files, stored files under
+  their Bristol path equal Bristol 0.60.11; WARN for case-only twin extraction paths (Windows/macOS run time). Result: PASS 2026-12-16
+  (40/40, 4 WARN: BassMaker, Bme700, VoxContinental300, YamahaCS80; before the fix those 4 FAIL)
 - T-V13 [S-N3] `tools/check-vst3-ids.sh <builddir>`: every bundle keeps the port's product name, PLUGIN_CODE and manufacturer code `RtTo`. Result: PASS 2026-12-15 (40/40; again after P3.2)
 - T-V14 [S-V2] `build-vst3.sh` refuses a JUCE copy not at commit 4f43011b; top-level CMake pins the same commit. Result: PASS 2026-12-15 (fake repo → "JUCE at …, expected 4f43011b", rc=2, no build dir)

@@ -65,8 +65,8 @@ endforeach()
 # hides what the static helper libraries and libstdc++ instantiations export.
 set(BRISBANE_VST3_EXPORTS_MAP ${CMAKE_CURRENT_SOURCE_DIR}/cmake/vst3-linux-exports.map)
 foreach(_s IN LISTS _build_synths)
-    # P3.4: common/BjPaths.h (cache dir) for the plugin and its native tests
-    foreach(_ct Bristol${_s} Bristol${_s}Tests)
+    # P3.4: common/BjPaths.h (cache dir) for the plugin and its native tests (Juno has Tests3, Tests4 too)
+    foreach(_ct Bristol${_s} Bristol${_s}Tests Bristol${_s}Tests3 Bristol${_s}Tests4)
         if(TARGET ${_ct})
             target_include_directories(${_ct} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/common)
         endif()

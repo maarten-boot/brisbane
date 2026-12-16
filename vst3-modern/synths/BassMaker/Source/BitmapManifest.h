@@ -1,8 +1,14 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // BitmapManifest.h — Brighton XPMs embedded via BinaryData.
 // Symbols follow JUCE sanitization exactly: basename, '-' removed,
 // other non-alphanumerics -> '_', digit-leading gets '_' prefix
 // (verified against generated BinaryData.h before packaging).
 #pragma once
+// Brisbane (P4.1): Bristol has case-only twins (touchnlG/touchnlg,
+// voxM2/voxm2). The port's copy, made on a case-insensitive file
+// system, kept one file per pair, some with the twin's image. The
+// lowercase twin is now stored as <name>_lc.xpm (symbol <name>_lc_xpm)
+// and extracted to its real Bristol path; both restored from 0.60.11.
 #include <JuceHeader.h>
 
 struct BjBitmap { const char* relPath; const char* symbol; };
@@ -28,7 +34,7 @@ static const BjBitmap kBjBitmaps[] = {
     { "bitmaps/buttons/sw4.xpm", "sw4_xpm" },
     { "bitmaps/buttons/sw5.xpm", "sw5_xpm" },
     { "bitmaps/buttons/touchnlW.xpm", "touchnlW_xpm" },
-    { "bitmaps/buttons/touchnlw.xpm", "touchnlw_xpm" },
+    { "bitmaps/buttons/touchnlw.xpm", "touchnlw_lc_xpm" },
     { "bitmaps/digits/display.xpm", "display_xpm" },
     { "bitmaps/digits/kbd_0.xpm", "kbd_0_xpm" },
     { "bitmaps/digits/kbd_1.xpm", "kbd_1_xpm" },

@@ -37,3 +37,16 @@
 - User: rename `project-bristol` to `project-brisbane`. `git mv`, references updated in 13 files (scripts, .gitignore, READMEs,
   .clang-format comments, Containerfile comment, Plan, Tests, Handover); dated logs and crosschecks keep the old name (history).
 - Checked: logs/*.log still tracked, mkdiff.sh OK, compat container build of Minimoog OK (GLIBC_2.38), T-V20 9/9. Claude memory updated.
+
+## 6. P4.1 audit tests (new session from Handover.md)
+- Start check: branch pushed, no releases, no CI artifacts.
+- `-DBJ_BUILD_TESTS=ON` on `tmp/v3p3`, 42 test apps. Juno Tests3/4 failed (no `common/` include): fixed in top-level CMakeLists.
+- New `tools/run-audit-tests.sh` (T-V12). First run 38/42; also found the tests leave panel dumps in the source tree (32 files,
+  removed) and `/tmp`: runner now runs in `<outdir>/<synth>`, Minimoog/ProOne PPM via `$TMPDIR`.
+- The 4 failures (BassMaker, Bme700, VoxContinental300, YamahaCS80: bitmap symbols missing) are the G11 empty editors: case-only
+  twin bitmaps lost in the port's copy. Restored from Bristol 0.60.11, lowercase twin stored as `<name>_lc.xpm`. 42/42 PASS.
+- New `tools/check-vst3-bitmaps.py` (T-V22, Spec S-V13), emulation checked against all 40 generated BinaryData.h.
+- `gui-smoke-vst3.sh`: T-V15b bitmap count + `screen.png` (colour count too weak as signal). On the old v3c exactly the 4 fail = the
+  full list the user asked for. Fixed CS80 screenshot shows the panel. Spec 0.8.
+- Mistake: `git stash` during a background build briefly reverted its inputs; rebuilt afterwards. Avoid stash while building.
+- `tmp/v3c` rebuild for the user started.
