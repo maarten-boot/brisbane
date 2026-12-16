@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // aks_voice.cpp — see aks_voice.h for the Bristol map and the
 // original-vs-finished split. Chain order follows
 // operateOneAks() in bristol/bristolaks.c exactly:
@@ -290,8 +291,16 @@ void AksVoice::render(float pitchHz, const float* inL, const float* inR,
                 outs[O_OSC3_TRI] = s2;
             }
             wtp += ib * o.coarse * o.fine;
-            while (wtp >= 1024.0f) wtp -= 1024.0f;
-            while (wtp < 0.0f) wtp += 1024.0f;
+            // Bounded wrap (P4.2, S-V8): matrix feedback can drive wtp to
+            // inf or beyond 2^24, where "while (wtp >= 1024) wtp -= 1024"
+            // never ends and freezes the audio thread.
+            if (!(wtp >= 0.0f && wtp < 1024.0f)) {
+                wtp = std::isfinite(wtp)
+                          ? wtp - 1024.0f * std::floor(wtp / 1024.0f)
+                          : 0.0f;
+                if (!(wtp >= 0.0f && wtp < 1024.0f))
+                    wtp = 0.0f;
+            }
             o.wtp = wtp;
         }
 
