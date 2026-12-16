@@ -8,3 +8,7 @@
 - Container build `tmp/v3c`: 40/40; ABI 40/40; loads 40/40 on Ubuntu 24.04, Debian 13, Fedora 44, Fedora 45; exports, IDs, GUI smoke, T-V5 PASS.
 - The host build fails T-V18/T-V19 as the user saw (negative control).
 - Install default dir in the container was `/home/ubuntu/.vst3`: container now gets the host HOME. Install-time `$ENV{HOME}` tried, does not work in CMake.
+
+## 2. Cleanup and crosscheck
+- User pushed 2cd74c1. Session test output in tmp/ and the stray ubuntu:latest image deleted; kept tmp/v3c, tmp/v3p3, build and runtime images.
+- Crosscheck after P3.5/P3.5b appended to Crosscheck-2026-12-15.md: README deps/runtime fixed; gaps G10 (Windows side, P3.6), G11 (editor/sound on target systems, P4.5).

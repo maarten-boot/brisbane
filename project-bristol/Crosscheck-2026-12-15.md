@@ -72,3 +72,24 @@
 - G8 `vst3-modern/` has no COPYING of its own (S-L4 asks for one per source folder at publication). Top-level COPYING covers it now; add at S-L4.
 - G9 Per-synth CMakeLists keep `if(NOT CMAKE_BUILD_TYPE) set(... Release)` and their own `project()`; harmless under the top level, cleaned up when P3.2 replaces them with thin targets.
 - G7 T-R3b and T-R4 still open (user / bare metal), unchanged.
+
+
+# Crosscheck after P3.5 / P3.5b (2026-12-16)
+
+Spec 0.6 (S-V6, S-V12) against Plan, Tests, vst3-modern and project-bristol/tools.
+
+## OK
+- S-V6: install rule in `vst3-modern/CMakeLists.txt`, T-V5 PASS on the host build (`tmp/v3p3`) and the container build (`tmp/v3c`).
+- S-V12: `build-vst3-compat.sh` + Containerfile; T-V18 (limits match S-V12: 2.39 / 3.4.32 / 1.3.15) and T-V19 (the 4 named systems) PASS;
+  negative control (host build) fails both.
+- S-V4, S-N3 still hold on the container build: exports 40/40, IDs 40/40. GUI smoke 39 + Mixer SKIP on both builds.
+- Every new tool is in Handover.md and traced to a test; S-N4: 0 of 438 files need a notice.
+
+## Doc mismatches, fixed in this commit
+- README build deps lacked Xcomposite (the Containerfile installs it); runtime libraries were not documented (S-V12 names only
+  the load-time ones; JUCE opens the X11 libraries itself when the editor opens).
+
+## Gaps
+- G10 S-V7: the Windows side of P3.5 (JUCE `EXCLUDE_FROM_ALL`, Windows install rule) is untested. Plan P3.6.
+- G11 S-V12: T-V19 proves loading, not editor or sound, on the target systems. Plan P4.5 (first: user on Ubuntu 24.04).
+- Cosmetic: Tests.md lists T-V18/T-V19 before T-V17 (grouped by Spec item); left.
