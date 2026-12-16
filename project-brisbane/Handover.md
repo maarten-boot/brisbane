@@ -1,4 +1,4 @@
-# Brisbane: session handover (updated 2026-12-16, after P3.6)
+# Brisbane: session handover (updated 2026-12-16, after P4.1)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
 the latest Conversation-YYYY-MM-DD.md (2026-12-16) and Crosscheck-2026-12-15.md, all in this folder.
@@ -66,15 +66,25 @@ and "suggest /clear with an updated Handover.md at break points".
   imports, exports, Wine load, staged install. `vst3load.c` builds for Linux and Windows.
 - All build scripts: `JOBS` parallel jobs, default 2 (host rule: other build sessions run here).
 - `check-vst3-exports.sh <builddir>` (T-V3), `check-vst3-coload.sh <builddir> A B` (T-V17): exports and RTLD_GLOBAL clash check.
+- `run-audit-tests.sh <builddir> <outdir> [synth...]` (T-V12): the 42 native audit test apps (build with `CMAKE_ARGS=-DBJ_BUILD_TESTS=ON`
+  or `cmake -DBJ_BUILD_TESTS=ON` on the builddir); each runs in `<outdir>/<synth>`. `tmp/v3p3` has them built.
+- `check-vst3-bitmaps.py [synth...]` (T-V22): static manifest/bitmap check, no build needed. `gui-smoke-vst3.sh` now also checks the
+  extracted bitmap count (T-V15b, empty-editor detector) and keeps `screen.png` per plugin.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
 ## Status (snapshot 2026-12-16)
-- **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b (P2b.1–P2b.7), P3.1–P3.6 (Phase 3 complete), P3.5b. Crosschecks: end of Phase 2, Phase 2b, P3.1,
+- **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b (P2b.1–P2b.7), P3.1–P3.6 (Phase 3 complete), P3.5b, P4.1 (commit 918ee90). Crosschecks: end of Phase 2, Phase 2b, P3.1,
   P3.5/P3.5b, P3.6 (all in `Crosscheck-2026-12-15.md`; last one 2026-12-16, gaps G12–G14).
-- **Where it stopped**: P3.6 and its crosscheck committed (push pending). Phase 3 complete.
-- **Next**: Phase 4, start with P4.1 (build all 40, audit tests [S-V11]). P4.5 has the user's first results (G11): YamahaCS80 editor empty, Minimoog notes hang
-  when played with the mouse (host mini-daw); T-V15 only checks open/close, add a "editor draws something" check.
-- **Open for the user**: try `tmp/v3w` on Windows (FL Studio: editor, sound; G12/G13, stage with `DESTDIR=$PWD/tmp/stage-win cmake --install tmp/v3w --prefix /x --strip`); full list of plugins with an empty editor on Ubuntu 24.04;
+- **Where it stopped**: P4.1 committed (push pending). Audit tests 42/42. G11 empty editors (BassMaker, Bme700, VoxContinental300,
+  YamahaCS80) fixed: case-only twin bitmaps restored. `tmp/v3p3` has the fix; **`tmp/v3c` rebuild was interrupted** at ~37% by the
+  shutdown (full rebuild, patched JUCE): rerun `project-brisbane/tools/build-vst3-compat.sh $PWD/tmp/v3c` (~1.5 h at -j2, run in background),
+  then `gui-smoke-vst3.sh tmp/v3c tmp/gs-v3c` (expect 39 PASS + Mixer SKIP), `check-vst3-abi.sh tmp/v3c`, and give the user v3c again.
+  Then rebuild `tmp/v3w` (`build-vst3-win.sh`) for the bitmaps, `check-vst3-win.sh`.
+- **Next**: after the rebuilds, P4.2 (VST3 validator [S-V8]). Still open in P4.5: Minimoog hanging notes with mouse play;
+  G15 Windows/macOS twin bitmaps collide on extraction (wrong touch button images); user confirms the 4 editors on 24.04.
+- Crosscheck not yet done after P4.1: suggest one (Spec 0.8 S-V13, T-V12/T-V15b/T-V22).
+- **Open for the user**: try `tmp/v3w` on Windows after its rebuild (FL Studio: editor, sound; G12/G13, stage with `DESTDIR=$PWD/tmp/stage-win cmake --install tmp/v3w --prefix /x --strip`);
+  install the rebuilt v3c on Ubuntu 24.04 and check BassMaker, Bme700, VoxContinental300, YamahaCS80 editors;
   T-R3b (rtkit from a local desktop session); later T-R4 (bare metal).
 - **Open decisions**: C++ style for the port's code (Phase 4); `setenv("BRIGHTON")` → setter in libbrighton (Findings, P4);
   suspect bugs in Findings.md are fixed in Phase 7 (user decision); JUCE 8/9 (AGPL) later, separately.
@@ -105,6 +115,8 @@ and "suggest /clear with an updated Handover.md at break points".
   the repo and made by `build-vst3-compat.sh` (cache marker). The container gets the host `HOME` (install default).
 - The network intercepts TLS: Fedora's dnf in containers needs the host CA bundle (`check-vst3-distros.sh` mounts it; env `CA_BUNDLE`).
 - GUI smoke needs mini-daw at `../mini-daw/build/src`, Xvfb and xfwm4 (JUCE BadAtom without a window manager).
+- Never `git stash` while a background build runs (it briefly reverts the build's inputs).
+- Audit tests write panel dumps into their cwd: always run them through `run-audit-tests.sh`.
 - Waiting on background jobs: `pgrep -f '<pattern>'` inside a shell loop matches the loop's own command line; wait on a result line instead.
 - Porter's README.txt/README.md in each synth folder still describe the old file list (left as delivered).
 - Once CI and releases exist, run the CLAUDE.md CI/release cleanup check. Currently none.

@@ -50,3 +50,4 @@
   full list the user asked for. Fixed CS80 screenshot shows the panel. Spec 0.8.
 - Mistake: `git stash` during a background build briefly reverted its inputs; rebuilt afterwards. Avoid stash while building.
 - `tmp/v3c` rebuild for the user started.
+- User: shutdown for the day. v3c rebuild interrupted at ~37%; Handover.md updated (rerun v3c, then v3w, then P4.2).
