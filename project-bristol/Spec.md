@@ -1,6 +1,6 @@
 # Bristol modernisation — Specification
 
-Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
+Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 
 ## Context and constraints
 - C1 Licence: GPLv3 (Bristol "v3 or later"; VST3 port GPLv3). No commercial use planned.
@@ -57,6 +57,11 @@ Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15
   `cmake --install` puts only the bundles there (no JUCE files); `--strip`, `DESTDIR` and another dir
   (`BRISBANE_VST3_INSTALL_DIR`, relative = under the prefix, e.g. `lib/vst3`) work.
 - S-V7 Windows cross build (llvm-mingw) keeps working from the same CMake project.
+  One toolchain file `vst3-modern/cmake/toolchain-llvm-mingw.cmake` (llvm-mingw 20261202, UCRT, the porter's version).
+  Each module `<name>.vst3/Contents/x86_64-win/<name>.vst3`: PE32+ x86-64 DLL, imports only Windows system DLLs and the UCRT
+  (static C++ runtime, no llvm-mingw DLLs on the user's PC), exports exactly GetPluginFactory, InitDll, ExitDll; same product
+  names and codes as Linux (S-N3). `cmake --install` puts only the bundles in `<prefix>/vst3`; `--strip` works.
+  JUCE 7.0.12 source fixes needed by newer compilers are applied at configure time (`cmake/PatchJuce.cmake`), the same on every platform.
 - S-V8 Every plugin passes the Steinberg VST3 validator.
 - S-V9 Every plugin loads, plays and renders non-silent audio in mini-daw (Linux, X11).
 - S-V10 Editor open/close/reopen works without crash; state save/load restores sound.

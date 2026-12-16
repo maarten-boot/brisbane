@@ -27,6 +27,8 @@ FetchContent_Declare(JUCE
     EXCLUDE_FROM_ALL # P3.5: cmake --install must not install JUCE's SDK files and tools
 )
 FetchContent_MakeAvailable(JUCE)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/PatchJuce.cmake) # P3.6: clang 23 fix
+brisbane_patch_juce(${juce_SOURCE_DIR})
 if(NOT COMMAND juce_add_plugin)
     message(FATAL_ERROR "JUCE did not provide juce_add_plugin")
 endif()

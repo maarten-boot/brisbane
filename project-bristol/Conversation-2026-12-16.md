@@ -12,3 +12,18 @@
 ## 2. Cleanup and crosscheck
 - User pushed 2cd74c1. Session test output in tmp/ and the stray ubuntu:latest image deleted; kept tmp/v3c, tmp/v3p3, build and runtime images.
 - Crosscheck after P3.5/P3.5b appended to Crosscheck-2026-12-15.md: README deps/runtime fixed; gaps G10 (Windows side, P3.6), G11 (editor/sound on target systems, P4.5).
+
+## 3. P3.6 Windows cross build (done)
+- llvm-mingw 20261202 (LLVM 23.1.7, UCRT; the porter's version) downloaded to `tmp/toolchains/`, sha256 checked against the GitHub release digest.
+- `vst3-modern/cmake/toolchain-llvm-mingw.cmake` (one for the project; `LLVM_MINGW_DIR`), `tools/build-vst3-win.sh`.
+- clang 23 rejects a dead JUCE 7.0.12 template constructor (`AudioPluginInstance` from `short[n][2]`); the porter deleted it.
+  `cmake/PatchJuce.cmake` removes it at configure time from the JUCE tree in use (idempotent, all platforms).
+- Minimoog for Windows: imports only system DLLs and UCRT, exports InitDll/ExitDll/GetPluginFactory, loads under Wine
+  (`vst3load.c` now builds for Windows too). `tools/check-vst3-win.sh` (T-V20) written. Full 40 build running.
+- User: Ubuntu 24.04 failure was the v3p3 build installed by mistake; reinstalled from v3c (staged `cmake --install --strip`), ldd OK.
+  `build-vst3.sh` now warns when a build needs glibc > 2.39.
+- User (G11): YamahaCS80 shows no editor; Minimoog notes hang when played with the mouse. Recorded in Findings and Plan P4.5.
+- User: host is mini-daw; fix G11 issues in P4.5, continue P3.6.
+- User: host rule, at most `-j2`; build scripts default to `JOBS=2` (also in the container), rule added to the global CLAUDE.md.
+- Full Windows build `tmp/v3w`: 40/40, 0 errors. T-V20 9/9 (after fixing two script bugs: allowlist newline, wineserver path),
+  T-V13 40/40, T-V21 PASS; Linux Minimoog rebuild with the patched JUCE OK. G10 closed. Spec 0.7 (S-V7 detail).

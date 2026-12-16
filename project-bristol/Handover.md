@@ -1,4 +1,4 @@
-# Brisbane: session handover (updated 2026-12-16)
+# Brisbane: session handover (updated 2026-12-16, after P3.6)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
 the latest Conversation-YYYY-MM-DD.md (2026-12-16) and Crosscheck-2026-12-15.md, all in this folder.
@@ -61,18 +61,22 @@ and "suggest /clear with an updated Handover.md at break points".
 - `build-vst3-compat.sh <builddir> [synth...]`: same as build-vst3.sh, in the Ubuntu 24.04 container (S-V12).
 - `check-vst3-abi.sh <builddir>` (T-V18), `check-vst3-distros.sh <builddir> <outdir> [image...]` + `vst3load.c` (T-V19).
 - `check-vst3-install.sh <builddir> <outdir>` (T-V5): layout, staged/stripped/relative installs; never touches the real `~/.vst3`.
+- `build-vst3-win.sh <builddir> [synth...]` (P3.6, S-V7): Windows cross build, llvm-mingw from `LLVM_MINGW_DIR`
+  (default `tmp/toolchains/llvm-mingw-20261202-ucrt-ubuntu-22.04-x86_64`). `check-vst3-win.sh <builddir> <outdir>` (T-V20): layout,
+  imports, exports, Wine load, staged install. `vst3load.c` builds for Linux and Windows.
+- All build scripts: `JOBS` parallel jobs, default 2 (host rule: other build sessions run here).
 - `check-vst3-exports.sh <builddir>` (T-V3), `check-vst3-coload.sh <builddir> A B` (T-V17): exports and RTLD_GLOBAL clash check.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
 ## Status (snapshot 2026-12-16)
-- **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b (P2b.1–P2b.7), P3.1–P3.5, P3.5b. Crosschecks: end of Phase 2, Phase 2b, P3.1,
+- **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b (P2b.1–P2b.7), P3.1–P3.6 (Phase 3 complete), P3.5b. Crosschecks: end of Phase 2, Phase 2b, P3.1,
   P3.5/P3.5b (all in `Crosscheck-2026-12-15.md`; last one 2026-12-16).
-- **Where it stopped**: P3.5b committed (2cd74c1, pushed); crosscheck after P3.5/P3.5b committed afterwards (push pending).
-- **Next: P3.6** Windows cross build [S-V7], llvm-mingw from the same CMake project. Also check there (gap G10): JUCE `EXCLUDE_FROM_ALL`
-  and the Windows install rule (`<prefix>/vst3/<name>.vst3/Contents/x86_64-win/`). Then Phase 4 (P4.1–P4.5).
-- **Open for the user**: T-R3b (rtkit from a local desktop session); later T-R4 (bare metal). Try the `tmp/v3c` plugins on the
-  Ubuntu 24.04 machine (editor and sound, gap G11 / P4.5): `cmake --install tmp/v3c --strip`, copy `~/.vst3/Bristol*`.
-- **Open decisions**: C++ style for the port's code (Phase 4); `setenv("BRIGHTON")` → setter in libbrighton (Findings, P4);
+- **Where it stopped**: P3.6 done and committed (push pending). No crosscheck after P3.6 yet: suggest one (Spec 0.7 / Plan / code).
+- **Next**: crosscheck, then Phase 4 (P4.1–P4.5). P4.5 has the user's first results (G11): YamahaCS80 editor empty, Minimoog notes hang
+  when played with the mouse (host mini-daw); T-V15 only checks open/close, add a "editor draws something" check.
+- **Open for the user**: try `tmp/v3w` on Windows (FL Studio: editor, sound); full list of plugins with an empty editor on Ubuntu 24.04;
+  T-R3b (rtkit from a local desktop session); later T-R4 (bare metal).
+- **Open decisions**: remove or keep the porter's 40 per-synth `toolchain-mingw64.cmake` (unused since P3.6); C++ style for the port's code (Phase 4); `setenv("BRIGHTON")` → setter in libbrighton (Findings, P4);
   suspect bugs in Findings.md are fixed in Phase 7 (user decision); JUCE 8/9 (AGPL) later, separately.
 
 ### Native Bristol (Phases 1–2b)
@@ -90,8 +94,13 @@ and "suggest /clear with an updated Handover.md at break points".
   - `tmp/v3c`: Ubuntu 24.04 container build (`build-vst3-compat.sh`), runs on Ubuntu 24.04+, Debian 13+, Fedora 44/45 (S-V12). Use this one for others.
 - Full build ~25–35 min; reconfigure regenerates binary data but ninja restat keeps rebuilds small.
 - Last results: exports, IDs, ABI (v3c) 40/40; distro loads 40/40 ×4; GUI smoke 39 + Mixer SKIP; install 6/6.
+- Third build `tmp/v3w`: Windows x86_64 (llvm-mingw), 40/40; T-V20 9/9, Wine load 40/40. The user installed v3p3 on Ubuntu 24.04 by
+  mistake once (GLIBC_2.43): give others v3c; `build-vst3.sh` now warns. Session test output (v3lin, t-v20, Wine prefix) deleted; kept `tmp/v3w`, `tmp/toolchains`.
+- JUCE copy `tmp/juce-7.0.12` is patched in the work tree (`cmake/PatchJuce.cmake`, still at commit 4f43011b): v3p3/v3c rebuild the
+  JUCE modules on their next build.
 
 ### Gotchas
+- Wine: Ubuntu's wine has no `wineserver` on PATH (script copes). `check-vst3-win.sh` uses its own WINEPREFIX under the outdir.
 - Container: rootless podman, images `localhost/brisbane-build-u2404:1` and `localhost/brisbane-rt-<distro>:1`. Builddir must be inside
   the repo and made by `build-vst3-compat.sh` (cache marker). The container gets the host `HOME` (install default).
 - The network intercepts TLS: Fedora's dnf in containers needs the host CA bundle (`check-vst3-distros.sh` mounts it; env `CA_BUNDLE`).

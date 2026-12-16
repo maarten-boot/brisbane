@@ -193,6 +193,13 @@ clang 21 warnings (line numbers as of 7fe811a):
   mounted (`check-vst3-distros.sh` does that, env `CA_BUNDLE`). apt in the Ubuntu/Debian images uses http, not affected.
 - The plugins need only libc, libm, libgcc_s, libstdc++ and libfreetype at load time; JUCE opens X11 itself when the editor opens.
 
+### First use on Ubuntu 24.04 (G11, user, 2026-12-16)
+- The v3p3 (host 26.04) build was installed by mistake: `GLIBC_2.43` not found. Reinstalled from v3c: ldd OK.
+  `build-vst3.sh` now prints the highest GLIBC version needed and warns above 2.39.
+- Not every plugin shows its editor; YamahaCS80 is one (the native `-cs80` is on the Phase 7 list too, P7.2).
+- MoogMinimoog: notes hang when played with the mouse on the editor keyboard (note-off lost?).
+- Host: mini-daw (user's VST3 test host).  T-V15 passed CS80: it checks open/close only, not content → P4.5 needs a "editor draws something" check (screenshot non-blank). Full list of plugins without an editor still to collect; fix in P4.5 (user, 2026-12-16).
+
 ### Install (P3.5, 2026-12-15)
 - JUCE's own CMakeLists has install rules (headers, cmake files, juceaide). Pulled in by FetchContent they ran with every
   `cmake --install` of the plugins, into `/usr/local` by default. `FetchContent_Declare(... EXCLUDE_FROM_ALL)` (CMake 3.28) drops them.

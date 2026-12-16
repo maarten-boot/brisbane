@@ -19,5 +19,5 @@ if ! podman image exists "$IMAGE"; then
 fi
 # JUCE copy: tmp/juce-7.0.12 inside the repo, so the one mount covers it.
 # HOME: the default install dir (~/.vst3) is taken from it at configure time.
-exec podman run --rm --userns=keep-id -v "$TOP:$TOP" -w "$TOP" -e HOME="$HOME" -e CMAKE_ARGS="${CMAKE_ARGS:-} -DBRISBANE_BUILD_ENV:STRING=u2404" \
+exec podman run --rm --userns=keep-id -v "$TOP:$TOP" -w "$TOP" -e HOME="$HOME" -e JOBS="${JOBS:-2}" -e CMAKE_ARGS="${CMAKE_ARGS:-} -DBRISBANE_BUILD_ENV:STRING=u2404" \
 	"$IMAGE" sh "$TOP/project-bristol/tools/build-vst3.sh" "$B" "$@"

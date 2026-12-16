@@ -1,8 +1,37 @@
-/* vst3load: load a Linux VST3 module the way a host does, without the VST3 SDK.
- * dlopen(RTLD_NOW|RTLD_LOCAL), ModuleEntry, GetPluginFactory, factory info and class names,
+/* vst3load: load a VST3 module the way a host does, without the VST3 SDK.
+ * Linux: dlopen(RTLD_NOW|RTLD_LOCAL), ModuleEntry, GetPluginFactory, factory info and class names,
  * release, ModuleExit, dlclose. Used by check-vst3-distros.sh (T-V19, Spec S-V12).
- * Brisbane project, GPLv3+.   usage: vst3load <module.so> ...   exit 0 = all loaded */
+ * Windows (P3.6, T-V20): LoadLibrary, InitDll, ..., ExitDll, FreeLibrary; cross-built with
+ * llvm-mingw and run under Wine by check-vst3-win.sh.
+ * Brisbane project, GPLv3+.   usage: vst3load <module> ...   exit 0 = all loaded */
+#include <stdio.h>
+#ifdef _WIN32
+#include <windows.h>
+#define MOD_OPEN(p)   ((void *) LoadLibraryA(p))
+#define MOD_SYM(h, n) ((void *) GetProcAddress((HMODULE) (h), n))
+#define MOD_CLOSE(h)  FreeLibrary((HMODULE) (h))
+#define ENTRY_NAME    "InitDll"
+#define EXIT_NAME     "ExitDll"
+typedef int (*EntryFn)(void);
+#define CALL_ENTRY(e, h) ((void) (h), (e) ())
+static const char *
+mod_error(void)
+{
+	static char buf[32];
+	snprintf(buf, sizeof buf, "error %lu", (unsigned long) GetLastError());
+	return buf;
+}
+#else
 #include <dlfcn.h>
+#define MOD_OPEN(p)      dlopen(p, RTLD_NOW | RTLD_LOCAL)
+#define MOD_SYM(h, n)    dlsym(h, n)
+#define MOD_CLOSE(h)     dlclose(h)
+#define ENTRY_NAME       "ModuleEntry"
+#define EXIT_NAME        "ModuleExit"
+typedef int (*EntryFn)(void *);
+#define CALL_ENTRY(e, h) (e)(h)
+#define mod_error        dlerror
+#endif
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -36,25 +65,25 @@ struct Factory
 static int
 load(const char *path)
 {
-	void *h = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+	void *h = MOD_OPEN(path);
 	if (!h)
 	{
-		printf("FAIL %s: %s\n", path, dlerror());
+		printf("FAIL %s: %s\n", path, mod_error());
 		return 1;
 	}
-	int (*entry)(void *) = (int (*)(void *)) dlsym(h, "ModuleEntry");
-	int (*leave)(void) = (int (*)(void)) dlsym(h, "ModuleExit");
-	Factory *(*get)(void) = (Factory * (*) (void) ) dlsym(h, "GetPluginFactory");
+	EntryFn entry = (EntryFn) MOD_SYM(h, ENTRY_NAME);
+	int (*leave)(void) = (int (*)(void)) MOD_SYM(h, EXIT_NAME);
+	Factory *(*get)(void) = (Factory * (*) (void) ) MOD_SYM(h, "GetPluginFactory");
 	if (!entry || !leave || !get)
 	{
 		printf("FAIL %s: missing entry point\n", path);
-		dlclose(h);
+		MOD_CLOSE(h);
 		return 1;
 	}
-	if (!entry(h))
+	if (!CALL_ENTRY(entry, h))
 	{
-		printf("FAIL %s: ModuleEntry returned false\n", path);
-		dlclose(h);
+		printf("FAIL %s: " ENTRY_NAME " returned false\n", path);
+		MOD_CLOSE(h);
 		return 1;
 	}
 	Factory *f = get();
@@ -84,7 +113,7 @@ load(const char *path)
 		printf("FAIL %s: GetPluginFactory returned NULL\n", path);
 	}
 	leave();
-	dlclose(h);
+	MOD_CLOSE(h);
 	return rc;
 }
 

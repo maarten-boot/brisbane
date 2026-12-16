@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build vst3-modern (all 40 plugins, or a subset) with a local JUCE 7.0.12 copy.
 # usage: build-vst3.sh <builddir> [synth ...]      e.g. build-vst3.sh $PWD/tmp/v3 MoogMinimoog SID
-# env: JUCE_DIR (default <top>/tmp/juce-7.0.12, cloned if missing), CMAKE_ARGS (extra configure args)
+# env: JOBS (parallel jobs, default 2: host rule, leave room for other builds), JUCE_DIR (default <top>/tmp/juce-7.0.12, cloned if missing), CMAKE_ARGS (extra configure args)
 # Keeps <builddir> (incremental). Logs: <builddir>/configure.log, <builddir>/build.log
 set -u
 TOP=$(cd "$(dirname "$0")/../.." && pwd)
@@ -21,9 +21,18 @@ mkdir -p "$B"
 cmake -S "$TOP/vst3-modern" -B "$B" -G Ninja -DFETCHCONTENT_SOURCE_DIR_JUCE="$JUCE_DIR" \
 	-DBRISBANE_SYNTHS="$SYNTHS" ${CMAKE_ARGS:-} > "$B/configure.log" 2>&1 ||
 	{ echo "configure FAILED"; tail -20 "$B/configure.log"; exit 2; }
-cmake --build "$B" -j"$(nproc)" -- -k 0 > "$B/build.log" 2>&1; rc=$?
-n=$(find "$B/synths" -path '*/VST3/*.vst3/Contents/x86_64-linux/*.so' 2>/dev/null | wc -l)
+cmake --build "$B" -j"${JOBS:-2}" -- -k 0 > "$B/build.log" 2>&1; rc=$?
+n=$(find "$B/synths" -type f -path '*/VST3/*.vst3/Contents/x86_64-*/*' \( -name '*.so' -o -name '*.vst3' \) 2>/dev/null | wc -l)
 echo "build rc=$rc bundles=$n errors=$(grep -c ' error:' "$B/build.log") warnings=$(grep -c ' warning:' "$B/build.log")"
 grep '^FAILED:' "$B/build.log" | head -20
+# S-V12: say which glibc the Linux modules need (host 26.04 builds need 2.43: local use only)
+g=$(find "$B/synths" -type f -path '*/VST3/*.vst3/Contents/x86_64-linux/*.so' -exec objdump -T {} + 2>/dev/null |
+	grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1)
+if [ -n "$g" ]; then
+	case $g in
+	GLIBC_2.[0-9] | GLIBC_2.[0-3][0-9]) echo "needs $g: fine for S-V12 (Ubuntu 24.04+)" ;;
+	*) echo "WARNING: needs $g, newer than Ubuntu 24.04 (glibc 2.39): local use only; for others use build-vst3-compat.sh" ;;
+	esac
+fi
 grep -oE '\[-W[a-z0-9-]+(=[a-z0-9-]+)?\]' "$B/build.log" | sort | uniq -c | sort -rn | head -10
 exit $rc

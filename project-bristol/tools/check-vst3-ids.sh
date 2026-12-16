@@ -25,7 +25,8 @@ for orig in "$TOP/Bristol - VST3"/Bristol\ -\ */source/CMakeLists.txt; do
 	err=""
 	[ "$got_code" = "$(fourcc "$code")" ] || err="$err code=$got_code want $code"
 	[ "$got_mfr" = "$(fourcc "$mfr")" ] || err="$err mfr=$got_mfr want $mfr"
-	[ -f "$so" ] || err="$err no bundle '$name.vst3'"
+	win="$B/synths/$s/${t}_artefacts/Release/VST3/$name.vst3/Contents/x86_64-win/$name.vst3" # P3.6 Windows cross build
+	[ -f "$so" ] || [ -f "$win" ] || err="$err no bundle '$name.vst3'"
 	if [ -z "$err" ]; then
 		pass=$((pass + 1))
 	else

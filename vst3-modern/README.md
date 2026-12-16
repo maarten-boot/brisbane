@@ -1,4 +1,4 @@
-# vst3-modern: Brisbane VST3 build (Linux, Windows cross later)
+# vst3-modern: Brisbane VST3 build (Linux, Windows cross)
 
 Work tree for the VST3 plugins (Plan Phase 3, Spec S-V1..S-V7).
 The sources come from the Windows VST3 port by **Retromelon's TOYZ** (JUCE 7.0.12, GPLv3),
@@ -89,6 +89,23 @@ cmake --build tmp/v3
 - `install(TARGETS <Target>_VST3 ...)` per synth into `<dir>/<name>.vst3/Contents/<arch>/`, component `vst3`,
   so `--strip` works (40 bundles: 248 MiB, stripped 215 MiB).
 - Default dir: `~/.vst3` on Linux/BSD, `<prefix>/vst3` on Windows (copy to `%CommonProgramFiles%\VST3` there).
+
+## Changes in P3.6: Windows cross build
+
+```sh
+# llvm-mingw 20261202 (UCRT) from github.com/mstorsjo/llvm-mingw, unpacked anywhere
+LLVM_MINGW_DIR=/path/to/llvm-mingw-20261202-ucrt-ubuntu-22.04-x86_64 \
+  project-bristol/tools/build-vst3-win.sh $PWD/tmp/v3w            # or: cmake ... -DCMAKE_TOOLCHAIN_FILE=vst3-modern/cmake/toolchain-llvm-mingw.cmake
+DESTDIR=$PWD/tmp/stage-win cmake --install tmp/v3w --prefix /x --strip   # bundles in tmp/stage-win/x/vst3
+project-bristol/tools/check-vst3-win.sh tmp/v3w tmp/t-v20         # T-V20, uses Wine
+```
+- One toolchain file for the project: `cmake/toolchain-llvm-mingw.cmake` (`LLVM_MINGW_DIR` from env or `-D`). The porter's
+  per-synth `synths/*/toolchain-mingw64.cmake` are no longer needed.
+- `cmake/PatchJuce.cmake`: removes a dead `AudioPluginInstance` template constructor from JUCE 7.0.12 at configure time
+  (clang 23 rejects it; the porter did the same by hand). Idempotent, applied to whatever JUCE tree is used, all platforms.
+- Modules: PE32+ DLL `<name>.vst3/Contents/x86_64-win/<name>.vst3`, static C++ runtime, imports only system DLLs and the UCRT,
+  exports GetPluginFactory, InitDll, ExitDll. Copy the bundles to `%CommonProgramFiles%\VST3` on the PC.
+- Build scripts use 2 parallel jobs by default (`JOBS=n` to change).
 
 ## Synths
 

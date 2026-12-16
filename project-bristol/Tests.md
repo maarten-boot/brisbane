@@ -57,6 +57,14 @@ Scripts live in `project-bristol/tools/`.
   in ubuntu:24.04, debian:13, fedora:44, fedora:45 containers with only the runtime libraries.
   Result: PASS 2026-12-16 (container build: 40/40 on Ubuntu 24.04.5/glibc 2.39, Debian 13/2.41, Fedora 44/2.43, Fedora 45/2.44;
   host 26.04 build on ubuntu:24.04 fails as the user saw)
+- T-V20 [S-V7, S-V6] `tools/check-vst3-win.sh <builddir> <outdir>` on a `build-vst3-win.sh` build: layout, PE32+ x86-64 DLL, imports only
+  system DLLs + UCRT, exports exactly GetPluginFactory/InitDll/ExitDll, every module loads under Wine (`vst3load.exe`: LoadLibrary, InitDll,
+  factory, classes, ExitDll; own WINEPREFIX), staged `cmake --install --prefix --strip` gives the same bundles in `<prefix>/vst3` and nothing
+  else (G10: JUCE `EXCLUDE_FROM_ALL`). Plus T-V13 on the Windows build. Result: PASS 2026-12-16 (P3.6: 40 bundles, 0 errors; 9/9;
+  30 distinct imports; Wine 10.0 loads 40/40; strip 457 → 333 MiB; T-V13 40/40). Not checked: editor and sound on real Windows (user, FL Studio).
+- T-V21 [S-V7, S-V2] JUCE patch (`cmake/PatchJuce.cmake`): applied once, re-configure is a no-op, unknown content stops configure; Linux build
+  with the patched JUCE still builds and loads. Result: PASS 2026-12-16 (`cmake -P` on the pristine header: patched, 2nd run silent, altered text → error rc=1; `tmp/v3lin` Minimoog:
+  0 errors, exports 1/1, vst3load OK)
 - T-V17 [S-V4] `tools/check-vst3-coload.sh <builddir> A B`: A loaded RTLD_GLOBAL, then B RTLD_NOW; 0 symbols of B bound to A
   (LD_DEBUG=bindings). Result: PASS 2026-12-15 (P3.3: ring of 40 pairs, 0; P3.2 build Minimoog→SID: 462)
 - T-V4 [S-V5] No `%TEMP%`/`_WIN32` path left untested on Linux; log file appears under `$XDG_CACHE_HOME` or `/tmp`-equivalent.
