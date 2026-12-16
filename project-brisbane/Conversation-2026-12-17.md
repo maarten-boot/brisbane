@@ -1,0 +1,12 @@
+# Conversation 2026-12-17
+
+## 1. Crosscheck commit, P4.3 mini-daw script tests (continued from 2026-12-16)
+- Reconfigure builds finished: `BRISBANE_SYNTHS` empty in v3p3/v3c/v3w; validator 40/40 each, v3c ABI 40/40. Crosscheck committed (c875a92).
+- User: start P4.3 after the commit. mini-daw `--script` has `export-audio` (offline render, no audio device needed), project.json
+  stores the instrument state (base64 VST3 component state = JUCE `VC2!` XML with APVTS `<PARAM>`s).
+- New `tools/audiocheck.py` and `tools/minidaw-vst3.sh` (T-V8..T-V11). First full run 37/39: knob change first set values to
+  0/1 (Minimoog silent, weak test) → now halves every parameter; SID change only 2.3 dB on the envelope → spectrum compare added
+  (24 dB); CrumarBitOne no change at all: its sound state is `engineBlob`, loaded after APVTS → knob=n/a (G19).
+- Limits: same state max 2.7 dB (Hammond B3, random), change min 6.4 dB (Rhodes 73): SAME = DIFF = 4.5 dB.
+- Result: v3p3 39/39 + Mixer SKIP, v3c 39/39 (renders bit-identical to v3p3); T-V9 19/19 groups (18 pairs + 1 triple), ~30 s.
+- New gaps: G19 host automation untested (mini-daw has no parameter command), G20 Hammond B3 not reproducible.

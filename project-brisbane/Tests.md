@@ -88,10 +88,18 @@ Scripts live in `project-brisbane/tools/`.
   Extensive (`VARGS=-e`, 537 tests) `tmp/v3p3`: 39/40 in 600 s, EmsSynthiAks timeout = audio-thread hang: matrix feedback drove the
   oscillator phase to inf/>2^24, `while (wtp >= 1024) wtp -= 1024` never ended (gdb). Bounded wrap in `aks_voice.cpp` → AKS 537/537 on
   v3p3, v3c and v3w (Wine); AKS audit test 130/130. Extensive on all 40 only for v3p3 (39 others PASS).
-- T-V8 [S-V9] mini-daw script: scan, load, render take, output non-silent, per plugin. Result: —
-- T-V9 [S-V4] mini-daw script: two different Bristol plugins on two tracks, both sound. Result: —
-- T-V10 [S-V10] mini-daw: editor open/close/reopen 3×, knob change still affects sound. Result: —
-- T-V11 [S-V10] mini-daw: project save, reload, render identical (within tolerance). Result: —
+- T-V8 [S-V9] `tools/minidaw-vst3.sh <builddir> <outdir> [synth | A+B ...]` (helper `audiocheck.py`), mini-daw on Xvfb, no audio device:
+  project with a MIDI take (4 single notes, then a chord), load, offline `export-audio` WAV, peak above -60 dBFS. Result: PASS 2026-12-17
+  (P4.3, v3p3 and v3c: 39/39 + Mixer SKIP; Minimoog and DX7 renders bit-identical between v3p3 and v3c)
+- T-V9 [S-V4] `minidaw-vst3.sh` with `A+B`: plugins on their own MIDI tracks in one run, stems export, every stem sounds. Result: PASS
+  2026-12-17 (v3p3: all 39 instruments in 18 pairs + 1 triple, 19/19)
+- T-V10 [S-V10] `minidaw-vst3.sh`: editor open/close 3×, render again ≈ first render (diff < 4.5 dB, larger of envelope and spectrum
+  difference); "knob change": every APVTS parameter in the saved state halved (`audiocheck.py tweak`), reopened, render differs (> 4.5 dB) or
+  is silent. Result: PASS 2026-12-17 (39/39; reopen diff 0.00 dB except Hammond B3; change min 6.4 dB Rhodes 73, silent after the change:
+  Voyager, Voyager Blue Ice, CS-80; CrumarBitOne knob n/a: its sound state is `engineBlob`, loaded after the APVTS parameters, G19).
+  Host automation itself is not tested: mini-daw has no parameter command (G19)
+- T-V11 [S-V10] `minidaw-vst3.sh`: save, reopen in a new mini-daw run, render ≈ first render (< 4.5 dB). Result: PASS 2026-12-17 (39/39;
+  0.00 dB except Hammond B3 2.7 dB: random source, G20)
 - T-V12 [S-V11] `tools/run-audit-tests.sh <builddir> <outdir>` on a build with `-DBJ_BUILD_TESTS=ON`: every `*Tests` console app
   exits 0; nothing new in the source tree or `/tmp`. Result: PASS 2026-12-16 (P4.1, `tmp/v3p3`: 42/42 after fixes; first run 38/42,
   BassMaker, Bme700, VoxContinental300, YamahaCS80 BROKEN "bitmap symbols" = G11 cause; first run also left 32 panel dumps in

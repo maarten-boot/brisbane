@@ -178,7 +178,13 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     `bit1osc_engine.h` in BitOne/Stratus/Trilogy/Jupiter8, Stratus `trilogyosc_engine.h`); validator -e passes them (no feedback path), harden in P4.4 or Phase 7
   - crosscheck 2026-12-16 (after P4.2): docs match code; fixed `BRISBANE_SYNTHS` left at EmsSynthiAks in v3p3/v3c/v3w (install
     would take AKS only), G18 count. Next: P4.3; optional `-e` on all 40 for v3c/v3w; G18 in P4.4 or Phase 7
-- [ ] P4.3 mini-daw script tests: load, render, two plugins, reopen, state [S-V4, S-V9, S-V10]
+- [x] P4.3 mini-daw script tests: load, render, two plugins, reopen, state [S-V4, S-V9, S-V10]
+  - `tools/minidaw-vst3.sh` + `tools/audiocheck.py` (MIDI take writer, WAV stats, envelope/spectrum compare, state tweak); 3 mini-daw runs
+    per synth (~6 s each synth), `A+B` groups for T-V9
+  - result: T-V8/T-V10/T-V11 39/39 + Mixer SKIP on v3p3 and v3c; T-V9 19/19 groups (all 39 instruments)
+  - G19 (new): host automation untested (mini-daw has no parameter command; ask user: add `param <track> <id> <value>` to mini-daw);
+    BitOne sound state is `engineBlob`, APVTS parameters only mirror it on load
+  - G20 (new, small): Hammond B3 renders not reproducible (2.7 dB run to run): unseeded random source
 - [ ] P4.4 ASan: Brighton teardown heap overflow [S-V10]
 - [ ] P4.5 Editor and sound on the S-V12 systems and on Windows, not only loading (G11, G12): user on Ubuntu 24.04 with the `tmp/v3c` build, on Windows (FL Studio) with `tmp/v3w`;
   later maybe mini-daw built in the container and run in the distro containers on Xvfb [S-V12, S-V9]
