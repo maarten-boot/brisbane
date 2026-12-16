@@ -1,6 +1,6 @@
 # Bristol modernisation — Specification
 
-Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
+Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 
 ## Context and constraints
 - C1 Licence: GPLv3 (Bristol "v3 or later"; VST3 port GPLv3). No commercial use planned.
@@ -67,12 +67,13 @@ Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.
 - S-V10 Editor open/close/reopen works without crash; state save/load restores sound.
 - S-V11 Existing `*_audit_test` console tests pass on Linux (all 42: 40 synths, Juno has 3). They write only below the
   test's output dir (panel dumps, `$TMPDIR`, cache), never into the source tree, `/tmp` or `~/.cache`.
-- S-V13 Every instrument's editor shows its Brighton panel, not only opens: every bitmap of `Source/BitmapManifest.h` is stored
-  and extracted (the editor starts Brighton only with a complete set). Stored bitmap names are unique ignoring case, so a
-  Windows/macOS checkout keeps them all; stored bitmaps under their Bristol path equal Bristol 0.60.11.
 - S-V12 Linux plugins for distribution run on Ubuntu 24.04 and later, Debian 13 and later, Fedora 44 and 45 (user, 2026-12-15).
   Built on the oldest of them (Ubuntu 24.04 container): at most glibc 2.39, `GLIBCXX_3.4.32`, `CXXABI_1.3.15`; needed libraries only
   libc, libm, libgcc_s, libstdc++, libfreetype. A build on the 26.04 dev VM needs glibc 2.43 (`atan2f`, `sqrtf`) and is for local use only.
+- S-V13 Every instrument's editor shows its Brighton panel, not only opens: every bitmap of `Source/BitmapManifest.h` is stored
+  and extracted (the editor starts Brighton only with a complete set). Stored bitmap names are unique ignoring case, so a
+  Windows/macOS checkout keeps them all; stored bitmaps under their Bristol path equal Bristol 0.60.11.
+  Not yet met at run time on Windows/macOS: case-only twin paths collide on extraction (G15, P4.5).
 - Note: S-B1/S-B2 (no gnu17) apply to the VST3 C code once P3.2 builds it from the modernised tree; until then the pristine brighton copies need gnu17.
 
 ## S-L: Later (phase 5, separate decisions)

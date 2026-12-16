@@ -119,3 +119,26 @@ Spec 0.7 (S-V7, S-V2) against Plan, Tests, vst3-modern and project-bristol/tools
 - G13 S-V5 on Windows: `%TEMP%` bitmap/memory extraction not exercised (no editor run). With G12.
 - G14 The porter's 40 `synths/*/toolchain-mingw64.cmake` (hard-coded path) are unused: remove or keep as delivered (user decision). Closed: removed (user, 2026-12-16).
 - G11 unchanged (first user results recorded: CS80 editor empty, Minimoog hanging notes; T-V15 does not check editor content).
+
+# Crosscheck after P4.1 (2026-12-16)
+
+Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp/v3c` and `tmp/v3w`.
+
+## OK
+- S-V11/T-V12: 42 test apps (Juno 3); `run-audit-tests.sh` runs each in `<outdir>/<synth>` with `TMPDIR` and `XDG_CACHE_HOME` under the outdir.
+- S-V13: all 40 PluginEditor.cpp start Brighton only when `extractBitmaps() == kNumBitmaps`; extraction overwrites old cache files
+  (`replaceWithData`), so the user's stale `~/.cache/brisbane` from the old v3c is fixed by the new build. T-V22 40/40 (4 WARN = G15).
+  T-V15b on the rebuilt v3c: 39 PASS + Mixer SKIP, the 4 former empty editors with full bitmap count.
+- S-V12: rebuilt v3c ABI 40/40 (max GLIBC_2.39, was 2.38: within the limit). S-V7: rebuilt v3w T-V20 9/9, Wine 40/40.
+- S-N3: IDs 40/40 on v3c and v3w. S-V4: exports 40/40 on v3c. S-N4: 0 of 444 files need a notice.
+
+## Doc mismatches, fixed in this commit
+- Spec: S-V13 stood before S-V12; reordered. S-V13 claims all bitmaps extracted, which does not hold on Windows/macOS (G15): limit noted. Spec 0.9.
+- Tests: T-V18 still said max GLIBC_2.38; T-V15b/T-V20 lacked the rebuild results; T-V6 open although T-V20 covers it.
+- Plan P4.1 said `tmp/v3w` still had the old bitmaps.
+
+## Gaps
+- G15 (open, P4.5): Windows/macOS case-only twin extraction paths collide. Now named in S-V13.
+- G16 (new, P4.5, small): `extractBitmaps()` caches its result per process; a failed extraction is not retried until the host restarts.
+- G17 (new, Phase 7 or drop): Juno `voice_render_test.cpp` and `native_harness.c` are not built or tested (porter's ad hoc; fixed `/tmp` PPMs).
+- G11: fix confirmed by tests; user's look on Ubuntu 24.04 still open. G12/G13 unchanged (Windows editor/sound/`%TEMP%`, user).

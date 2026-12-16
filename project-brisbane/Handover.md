@@ -1,4 +1,4 @@
-# Brisbane: session handover (updated 2026-12-16, after P4.1)
+# Brisbane: session handover (updated 2026-12-16, after P4.1 crosscheck)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
 the latest Conversation-YYYY-MM-DD.md (2026-12-16) and Crosscheck-2026-12-15.md, all in this folder.
@@ -73,15 +73,14 @@ and "suggest /clear with an updated Handover.md at break points".
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
 ## Status (snapshot 2026-12-16)
-- **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b (P2b.1–P2b.7), P3.1–P3.6 (Phase 3 complete), P3.5b, P4.1 (commit 918ee90). Crosschecks: end of Phase 2, Phase 2b, P3.1,
-  P3.5/P3.5b, P3.6 (all in `Crosscheck-2026-12-15.md`; last one 2026-12-16, gaps G12–G14).
+- **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b (P2b.1–P2b.7), P3.1–P3.6 (Phase 3 complete), P3.5b, P4.1. Crosschecks: end of Phase 2, Phase 2b, P3.1,
+  P3.5/P3.5b, P3.6, P4.1 (all in `Crosscheck-2026-12-15.md`; last one 2026-12-16 after P4.1: Spec 0.9, gaps G15–G17).
 - **Where it stopped**: P4.1 committed. After it, `tmp/v3c` and `tmp/v3w` rebuilt with the G11 bitmap fix (2026-12-16 evening):
   v3c ABI 40/40, GUI smoke 39 PASS + Mixer SKIP (4 editors full bitmaps); v3w T-V20 9/9, Wine load 40/40. Test output deleted.
 - **Next**: P4.2 (VST3 validator [S-V8]). Still open in P4.5: Minimoog hanging notes with mouse play;
-  G15 Windows/macOS twin bitmaps collide on extraction (wrong touch button images); user confirms the 4 editors on 24.04.
-- Crosscheck not yet done after P4.1: suggest one (Spec 0.8 S-V13, T-V12/T-V15b/T-V22).
-- **Open for the user**: try `tmp/v3w` on Windows after its rebuild (FL Studio: editor, sound; G12/G13, stage with `DESTDIR=$PWD/tmp/stage-win cmake --install tmp/v3w --prefix /x --strip`);
-  install the rebuilt v3c on Ubuntu 24.04 and check BassMaker, Bme700, VoxContinental300, YamahaCS80 editors;
+  G15 Windows/macOS twin bitmaps collide on extraction (wrong touch button images); G16 failed extraction not retried per process; user confirms the 4 editors on 24.04.
+- **Open for the user**: try `tmp/v3w` on Windows (rebuilt) (FL Studio: editor, sound; G12/G13, stage with `DESTDIR=$PWD/tmp/stage-win cmake --install tmp/v3w --prefix /x --strip`);
+  install the rebuilt v3c (ready) on Ubuntu 24.04 and check BassMaker, Bme700, VoxContinental300, YamahaCS80 editors;
   T-R3b (rtkit from a local desktop session); later T-R4 (bare metal).
 - **Open decisions**: C++ style for the port's code (Phase 4); `setenv("BRIGHTON")` → setter in libbrighton (Findings, P4);
   suspect bugs in Findings.md are fixed in Phase 7 (user decision); JUCE 8/9 (AGPL) later, separately.

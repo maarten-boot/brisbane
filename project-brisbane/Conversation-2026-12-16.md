@@ -57,3 +57,8 @@
 - v3c: ABI 40/40 (max GLIBC_2.39, GLIBCXX_3.4.32); GUI smoke 39 PASS + Mixer SKIP, the 4 G11 editors full bitmap count. Ready for the user.
 - `tmp/v3w` rebuild: 40/40, 0 errors, 53 warnings. T-V20 9/9, Wine load 40/40, strip 457 -> 333 MiB.
 - Test output (t-v20 1.6G, gs-v3c) deleted.
+
+## 8. Crosscheck after P4.1 (user: "do the crosscheck first", before P4.2)
+- Code matches S-V11/S-V13; checks re-run: T-V22 40/40 (4 WARN), modnotice 0/444, IDs 40/40 v3c+v3w, exports 40/40.
+- Fixed docs: Spec 0.9 (S-V13 order + Windows/macOS limit G15), Tests T-V18/T-V15b/T-V20/T-V6, Plan P4.1.
+- New gaps: G16 (extraction failure not retried, P4.5), G17 (Juno ad hoc test files not built). Handover.md updated.

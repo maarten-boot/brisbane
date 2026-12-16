@@ -50,13 +50,13 @@ Scripts live in `project-brisbane/tools/`.
   T-V15b [S-V13] same run: the plugin's cache holds one bitmap per manifest path (else the editor stays empty); `screen.png` kept
   per plugin for a look. Result: PASS 2026-12-16 (P4.1: `tmp/v3c` before the fix 35 PASS + Mixer SKIP + 4 FAIL = the G11 empty
   editors; `tmp/v3p3` after the fix those 4 + 5 others PASS, CS80 screenshot shows the panel). Screen colour count tried as the
-  signal: 948 empty vs 1181 drawn, too close, reported only.
+  signal: 948 empty vs 1181 drawn, too close, reported only. Rebuilt `tmp/v3c` (after P4.1): 39 PASS + Mixer SKIP, the 4 with full bitmap count.
 - T-V16 [S-V3] Native Bristol still builds and runs with the porter's fixes moved into the modern tree. Result: PASS 2026-12-15
   (0 errors, 156 warnings; smoke bassmaker, poly800, b3, mini PASS; granular fails as before, Phase 7)
 - T-V3 [S-V4] `nm -D --defined-only` on each .so → only VST3/JUCE entry points. `tools/check-vst3-exports.sh <builddir>`: exactly
   GetPluginFactory, ModuleEntry, ModuleExit, and `ldd -r` without undefined symbols. Result: PASS 2026-12-15 (P3.3: 40/40; P3.2 build: 0/40)
 - T-V18 [S-V12] `tools/check-vst3-abi.sh <builddir>`: highest symbol versions and NEEDED libraries per module within the S-V12 limits.
-  Result: PASS 2026-12-16 (container build 40/40: max GLIBC_2.38, GLIBCXX_3.4.32; host 26.04 build 0/40: GLIBC_2.43 `atan2f`, `sqrtf`)
+  Result: PASS 2026-12-16 (container build 40/40: max GLIBC_2.38, GLIBCXX_3.4.32; after P4.1 rebuild 40/40, max GLIBC_2.39 (patched JUCE), still within S-V12; host 26.04 build 0/40: GLIBC_2.43 `atan2f`, `sqrtf`)
 - T-V19 [S-V12] `tools/check-vst3-distros.sh <builddir> <outdir>`: `vst3load` (dlopen, ModuleEntry, factory, classes, ModuleExit) of every module
   in ubuntu:24.04, debian:13, fedora:44, fedora:45 containers with only the runtime libraries.
   Result: PASS 2026-12-16 (container build: 40/40 on Ubuntu 24.04.5/glibc 2.39, Debian 13/2.41, Fedora 44/2.43, Fedora 45/2.44;
@@ -65,7 +65,7 @@ Scripts live in `project-brisbane/tools/`.
   system DLLs + UCRT, exports exactly GetPluginFactory/InitDll/ExitDll, every module loads under Wine (`vst3load.exe`: LoadLibrary, InitDll,
   factory, classes, ExitDll; own WINEPREFIX), staged `cmake --install --prefix --strip` gives the same bundles in `<prefix>/vst3` and nothing
   else (G10: JUCE `EXCLUDE_FROM_ALL`). Plus T-V13 on the Windows build. Result: PASS 2026-12-16 (P3.6: 40 bundles, 0 errors; 9/9;
-  30 distinct imports; Wine 10.0 loads 40/40; strip 457 → 333 MiB; T-V13 40/40). Not checked: editor and sound on real Windows (user, FL Studio).
+  30 distinct imports; Wine 10.0 loads 40/40; strip 457 → 333 MiB; T-V13 40/40). Not checked: editor and sound on real Windows (user, FL Studio). After P4.1 rebuild: 9/9, Wine 40/40, T-V13 40/40.
 - T-V21 [S-V7, S-V2] JUCE patch (`cmake/PatchJuce.cmake`): applied once, re-configure is a no-op, unknown content stops configure; Linux build
   with the patched JUCE still builds and loads. Result: PASS 2026-12-16 (`cmake -P` on the pristine header: patched, 2nd run silent, altered text → error rc=1; `tmp/v3lin` Minimoog:
   0 errors, exports 1/1, vst3load OK)
@@ -80,7 +80,7 @@ Scripts live in `project-brisbane/tools/`.
   `-DBRISBANE_VST3_INSTALL_DIR=lib/vst3 --prefix` works. Then `VST3DIR=<stage>/~/.vst3 gui-smoke-vst3.sh` loads the stripped installed
   bundles. Result: PASS 2026-12-15 (P3.5: 6/6; smoke from stripped install: Minimoog, SID, OB-Xa, DX7, Minimoog+SID).
   The real `~/.vst3` was not touched.
-- T-V6 [S-V7] llvm-mingw cross build still produces x86_64-win bundles. Result: —
+- T-V6 [S-V7] llvm-mingw cross build still produces x86_64-win bundles. Result: covered by T-V20 (layout check), PASS 2026-12-16
 - T-V7 [S-V8] Steinberg validator passes for all 40. Result: —
 - T-V8 [S-V9] mini-daw script: scan, load, render take, output non-silent, per plugin. Result: —
 - T-V9 [S-V4] mini-daw script: two different Bristol plugins on two tracks, both sound. Result: —

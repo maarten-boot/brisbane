@@ -165,7 +165,8 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     per pair, some holding the twin's image. Restored from 0.60.11; lowercase twin stored as `<name>_lc.xpm`, extracted to its Bristol path
   - tests wrote panel dumps into the source tree and `/tmp`: runner runs each in `<outdir>/<synth>`; Minimoog/ProOne PPM via `$TMPDIR`
   - result: T-V12 42/42; T-V22 (`tools/check-vst3-bitmaps.py`) 40/40 + 4 WARN; T-V15b (`gui-smoke-vst3.sh` bitmap count) old v3c: exactly
-    the 4 FAIL, 35 PASS + Mixer SKIP; fixed build PASS. `tmp/v3c` rebuilt for the user; `tmp/v3w` still the old bitmaps (rebuild)
+    the 4 FAIL, 35 PASS + Mixer SKIP; fixed build PASS. `tmp/v3c` and `tmp/v3w` rebuilt with the fix (v3c ABI 40/40, GUI smoke 39 + SKIP; v3w T-V20 9/9)
+  - crosscheck 2026-12-16 (after P4.1): Spec 0.9; gaps G15 (in S-V13 now), G16 (extraction failure not retried), G17 (Juno extras)
   - left: Juno `voice_render_test.cpp`, `native_harness.c` not in CMake (porter's ad hoc; harness writes fixed `/tmp` PPMs)
 - [ ] P4.2 VST3 validator [S-V8]
 - [ ] P4.3 mini-daw script tests: load, render, two plugins, reopen, state [S-V4, S-V9, S-V10]
@@ -177,6 +178,8 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - empty editors: full list = BassMaker, Bme700, VoxContinental300, YamahaCS80; fixed in P4.1 (user to confirm on 24.04 with new v3c)
   - open: Minimoog hanging notes (mouse); G15 Windows/macOS: case-only twin bitmaps overwrite each other on extraction (wrong
     button image on CS80/Bme700/BassMaker touch buttons, Vox300 panel); fix = case-unique extraction names + panel path mapping
+  - G16: `extractBitmaps()` caches its count per process; a failed extraction (disk full, permissions) is not retried until
+    the host restarts. Small: retry when the count is short
 
 ## Phase 5 — Later (separate decisions)
 - [ ] JUCE 8 [S-L1]; macOS [S-L2]; libbristol wrap [S-L3]; GitHub publication [S-L4]
