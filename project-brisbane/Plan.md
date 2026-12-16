@@ -168,7 +168,14 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     the 4 FAIL, 35 PASS + Mixer SKIP; fixed build PASS. `tmp/v3c` and `tmp/v3w` rebuilt with the fix (v3c ABI 40/40, GUI smoke 39 + SKIP; v3w T-V20 9/9)
   - crosscheck 2026-12-16 (after P4.1): Spec 0.9; gaps G15 (in S-V13 now), G16 (extraction failure not retried), G17 (Juno extras)
   - left: Juno `voice_render_test.cpp`, `native_harness.c` not in CMake (porter's ad hoc; harness writes fixed `/tmp` PPMs)
-- [ ] P4.2 VST3 validator [S-V8]
+- [x] P4.2 VST3 validator [S-V8]
+  - VST 3 SDK v3.8.1_build_84 (MIT) in `tmp/vst3sdk`, validator built for Linux (`tmp/vst3sdk-build`) and Windows (llvm-mingw, wrapper
+    project `tmp/vst3sdk-wrap` so the SDK detects WIN32; `-municode`); `tools/check-vst3-validator.sh` (T-V7), Wine mode for Windows builds
+  - only failure, all 40: empty program name → `getProgramName()` returns "Default" (40 `PluginProcessor.h`, modnotice)
+  - result: v3p3 40/40, v3w 40/40 (Wine), v3c 40/40 (rebuilt; ABI 40/40, IDs 40/40); extensive v3p3 39/40 + AKS hang (matrix feedback → phase
+    wrap loop never ends) fixed with a bounded wrap in `aks_voice.cpp`: AKS 537/537 on v3p3/v3c/v3w; audit 130/130
+  - G18 (new): same unbounded `while (x >= N) x -= N` wrap in 10 other synths (Solina, BitOne/Stratus/Trilogy/Jupiter8 bit1osc, Roadrunner,
+    Trilogy, Granular, Mixer); validator -e passes them (no feedback path), harden in P4.4 or Phase 7
 - [ ] P4.3 mini-daw script tests: load, render, two plugins, reopen, state [S-V4, S-V9, S-V10]
 - [ ] P4.4 ASan: Brighton teardown heap overflow [S-V10]
 - [ ] P4.5 Editor and sound on the S-V12 systems and on Windows, not only loading (G11, G12): user on Ubuntu 24.04 with the `tmp/v3c` build, on Windows (FL Studio) with `tmp/v3w`;

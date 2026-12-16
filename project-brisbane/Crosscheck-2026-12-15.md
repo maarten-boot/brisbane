@@ -140,5 +140,7 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
 ## Gaps
 - G15 (open, P4.5): Windows/macOS case-only twin extraction paths collide. Now named in S-V13.
 - G16 (new, P4.5, small): `extractBitmaps()` caches its result per process; a failed extraction is not retried until the host restarts.
+- G18 (new 2026-12-16, P4.2; P4.4 or Phase 7): unbounded phase-wrap loops `while (x >= N) x -= N` in 10 synths besides AKS (fixed there):
+  can hang the audio thread if x reaches inf or > 2^24. No path found yet (validator -e passes); harden like `aks_voice.cpp`.
 - G17 (new, Phase 7 or drop): Juno `voice_render_test.cpp` and `native_harness.c` are not built or tested (porter's ad hoc; fixed `/tmp` PPMs).
 - G11: fix confirmed by tests; user's look on Ubuntu 24.04 still open. G12/G13 unchanged (Windows editor/sound/`%TEMP%`, user).

@@ -1,4 +1,4 @@
-# Brisbane: session handover (updated 2026-12-16, after P4.1 crosscheck)
+# Brisbane: session handover (updated 2026-12-16, after P4.2)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
 the latest Conversation-YYYY-MM-DD.md (2026-12-16) and Crosscheck-2026-12-15.md, all in this folder.
@@ -68,17 +68,21 @@ and "suggest /clear with an updated Handover.md at break points".
 - `check-vst3-exports.sh <builddir>` (T-V3), `check-vst3-coload.sh <builddir> A B` (T-V17): exports and RTLD_GLOBAL clash check.
 - `run-audit-tests.sh <builddir> <outdir> [synth...]` (T-V12): the 42 native audit test apps (build with `CMAKE_ARGS=-DBJ_BUILD_TESTS=ON`
   or `cmake -DBJ_BUILD_TESTS=ON` on the builddir); each runs in `<outdir>/<synth>`. `tmp/v3p3` has them built.
+- `check-vst3-validator.sh <builddir> <outdir> [synth...]` (T-V7, S-V8): Steinberg validator per plugin; Windows build via Wine. `VARGS=-e`
+  extensive, `TMO` timeout. Validators: `tmp/vst3sdk-build` (Linux), `tmp/vst3sdk-win` (llvm-mingw, wrapper `tmp/vst3sdk-wrap`); recipe in header.
 - `check-vst3-bitmaps.py [synth...]` (T-V22): static manifest/bitmap check, no build needed. `gui-smoke-vst3.sh` now also checks the
   extracted bitmap count (T-V15b, empty-editor detector) and keeps `screen.png` per plugin.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
 ## Status (snapshot 2026-12-16)
-- **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b (P2b.1–P2b.7), P3.1–P3.6 (Phase 3 complete), P3.5b, P4.1. Crosschecks: end of Phase 2, Phase 2b, P3.1,
+- **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b (P2b.1–P2b.7), P3.1–P3.6 (Phase 3 complete), P3.5b, P4.1, P4.2. Crosschecks: end of Phase 2, Phase 2b, P3.1,
   P3.5/P3.5b, P3.6, P4.1 (all in `Crosscheck-2026-12-15.md`; last one 2026-12-16 after P4.1: Spec 0.9, gaps G15–G17).
-- **Where it stopped**: P4.1 committed. After it, `tmp/v3c` and `tmp/v3w` rebuilt with the G11 bitmap fix (2026-12-16 evening):
-  v3c ABI 40/40, GUI smoke 39 PASS + Mixer SKIP (4 editors full bitmaps); v3w T-V20 9/9, Wine load 40/40. Test output deleted.
-- **Next**: P4.2 (VST3 validator [S-V8]). Still open in P4.5: Minimoog hanging notes with mouse play;
-  G15 Windows/macOS twin bitmaps collide on extraction (wrong touch button images); G16 failed extraction not retried per process; user confirms the 4 editors on 24.04.
+- **Where it stopped**: P4.2 committed. Validator (SDK 3.8.1) 40/40 on v3p3, v3c, v3w (Wine). Fixes: empty program name (all 40 →
+  "Default"); AKS audio-thread hang (phase wrap loop under matrix feedback, `aks_voice.cpp`). Extensive `-e`: v3p3 40/40 (AKS after fix),
+  AKS also on v3c/v3w. v3p3, v3c, v3w all rebuilt with both fixes; v3c ABI/IDs 40/40. Spec 0.10. No crosscheck yet after P4.2.
+- **Next**: crosscheck after P4.2 (suggest to user), then P4.3 (mini-daw script tests). Still open in P4.5: Minimoog hanging notes with mouse play;
+  G15 Windows/macOS twin bitmaps collide on extraction; G16 failed extraction not retried per process; G18 unbounded phase-wrap loops in
+  10 other synths (P4.4 or Phase 7); user confirms the 4 editors on 24.04. Maybe: `-e` on all 40 for v3c/v3w (only AKS done).
 - **Open for the user**: try `tmp/v3w` on Windows (rebuilt) (FL Studio: editor, sound; G12/G13, stage with `DESTDIR=$PWD/tmp/stage-win cmake --install tmp/v3w --prefix /x --strip`);
   install the rebuilt v3c (ready) on Ubuntu 24.04 and check BassMaker, Bme700, VoxContinental300, YamahaCS80 editors;
   T-R3b (rtkit from a local desktop session); later T-R4 (bare metal).

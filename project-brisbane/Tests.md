@@ -81,7 +81,13 @@ Scripts live in `project-brisbane/tools/`.
   bundles. Result: PASS 2026-12-15 (P3.5: 6/6; smoke from stripped install: Minimoog, SID, OB-Xa, DX7, Minimoog+SID).
   The real `~/.vst3` was not touched.
 - T-V6 [S-V7] llvm-mingw cross build still produces x86_64-win bundles. Result: covered by T-V20 (layout check), PASS 2026-12-16
-- T-V7 [S-V8] Steinberg validator passes for all 40. Result: —
+- T-V7 [S-V8] `tools/check-vst3-validator.sh <builddir> <outdir> [synth...]`: Steinberg validator (SDK 3.8.1) per plugin, each in
+  `<outdir>/<synth>` (`XDG_CACHE_HOME`, `TMPDIR` there); a Windows build runs `validator.exe` under Wine (prefix in outdir). Build recipe in
+  the script header (`tmp/vst3sdk-build`, `tmp/vst3sdk-win`). Result: PASS 2026-12-16 (P4.2). First run 0/40: all 46/47, "Programlist
+  000->Program 000: has no name" (port returned an empty program name); fixed → `tmp/v3p3` 40/40 (47 tests), `tmp/v3w` 40/40 under Wine, `tmp/v3c` 40/40.
+  Extensive (`VARGS=-e`, 537 tests) `tmp/v3p3`: 39/40 in 600 s, EmsSynthiAks timeout = audio-thread hang: matrix feedback drove the
+  oscillator phase to inf/>2^24, `while (wtp >= 1024) wtp -= 1024` never ended (gdb). Bounded wrap in `aks_voice.cpp` → AKS 537/537 on
+  v3p3, v3c and v3w (Wine); AKS audit test 130/130. Extensive on all 40 only for v3p3 (39 others PASS).
 - T-V8 [S-V9] mini-daw script: scan, load, render take, output non-silent, per plugin. Result: —
 - T-V9 [S-V4] mini-daw script: two different Bristol plugins on two tracks, both sound. Result: —
 - T-V10 [S-V10] mini-daw: editor open/close/reopen 3×, knob change still affects sound. Result: —

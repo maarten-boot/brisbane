@@ -62,3 +62,24 @@
 - Code matches S-V11/S-V13; checks re-run: T-V22 40/40 (4 WARN), modnotice 0/444, IDs 40/40 v3c+v3w, exports 40/40.
 - Fixed docs: Spec 0.9 (S-V13 order + Windows/macOS limit G15), Tests T-V18/T-V15b/T-V20/T-V6, Plan P4.1.
 - New gaps: G16 (extraction failure not retried, P4.5), G17 (Juno ad hoc test files not built). Handover.md updated.
+
+## 9. P4.2 VST3 validator (new session from Handover.md)
+- Start check: no releases, no CI runs.
+- (Claude replied in German by mistake once; user asked for English.)
+- VST 3 SDK v3.8.1_build_84 cloned to `tmp/vst3sdk` (now MIT); only base, pluginterfaces, public.sdk, cmake submodules. Validator built
+  with hosting examples OFF (editorhost needs gtkmm).
+- New `tools/check-vst3-validator.sh` (T-V7). First run on `tmp/v3p3`: 0/40, each 46/47, only "Program 000: has no name".
+  Port's `getProgramName()` returned `{}` in all 40 `PluginProcessor.h`: now "Default"; modnotice added 40 notices.
+- User: also run the validator on the Windows build. `validator.exe` cross-built with llvm-mingw: SDK detects the platform before
+  `project()`, so a wrapper project (`tmp/vst3sdk-wrap`) is needed; `-municode` for `wmain`. Script detects a Windows build and uses Wine.
+  Old v3w under Wine: same single failure (Wine results match Linux).
+- Rebuilt v3p3 (1075 warnings, 0 errors) and v3w (595 warnings, 0 errors; more than P4.1's 53 because 278 TUs recompiled, all
+  warnings pre-existing in voice headers). Result: v3p3 40/40, v3w 40/40 (Wine, 77 s).
+- Extensive mode (`-e`, 537 tests) on v3p3: 39/40; EmsSynthiAks timed out at 600 s (2400 parameters, still progressing). Rerun with 3600 s.
+- Mistake: a build started with `&` inside a foreground command died with the shell; restarted as a background task.
+- `tmp/v3c` rebuilt (366 warnings, 0 errors): validator 40/40, ABI 40/40, IDs 40/40. Ready for the user.
+- User: "commit when done". AKS extensive rerun (3600 s) timed out again. Process at 100% CPU (first misread: `time` did not count it).
+  `ptrace_scope=1` blocks attach, so ran the validator under gdb and interrupted it: main thread in `AksProcessor::renderSegment`.
+  Cause: `aks_voice.cpp` phase wrap `while (wtp >= 1024) wtp -= 1024` never ends once matrix feedback drives wtp to inf or > 2^24
+  (validator sets all 2400 pins). Bounded wrap (floor, non-finite → 0). AKS -e 537/537 on v3p3/v3c/v3w, audit 130/130.
+  Same pattern in 10 other synths, they pass -e: gap G18 (P4.4 or Phase 7). Default validator after AKS rebuild: v3p3/v3c/v3w 40/40.
