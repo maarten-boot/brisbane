@@ -140,7 +140,27 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
 ## Gaps
 - G15 (open, P4.5): Windows/macOS case-only twin extraction paths collide. Now named in S-V13.
 - G16 (new, P4.5, small): `extractBitmaps()` caches its result per process; a failed extraction is not retried until the host restarts.
-- G18 (new 2026-12-16, P4.2; P4.4 or Phase 7): unbounded phase-wrap loops `while (x >= N) x -= N` in 10 synths besides AKS (fixed there):
-  can hang the audio thread if x reaches inf or > 2^24. No path found yet (validator -e passes); harden like `aks_voice.cpp`.
 - G17 (new, Phase 7 or drop): Juno `voice_render_test.cpp` and `native_harness.c` are not built or tested (porter's ad hoc; fixed `/tmp` PPMs).
 - G11: fix confirmed by tests; user's look on Ubuntu 24.04 still open. G12/G13 unchanged (Windows editor/sound/`%TEMP%`, user).
+
+# Crosscheck after P4.2 (2026-12-16)
+
+## Checked
+- S-V8 ↔ T-V7 ↔ `tools/check-vst3-validator.sh`: SDK 3.8.1 validator, Linux native, Windows build via Wine, default suite gates,
+  `VARGS=-e` optional. Script header names T-V7/S-V8, build recipe for both validators. Results in Tests.md match the runs.
+- Code: all 40 `PluginProcessor.h` return "Default"; `aks_voice.cpp` bounded wrap present; `modnotice.py --check` 0/485.
+- S-V11/S-V5 spirit: validator runs left nothing in `~/.cache/brisbane` (absent) or `/tmp`.
+- Plan P4.2 items done; Handover matches.
+
+## Found and fixed
+- The AKS-only rebuild (`build-vst3*.sh <builddir> EmsSynthiAks`) left `BRISBANE_SYNTHS=EmsSynthiAks` in the cache of v3p3, v3c and v3w:
+  the old bundles stayed, but `cmake --install` would install AKS only. All three reconfigured without synth args. Gotcha added to Handover.
+- G18 count: 8 other synths (10 files), not 10 synths; gap entry had been put in the P4.1 list: moved here.
+
+## Gaps
+- G18 (new, P4.4 or Phase 7): unbounded phase-wrap loops `while (x >= N) x -= N` in 8 synths besides AKS (fixed there): Solina, Roadrunner,
+  Granular, Mixer, Trilogy (voice + `bit1osc_engine.h`), BitOne, Stratus (`bit1osc_engine.h`, `trilogyosc_engine.h`), Jupiter8. Hang the audio
+  thread if x reaches inf or > 2^24. No path found (validator -e passes them); harden like `aks_voice.cpp`.
+- Extensive validator on all 40 only for v3p3; v3c/v3w only AKS. Optional.
+- Spec S-V8 says extensive "per release": no release process yet (Phase 5).
+- Open from before: G11 (user look on 24.04), G12/G13 (Windows, user), G15, G16, G17, Minimoog mouse notes (P4.5).

@@ -82,4 +82,10 @@
   `ptrace_scope=1` blocks attach, so ran the validator under gdb and interrupted it: main thread in `AksProcessor::renderSegment`.
   Cause: `aks_voice.cpp` phase wrap `while (wtp >= 1024) wtp -= 1024` never ends once matrix feedback drives wtp to inf or > 2^24
   (validator sets all 2400 pins). Bounded wrap (floor, non-finite → 0). AKS -e 537/537 on v3p3/v3c/v3w, audit 130/130.
-  Same pattern in 10 other synths, they pass -e: gap G18 (P4.4 or Phase 7). Default validator after AKS rebuild: v3p3/v3c/v3w 40/40.
+  Same pattern in other synths (crosscheck: 8 synths, 10 files), they pass -e: gap G18 (P4.4 or Phase 7). Default validator after AKS rebuild: v3p3/v3c/v3w 40/40.
+
+## 10. Crosscheck after P4.2 (user: "do the crosscheck")
+- Docs ↔ code match (S-V8, T-V7, script, 40 program names, AKS wrap, modnotice 0/485); no writes to `~/.cache/brisbane` or `/tmp`.
+- Found: AKS-only rebuild left `BRISBANE_SYNTHS=EmsSynthiAks` in all three build caches (install would take AKS only): reconfigured
+  without synth args; gotcha in Handover. G18 count corrected (8 synths, 10 files), entry moved to a new crosscheck section.
+- Reconfigured builds (synth list empty = all): validator v3p3/v3c/v3w 40/40, v3c ABI 40/40.

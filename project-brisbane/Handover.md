@@ -82,7 +82,7 @@ and "suggest /clear with an updated Handover.md at break points".
   AKS also on v3c/v3w. v3p3, v3c, v3w all rebuilt with both fixes; v3c ABI/IDs 40/40. Spec 0.10. No crosscheck yet after P4.2.
 - **Next**: crosscheck after P4.2 (suggest to user), then P4.3 (mini-daw script tests). Still open in P4.5: Minimoog hanging notes with mouse play;
   G15 Windows/macOS twin bitmaps collide on extraction; G16 failed extraction not retried per process; G18 unbounded phase-wrap loops in
-  10 other synths (P4.4 or Phase 7); user confirms the 4 editors on 24.04. Maybe: `-e` on all 40 for v3c/v3w (only AKS done).
+  8 other synths (P4.4 or Phase 7); user confirms the 4 editors on 24.04. Maybe: `-e` on all 40 for v3c/v3w (only AKS done).
 - **Open for the user**: try `tmp/v3w` on Windows (rebuilt) (FL Studio: editor, sound; G12/G13, stage with `DESTDIR=$PWD/tmp/stage-win cmake --install tmp/v3w --prefix /x --strip`);
   install the rebuilt v3c (ready) on Ubuntu 24.04 and check BassMaker, Bme700, VoxContinental300, YamahaCS80 editors;
   T-R3b (rtkit from a local desktop session); later T-R4 (bare metal).
@@ -115,6 +115,8 @@ and "suggest /clear with an updated Handover.md at break points".
   the repo and made by `build-vst3-compat.sh` (cache marker). The container gets the host `HOME` (install default).
 - The network intercepts TLS: Fedora's dnf in containers needs the host CA bundle (`check-vst3-distros.sh` mounts it; env `CA_BUNDLE`).
 - GUI smoke needs mini-daw at `../mini-daw/build/src`, Xvfb and xfwm4 (JUCE BadAtom without a window manager).
+- `build-vst3*.sh <builddir> <synth>` narrows `BRISBANE_SYNTHS` in the cache: `cmake --install` then installs only that synth. Rerun
+  without synth args before installing or staging.
 - Never `git stash` while a background build runs (it briefly reverts the build's inputs).
 - Audit tests write panel dumps into their cwd: always run them through `run-audit-tests.sh`.
 - Waiting on background jobs: `pgrep -f '<pattern>'` inside a shell loop matches the loop's own command line; wait on a result line instead.

@@ -174,8 +174,10 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - only failure, all 40: empty program name → `getProgramName()` returns "Default" (40 `PluginProcessor.h`, modnotice)
   - result: v3p3 40/40, v3w 40/40 (Wine), v3c 40/40 (rebuilt; ABI 40/40, IDs 40/40); extensive v3p3 39/40 + AKS hang (matrix feedback → phase
     wrap loop never ends) fixed with a bounded wrap in `aks_voice.cpp`: AKS 537/537 on v3p3/v3c/v3w; audit 130/130
-  - G18 (new): same unbounded `while (x >= N) x -= N` wrap in 10 other synths (Solina, BitOne/Stratus/Trilogy/Jupiter8 bit1osc, Roadrunner,
-    Trilogy, Granular, Mixer); validator -e passes them (no feedback path), harden in P4.4 or Phase 7
+  - G18 (new): same unbounded `while (x >= N) x -= N` wrap in 8 other synths, 10 files (Solina, Roadrunner, Granular, Mixer, Trilogy voice,
+    `bit1osc_engine.h` in BitOne/Stratus/Trilogy/Jupiter8, Stratus `trilogyosc_engine.h`); validator -e passes them (no feedback path), harden in P4.4 or Phase 7
+  - crosscheck 2026-12-16 (after P4.2): docs match code; fixed `BRISBANE_SYNTHS` left at EmsSynthiAks in v3p3/v3c/v3w (install
+    would take AKS only), G18 count. Next: P4.3; optional `-e` on all 40 for v3c/v3w; G18 in P4.4 or Phase 7
 - [ ] P4.3 mini-daw script tests: load, render, two plugins, reopen, state [S-V4, S-V9, S-V10]
 - [ ] P4.4 ASan: Brighton teardown heap overflow [S-V10]
 - [ ] P4.5 Editor and sound on the S-V12 systems and on Windows, not only loading (G11, G12): user on Ubuntu 24.04 with the `tmp/v3c` build, on Windows (FL Studio) with `tmp/v3w`;
