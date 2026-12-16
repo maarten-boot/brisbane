@@ -27,3 +27,7 @@
 - User: host rule, at most `-j2`; build scripts default to `JOBS=2` (also in the container), rule added to the global CLAUDE.md.
 - Full Windows build `tmp/v3w`: 40/40, 0 errors. T-V20 9/9 (after fixing two script bugs: allowlist newline, wineserver path),
   T-V13 40/40, T-V21 PASS; Linux Minimoog rebuild with the patched JUCE OK. G10 closed. Spec 0.7 (S-V7 detail).
+
+## 4. Crosscheck after P3.6
+- Appended to Crosscheck-2026-12-15.md. Fixed: S-V2 wording, Plan P0.4 tools, Findings P3.6 section, P4.5 includes Windows.
+  Gaps G12 (Windows editor/sound), G13 (Windows %TEMP% path), G14 (unused per-synth toolchain files, decision).

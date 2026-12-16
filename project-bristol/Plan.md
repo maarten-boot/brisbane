@@ -6,7 +6,7 @@ Status legend: [ ] todo, [~] in progress, [x] done. Spec refs in brackets.
 - [x] P0.1 Working copy `bristol-0.60.11-modern/`, build artefacts removed [C3, C4]
 - [x] P0.2 Spec.md, Plan.md, Tests.md in `project-bristol/`
 - [x] P0.3 Baseline: build log + warning count of unmodified copy with permissive flags [S-B7]
-- [x] P0.4 Helpers: `tools/mkdiff.sh`, `tools/build-modern.sh` (out-of-tree), `tools/protofix.py`, later `krfix.py`, `cc-aux.sh`, `smoke-all.sh` [S-R8], `connect-wait.sh` [S-R9], `build-vst3.sh`, `check-vst3-ids.sh` [S-N3] [C6]
+- [x] P0.4 Helpers: `tools/mkdiff.sh`, `tools/build-modern.sh` (out-of-tree), `tools/protofix.py`, later `krfix.py`, `cc-aux.sh`, `smoke-all.sh` [S-R8], `connect-wait.sh` [S-R9], `build-vst3.sh`, `check-vst3-ids.sh` [S-N3] [C6]; Phase 3 tools listed in Handover.md (incl. P3.6 `build-vst3-win.sh`, `check-vst3-win.sh`)
   - Baseline (permissive gnu17 + JACK): 261 warnings, `logs/baseline-p0-permissive-jack.make.log`
   - Default gcc 15 start: 4286 errors
 
@@ -155,13 +155,14 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - open: user tries `tmp/v3w` on Windows (editor, sound; FL Studio) → P4.5; the 40 per-synth `toolchain-mingw64.cmake` (porter's,
     hard-coded path) are now unused: remove or keep as delivered (decision)
   - build scripts default to 2 jobs (`JOBS`), host rule
+  - crosscheck 2026-12-16: gaps G12 (Windows editor/sound → P4.5), G13 (Windows `%TEMP%` path, with G12), G14 (decision above)
 
 ## Phase 4 — Linux VST3 validation
 - [ ] P4.1 Build all 40, audit tests [S-V11]
 - [ ] P4.2 VST3 validator [S-V8]
 - [ ] P4.3 mini-daw script tests: load, render, two plugins, reopen, state [S-V4, S-V9, S-V10]
 - [ ] P4.4 ASan: Brighton teardown heap overflow [S-V10]
-- [ ] P4.5 Editor and sound on the S-V12 systems, not only loading (G11): user on Ubuntu 24.04 with the `tmp/v3c` build;
+- [ ] P4.5 Editor and sound on the S-V12 systems and on Windows, not only loading (G11, G12): user on Ubuntu 24.04 with the `tmp/v3c` build, on Windows (FL Studio) with `tmp/v3w`;
   later maybe mini-daw built in the container and run in the distro containers on Xvfb [S-V12, S-V9]
   - first result (user, 2026-12-16, v3c on Ubuntu 24.04): loads; some editors stay empty (YamahaCS80 at least);
     MoogMinimoog notes hang when played with the mouse. Host mini-daw. Collect the full list, then fix in P4.5 (Findings "First use")

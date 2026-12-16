@@ -70,13 +70,13 @@ and "suggest /clear with an updated Handover.md at break points".
 
 ## Status (snapshot 2026-12-16)
 - **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b (P2b.1–P2b.7), P3.1–P3.6 (Phase 3 complete), P3.5b. Crosschecks: end of Phase 2, Phase 2b, P3.1,
-  P3.5/P3.5b (all in `Crosscheck-2026-12-15.md`; last one 2026-12-16).
-- **Where it stopped**: P3.6 done and committed (push pending). No crosscheck after P3.6 yet: suggest one (Spec 0.7 / Plan / code).
-- **Next**: crosscheck, then Phase 4 (P4.1–P4.5). P4.5 has the user's first results (G11): YamahaCS80 editor empty, Minimoog notes hang
+  P3.5/P3.5b, P3.6 (all in `Crosscheck-2026-12-15.md`; last one 2026-12-16, gaps G12–G14).
+- **Where it stopped**: P3.6 and its crosscheck committed (push pending). Phase 3 complete.
+- **Next**: Phase 4, start with P4.1 (build all 40, audit tests [S-V11]). P4.5 has the user's first results (G11): YamahaCS80 editor empty, Minimoog notes hang
   when played with the mouse (host mini-daw); T-V15 only checks open/close, add a "editor draws something" check.
-- **Open for the user**: try `tmp/v3w` on Windows (FL Studio: editor, sound); full list of plugins with an empty editor on Ubuntu 24.04;
+- **Open for the user**: try `tmp/v3w` on Windows (FL Studio: editor, sound; G12/G13, stage with `DESTDIR=$PWD/tmp/stage-win cmake --install tmp/v3w --prefix /x --strip`); full list of plugins with an empty editor on Ubuntu 24.04;
   T-R3b (rtkit from a local desktop session); later T-R4 (bare metal).
-- **Open decisions**: remove or keep the porter's 40 per-synth `toolchain-mingw64.cmake` (unused since P3.6); C++ style for the port's code (Phase 4); `setenv("BRIGHTON")` → setter in libbrighton (Findings, P4);
+- **Open decisions**: (G14) remove or keep the porter's 40 per-synth `toolchain-mingw64.cmake` (unused since P3.6); C++ style for the port's code (Phase 4); `setenv("BRIGHTON")` → setter in libbrighton (Findings, P4);
   suspect bugs in Findings.md are fixed in Phase 7 (user decision); JUCE 8/9 (AGPL) later, separately.
 
 ### Native Bristol (Phases 1–2b)

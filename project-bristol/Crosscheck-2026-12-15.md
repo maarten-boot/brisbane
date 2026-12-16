@@ -93,3 +93,29 @@ Spec 0.6 (S-V6, S-V12) against Plan, Tests, vst3-modern and project-bristol/tool
 - G10 S-V7: the Windows side of P3.5 (JUCE `EXCLUDE_FROM_ALL`, Windows install rule) is untested. Plan P3.6.
 - G11 S-V12: T-V19 proves loading, not editor or sound, on the target systems. Plan P4.5 (first: user on Ubuntu 24.04).
 - Cosmetic: Tests.md lists T-V18/T-V19 before T-V17 (grouped by Spec item); left.
+
+
+# Crosscheck after P3.6 (2026-12-16)
+
+Spec 0.7 (S-V7, S-V2) against Plan, Tests, vst3-modern and project-bristol/tools.
+
+## OK
+- S-V7: toolchain file, `build-vst3-win.sh`, 40/40 built; T-V20 9/9 checks each claim of S-V7 (layout, static runtime → system/UCRT
+  imports only, 3 exports, install to `<prefix>/vst3`, `--strip`); Wine load 40/40; T-V13 40/40 on the Windows build (S-N3).
+- `-static` under `if(MINGW)` and `VST3_AUTO_MANIFEST FALSE` present in all 40 synth CMakeLists.
+- T-V21: JUCE patch applies once, is idempotent, stops on unknown content; Linux Minimoog still builds and loads with it.
+- S-V5: Windows keeps `%TEMP%` (BjPaths.h), as the Spec allows. S-V6/G10: Windows install rule checked, closed.
+- S-N4: 0 of 438 files need a notice. New tools in Handover.md and README, traced to T-V20/T-V21.
+- JOBS=2 default in build-modern.sh, build-vst3.sh, build-vst3-compat.sh (passed into the container).
+
+## Doc mismatches, fixed in this commit
+- S-V2 said "pinned" without the patch; now names PatchJuce.cmake.
+- Plan P0.4 tool list stopped at P2; now points to Handover.md for the Phase 3 tools.
+- Findings had no P3.6 section, and still said the Linux log path was missing (done in P3.4).
+- Plan P4.5 covered only Linux; Windows editor/sound added (G12).
+
+## Gaps
+- G12 S-V7/S-V9/S-V10 on Windows: only loading is tested (Wine); editor and sound need the user's PC (FL Studio). Plan P4.5.
+- G13 S-V5 on Windows: `%TEMP%` bitmap/memory extraction not exercised (no editor run). With G12.
+- G14 The porter's 40 `synths/*/toolchain-mingw64.cmake` (hard-coded path) are unused: remove or keep as delivered (user decision).
+- G11 unchanged (first user results recorded: CS80 editor empty, Minimoog hanging notes; T-V15 does not check editor content).

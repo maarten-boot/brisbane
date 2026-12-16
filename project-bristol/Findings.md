@@ -132,7 +132,14 @@ clang 21 warnings (line numbers as of 7fe811a):
 - Windows-only code limited to `#ifdef _WIN32` blocks with POSIX fallbacks already present
   (`_putenv_s` vs `setenv`, `fork`/`waitpid` stubs, bzero/index macros).
 - `-include type_traits` workaround for JUCE 7.0.12 with libc++.
-- Log path `%TEMP%` (Windows) — needs Linux equivalent.
+- Log path `%TEMP%` (Windows) — needs Linux equivalent. (Done in P3.4; Windows keeps `%TEMP%`.)
+
+### Windows cross build (P3.6, 2026-12-16)
+- llvm-mingw 20261202 (clang 23.1.7): one JUCE 7.0.12 header rejected (dead `AudioPluginInstance` template constructor); patched at configure time.
+- All 40 link the C++ runtime statically (`-static` under `if(MINGW)` in every synth); imports are 30 system/UCRT DLLs.
+- `VST3_AUTO_MANIFEST FALSE` in every synth (porter: moduleinfotool does not cross-compile): bundles have no `moduleinfo.json`. Hosts do not need it.
+- 2011 warnings (JUCE's recommended clang warning flags; Linux/gcc: 864), mostly implicit float/int conversions. Info only.
+- Wine 10.0 loads all 40 (factory, classes); editor and audio not run under Wine.
 
 ### Risks for Linux
 1. **Global state / single instance** — static `bj_window`, Brighton globals: one panel per process.

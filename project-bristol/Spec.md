@@ -47,7 +47,7 @@ Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 sup
 
 ## S-V: Linux VST3 (phases 3–4)
 - S-V1 One top-level CMake project builds all 40 plugins on Linux x86_64.
-- S-V2 JUCE 7.0.12 fetched once, pinned by tag/hash.
+- S-V2 JUCE 7.0.12 fetched once, pinned by tag/hash. Only the source fixes in `vst3-modern/cmake/PatchJuce.cmake` change it (S-V7).
 - S-V3 Brighton/libbvg code shared as one static library, not 40 copies.
 - S-V4 Plugins export only VST3 entry points (hidden visibility); two Bristol plugins load in one process without symbol clashes.
 - S-V5 Log and bitmap extraction paths use the platform temp/cache directory (no `%TEMP%`).
