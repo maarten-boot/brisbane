@@ -114,7 +114,7 @@ clang 21 warnings (line numbers as of 7fe811a):
 
 ### Per-synth source
 - `CMakeLists.txt` — JUCE 7.0.12 via `add_subdirectory(../JUCE)` → **JUCE not included** (expected at `<synth>/JUCE`).
-- `toolchain-mingw64.cmake` — llvm-mingw cross build from Linux, static runtime.
+- `toolchain-mingw64.cmake` — llvm-mingw cross build from Linux, static runtime. (vst3-modern: replaced by one `cmake/toolchain-llvm-mingw.cmake`, P3.6.)
 - `brighton/` — verbatim Bristol 0.60.11 code:
   - all 40 `libbrighton/*.c` copies byte-identical to original
   - 42 of 43 panel files identical; only `brightonBassMaker.c` modified

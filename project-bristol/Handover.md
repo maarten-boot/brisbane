@@ -76,7 +76,7 @@ and "suggest /clear with an updated Handover.md at break points".
   when played with the mouse (host mini-daw); T-V15 only checks open/close, add a "editor draws something" check.
 - **Open for the user**: try `tmp/v3w` on Windows (FL Studio: editor, sound; G12/G13, stage with `DESTDIR=$PWD/tmp/stage-win cmake --install tmp/v3w --prefix /x --strip`); full list of plugins with an empty editor on Ubuntu 24.04;
   T-R3b (rtkit from a local desktop session); later T-R4 (bare metal).
-- **Open decisions**: (G14) remove or keep the porter's 40 per-synth `toolchain-mingw64.cmake` (unused since P3.6); C++ style for the port's code (Phase 4); `setenv("BRIGHTON")` → setter in libbrighton (Findings, P4);
+- **Open decisions**: C++ style for the port's code (Phase 4); `setenv("BRIGHTON")` → setter in libbrighton (Findings, P4);
   suspect bugs in Findings.md are fixed in Phase 7 (user decision); JUCE 8/9 (AGPL) later, separately.
 
 ### Native Bristol (Phases 1–2b)

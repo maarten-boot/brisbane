@@ -152,10 +152,10 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
 - [x] P3.6 Keep Windows cross build working [S-V7] (2026-12-16)
   - llvm-mingw 20261202 in `tmp/toolchains/`; `cmake/toolchain-llvm-mingw.cmake`, `tools/build-vst3-win.sh`; `cmake/PatchJuce.cmake` (clang 23)
   - `tools/check-vst3-win.sh` (T-V20) 9/9, T-V13 40/40, T-V21; G10 closed (install rule and EXCLUDE_FROM_ALL checked)
-  - open: user tries `tmp/v3w` on Windows (editor, sound; FL Studio) → P4.5; the 40 per-synth `toolchain-mingw64.cmake` (porter's,
-    hard-coded path) are now unused: remove or keep as delivered (decision)
+  - open: user tries `tmp/v3w` on Windows (editor, sound; FL Studio) → P4.5
+  - the 40 per-synth `toolchain-mingw64.cmake` (porter's, hard-coded path) removed (G14, user decision 2026-12-16)
   - build scripts default to 2 jobs (`JOBS`), host rule
-  - crosscheck 2026-12-16: gaps G12 (Windows editor/sound → P4.5), G13 (Windows `%TEMP%` path, with G12), G14 (decision above)
+  - crosscheck 2026-12-16: gaps G12 (Windows editor/sound → P4.5), G13 (Windows `%TEMP%` path, with G12), G14 (closed: files removed)
 
 ## Phase 4 — Linux VST3 validation
 - [ ] P4.1 Build all 40, audit tests [S-V11]

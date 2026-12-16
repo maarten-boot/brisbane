@@ -100,7 +100,8 @@ DESTDIR=$PWD/tmp/stage-win cmake --install tmp/v3w --prefix /x --strip   # bundl
 project-bristol/tools/check-vst3-win.sh tmp/v3w tmp/t-v20         # T-V20, uses Wine
 ```
 - One toolchain file for the project: `cmake/toolchain-llvm-mingw.cmake` (`LLVM_MINGW_DIR` from env or `-D`). The porter's
-  per-synth `synths/*/toolchain-mingw64.cmake` are no longer needed.
+  per-synth `synths/*/toolchain-mingw64.cmake` (hard-coded path) were removed (user, 2026-12-16); the porter's
+  READMEs in the synth folders still mention them.
 - `cmake/PatchJuce.cmake`: removes a dead `AudioPluginInstance` template constructor from JUCE 7.0.12 at configure time
   (clang 23 rejects it; the porter did the same by hand). Idempotent, applied to whatever JUCE tree is used, all platforms.
 - Modules: PE32+ DLL `<name>.vst3/Contents/x86_64-win/<name>.vst3`, static C++ runtime, imports only system DLLs and the UCRT,

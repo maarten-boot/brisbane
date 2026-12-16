@@ -117,5 +117,5 @@ Spec 0.7 (S-V7, S-V2) against Plan, Tests, vst3-modern and project-bristol/tools
 ## Gaps
 - G12 S-V7/S-V9/S-V10 on Windows: only loading is tested (Wine); editor and sound need the user's PC (FL Studio). Plan P4.5.
 - G13 S-V5 on Windows: `%TEMP%` bitmap/memory extraction not exercised (no editor run). With G12.
-- G14 The porter's 40 `synths/*/toolchain-mingw64.cmake` (hard-coded path) are unused: remove or keep as delivered (user decision).
+- G14 The porter's 40 `synths/*/toolchain-mingw64.cmake` (hard-coded path) are unused: remove or keep as delivered (user decision). Closed: removed (user, 2026-12-16).
 - G11 unchanged (first user results recorded: CS80 editor empty, Minimoog hanging notes; T-V15 does not check editor content).

@@ -31,3 +31,4 @@
 ## 4. Crosscheck after P3.6
 - Appended to Crosscheck-2026-12-15.md. Fixed: S-V2 wording, Plan P0.4 tools, Findings P3.6 section, P4.5 includes Windows.
   Gaps G12 (Windows editor/sound), G13 (Windows %TEMP% path), G14 (unused per-synth toolchain files, decision).
+- User: remove the per-synth toolchain files (G14). Removed all 40; README, Plan, Findings, Handover updated.
