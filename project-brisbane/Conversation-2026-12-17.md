@@ -35,3 +35,19 @@
   (global-buffer-overflow write), HammondOrgan callback reads panel 0's location table with the synth-wide index (read overflow).
   Both fixed in the Bristol tree (also run in the plugin's create path). Result 40/40; clang-format clean; S-N4 notices present.
 - Leaks with `LEAKS=1`: 0.7–4.3 MB per teardown (panel init never freed). `bjDestroy` unchanged (window kept and reused).
+- User: "Both, ASan first": (A) ASan build of the 40 plugins and mini-daw tests under ASan, then (B) real teardown in `bjDestroy`.
+- Full ASan build `tmp/v3asan` (RelWithDebInfo: no JUCE asserts; C and C++ sanitized; teardown targets kept). New
+  `tools/asan-minidaw.sh`: MINIDAW wrapper, libasan preloaded into the unsanitized mini-daw, reports in `$ASAN_LOG_DIR` (T-V24).
+- mini-daw session: P38 done (`param <track> <ID|"title"> <0..1>`, `params <track>`, `expect tracks.<t>.params.<ID>`), local
+  commit daa410a, binary not rebuilt. Answered: rebuild fine before the ASan runs (-j2), not during; G19 after that.
+- mini-daw rebuilt by its session: 1.4.0 (daa410a, param/params), Release, -j2; no rebuild during the ASan runs.
+- mini-daw rebuilt again 14:08 (879a37d, P38 crosscheck fixes); ASan runs and G19 use it.
+- ASan build done: rc 0, 3 h 55 min at -j2 (RelWithDebInfo). T-V23 again 40/40.
+- First `minidaw-vst3.sh` run under ASan: all "dlopen failed". Two causes: (1) `asan-minidaw.sh` relied on `LD_PRELOAD=... exec`
+  (now exported explicitly); (2) the first Debug configure left 40 empty `_artefacts/Debug/VST3/*.vst3` dirs, which the scripts'
+  `find ... | head -1` picked before `RelWithDebInfo` (removed). Arp2600 then PASS, no ASan report; full run started.
+- T-V24 `minidaw-vst3.sh` on ASan build: 39/39 PASS + Mixer SKIP, 0 ASan reports, 5 m 42 s.
+- Started: `gui-smoke-vst3.sh` all 40, then 19 groups (pairs in folder order + 1 triple, `tmp/t-v24/groups.txt`) with
+  gui-smoke and `minidaw-vst3.sh`, all under ASan.
+- Groups and GUI under ASan: GUI smoke 39/39 + SKIP, groups 19/19 (gui-smoke and minidaw), 0 ASan reports. Control with
+  `print_stats` shows ASan active in mini-daw and writing to the log dir. (A) done; next G19, then (B).

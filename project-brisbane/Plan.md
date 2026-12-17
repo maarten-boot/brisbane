@@ -198,8 +198,11 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     `DISPLAY_DEV+4/5` (now `DEVICE_COUNT`, as scratchpad5); HammondOrgan `hammondCallback` read panel 0's locations with the
     synth-wide index (now `resources[panel].devlocn[pindex]`)
   - result: T-V23 40/40 (1 cycle). Teardown leaks 0.7–4.3 MB (panel init allocations never freed): `bjDestroy` still keeps the window
-  - next: user decision (A) ASan build of the 40 plugins + `minidaw-vst3.sh`/`gui-smoke-vst3.sh` under ASan; (B) real teardown in
-    `bjDestroy` (all 40 identical) with reopen cycles: needs the leaks and the panels' static state fixed first
+  - user 2026-12-17: both, ASan first, then G19, then (B)
+  - (A) done: full ASan build `tmp/v3asan` (RelWithDebInfo, 3 h 55 min at -j2), `tools/asan-minidaw.sh`; T-V24 all PASS, 0 ASan
+    reports (single, GUI, 19 groups). Gotcha: an empty `_artefacts/Debug` from an earlier configure is picked by the scripts' `find`
+  - next: G19 (mini-daw 1.4.0 has `param`), then (B) real teardown in `bjDestroy` (all 40 identical) with reopen cycles: needs the
+    leaks and the panels' static state fixed first
 - [ ] P4.5 Editor and sound on the S-V12 systems and on Windows, not only loading (G11, G12): user on Ubuntu 24.04 with the `tmp/v3c` build, on Windows (FL Studio) with `tmp/v3w`;
   later maybe mini-daw built in the container and run in the distro containers on Xvfb [S-V12, S-V9]
   - first result (user, 2026-12-16, v3c on Ubuntu 24.04): loads; some editors stay empty (YamahaCS80 at least);

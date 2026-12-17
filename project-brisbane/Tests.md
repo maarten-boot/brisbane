@@ -112,5 +112,10 @@ Scripts live in `project-brisbane/tools/`.
   `bjInitSynth`, `bjCreate`, `brightonRemoveInterface` (native, no JUCE); exit 0, no AddressSanitizer error. Leaks counted, not failed
   (`LEAKS=1`). Result: PASS 2026-12-17 (`tmp/v3asan`, 40/40 after fixes; first run 35/40 (harness lacked `bjInitSynth`), then BitOne
   global-buffer-overflow (write), HammondOrgan global-buffer-overflow (read), BitOne teardown heap-use-after-free; leaks 0.7–4.3 MB per teardown)
+- T-V24 [S-V10, S-V9, S-V4] the P4.3/T-V15 mini-daw tests on an ASan build of all 40 plugins: `MINIDAW=tools/asan-minidaw.sh`
+  (libasan preloaded into the unsanitized mini-daw, reports to `$ASAN_LOG_DIR`) with `minidaw-vst3.sh` and `gui-smoke-vst3.sh`, single
+  and in groups. PASS = script PASS and no ASan report. Result: PASS 2026-12-17 (`tmp/v3asan`, RelWithDebInfo, mini-daw 1.4.0 879a37d):
+  minidaw 39/39 + Mixer SKIP, GUI smoke 39/39 + SKIP, groups (`tmp/t-v24/groups.txt`, 18 pairs + 1 triple) 19/19 in both, 0 reports;
+  control `ASAN_EXTRA=atexit=1:print_stats=1` writes one stats file per process
 - T-V13 [S-N3] `tools/check-vst3-ids.sh <builddir>`: every bundle keeps the port's product name, PLUGIN_CODE and manufacturer code `RtTo`. Result: PASS 2026-12-15 (40/40; again after P3.2)
 - T-V14 [S-V2] `build-vst3.sh` refuses a JUCE copy not at commit 4f43011b; top-level CMake pins the same commit. Result: PASS 2026-12-15 (fake repo → "JUCE at …, expected 4f43011b", rc=2, no build dir)
