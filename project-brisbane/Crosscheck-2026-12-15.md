@@ -211,3 +211,32 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
 - G18 (phase-wrap loops) not done in P4.4: stays open (P4.4 part B or Phase 7).
 - `tmp/v3asan` uses 23 GB; keep for part B (teardown reopen cycles under ASan), delete after.
 - Open from before: G11, G12/G13, G15, G16, G17, G20, Minimoog mouse notes (P4.5).
+
+# Crosscheck after P4.4 part B (2026-12-17)
+
+## Checked
+- S-V10 (Spec 0.13: real teardown, reopen equals first open, shared window) ↔ T-V23 (part B: `bjDestroy`, framebuffer per cycle,
+  `CYCLES=4` 40/40, `LEAKS=1 CYCLES=3` 0 bytes) ↔ code: 40 `bjDestroy`/`bjCreate` (refcount `bj_refs`), 40 `bjFreeSynth`,
+  `brighton/bj_template.c` (in `brisbane_brighton`), libbrighton/libbvg fixes, 27 panel resets.
+- S-V10 ↔ T-V24 rerun and T-V26 (new, same synth twice): PASS under ASan, 0 reports; logs: 4 opens → 2 creates, 2 removes.
+- Regression on v3p3 (normal build): T-V8..T-V11, T-V25 39/39 + SKIP; T-V15 39/39 + SKIP; T-V12 42/42.
+- Native Bristol: gcc 0 errors / 156 warnings, smoke 38/43 (same 5). The panel resets run once natively (init runs once).
+- S-N4: `modnotice.py --check` 0 of 605. clang-format clean on the touched Bristol files.
+- G21 fixed (40 backend comments, 40 editor comments).
+
+## Doc mismatches, fixed
+- Findings "Risks for Linux" 1 still said the window is kept: updated.
+- `check-brighton-teardown.sh` header (bjDestroy, framebuffer check, BJ_FBDUMP), `vst3-modern/README.md` P4.4 part B: updated.
+
+## Gaps
+- G22 (wider now): `tmp/v3c` and `tmp/v3w` lack all of P4.4 (part A and B). Rebuild; the Windows build also compiles
+  `bj_template.c` and the libbrighton changes for the first time (v3w + T-V20 + Wine load).
+- G23 (new, small): plugin build shows 4 new gcc `-Wformat-overflow` warnings in brightonOBXa.c (lines ~447, ~1396:
+  `name` printed with `%s`, NULL-checked only after use). Pre-existing code; gcc sees it after the reset block changed inlining.
+  Phase 7 (Findings).
+- G24 (new, Windows risk): libbrighton caches `getenv("BRIGHTON")` in `brightonhome`; `bjCreate` sets the variable again on each
+  open. glibc keeps old strings, so Linux is safe; on Windows `_putenv_s` may free the old string (dangling pointer). Fix with the open
+  decision "setenv(BRIGHTON) → setter in libbrighton", or set it only once per process. Before giving v3w to the user.
+- G18 (phase-wrap loops): still open (decide: now or Phase 7).
+- `tmp/v3asan` (23 GB) no longer needed for part B; delete on user OK (rebuild ~4 h if ASan is needed again; incremental 6 min).
+- Open from before: G11, G12/G13, G15, G16, G17, G20, Minimoog mouse notes (P4.5).

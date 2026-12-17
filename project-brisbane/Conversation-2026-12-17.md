@@ -104,3 +104,8 @@
 - v3p3 rebuilt (28 min): minidaw (T-V8..T-V11, T-V25) 39/39 + SKIP, GUI smoke 39/39 + SKIP, audit tests (T-V12) 42/42
   (flags: /tmp/GMfifo* from another session's make; bj_template.c untracked at the time).
 - User: "commit when the runs pass, then crosscheck and handover". Committed.
+
+## 8. Crosscheck after P4.4 part B and handover (user: "commit when the runs pass, then crosscheck and handover")
+- Part B committed (06b0bf2). Crosscheck: docs match code; Findings risk 1 updated. New gaps G23 (OBXa format warnings, Phase 7),
+  G24 (Windows: cached getenv("BRIGHTON") vs `_putenv_s` per open). G22 now covers part A and B. Plan next steps and Handover rewritten.
+- Cleanup: tmp/p44b reduced to scripts (edit.py, statics.py), build logs and test summaries.

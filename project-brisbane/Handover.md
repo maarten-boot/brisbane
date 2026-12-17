@@ -1,7 +1,7 @@
-# Brisbane: session handover (updated 2026-12-17, after P4.4 part A + G19 and its crosscheck)
+# Brisbane: session handover (updated 2026-12-17, after P4.4 part B and its crosscheck)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
-the latest Conversation-YYYY-MM-DD.md (2026-12-17, and 2026-12-16) and Crosscheck-2026-12-15.md, all in this folder.
+the latest Conversation-YYYY-MM-DD.md (2026-12-17 sections 7–8) and the last section of Crosscheck-2026-12-15.md, all in this folder.
 
 ## What the project is
 - **Brisbane** is a continuation of Bristol/Brighton 0.60.11 (Nick Copeland, GPLv3+) and of the
@@ -74,39 +74,38 @@ and "suggest /clear with an updated Handover.md at break points".
   4 runs (render, editor 3×, save; reopen + `params 1`; tweaked state; host automation with `param`, mini-daw ≥ 1.4.0, `AUTOMATE=0` off).
   `A+B`: stems (T-V9). Helper `audiocheck.py` (MIDI take, WAV stats, compare, tweak, paramscript). `KNOB_NA` default now empty.
 - `check-brighton-teardown.sh <builddir> <outdir> [synth...]` (T-V23, P4.4): native `Bristol<synth>_teardown` (built with
-  `-DBRISBANE_TEARDOWN_TEST=ON`, source `vst3-modern/brighton/teardown_test.c`) under ASan; env CYCLES, LEAKS=1, TIMEOUT.
+  `-DBRISBANE_TEARDOWN_TEST=ON`, source `vst3-modern/brighton/teardown_test.c`) under ASan: create, `bjDestroy`, per cycle; reopened
+  framebuffer must equal the first; env CYCLES, LEAKS=1 (leak per close: compare CYCLES=1 and 3), TIMEOUT, BJ_FBDUMP=<dir>.
 - `asan-minidaw.sh` (T-V24): MINIDAW wrapper for ASan plugin builds (libasan preloaded, reports in `$ASAN_LOG_DIR`, `ASAN_EXTRA`).
   ASan recipe: `vst3-modern/README.md` "Changes in P4.4".
 - `check-vst3-bitmaps.py [synth...]` (T-V22): static manifest/bitmap check, no build needed. `gui-smoke-vst3.sh` now also checks the
   extracted bitmap count (T-V15b, empty-editor detector) and keeps `screen.png` per plugin.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
-## Status (snapshot 2026-12-17)
-- **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b, Phase 3 (P3.1–P3.6, P3.5b), P4.1, P4.2, P4.3, P4.4 part A, G19. Crosschecks: up to
-  "after P4.4 part A + G19" (2026-12-17, last section of `Crosscheck-2026-12-15.md`; Spec 0.12, gaps G21, G22).
-- **P4.4 part A** (commits 175e8b8, c362d5f): the porter's "teardown heap overflow" was a heap-use-after-free + double destroy in
-  libbrighton (native Bristol hides it: its `cleanout()` exits). Fixed; ASan also found BitOne scratchpad overflow and Hammond callback
-  overflow (create path, also in the plugin). T-V23 40/40; T-V24 (all plugins under ASan in mini-daw, single, GUI, 19 groups) 0 reports.
-- **G19** (commit 3429086): host automation test (run 4, T-V25, Spec S-V14) 39/39 on rebuilt v3p3. Found and fixed a BitOne bug: host
-  values set while no block ran were lost on save/reload; state now stores `engineSnap`/`globalSnap`.
-- **Where it stopped**: crosscheck + this handover committed. Nothing running. Not pushed (user pushes).
-- **Next: P4.4 part B** (user decision 2026-12-17: "Both, ASan first", A and G19 done): real teardown in `bjDestroy()` instead of
-  keeping the window.
-  - All 40 `bjDestroy` bodies are identical (scripted edit possible); `bjCreate` caches `static bj_window`: reset it on destroy.
-  - Leaks per teardown 0.7–4.3 MB (`LEAKS=1 check-brighton-teardown.sh`): panel init allocations (`mem.param`, dispatch, ...) are
-    never freed; panels also keep static state (`prePark`, scratchpads, `B1display`, ...): a second create must start clean.
-  - Test: `CYCLES=3 check-brighton-teardown.sh` (needs the reset), then mini-daw editor open/close under ASan (`gui-smoke-vst3.sh`
-    and `minidaw-vst3.sh` with `asan-minidaw.sh`). Fix G21 (outdated comments) in the same edit.
-  - If (B) gets too big: stop, keep the window (works today), note the leaks for Phase 7, and ask the user.
-- **After part B**: G18 decision (phase-wrap loops, P4.4 or Phase 7); rebuild `tmp/v3c` and `tmp/v3w` (G22); delete `tmp/v3asan`
-  (23 GB) when B no longer needs it; then P4.5.
-- **Open for the user**: try `tmp/v3w` on Windows (FL Studio: editor, sound; G12/G13) — after the G22 rebuild;
+## Status (snapshot 2026-12-17, evening)
+- **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b, Phase 3 (P3.1–P3.6, P3.5b), P4.1, P4.2, P4.3, P4.4 part A, G19, **P4.4 part B**.
+  Crosschecks: up to "after P4.4 part B" (last section of `Crosscheck-2026-12-15.md`; Spec 0.13; gaps G22–G24).
+- **P4.4 part B** (commit 06b0bf2): editor close destroys the Brighton window. `bjDestroy` refcounted (editors of one synth share the
+  window), last close → `brightonRemoveInterface` + shim `bjFreeSynth`. Second window per process made equal to the first: libbvg window,
+  colour cache/`haveblue`, double-click timers, bitmaps/devices/palette freed (libbrighton); `vst3-modern/brighton/bj_template.c`
+  (static app template + pot wobble restored); 27 panels reset statics at the top of init. Results: T-V23 4 cycles 40/40, 0 leak per
+  close (was 0.7–4.3 MB); T-V24 rerun + T-V26 (same synth twice) PASS under ASan; v3p3 minidaw/GUI/audit PASS; native 38/43.
+  Scripts used for the 40/26 scripted edits: `tmp/p44b/edit.py`, `tmp/p44b/statics.py` (one-off, not in tools).
+- **Where it stopped**: part B committed, crosscheck + this handover committed. Nothing running. Not pushed (user pushes).
+- **Next** (Plan P4.4 last items):
+  1. G24 (Windows): `bjCreate` sets BRIGHTON on every open while libbrighton caches the getenv pointer (`brightonhome`); on Windows
+     `_putenv_s` may free it. Set it once per process (40 backends, scripted) or add a setter in libbrighton (open decision in Findings).
+  2. G18 decision (phase-wrap loops in 8 synths): ask the user, P4.4 or Phase 7.
+  3. G22: rebuild `tmp/v3c` (`build-vst3-compat.sh`) and `tmp/v3w` (`build-vst3-win.sh`), rerun T-V13, T-V18, T-V19, T-V5 (v3c) and
+     T-V20 (v3w). Full builds ~25–35 min each at -j2; do not run two builds at once.
+  4. Ask user: delete `tmp/v3asan` (23 GB)? Incremental ASan rebuild was 6 min; a fresh one ~4 h.
+  5. Close P4.4, then P4.5 (user tests v3c on Ubuntu 24.04, v3w in FL Studio).
+- **Open for the user**: try `tmp/v3w` on Windows (FL Studio: editor, sound; G12/G13) — after G24 + G22;
   install a rebuilt v3c on Ubuntu 24.04 and check BassMaker, Bme700, VoxContinental300, YamahaCS80 editors;
   T-R3b (rtkit from a local desktop session); later T-R4 (bare metal).
-- **Open decisions**: C++ style for the port's code (Phase 4); `setenv("BRIGHTON")` → setter in libbrighton (Findings, P4);
-  suspect bugs in Findings.md are fixed in Phase 7 (user decision; P4.4 fixed only memory errors ASan found); JUCE 8/9 (AGPL) later.
-- **mini-daw**: 1.4.0 at `../mini-daw/build/src/mini-daw` (commit 879a37d, has `param`/`params`/`expect tracks.N.params.ID`).
-  Its session was told the Brisbane result; no open request.
+- **Open decisions**: C++ style for the port's code (Phase 4); `setenv("BRIGHTON")` → setter in libbrighton (Findings, P4; see G24);
+  suspect bugs in Findings.md are fixed in Phase 7 (user decision; G23 joins them); JUCE 8/9 (AGPL) later; G18.
+- **mini-daw**: 1.4.0 at `../mini-daw/build/src/mini-daw` (commit 879a37d). No open request.
 
 ### Native Bristol (Phases 1–2b)
 - Smoke 38/43 (again 2026-12-17 after the P4.4 libbrighton fixes, `tmp/bm` rebuilt); ms20, cs80, granular, aks, mixer → Phase 7. gcc: 0 errors, 156 warnings; clang 21: 0 errors, 120 warnings.
@@ -143,5 +142,8 @@ and "suggest /clear with an updated Handover.md at break points".
 - ASan plugin builds: use RelWithDebInfo (Debug JUCE stops on assertions). A stale `_artefacts/Debug` (or other config) folder is
   picked by the scripts' `find ... | head -1`: delete it. In `sh`, `VAR=x exec cmd` does not reliably export VAR: export first.
 - JUCE VST3 plugins list 2048+ "MIDI CC ch|cc" proxy parameters in `params`; `paramscript` skips them by name.
-- `tmp/v3asan` (23 GB): full ASan build (RelWithDebInfo, ~4 h at -j2) incl. teardown tests: keep for part B.
+- `tmp/v3asan` (23 GB): full ASan build (RelWithDebInfo, ~4 h fresh, incremental minutes) incl. teardown tests and part B; delete on user OK.
+- A second Brighton window per process needs libbrighton/panel state reset (P4.4 part B): new static state in a panel or libbrighton
+  must be reset too, or T-V23's framebuffer check (cycles > 1) fails. Run `CYCLES=4 check-brighton-teardown.sh` after panel edits.
+- `run-audit-tests.sh` reports other sessions' `/tmp/GMfifo*` (make jobserver) and untracked new files as new-in-/tmp / new-in-source.
 - Once CI and releases exist, run the CLAUDE.md CI/release cleanup check. Currently none.
