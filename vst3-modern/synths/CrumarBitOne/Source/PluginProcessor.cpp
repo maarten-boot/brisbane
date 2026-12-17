@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "BitOneRange.h"
@@ -1523,6 +1524,21 @@ void BitOneProcessor::getStateInformation(juce::MemoryBlock& dest)
         "engineBlob",
         juce::MemoryBlock(&blob, sizeof(blob)).toBase64Encoding(),
         nullptr);
+    // Brisbane P4.4 (G19): the parameter values the engine last applied.
+    // A host can change parameters while no block runs (offline render
+    // setup, stopped transport): the APVTS values saved above are then
+    // newer than the engine (engineBlob). Restoring these snapshots lets
+    // the first pollHostParams() after a load apply exactly those changes.
+    state.setProperty(
+        "engineSnap",
+        juce::MemoryBlock(engineSnapshot_.data(), sizeof(engineSnapshot_))
+            .toBase64Encoding(),
+        nullptr);
+    state.setProperty(
+        "globalSnap",
+        juce::MemoryBlock(globalSnapshot_.data(), sizeof(globalSnapshot_))
+            .toBase64Encoding(),
+        nullptr);
     std::vector<float> slots((size_t) BJ_MEM_SLOTS * BJ_MEM_ACTIVE);
     std::vector<unsigned char> occupied(BJ_MEM_SLOTS);
     bjMemExport(slots.data(), occupied.data());
@@ -1623,6 +1639,14 @@ void BitOneProcessor::setStateInformation(const void* data, int size)
                        rawParam("masterTune"), rawParam("volumeL"),
                        rawParam("volumeR"), rawParam("modSlider"),
                        rawParam("bendSlider"), 0.0f};
+    // Brisbane P4.4 (G19): states saved since then carry the snapshots the
+    // engine had applied; host changes not yet applied then reach the
+    // engine on the next block. Older states: as above.
+    if (state.hasProperty("engineSnap") && state.hasProperty("globalSnap"))
+    {
+        decode("engineSnap", engineSnapshot_.data(), sizeof(engineSnapshot_));
+        decode("globalSnap", globalSnapshot_.data(), sizeof(globalSnapshot_));
+    }
     std::vector<float> slots((size_t) BJ_MEM_SLOTS * BJ_MEM_ACTIVE, 0.0f);
     std::vector<unsigned char> occupied(BJ_MEM_SLOTS, 0);
     decode("memSlots", slots.data(), slots.size() * sizeof(float));

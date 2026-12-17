@@ -1,25 +1,31 @@
 #!/bin/bash
 # P4.3: mini-daw script tests of built VST3 plugins, on a private Xvfb display, no audio device (offline export).
 # usage: minidaw-vst3.sh <builddir> <outdir> [synth | A+B ...]     (default: every built instrument, one by one)
-# One synth, three mini-daw runs on one project (a MIDI take: 4 single notes, then a chord):
+# One synth, three or four mini-daw runs on one project (a MIDI take: 4 single notes, then a chord):
 #   run 1: load, render r1 (T-V8 [S-V9]: not silent); editor open/close 3x, render r2 (T-V10 [S-V10]: still sounds,
 #          r2 ~ r1); save.
 #   run 2: reopen the saved project, render r3 (T-V11 [S-V10]: state restored, r3 ~ r1).
 #   run 3: every parameter in the saved state changed (audiocheck.py tweak), reopen, render r4 (T-V10: the change
 #          is heard, r4 differs from r3, or is silent).
+#   run 4 (G19, mini-daw 1.4.0+): the saved project again, every visible writable non-zero parameter from run 2's `params 1`
+#          halved through host automation (`param`, audiocheck.py paramscript), render r5 (r5 differs from r3, or is silent).
 # A+B[+...]: those plugins on their own MIDI tracks in one run, stems rendered (T-V9 [S-V4]: every stem sounds).
 # "~" = audiocheck.py compare diff (larger of envelope and spectrum difference) below SAME dB (default 4.5); "differs" = above DIFF dB (default 4.5).
 # Measured 2026-12-17: same state max 2.7 dB (Hammond B3, random source; others bit-identical), change min 6.4 dB (Rhodes 73).
-# KNOB_NA (default CrumarBitOne): synths whose sound state is not the APVTS parameters (BitOne: `engineBlob`, loaded
-#   after them), so the run-3 change cannot be heard; reported as knob=n/a.
+# KNOB_NA (default empty): synths whose run-3 change cannot be heard, reported as knob=n/a. Was CrumarBitOne until P4.4: its
+#   sound state is `engineBlob`; since G19 its state also carries the applied parameter snapshots, so changed APVTS values apply.
 # env: MINIDAW (default ../mini-daw/build/src/mini-daw), WM (default xfwm4 --compositor=off), SILENT (dBFS, default -60),
-#      SAME, DIFF, TMO (seconds per mini-daw run, default 300)
+#      SAME, DIFF, TMO (seconds per mini-daw run, default 300), AUTOMATE (1/0, default: 1 when mini-daw is 1.4.0 or newer)
 # Output: <outdir>/<arg>/{project, run*.txt(.report.txt), r*/ *.wav, checks.txt}, <outdir>/summary.txt
 set -u
 TOP=$(cd "$(dirname "$0")/../.." && pwd)
 MINIDAW=${MINIDAW:-$TOP/../mini-daw/build/src/mini-daw}
 AC="python3 $TOP/project-brisbane/tools/audiocheck.py"
-SAME=${SAME:-4.5} DIFF=${DIFF:-4.5} KNOB_NA=${KNOB_NA:-CrumarBitOne} TMO=${TMO:-300}
+SAME=${SAME:-4.5} DIFF=${DIFF:-4.5} KNOB_NA=${KNOB_NA-} TMO=${TMO:-300}
+# G19: run 4 needs mini-daw's `param` command (1.4.0+); AUTOMATE=0 skips it
+if [ -z "${AUTOMATE:-}" ]; then
+	if "$MINIDAW" --version 2>/dev/null | grep -qE ' (1\.([4-9]|[1-9][0-9])|[2-9])\.'; then AUTOMATE=1; else AUTOMATE=0; fi
+fi
 B=$(cd "$1" && pwd); O=$2; shift 2
 [ -x "$MINIDAW" ] || { echo "no mini-daw at $MINIDAW (set MINIDAW)"; exit 2; }
 mkdir -p "$O"; O=$(cd "$O" && pwd)
@@ -123,10 +129,11 @@ for arg in "$@"; do
 			{
 				echo "stop-on-failure on"; echo "scan"; echo "open \"$W/project\""
 				echo "wait-for 30 tracks.1.loaded == true"
+				[ -n "${3:-}" ] && echo "$3"
 				echo "export-audio \"$W/$1\" song wav"
 			} > "$W/$2.txt"
 		}
-		reopen r3 run2
+		reopen r3 run2 "$( [ "$AUTOMATE" = 1 ] && echo "params 1")"
 		reopen r4 run3
 		run_md "$W" run1 || fail="$fail run1-rc$?"
 		if [ -z "$fail" ]; then
@@ -134,6 +141,13 @@ for arg in "$@"; do
 			cp "$W/project/project.json" "$W/project.saved.json"
 			$AC tweak "$W/project/project.json" 1 >> "$W/checks.txt" 2>&1 || fail="$fail tweak"
 			run_md "$W" run3 || fail="$fail run3-rc$?"
+			if [ "$AUTOMATE" = 1 ]; then
+				# run 4 (G19): saved project again, every parameter halved through host automation (mini-daw `param`)
+				cp "$W/project.saved.json" "$W/project/project.json"
+				$AC paramscript "$W/run2.report.txt" 1 > "$W/params.txt" 2>> "$W/checks.txt" || fail="$fail no-params"
+				reopen r5 run4 "$(cat "$W/params.txt")"
+				run_md "$W" run4 || fail="$fail run4-rc$?"
+			fi
 		fi
 		for r in r1 r2 r3; do
 			f=$(wav1 "$W/$r")
@@ -157,6 +171,16 @@ for arg in "$@"; do
 			fi
 		else
 			fail="$fail no-r4"
+		fi
+		if [ "$AUTOMATE" = 1 ]; then
+			r5=$(wav1 "$W/r5")
+			if [ -z "$r5" ] || [ -z "$r3" ]; then
+				fail="$fail no-r5"
+			elif $AC stats "$r5" >> "$W/checks.txt"; then
+				d=$(envdiff "$r3" "$r5"); info="$info r3/r5=$d"; lt "$DIFF" "$d" || fail="$fail automation-not-heard($d)"
+			else
+				info="$info r5=silent"
+			fi
 		fi
 	fi
 	echo "$([ -z "$fail" ] && echo PASS || echo FAIL) $arg (${names[*]}) $info${fail:+ ;$fail}" | tee -a "$O/summary.txt"

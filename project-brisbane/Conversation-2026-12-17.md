@@ -51,3 +51,18 @@
   gui-smoke and `minidaw-vst3.sh`, all under ASan.
 - Groups and GUI under ASan: GUI smoke 39/39 + SKIP, groups 19/19 (gui-smoke and minidaw), 0 ASan reports. Control with
   `print_stats` shows ASan active in mini-daw and writing to the log dir. (A) done; next G19, then (B).
+
+## 5. G19: host automation (user: "do G19 after the ASan runs")
+- `audiocheck.py paramscript <report> <track>`: `param` lines from a `params` report, halving every non-zero writable visible
+  parameter, not the JUCE "MIDI CC ch|cc" proxies (BitOne: 2488 listed, 408 real, 57 non-zero). `minidaw-vst3.sh`: run 2 also
+  lists `params 1`; run 4 (AUTOMATE, default on for mini-daw ≥ 1.4.0) = saved project + `param` lines, render r5, r5 must differ from r3.
+- First try: Minimoog r3/r5 56.82 dB (= state edit r4, exactly). BitOne 0.00 dB: real bug. Instrumented build (tmp/v3dbg, reverted):
+  mini-daw's live instance never runs a block (no audio device), so its engine never applied the host values; its saved state has
+  APVTS 0.4 but `engineBlob` 0.8. The offline instance's `setStateInformation` loads the blob and sets the "applied" snapshots from
+  APVTS, so `pollHostParams` sees nothing to do. Same in a DAW: change parameters while the plugin is not processing, save, reload.
+- Fix (BitOne `PluginProcessor.cpp`): the state also stores `engineSnap`/`globalSnap` (what the engine applied); on load these are
+  restored when present, so the first block applies the pending host values. Old states unchanged. BitOne then r3/r4 84.11 dB,
+  r3/r5 84.09 dB: `KNOB_NA` default now empty.
+- v3p3 rebuild with all P4.4 fixes + full run with run 4 started.
+- v3p3 rebuilt (24 min) with all P4.4 fixes; `minidaw-vst3.sh` with run 4: 39/39 + Mixer SKIP, min automation diff 6.40 dB,
+  3 silent (Voyager, Voyager Blue Ice, CS-80). Spec 0.12: S-V14 host automation; T-V25. S-N4 notice added to BitOne processor.

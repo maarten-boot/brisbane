@@ -5,6 +5,8 @@
 #   audiocheck.py compare <a.wav> <b.wav>          envdiff: mean |difference| of the 50 ms RMS envelopes (frames above -70 dBFS);
 #                                                  specdiff: same for the 2048-point spectra (bins within 60 dB of the loudest); diff = max
 #   audiocheck.py tweak <project.json> <track>     halves every APVTS parameter in the track's instrument state in place
+#   audiocheck.py paramscript <report> <track>     P4.4/G19: from a mini-daw `params <track>` report, print `param` script lines
+#                                                  halving every non-zero, writable, visible parameter (not the "MIDI CC" proxies)
 # Env: SILENT (default -60).
 import base64, json, math, os, re, struct, sys, wave
 import numpy as np
@@ -131,7 +133,25 @@ def _nv(v):  # halve every non-zero parameter: a clear change that rarely silenc
     return v * 0.5
 
 
+PARAM_RE = re.compile(r'^\s+param (\d+)\s+"(.*)"\s+(\S+)\s+"(.*)"(.*)$')
+
+
+def paramscript(report, track):
+    n = 0
+    for line in open(report, errors="replace"):
+        m = PARAM_RE.match(line)
+        if not m:
+            continue
+        pid, name, val, flags = m.group(1), m.group(2), float(m.group(3)), m.group(5).split()
+        if name.startswith("MIDI CC ") or "read-only" in flags or "hidden" in flags or val == 0:
+            continue
+        print(f"param {track} {pid} {_nv(val):.6f}")
+        n += 1
+    print(f"paramscript: {n} parameters", file=sys.stderr)
+    return 0 if n else 1
+
+
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
     sys.exit({"mkmid": lambda: mkmid(*args) or 0, "stats": lambda: stats(args), "compare": lambda: compare(*args),
-              "tweak": lambda: tweak(*args)}[cmd]())
+              "tweak": lambda: tweak(*args), "paramscript": lambda: paramscript(*args)}[cmd]())

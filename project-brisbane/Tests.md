@@ -117,5 +117,9 @@ Scripts live in `project-brisbane/tools/`.
   and in groups. PASS = script PASS and no ASan report. Result: PASS 2026-12-17 (`tmp/v3asan`, RelWithDebInfo, mini-daw 1.4.0 879a37d):
   minidaw 39/39 + Mixer SKIP, GUI smoke 39/39 + SKIP, groups (`tmp/t-v24/groups.txt`, 18 pairs + 1 triple) 19/19 in both, 0 reports;
   control `ASAN_EXTRA=atexit=1:print_stats=1` writes one stats file per process
+- T-V25 [S-V14] `minidaw-vst3.sh` run 4 (mini-daw 1.4.0+, `AUTOMATE`): saved project, every visible writable non-zero parameter
+  halved with `param` (from run 2's `params 1`, `audiocheck.py paramscript`; JUCE "MIDI CC" proxies skipped), render r5 differs from
+  r3 (> 4.5 dB) or is silent. Result: PASS 2026-12-17 (v3p3 rebuilt with the P4.4 fixes, mini-daw 879a37d: 39/39 + Mixer SKIP, min
+  6.40 dB, silent: MoogVoyager, MoogVoyagerBlueIce, YamahaCS80; first BitOne 0.00 dB = bug, fixed; BitOne run-3 knob check now on too)
 - T-V13 [S-N3] `tools/check-vst3-ids.sh <builddir>`: every bundle keeps the port's product name, PLUGIN_CODE and manufacturer code `RtTo`. Result: PASS 2026-12-15 (40/40; again after P3.2)
 - T-V14 [S-V2] `build-vst3.sh` refuses a JUCE copy not at commit 4f43011b; top-level CMake pins the same commit. Result: PASS 2026-12-15 (fake repo → "JUCE at …, expected 4f43011b", rc=2, no build dir)
