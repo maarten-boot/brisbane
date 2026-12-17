@@ -182,8 +182,8 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - `tools/minidaw-vst3.sh` + `tools/audiocheck.py` (MIDI take writer, WAV stats, envelope/spectrum compare, state tweak); 3 mini-daw runs
     per synth (~6 s each synth), `A+B` groups for T-V9
   - result: T-V8/T-V10/T-V11 39/39 + Mixer SKIP on v3p3 and v3c; T-V9 19/19 groups (all 39 instruments)
-  - G19 (new): host automation untested (mini-daw has no parameter command; user agreed 2026-12-17: `param <track> <id> <value>` requested as a todo in
-    mini-daw's Plan.md, via the mini-daw session; then extend `minidaw-vst3.sh`);
+  - G19 (new): host automation untested (mini-daw has no parameter command; user agreed 2026-12-17: `param <track> <id> <value>` to be added as a todo in
+    mini-daw's Plan.md (not done yet: no mini-daw session was running); then extend `minidaw-vst3.sh`);
     BitOne sound state is `engineBlob`, APVTS parameters only mirror it on load
   - G20 (new, small): Hammond B3 renders not reproducible (2.7 dB run to run): unseeded random source
 - [ ] P4.4 ASan: Brighton teardown heap overflow [S-V10]
