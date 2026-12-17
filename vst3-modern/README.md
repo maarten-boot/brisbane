@@ -122,10 +122,18 @@ ASAN_LOG_DIR=$PWD/tmp/t-v24/asan MINIDAW=$PWD/project-brisbane/tools/asan-minida
   project-brisbane/tools/minidaw-vst3.sh $PWD/tmp/v3asan $PWD/tmp/t-v24/md                    # T-V24 (also gui-smoke-vst3.sh)
 ```
 - `brighton/teardown_test.c`: `Bristol<synth>_teardown <bitmap root> [cycles]`, native: `bjInitSynth`, `bjCreate`,
-  `brightonRemoveInterface`. Use RelWithDebInfo for the plugins: a Debug JUCE build stops on assertions, and a stale
-  `_artefacts/Debug` folder is picked up by the test scripts.
+  `bjDestroy`, per cycle; each reopened framebuffer must equal the first (`BJ_FBDUMP=<dir>` writes them as PPM). Use
+  RelWithDebInfo for the plugins: a Debug JUCE build stops on assertions, and a stale `_artefacts/Debug` folder is picked
+  up by the test scripts. Leak per close: `LEAKS=1`, compare `CYCLES=1` with `CYCLES=3`.
 - Fixed in the Bristol tree: libbrighton teardown use-after-free and double destroy; BitOne scratchpad overflow; Hammond
-  callback overflow. `bjDestroy()` still keeps the window (each teardown leaks 0.7–4.3 MB of panel init data).
+  callback overflow.
+- Part B: editor close really closes the Brighton window. `bjDestroy()` counts the editors of the synth in the process
+  (they share one window) and on the last close calls `brightonRemoveInterface()` and `bjFreeSynth()` (shim: frees the
+  guiSynth's mem/seq/dispatch blocks, also the second manual's). To make a second window in one process work like the
+  first: libbvg and the colour cache no longer keep the old window/palette; double-click timers, bitmaps, devices and the
+  palette are freed with the window; `brighton/bj_template.c` restores the panel's static app template and the pot
+  "wobble" angle before each new window; 27 panels reset their static variables at the top of their init (a no-op in
+  native Bristol, where init runs once). Leak per close: 0 (was 0.7–4.3 MB).
 - CrumarBitOne state also stores the parameter values its engine applied (`engineSnap`, `globalSnap`), so host
   changes made while no block ran survive save/reload (G19, Spec S-V14, T-V25).
 

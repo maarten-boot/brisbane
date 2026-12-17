@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 /* BrightonBackend.c — JUCE platform backend for Brighton.
  *
  * This replaces libbrightonX11 (bDisplay.c, bWindow.c, bRender.c,
@@ -320,13 +321,22 @@ int BSendEvent(brightonDisplay *display, brightonWindow *bwin,
 /* ------------------------------------------------------------------ */
 
 extern brightonApp bme700App;
+/* Brisbane P4.4: ../../../brighton/bj_template.c */
+void bjTemplateSave(brightonApp *app);
+void bjTemplateRestore(brightonApp *app);
 static brightonWindow *bj_window = 0;
+/* Brisbane P4.4: editors of this synth in the process share the one
+ * Brighton window; it is torn down when the last one closes. */
+static int bj_refs = 0;
 
 void *bjCreate(const char *bitmapRoot)
 {
 	brightonWindow *win;
 	if (bj_window)
-		return bj_window; /* reuse: see bjDestroy note */
+	{
+		bj_refs++;
+		return bj_window; /* another editor has it open */
+	}
 #ifdef _WIN32
 	_putenv_s("BRIGHTON", bitmapRoot);
 #else
@@ -336,6 +346,9 @@ void *bjCreate(const char *bitmapRoot)
 	bj_qhead = bj_qtail = 0;
 	/* quality, library, aa, aad, gs, x, y — same call shape as
 	 * brighton.c main(); quality 4, no antialias scaling. */
+	/* Brisbane P4.4: start from the pristine panel template */
+	bjTemplateSave(&bme700App);
+	bjTemplateRestore(&bme700App);
 	win = brightonInterface(&bme700App, 4, 0, 0, 0.0f, 0, 0, 0);
 	if (win == NULL)
 		return NULL;
@@ -352,16 +365,22 @@ void *bjCreate(const char *bitmapRoot)
 		BJ_WIDTH, BJ_HEIGHT, 0);
 	bjPump(win);
 	bj_window = win;
+	bj_refs = 1;
 	return win;
 }
 
 void bjDestroy(void *win)
 {
-	/* Deliberately no brightonRemoveInterface(): Brighton's teardown
-	 * (brightonDestroyDevices) heap-overflows in this build (verified
-	 * with ASan), which would crash the host on editor close. The one
-	 * Brighton window is kept alive and reused on reopen instead. */
-	(void) win;
+	/* Brisbane P4.4: real teardown when the last editor closes. The
+	 * porter kept the window because brightonRemoveInterface() crashed;
+	 * that was a use-after-free in libbrighton, fixed in P4.4 (ASan). */
+	if (win == NULL || win != bj_window || --bj_refs > 0)
+		return;
+	brightonRemoveInterface((brightonWindow *) win);
+	bj_window = 0;
+	bj_refs = 0;
+	bjFreeSynth();
+	bj_qhead = bj_qtail = 0;
 }
 
 void bjSetDevice(void *win, int deviceIndex, float value)

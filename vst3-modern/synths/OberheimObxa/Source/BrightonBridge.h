@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 /* BrightonBridge.h — platform layer between the real Brighton GUI
  * code (Bristol 0.60.11 libbrighton + brightonOBXa.c, verbatim)
  * and the JUCE plugin editor/processor.
@@ -33,6 +34,8 @@ void bjSetSynthWindow(void *win);
 
 void *bjCreate(const char *bitmapRoot);
 void bjDestroy(void *win);
+/* Brisbane P4.4: frees what the panel's init allocated (shim). */
+void bjFreeSynth(void);
 void bjMouse(void *win, int type, int x, int y, int button);
 void bjPump(void *win);
 void bjSetDevice(void *win, int deviceIndex, float value);

@@ -135,7 +135,7 @@ JunoEditor::~JunoEditor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // no-op: Brighton window is reused
+    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }

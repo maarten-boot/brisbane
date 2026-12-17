@@ -120,7 +120,7 @@ BassMakerEditor::~BassMakerEditor()
     stopTimer();
     // No panic on editor close: the sequencer keeps
     // playing in the host (its purpose); Stop/CC120 stop it.
-    bjDestroy(brightonWin_); // no-op: Brighton window is reused
+    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }

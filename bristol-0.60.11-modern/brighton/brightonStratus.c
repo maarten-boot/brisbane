@@ -1224,6 +1224,14 @@ panelSwitch(guiSynth *synth, int fd, int chan, int cont, int op, int value)
 int
 stratusInit(brightonWindow *win)
 {
+	/*
+	 * Brisbane P4.4 part B: the plugin editor builds a new window (and runs
+	 * this init) on every open: start from the initial static state. A no-op
+	 * in native Bristol, where init runs once.
+	 */
+	initmem = dc = shade_id = 0;
+	memset(&manual, 0, sizeof(manual));
+
 	guiSynth *synth = findSynth(global.synths, win);
 	dispatcher *dispatch;
 	int i;

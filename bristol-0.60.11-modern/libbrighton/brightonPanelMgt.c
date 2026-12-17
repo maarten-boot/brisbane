@@ -587,18 +587,27 @@ brightonDestroyDevices(brightonWindow *bwin, brightonIResource *res)
 	{
 		device = (brightonDevice *) dev[i].dev;
 
-		if ((device == 0) || (device->device == -1))
+		if (device == 0)
 		{
 			continue;
 		}
 
-		brightonFreeBitmap(bwin, device->image);
-		brightonFreeBitmap(bwin, device->image2);
+		if (device->device != -1)
+		{
+			brightonFreeBitmap(bwin, device->image);
+			brightonFreeBitmap(bwin, device->image2);
 
-		brightonFreeBitmap(bwin, bwin->app->resources[device->panel].devlocn[device->index].image);
-		brightonFreeBitmap(bwin, bwin->app->resources[device->panel].devlocn[device->index].image2);
+			brightonFreeBitmap(bwin, bwin->app->resources[device->panel].devlocn[device->index].image);
+			brightonFreeBitmap(bwin, bwin->app->resources[device->panel].devlocn[device->index].image2);
+		}
 
 		/*		brightoneDestroyDevice(bwin, dev->device); */
+		/*
+		 * Brisbane P4.4: free the device itself (was leaked: native Bristol
+		 * exits after this; a plugin editor closes and reopens).
+		 */
+		brightonfree(device);
+		dev[i].dev = 0;
 	}
 
 	brightonfree(res->devlocn);

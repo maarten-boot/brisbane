@@ -686,6 +686,13 @@ bvgRenderInt(brightonWindow *bw, char *name, brightonBitmap *bm)
 	{
 		bvgRenderInit(bw);
 	}
+#ifndef ANDROID_COLORS
+	/*
+	 * Brisbane P4.4: the font is set up once, but the window can be a new
+	 * one (plugin editor reopened): never keep using a destroyed window.
+	 */
+	bwin = bw;
+#endif
 
 	bvgRender(bm, findImage(name), 0, 0, bm->width, bm->height);
 }

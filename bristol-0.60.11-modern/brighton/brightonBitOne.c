@@ -4690,6 +4690,27 @@ bitoneRelease(guiSynth *synth, int fd, int chan, int c, int o, int v)
 static int
 bitoneInit(brightonWindow *win)
 {
+	/*
+	 * Brisbane P4.4 part B: the plugin editor builds a new window (and runs
+	 * this init) on every open: start from the initial static state. A no-op
+	 * in native Bristol, where init runs once.
+	 */
+	memset(&manual, 0, sizeof(manual));
+	mode = MODE_SINGLE;
+	setsplit = selectExtended = 0;
+	entryPoint = ENTER_ADDRESS;
+	memset(B1display, 0, sizeof(B1display));
+	memset(scratchpad0, 0, sizeof(scratchpad0));
+	memset(scratchpad1, 0, sizeof(scratchpad1));
+	memset(scratchpad2, 0, sizeof(scratchpad2));
+	memset(scratchpad3, 0, sizeof(scratchpad3));
+	memset(scratchpad4, 0, sizeof(scratchpad4));
+	memset(scratchpad5, 0, sizeof(scratchpad5));
+	memset(prePark, 0, sizeof(prePark));
+	memLower = 0;
+	memUpper = -1;
+	dc = exclude = 0;
+
 	guiSynth *synth = findSynth(global.synths, win);
 	dispatcher *dispatch;
 	int i;

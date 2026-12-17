@@ -2731,6 +2731,19 @@ jupiterTune(guiSynth *synth, int fd, int chan, int c, int o, int v)
 static int
 jupiterInit(brightonWindow *win)
 {
+	/*
+	 * Brisbane P4.4 part B: the plugin editor builds a new window (and runs
+	 * this init) on every open: start from the initial static state. A no-op
+	 * in native Bristol, where init runs once.
+	 */
+	memset(&manual, 0, sizeof(manual));
+	brightonfree(pcache);
+	brightonfree(scache);
+	pcache = scache = NULL;
+	debuglevel = setsplit = seqLearn = chordLearn = 0;
+	mode = MODE_SINGLE;
+	dc1 = mw = exclude = fPmask = fBmask = width = 0;
+
 	guiSynth *synth = findSynth(global.synths, win);
 	dispatcher *dispatch;
 	int i;

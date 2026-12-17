@@ -21,6 +21,7 @@
  */
 
 #include <stdio.h>
+#include <string.h> /* Brisbane P4.4: memset */
 
 #include "brightoninternals.h"
 
@@ -149,6 +150,8 @@ brightonEventMgr(void)
 	return (brightonEventLoop(&dlist));
 }
 
+static void brightonFreeDCTimers(void);
+
 int
 brightonRemoveInterface(brightonWindow *bwin)
 {
@@ -199,6 +202,13 @@ brightonRemoveInterface(brightonWindow *bwin)
 
 	if (dlist == 0)
 	{
+		/*
+		 * Brisbane P4.4: release the double-click timers with the last
+		 * window. A plugin editor makes a new window per open; the panel's
+		 * init takes new timers each time, and once all are taken the
+		 * shared timer 0 fires false double clicks (Granular saved a memory).
+		 */
+		brightonFreeDCTimers();
 		cleanout(0);
 	}
 
@@ -221,6 +231,13 @@ struct
 	struct timeval time;
 	int timeout;
 } dc_timers[DC_TIMERS];
+
+/* Brisbane P4.4: see brightonRemoveInterface() */
+static void
+brightonFreeDCTimers(void)
+{
+	memset(dc_timers, 0, sizeof(dc_timers));
+}
 
 int
 brightonGetDCTimer(int timeout)

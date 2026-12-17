@@ -83,6 +83,8 @@ brightonCloseDisplay(brightonDisplay *display)
 {
 	BCloseDisplay(display->display);
 
+	/* Brisbane P4.4: brightonInitColormap() allocated it (was leaked) */
+	brightonfree(display->palette);
 	brightonfree(display);
 
 	return (0);

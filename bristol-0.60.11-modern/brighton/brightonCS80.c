@@ -1495,6 +1495,16 @@ cs80Detune(guiSynth *synth, int fd, int chan, int c, int o, int v)
 static int
 cs80Init(brightonWindow *win)
 {
+	/*
+	 * Brisbane P4.4 part B: the plugin editor builds a new window (and runs
+	 * this init) on every open: start from the initial static state. A no-op
+	 * in native Bristol, where init runs once.
+	 */
+	debuglevel = dc1 = mw = width = 0;
+	brightonfree(scratch);
+	scratch = NULL;
+	currentLayer = NO_BANK;
+
 	guiSynth *synth = findSynth(global.synths, win);
 	int i;
 

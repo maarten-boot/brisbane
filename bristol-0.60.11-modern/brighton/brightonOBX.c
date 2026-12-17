@@ -816,6 +816,13 @@ obxCallback(brightonWindow *win, int panel, int index, float value)
 static int
 obxInit(brightonWindow *win)
 {
+	/*
+	 * Brisbane P4.4 part B: the plugin editor builds a new window (and runs
+	 * this init) on every open: start from the initial static state. A no-op
+	 * in native Bristol, where init runs once.
+	 */
+	initmem = narrow = osc2 = dreset = d1 = d2 = pwSelect = 0;
+
 	guiSynth *synth = findSynth(global.synths, win);
 	dispatcher *dispatch;
 	int i;

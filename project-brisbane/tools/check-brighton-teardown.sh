@@ -6,9 +6,11 @@
 #           "-DCMAKE_C_FLAGS=-fsanitize=address -fno-omit-frame-pointer" "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address"
 #         cmake --build tmp/v3asan -j2 --target $(ninja -C tmp/v3asan -t targets all | grep -o '^Bristol[A-Za-z0-9]*_teardown' | sort -u)
 # Each synth's Bristol<synth>_teardown creates the Brighton window (bjCreate, bitmap root = synth source folder,
-# as the audit tests) and removes it with brightonRemoveInterface(), CYCLES times. Runs in <outdir>/<synth>, with
-# TMPDIR and XDG_CACHE_HOME under <outdir>. PASS = exit 0 and no AddressSanitizer report.
-# env: CYCLES (default 1), TIMEOUT (seconds, default 60), LEAKS=1 (ASan leak check on; leaks are counted, not failed)
+# as the audit tests) and closes it as the editor does (bjDestroy: brightonRemoveInterface + bjFreeSynth, P4.4
+# part B), CYCLES times; every reopened framebuffer must equal the first (rc 3 otherwise). Runs in <outdir>/<synth>,
+# with TMPDIR and XDG_CACHE_HOME under <outdir>. PASS = exit 0 and no AddressSanitizer error.
+# env: CYCLES (default 1), TIMEOUT (seconds, default 60), LEAKS=1 (ASan leak check on; leaks are counted, not failed;
+# compare CYCLES=1 with CYCLES=3 for the leak per close), BJ_FBDUMP=<dir> (passed through: fb<N>.ppm per cycle)
 set -u
 TOP=$(cd "$(dirname "$0")/../.." && pwd)
 B=$(cd "$1" && pwd); O=$2; shift 2

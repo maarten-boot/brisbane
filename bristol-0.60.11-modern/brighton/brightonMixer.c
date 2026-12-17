@@ -1251,6 +1251,14 @@ mixSendMsg(guiSynth *synth, int fd, int chan, int c, int o, int v)
 static int
 mixInit(brightonWindow *win)
 {
+	/*
+	 * Brisbane P4.4 part B: the plugin editor builds a new window (and runs
+	 * this init) on every open: start from the initial menu state. A no-op
+	 * in native Bristol, where init runs once.
+	 */
+	extern void mixMenuReset(void);
+	mixMenuReset();
+
 	guiSynth *synth = findSynth(global.synths, win);
 	/*	dispatcher *dispatch; */
 	/*

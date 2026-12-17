@@ -45,7 +45,8 @@ target_compile_definitions(brisbane_brighton_cflags INTERFACE
 
 file(GLOB _libbrighton_sources ${_bd}/libbrighton/*.c)
 list(REMOVE_ITEM _libbrighton_sources ${_bd}/libbrighton/brightonC.c)
-add_library(brisbane_brighton STATIC ${_libbrighton_sources} ${_bd}/libbvg/bvg.c)
+add_library(brisbane_brighton STATIC ${_libbrighton_sources} ${_bd}/libbvg/bvg.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/bj_template.c) # P4.4 part B
 target_link_libraries(brisbane_brighton PRIVATE brisbane_brighton_cflags)
 # P3.3: hidden by default (the module's version script hides them too).
 set_target_properties(brisbane_brighton PROPERTIES C_VISIBILITY_PRESET hidden)

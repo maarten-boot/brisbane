@@ -22,6 +22,7 @@
 
 #include <fcntl.h>
 #include <strings.h>
+#include <string.h> /* Brisbane P4.4: memset */
 #include <sys/time.h>
 
 #include "brightonMixer.h"
@@ -1236,3 +1237,22 @@ doAlarm(void)
 	return (0);
 }
 
+/*
+ * Brisbane P4.4 part B: called by mixInit(). The plugin editor builds a new
+ * window (and runs init) on every open: start the menus from their initial
+ * state. A no-op in native Bristol, where init runs once.
+ */
+void
+mixMenuReset(void)
+{
+	memset(text, 0, sizeof(text));
+	memset(memscratch, 0, sizeof(memscratch));
+	memCount = -1;
+	memIndex = 0;
+	memset(memList, 0, sizeof(memList));
+	theSynth = NULL;
+	vuInterval = 100000;
+	currentMenu = -1;
+	currentTrack = 0;
+	memset(&event, 0, sizeof(event));
+}

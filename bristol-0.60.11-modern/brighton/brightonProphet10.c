@@ -1668,6 +1668,15 @@ keyTracking(guiSynth *synth, int fd, int chan, int c, int o, int v)
 static int
 pro10Init(brightonWindow *win)
 {
+	/*
+	 * Brisbane P4.4 part B: the plugin editor builds a new window (and runs
+	 * this init) on every open: start from the initial static state. A no-op
+	 * in native Bristol, where init runs once.
+	 */
+	initmem = exclude = seqLearn = chordLearn = 0;
+	keymode = MODE_DUAL;
+	memset(&manual, 0, sizeof(manual));
+
 	guiSynth *synth = findSynth(global.synths, win);
 	dispatcher *dispatch;
 	int i;

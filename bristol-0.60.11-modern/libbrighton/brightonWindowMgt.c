@@ -149,11 +149,15 @@ brightonDestroyWindow(brightonWindow *bwin)
 	brightonFreeBitmap(bwin, bwin->tlayer);
 	brightonFreeBitmap(bwin, bwin->render);
 
-	bitmap = bwin->bitmaps;
-
-	while (bitmap)
+	/*
+	 * Brisbane P4.4: free every bitmap. brightonFreeBitmap() returns NULL for
+	 * one that is still in use (uses > 1), which ended this loop early and
+	 * leaked the rest of the list (MBs per plugin editor close).
+	 */
+	while ((bitmap = bwin->bitmaps) != NULL)
 	{
-		bitmap = brightonFreeBitmap(bwin, bitmap);
+		bitmap->uses = 1;
+		brightonFreeBitmap(bwin, bitmap);
 	}
 
 	if (bwin->bitmaps)

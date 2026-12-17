@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 /* BrightonShim.c - Bristol GUI application layer shim.
  *
  * brightonHammondB3.c (compiled verbatim) talks to the Bristol engine through
@@ -36,9 +37,8 @@ void bjSetMidiCallback(BjMidiFn fn) { bj_midi_fn = fn; }
  * brightonHammondB3.c's hammondB3Init() expects to find. */
 void bjInitSynth(void)
 {
-	/* Editor reopen: the Brighton window is kept alive/reused
-	 * (bjDestroy is a no-op), so keep the guiSynth (mem.param,
-	 * dispatch, window) intact instead of memset-ing it away. */
+	/* Another editor of this synth is open: the guiSynth is in use
+	 * (bjCreate shares the window). bjFreeSynth() clears it. */
 	if (bj_synth.mem.param != 0)
 		return;
 	memset(&global, 0, sizeof(global));
@@ -66,6 +66,40 @@ void bjInitSynth(void)
 void bjSetSynthWindow(void *win)
 {
 	bj_synth.win = (brightonWindow *) win;
+}
+
+/* Brisbane P4.4: called by bjDestroy() after the window is gone: free
+ * what the panel's init and the shim allocated for this guiSynth and the
+ * second manual's (mem, seq1, seq2, dispatch; the second manual shares
+ * some of them: each block is freed once) and clear the guiSynth, so the
+ * next bjInitSynth() starts clean. */
+void bjFreeSynth(void)
+{
+	guiSynth *second = (guiSynth *) bj_synth.second;
+	void *p[8];
+	int n = 0, i, j;
+
+	p[n++] = bj_synth.mem.param;
+	p[n++] = bj_synth.seq1.param;
+	p[n++] = bj_synth.seq2.param;
+	p[n++] = bj_synth.dispatch;
+	if (second != NULL)
+	{
+		p[n++] = second->mem.param;
+		p[n++] = second->seq1.param;
+		p[n++] = second->seq2.param;
+		p[n++] = second->dispatch;
+	}
+	for (i = 0; i < n; i++)
+	{
+		for (j = 0; j < i; j++)
+			if (p[j] == p[i])
+				break;
+		if (j == i)
+			brightonfree(p[i]);
+	}
+	brightonfree(second);
+	memset(&bj_synth, 0, sizeof(bj_synth));
 }
 
 guiSynth *findSynth(guiSynth *synth, brightonWindow *win)

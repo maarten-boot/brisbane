@@ -71,3 +71,36 @@
 - Native rebuild `tmp/bm` + smoke: 38/43, same 5 known failures; gcc 0 errors / 156 warnings. README P4.4 section added; runner
   header to RelWithDebInfo. Gaps G21 (bjDestroy comments), G22 (v3c/v3w without P4.4 fixes). Handover rewritten.
 - Cleanup: tmp/g19 deleted; t-v23, t-v24, t-g19, smoke-p44 reduced to summaries/logs (+ groups.txt). Kept tmp/v3asan for part B.
+
+## 7. P4.4 part B: real teardown in bjDestroy (user: "read Handover.md and continue")
+- `bjDestroy()` (40 backends, scripted): refcount (`bj_refs`; editors of one synth share the window), on the last close
+  `brightonRemoveInterface()`, `bj_window = 0`, new shim `bjFreeSynth()` (frees mem.param, dispatch, second manual's guiSynth
+  and its mem.param; clears the guiSynth so `bjInitSynth()` starts clean). Editor comments updated (G21).
+- `teardown_test.c`: always the editor close path (`bjDestroy`), pumps 20×, hashes the framebuffer per cycle; a reopened
+  frame must equal cycle 0 (FAIL rc 3 otherwise). `BJ_FBDUMP=<dir>` writes fb<N>.ppm.
+- Minimoog, 3 cycles, ASan, found and fixed in turn:
+  1. heap-use-after-free in `brightonGetGC` from libbvg: `bvg.c` keeps the first window in a static (`bwin`); now set on
+     every `bvgRenderInt()`.
+  2. reopen drawn with a wrong palette (brown tint): `haveblue` (palette index of transparent Blue) and the colour cache
+     outlived the window; `initColorCache()` now frees the old cache and resets `haveblue`.
+  3. knob caps differ per cycle with identical params: `brightonRotate()` "wobble" globals `roll`/`rinc` advance on every
+     draw. Reset per window in new `vst3-modern/brighton/bj_template.c`, which also saves the static app template before
+     the first window and restores it before each later one (`brightonInterface()` sets BRIGHTON_WINDOW in app->flags;
+     panels set device flags).
+  Then 3 identical frames, 0 ASan reports.
+- All 40 (CYCLES=3/4): first 37/40 (frame differs: OBXa, Jupiter8, Mixer). Panel statics (mode, split, seqLearn, `manual`,
+  caches...) outlived the window: 26 panels reset their statics at the top of init (`tmp/p44b/statics.py`), Mixer via new
+  `mixMenuReset()` in brightonMixerMenu.c. Granular then failed at cycle 2: libbrighton's 128 double-click timers were never
+  released; once used up, timer 0 is shared and init saw a "double click" and saved memory. Now cleared with the last window.
+  Result 40/40 at 4 cycles, 0 ASan errors.
+- Leaks per close were still 0.7–4.3 MB: palette never freed (655 KB), `brightonDestroyWindow` bitmap loop stopped at the
+  first shared bitmap (uses > 1) and leaked the rest (Arp2600, Jupiter8: 3.5 MB), devices never freed. All fixed; then
+  sequencer memory (seq1/seq2) in `bjFreeSynth`, Mixer's old memory copies, DX7 operator devlocn (template restore frees
+  what the panel allocated). Result: LEAKS=1 CYCLES=3: 0 bytes for all 40.
+- clang-format on the touched Bristol files; `modnotice.py` added 119 notices (--check 0). Native `tmp/bm`: 0 errors, 156
+  warnings; smoke 38/43 (same 5). Full ASan plugin rebuild started (`tmp/v3asan`).
+- ASan plugin rebuild (6 min). T-V24 rerun: GUI 39/39 + SKIP, minidaw 39/39 + SKIP, 0 reports. T-V26 (new): same synth twice,
+  6 pairs, gui-smoke and minidaw 6/6, 0 reports; logs show 4 editor opens → 2 window creates, 2 removes (shared window).
+- v3p3 rebuilt (28 min): minidaw (T-V8..T-V11, T-V25) 39/39 + SKIP, GUI smoke 39/39 + SKIP, audit tests (T-V12) 42/42
+  (flags: /tmp/GMfifo* from another session's make; bj_template.c untracked at the time).
+- User: "commit when the runs pass, then crosscheck and handover". Committed.

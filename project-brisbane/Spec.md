@@ -1,6 +1,6 @@
 # Bristol modernisation — Specification
 
-Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9 offline render vs real-time playback). Version 0.10 (2026-12-16: S-V8 validator version, platforms, extensive mode). Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
+Version 0.13 (2026-12-17: S-V10 real teardown on editor close). Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9 offline render vs real-time playback). Version 0.10 (2026-12-16: S-V8 validator version, platforms, extensive mode). Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 
 ## Context and constraints
 - C1 Licence: GPLv3 (Bristol "v3 or later"; VST3 port GPLv3). No commercial use planned.
@@ -67,6 +67,8 @@ Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9
 - S-V9 Every plugin loads, plays and renders non-silent audio in mini-daw (Linux, X11). Automated tests render offline
   (`export-audio`, no audio device); real-time playback through a device is checked by hand (P4.5).
 - S-V10 Editor open/close/reopen works without crash; state save/load restores sound.
+  Editor close frees the Brighton window when no other editor of that synth is open (no memory growth per open/close);
+  a reopened panel looks as on its first open. Editors of one synth in one process share one window.
 - S-V14 Host automation: a parameter the host sets (VST3 `setParamNormalized` and process parameter changes) is heard, also when
   set while the plugin runs no blocks and then saved and reloaded (G19).
 - S-V11 Existing `*_audit_test` console tests pass on Linux (all 42: 40 synths, Juno has 3). They write only below the

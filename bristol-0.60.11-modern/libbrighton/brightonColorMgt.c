@@ -73,10 +73,29 @@ struct
 	c_row *row;
 } c_table;
 
+extern int haveblue;
+
 static void
 initColorCache(brightonWindow *bwin, int shift)
 {
 	int rcount = pow(2, shift), i;
+
+	/*
+	 * Brisbane P4.4: a plugin editor creates a new window (and palette) on
+	 * every open: drop the previous window's cache and its Blue index.
+	 */
+	if (c_table.row != NULL)
+	{
+		int ocount = pow(2, 16 - c_table.redshift);
+
+		for (i = 0; i < ocount; i++)
+		{
+			brightonfree(c_table.row[i].entry);
+		}
+		brightonfree(c_table.row);
+		c_table.row = NULL;
+	}
+	haveblue = -1;
 
 	c_table.redshift = 16 - shift;
 	c_table.mask = 0xffff << c_table.redshift;

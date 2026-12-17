@@ -206,8 +206,10 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     `engineSnap`/`globalSnap`. v3p3 rebuilt: T-V25 39/39; `KNOB_NA` default empty (BitOne's state edit is heard now)
   - crosscheck 2026-12-17 (after part A + G19): docs match code; native smoke 38/43 unchanged; README P4.4 section added;
     gaps G21 (`bjDestroy` comments outdated), G22 (v3c/v3w lack the P4.4 fixes)
-  - next (part B): real teardown in `bjDestroy` (all 40 identical) with reopen cycles (teardown_test `CYCLES`, needs `bj_window`
-    reset): free the panel init data (leaks), reset panels' static state, then ASan reopen in mini-daw; fix G21 comments
+  - (B) done 2026-12-17: `bjDestroy` refcounted (editors of one synth share the window), last close = `brightonRemoveInterface`
+    + shim `bjFreeSynth`; G21 comments fixed. For a second window per process: libbvg window, colour cache/`haveblue`, double-click
+    timers, bitmaps (loop stopped at a shared one), devices, palette (libbrighton); `brighton/bj_template.c` (app template + pot
+    wobble); 27 panels reset statics in init. T-V23 4 cycles 40/40, 0 leaks; T-V24 rerun PASS; T-V26 (same synth twice) PASS
   - then: G18 decision, rebuild v3c/v3w (G22), delete `tmp/v3asan` (23 GB)
 - [ ] P4.5 Editor and sound on the S-V12 systems and on Windows, not only loading (G11, G12): user on Ubuntu 24.04 with the `tmp/v3c` build, on Windows (FL Studio) with `tmp/v3w`;
   later maybe mini-daw built in the container and run in the distro containers on Xvfb [S-V12, S-V9]
