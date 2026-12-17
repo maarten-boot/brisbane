@@ -10,3 +10,8 @@
 - Limits: same state max 2.7 dB (Hammond B3, random), change min 6.4 dB (Rhodes 73): SAME = DIFF = 4.5 dB.
 - Result: v3p3 39/39 + Mixer SKIP, v3c 39/39 (renders bit-identical to v3p3); T-V9 19/19 groups (18 pairs + 1 triple), ~30 s.
 - New gaps: G19 host automation untested (mini-daw has no parameter command), G20 Hammond B3 not reproducible.
+
+## 2. G19: parameter command for mini-daw
+- User: yes, have the mini-daw session add it to its todo list. Message sent to the peer session ("Handover planning document",
+  assumed to be mini-daw): `param <track> <id> <value>` as host automation (setParamNormalized + process parameter queue), id by
+  ParamID or title, normalized value; extras: read back via state, `params <track>` list. Todo only, no implementation.

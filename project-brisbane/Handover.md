@@ -81,8 +81,8 @@ and "suggest /clear with an updated Handover.md at break points".
   P3.5/P3.5b, P3.6, P4.1 (all in `Crosscheck-2026-12-15.md`; last one 2026-12-16 after P4.1: Spec 0.9, gaps G15–G17).
 - **Where it stopped**: P4.3 committed. `minidaw-vst3.sh`: T-V8/T-V10/T-V11 39/39 + Mixer SKIP on v3p3 and v3c, T-V9 19/19 groups.
   P4.2 before it: validator 40/40 on v3p3/v3c/v3w (program name fix, AKS hang fix). Crosscheck after P4.2 done; none yet after P4.3.
-- **Next**: crosscheck after P4.3 (suggest), then P4.4 (ASan: Brighton teardown heap overflow [S-V10]). Ask the user about G19: a
-  `param <track> <id> <value>` command in mini-daw (their repo) to test host automation. Still open in P4.5: Minimoog hanging notes with
+- **Next**: crosscheck after P4.3 (suggest), then P4.4 (ASan: Brighton teardown heap overflow [S-V10]). G19: `param <track> <id> <value>` requested as a
+  mini-daw todo (2026-12-17); when mini-daw has it, add a host automation check to `minidaw-vst3.sh` (BitOne first). Still open in P4.5: Minimoog hanging notes with
   mouse play; G15; G16; G18 phase-wrap loops in 8 synths (P4.4 or Phase 7); G20 Hammond B3 not reproducible; user confirms the 4 editors.
 - **Open for the user**: try `tmp/v3w` on Windows (rebuilt) (FL Studio: editor, sound; G12/G13, stage with `DESTDIR=$PWD/tmp/stage-win cmake --install tmp/v3w --prefix /x --strip`);
   install the rebuilt v3c (ready) on Ubuntu 24.04 and check BassMaker, Bme700, VoxContinental300, YamahaCS80 editors;
