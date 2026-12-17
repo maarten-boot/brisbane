@@ -27,7 +27,19 @@
 
 extern brightonBitmap *xpmread(brightonWindow *, char *);
 
-char *brightonhome = 0;
+/*
+ * Brisbane P4.4 (G24): own copy of the bitmap root, set with
+ * brightonSetHome() or taken once from $BRIGHTON. A pointer cached from
+ * getenv() may dangle once the environment changes (setenv/_putenv_s).
+ */
+static char *brightonhome = 0;
+
+void
+brightonSetHome(const char *home)
+{
+	free(brightonhome);
+	brightonhome = home ? strdup(home) : 0;
+}
 
 brightonBitmap *
 brightonCreateBitmap(brightonWindow *bwin, int width, int height)
@@ -91,7 +103,7 @@ brightonReadImage(brightonWindow *bwin, char *filename)
 	{
 		if (brightonhome == 0)
 		{
-			brightonhome = getenv("BRIGHTON");
+			brightonSetHome(getenv("BRIGHTON"));
 		}
 
 		sprintf(file, "%s/%s", brightonhome, filename);

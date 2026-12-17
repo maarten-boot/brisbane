@@ -110,3 +110,14 @@
   G24 (Windows: cached getenv("BRIGHTON") vs `_putenv_s` per open). G22 now covers part A and B. Plan next steps and Handover rewritten.
 - Cleanup: tmp/p44b reduced to scripts (edit.py, statics.py), build logs and test summaries.
 - User: "yes delete tmp/v3asan": deleted (23 GB freed); Handover/Plan updated.
+
+## 9. G24 and G18 (after /clear; user: "pushed")
+- modernise pushed by the user, in sync with origin. No releases, no CI artifacts.
+- User decisions: G24 = setter in libbrighton; G18 → Phase 7.
+- G24: `brightonSetHome(const char *)` in `libbrighton/brightonBitmaps.c` (declared in brighton.h); `brightonhome` now static,
+  own strdup copy; fallback copies `$BRIGHTON` on first image load (native Bristol). 40 `BrightonBackend.c`: setenv/_putenv_s
+  block replaced by `brightonSetHome(bitmapRoot)`.
+- Native `tmp/bm` rebuilt + installed: 0 errors. ASan teardown-only build `tmp/g24td` started (T-V23).
+- `tmp/g24td` (ASan, teardown targets only, ~10 min): T-V23 CYCLES=4 40/40; LEAKS=1 CYCLES=3 40/40, 0 leaks.
+- v3p3 rebuild + minidaw (T-V8..T-V11, T-V25) + GUI smoke (T-V15) started.
+- v3p3 rebuilt (0 errors, 49 warnings, 40 bundles): minidaw 39/39 + Mixer SKIP, GUI smoke 39/39 + Mixer SKIP. Committed G24.

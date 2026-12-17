@@ -176,6 +176,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     wrap loop never ends) fixed with a bounded wrap in `aks_voice.cpp`: AKS 537/537 on v3p3/v3c/v3w; audit 130/130
   - G18 (new): same unbounded `while (x >= N) x -= N` wrap in 8 other synths, 10 files (Solina, Roadrunner, Granular, Mixer, Trilogy voice,
     `bit1osc_engine.h` in BitOne/Stratus/Trilogy/Jupiter8, Stratus `trilogyosc_engine.h`); validator -e passes them (no feedback path), harden in P4.4 or Phase 7
+    → user 2026-12-17: Phase 7
   - crosscheck 2026-12-16 (after P4.2): docs match code; fixed `BRISBANE_SYNTHS` left at EmsSynthiAks in v3p3/v3c/v3w (install
     would take AKS only), G18 count. Next: P4.3; optional `-e` on all 40 for v3c/v3w; G18 in P4.4 or Phase 7
 - [x] P4.3 mini-daw script tests: load, render, two plugins, reopen, state [S-V4, S-V9, S-V10]
@@ -212,7 +213,9 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     wobble); 27 panels reset statics in init. T-V23 4 cycles 40/40, 0 leaks; T-V24 rerun PASS; T-V26 (same synth twice) PASS
   - crosscheck 2026-12-17 (after part B): docs match code; new gaps G23 (OBXa format warnings, Phase 7), G24 (Windows:
     `brightonhome` caches getenv("BRIGHTON"), bjCreate sets it each open: set once or setter in libbrighton)
-  - next: G24 fix (small, 40 backends or libbrighton), G18 decision, rebuild v3c/v3w (G22) + their checks (T-V5, T-V13, T-V18,
+  - G24 done 2026-12-17 (user: setter): `brightonSetHome()` in libbrighton, 40 backends call it instead of setenv/_putenv_s.
+    G18 → Phase 7 (user).
+  - next: rebuild v3c/v3w (G22) + their checks (T-V5, T-V13, T-V18,
     T-V19, T-V20), `tmp/v3asan` deleted (user OK); then close P4.4 and go to P4.5
 - [ ] P4.5 Editor and sound on the S-V12 systems and on Windows, not only loading (G11, G12): user on Ubuntu 24.04 with the `tmp/v3c` build, on Windows (FL Studio) with `tmp/v3w`;
   later maybe mini-daw built in the container and run in the distro containers on Xvfb [S-V12, S-V9]
@@ -250,6 +253,8 @@ The VST3 port claims to have completed MS-20, BassMaker, Mixer, Granular, Synthi
 - [ ] P7.7 `-bm` BassMaker sequencer (runs; VST3 port lists it as completed by them)
 - [ ] P7.8 `-osc` OSC control interface (marked unfinished)
 - [ ] P7.9 Suspect bugs listed in Findings.md ("Suspect code found in Phase 2b"): fix each with a test (user decision 2026-12-15)
+- [ ] P7.10 G18: bounded phase wrap (as AKS `aks_voice.cpp`) in Solina, Roadrunner, Granular, Mixer, Trilogy voice, `bit1osc_engine.h`
+  (BitOne/Stratus/Trilogy/Jupiter8), Stratus `trilogyosc_engine.h`; test with validator -e and a feedback/extreme-param case (user 2026-12-17)
 
 ## Open points
 - VST3 packaging (user question 2026-12-14): one binary per synth vs one binary self-configuring by its file name vs one module exposing all synths.

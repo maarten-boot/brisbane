@@ -191,6 +191,9 @@ clang 21 warnings (line numbers as of 7fe811a):
 - Each plugin sets `BRIGHTON` with `setenv()` in the host process before creating its Brighton window, and libbrighton reads it once
   (`brightonBitmaps.c`, cached in a static). Works because editors are created on the message thread, but `setenv` in a multithreaded
   host is unsafe and changes the host's environment. Candidate: a setter in the shared libbrighton instead of the env var (later, P4).
+  Done 2026-12-17 (G24, P4.4): `brightonSetHome()` in libbrighton keeps its own copy (strdup); the 40 backends call it, no
+  setenv/_putenv_s left. Native Bristol unchanged: the first image load copies `$BRIGHTON`. Also fixes the Windows risk that
+  `_putenv_s` frees the string a cached getenv() pointer still used.
 - Native audit tests write PPM files to fixed `/tmp` names (Minimoog, Pro-One, Juno harness): test-only, for T-V12.
 
 ### Older systems (P3.5b, 2026-12-16)

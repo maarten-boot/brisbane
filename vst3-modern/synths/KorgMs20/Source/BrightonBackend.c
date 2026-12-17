@@ -347,11 +347,9 @@ void *bjCreate(const char *bitmapRoot)
 		bj_refs++;
 		return bj_window; /* another editor has it open */
 	}
-#ifdef _WIN32
-	_putenv_s("BRIGHTON", bitmapRoot);
-#else
-	setenv("BRIGHTON", bitmapRoot, 1);
-#endif
+	/* Brisbane P4.4 (G24): libbrighton keeps its own copy; no setenv,
+	 * which on Windows may free the string a cached getenv() returned. */
+	brightonSetHome(bitmapRoot);
 	memset(bj_fb, 0, sizeof(bj_fb));
 	bj_qhead = bj_qtail = 0;
 	/* quality, library, aa, aad, gs, x, y — same call shape as

@@ -117,6 +117,7 @@ extern int brightonOpacity(struct BrightonWindow *, float);
 extern int brightonColorQuality(struct BrightonWindow *, int);
 extern struct BrightonWindow *brightonInterface(brightonApp *, int, int, int, float, int, int, int);
 extern void brightonLogo(struct BrightonWindow *);
+extern void brightonSetHome(const char *); /* Brisbane P4.4 (G24) */
 extern int brightonEventMgr(void);
 
 #endif /* BRIGHTON_H */
