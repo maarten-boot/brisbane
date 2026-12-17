@@ -15,3 +15,5 @@
 - User: yes, have the mini-daw session add it to its todo list. Message sent to the only peer session ("Handover planning document"):
   it answered it is alsamodular-ams, nothing added; no mini-daw session running, so still pending. Requested command: `param <track> <id> <value>` as host automation (setParamNormalized + process parameter queue), id by
   ParamID or title, normalized value; extras: read back via state, `params <track>` list. Todo only, no implementation.
+- mini-daw session started; request sent again. Reply: added as P38 in mini-daw Plan.md (todo, commit d985113 on mini-daw main, not
+  pushed). mini-daw path unchanged as sibling (`../mini-daw/build/src/mini-daw`, binary from 2026-11-27; P4.3 ran with it).
