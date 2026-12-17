@@ -164,3 +164,22 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
 - Extensive validator on all 40 only for v3p3; v3c/v3w only AKS. Optional.
 - Spec S-V8 says extensive "per release": no release process yet (Phase 5).
 - Open from before: G11 (user look on 24.04), G12/G13 (Windows, user), G15, G16, G17, Minimoog mouse notes (P4.5).
+
+# Crosscheck after P4.3 (2026-12-17)
+
+## Checked
+- S-V9/S-V10/S-V4 ↔ T-V8..T-V11 ↔ `tools/minidaw-vst3.sh`, `tools/audiocheck.py`: header, limits (4.5 dB, measured margins 2.7/6.4),
+  KNOB_NA, r4-silent rule and T-V9 grouping (18 pairs + 1 triple = 39) match Tests.md and the code.
+- Rerun (Minimoog, SID+Juno): PASS. Writes: only below the outdir (HOME, TMPDIR, config there); nothing in `~/.config/mini-daw`,
+  `~/.cache/brisbane`, `~/.vst3`. (`/tmp/GMfifo35557` = jobserver pipe of another session's `make -j2`, not ours.)
+- mini-daw todo P38 (G19) recorded in Plan/Handover; mini-daw path unchanged.
+
+## Doc mismatches, fixed
+- S-V9 says "plays": tests render offline only. Spec 0.11 says so; real-time playback through a device stays a manual P4.5 check.
+- Handover still said no crosscheck after P4.3.
+
+## Gaps
+- G19 (new, waits for mini-daw P38): host automation untested; CrumarBitOne knob check n/a (`engineBlob` overrides APVTS on load).
+- G20 (new, small, Phase 7): Hammond B3 renders differ run to run (2.7 dB): unseeded random source.
+- T-V9 only on v3p3 (v3c single-synth tests 39/39). Optional.
+- Open from before: G11 (user, 24.04), G12/G13 (Windows, user), G15, G16, G17, G18, Minimoog mouse notes (P4.5).

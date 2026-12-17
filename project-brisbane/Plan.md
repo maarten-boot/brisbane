@@ -186,6 +186,8 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     (todo, mini-daw commit d985113, 2026-12-17); then extend `minidaw-vst3.sh`);
     BitOne sound state is `engineBlob`, APVTS parameters only mirror it on load
   - G20 (new, small): Hammond B3 renders not reproducible (2.7 dB run to run): unseeded random source
+  - crosscheck 2026-12-17 (after P4.3): docs match code; no writes outside the outdir; Spec 0.11 (S-V9: offline render in tests,
+    real-time playback by hand, P4.5). Next: P4.4 ASan; G19 when mini-daw P38 exists; optional T-V9 on v3c
 - [ ] P4.4 ASan: Brighton teardown heap overflow [S-V10]
 - [ ] P4.5 Editor and sound on the S-V12 systems and on Windows, not only loading (G11, G12): user on Ubuntu 24.04 with the `tmp/v3c` build, on Windows (FL Studio) with `tmp/v3w`;
   later maybe mini-daw built in the container and run in the distro containers on Xvfb [S-V12, S-V9]

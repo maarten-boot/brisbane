@@ -17,3 +17,7 @@
   ParamID or title, normalized value; extras: read back via state, `params <track>` list. Todo only, no implementation.
 - mini-daw session started; request sent again. Reply: added as P38 in mini-daw Plan.md (todo, commit d985113 on mini-daw main, not
   pushed). mini-daw path unchanged as sibling (`../mini-daw/build/src/mini-daw`, binary from 2026-11-27; P4.3 ran with it).
+
+## 3. Crosscheck after P4.3 (user: "do the crosscheck")
+- Docs ↔ code match; rerun Minimoog + SID+Juno PASS; no writes outside the outdir (a `/tmp/GMfifo*` pipe belonged to another
+  session's `make -j2`). Fixed: Spec 0.11 (S-V9 offline render vs real-time playback), Handover status. Gaps G19, G20 listed.
