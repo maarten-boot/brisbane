@@ -31,7 +31,7 @@ cmake --build tmp/v3
 - Diagnostic variants per synth: `-D<Target>_PRODUCT_NAME=... -D<Target>_PLUGIN_CODE=...` plus the
   global `-DBJ_NO_GUI=ON` or `-DBJ_ENABLE_LOG=ON` (these apply to every synth in the build: combine with `BRISBANE_SYNTHS`).
 - Changed original files carry a dated notice (`project-brisbane/tools/modnotice.py`, GPLv3 §5a).
-- Native tests: `-DBJ_BUILD_TESTS=ON` (Phase 4).
+- Native tests: `-DBJ_BUILD_TESTS=ON` (Phase 4). Brighton teardown test: `-DBRISBANE_TEARDOWN_TEST=ON` (P4.4, see below).
 
 ## Layout
 
@@ -107,6 +107,27 @@ project-brisbane/tools/check-vst3-win.sh tmp/v3w tmp/t-v20         # T-V20, uses
 - Modules: PE32+ DLL `<name>.vst3/Contents/x86_64-win/<name>.vst3`, static C++ runtime, imports only system DLLs and the UCRT,
   exports GetPluginFactory, InitDll, ExitDll. Copy the bundles to `%CommonProgramFiles%\VST3` on the PC.
 - Build scripts use 2 parallel jobs by default (`JOBS=n` to change).
+
+## Changes in P4.4: ASan, teardown, host automation
+
+```sh
+# ASan build (all 40, ~4 h at -j2): plugins and the native teardown tests
+cmake -S vst3-modern -B tmp/v3asan -G Ninja -DFETCHCONTENT_SOURCE_DIR_JUCE=$PWD/tmp/juce-7.0.12 -DBRISBANE_TEARDOWN_TEST=ON \
+  -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DCMAKE_C_FLAGS=-fsanitize=address -fno-omit-frame-pointer" \
+  "-DCMAKE_CXX_FLAGS=-fsanitize=address -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address \
+  -DCMAKE_SHARED_LINKER_FLAGS=-fsanitize=address -DCMAKE_MODULE_LINKER_FLAGS=-fsanitize=address
+cmake --build tmp/v3asan -j2
+project-brisbane/tools/check-brighton-teardown.sh tmp/v3asan tmp/t-v23                       # T-V23
+ASAN_LOG_DIR=$PWD/tmp/t-v24/asan MINIDAW=$PWD/project-brisbane/tools/asan-minidaw.sh \
+  project-brisbane/tools/minidaw-vst3.sh $PWD/tmp/v3asan $PWD/tmp/t-v24/md                    # T-V24 (also gui-smoke-vst3.sh)
+```
+- `brighton/teardown_test.c`: `Bristol<synth>_teardown <bitmap root> [cycles]`, native: `bjInitSynth`, `bjCreate`,
+  `brightonRemoveInterface`. Use RelWithDebInfo for the plugins: a Debug JUCE build stops on assertions, and a stale
+  `_artefacts/Debug` folder is picked up by the test scripts.
+- Fixed in the Bristol tree: libbrighton teardown use-after-free and double destroy; BitOne scratchpad overflow; Hammond
+  callback overflow. `bjDestroy()` still keeps the window (each teardown leaks 0.7–4.3 MB of panel init data).
+- CrumarBitOne state also stores the parameter values its engine applied (`engineSnap`, `globalSnap`), so host
+  changes made while no block ran survive save/reload (G19, Spec S-V14, T-V25).
 
 ## Synths
 

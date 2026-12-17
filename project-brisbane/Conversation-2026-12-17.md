@@ -66,3 +66,8 @@
 - v3p3 rebuild with all P4.4 fixes + full run with run 4 started.
 - v3p3 rebuilt (24 min) with all P4.4 fixes; `minidaw-vst3.sh` with run 4: 39/39 + Mixer SKIP, min automation diff 6.40 dB,
   3 silent (Voyager, Voyager Blue Ice, CS-80). Spec 0.12: S-V14 host automation; T-V25. S-N4 notice added to BitOne processor.
+
+## 6. Crosscheck after P4.4 part A + G19 (user: "do the crosscheck and handover")
+- Native rebuild `tmp/bm` + smoke: 38/43, same 5 known failures; gcc 0 errors / 156 warnings. README P4.4 section added; runner
+  header to RelWithDebInfo. Gaps G21 (bjDestroy comments), G22 (v3c/v3w without P4.4 fixes). Handover rewritten.
+- Cleanup: tmp/g19 deleted; t-v23, t-v24, t-g19, smoke-p44 reduced to summaries/logs (+ groups.txt). Kept tmp/v3asan for part B.

@@ -204,8 +204,11 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - G19 done: `minidaw-vst3.sh` run 4 = host automation (T-V25, Spec S-V14), `audiocheck.py paramscript`. Found a BitOne bug: host
     values set while no block runs were lost on save/reload (state took the "applied" snapshots from APVTS); the state now also saves
     `engineSnap`/`globalSnap`. v3p3 rebuilt: T-V25 39/39; `KNOB_NA` default empty (BitOne's state edit is heard now)
-  - next: (B) real teardown in `bjDestroy` (all 40 identical) with reopen cycles: needs the leaks and the panels' static state fixed
-    first; then rebuild v3c/v3w with the P4.4 fixes
+  - crosscheck 2026-12-17 (after part A + G19): docs match code; native smoke 38/43 unchanged; README P4.4 section added;
+    gaps G21 (`bjDestroy` comments outdated), G22 (v3c/v3w lack the P4.4 fixes)
+  - next (part B): real teardown in `bjDestroy` (all 40 identical) with reopen cycles (teardown_test `CYCLES`, needs `bj_window`
+    reset): free the panel init data (leaks), reset panels' static state, then ASan reopen in mini-daw; fix G21 comments
+  - then: G18 decision, rebuild v3c/v3w (G22), delete `tmp/v3asan` (23 GB)
 - [ ] P4.5 Editor and sound on the S-V12 systems and on Windows, not only loading (G11, G12): user on Ubuntu 24.04 with the `tmp/v3c` build, on Windows (FL Studio) with `tmp/v3w`;
   later maybe mini-daw built in the container and run in the distro containers on Xvfb [S-V12, S-V9]
   - first result (user, 2026-12-16, v3c on Ubuntu 24.04): loads; some editors stay empty (YamahaCS80 at least);

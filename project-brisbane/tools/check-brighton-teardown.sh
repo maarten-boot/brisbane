@@ -2,7 +2,7 @@
 # T-V23 [S-V10]: native Brighton teardown test per synth (P4.4), meant for an ASan build.
 # usage: check-brighton-teardown.sh <builddir> <outdir> [synth ...]
 # Build:  cmake -S vst3-modern -B tmp/v3asan -G Ninja -DFETCHCONTENT_SOURCE_DIR_JUCE=$PWD/tmp/juce-7.0.12 \
-#           -DBRISBANE_TEARDOWN_TEST=ON -DCMAKE_BUILD_TYPE=Debug \
+#           -DBRISBANE_TEARDOWN_TEST=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo \
 #           "-DCMAKE_C_FLAGS=-fsanitize=address -fno-omit-frame-pointer" "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address"
 #         cmake --build tmp/v3asan -j2 --target $(ninja -C tmp/v3asan -t targets all | grep -o '^Bristol[A-Za-z0-9]*_teardown' | sort -u)
 # Each synth's Bristol<synth>_teardown creates the Brighton window (bjCreate, bitmap root = synth source folder,

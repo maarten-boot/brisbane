@@ -1,4 +1,4 @@
-# Brisbane: session handover (updated 2026-12-17, after P4.3)
+# Brisbane: session handover (updated 2026-12-17, after P4.4 part A + G19 and its crosscheck)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
 the latest Conversation-YYYY-MM-DD.md (2026-12-17, and 2026-12-16) and Crosscheck-2026-12-15.md, all in this folder.
@@ -70,37 +70,55 @@ and "suggest /clear with an updated Handover.md at break points".
   or `cmake -DBJ_BUILD_TESTS=ON` on the builddir); each runs in `<outdir>/<synth>`. `tmp/v3p3` has them built.
 - `check-vst3-validator.sh <builddir> <outdir> [synth...]` (T-V7, S-V8): Steinberg validator per plugin; Windows build via Wine. `VARGS=-e`
   extensive, `TMO` timeout. Validators: `tmp/vst3sdk-build` (Linux), `tmp/vst3sdk-win` (llvm-mingw, wrapper `tmp/vst3sdk-wrap`); recipe in header.
-- `minidaw-vst3.sh <builddir> <outdir> [synth | A+B ...]` (T-V8..T-V11, P4.3): mini-daw on Xvfb, offline render; per synth 3 runs
-  (render, editor 3×, save; reopen; tweaked state). `A+B`: stems (T-V9). Helper `audiocheck.py` (MIDI take, WAV stats, compare, tweak).
+- `minidaw-vst3.sh <builddir> <outdir> [synth | A+B ...]` (T-V8..T-V11, P4.3; T-V25 run 4): mini-daw on Xvfb, offline render; per synth
+  4 runs (render, editor 3×, save; reopen + `params 1`; tweaked state; host automation with `param`, mini-daw ≥ 1.4.0, `AUTOMATE=0` off).
+  `A+B`: stems (T-V9). Helper `audiocheck.py` (MIDI take, WAV stats, compare, tweak, paramscript). `KNOB_NA` default now empty.
+- `check-brighton-teardown.sh <builddir> <outdir> [synth...]` (T-V23, P4.4): native `Bristol<synth>_teardown` (built with
+  `-DBRISBANE_TEARDOWN_TEST=ON`, source `vst3-modern/brighton/teardown_test.c`) under ASan; env CYCLES, LEAKS=1, TIMEOUT.
+- `asan-minidaw.sh` (T-V24): MINIDAW wrapper for ASan plugin builds (libasan preloaded, reports in `$ASAN_LOG_DIR`, `ASAN_EXTRA`).
+  ASan recipe: `vst3-modern/README.md` "Changes in P4.4".
 - `check-vst3-bitmaps.py [synth...]` (T-V22): static manifest/bitmap check, no build needed. `gui-smoke-vst3.sh` now also checks the
   extracted bitmap count (T-V15b, empty-editor detector) and keeps `screen.png` per plugin.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
-## Status (snapshot 2026-12-16)
-- **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b (P2b.1–P2b.7), P3.1–P3.6 (Phase 3 complete), P3.5b, P4.1, P4.2, P4.3. Crosschecks: end of Phase 2, Phase 2b, P3.1,
-  P3.5/P3.5b, P3.6, P4.1 (all in `Crosscheck-2026-12-15.md`; last one 2026-12-16 after P4.1: Spec 0.9, gaps G15–G17).
-- **Where it stopped**: P4.3 committed. `minidaw-vst3.sh`: T-V8/T-V10/T-V11 39/39 + Mixer SKIP on v3p3 and v3c, T-V9 19/19 groups.
-  P4.2 before it: validator 40/40 on v3p3/v3c/v3w (program name fix, AKS hang fix). Crosscheck after P4.3 done (Spec 0.11).
-- **Next**: P4.4 (ASan: Brighton teardown heap overflow [S-V10]). G19: `param <track> <id> <value>` is mini-daw todo P38
-  (mini-daw d985113, not started); when mini-daw has it, add a host automation check to `minidaw-vst3.sh` (BitOne first). Still open in P4.5: Minimoog hanging notes with
-  mouse play; G15; G16; G18 phase-wrap loops in 8 synths (P4.4 or Phase 7); G20 Hammond B3 not reproducible; user confirms the 4 editors.
-- **Open for the user**: try `tmp/v3w` on Windows (rebuilt) (FL Studio: editor, sound; G12/G13, stage with `DESTDIR=$PWD/tmp/stage-win cmake --install tmp/v3w --prefix /x --strip`);
-  install the rebuilt v3c (ready) on Ubuntu 24.04 and check BassMaker, Bme700, VoxContinental300, YamahaCS80 editors;
+## Status (snapshot 2026-12-17)
+- **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b, Phase 3 (P3.1–P3.6, P3.5b), P4.1, P4.2, P4.3, P4.4 part A, G19. Crosschecks: up to
+  "after P4.4 part A + G19" (2026-12-17, last section of `Crosscheck-2026-12-15.md`; Spec 0.12, gaps G21, G22).
+- **P4.4 part A** (commits 175e8b8, c362d5f): the porter's "teardown heap overflow" was a heap-use-after-free + double destroy in
+  libbrighton (native Bristol hides it: its `cleanout()` exits). Fixed; ASan also found BitOne scratchpad overflow and Hammond callback
+  overflow (create path, also in the plugin). T-V23 40/40; T-V24 (all plugins under ASan in mini-daw, single, GUI, 19 groups) 0 reports.
+- **G19** (commit 3429086): host automation test (run 4, T-V25, Spec S-V14) 39/39 on rebuilt v3p3. Found and fixed a BitOne bug: host
+  values set while no block ran were lost on save/reload; state now stores `engineSnap`/`globalSnap`.
+- **Where it stopped**: crosscheck + this handover committed. Nothing running. Not pushed (user pushes).
+- **Next: P4.4 part B** (user decision 2026-12-17: "Both, ASan first", A and G19 done): real teardown in `bjDestroy()` instead of
+  keeping the window.
+  - All 40 `bjDestroy` bodies are identical (scripted edit possible); `bjCreate` caches `static bj_window`: reset it on destroy.
+  - Leaks per teardown 0.7–4.3 MB (`LEAKS=1 check-brighton-teardown.sh`): panel init allocations (`mem.param`, dispatch, ...) are
+    never freed; panels also keep static state (`prePark`, scratchpads, `B1display`, ...): a second create must start clean.
+  - Test: `CYCLES=3 check-brighton-teardown.sh` (needs the reset), then mini-daw editor open/close under ASan (`gui-smoke-vst3.sh`
+    and `minidaw-vst3.sh` with `asan-minidaw.sh`). Fix G21 (outdated comments) in the same edit.
+  - If (B) gets too big: stop, keep the window (works today), note the leaks for Phase 7, and ask the user.
+- **After part B**: G18 decision (phase-wrap loops, P4.4 or Phase 7); rebuild `tmp/v3c` and `tmp/v3w` (G22); delete `tmp/v3asan`
+  (23 GB) when B no longer needs it; then P4.5.
+- **Open for the user**: try `tmp/v3w` on Windows (FL Studio: editor, sound; G12/G13) — after the G22 rebuild;
+  install a rebuilt v3c on Ubuntu 24.04 and check BassMaker, Bme700, VoxContinental300, YamahaCS80 editors;
   T-R3b (rtkit from a local desktop session); later T-R4 (bare metal).
 - **Open decisions**: C++ style for the port's code (Phase 4); `setenv("BRIGHTON")` → setter in libbrighton (Findings, P4);
-  suspect bugs in Findings.md are fixed in Phase 7 (user decision); JUCE 8/9 (AGPL) later, separately.
+  suspect bugs in Findings.md are fixed in Phase 7 (user decision; P4.4 fixed only memory errors ASan found); JUCE 8/9 (AGPL) later.
+- **mini-daw**: 1.4.0 at `../mini-daw/build/src/mini-daw` (commit 879a37d, has `param`/`params`/`expect tracks.N.params.ID`).
+  Its session was told the Brisbane result; no open request.
 
 ### Native Bristol (Phases 1–2b)
-- Smoke 38/43; ms20, cs80, granular, aks, mixer → Phase 7. gcc: 0 errors, 156 warnings; clang 21: 0 errors, 120 warnings.
+- Smoke 38/43 (again 2026-12-17 after the P4.4 libbrighton fixes, `tmp/bm` rebuilt); ms20, cs80, granular, aks, mixer → Phase 7. gcc: 0 errors, 156 warnings; clang 21: 0 errors, 120 warnings.
 - `bristol-0.60.11-modern/.clang-format` (`Language: C`) + `.clang-format-ignore`; code is clang-format clean: run `clang-format -i`
   on touched .c/.h before each commit. `git config blame.ignoreRevsFile .git-blame-ignore-revs` hides the reformat commits.
-- `tmp/bm` is a Phase 2 build: rebuild before use. Suspect code for Phase 7: Findings.md, `logs/p2b-misleading-indentation.log`.
+- `tmp/bm` rebuilt 2026-12-17 (P4.4). Suspect code for Phase 7: Findings.md, `logs/p2b-misleading-indentation.log`.
 
 ### VST3 (Phase 3): `vst3-modern/` (read its README.md)
 - JUCE 7.0.12 via FetchContent pinned to 4f43011b, `EXCLUDE_FROM_ALL`; local copy `tmp/juce-7.0.12`. CMake ≥ 3.28.
 - One Brighton library (`vst3-modern/brighton/`, `brisbane_add_brighton()`), shared `shim/`; 3 exports per module (version script);
   cache dir `~/.cache/brisbane` (`common/BjPaths.h`); install to `~/.vst3` (`BRISBANE_VST3_INSTALL_DIR`, fixed at configure time).
-- Two builds, both full (40/40):
+- Builds (G22: only v3p3 has the P4.4 fixes):
   - `tmp/v3p3`: host 26.04 build (`build-vst3.sh`), needs glibc 2.43: local use only.
   - `tmp/v3c`: Ubuntu 24.04 container build (`build-vst3-compat.sh`), runs on Ubuntu 24.04+, Debian 13+, Fedora 44/45 (S-V12). Use this one for others.
 - Full build ~25–35 min; reconfigure regenerates binary data but ninja restat keeps rebuilds small.
@@ -122,4 +140,8 @@ and "suggest /clear with an updated Handover.md at break points".
 - Audit tests write panel dumps into their cwd: always run them through `run-audit-tests.sh`.
 - Waiting on background jobs: `pgrep -f '<pattern>'` inside a shell loop matches the loop's own command line; wait on a result line instead.
 - Porter's README.txt/README.md in each synth folder still describe the old file list (left as delivered).
+- ASan plugin builds: use RelWithDebInfo (Debug JUCE stops on assertions). A stale `_artefacts/Debug` (or other config) folder is
+  picked by the scripts' `find ... | head -1`: delete it. In `sh`, `VAR=x exec cmd` does not reliably export VAR: export first.
+- JUCE VST3 plugins list 2048+ "MIDI CC ch|cc" proxy parameters in `params`; `paramscript` skips them by name.
+- `tmp/v3asan` (23 GB): full ASan build (RelWithDebInfo, ~4 h at -j2) incl. teardown tests: keep for part B.
 - Once CI and releases exist, run the CLAUDE.md CI/release cleanup check. Currently none.

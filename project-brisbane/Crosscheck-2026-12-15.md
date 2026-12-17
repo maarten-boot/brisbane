@@ -183,3 +183,31 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
 - G20 (new, small, Phase 7): Hammond B3 renders differ run to run (2.7 dB): unseeded random source.
 - T-V9 only on v3p3 (v3c single-synth tests 39/39). Optional.
 - Open from before: G11 (user, 24.04), G12/G13 (Windows, user), G15, G16, G17, G18, Minimoog mouse notes (P4.5).
+
+# Crosscheck after P4.4 part A + G19 (2026-12-17)
+
+## Checked
+- S-V10 ↔ T-V23 ↔ `vst3-modern/brighton/teardown_test.c`, `BRISBANE_TEARDOWN_TEST` (brighton/CMakeLists.txt), `tools/check-brighton-teardown.sh`:
+  harness order matches the editor (`bjInitSynth`, `bjCreate`); 40/40 on Debug and RelWithDebInfo ASan builds.
+- S-V9/S-V10/S-V4 ↔ T-V24 ↔ `tools/asan-minidaw.sh`: libasan preloaded, reports in `$ASAN_LOG_DIR`; control run writes stats files.
+- S-V14 (new) ↔ T-V25 ↔ `minidaw-vst3.sh` run 4, `audiocheck.py paramscript`: header, AUTOMATE default (mini-daw ≥ 1.4.0),
+  KNOB_NA default empty; v3p3 39/39 + Mixer SKIP.
+- BitOne state: `engineSnap`/`globalSnap` written in `getStateInformation`, restored only when both are present (old states as before).
+- Native Bristol after the libbrighton/panel fixes: `tmp/bm` rebuilt, gcc 0 errors / 156 warnings (unchanged), smoke 38/43 with the
+  same 5 known failures (ms20, cs80, granular, aks, mixer; Phase 7).
+- S-N4: `modnotice.py --check` 0 of 486. clang-format clean on the touched Bristol files.
+- Writes: tests only below their outdirs; `~/.cache/brisbane`, `~/.vst3` untouched. `/tmp` entries seen belong to other sessions.
+
+## Doc mismatches, fixed
+- `vst3-modern/README.md` had no P4.4 section (teardown option, ASan build, BitOne state): added.
+- `check-brighton-teardown.sh` header suggested a Debug build; Debug JUCE stops on assertions and leaves `_artefacts/Debug`, which
+  the mini-daw scripts pick: now RelWithDebInfo, as in the README.
+
+## Gaps
+- G21 (new, part B): the 40 identical `bjDestroy()` comments still say Brighton teardown "heap-overflows"; true reason now: teardown
+  leaks 0.7–4.3 MB per close (panel init data never freed) and panels keep static state. Update with the real teardown.
+- G22 (new): `tmp/v3c` and `tmp/v3w` are built without the P4.4 fixes (libbrighton, BitOne/Hammond panels, BitOne state). Rebuild
+  before giving plugins to the user (v3c for Ubuntu 24.04, v3w for Windows).
+- G18 (phase-wrap loops) not done in P4.4: stays open (P4.4 part B or Phase 7).
+- `tmp/v3asan` uses 23 GB; keep for part B (teardown reopen cycles under ASan), delete after.
+- Open from before: G11, G12/G13, G15, G16, G17, G20, Minimoog mouse notes (P4.5).
