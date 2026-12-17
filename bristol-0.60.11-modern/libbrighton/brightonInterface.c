@@ -188,16 +188,19 @@ brightonRemoveInterface(brightonWindow *bwin)
 		dlist = d->next;
 	}
 
-	if (dlist == 0)
-	{
-		brightonDestroyWindow(bwin);
-		cleanout(bwin);
-	}
-
 	/*
 	 * Remove window and its contents.
+	 *
+	 * Brisbane P4.4: destroy once (the last window was destroyed twice), and
+	 * call cleanout() after it without the freed window. Native Bristol's
+	 * cleanout() exits the process; the plugin's does nothing.
 	 */
 	brightonDestroyWindow(bwin);
+
+	if (dlist == 0)
+	{
+		cleanout(0);
+	}
 
 	return (0);
 }

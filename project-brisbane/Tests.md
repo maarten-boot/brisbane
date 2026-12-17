@@ -108,5 +108,9 @@ Scripts live in `project-brisbane/tools/`.
   (juceaide rules emulated; checked equal to the generated `BinaryData.h` of all 40), no case-only twin files, stored files under
   their Bristol path equal Bristol 0.60.11; WARN for case-only twin extraction paths (Windows/macOS run time). Result: PASS 2026-12-16
   (40/40, 4 WARN: BassMaker, Bme700, VoxContinental300, YamahaCS80; before the fix those 4 FAIL)
+- T-V23 [S-V10] `tools/check-brighton-teardown.sh <builddir> <outdir>` on an ASan build with `-DBRISBANE_TEARDOWN_TEST=ON`: per synth
+  `bjInitSynth`, `bjCreate`, `brightonRemoveInterface` (native, no JUCE); exit 0, no AddressSanitizer error. Leaks counted, not failed
+  (`LEAKS=1`). Result: PASS 2026-12-17 (`tmp/v3asan`, 40/40 after fixes; first run 35/40 (harness lacked `bjInitSynth`), then BitOne
+  global-buffer-overflow (write), HammondOrgan global-buffer-overflow (read), BitOne teardown heap-use-after-free; leaks 0.7–4.3 MB per teardown)
 - T-V13 [S-N3] `tools/check-vst3-ids.sh <builddir>`: every bundle keeps the port's product name, PLUGIN_CODE and manufacturer code `RtTo`. Result: PASS 2026-12-15 (40/40; again after P3.2)
 - T-V14 [S-V2] `build-vst3.sh` refuses a JUCE copy not at commit 4f43011b; top-level CMake pins the same commit. Result: PASS 2026-12-15 (fake repo → "JUCE at …, expected 4f43011b", rc=2, no build dir)

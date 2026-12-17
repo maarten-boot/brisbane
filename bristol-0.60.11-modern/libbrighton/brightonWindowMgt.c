@@ -136,13 +136,11 @@ brightonDestroyWindow(brightonWindow *bwin)
 
 	BCloseWindow((brightonDisplay *) bwin->display, bwin);
 
-	if (brightonCloseDisplay((brightonDisplay *) bwin->display))
-	{
-		bwin->flags = 0;
-		brightonfree(bwin);
-		clearout(0);
-	}
-
+	/*
+	 * Brisbane P4.4: the bitmaps free their colours through the display's
+	 * palette, so close the display only after them (was: closed first,
+	 * heap-use-after-free under ASan; native Bristol exits before it matters).
+	 */
 	brightonFreeBitmap(bwin, bwin->image);
 	brightonFreeBitmap(bwin, bwin->surface);
 	brightonFreeBitmap(bwin, bwin->canvas);
@@ -162,6 +160,8 @@ brightonDestroyWindow(brightonWindow *bwin)
 	{
 		printf("Bitmap list is not empty on window exit: %s\n", bwin->bitmaps->name);
 	}
+
+	brightonCloseDisplay((brightonDisplay *) bwin->display);
 
 	bwin->flags = 0;
 	brightonfree(bwin);

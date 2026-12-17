@@ -109,11 +109,16 @@ static int B1display[5];
  * We need 5 scratchpads, one for each layer, a backup for each layer, and
  * a final one for memory copies.
  */
-static float scratchpad0[ACTIVE_DEVS];
-static float scratchpad1[ACTIVE_DEVS];
-static float scratchpad2[ACTIVE_DEVS];
-static float scratchpad3[ACTIVE_DEVS];
-static float scratchpad4[ACTIVE_DEVS];
+/*
+ * Brisbane P4.4: all DEVICE_COUNT (were ACTIVE_DEVS but 5): bitoneConfigure()
+ * writes prePark[0].mem.param[DISPLAY_DEV + 4/5], past ACTIVE_DEVS, into the
+ * next globals (global-buffer-overflow under ASan).
+ */
+static float scratchpad0[DEVICE_COUNT];
+static float scratchpad1[DEVICE_COUNT];
+static float scratchpad2[DEVICE_COUNT];
+static float scratchpad3[DEVICE_COUNT];
+static float scratchpad4[DEVICE_COUNT];
 static float scratchpad5[DEVICE_COUNT];
 
 /*

@@ -144,7 +144,8 @@ clang 21 warnings (line numbers as of 7fe811a):
 ### Risks for Linux
 1. **Global state / single instance** — static `bj_window`, Brighton globals: one panel per process.
    Brighton teardown (`brightonRemoveInterface` → `brightonDestroyDevices`) heap-overflows (ASan, per porter);
-   window never destroyed, reused on reopen.
+   window never destroyed, reused on reopen. (P4.4: was a heap-use-after-free in `brightonDestroyWindow` plus a double destroy;
+   fixed, T-V23 40/40; the window is still kept, teardown leaks 0.7–4.3 MB.)
 2. **ELF symbol interposition** — every plugin links identical libbrighton symbols; Linux hosts loading two
    Bristol plugins in one process may resolve across plugins. Need `-fvisibility=hidden`, `-Wl,-Bsymbolic`,
    or version script.

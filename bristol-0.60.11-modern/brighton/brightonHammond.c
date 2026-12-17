@@ -417,6 +417,7 @@ hammondCallback(brightonWindow *win, int panel, int index, float value)
 {
 	guiSynth *synth = findSynth(global.synths, win);
 	int sendvalue;
+	int pindex = index; /* Brisbane P4.4: index within the panel */
 
 	if (synth == 0)
 	{
@@ -458,7 +459,12 @@ hammondCallback(brightonWindow *win, int panel, int index, float value)
 		return (0);
 	}
 
-	if (hammondApp.resources[0].devlocn[index].to == 1.0)
+	/*
+	 * Brisbane P4.4: was resources[0].devlocn[index], the options panel
+	 * (27 devices) read with the synth-wide index: global-buffer-overflow
+	 * under ASan for every other panel. Use the device's own panel entry.
+	 */
+	if (hammondApp.resources[panel].devlocn[pindex].to == 1.0)
 	{
 		sendvalue = value * C_RANGE_MIN_1;
 	}

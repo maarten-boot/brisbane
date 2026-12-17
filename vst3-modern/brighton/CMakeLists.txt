@@ -19,6 +19,9 @@ if(NOT EXISTS ${_bd}/libbrighton/brightonDevice.c)
     message(FATAL_ERROR "BRISBANE_BRISTOL_DIR=${_bd} is not a Bristol tree")
 endif()
 set(_shim ${CMAKE_CURRENT_SOURCE_DIR}/shim)
+# P4.4: one native <target>_teardown per synth (teardown_test.c, T-V23);
+# combine with -DCMAKE_C_FLAGS=-fsanitize=address for the ASan run.
+option(BRISBANE_TEARDOWN_TEST "Build native Brighton teardown tests" OFF)
 
 add_library(brisbane_brighton_cflags INTERFACE)
 target_include_directories(brisbane_brighton_cflags INTERFACE
@@ -81,4 +84,9 @@ function(brisbane_add_brighton target)
     endif()
     list(JOIN _libs "," _libs)
     set(${target}_BRIGHTON_LIBS "$<LINK_GROUP:RESCAN,${_libs}>" PARENT_SCOPE)
+    # P4.4 (T-V23): native Brighton teardown test, <target>_teardown
+    if(BRISBANE_TEARDOWN_TEST AND NOT CMAKE_CROSSCOMPILING)
+        add_executable(${target}_teardown ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/teardown_test.c)
+        target_link_libraries(${target}_teardown PRIVATE "$<LINK_GROUP:RESCAN,${_libs}>" m)
+    endif()
 endfunction()

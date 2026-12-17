@@ -189,6 +189,17 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - crosscheck 2026-12-17 (after P4.3): docs match code; no writes outside the outdir; Spec 0.11 (S-V9: offline render in tests,
     real-time playback by hand, P4.5). Next: P4.4 ASan; G19 when mini-daw P38 exists; optional T-V9 on v3c
 - [ ] P4.4 ASan: Brighton teardown heap overflow [S-V10]
+  - native harness `vst3-modern/brighton/teardown_test.c` (`-DBRISBANE_TEARDOWN_TEST=ON`, `Bristol<synth>_teardown`), runner
+    `tools/check-brighton-teardown.sh` (T-V23), ASan build `tmp/v3asan` (Debug, C sanitized, teardown targets only)
+  - the porter's "heap overflow" is a heap-use-after-free: `brightonDestroyWindow` freed the display before the bitmaps that free
+    colours through its palette; `brightonRemoveInterface` destroyed the last window twice. Native Bristol exits in `cleanout()`
+    first. Fixed in libbrighton (display closed last, one destroy, `cleanout(0)`)
+  - ASan also found 2 panel bugs on the create path (they run in the plugin too): BitOne `scratchpad0..4[ACTIVE_DEVS]` written at
+    `DISPLAY_DEV+4/5` (now `DEVICE_COUNT`, as scratchpad5); HammondOrgan `hammondCallback` read panel 0's locations with the
+    synth-wide index (now `resources[panel].devlocn[pindex]`)
+  - result: T-V23 40/40 (1 cycle). Teardown leaks 0.7–4.3 MB (panel init allocations never freed): `bjDestroy` still keeps the window
+  - next: user decision (A) ASan build of the 40 plugins + `minidaw-vst3.sh`/`gui-smoke-vst3.sh` under ASan; (B) real teardown in
+    `bjDestroy` (all 40 identical) with reopen cycles: needs the leaks and the panels' static state fixed first
 - [ ] P4.5 Editor and sound on the S-V12 systems and on Windows, not only loading (G11, G12): user on Ubuntu 24.04 with the `tmp/v3c` build, on Windows (FL Studio) with `tmp/v3w`;
   later maybe mini-daw built in the container and run in the distro containers on Xvfb [S-V12, S-V9]
   - first result (user, 2026-12-16, v3c on Ubuntu 24.04): loads; some editors stay empty (YamahaCS80 at least);

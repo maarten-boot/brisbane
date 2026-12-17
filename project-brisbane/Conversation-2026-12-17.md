@@ -21,3 +21,17 @@
 ## 3. Crosscheck after P4.3 (user: "do the crosscheck")
 - Docs ↔ code match; rerun Minimoog + SID+Juno PASS; no writes outside the outdir (a `/tmp/GMfifo*` pipe belonged to another
   session's `make -j2`). Fixed: Spec 0.11 (S-V9 offline render vs real-time playback), Handover status. Gaps G19, G20 listed.
+
+## 4. P4.4 ASan: Brighton teardown (user: "start P4.4")
+- Porter's note: `bjDestroy()` skips `brightonRemoveInterface()` (heap error under ASan); window kept alive, reused. All 40 `bjDestroy` identical.
+- New native test `vst3-modern/brighton/teardown_test.c` (`-DBRISBANE_TEARDOWN_TEST=ON`, target `Bristol<synth>_teardown`, T-V23) and
+  `tools/check-brighton-teardown.sh`. ASan build `tmp/v3asan` (Debug, C only sanitized).
+- BitOne reproduced at once: heap-use-after-free, not an overflow. `brightonDestroyWindow` closed (freed) the display before freeing
+  bitmaps whose colours go through the display palette; `brightonRemoveInterface` destroyed the last window twice and passed the freed
+  window to `cleanout()`. Native Bristol hid both: its `cleanout()`/`clearout()` call `exit()`. Fixed in the modern libbrighton
+  (display closed last, single destroy, `cleanout(0)`). BitOne 1 cycle: ASan clean.
+- All 40 (`check-brighton-teardown.sh`, T-V23): first 35/40, 4 null `findSynth` in destroy callbacks + DX7 create crash: the harness
+  lacked `bjInitSynth()` (editor calls it first). Then 38/40: BitOne `scratchpad0..4[ACTIVE_DEVS]` written at index 234/235
+  (global-buffer-overflow write), HammondOrgan callback reads panel 0's location table with the synth-wide index (read overflow).
+  Both fixed in the Bristol tree (also run in the plugin's create path). Result 40/40; clang-format clean; S-N4 notices present.
+- Leaks with `LEAKS=1`: 0.7–4.3 MB per teardown (panel init never freed). `bjDestroy` unchanged (window kept and reused).
