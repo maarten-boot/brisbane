@@ -98,7 +98,7 @@ and "suggest /clear with an updated Handover.md at break points".
   2. G18 decision (phase-wrap loops in 8 synths): ask the user, P4.4 or Phase 7.
   3. G22: rebuild `tmp/v3c` (`build-vst3-compat.sh`) and `tmp/v3w` (`build-vst3-win.sh`), rerun T-V13, T-V18, T-V19, T-V5 (v3c) and
      T-V20 (v3w). Full builds ~25–35 min each at -j2; do not run two builds at once.
-  4. Ask user: delete `tmp/v3asan` (23 GB)? Incremental ASan rebuild was 6 min; a fresh one ~4 h.
+  4. `tmp/v3asan` deleted 2026-12-17 (user OK); ASan again = fresh build ~4 h (recipe in vst3-modern/README.md P4.4).
   5. Close P4.4, then P4.5 (user tests v3c on Ubuntu 24.04, v3w in FL Studio).
 - **Open for the user**: try `tmp/v3w` on Windows (FL Studio: editor, sound; G12/G13) — after G24 + G22;
   install a rebuilt v3c on Ubuntu 24.04 and check BassMaker, Bme700, VoxContinental300, YamahaCS80 editors;
@@ -142,7 +142,7 @@ and "suggest /clear with an updated Handover.md at break points".
 - ASan plugin builds: use RelWithDebInfo (Debug JUCE stops on assertions). A stale `_artefacts/Debug` (or other config) folder is
   picked by the scripts' `find ... | head -1`: delete it. In `sh`, `VAR=x exec cmd` does not reliably export VAR: export first.
 - JUCE VST3 plugins list 2048+ "MIDI CC ch|cc" proxy parameters in `params`; `paramscript` skips them by name.
-- `tmp/v3asan` (23 GB): full ASan build (RelWithDebInfo, ~4 h fresh, incremental minutes) incl. teardown tests and part B; delete on user OK.
+- `tmp/v3asan` deleted (user OK, 2026-12-17); recreate with the README P4.4 recipe (~4 h at -j2).
 - A second Brighton window per process needs libbrighton/panel state reset (P4.4 part B): new static state in a panel or libbrighton
   must be reset too, or T-V23's framebuffer check (cycles > 1) fails. Run `CYCLES=4 check-brighton-teardown.sh` after panel edits.
 - `run-audit-tests.sh` reports other sessions' `/tmp/GMfifo*` (make jobserver) and untracked new files as new-in-/tmp / new-in-source.

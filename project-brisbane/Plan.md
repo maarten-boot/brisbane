@@ -213,7 +213,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - crosscheck 2026-12-17 (after part B): docs match code; new gaps G23 (OBXa format warnings, Phase 7), G24 (Windows:
     `brightonhome` caches getenv("BRIGHTON"), bjCreate sets it each open: set once or setter in libbrighton)
   - next: G24 fix (small, 40 backends or libbrighton), G18 decision, rebuild v3c/v3w (G22) + their checks (T-V5, T-V13, T-V18,
-    T-V19, T-V20), delete `tmp/v3asan` (23 GB) on user OK; then close P4.4 and go to P4.5
+    T-V19, T-V20), `tmp/v3asan` deleted (user OK); then close P4.4 and go to P4.5
 - [ ] P4.5 Editor and sound on the S-V12 systems and on Windows, not only loading (G11, G12): user on Ubuntu 24.04 with the `tmp/v3c` build, on Windows (FL Studio) with `tmp/v3w`;
   later maybe mini-daw built in the container and run in the distro containers on Xvfb [S-V12, S-V9]
   - first result (user, 2026-12-16, v3c on Ubuntu 24.04): loads; some editors stay empty (YamahaCS80 at least);

@@ -109,3 +109,4 @@
 - Part B committed (06b0bf2). Crosscheck: docs match code; Findings risk 1 updated. New gaps G23 (OBXa format warnings, Phase 7),
   G24 (Windows: cached getenv("BRIGHTON") vs `_putenv_s` per open). G22 now covers part A and B. Plan next steps and Handover rewritten.
 - Cleanup: tmp/p44b reduced to scripts (edit.py, statics.py), build logs and test summaries.
+- User: "yes delete tmp/v3asan": deleted (23 GB freed); Handover/Plan updated.
