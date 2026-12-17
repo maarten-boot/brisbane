@@ -82,29 +82,25 @@ and "suggest /clear with an updated Handover.md at break points".
   extracted bitmap count (T-V15b, empty-editor detector) and keeps `screen.png` per plugin.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
-## Status (snapshot 2026-12-17, evening)
-- **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b, Phase 3 (P3.1–P3.6, P3.5b), P4.1, P4.2, P4.3, P4.4 part A, G19, **P4.4 part B**.
-  Crosschecks: up to "after P4.4 part B" (last section of `Crosscheck-2026-12-15.md`; Spec 0.13; gaps G22–G24).
-- **P4.4 part B** (commit 06b0bf2): editor close destroys the Brighton window. `bjDestroy` refcounted (editors of one synth share the
-  window), last close → `brightonRemoveInterface` + shim `bjFreeSynth`. Second window per process made equal to the first: libbvg window,
-  colour cache/`haveblue`, double-click timers, bitmaps/devices/palette freed (libbrighton); `vst3-modern/brighton/bj_template.c`
-  (static app template + pot wobble restored); 27 panels reset statics at the top of init. Results: T-V23 4 cycles 40/40, 0 leak per
-  close (was 0.7–4.3 MB); T-V24 rerun + T-V26 (same synth twice) PASS under ASan; v3p3 minidaw/GUI/audit PASS; native 38/43.
-  Scripts used for the 40/26 scripted edits: `tmp/p44b/edit.py`, `tmp/p44b/statics.py` (one-off, not in tools).
-- **Where it stopped**: part B committed, crosscheck + this handover committed. Nothing running. Not pushed (user pushes).
-- **Next** (Plan P4.4 last items):
-  1. G24 (Windows): `bjCreate` sets BRIGHTON on every open while libbrighton caches the getenv pointer (`brightonhome`); on Windows
-     `_putenv_s` may free it. Set it once per process (40 backends, scripted) or add a setter in libbrighton (open decision in Findings).
-  2. G18 decision (phase-wrap loops in 8 synths): ask the user, P4.4 or Phase 7.
-  3. G22: rebuild `tmp/v3c` (`build-vst3-compat.sh`) and `tmp/v3w` (`build-vst3-win.sh`), rerun T-V13, T-V18, T-V19, T-V5 (v3c) and
-     T-V20 (v3w). Full builds ~25–35 min each at -j2; do not run two builds at once.
-  4. `tmp/v3asan` deleted 2026-12-17 (user OK); ASan again = fresh build ~4 h (recipe in vst3-modern/README.md P4.4).
-  5. Close P4.4, then P4.5 (user tests v3c on Ubuntu 24.04, v3w in FL Studio).
-- **Open for the user**: try `tmp/v3w` on Windows (FL Studio: editor, sound; G12/G13) — after G24 + G22;
-  install a rebuilt v3c on Ubuntu 24.04 and check BassMaker, Bme700, VoxContinental300, YamahaCS80 editors;
-  T-R3b (rtkit from a local desktop session); later T-R4 (bare metal).
-- **Open decisions**: C++ style for the port's code (Phase 4); `setenv("BRIGHTON")` → setter in libbrighton (Findings, P4; see G24);
-  suspect bugs in Findings.md are fixed in Phase 7 (user decision; G23 joins them); JUCE 8/9 (AGPL) later; G18.
+## Status (snapshot 2026-12-17, late evening)
+- **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b, Phase 3 (P3.1–P3.6, P3.5b), **P4.1–P4.4** (incl. G19, G22, G24).
+  Last crosscheck: "after P4.4 part B" (last section of `Crosscheck-2026-12-15.md`; Spec 0.13). Not yet crosschecked: G24 + G22.
+- **G24** (commit d63a149): `brightonSetHome()` in `libbrighton/brightonBitmaps.c` (decl. brighton.h) keeps its own strdup copy of the
+  bitmap root; the 40 `BrightonBackend.c` call it, no setenv/_putenv_s. Native Bristol falls back to `$BRIGHTON` on first image load.
+  T-V23 (ASan, teardown-only build `tmp/g24td`) 4 cycles 40/40, 0 leaks; v3p3 minidaw + GUI smoke 39/39 + Mixer SKIP.
+- **G22**: v3c and v3w rebuilt with P4.4 + G24. v3c: T-V13 40/40, T-V18 40/40 (max GLIBC_2.39), T-V19 40/40 on Ubuntu 24.04,
+  Debian 13, Fedora 44/45, T-V5 6/6. v3w: T-V20 9/9, Wine load 40/40. Summaries in `tmp/g24-summaries/`.
+- **G18** → Phase 7 (user), Plan P7.10.
+- **Where it stopped**: P4.4 closed; docs commit after this handover. Nothing running. User pushes.
+- **Next**:
+  1. Crosscheck Spec/Plan/code after G24 + G22 (small).
+  2. P4.5: user tests `tmp/v3c` on Ubuntu 24.04 (BassMaker, Bme700, VoxContinental300, YamahaCS80 editors; Minimoog mouse
+     notes hang) and `tmp/v3w` in FL Studio on Windows (G12/G13). Collect the list, fix in P4.5 (Findings "First use").
+  3. Ask user: delete `tmp/g24td` (263 MB, ASan teardown-only build, ~10 min to rebuild with the recipe in
+     `tools/check-brighton-teardown.sh`)?
+- **Open for the user**: the P4.5 tests above; T-R3b (rtkit from a local desktop session); later T-R4 (bare metal).
+- **Open decisions**: C++ style for the port's code (Phase 4); suspect bugs in Findings.md are fixed in Phase 7 (user decision;
+  G18, G23 join them); JUCE 8/9 (AGPL) later.
 - **mini-daw**: 1.4.0 at `../mini-daw/build/src/mini-daw` (commit 879a37d). No open request.
 
 ### Native Bristol (Phases 1–2b)
@@ -117,7 +113,7 @@ and "suggest /clear with an updated Handover.md at break points".
 - JUCE 7.0.12 via FetchContent pinned to 4f43011b, `EXCLUDE_FROM_ALL`; local copy `tmp/juce-7.0.12`. CMake ≥ 3.28.
 - One Brighton library (`vst3-modern/brighton/`, `brisbane_add_brighton()`), shared `shim/`; 3 exports per module (version script);
   cache dir `~/.cache/brisbane` (`common/BjPaths.h`); install to `~/.vst3` (`BRISBANE_VST3_INSTALL_DIR`, fixed at configure time).
-- Builds (G22: only v3p3 has the P4.4 fixes):
+- Builds (all three rebuilt 2026-12-17 with P4.4 + G24):
   - `tmp/v3p3`: host 26.04 build (`build-vst3.sh`), needs glibc 2.43: local use only.
   - `tmp/v3c`: Ubuntu 24.04 container build (`build-vst3-compat.sh`), runs on Ubuntu 24.04+, Debian 13+, Fedora 44/45 (S-V12). Use this one for others.
 - Full build ~25–35 min; reconfigure regenerates binary data but ninja restat keeps rebuilds small.

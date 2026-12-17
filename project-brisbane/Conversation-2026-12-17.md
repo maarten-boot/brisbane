@@ -121,3 +121,5 @@
 - `tmp/g24td` (ASan, teardown targets only, ~10 min): T-V23 CYCLES=4 40/40; LEAKS=1 CYCLES=3 40/40, 0 leaks.
 - v3p3 rebuild + minidaw (T-V8..T-V11, T-V25) + GUI smoke (T-V15) started.
 - v3p3 rebuilt (0 errors, 49 warnings, 40 bundles): minidaw 39/39 + Mixer SKIP, GUI smoke 39/39 + Mixer SKIP. Committed G24.
+- G22 v3c rebuilt (0 errors, 40 bundles): T-V13 ids 40/40, T-V18 abi 40/40 (max GLIBC_2.39), T-V19 distros 40/40 x4, T-V5 install 6/6. v3w build started.
+- v3w rebuilt (0 errors, 40 bundles): T-V20 9/9, Wine load 40/40. G22 done, P4.4 closed. Test output deleted; summaries in tmp/g24-summaries. Kept tmp/g24td (ASan teardown build, 263 MB).

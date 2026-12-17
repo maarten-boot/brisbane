@@ -189,7 +189,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - G20 (new, small): Hammond B3 renders not reproducible (2.7 dB run to run): unseeded random source
   - crosscheck 2026-12-17 (after P4.3): docs match code; no writes outside the outdir; Spec 0.11 (S-V9: offline render in tests,
     real-time playback by hand, P4.5). Next: P4.4 ASan; G19 when mini-daw P38 exists; optional T-V9 on v3c
-- [ ] P4.4 ASan: Brighton teardown heap overflow [S-V10]
+- [x] P4.4 ASan: Brighton teardown heap overflow [S-V10] (closed 2026-12-17)
   - native harness `vst3-modern/brighton/teardown_test.c` (`-DBRISBANE_TEARDOWN_TEST=ON`, `Bristol<synth>_teardown`), runner
     `tools/check-brighton-teardown.sh` (T-V23), ASan build `tmp/v3asan` (Debug, C sanitized, teardown targets only)
   - the porter's "heap overflow" is a heap-use-after-free: `brightonDestroyWindow` freed the display before the bitmaps that free
@@ -214,8 +214,10 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - crosscheck 2026-12-17 (after part B): docs match code; new gaps G23 (OBXa format warnings, Phase 7), G24 (Windows:
     `brightonhome` caches getenv("BRIGHTON"), bjCreate sets it each open: set once or setter in libbrighton)
   - G24 done 2026-12-17 (user: setter): `brightonSetHome()` in libbrighton, 40 backends call it instead of setenv/_putenv_s.
-    G18 → Phase 7 (user).
-  - next: rebuild v3c/v3w (G22) + their checks (T-V5, T-V13, T-V18,
+    G18 → Phase 7 (user). T-V23 (ASan, `tmp/g24td` teardown-only) 4 cycles 40/40, 0 leaks; v3p3 minidaw + GUI 39/39 + SKIP
+  - G22 done 2026-12-17: v3c rebuilt: T-V13 40/40, T-V18 40/40 (max GLIBC_2.39), T-V19 40/40 ×4 distros, T-V5 6/6;
+    v3w rebuilt: T-V20 9/9, Wine load 40/40. P4.4 closed.
+  - old next (done): rebuild v3c/v3w (G22) + their checks (T-V5, T-V13, T-V18,
     T-V19, T-V20), `tmp/v3asan` deleted (user OK); then close P4.4 and go to P4.5
 - [ ] P4.5 Editor and sound on the S-V12 systems and on Windows, not only loading (G11, G12): user on Ubuntu 24.04 with the `tmp/v3c` build, on Windows (FL Studio) with `tmp/v3w`;
   later maybe mini-daw built in the container and run in the distro containers on Xvfb [S-V12, S-V9]
