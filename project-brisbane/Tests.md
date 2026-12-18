@@ -64,7 +64,7 @@ Scripts live in `project-brisbane/tools/`.
 - T-V20 [S-V7, S-V6] `tools/check-vst3-win.sh <builddir> <outdir>` on a `build-vst3-win.sh` build: layout, PE32+ x86-64 DLL, imports only
   system DLLs + UCRT, exports exactly GetPluginFactory/InitDll/ExitDll, every module loads under Wine (`vst3load.exe`: LoadLibrary, InitDll,
   factory, classes, ExitDll; own WINEPREFIX), staged `cmake --install --prefix --strip` gives the same bundles in `<prefix>/vst3` and nothing
-  else (G10: JUCE `EXCLUDE_FROM_ALL`). Plus T-V13 on the Windows build. Result: PASS 2026-12-16 (P3.6: 40 bundles, 0 errors; 9/9;
+  else but the apps' `<prefix>/bin/*.exe` (G10: JUCE `EXCLUDE_FROM_ALL`). 2026-12-18 with apps (P4.6.5): 9/9. Plus T-V13 on the Windows build. Result: PASS 2026-12-16 (P3.6: 40 bundles, 0 errors; 9/9;
   30 distinct imports; Wine 10.0 loads 40/40; strip 457 → 333 MiB; T-V13 40/40). Not checked: editor and sound on real Windows (user, FL Studio). After P4.1 rebuild: 9/9, Wine 40/40, T-V13 40/40.
   After P4.4 + G24 (2026-12-17): 9/9, Wine 40/40. Wine loads only: no editor open, so G24 itself is untested on Windows (G25).
 - T-V21 [S-V7, S-V2] JUCE patch (`cmake/PatchJuce.cmake`): applied once, re-configure is a no-op, unknown content stops configure; Linux build
@@ -153,6 +153,13 @@ Scripts live in `project-brisbane/tools/`.
   (exit 0 = all pairs pass). Result: 40/40 apps PASS 2026-12-18 (v3p3). Minimoog details: AA grey #767676 4.54:1, AAA #595959 7.00:1, Max 21:1, custom 10 →
   #424242 10.05:1); config `contrast = AAA` read; screenshot: white frame, black text and title buttons (JUCE's yellow minimise
   button, ~2:1, replaced), menu highlight #767676 with white text. Menu change: by hand
+- T-V32 [S-V17, S-V7] Windows apps (`build-vst3-win.sh` build) under Wine on Xvfb: PE32+ exe, imports only system DLLs + UCRT, build ID
+  `target=Windows-x86_64`; no settings → window titled with the product name, an audio output opens, no crash; the title bar's x
+  closes it, exit code 0 within 20 s; `cmake --install --component app` stages exactly `bin/<product>.exe` per synth.
+  MIDI not checked (Wine maps only some ALSA ports to winmm; T-V30 covers it on Linux). Tool: `tools/check-standalone-win.sh`.
+  Result: MoogMinimoog by hand 2026-12-18 (`tmp/v3w`): panel drawn, Wine "PulseAudio Output" 48 kHz, MIDI Through opened, x → rc 0
+  All 40 2026-12-18 (`tmp/v3w`, f5f39f1 + fix): 40/40 PASS + install PASS (40 apps in bin/); Mixer opens an output too;
+  every app: Windows Audio "PulseAudio Output" 48 kHz 480 samples; all screenshots show the panel
 - T-V25 [S-V14] `minidaw-vst3.sh` run 4 (mini-daw 1.4.0+, `AUTOMATE`): saved project, every visible writable non-zero parameter
   halved with `param` (from run 2's `params 1`, `audiocheck.py paramscript`; JUCE "MIDI CC" proxies skipped), render r5 differs from
   r3 (> 4.5 dB) or is silent. Result: PASS 2026-12-17 (v3p3 rebuilt with the P4.4 fixes, mini-daw 879a37d: 39/39 + Mixer SKIP, min

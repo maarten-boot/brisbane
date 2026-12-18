@@ -114,6 +114,10 @@ foreach(_s IN LISTS _build_synths)
         target_link_libraries(Bristol${_s}_Standalone PRIVATE brisbane_build_info)
         if(MINGW)
             target_link_options(Bristol${_s}_Standalone PRIVATE -static) # no llvm-mingw DLLs on the user's PC
+            # JUCE 7.0.12 juce_AudioSampleBuffer.h uses std::alignment_of_v, but juce_StandardHeader.h
+            # lacks <type_traits>; llvm-mingw's libc++ does not pull it in for the app's sources.
+            # Forced include, MinGW apps only (a JUCE patch would rebuild every Linux module).
+            target_compile_options(Bristol${_s}_Standalone PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include type_traits>")
         endif()
     endif()
     if(NOT WIN32 AND NOT APPLE)

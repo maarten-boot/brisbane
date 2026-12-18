@@ -168,6 +168,9 @@ ASAN_LOG_DIR=$PWD/tmp/t-v24/asan MINIDAW=$PWD/project-brisbane/tools/asan-minida
 - Install: apps to `~/.local/bin`, menu entries to `~/.local/share/applications` (`BRISBANE_APP_INSTALL_DIR`,
   `BRISBANE_DESKTOP_INSTALL_DIR`). Apps need libasound.so.2 besides the plugins' libraries (S-V12). `project-brisbane/tools/pack-linux.sh <builddir> <out.tar.gz>`: tarball with `install.sh`.
 - Tests: `project-brisbane/tools/check-standalone.sh` (T-V29, T-V30), `--contrast-report` (T-V31).
+- Windows (P4.6.5, `build-vst3-win.sh`): `<product>.exe`, linked `-static` (only system DLLs + UCRT, Windows 10+); `cmake --install
+  --component app` puts them in `<prefix>/bin`. JUCE 7.0.12's `juce_AudioSampleBuffer.h` needs `<type_traits>`, which llvm-mingw's libc++
+  does not pull in for the app sources: forced `-include type_traits` on MinGW app targets only. Test: `check-standalone-win.sh` (T-V32, Wine).
 
 ## Synths
 

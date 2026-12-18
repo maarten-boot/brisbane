@@ -243,7 +243,10 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     config file and the menu (global GUI rule). The Brighton panel keeps its look
   - [x] P4.6.4 install (rules + `tools/pack-linux.sh` tarball with `install.sh`; Minimoog tested; all-40 build open): apps to `~/.local/bin` (Linux; fixed at configure time like the VST3 dir), a `.desktop` file per synth in
     `~/.local/share/applications`; staged/strip installs as T-V5; Ubuntu 24.04 tarball gets the apps (v3c)
-  - [ ] P4.6.5 Windows cross build: `.exe` per synth; Wine: starts and exits
+  - [x] P4.6.5 Windows cross build: `.exe` per synth; Wine: starts and exits
+    - 2026-12-18: first build failed (JUCE `std::alignment_of_v` without `<type_traits>` on llvm-mingw libc++), fixed with a
+      forced include on MinGW app targets; `check-standalone-win.sh` (T-V32): 40/40 + install PASS; T-V20 9/9 (stage check
+      now allows `<prefix>/bin/*.exe`). Real Windows / FL Studio test: user (G12/G13/G25)
   - [ ] P4.6.6 tests T-V29..T-V31: v3p3 39/40 + Mixer SKIP, contrast 40/40, T-V5 7/7, GUI smoke 39 + SKIP (2026-12-18);
     v3c with apps built 2026-12-18 (ABI 40/40, apps GLIBC ≤ 2.38 + libasound), tarball 40 + 40; user to try on Ubuntu 24.04;
     open: Windows `.exe` (P4.6.5), G26 Vox300 flake; by hand (user): Ubuntu 24.04 app menu, USB keyboard, mouse

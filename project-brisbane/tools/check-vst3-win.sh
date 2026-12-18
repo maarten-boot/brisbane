@@ -5,7 +5,7 @@
 #  3. exports exactly GetPluginFactory, InitDll, ExitDll
 #  4. loads under Wine: vst3load.exe (LoadLibrary, InitDll, factory, classes, ExitDll), one process per module
 #  5. cmake --install --strip into a stage (G10): <prefix>/vst3/<name>.vst3/Contents/x86_64-win/<name>.vst3,
-#     same set as the build tree, nothing else installed (no JUCE files), exports intact
+#     same set as the build tree, nothing else installed (no JUCE files) but the apps' <prefix>/bin/*.exe, exports intact
 # Wine uses its own prefix under <outdir>; never touches ~/.wine.
 # usage: check-vst3-win.sh <builddir> <outdir>      env: LLVM_MINGW_DIR, NOWINE=1 (skip 4)
 set -u
@@ -113,8 +113,10 @@ layout "$D" 2> "$O/stage-bad.txt" | sort > "$O/stage-names.txt"
 if [ -s "$O/stage-bad.txt" ]; then ko "staged layout: $(head -3 "$O/stage-bad.txt")"
 elif cmp -s "$O/built-names.txt" "$O/stage-names.txt"; then ok "staged layout ($(wc -l < "$O/stage-names.txt") bundles = build tree)"
 else ko "staged set differs from build tree"; diff "$O/built-names.txt" "$O/stage-names.txt" | head; fi
-[ -z "$(find "$O/stage" -type f ! -path "$D/*")" ] && ok "nothing installed outside <prefix>/vst3 (JUCE EXCLUDE_FROM_ALL)" || {
-	ko "files outside <prefix>/vst3"; find "$O/stage" -type f ! -path "$D/*" | head; }
+# P4.6: the apps go to <prefix>/bin/*.exe (component app, checked by T-V32 check-standalone-win.sh)
+[ -z "$(find "$O/stage" -type f ! -path "$D/*" ! -path "$O/stage/brisbane/bin/*.exe")" ] &&
+	ok "nothing installed outside <prefix>/vst3 and <prefix>/bin/*.exe (JUCE EXCLUDE_FROM_ALL)" || {
+	ko "files outside <prefix>/vst3 and <prefix>/bin/*.exe"; find "$O/stage" -type f ! -path "$D/*" ! -path "$O/stage/brisbane/bin/*.exe" | head; }
 ns=0 nsb=0
 while IFS= read -r m; do
 	ns=$((ns + 1))

@@ -52,3 +52,15 @@
 - Spec 0.16: S-V17 output = sound server's ALSA device (was "ALSA default"), install dirs, Windows plan; S-V15 drag = at most one key;
   S-V16 apps too; S-V12 apps need libasound. README, Plan P4.6.2, Tests T-V28, BjStandaloneApp.cpp header comment updated.
 - New gaps G27 (S-V15 untested on 38 non-key-panel editors), G28 (saved device / menu contrast not automated).
+
+## 6. P4.6.5 Windows apps (after /clear; user: "continue")
+- Minimoog-only Windows build: apps failed to compile: JUCE 7.0.12 `juce_AudioSampleBuffer.h` uses `std::alignment_of_v`,
+  `juce_StandardHeader.h` lacks `<type_traits>`, llvm-mingw libc++ does not include it transitively for the Standalone sources.
+  Fix: `-include type_traits` on MinGW `_Standalone` targets only (a JUCE patch would rebuild every Linux module).
+- Wine on Xvfb: exe imports only system DLLs + UCRT; panel drawn; Wine "PulseAudio Output" 48 kHz 480 samples; MIDI Through on,
+  PipeWire ports "off" (Wine winmm cannot open them: Wine artefact); `xdotool windowclose` (X destroy) does not quit, a click on
+  the own title bar's x does: exit 0.
+- New `tools/check-standalone-win.sh` (T-V32). Full v3w build (40 + 40 apps) started at -j2.
+- User: "wait for the build and run the 40/40 tests". v3w full build rc=0: 40 plugins + 40 apps. T-V32 40/40 + install PASS
+  (all panels drawn; every app Wine "PulseAudio Output" 48 kHz). T-V20 first 8/9: the stage now holds the apps' `bin/*.exe`;
+  check-vst3-win.sh allows them → 9/9 (Wine load 40/40, strip 457 → 333 MiB).
