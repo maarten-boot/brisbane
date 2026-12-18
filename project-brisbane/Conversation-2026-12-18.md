@@ -42,3 +42,7 @@
 - 40/40 (user: "wait for the build and run the 40/40 tests"): check-standalone 36/40 first; Mixer → SKIP, BassMaker/AKS sound
   without notes by design (QUIET_NA), Vox300 silent once then 12/12 PASS (flake G26) → 39 + SKIP. `--contrast-report` 40/40.
   T-V5 needed the apps/menu dirs: 7/7. VST3 GUI smoke 39 + Mixer SKIP (unchanged).
+- v3c with apps (user: "go build v3c and make the tarball"; later "switch to -4 for the remaining (other sessions are currently not
+  doing any work)": that run only resumed at -j4). rc=0, 40 bundles, ABI 40/40 (max GLIBC 2.39); apps max GLIBC 2.38, need
+  libasound.so.2 (not in the minimal 24.04 runtime image; every desktop has it): install.sh/README mention it.
+  `tmp/brisbane-u2404.tar.gz` (134 MB, 40 plugins + 40 apps, ID modernise-106-gf271616), install.sh tested in a fake HOME.

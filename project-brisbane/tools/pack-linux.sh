@@ -81,6 +81,10 @@ if [ -d "$HERE/bin" ]; then
 	command -v update-desktop-database >/dev/null && update-desktop-database "$D" 2>/dev/null || true
 fi
 echo "Installed $(ls "$HERE"/vst3 | wc -l) plugins in $V and $n apps in $A (menu: Sound & Video)."
+if [ "$n" -gt 0 ] && ! /sbin/ldconfig -p 2>/dev/null | grep -q 'libasound\.so\.2 '; then
+	echo "Note: the apps need ALSA's libasound.so.2 (every desktop has it). Install it with:"
+	echo "  Ubuntu/Debian: sudo apt install libasound2t64 (Debian 12/older Ubuntu: libasound2)   Fedora: sudo dnf install alsa-lib"
+fi
 echo "Build: $(cat "$HERE/BUILD-ID.txt")"
 EOF
 chmod +x "$W/brisbane/install.sh"
@@ -95,6 +99,7 @@ Plugins:    ~/.vst3 (rescan in your DAW)
 Apps:       menu "Sound & Video", or ~/.local/bin; they play at once on the default sound output,
             with every MIDI keyboard that is plugged in (also later). Options > Audio/MIDI Settings
             to choose another device; Options > Contrast for the window colours.
+            They need ALSA's libasound.so.2 (on every desktop; minimal systems: libasound2t64 / alsa-lib).
 Which build: $(cat "$W/brisbane/BUILD-ID.txt")
              check an installed plugin: strings ~/.vst3/*Minimoog*.vst3/Contents/*/*.so | grep BRISBANE_BUILD
 EOF

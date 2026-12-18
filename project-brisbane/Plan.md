@@ -245,7 +245,8 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     `~/.local/share/applications`; staged/strip installs as T-V5; Ubuntu 24.04 tarball gets the apps (v3c)
   - [ ] P4.6.5 Windows cross build: `.exe` per synth; Wine: starts and exits
   - [ ] P4.6.6 tests T-V29..T-V31: v3p3 39/40 + Mixer SKIP, contrast 40/40, T-V5 7/7, GUI smoke 39 + SKIP (2026-12-18);
-    open: v3c build + tarball with apps, Windows `.exe` (P4.6.5), G26 Vox300 flake; by hand (user): Ubuntu 24.04 app menu, USB keyboard, mouse
+    v3c with apps built 2026-12-18 (ABI 40/40, apps GLIBC ≤ 2.38 + libasound), tarball 40 + 40; user to try on Ubuntu 24.04;
+    open: Windows `.exe` (P4.6.5), G26 Vox300 flake; by hand (user): Ubuntu 24.04 app menu, USB keyboard, mouse
   - decided by default (user may change): QWERTY playing later; native Bristol (`startBristol`) unchanged, no menu entries
 
 ## Phase 5 — Later (separate decisions)
