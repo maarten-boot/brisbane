@@ -160,6 +160,11 @@ Scripts live in `project-brisbane/tools/`.
   Result: MoogMinimoog by hand 2026-12-18 (`tmp/v3w`): panel drawn, Wine "PulseAudio Output" 48 kHz, MIDI Through opened, x → rc 0
   All 40 2026-12-18 (`tmp/v3w`, f5f39f1 + fix): 40/40 PASS + install PASS (40 apps in bin/); Mixer opens an output too;
   every app: Windows Audio "PulseAudio Output" 48 kHz 480 samples; all screenshots show the panel
+- T-V33 [S-V6, S-V17] `tools/pack-win.sh` zip: `install.cmd` under Wine installs 40 bundles (one module file each, byte-identical)
+  in `%CommonProgramFiles%\VST3\Brisbane` and 40 apps in `%ProgramFiles%\Brisbane`, removes `%TEMP%\bristol-*-brighton`;
+  `/uninstall` leaves neither folder. Start menu shortcuts (PowerShell) and the UAC prompt: real Windows only (user).
+  Result: PASS 2026-12-18 by hand (Wine). Wine gotchas: its xcopy rejects quoted paths, its for does not expand a quoted absolute
+  wildcard: install.cmd uses copy and pushd + relative wildcards
 - T-V25 [S-V14] `minidaw-vst3.sh` run 4 (mini-daw 1.4.0+, `AUTOMATE`): saved project, every visible writable non-zero parameter
   halved with `param` (from run 2's `params 1`, `audiocheck.py paramscript`; JUCE "MIDI CC" proxies skipped), render r5 differs from
   r3 (> 4.5 dB) or is silent. Result: PASS 2026-12-17 (v3p3 rebuilt with the P4.4 fixes, mini-daw 879a37d: 39/39 + Mixer SKIP, min

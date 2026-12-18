@@ -171,6 +171,8 @@ ASAN_LOG_DIR=$PWD/tmp/t-v24/asan MINIDAW=$PWD/project-brisbane/tools/asan-minida
 - Windows (P4.6.5, `build-vst3-win.sh`): `<product>.exe`, linked `-static` (only system DLLs + UCRT, Windows 10+); `cmake --install
   --component app` puts them in `<prefix>/bin`. JUCE 7.0.12's `juce_AudioSampleBuffer.h` needs `<type_traits>`, which llvm-mingw's libc++
   does not pull in for the app sources: forced `-include type_traits` on MinGW app targets only. Test: `check-standalone-win.sh` (T-V32, Wine).
+  `project-brisbane/tools/pack-win.sh <builddir> <out.zip>`: zip with `install.cmd` (plugins to `%CommonProgramFiles%\VST3\Brisbane`,
+  apps to `%ProgramFiles%\Brisbane` + Start menu; `/uninstall`).
 
 ## Synths
 

@@ -82,6 +82,8 @@ and "suggest /clear with an updated Handover.md at break points".
   extracted bitmap count (T-V15b, empty-editor detector) and keeps `screen.png` per plugin.
 - `pack-linux.sh <builddir> <out.tar.gz>` (P4.6): tarball `brisbane/` with vst3/, bin/ (apps), `install.sh` (~/.vst3, ~/.local/bin,
   menu entries with the user's real path, clears ~/.cache/brisbane; `--uninstall`), README.txt, BUILD-ID.txt. Use a v3c build.
+- `pack-win.sh <builddir> <out.zip>` (P4.6.5, T-V33): Windows zip, `install.cmd` (admin: Common Files\VST3\Brisbane, Program
+  Files\Brisbane, Start menu; `/uninstall`; clears %TEMP%\bristol-*-brighton). Use a v3w build.
 - `check-standalone-win.sh <builddir> <outdir> [synth...]` (T-V32): Windows apps under Wine/Xvfb (DISP=93), closes via the
   title-bar x (`xdotool windowclose` does not quit under Wine); MIDI not tested (Wine winmm opens only some ALSA ports).
 - `check-standalone.sh <builddir> <outdir> [synth...]` (T-V29, T-V30): each app on Xvfb with no settings; MIDI source A before start,
@@ -114,7 +116,8 @@ and "suggest /clear with an updated Handover.md at break points".
   1. Crosscheck after P4.5 part + P4.6: DONE (Spec 0.16; new gaps G27, G28 in Crosscheck-2026-12-15.md).
      The `BjStandaloneApp.cpp` comment fix makes the next build relink all 40 apps.
   2. P4.6.5: DONE (d2eda14). MinGW apps need forced `-include type_traits` (JUCE gap). `tools/check-standalone-win.sh`
-     (T-V32). Next: a Windows zip for the user's FL Studio / real Windows test (no packer yet; offer `pack-win.sh`).
+     (T-V32). Zip `tmp/brisbane-win64.zip` handed to the user (ID modernise-109-gf5f39f1-dirty = d2eda14 code).
+     Waiting for the user's real Windows / FL Studio results.
   3. G26: VoxContinental300 app silent once in the 40-synth batch (12/12 PASS alone).
   4. Collect the user's P4.5/P4.6 results; fix list in Findings "First use".
   5. Still P4.5: G15 (case-only twin bitmaps on Windows/macOS), G16 (retry failed bitmap extraction).

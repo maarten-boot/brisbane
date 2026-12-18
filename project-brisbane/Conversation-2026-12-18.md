@@ -64,3 +64,8 @@
 - User: "wait for the build and run the 40/40 tests". v3w full build rc=0: 40 plugins + 40 apps. T-V32 40/40 + install PASS
   (all panels drawn; every app Wine "PulseAudio Output" 48 kHz). T-V20 first 8/9: the stage now holds the apps' `bin/*.exe`;
   check-vst3-win.sh allows them → 9/9 (Wine load 40/40, strip 457 → 333 MiB).
+- User: "pushed, make the Windows zip". `tools/pack-win.sh` → `tmp/brisbane-win64.zip` (40 plugins + 40 apps, install.cmd,
+  README, BUILD-ID, CRLF). install.cmd: admin (UAC via PowerShell), plugins → Common Files\VST3\Brisbane, apps → Program
+  Files\Brisbane + Start menu, clears %TEMP%\bristol-*-brighton, `/uninstall`. Wine test (T-V33) found Wine's xcopy and quoted
+  for-wildcard bugs → copy + pushd; then 40/40 installed byte-identical, uninstall clean. ID says dirty-f5f39f1: built before
+  the d2eda14 commit, same code.

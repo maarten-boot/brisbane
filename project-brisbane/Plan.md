@@ -247,6 +247,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     - 2026-12-18: first build failed (JUCE `std::alignment_of_v` without `<type_traits>` on llvm-mingw libc++), fixed with a
       forced include on MinGW app targets; `check-standalone-win.sh` (T-V32): 40/40 + install PASS; T-V20 9/9 (stage check
       now allows `<prefix>/bin/*.exe`). Real Windows / FL Studio test: user (G12/G13/G25)
+    - `tools/pack-win.sh` → `tmp/brisbane-win64.zip` (40 + 40, install.cmd; T-V33 Wine PASS); handed to the user
   - [ ] P4.6.6 tests T-V29..T-V31: v3p3 39/40 + Mixer SKIP, contrast 40/40, T-V5 7/7, GUI smoke 39 + SKIP (2026-12-18);
     v3c with apps built 2026-12-18 (ABI 40/40, apps GLIBC ≤ 2.38 + libasound), tarball 40 + 40; user to try on Ubuntu 24.04;
     open: Windows `.exe` (P4.6.5), G26 Vox300 flake; by hand (user): Ubuntu 24.04 app menu, USB keyboard, mouse
