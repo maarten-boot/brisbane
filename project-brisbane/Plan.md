@@ -217,6 +217,8 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     G18 → Phase 7 (user). T-V23 (ASan, `tmp/g24td` teardown-only) 4 cycles 40/40, 0 leaks; v3p3 minidaw + GUI 39/39 + SKIP
   - G22 done 2026-12-17: v3c rebuilt: T-V13 40/40, T-V18 40/40 (max GLIBC_2.39), T-V19 40/40 ×4 distros, T-V5 6/6;
     v3w rebuilt: T-V20 9/9, Wine load 40/40. P4.4 closed.
+  - crosscheck 2026-12-18 (after G24 + G22): docs match code; stale $BRIGHTON comments (77 port files), Tests results, README
+    fixed; new gap G25 (G24 untested on real Windows: P4.5/FL Studio). Next: P4.5
   - old next (done): rebuild v3c/v3w (G22) + their checks (T-V5, T-V13, T-V18,
     T-V19, T-V20), `tmp/v3asan` deleted (user OK); then close P4.4 and go to P4.5
 - [ ] P4.5 Editor and sound on the S-V12 systems and on Windows, not only loading (G11, G12): user on Ubuntu 24.04 with the `tmp/v3c` build, on Windows (FL Studio) with `tmp/v3w`;

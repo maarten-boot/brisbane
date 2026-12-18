@@ -56,16 +56,17 @@ Scripts live in `project-brisbane/tools/`.
 - T-V3 [S-V4] `nm -D --defined-only` on each .so → only VST3/JUCE entry points. `tools/check-vst3-exports.sh <builddir>`: exactly
   GetPluginFactory, ModuleEntry, ModuleExit, and `ldd -r` without undefined symbols. Result: PASS 2026-12-15 (P3.3: 40/40; P3.2 build: 0/40)
 - T-V18 [S-V12] `tools/check-vst3-abi.sh <builddir>`: highest symbol versions and NEEDED libraries per module within the S-V12 limits.
-  Result: PASS 2026-12-16 (container build 40/40: max GLIBC_2.38, GLIBCXX_3.4.32; after P4.1 rebuild 40/40, max GLIBC_2.39 (patched JUCE), still within S-V12; host 26.04 build 0/40: GLIBC_2.43 `atan2f`, `sqrtf`)
+  Result: PASS 2026-12-16 (container build 40/40: max GLIBC_2.38, GLIBCXX_3.4.32; after P4.1 rebuild 40/40, max GLIBC_2.39 (patched JUCE), still within S-V12; host 26.04 build 0/40: GLIBC_2.43 `atan2f`, `sqrtf`). After P4.4 + G24 (2026-12-17): 40/40, max GLIBC_2.39
 - T-V19 [S-V12] `tools/check-vst3-distros.sh <builddir> <outdir>`: `vst3load` (dlopen, ModuleEntry, factory, classes, ModuleExit) of every module
   in ubuntu:24.04, debian:13, fedora:44, fedora:45 containers with only the runtime libraries.
   Result: PASS 2026-12-16 (container build: 40/40 on Ubuntu 24.04.5/glibc 2.39, Debian 13/2.41, Fedora 44/2.43, Fedora 45/2.44;
-  host 26.04 build on ubuntu:24.04 fails as the user saw)
+  host 26.04 build on ubuntu:24.04 fails as the user saw). After P4.4 + G24 (2026-12-17): 40/40 on all 4
 - T-V20 [S-V7, S-V6] `tools/check-vst3-win.sh <builddir> <outdir>` on a `build-vst3-win.sh` build: layout, PE32+ x86-64 DLL, imports only
   system DLLs + UCRT, exports exactly GetPluginFactory/InitDll/ExitDll, every module loads under Wine (`vst3load.exe`: LoadLibrary, InitDll,
   factory, classes, ExitDll; own WINEPREFIX), staged `cmake --install --prefix --strip` gives the same bundles in `<prefix>/vst3` and nothing
   else (G10: JUCE `EXCLUDE_FROM_ALL`). Plus T-V13 on the Windows build. Result: PASS 2026-12-16 (P3.6: 40 bundles, 0 errors; 9/9;
   30 distinct imports; Wine 10.0 loads 40/40; strip 457 → 333 MiB; T-V13 40/40). Not checked: editor and sound on real Windows (user, FL Studio). After P4.1 rebuild: 9/9, Wine 40/40, T-V13 40/40.
+  After P4.4 + G24 (2026-12-17): 9/9, Wine 40/40. Wine loads only: no editor open, so G24 itself is untested on Windows (G25).
 - T-V21 [S-V7, S-V2] JUCE patch (`cmake/PatchJuce.cmake`): applied once, re-configure is a no-op, unknown content stops configure; Linux build
   with the patched JUCE still builds and loads. Result: PASS 2026-12-16 (`cmake -P` on the pristine header: patched, 2nd run silent, altered text → error rc=1; `tmp/v3lin` Minimoog:
   0 errors, exports 1/1, vst3load OK)
@@ -79,7 +80,7 @@ Scripts live in `project-brisbane/tools/`.
   build tree; default dir `~/.vst3`; `DESTDIR` install gives the same 40 bundles and nothing else; `--strip` keeps the 3 exports;
   `-DBRISBANE_VST3_INSTALL_DIR=lib/vst3 --prefix` works. Then `VST3DIR=<stage>/~/.vst3 gui-smoke-vst3.sh` loads the stripped installed
   bundles. Result: PASS 2026-12-15 (P3.5: 6/6; smoke from stripped install: Minimoog, SID, OB-Xa, DX7, Minimoog+SID).
-  The real `~/.vst3` was not touched.
+  The real `~/.vst3` was not touched. After P4.4 + G24 (v3c, 2026-12-17): 6/6.
 - T-V6 [S-V7] llvm-mingw cross build still produces x86_64-win bundles. Result: covered by T-V20 (layout check), PASS 2026-12-16
 - T-V7 [S-V8] `tools/check-vst3-validator.sh <builddir> <outdir> [synth...]`: Steinberg validator (SDK 3.8.1) per plugin, each in
   `<outdir>/<synth>` (`XDG_CACHE_HOME`, `TMPDIR` there); a Windows build runs `validator.exe` under Wine (prefix in outdir). Build recipe in
@@ -115,6 +116,7 @@ Scripts live in `project-brisbane/tools/`.
   Part B (2026-12-17): the harness closes with `bjDestroy` (editor path), pumps, and every reopened framebuffer must equal cycle 0
   (rc 3). Result: PASS 2026-12-17, `CYCLES=4` 40/40, 0 ASan errors; `LEAKS=1 CYCLES=3` 0 bytes leaked for all 40 (first runs: libbvg
   use-after-free, wrong palette, pot wobble, panel statics (OBXa, Jupiter8, Mixer), double-click timers (Granular), leaks; all fixed)
+  G24 (2026-12-17, teardown-only ASan build `tmp/g24td`): `CYCLES=4` 40/40; `LEAKS=1 CYCLES=3` 0 leaks.
 - T-V24 [S-V10, S-V9, S-V4] the P4.3/T-V15 mini-daw tests on an ASan build of all 40 plugins: `MINIDAW=tools/asan-minidaw.sh`
   (libasan preloaded into the unsanitized mini-daw, reports to `$ASAN_LOG_DIR`) with `minidaw-vst3.sh` and `gui-smoke-vst3.sh`, single
   and in groups. PASS = script PASS and no ASan report. Result: PASS 2026-12-17 (`tmp/v3asan`, RelWithDebInfo, mini-daw 1.4.0 879a37d):
@@ -128,5 +130,5 @@ Scripts live in `project-brisbane/tools/`.
   halved with `param` (from run 2's `params 1`, `audiocheck.py paramscript`; JUCE "MIDI CC" proxies skipped), render r5 differs from
   r3 (> 4.5 dB) or is silent. Result: PASS 2026-12-17 (v3p3 rebuilt with the P4.4 fixes, mini-daw 879a37d: 39/39 + Mixer SKIP, min
   6.40 dB, silent: MoogVoyager, MoogVoyagerBlueIce, YamahaCS80; first BitOne 0.00 dB = bug, fixed; BitOne run-3 knob check now on too)
-- T-V13 [S-N3] `tools/check-vst3-ids.sh <builddir>`: every bundle keeps the port's product name, PLUGIN_CODE and manufacturer code `RtTo`. Result: PASS 2026-12-15 (40/40; again after P3.2)
+- T-V13 [S-N3] `tools/check-vst3-ids.sh <builddir>`: every bundle keeps the port's product name, PLUGIN_CODE and manufacturer code `RtTo`. Result: PASS 2026-12-15 (40/40; again after P3.2; v3c after P4.4 + G24 2026-12-17: 40/40)
 - T-V14 [S-V2] `build-vst3.sh` refuses a JUCE copy not at commit 4f43011b; top-level CMake pins the same commit. Result: PASS 2026-12-15 (fake repo → "JUCE at …, expected 4f43011b", rc=2, no build dir)

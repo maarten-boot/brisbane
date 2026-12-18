@@ -136,6 +136,10 @@ ASAN_LOG_DIR=$PWD/tmp/t-v24/asan MINIDAW=$PWD/project-brisbane/tools/asan-minida
   native Bristol, where init runs once). Leak per close: 0 (was 0.7–4.3 MB).
 - CrumarBitOne state also stores the parameter values its engine applied (`engineSnap`, `globalSnap`), so host
   changes made while no block ran survive save/reload (G19, Spec S-V14, T-V25).
+- Bitmap root (G24): `bjCreate()` passes it to libbrighton with `brightonSetHome()`, which keeps its own copy. The
+  plugins no longer call `setenv`/`_putenv_s("BRIGHTON")`: the host environment stays unchanged, and on Windows no
+  cached `getenv()` pointer can dangle. Native Bristol still reads `$BRIGHTON`. Teardown-only ASan build (~10 min):
+  the recipe in `project-brisbane/tools/check-brighton-teardown.sh` (only the `_teardown` targets).
 
 ## Synths
 

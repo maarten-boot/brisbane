@@ -9,8 +9,9 @@
 namespace
 {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
-// temp directory once; Brighton finds them through $BRIGHTON/bitmaps/,
-// exactly as in the standalone GUI.
+// temp directory once; Brighton finds them under bitmaps/ (root set
+// with brightonSetHome(), G24), exactly as in
+// the standalone GUI.
 // Returns the number of bitmaps successfully written AND verified on
 // disk. The caller must check this: Brighton calls _exit(0) when a
 // bitmap is missing (brightonDisplay.c createDisplay), which kills

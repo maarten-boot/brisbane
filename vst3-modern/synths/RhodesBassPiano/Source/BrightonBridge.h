@@ -40,9 +40,9 @@ void bjInitSynth(void);
 void bjSetSynthWindow(void *win);
 
 /* Create the Brighton Rhodes Bass Piano interface. bitmapRoot
- * contains bitmaps/ (real Brighton XPMs), exported as $BRIGHTON
- * exactly as Brighton itself expects. One live Brighton window
- * at a time (Brighton globals). */
+ * contains bitmaps/ (real Brighton XPMs), given to libbrighton via
+ * brightonSetHome() (Brisbane G24; was $BRIGHTON). One live Brighton
+ * window at a time (Brighton globals). */
 void *bjCreate(const char *bitmapRoot);
 void bjDestroy(void *win);
 /* Brisbane P4.4: frees what the panel's init allocated (shim). */

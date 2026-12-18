@@ -41,9 +41,9 @@ void bjInitSynth(void);
 void bjSetSynthWindow(void *win);
 
 /* Create the Brighton Odyssey interface. bitmapRoot is a directory
- * that contains bitmaps/ (the real Brighton XPMs); it is exported as
- * the BRIGHTON environment variable Brighton itself uses to find
- * them. Returns an opaque window handle, or NULL on failure.
+ * that contains bitmaps/ (the real Brighton XPMs); libbrighton gets it
+ * via brightonSetHome() (Brisbane G24; was $BRIGHTON). Returns an
+ * opaque window handle, or NULL on failure.
  * NOTE: Brighton uses globals (one display list, one guiSynth), so
  * this supports one live Brighton window at a time. */
 void *bjCreate(const char *bitmapRoot);

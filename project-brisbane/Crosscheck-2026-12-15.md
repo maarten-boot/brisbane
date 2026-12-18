@@ -240,3 +240,31 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
 - G18 (phase-wrap loops): still open (decide: now or Phase 7).
 - `tmp/v3asan` (23 GB) no longer needed for part B; delete on user OK (rebuild ~4 h if ASan is needed again; incremental 6 min).
 - Open from before: G11, G12/G13, G15, G16, G17, G20, Minimoog mouse notes (P4.5).
+
+# Crosscheck after G24 + G22 (2026-12-18)
+
+## Spec ↔ tests ↔ code
+- No Spec change needed (Spec 0.13 stays). S-N2 (`BRIGHTON` env var kept) ↔ native Bristol: `brightonReadImage()` still falls
+  back to `$BRIGHTON` (copied once via `brightonSetHome()`); native `tmp/bm` rebuilt, 0 errors.
+- S-V10 ↔ T-V23 rerun on teardown-only ASan build (`tmp/g24td`): `CYCLES=4` 40/40, `LEAKS=1 CYCLES=3` 0 leaks ↔ code:
+  `brightonSetHome()` (libbrighton/brightonBitmaps.c, brighton.h), 40 `bjCreate()` call it; no `setenv`/`_putenv_s` in vst3-modern.
+- S-V12 ↔ T-V13, T-V18, T-V19, T-V5 on rebuilt v3c: 40/40, 40/40 (max GLIBC_2.39), 40/40 ×4, 6/6.
+- S-V7, S-V6 ↔ T-V20 on rebuilt v3w: 9/9, Wine load 40/40.
+- Regression v3p3: T-V8..T-V11, T-V25 39/39 + SKIP; T-V15 39/39 + SKIP.
+- S-N4: `modnotice.py --check` 0 of 605.
+
+## Doc/code mismatches, fixed
+- Porter's comments still said the bitmap root is "exported as $BRIGHTON": 37 `BrightonBridge.h` + 40 `PluginEditor.cpp`
+  reworded (comment-only diff, verified; headers pass `gcc -fsyntax-only`).
+- Tests.md results for T-V5, T-V13, T-V18, T-V19, T-V20, T-V23 lacked the 2026-12-17 reruns: added.
+- `vst3-modern/README.md` P4.4 section: G24 paragraph added (setter, teardown-only ASan recipe).
+
+## Notes
+- v3w full rebuild: 625 warnings (595 at the last full rebuild 2026-12-16, 53 on incremental ones). The extra ones come from the
+  porter's synth sources recompiled (BrightonBackend.c changed in all 40), plus 2 Bristol `#warning`s and a porter `/*` in a
+  Granular shim comment; none in G24/P4.4 code. v3c 375 (437 before), v3p3 49 (incremental).
+
+## Gaps
+- G25 (new): G24's Windows benefit is untested: T-V20 only loads modules under Wine, never opens an editor twice. Covered by the
+  user's FL Studio test (P4.5, G12); optional: a Wine editor test via the mini-daw Windows build (does not exist).
+- Open from before: G11, G12/G13, G15, G16, G17, G20, G23 (Phase 7), G18 (Phase 7, P7.10), Minimoog mouse notes (P4.5).

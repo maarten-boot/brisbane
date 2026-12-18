@@ -38,8 +38,8 @@ void bjInitSynth(void);
 void bjSetSynthWindow(void *win);
 
 /* Create the Brighton Pro-One interface. bitmapRoot is a directory that
- * contains bitmaps/ (the real Brighton XPMs); it is exported as the
- * BRIGHTON environment variable Brighton itself uses to find them.
+ * contains bitmaps/ (the real Brighton XPMs); libbrighton gets it via
+ * brightonSetHome() (Brisbane G24; was $BRIGHTON).
  * Returns an opaque window handle, or NULL on failure.
  * NOTE: Brighton uses globals (one display list, one guiSynth), so this
  * POC supports one live Brighton window at a time. */

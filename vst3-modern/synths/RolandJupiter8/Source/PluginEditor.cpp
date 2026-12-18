@@ -6,8 +6,8 @@
 namespace
 {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData)
-// to a temp directory once; Brighton finds them through
-// $BRIGHTON/bitmaps/, exactly as in the standalone GUI. Returns
+// to a temp directory once; Brighton finds them under bitmaps/
+// (root set with brightonSetHome(), G24). Returns
 // the number verified on disk. The caller must check this:
 // Brighton calls _exit(0) when a bitmap is missing, which kills
 // the host DAW. Never call bjCreate() unless extraction is
