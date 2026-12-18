@@ -1,7 +1,7 @@
-# Brisbane: session handover (updated 2026-12-17, after P4.4 part B and its crosscheck)
+# Brisbane: session handover (updated 2026-12-18, after P4.5 Minimoog fix, build ID, P4.6 standalone apps)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
-the latest Conversation-YYYY-MM-DD.md (2026-12-17 sections 7–8) and the last section of Crosscheck-2026-12-15.md, all in this folder.
+the latest Conversation-YYYY-MM-DD.md (2026-12-18, all sections) and the last section of Crosscheck-2026-12-15.md, all in this folder.
 
 ## What the project is
 - **Brisbane** is a continuation of Bristol/Brighton 0.60.11 (Nick Copeland, GPLv3+) and of the
@@ -80,26 +80,45 @@ and "suggest /clear with an updated Handover.md at break points".
   ASan recipe: `vst3-modern/README.md` "Changes in P4.4".
 - `check-vst3-bitmaps.py [synth...]` (T-V22): static manifest/bitmap check, no build needed. `gui-smoke-vst3.sh` now also checks the
   extracted bitmap count (T-V15b, empty-editor detector) and keeps `screen.png` per plugin.
+- `pack-linux.sh <builddir> <out.tar.gz>` (P4.6): tarball `brisbane/` with vst3/, bin/ (apps), `install.sh` (~/.vst3, ~/.local/bin,
+  menu entries with the user's real path, clears ~/.cache/brisbane; `--uninstall`), README.txt, BUILD-ID.txt. Use a v3c build.
+- `check-standalone.sh <builddir> <outdir> [synth...]` (T-V29, T-V30): each app on Xvfb with no settings; MIDI source A before start,
+  B hot-plugged after 9 s (`midisrc.c`, built by the script); records only the app's own PipeWire stream; SIGTERM exit 0. Env
+  QUIET_NA (default BassMaker EmsSynthiAks: sound without notes by design), NOT_INSTR (Mixer). `<app> --contrast-report` = T-V31.
+- Native `Bristol<synth>_keys` (T-V27, `vst3-modern/brighton/keys_test.c`, built with `-DBRISBANE_TEARDOWN_TEST=ON`): mouse
+  keyboard test, only MoogMinimoog applies (others exit 4); `OLD=1` = porter's logic (fails).
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
-## Status (snapshot 2026-12-17, late evening)
-- **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b, Phase 3 (P3.1–P3.6, P3.5b), **P4.1–P4.4** (incl. G19, G22, G24).
-  Last crosscheck: "after G24 + G22", 2026-12-18 (last section of `Crosscheck-2026-12-15.md`; Spec 0.13; new gap G25).
-- **G24** (commit d63a149): `brightonSetHome()` in `libbrighton/brightonBitmaps.c` (decl. brighton.h) keeps its own strdup copy of the
-  bitmap root; the 40 `BrightonBackend.c` call it, no setenv/_putenv_s. Native Bristol falls back to `$BRIGHTON` on first image load.
-  T-V23 (ASan, teardown-only build `tmp/g24td`) 4 cycles 40/40, 0 leaks; v3p3 minidaw + GUI smoke 39/39 + Mixer SKIP.
-- **G22**: v3c and v3w rebuilt with P4.4 + G24. v3c: T-V13 40/40, T-V18 40/40 (max GLIBC_2.39), T-V19 40/40 on Ubuntu 24.04,
-  Debian 13, Fedora 44/45, T-V5 6/6. v3w: T-V20 9/9, Wine load 40/40. Summaries in `tmp/g24-summaries/`.
-- **G18** → Phase 7 (user), Plan P7.10.
-- **Where it stopped**: P4.4 closed, crosschecked, committed. Nothing running. User pushes. Waiting for the user's P4.5 tests.
+## Status (snapshot 2026-12-18, evening; last commit d891004, pushed)
+- **Done**: Phases 1, 2, 2b, 3, P4.1–P4.4. Today:
+  - P4.5 part: **Minimoog mouse-keyboard hang fixed** (d4c0532): its keyboard is the only `BRIGHTON_KEY_PANEL` the port uses (a drag
+    presses each crossed key; keys latch). `vst3-modern/brighton/bj_keys.c` `bjReleaseKeys()`/`bjKeyPanelAt()`, used by the
+    Minimoog editor only (ArpAxxe tried and reverted: its `axxeApp` keyboard is no key panel). T-V27 PASS.
+  - **Build ID** in every module and app (S-V16, T-V28): `strings <so> | grep BRISBANE_BUILD`, or `BRISBANE_BUILD_INFO=1`
+    prints it at load. `vst3-modern/cmake/BuildInfo.cmake` at configure time (build-vst3*.sh configure each run).
+  - **No-op builds**: `CMAKE_LINK_DEPENDS_USE_LINKER OFF` (linker depfile split the spaced SharedCode.a name; all modules relinked).
+  - **P4.6 standalone apps** (S-V17, S-V18): all 40 synths also as apps (`BRISBANE_STANDALONE` ON). `vst3-modern/common/
+    BjStandaloneApp.cpp`: sound server's ALSA device ("PipeWire" > "PulseAudio Sound Server" > "Default ALSA Output"; saved
+    device wins), every MIDI input + hot-plug (JUCE `autoOpenMidiDevices`), no-output message, clean SIGTERM, stderr report.
+    `common/BjContrast.h`: black on white frame/menu/dialog, AA/AAA/Max/custom (`~/.config/brisbane/standalone.conf`, Options >
+    Contrast), own title-bar buttons. Install: ~/.local/bin + .desktop. Tests on v3p3: standalone 39 + Mixer SKIP, contrast
+    40/40, T-V5 7/7, VST3 GUI smoke 39 + SKIP.
+- **Builds now** (all with apps except v3w): `tmp/v3p3` (host, local use), `tmp/v3c` (Ubuntu 24.04 container: ABI 40/40, apps
+  GLIBC ≤ 2.38 + libasound), `tmp/mm` (Minimoog + ArpAxxe, tests on; for quick Minimoog work). `tmp/v3w` (Windows) is OLD
+  (before P4.5/P4.6). Tarball for the user: `tmp/brisbane-u2404.tar.gz` (40 plugins + 40 apps, ID modernise-106-gf271616).
+- **Where it stopped**: tarball handed to the user. Waiting for the user's tests on Ubuntu 24.04 (apps from the menu, plugins,
+  Minimoog mouse keyboard, the 4 formerly empty editors) and in FL Studio on Windows (G12/G13/G25; needs a new v3w).
 - **Next**:
-  1. (done) crosscheck after G24 + G22.
-  2. P4.5: user tests `tmp/v3c` on Ubuntu 24.04 (BassMaker, Bme700, VoxContinental300, YamahaCS80 editors; Minimoog mouse
-     notes hang) and `tmp/v3w` in FL Studio on Windows (G12/G13; G25: open, close, reopen an editor). Collect the list, fix in P4.5 (Findings "First use").
-  3. `tmp/g24td` deleted 2026-12-18 (user OK); rebuild recipe in `tools/check-brighton-teardown.sh` (~10 min).
-- **Open for the user**: the P4.5 tests above; T-R3b (rtkit from a local desktop session); later T-R4 (bare metal).
-- **Open decisions**: C++ style for the port's code (Phase 4); suspect bugs in Findings.md are fixed in Phase 7 (user decision;
-  G18, G23 join them); JUCE 8/9 (AGPL) later.
+  1. Crosscheck Spec/Plan/code after P4.5 part + P4.6 (not done yet; Spec is 0.15).
+  2. P4.6.5: Windows cross build with apps (`build-vst3-win.sh tmp/v3w`; `-static` already set for `_Standalone` on MinGW);
+     Wine: app starts/exits; then new v3w for the FL Studio test. Windows has no `.desktop`; apps install to `bin/` under prefix.
+  3. G26: VoxContinental300 app silent once in the 40-synth batch (12/12 PASS alone).
+  4. Collect the user's P4.5/P4.6 results; fix list in Findings "First use".
+  5. Still P4.5: G15 (case-only twin bitmaps on Windows/macOS), G16 (retry failed bitmap extraction).
+- **Open for the user**: tests above; T-R3b; later T-R4. QWERTY playing in apps = later (decided by default, user may change);
+  native Bristol menu entries: none (default).
+- **Open decisions**: C++ style for the port's code; suspect bugs (Findings) → Phase 7, incl. possible clipping at 0 dBFS
+  (Bme700, Juno, RhodesBassPiano, KorgMs20) and G18, G23; JUCE 8/9 (AGPL) later.
 - **mini-daw**: 1.4.0 at `../mini-daw/build/src/mini-daw` (commit 879a37d). No open request.
 
 ### Native Bristol (Phases 1–2b)
@@ -142,3 +161,10 @@ and "suggest /clear with an updated Handover.md at break points".
   must be reset too, or T-V23's framebuffer check (cycles > 1) fails. Run `CYCLES=4 check-brighton-teardown.sh` after panel edits.
 - `run-audit-tests.sh` reports other sessions' `/tmp/GMfifo*` (make jobserver) and untracked new files as new-in-/tmp / new-in-source.
 - Once CI and releases exist, run the CLAUDE.md CI/release cleanup check. Currently none.
+- Full builds now link 80 LTO targets (40 plugins + 40 apps): v3c full ~2 h+ at -j2. The user allowed -j4 once (2026-12-18) when
+  other sessions were idle; the default stays 2 (JOBS=2). A changed `common/BjStandaloneApp.cpp` recompiles and relinks all 40 apps.
+- Standalone tests on this VM: no `pipewire-alsa` (ALSA `default` = raw Intel card); two PipeWire stacks for this user (sockets
+  belong to pid 3448's). The apps open every MIDI input, also other sessions' (`ams out`, `FakeKbd`): their MIDI gets into the
+  test; run check-standalone.sh when no other session plays MIDI. Audio is recorded per app stream, so others' sound is harmless.
+- The minimal runtime images (`brisbane-rt-*`) have no libasound: apps cannot be load-tested there without installing alsa-lib.
+- Do not run a test loop with `until grep ... ; do sleep; done` without a timeout in a background job: stale waiters stayed alive.
