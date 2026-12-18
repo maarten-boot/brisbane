@@ -296,3 +296,8 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
 - G28 (new): S-V17 "saved device wins" and S-V18 menu change are not automated (T-V29 checks only that settings are written; T-V31
   menu by hand). Optional: T-V29 second start with a settings file naming another device.
 - Open from before: G11, G12/G13, G15, G16, G17, G20, G23, G25, G26 (Vox300 app flake); G18 (Phase 7, P7.10).
+
+## G16 closed (2026-12-18, after P4.6.5)
+- `extractBitmaps()` in all 40 editors caches only a complete count; a short count is retried on the next editor open.
+  T-V34 (new, `tools/check-bitmap-retry.sh`): PASS on MoogMinimoog + ArpAxxe; old code FAILs the same test.
+- Open: G11, G12/G13, G15, G17, G20, G23, G25, G26, G27, G28; G18 (Phase 7, P7.10).

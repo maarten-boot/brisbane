@@ -20,7 +20,9 @@ int extractBitmaps(juce::File& rootOut)
 {
     static juce::File root;
     static int extractedCount = -1;
-    if (extractedCount >= 0)
+    // Cached only when complete: a short count (disk full, permissions)
+    // is retried on the next editor open (G16).
+    if (extractedCount == (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
     {
         rootOut = root;
         return extractedCount;

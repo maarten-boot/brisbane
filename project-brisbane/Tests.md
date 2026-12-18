@@ -165,6 +165,10 @@ Scripts live in `project-brisbane/tools/`.
   `/uninstall` leaves neither folder. Start menu shortcuts (PowerShell) and the UAC prompt: real Windows only (user).
   Result: PASS 2026-12-18 by hand (Wine). Wine gotchas: its xcopy rejects quoted paths, its for does not expand a quoted absolute
   wildcard: install.cmd uses copy and pushd + relative wildcards
+- T-V34 [S-V13] (G16) a failed bitmap extraction is retried on the next editor open in the same host process:
+  `tools/check-bitmap-retry.sh <builddir> <outdir> [synth...]` (mini-daw `--remote` on Xvfb): the synth's cache dir read-only
+  at the first editor open (0 files, host lives), writable before the second open (full manifest on disk).
+  Result: PASS 2026-12-18 `tmp/mm` MoogMinimoog 108/108, ArpAxxe 96/96; negative control (code before the fix) FAIL 0/108
 - T-V25 [S-V14] `minidaw-vst3.sh` run 4 (mini-daw 1.4.0+, `AUTOMATE`): saved project, every visible writable non-zero parameter
   halved with `param` (from run 2's `params 1`, `audiocheck.py paramscript`; JUCE "MIDI CC" proxies skipped), render r5 differs from
   r3 (> 4.5 dB) or is silent. Result: PASS 2026-12-17 (v3p3 rebuilt with the P4.4 fixes, mini-daw 879a37d: 39/39 + Mixer SKIP, min

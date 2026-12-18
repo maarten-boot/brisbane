@@ -1,4 +1,4 @@
-# Brisbane: session handover (updated 2026-12-18 evening, after P4.6.5 Windows apps)
+# Brisbane: session handover (updated 2026-12-18 night, after G16)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
 the latest Conversation-YYYY-MM-DD.md (2026-12-18, all sections) and the last section of Crosscheck-2026-12-15.md, all in this folder.
@@ -91,6 +91,8 @@ and "suggest /clear with an updated Handover.md at break points".
   QUIET_NA (default BassMaker EmsSynthiAks: sound without notes by design), NOT_INSTR (Mixer). `<app> --contrast-report` = T-V31.
 - Native `Bristol<synth>_keys` (T-V27, `vst3-modern/brighton/keys_test.c`, built with `-DBRISBANE_TEARDOWN_TEST=ON`): mouse
   keyboard test, only MoogMinimoog applies (others exit 4); `OLD=1` = porter's logic (fails).
+- `check-bitmap-retry.sh <builddir> <outdir> [synth...]` (T-V34, G16): mini-daw `--remote` on Xvfb; read-only cache dir at
+  the first editor open, writable at the second: full manifest must be extracted then. Default synth MoogMinimoog.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
 ## Status (snapshot 2026-12-18 evening; d2eda14 committed, push pending)
@@ -120,7 +122,9 @@ and "suggest /clear with an updated Handover.md at break points".
      Waiting for the user's real Windows / FL Studio results.
   3. G26: VoxContinental300 app silent once in the 40-synth batch (12/12 PASS alone).
   4. Collect the user's P4.5/P4.6 results; fix list in Findings "First use".
-  5. Still P4.5: G15 (case-only twin bitmaps on Windows/macOS), G16 (retry failed bitmap extraction).
+  5. Still P4.5: G15 (case-only twin bitmaps on Windows/macOS: case-unique extraction names + panel path mapping).
+     G16 DONE: 40 editors cache only a complete extraction; T-V34 PASS on `tmp/mm`. v3p3/v3c/v3w
+     do not have it yet: next full rebuild.
 - **Open for the user**: tests above; T-R3b; later T-R4. QWERTY playing in apps = later (decided by default, user may change);
   native Bristol menu entries: none (default).
 - **Open decisions**: C++ style for the port's code; suspect bugs (Findings) → Phase 7, incl. possible clipping at 0 dBFS

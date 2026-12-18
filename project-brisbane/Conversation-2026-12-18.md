@@ -69,3 +69,10 @@
   Files\Brisbane + Start menu, clears %TEMP%\bristol-*-brighton, `/uninstall`. Wine test (T-V33) found Wine's xcopy and quoted
   for-wildcard bugs → copy + pushd; then 40/40 installed byte-identical, uninstall clean. ID says dirty-f5f39f1: built before
   the d2eda14 commit, same code.
+
+## 7. G16 bitmap extraction retry (after /clear; user: "continue")
+- Waiting on the user's 24.04 / Windows tests; took G16 meanwhile. 40 editors: `if (extractedCount >= 0)` → cache only when
+  the count equals the manifest size (sed, one line each, comment added). modnotice 0 of 606.
+- New `tools/check-bitmap-retry.sh` (T-V34): mini-daw `--remote` (HTTP per command), read-only cache subdir for the first
+  editor open, writable for the second. Needs `scan` before `instrument`. `tmp/mm`: Minimoog 108/108, ArpAxxe 96/96 PASS;
+  Minimoog with the old editor code: FAIL 0/108 (control), then rebuilt with the fix.

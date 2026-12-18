@@ -230,8 +230,9 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - build ID in every plugin (S-V16, T-V28; user asked 2026-12-18); no-op build no longer relinks all modules
   - open: G15 Windows/macOS: case-only twin bitmaps overwrite each other on extraction (wrong
     button image on CS80/Bme700/BassMaker touch buttons, Vox300 panel); fix = case-unique extraction names + panel path mapping
-  - G16: `extractBitmaps()` caches its count per process; a failed extraction (disk full, permissions) is not retried until
-    the host restarts. Small: retry when the count is short
+  - [x] G16: `extractBitmaps()` cached its count per process; a failed extraction (disk full, permissions) was not retried until
+    the host restarted. Fixed 2026-12-18: only a complete count is cached (40 editors); T-V34 `tools/check-bitmap-retry.sh`
+    PASS on MoogMinimoog + ArpAxxe (`tmp/mm`), negative control (old code) FAIL. Full 40 build: next v3p3/v3c/v3w rebuild
 
 - [ ] P4.6 Standalone apps: every synth also as a program that plays at once, sound and MIDI without setup, like LMW-Synth
   (user, 2026-12-18) [S-V17, S-V18]
