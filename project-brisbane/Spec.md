@@ -1,6 +1,6 @@
 # Bristol modernisation — Specification
 
-Version 0.13 (2026-12-17: S-V10 real teardown on editor close). Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9 offline render vs real-time playback). Version 0.10 (2026-12-16: S-V8 validator version, platforms, extensive mode). Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
+Version 0.14 (2026-12-18: S-V15 momentary mouse keyboard, S-V16 build ID). Version 0.13 (2026-12-17: S-V10 real teardown on editor close). Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9 offline render vs real-time playback). Version 0.10 (2026-12-16: S-V8 validator version, platforms, extensive mode). Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 
 ## Context and constraints
 - C1 Licence: GPLv3 (Bristol "v3 or later"; VST3 port GPLv3). No commercial use planned.
@@ -80,6 +80,12 @@ Version 0.13 (2026-12-17: S-V10 real teardown on editor close). Version 0.12 (20
   and extracted (the editor starts Brighton only with a complete set). Stored bitmap names are unique ignoring case, so a
   Windows/macOS checkout keeps them all; stored bitmaps under their Bristol path equal Bristol 0.60.11.
   Not yet met at run time on Windows/macOS: case-only twin paths collide on extraction (G15, P4.5).
+- S-V15 The panel keyboard in an editor plays like a momentary keyboard: a note sounds while the mouse button is down, a drag
+  over the keys plays only the key under the pointer, and no note stays on after the button is released (on or off the keyboard).
+  Native Bristol keeps its own behaviour (P4.5; user report 2026-12-16: Minimoog notes hang).
+- S-V16 Every plugin binary carries a build ID: `BRISBANE_BUILD git=<branch>-<count>-g<hash>[-dirty-<diff hash>] built=<UTC>
+  env=<host|u2404> target=<system>`, readable with `strings`, printed to stderr at load when `BRISBANE_BUILD_INFO=1`. An unchanged
+  tree builds nothing new (user, 2026-12-18: "so we are sure i am using the correct version").
 - Note: S-B1/S-B2 (no gnu17) apply to the VST3 C code once P3.2 builds it from the modernised tree; until then the pristine brighton copies need gnu17.
 
 ## S-L: Later (phase 5, separate decisions)

@@ -48,6 +48,9 @@ void bjFreeSynth(void);
  * in Brighton window pixels (700x400). button: 1=left, 2=middle, 3=right.
  * Each call pumps Brighton's event manager. */
 void bjMouse(void *win, int type, int x, int y, int button);
+/* P4.5, vst3-modern/brighton/bj_keys.c: momentary mouse keyboard. */
+int bjKeyPanelAt(void *win, int x, int y);
+int bjReleaseKeys(void *win, int keepActive);
 
 /* Pump Brighton's event manager (timers, queued events). */
 void bjPump(void *win);

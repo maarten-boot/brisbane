@@ -12,6 +12,10 @@ cmake_minimum_required(VERSION 3.28) # LINK_GROUP (P3.2), FetchContent EXCLUDE_F
 project(BrisbaneVST3 VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
+# P4.5: the linker's dependency file lists "libBristol - <synth>_SharedCode.a"
+# with unescaped spaces, so ninja saw files that never exist and relinked every
+# module on every build. CMake's own link dependencies are enough.
+set(CMAKE_LINK_DEPENDS_USE_LINKER OFF)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Static helper libraries (brighton, sidchip) are linked into the plugin .so.
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -32,6 +36,24 @@ brisbane_patch_juce(${juce_SOURCE_DIR})
 if(NOT COMMAND juce_add_plugin)
     message(FATAL_ERROR "JUCE did not provide juce_add_plugin")
 endif()
+
+# --- Build ID (P4.5): git state + time in every plugin, see cmake/BuildInfo.cmake ---
+# Made at configure time (build-vst3*.sh configure on every run); a commit or
+# checkout (.git/logs/HEAD) reconfigures by itself. The file is rewritten only
+# when the ID changes, so an unchanged tree relinks nothing. (An always-run
+# custom target made ninja relink every module on every build.)
+set(BRISBANE_BUILD_ENV "" CACHE STRING "Build environment name in the build ID (u2404 for the container build)")
+get_filename_component(_brisbane_top ${CMAKE_CURRENT_SOURCE_DIR}/.. ABSOLUTE)
+set(_bi_c ${CMAKE_CURRENT_BINARY_DIR}/brisbane_build_info.c)
+execute_process(COMMAND ${CMAKE_COMMAND} -DSRC=${_brisbane_top} -DOUT=${_bi_c}
+    -DENVNAME=${BRISBANE_BUILD_ENV} -DSYS=${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/BuildInfo.cmake)
+foreach(_g HEAD logs/HEAD)
+    if(EXISTS ${_brisbane_top}/.git/${_g})
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${_brisbane_top}/.git/${_g})
+    endif()
+endforeach()
+add_library(brisbane_build_info OBJECT ${_bi_c})
 
 # --- Shared Brighton GUI library from the modernised Bristol tree (S-V3) ---
 add_subdirectory(brighton)
@@ -75,6 +97,9 @@ foreach(_s IN LISTS _build_synths)
     if(NOT TARGET ${_t})
         message(FATAL_ERROR "No target ${_t} for synth ${_s}")
     endif()
+    # Object files go straight onto the module's link line (not into a static
+    # archive), so the build ID and its load-time print are always kept.
+    target_link_libraries(${_t} PRIVATE brisbane_build_info)
     if(NOT WIN32 AND NOT APPLE)
         target_link_options(${_t} PRIVATE "LINKER:--version-script=${BRISBANE_VST3_EXPORTS_MAP}")
         set_property(TARGET ${_t} APPEND PROPERTY LINK_DEPENDS ${BRISBANE_VST3_EXPORTS_MAP})

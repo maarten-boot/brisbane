@@ -30,9 +30,9 @@ private:
     void* brightonWin_ = nullptr;
     // Brighton keyboard keys latch (toggle on press, release ignored
     // in libbrighton). In a plugin that reads as a stuck note, so the
-    // editor makes the panel keyboard momentary: mouse-up re-presses
-    // the same key to toggle it off (Hold button latches instead).
-    juce::Point<int> pressPoint_{0, 0};
+    // editor makes the panel keyboard momentary: mouse-up switches off
+    // every key still on, a drag keeps only the key under the pointer
+    // (P4.5, bjReleaseKeys).
     bool pressWasKeyboard_ = false;
     juce::Image frame_;
     std::map<juce::String, float> lastSynced_;

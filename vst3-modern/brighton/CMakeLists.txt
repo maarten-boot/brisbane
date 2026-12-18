@@ -19,7 +19,8 @@ if(NOT EXISTS ${_bd}/libbrighton/brightonDevice.c)
     message(FATAL_ERROR "BRISBANE_BRISTOL_DIR=${_bd} is not a Bristol tree")
 endif()
 set(_shim ${CMAKE_CURRENT_SOURCE_DIR}/shim)
-# P4.4: one native <target>_teardown per synth (teardown_test.c, T-V23);
+# P4.4: one native <target>_teardown per synth (teardown_test.c, T-V23), and
+# P4.5: <target>_keys (keys_test.c, T-V27, momentary mouse keyboard);
 # combine with -DCMAKE_C_FLAGS=-fsanitize=address for the ASan run.
 option(BRISBANE_TEARDOWN_TEST "Build native Brighton teardown tests" OFF)
 
@@ -46,7 +47,8 @@ target_compile_definitions(brisbane_brighton_cflags INTERFACE
 file(GLOB _libbrighton_sources ${_bd}/libbrighton/*.c)
 list(REMOVE_ITEM _libbrighton_sources ${_bd}/libbrighton/brightonC.c)
 add_library(brisbane_brighton STATIC ${_libbrighton_sources} ${_bd}/libbvg/bvg.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/bj_template.c) # P4.4 part B
+    ${CMAKE_CURRENT_SOURCE_DIR}/bj_template.c # P4.4 part B
+    ${CMAKE_CURRENT_SOURCE_DIR}/bj_keys.c) # P4.5: momentary mouse keyboard
 target_link_libraries(brisbane_brighton PRIVATE brisbane_brighton_cflags)
 # P3.3: hidden by default (the module's version script hides them too).
 set_target_properties(brisbane_brighton PROPERTIES C_VISIBILITY_PRESET hidden)
@@ -89,5 +91,8 @@ function(brisbane_add_brighton target)
     if(BRISBANE_TEARDOWN_TEST AND NOT CMAKE_CROSSCOMPILING)
         add_executable(${target}_teardown ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/teardown_test.c)
         target_link_libraries(${target}_teardown PRIVATE "$<LINK_GROUP:RESCAN,${_libs}>" m)
+        # P4.5 (T-V27): momentary mouse keyboard, <target>_keys
+        add_executable(${target}_keys ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/keys_test.c)
+        target_link_libraries(${target}_keys PRIVATE brisbane_brighton_cflags "$<LINK_GROUP:RESCAN,${_libs}>" m)
     endif()
 endfunction()

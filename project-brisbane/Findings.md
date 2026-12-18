@@ -210,6 +210,13 @@ clang 21 warnings (line numbers as of 7fe811a):
   `build-vst3.sh` now prints the highest GLIBC version needed and warns above 2.39.
 - Not every plugin shows its editor; YamahaCS80 is one (the native `-cs80` is on the Phase 7 list too, P7.2).
 - MoogMinimoog: notes hang when played with the mouse on the editor keyboard (note-off lost?).
+  Cause (P4.5, 2026-12-18): Brighton keys latch (press toggles, release ignored). Of the 40 panels only `brightonMini.c` flags its
+  keyboard `BRIGHTON_KEY_PANEL` (Axxe only in `axxePhatApp`, which the port does not use), where libbrighton presses each key the pointer is dragged onto. The porter's editor
+  re-pressed the first key on mouse-up; every other key crossed stayed on. Fix: `bjReleaseKeys()` (vst3-modern/brighton/bj_keys.c)
+  switches off all keys on mouse-up and all but the current one during a drag; MoogMinimoog editor only. Other panels: a drag
+  presses no other key, the porter's re-press is correct there.
+- Build (P4.5): every plugin relinked on every build. The linker dependency file lists `libBristol - <synth>_SharedCode.a`
+  with unescaped spaces; ninja saw four files that never exist. `CMAKE_LINK_DEPENDS_USE_LINKER OFF`: a no-op build is a no-op.
 - Empty editors, cause found in P4.1: 4 plugins (BassMaker, Bme700, VoxContinental300, YamahaCS80) miss 1-4 bitmaps in BinaryData:
   Bristol 0.60.11 has case-only twins (`buttons/touchnl{G,O,R,W}` vs `touchnl{g,o,r,w}`, `blueprints/voxM2` vs `voxm2`); the port's
   copy, made on a case-insensitive file system, kept one file per pair, sometimes with the twin's image (CS80 `touchnlG.xpm` held

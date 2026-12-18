@@ -219,11 +219,8 @@ void MiniEditor::mouseDown(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr) return;
     auto pt = toBrighton(e.position);
-    pressPoint_ = pt;
-    // Keyboard panel: brightonMini.c miniApp panels in 1000-scale:
-    // Keyboard at (150,700) size 845x280, Mods at (15,700) 145x280.
-    // In 700x400 pixels: keyboard x>=105, y>=280.
-    pressWasKeyboard_ = pt.x >= 105 && pt.y >= 280;
+    // P4.5: ask libbrighton (BRIGHTON_KEY_PANEL) instead of a fixed rectangle.
+    pressWasKeyboard_ = bjKeyPanelAt(brightonWin_, pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
@@ -237,12 +234,12 @@ void MiniEditor::mouseUp(const juce::MouseEvent& e)
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
     {
-        // Momentary panel keyboard: Brighton keys toggle on press
-        // and ignore release, so re-press the same key to switch it
-        // off. Without this a clicked key drones forever (the
-        // "something gets stuck" field report).
-        bjMouse(brightonWin_, 0, pressPoint_.x, pressPoint_.y, 1);
-        bjMouse(brightonWin_, 1, pressPoint_.x, pressPoint_.y, 1);
+        // Momentary panel keyboard: Brighton keys toggle on press and
+        // ignore release, and this key panel presses every key the
+        // pointer is dragged onto. Re-pressing the first key (porter)
+        // left the others on: hanging notes (P4.5). Switch off every
+        // key that is still on.
+        bjReleaseKeys(brightonWin_, 0);
         pressWasKeyboard_ = false;
     }
     repaint();
@@ -253,6 +250,8 @@ void MiniEditor::mouseDrag(const juce::MouseEvent& e)
     if (brightonWin_ == nullptr) return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
+    if (pressWasKeyboard_)
+        bjReleaseKeys(brightonWin_, 1); // glide: only the key under the pointer stays on
     repaint();
 }
 

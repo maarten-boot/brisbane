@@ -126,6 +126,13 @@ Scripts live in `project-brisbane/tools/`.
   `minidaw-vst3.sh A+A`) on the ASan build; libbrighton's stdout shows one window create/remove per open/close of the shared window.
   Result: PASS 2026-12-17 (`tmp/v3asan`: Minimoog, BitOne, Jupiter8, DX7, OBXa, Arp2600 pairs 6/6 both scripts, 0 ASan reports, ASan
   active (25 stats files); pair: 4 editor opens, 2 creates, 2 removes). T-V24 rerun after part B: GUI 39/39 + SKIP, minidaw 39/39 + SKIP, 0 reports
+- T-V27 [S-V15] native `Bristol<synth>_keys` (`vst3-modern/brighton/keys_test.c`, built with `-DBRISBANE_TEARDOWN_TEST=ON`, run
+  with the synth source folder as bitmap root) for synths with a `BRIGHTON_KEY_PANEL` (only MoogMinimoog; others exit 4, n/a: their drags press no other key):
+  the editor's mouse logic around injected events; click, same key twice, drag over all keys, drag released off the keyboard, drag
+  back and forth. PASS = no note held after each gesture, at most one during a drag. `OLD=1` runs the porter's logic (must FAIL).
+  Result: MoogMinimoog PASS 2026-12-18 (5/5; `OLD=1`: FAIL 3/5, drag left 25 notes on = the user's hang); ArpAxxe exit 4 (n/a)
+- T-V28 [S-V16] `strings <module> | grep BRISBANE_BUILD` shows the ID; `BRISBANE_BUILD_INFO=1` load prints it once, unset prints
+  nothing; a second `cmake --build` with no change: "no work to do". Result: PASS 2026-12-18 (`tmp/mm`, MoogMinimoog)
 - T-V25 [S-V14] `minidaw-vst3.sh` run 4 (mini-daw 1.4.0+, `AUTOMATE`): saved project, every visible writable non-zero parameter
   halved with `param` (from run 2's `params 1`, `audiocheck.py paramscript`; JUCE "MIDI CC" proxies skipped), render r5 differs from
   r3 (> 4.5 dB) or is silent. Result: PASS 2026-12-17 (v3p3 rebuilt with the P4.4 fixes, mini-daw 879a37d: 39/39 + Mixer SKIP, min

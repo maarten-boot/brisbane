@@ -141,6 +141,22 @@ ASAN_LOG_DIR=$PWD/tmp/t-v24/asan MINIDAW=$PWD/project-brisbane/tools/asan-minida
   cached `getenv()` pointer can dangle. Native Bristol still reads `$BRIGHTON`. Teardown-only ASan build (~10 min):
   the recipe in `project-brisbane/tools/check-brighton-teardown.sh` (only the `_teardown` targets).
 
+## Changes in P4.5: mouse keyboard, build ID
+
+- **Momentary mouse keyboard** (S-V15): Brighton keys latch, and the Minimoog keyboard (the only `BRIGHTON_KEY_PANEL` the port
+  uses) presses every key a drag crosses. Its editor now calls `bjReleaseKeys()` (`brighton/bj_keys.c`): all keys off on mouse-up, all but
+  the current one during a drag. Test: `-DBRISBANE_TEARDOWN_TEST=ON` builds `Bristol<synth>_keys` (T-V27):
+  `tmp/mm/synths/MoogMinimoog/BristolMoogMinimoog_keys vst3-modern/synths/MoogMinimoog` (`OLD=1`: the porter's logic, fails).
+- **Build ID** (S-V16): `cmake/BuildInfo.cmake` writes `brisbane_build_info.c` at configure time; every module links it.
+  Which build is installed:
+
+      strings ~/.vst3/"Bristol - Moog Minimoog.vst3"/Contents/x86_64-linux/*.so | grep BRISBANE_BUILD
+      BRISBANE_BUILD_INFO=1 <host>      # prints the line to stderr when a plugin loads
+
+  `build-vst3*.sh` configure on each run; a commit or checkout reconfigures on the next `cmake --build` by itself.
+- **No-op builds**: `CMAKE_LINK_DEPENDS_USE_LINKER OFF`; the linker's dependency file split the spaced
+  `libBristol - <synth>_SharedCode.a` name and every module relinked on every build.
+
 ## Synths
 
 | Folder | Plugin target | Original folder in `Bristol - VST3/` | PLUGIN_CODE |
