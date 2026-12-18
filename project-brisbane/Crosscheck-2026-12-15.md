@@ -268,3 +268,31 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
 - G25 (new): G24's Windows benefit is untested: T-V20 only loads modules under Wine, never opens an editor twice. Covered by the
   user's FL Studio test (P4.5, G12); optional: a Wine editor test via the mini-daw Windows build (does not exist).
 - Open from before: G11, G12/G13, G15, G16, G17, G20, G23 (Phase 7), G18 (Phase 7, P7.10), Minimoog mouse notes (P4.5).
+
+# Crosscheck after P4.5 part + P4.6 (2026-12-18)
+
+## Spec ↔ tests ↔ code
+- S-V15 ↔ T-V27 ↔ `brighton/bj_keys.c` `bjReleaseKeys()`/`bjKeyPanelAt()`, called only by the Minimoog editor (only key panel).
+- S-V16 ↔ T-V28 ↔ `cmake/BuildInfo.cmake`, `brisbane_build_info` linked by plugins and apps (CMakeLists.txt). v3c: 40/40 apps carry the line.
+- S-V17 ↔ T-V29, T-V30 ↔ `common/BjStandaloneApp.cpp`: `preferredOutput()`, 48 kHz setup, saved device wins (JUCE uses the saved
+  XML before the preferred setup), `autoOpenMidiDevices` true, no-output AlertWindow, SIGTERM/SIGINT → save + quit, per-synth
+  `<product>.settings` in `~/.config/brisbane`. Install rules: `BRISBANE_APP_INSTALL_DIR`, `BRISBANE_DESKTOP_INSTALL_DIR` ↔ T-V5 7/7.
+- S-V18 ↔ T-V31 ↔ `common/BjContrast.h`: presets AA/AAA/Max, custom clamped to 4.5..21, `standalone.conf`, menu Options > Contrast.
+- S-V12 ↔ v3c app: NEEDED libfreetype, libasound, libstdc++, libm, libgcc_s, libc; max GLIBC_2.38, GLIBCXX_3.4.32.
+- S-N4: `modnotice.py --check` 0 of 606.
+
+## Doc/code mismatches, fixed (Spec 0.16)
+- S-V17 said "system default output (PipeWire through ALSA `default`)"; code prefers the sound server's ALSA device. Spec, README,
+  Plan P4.6.2 and the comment at the top of `BjStandaloneApp.cpp` reworded (comment only; the next build relinks all 40 apps).
+- S-V17 lacked the install dirs and Windows plan; added.
+- S-V15 said a drag "plays the key under the pointer"; true for the Minimoog key panel only, the 38 others keep the first key.
+  Reworded to "at most one key sounds" (= T-V27 PASS rule).
+- S-V16 said "plugin binary"; apps carry it too. S-V12 listed only the plugins' libraries; apps add libasound.
+- README: build ID "every module and app"; P4.6 output choice; libasound note. Tests T-V28: apps result.
+
+## Gaps
+- G27 (new): S-V15 on the 38 editors without a key panel rests on code reading (porter's mouse-up re-press); T-V27 exits 4 (n/a)
+  for them. Covered by the user's mouse test (P4.5); optional: extend keys_test.c to inject a click/release on a plain keyboard.
+- G28 (new): S-V17 "saved device wins" and S-V18 menu change are not automated (T-V29 checks only that settings are written; T-V31
+  menu by hand). Optional: T-V29 second start with a settings file naming another device.
+- Open from before: G11, G12/G13, G15, G16, G17, G20, G23, G25, G26 (Vox300 app flake); G18 (Phase 7, P7.10).

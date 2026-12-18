@@ -2,7 +2,7 @@
 // program of every synth (JUCE "Standalone" format with
 // JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1). Based on JUCE 7.0.12's default
 // StandaloneFilterApp (GPLv3); differences:
-//   - plays at once: system default audio output, every MIDI input opened, and
+//   - plays at once: the sound server's output (preferredOutput()), every MIDI input opened, and
 //     inputs plugged in later too (JUCE's autoOpenMidiDevices, off by default on
 //     desktop); settings per synth in <config>/<product name>.settings
 //   - a message in the window when no audio output opens

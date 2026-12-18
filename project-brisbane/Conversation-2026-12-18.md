@@ -46,3 +46,9 @@
   doing any work)": that run only resumed at -j4). rc=0, 40 bundles, ABI 40/40 (max GLIBC 2.39); apps max GLIBC 2.38, need
   libasound.so.2 (not in the minimal 24.04 runtime image; every desktop has it): install.sh/README mention it.
   `tmp/brisbane-u2404.tar.gz` (134 MB, 40 plugins + 40 apps, ID modernise-106-gf271616), install.sh tested in a fake HOME.
+
+## 5. Crosscheck after P4.5 part + P4.6 (user: "do the crosscheck first", after a status request)
+- Code matches S-V15..S-V18; v3c apps: 40/40 build ID, libasound + GLIBC 2.38; modnotice 0 of 606.
+- Spec 0.16: S-V17 output = sound server's ALSA device (was "ALSA default"), install dirs, Windows plan; S-V15 drag = at most one key;
+  S-V16 apps too; S-V12 apps need libasound. README, Plan P4.6.2, Tests T-V28, BjStandaloneApp.cpp header comment updated.
+- New gaps G27 (S-V15 untested on 38 non-key-panel editors), G28 (saved device / menu contrast not automated).

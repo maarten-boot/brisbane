@@ -1,4 +1,4 @@
-# Brisbane: session handover (updated 2026-12-18, after P4.5 Minimoog fix, build ID, P4.6 standalone apps)
+# Brisbane: session handover (updated 2026-12-18, after the crosscheck of P4.5 part + P4.6)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
 the latest Conversation-YYYY-MM-DD.md (2026-12-18, all sections) and the last section of Crosscheck-2026-12-15.md, all in this folder.
@@ -89,7 +89,7 @@ and "suggest /clear with an updated Handover.md at break points".
   keyboard test, only MoogMinimoog applies (others exit 4); `OLD=1` = porter's logic (fails).
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
-## Status (snapshot 2026-12-18, evening; last commit d891004, pushed)
+## Status (snapshot 2026-12-18, late; crosscheck committed, push pending)
 - **Done**: Phases 1, 2, 2b, 3, P4.1–P4.4. Today:
   - P4.5 part: **Minimoog mouse-keyboard hang fixed** (d4c0532): its keyboard is the only `BRIGHTON_KEY_PANEL` the port uses (a drag
     presses each crossed key; keys latch). `vst3-modern/brighton/bj_keys.c` `bjReleaseKeys()`/`bjKeyPanelAt()`, used by the
@@ -109,7 +109,8 @@ and "suggest /clear with an updated Handover.md at break points".
 - **Where it stopped**: tarball handed to the user. Waiting for the user's tests on Ubuntu 24.04 (apps from the menu, plugins,
   Minimoog mouse keyboard, the 4 formerly empty editors) and in FL Studio on Windows (G12/G13/G25; needs a new v3w).
 - **Next**:
-  1. Crosscheck Spec/Plan/code after P4.5 part + P4.6 (not done yet; Spec is 0.15).
+  1. Crosscheck after P4.5 part + P4.6: DONE (Spec 0.16; new gaps G27, G28 in Crosscheck-2026-12-15.md).
+     The `BjStandaloneApp.cpp` comment fix makes the next build relink all 40 apps.
   2. P4.6.5: Windows cross build with apps (`build-vst3-win.sh tmp/v3w`; `-static` already set for `_Standalone` on MinGW);
      Wine: app starts/exits; then new v3w for the FL Studio test. Windows has no `.desktop`; apps install to `bin/` under prefix.
   3. G26: VoxContinental300 app silent once in the 40-synth batch (12/12 PASS alone).

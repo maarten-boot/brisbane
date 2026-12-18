@@ -134,7 +134,8 @@ Scripts live in `project-brisbane/tools/`.
   back and forth. PASS = no note held after each gesture, at most one during a drag. `OLD=1` runs the porter's logic (must FAIL).
   Result: MoogMinimoog PASS 2026-12-18 (5/5; `OLD=1`: FAIL 3/5, drag left 25 notes on = the user's hang); ArpAxxe exit 4 (n/a)
 - T-V28 [S-V16] `strings <module> | grep BRISBANE_BUILD` shows the ID; `BRISBANE_BUILD_INFO=1` load prints it once, unset prints
-  nothing; a second `cmake --build` with no change: "no work to do". Result: PASS 2026-12-18 (`tmp/mm`, MoogMinimoog)
+  nothing; a second `cmake --build` with no change: "no work to do". Result: PASS 2026-12-18 (`tmp/mm`, MoogMinimoog); apps too:
+  v3c 40/40 apps carry the line (crosscheck 2026-12-18)
 - T-V29 [S-V17] each standalone app, no settings file, on Xvfb with the PipeWire session: opens the default output (log or
   `pw-dump` shows its stream), runs 5 s, SIGTERM → clean exit; records the sink: silent without input.
   Tool: `tools/check-standalone.sh <builddir> <outdir> [synth...]` (T-V29 + T-V30 in one run; `tools/midisrc.c` = MIDI source).

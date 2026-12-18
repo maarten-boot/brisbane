@@ -237,7 +237,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   (user, 2026-12-18) [S-V17, S-V18]
   - [x] P4.6.1 `Standalone` in `FORMATS` of the 40 synths (scripted, `BRISBANE_FORMATS`, option `BRISBANE_STANDALONE` ON); app name = product name
   - [x] P4.6.2 shared custom standalone app `vst3-modern/common/BjStandaloneApp.cpp` (`JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP`):
-    system default output, all MIDI inputs opened, hot-plug (JUCE `autoOpenMidiDevices`), no input/no mute banner, settings
+    sound server's output (ALSA "PipeWire" > "PulseAudio Sound Server" > "Default ALSA Output"), all MIDI inputs opened, hot-plug (JUCE `autoOpenMidiDevices`), no input/no mute banner, settings
     dialog in the Options menu (choice remembered per synth), clear message when no audio device opens
   - [x] P4.6.3 window frame, menu, settings dialog black on white, WCAG AA; contrast presets AA, AAA, Max, custom ratio, from a
     config file and the menu (global GUI rule). The Brighton panel keeps its look
@@ -248,6 +248,8 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     v3c with apps built 2026-12-18 (ABI 40/40, apps GLIBC ≤ 2.38 + libasound), tarball 40 + 40; user to try on Ubuntu 24.04;
     open: Windows `.exe` (P4.6.5), G26 Vox300 flake; by hand (user): Ubuntu 24.04 app menu, USB keyboard, mouse
   - decided by default (user may change): QWERTY playing later; native Bristol (`startBristol`) unchanged, no menu entries
+  - crosscheck 2026-12-18 (P4.5 part + P4.6): Spec 0.16 (S-V12, S-V15, S-V16, S-V17 reworded to match code); new gaps G27
+    (S-V15 on the 38 non-key-panel editors untested), G28 (saved device / menu contrast change not automated). Next: P4.6.5
 
 ## Phase 5 — Later (separate decisions)
 - [ ] JUCE 8 [S-L1]; macOS [S-L2]; libbristol wrap [S-L3]; GitHub publication [S-L4]
