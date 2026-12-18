@@ -215,6 +215,11 @@ clang 21 warnings (line numbers as of 7fe811a):
   re-pressed the first key on mouse-up; every other key crossed stayed on. Fix: `bjReleaseKeys()` (vst3-modern/brighton/bj_keys.c)
   switches off all keys on mouse-up and all but the current one during a drag; MoogMinimoog editor only. Other panels: a drag
   presses no other key, the porter's re-press is correct there.
+- Standalone apps (P4.6, 2026-12-18): this VM has no `pipewire-alsa`, so ALSA `default` is the raw sound card. JUCE opened it
+  directly when PipeWire had suspended the card (the app's sound bypassed the desktop, nothing in `pw-dump`), or fell back to the
+  pulse device when the card was busy: different devices between runs. The app now prefers the ALSA device of the sound server
+  ("PipeWire", then "PulseAudio Sound Server", then "Default ALSA Output"); a device saved in the settings dialog still wins.
+  Two PipeWire stacks run for this user (two logins); sockets belong to the second. Tests record only the app's own stream.
 - Build (P4.5): every plugin relinked on every build. The linker dependency file lists `libBristol - <synth>_SharedCode.a`
   with unescaped spaces; ninja saw four files that never exist. `CMAKE_LINK_DEPENDS_USE_LINKER OFF`: a no-op build is a no-op.
 - Empty editors, cause found in P4.1: 4 plugins (BassMaker, Bme700, VoxContinental300, YamahaCS80) miss 1-4 bitmaps in BinaryData:

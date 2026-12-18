@@ -132,11 +132,12 @@ public:
         applyContrast(bj::loadContrast(), false);
         juce::LookAndFeel::setDefaultLookAndFeel(&lookAndFeel_); // before any window exists
 
-        // Plays at once: the default output of the first device type (ALSA
-        // "default" → PipeWire/PulseAudio on a desktop), 48 kHz, its own buffer
-        // size. A device chosen in the settings dialog is saved and wins.
+        // Plays at once: the desktop's sound server (preferredOutput), 48 kHz,
+        // its own buffer size. A device chosen in the settings dialog is saved
+        // and wins.
         juce::AudioDeviceManager::AudioDeviceSetup setup;
         setup.sampleRate = 48000.0;
+        setup.outputDeviceName = preferredOutput();
         window_ = std::make_unique<BjWindow>(appName_, appProperties_.getUserSettings(), &setup,
                                              [this](const bj::ContrastSetting& s) { applyContrast(s, true); });
         window_->setVisible(true);
@@ -206,6 +207,28 @@ private:
             window_->sendLookAndFeelChange();
             window_->repaint();
         }
+    }
+
+    // Linux: ALSA "default" is the raw sound card when pipewire-alsa is not
+    // installed: the app would take the card from the desktop (or get the next
+    // device when the card is busy). Prefer the sound server's ALSA device.
+    static juce::String preferredOutput()
+    {
+#if JUCE_LINUX || JUCE_BSD
+        std::unique_ptr<juce::AudioIODeviceType> alsa(juce::AudioIODeviceType::createAudioIODeviceType_ALSA());
+        if (alsa == nullptr)
+            return {};
+        alsa->scanForDevices();
+        const auto names = alsa->getDeviceNames(false);
+        for (auto want : {"PipeWire", "PulseAudio", "Default ALSA Output"})
+            for (auto& n : names)
+                if (n.containsIgnoreCase(want))
+                {
+                    bjSay("preferred output \"" + n + "\"");
+                    return n;
+                }
+#endif
+        return {};
     }
 
     juce::AudioDeviceManager* devices() const

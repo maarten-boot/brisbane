@@ -6,7 +6,8 @@
 #   - before any note the output is silent; A plays 4 notes → sound;
 #   - source B appears 9 s after the start (hot-plug): "midi on B"; B plays 4 notes → sound;
 #   - SIGTERM → clean quit, exit code 0; the settings file is written.
-# Audio is recorded from the default sink's monitor (pw-record), so keep other sound off meanwhile.
+# Audio: only the app's own PipeWire output stream is recorded (pw-record --target), other programs do not count;
+# their MIDI ports do: the app opens every MIDI input, so no other program may send MIDI meanwhile.
 # usage: check-standalone.sh <builddir> <outdir> [synth ...]      (no synth: all with an app)
 # env: WM (default xfwm4 --compositor=off), SILENT (dBFS, default -60)
 # Part of Brisbane (GPLv3); see ../../CREDITS.
@@ -38,18 +39,37 @@ for s in "$@"; do
 		echo "SKIP $s (no standalone app)" | tee -a "$O/summary.txt"; skip=$((skip + 1)); continue
 	fi
 	d=$O/$s; rm -rf "$d"; mkdir -p "$d/config" "$d/cache"
-	pw-record -P '{ stream.capture.sink = true }' --rate 48000 --channels 2 "$d/out.wav" 2> "$d/rec.log" & rec=$!
-	sleep 1
 	"$O/midisrc" 6 4 1 "Brisbane MIDI A" 2> "$d/midiA.log" & ma=$!
 	sleep 0.5
+	t0=$(date +%s.%N)
 	XDG_CONFIG_HOME=$d/config XDG_CACHE_HOME=$d/cache "$app" > "$d/app.out" 2> "$d/app.log" & ap=$!
-	sleep 9
+	# record only the app's own output stream (other sessions may play on the same sink)
+	node=""
+	for i in $(seq 1 40); do
+		node=$(pw-dump 2>/dev/null | python3 -c '
+import json, sys
+pid = sys.argv[1]
+for o in json.load(sys.stdin):
+    p = (o.get("info") or {}).get("props") or {}
+    if o.get("type", "").endswith("Node") and str(p.get("application.process.id")) == pid and p.get("media.class") == "Stream/Output/Audio":
+        print(p.get("object.serial", o["id"])); break' $ap)
+		[ -n "$node" ] && break
+		sleep 0.1
+	done
+	tr=$(date +%s.%N)
+	if [ -n "$node" ]; then
+		pw-record --target "$node" --rate 48000 --channels 2 "$d/out.wav" 2> "$d/rec.log" & rec=$!
+	else
+		echo "no stream node for pid $ap" > "$d/rec.log"; rec=""
+	fi
+	off=$(python3 -c "print(round($tr - $t0, 2))")
+	sleep $(python3 -c "print(max(0.1, 9 - $off))")
 	"$O/midisrc" 3 4 1 "Brisbane MIDI B" 2> "$d/midiB.log" & mb=$!
 	sleep 7
 	kill -TERM $ap 2>/dev/null
 	for i in $(seq 1 50); do kill -0 $ap 2>/dev/null || break; sleep 0.2; done
 	if kill -0 $ap 2>/dev/null; then kill -KILL $ap; rc=killed; else wait $ap; rc=$?; fi
-	kill -INT $rec 2>/dev/null; wait $rec 2>/dev/null
+	[ -n "$rec" ] && { kill -INT $rec 2>/dev/null; wait $rec 2>/dev/null; }
 	wait $ma $mb 2>/dev/null
 
 	why=""
@@ -58,16 +78,20 @@ for s in "$@"; do
 	grep -q '^brisbane standalone: midi on Brisbane MIDI B' "$d/app.log" || why="$why midi-B-not-opened(hot-plug)"
 	[ "$rc" = 0 ] || why="$why exit=$rc"
 	ls "$d/config/brisbane/"*.settings > /dev/null 2>&1 || why="$why no-settings-file"
-	# recording time = app time + 1.5 s: silent 3..5 s, A notes 5.5..7.5 s, B notes 12.5..14.5 s
-	w=$(python3 - "$T" "$d/out.wav" "$SILENT" <<'EOF'
+	# app time: silent 3..5 s, A notes 5.5..7.5 s, B notes 12..14 s; the recording starts $off s after the app
+	w=$(python3 - "$T" "$d/out.wav" "$SILENT" "$off" <<'EOF'
 import sys
 sys.path.insert(0, sys.argv[1])
 import numpy as np, audiocheck as ac
-x, rate = ac.load(sys.argv[2]); lim = float(sys.argv[3])
+try:
+    x, rate = ac.load(sys.argv[2])
+except Exception:
+    print("no recording no-recording(silent)"); sys.exit()
+lim, off = float(sys.argv[3]), float(sys.argv[4])
 def peak(a, b):
-    seg = x[int(a * rate):int(b * rate)]
+    seg = x[max(0, int((a - off) * rate)):max(0, int((b - off) * rate))]
     return ac.db(float(np.max(np.abs(seg)))) if seg.size else -240.0
-q, a, b = peak(4.5, 6.5), peak(7.0, 9.5), peak(14.0, 16.5)
+q, a, b = peak(3.0, 5.0), peak(5.5, 8.0), peak(12.0, 14.5)
 bad = [n for n, ok in (("not-silent-before-notes", q < lim), ("A-silent", a >= lim), ("B-silent", b >= lim)) if not ok]
 print(f"quiet={q:.1f} A={a:.1f} B={b:.1f} dBFS {' '.join(bad)}")
 EOF

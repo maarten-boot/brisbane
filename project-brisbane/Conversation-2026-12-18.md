@@ -35,3 +35,7 @@
   before, clean SIGTERM). First run FAILED: another session's MIDI ports (`ams out`, `FakeKbd`) fed the app (test gotcha).
   `--contrast-report` PASS; screenshot: JUCE's yellow minimise button (~2:1) replaced by palette title buttons.
 - User stopped me once mid-wait (no reason given); resumed on "Start the plan".
+- User: "pushed, continue with the 40/40 tests". v3p3 full build with apps: rc=0, 40 bundles. Other session (LMW host tests) built
+  and ran meanwhile. check-standalone.sh now records only the app's own PipeWire stream (node of the app's PID).
+- Found: ALSA `default` = raw card on this VM (no pipewire-alsa) → app prefers the sound server's ALSA device (Findings).
+  Minimoog PASS again (PulseAudio Sound Server, quiet -240, A/B -15.4 dBFS). v3p3 rebuilt for the 40/40 run.
