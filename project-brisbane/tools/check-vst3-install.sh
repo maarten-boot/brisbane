@@ -56,7 +56,20 @@ layout "$D" 2> "$O/stage-bad.txt" | sort > "$O/stage-names.txt"
 if [ -s "$O/stage-bad.txt" ]; then ko "staged layout: $(head -3 "$O/stage-bad.txt")"
 elif cmp -s "$O/built-names.txt" "$O/stage-names.txt"; then ok "staged layout ($(wc -l < "$O/stage-names.txt") bundles = build tree)"
 else ko "staged set differs from build tree"; diff "$O/built-names.txt" "$O/stage-names.txt" | head; fi
-[ -z "$(find "$O/stage" -type f ! -path "$D/*")" ] && ok "nothing installed outside the VST3 dir" || ko "files outside VST3 dir"
+# P4.6: apart from the bundles only the standalone apps and their menu entries (BRISBANE_APP_INSTALL_DIR,
+# BRISBANE_DESKTOP_INSTALL_DIR from the cache), one each per bundle when BRISBANE_STANDALONE is on
+AD=$(sed -n 's/^BRISBANE_APP_INSTALL_DIR:[A-Z]*=//p' "$B/CMakeCache.txt")
+DD=$(sed -n 's/^BRISBANE_DESKTOP_INSTALL_DIR:[A-Z]*=//p' "$B/CMakeCache.txt")
+other=$(find "$O/stage" -type f ! -path "$D/*" ${AD:+! -path "$O/stage$AD/*"} ${DD:+! -path "$O/stage$DD/*"})
+[ -z "$other" ] && ok "nothing installed outside the VST3, app and menu dirs" || ko "files outside VST3/app/menu dirs: $(echo "$other" | head -2)"
+if grep -q '^BRISBANE_STANDALONE:BOOL=ON' "$B/CMakeCache.txt"; then
+	nb=$(wc -l < "$O/stage-names.txt")
+	na=$(find "$O/stage$AD" -maxdepth 1 -type f -perm -u+x 2>/dev/null | wc -l)
+	nd=$(find "$O/stage$DD" -maxdepth 1 -name 'brisbane-*.desktop' 2>/dev/null | wc -l)
+	bad=$(grep -L '^Exec="'"$AD"'/' "$O/stage$DD"/brisbane-*.desktop 2>/dev/null | head -1)
+	[ "$na" = "$nb" ] && [ "$nd" = "$nb" ] && [ -z "$bad" ] && ok "standalone: $na apps in $AD, $nd menu entries in $DD (Exec = installed app)" \
+		|| ko "standalone: apps $na, menu entries $nd, bundles $nb${bad:+, bad Exec in $bad}"
+fi
 
 # 3. strip
 DESTDIR="$O/stage-strip" cmake --install "$B" --strip > "$O/install-strip.log" 2>&1 || ko "--strip install rc=$?"

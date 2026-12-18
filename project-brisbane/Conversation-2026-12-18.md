@@ -39,3 +39,6 @@
   and ran meanwhile. check-standalone.sh now records only the app's own PipeWire stream (node of the app's PID).
 - Found: ALSA `default` = raw card on this VM (no pipewire-alsa) → app prefers the sound server's ALSA device (Findings).
   Minimoog PASS again (PulseAudio Sound Server, quiet -240, A/B -15.4 dBFS). v3p3 rebuilt for the 40/40 run.
+- 40/40 (user: "wait for the build and run the 40/40 tests"): check-standalone 36/40 first; Mixer → SKIP, BassMaker/AKS sound
+  without notes by design (QUIET_NA), Vox300 silent once then 12/12 PASS (flake G26) → 39 + SKIP. `--contrast-report` 40/40.
+  T-V5 needed the apps/menu dirs: 7/7. VST3 GUI smoke 39 + Mixer SKIP (unchanged).

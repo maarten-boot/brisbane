@@ -220,6 +220,9 @@ clang 21 warnings (line numbers as of 7fe811a):
   pulse device when the card was busy: different devices between runs. The app now prefers the ALSA device of the sound server
   ("PipeWire", then "PulseAudio Sound Server", then "Default ALSA Output"); a device saved in the settings dialog still wins.
   Two PipeWire stacks run for this user (two logins); sockets belong to the second. Tests record only the app's own stream.
+- Standalone 40/40 run (P4.6): VoxContinental300 was silent once in the 40-synth batch (MIDI A and B opened, notes sent, 16 s
+  recorded), then 12/12 PASS alone: open flake, G26. Peaks of 0.0 dBFS (Bme700, Juno, RhodesBassPiano, KorgMs20 -1.0) with 4
+  notes at velocity 100: possible clipping in the port's voices, check in Phase 7 (P7 list).
 - Build (P4.5): every plugin relinked on every build. The linker dependency file lists `libBristol - <synth>_SharedCode.a`
   with unescaped spaces; ninja saw four files that never exist. `CMAKE_LINK_DEPENDS_USE_LINKER OFF`: a no-op build is a no-op.
 - Empty editors, cause found in P4.1: 4 plugins (BassMaker, Bme700, VoxContinental300, YamahaCS80) miss 1-4 bitmaps in BinaryData:

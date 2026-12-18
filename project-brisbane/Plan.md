@@ -244,7 +244,8 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - [x] P4.6.4 install (rules + `tools/pack-linux.sh` tarball with `install.sh`; Minimoog tested; all-40 build open): apps to `~/.local/bin` (Linux; fixed at configure time like the VST3 dir), a `.desktop` file per synth in
     `~/.local/share/applications`; staged/strip installs as T-V5; Ubuntu 24.04 tarball gets the apps (v3c)
   - [ ] P4.6.5 Windows cross build: `.exe` per synth; Wine: starts and exits
-  - [ ] P4.6.6 tests T-V29..T-V31 (Minimoog PASS; all 40 on v3p3 and v3c open); by hand (user): Ubuntu 24.04 app menu, USB keyboard, mouse
+  - [ ] P4.6.6 tests T-V29..T-V31: v3p3 39/40 + Mixer SKIP, contrast 40/40, T-V5 7/7, GUI smoke 39 + SKIP (2026-12-18);
+    open: v3c build + tarball with apps, Windows `.exe` (P4.6.5), G26 Vox300 flake; by hand (user): Ubuntu 24.04 app menu, USB keyboard, mouse
   - decided by default (user may change): QWERTY playing later; native Bristol (`startBristol`) unchanged, no menu entries
 
 ## Phase 5 — Later (separate decisions)

@@ -9,7 +9,9 @@
 # Audio: only the app's own PipeWire output stream is recorded (pw-record --target), other programs do not count;
 # their MIDI ports do: the app opens every MIDI input, so no other program may send MIDI meanwhile.
 # usage: check-standalone.sh <builddir> <outdir> [synth ...]      (no synth: all with an app)
-# env: WM (default xfwm4 --compositor=off), SILENT (dBFS, default -60)
+# env: WM (default xfwm4 --compositor=off), SILENT (dBFS, default -60),
+#      QUIET_NA (synths that sound without notes: BassMaker sequencer starts running, EmsSynthiAks drones like the real one),
+#      NOT_INSTR (skipped: Mixer is not an instrument)
 # Part of Brisbane (GPLv3); see ../../CREDITS.
 set -u
 B=$(cd "${1:?builddir}" && pwd)
@@ -18,6 +20,8 @@ shift 2
 T=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$O"; O=$(cd "$O" && pwd)
 SILENT=${SILENT:--60}
+QUIET_NA=${QUIET_NA-BassMaker EmsSynthiAks}
+NOT_INSTR=${NOT_INSTR-Mixer}
 
 cc -O2 -o "$O/midisrc" "$T/midisrc.c" -lasound || exit 2
 [ $# -eq 0 ] && set -- $(ls "$B/synths")
@@ -34,6 +38,9 @@ sleep 2
 pass=0 fail=0 skip=0
 : > "$O/summary.txt"
 for s in "$@"; do
+	case " $NOT_INSTR " in *" $s "*)
+		echo "SKIP $s (not an instrument)" | tee -a "$O/summary.txt"; skip=$((skip + 1)); continue ;;
+	esac
 	app=$(find "$B/synths/$s" -path '*/Standalone/*' -type f -perm -u+x 2>/dev/null | head -1)
 	if [ -z "$app" ]; then
 		echo "SKIP $s (no standalone app)" | tee -a "$O/summary.txt"; skip=$((skip + 1)); continue
@@ -96,7 +103,8 @@ bad = [n for n, ok in (("not-silent-before-notes", q < lim), ("A-silent", a >= l
 print(f"quiet={q:.1f} A={a:.1f} B={b:.1f} dBFS {' '.join(bad)}")
 EOF
 )
-	case $w in *silent*|*-before-*) why="$why ${w#* dBFS }" ;; esac
+	case " $QUIET_NA " in *" $s "*) w=${w/ not-silent-before-notes/} ; w="$w (sounds without notes: expected)" ;; esac
+	case $w in *A-silent*|*B-silent*|*no-recording*|*not-silent-before*) why="$why ${w#* dBFS }" ;; esac
 	dev=$(sed -n 's/^brisbane standalone: audio //p' "$d/app.log" | head -1)
 	if [ -z "$why" ]; then
 		echo "PASS $s  $w  [$dev]" | tee -a "$O/summary.txt"; pass=$((pass + 1))

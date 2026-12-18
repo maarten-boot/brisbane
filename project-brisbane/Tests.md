@@ -81,6 +81,8 @@ Scripts live in `project-brisbane/tools/`.
   `-DBRISBANE_VST3_INSTALL_DIR=lib/vst3 --prefix` works. Then `VST3DIR=<stage>/~/.vst3 gui-smoke-vst3.sh` loads the stripped installed
   bundles. Result: PASS 2026-12-15 (P3.5: 6/6; smoke from stripped install: Minimoog, SID, OB-Xa, DX7, Minimoog+SID).
   The real `~/.vst3` was not touched. After P4.4 + G24 (v3c, 2026-12-17): 6/6.
+  P4.6: also apps + menu entries: only VST3/app/menu dirs written, 40 apps in `BRISBANE_APP_INSTALL_DIR`, 40 `brisbane-*.desktop`
+  with Exec = installed app. Result: 7/7 PASS 2026-12-18 (v3p3)
 - T-V6 [S-V7] llvm-mingw cross build still produces x86_64-win bundles. Result: covered by T-V20 (layout check), PASS 2026-12-16
 - T-V7 [S-V8] `tools/check-vst3-validator.sh <builddir> <outdir> [synth...]`: Steinberg validator (SDK 3.8.1) per plugin, each in
   `<outdir>/<synth>` (`XDG_CACHE_HOME`, `TMPDIR` there); a Windows build runs `validator.exe` under Wine (prefix in outdir). Build recipe in
@@ -137,13 +139,17 @@ Scripts live in `project-brisbane/tools/`.
   `pw-dump` shows its stream), runs 5 s, SIGTERM → clean exit; records the sink: silent without input.
   Tool: `tools/check-standalone.sh <builddir> <outdir> [synth...]` (T-V29 + T-V30 in one run; `tools/midisrc.c` = MIDI source).
   Result: MoogMinimoog PASS 2026-12-18 (`tmp/mm`: ALSA "PulseAudio Sound Server"/"Default ALSA Output" 48 kHz, quiet -240 dBFS,
-  A -15.4, B -15.4, exit 0, settings written). All 40: open
+  A -15.4, B -15.4, exit 0, settings written). Only the app's own PipeWire stream is recorded (node of its PID).
+  All 40 2026-12-18 (`tmp/v3p3`, 14f182a): 39 PASS + Mixer SKIP (not an instrument) after the run's first pass gave 36/40:
+  BassMaker (sequencer runs from start) and EmsSynthiAks (drones) sound without notes = expected (`QUIET_NA`; their A/B sound
+  check proves little, the MIDI-open checks still count); VoxContinental300 silent once, then 12/12 PASS alone: open flake (G26).
+  Every app chose "PulseAudio Sound Server" 48 kHz, 512 samples
 - T-V30 [S-V17] MIDI: a virtual MIDI port (ALSA seq / PipeWire) present at start and one created after start (hot-plug) both
   get opened; notes sent to each → the recorded sink is not silent. Result: MoogMinimoog PASS 2026-12-18 (with T-V29). Gotcha: the app
   opens every MIDI input, also other programs' (`ams out`, another session's `FakeKbd`): run on a quiet machine
 - T-V31 [S-V18] contrast: every colour pair of the standalone frame, menu and settings dialog ≥ 4.5:1 (AA), ≥ 7:1 (AAA),
   21:1 (Max), ≥ custom; preset from the config file and from the menu; panel pixels unchanged. Tool: `<app> --contrast-report`
-  (exit 0 = all pairs pass). Result: PASS 2026-12-18 (Minimoog: AA grey #767676 4.54:1, AAA #595959 7.00:1, Max 21:1, custom 10 →
+  (exit 0 = all pairs pass). Result: 40/40 apps PASS 2026-12-18 (v3p3). Minimoog details: AA grey #767676 4.54:1, AAA #595959 7.00:1, Max 21:1, custom 10 →
   #424242 10.05:1); config `contrast = AAA` read; screenshot: white frame, black text and title buttons (JUCE's yellow minimise
   button, ~2:1, replaced), menu highlight #767676 with white text. Menu change: by hand
 - T-V25 [S-V14] `minidaw-vst3.sh` run 4 (mini-daw 1.4.0+, `AUTOMATE`): saved project, every visible writable non-zero parameter
