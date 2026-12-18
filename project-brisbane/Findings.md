@@ -229,8 +229,10 @@ clang 21 warnings (line numbers as of 7fe811a):
   Bristol 0.60.11 has case-only twins (`buttons/touchnl{G,O,R,W}` vs `touchnl{g,o,r,w}`, `blueprints/voxM2` vs `voxm2`); the port's
   copy, made on a case-insensitive file system, kept one file per pair, sometimes with the twin's image (CS80 `touchnlG.xpm` held
   `touchnlg`). The editor's guard starts Brighton only with all bitmaps, so the editor shows "bitmaps failed to extract".
-  Fixed: both restored from 0.60.11, lowercase twin stored as `<name>_lc.xpm`. On Windows/macOS the twins still collide on
-  extraction (G15). JUCE BinaryData names are case-sensitive and get `2`, `3` appended on repeats (juceaide).
+  Fixed: both restored from 0.60.11, lowercase twin stored as `<name>_lc.xpm`. G15 (2026-12-18): it is also extracted as
+  `<name>_lc.xpm`, and `xpmread()` (libbrighton, `BRISBANE_LC_TWINS` from `brighton_compat.h`; native Bristol unchanged) opens
+  that for an all-lowercase name, so the twins no longer merge on Windows/macOS. An old Windows cache dir needs no cleanup: the
+  next extraction rewrites the uppercase twin's content and adds the `_lc` file. JUCE BinaryData names are case-sensitive and get `2`, `3` appended on repeats (juceaide).
 - The audit tests (P4.1) write panel dumps (`panel.png`, `*.ppm`) into the current dir, Minimoog/ProOne to fixed `/tmp` names.
 - Host: mini-daw (user's VST3 test host).  T-V15 passed CS80: it checks open/close only, not content → P4.5 needs a "editor draws something" check (screenshot non-blank). Full list of plugins without an editor still to collect; fix in P4.5 (user, 2026-12-16).
 

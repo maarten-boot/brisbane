@@ -7,8 +7,11 @@
 // Brisbane (P4.1): Bristol has case-only twins (touchnlG/touchnlg,
 // voxM2/voxm2). The port's copy, made on a case-insensitive file
 // system, kept one file per pair, some with the twin's image. The
-// lowercase twin is now stored as <name>_lc.xpm (symbol <name>_lc_xpm)
-// and extracted to its real Bristol path; both restored from 0.60.11.
+// lowercase twin is stored as <name>_lc.xpm (symbol <name>_lc_xpm) and
+// extracted under that name on every OS (G15: a case-insensitive file
+// system would merge the twins); xpmread() opens <name>_lc.xpm first
+// for an all-lowercase name (BRISBANE_LC_TWINS, brighton_compat.h).
+// Both twins restored from 0.60.11.
 #include <JuceHeader.h>
 
 struct BjBitmap { const char* relPath; const char* symbol; };
@@ -34,7 +37,7 @@ static const BjBitmap kBjBitmaps[] = {
     { "bitmaps/buttons/sw4.xpm", "sw4_xpm" },
     { "bitmaps/buttons/sw5.xpm", "sw5_xpm" },
     { "bitmaps/buttons/touchnlW.xpm", "touchnlW_xpm" },
-    { "bitmaps/buttons/touchnlw.xpm", "touchnlw_lc_xpm" },
+    { "bitmaps/buttons/touchnlw_lc.xpm", "touchnlw_lc_xpm" },
     { "bitmaps/digits/display.xpm", "display_xpm" },
     { "bitmaps/digits/kbd_0.xpm", "kbd_0_xpm" },
     { "bitmaps/digits/kbd_1.xpm", "kbd_1_xpm" },

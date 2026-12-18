@@ -1,6 +1,6 @@
 # Bristol modernisation — Specification
 
-Version 0.16 (2026-12-18 crosscheck: S-V12 apps, S-V15 drag wording, S-V16 apps, S-V17 output choice and install dirs). Version 0.15 (2026-12-18: S-V17, S-V18 standalone apps). Version 0.14 (2026-12-18: S-V15 momentary mouse keyboard, S-V16 build ID). Version 0.13 (2026-12-17: S-V10 real teardown on editor close). Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9 offline render vs real-time playback). Version 0.10 (2026-12-16: S-V8 validator version, platforms, extensive mode). Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
+Version 0.17 (2026-12-18: S-V13 case-only twins extracted case-unique, G15). Version 0.16 (2026-12-18 crosscheck: S-V12 apps, S-V15 drag wording, S-V16 apps, S-V17 output choice and install dirs). Version 0.15 (2026-12-18: S-V17, S-V18 standalone apps). Version 0.14 (2026-12-18: S-V15 momentary mouse keyboard, S-V16 build ID). Version 0.13 (2026-12-17: S-V10 real teardown on editor close). Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9 offline render vs real-time playback). Version 0.10 (2026-12-16: S-V8 validator version, platforms, extensive mode). Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 
 ## Context and constraints
 - C1 Licence: GPLv3 (Bristol "v3 or later"; VST3 port GPLv3). No commercial use planned.
@@ -87,8 +87,9 @@ Version 0.16 (2026-12-18 crosscheck: S-V12 apps, S-V15 drag wording, S-V16 apps,
   libc, libm, libgcc_s, libstdc++, libfreetype; the standalone apps (S-V17) also libasound (on every desktop). A build on the 26.04 dev VM needs glibc 2.43 (`atan2f`, `sqrtf`) and is for local use only.
 - S-V13 Every instrument's editor shows its Brighton panel, not only opens: every bitmap of `Source/BitmapManifest.h` is stored
   and extracted (the editor starts Brighton only with a complete set). Stored bitmap names are unique ignoring case, so a
-  Windows/macOS checkout keeps them all; stored bitmaps under their Bristol path equal Bristol 0.60.11.
-  Not yet met at run time on Windows/macOS: case-only twin paths collide on extraction (G15, P4.5).
+  Windows/macOS checkout keeps them all; stored bitmaps under their Bristol path equal Bristol 0.60.11. Extraction paths are
+  unique ignoring case too (G15): Bristol's case-only twins (touchnlG/touchnlg, voxM2/voxm2) extract the lowercase one as
+  `<name>_lc.xpm` on every OS, and Brighton opens that file for the all-lowercase name, so each twin draws its own image.
 - S-V15 The panel keyboard in an editor plays like a momentary keyboard: a note sounds while the mouse button is down, during a drag
   at most one key sounds (Minimoog key panel: the key under the pointer; other panels: the key first pressed), and no note stays on after the button is released (on or off the keyboard).
   Native Bristol keeps its own behaviour (P4.5; user report 2026-12-16: Minimoog notes hang).

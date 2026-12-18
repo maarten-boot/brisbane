@@ -3,8 +3,11 @@
 // Brisbane (P4.1): Bristol has case-only twins (touchnlG/touchnlg,
 // voxM2/voxm2). The port's copy, made on a case-insensitive file
 // system, kept one file per pair, some with the twin's image. The
-// lowercase twin is now stored as <name>_lc.xpm (symbol <name>_lc_xpm)
-// and extracted to its real Bristol path; both restored from 0.60.11.
+// lowercase twin is stored as <name>_lc.xpm (symbol <name>_lc_xpm) and
+// extracted under that name on every OS (G15: a case-insensitive file
+// system would merge the twins); xpmread() opens <name>_lc.xpm first
+// for an all-lowercase name (BRISBANE_LC_TWINS, brighton_compat.h).
+// Both twins restored from 0.60.11.
 // Brighton bitmaps referenced by brightonCS80.c, brightonKeys.h,
 // brightonKeyboards.h, brightonVImages.h, libbrighton and
 // headers, decompressed verbatim from Bristol 0.60.11
@@ -44,10 +47,10 @@ static const BjBitmap kBjBitmaps[] = {
     {"bitmaps/buttons/touchnlO.xpm", "touchnlO_xpm"},
     {"bitmaps/buttons/touchnlR.xpm", "touchnlR_xpm"},
     {"bitmaps/buttons/touchnlW.xpm", "touchnlW_xpm"},
-    {"bitmaps/buttons/touchnlg.xpm", "touchnlg_lc_xpm"},
-    {"bitmaps/buttons/touchnlo.xpm", "touchnlo_lc_xpm"},
-    {"bitmaps/buttons/touchnlr.xpm", "touchnlr_lc_xpm"},
-    {"bitmaps/buttons/touchnlw.xpm", "touchnlw_lc_xpm"},
+    {"bitmaps/buttons/touchnlg_lc.xpm", "touchnlg_lc_xpm"},
+    {"bitmaps/buttons/touchnlo_lc.xpm", "touchnlo_lc_xpm"},
+    {"bitmaps/buttons/touchnlr_lc.xpm", "touchnlr_lc_xpm"},
+    {"bitmaps/buttons/touchnlw_lc.xpm", "touchnlw_lc_xpm"},
     {"bitmaps/digits/display.xpm", "display_xpm"},
     {"bitmaps/digits/redled0.xpm", "redled0_xpm"},
     {"bitmaps/digits/redled1.xpm", "redled1_xpm"},

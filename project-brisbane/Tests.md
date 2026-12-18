@@ -109,8 +109,9 @@ Scripts live in `project-brisbane/tools/`.
   the source tree, runner now runs each test in `<outdir>/<synth>`)
 - T-V22 [S-V13] `tools/check-vst3-bitmaps.py`: per synth every manifest symbol is the JUCE BinaryData name of a stored file
   (juceaide rules emulated; checked equal to the generated `BinaryData.h` of all 40), no case-only twin files, stored files under
-  their Bristol path equal Bristol 0.60.11; WARN for case-only twin extraction paths (Windows/macOS run time). Result: PASS 2026-12-16
-  (40/40, 4 WARN: BassMaker, Bme700, VoxContinental300, YamahaCS80; before the fix those 4 FAIL)
+  their Bristol path equal Bristol 0.60.11; since G15 also: no case-only twin extraction paths (was a WARN), each `<name>_lc.xpm`
+  equals Bristol's all-lowercase `<name>.xpm` that has a case twin. Result: PASS 2026-12-16 (40/40, 4 WARN: BassMaker, Bme700,
+  VoxContinental300, YamahaCS80; before the fix those 4 FAIL). 2026-12-18 (G15): 40/40 PASS, 0 WARN; old BassMaker manifest FAILs
 - T-V23 [S-V10] `tools/check-brighton-teardown.sh <builddir> <outdir>` on an ASan build with `-DBRISBANE_TEARDOWN_TEST=ON`: per synth
   `bjInitSynth`, `bjCreate`, `brightonRemoveInterface` (native, no JUCE); exit 0, no AddressSanitizer error. Leaks counted, not failed
   (`LEAKS=1`). Result: PASS 2026-12-17 (`tmp/v3asan`, 40/40 after fixes; first run 35/40 (harness lacked `bjInitSynth`), then BitOne
@@ -169,6 +170,12 @@ Scripts live in `project-brisbane/tools/`.
   `tools/check-bitmap-retry.sh <builddir> <outdir> [synth...]` (mini-daw `--remote` on Xvfb): the synth's cache dir read-only
   at the first editor open (0 files, host lives), writable before the second open (full manifest on disk).
   Result: PASS 2026-12-18 `tmp/mm` MoogMinimoog 108/108, ArpAxxe 96/96; negative control (code before the fix) FAIL 0/108
+- T-V35 [S-V13, S-V7] (G15) case-only twins draw as in Bristol: `tools/check-lc-twins.sh <builddir> <outdir> [synth...]` (teardown
+  binaries, `-DBRISBANE_TEARDOWN_TEST=ON`; default = synths with `_lc` entries). Four bitmap roots from the manifest
+  (`lc-twin-roots.py`): new (plugin extraction, `_lc` names) must draw the same framebuffer as orig (Bristol layout); mergedL/U
+  (one image under both twin names, as the old extraction on Windows/macOS) at least one must differ (control).
+  Result: PASS 2026-12-18 `tmp/mm` BassMaker, Bme700, VoxContinental300, YamahaCS80 (BassMaker's start panel shows only the
+  lowercase twin: mergedL equal, mergedU differs). Real Windows look: user (G12). Also T-V15 6/6, T-V23 CYCLES=4 4/4 on `tmp/mm`
 - T-V25 [S-V14] `minidaw-vst3.sh` run 4 (mini-daw 1.4.0+, `AUTOMATE`): saved project, every visible writable non-zero parameter
   halved with `param` (from run 2's `params 1`, `audiocheck.py paramscript`; JUCE "MIDI CC" proxies skipped), render r5 differs from
   r3 (> 4.5 dB) or is silent. Result: PASS 2026-12-17 (v3p3 rebuilt with the P4.4 fixes, mini-daw 879a37d: 39/39 + Mixer SKIP, min

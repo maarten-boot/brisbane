@@ -301,3 +301,8 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
 - `extractBitmaps()` in all 40 editors caches only a complete count; a short count is retried on the next editor open.
   T-V34 (new, `tools/check-bitmap-retry.sh`): PASS on MoogMinimoog + ArpAxxe; old code FAILs the same test.
 - Open: G11, G12/G13, G15, G17, G20, G23, G25, G26, G27, G28; G18 (Phase 7, P7.10).
+
+## G15 closed (2026-12-18)
+- Case-only twins extract case-unique (`<name>_lc.xpm`), libbrighton `xpmread()` maps the lowercase name (VST3 builds only).
+  S-V13 limit removed (Spec 0.17); T-V22 stricter; T-V35 new. Code and Spec agree.
+- Open: G11, G12/G13, G17, G20, G23, G25, G26, G27, G28; G18 (Phase 7, P7.10).

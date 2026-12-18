@@ -7,6 +7,9 @@
 #define BRIGHTON_COMPAT_H
 #include <string.h>
 #include <stdlib.h>
+/* Brisbane G15: xpmread() opens <name>_lc.xpm first for an all-lowercase
+ * bitmap name (the lowercase twin of a case-only pair, see BitmapManifest.h). */
+#define BRISBANE_LC_TWINS 1
 #ifdef _WIN32
 #ifndef bzero
 #define bzero(p, n) memset((p), 0, (n))

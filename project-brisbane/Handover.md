@@ -1,4 +1,4 @@
-# Brisbane: session handover (updated 2026-12-18 night, after G16)
+# Brisbane: session handover (updated 2026-12-18 night, after G15 + G16)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
 the latest Conversation-YYYY-MM-DD.md (2026-12-18, all sections) and the last section of Crosscheck-2026-12-15.md, all in this folder.
@@ -93,6 +93,8 @@ and "suggest /clear with an updated Handover.md at break points".
   keyboard test, only MoogMinimoog applies (others exit 4); `OLD=1` = porter's logic (fails).
 - `check-bitmap-retry.sh <builddir> <outdir> [synth...]` (T-V34, G16): mini-daw `--remote` on Xvfb; read-only cache dir at
   the first editor open, writable at the second: full manifest must be extracted then. Default synth MoogMinimoog.
+- `check-lc-twins.sh <builddir> <outdir> [synth...]` (T-V35, G15) + `lc-twin-roots.py`: case-only twin bitmaps draw as in
+  Bristol (teardown framebuffers from 4 bitmap roots). Needs teardown binaries.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
 ## Status (snapshot 2026-12-18 evening; d2eda14 committed, push pending)
@@ -110,7 +112,7 @@ and "suggest /clear with an updated Handover.md at break points".
     Contrast), own title-bar buttons. Install: ~/.local/bin + .desktop. Tests on v3p3: standalone 39 + Mixer SKIP, contrast
     40/40, T-V5 7/7, VST3 GUI smoke 39 + SKIP.
 - **Builds now** (all with apps except v3w): `tmp/v3p3` (host, local use), `tmp/v3c` (Ubuntu 24.04 container: ABI 40/40, apps
-  GLIBC ≤ 2.38 + libasound), `tmp/mm` (Minimoog + ArpAxxe, tests on; for quick Minimoog work). `tmp/v3w` (Windows, d2eda14-level:
+  GLIBC ≤ 2.38 + libasound), `tmp/mm` (Minimoog, ArpAxxe, BassMaker, Bme700, CS80, Vox300; teardown tests on; quick work, G15/G16 level). `tmp/v3w` (Windows, d2eda14-level:
   40 plugins + 40 `.exe` apps, T-V20 9/9, T-V32 40/40). Tarball for the user: `tmp/brisbane-u2404.tar.gz` (40 plugins + 40 apps, ID modernise-106-gf271616).
 - **Where it stopped**: tarball handed to the user. Waiting for the user's tests on Ubuntu 24.04 (apps from the menu, plugins,
   Minimoog mouse keyboard, the 4 formerly empty editors) and in FL Studio on Windows (G12/G13/G25; needs a new v3w).
@@ -122,9 +124,9 @@ and "suggest /clear with an updated Handover.md at break points".
      Waiting for the user's real Windows / FL Studio results.
   3. G26: VoxContinental300 app silent once in the 40-synth batch (12/12 PASS alone).
   4. Collect the user's P4.5/P4.6 results; fix list in Findings "First use".
-  5. Still P4.5: G15 (case-only twin bitmaps on Windows/macOS: case-unique extraction names + panel path mapping).
-     G16 DONE: 40 editors cache only a complete extraction; T-V34 PASS on `tmp/mm`. v3p3/v3c/v3w
-     do not have it yet: next full rebuild.
+  5. P4.5 G15 + G16 DONE (2026-12-18): twins extract as `<name>_lc.xpm`, xpmread() maps them (T-V35 4/4); editors retry a
+     short extraction (T-V34). Only `tmp/mm` has both (6 synths: Minimoog, ArpAxxe, BassMaker, Bme700, CS80, Vox300).
+     v3p3/v3c/v3w and the handed-out tarball/zip do not: next full rebuild (changes in the 40 editors → all recompile).
 - **Open for the user**: tests above; T-R3b; later T-R4. QWERTY playing in apps = later (decided by default, user may change);
   native Bristol menu entries: none (default).
 - **Open decisions**: C++ style for the port's code; suspect bugs (Findings) → Phase 7, incl. possible clipping at 0 dBFS

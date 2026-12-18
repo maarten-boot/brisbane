@@ -76,3 +76,12 @@
 - New `tools/check-bitmap-retry.sh` (T-V34): mini-daw `--remote` (HTTP per command), read-only cache subdir for the first
   editor open, writable for the second. Needs `scan` before `instrument`. `tmp/mm`: Minimoog 108/108, ArpAxxe 96/96 PASS;
   Minimoog with the old editor code: FAIL 0/108 (control), then rebuilt with the fix.
+
+## 8. G15 case-only twin bitmaps (user: "pushed, start G15")
+- Twins: BassMaker (touchnlw/W), Bme700 + CS80 (touchnl g/o/r/w), Vox300 (voxm2/voxM2). Lowercase twin's extraction path →
+  `<name>_lc.xpm` (manifests); libbrighton `xpmread()` tries `<name>_lc.xpm` first for an all-lowercase basename, under
+  `BRISBANE_LC_TWINS` (brighton_compat.h, VST3 only). Uppercase names never try `_lc` (case-insensitive FS would match it).
+- T-V22 checker: twin extraction paths FAIL (was WARN), `_lc` file checked against Bristol's original. 40/40, old manifest FAIL.
+- New `check-lc-twins.sh` + `lc-twin-roots.py` (T-V35): teardown framebuffer from 4 roots; new == orig 4/4; merged control
+  differs (BassMaker only with the uppercase image: its start panel shows only the lowercase twin).
+- `tmp/mm` now has 6 synths (Minimoog, ArpAxxe + the 4 twin synths), built 32 min CPU. T-V15 6/6, T-V23 CYCLES=4 4/4.

@@ -61,6 +61,36 @@ xpmread(brightonWindow *bwin, char *filename)
 	 * of the installation to about 1/5th. It spools the gz to /tmp if the xpm
 	 * is not found and gunzips.
 	 */
+#ifdef BRISBANE_LC_TWINS
+	/*
+	 * Brisbane (G15): Bristol has case-only twin bitmaps (touchnlG/touchnlg,
+	 * voxM2/voxm2). On a case-insensitive file system they would be one
+	 * file, so the VST3 plugins extract the lowercase twin as <name>_lc.xpm:
+	 * an all-lowercase basename is looked up there first.
+	 */
+	char lcname[BUFSIZE];
+	char *base = strrchr(filename, '/');
+	char *dot = strrchr(filename, '.');
+	int lower = 1;
+
+	base = base ? base + 1 : filename;
+	for (char *c = base; *c; c++)
+	{
+		if (isupper((unsigned char) *c))
+		{
+			lower = 0;
+		}
+	}
+	if (lower && dot > base && strlen(filename) + 4 < sizeof(lcname))
+	{
+		sprintf(lcname, "%.*s_lc%s", (int) (dot - filename), filename, dot);
+		if ((fd = brightonfopen(lcname, "r")) != (FILE *) NULL)
+		{
+			brightonfclose(fd);
+			filename = lcname;
+		}
+	}
+#endif
 	if ((fd = brightonfopen(filename, "r")) == (FILE *) NULL)
 	{
 		int status;
