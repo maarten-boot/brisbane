@@ -47,7 +47,7 @@ juce_add_plugin(BristolCrumarBitOne
     COMPANY_NAME "RetromelonToyz"
     PLUGIN_MANUFACTURER_CODE RtTo
     PLUGIN_CODE ${BJ_PLUGIN_CODE}
-    FORMATS VST3
+    FORMATS ${BRISBANE_FORMATS} # P4.6: VST3 [Standalone], set in ../../CMakeLists.txt
     PRODUCT_NAME "${BJ_PRODUCT_NAME}"
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE

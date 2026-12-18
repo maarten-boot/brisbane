@@ -233,6 +233,20 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - G16: `extractBitmaps()` caches its count per process; a failed extraction (disk full, permissions) is not retried until
     the host restarts. Small: retry when the count is short
 
+- [ ] P4.6 Standalone apps: every synth also as a program that plays at once, sound and MIDI without setup, like LMW-Synth
+  (user, 2026-12-18) [S-V17, S-V18]
+  - [x] P4.6.1 `Standalone` in `FORMATS` of the 40 synths (scripted, `BRISBANE_FORMATS`, option `BRISBANE_STANDALONE` ON); app name = product name
+  - [x] P4.6.2 shared custom standalone app `vst3-modern/common/BjStandaloneApp.cpp` (`JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP`):
+    system default output, all MIDI inputs opened, hot-plug (JUCE `autoOpenMidiDevices`), no input/no mute banner, settings
+    dialog in the Options menu (choice remembered per synth), clear message when no audio device opens
+  - [x] P4.6.3 window frame, menu, settings dialog black on white, WCAG AA; contrast presets AA, AAA, Max, custom ratio, from a
+    config file and the menu (global GUI rule). The Brighton panel keeps its look
+  - [x] P4.6.4 install (rules + `tools/pack-linux.sh` tarball with `install.sh`; Minimoog tested; all-40 build open): apps to `~/.local/bin` (Linux; fixed at configure time like the VST3 dir), a `.desktop` file per synth in
+    `~/.local/share/applications`; staged/strip installs as T-V5; Ubuntu 24.04 tarball gets the apps (v3c)
+  - [ ] P4.6.5 Windows cross build: `.exe` per synth; Wine: starts and exits
+  - [ ] P4.6.6 tests T-V29..T-V31 (Minimoog PASS; all 40 on v3p3 and v3c open); by hand (user): Ubuntu 24.04 app menu, USB keyboard, mouse
+  - decided by default (user may change): QWERTY playing later; native Bristol (`startBristol`) unchanged, no menu entries
+
 ## Phase 5 — Later (separate decisions)
 - [ ] JUCE 8 [S-L1]; macOS [S-L2]; libbristol wrap [S-L3]; GitHub publication [S-L4]
 

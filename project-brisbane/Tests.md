@@ -133,6 +133,19 @@ Scripts live in `project-brisbane/tools/`.
   Result: MoogMinimoog PASS 2026-12-18 (5/5; `OLD=1`: FAIL 3/5, drag left 25 notes on = the user's hang); ArpAxxe exit 4 (n/a)
 - T-V28 [S-V16] `strings <module> | grep BRISBANE_BUILD` shows the ID; `BRISBANE_BUILD_INFO=1` load prints it once, unset prints
   nothing; a second `cmake --build` with no change: "no work to do". Result: PASS 2026-12-18 (`tmp/mm`, MoogMinimoog)
+- T-V29 [S-V17] each standalone app, no settings file, on Xvfb with the PipeWire session: opens the default output (log or
+  `pw-dump` shows its stream), runs 5 s, SIGTERM → clean exit; records the sink: silent without input.
+  Tool: `tools/check-standalone.sh <builddir> <outdir> [synth...]` (T-V29 + T-V30 in one run; `tools/midisrc.c` = MIDI source).
+  Result: MoogMinimoog PASS 2026-12-18 (`tmp/mm`: ALSA "PulseAudio Sound Server"/"Default ALSA Output" 48 kHz, quiet -240 dBFS,
+  A -15.4, B -15.4, exit 0, settings written). All 40: open
+- T-V30 [S-V17] MIDI: a virtual MIDI port (ALSA seq / PipeWire) present at start and one created after start (hot-plug) both
+  get opened; notes sent to each → the recorded sink is not silent. Result: MoogMinimoog PASS 2026-12-18 (with T-V29). Gotcha: the app
+  opens every MIDI input, also other programs' (`ams out`, another session's `FakeKbd`): run on a quiet machine
+- T-V31 [S-V18] contrast: every colour pair of the standalone frame, menu and settings dialog ≥ 4.5:1 (AA), ≥ 7:1 (AAA),
+  21:1 (Max), ≥ custom; preset from the config file and from the menu; panel pixels unchanged. Tool: `<app> --contrast-report`
+  (exit 0 = all pairs pass). Result: PASS 2026-12-18 (Minimoog: AA grey #767676 4.54:1, AAA #595959 7.00:1, Max 21:1, custom 10 →
+  #424242 10.05:1); config `contrast = AAA` read; screenshot: white frame, black text and title buttons (JUCE's yellow minimise
+  button, ~2:1, replaced), menu highlight #767676 with white text. Menu change: by hand
 - T-V25 [S-V14] `minidaw-vst3.sh` run 4 (mini-daw 1.4.0+, `AUTOMATE`): saved project, every visible writable non-zero parameter
   halved with `param` (from run 2's `params 1`, `audiocheck.py paramscript`; JUCE "MIDI CC" proxies skipped), render r5 differs from
   r3 (> 4.5 dB) or is silent. Result: PASS 2026-12-17 (v3p3 rebuilt with the P4.4 fixes, mini-daw 879a37d: 39/39 + Mixer SKIP, min

@@ -58,6 +58,13 @@ add_library(brisbane_build_info OBJECT ${_bi_c})
 # --- Shared Brighton GUI library from the modernised Bristol tree (S-V3) ---
 add_subdirectory(brighton)
 
+# --- Formats (P4.6, Spec S-V17): every synth also as a standalone app ---
+option(BRISBANE_STANDALONE "Also build each synth as a standalone app" ON)
+set(BRISBANE_FORMATS VST3)
+if(BRISBANE_STANDALONE)
+    list(APPEND BRISBANE_FORMATS Standalone)
+endif()
+
 # --- Synths ---
 file(GLOB _synth_dirs LIST_DIRECTORIES true RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/synths
      ${CMAKE_CURRENT_SOURCE_DIR}/synths/*)
@@ -100,6 +107,15 @@ foreach(_s IN LISTS _build_synths)
     # Object files go straight onto the module's link line (not into a static
     # archive), so the build ID and its load-time print are always kept.
     target_link_libraries(${_t} PRIVATE brisbane_build_info)
+    # P4.6: the standalone app (common/BjStandaloneApp.cpp: plays at once, contrast presets)
+    if(TARGET Bristol${_s}_Standalone)
+        target_sources(Bristol${_s}_Standalone PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/common/BjStandaloneApp.cpp)
+        target_compile_definitions(Bristol${_s}_Standalone PRIVATE JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1)
+        target_link_libraries(Bristol${_s}_Standalone PRIVATE brisbane_build_info)
+        if(MINGW)
+            target_link_options(Bristol${_s}_Standalone PRIVATE -static) # no llvm-mingw DLLs on the user's PC
+        endif()
+    endif()
     if(NOT WIN32 AND NOT APPLE)
         target_link_options(${_t} PRIVATE "LINKER:--version-script=${BRISBANE_VST3_EXPORTS_MAP}")
         set_property(TARGET ${_t} APPEND PROPERTY LINK_DEPENDS ${BRISBANE_VST3_EXPORTS_MAP})
@@ -138,6 +154,42 @@ if(BRISBANE_VST3_INSTALL_DIR)
     message(STATUS "Brisbane VST3: install dir ${BRISBANE_VST3_INSTALL_DIR}")
 else()
     message(STATUS "Brisbane VST3: no install rule on ${CMAKE_SYSTEM_NAME} (set BRISBANE_VST3_INSTALL_DIR)")
+endif()
+
+# --- Install the standalone apps (P4.6, Spec S-V17) and a menu entry per app (Linux/BSD) ---
+#   default ~/.local/bin and ~/.local/share/applications (fixed when configuring, like the VST3 dir);
+#   Windows: bin/ under the prefix. project-brisbane/tools/pack-linux.sh makes a tarball with its own install.sh.
+if(BRISBANE_STANDALONE)
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME MATCHES ".*BSD")
+        set(_app_default_dir "$ENV{HOME}/.local/bin")
+        set(_desktop_default_dir "$ENV{HOME}/.local/share/applications")
+    else()
+        set(_app_default_dir "bin")
+        set(_desktop_default_dir "")
+    endif()
+    set(BRISBANE_APP_INSTALL_DIR "${_app_default_dir}" CACHE STRING
+        "Where cmake --install puts the standalone apps (relative = under CMAKE_INSTALL_PREFIX)")
+    set(BRISBANE_DESKTOP_INSTALL_DIR "${_desktop_default_dir}" CACHE STRING
+        "Where cmake --install puts the .desktop menu entries (empty = none)")
+    if(IS_ABSOLUTE "${BRISBANE_APP_INSTALL_DIR}")
+        set(_app_abs "${BRISBANE_APP_INSTALL_DIR}")
+    else()
+        set(_app_abs "${CMAKE_INSTALL_PREFIX}/${BRISBANE_APP_INSTALL_DIR}")
+    endif()
+    foreach(_s IN LISTS _build_synths)
+        get_target_property(_pname Bristol${_s} JUCE_PRODUCT_NAME)
+        install(TARGETS Bristol${_s}_Standalone RUNTIME DESTINATION "${BRISBANE_APP_INSTALL_DIR}" COMPONENT app)
+        if(BRISBANE_DESKTOP_INSTALL_DIR)
+            string(REGEX REPLACE "[^A-Za-z0-9]" "-" _dname "${_pname}")
+            string(REGEX REPLACE "^Bristol - " "" _short "${_pname}")
+            set(_df ${CMAKE_CURRENT_BINARY_DIR}/desktop/brisbane-${_dname}.desktop)
+            file(WRITE ${_df} "[Desktop Entry]\nType=Application\nName=${_short}\nGenericName=Synthesizer\n"
+                "Comment=${_pname}: Bristol synth emulation (Brisbane), plays with the default sound output and any MIDI keyboard\n"
+                "Exec=\"${_app_abs}/${_pname}\"\nIcon=audio-x-generic\nTerminal=false\nCategories=AudioVideo;Audio;Music;\n")
+            install(FILES ${_df} DESTINATION "${BRISBANE_DESKTOP_INSTALL_DIR}" COMPONENT app)
+        endif()
+    endforeach()
+    message(STATUS "Brisbane apps: install dir ${BRISBANE_APP_INSTALL_DIR}, menu entries ${BRISBANE_DESKTOP_INSTALL_DIR}")
 endif()
 
 list(LENGTH _build_synths _n)

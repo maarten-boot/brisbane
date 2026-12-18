@@ -157,6 +157,18 @@ ASAN_LOG_DIR=$PWD/tmp/t-v24/asan MINIDAW=$PWD/project-brisbane/tools/asan-minida
 - **No-op builds**: `CMAKE_LINK_DEPENDS_USE_LINKER OFF`; the linker's dependency file split the spaced
   `libBristol - <synth>_SharedCode.a` name and every module relinked on every build.
 
+## Changes in P4.6: standalone apps
+
+- Every synth is also a program (`BRISBANE_STANDALONE`, default ON): `<builddir>/synths/<synth>/Bristol<synth>_artefacts/Release/Standalone/`.
+  `common/BjStandaloneApp.cpp` (JUCE 7's default app plus): opens the system default audio output and every MIDI input, also
+  ones plugged in later; settings per synth in `~/.config/brisbane/<product>.settings`; a message if no output opens;
+  SIGTERM/SIGINT quit cleanly; stderr reports the device and each MIDI input (`brisbane standalone: ...`).
+- Contrast (`common/BjContrast.h`): frame, Options menu and settings dialog black on white; Options > Contrast or
+  `~/.config/brisbane/standalone.conf` (`contrast = AA|AAA|Max|<ratio>`); `<app> --contrast-report` lists every pair.
+- Install: apps to `~/.local/bin`, menu entries to `~/.local/share/applications` (`BRISBANE_APP_INSTALL_DIR`,
+  `BRISBANE_DESKTOP_INSTALL_DIR`). `project-brisbane/tools/pack-linux.sh <builddir> <out.tar.gz>`: tarball with `install.sh`.
+- Tests: `project-brisbane/tools/check-standalone.sh` (T-V29, T-V30), `--contrast-report` (T-V31).
+
 ## Synths
 
 | Folder | Plugin target | Original folder in `Bristol - VST3/` | PLUGIN_CODE |

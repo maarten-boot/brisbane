@@ -1,6 +1,6 @@
 # Bristol modernisation — Specification
 
-Version 0.14 (2026-12-18: S-V15 momentary mouse keyboard, S-V16 build ID). Version 0.13 (2026-12-17: S-V10 real teardown on editor close). Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9 offline render vs real-time playback). Version 0.10 (2026-12-16: S-V8 validator version, platforms, extensive mode). Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
+Version 0.15 (2026-12-18: S-V17, S-V18 standalone apps). Version 0.14 (2026-12-18: S-V15 momentary mouse keyboard, S-V16 build ID). Version 0.13 (2026-12-17: S-V10 real teardown on editor close). Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9 offline render vs real-time playback). Version 0.10 (2026-12-16: S-V8 validator version, platforms, extensive mode). Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 
 ## Context and constraints
 - C1 Licence: GPLv3 (Bristol "v3 or later"; VST3 port GPLv3). No commercial use planned.
@@ -69,6 +69,13 @@ Version 0.14 (2026-12-18: S-V15 momentary mouse keyboard, S-V16 build ID). Versi
 - S-V10 Editor open/close/reopen works without crash; state save/load restores sound.
   Editor close frees the Brighton window when no other editor of that synth is open (no memory growth per open/close);
   a reopened panel looks as on its first open. Editors of one synth in one process share one window.
+- S-V17 Every synth is also a standalone program (same code and product name as the plugin). Started with no settings, it plays
+  at once: it opens the system default audio output (on the Ubuntu desktop: PipeWire through ALSA `default`) and every MIDI input,
+  and opens MIDI inputs plugged in later. No audio input. The device choice in its settings dialog is remembered per synth. If no
+  audio output opens, the window says so. Installed with a menu entry (Linux `.desktop`) (user, 2026-12-18, "like LMW").
+- S-V18 The standalone window frame, menu and settings dialog are black on white with every colour pair at least WCAG AA 4.5:1;
+  the user can raise contrast in the menu and in a config file: AA, AAA (7:1), Max (21:1) and a custom minimum ratio. The Brighton
+  panel keeps its original look.
 - S-V14 Host automation: a parameter the host sets (VST3 `setParamNormalized` and process parameter changes) is heard, also when
   set while the plugin runs no blocks and then saved and reloaded (G19).
 - S-V11 Existing `*_audit_test` console tests pass on Linux (all 42: 40 synths, Juno has 3). They write only below the

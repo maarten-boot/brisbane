@@ -23,3 +23,15 @@
   (`OLD=1`) FAIL 3/5 (25 notes held after one drag). ArpAxxe first changed too, reverted: the port uses `axxeApp`, whose keyboard is
   not a key panel (the test reported n/a; the edit would have latched every Axxe key). Other 38 panels: no key panel, re-press correct.
 - `tmp/mm` (Minimoog + Axxe, tests on): GUI smoke PASS 108/108 bitmaps, minidaw PASS.
+
+## 4. Tarball, P4.6 standalone apps (user: "pushed, make the tarball"; "yes add P4.6 standalone ... like LMW"; "Start the plan")
+- v3c rebuilt (container, 40/40, ABI 40/40, IDs 40/40). `tools/pack-linux.sh` → `tmp/brisbane-u2404.tar.gz` (40 plugins, ID
+  `modernise-103-g97921bc`, `install.sh` tested in a fake HOME). Old `tmp/brisbane-vst3-u2404.tar.gz` deleted.
+- User asked whether the synths run standalone: native Bristol does; JUCE Standalone format added as P4.6 (Plan, Spec S-V17/S-V18,
+  Tests T-V29..T-V31); plan reviewed in the sidebar; open questions taken by default (~/.local/bin + menu, QWERTY later, native as is).
+- `common/BjStandaloneApp.cpp`, `common/BjContrast.h`; CMake `BRISBANE_FORMATS`, install rules, `.desktop` files.
+  JUCE 7 has `autoOpenMidiDevices` (all inputs + hot-plug poll), off by default on desktop: switched on.
+- Minimoog (`tmp/mm`): check-standalone PASS (default output via PipeWire, MIDI A at start, B hot-plugged, sound from both, silent
+  before, clean SIGTERM). First run FAILED: another session's MIDI ports (`ams out`, `FakeKbd`) fed the app (test gotcha).
+  `--contrast-report` PASS; screenshot: JUCE's yellow minimise button (~2:1) replaced by palette title buttons.
+- User stopped me once mid-wait (no reason given); resumed on "Start the plan".
