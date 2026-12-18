@@ -165,7 +165,9 @@ Scripts live in `project-brisbane/tools/`.
   in `%CommonProgramFiles%\VST3\Brisbane` and 40 apps in `%ProgramFiles%\Brisbane`, removes `%TEMP%\bristol-*-brighton`;
   `/uninstall` leaves neither folder. Start menu shortcuts (PowerShell) and the UAC prompt: real Windows only (user).
   Result: PASS 2026-12-18 by hand (Wine). Wine gotchas: its xcopy rejects quoted paths, its for does not expand a quoted absolute
-  wildcard: install.cmd uses copy and pushd + relative wildcards
+  wildcard: install.cmd uses copy and pushd + relative wildcards.
+  2026-12-18 night (10b1176 build, G15/G16): PASS 40 + 40 byte-identical, uninstall clean; install.cmd now exits 0 on success
+  and 1 on failure (before: the closing `find "/pause"` set exit code 1/2 even after a good install)
 - T-V34 [S-V13] (G16) a failed bitmap extraction is retried on the next editor open in the same host process:
   `tools/check-bitmap-retry.sh <builddir> <outdir> [synth...]` (mini-daw `--remote` on Xvfb): the synth's cache dir read-only
   at the first editor open (0 files, host lives), writable before the second open (full manifest on disk).

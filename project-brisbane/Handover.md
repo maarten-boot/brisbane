@@ -1,4 +1,4 @@
-# Brisbane: session handover (updated 2026-12-18 night, after G15 + G16)
+# Brisbane: session handover (updated 2026-12-18 night, after G15 + G16 and the v3c/v3w rebuild)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
 the latest Conversation-YYYY-MM-DD.md (2026-12-18, all sections) and the last section of Crosscheck-2026-12-15.md, all in this folder.
@@ -125,8 +125,9 @@ and "suggest /clear with an updated Handover.md at break points".
   3. G26: VoxContinental300 app silent once in the 40-synth batch (12/12 PASS alone).
   4. Collect the user's P4.5/P4.6 results; fix list in Findings "First use".
   5. P4.5 G15 + G16 DONE (2026-12-18): twins extract as `<name>_lc.xpm`, xpmread() maps them (T-V35 4/4); editors retry a
-     short extraction (T-V34). Only `tmp/mm` has both (6 synths: Minimoog, ArpAxxe, BassMaker, Bme700, CS80, Vox300).
-     v3p3/v3c/v3w and the handed-out tarball/zip do not: next full rebuild (changes in the 40 editors → all recompile).
+     short extraction (T-V34). v3c and v3w rebuilt at 10b1176 (v3c: ABI/IDs/exports 40/40; v3w: T-V20 9/9, T-V32 40/40,
+     T-V33 PASS). New packages handed to the user: `tmp/brisbane-u2404.tar.gz`, `tmp/brisbane-win64.zip` (ID
+     modernise-114-g10b1176). install.cmd now returns 0/1. v3p3 (host-only build) not rebuilt yet.
 - **Open for the user**: tests above; T-R3b; later T-R4. QWERTY playing in apps = later (decided by default, user may change);
   native Bristol menu entries: none (default).
 - **Open decisions**: C++ style for the port's code; suspect bugs (Findings) → Phase 7, incl. possible clipping at 0 dBFS

@@ -57,6 +57,7 @@ if errorlevel 1 (
 rem remove an earlier install (also bundles of the same name directly in VST3, from a manual copy)
 if exist "%V%" rmdir /s /q "%V%"
 rem wildcards only relative to pushd: Wine's for does not expand a quoted absolute pattern
+set rc=0
 pushd "%HERE%vst3"
 for /d %%b in (*.vst3) do if exist "%CommonProgramFiles%\VST3\%%~nxb" rmdir /s /q "%CommonProgramFiles%\VST3\%%~nxb"
 popd
@@ -103,9 +104,11 @@ goto :end
 
 :fail
 echo Install FAILED.
+set rc=1
 :end
+rem exit code: 0 done, 1 failed (not the find below)
 echo %* | find /i "/pause" >nul && pause
-endlocal
+endlocal & exit /b %rc%
 EOF
 
 crlf "$W/brisbane/README.txt" <<EOF

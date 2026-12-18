@@ -85,3 +85,13 @@
 - New `check-lc-twins.sh` + `lc-twin-roots.py` (T-V35): teardown framebuffer from 4 roots; new == orig 4/4; merged control
   differs (BassMaker only with the uppercase image: its start panel shows only the lowercase twin).
 - `tmp/mm` now has 6 synths (Minimoog, ArpAxxe + the 4 twin synths), built 32 min CPU. T-V15 6/6, T-V23 CYCLES=4 4/4.
+
+## 9. Rebuild v3c + v3w, tarball + zip (user: "pushed, rebuild v3c and v3w and make the tarball and zip")
+- v3c 22:13–23:25 (paused ~20 min with `podman pause` for another session's speed test, user asked; resumed on "continue the
+  build"). v3w 2 min after it (no LTO, only the 40 editors + 4 manifests changed). Both build ID modernise-114-g10b1176.
+- v3c: ABI 40/40 (max GLIBC 2.39), IDs 40/40, exports 40/40, build ID 40/40. Tarball `tmp/brisbane-u2404.tar.gz` (40 + 40),
+  install.sh in a fake HOME: 40 bundles, 40 apps, 40 menu entries; uninstall leaves only update-desktop-database's mimeinfo.cache.
+- v3w: T-V20 9/9, T-V32 40/40 + install. Under Wine (case-insensitive) the CS80 cache holds 8 distinct twin images (G15 live).
+- `tools/pack-win.sh` → `tmp/brisbane-win64.zip`. T-V33 under Wine: install rc was 2 after a good install (last line
+  `find "/pause"` no match) → install.cmd exits with its own rc (0/1). Repacked: install rc 0, 40 + 40 byte-identical,
+  uninstall rc 0, both folders gone.
