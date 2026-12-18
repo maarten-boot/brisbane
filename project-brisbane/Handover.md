@@ -84,7 +84,7 @@ and "suggest /clear with an updated Handover.md at break points".
 
 ## Status (snapshot 2026-12-17, late evening)
 - **Done**: Phase 1, Phase 2 (P2.1–P2.7), Phase 2b, Phase 3 (P3.1–P3.6, P3.5b), **P4.1–P4.4** (incl. G19, G22, G24).
-  Last crosscheck: "after P4.4 part B" (last section of `Crosscheck-2026-12-15.md`; Spec 0.13). Not yet crosschecked: G24 + G22.
+  Last crosscheck: "after P4.4 part B" (last section of `Crosscheck-2026-12-15.md`; Spec 0.13). Not yet crosschecked: G24 + G22. Pushed by user 2026-12-18.
 - **G24** (commit d63a149): `brightonSetHome()` in `libbrighton/brightonBitmaps.c` (decl. brighton.h) keeps its own strdup copy of the
   bitmap root; the 40 `BrightonBackend.c` call it, no setenv/_putenv_s. Native Bristol falls back to `$BRIGHTON` on first image load.
   T-V23 (ASan, teardown-only build `tmp/g24td`) 4 cycles 40/40, 0 leaks; v3p3 minidaw + GUI smoke 39/39 + Mixer SKIP.
@@ -96,8 +96,7 @@ and "suggest /clear with an updated Handover.md at break points".
   1. Crosscheck Spec/Plan/code after G24 + G22 (small).
   2. P4.5: user tests `tmp/v3c` on Ubuntu 24.04 (BassMaker, Bme700, VoxContinental300, YamahaCS80 editors; Minimoog mouse
      notes hang) and `tmp/v3w` in FL Studio on Windows (G12/G13). Collect the list, fix in P4.5 (Findings "First use").
-  3. Ask user: delete `tmp/g24td` (263 MB, ASan teardown-only build, ~10 min to rebuild with the recipe in
-     `tools/check-brighton-teardown.sh`)?
+  3. `tmp/g24td` deleted 2026-12-18 (user OK); rebuild recipe in `tools/check-brighton-teardown.sh` (~10 min).
 - **Open for the user**: the P4.5 tests above; T-R3b (rtkit from a local desktop session); later T-R4 (bare metal).
 - **Open decisions**: C++ style for the port's code (Phase 4); suspect bugs in Findings.md are fixed in Phase 7 (user decision;
   G18, G23 join them); JUCE 8/9 (AGPL) later.
