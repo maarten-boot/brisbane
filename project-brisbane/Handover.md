@@ -1,4 +1,4 @@
-# Brisbane: session handover (updated 2026-12-18, after the crosscheck of P4.5 part + P4.6)
+# Brisbane: session handover (updated 2026-12-18 evening, after P4.6.5 Windows apps)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
 the latest Conversation-YYYY-MM-DD.md (2026-12-18, all sections) and the last section of Crosscheck-2026-12-15.md, all in this folder.
@@ -82,6 +82,8 @@ and "suggest /clear with an updated Handover.md at break points".
   extracted bitmap count (T-V15b, empty-editor detector) and keeps `screen.png` per plugin.
 - `pack-linux.sh <builddir> <out.tar.gz>` (P4.6): tarball `brisbane/` with vst3/, bin/ (apps), `install.sh` (~/.vst3, ~/.local/bin,
   menu entries with the user's real path, clears ~/.cache/brisbane; `--uninstall`), README.txt, BUILD-ID.txt. Use a v3c build.
+- `check-standalone-win.sh <builddir> <outdir> [synth...]` (T-V32): Windows apps under Wine/Xvfb (DISP=93), closes via the
+  title-bar x (`xdotool windowclose` does not quit under Wine); MIDI not tested (Wine winmm opens only some ALSA ports).
 - `check-standalone.sh <builddir> <outdir> [synth...]` (T-V29, T-V30): each app on Xvfb with no settings; MIDI source A before start,
   B hot-plugged after 9 s (`midisrc.c`, built by the script); records only the app's own PipeWire stream; SIGTERM exit 0. Env
   QUIET_NA (default BassMaker EmsSynthiAks: sound without notes by design), NOT_INSTR (Mixer). `<app> --contrast-report` = T-V31.
@@ -89,7 +91,7 @@ and "suggest /clear with an updated Handover.md at break points".
   keyboard test, only MoogMinimoog applies (others exit 4); `OLD=1` = porter's logic (fails).
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
-## Status (snapshot 2026-12-18, late; crosscheck committed, push pending)
+## Status (snapshot 2026-12-18 evening; d2eda14 committed, push pending)
 - **Done**: Phases 1, 2, 2b, 3, P4.1–P4.4. Today:
   - P4.5 part: **Minimoog mouse-keyboard hang fixed** (d4c0532): its keyboard is the only `BRIGHTON_KEY_PANEL` the port uses (a drag
     presses each crossed key; keys latch). `vst3-modern/brighton/bj_keys.c` `bjReleaseKeys()`/`bjKeyPanelAt()`, used by the
@@ -104,15 +106,15 @@ and "suggest /clear with an updated Handover.md at break points".
     Contrast), own title-bar buttons. Install: ~/.local/bin + .desktop. Tests on v3p3: standalone 39 + Mixer SKIP, contrast
     40/40, T-V5 7/7, VST3 GUI smoke 39 + SKIP.
 - **Builds now** (all with apps except v3w): `tmp/v3p3` (host, local use), `tmp/v3c` (Ubuntu 24.04 container: ABI 40/40, apps
-  GLIBC ≤ 2.38 + libasound), `tmp/mm` (Minimoog + ArpAxxe, tests on; for quick Minimoog work). `tmp/v3w` (Windows) is OLD
-  (before P4.5/P4.6). Tarball for the user: `tmp/brisbane-u2404.tar.gz` (40 plugins + 40 apps, ID modernise-106-gf271616).
+  GLIBC ≤ 2.38 + libasound), `tmp/mm` (Minimoog + ArpAxxe, tests on; for quick Minimoog work). `tmp/v3w` (Windows, d2eda14-level:
+  40 plugins + 40 `.exe` apps, T-V20 9/9, T-V32 40/40). Tarball for the user: `tmp/brisbane-u2404.tar.gz` (40 plugins + 40 apps, ID modernise-106-gf271616).
 - **Where it stopped**: tarball handed to the user. Waiting for the user's tests on Ubuntu 24.04 (apps from the menu, plugins,
   Minimoog mouse keyboard, the 4 formerly empty editors) and in FL Studio on Windows (G12/G13/G25; needs a new v3w).
 - **Next**:
   1. Crosscheck after P4.5 part + P4.6: DONE (Spec 0.16; new gaps G27, G28 in Crosscheck-2026-12-15.md).
      The `BjStandaloneApp.cpp` comment fix makes the next build relink all 40 apps.
-  2. P4.6.5: Windows cross build with apps (`build-vst3-win.sh tmp/v3w`; `-static` already set for `_Standalone` on MinGW);
-     Wine: app starts/exits; then new v3w for the FL Studio test. Windows has no `.desktop`; apps install to `bin/` under prefix.
+  2. P4.6.5: DONE (d2eda14). MinGW apps need forced `-include type_traits` (JUCE gap). `tools/check-standalone-win.sh`
+     (T-V32). Next: a Windows zip for the user's FL Studio / real Windows test (no packer yet; offer `pack-win.sh`).
   3. G26: VoxContinental300 app silent once in the 40-synth batch (12/12 PASS alone).
   4. Collect the user's P4.5/P4.6 results; fix list in Findings "First use".
   5. Still P4.5: G15 (case-only twin bitmaps on Windows/macOS), G16 (retry failed bitmap extraction).
