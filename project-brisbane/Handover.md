@@ -1,4 +1,4 @@
-# Brisbane: session handover (updated 2026-12-19, after G26)
+# Brisbane: session handover (updated 2026-12-19, after G28)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
 the latest Conversation-YYYY-MM-DD.md (2026-12-18 and 2026-12-19) and the last section of Crosscheck-2026-12-15.md, all in this folder.
@@ -94,6 +94,9 @@ and "suggest /clear with an updated Handover.md at break points".
 - `check-mouse-keys.sh <builddir> <outdir> [synth...]` (T-V27, G27): runs every `Bristol<synth>_keys` (new must PASS, `OLD=1`
   must FAIL). Build only the `_keys` targets in a builddir with `-DBRISBANE_TEARDOWN_TEST=ON` (`tmp/keys`: all 40, ~20 s).
   Editors' keyboard areas: `vst3-modern/synths/<synth>/Source/BjKeyRegion.h`.
+- `check-standalone-settings.sh <builddir> <outdir> [synth...]` (T-V36, T-V37, G28): per app on Xvfb with a private HOME
+  (`.asoundrc`: ALSA `default` = null PCM, extra null PCM "Brisbane test output"): saved device wins, missing saved device
+  falls back to the sound server; Options > Contrast AAA/Max/Custom 10 via xdotool keys, conf + menu colour + restart.
 - `check-bitmap-retry.sh <builddir> <outdir> [synth...]` (T-V34, G16): mini-daw `--remote` on Xvfb; read-only cache dir at
   the first editor open, writable at the second: full manifest must be extracted then. Default synth MoogMinimoog.
 - `check-lc-twins.sh <builddir> <outdir> [synth...]` (T-V35, G15) + `lc-twin-roots.py`: case-only twin bitmaps draw as in
@@ -135,7 +138,12 @@ and "suggest /clear with an updated Handover.md at break points".
   (one pass), VST3 GUI smoke 39 + Mixer SKIP.
 - G27 closed 2026-12-19: T-V27 for all editors, 37 PASS + 3 n/a; 36 editors now include `Source/BjKeyRegion.h` (no behaviour
   change, but the next v3p3/v3c/v3w build recompiles 36 editors and relinks their plugins and apps).
-- **Next candidates while waiting**: G28 automation.
+- G28 closed 2026-12-19: apps pass the saved device as JUCE's preferred default (JUCE's initialiseFromXML fallback ignored
+  our setup and opened ALSA `default`); `standalone.conf` written with LF. T-V36/T-V37 40/40, T-V29 39 + Mixer SKIP on v3p3
+  (rebuilt, ID modernise-116-ge652c73-dirty = G28 code). v3c/v3w NOT rebuilt: new packages for the user need a v3c and v3w
+  rebuild (G27 + G28 code).
+- **Next candidates while waiting**: open gaps G11, G12/G13, G17, G20, G23, G25 (Crosscheck-2026-12-15.md), G18; or rebuild
+  v3c/v3w + new packages.
 - **Open for the user**: tests above; T-R3b; later T-R4. QWERTY playing in apps = later (decided by default, user may change);
   native Bristol menu entries: none (default).
 - **Open decisions**: C++ style for the port's code; suspect bugs (Findings) → Phase 7, incl. possible clipping at 0 dBFS

@@ -104,7 +104,8 @@ inline bool saveContrast(const ContrastSetting& s)
     return contrastFile().replaceWithText(
         "# Brisbane standalone apps: window, menu and settings dialog contrast.\n"
         "# contrast = AA (4.5:1) | AAA (7:1) | Max (21:1) | <minimum ratio, 4.5 .. 21>\n"
-        "contrast = " + s.name + "\n");
+        "contrast = " + s.name + "\n",
+        false, false, "\n"); // G28: plain LF (JUCE's default is CRLF)
 }
 
 struct ColourPair

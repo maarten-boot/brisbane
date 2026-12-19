@@ -319,3 +319,9 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
   keyboard panel lies inside its editor's area, except HammondB3's preset keys (no note, latching like Bristol's).
 - S-V15 unchanged; code and Spec agree.
 - Open: G11, G12/G13, G17, G20, G23, G25, G28; G18 (Phase 7, P7.10).
+
+## G28 closed (2026-12-19)
+- T-V36 (saved device wins; missing device → sound server) and T-V37 (contrast via the Options menu, saved, drawn, re-read)
+  automated: `tools/check-standalone-settings.sh`. Found and fixed: missing saved device fell back to ALSA `default`
+  (S-V17 reworded, Spec 0.18); standalone.conf CRLF → LF.
+- Open: G11, G12/G13, G17, G20, G23, G25; G18 (Phase 7, P7.10).

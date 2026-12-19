@@ -2,7 +2,8 @@
 // program of every synth (JUCE "Standalone" format with
 // JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1). Based on JUCE 7.0.12's default
 // StandaloneFilterApp (GPLv3); differences:
-//   - plays at once: the sound server's output (preferredOutput()), every MIDI input opened, and
+//   - plays at once: the sound server's output (preferredOutput()), also when a saved device
+//     is gone (G28: JUCE's fallback otherwise takes ALSA "default", maybe the raw card), every MIDI input opened, and
 //     inputs plugged in later too (JUCE's autoOpenMidiDevices, off by default on
 //     desktop); settings per synth in <config>/<product name>.settings
 //   - a message in the window when no audio output opens
@@ -39,7 +40,9 @@ class BjWindow final : public juce::StandaloneFilterWindow
 public:
     BjWindow(const juce::String& title, juce::PropertySet* settings, const juce::AudioDeviceManager::AudioDeviceSetup* setup,
              std::function<void(const bj::ContrastSetting&)> onContrast)
-        : juce::StandaloneFilterWindow(title, juce::Colours::white, settings, false, {}, setup, {}, true),
+        // G28: the preferred output is also the fallback name: when the saved device does not open, JUCE's
+        // initialiseFromXML() ignores the setup and opens this name (empty = ALSA "default")
+        : juce::StandaloneFilterWindow(title, juce::Colours::white, settings, false, setup->outputDeviceName, setup, {}, true),
           onContrast_(std::move(onContrast))
     {
     }

@@ -28,3 +28,14 @@
   in controller bits 16+): notes tracked per channel; VoxContinental keys use `keys/` bitmaps.
 - Result `tmp/keys` (only `_keys` targets, 20 s): 37 PASS, 3 n/a; `OLD=1` (no re-press) FAILs all 37. New
   `tools/check-mouse-keys.sh`. 36 PluginEditor.cpp objects compiled.
+
+## 4. G28 standalone settings automation (user: "pushed, start G28")
+- e652c73 pushed.
+- New `tools/check-standalone-settings.sh` (T-V36 device, T-V37 contrast). Private HOME/.asoundrc with null PCMs makes the
+  device steps deterministic ("Default ALSA Output" / raw cards were busy or flaky).
+- Bug found: a saved device that does not open → JUCE's initialiseFromXML fallback opens ALSA `default`, not our preferred
+  sound server. Fix: `BjStandaloneApp.cpp` passes the preferred device name to StandaloneFilterWindow. Also
+  `standalone.conf` was CRLF (JUCE replaceWithText default) → `BjContrast.h` writes LF.
+- Test fixes: stop_app in a subshell (rc lost); dialog field needs a click for focus; colour check as a 50×10 strip.
+- Old v3p3 app: FAIL (control). v3p3 rebuilt: T-V36/T-V37 40/40 PASS, T-V29 39 + Mixer SKIP.
+- Docs: Spec 0.18 (S-V17), Tests T-V36/T-V37, Findings, Crosscheck (G28 closed), Plan, README, Handover.

@@ -161,10 +161,10 @@ ASAN_LOG_DIR=$PWD/tmp/t-v24/asan MINIDAW=$PWD/project-brisbane/tools/asan-minida
 
 - Every synth is also a program (`BRISBANE_STANDALONE`, default ON): `<builddir>/synths/<synth>/Bristol<synth>_artefacts/Release/Standalone/`.
   `common/BjStandaloneApp.cpp` (JUCE 7's default app plus): opens the sound server's ALSA device ("PipeWire" > "PulseAudio Sound Server" > "Default ALSA Output";
-  a device saved in the settings wins) and every MIDI input, also ones plugged in later; settings per synth in `~/.config/brisbane/<product>.settings`; a message if no output opens;
+  a device saved in the settings wins; when it does not open, the sound server again, not JUCE's ALSA "default" fallback) and every MIDI input, also ones plugged in later; settings per synth in `~/.config/brisbane/<product>.settings`; a message if no output opens;
   SIGTERM/SIGINT quit cleanly; stderr reports the device and each MIDI input (`brisbane standalone: ...`).
 - Contrast (`common/BjContrast.h`): frame, Options menu and settings dialog black on white; Options > Contrast or
-  `~/.config/brisbane/standalone.conf` (`contrast = AA|AAA|Max|<ratio>`); `<app> --contrast-report` lists every pair.
+  `~/.config/brisbane/standalone.conf` (`contrast = AA|AAA|Max|<ratio>`, LF line ends); `<app> --contrast-report` lists every pair.
 - Install: apps to `~/.local/bin`, menu entries to `~/.local/share/applications` (`BRISBANE_APP_INSTALL_DIR`,
   `BRISBANE_DESKTOP_INSTALL_DIR`). Apps need libasound.so.2 besides the plugins' libraries (S-V12). `project-brisbane/tools/pack-linux.sh <builddir> <out.tar.gz>`: tarball with `install.sh`.
 - Tests: `project-brisbane/tools/check-standalone.sh` (T-V29, T-V30), `--contrast-report` (T-V31).

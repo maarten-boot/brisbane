@@ -256,7 +256,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     open: Windows `.exe` (P4.6.5); G26 closed (test race, 2026-12-19); by hand (user): Ubuntu 24.04 app menu, USB keyboard, mouse
   - decided by default (user may change): QWERTY playing later; native Bristol (`startBristol`) unchanged, no menu entries
   - crosscheck 2026-12-18 (P4.5 part + P4.6): Spec 0.16 (S-V12, S-V15, S-V16, S-V17 reworded to match code); new gaps G27
-    (S-V15 on the 38 non-key-panel editors untested; closed 2026-12-19: T-V27 37 PASS + 3 n/a), G28 (saved device / menu contrast change not automated). Next: P4.6.5
+    (S-V15 on the 38 non-key-panel editors untested; closed 2026-12-19: T-V27 37 PASS + 3 n/a), G28 (saved device / menu contrast change not automated; closed 2026-12-19: T-V36/T-V37, fallback fix). Next: P4.6.5
 
 ## Phase 5 — Later (separate decisions)
 - [ ] JUCE 8 [S-L1]; macOS [S-L2]; libbristol wrap [S-L3]; GitHub publication [S-L4]

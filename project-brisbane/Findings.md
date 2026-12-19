@@ -262,3 +262,11 @@ clang 21 warnings (line numbers as of 7fe811a):
 ## Artifacts
 - (gone: session scratchpad cleared; builds now go to `./tmp/`) Scratch build: `/tmp/claude-1000/s/607436332246/scratchpad/build-orig` (logs: configure*.log, make*.log; install prefix `inst/`;
   test runner `run-direct.sh <prefix> <emulation> <outdir>`, outputs `out-mini/`, `out-alsa/`). Kept until planning done.
+
+## Standalone settings (G28, 2026-12-19)
+- A saved output device that does not open (unplugged, renamed, busy): JUCE's `AudioDeviceManager::initialiseFromXML()`
+  falls back to `initialise(..., preferredDefaultDeviceName)` without the preferred setup; the app passed an empty name, so
+  JUCE took ALSA `default` (raw card without pipewire-alsa) at 44.1 kHz and saved it. Fixed: the window gets the preferred
+  output as its default device name too. The fallback still opens at the device's default rate (44.1 kHz), not 48 kHz.
+- `standalone.conf` was written with CRLF (JUCE `File::replaceWithText()` default); now LF. Reading was fine either way.
+- Under Xvfb the Custom contrast dialog's text field has no keyboard focus until clicked (the test clicks it).

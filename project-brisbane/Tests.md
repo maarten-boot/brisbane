@@ -190,6 +190,17 @@ Scripts live in `project-brisbane/tools/`.
   (one image under both twin names, as the old extraction on Windows/macOS) at least one must differ (control).
   Result: PASS 2026-12-18 `tmp/mm` BassMaker, Bme700, VoxContinental300, YamahaCS80 (BassMaker's start panel shows only the
   lowercase twin: mergedL equal, mergedU differs). Real Windows look: user (G12). Also T-V15 6/6, T-V23 CYCLES=4 4/4 on `tmp/mm`
+- T-V36 [S-V17] (G28) saved output device, per app on Xvfb with a private HOME whose `~/.asoundrc` adds "Brisbane test output"
+  (null PCM with a hint) and makes ALSA `default` a null PCM: run 1 without settings opens the preferred output P and saves
+  it; settings naming "Brisbane test output" → that device opens (saved wins); settings naming a missing device → P again.
+  Tool: `tools/check-standalone-settings.sh <builddir> <outdir> [synth...]` (with T-V37). Control: the P4.6 app (JUCE's
+  fallback, ALSA `default`) FAILs the missing-device step. Result: see T-V37
+- T-V37 [S-V18] (G28) contrast from the Options menu (xdotool keys: Down ×5 = Contrast, Right, …, Return): AAA, Max, Custom
+  10 (click into the dialog's field, type, Return). Each: stderr `contrast <name>`, `standalone.conf` `contrast = <name>`,
+  the reopened menu's highlighted Contrast row (50×10 strip) entirely in that preset's grey from `--contrast-report`
+  (AAA #595959, Max #000000, 10 #424242); restart reads 10.00. Result: MoogMinimoog PASS 2026-12-19 (`tmp/mm`, G28 fix);
+  P4.6 app (v3p3 be211b8): FAIL missing-device (control), conf had CRLF. All 40 PASS 2026-12-19 (v3p3 rebuilt with the G28
+  fix, ID modernise-116-ge652c73-dirty; T-V36 + T-V37, P = "PulseAudio Sound Server"); T-V29 same build: 39 + Mixer SKIP
 - T-V25 [S-V14] `minidaw-vst3.sh` run 4 (mini-daw 1.4.0+, `AUTOMATE`): saved project, every visible writable non-zero parameter
   halved with `param` (from run 2's `params 1`, `audiocheck.py paramscript`; JUCE "MIDI CC" proxies skipped), render r5 differs from
   r3 (> 4.5 dB) or is silent. Result: PASS 2026-12-17 (v3p3 rebuilt with the P4.4 fixes, mini-daw 879a37d: 39/39 + Mixer SKIP, min
