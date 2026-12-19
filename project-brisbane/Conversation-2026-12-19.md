@@ -45,3 +45,9 @@
 - v3c: ABI 40/40 (max GLIBC 2.39), IDs 40/40, exports 40/40. v3w: T-V20 9/9, T-V32 40/40 + install.
 - `tmp/brisbane-u2404.tar.gz` (40 + 40): install.sh in a fake HOME 40 bundles, 40 apps, 40 menu entries; uninstall leaves only
   mimeinfo.cache. `tmp/brisbane-win64.zip` (40 + 40): T-V33 in a fresh Wine prefix PASS.
+
+## 6. User results on the 5cb7f51 packages
+- User: mouse keyboard issues gone; standalone works; VST3 works.
+- New (later): on a large screen the enlarged editor is hard to read: enlarging only scales the rendered image, a finer
+  scale step does not help. Wants sharper rendering at large sizes (render Brighton at the target size, not upscale a bitmap).
+- Platform: Ubuntu 24.04 (tarball). Windows / FL Studio still open.

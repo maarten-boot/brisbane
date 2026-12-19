@@ -206,6 +206,8 @@ clang 21 warnings (line numbers as of 7fe811a):
 - The plugins need only libc, libm, libgcc_s, libstdc++ and libfreetype at load time; JUCE opens X11 itself when the editor opens.
 
 ### First use on Ubuntu 24.04 (G11, user, 2026-12-16)
+- User, 2026-12-19 (5cb7f51 tarball, Ubuntu 24.04): mouse keyboard OK, standalone OK, VST3 OK. New, later: an enlarged editor is
+  blurry/hard to read on a large screen: the editor upscales Brighton's fixed-size image; finer scale steps do not help (G29).
 - The v3p3 (host 26.04) build was installed by mistake: `GLIBC_2.43` not found. Reinstalled from v3c: ldd OK.
   `build-vst3.sh` now prints the highest GLIBC version needed and warns above 2.39.
 - Not every plugin shows its editor; YamahaCS80 is one (the native `-cs80` is on the Phase 7 list too, P7.2).

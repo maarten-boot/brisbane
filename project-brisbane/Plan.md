@@ -227,6 +227,8 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     MoogMinimoog notes hang when played with the mouse. Host mini-daw. Collect the full list, then fix in P4.5 (Findings "First use")
   - empty editors: full list = BassMaker, Bme700, VoxContinental300, YamahaCS80; fixed in P4.1 (user to confirm on 24.04 with new v3c)
   - Minimoog hanging notes (mouse): fixed 2026-12-18 (Findings; S-V15, T-V27), MoogMinimoog editor; user to confirm in a host
+  - user 2026-12-19 (5cb7f51 tarball, Ubuntu 24.04): mouse keyboard OK, standalone OK, VST3 OK
+  - [ ] G29 (later): enlarged editor only upscales Brighton's image, hard to read on large screens; render at target size
   - build ID in every plugin (S-V16, T-V28; user asked 2026-12-18); no-op build no longer relinks all modules
   - [x] G15 Windows/macOS: case-only twin bitmaps overwrote each other on extraction (wrong button image on CS80/Bme700/
     BassMaker touch buttons, Vox300 panel). Fixed 2026-12-18: lowercase twin extracted as `<name>_lc.xpm` (4 manifests),
