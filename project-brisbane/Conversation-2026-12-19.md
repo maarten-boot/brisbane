@@ -39,3 +39,9 @@
 - Test fixes: stop_app in a subshell (rc lost); dialog field needs a click for focus; colour check as a 50×10 strip.
 - Old v3p3 app: FAIL (control). v3p3 rebuilt: T-V36/T-V37 40/40 PASS, T-V29 39 + Mixer SKIP.
 - Docs: Spec 0.18 (S-V17), Tests T-V36/T-V37, Findings, Crosscheck (G28 closed), Plan, README, Handover.
+
+## 5. Rebuild v3c + v3w, tarball + zip (user: "pushed, rebuild v3c and v3w"; "wait for the build and make the tarball and zip")
+- 5cb7f51 pushed (gh: remote at 5cb7f51). v3c (container) then v3w, -j2, both rc 0, ID modernise-119-g5cb7f51.
+- v3c: ABI 40/40 (max GLIBC 2.39), IDs 40/40, exports 40/40. v3w: T-V20 9/9, T-V32 40/40 + install.
+- `tmp/brisbane-u2404.tar.gz` (40 + 40): install.sh in a fake HOME 40 bundles, 40 apps, 40 menu entries; uninstall leaves only
+  mimeinfo.cache. `tmp/brisbane-win64.zip` (40 + 40): T-V33 in a fresh Wine prefix PASS.

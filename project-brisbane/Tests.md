@@ -180,6 +180,8 @@ Scripts live in `project-brisbane/tools/`.
   wildcard: install.cmd uses copy and pushd + relative wildcards.
   2026-12-18 night (10b1176 build, G15/G16): PASS 40 + 40 byte-identical, uninstall clean; install.cmd now exits 0 on success
   and 1 on failure (before: the closing `find "/pause"` set exit code 1/2 even after a good install)
+  2026-12-19 (5cb7f51 build, G27/G28): PASS fresh Wine prefix, install rc 0, 40 + 40 byte-identical, cache removed, uninstall
+  rc 0, both folders gone
 - T-V34 [S-V13] (G16) a failed bitmap extraction is retried on the next editor open in the same host process:
   `tools/check-bitmap-retry.sh <builddir> <outdir> [synth...]` (mini-daw `--remote` on Xvfb): the synth's cache dir read-only
   at the first editor open (0 files, host lives), writable before the second open (full manifest on disk).

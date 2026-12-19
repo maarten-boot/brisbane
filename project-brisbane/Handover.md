@@ -117,9 +117,9 @@ and "suggest /clear with an updated Handover.md at break points".
     `common/BjContrast.h`: black on white frame/menu/dialog, AA/AAA/Max/custom (`~/.config/brisbane/standalone.conf`, Options >
     Contrast), own title-bar buttons. Install: ~/.local/bin + .desktop. Tests on v3p3: standalone 39 + Mixer SKIP, contrast
     40/40, T-V5 7/7, VST3 GUI smoke 39 + SKIP.
-- **Builds now** (all with apps except v3w): `tmp/v3p3` (host, local use), `tmp/v3c` (Ubuntu 24.04 container: ABI 40/40, apps
+- **Builds now** (all with apps; v3c/v3w at 5cb7f51, see G28 line below): `tmp/v3p3` (host, local use), `tmp/v3c` (Ubuntu 24.04 container: ABI 40/40, apps
   GLIBC ≤ 2.38 + libasound), `tmp/mm` (Minimoog, ArpAxxe, BassMaker, Bme700, CS80, Vox300; teardown tests on; quick work, G15/G16 level). `tmp/v3w` (Windows, d2eda14-level:
-  40 plugins + 40 `.exe` apps, T-V20 9/9, T-V32 40/40). Tarball for the user: `tmp/brisbane-u2404.tar.gz` (40 plugins + 40 apps, ID modernise-106-gf271616).
+  40 plugins + 40 `.exe` apps, T-V20 9/9, T-V32 40/40). Packages for the user: see G28 line below (ID modernise-119-g5cb7f51).
 - **Where it stopped**: tarball handed to the user. Waiting for the user's tests on Ubuntu 24.04 (apps from the menu, plugins,
   Minimoog mouse keyboard, the 4 formerly empty editors) and in FL Studio on Windows (G12/G13/G25; needs a new v3w).
 - **Next**:
@@ -140,10 +140,11 @@ and "suggest /clear with an updated Handover.md at break points".
   change, but the next v3p3/v3c/v3w build recompiles 36 editors and relinks their plugins and apps).
 - G28 closed 2026-12-19: apps pass the saved device as JUCE's preferred default (JUCE's initialiseFromXML fallback ignored
   our setup and opened ALSA `default`); `standalone.conf` written with LF. T-V36/T-V37 40/40, T-V29 39 + Mixer SKIP on v3p3
-  (rebuilt, ID modernise-116-ge652c73-dirty = G28 code). v3c/v3w NOT rebuilt: new packages for the user need a v3c and v3w
-  rebuild (G27 + G28 code).
-- **Next candidates while waiting**: open gaps G11, G12/G13, G17, G20, G23, G25 (Crosscheck-2026-12-15.md), G18; or rebuild
-  v3c/v3w + new packages.
+  (rebuilt, ID modernise-116-ge652c73-dirty = G28 code). v3c and v3w rebuilt 2026-12-19 at 5cb7f51 (ID modernise-119-g5cb7f51): v3c ABI 40/40 (max GLIBC 2.39),
+  IDs 40/40, exports 40/40; v3w T-V20 9/9, T-V32 40/40 + install. New packages handed to the user: `tmp/brisbane-u2404.tar.gz`
+  (install.sh in a fake HOME: 40 + 40 + 40 menu entries, uninstall clean) and `tmp/brisbane-win64.zip` (T-V33 PASS).
+- **Next candidates while waiting**: open gaps G11, G12/G13, G17, G20, G23, G25 (Crosscheck-2026-12-15.md), G18; or wait for
+  the user's results on these packages.
 - **Open for the user**: tests above; T-R3b; later T-R4. QWERTY playing in apps = later (decided by default, user may change);
   native Bristol menu entries: none (default).
 - **Open decisions**: C++ style for the port's code; suspect bugs (Findings) → Phase 7, incl. possible clipping at 0 dBFS
