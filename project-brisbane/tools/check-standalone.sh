@@ -51,15 +51,23 @@ for s in "$@"; do
 	t0=$(date +%s.%N)
 	XDG_CONFIG_HOME=$d/config XDG_CACHE_HOME=$d/cache "$app" > "$d/app.out" 2> "$d/app.log" & ap=$!
 	# record only the app's own output stream (other sessions may play on the same sink)
+	# G26: JUCE's device scan opens and closes a probe stream first; wait until the app reports its device
+	# open ("audio ..."), then take the newest output stream of the pid (the probe one may still be listed)
+	for i in $(seq 1 30); do
+		grep -q '^brisbane standalone: audio ' "$d/app.log" 2>/dev/null && break
+		sleep 0.1
+	done
 	node=""
 	for i in $(seq 1 40); do
 		node=$(pw-dump 2>/dev/null | python3 -c '
 import json, sys
-pid = sys.argv[1]
+pid, found = sys.argv[1], []
 for o in json.load(sys.stdin):
     p = (o.get("info") or {}).get("props") or {}
     if o.get("type", "").endswith("Node") and str(p.get("application.process.id")) == pid and p.get("media.class") == "Stream/Output/Audio":
-        print(p.get("object.serial", o["id"])); break' $ap)
+        found.append(int(p.get("object.serial", o["id"])))
+if found:
+    print(max(found))' $ap)
 		[ -n "$node" ] && break
 		sleep 0.1
 	done
@@ -73,6 +81,16 @@ for o in json.load(sys.stdin):
 	sleep $(python3 -c "print(max(0.1, 9 - $off))")
 	"$O/midisrc" 3 4 1 "Brisbane MIDI B" 2> "$d/midiB.log" & mb=$!
 	sleep 7
+	# diagnostics (G26): every PipeWire node of the app at the end, against the recorded one
+	{ echo "recorded node: ${node:-none} (found ${off}s after start)"
+	  pw-dump 2>/dev/null | python3 -c '
+import json, sys
+pid = sys.argv[1]
+for o in json.load(sys.stdin):
+    p = (o.get("info") or {}).get("props") or {}
+    if o.get("type", "").endswith("Node") and str(p.get("application.process.id")) == pid:
+        print(p.get("object.serial", o["id"]), p.get("media.class"), p.get("node.name"), (o.get("info") or {}).get("state"))' $ap
+	} > "$d/nodes.txt"
 	kill -TERM $ap 2>/dev/null
 	for i in $(seq 1 50); do kill -0 $ap 2>/dev/null || break; sleep 0.2; done
 	if kill -0 $ap 2>/dev/null; then kill -KILL $ap; rc=killed; else wait $ap; rc=$?; fi

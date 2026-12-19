@@ -144,8 +144,11 @@ Scripts live in `project-brisbane/tools/`.
   A -15.4, B -15.4, exit 0, settings written). Only the app's own PipeWire stream is recorded (node of its PID).
   All 40 2026-12-18 (`tmp/v3p3`, 14f182a): 39 PASS + Mixer SKIP (not an instrument) after the run's first pass gave 36/40:
   BassMaker (sequencer runs from start) and EmsSynthiAks (drones) sound without notes = expected (`QUIET_NA`; their A/B sound
-  check proves little, the MIDI-open checks still count); VoxContinental300 silent once, then 12/12 PASS alone: open flake (G26).
+  check proves little, the MIDI-open checks still count); VoxContinental300 silent once, then 12/12 PASS alone (G26, closed 2026-12-19: test race, see below).
   Every app chose "PulseAudio Sound Server" 48 kHz, 512 samples
+  G26 (2026-12-19): JUCE's device scan opens and closes a probe stream before the real one; the script sometimes recorded
+  the probe node → digital silence (reproduced 1/16, VoxContinental). Script now waits for the app's `audio` log line and
+  records the newest output stream of the PID; `nodes.txt` per synth lists the app's nodes. Vox pair 20/20 PASS after the fix
 - T-V30 [S-V17] MIDI: a virtual MIDI port (ALSA seq / PipeWire) present at start and one created after start (hot-plug) both
   get opened; notes sent to each → the recorded sink is not silent. Result: MoogMinimoog PASS 2026-12-18 (with T-V29). Gotcha: the app
   opens every MIDI input, also other programs' (`ams out`, another session's `FakeKbd`): run on a quiet machine

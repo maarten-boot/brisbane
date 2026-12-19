@@ -306,3 +306,9 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
 - Case-only twins extract case-unique (`<name>_lc.xpm`), libbrighton `xpmread()` maps the lowercase name (VST3 builds only).
   S-V13 limit removed (Spec 0.17); T-V22 stricter; T-V35 new. Code and Spec agree.
 - Open: G11, G12/G13, G17, G20, G23, G25, G26, G27, G28; G18 (Phase 7, P7.10).
+
+## G26 closed (2026-12-19)
+- Not an app bug: `check-standalone.sh` recorded JUCE's short-lived probe stream (device scan) instead of the app's real output
+  stream. Reproduced 1/16 (VoxContinental, not Vox300). Script waits for the `audio` log line, takes the newest stream node
+  of the PID, writes `nodes.txt`. 20/20 PASS. T-V29 text updated; S-V17 unchanged.
+- Open: G11, G12/G13, G17, G20, G23, G25, G27, G28; G18 (Phase 7, P7.10).

@@ -253,7 +253,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     - `tools/pack-win.sh` → `tmp/brisbane-win64.zip` (40 + 40, install.cmd; T-V33 Wine PASS); handed to the user
   - [ ] P4.6.6 tests T-V29..T-V31: v3p3 39/40 + Mixer SKIP, contrast 40/40, T-V5 7/7, GUI smoke 39 + SKIP (2026-12-18);
     v3c with apps built 2026-12-18 (ABI 40/40, apps GLIBC ≤ 2.38 + libasound), tarball 40 + 40; user to try on Ubuntu 24.04;
-    open: Windows `.exe` (P4.6.5), G26 Vox300 flake; by hand (user): Ubuntu 24.04 app menu, USB keyboard, mouse
+    open: Windows `.exe` (P4.6.5); G26 closed (test race, 2026-12-19); by hand (user): Ubuntu 24.04 app menu, USB keyboard, mouse
   - decided by default (user may change): QWERTY playing later; native Bristol (`startBristol`) unchanged, no menu entries
   - crosscheck 2026-12-18 (P4.5 part + P4.6): Spec 0.16 (S-V12, S-V15, S-V16, S-V17 reworded to match code); new gaps G27
     (S-V15 on the 38 non-key-panel editors untested), G28 (saved device / menu contrast change not automated). Next: P4.6.5

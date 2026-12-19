@@ -1,7 +1,7 @@
-# Brisbane: session handover (updated 2026-12-18 night, after G15 + G16 and the v3c/v3w rebuild)
+# Brisbane: session handover (updated 2026-12-19, after G26)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
-the latest Conversation-YYYY-MM-DD.md (2026-12-18, all sections) and the last section of Crosscheck-2026-12-15.md, all in this folder.
+the latest Conversation-YYYY-MM-DD.md (2026-12-18 and 2026-12-19) and the last section of Crosscheck-2026-12-15.md, all in this folder.
 
 ## What the project is
 - **Brisbane** is a continuation of Bristol/Brighton 0.60.11 (Nick Copeland, GPLv3+) and of the
@@ -88,7 +88,7 @@ and "suggest /clear with an updated Handover.md at break points".
   title-bar x (`xdotool windowclose` does not quit under Wine); MIDI not tested (Wine winmm opens only some ALSA ports).
 - `check-standalone.sh <builddir> <outdir> [synth...]` (T-V29, T-V30): each app on Xvfb with no settings; MIDI source A before start,
   B hot-plugged after 9 s (`midisrc.c`, built by the script); records only the app's own PipeWire stream; SIGTERM exit 0. Env
-  QUIET_NA (default BassMaker EmsSynthiAks: sound without notes by design), NOT_INSTR (Mixer). `<app> --contrast-report` = T-V31.
+  QUIET_NA (default BassMaker EmsSynthiAks: sound without notes by design), NOT_INSTR (Mixer). Per synth `nodes.txt`: recorded PipeWire node vs the app's nodes (G26). `<app> --contrast-report` = T-V31.
 - Native `Bristol<synth>_keys` (T-V27, `vst3-modern/brighton/keys_test.c`, built with `-DBRISBANE_TEARDOWN_TEST=ON`): mouse
   keyboard test, only MoogMinimoog applies (others exit 4); `OLD=1` = porter's logic (fails).
 - `check-bitmap-retry.sh <builddir> <outdir> [synth...]` (T-V34, G16): mini-daw `--remote` on Xvfb; read-only cache dir at
@@ -122,12 +122,13 @@ and "suggest /clear with an updated Handover.md at break points".
   2. P4.6.5: DONE (d2eda14). MinGW apps need forced `-include type_traits` (JUCE gap). `tools/check-standalone-win.sh`
      (T-V32). Zip `tmp/brisbane-win64.zip` handed to the user (ID modernise-109-gf5f39f1-dirty = d2eda14 code).
      Waiting for the user's real Windows / FL Studio results.
-  3. G26: VoxContinental300 app silent once in the 40-synth batch (12/12 PASS alone).
+  3. G26 CLOSED (2026-12-19): test race in check-standalone.sh (recorded JUCE's probe stream), script fixed, 20/20.
   4. Collect the user's P4.5/P4.6 results; fix list in Findings "First use".
   5. P4.5 G15 + G16 DONE (2026-12-18): twins extract as `<name>_lc.xpm`, xpmread() maps them (T-V35 4/4); editors retry a
      short extraction (T-V34). v3c and v3w rebuilt at 10b1176 (v3c: ABI/IDs/exports 40/40; v3w: T-V20 9/9, T-V32 40/40,
      T-V33 PASS). New packages handed to the user: `tmp/brisbane-u2404.tar.gz`, `tmp/brisbane-win64.zip` (ID
      modernise-114-g10b1176). install.cmd now returns 0/1. v3p3 (host-only build) not rebuilt yet.
+- **Next candidates while waiting**: v3p3 rebuild to current HEAD; G27/G28 automation.
 - **Open for the user**: tests above; T-R3b; later T-R4. QWERTY playing in apps = later (decided by default, user may change);
   native Bristol menu entries: none (default).
 - **Open decisions**: C++ style for the port's code; suspect bugs (Findings) → Phase 7, incl. possible clipping at 0 dBFS
