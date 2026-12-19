@@ -325,3 +325,11 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
   automated: `tools/check-standalone-settings.sh`. Found and fixed: missing saved device fell back to ALSA `default`
   (S-V17 reworded, Spec 0.18); standalone.conf CRLF → LF.
 - Open: G11, G12/G13, G17, G20, G23, G25; G18 (Phase 7, P7.10).
+
+## G23 closed (2026-12-19)
+- `brightonOBXa.c` obxaLoadMemory/obxaSaveMemory: `name` printed with `%s` before its NULL check. NULL name now falls back
+  to "obxa" at function entry (all callers pass the app name, so no behaviour change). 4 `-Wformat-overflow` warnings gone
+  (plugin and native build). OberheimObxa GUI smoke PASS, teardown CYCLES=3 PASS (v3p3, tmp/keys).
+- G11 (Ubuntu 24.04): user confirmed VST3, apps and mouse keyboard on the 5cb7f51 tarball. New G29 (later): enlarged editor
+  only upscales Brighton's image.
+- Open: G12/G13, G17, G20, G25, G29; G18 (Phase 7, P7.10).

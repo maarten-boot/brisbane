@@ -400,6 +400,15 @@ obxaLoadMemory(guiSynth *synth, char *name, char *d, int loc, int o, int x, int 
 	float pw[4];
 
 	/*
+	 * Brisbane G23: name was printed with %s before its NULL check below.
+	 * All callers pass the app name; fall back to it for a NULL name.
+	 */
+	if (name == NULL)
+	{
+		name = "obxa";
+	}
+
+	/*
 	 * Memory loading should be a few phases. Firstly see which layer is visible
 	 * and if it is not the first then display the first panel and load the mem.
 	 * After that display the upper panel and load the next set of memories.
@@ -1365,6 +1374,15 @@ obxaSaveMemory(guiSynth *synth, char *name, char *d, int loc, int o)
 {
 	char path[256];
 	int fd;
+
+	/*
+	 * Brisbane G23: name was printed with %s before its NULL check below.
+	 * All callers pass the app name; fall back to it for a NULL name.
+	 */
+	if (name == NULL)
+	{
+		name = "obxa";
+	}
 
 	/*
 printf("%f %f %f %f\n",

@@ -51,3 +51,8 @@
 - New (later): on a large screen the enlarged editor is hard to read: enlarging only scales the rendered image, a finer
   scale step does not help. Wants sharper rendering at large sizes (render Brighton at the target size, not upscale a bitmap).
 - Platform: Ubuntu 24.04 (tarball). Windows / FL Studio still open.
+
+## 7. G23 (user: "commit, ubuntu 24.04, fix G23 next")
+- 7244348 docs commit (user results, G29).
+- G23 fixed: NULL-name guard at the top of obxaLoadMemory/obxaSaveMemory (brightonOBXa.c). Warnings 4 → 0.
+  OberheimObxa: GUI smoke PASS, teardown CYCLES=3 PASS, native object builds clean.

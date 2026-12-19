@@ -211,7 +211,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     + shim `bjFreeSynth`; G21 comments fixed. For a second window per process: libbvg window, colour cache/`haveblue`, double-click
     timers, bitmaps (loop stopped at a shared one), devices, palette (libbrighton); `brighton/bj_template.c` (app template + pot
     wobble); 27 panels reset statics in init. T-V23 4 cycles 40/40, 0 leaks; T-V24 rerun PASS; T-V26 (same synth twice) PASS
-  - crosscheck 2026-12-17 (after part B): docs match code; new gaps G23 (OBXa format warnings, Phase 7), G24 (Windows:
+  - crosscheck 2026-12-17 (after part B): docs match code; new gaps G23 (OBXa format warnings; closed 2026-12-19), G24 (Windows:
     `brightonhome` caches getenv("BRIGHTON"), bjCreate sets it each open: set once or setter in libbrighton)
   - G24 done 2026-12-17 (user: setter): `brightonSetHome()` in libbrighton, 40 backends call it instead of setenv/_putenv_s.
     G18 → Phase 7 (user). T-V23 (ASan, `tmp/g24td` teardown-only) 4 cycles 40/40, 0 leaks; v3p3 minidaw + GUI 39/39 + SKIP
