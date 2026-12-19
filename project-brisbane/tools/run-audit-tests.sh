@@ -13,7 +13,9 @@ SYN=$TOP/vst3-modern/synths
 [ $# -gt 0 ] && LIST="$*" || LIST=$(ls "$SYN")
 : > "$O/summary.txt"
 mkdir -p "$O/tmp" "$O/cache"
-touch "$O/.start"
+# G17: the start time from this machine's clock, not a marker file's mtime: the repo is on virtiofs, whose timestamps
+# come from the host clock (seen ~0.1 s ahead), so a /tmp file written just after the marker looked older than it.
+START=$(date +%s.%N)
 pass=0 fail=0 miss=0
 for s in $LIST; do
 	exes=$(find "$B/synths/$s" -type f -perm -u+x -path '*Tests*_artefacts/*' -name 'Bristol*Tests*' 2>/dev/null | sort)
@@ -34,7 +36,7 @@ for s in $LIST; do
 	done
 done
 # other sessions also write to /tmp: list what is new (gcc temporaries cc* left out), check by name
-find /tmp -maxdepth 1 -newer "$O/.start" ! -path /tmp ! -name 'cc*' > "$O/new-in-tmp.txt" 2>/dev/null
+find /tmp -maxdepth 1 -newermt "@$START" ! -path /tmp ! -name 'cc*' > "$O/new-in-tmp.txt" 2>/dev/null
 git -C "$TOP" status --short --ignored -- vst3-modern | grep '^??' > "$O/new-in-src.txt"
 echo "TOTAL pass=$pass fail=$fail missing=$miss new-in-/tmp=$(wc -l < "$O/new-in-tmp.txt") (see new-in-tmp.txt) new-in-source=$(wc -l < "$O/new-in-src.txt")" | tee -a "$O/summary.txt"
 [ $fail -eq 0 ] && [ $miss -eq 0 ]

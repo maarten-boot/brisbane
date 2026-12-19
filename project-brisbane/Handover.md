@@ -145,7 +145,8 @@ and "suggest /clear with an updated Handover.md at break points".
   (install.sh in a fake HOME: 40 + 40 + 40 menu entries, uninstall clean) and `tmp/brisbane-win64.zip` (T-V33 PASS).
 - G23 closed 2026-12-19 (OBXa NULL-name guard). User confirmed Ubuntu 24.04 (5cb7f51): VST3, apps, mouse keyboard OK. New G29 (later): editor upscaling.
 - G20 closed 2026-12-19 (Hammond B3 + Organ fixed-seed phases, renders bit-identical).
-- **Next candidates while waiting**: open gaps G12/G13, G17, G25, G29 (Crosscheck-2026-12-15.md), G18; or wait for
+- G17 closed 2026-12-19 (Juno voice + harness tests built, run by run-audit-tests.sh; its /tmp check fixed).
+- **Next candidates while waiting**: open gaps G12/G13, G25, G29 (Crosscheck-2026-12-15.md), G18; or wait for
   the user's results on these packages.
 - **Open for the user**: tests above; T-R3b; later T-R4. QWERTY playing in apps = later (decided by default, user may change);
   native Bristol menu entries: none (default).
@@ -174,6 +175,8 @@ and "suggest /clear with an updated Handover.md at break points".
   JUCE modules on their next build.
 
 ### Gotchas
+- Repo is on virtiofs: file mtimes come from the host clock (~0.1 s ahead of the VM). Do not compare repo marker files with
+  /tmp mtimes; use `find -newermt @$(date +%s.%N)`.
 - Wine: Ubuntu's wine has no `wineserver` on PATH (script copes). `check-vst3-win.sh` uses its own WINEPREFIX under the outdir.
 - Container: rootless podman, images `localhost/brisbane-build-u2404:1` and `localhost/brisbane-rt-<distro>:1`. Builddir must be inside
   the repo and made by `build-vst3-compat.sh` (cache marker). The container gets the host `HOME` (install default).

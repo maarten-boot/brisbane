@@ -63,3 +63,9 @@
   fixed-seed `std::minstd_rand`. Renders bit-identical within and across runs; audit tests PASS. Notices added (modnotice.py).
 - User question: CS80 ("GS80") presets do not work. Answer: porter's README: the 4 Bristol factory memories (0, 1, 11, 12)
   are silent as shipped (unfinished emulation); other slots empty (FRE). Expected; Phase 7 (P7.2).
+
+## 9. G17 (user: "pushed, fix G17 next")
+- 63e10c9 pushed (G20).
+- Juno porter's tests built and run as audit apps. Voice test failed as delivered (4710 Hz vs 440): stale since fix round 3
+  changed the voice defaults to juno0.mem; now sets its own saw patch, checks A4/A5. Harness: no /tmp writes, real checks.
+- run-audit-tests.sh /tmp detector fixed (virtiofs timestamps from host clock). Juno 5/5 PASS.

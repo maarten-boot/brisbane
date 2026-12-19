@@ -173,3 +173,19 @@ if(BJ_BUILD_TESTS AND NOT CMAKE_CROSSCOMPILING)
         juce::juce_recommended_warning_flags
     )
 endif()
+
+# Brisbane G17: the porter's two ad hoc tests, built and run like the audit
+# tests (run-audit-tests.sh finds Bristol*Tests* under *Tests*_artefacts/).
+#   BristolJunoVoiceTests: voice core only, A4 note -> level and pitch.
+#   BristolJunoHarnessTests: Brighton panel through the backend framebuffer,
+#     slider drag and key click reach the MIDI callback (argv[1]: bitmap root).
+if(BJ_BUILD_TESTS AND NOT CMAKE_CROSSCOMPILING)
+    set(_bj_g17_dir ${CMAKE_CURRENT_BINARY_DIR}/BristolJunoG17Tests_artefacts)
+    add_executable(BristolJunoVoiceTests test/voice_render_test.cpp ${VOICE_SOURCES})
+    target_include_directories(BristolJunoVoiceTests PRIVATE voice)
+    add_executable(BristolJunoHarnessTests test/native_harness.c)
+    target_include_directories(BristolJunoHarnessTests PRIVATE Source)
+    target_link_libraries(BristolJunoHarnessTests PRIVATE ${BristolJuno_BRIGHTON_LIBS} m)
+    set_target_properties(BristolJunoVoiceTests BristolJunoHarnessTests PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY ${_bj_g17_dir})
+endif()

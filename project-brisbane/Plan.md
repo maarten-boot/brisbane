@@ -166,7 +166,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - tests wrote panel dumps into the source tree and `/tmp`: runner runs each in `<outdir>/<synth>`; Minimoog/ProOne PPM via `$TMPDIR`
   - result: T-V12 42/42; T-V22 (`tools/check-vst3-bitmaps.py`) 40/40 + 4 WARN; T-V15b (`gui-smoke-vst3.sh` bitmap count) old v3c: exactly
     the 4 FAIL, 35 PASS + Mixer SKIP; fixed build PASS. `tmp/v3c` and `tmp/v3w` rebuilt with the fix (v3c ABI 40/40, GUI smoke 39 + SKIP; v3w T-V20 9/9)
-  - crosscheck 2026-12-16 (after P4.1): Spec 0.9; gaps G15 (in S-V13 now), G16 (extraction failure not retried), G17 (Juno extras)
+  - crosscheck 2026-12-16 (after P4.1): Spec 0.9; gaps G15 (in S-V13 now), G16 (extraction failure not retried), G17 (Juno extras; closed 2026-12-19)
   - left: Juno `voice_render_test.cpp`, `native_harness.c` not in CMake (porter's ad hoc; harness writes fixed `/tmp` PPMs)
 - [x] P4.2 VST3 validator [S-V8]
   - VST 3 SDK v3.8.1_build_84 (MIT) in `tmp/vst3sdk`, validator built for Linux (`tmp/vst3sdk-build`) and Windows (llvm-mingw, wrapper

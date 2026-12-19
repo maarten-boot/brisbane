@@ -339,3 +339,13 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
   other plugins and earlier instances. Now a local `std::minstd_rand` with seed 1 per gearbox init. mini-daw T-V8..T-V11:
   r1~r2 = r1~r3 = 0.00 dB (was up to 2.7), two full runs byte-identical (20 WAVs); audit 95/95 (B3), 55/55 (Organ).
 - Open: G12/G13, G17, G25, G29; G18 (Phase 7, P7.10).
+
+## G17 closed (2026-12-19)
+- Juno `test/voice_render_test.cpp` and `test/native_harness.c` now built with `BJ_BUILD_TESTS` (BristolJunoVoiceTests,
+  BristolJunoHarnessTests) and run by run-audit-tests.sh (T-V12). Voice test was stale: written for the porter's early invented
+  defaults; since fix round 3 the defaults are juno0.mem (pulse + sub, resonance 0.95, cutoff 0) and it measured 4710 Hz. It now
+  sets a clean saw patch and checks A4 = 440 Hz, A5 = 880 Hz (±3 %). Harness: PPMs to cwd instead of fixed /tmp paths, 3
+  WORKS/BROKEN checks, exit code. Juno 5/5 PASS.
+- Found on the way: run-audit-tests.sh's new-in-/tmp check compared with a marker on virtiofs (host clock ~0.1 s ahead) and
+  missed early /tmp writes; now uses the VM clock (`-newermt @<start>`), verified with a probe.
+- Open: G12/G13, G25, G29; G18 (Phase 7, P7.10).

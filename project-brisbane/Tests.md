@@ -106,7 +106,9 @@ Scripts live in `project-brisbane/tools/`.
 - T-V12 [S-V11] `tools/run-audit-tests.sh <builddir> <outdir>` on a build with `-DBJ_BUILD_TESTS=ON`: every `*Tests` console app
   exits 0; nothing new in the source tree or `/tmp`. Result: PASS 2026-12-16 (P4.1, `tmp/v3p3`: 42/42 after fixes; first run 38/42,
   BassMaker, Bme700, VoxContinental300, YamahaCS80 BROKEN "bitmap symbols" = G11 cause; first run also left 32 panel dumps in
-  the source tree, runner now runs each test in `<outdir>/<synth>`)
+  the source tree, runner now runs each test in `<outdir>/<synth>`). G17 (2026-12-19): +2 Juno apps (BristolJunoVoiceTests: A4/A5
+  saw pitch and level; BristolJunoHarnessTests: panel render, slider drag and key click reach the MIDI callback), 44 apps; Juno
+  5/5 PASS. The `/tmp` check missed files written in the first ~0.1 s (virtiofs marker mtime from the host clock): fixed.
 - T-V22 [S-V13] `tools/check-vst3-bitmaps.py`: per synth every manifest symbol is the JUCE BinaryData name of a stored file
   (juceaide rules emulated; checked equal to the generated `BinaryData.h` of all 40), no case-only twin files, stored files under
   their Bristol path equal Bristol 0.60.11; since G15 also: no case-only twin extraction paths (was a WARN), each `<name>_lc.xpm`
