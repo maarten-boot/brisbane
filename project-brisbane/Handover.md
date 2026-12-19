@@ -127,8 +127,10 @@ and "suggest /clear with an updated Handover.md at break points".
   5. P4.5 G15 + G16 DONE (2026-12-18): twins extract as `<name>_lc.xpm`, xpmread() maps them (T-V35 4/4); editors retry a
      short extraction (T-V34). v3c and v3w rebuilt at 10b1176 (v3c: ABI/IDs/exports 40/40; v3w: T-V20 9/9, T-V32 40/40,
      T-V33 PASS). New packages handed to the user: `tmp/brisbane-u2404.tar.gz`, `tmp/brisbane-win64.zip` (ID
-     modernise-114-g10b1176). install.cmd now returns 0/1. v3p3 (host-only build) not rebuilt yet.
-- **Next candidates while waiting**: v3p3 rebuild to current HEAD; G27/G28 automation.
+     modernise-114-g10b1176). install.cmd now returns 0/1. v3p3 rebuilt 2026-12-19 (be211b8).
+- v3p3 rebuilt 2026-12-19 at be211b8 (ID modernise-116-gbe211b8): IDs 40/40, exports 40/40, standalone 39 + Mixer SKIP
+  (one pass), VST3 GUI smoke 39 + Mixer SKIP.
+- **Next candidates while waiting**: G27/G28 automation.
 - **Open for the user**: tests above; T-R3b; later T-R4. QWERTY playing in apps = later (decided by default, user may change);
   native Bristol menu entries: none (default).
 - **Open decisions**: C++ style for the port's code; suspect bugs (Findings) → Phase 7, incl. possible clipping at 0 dBFS
