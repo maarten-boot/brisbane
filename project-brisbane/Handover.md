@@ -101,6 +101,7 @@ and "suggest /clear with an updated Handover.md at break points".
   the first editor open, writable at the second: full manifest must be extracted then. Default synth MoogMinimoog.
 - `check-lc-twins.sh <builddir> <outdir> [synth...]` (T-V35, G15) + `lc-twin-roots.py`: case-only twin bitmaps draw as in
   Bristol (teardown framebuffers from 4 bitmap roots). Needs teardown binaries.
+- `check-bjwrap.cpp` (T-V38, G18): unit test of `vst3-modern/common/BjWrap.h` (bounded phase wrap); build line in its header.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
 ## Status (snapshot 2026-12-18 evening; d2eda14 committed, push pending)
@@ -146,7 +147,8 @@ and "suggest /clear with an updated Handover.md at break points".
 - G23 closed 2026-12-19 (OBXa NULL-name guard). User confirmed Ubuntu 24.04 (5cb7f51): VST3, apps, mouse keyboard OK. New G29 (later): editor upscaling.
 - G20 closed 2026-12-19 (Hammond B3 + Organ fixed-seed phases, renders bit-identical).
 - G17 closed 2026-12-19 (Juno voice + harness tests built, run by run-audit-tests.sh; its /tmp check fixed).
-- **Next candidates while waiting**: open gaps G12/G13, G25, G29 (Crosscheck-2026-12-15.md), G18; or wait for
+- G18 closed 2026-12-19 (`common/BjWrap.h`, 25 sites in 8 synths; T-V38). Phase 7 P7.10 done.
+- **Next candidates while waiting**: open gaps G12/G13, G25, G29 (Crosscheck-2026-12-15.md); Phase 7 items; or wait for
   the user's results on these packages.
 - **Open for the user**: tests above; T-R3b; later T-R4. QWERTY playing in apps = later (decided by default, user may change);
   native Bristol menu entries: none (default).

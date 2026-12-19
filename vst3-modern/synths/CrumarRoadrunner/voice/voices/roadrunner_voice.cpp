@@ -1,4 +1,6 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "roadrunner_voice.h"
+#include "BjWrap.h" // Brisbane G18: bounded phase wrap
 #include <algorithm>
 #include <cmath>
 
@@ -55,8 +57,7 @@ void RoadrunnerVoice::setSampleRate(double sr)
 
 float RoadrunnerVoice::rampAt(float pos) const
 {
-    while (pos >= 1024.0f) pos -= 1024.0f;
-    while (pos < 0.0f) pos += 1024.0f;
+    pos = bjWrap(pos, 1024.0f); // G18: bounded
     const int i = (int) pos;
     const float frac = pos - (float) i;
     const float a = rampTable_[(size_t) i];
@@ -290,8 +291,7 @@ void RoadrunnerVoice::render(int frames, float* outL, float* outR)
                     voiceSum += osc * oscGain[o] * mixGain[o];
                 }
                 v.phase[o] += step * transp[o] * tuneMul[o];
-                while (v.phase[o] >= 1024.0f) v.phase[o] -= 1024.0f;
-                while (v.phase[o] < 0.0f) v.phase[o] += 1024.0f;
+                v.phase[o] = bjWrap(v.phase[o], 1024.0f); // G18: bounded
             }
             sum += voiceSum * env * kMix;
         }
@@ -383,8 +383,7 @@ void RoadrunnerVoice::renderFx(int frames, float* mono, float* outL,
         dimHist_[(size_t) dimIn_] += value * gain * 0.5f;
         if (++dimIn_ >= kHistSize) dimIn_ = 0;
         dimOut_ = (float) dimIn_ - dimScanP_;
-        while (dimOut_ < 0.0f) dimOut_ += (float) kHistSize;
-        while (dimOut_ >= (float) kHistSize) dimOut_ -= (float) kHistSize;
+        dimOut_ = bjWrap(dimOut_, (float) kHistSize); // G18: bounded
         if ((dimScanR_ += speed) >= 1024.0f) dimScanR_ -= 1024.0f;
         dimScanP_ = (std::sin((float) ((int) dimScanR_) * 2.0f * kPi
                               / 1024.0f) + 1.0f) * depth;

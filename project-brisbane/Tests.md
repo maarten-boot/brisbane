@@ -205,6 +205,10 @@ Scripts live in `project-brisbane/tools/`.
   (AAA #595959, Max #000000, 10 #424242); restart reads 10.00. Result: MoogMinimoog PASS 2026-12-19 (`tmp/mm`, G28 fix);
   P4.6 app (v3p3 be211b8): FAIL missing-device (control), conf had CRLF. All 40 PASS 2026-12-19 (v3p3 rebuilt with the G28
   fix, ID modernise-116-ge652c73-dirty; T-V36 + T-V37, P = "PulseAudio Sound Server"); T-V29 same build: 39 + Mixer SKIP
+- T-V38 [S-V8] (G18) bounded phase wrap: `tools/check-bjwrap.cpp` (build line in its header) tests `vst3-modern/common/BjWrap.h`:
+  bit-identical to the old `while` loops for x in [-n, 2n) (2M values, n = 1024, 4096, 1000, 3), inf/NaN/±1e30/±(2^24 + n)/±FLT_MAX
+  land in [0, n), far values give x mod n. Plus: renders of the 7 affected instruments (mini-daw, AUTOMATE=0) byte-identical before
+  and after; T-V12 audit for the 8 synths. Result: PASS 2026-12-19 (12/12; 28 WAVs identical; audit 8/8).
 - T-V25 [S-V14] `minidaw-vst3.sh` run 4 (mini-daw 1.4.0+, `AUTOMATE`): saved project, every visible writable non-zero parameter
   halved with `param` (from run 2's `params 1`, `audiocheck.py paramscript`; JUCE "MIDI CC" proxies skipped), render r5 differs from
   r3 (> 4.5 dB) or is silent. Result: PASS 2026-12-17 (v3p3 rebuilt with the P4.4 fixes, mini-daw 879a37d: 39/39 + Mixer SKIP, min

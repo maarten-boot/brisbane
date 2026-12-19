@@ -69,3 +69,8 @@
 - Juno porter's tests built and run as audit apps. Voice test failed as delivered (4710 Hz vs 440): stale since fix round 3
   changed the voice defaults to juno0.mem; now sets its own saw patch, checks A4/A5. Harness: no /tmp writes, real checks.
 - run-audit-tests.sh /tmp detector fixed (virtiofs timestamps from host clock). Juno 5/5 PASS.
+
+## 10. G18 (user: "pushed, fix G18 next")
+- d89c535 pushed (G17).
+- Shared `common/BjWrap.h`; 25 unbounded wrap loops replaced in 10 files (8 synths). Unit test T-V38
+  (`tools/check-bjwrap.cpp`) PASS; renders byte-identical before/after (28 WAVs); audit 8/8. Notices added.

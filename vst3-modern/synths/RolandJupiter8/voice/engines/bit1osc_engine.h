@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // bit1osc_engine.h — Bristol Bitone oscillator (bit1osc.c, palette
 // algo 30) port, header-only. Used by the Jupiter-8 voice (both
 // DCOs are initSoundAlgo(30) in bristoljupiter.c).
@@ -17,6 +18,7 @@
 // phase-distortion fillPDwave(mem,1024,1.0) verbatim.
 #pragma once
 #include <cmath>
+#include "BjWrap.h" // Brisbane G18: bounded phase wrap
 #include <cstring>
 #include "blo_tables.h"
 
@@ -95,8 +97,7 @@ public:
                 syncOut[i] = wt2_[idx] * (1.0f - frac) + wt2_[nxt] * frac;
             if (sbuf_[i] != 0) { ssg = -ssg; wtp = sbuf_[i]; continue; }
             wtp += ib_[i] * 0.25f * transp;
-            while (wtp >= 1024.0f) wtp -= 1024.0f;
-            while (wtp < 0) wtp += 1024.0f;
+            wtp = bjWrap(wtp, 1024.0f); // G18: bounded
         }
         wtp_ = wtp;
         ssg_ = ssg;
@@ -111,8 +112,7 @@ private:
                  float wtp, int count, float width)
     {
         if (gain == 0.0f) return wtp;
-        while (wtp >= 1024.0f) wtp -= 1024.0f;
-        while (wtp < 0) wtp += 1024.0f;
+        wtp = bjWrap(wtp, 1024.0f); // G18: bounded
         for (int i = 0; i < count; ++i) {
             float wtpSqr = width + (pwmb ? pwmb[i] : 0.0f);
             if (wtpSqr < 50.0f) wtpSqr = 50.0f;
@@ -125,8 +125,7 @@ private:
             ob[i] -= (ramp_[b] + (ramp_[b >= 1023 ? 0 : b + 1] - ramp_[b]) * pd) * gain;
             if (sbuf_[i] != 0) { gain = -gain; wtp = sbuf_[i]; continue; }
             wtp += ib_[i] * 0.25f * tune;
-            while (wtp >= 1024.0f) wtp -= 1024.0f;
-            while (wtp < 0) wtp += 1024.0f;
+            wtp = bjWrap(wtp, 1024.0f); // G18: bounded
         }
         return wtp;
     }

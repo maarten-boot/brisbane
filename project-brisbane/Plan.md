@@ -287,8 +287,11 @@ The VST3 port claims to have completed MS-20, BassMaker, Mixer, Granular, Synthi
 - [ ] P7.7 `-bm` BassMaker sequencer (runs; VST3 port lists it as completed by them)
 - [ ] P7.8 `-osc` OSC control interface (marked unfinished)
 - [ ] P7.9 Suspect bugs listed in Findings.md ("Suspect code found in Phase 2b"): fix each with a test (user decision 2026-12-15)
-- [ ] P7.10 G18: bounded phase wrap (as AKS `aks_voice.cpp`) in Solina, Roadrunner, Granular, Mixer, Trilogy voice, `bit1osc_engine.h`
+- [x] P7.10 G18: bounded phase wrap (as AKS `aks_voice.cpp`) in Solina, Roadrunner, Granular, Mixer, Trilogy voice, `bit1osc_engine.h`
   (BitOne/Stratus/Trilogy/Jupiter8), Stratus `trilogyosc_engine.h`; test with validator -e and a feedback/extreme-param case (user 2026-12-17)
+  - done 2026-12-19: `vst3-modern/common/BjWrap.h` `bjWrap()` at 25 sites in 10 files (incl. a hidden `while ((wtp -= 1024) >= 1024)`
+    in Stratus); T-V38 unit test (inf/NaN/huge) + renders byte-identical before/after + audit 8/8. No synth path to extreme values
+    found, so the extreme case is tested on the helper, not through a voice. Chorus `histOut_` and Hammond note loops: bounded (constants).
 
 ## Open points
 - VST3 packaging (user question 2026-12-14): one binary per synth vs one binary self-configuring by its file name vs one module exposing all synths.

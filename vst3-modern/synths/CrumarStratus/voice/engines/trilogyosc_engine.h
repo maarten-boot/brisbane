@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // trilogyosc_engine.h - Bristol Trilogy/Stratus divider oscillator
 // (bristol/trilogyosc.c, palette algo 33) port, header-only.
 // Used by the Stratus organ and string sections (sound[0] and
@@ -25,6 +26,7 @@
 // BLO tables (blo.flags on by default) from blo_tables.h.
 #pragma once
 #include <cmath>
+#include "BjWrap.h" // Brisbane G18: bounded phase wrap
 #include <cstring>
 #include "blo_tables.h"
 
@@ -148,8 +150,7 @@ private:
                   float inv)
     {
         if (gain == 0.0f) return wtp;
-        while (wtp >= 1024.0f) wtp -= 1024.0f;
-        while (wtp < 0) wtp += 1024.0f;
+        wtp = bjWrap(wtp, 1024.0f); // G18: bounded
         for (int i = 0; i < count; ++i) {
             const float frac = wtp - (float) (int) wtp;
             if ((int) wtp == 1023)
@@ -158,11 +159,9 @@ private:
             else
                 ob[i] += (wt1[(int) wtp + 1] * frac
                           + wt1[(int) wtp] * (1.0f - frac)) * gain;
-            if ((wtp += ib_[i] * 0.5f * tune
-                        + (modbuf ? modbuf[i] : 0.0f) * inv) >= 1024.0f)
-                while ((wtp -= 1024.0f) >= 1024.0f)
-                    ;
-            while (wtp < 0) wtp += 1024.0f;
+            wtp += ib_[i] * 0.5f * tune
+                   + (modbuf ? modbuf[i] : 0.0f) * inv;
+            wtp = bjWrap(wtp, 1024.0f); // G18: bounded
         }
         return wtp;
     }

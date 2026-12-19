@@ -1,4 +1,6 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "granular_voice.h"
+#include "BjWrap.h" // Brisbane G18: bounded phase wrap
 #include <algorithm>
 #include <cmath>
 
@@ -1554,8 +1556,7 @@ void GranularVoice::render(int frames, float* outL, float* outR)
                         * bus[0] * L.gain * gainKnob;
                     voiceL += gain * wave[(int) L.wtp & 1023];
                     L.wtp += freqStep * L.wtr * tune;
-                    while (L.wtp >= 1024.0f) L.wtp -= 1024.0f;
-                    while (L.wtp < 0.0f) L.wtp += 1024.0f;
+                    L.wtp = bjWrap(L.wtp, 1024.0f); // G18: bounded
                     if ((L.gtp += L.gts) > 1024.0f) L.gtp = 1024.0f;
                 }
                 if (R.cdt-- < 0.0f)
@@ -1565,8 +1566,7 @@ void GranularVoice::render(int frames, float* outL, float* outR)
                         * bus[0] * R.gain * gainKnob;
                     voiceR += gain * wave[(int) R.wtp & 1023];
                     R.wtp += freqStep * R.wtr * tune;
-                    while (R.wtp >= 1024.0f) R.wtp -= 1024.0f;
-                    while (R.wtp < 0.0f) R.wtp += 1024.0f;
+                    R.wtp = bjWrap(R.wtp, 1024.0f); // G18: bounded
                     if ((R.gtp += R.gts) > 1024.0f) R.gtp = 1024.0f;
                 }
             }

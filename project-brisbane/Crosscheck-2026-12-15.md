@@ -349,3 +349,11 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
 - Found on the way: run-audit-tests.sh's new-in-/tmp check compared with a marker on virtiofs (host clock ~0.1 s ahead) and
   missed early /tmp writes; now uses the VM clock (`-newermt @<start>`), verified with a probe.
 - Open: G12/G13, G25, G29; G18 (Phase 7, P7.10).
+
+## G18 closed (2026-12-19)
+- New `vst3-modern/common/BjWrap.h` (`bjWrap(x, n)`: [0, n) in bounded time, non-finite → 0; identical bits to the old loops
+  within one period). 25 wrap loops replaced in Solina, Roadrunner, Granular, Mixer, Trilogy (voice + bit1osc), BitOne, Stratus
+  (bit1osc + trilogyosc, incl. `while ((wtp -= 1024) >= 1024);`), Jupiter8. Not changed: BristolChorus.h `histOut_` (7 synths)
+  and Rhodes `histout_` (range from constant presets), Hammond note loops (int, bounded).
+- T-V38 PASS (tools/check-bjwrap.cpp); mini-daw renders of the 7 instruments byte-identical before/after; audit 8/8.
+- Open: G12/G13, G25, G29.

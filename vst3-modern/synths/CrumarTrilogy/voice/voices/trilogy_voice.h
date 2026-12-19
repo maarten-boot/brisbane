@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // trilogy_voice.h - Crumar Trilogy voice core: port of Bristol
 // bristol/bristoltrilogy.c (operateOneTrilogyVoice synth section +
 // operateOneTrilogyODCVoice organ/string divider section +
@@ -29,6 +30,7 @@
 // freq/filter/amp merges use it as-is; reproduced here.
 #pragma once
 #include <array>
+#include "BjWrap.h" // Brisbane G18: bounded phase wrap
 #include <cmath>
 #include <cstring>
 #include <vector>
@@ -120,8 +122,7 @@ private:
                   float gain, float tune, float wtp, int count, float inv)
     {
         if (gain == 0.0f) return wtp;
-        while (wtp >= 1024.0f) wtp -= 1024.0f;
-        while (wtp < 0) wtp += 1024.0f;
+        wtp = bjWrap(wtp, 1024.0f); // G18: bounded
         for (int i = 0; i < count; ++i) {
             const int idx = (int) wtp;
             const float frac = wtp - (float) idx;
@@ -129,8 +130,7 @@ private:
             ob[i] += (wt[nxt] * frac + wt[idx] * (1.0f - frac)) * gain;
             wtp += ib_[i] * 0.5f * tune
                    + (modbuf ? modbuf[i] * inv : 0.0f);
-            while (wtp >= 1024.0f) wtp -= 1024.0f;
-            while (wtp < 0) wtp += 1024.0f;
+            wtp = bjWrap(wtp, 1024.0f); // G18: bounded
         }
         return wtp;
     }

@@ -1,5 +1,7 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // mixer_voice.cpp — Bristol Mixer finished DSP (see header).
 #include "mixer_voice.h"
+#include "BjWrap.h" // Brisbane G18: bounded phase wrap
 #include <algorithm>
 #include <cmath>
 
@@ -123,7 +125,7 @@ void MixerVoice::FxUnit::tick(float inL, float inR, int algo,
     int n = (int) bufL.size();
     auto read = [&](const std::vector<float>& b, float delaySamp) {
         float pos = (float) write - delaySamp;
-        while (pos < 0) pos += (float) n;
+        pos = bjWrap(pos, (float) n); // G18: bounded
         int i0 = (int) pos % n;
         int i1 = (i0 + 1) % n;
         float frac = pos - std::floor(pos);
