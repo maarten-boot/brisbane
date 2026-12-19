@@ -1,7 +1,7 @@
-# Brisbane: session handover (updated 2026-12-19, after G28)
+# Brisbane: session handover (updated 2026-12-20, after G18 + rebuild)
 
 Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
-the latest Conversation-YYYY-MM-DD.md (2026-12-18 and 2026-12-19) and the last section of Crosscheck-2026-12-15.md, all in this folder.
+the latest Conversation-YYYY-MM-DD.md (2026-12-19 and 2026-12-20) and the last section of Crosscheck-2026-12-15.md, all in this folder.
 
 ## What the project is
 - **Brisbane** is a continuation of Bristol/Brighton 0.60.11 (Nick Copeland, GPLv3+) and of the
@@ -148,6 +148,8 @@ and "suggest /clear with an updated Handover.md at break points".
 - G20 closed 2026-12-19 (Hammond B3 + Organ fixed-seed phases, renders bit-identical).
 - G17 closed 2026-12-19 (Juno voice + harness tests built, run by run-audit-tests.sh; its /tmp check fixed).
 - G18 closed 2026-12-19 (`common/BjWrap.h`, 25 sites in 8 synths; T-V38). Phase 7 P7.10 done.
+- v3c + v3w rebuilt 2026-12-20 at a00650b (ID modernise-125-ga00650b): v3c ABI/IDs/exports 40/40; v3w T-V20 9/9, T-V32 40/40;
+  new tarball + zip (install checks PASS, T-V33 PASS) handed to the user. Waiting for results (Ubuntu 24.04, Windows/FL Studio).
 - **Next candidates while waiting**: open gaps G12/G13, G25, G29 (Crosscheck-2026-12-15.md); Phase 7 items; or wait for
   the user's results on these packages.
 - **Open for the user**: tests above; T-R3b; later T-R4. QWERTY playing in apps = later (decided by default, user may change);
