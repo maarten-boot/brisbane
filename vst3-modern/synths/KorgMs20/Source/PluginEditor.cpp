@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -228,7 +229,7 @@ void Ms20Editor::mouseDown(const juce::MouseEvent& e)
     // at (12,700) size 128x300. In 865x440 pixels: keyboard
     // x>=121, y>=308. Brighton keys latch; make them
     // momentary: mouse-up re-presses to send KEYOFF.
-    pressWasKeyboard_ = pt.x >= 121 && pt.y >= 308;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

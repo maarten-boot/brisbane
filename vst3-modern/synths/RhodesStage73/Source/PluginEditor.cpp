@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -190,7 +191,7 @@ void RhodesEditor::mouseDown(const juce::MouseEvent& e)
     // Keyboard panel (52,662,900,305) in 1000-scale; in
     // 750x250 pixels: x 39..714, y 165..241. The Mods panel
     // (y 559..659) sits above it, outside.
-    pressWasKeyboard_ = pt.x >= 39 && pt.y >= 165;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

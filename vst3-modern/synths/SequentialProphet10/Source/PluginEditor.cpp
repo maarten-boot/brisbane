@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -209,7 +210,7 @@ void Prophet10Editor::mouseDown(const juce::MouseEvent& e)
     // x>=110, y>=207. The Mods panels (pitch/mod sliders left,
     // arp/seq buttons below) are at x<115 and must stay free of
     // the momentary re-press.
-    pressWasKeyboard_ = pt.x >= 108 && pt.y >= 205;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

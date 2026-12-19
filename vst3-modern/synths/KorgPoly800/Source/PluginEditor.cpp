@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -184,7 +185,7 @@ void Poly800Editor::mouseDown(const juce::MouseEvent& e)
     pressPoint_ = pt;
     // Keyboard panel (32,550,952,430) in 1000-scale; in
     // 1016x370 pixels: x>=33, y>=204.
-    pressWasKeyboard_ = pt.x >= 33 && pt.y >= 204;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -199,10 +200,7 @@ void VoxM2Editor::mouseDown(const juce::MouseEvent& e)
     // 730,210) -> x 116..496, y 120..185; lower keyboard
     // (55,612,710,210) -> x 28..398, y 190..255; pedalboard
     // (250,850,500,150) -> x 130..390, y 264..310.
-    pressWasKeyboard_ =
-        (pt.x >= 116 && pt.y >= 120 && pt.y < 186)
-        || (pt.x >= 28 && pt.x < 399 && pt.y >= 190 && pt.y < 256)
-        || (pt.x >= 130 && pt.x < 391 && pt.y >= 264);
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

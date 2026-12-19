@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -271,8 +272,7 @@ void Arp2600Editor::mouseDown(const juce::MouseEvent& e)
     // x 631..642, y 191..199 px) latches in Brighton; make it
     // momentary like the panel keyboards of the other Bristol
     // plugins: mouse-up re-presses it to send KEYOFF.
-    pressWasKeyboard_ = pt.x >= 628 && pt.x <= 645
-                        && pt.y >= 188 && pt.y <= 202;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

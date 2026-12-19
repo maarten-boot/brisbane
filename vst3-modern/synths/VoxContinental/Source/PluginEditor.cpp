@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -193,7 +194,7 @@ void VoxEditor::mouseDown(const juce::MouseEvent& e)
     // Keyboard panel (200,662,780,305) in 1000-scale; in
     // 550x250 pixels: x 110..539, y 165..242. The Mods
     // drawbar panel (x 8..90) sits left of it, outside.
-    pressWasKeyboard_ = pt.x >= 110 && pt.y >= 165;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

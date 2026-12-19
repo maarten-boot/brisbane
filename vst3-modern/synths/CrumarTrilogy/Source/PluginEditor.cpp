@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -256,7 +257,7 @@ void TrilogyEditor::mouseDown(const juce::MouseEvent& e)
     // Keyboard panel (200,690,785,290) in 1000-scale; in
     // 900x385 pixels: x 180..886, y 265..376. Mods panel
     // (x 27..171) sits beside it, outside this rect.
-    pressWasKeyboard_ = pt.x >= 180 && pt.y >= 265 && pt.y < 376;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

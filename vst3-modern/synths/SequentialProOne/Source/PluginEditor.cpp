@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -236,7 +237,7 @@ void ProOneEditor::mouseDown(const juce::MouseEvent& e)
     // Keyboard panel: brightonProOne.c pro1App panels in 1000-scale:
     // Keyboard at (140,680) size 845x300, Mods at (25,680) 110x320.
     // In 895x500 pixels: keyboard x>=125, y>=340.
-    pressWasKeyboard_ = pt.x >= 125 && pt.y >= 340;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

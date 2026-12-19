@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -211,7 +212,7 @@ void RoadrunnerEditor::mouseDown(const juce::MouseEvent& e)
     // 660x138 pixels: x 135..656, y 42..119. Memory Panel
     // (x 10..135) sits beside it and Front Panel Mods below
     // (y 119..138), outside this rect.
-    pressWasKeyboard_ = pt.x >= 135 && pt.y >= 42 && pt.y < 119;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

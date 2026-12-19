@@ -134,6 +134,14 @@ Scripts live in `project-brisbane/tools/`.
   the editor's mouse logic around injected events; click, same key twice, drag over all keys, drag released off the keyboard, drag
   back and forth. PASS = no note held after each gesture, at most one during a drag. `OLD=1` runs the porter's logic (must FAIL).
   Result: MoogMinimoog PASS 2026-12-18 (5/5; `OLD=1`: FAIL 3/5, drag left 25 notes on = the user's hang); ArpAxxe exit 4 (n/a)
+  G27 (2026-12-19): the other editors too. Their keyboard area moved to `Source/BjKeyRegion.h` (`bjKeyboardArea()`, shared by
+  PluginEditor.cpp and the test); their logic = re-press the first key on mouse-up. Keyboard panels found at run time (all
+  devices are keys: `newkeys/` or `keys/` bitmaps). Per keyboard panel: click every key (no note held after, no key drawn
+  down), same key twice, drag over all keys, drag released off the keyboard, drag back and forth (exactly 1 note during).
+  Without a keyboard panel (Arp2600, EmsSynthiAks: one key button): the area's centre clicked twice. `OLD=1` = no re-press.
+  Tool: `tools/check-mouse-keys.sh <builddir> <outdir> [synth...]` (new must PASS, OLD=1 must FAIL; only the `_keys` targets).
+  Result 2026-12-19 (`tmp/keys`): 37 PASS, 3 n/a (BassMaker, HammondOrgan, Mixer: no keyboard); OLD=1 FAILs all 37.
+  HammondB3: 12 preset keys per manual send no note and latch as in Bristol; the editor's area leaves them out (by design).
 - T-V28 [S-V16] `strings <module> | grep BRISBANE_BUILD` shows the ID; `BRISBANE_BUILD_INFO=1` load prints it once, unset prints
   nothing; a second `cmake --build` with no change: "no work to do". Result: PASS 2026-12-18 (`tmp/mm`, MoogMinimoog); apps too:
   v3c 40/40 apps carry the line (crosscheck 2026-12-18)

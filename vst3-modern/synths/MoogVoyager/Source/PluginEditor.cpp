@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -239,7 +240,7 @@ void VoyagerEditor::mouseDown(const juce::MouseEvent& e)
     // 817x472 pixels: x>=114, y>=319. The Mods panel (bend/mod
     // wheels, 15,675,125,300) is left of it at x<114 and must
     // stay free of the momentary re-press.
-    pressWasKeyboard_ = pt.x >= 114 && pt.y >= 319;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

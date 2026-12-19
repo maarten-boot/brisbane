@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -216,7 +217,7 @@ void SolinaEditor::mouseDown(const juce::MouseEvent& e)
     // 600x200 pixels: x 112..556, y 116..196. Memory Panel
     // (x 10..111) and Effects switch (x 558..590) sit beside
     // it at the same height, outside this rect.
-    pressWasKeyboard_ = pt.x >= 112 && pt.x < 556 && pt.y >= 116;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

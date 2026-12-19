@@ -91,6 +91,9 @@ and "suggest /clear with an updated Handover.md at break points".
   QUIET_NA (default BassMaker EmsSynthiAks: sound without notes by design), NOT_INSTR (Mixer). Per synth `nodes.txt`: recorded PipeWire node vs the app's nodes (G26). `<app> --contrast-report` = T-V31.
 - Native `Bristol<synth>_keys` (T-V27, `vst3-modern/brighton/keys_test.c`, built with `-DBRISBANE_TEARDOWN_TEST=ON`): mouse
   keyboard test, only MoogMinimoog applies (others exit 4); `OLD=1` = porter's logic (fails).
+- `check-mouse-keys.sh <builddir> <outdir> [synth...]` (T-V27, G27): runs every `Bristol<synth>_keys` (new must PASS, `OLD=1`
+  must FAIL). Build only the `_keys` targets in a builddir with `-DBRISBANE_TEARDOWN_TEST=ON` (`tmp/keys`: all 40, ~20 s).
+  Editors' keyboard areas: `vst3-modern/synths/<synth>/Source/BjKeyRegion.h`.
 - `check-bitmap-retry.sh <builddir> <outdir> [synth...]` (T-V34, G16): mini-daw `--remote` on Xvfb; read-only cache dir at
   the first editor open, writable at the second: full manifest must be extracted then. Default synth MoogMinimoog.
 - `check-lc-twins.sh <builddir> <outdir> [synth...]` (T-V35, G15) + `lc-twin-roots.py`: case-only twin bitmaps draw as in
@@ -130,7 +133,9 @@ and "suggest /clear with an updated Handover.md at break points".
      modernise-114-g10b1176). install.cmd now returns 0/1. v3p3 rebuilt 2026-12-19 (be211b8).
 - v3p3 rebuilt 2026-12-19 at be211b8 (ID modernise-116-gbe211b8): IDs 40/40, exports 40/40, standalone 39 + Mixer SKIP
   (one pass), VST3 GUI smoke 39 + Mixer SKIP.
-- **Next candidates while waiting**: G27/G28 automation.
+- G27 closed 2026-12-19: T-V27 for all editors, 37 PASS + 3 n/a; 36 editors now include `Source/BjKeyRegion.h` (no behaviour
+  change, but the next v3p3/v3c/v3w build recompiles 36 editors and relinks their plugins and apps).
+- **Next candidates while waiting**: G28 automation.
 - **Open for the user**: tests above; T-R3b; later T-R4. QWERTY playing in apps = later (decided by default, user may change);
   native Bristol menu entries: none (default).
 - **Open decisions**: C++ style for the port's code; suspect bugs (Findings) → Phase 7, incl. possible clipping at 0 dBFS

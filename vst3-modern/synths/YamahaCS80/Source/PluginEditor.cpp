@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -330,7 +331,7 @@ void Cs80Editor::mouseDown(const juce::MouseEvent& e)
     // 940x435 pixels: x 196..908, y 315..423. The Mods panel
     // (23,724,186,248) sits left of it, outside. The ribbon
     // (main panel device 179) is above the keys, also outside.
-    pressWasKeyboard_ = pt.x >= 196 && pt.y >= 315;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

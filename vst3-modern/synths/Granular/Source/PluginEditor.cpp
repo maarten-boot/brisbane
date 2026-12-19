@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -309,7 +310,7 @@ void GranularEditor::mouseDown(const juce::MouseEvent& e)
     // Keyboard panel (100,710,900,250) in 1000-scale; in
     // 740x400 pixels: x 74..740, y 284..384. Mods wheels panel
     // (x 0..74) sits beside it, outside this rect.
-    pressWasKeyboard_ = pt.x >= 74 && pt.y >= 284 && pt.y < 384;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

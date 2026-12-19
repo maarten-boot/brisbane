@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -246,7 +247,7 @@ void StratusEditor::mouseDown(const juce::MouseEvent& e)
     // Keyboard panel (140,690,845,290) in 1000-scale; in
     // 840x385 pixels: x 118..827, y 266..377. The Mods panel
     // (x 25..109) sits left of it, outside this rect.
-    pressWasKeyboard_ = pt.x >= 118 && pt.y >= 266;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

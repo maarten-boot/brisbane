@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -202,7 +203,7 @@ void JupiterEditor::mouseDown(const juce::MouseEvent& e)
     // Keyboard panel (180,695,810,300) in 1000-scale; in
     // 900x350 pixels: x>=162, y>=243. The Mods panel is left
     // of it and must stay free of the momentary re-press.
-    pressWasKeyboard_ = pt.x >= 162 && pt.y >= 243;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

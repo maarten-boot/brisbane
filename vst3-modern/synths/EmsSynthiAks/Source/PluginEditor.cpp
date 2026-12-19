@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -180,8 +181,7 @@ void AksEditor::mouseDown(const juce::MouseEvent& e)
     // (device 319, locations 928,850,20,30 in 1000-scale =
     // x 650..664, y 425..440 px) latches in Brighton; make it
     // momentary: mouse-up re-presses it to send KEYOFF.
-    pressWasKeyboard_ = pt.x >= 646 && pt.x <= 668
-                        && pt.y >= 421 && pt.y <= 444;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

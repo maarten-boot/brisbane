@@ -94,5 +94,7 @@ function(brisbane_add_brighton target)
         # P4.5 (T-V27): momentary mouse keyboard, <target>_keys
         add_executable(${target}_keys ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/keys_test.c)
         target_link_libraries(${target}_keys PRIVATE brisbane_brighton_cflags "$<LINK_GROUP:RESCAN,${_libs}>" m)
+        # G27: the editor's keyboard area (Source/BjKeyRegion.h, if the synth has one)
+        target_include_directories(${target}_keys PRIVATE Source)
     endif()
 endfunction()

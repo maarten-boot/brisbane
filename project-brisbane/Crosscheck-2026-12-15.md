@@ -312,3 +312,10 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
   stream. Reproduced 1/16 (VoxContinental, not Vox300). Script waits for the `audio` log line, takes the newest stream node
   of the PID, writes `nodes.txt`. 20/20 PASS. T-V29 text updated; S-V17 unchanged.
 - Open: G11, G12/G13, G17, G20, G23, G25, G27, G28; G18 (Phase 7, P7.10).
+
+## G27 closed (2026-12-19)
+- T-V27 now covers all editors (37 PASS, 3 without keyboard n/a; `OLD=1` control FAILs all 37). The editors' keyboard areas
+  live in `Source/BjKeyRegion.h` (36 editors, no behaviour change; Minimoog keeps its key panel logic). Every key of every
+  keyboard panel lies inside its editor's area, except HammondB3's preset keys (no note, latching like Bristol's).
+- S-V15 unchanged; code and Spec agree.
+- Open: G11, G12/G13, G17, G20, G23, G25, G28; G18 (Phase 7, P7.10).

@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -192,7 +193,7 @@ void PolysixEditor::mouseDown(const juce::MouseEvent& e)
     // 800x240 pixels: x>=84, y>=132. The Mods panel (bend/mod
     // wheels, 15,550,90,435) is left of it at x<84 and must
     // stay free of the momentary re-press.
-    pressWasKeyboard_ = pt.x >= 84 && pt.y >= 132;
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);

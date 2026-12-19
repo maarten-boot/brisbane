@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
@@ -262,9 +263,7 @@ void HammondB3Editor::mouseDown(const juce::MouseEvent& e)
     // y143..227, lower x57..722 y236..320, pedalboard
     // x199..581 y329..396. First 12 keys of each manual
     // (x<165) are preset keys, not notes: exclude them.
-    pressWasKeyboard_ =
-        (pt.y >= 143 && pt.y < 320 && pt.x >= 165 && pt.x < 725)
-        || (pt.y >= 329 && pt.x >= 199 && pt.x < 581);
+    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
     int button = e.mods.isRightButtonDown() ? 3
                  : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
