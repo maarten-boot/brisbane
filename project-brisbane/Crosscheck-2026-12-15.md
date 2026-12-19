@@ -333,3 +333,9 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
 - G11 (Ubuntu 24.04): user confirmed VST3, apps and mouse keyboard on the 5cb7f51 tarball. New G29 (later): enlarged editor
   only upscales Brighton's image.
 - Open: G12/G13, G17, G20, G25, G29; G18 (Phase 7, P7.10).
+
+## G20 closed (2026-12-19)
+- HammondB3 and HammondOrgan voices drew tonewheel start phases from `std::rand()`: process-wide state advanced by the host,
+  other plugins and earlier instances. Now a local `std::minstd_rand` with seed 1 per gearbox init. mini-daw T-V8..T-V11:
+  r1~r2 = r1~r3 = 0.00 dB (was up to 2.7), two full runs byte-identical (20 WAVs); audit 95/95 (B3), 55/55 (Organ).
+- Open: G12/G13, G17, G25, G29; G18 (Phase 7, P7.10).

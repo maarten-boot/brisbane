@@ -186,7 +186,8 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - G19 (new, done in P4.4: T-V25): host automation untested (mini-daw has no parameter command; user agreed 2026-12-17: `param <track> <id> <value>` in mini-daw's Plan.md as P38
     (todo, mini-daw commit d985113, 2026-12-17); then extend `minidaw-vst3.sh`);
     BitOne sound state is `engineBlob`, APVTS parameters only mirror it on load
-  - G20 (new, small): Hammond B3 renders not reproducible (2.7 dB run to run): unseeded random source
+  - G20 (new, small): Hammond B3 renders not reproducible (2.7 dB run to run): unseeded random source. Closed 2026-12-19:
+    fixed-seed local generator in B3 and Hammond Organ voices, renders bit-identical (T-V8 r1~r2 0.00), audit 95/95, 55/55
   - crosscheck 2026-12-17 (after P4.3): docs match code; no writes outside the outdir; Spec 0.11 (S-V9: offline render in tests,
     real-time playback by hand, P4.5). Next: P4.4 ASan; G19 when mini-daw P38 exists; optional T-V9 on v3c
 - [x] P4.4 ASan: Brighton teardown heap overflow [S-V10] (closed 2026-12-17)

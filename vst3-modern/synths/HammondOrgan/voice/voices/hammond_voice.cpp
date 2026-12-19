@@ -1,9 +1,11 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "hammond_voice.h"
 #include "hammond_sermon_data.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <random>
 
 // Verbatim Bristol click tables (bristol/click.h): sermon
 // pulse waves under _THE_SERMON, short key-click table else.
@@ -586,13 +588,18 @@ void HammondVoice::initSermon(bool compress)
         }
     }
     // finishGearings(): steps, random phase (Bristol uses
-    // rand(); unseeded here so instances are deterministic).
+    // rand()). Brisbane G20: std::rand() is process-wide state that
+    // the host, other plugins and earlier instances advance, so
+    // renders differed run to run. A local generator with a fixed
+    // seed keeps the random-looking phases and makes every instance
+    // start the same.
+    std::minstd_rand phaseRng(1);
     for (int i = 0; i < kWheels; ++i)
     {
         gearboxStep_[i] =
             gearboxFreq_[i] * 1024.0f / (float)sampleRate_;
         toneindeces_[i] =
-            (float)(std::rand() % 1024);
+            (float)(phaseRng() % 1024);
         drawOffset_[i] = 0;
     }
     std::memset(drawTdelay_, 0, sizeof(drawTdelay_));

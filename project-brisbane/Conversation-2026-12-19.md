@@ -56,3 +56,10 @@
 - 7244348 docs commit (user results, G29).
 - G23 fixed: NULL-name guard at the top of obxaLoadMemory/obxaSaveMemory (brightonOBXa.c). Warnings 4 → 0.
   OberheimObxa: GUI smoke PASS, teardown CYCLES=3 PASS, native object builds clean.
+
+## 8. G20 (user: "pushed, fix G20 next")
+- f9bf022 pushed (G23).
+- Cause: `std::rand()` (process-wide) for tonewheel phases in HammondB3 and HammondOrgan (same code). Fixed with a local
+  fixed-seed `std::minstd_rand`. Renders bit-identical within and across runs; audit tests PASS. Notices added (modnotice.py).
+- User question: CS80 ("GS80") presets do not work. Answer: porter's README: the 4 Bristol factory memories (0, 1, 11, 12)
+  are silent as shipped (unfinished emulation); other slots empty (FRE). Expected; Phase 7 (P7.2).

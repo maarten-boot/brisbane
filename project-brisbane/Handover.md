@@ -144,7 +144,8 @@ and "suggest /clear with an updated Handover.md at break points".
   IDs 40/40, exports 40/40; v3w T-V20 9/9, T-V32 40/40 + install. New packages handed to the user: `tmp/brisbane-u2404.tar.gz`
   (install.sh in a fake HOME: 40 + 40 + 40 menu entries, uninstall clean) and `tmp/brisbane-win64.zip` (T-V33 PASS).
 - G23 closed 2026-12-19 (OBXa NULL-name guard). User confirmed Ubuntu 24.04 (5cb7f51): VST3, apps, mouse keyboard OK. New G29 (later): editor upscaling.
-- **Next candidates while waiting**: open gaps G12/G13, G17, G20, G25, G29 (Crosscheck-2026-12-15.md), G18; or wait for
+- G20 closed 2026-12-19 (Hammond B3 + Organ fixed-seed phases, renders bit-identical).
+- **Next candidates while waiting**: open gaps G12/G13, G17, G25, G29 (Crosscheck-2026-12-15.md), G18; or wait for
   the user's results on these packages.
 - **Open for the user**: tests above; T-R3b; later T-R4. QWERTY playing in apps = later (decided by default, user may change);
   native Bristol menu entries: none (default).

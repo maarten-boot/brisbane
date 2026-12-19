@@ -12,6 +12,7 @@
 # A+B[+...]: those plugins on their own MIDI tracks in one run, stems rendered (T-V9 [S-V4]: every stem sounds).
 # "~" = audiocheck.py compare diff (larger of envelope and spectrum difference) below SAME dB (default 4.5); "differs" = above DIFF dB (default 4.5).
 # Measured 2026-12-17: same state max 2.7 dB (Hammond B3, random source; others bit-identical), change min 6.4 dB (Rhodes 73).
+# G20 (2026-12-19): Hammond B3 and Hammond Organ now render bit-identically too (fixed-seed tonewheel phases).
 # KNOB_NA (default empty): synths whose run-3 change cannot be heard, reported as knob=n/a. Was CrumarBitOne until P4.4: its
 #   sound state is `engineBlob`; since G19 its state also carries the applied parameter snapshots, so changed APVTS values apply.
 # env: MINIDAW (default ../mini-daw/build/src/mini-daw), WM (default xfwm4 --compositor=off), SILENT (dBFS, default -60),
