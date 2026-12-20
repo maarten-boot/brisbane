@@ -215,3 +215,17 @@ Scripts live in `project-brisbane/tools/`.
   6.40 dB, silent: MoogVoyager, MoogVoyagerBlueIce, YamahaCS80; first BitOne 0.00 dB = bug, fixed; BitOne run-3 knob check now on too)
 - T-V13 [S-N3] `tools/check-vst3-ids.sh <builddir>`: every bundle keeps the port's product name, PLUGIN_CODE and manufacturer code `RtTo`. Result: PASS 2026-12-15 (40/40; again after P3.2; v3c after P4.4 + G24 2026-12-17: 40/40)
 - T-V14 [S-V2] `build-vst3.sh` refuses a JUCE copy not at commit 4f43011b; top-level CMake pins the same commit. Result: PASS 2026-12-15 (fake repo → "JUCE at …, expected 4f43011b", rc=2, no build dir)
+- T-V39 [S-V19] (P4.7) Simple view per synth on Xvfb (mini-daw, config `view = simple`): editor opens and closes, one
+  control per host parameter (report on stderr with `BRISBANE_SIMPLE_REPORT=1`: params, faders, toggles, choices, sections),
+  screenshot not empty; all 40. Tool: `tools/check-simple-view.sh <builddir> <outdir> [synth...]` (T-V39..T-V41 in one run;
+  Mixer = Classic only, must open Classic despite the config). Result: 40/40 PASS 2026-12-20 (v3p3; largest: BassMaker 532,
+  CrumarBitOne 407, EmsSynthiAks 319 controls; Minimoog 26 faders + 16 toggles, 8 sections).
+- T-V40 [S-V19, S-V10] (P4.7) view switch: Classic → Simple → Classic several times in one editor (xdotool on the header
+  switch), no crash, Brighton panel draws again (screenshot), the view is saved in the state and restored on reopen.
+  Result: 40/40 PASS 2026-12-20 (3 cycles each, Classic screenshots ≥ 200 colours, reopen = Classic: state wins over config).
+- T-V41 [S-V19, S-V18] (P4.7) colours: every colour pair the Simple view draws reaches the preset ratio (AA, AAA, Max,
+  custom 10), unit test on the palette; a fader moved in the Simple view changes the host parameter (selftest
+  `BRISBANE_SIMPLE_SELFTEST=1`: each control set to min/max, parameter read back, restored). Result 2026-12-20: selftest
+  40/40 PASS (every view open). Colours: the Simple view draws only palette pairs (text/bg, accent/bg; fader cap has a 1px bg
+  edge, so cap-on-track needs no ratio), covered by T-V31 `--contrast-report` (Minimoog rc 0; T-V36 40/40 uses it too).
+  No separate palette unit test.

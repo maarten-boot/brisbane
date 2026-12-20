@@ -101,10 +101,12 @@ and "suggest /clear with an updated Handover.md at break points".
   the first editor open, writable at the second: full manifest must be extracted then. Default synth MoogMinimoog.
 - `check-lc-twins.sh <builddir> <outdir> [synth...]` (T-V35, G15) + `lc-twin-roots.py`: case-only twin bitmaps draw as in
   Bristol (teardown framebuffers from 4 bitmap roots). Needs teardown binaries.
+- `check-simple-view.sh <builddir> <outdir> [synth...]` (T-V39..T-V41, P4.7): Xvfb + xfwm4, per synth private HOME with
+  `view = simple`; selftest, Classic/Simple switch cycles (xdotool on header buttons), reopen restores state; CLASSIC_ONLY=Mixer.
 - `check-bjwrap.cpp` (T-V38, G18): unit test of `vst3-modern/common/BjWrap.h` (bounded phase wrap); build line in its header.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
-## Status (snapshot 2026-12-18 evening; d2eda14 committed, push pending)
+## Status (snapshot 2026-12-20; P4.7 committed, push pending)
 - **Done**: Phases 1, 2, 2b, 3, P4.1–P4.4. Today:
   - P4.5 part: **Minimoog mouse-keyboard hang fixed** (d4c0532): its keyboard is the only `BRIGHTON_KEY_PANEL` the port uses (a drag
     presses each crossed key; keys latch). `vst3-modern/brighton/bj_keys.c` `bjReleaseKeys()`/`bjKeyPanelAt()`, used by the
@@ -150,6 +152,10 @@ and "suggest /clear with an updated Handover.md at break points".
 - G18 closed 2026-12-19 (`common/BjWrap.h`, 25 sites in 8 synths; T-V38). Phase 7 P7.10 done.
 - v3c + v3w rebuilt 2026-12-20 at a00650b (ID modernise-125-ga00650b): v3c ABI/IDs/exports 40/40; v3w T-V20 9/9, T-V32 40/40;
   new tarball + zip (install checks PASS, T-V33 PASS) handed to the user. Waiting for results (Ubuntu 24.04, Windows/FL Studio).
+- P4.7 Simple view done 2026-12-20 (v3p3 only): `common/BjSimpleView.h`, `common/BjEditorHost.h`; every editor has a header
+  with Classic | Simple + Contrast; Classic default; Mixer Classic only. Tests T-V39..T-V41 40/40, regressions PASS.
+  Env hooks: `BRISBANE_SIMPLE_REPORT=1`, `BRISBANE_SIMPLE_SELFTEST=1` (stderr lines `BRISBANE_SIMPLE…`, `BRISBANE_EDITOR`).
+  v3c/v3w NOT rebuilt with P4.7 yet (packages handed out are a00650b). Follow-ups: Plan P4.7 open items.
 - **Next candidates while waiting**: open gaps G12/G13, G25, G29 (Crosscheck-2026-12-15.md); Phase 7 items; or wait for
   the user's results on these packages.
 - **Open for the user**: tests above; T-R3b; later T-R4. QWERTY playing in apps = later (decided by default, user may change);

@@ -1,6 +1,6 @@
 # Bristol modernisation — Specification
 
-Version 0.18 (2026-12-19: S-V17 a saved device that does not open → the sound server again, G28). Version 0.17 (2026-12-18: S-V13 case-only twins extracted case-unique, G15). Version 0.16 (2026-12-18 crosscheck: S-V12 apps, S-V15 drag wording, S-V16 apps, S-V17 output choice and install dirs). Version 0.15 (2026-12-18: S-V17, S-V18 standalone apps). Version 0.14 (2026-12-18: S-V15 momentary mouse keyboard, S-V16 build ID). Version 0.13 (2026-12-17: S-V10 real teardown on editor close). Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9 offline render vs real-time playback). Version 0.10 (2026-12-16: S-V8 validator version, platforms, extensive mode). Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
+Version 0.19 (2026-12-20: S-V19 Simple view, shared editor). Version 0.18 (2026-12-19: S-V17 a saved device that does not open → the sound server again, G28). Version 0.17 (2026-12-18: S-V13 case-only twins extracted case-unique, G15). Version 0.16 (2026-12-18 crosscheck: S-V12 apps, S-V15 drag wording, S-V16 apps, S-V17 output choice and install dirs). Version 0.15 (2026-12-18: S-V17, S-V18 standalone apps). Version 0.14 (2026-12-18: S-V15 momentary mouse keyboard, S-V16 build ID). Version 0.13 (2026-12-17: S-V10 real teardown on editor close). Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9 offline render vs real-time playback). Version 0.10 (2026-12-16: S-V8 validator version, platforms, extensive mode). Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 
 ## Context and constraints
 - C1 Licence: GPLv3 (Bristol "v3 or later"; VST3 port GPLv3). No commercial use planned.
@@ -97,6 +97,18 @@ Version 0.18 (2026-12-19: S-V17 a saved device that does not open → the sound 
 - S-V16 Every plugin and standalone app binary carries a build ID: `BRISBANE_BUILD git=<branch>-<count>-g<hash>[-dirty-<diff hash>] built=<UTC>
   env=<host|u2404> target=<system>`, readable with `strings`, printed to stderr at load when `BRISBANE_BUILD_INFO=1`. An unchanged
   tree builds nothing new (user, 2026-12-18: "so we are sure i am using the correct version").
+- S-V19 Simple view (P4.7, user 2026-12-20: "standardise on a much simpler look (like LMW) for all synths as a first step"):
+  every editor (plugin and app) has a header with the synth's name and a Classic / Simple switch. Classic = the Brighton panel
+  (S-V13, S-V15 unchanged). Simple = one shared editor built at run time from the synth's host parameters, no per-synth code
+  needed: continuous and integer parameters as vertical faders (no rotary knobs), switches as toggle buttons, choices as choice
+  boxes; each with its name, a value box that shows the host value text and accepts typed values, double-click = default,
+  hover text with name, range and default. Grouped in titled sections: from an optional per-synth layout, else by the first word
+  of the parameter name ("Osc1", "Filter"); sections wrap into rows and the view scrolls. Sharp at every size (drawn, no bitmaps).
+  Colours as S-V18: white background, black text, every pair at least the chosen contrast (AA default, AAA, Max, custom), read
+  from the same config file. Keyboard: Tab moves between controls, arrow keys change the value. Not in the Simple view (yet):
+  panel keyboard, Brighton memory buttons, cables. The view is saved with the plugin/app state; new instances start with the
+  default from the config file (`view = classic|simple`, default classic). Switching tears the Brighton panel down as an editor
+  close does (S-V10). Exception: the Mixer (1533 parameters) has only the Classic view and no view buttons (user 2026-12-20).
 - Note: S-B1/S-B2 (no gnu17) apply to the VST3 C code once P3.2 builds it from the modernised tree; until then the pristine brighton copies need gnu17.
 
 ## S-L: Later (phase 5, separate decisions)

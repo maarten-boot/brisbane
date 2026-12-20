@@ -11,3 +11,16 @@
 ## 2. GUI direction (user: "zoom/resize now looks much better"; idea: bitmap → vector panels, or one simple LMW-like look)
 - No scaling code changed since 5cb7f51: to confirm where it looks better. Editor draws Brighton's fixed framebuffer scaled
   (0.5x..2x, `g.drawImage`). Options recorded in Plan "Open points"; awaiting user's choice.
+
+## 3. P4.7 Simple view (user: "start the shared simple editor"; "ok wait for the build and run the tests")
+- New `vst3-modern/common/BjSimpleView.h` (generic view from the host parameters: faders, toggles, choices, sections by
+  name prefix, scroll) and `common/BjEditorHost.h` (header: name, Classic | Simple, Contrast menu; view in `apvts.state`
+  `bjView`, default from `standalone.conf` `view =`). `BjContrast.h`: generic `loadConfigValue`/`saveConfigValue`, slider and
+  tooltip colours. All 40 `createEditor()` return `bj::EditorHost`.
+- Mixer: Classic only (user: 1533 parameters would make an unworkable screen; reduce to 4/8 tracks or skip; doubts a software
+  mixer helps) → P7.5 decides reduce or drop.
+- Minimoog first on `tmp/mm`: T-V39/T-V40 PASS, gui smoke 108/108, mini-daw PASS.
+- v3p3 full build rc 0 (no warnings from the new headers). Tests 2026-12-20: check-simple-view 40/40 (T-V39..T-V41), settings
+  40/40 (T-V36/T-V37), standalone 39 + Mixer SKIP (T-V29), VST3 GUI smoke 39 + Mixer SKIP (T-V15), audit 44/44 (T-V12),
+  `--contrast-report` Minimoog rc 0.
+- Screenshots (BassMaker 532 controls, DX7 149): usable; follow-ups in Plan P4.7 (long names, BassMaker grouping, hide list).

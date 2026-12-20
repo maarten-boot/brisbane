@@ -8,6 +8,8 @@
 //   macOS:     ~/Library/Application Support/brisbane
 //   Windows:   %APPDATA%\brisbane
 // The Brighton panel inside the window keeps its original look.
+// P4.7: the editors' header and Simple view (BjEditorHost.h, BjSimpleView.h) use the same palette
+// and file; the file also holds "view = classic|simple".
 // Part of Brisbane (GPLv3); see ../../CREDITS.
 #pragma once
 #include <JuceHeader.h>
@@ -85,28 +87,55 @@ inline juce::File configRoot()
 
 inline juce::File contrastFile() { return configRoot().getChildFile("standalone.conf"); }
 
-inline ContrastSetting loadContrast()
+// P4.7: one "key = value" per line, '#' comments; shared by the apps (contrast) and the
+// editors (contrast, view). Unknown keys and comments are kept when a value is written.
+inline juce::String loadConfigValue(const juce::String& key)
 {
     juce::StringArray lines;
     lines.addLines(contrastFile().loadFileAsString());
     for (auto& l : lines)
     {
         const auto line = l.upToFirstOccurrenceOf("#", false, false);
-        if (line.upToFirstOccurrenceOf("=", false, false).trim().equalsIgnoreCase("contrast"))
-            return parseContrast(line.fromFirstOccurrenceOf("=", false, false));
+        if (line.upToFirstOccurrenceOf("=", false, false).trim().equalsIgnoreCase(key))
+            return line.fromFirstOccurrenceOf("=", false, false).trim();
     }
-    return parseContrast("AA");
+    return {};
 }
 
-inline bool saveContrast(const ContrastSetting& s)
+inline bool saveConfigValue(const juce::String& key, const juce::String& value)
 {
+    juce::StringArray lines;
+    lines.addLines(contrastFile().loadFileAsString());
+    if (lines.size() == 1 && lines[0].isEmpty())
+        lines.clear();
+    if (lines.isEmpty())
+        lines.addArray({"# Brisbane apps and editors (P4.6, P4.7). Unknown keys are kept.",
+                        "# contrast = AA (4.5:1) | AAA (7:1) | Max (21:1) | <minimum ratio, 4.5 .. 21>",
+                        "# view = classic | simple   (editor view for new instances; a saved project keeps its own)"});
+    bool found = false;
+    for (auto& l : lines)
+    {
+        const auto line = l.upToFirstOccurrenceOf("#", false, false);
+        if (line.upToFirstOccurrenceOf("=", false, false).trim().equalsIgnoreCase(key))
+        {
+            l = key + " = " + value;
+            found = true;
+        }
+    }
+    if (!found)
+        lines.add(key + " = " + value);
     configRoot().createDirectory();
-    return contrastFile().replaceWithText(
-        "# Brisbane standalone apps: window, menu and settings dialog contrast.\n"
-        "# contrast = AA (4.5:1) | AAA (7:1) | Max (21:1) | <minimum ratio, 4.5 .. 21>\n"
-        "contrast = " + s.name + "\n",
-        false, false, "\n"); // G28: plain LF (JUCE's default is CRLF)
+    return contrastFile().replaceWithText(lines.joinIntoString("\n") + "\n", false, false,
+                                          "\n"); // G28: plain LF (JUCE's default is CRLF)
 }
+
+inline ContrastSetting loadContrast()
+{
+    const auto v = loadConfigValue("contrast");
+    return parseContrast(v.isEmpty() ? juce::String("AA") : v);
+}
+
+inline bool saveContrast(const ContrastSetting& s) { return saveConfigValue("contrast", s.name); }
 
 struct ColourPair
 {
@@ -124,6 +153,8 @@ struct Palette
 
     std::vector<ColourPair> pairs() const
     {
+        // P4.7: the Simple view draws only these too (faders: track = accent, thumb = text; section
+        // titles: text on bg; selected switch: accentText on accent).
         return {{"text on background", text, bg},
                 {"outline/fill on background", accent, bg},
                 {"highlighted text on highlight", accentText, accent}};
@@ -226,6 +257,18 @@ public:
             {juce::AlertWindow::textColourId, p.text},
             {juce::AlertWindow::outlineColourId, p.accent},
             {juce::ScrollBar::thumbColourId, p.accent},
+            // P4.7 Simple view
+            {juce::Slider::backgroundColourId, p.bg},
+            {juce::Slider::trackColourId, p.accent},
+            {juce::Slider::thumbColourId, p.text},
+            {juce::Slider::textBoxTextColourId, p.text},
+            {juce::Slider::textBoxBackgroundColourId, p.bg},
+            {juce::Slider::textBoxOutlineColourId, p.accent},
+            {juce::Slider::textBoxHighlightColourId, p.accent},
+            {juce::TooltipWindow::backgroundColourId, p.bg},
+            {juce::TooltipWindow::textColourId, p.text},
+            {juce::TooltipWindow::outlineColourId, p.text},
+            {juce::CaretComponent::caretColourId, p.text},
         };
         for (auto& [id, c] : ids)
             setColour(id, c);

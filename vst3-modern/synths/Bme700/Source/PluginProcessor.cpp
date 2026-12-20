@@ -1,5 +1,7 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "BjEditorHost.h" // P4.7 (S-V19): Classic | Simple views
 #include "BjLog.h"
 #include <algorithm>
 #include <cmath>
@@ -392,7 +394,7 @@ juce::AudioProcessorEditor* Bme700Processor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new Bme700Editor(*this);
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<Bme700Editor>(*this); }); // P4.7: Classic | Simple
 #endif
 }
 

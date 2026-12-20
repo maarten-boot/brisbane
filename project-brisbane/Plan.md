@@ -261,6 +261,20 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - crosscheck 2026-12-18 (P4.5 part + P4.6): Spec 0.16 (S-V12, S-V15, S-V16, S-V17 reworded to match code); new gaps G27
     (S-V15 on the 38 non-key-panel editors untested; closed 2026-12-19: T-V27 37 PASS + 3 n/a), G28 (saved device / menu contrast change not automated; closed 2026-12-19: T-V36/T-V37, fallback fix). Next: P4.6.5
 
+- [x] P4.7 Simple view: shared editor for all synths, LMW-like (user 2026-12-20) [S-V19]
+  - [x] P4.7.1 `common/BjSimpleView.h`: generic view from `AudioProcessor::getParameters()` (faders, toggles, choices, value box,
+    double-click default, hover text), sections by name prefix, wrap + scroll, BjContrast palette
+  - [x] P4.7.2 `common/BjEditorHost.h`: header (name, Classic | Simple) around the synth's Brighton editor or the Simple view;
+    view saved in `apvts.state` property `bjView`, default from `<config>/standalone.conf` `view =`
+  - [x] P4.7.3 MoogMinimoog first (`tmp/mm`), then all 40 by script (createEditor returns BjEditorHost)
+  - [x] P4.7.4 tests T-V39..T-V41 on v3p3: 40/40 (2026-12-20); regression T-V29, T-V36/37, T-V15, T-V12 PASS. v3c/v3w on request
+  - [ ] later: per-synth layouts (section order and titles), compact view, panel keyboard in Simple view, memories
+  - [ ] seen in screenshots 2026-12-20: long names shrink/truncate ("A Step 1 Mode …"); BassMaker puts all sequencer steps
+    in one section (split per step or page); hidden/unused params show too (DX7 "Spare 1..3", "OP Picture"): hide list per synth
+  - decided by default (user may change): Classic stays the default view; first step groups automatically
+  - Mixer: Classic only (1533 parameters; user 2026-12-20: "reduce the mixer to 4 or 8 tracks or skip it for now", doubts a
+    software mixer still helps) → decide in P7.5 (reduce, or drop)
+
 ## Phase 5 — Later (separate decisions)
 - [ ] JUCE 8 [S-L1]; macOS [S-L2]; libbristol wrap [S-L3]; GitHub publication [S-L4]
 

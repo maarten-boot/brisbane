@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // PluginProcessor.cpp — Bristol - Roland Jupiter-8.
 // Dispatch mapping is brightonJupiter.c jupiterInit() verbatim:
 // controller/operator pairs per device, chan = layer sid.
@@ -6,6 +7,7 @@
 // balance/tuning 0.5 (jupiterConfigure).
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "BjEditorHost.h" // P4.7 (S-V19): Classic | Simple views
 #include "BristolArpeggiator.h"
 #include "FactoryMemories.h"
 #include <algorithm>
@@ -1059,7 +1061,7 @@ void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
 juce::AudioProcessorEditor* JupiterProcessor::createEditor()
 {
-    return new JupiterEditor(*this);
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<JupiterEditor>(*this); }); // P4.7: Classic | Simple
 }
 
 // ---------------------------------------------------------------- state
