@@ -24,3 +24,12 @@
   40/40 (T-V36/T-V37), standalone 39 + Mixer SKIP (T-V29), VST3 GUI smoke 39 + Mixer SKIP (T-V15), audit 44/44 (T-V12),
   `--contrast-report` Minimoog rc 0.
 - Screenshots (BassMaker 532 controls, DX7 149): usable; follow-ups in Plan P4.7 (long names, BassMaker grouping, hide list).
+
+## 4. Rebuild v3c + v3w with P4.7 (user: "pushed, rebuild v3c and v3w")
+- 09cf160 pushed. ID modernise-128-g09cf160, -j2.
+- v3c: build rc 0 (0 errors, 281 warnings), ABI 40/40 (max GLIBC 2.39), IDs 40/40, exports 40/40; Simple view on v3c
+  (Minimoog, DX7, Mixer classic-only) 3/3 PASS.
+- v3w: build rc 0 (0 errors, 363 warnings), T-V20 9/9, T-V32 40/40 + install.
+- `tmp/brisbane-u2404.tar.gz`: install.sh in a fake HOME 40/40/40, uninstall leaves only mimeinfo.cache.
+  `tmp/brisbane-win64.zip`: T-V33 in a fresh Wine prefix PASS (40 + 40, uninstall clean).
+- Handed to the user. Test output deleted.
