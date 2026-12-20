@@ -33,3 +33,11 @@
 - `tmp/brisbane-u2404.tar.gz`: install.sh in a fake HOME 40/40/40, uninstall leaves only mimeinfo.cache.
   `tmp/brisbane-win64.zip`: T-V33 in a fresh Wine prefix PASS (40 + 40, uninstall clean).
 - Handed to the user. Test output deleted.
+
+## 5. Long names in the Simple view (user: "pushed, fix the long names in the simple view")
+- `BjSimpleView.h`: `fitName()`: 12 pt one line → two lines (split at space, after '-' or '/', camelCase; best balance) →
+  11, 10 pt → short forms (Freq, semi, Res, Vel, Env, …) → ellipsis. No horizontal squeeze. Name area 28 px (2 lines);
+  toggles use the same. Sections: first word up to space or '-'.
+- Report: `names-2line`, `names-small`, `names-cut` + `BRISBANE_SIMPLE_CUT` lines; check-simple-view.sh fails on cut > MAXCUT (0).
+- First full run: 15 cut names in 7 synths + Memorymoog switch timeout (slow switch, 15 s → 30 s). After fixes: v3p3
+  check-simple-view 40/40 (3668 names, 1056 two lines, 12 smaller, 0 cut), VST3 GUI smoke 39 + Mixer SKIP.

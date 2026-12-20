@@ -166,8 +166,13 @@ private:
         if (!testEnv() || !simple_)
             return;
         const auto r = simple_->report();
-        std::fprintf(stderr, "BRISBANE_SIMPLE %s params=%d faders=%d toggles=%d choices=%d sections=%d\n",
-                     processor.getName().toRawUTF8(), r.params, r.faders, r.toggles, r.choices, r.sections);
+        std::fprintf(stderr,
+                     "BRISBANE_SIMPLE %s params=%d faders=%d toggles=%d choices=%d sections=%d names-2line=%d "
+                     "names-small=%d names-cut=%d\n",
+                     processor.getName().toRawUTF8(), r.params, r.faders, r.toggles, r.choices, r.sections, r.twoLine,
+                     r.smaller, r.cut);
+        for (auto& n : r.cutNames)
+            std::fprintf(stderr, "BRISBANE_SIMPLE_CUT %s \"%s\"\n", processor.getName().toRawUTF8(), n.toRawUTF8());
         if (st)
         {
             juce::String log;

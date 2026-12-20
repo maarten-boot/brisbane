@@ -229,3 +229,8 @@ Scripts live in `project-brisbane/tools/`.
   40/40 PASS (every view open). Colours: the Simple view draws only palette pairs (text/bg, accent/bg; fader cap has a 1px bg
   edge, so cap-on-track needs no ratio), covered by T-V31 `--contrast-report` (Minimoog rc 0; T-V36 40/40 uses it too).
   No separate palette unit test.
+- T-V42 [S-V19] (P4.7) names: `check-simple-view.sh` reads `names-2line`, `names-small` (below 12 pt), `names-cut` from the
+  BRISBANE_SIMPLE line; cut names listed in `<outdir>/cut-names.txt`; more than MAXCUT (0) cut = FAIL. Result: 40/40 PASS
+  2026-12-20 (v3p3): 3668 names, 1056 on two lines, 12 below 12 pt, 0 cut. First run: 15 cut in 7 synths (hyphenated and
+  camelCase names) → splits at '-', '/', camelCase, short forms. Wait for a view switch raised to 30 s (Memorymoog once
+  needed more than 15 s on a busy host).

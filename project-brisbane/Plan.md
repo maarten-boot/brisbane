@@ -269,8 +269,10 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - [x] P4.7.3 MoogMinimoog first (`tmp/mm`), then all 40 by script (createEditor returns BjEditorHost)
   - [x] P4.7.4 tests T-V39..T-V41 on v3p3: 40/40 (2026-12-20); regression T-V29, T-V36/37, T-V15, T-V12 PASS. v3c/v3w on request
   - [ ] later: per-synth layouts (section order and titles), compact view, panel keyboard in Simple view, memories
-  - [ ] seen in screenshots 2026-12-20: long names shrink/truncate ("A Step 1 Mode …"); BassMaker puts all sequencer steps
-    in one section (split per step or page); hidden/unused params show too (DX7 "Spare 1..3", "OP Picture"): hide list per synth
+  - [x] long names (user 2026-12-20): 2 lines (space, '-', '/', camelCase), 12/11/10 pt, short forms, ellipsis last;
+    sections also split at '-' (Solina, Sonic Six, SID got sections); T-V42 40/40, 0 cut
+  - [ ] BassMaker puts all sequencer steps in one section (split per step or page); hidden/unused params show too (DX7
+    "Spare 1..3", "OP Picture"): hide list per synth
   - decided by default (user may change): Classic stays the default view; first step groups automatically
   - Mixer: Classic only (1533 parameters; user 2026-12-20: "reduce the mixer to 4 or 8 tracks or skip it for now", doubts a
     software mixer still helps) → decide in P7.5 (reduce, or drop)

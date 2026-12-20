@@ -155,6 +155,7 @@ and "suggest /clear with an updated Handover.md at break points".
 - P4.7 Simple view done 2026-12-20 (v3p3 only): `common/BjSimpleView.h`, `common/BjEditorHost.h`; every editor has a header
   with Classic | Simple + Contrast; Classic default; Mixer Classic only. Tests T-V39..T-V41 40/40, regressions PASS.
   Env hooks: `BRISBANE_SIMPLE_REPORT=1`, `BRISBANE_SIMPLE_SELFTEST=1` (stderr lines `BRISBANE_SIMPLE…`, `BRISBANE_EDITOR`).
+  Long names fixed 2026-12-20 (fitName, T-V42 40/40, v3p3 only; v3c/v3w on request).
   v3c + v3w rebuilt with P4.7 2026-12-20 (ID modernise-128-g09cf160): v3c ABI/IDs/exports 40/40, Simple view 3/3; v3w T-V20
   9/9, T-V32 40/40; new tarball + zip (install checks, T-V33 PASS) handed to the user. Follow-ups: Plan P4.7 open items.
 - **Next candidates while waiting**: open gaps G12/G13, G25, G29 (Crosscheck-2026-12-15.md); Phase 7 items; or wait for

@@ -8,12 +8,14 @@
 #   3. click Classic, SIGTERM, start again: the saved state wins over the config file: it opens in Classic
 # The editor prints its view and the screen centres of the Classic/Simple buttons (BRISBANE_EDITOR line).
 # CLASSIC_ONLY synths (default Mixer: 1533 parameters, no Simple view): must open in Classic despite the config file.
-# env: CYCLES (3), MINCOL (Brighton panel colours, 200), CLASSIC_ONLY
+#   4. names (T-V42): counts of names on two lines / below 12 pt / cut with an ellipsis; cut names go to
+#      <outdir>/cut-names.txt; more than MAXCUT cut names = FAIL
+# env: CYCLES (3), MINCOL (Brighton panel colours, 200), CLASSIC_ONLY, MAXCUT (0)
 set -u
 B=$(cd "$1" && pwd); O=$2; shift 2
 mkdir -p "$O"; O=$(cd "$O" && pwd)
 [ $# -eq 0 ] && set -- $(ls "$B/synths")
-CYCLES=${CYCLES:-3} MINCOL=${MINCOL:-200} CLASSIC_ONLY=${CLASSIC_ONLY-Mixer}
+CYCLES=${CYCLES:-3} MINCOL=${MINCOL:-200} CLASSIC_ONLY=${CLASSIC_ONLY-Mixer} MAXCUT=${MAXCUT:-0}
 : > "$O/summary.txt"
 
 DISP=:$((90 + RANDOM % 9))
@@ -27,7 +29,7 @@ sleep 2
 app_of() { find "$B/synths/$1" -path '*Standalone/*' -type f -perm -u+x 2>/dev/null | head -1; }
 # wait_count <file> <pattern> <n> [tenths]: until the pattern occurs n times
 wait_count() {
-	for i in $(seq 1 "${4:-150}"); do
+	for i in $(seq 1 "${4:-300}"); do
 		[ "$(grep -c "$2" "$1" 2>/dev/null)" -ge "$3" ] && return 0
 		sleep 0.1
 	done
@@ -83,7 +85,11 @@ for s in "$@"; do
 		line=$(grep '^BRISBANE_SIMPLE ' "$L" | head -1)
 		n() { echo "$line" | sed -n "s/.* $1=\([0-9]*\).*/\1/p"; }
 		p=$(n params) fa=$(n faders) t=$(n toggles) c=$(n choices) se=$(n sections)
-		info="params=$p faders=$fa toggles=$t choices=$c sections=$se"
+		n2=$(n names-2line) ns=$(n names-small) nc=$(n names-cut)
+		info="params=$p faders=$fa toggles=$t choices=$c sections=$se names-2line=$n2 names-small=$ns names-cut=$nc"
+		grep '^BRISBANE_SIMPLE_CUT ' "$L" >> "$O/cut-names.txt"
+		[ -n "$nc" ] || f="$f no-name-report"
+		[ "${nc:-0}" -le "$MAXCUT" ] || f="$f names-cut=$nc"
 		{ [ -n "$p" ] && [ "$p" -gt 0 ] && [ $((fa + t + c)) -eq "$p" ]; } || f="$f controls($line)"
 		grep -q '^BRISBANE_SIMPLE_SELFTEST .* PASS' "$L" || f="$f selftest"
 		shot $ap "$d/simple.png"
