@@ -300,3 +300,6 @@ The VST3 port claims to have completed MS-20, BassMaker, Mixer, Granular, Synthi
   Multi-class factory (one .vst3, 40 entries) is the VST3-native way, but JUCE 7 wraps one plugin per module. Revisit together with Phase 6 (the super synth is itself a single plugin).
 - VST3 sound: keep C++ re-implementations for now (assumed yes).
 - Realtime tests: VM now; bare metal later.
+- GUI direction (user idea 2026-12-20, not decided): (a) Brighton bitmap panels → vector panels; (b) drop the look-alike
+  panels and give all synths one simpler, standard look (like LMW) as a first step. Related: G29 (editor upscales a fixed
+  framebuffer, max 2x), P6.7 (generic matrix GUI, WCAG presets). User: zoom/resize "looks much better" on the a00650b build.

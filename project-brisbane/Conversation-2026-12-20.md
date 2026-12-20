@@ -7,3 +7,7 @@
 - `tmp/brisbane-u2404.tar.gz` (40 + 40): install.sh in a fake HOME 40/40/40, uninstall leaves only mimeinfo.cache.
   `tmp/brisbane-win64.zip` (40 + 40): T-V33 in a fresh Wine prefix PASS (40 bundles, 40 apps, uninstall clean).
 - Handed to the user. Test output deleted.
+
+## 2. GUI direction (user: "zoom/resize now looks much better"; idea: bitmap → vector panels, or one simple LMW-like look)
+- No scaling code changed since 5cb7f51: to confirm where it looks better. Editor draws Brighton's fixed framebuffer scaled
+  (0.5x..2x, `g.drawImage`). Options recorded in Plan "Open points"; awaiting user's choice.
