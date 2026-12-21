@@ -306,3 +306,6 @@ clang 21 warnings (line numbers as of 7fe811a):
 - Poll synths rerun (§12): 11 PASS; still FAIL: ArpSolinaStringEnsemble, SID, YamahaCS80 (diff samples in
   tmp/t-poll14/<synth>/<synth>/run.log). Off: those 3, ArpOdyssey, OberheimObxa; not wired: BassMaker, CrumarBitOne,
   EmsSynthiAks, RolandJupiter8, SequentialProphet10.
+- ArpOdyssey PASS (§13): porter's processor zeroed vcfMod1 on every KBD/SH toggle message (also on Classic clicks)
+  and dropped the slider in loads; fixed in the processor. Off now: ArpSolinaStringEnsemble, OberheimObxa, SID,
+  YamahaCS80.

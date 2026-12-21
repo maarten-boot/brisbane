@@ -120,3 +120,12 @@
   SID, YamahaCS80 (CS80's own Load dispatch, cs80MemoryShim). Boxes on: 29 of 34.
 - Mistake: the second v3c run configured at 22:21 while the 14 boxes were switched on uncommitted (build ID dirty).
   Package: after this commit, v3c is built again (incremental) before packing.
+
+## 13. ArpOdyssey presets (user: "meanwhile fix the ArpOdyssey preset diffs")
+- Only vcfMod1 (VCF Mod 1 slider, device 32; routed KBD/SH by toggle 43) differed. Porter's processor bug: it routed
+  the slider's (126,23)/(3,3) messages by its own toggle state. (a) The toggle routine (126,31) sends a 0 and the slider
+  value on the opposite routes: the processor kept the 0, so every toggle message (memory load, Classic click) set
+  vcfMod1 = 0 and the host sync moved the slider to 0. (b) In a load the slider (32) comes before the toggle (43); its
+  routine already routes by the new memory 43, the processor by the old state: dropped.
+- Fix (PluginProcessor): both routes set vcfMod1; after a toggle message the next two are skipped (filtToggleSkip_).
+  T-V46 PASS (8 memories, 60 parameters); mini-daw ArpOdyssey PASS (render, editor, state, automation). Box on.

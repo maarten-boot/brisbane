@@ -543,10 +543,13 @@ void OdysseyProcessor::handleBrightonMsg(int controller, int oper, int value)
             else if (oper == 1) setFloat("resonance", v);
             else if (oper == 3)
             {
-                // odysseyFiltOpt: VCF Mod 1 slider in KBD position
-                // arrives here; in SH position this is the toggle's
-                // zeroing message and must not clear the slider.
-                if (rawParam("vcfMod1Sh") < 0.5f)
+                // odysseyFiltOpt: the VCF Mod 1 slider sends (3,3) or
+                // (126,23) by memory 43 (which a memory load sets before
+                // the slider's own state follows); either carries the
+                // slider. After a toggle message both are the toggle's.
+                if (filtToggleSkip_ > 0)
+                    --filtToggleSkip_;
+                else
                     setFloat("vcfMod1", v);
             }
             else if (oper == 4)
@@ -594,9 +597,10 @@ void OdysseyProcessor::handleBrightonMsg(int controller, int oper, int value)
                 case 21: setFloat("mix2", v); break;
                 case 22: setFloat("mix3", v); break;
                 case 23:
-                    // VCF Mod 1 in SH position; in KBD position
-                    // this is the toggle's zeroing message.
-                    if (rawParam("vcfMod1Sh") > 0.5f)
+                    // VCF Mod 1 slider (other route, see (3,3) above)
+                    if (filtToggleSkip_ > 0)
+                        --filtToggleSkip_;
+                    else
                         setFloat("vcfMod1", v);
                     break;
                 case 24: setFloat("vcfMod2", v); break;
@@ -606,7 +610,10 @@ void OdysseyProcessor::handleBrightonMsg(int controller, int oper, int value)
                 case 28: setBool("mixNoise", value > 0); break;
                 case 29: setBool("mixVco1Ramp", value > 0); break;
                 case 30: setBool("mixVco2Ramp", value > 0); break;
-                case 31: setBool("vcfMod1Sh", value == 0); break; // panel 1=KBD
+                case 31: // panel 1=KBD
+                    setBool("vcfMod1Sh", value == 0);
+                    filtToggleSkip_ = 2;
+                    break;
                 case 32: setBool("vcfMod2Sh", value > 0); break;
                 case 33: setBool("vcfMod3Adsr", value > 0); break;
                 case 34: setBool("vcaAr", value > 0); break;
@@ -632,7 +639,7 @@ juce::AudioProcessorEditor* OdysseyProcessor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<OdysseyEditor>(*this); }, true, &uiKeys, nullptr); // presets: T-V46 not yet passing // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<OdysseyEditor>(*this); }, true, &uiKeys, &presets); // P4.7: Classic | Simple
 #endif
 }
 

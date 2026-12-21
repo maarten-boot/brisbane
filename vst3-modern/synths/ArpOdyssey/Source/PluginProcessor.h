@@ -106,6 +106,9 @@ private:
     std::vector<HeldNote> held_; // last = highest priority
 
     struct GuiNote { int note; bool on; };
+    // odysseyFiltOpt: a KBD/SH toggle message (126,31) is followed by a (126,23) and a (3,3) message, one 0 and one
+    // the slider value, routed the other way than the slider's own messages; the slider does not move: skip both.
+    int filtToggleSkip_ = 0;
     std::mutex guiMutex_;
     std::vector<GuiNote> guiNotes_;
 
