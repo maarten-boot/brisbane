@@ -261,3 +261,6 @@ Scripts live in `project-brisbane/tools/`.
   Run 2 (2026-12-21, bj_memory.c walk in Classic loadMemory and in the list, all 34 boxes on for the run): 14 PASS
   (the 13 above + KorgPoly800, 3 mapped), 20 FAIL (same synths as before; Arp2600 lists no memories). Boxes on for the
   14. Output tmp/t-v46m. After the relink: T-V46 14/14 on the default set (tmp/t-v46on).
+  Run 3 (2026-12-21 evening, per-synth fixes: Roadrunner layout, poll after the panel load, Obx/Polysix Load-button
+  replays, MISSING guard): 29 of 34 PASS, boxes on; off: ArpOdyssey, ArpSolinaStringEnsemble, OberheimObxa, SID,
+  YamahaCS80.

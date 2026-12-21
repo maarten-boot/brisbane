@@ -303,3 +303,6 @@ clang 21 warnings (line numbers as of 7fe811a):
 - MoogMemorymoog PASS (§11): only the poll fix (§7) was needed. 16 left; rerun T-V46 with the box on for the other
   poll synths first (Solina, Bme700, Stratus, Granular, HammondB3, HammondOrgan, KorgMs20, SonicSix, SID, Vox, Vox300,
   CS80, DX7, Arp2600).
+- Poll synths rerun (§12): 11 PASS; still FAIL: ArpSolinaStringEnsemble, SID, YamahaCS80 (diff samples in
+  tmp/t-poll14/<synth>/<synth>/run.log). Off: those 3, ArpOdyssey, OberheimObxa; not wired: BassMaker, CrumarBitOne,
+  EmsSynthiAks, RolandJupiter8, SequentialProphet10.

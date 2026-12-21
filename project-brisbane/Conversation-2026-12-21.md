@@ -112,3 +112,11 @@
 ## 11. MoogMemorymoog presets (user: "meanwhile fix the MoogMemorymoog preset diffs")
 - Diffs were stale panel-side values; the bjPollMemParams-after-load fix (§7) already covers it: T-V46 PASS
   (9 memories, 94 parameters) with no code change; box on. Other "poll" synths may pass the same way.
+
+## 12. The 14 poll synths (user: "test those 14 and switch failing ones off", then "finish, commit, rebuild the package")
+- Box on, apps rebuilt one by one (-j1), T-V46 each (tmp/t-poll14): 11 PASS (Bme700, CrumarStratus, Granular,
+  HammondB3, HammondOrgan, KorgMs20, MoogSonicSix, VoxContinental, VoxContinental300, YamahaDX7, Arp2600 — Arp2600
+  now lists 17 memories), no MISSING. 3 FAIL, box off again: ArpSolinaStringEnsemble (panel d18..31 still stale/1.0),
+  SID, YamahaCS80 (CS80's own Load dispatch, cs80MemoryShim). Boxes on: 29 of 34.
+- Mistake: the second v3c run configured at 22:21 while the 14 boxes were switched on uncommitted (build ID dirty).
+  Package: after this commit, v3c is built again (incremental) before packing.
