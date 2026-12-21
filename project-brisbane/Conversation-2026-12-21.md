@@ -108,3 +108,7 @@
   (mono if memory 18 != 0, else poly; mode buttons silent while loading) and poly6Hold (hold = memory 17 != 0).
 - Shim bjMemoryLoadViaPanel = that sequence; editor brisbanePresetExtra sets modeMono/modePoly/hold the same way.
   T-V46 PASS (14 memories, 33 parameters, no MISSING); box on.
+
+## 11. MoogMemorymoog presets (user: "meanwhile fix the MoogMemorymoog preset diffs")
+- Diffs were stale panel-side values; the bjPollMemParams-after-load fix (§7) already covers it: T-V46 PASS
+  (9 memories, 94 parameters) with no code change; box on. Other "poll" synths may pass the same way.

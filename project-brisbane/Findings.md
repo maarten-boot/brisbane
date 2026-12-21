@@ -300,3 +300,6 @@ clang 21 warnings (line numbers as of 7fe811a):
   table names need the a_/b_ prefix. Needs a layered loader like Jupiter-8 / Prophet-10. Selftest now fails on
   mapped ids that are no parameters (it passed empty before).
 - KorgPolysix PASS (2026-12-21 §10): Load button's fixModes/poly6Hold replayed (shim + PresetBackend.extra). 17 left.
+- MoogMemorymoog PASS (§11): only the poll fix (§7) was needed. 16 left; rerun T-V46 with the box on for the other
+  poll synths first (Solina, Bme700, Stratus, Granular, HammondB3, HammondOrgan, KorgMs20, SonicSix, SID, Vox, Vox300,
+  CS80, DX7, Arp2600).
