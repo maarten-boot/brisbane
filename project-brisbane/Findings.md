@@ -311,3 +311,6 @@ clang 21 warnings (line numbers as of 7fe811a):
   YamahaCS80.
 - ArpSolinaStringEnsemble PASS (§14): Load button layout (like Roadrunner), shim bjSolinaTarget. Off now: OberheimObxa,
   SID, YamahaCS80.
+- SID (§15): partly. Poly-1 ganging, key-mode recovery, voice copy and the scale rounding replayed; memories 13..18
+  (old format, Poly-1) still differ in the ADSR scales: Bristol's result there depends on the panel state before the
+  load (a ganged write only lands when the device value changes). Box off pending a decision.

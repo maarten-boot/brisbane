@@ -388,3 +388,41 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7: brightonSID.c loads a memory with loadMemory + loadMemoryShim (Load button, MIDI program change).
+// (a) In Poly-1 (memory 70 set) sidVoiceShim gangs the voices: a voice control 0..15, 20..35, 40..55 written in the
+//     load copies its value to the other two voices; the load reads each memory value when it gets there, so voice
+//     1's values (written first) reach voices 2 and 3.
+// (b) loadMemoryShim recovers the old key mode layout when memory 109 is 0: the first set button k of 70..73 moves to
+//     69 + k.
+// (c) With Poly-1 still set it copies voice 1 (0..19) onto voices 2 and 3.
+// (d) Device 110 (withdrawn scale, range 0..15) rounds as libbrighton brightonScale.c considercallback does: the
+//     device value goes through (to - v) / to and back in float, a fraction above 0.5 rounds up (0.5 -> 1 here).
+// Parameters d<N> are memory value N.
+void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set)
+{
+    float m[118];
+    for (int i = 0; i < 118; ++i)
+        m[i] = slot[i];
+    if (m[70] != 0.0f)
+        for (int i = 0; i < 16; ++i)
+            m[20 + i] = m[40 + i] = m[i];
+    if (m[109] == 0.0f)
+    {
+        const int k = m[70] != 0.0f ? 0 : m[71] != 0.0f ? 1 : m[72] != 0.0f ? 2 : m[73] != 0.0f ? 3 : 0;
+        m[70 + k] = 0.0f;
+        m[69 + k] = 1.0f;
+    }
+    if (m[70] != 0.0f)
+        for (int i = 0; i < 20; ++i)
+            m[20 + i] = m[40 + i] = m[i];
+    {
+        const float to = 15.0f;
+        float dv = juce::jlimit(0.0f, 1.0f, (to - m[110]) / to);
+        float cv = (1.0f - dv) * to;
+        m[110] = cv - (float) (int) cv > 0.5f ? (float) ((int) cv + 1) : (float) (int) cv;
+    }
+    for (int i = 0; i < 118; ++i)
+        if (m[i] != slot[i])
+            set(("d" + juce::String(i)).toRawUTF8(), m[i]);
+}

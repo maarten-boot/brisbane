@@ -457,8 +457,16 @@ int bjMemoryLoadViaPanel(int slot)
 	if (bj_synth.win == 0 || bj_synth.mem.param == 0)
 		return -1;
 	{
-		/* the editor's event pump follows a Load click: forward the memory diff now */
-		int r = loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);
+		/* the panel's own load (brightonSID.c loadMemoryKeyShim: loadMemory + loadMemoryShim, as its Load button
+		 * and MIDI program change do); the editor's event pump follows a Load click: forward the memory diff now */
+		int r, i;
+		/* T-V46: forward every value after this load, not only those that differ from the last snapshot (the
+		 * preset list sets host parameters without the panel: a stale snapshot would hide panel values) */
+		for (i = 0; i < BJ_POLL_DEVS; i++)
+			bj_mem_snapshot[i] = -1.0e30f;
+		r = bj_synth.loadMemory != 0
+			? bj_synth.loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0)
+			: loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);
 		bjPollMemParams();
 		return r;
 	}

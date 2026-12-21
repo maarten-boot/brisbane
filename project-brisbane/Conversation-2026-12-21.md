@@ -134,3 +134,14 @@
 - Same pattern as Roadrunner: brightonSolina.c's Load button loads with NOCALLS and dispatches 0..15 → panel 0,
   16 → Effects switch (panel 4), 17..32 → panel 1; the generic walk was one device off from 16 on. Shim
   `bjSolinaTarget()` for loadMemory and bjMemoryDeviceOf. T-V46 PASS (10 memories, 33 parameters); box on.
+
+## 15. SID presets (user: "meanwhile fix the SID preset diffs") — partly
+- Test panel load now uses the panel's own routine (synth->loadMemory = loadMemoryKeyShim: loadMemory +
+  loadMemoryShim) and forwards every polled value after it (the stale snapshot cascaded one diff into later memories).
+- PresetBackend.extra for SID: (a) Poly-1 (memory 70) gangs voice controls 0..15/20..35/40..55 in the load; the walk
+  reads each value when it gets there, so voice 1 reaches voices 2, 3; (b) old key-mode layout (memory 109 = 0): first
+  set button k of 70..73 moves to 69+k; (c) with Poly-1 still set, voice 1 (0..19) copied to voices 2, 3; (d) device
+  110 (withdrawn scale 0..15) rounds as brightonScale.c considercallback (float, fraction > 0.5 up).
+- Now 3 of 9 memories equal; 13..18 (old format, Poly-1) differ only in the ADSR scales 12..15/32..35/52..55: a ganged
+  write reaches a device only if its value changes, so the result depends on the panel state before the load (history).
+  Box stays off; decision asked from the user.
