@@ -1368,6 +1368,7 @@ void BitOneProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         }
     }
     const int numSamples = buffer.getNumSamples();
+    uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
     int pos = 0;
     auto renderTo = [this, &buffer, &pos](int target) {
         if (target > pos)
@@ -1460,7 +1461,7 @@ void BitOneProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
 juce::AudioProcessorEditor* BitOneProcessor::createEditor()
 {
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<BitOneEditor>(*this); }); // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<BitOneEditor>(*this); }, true, &uiKeys); // P4.7: Classic | Simple
 }
 
 // ------------------------------------------------------------ state

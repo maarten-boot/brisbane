@@ -1,7 +1,36 @@
-# Brisbane: session handover (updated 2026-12-20, after G18 + rebuild)
+# Brisbane: session handover (updated 2026-12-21, P4.7 modules/keyboard/presets committed)
 
-Read this first in a new session. Then read Plan.md, Spec.md, Tests.md and
-the latest Conversation-YYYY-MM-DD.md (2026-12-19 and 2026-12-20) and the last section of Crosscheck-2026-12-15.md, all in this folder.
+Read this first in a new session. Then read Plan.md (P4.7 items), Spec.md S-V19, Tests.md T-V39..T-V46, Findings.md
+"Memory loads on multi-panel synths", and Conversation-2026-12-21.md, all in this folder.
+
+## Where the work stopped (2026-12-21)
+- Committed: Simple view layers + modules (LMW tints, grey gap), placeholders hidden, on-screen keyboard(s), presets
+  infrastructure with the preset box on 13 synths (T-V46 pass). Push pending (user pushes).
+- **Next (user decided "fix both")**: memory loads on multi-panel synths.
+  1. New shared `vst3-modern/brighton/bj_memory.c`: Bristol's loadMemory panel walk (brightonRoutines.c ~l.750:
+     memory index -> panel by subtracting `resources[panel].ndevices`; skip text devices (device == 3); skip values
+     outside from..to when from < to). Signature idea: `int bjMemoryTarget(const brightonApp *app, int defaultPanel,
+     int index, float value, int *panel, int *device)`.
+  2. In the ~27 shims whose `loadMemory` does `brightonParamChange(synth->win, synth->panel, i, &event)`: use it
+     (`extern brightonApp <x>App;` — name from the synth's BrightonBackend.c `brightonInterface(&<x>App, ...)`).
+     CS80 and BitOne shims already walk. This changes Classic memory loads back to Bristol behaviour.
+  3. Shim export `bjMemoryDeviceOf(index, value, &panel, &device)`; `bj::PresetBackend` gets it; `PresetMapEntry`
+     keeps the table's panel (drop the panel filter in `presetMap`); `Presets::load` walks memory indexes 0..active and
+     sets the entry matching (panel, device) (tables without a panel field: match device).
+  4. Rebuild the 21 off synths (tmp/presets-off.txt + KorgPoly800), run `check-presets.sh` on them, fix per-synth
+     items (Findings list), switch each box on (`, true, &uiKeys, &presets);`) when it passes.
+  5. Then presets for BassMaker, EmsSynthiAks (param d<N> = device N), RolandJupiter8, CrumarBitOne (no slot export
+     yet; layer-dependent a_/b_ maps), SequentialProphet10 (u_/l_ by panelUpper): map built at load time.
+  6. Then the schematic view (per-synth routing from bristol<synth>.c, own drawing code; Plan P4.7).
+- v3c/v3w/packages are older (09cf160 level); rebuild on request.
+
+## How to run the new tests
+- `tools/check-simple-view.sh <builddir> <outdir> [synth...]` (T-V39..T-V45, incl. keyboard BRISBANE_KEYS).
+- `tools/check-presets.sh <builddir> <outdir> [synth...]` (T-V46; default = synths with the box on).
+- `g++ -std=c++17 -O1 -Wall -I vst3-modern/common project-brisbane/tools/check-bjmodules.cpp -o tmp/check-bjmodules`
+  then `tmp/check-bjmodules` (T-V44) or `tmp/check-bjmodules tmp/pnames/*.names` (review groupings).
+- `tools/add-presets.py <synth>...`: wires presets into a synth with a kDeviceSync table (done for 34).
+- Parameter name lists of all synths: `tmp/pnames/<synth>.names` (from mini-daw `params`).
 
 ## What the project is
 - **Brisbane** is a continuation of Bristol/Brighton 0.60.11 (Nick Copeland, GPLv3+) and of the
@@ -104,6 +133,7 @@ and "suggest /clear with an updated Handover.md at break points".
 - `check-simple-view.sh <builddir> <outdir> [synth...]` (T-V39..T-V41, P4.7): Xvfb + xfwm4, per synth private HOME with
   `view = simple`; selftest, Classic/Simple switch cycles (xdotool on header buttons), reopen restores state; CLASSIC_ONLY=Mixer.
 - `check-bjwrap.cpp` (T-V38, G18): unit test of `vst3-modern/common/BjWrap.h` (bounded phase wrap); build line in its header.
+- `check-presets.sh`, `add-presets.py`, `check-bjmodules.cpp` (P4.7, 2026-12-21): see "How to run the new tests" above.
 - `cc-aux.sh`: gcc wrapper producing `-aux-info` files (`AUXDIR=...`), used by `protofix.py` and `krfix.py`, the C23 prototype and K&R converters.
 
 ## Status (snapshot 2026-12-20; P4.7 committed, push pending)
@@ -158,6 +188,10 @@ and "suggest /clear with an updated Handover.md at break points".
   Long names fixed 2026-12-20 (fitName, T-V42 40/40, v3p3 only; v3c/v3w on request).
   v3c + v3w rebuilt with P4.7 2026-12-20 (ID modernise-128-g09cf160): v3c ABI/IDs/exports 40/40, Simple view 3/3; v3w T-V20
   9/9, T-V32 40/40; new tarball + zip (install checks, T-V33 PASS) handed to the user. Follow-ups: Plan P4.7 open items.
+- 2026-12-21: P4.7 follow-ups on v3p3: new `common/BjModules.h` (classifier), `BjUiKeys.h`, `BjKeyboardPanel.h`,
+  `BjPresets.h`; all 39 instrument processors hold `uiKeys` (merged first in processBlock) and `presets`; EditorHost
+  ctor `(p, apvts, classic, simpleAvailable, &uiKeys, &presets|nullptr)`. Tests: T-V39..T-V45 40/40, T-V46 13 on /
+  21 off, regressions PASS (Tests.md). Effects audit: nothing missing (Spec S-V19).
 - **Next candidates while waiting**: open gaps G12/G13, G25, G29 (Crosscheck-2026-12-15.md); Phase 7 items; or wait for
   the user's results on these packages.
 - **Open for the user**: tests above; T-R3b; later T-R4. QWERTY playing in apps = later (decided by default, user may change);

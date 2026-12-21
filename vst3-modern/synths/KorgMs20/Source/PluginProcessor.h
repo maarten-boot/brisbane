@@ -1,6 +1,8 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #pragma once
 #include <JuceHeader.h>
+#include "BjPresets.h"
+#include "BjUiKeys.h"
 #include "../voice/voices/ms20_voice.h"
 #include "BrightonBridge.h"
 #include <array>
@@ -21,6 +23,8 @@
 // finished preset slot 0 (sounding). Optional stereo audio
 // input feeds the External Signal Processor (normalled to
 // ESP SIG IN).
+std::vector<bj::PresetMapEntry> brisbanePresetMap(); // PluginEditor.cpp (P4.7)
+
 class Ms20Processor : public juce::AudioProcessor
 {
 public:
@@ -58,6 +62,8 @@ public:
     void setStateInformation(const void* data, int size) override;
 
     juce::AudioProcessorValueTreeState apvts;
+    bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
+    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap}}; // P4.7 presets (Simple view)
 
     void handleBrightonMsg(int controller, int oper, int value);
     bool syncingToGui = false;

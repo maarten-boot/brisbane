@@ -350,6 +350,7 @@ void Ms20Processor::processBlock(juce::AudioBuffer<float>& buffer,
     // No buffer.clear(): the input bus carries ESP audio;
     // renderSegment overwrites every output sample.
     const int numSamples = buffer.getNumSamples();
+    uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
         allNotesOff(true); // editor closed / panic: nothing stuck
@@ -504,7 +505,7 @@ juce::AudioProcessorEditor* Ms20Processor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<Ms20Editor>(*this); }); // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<Ms20Editor>(*this); }, true, &uiKeys, nullptr); // presets: T-V46 not yet passing // P4.7: Classic | Simple
 #endif
 }
 

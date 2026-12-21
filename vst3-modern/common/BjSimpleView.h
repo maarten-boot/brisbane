@@ -4,8 +4,12 @@
 //   bool parameter        -> toggle button
 //   choice parameter      -> choice box
 // Double-click on a fader returns it to the default; the hover text gives name, range and default.
-// Sections: parameters whose names share a first word ("Osc1 Mix", "Osc1 Wave", "Reverb-Mix") form a section with that
-// title, the rest go to "General"; sections keep the parameters' order, wrap into rows and the view scrolls.
+// Layers and modules (BjModules.h): parameters sort into layers ("Upper", "CH-I", "Layer A", "OP1"; boxes with a
+// title over the full width) and inside them into modules by type, VCO / NOISE / MIX / VCF / VCA / ENV / LFO / FX,
+// in signal-flow order, each with its title bar in the LMW unit tint (VCO red, NOISE orange, VCF yellow, VCA green,
+// ENV blue, LFO purple, MIX grey, FX light yellow); other names group by their first word as before. Modules wrap
+// into rows on a very light grey; the view scrolls. Placeholders (Spare, Dummy, Unused, Withdrawn, Picture, Pad)
+// are left out (host and Classic view keep them).
 // Drawn with the bj::Palette of BjContrast.h (white, black, one grey), so it is sharp at every size.
 // Part of Brisbane (GPLv3); see ../../CREDITS.
 #pragma once
@@ -18,6 +22,7 @@
 #include <vector>
 
 #include "BjContrast.h"
+#include "BjModules.h"
 
 namespace bj
 {
@@ -213,7 +218,9 @@ public:
     // Sizes (px at scale 1)
     static constexpr int kColW = 68, kFaderH = 150, kToggleH = 52, kChoiceH = 52, kTitleH = 22, kPad = 6, kGap = 5;
     static constexpr int kMaxColsPerSection = 10;
+    static constexpr int kMaxSectionControls = 40;
     static constexpr int kNameH = 28; // two lines at 12 pt
+    static constexpr int kLayerTitleH = 26;
 
     explicit SimpleView(juce::AudioProcessor& p)
     {
@@ -226,6 +233,7 @@ public:
     struct Report
     {
         int params = 0, faders = 0, toggles = 0, choices = 0, sections = 0;
+        int hidden = 0, largest = 0, layers = 0; // placeholders left out; controls in the largest module; layers
         int twoLine = 0, smaller = 0, cut = 0; // names: on two lines, below 12 pt, cut with an ellipsis
         juce::StringArray cutNames;
     };
@@ -234,10 +242,15 @@ public:
     // Width the content wants at most (all sections in one row) and the height it needs at width w.
     int preferredWidth() const
     {
-        int w = kGap;
-        for (auto& s : sections_)
-            w += sectionWidth(*s) + kGap;
-        return w;
+        int best = 0;
+        for (auto& l : layers_)
+        {
+            int w = kGap;
+            for (auto* s : l.sections)
+                w += sectionWidth(*s) + kGap;
+            best = juce::jmax(best, w + (l.title.isEmpty() ? 0 : 2 * kPad));
+        }
+        return best + kGap;
     }
     int heightForWidth(int w) const { return layoutRows(w, false) + kGap; }
 
@@ -312,51 +325,62 @@ private:
         }
         int height() const { return slider ? kFaderH : toggle ? kToggleH : kChoiceH; }
     };
-    struct Section
+    struct Section // a module
     {
         juce::String title;
+        modules::Unit unit = modules::Unit::Other;
         std::vector<Control*> controls;
         juce::Rectangle<int> bounds; // set by layoutRows
     };
+    struct LayerBox
+    {
+        juce::String title; // empty: the global modules, no box
+        std::vector<Section*> sections;
+        juce::Rectangle<int> bounds;
+    };
+
+    static juce::Colour unitTint(modules::Unit u, const Palette& pal)
+    {
+        const int i = (int) u - 1; // Unit order: Other, Vco, Noise, Vcf, Vca, Env, Lfo, Mix, Effect
+        return i < 0 || i >= 8 ? pal.bg : pal.tint(Palette::unitDesign()[(size_t) i]);
+    }
 
     struct Content : public juce::Component
     {
         Palette palette{4.5};
         const std::vector<std::unique_ptr<Section>>* sections = nullptr;
+        const std::vector<LayerBox>* layers = nullptr;
         void paint(juce::Graphics& g) override
         {
-            g.fillAll(palette.bg);
-            if (sections == nullptr)
+            g.fillAll(palette.gap());
+            if (sections == nullptr || layers == nullptr)
                 return;
+            for (auto& l : *layers)
+            {
+                if (l.title.isEmpty())
+                    continue;
+                g.setColour(palette.text);
+                g.drawRect(l.bounds, 2);
+                g.setFont(juce::Font(16.0f, juce::Font::bold));
+                g.drawText(l.title, l.bounds.withHeight(kLayerTitleH).reduced(kPad + 2, 0),
+                           juce::Justification::centredLeft, true);
+            }
             for (auto& s : *sections)
             {
+                g.setColour(palette.bg);
+                g.fillRect(s->bounds);
+                auto bar = s->bounds.withHeight(kTitleH);
+                g.setColour(unitTint(s->unit, palette));
+                g.fillRect(bar);
                 g.setColour(palette.accent);
                 g.drawRect(s->bounds, 1);
                 g.setColour(palette.text);
                 g.setFont(juce::Font(14.0f, juce::Font::bold));
-                g.drawText(s->title, s->bounds.withHeight(kTitleH).reduced(kPad, 0), juce::Justification::centredLeft,
-                           true);
+                g.drawText(s->title, bar.reduced(kPad, 0), juce::Justification::centredLeft, true);
                 g.drawHorizontalLine(s->bounds.getY() + kTitleH, (float) s->bounds.getX(), (float) s->bounds.getRight());
             }
         }
     };
-
-    // first word: up to the first space or '-' ("Osc1 Mix" -> "Osc1", "Reverb-Feedback" -> "Reverb")
-    static int firstSep(const juce::String& n)
-    {
-        const int a = n.indexOfChar(' '), b = n.indexOfChar('-');
-        return a < 0 ? b : b < 0 ? a : juce::jmin(a, b);
-    }
-    static juce::String firstWord(const juce::String& n)
-    {
-        const int i = firstSep(n);
-        return i <= 0 ? n : n.substring(0, i);
-    }
-    static juce::String afterFirstWord(const juce::String& n)
-    {
-        const int i = firstSep(n);
-        return i <= 0 ? n : n.substring(i + 1).trim();
-    }
 
     static juce::String rangeText(juce::RangedAudioParameter* p)
     {
@@ -366,32 +390,53 @@ private:
 
     void build(juce::AudioProcessor& proc)
     {
-        // section key: first word when two or more names share it
-        std::map<juce::String, int> count;
-        std::vector<juce::RangedAudioParameter*> params;
+        std::vector<juce::RangedAudioParameter*> all;
+        std::vector<std::string> allNames;
         for (auto* ap : proc.getParameters())
             if (auto* rp = dynamic_cast<juce::RangedAudioParameter*>(ap))
             {
-                params.push_back(rp);
-                count[firstWord(rp->getName(64))]++;
+                all.push_back(rp);
+                allNames.push_back(rp->getName(64).toStdString());
             }
-        std::map<juce::String, Section*> byKey;
-        for (auto* rp : params)
+        const auto grouping = modules::group(allNames, (size_t) kMaxSectionControls);
+        report_.hidden = (int) grouping.hidden.size();
+        report_.largest = (int) grouping.largest;
+        // named layers first, the global modules after them
+        std::vector<const modules::Layer*> order;
+        for (auto& l : grouping.layers)
+            if (!l.title.empty())
+                order.push_back(&l);
+        for (auto& l : grouping.layers)
+            if (l.title.empty())
+                order.push_back(&l);
+        report_.layers = (int) order.size() - (grouping.layers.empty() || !grouping.layers.front().title.empty() ? 0 : 1);
+        for (auto* lp : order)
         {
-            const auto full = rp->getName(64);
-            const auto w = firstWord(full);
-            const bool grouped = count[w] >= 2 && w != full;
-            const auto key = grouped ? w : juce::String("General");
-            auto it = byKey.find(key);
-            if (it == byKey.end())
+            layers_.push_back({juce::String(lp->title), {}, {}});
+            for (auto& m : lp->modules)
             {
                 sections_.push_back(std::make_unique<Section>());
-                sections_.back()->title = key;
-                it = byKey.emplace(key, sections_.back().get()).first;
+                auto* sec = sections_.back().get();
+                sec->title = juce::String(m.title);
+                sec->unit = m.unit;
+                layers_.back().sections.push_back(sec);
+                for (size_t mi = 0; mi < m.params.size(); ++mi)
+                    addControl(*sec, all[m.params[mi]], juce::String(m.labels[mi]));
             }
+        }
+        report_.params = (int) controls_.size();
+        report_.sections = (int) sections_.size();
+        content_.sections = &sections_;
+        content_.layers = &layers_;
+    }
+
+    void addControl(Section& sec, juce::RangedAudioParameter* rp, const juce::String& label)
+    {
+        {
+            const auto full = rp->getName(64);
             auto c = std::make_unique<Control>();
             c->param = rp;
-            c->label = grouped ? afterFirstWord(full) : full;
+            c->label = label;
             const auto tip = full + "\n" + rangeText(rp);
             if (auto* b = dynamic_cast<juce::AudioParameterBool*>(rp))
             {
@@ -448,12 +493,9 @@ private:
             }
             c->widget()->setTitle(full); // accessibility
             content_.addAndMakeVisible(*c->widget());
-            it->second->controls.push_back(c.get());
+            sec.controls.push_back(c.get());
             controls_.push_back(std::move(c));
         }
-        report_.params = (int) controls_.size();
-        report_.sections = (int) sections_.size();
-        content_.sections = &sections_;
     }
 
     static int sectionCols(const Section& s) { return juce::jmin(kMaxColsPerSection, (int) s.controls.size()); }
@@ -475,17 +517,17 @@ private:
         return h;
     }
 
-    // Places sections left to right, wrapping at width w; returns the total height.
-    int layoutRows(int w, bool place) const
+    // Places modules left to right, wrapping at width w (from x0); returns the bottom.
+    int flow(const std::vector<Section*>& secs, int x0, int y0, int w, bool place) const
     {
-        int x = kGap, y = kGap, rowH = 0;
-        for (auto& sp : sections_)
+        int x = x0, y = y0, rowH = 0;
+        for (auto* sp : secs)
         {
             auto& s = *sp;
             const int sw = sectionWidth(s), sh = sectionHeight(s);
-            if (x > kGap && x + sw > w)
+            if (x > x0 && x + sw > x0 + w)
             {
-                x = kGap;
+                x = x0;
                 y += rowH + kGap;
                 rowH = 0;
             }
@@ -495,6 +537,29 @@ private:
             rowH = juce::jmax(rowH, sh);
         }
         return y + rowH;
+    }
+
+    // Layers as full-width boxes, one under the other, their modules flowing inside; the global modules after
+    // them without a box. Returns the total height.
+    int layoutRows(int w, bool place) const
+    {
+        int y = kGap;
+        for (auto& l : layers_)
+        {
+            if (l.sections.empty())
+                continue;
+            if (l.title.isEmpty())
+            {
+                y = flow(l.sections, kGap, y, w - 2 * kGap, place) + kGap;
+                continue;
+            }
+            const int inner = juce::jmax(kColW + 2 * kPad, w - 2 * kGap - 2 * kPad);
+            const int bottom = flow(l.sections, kGap + kPad, y + kLayerTitleH, inner, place) + kPad;
+            if (place)
+                l.bounds = {kGap, y, w - 2 * kGap, bottom - y};
+            y = bottom + kGap;
+        }
+        return y - kGap;
     }
 
     void placeSection(Section& s, juce::Rectangle<int> r) const
@@ -524,6 +589,7 @@ private:
     Content content_;
     std::vector<std::unique_ptr<Control>> controls_;
     std::vector<std::unique_ptr<Section>> sections_;
+    mutable std::vector<LayerBox> layers_; // bounds set by layoutRows
     Report report_;
 };
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# T-V39, T-V40, T-V41 (selftest part) [S-V19] (P4.7): the Simple view, through the standalone apps on Xvfb.
+# T-V39, T-V40, T-V41 (selftest part), T-V42..T-V45 [S-V19] (P4.7): the Simple view, through the standalone apps on Xvfb.
 # usage: check-simple-view.sh <builddir> <outdir> [synth...]
 # Per synth, a private HOME/XDG dirs with standalone.conf "view = simple":
 #   1. start with BRISBANE_SIMPLE_SELFTEST=1: the editor opens in the Simple view, one control per host parameter
@@ -10,6 +10,10 @@
 # CLASSIC_ONLY synths (default Mixer: 1533 parameters, no Simple view): must open in Classic despite the config file.
 #   4. names (T-V42): counts of names on two lines / below 12 pt / cut with an ellipsis; cut names go to
 #      <outdir>/cut-names.txt; more than MAXCUT cut names = FAIL
+#   5. modules (T-V43, T-V44): the BRISBANE_SIMPLE line also gives hidden (placeholders left out), largest (controls
+#      in the largest module), layers; listed in summary.txt
+#   6. keyboard (T-V45): keyboards = manuals shown (1, or 2 for HammondB3, VoxContinental300, SequentialProphet10);
+#      BRISBANE_KEYS PASS = one note per manual played through the keyboard state reached processBlock
 # env: CYCLES (3), MINCOL (Brighton panel colours, 200), CLASSIC_ONLY, MAXCUT (0)
 set -u
 B=$(cd "$1" && pwd); O=$2; shift 2
@@ -85,13 +89,18 @@ for s in "$@"; do
 		line=$(grep '^BRISBANE_SIMPLE ' "$L" | head -1)
 		n() { echo "$line" | sed -n "s/.* $1=\([0-9]*\).*/\1/p"; }
 		p=$(n params) fa=$(n faders) t=$(n toggles) c=$(n choices) se=$(n sections)
-		n2=$(n names-2line) ns=$(n names-small) nc=$(n names-cut)
-		info="params=$p faders=$fa toggles=$t choices=$c sections=$se names-2line=$n2 names-small=$ns names-cut=$nc"
+		n2=$(n names-2line) ns=$(n names-small) nc=$(n names-cut) hi=$(n hidden) lg=$(n largest) ly=$(n layers) kb=$(n keyboards)
+		info="params=$p faders=$fa toggles=$t choices=$c sections=$se names-2line=$n2 names-small=$ns names-cut=$nc hidden=$hi largest=$lg layers=$ly keyboards=$kb"
 		grep '^BRISBANE_SIMPLE_CUT ' "$L" >> "$O/cut-names.txt"
 		[ -n "$nc" ] || f="$f no-name-report"
 		[ "${nc:-0}" -le "$MAXCUT" ] || f="$f names-cut=$nc"
 		{ [ -n "$p" ] && [ "$p" -gt 0 ] && [ $((fa + t + c)) -eq "$p" ]; } || f="$f controls($line)"
 		grep -q '^BRISBANE_SIMPLE_SELFTEST .* PASS' "$L" || f="$f selftest"
+		# T-V45: on-screen keyboard notes reach processBlock (1 or 2 manuals as the original)
+		if [ "${kb:-0}" -gt 0 ]; then
+			wait_count "$L" '^BRISBANE_KEYS ' 1 || true
+			grep -q '^BRISBANE_KEYS .* PASS' "$L" || f="$f keys($(grep -m1 '^BRISBANE_KEYS ' "$L"))"
+		else f="$f no-keyboard"; fi
 		shot $ap "$d/simple.png"
 		k=0
 		for cyc in $(seq 1 "$CYCLES"); do

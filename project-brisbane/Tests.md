@@ -234,3 +234,27 @@ Scripts live in `project-brisbane/tools/`.
   2026-12-20 (v3p3): 3668 names, 1056 on two lines, 12 below 12 pt, 0 cut. First run: 15 cut in 7 synths (hyphenated and
   camelCase names) → splits at '-', '/', camelCase, short forms. Wait for a view switch raised to 30 s (Memorymoog once
   needed more than 15 s on a busy host).
+- T-V43 [S-V19] (P4.7) sections and placeholders: the BRISBANE_SIMPLE line also gives `hidden` (placeholders left out),
+  `largest` (controls in the largest module) and `layers`; `check-simple-view.sh` lists them. Expect BassMaker hidden=130
+  (128 step pads + Control Pad1/Pad2), 64 step modules, largest ≤ 40 everywhere; DX7 hidden=25 (18 spares, 7 pictures);
+  CS80 layers=2 (CH-I, CH-II); params + hidden = host parameter count.
+- T-V44 [S-V19] (P4.7) module classifier: `tools/check-bjmodules.cpp` (build line in its header) runs built-in cases
+  (CS80, Prophet-10, Jupiter-8 ids, DX7 OP, envelopes, FX, sequencer, placeholders): exit 0 = PASS. With name files (one
+  name per line, e.g. from mini-daw `params`) it prints layers and modules for review. 2026-12-21: PASS; all 38 instrument
+  name lists reviewed (largest module 39, Arp2600).
+- T-V45 [S-V19] (P4.7) on-screen keyboard: `check-simple-view.sh` reads `keyboards` (1, or 2 for HammondB3,
+  VoxContinental300, SequentialProphet10) and needs `BRISBANE_KEYS … PASS`: under SELFTEST the editor plays one note per
+  manual through the keyboard state; after 1.5 s processBlock must have seen them (needs the app's audio device running).
+  Contrast of the new pairs (module tints, gap): T-V31 `--contrast-report`. 2026-12-21 v3p3: T-V39..T-V45 39/40 (Bme700
+  one cut name → leading "Opts" dropped, then PASS on tmp/mm), 3347 controls, largest module 39; HammondB3, Vox300,
+  Prophet-10 keyboards=2; CS80, OBXa, Jupiter-8, Prophet-10, B3, Vox300 layers=2, DX7 6; contrast report all ok.
+- T-V46 [S-V19] (P4.7) presets: `tools/check-presets.sh <builddir> <outdir> [synth...]`: app in Classic with
+  BRISBANE_PRESET_SELFTEST=1 loads every memory through the panel (Brighton loadMemory) and through the preset list;
+  every mapped parameter must agree (BRISBANE_PRESETS PASS, differences as BRISBANE_PRESET_DIFF); then in Simple the
+  preset box lists them (count > 0). Pilot MoogMinimoog: first run 60/62 memories differed (stepped controls keep
+  0..5 positions) → conversion through the parameter range; then 62/62 equal. v3p3 2026-12-21: 14/34 PASS (ArpAxxe,
+  CrumarTrilogy, Juno, KorgMonoPoly, Minimoog, VoyagerBlueIce, Voyager, Prophet52, Mg1, RhodesBassPiano, RhodesStage73,
+  ProOne, Prophet5 — and KorgPoly800 with 0 mapped, now a FAIL); 20 FAIL (Findings "Memory loads on multi-panel
+  synths"). The box is on only where T-V46 passes. Regression on the same build: IDs/exports 40/40, T-V39..T-V45 40/40,
+  T-V15 39 + Mixer SKIP, T-V29 39 + SKIP, T-V36/37 40/40, T-V12 44/44, mini-daw Minimoog/CS80/B3 PASS, T-V44 PASS,
+  T-V31 all ok.

@@ -81,6 +81,10 @@ void bjMemoryImport(const float *slots, const unsigned char *occupied);
  * an auto-seeded slot 0 with the real current panel state (factory
  * memory equivalent). No-op if slot 0 came from host state. */
 void bjMemorySeedFromCurrent(void);
+/* P4.7 presets (BjPresets.h): seed the factory memories without a panel; load a slot through Brighton's own
+ * loadMemory (the panel's callbacks fire, as its Load button does); -1 without a panel or for an empty slot. */
+void bjMemoryEnsureSeeded(void);
+int bjMemoryLoadViaPanel(int slot);
 
 /* Framebuffer access for the editor paint routine. */
 const uint32_t *bjFramebuffer(int *width, int *height);

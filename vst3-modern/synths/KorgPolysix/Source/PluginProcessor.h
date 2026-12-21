@@ -1,6 +1,8 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #pragma once
 #include <JuceHeader.h>
+#include "BjPresets.h"
+#include "BjUiKeys.h"
 #include "../voice/voices/polysix_voice.h"
 #include "BrightonBridge.h"
 #include "BristolChorus.h"
@@ -18,6 +20,8 @@
 // Hold = BRISTOL_HOLD key-hold (note-offs ignored while on).
 // Glide is polyphonic portamento, value^2 * 5 s (glidemax).
 // 33 APVTS params = panel devices 0..32, defaults poly11.mem.
+std::vector<bj::PresetMapEntry> brisbanePresetMap(); // PluginEditor.cpp (P4.7)
+
 class PolysixProcessor : public juce::AudioProcessor
 {
 public:
@@ -54,6 +58,8 @@ public:
     void setStateInformation(const void* data, int size) override;
 
     juce::AudioProcessorValueTreeState apvts;
+    bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
+    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap}}; // P4.7 presets (Simple view)
 
     void handleBrightonMsg(int controller, int oper, int value);
     bool syncingToGui = false;

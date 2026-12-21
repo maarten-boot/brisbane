@@ -1,6 +1,6 @@
 # Bristol modernisation — Specification
 
-Version 0.20 (2026-12-20: S-V19 long names readable). Version 0.19 (2026-12-20: S-V19 Simple view, shared editor). Version 0.18 (2026-12-19: S-V17 a saved device that does not open → the sound server again, G28). Version 0.17 (2026-12-18: S-V13 case-only twins extracted case-unique, G15). Version 0.16 (2026-12-18 crosscheck: S-V12 apps, S-V15 drag wording, S-V16 apps, S-V17 output choice and install dirs). Version 0.15 (2026-12-18: S-V17, S-V18 standalone apps). Version 0.14 (2026-12-18: S-V15 momentary mouse keyboard, S-V16 build ID). Version 0.13 (2026-12-17: S-V10 real teardown on editor close). Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9 offline render vs real-time playback). Version 0.10 (2026-12-16: S-V8 validator version, platforms, extensive mode). Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
+Version 0.21 (2026-12-21: S-V19 layers and modules with LMW tints, placeholders hidden, on-screen keyboard, presets). Version 0.20 (2026-12-20: S-V19 long names readable). Version 0.19 (2026-12-20: S-V19 Simple view, shared editor). Version 0.18 (2026-12-19: S-V17 a saved device that does not open → the sound server again, G28). Version 0.17 (2026-12-18: S-V13 case-only twins extracted case-unique, G15). Version 0.16 (2026-12-18 crosscheck: S-V12 apps, S-V15 drag wording, S-V16 apps, S-V17 output choice and install dirs). Version 0.15 (2026-12-18: S-V17, S-V18 standalone apps). Version 0.14 (2026-12-18: S-V15 momentary mouse keyboard, S-V16 build ID). Version 0.13 (2026-12-17: S-V10 real teardown on editor close). Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9 offline render vs real-time playback). Version 0.10 (2026-12-16: S-V8 validator version, platforms, extensive mode). Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 
 ## Context and constraints
 - C1 Licence: GPLv3 (Bristol "v3 or later"; VST3 port GPLv3). No commercial use planned.
@@ -113,6 +113,37 @@ Version 0.20 (2026-12-20: S-V19 long names readable). Version 0.19 (2026-12-20: 
   '-' or '/', or inside camelCase, then 11 and 10 pt; then common short forms (Frequency → Freq, semitones → semi, …); only
   a name that still does not fit is cut with an ellipsis (full name in the hover text). Section key = first word up to a
   space or '-' ("Reverb-Feedback" → section Reverb, name Feedback).
+  Layers and modules (2026-12-21, user: "each layer has a separate vco/vcf/vca/lfo/adsr … module coloring as LMW"):
+  `common/BjModules.h` sorts the parameters by name only. Layer = a first name part naming a layer, manual, channel or
+  operator (Upper/Lower, Layer A, CH-I/CH-II, a_/b_ ids, OP1..6); a "layer" with one control is none. Each layer is a
+  full-width box with its title; inside, modules by type VCO, NOISE, MIX, VCF, VCA, ENV, LFO (also Mod/PolyMod/WheelMod),
+  FX, OUT, in that order: an envelope stage word (Attack, Decay, Sustain, Release) with a VCF/VCA/ENV word makes "ENV VCF",
+  "ENV VCA", "ENV 2"; else the first word naming a unit ("PWM", "Gain", "Level" only when nothing stronger follows); a
+  number or letter after a module word is its qualifier ("VCO A", "MIX 1"); a qualified module with one control joins the
+  plain one. Sequencer, arpeggiator and patch-matrix names (Page, Step, Arp, Pin, Patch) and the rest group by first
+  word, else "General"; such a module above 40 controls splits by the next word ("Page A Step 1"), else into pieces of 20.
+  The global modules follow the layers. Module title bars in the LMW unit tints (values only, no LMW code): VCO
+  #FFB3B3, NOISE #FFCC99, VCF #FFF0A0, VCA #B8EBB8, ENV #B3D1FF, LFO #D9B3FF, MIX/OUT #F0F0F0, FX #FFF8D0; module
+  bodies white; between modules a very light grey (#EEEEEE). Every tint and the grey move towards white until black text
+  on them reaches the chosen contrast (at Max all white); `--contrast-report` lists them. Names written as ids
+  ("a_osc1Tri") are shown with spaces and capitals ("Osc1 Tri").
+  Placeholders are left out of the Simple view only (host parameters, state and Classic view keep them): names with a word
+  Spare, Dummy, Unused, Withdrawn, Picture (DX7 display devices) or Pad/Pad<n> (BassMaker memory padding). Effects: every
+  effect control of the Brighton panels is a host parameter (audit 2026-12-21); the FX module makes them easy to find.
+  On-screen keyboard (user 2026-12-21: "one or 2 keyboards … collapsable like LMW"): Simple view only, under the modules;
+  61 keys C2..C7 per manual of the original, the upper on top, with name and MIDI channel: two for HammondB3 (Upper ch 1,
+  Lower ch 2), VoxContinental300 (Upper ch 2, Lower ch 1), SequentialProphet10 (Upper/Lower channels follow its
+  Dual/Layer mode), one (ch 1) for the rest; no pedalboards (later). Hide / Show keyboard button; the choice is saved
+  with the state (`bjKeys`), default from the config file (`keyboard = shown|hidden`, default shown). Notes reach the
+  synth in processBlock (`bj::UiKeys::merge`), host notes light the keys. No computer-keyboard playing (Tab still moves
+  between controls). The Mixer has no keyboard (Classic only).
+  Presets (user 2026-12-21: "program switchers … as presets dropdown"): in the Simple view the header has a Preset box
+  listing the synth's Bristol memories (factory ones and the user's, as in the Classic panel; "Memory nnn": Bristol
+  memories have no names). Choosing one sets the host parameters as the panel's Load does: memory device values back
+  through the editor's device table (`common/BjPresets.h`), stepped controls through the parameter's own range; it must
+  give the same parameters as Brighton's own loadMemory (T-V46). The chosen memory is saved with the state (`bjPreset`).
+  First 34 synths (those with a device table); BassMaker, CrumarBitOne, EmsSynthiAks, RolandJupiter8,
+  SequentialProphet10: later; Mixer: none.
 - Note: S-B1/S-B2 (no gnu17) apply to the VST3 C code once P3.2 builds it from the modernised tree; until then the pristine brighton copies need gnu17.
 
 ## S-L: Later (phase 5, separate decisions)

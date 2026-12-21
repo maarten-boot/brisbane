@@ -257,6 +257,7 @@ void AksProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 {
     juce::ScopedNoDenormals noDenormals;
     const int numSamples = buffer.getNumSamples();
+    uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
     // NB: buffer is not cleared first: it may carry the host
     // audio input for the INPUT_1/2 matrix outputs, and
     // renderSegment overwrites every output channel.
@@ -376,7 +377,7 @@ juce::AudioProcessorEditor* AksProcessor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<AksEditor>(*this); }); // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<AksEditor>(*this); }, true, &uiKeys); // P4.7: Classic | Simple
 #endif
 }
 

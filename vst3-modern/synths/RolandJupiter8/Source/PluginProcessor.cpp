@@ -977,6 +977,7 @@ void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         }
     }
     const int numSamples = buffer.getNumSamples();
+    uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
     int pos = 0;
     auto renderTo = [this, &buffer, &pos](int target) {
         if (target > pos)
@@ -1061,7 +1062,7 @@ void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
 juce::AudioProcessorEditor* JupiterProcessor::createEditor()
 {
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<JupiterEditor>(*this); }); // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<JupiterEditor>(*this); }, true, &uiKeys); // P4.7: Classic | Simple
 }
 
 // ---------------------------------------------------------------- state

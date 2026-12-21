@@ -1,6 +1,7 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #pragma once
 #include <JuceHeader.h>
+#include "BjUiKeys.h"
 #include "../voice/voices/jupiter_voice.h"
 #include "BrightonBridge.h"
 #include <array>
@@ -56,6 +57,7 @@ public:
     void setStateInformation(const void* data, int size) override;
 
     juce::AudioProcessorValueTreeState apvts;
+    bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
 
     void handleBrightonMsg(int controller, int oper, int value, int chan);
     bool syncingToGui = false;

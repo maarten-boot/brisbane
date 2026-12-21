@@ -1011,6 +1011,7 @@ void ObxaProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
     const int numSamples = buffer.getNumSamples();
+    uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
     if (numSamples > (int) gateBuf_.size())
         prepareToPlay(sampleRate_, numSamples);
 
@@ -1097,7 +1098,7 @@ void ObxaProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
 juce::AudioProcessorEditor* ObxaProcessor::createEditor()
 {
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<ObxaEditor>(*this); }); // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<ObxaEditor>(*this); }, true, &uiKeys, nullptr); // presets: T-V46 not yet passing // P4.7: Classic | Simple
 }
 
 // ---------------------------------------------------------------- state

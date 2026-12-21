@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BjPresets.h"
 #include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
@@ -345,4 +346,10 @@ void Arp2600Editor::timerCallback()
         syncParamsToGui();
     if (bjFramebufferDirty())
         repaint();
+}
+
+// P4.7 presets: the memories' device values back to host parameters (BjPresets.h)
+std::vector<bj::PresetMapEntry> brisbanePresetMap()
+{
+    return bj::presetMap(kDeviceSync);
 }

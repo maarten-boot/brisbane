@@ -272,3 +272,13 @@ clang 21 warnings (line numbers as of 7fe811a):
   output as its default device name too. The fallback still opens at the device's default rate (44.1 kHz), not 48 kHz.
 - `standalone.conf` was written with CRLF (JUCE `File::replaceWithText()` default); now LF. Reading was fine either way.
 - Under Xvfb the Custom contrast dialog's text field has no keyboard focus until clicked (the test clicks it).
+
+## Memory loads on multi-panel synths (P4.7 presets, T-V46, 2026-12-21)
+- Bristol's `loadMemory()` (brightonRoutines.c) hands memory value i to the panel that holds it: with more than one panel
+  it walks the panels, subtracting each panel's device count, skips text devices (type 3) and values outside a device's
+  from..to range. The porter's shims (about 27 synths) send every value to `synth->panel` device i, so on multi-panel
+  synths the Classic panel's Load sets the wrong devices (e.g. RoadRunner: Options panel first in Bristol). CS80 and BitOne
+  shims keep Bristol's walk. User 2026-12-21: fix both (Classic back to Bristol, preset list the same walk).
+- T-V46 first run (v3p3): 14 of 34 synths equal panel vs list; 20 differ (offsets above, plus per-synth items: Polysix
+  modePoly, OBX oscPWPanel, OBXa seqRate, Memorymoog d84/85, HammondB3 d17/d26, ArpOdyssey vcfMod1/multitrig).
+  KorgPoly800 mapped 0 parameters (its device table is not on panel 0). Preset box off for those 21 until they pass.

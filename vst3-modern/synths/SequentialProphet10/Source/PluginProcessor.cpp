@@ -713,6 +713,7 @@ void Prophet10Processor::processBlock(juce::AudioBuffer<float>& buffer,
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
     const int numSamples = buffer.getNumSamples();
+    uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
         allNotesOff(-1, true); // editor closed / panic: nothing stuck
@@ -1111,7 +1112,7 @@ juce::AudioProcessorEditor* Prophet10Processor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<Prophet10Editor>(*this); }); // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<Prophet10Editor>(*this); }, true, &uiKeys); // P4.7: Classic | Simple
 #endif
 }
 

@@ -233,6 +233,7 @@ void VoxM2Processor::processBlock(juce::AudioBuffer<float>& buffer,
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
     const int numSamples = buffer.getNumSamples();
+    uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
     // Perc env register dispatch must be observed even when
     // idle (toggle on+off between notes still loads decay).
     (void) readParams();
@@ -354,7 +355,7 @@ juce::AudioProcessorEditor* VoxM2Processor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<VoxM2Editor>(*this); }); // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<VoxM2Editor>(*this); }, true, &uiKeys, nullptr); // presets: T-V46 not yet passing // P4.7: Classic | Simple
 #endif
 }
 

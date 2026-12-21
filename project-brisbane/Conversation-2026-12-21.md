@@ -1,0 +1,57 @@
+# Conversation 2026-12-21
+
+## 1. P4.7 follow-ups (user: "continue" → chose "P4.7 follow-ups")
+- `common/BjSimpleView.h`:
+  - Placeholders hidden in the Simple view only (host params, state, Classic keep them): a name word Spare, Dummy, Unused,
+    Picture or Pad/Pad<n>. Report `hidden=`.
+  - Sections above 40 controls split by the next word, repeated while needed; names that cannot split stay in the parent.
+    Report `largest=`. First-word grouping now needs two names that each leave a label (a lone "Volume" + "Volume Fine" no
+    longer forms a section "Volume"); placeholders no longer count.
+- `common/BjEditorHost.h`: BRISBANE_SIMPLE line + `hidden=… largest=…`; `tools/check-simple-view.sh` lists them.
+- `tmp/mm` BassMaker: PASS, params=402 hidden=130 sections=71 largest=6 (64 "Page X Step n" sections of 6 faders).
+  Note: BassMaker's global controls (Speed, Duty, Transpose, Page Active/Select, Direction) come after the 64 step sections
+  (parameter order kept).
+- Spec 0.21 (S-V19), Tests T-V43.
+
+## 2. Layers, modules, keyboard (user: effects missing; CS80 layers in one block; modules per layer with LMW colours, light
+##    grey gap; 1 or 2 keyboards, collapsible) — confirmed: "vcu" = VCO; audit all 40 for effects; keyboard Simple only;
+##    manuals only (no pedals)
+- Cause CS80: names "CH-I …"/"CH-II …" split at '-' → one section "CH".
+- Effects audit (subagent, read-only): every Brighton effect control is already a host param; none hidden by the filter
+  (Vox300 "Reverb Dummy 31..33" are inert stubs, engine reverb commented out); Solina "Withdrawn11..15" → filter now
+  also hides "Withdrawn". Engine-only effects (no panel control): BitOne, Bme700, DX7, Granular, Jupiter-8, SID.
+- Parameter names of all synths dumped via mini-daw `params` (tmp/pnames).
+- New `common/BjModules.h` (std-only classifier + group()), `tools/check-bjmodules.cpp` (T-V44 PASS).
+- `BjSimpleView.h`: layer boxes, modules with tinted title bars (LMW unit colours, values only), grey gap; Palette.ratio,
+  Palette::tint/gap, contrast pairs added.
+- Keyboard: `common/BjUiKeys.h` (per processor `uiKeys`, merged first in processBlock; 39 processors, Mixer none),
+  `common/BjKeyboardPanel.h` (61 keys C2..C7 per manual, Hide/Show, state `bjKeys`, config `keyboard`). Two manuals:
+  HammondB3 (Upper ch1, Lower ch2), Vox300 (Upper ch2, Lower ch1), Prophet-10 (follows Dual/Layer). EditorHost gets
+  `&uiKeys` as 5th ctor arg. Selftest T-V45 (`BRISBANE_KEYS`).
+- tmp/mm (CS80, Minimoog, BassMaker): check-simple-view PASS incl. keys; CS80 layers CH-I/CH-II.
+
+## 3. Presets (user: "program switchers not in the simple view … presets dropdown")
+- Typo noted: "probabaly" → probably.
+- Findings: programs live in the shim's 1000 memory slots (37 synths; Jupiter-8/BitOne own factory tables, Mixer
+  separate), seeded at panel init; Bristol .mem files have no names. Loading in the Simple view needs a device → param
+  map per synth. Planned as the next step (Plan P4.7).
+
+## 4. Tests of modules + keyboard on v3p3; presets (user: "wait for the build, run the tests, then start presets")
+- v3p3 build rc 0 (40 bundles, no warnings from the new headers). IDs 40/40, exports 40/40, Simple view 39/40 (Bme700
+  "Opts Filter Tracking Amount" cut → leading "Opts" dropped from labels, then PASS), GUI smoke 39 + Mixer SKIP,
+  standalone 39 + SKIP, audit 44/44, contrast report all ok.
+- Schematic view (user: "a schematic view like LMW … how the synth/organ internally routes"): decided per-synth routing
+  from bristol<synth>.c, after presets (Plan P4.7).
+- Presets: `common/BjPresets.h` (list, load without panel, selftest vs panel loadMemory), EditorHost 6th arg + Preset
+  box (Simple view) with a full-contrast "Preset" label (JUCE draws the empty-box text faded), shim
+  bjMemoryEnsureSeeded/bjMemoryLoadViaPanel, editor brisbanePresetMap() (tools/add-presets.py, 34 synths),
+  tools/check-presets.sh (T-V46). Minimoog pilot: stepped controls store positions → convert via parameter range;
+  62/62 memories equal. Full v3p3 build started.
+
+## 5. Test chain, commit (user: "wait for the tests, commit, then do the fix")
+- v3p3 (presets build): T-V46 14/34; IDs/exports 40/40, Simple view 40/40, GUI smoke 39 + SKIP, standalone 39 + SKIP,
+  settings 40/40, audit 44/44, mini-daw 3/3 (CS80 r4/r5 silent: known since 2026-12-17), T-V44 PASS, contrast all ok.
+- Cause of most T-V46 failures: the porter's shims send memory value i to one panel; Bristol walks the panels
+  (Findings). User chose "fix both" and "commit now with presets only where T-V46 passes".
+- Presets off for 21 synths (20 FAIL + Poly800 with 0 mapped; check-presets.sh now fails on 0 mapped); relinked.
+- Commit after relink: T-V46 13/13 on, switched-off synths show no box; Simple view CS80 + Poly800 PASS. tmp cleaned (user OK): old gs-/smoke-/p*/t-* output, stage-v3c, old logs; packages kept.

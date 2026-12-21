@@ -313,6 +313,7 @@ void AxxeProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
     const int numSamples = buffer.getNumSamples();
+    uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
         allNotesOff(true);
@@ -493,7 +494,7 @@ juce::AudioProcessorEditor* AxxeProcessor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<AxxeEditor>(*this); }); // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<AxxeEditor>(*this); }, true, &uiKeys, &presets); // P4.7: Classic | Simple
 #endif
 }
 

@@ -271,8 +271,27 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - [ ] later: per-synth layouts (section order and titles), compact view, panel keyboard in Simple view, memories
   - [x] long names (user 2026-12-20): 2 lines (space, '-', '/', camelCase), 12/11/10 pt, short forms, ellipsis last;
     sections also split at '-' (Solina, Sonic Six, SID got sections); T-V42 40/40, 0 cut
-  - [ ] BassMaker puts all sequencer steps in one section (split per step or page); hidden/unused params show too (DX7
-    "Spare 1..3", "OP Picture"): hide list per synth
+  - [x] BassMaker steps split per step (sections > 40 split by the next word); placeholders hidden by name (Spare, Dummy,
+    Unused, Withdrawn, Picture, Pad) — 2026-12-21
+  - [x] layers and modules (user 2026-12-21): `common/BjModules.h` classifier (T-V44), layer boxes, LMW unit tints, light
+    grey gap, contrast-bound tints (T-V31 pairs)
+  - [x] on-screen keyboard(s), collapsible, Simple view only, 1 or 2 manuals as the original (T-V45); pedalboards later
+  - [x] effects audit 2026-12-21: every Brighton effect control is a host param (none missing); synths whose engine has
+    an effect without a panel control (BitOne, Bme700, DX7, Granular, Jupiter-8, SID) would need new Brisbane-only params
+  - [~] presets dropdown (T-V46): `common/BjPresets.h`, `tools/add-presets.py` (34 synths with kDeviceSync),
+    `tools/check-presets.sh`; on for 13 synths that pass. Next (user 2026-12-21 "fix both"): shared
+    `brighton/bj_memory.c` with Bristol's panel walk for the shims' loadMemory (Classic) and the preset list; then the
+    per-synth items (Findings), then BassMaker, CrumarBitOne, EmsSynthiAks, RolandJupiter8, SequentialProphet10;
+    preset names (none in Bristol)
+  - (was) presets dropdown in the Simple view (user 2026-12-21: "program switchers … as presets dropdown"): Bristol memory
+    slots (1000 per synth in the shim, factory ones seeded at panel init; .mem files have no names → "Memory nnn");
+    loading without the panel needs device → param mapping (inverse of each editor's kDeviceSync, 34 synths; Jupiter-8,
+    BitOne, BassMaker, Mixer differ); test: Classic memory load vs Simple preset load give the same parameters
+  - [ ] Schematic view (user 2026-12-21: "a schematic view like LMW … how the synth/organ internally routes"): decided
+    per-synth routing from `bristol<synth>.c` (shares P6.2), own drawing code (LMW is AGPL: idea only), third view
+    button; batches: subtractive synths, organs, DX7 / matrix synths. After presets.
+  - [ ] BassMaker / Synthi: global controls come after many step / pin modules (order = parameter order)
+  - [ ] CrumarBitOne: parameters are numbers only ("Lower 000".."199"), shown in pieces of 20; names from the BitOne table
   - decided by default (user may change): Classic stays the default view; first step groups automatically
   - Mixer: Classic only (1533 parameters; user 2026-12-20: "reduce the mixer to 4 or 8 tracks or skip it for now", doubts a
     software mixer still helps) → decide in P7.5 (reduce, or drop)

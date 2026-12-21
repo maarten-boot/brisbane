@@ -1,0 +1,188 @@
+// BjPresets.h — Brisbane P4.7 (Spec S-V19): the Bristol memories (the panels' program switchers) as a preset list for
+// the Simple view. The memories live in the synth's Brighton shim (1000 slots of device values, factory ones seeded
+// from the Bristol .mem files, user ones saved with the host state). Bristol memories have no names: "Memory 012".
+//
+// Loading without the Brighton panel: every slot value is a panel device value (memory index = device index of the
+// synth's main panel); the editor's kDeviceSync table (parameter -> device, scale) gives the way back:
+//   parameter = device / scale in the parameter's own range (stepped controls store their position, 0..5), or for a
+//   scale < 0 (inverted switch) parameter = device > 0.5 ? 0 : 1.
+// With the panel open, loadViaPanel() runs Brighton's own loadMemory (the panel's callbacks set the parameters, as
+// a click on the panel's Load does); the selftest (T-V46) loads each factory memory both ways and compares.
+// Part of Brisbane (GPLv3); see ../../CREDITS.
+#pragma once
+
+#include <JuceHeader.h>
+#include <cmath>
+#include <functional>
+#include <vector>
+
+namespace bj
+{
+
+struct PresetMapEntry
+{
+    juce::String param;
+    int device = 0;
+    float scale = 1.0f;
+    bool invert = false;
+};
+
+// From an editor's kDeviceSync table, whatever its fields: param, device, and optionally panel (only the main panel
+// is in the memories), scale (missing = 1, < 0 = inverted switch).
+template <class T, size_t N>
+std::vector<PresetMapEntry> presetMap(const T (&table)[N], int mainPanel = 0)
+{
+    std::vector<PresetMapEntry> r;
+    for (const auto& e : table)
+    {
+        if constexpr (requires { e.panel; })
+            if (e.panel != mainPanel)
+                continue;
+        PresetMapEntry m;
+        m.param = e.param;
+        m.device = e.device;
+        if constexpr (requires { e.scale; })
+        {
+            m.invert = e.scale < 0.0f;
+            m.scale = m.invert || e.scale == 0.0f ? 1.0f : e.scale;
+        }
+        r.push_back(m);
+    }
+    return r;
+}
+
+// What a synth's shim offers (C functions of its BrightonShim.c)
+struct PresetBackend
+{
+    void (*seed)() = nullptr;                                // factory memories into empty slots
+    void (*exportSlots)(float*, unsigned char*) = nullptr;   // all slots + occupied flags
+    int (*loadViaPanel)(int slot) = nullptr;                 // Brighton loadMemory; -1 without a panel
+    int slots = 1000, active = 0;                            // slots, device values per slot
+    std::function<std::vector<PresetMapEntry>()> map;        // from the editor's kDeviceSync
+};
+
+class Presets
+{
+public:
+    Presets(juce::AudioProcessorValueTreeState& s, PresetBackend b) : state_(s), b_(std::move(b)) {}
+
+    bool available() const { return b_.exportSlots != nullptr && b_.map != nullptr && b_.active > 0; }
+
+    // occupied slots, after seeding the factory ones
+    std::vector<int> list()
+    {
+        std::vector<int> r;
+        if (!available())
+            return r;
+        if (b_.seed)
+            b_.seed();
+        refresh();
+        for (int i = 0; i < b_.slots; ++i)
+            if (occ_[(size_t) i])
+                r.push_back(i);
+        return r;
+    }
+
+    static juce::String name(int slot) { return "Memory " + juce::String(slot).paddedLeft('0', 3); }
+
+    // apply a slot to the host parameters (no panel needed); false if empty
+    bool load(int slot)
+    {
+        if (!available() || slot < 0 || slot >= b_.slots)
+            return false;
+        refresh();
+        if (!occ_[(size_t) slot])
+            return false;
+        const float* v = &slots_[(size_t) slot * (size_t) b_.active];
+        if (map_.empty())
+            map_ = b_.map();
+        for (auto& m : map_)
+        {
+            if (m.device < 0 || m.device >= b_.active)
+                continue;
+            auto* p = state_.getParameter(m.param);
+            if (p == nullptr)
+                continue;
+            const float d = v[m.device];
+            // stepped panel controls keep their position (0..5) in the memory: the parameter's own range converts
+            const float x = m.invert ? (d > 0.5f ? 0.0f : 1.0f)
+                                     : juce::jlimit(0.0f, 1.0f, p->convertTo0to1(p->getNormalisableRange().snapToLegalValue(
+                                                                    d / m.scale)));
+            p->beginChangeGesture();
+            p->setValueNotifyingHost(x);
+            p->endChangeGesture();
+        }
+        state_.state.setProperty("bjPreset", slot, nullptr);
+        return true;
+    }
+
+    bool loadViaPanel(int slot) { return b_.loadViaPanel != nullptr && b_.loadViaPanel(slot) == 0; }
+
+    int current() const { return (int) state_.state.getProperty("bjPreset", -1); }
+
+    // T-V46: with the Classic panel open, load each occupied slot (at most maxSlots) through the panel and through
+    // load(); every mapped parameter must agree within tol. Restores the parameters. Returns mismatching slots.
+    int selftest(juce::String& log, int maxSlots = 64, float tol = 0.011f)
+    {
+        if (map_.empty() && b_.map)
+            map_ = b_.map();
+        std::vector<float> before;
+        for (auto& m : map_)
+            before.push_back(value(m.param));
+        int bad = 0, n = 0;
+        for (int slot : list())
+        {
+            if (n++ >= maxSlots)
+                break;
+            if (!loadViaPanel(slot))
+            {
+                log << "slot " << slot << ": panel load failed\n";
+                bad++;
+                continue;
+            }
+            std::vector<float> a;
+            for (auto& m : map_)
+                a.push_back(value(m.param));
+            load(slot);
+            juce::String diffs;
+            for (size_t i = 0; i < map_.size(); ++i)
+            {
+                const float b = value(map_[i].param);
+                if (std::abs(a[i] - b) > tol)
+                    diffs << " " << map_[i].param << "=" << juce::String(a[i], 3) << "/" << juce::String(b, 3);
+            }
+            if (diffs.isNotEmpty())
+            {
+                bad++;
+                log << "BRISBANE_PRESET_DIFF " << name(slot) << " (panel/simple):" << diffs << "\n";
+            }
+        }
+        for (size_t i = 0; i < map_.size(); ++i)
+            if (auto* p = state_.getParameter(map_[i].param))
+                p->setValueNotifyingHost(before[i]);
+        state_.state.removeProperty("bjPreset", nullptr);
+        log << "checked " << juce::jmin(n, maxSlots) << " memories, " << (int) map_.size() << " mapped parameters\n";
+        return bad;
+    }
+
+private:
+    float value(const juce::String& id) const
+    {
+        auto* p = state_.getParameter(id);
+        return p ? p->getValue() : 0.0f;
+    }
+    void refresh()
+    {
+        slots_.resize((size_t) b_.slots * (size_t) b_.active);
+        occ_.resize((size_t) b_.slots);
+        b_.exportSlots(slots_.data(), occ_.data());
+    }
+
+    juce::AudioProcessorValueTreeState& state_;
+    PresetBackend b_;
+    std::vector<float> slots_;
+    std::vector<unsigned char> occ_;
+    std::vector<PresetMapEntry> map_;
+};
+
+} // namespace bj

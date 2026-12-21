@@ -1,6 +1,7 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #pragma once
 #include <JuceHeader.h>
+#include "BjUiKeys.h"
 #include "../voice/voices/prophet_voice.h"
 #include "BrightonBridge.h"
 #include <array>
@@ -59,6 +60,7 @@ public:
     void setStateInformation(const void* data, int size) override;
 
     juce::AudioProcessorValueTreeState apvts;
+    bj::UiKeys uiKeys{{{"Upper", [this] { return upperChannel_ + 1; }}, {"Lower", [this] { return lowerChannel_ + 1; }}}}; // P4.7 on-screen keyboards (follow Dual/Layer)
 
     // Brighton dispatch seam: chan is BJ_SID_UPPER/BJ_SID_LOWER for
     // panel devices, or the manual MIDI channel for keyboard/mod.

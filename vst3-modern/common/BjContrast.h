@@ -12,6 +12,8 @@
 // and file; the file also holds "view = classic|simple".
 // Part of Brisbane (GPLv3); see ../../CREDITS.
 #pragma once
+
+#include <array>
 #include <JuceHeader.h>
 #include <cmath>
 #include <vector>
@@ -148,16 +150,47 @@ struct ColourPair
 struct Palette
 {
     juce::Colour bg = juce::Colours::white, text = juce::Colours::black, accent, accentText = juce::Colours::white;
+    double ratio = 4.5; // the chosen minimum contrast (P4.7 module tints move towards bg until text reaches it)
 
-    explicit Palette(double ratio) : accent(accentGrey(ratio)) {}
+    explicit Palette(double r) : accent(accentGrey(r)), ratio(r) {}
+
+    // P4.7 module title bars: a design tint moved towards bg until text on it reaches the ratio.
+    juce::Colour tint(juce::Colour design) const
+    {
+        for (int k = 0; k <= 20; ++k)
+        {
+            const auto t = design.interpolatedWith(bg, (float) k / 20.0f);
+            if (contrastRatio(text, t) >= ratio)
+                return t;
+        }
+        return bg;
+    }
+    // LMW unit tints (values only): VCO, NOISE, VCF, VCA, ENV, LFO, MIX, FX; and the grey between modules
+    static const std::array<juce::Colour, 8>& unitDesign()
+    {
+        static const std::array<juce::Colour, 8> d{{juce::Colour(255, 179, 179), juce::Colour(255, 204, 153),
+                                                    juce::Colour(255, 240, 160), juce::Colour(184, 235, 184),
+                                                    juce::Colour(179, 209, 255), juce::Colour(217, 179, 255),
+                                                    juce::Colour(240, 240, 240), juce::Colour(255, 248, 208)}};
+        return d;
+    }
+    juce::Colour gap() const { return tint(juce::Colour(238, 238, 238)); }
 
     std::vector<ColourPair> pairs() const
     {
         // P4.7: the Simple view draws only these too (faders: track = accent, thumb = text; section
         // titles: text on bg; selected switch: accentText on accent).
-        return {{"text on background", text, bg},
+        std::vector<ColourPair> r{{"text on background", text, bg},
                 {"outline/fill on background", accent, bg},
                 {"highlighted text on highlight", accentText, accent}};
+        static const char* const names[8] = {"text on module title VCO", "text on module title NOISE",
+                                             "text on module title VCF", "text on module title VCA",
+                                             "text on module title ENV", "text on module title LFO",
+                                             "text on module title MIX", "text on module title FX"};
+        for (size_t i = 0; i < 8; ++i)
+            r.push_back({names[i], text, tint(unitDesign()[i])});
+        r.push_back({"text on module gap", text, gap()});
+        return r;
     }
 
     juce::LookAndFeel_V4::ColourScheme scheme() const

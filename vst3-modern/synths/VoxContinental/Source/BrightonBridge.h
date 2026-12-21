@@ -72,6 +72,10 @@ void bjPollMemParams(void);
 void bjMemoryExport(float *slots, unsigned char *occupied);
 void bjMemoryImport(const float *slots, const unsigned char *occupied);
 void bjMemorySeedFromCurrent(void);
+/* P4.7 presets (BjPresets.h): seed the factory memories without a panel; load a slot through Brighton's own
+ * loadMemory (the panel's callbacks fire, as its Load button does); -1 without a panel or for an empty slot. */
+void bjMemoryEnsureSeeded(void);
+int bjMemoryLoadViaPanel(int slot);
 void bjMemorySeedFactory(void);
 void bjSetMemoryLocation(int location);
 

@@ -15,6 +15,8 @@
 #include <memory>
 
 #include "BjContrast.h"
+#include "BjKeyboardPanel.h"
+#include "BjPresets.h"
 #include "BjSimpleView.h"
 
 namespace bj
@@ -27,10 +29,24 @@ public:
     static constexpr int kHeaderH = 30;
 
     // simpleAvailable = false: Classic only, no view buttons (Mixer: 1533 parameters, user 2026-12-20)
+    // keys: the processor's on-screen keyboard notes (BjUiKeys.h); the Simple view shows the keyboard(s) under it.
+    // presets: the Bristol memories (BjPresets.h); the Simple view shows them in a Preset box in the header.
     EditorHost(juce::AudioProcessor& p, juce::AudioProcessorValueTreeState& state, ClassicFactory classic,
-               bool simpleAvailable = true)
-        : juce::AudioProcessorEditor(p), state_(state), makeClassic_(std::move(classic)), simpleAvailable_(simpleAvailable)
+               bool simpleAvailable = true, UiKeys* keys = nullptr, Presets* presets = nullptr)
+        : juce::AudioProcessorEditor(p), state_(state), makeClassic_(std::move(classic)), simpleAvailable_(simpleAvailable),
+          keys_(keys), presets_(presets)
     {
+        presetBox_.setTooltip("Bristol memories (the panel's program switchers): choose one to load it");
+        presetBox_.setTitle("Preset");
+        presetBox_.onChange = [this] {
+            const int id = presetBox_.getSelectedId();
+            if (presets_ != nullptr && id > 0)
+                presets_->load(id - 1);
+        };
+        addChildComponent(presetBox_);
+        presetLabel_.setText("Preset", juce::dontSendNotification); // full contrast (the box's own empty text is faded)
+        presetLabel_.setJustificationType(juce::Justification::centredRight);
+        presetLabel_.attachToComponent(&presetBox_, true);
         setLookAndFeel(&laf_);
         applyContrast(loadContrast());
         title_.setText(p.getName(), juce::dontSendNotification);
@@ -79,8 +95,16 @@ public:
         h.removeFromRight(12);
         simpleBtn_.setBounds(h.removeFromRight(72));
         classicBtn_.setBounds(h.removeFromRight(72));
+        if (presetBox_.isVisible())
+        {
+            h.removeFromRight(12);
+            presetBox_.setBounds(h.removeFromRight(150));
+            h.removeFromRight(56); // the attached "Preset" label
+        }
         title_.setBounds(h);
         r.removeFromTop(1);
+        if (keyboard_)
+            keyboard_->setBounds(r.removeFromBottom(keyboard_->preferredHeight()));
         if (simple_)
             simple_->setBounds(r);
         if (classic_)
@@ -108,13 +132,17 @@ private:
             return;
         classic_.reset();
         simple_.reset();
+        keyboard_.reset();
         if (simple)
         {
             simple_ = std::make_unique<SimpleView>(processor);
             simple_->setPalette(palette_);
             addAndMakeVisible(*simple_);
+            if (keys_ != nullptr)
+                makeKeyboard();
+            const int kh = keyboard_ ? keyboard_->preferredHeight() : 0;
             const int w = juce::jlimit(600, 1500, simple_->preferredWidth());
-            const int h = juce::jlimit(300, 900, simple_->heightForWidth(w) + kHeaderH);
+            const int h = juce::jlimit(300 + kh, 900 + kh, simple_->heightForWidth(w) + kHeaderH + kh);
             setResizeLimits(420, 260, 4000, 3000);
             setSize(w, h);
             report();
@@ -128,15 +156,86 @@ private:
             addAndMakeVisible(*classic_);
             setResizeLimits(classicW_ / 2, classicH_ / 2 + kHeaderH, classicW_ * 3, classicH_ * 3 + kHeaderH);
             setSize(classicW_, classicH_ + kHeaderH);
+            if (presets_ != nullptr &&
+                juce::SystemStats::getEnvironmentVariable("BRISBANE_PRESET_SELFTEST", {}) == "1")
+                presetSelftest();
         }
         // re-create the resize corner so it sits above the new view
         setResizable(false, false);
         setResizable(true, true);
+        fillPresets(simple);
         classicBtn_.setToggleState(!simple, juce::dontSendNotification);
         simpleBtn_.setToggleState(simple, juce::dontSendNotification);
         resized();
         repaint();
         announce();
+    }
+
+    // keyboard open or closed: saved with the state ("bjKeys"), default from the config ("keyboard = shown|hidden")
+    void makeKeyboard()
+    {
+        keyboard_ = std::make_unique<KeyboardPanel>(*keys_);
+        keyboard_->setPalette(palette_);
+        auto v = state_.state.getProperty("bjKeys").toString();
+        if (v.isEmpty())
+            v = loadConfigValue("keyboard");
+        keyboard_->setOpen(!v.equalsIgnoreCase("hidden"));
+        keyboard_->onToggle = [this](bool open) {
+            state_.state.setProperty("bjKeys", open ? "shown" : "hidden", nullptr);
+            resized();
+        };
+        addAndMakeVisible(*keyboard_);
+        resized();
+    }
+
+    // T-V45: play one note per manual through the keyboard state, as a click does; after 1.5 s the processor must
+    // have seen them in processBlock (needs a running audio device)
+    void keyboardSelftest()
+    {
+        const int before = keys_->noteOns.load();
+        const int n = (int) keys_->manuals.size();
+        for (int i = 0; i < n; ++i)
+            keys_->state.noteOn(juce::jlimit(1, 16, keys_->manuals[(size_t) i].channel()), 60 + i, 0.8f);
+        juce::Component::SafePointer<EditorHost> self(this);
+        const auto name = processor.getName();
+        juce::Timer::callAfterDelay(1500, [self, before, n, name] {
+            if (self == nullptr || self->keys_ == nullptr)
+                return;
+            for (int i = 0; i < n; ++i)
+                self->keys_->state.noteOff(juce::jlimit(1, 16, self->keys_->manuals[(size_t) i].channel()), 60 + i, 0.0f);
+            const int got = self->keys_->noteOns.load() - before;
+            std::fprintf(stderr, "BRISBANE_KEYS %s %s manuals=%d notes=%d\n", name.toRawUTF8(), got >= n ? "PASS" : "FAIL",
+                         n, got);
+        });
+    }
+
+    // Preset box: Simple view only (the Classic panel has its own memory buttons)
+    void fillPresets(bool simple)
+    {
+        presetBox_.clear(juce::dontSendNotification);
+        const auto list = simple && presets_ != nullptr ? presets_->list() : std::vector<int>{};
+        for (int slot : list)
+            presetBox_.addItem(Presets::name(slot), slot + 1);
+        if (presets_ != nullptr && presets_->current() >= 0)
+            presetBox_.setSelectedId(presets_->current() + 1, juce::dontSendNotification);
+        presetBox_.setVisible(!list.empty());
+        if (testEnv() && simple)
+            std::fprintf(stderr, "BRISBANE_PRESETS_LIST %s count=%d\n", processor.getName().toRawUTF8(), (int) list.size());
+    }
+
+    // T-V46: BRISBANE_PRESET_SELFTEST=1 with the Classic view open: every factory memory loaded through the panel and
+    // through the preset list must give the same parameters
+    void presetSelftest()
+    {
+        juce::Component::SafePointer<EditorHost> self(this);
+        juce::Timer::callAfterDelay(1500, [self] {
+            if (self == nullptr || self->presets_ == nullptr || !self->classic_)
+                return;
+            juce::String log;
+            const int bad = self->presets_->selftest(log);
+            std::fprintf(stderr, "%sBRISBANE_PRESETS %s %s (%d memories differ)\n", log.toRawUTF8(),
+                         self->processor.getName().toRawUTF8(), bad ? "FAIL" : "PASS", bad);
+        });
     }
 
     static bool testEnv()
@@ -168,11 +267,13 @@ private:
         const auto r = simple_->report();
         std::fprintf(stderr,
                      "BRISBANE_SIMPLE %s params=%d faders=%d toggles=%d choices=%d sections=%d names-2line=%d "
-                     "names-small=%d names-cut=%d\n",
+                     "names-small=%d names-cut=%d hidden=%d largest=%d layers=%d keyboards=%d\n",
                      processor.getName().toRawUTF8(), r.params, r.faders, r.toggles, r.choices, r.sections, r.twoLine,
-                     r.smaller, r.cut);
+                     r.smaller, r.cut, r.hidden, r.largest, r.layers, keyboard_ ? keyboard_->manuals() : 0);
         for (auto& n : r.cutNames)
             std::fprintf(stderr, "BRISBANE_SIMPLE_CUT %s \"%s\"\n", processor.getName().toRawUTF8(), n.toRawUTF8());
+        if (st && keyboard_ && keys_)
+            keyboardSelftest();
         if (st)
         {
             juce::String log;
@@ -190,6 +291,8 @@ private:
         contrastBtn_.setButtonText("Contrast " + s.name);
         if (simple_)
             simple_->setPalette(palette_);
+        if (keyboard_)
+            keyboard_->setPalette(palette_);
         sendLookAndFeelChange();
         repaint();
     }
@@ -240,14 +343,19 @@ private:
     juce::AudioProcessorValueTreeState& state_;
     ClassicFactory makeClassic_;
     bool simpleAvailable_ = true;
+    UiKeys* keys_ = nullptr;
+    Presets* presets_ = nullptr;
     SimpleLookAndFeel laf_; // declared before the components that use it
     Palette palette_{4.5};
     ContrastSetting contrast_;
     juce::Label title_;
     juce::TextButton classicBtn_{"Classic"}, simpleBtn_{"Simple"}, contrastBtn_{"Contrast"};
+    juce::ComboBox presetBox_;
+    juce::Label presetLabel_;
     juce::TooltipWindow tooltips_{this, 1500};
     std::unique_ptr<juce::AudioProcessorEditor> classic_;
     std::unique_ptr<SimpleView> simple_;
+    std::unique_ptr<KeyboardPanel> keyboard_;
     int classicW_ = 700, classicH_ = 400;
 };
 

@@ -474,3 +474,16 @@ void bjSetMemoryLocation(int location)
  * included the same way brighton.c includes them. */
 #include "brightonKeyboards.h"
 #include "brightonVImages.h"
+
+/* P4.7 presets (Brisbane, BjPresets.h) */
+void bjMemoryEnsureSeeded(void)
+{
+	bjMemorySeed(&bj_synth);
+}
+
+int bjMemoryLoadViaPanel(int slot)
+{
+	if (bj_synth.win == 0 || bj_synth.mem.param == 0)
+		return -1;
+	return loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);
+}

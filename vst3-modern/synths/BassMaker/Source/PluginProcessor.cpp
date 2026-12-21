@@ -362,6 +362,7 @@ void BassMakerProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 {
     juce::ScopedNoDenormals noDenormals;
     const int numSamples = buffer.getNumSamples();
+    uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
     juce::MidiBuffer midiOut;
 
     // Panel start/stop/all-notes-off actions (GUI thread).
@@ -579,7 +580,7 @@ juce::AudioProcessorEditor* BassMakerProcessor::createEditor()
 #if BJ_NO_GUI
     return nullptr;
 #else
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<BassMakerEditor>(*this); }); // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<BassMakerEditor>(*this); }, true, &uiKeys); // P4.7: Classic | Simple
 #endif
 }
 
