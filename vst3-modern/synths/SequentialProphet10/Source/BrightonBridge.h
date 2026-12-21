@@ -119,6 +119,9 @@ const uint32_t *bjFramebuffer(int *width, int *height);
 int bjFramebufferDirty(void);
 void bjFramebufferClearDirty(void);
 
+/* P4.7 (bj_memory.c) */
+int bjMemoryDeviceOf(int index, float value, int *panel, int *device);
+
 #ifdef __cplusplus
 }
 #endif

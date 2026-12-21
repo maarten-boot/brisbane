@@ -23,6 +23,9 @@
 #include "brightonMini.h"
 #include "brightonKeys.h"
 #include "BrightonBridge.h"
+#include "bj_memory.h"
+
+extern brightonApp sAksApp;
 
 guimain global;
 static guiSynth bj_synth;
@@ -51,6 +54,8 @@ void bjInitSynth(void)
 	bj_synth.transpose = 48; /* sAksConfigure sets 48 */
 	bj_synth.velocity = 100;
 	strcpy(bj_synth.name, "aks");
+	/* Brisbane P4.7: as brighton.c, for the loadMemory panel walk */
+	bj_synth.resources = &sAksApp;
 }
 
 void bjSetSynthWindow(void *win)
@@ -303,7 +308,7 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 	for (i = 0; i < count; i++) {
 		event.type = BRIGHTON_FLOAT;
 		event.value = synth->mem.param[i];
-		brightonParamChange(synth->win, synth->panel, i, &event);
+		bjMemoryParamChange(synth->win, synth->resources, synth->panel, i, &event);
 	}
 	synth->flags &= ~MEM_LOADING;
 	return 0;
@@ -429,3 +434,10 @@ int bristolMidiOption(int fd, int controller, int value)
  * included the same way brighton.c includes them. */
 #include "brightonKeyboards.h"
 #include "brightonVImages.h"
+
+/* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, Bristol's loadMemory walk
+ * (bj_memory.c); 0 when the value sets no device. */
+int bjMemoryDeviceOf(int index, float value, int *panel, int *device)
+{
+	return bjMemoryTarget(&sAksApp, bj_synth.panel, index, value, panel, device);
+}

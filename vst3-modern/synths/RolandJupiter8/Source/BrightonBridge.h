@@ -71,6 +71,9 @@ void bjFramebufferClearDirty(void);
 void bjSetSuppressDispatch(int suppress);
 int bjDispatchSuppressed(void);
 
+/* P4.7 (bj_memory.c) */
+int bjMemoryDeviceOf(int index, float value, int *panel, int *device);
+
 #ifdef __cplusplus
 }
 #endif

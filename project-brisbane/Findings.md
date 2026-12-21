@@ -282,3 +282,11 @@ clang 21 warnings (line numbers as of 7fe811a):
 - T-V46 first run (v3p3): 14 of 34 synths equal panel vs list; 20 differ (offsets above, plus per-synth items: Polysix
   modePoly, OBX oscPWPanel, OBXa seqRate, Memorymoog d84/85, HammondB3 d17/d26, ArpOdyssey vcfMod1/multitrig).
   KorgPoly800 mapped 0 parameters (its device table is not on panel 0). Preset box off for those 21 until they pass.
+- Fix part 1 (2026-12-21): `vst3-modern/brighton/bj_memory.c` (Bristol's walk; one deviation: a skipped value sets no
+  device, Bristol's loop would try the next panel with the same index). 37 shims use it in loadMemory (Classic) and
+  export `bjMemoryDeviceOf`; the preset list walks the same way and matches (panel, device). T-V46: 14 PASS (Poly800 now
+  passes), 20 still FAIL, so the difference is not (only) the walk. Samples: CrumarRoadrunner Memory 000: list values
+  are the panel's shifted by 4 devices (simple d17 = panel d13): the panel-side load goes elsewhere than the walk, look at
+  brightonRoadrunner.c's own memory code / its kDeviceSync panel numbers; OberheimObx only oscPWPanel (2 of 21 memories);
+  DX7 / HammondOrgan / Vox many params; MoogSonicSix 60/62; Arp2600 lists no memories (no selftest line). Logs:
+  tmp/t-v46m/<synth>/run.log.

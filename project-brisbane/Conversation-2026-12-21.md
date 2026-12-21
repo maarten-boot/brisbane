@@ -55,3 +55,20 @@
   (Findings). User chose "fix both" and "commit now with presets only where T-V46 passes".
 - Presets off for 21 synths (20 FAIL + Poly800 with 0 mapped; check-presets.sh now fails on 0 mapped); relinked.
 - Commit after relink: T-V46 13/13 on, switched-off synths show no box; Simple view CS80 + Poly800 PASS. tmp cleaned (user OK): old gs-/smoke-/p*/t-* output, stage-v3c, old logs; packages kept.
+
+## 6. Memory loads on multi-panel synths (after /clear; user: "continue")
+- New `vst3-modern/brighton/bj_memory.c` (+ `shim/bj_memory.h`, in brisbane_brighton): `bjMemoryTarget(app, defaultPanel,
+  index, value, &panel, &device)` = Bristol loadMemory's panel walk; `bjMemoryParamChange(win, app, ...)`.
+  Deviation (documented in the file): on a skip (text device, value out of from..to) Bristol goes on to the next panel
+  with the same index (could set an unrelated device, e.g. a keyboard key); here a skip sets nothing.
+- 37 shims (all but Mixer, BassMaker, CrumarBitOne): `bj_synth.resources = &<x>App` in bjInitSynth (as brighton.c),
+  loadMemory loop → `bjMemoryParamChange(synth->win, synth->resources, synth->panel, i, &event)` (26 direct + 10 inline
+  walks replaced; KorgMs20 keeps its own loader), export `bjMemoryDeviceOf()`; Bridge.h declares it. Script tmp/memwalk.py.
+- `BjPresets.h`: PresetMapEntry.panel (table's panel, else 0), presetMap() keeps all panels, PresetBackend.deviceOf;
+  load() walks memory indexes 0..active and sets entries matching (panel, device); NaN values skipped.
+- 34 processors pass bjMemoryDeviceOf; `add-presets.py` updated (no MAIN_PANEL). The 21 off synths switched on for the
+  T-V46 run (list tmp/presets-was-off.txt); full v3p3 build started.
+- v3p3 build rc 0. T-V46 all 34 (user: "run check-presets on all 34, switch off the failing ones, commit, update
+  Handover.md, suggest /clear"): 14 PASS (+KorgPoly800), 20 FAIL. Failing 20 switched off again (tmp/presets-off.txt),
+  relink. Samples in Findings (Roadrunner list shifted by 4 devices vs panel; Obx only oscPWPanel).
+- Relink rc 0; T-V46 14/14 with the boxes on (tmp/t-v46on). Commit.

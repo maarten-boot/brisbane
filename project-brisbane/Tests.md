@@ -258,3 +258,6 @@ Scripts live in `project-brisbane/tools/`.
   synths"). The box is on only where T-V46 passes. Regression on the same build: IDs/exports 40/40, T-V39..T-V45 40/40,
   T-V15 39 + Mixer SKIP, T-V29 39 + SKIP, T-V36/37 40/40, T-V12 44/44, mini-daw Minimoog/CS80/B3 PASS, T-V44 PASS,
   T-V31 all ok.
+  Run 2 (2026-12-21, bj_memory.c walk in Classic loadMemory and in the list, all 34 boxes on for the run): 14 PASS
+  (the 13 above + KorgPoly800, 3 mapped), 20 FAIL (same synths as before; Arp2600 lists no memories). Boxes on for the
+  14. Output tmp/t-v46m. After the relink: T-V46 14/14 on the default set (tmp/t-v46on).

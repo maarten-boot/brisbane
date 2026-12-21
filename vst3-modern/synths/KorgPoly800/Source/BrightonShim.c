@@ -21,6 +21,9 @@
 #include "brightonMini.h"
 #include "brightonKeys.h"
 #include "BrightonBridge.h"
+#include "bj_memory.h"
+
+extern brightonApp poly800App;
 
 guimain global;
 static guiSynth bj_synth;
@@ -49,10 +52,7 @@ void bjInitSynth(void)
 	/* brighton.c main(): synth->resources = synthesisers[type];
 	 * brightonPoly800.c SYNTH_NAME dereferences it in
 	 * loadMemoryShim/loadSequence. */
-	{
-		extern brightonApp poly800App;
-		bj_synth.resources = &poly800App;
-	}
+	bj_synth.resources = &poly800App;
 }
 
 void bjSetSynthWindow(void *win)
@@ -275,7 +275,7 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 	for (i = 0; i < count; i++) {
 		event.type = BRIGHTON_FLOAT;
 		event.value = synth->mem.param[i];
-		brightonParamChange(synth->win, synth->panel, i, &event);
+		bjMemoryParamChange(synth->win, synth->resources, synth->panel, i, &event);
 	}
 	synth->flags &= ~MEM_LOADING;
 	return 0;
@@ -409,4 +409,11 @@ int bjMemoryLoadViaPanel(int slot)
 	if (bj_synth.win == 0 || bj_synth.mem.param == 0)
 		return -1;
 	return loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);
+}
+
+/* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, Bristol's loadMemory walk
+ * (bj_memory.c); 0 when the value sets no device. */
+int bjMemoryDeviceOf(int index, float value, int *panel, int *device)
+{
+	return bjMemoryTarget(&poly800App, bj_synth.panel, index, value, panel, device);
 }

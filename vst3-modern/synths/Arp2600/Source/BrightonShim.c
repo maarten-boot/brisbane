@@ -23,6 +23,9 @@
 #include "brightonMini.h"
 #include "brightonKeys.h"
 #include "BrightonBridge.h"
+#include "bj_memory.h"
+
+extern brightonApp arp2600App;
 
 guimain global;
 static guiSynth bj_synth;
@@ -51,6 +54,8 @@ void bjInitSynth(void)
 	bj_synth.transpose = 36; /* arp2600Configure sets 36 */
 	bj_synth.velocity = 100;
 	strcpy(bj_synth.name, "arp2600");
+	/* Brisbane P4.7: as brighton.c, for the loadMemory panel walk */
+	bj_synth.resources = &arp2600App;
 }
 
 void bjSetSynthWindow(void *win)
@@ -308,7 +313,7 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 	for (i = 0; i < count; i++) {
 		event.type = BRIGHTON_FLOAT;
 		event.value = synth->mem.param[i];
-		brightonParamChange(synth->win, synth->panel, i, &event);
+		bjMemoryParamChange(synth->win, synth->resources, synth->panel, i, &event);
 	}
 	synth->flags &= ~MEM_LOADING;
 	return 0;
@@ -453,4 +458,11 @@ int bjMemoryLoadViaPanel(int slot)
 	if (bj_synth.win == 0 || bj_synth.mem.param == 0)
 		return -1;
 	return loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);
+}
+
+/* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, Bristol's loadMemory walk
+ * (bj_memory.c); 0 when the value sets no device. */
+int bjMemoryDeviceOf(int index, float value, int *panel, int *device)
+{
+	return bjMemoryTarget(&arp2600App, bj_synth.panel, index, value, panel, device);
 }

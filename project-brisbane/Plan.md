@@ -279,10 +279,11 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - [x] effects audit 2026-12-21: every Brighton effect control is a host param (none missing); synths whose engine has
     an effect without a panel control (BitOne, Bme700, DX7, Granular, Jupiter-8, SID) would need new Brisbane-only params
   - [~] presets dropdown (T-V46): `common/BjPresets.h`, `tools/add-presets.py` (34 synths with kDeviceSync),
-    `tools/check-presets.sh`; on for 13 synths that pass. Next (user 2026-12-21 "fix both"): shared
-    `brighton/bj_memory.c` with Bristol's panel walk for the shims' loadMemory (Classic) and the preset list; then the
-    per-synth items (Findings), then BassMaker, CrumarBitOne, EmsSynthiAks, RolandJupiter8, SequentialProphet10;
-    preset names (none in Bristol)
+    `tools/check-presets.sh`; on for 14 synths that pass. [x] shared `brighton/bj_memory.c` with Bristol's panel walk
+    for the shims' loadMemory (Classic) and the preset list (2026-12-21; T-V46 14 PASS / 20 FAIL). Next: the 20 per
+    synth (Findings "Memory loads on multi-panel synths": Roadrunner shift by 4, Obx oscPWPanel, ...), switch each box
+    on when it passes; then BassMaker, CrumarBitOne, EmsSynthiAks, RolandJupiter8, SequentialProphet10 (exports
+    bjMemoryDeviceOf already, except BassMaker/BitOne); preset names (none in Bristol)
   - (was) presets dropdown in the Simple view (user 2026-12-21: "program switchers … as presets dropdown"): Bristol memory
     slots (1000 per synth in the shim, factory ones seeded at panel init; .mem files have no names → "Memory nnn");
     loading without the panel needs device → param mapping (inverse of each editor's kDeviceSync, 34 synths; Jupiter-8,

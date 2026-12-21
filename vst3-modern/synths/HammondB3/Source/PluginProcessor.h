@@ -59,7 +59,7 @@ public:
     void setStateInformation(const void* data, int size) override;
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys{{{"Upper", [] { return 1; }}, {"Lower", [] { return 2; }}}}; // P4.7 on-screen keyboards (ch 1 upper, ch 2 lower + pedals)
-    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap}}; // P4.7 presets (Simple view)
+    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
     void handleBrightonMsg(int controller, int oper, int value);
     bool syncingToGui = false;
     void requestPanic() { panic_.store(true); }

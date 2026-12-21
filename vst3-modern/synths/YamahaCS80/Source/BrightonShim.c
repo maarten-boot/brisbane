@@ -22,6 +22,7 @@
 #include "brightonMini.h"
 #include "brightonKeys.h"
 #include "BrightonBridge.h"
+#include "bj_memory.h"
 
 guimain global;
 extern brightonApp cs80App;
@@ -295,39 +296,9 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 	 * mods panel 3 devices 133..144), so this generic path is
 	 * only a fallback for midiCallback program changes. */
 	for (i = 0; i < count; i++) {
-		int panel, index;
 		event.type = BRIGHTON_FLOAT;
 		event.value = synth->mem.param[i];
-		if (synth->resources->nresources == 1) {
-			brightonParamChange(synth->win, synth->panel, i,
-				&event);
-		} else {
-			index = i;
-			for (panel = 0;
-				panel < synth->resources->nresources;
-				panel++) {
-				if ((index - synth->resources
-					->resources[panel].ndevices) < 0) {
-					if (synth->resources->resources[panel]
-						.devlocn[index].device == 3)
-						continue;
-					if ((synth->resources->resources[panel]
-						.devlocn[index].from
-						< synth->resources->resources[panel]
-						.devlocn[index].to)
-						&& ((synth->resources->resources[panel]
-						.devlocn[index].from > event.value)
-						|| (synth->resources->resources[panel]
-						.devlocn[index].to < event.value)))
-						continue;
-					brightonParamChange(synth->win, panel,
-						index, &event);
-					break;
-				} else
-					index -= synth->resources
-						->resources[panel].ndevices;
-			}
-		}
+		bjMemoryParamChange(synth->win, synth->resources, synth->panel, i, &event);
 	}
 	synth->flags &= ~MEM_LOADING;
 	return 0;
@@ -493,4 +464,11 @@ int bjMemoryLoadViaPanel(int slot)
 	if (bj_synth.win == 0 || bj_synth.mem.param == 0)
 		return -1;
 	return loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);
+}
+
+/* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, Bristol's loadMemory walk
+ * (bj_memory.c); 0 when the value sets no device. */
+int bjMemoryDeviceOf(int index, float value, int *panel, int *device)
+{
+	return bjMemoryTarget(&cs80App, bj_synth.panel, index, value, panel, device);
 }

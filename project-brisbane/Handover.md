@@ -1,28 +1,29 @@
-# Brisbane: session handover (updated 2026-12-21, P4.7 modules/keyboard/presets committed)
+# Brisbane: session handover (updated 2026-12-21 evening, bj_memory.c walk committed)
 
-Read this first in a new session. Then read Plan.md (P4.7 items), Spec.md S-V19, Tests.md T-V39..T-V46, Findings.md
-"Memory loads on multi-panel synths", and Conversation-2026-12-21.md, all in this folder.
+Read this first in a new session. Then read Plan.md (P4.7 items), Spec.md S-V19, Tests.md T-V46, Findings.md
+"Memory loads on multi-panel synths", and Conversation-2026-12-21.md (sections 6+), all in this folder.
 
-## Where the work stopped (2026-12-21)
-- Committed: Simple view layers + modules (LMW tints, grey gap), placeholders hidden, on-screen keyboard(s), presets
-  infrastructure with the preset box on 13 synths (T-V46 pass). Push pending (user pushes).
-- **Next (user decided "fix both")**: memory loads on multi-panel synths.
-  1. New shared `vst3-modern/brighton/bj_memory.c`: Bristol's loadMemory panel walk (brightonRoutines.c ~l.750:
-     memory index -> panel by subtracting `resources[panel].ndevices`; skip text devices (device == 3); skip values
-     outside from..to when from < to). Signature idea: `int bjMemoryTarget(const brightonApp *app, int defaultPanel,
-     int index, float value, int *panel, int *device)`.
-  2. In the ~27 shims whose `loadMemory` does `brightonParamChange(synth->win, synth->panel, i, &event)`: use it
-     (`extern brightonApp <x>App;` — name from the synth's BrightonBackend.c `brightonInterface(&<x>App, ...)`).
-     CS80 and BitOne shims already walk. This changes Classic memory loads back to Bristol behaviour.
-  3. Shim export `bjMemoryDeviceOf(index, value, &panel, &device)`; `bj::PresetBackend` gets it; `PresetMapEntry`
-     keeps the table's panel (drop the panel filter in `presetMap`); `Presets::load` walks memory indexes 0..active and
-     sets the entry matching (panel, device) (tables without a panel field: match device).
-  4. Rebuild the 21 off synths (tmp/presets-off.txt + KorgPoly800), run `check-presets.sh` on them, fix per-synth
-     items (Findings list), switch each box on (`, true, &uiKeys, &presets);`) when it passes.
-  5. Then presets for BassMaker, EmsSynthiAks (param d<N> = device N), RolandJupiter8, CrumarBitOne (no slot export
-     yet; layer-dependent a_/b_ maps), SequentialProphet10 (u_/l_ by panelUpper): map built at load time.
-  6. Then the schematic view (per-synth routing from bristol<synth>.c, own drawing code; Plan P4.7).
+## Where the work stopped (2026-12-21 evening)
+- Committed: `vst3-modern/brighton/bj_memory.c` + `shim/bj_memory.h` (Bristol loadMemory panel walk; deviation: a
+  skipped value sets no device). 37 shims (not Mixer, BassMaker, CrumarBitOne): `bj_synth.resources = &<x>App`,
+  loadMemory → `bjMemoryParamChange(...)` (KorgMs20 keeps its own loader), export `bjMemoryDeviceOf()`.
+  `common/BjPresets.h`: entries keep the table's panel, `PresetBackend.deviceOf`, load() walks memory indexes.
+  34 processors pass `bjMemoryDeviceOf`. Push pending (user pushes).
+- T-V46 on all 34 (tmp/t-v46m): 14 PASS (box on: ArpAxxe, CrumarTrilogy, Juno, KorgMonoPoly, KorgPoly800, Minimoog,
+  VoyagerBlueIce, Voyager, Prophet52, Mg1, RhodesBassPiano, RhodesStage73, ProOne, Prophet5), 20 FAIL (box off, list in
+  tmp/presets-off.txt). The walk alone did not fix them.
+- **Next**:
+  1. Per synth, the 20 FAILs (run.log BRISBANE_PRESET_DIFF lines in tmp/t-v46m/<synth>/). Start: CrumarRoadrunner
+     (list = panel shifted by 4 devices: check brightonRoadrunner.c memory code and the editor's kDeviceSync panel
+     numbers vs the app's panel order), OberheimObx (only oscPWPanel), Arp2600 (lists no memories). Test one synth fast:
+     `tools/check-presets.sh tmp/v3p3 tmp/x <synth>` needs the box on (`&uiKeys, &presets)` in PluginProcessor.cpp),
+     else no selftest; `ninja -C tmp/v3p3 Bristol<synth>_Standalone` (-j2) relinks one app.
+  2. Presets for BassMaker, EmsSynthiAks (param d<N> = device N), RolandJupiter8, CrumarBitOne (no slot export yet;
+     layer-dependent a_/b_ maps), SequentialProphet10 (u_/l_ by panelUpper): map built at load time.
+  3. Schematic view (Plan P4.7).
+- Classic panel Load changed for multi-panel synths (now Bristol's walk): worth a user check in the Classic view.
 - v3c/v3w/packages are older (09cf160 level); rebuild on request.
+- One-off script used: tmp/memwalk.py (not committed; can be deleted).
 
 ## How to run the new tests
 - `tools/check-simple-view.sh <builddir> <outdir> [synth...]` (T-V39..T-V45, incl. keyboard BRISBANE_KEYS).

@@ -142,6 +142,8 @@ Version 0.21 (2026-12-21: S-V19 layers and modules with LMW tints, placeholders 
   memories have no names). Choosing one sets the host parameters as the panel's Load does: memory device values back
   through the editor's device table (`common/BjPresets.h`), stepped controls through the parameter's own range; it must
   give the same parameters as Brighton's own loadMemory (T-V46). The chosen memory is saved with the state (`bjPreset`).
+  Memory value → device follows Bristol's loadMemory panel walk (`brighton/bj_memory.c`), in the Classic panel's Load
+  too (the port sent every value to one panel); a skipped value (text device, out of range) sets no device.
   First 34 synths (those with a device table); BassMaker, CrumarBitOne, EmsSynthiAks, RolandJupiter8,
   SequentialProphet10: later; Mixer: none.
 - Note: S-B1/S-B2 (no gnu17) apply to the VST3 C code once P3.2 builds it from the modernised tree; until then the pristine brighton copies need gnu17.

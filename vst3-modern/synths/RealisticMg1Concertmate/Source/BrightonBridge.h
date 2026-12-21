@@ -74,6 +74,7 @@ void bjMemorySeedFromCurrent(void);
  * loadMemory (the panel's callbacks fire, as its Load button does); -1 without a panel or for an empty slot. */
 void bjMemoryEnsureSeeded(void);
 int bjMemoryLoadViaPanel(int slot);
+int bjMemoryDeviceOf(int index, float value, int *panel, int *device);
 void bjMemorySeedFactory(void);
 void bjSetMemoryLocation(int location);
 

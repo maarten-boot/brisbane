@@ -2,8 +2,10 @@
 // the Simple view. The memories live in the synth's Brighton shim (1000 slots of device values, factory ones seeded
 // from the Bristol .mem files, user ones saved with the host state). Bristol memories have no names: "Memory 012".
 //
-// Loading without the Brighton panel: every slot value is a panel device value (memory index = device index of the
-// synth's main panel); the editor's kDeviceSync table (parameter -> device, scale) gives the way back:
+// Loading without the Brighton panel: every slot value is a panel device value. Which device: Bristol's loadMemory
+// walk over the panels (the shim's bjMemoryDeviceOf, vst3-modern/brighton/bj_memory.c: memory index -> panel, device;
+// without it memory index = device index of panel 0). The editor's kDeviceSync table (parameter -> panel, device,
+// scale) gives the way back:
 //   parameter = device / scale in the parameter's own range (stepped controls store their position, 0..5), or for a
 //   scale < 0 (inverted switch) parameter = device > 0.5 ? 0 : 1.
 // With the panel open, loadViaPanel() runs Brighton's own loadMemory (the panel's callbacks set the parameters, as
@@ -22,23 +24,23 @@ namespace bj
 struct PresetMapEntry
 {
     juce::String param;
+    int panel = 0; // tables without a panel field: panel 0 (bjSetDevice)
     int device = 0;
     float scale = 1.0f;
     bool invert = false;
 };
 
-// From an editor's kDeviceSync table, whatever its fields: param, device, and optionally panel (only the main panel
-// is in the memories), scale (missing = 1, < 0 = inverted switch).
+// From an editor's kDeviceSync table, whatever its fields: param, device, and optionally panel (missing = 0),
+// scale (missing = 1, < 0 = inverted switch).
 template <class T, size_t N>
-std::vector<PresetMapEntry> presetMap(const T (&table)[N], int mainPanel = 0)
+std::vector<PresetMapEntry> presetMap(const T (&table)[N])
 {
     std::vector<PresetMapEntry> r;
     for (const auto& e : table)
     {
-        if constexpr (requires { e.panel; })
-            if (e.panel != mainPanel)
-                continue;
         PresetMapEntry m;
+        if constexpr (requires { e.panel; })
+            m.panel = e.panel;
         m.param = e.param;
         m.device = e.device;
         if constexpr (requires { e.scale; })
@@ -59,6 +61,7 @@ struct PresetBackend
     int (*loadViaPanel)(int slot) = nullptr;                 // Brighton loadMemory; -1 without a panel
     int slots = 1000, active = 0;                            // slots, device values per slot
     std::function<std::vector<PresetMapEntry>()> map;        // from the editor's kDeviceSync
+    int (*deviceOf)(int index, float value, int* panel, int* device) = nullptr; // bj_memory.c walk; null: panel 0
 };
 
 class Presets
@@ -96,26 +99,38 @@ public:
         const float* v = &slots_[(size_t) slot * (size_t) b_.active];
         if (map_.empty())
             map_ = b_.map();
-        for (auto& m : map_)
+        for (int i = 0; i < b_.active; ++i)
         {
-            if (m.device < 0 || m.device >= b_.active)
+            const float d = v[i];
+            if (!std::isfinite(d)) // withdrawn devices in factory files (HammondB3 shim skips them too)
                 continue;
-            auto* p = state_.getParameter(m.param);
-            if (p == nullptr)
-                continue;
-            const float d = v[m.device];
-            // stepped panel controls keep their position (0..5) in the memory: the parameter's own range converts
-            const float x = m.invert ? (d > 0.5f ? 0.0f : 1.0f)
-                                     : juce::jlimit(0.0f, 1.0f, p->convertTo0to1(p->getNormalisableRange().snapToLegalValue(
-                                                                    d / m.scale)));
-            p->beginChangeGesture();
-            p->setValueNotifyingHost(x);
-            p->endChangeGesture();
+            int panel = 0, device = i;
+            if (b_.deviceOf != nullptr && b_.deviceOf(i, d, &panel, &device) == 0)
+                continue; // Bristol sets no device for this value
+            for (auto& m : map_)
+                if (m.panel == panel && m.device == device)
+                    apply(m, d);
         }
         state_.state.setProperty("bjPreset", slot, nullptr);
         return true;
     }
 
+private:
+    void apply(const PresetMapEntry& m, float d)
+    {
+        auto* p = state_.getParameter(m.param);
+        if (p == nullptr)
+            return;
+        // stepped panel controls keep their position (0..5) in the memory: the parameter's own range converts
+        const float x = m.invert ? (d > 0.5f ? 0.0f : 1.0f)
+                                 : juce::jlimit(0.0f, 1.0f, p->convertTo0to1(p->getNormalisableRange().snapToLegalValue(
+                                                                d / m.scale)));
+        p->beginChangeGesture();
+        p->setValueNotifyingHost(x);
+        p->endChangeGesture();
+    }
+
+public:
     bool loadViaPanel(int slot) { return b_.loadViaPanel != nullptr && b_.loadViaPanel(slot) == 0; }
 
     int current() const { return (int) state_.state.getProperty("bjPreset", -1); }

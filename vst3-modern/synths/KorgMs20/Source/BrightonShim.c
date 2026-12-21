@@ -22,6 +22,9 @@
 #include "brightonMini.h"
 #include "brightonKeys.h"
 #include "BrightonBridge.h"
+#include "bj_memory.h"
+
+extern brightonApp ms20App;
 
 guimain global;
 static guiSynth bj_synth;
@@ -50,6 +53,8 @@ void bjInitSynth(void)
 	bj_synth.transpose = 36; /* ms20Configure sets 36 */
 	bj_synth.velocity = 100;
 	strcpy(bj_synth.name, "ms20");
+	/* Brisbane P4.7: as brighton.c, for the loadMemory panel walk */
+	bj_synth.resources = &ms20App;
 }
 
 void bjSetSynthWindow(void *win)
@@ -545,4 +550,11 @@ int bjMemoryLoadViaPanel(int slot)
 	if (bj_synth.win == 0 || bj_synth.mem.param == 0)
 		return -1;
 	return loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);
+}
+
+/* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, Bristol's loadMemory walk
+ * (bj_memory.c); 0 when the value sets no device. */
+int bjMemoryDeviceOf(int index, float value, int *panel, int *device)
+{
+	return bjMemoryTarget(&ms20App, bj_synth.panel, index, value, panel, device);
 }

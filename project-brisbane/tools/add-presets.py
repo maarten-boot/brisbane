@@ -3,9 +3,10 @@
 shim keeps Bristol memory slots. Edits, once per synth (skips a synth already done):
   BrightonBridge.h   declares bjMemoryEnsureSeeded(), bjMemoryLoadViaPanel()
   BrightonShim.c     defines them (seed the factory memories; Brighton's own loadMemory with the panel open)
-  PluginEditor.cpp   brisbanePresetMap() from kDeviceSync (MAIN_PANEL env: main panel index, default 0)
+  PluginEditor.cpp   brisbanePresetMap() from kDeviceSync (panel field kept; none = panel 0)
   PluginProcessor.h  bj::Presets presets (after uiKeys)
   PluginProcessor.cpp createEditor passes &presets to bj::EditorHost
+The shim must also export bjMemoryDeviceOf() (bj_memory.c walk; added to 37 shims 2026-12-21).
 Run from the repo top. Brisbane project, GPLv3+."""
 import os
 import re
@@ -21,7 +22,7 @@ def edit(path, fn):
         open(path, 'w').write(t)
 
 
-def one(synth, panel):
+def one(synth):
     src = os.path.join(TOP, 'vst3-modern', 'synths', synth, 'Source')
     shim = open(os.path.join(src, 'BrightonShim.c')).read()
     if 'bjMemoryEnsureSeeded' in shim:
@@ -66,13 +67,12 @@ int bjMemoryLoadViaPanel(int slot)
         assert 'kDeviceSync' in s, synth + ' kDeviceSync'
         s = re.sub(r'(#include "PluginEditor.h"\n)', r'\1#include "BjPresets.h"\n', s, count=1)
         assert 'BjPresets.h' in s, synth + ' editor include'
-        arg = f', {panel}' if panel else ''
         return s.rstrip('\n') + f'''
 
 // P4.7 presets: the memories' device values back to host parameters (BjPresets.h)
 std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {{
-    return bj::presetMap(kDeviceSync{arg});
+    return bj::presetMap(kDeviceSync);
 }}
 '''
     edit(os.path.join(src, 'PluginEditor.cpp'), editor)
@@ -82,7 +82,7 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
         lines = s.split('\n')
         i = [k for k, l in enumerate(lines) if 'bj::UiKeys uiKeys' in l][0]
         lines.insert(i + 1, '    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, '
-                            'BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap}}; // P4.7 presets (Simple view)')
+                            'BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)')
         s = '\n'.join(lines)
         # declaration before the class
         m = re.search(r'\nclass \w+\s*:\s*public juce::AudioProcessor', s)
@@ -99,6 +99,5 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 
 
 if __name__ == '__main__':
-    panel = int(os.environ.get('MAIN_PANEL', '0'))
     for s in sys.argv[1:]:
-        one(s, panel)
+        one(s)
