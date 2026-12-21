@@ -472,7 +472,7 @@ juce::AudioProcessorEditor* SidProcessor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<SidEditor>(*this); }, true, &uiKeys, nullptr); // presets: T-V46 not yet passing // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<SidEditor>(*this); }, true, &uiKeys, &presets); // P4.7: Classic | Simple
 #endif
 }
 

@@ -288,6 +288,18 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 		count * sizeof(float));
 	if (flags & BRISTOL_NOCALLS)
 		return 0;
+	/* Brisbane P4.7 (completed vs Bristol, user 2026-12-21): in Poly-1
+	 * (memory 70) brightonSID.c sidVoiceShim gangs the voice controls
+	 * 0..15 / 20..35 / 40..55 while they load, but a ganged write only
+	 * lands where the device value changes, so Bristol's result depended
+	 * on the panel before the load. Gang the memory first (voice 1 to
+	 * voices 2 and 3, what the walk intends): every load gives the same
+	 * result. The preset list (brisbanePresetExtra) does the same. */
+	if (count > 70 && synth->mem.param[70] != 0) {
+		for (i = 0; i < 16; i++)
+			synth->mem.param[20 + i] = synth->mem.param[40 + i] =
+				synth->mem.param[i];
+	}
 	synth->flags |= MEM_LOADING;
 	memset(&event, 0, sizeof(event));
 	/* Panel mapping as brightonRoutines.c (bj_memory.c)

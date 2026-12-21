@@ -314,3 +314,5 @@ clang 21 warnings (line numbers as of 7fe811a):
 - SID (§15): partly. Poly-1 ganging, key-mode recovery, voice copy and the scale rounding replayed; memories 13..18
   (old format, Poly-1) still differ in the ADSR scales: Bristol's result there depends on the panel state before the
   load (a ganged write only lands when the device value changes). Box off pending a decision.
+  Decided (user 2026-12-21): deterministic in the Classic panel too: the shim gangs the memory (voice 1 to voices 2,
+  3) before the walk in Poly-1. SID PASS. Off now: OberheimObxa, YamahaCS80.

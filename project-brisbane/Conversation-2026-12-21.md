@@ -145,3 +145,6 @@
 - Now 3 of 9 memories equal; 13..18 (old format, Poly-1) differ only in the ADSR scales 12..15/32..35/52..55: a ganged
   write reaches a device only if its value changes, so the result depends on the panel state before the load (history).
   Box stays off; decision asked from the user.
+- User: "fix it in the Classic panel too, make SID loads deterministic". SID shim loadMemory: in Poly-1 the memory is
+  ganged first (voices 2, 3 = voice 1 for 0..15) before the walk, so the ganged writes all carry the same value (no
+  dependence on the panel before the load). T-V46 PASS (9 memories, 118 parameters); mini-daw SID PASS. Box on.
