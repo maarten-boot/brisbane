@@ -1,29 +1,35 @@
-# Brisbane: session handover (updated 2026-12-21 evening, bj_memory.c walk committed)
+# Brisbane: session handover (updated 2026-12-22, presets on 32 synths, packages at adbc66c)
 
-Read this first in a new session. Then read Plan.md (P4.7 items), Spec.md S-V19, Tests.md T-V46, Findings.md
-"Memory loads on multi-panel synths", and Conversation-2026-12-21.md (sections 6+), all in this folder.
+Read this first in a new session. Then read Plan.md (P4.7 items, "Release preparation"), Spec.md S-V19, Tests.md
+T-V46, Findings.md "Memory loads on multi-panel synths" (fix parts 1..3 and the per-synth lines after it), and
+Conversation-2026-12-21.md §6..§15 + Conversation-2026-12-22.md, all in this folder.
 
-## Where the work stopped (2026-12-21 evening)
-- Committed: `vst3-modern/brighton/bj_memory.c` + `shim/bj_memory.h` (Bristol loadMemory panel walk; deviation: a
-  skipped value sets no device). 37 shims (not Mixer, BassMaker, CrumarBitOne): `bj_synth.resources = &<x>App`,
-  loadMemory → `bjMemoryParamChange(...)` (KorgMs20 keeps its own loader), export `bjMemoryDeviceOf()`.
-  `common/BjPresets.h`: entries keep the table's panel, `PresetBackend.deviceOf`, load() walks memory indexes.
-  34 processors pass `bjMemoryDeviceOf`. Push pending (user pushes).
-- T-V46 on all 34 (tmp/t-v46m): 14 PASS (box on: ArpAxxe, CrumarTrilogy, Juno, KorgMonoPoly, KorgPoly800, Minimoog,
-  VoyagerBlueIce, Voyager, Prophet52, Mg1, RhodesBassPiano, RhodesStage73, ProOne, Prophet5), 20 FAIL (box off, list in
-  tmp/presets-off.txt). The walk alone did not fix them.
+## Where the work stopped (2026-12-22)
+- All committed (last code commit adbc66c, docs after it). Push pending (user pushes).
+- Packages handed over: `tmp/brisbane-u2404.tar.gz` and `tmp/brisbane-win64.zip`, ID modernise-142-gadbc66c, all
+  package checks PASS (Conversation-2026-12-22 §1).
+- Presets (T-V46): box on for 32 of 34 synths. Off: OberheimObxa (two-layer memory: needs its own loader, details in
+  Findings), YamahaCS80 (own Load dispatch cs80MemoryShim; diffs in tmp/t-poll14/YamahaCS80/). Not wired yet:
+  BassMaker, CrumarBitOne, EmsSynthiAks, RolandJupiter8, SequentialProphet10.
+- Tools of the preset work (in code):
+  - `vst3-modern/brighton/bj_memory.c` (Bristol loadMemory walk; a skip sets nothing), shim export
+    `bjMemoryDeviceOf`; per-synth layouts where the panel's Load dispatches itself (Roadrunner `bjRoadrunnerTarget`,
+    Solina `bjSolinaTarget`).
+  - `bjMemoryLoadViaPanel` = what the panel's Load does (polls the memory diff; OB-X/Polysix replay the button's
+    extra messages; SID calls `synth->loadMemory`).
+  - `BjPresets.h`: `PresetBackend.extra` + `extraParams` (per-synth steps after the map: OB-X PW, Polysix mode/hold, SID
+    Poly-1 ganging/key mode/rounding), selftest fails on ids that are no parameter (BRISBANE_PRESET_MISSING).
+  - Behaviour changes in Classic (user-approved): ArpOdyssey VCF Mod 1 no longer zeroed by KBD/SH toggles; SID loads in
+    Poly-1 deterministic (memory ganged before the walk).
+- Lesson: package builds compile from the work tree: freeze edits (or use a worktree) while v3c/v3w build.
 - **Next**:
-  1. Per synth, the 20 FAILs (run.log BRISBANE_PRESET_DIFF lines in tmp/t-v46m/<synth>/). Start: CrumarRoadrunner
-     (list = panel shifted by 4 devices: check brightonRoadrunner.c memory code and the editor's kDeviceSync panel
-     numbers vs the app's panel order), OberheimObx (only oscPWPanel), Arp2600 (lists no memories). Test one synth fast:
-     `tools/check-presets.sh tmp/v3p3 tmp/x <synth>` needs the box on (`&uiKeys, &presets)` in PluginProcessor.cpp),
-     else no selftest; `ninja -C tmp/v3p3 Bristol<synth>_Standalone` (-j2) relinks one app.
-  2. Presets for BassMaker, EmsSynthiAks (param d<N> = device N), RolandJupiter8, CrumarBitOne (no slot export yet;
-     layer-dependent a_/b_ maps), SequentialProphet10 (u_/l_ by panelUpper): map built at load time.
+  1. YamahaCS80 presets (cs80MemoryShim: main panel 1 devices 0..79, opts panel 0 80..127, mods panel 3 133..144).
+  2. Layered loaders: OberheimObxa (layer A v[0..44], B v[45+i] = mem.param[80+i], mods v[90+i], mode/PW v[104+j];
+     panel side via the app's midiCallback MIDI_PROGRAM), RolandJupiter8, SequentialProphet10; then BassMaker,
+     CrumarBitOne, EmsSynthiAks.
   3. Schematic view (Plan P4.7).
-- Classic panel Load changed for multi-panel synths (now Bristol's walk): worth a user check in the Classic view.
-- v3c/v3w/packages are older (09cf160 level); rebuild on request.
-- One-off script used: tmp/memwalk.py (not committed; can be deleted).
+  4. Release preparation (Plan): clang-format round, then braces everywhere.
+- Waiting for the user's results with the new packages (Ubuntu 24.04, Windows/FL Studio).
 
 ## How to run the new tests
 - `tools/check-simple-view.sh <builddir> <outdir> [synth...]` (T-V39..T-V45, incl. keyboard BRISBANE_KEYS).

@@ -264,3 +264,6 @@ Scripts live in `project-brisbane/tools/`.
   Run 3 (2026-12-21 evening, per-synth fixes: Roadrunner layout, poll after the panel load, Obx/Polysix Load-button
   replays, MISSING guard): 29 of 34 PASS, boxes on; off: ArpOdyssey, ArpSolinaStringEnsemble, OberheimObxa, SID,
   YamahaCS80.
+  Later the same night: ArpOdyssey (processor fix), ArpSolinaStringEnsemble (Load layout), SID (deterministic Poly-1
+  load) PASS: 32 of 34 on; off: OberheimObxa (two-layer loader needed), YamahaCS80. Package build adbc66c
+  (2026-12-22): v3c ABI/IDs/exports 40/40, tarball install PASS; v3w T-V20 9/9, T-V32 41/41, T-V33 PASS.

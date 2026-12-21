@@ -297,6 +297,13 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - Mixer: Classic only (1533 parameters; user 2026-12-20: "reduce the mixer to 4 or 8 tracks or skip it for now", doubts a
     software mixer still helps) → decide in P7.5 (reduce, or drop)
 
+## Release preparation (user 2026-12-21: "as we near the release")
+- [ ] Round 1: full clang-format pass, fixing code that deviates from the style. Each tree keeps its current brace style
+  (`bristol-0.60.11-modern/.clang-format`); `vst3-modern/` needs a `.clang-format` in its current style first.
+- [ ] Round 2: braces on every if/for/while/do body (no one-liners or brace-less single statements), clang-format
+  `InsertBraces: true` + short-statement options off; `switch`/`case` labels need no braces of their own.
+- Each round its own commit, listed in `.git-blame-ignore-revs`; full build + regression tests after each.
+
 ## Phase 5 — Later (separate decisions)
 - [ ] JUCE 8 [S-L1]; macOS [S-L2]; libbristol wrap [S-L3]; GitHub publication [S-L4]
 
