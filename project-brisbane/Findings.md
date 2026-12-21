@@ -290,3 +290,7 @@ clang 21 warnings (line numbers as of 7fe811a):
   brightonRoadrunner.c's own memory code / its kDeviceSync panel numbers; OberheimObx only oscPWPanel (2 of 21 memories);
   DX7 / HammondOrgan / Vox many params; MoogSonicSix 60/62; Arp2600 lists no memories (no selftest line). Logs:
   tmp/t-v46m/<synth>/run.log.
+- Fix part 2 (2026-12-21): CrumarRoadrunner PASS. (a) Its Load button uses its own layout (NOCALLS + dispatch), not
+  the walk: shim `bjRoadrunnerTarget()`; check other panels for `BRISTOL_NOCALLS` loads with own dispatch. (b) Selftest
+  read stale parameters on the 22 synths whose parameters follow `bjPollMemParams()`: loadViaPanel now polls. (b) may fix
+  more of the 19 left: rerun T-V46 on them (box on) after the package builds.

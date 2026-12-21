@@ -277,6 +277,28 @@ int fillSequencer(guiSynth *synth, arpeggiatorMemory *mem, int flags)
 }
 
 
+/* Brisbane P4.7: the memory layout of brightonRoadRunner.c's own Load button (memCallback: loadMemory with
+ * BRISTOL_NOCALLS, then its own dispatch): 0..3 Front Panel Mods (panel 4), 4..25 Options panel (panel 0),
+ * 26..27 Memory Panel devices 0..1 (bass, treble). Bristol's generic walk (MIDI program change) would send 0..21 to
+ * the Options panel, 4 devices off; here every load uses the button's layout. */
+static int bjRoadrunnerTarget(int index, int *panel, int *device)
+{
+	if (index < 0)
+		return 0;
+	if (index < 4) { /* MODS_COUNT */
+		*panel = 4; /* MOD_PANEL */
+		*device = index;
+	} else if (index < 26) { /* MEM_START */
+		*panel = 0; /* OPTS_PANEL */
+		*device = index - 4;
+	} else if (index < 28) {
+		*panel = 3; /* MEM_PANEL */
+		*device = index - 26;
+	} else
+		return 0;
+	return 1;
+}
+
 int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 	int active, int firstDev, int flags)
 {
@@ -307,7 +329,11 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 	for (i = 0; i < count; i++) {
 		event.type = BRIGHTON_FLOAT;
 		event.value = synth->mem.param[i];
-		bjMemoryParamChange(synth->win, synth->resources, synth->panel, i, &event);
+		{
+			int panel, device;
+			if (bjRoadrunnerTarget(i, &panel, &device))
+				brightonParamChange(synth->win, panel, device, &event);
+		}
 	}
 	synth->flags &= ~MEM_LOADING;
 	return 0;
@@ -453,12 +479,18 @@ int bjMemoryLoadViaPanel(int slot)
 {
 	if (bj_synth.win == 0 || bj_synth.mem.param == 0)
 		return -1;
-	return loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);
+	{
+		/* the editor's event pump follows a Load click: forward the memory diff now */
+		int r = loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);
+		bjPollMemParams();
+		return r;
+	}
 }
 
-/* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, Bristol's loadMemory walk
- * (bj_memory.c); 0 when the value sets no device. */
+/* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, the Load button's layout
+ * (bjRoadrunnerTarget); 0 when the value sets no device. */
 int bjMemoryDeviceOf(int index, float value, int *panel, int *device)
 {
-	return bjMemoryTarget(&roadrunnerApp, bj_synth.panel, index, value, panel, device);
+	(void) value;
+	return bjRoadrunnerTarget(index, panel, device);
 }

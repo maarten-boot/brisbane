@@ -477,7 +477,12 @@ int bjMemoryLoadViaPanel(int slot)
 {
 	if (bj_synth.win == 0 || bj_synth.mem.param == 0)
 		return -1;
-	return loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);
+	{
+		/* the editor's event pump follows a Load click: forward the memory diff now */
+		int r = loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);
+		bjPollMemParams();
+		return r;
+	}
 }
 
 /* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, Bristol's loadMemory walk

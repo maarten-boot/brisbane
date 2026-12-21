@@ -72,3 +72,13 @@
   Handover.md, suggest /clear"): 14 PASS (+KorgPoly800), 20 FAIL. Failing 20 switched off again (tmp/presets-off.txt),
   relink. Samples in Findings (Roadrunner list shifted by 4 devices vs panel; Obx only oscPWPanel).
 - Relink rc 0; T-V46 14/14 with the boxes on (tmp/t-v46on). Commit.
+
+## 7. CrumarRoadrunner presets (user: "meanwhile fix the CrumarRoadrunner preset diffs"; v3c/v3w package rebuild runs)
+- Cause 1: brightonRoadRunner.c's Load button (memCallback) loads with BRISTOL_NOCALLS and dispatches itself:
+  memory 0..3 → Mods panel 4, 4..25 → Options panel 0, 26..27 → Memory panel 3 devices 0..1. Bristol's generic walk
+  (MIDI program change, our selftest) sends 0..21 to the Options panel: 4 devices off. Shim: `bjRoadrunnerTarget()`
+  with the button's layout, used by loadMemory and bjMemoryDeviceOf.
+- Cause 2 (generic): host parameters follow the panel through `bjPollMemParams()` (memory diff forward, in the event
+  pump); `bjMemoryLoadViaPanel` did not pump, so the selftest read stale values. 22 shims with that poll now call it
+  after the load (as the pump after a Load click does).
+- Roadrunner app rebuilt alone (ninja -j1, v3c build uses 2): T-V46 PASS (6 memories, 28 parameters); box on.
