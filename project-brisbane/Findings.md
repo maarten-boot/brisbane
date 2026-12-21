@@ -296,3 +296,6 @@ clang 21 warnings (line numbers as of 7fe811a):
   more of the 19 left: rerun T-V46 on them (box on) after the package builds.
 - Fix part 3 (2026-12-21): OberheimObx PASS: its Load button sends the stored PW raw after the load (see
   Conversation 2026-12-21 §8); PresetBackend.extra replays such panel-specific steps. 18 left.
+- OberheimObxa (2026-12-21 §9): not fixed. Two-layer memory (layer A, layer B, mods, mode, 4 PWs; obxaLoadMemory);
+  table names need the a_/b_ prefix. Needs a layered loader like Jupiter-8 / Prophet-10. Selftest now fails on
+  mapped ids that are no parameters (it passed empty before).

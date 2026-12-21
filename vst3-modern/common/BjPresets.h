@@ -160,6 +160,13 @@ public:
         for (auto& id : ids)
             before.push_back(value(id));
         int bad = 0, n = 0;
+        // a mapped id that is no parameter would compare 0 with 0 (an empty pass)
+        for (auto& id : ids)
+            if (state_.getParameter(id) == nullptr)
+            {
+                log << "BRISBANE_PRESET_MISSING " << id << "\n";
+                bad = 1;
+            }
         for (int slot : list())
         {
             if (n++ >= maxSlots)

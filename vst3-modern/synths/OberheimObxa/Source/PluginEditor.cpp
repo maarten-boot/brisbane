@@ -366,5 +366,9 @@ void ObxaEditor::timerCallback()
 // P4.7 presets: the memories' device values back to host parameters (BjPresets.h)
 std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
-    return bj::presetMap(kDeviceSync);
+    // Bristol's OB-Xa memory holds devices 0..44 (ACTIVE_DEVS 45): its Load (obxaLoadMemory, the shim's loadMemory)
+    // sets only those; seqRate (device 79) keeps its value. The slot's values from 45 on are other data.
+    auto m = bj::presetMap(kDeviceSync);
+    std::erase_if(m, [](const bj::PresetMapEntry& e) { return e.device >= 45; });
+    return m;
 }

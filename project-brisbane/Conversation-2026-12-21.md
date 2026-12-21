@@ -92,3 +92,13 @@
   extraParams (compared by the selftest). Obx editor `brisbanePresetExtra`: osc1PW/oscPWPanel = (int)v[15]/16383,
   osc2PW = (int)v[42]/16383. T-V46 PASS (21 memories, 47 parameters); box on. Committed before the first v3c run
   ended, so the second run builds it (BjPresets.h change recompiles the 34 processors there).
+
+## 9. OberheimObxa presets (user: "meanwhile fix the OberheimObxa preset diffs")
+- seqRate (device 79) differed: Bristol's OB-Xa memory holds devices 0..44 (ACTIVE_DEVS); its Load never sets 79; the
+  list read slot value 79 (other data). Map now drops devices >= 45.
+- Then a hollow PASS: the OB-Xa table's 4th field is `layer` (a_/b_ prefix), not a scale; names like "glide" are no
+  parameters, both sides read 0. Only the OB-Xa table has a layer field. Selftest now fails on such ids
+  (BRISBANE_PRESET_MISSING); Roadrunner still PASS with it.
+- OB-Xa needs a layered loader (obxaLoadMemory: layer A v[0..44], layer B v[45+i] = mem.param[80+i], mods v[90+i],
+  mode flags and PWs v[104+j]; panel side via the app's midiCallback MIDI_PROGRAM → obxaLoadMemory). Box stays off;
+  grouped with Jupiter-8 / Prophet-10 (layered).
