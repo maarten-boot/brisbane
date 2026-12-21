@@ -82,3 +82,13 @@
   pump); `bjMemoryLoadViaPanel` did not pump, so the selftest read stale values. 22 shims with that poll now call it
   after the load (as the pump after a Load click does).
 - Roadrunner app rebuilt alone (ninja -j1, v3c build uses 2): T-V46 PASS (6 memories, 28 parameters); box on.
+
+## 8. OberheimObx presets (user: "meanwhile fix the OberheimObx preset diffs")
+- Cause: brightonOBX.c obxLoadMemory (Load button) loads with MEM_LOADING (PW knob routine silent), then sends
+  (0,0,(int)param[15]) and (1,0,(int)param[42]) raw to the engine and resets Auto (device 42). The selftest's panel
+  load was the bare loadMemory, so oscPWPanel stayed stale. Factory files hold either an engine value at 15 (obx0:
+  5342) or a knob position (obx1: 0.71 → (int) 0, as in Bristol).
+- Shim bjMemoryLoadViaPanel = the button's sequence. BjPresets.h: optional PresetBackend.extra (after the map) +
+  extraParams (compared by the selftest). Obx editor `brisbanePresetExtra`: osc1PW/oscPWPanel = (int)v[15]/16383,
+  osc2PW = (int)v[42]/16383. T-V46 PASS (21 memories, 47 parameters); box on. Committed before the first v3c run
+  ended, so the second run builds it (BjPresets.h change recompiles the 34 processors there).

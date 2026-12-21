@@ -294,3 +294,14 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7: brightonOBX.c obxLoadMemory (the Load button) sends the stored PW raw to the engine after the load:
+// (0,0,(int) param[15]), (1,0,(int) param[42]); handleBrightonMsg sets osc1PW + oscPWPanel and osc2PW = value / 16383.
+// Factory files hold either an engine value (obx0: 5342) or a knob position (obx1: 0.71 -> 0, as in Bristol).
+void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set)
+{
+    const float pw1 = (float) (int) slot[15] / 16383.0f, pw2 = (float) (int) slot[42] / 16383.0f;
+    set("osc1PW", pw1);
+    set("oscPWPanel", pw1);
+    set("osc2PW", pw2);
+}

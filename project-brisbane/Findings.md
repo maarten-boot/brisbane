@@ -294,3 +294,5 @@ clang 21 warnings (line numbers as of 7fe811a):
   the walk: shim `bjRoadrunnerTarget()`; check other panels for `BRISTOL_NOCALLS` loads with own dispatch. (b) Selftest
   read stale parameters on the 22 synths whose parameters follow `bjPollMemParams()`: loadViaPanel now polls. (b) may fix
   more of the 19 left: rerun T-V46 on them (box on) after the package builds.
+- Fix part 3 (2026-12-21): OberheimObx PASS: its Load button sends the stored PW raw after the load (see
+  Conversation 2026-12-21 §8); PresetBackend.extra replays such panel-specific steps. 18 left.

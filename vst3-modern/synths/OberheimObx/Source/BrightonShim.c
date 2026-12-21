@@ -398,7 +398,24 @@ int bjMemoryLoadViaPanel(int slot)
 {
 	if (bj_synth.win == 0 || bj_synth.mem.param == 0)
 		return -1;
-	return loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);
+	{
+		/* as brightonOBX.c obxLoadMemory (the Load button): load with
+		 * MEM_LOADING (the PW knob routine stays quiet), then send the
+		 * stored PW of both oscillators raw and reset Auto (device 42) */
+		brightonEvent event;
+		int r;
+		bj_synth.flags |= MEM_LOADING;
+		r = loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);
+		if (r == 0) {
+			bristolMidiSendMsg(bj_synth.sid, bj_synth.midichannel, 0, 0, (int) bj_synth.mem.param[15]);
+			bristolMidiSendMsg(bj_synth.sid, bj_synth.midichannel, 1, 0, (int) bj_synth.mem.param[42]);
+			memset(&event, 0, sizeof(event));
+			event.value = 0;
+			brightonParamChange(bj_synth.win, 0, 42, &event);
+		}
+		bj_synth.flags &= ~MEM_LOADING;
+		return r;
+	}
 }
 
 /* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, Bristol's loadMemory walk

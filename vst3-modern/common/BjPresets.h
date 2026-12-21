@@ -62,6 +62,10 @@ struct PresetBackend
     int slots = 1000, active = 0;                            // slots, device values per slot
     std::function<std::vector<PresetMapEntry>()> map;        // from the editor's kDeviceSync
     int (*deviceOf)(int index, float value, int* panel, int* device) = nullptr; // bj_memory.c walk; null: panel 0
+    // optional, after the map: what the panel's Load does besides the device walk (e.g. OB-X sends the stored PW to
+    // the engine); set(param, value in the parameter's units). extraParams: compared by the selftest too.
+    std::function<void(const float* slot, const std::function<void(const char*, float)>& set)> extra;
+    std::vector<juce::String> extraParams;
 };
 
 class Presets
@@ -111,6 +115,12 @@ public:
                 if (m.panel == panel && m.device == device)
                     apply(m, d);
         }
+        if (b_.extra)
+            b_.extra(v, [this](const char* id, float x) {
+                PresetMapEntry m;
+                m.param = id;
+                apply(m, x);
+            });
         state_.state.setProperty("bjPreset", slot, nullptr);
         return true;
     }
@@ -141,9 +151,14 @@ public:
     {
         if (map_.empty() && b_.map)
             map_ = b_.map();
-        std::vector<float> before;
+        std::vector<juce::String> ids;
         for (auto& m : map_)
-            before.push_back(value(m.param));
+            ids.push_back(m.param);
+        for (auto& id : b_.extraParams)
+            ids.push_back(id);
+        std::vector<float> before;
+        for (auto& id : ids)
+            before.push_back(value(id));
         int bad = 0, n = 0;
         for (int slot : list())
         {
@@ -156,15 +171,15 @@ public:
                 continue;
             }
             std::vector<float> a;
-            for (auto& m : map_)
-                a.push_back(value(m.param));
+            for (auto& id : ids)
+                a.push_back(value(id));
             load(slot);
             juce::String diffs;
-            for (size_t i = 0; i < map_.size(); ++i)
+            for (size_t i = 0; i < ids.size(); ++i)
             {
-                const float b = value(map_[i].param);
+                const float b = value(ids[i]);
                 if (std::abs(a[i] - b) > tol)
-                    diffs << " " << map_[i].param << "=" << juce::String(a[i], 3) << "/" << juce::String(b, 3);
+                    diffs << " " << ids[i] << "=" << juce::String(a[i], 3) << "/" << juce::String(b, 3);
             }
             if (diffs.isNotEmpty())
             {
@@ -172,11 +187,11 @@ public:
                 log << "BRISBANE_PRESET_DIFF " << name(slot) << " (panel/simple):" << diffs << "\n";
             }
         }
-        for (size_t i = 0; i < map_.size(); ++i)
-            if (auto* p = state_.getParameter(map_[i].param))
+        for (size_t i = 0; i < ids.size(); ++i)
+            if (auto* p = state_.getParameter(ids[i]))
                 p->setValueNotifyingHost(before[i]);
         state_.state.removeProperty("bjPreset", nullptr);
-        log << "checked " << juce::jmin(n, maxSlots) << " memories, " << (int) map_.size() << " mapped parameters\n";
+        log << "checked " << juce::jmin(n, maxSlots) << " memories, " << (int) ids.size() << " mapped parameters\n";
         return bad;
     }
 
