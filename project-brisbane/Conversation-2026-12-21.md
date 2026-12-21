@@ -102,3 +102,9 @@
 - OB-Xa needs a layered loader (obxaLoadMemory: layer A v[0..44], layer B v[45+i] = mem.param[80+i], mods v[90+i],
   mode flags and PWs v[104+j]; panel side via the app's midiCallback MIDI_PROGRAM → obxaLoadMemory). Box stays off;
   grouped with Jupiter-8 / Prophet-10 (layered).
+
+## 10. KorgPolysix presets (user: "meanwhile fix the KorgPolysix preset diffs")
+- Only modeMono/modePoly differed. brightonPoly6.c's Load button (poly6Memory case 17): loadMemory, then fixModes
+  (mono if memory 18 != 0, else poly; mode buttons silent while loading) and poly6Hold (hold = memory 17 != 0).
+- Shim bjMemoryLoadViaPanel = that sequence; editor brisbanePresetExtra sets modeMono/modePoly/hold the same way.
+  T-V46 PASS (14 memories, 33 parameters, no MISSING); box on.

@@ -274,3 +274,13 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7: brightonPoly6.c's Load button runs fixModes after the load: mono if memory 18 is set, else poly (the
+// processor then clears hold), then poly6Hold sets hold from memory 17. The mode buttons are silent while loading.
+void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set)
+{
+    const bool mono = slot[18] != 0.0f;
+    set("modeMono", mono ? 1.0f : 0.0f);
+    set("modePoly", mono ? 0.0f : 1.0f);
+    set("hold", slot[17] != 0.0f ? 1.0f : 0.0f);
+}

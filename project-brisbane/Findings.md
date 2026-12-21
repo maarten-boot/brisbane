@@ -299,3 +299,4 @@ clang 21 warnings (line numbers as of 7fe811a):
 - OberheimObxa (2026-12-21 §9): not fixed. Two-layer memory (layer A, layer B, mods, mode, 4 PWs; obxaLoadMemory);
   table names need the a_/b_ prefix. Needs a layered loader like Jupiter-8 / Prophet-10. Selftest now fails on
   mapped ids that are no parameters (it passed empty before).
+- KorgPolysix PASS (2026-12-21 §10): Load button's fixModes/poly6Hold replayed (shim + PresetBackend.extra). 17 left.

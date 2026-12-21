@@ -421,7 +421,17 @@ int bjMemoryLoadViaPanel(int slot)
 {
 	if (bj_synth.win == 0 || bj_synth.mem.param == 0)
 		return -1;
-	return loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);
+	{
+		/* as brightonPoly6.c's Load button (poly6Memory case 17): loadMemory,
+		 * then fixModes: mono if memory 18 is set, else poly (the mode
+		 * buttons stay silent while loading), then poly6Hold (memory 17) */
+		int r = loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);
+		if (r == 0) {
+			bristolMidiSendMsg(0, bj_synth.sid, 126, bj_synth.mem.param[18] != 0 ? 7 : 8, 1);
+			bristolMidiSendMsg(0, bj_synth.sid, 127, 0, 0x0c00 /* BRISTOL_HOLD */ | (bj_synth.mem.param[17] != 0 ? 1 : 0));
+		}
+		return r;
+	}
 }
 
 /* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, Bristol's loadMemory walk
