@@ -309,3 +309,5 @@ clang 21 warnings (line numbers as of 7fe811a):
 - ArpOdyssey PASS (§13): porter's processor zeroed vcfMod1 on every KBD/SH toggle message (also on Classic clicks)
   and dropped the slider in loads; fixed in the processor. Off now: ArpSolinaStringEnsemble, OberheimObxa, SID,
   YamahaCS80.
+- ArpSolinaStringEnsemble PASS (§14): Load button layout (like Roadrunner), shim bjSolinaTarget. Off now: OberheimObxa,
+  SID, YamahaCS80.

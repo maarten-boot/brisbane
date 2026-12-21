@@ -129,3 +129,8 @@
   routine already routes by the new memory 43, the processor by the old state: dropped.
 - Fix (PluginProcessor): both routes set vcfMod1; after a toggle message the next two are skipped (filtToggleSkip_).
   T-V46 PASS (8 memories, 60 parameters); mini-daw ArpOdyssey PASS (render, editor, state, automation). Box on.
+
+## 14. ArpSolinaStringEnsemble presets (user: "meanwhile fix the ArpSolinaStringEnsemble preset diffs")
+- Same pattern as Roadrunner: brightonSolina.c's Load button loads with NOCALLS and dispatches 0..15 → panel 0,
+  16 → Effects switch (panel 4), 17..32 → panel 1; the generic walk was one device off from 16 on. Shim
+  `bjSolinaTarget()` for loadMemory and bjMemoryDeviceOf. T-V46 PASS (10 memories, 33 parameters); box on.

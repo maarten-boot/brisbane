@@ -280,6 +280,28 @@ int fillSequencer(guiSynth *synth, arpeggiatorMemory *mem, int flags)
 }
 
 
+/* Brisbane P4.7: the memory layout of brightonSolina.c's own Load button (memCallback: loadMemory with
+ * BRISTOL_NOCALLS, then its own dispatch): 0..15 panel 0 (OPTS_PANEL), 16 Effects switch (FX_PANEL 4, device 0),
+ * 17..32 panel 1 (MOD_PANEL). Bristol's generic walk (MIDI program change) would send 16..31 to panel 1, one
+ * device off; here every load uses the button's layout. */
+static int bjSolinaTarget(int index, int *panel, int *device)
+{
+	if (index < 0)
+		return 0;
+	if (index < 16) { /* OPTS_COUNT */
+		*panel = 0;
+		*device = index;
+	} else if (index == 16) { /* FX_START */
+		*panel = 4;
+		*device = 0;
+	} else if (index < 33) { /* ACTIVE_DEVS */
+		*panel = 1;
+		*device = index - 17; /* MOD_START */
+	} else
+		return 0;
+	return 1;
+}
+
 int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 	int active, int firstDev, int flags)
 {
@@ -310,7 +332,11 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 	for (i = 0; i < count; i++) {
 		event.type = BRIGHTON_FLOAT;
 		event.value = synth->mem.param[i];
-		bjMemoryParamChange(synth->win, synth->resources, synth->panel, i, &event);
+		{
+			int panel, device;
+			if (bjSolinaTarget(i, &panel, &device))
+				brightonParamChange(synth->win, panel, device, &event);
+		}
 	}
 	synth->flags &= ~MEM_LOADING;
 	return 0;
@@ -464,9 +490,10 @@ int bjMemoryLoadViaPanel(int slot)
 	}
 }
 
-/* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, Bristol's loadMemory walk
- * (bj_memory.c); 0 when the value sets no device. */
+/* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, the Load button's layout
+ * (bjSolinaTarget); 0 when the value sets no device. */
 int bjMemoryDeviceOf(int index, float value, int *panel, int *device)
 {
-	return bjMemoryTarget(&solinaApp, bj_synth.panel, index, value, panel, device);
+	(void) value;
+	return bjSolinaTarget(index, panel, device);
 }
