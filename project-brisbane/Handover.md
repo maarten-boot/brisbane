@@ -9,7 +9,7 @@ Conversation-2026-12-21.md §6..§15 + Conversation-2026-12-22.md, all in this f
 - Packages handed over: `tmp/brisbane-u2404.tar.gz` and `tmp/brisbane-win64.zip`, ID modernise-142-gadbc66c, all
   package checks PASS (Conversation-2026-12-22 §1).
 - Presets (T-V46): box on for all 34 wired synths. YamahaCS80 (bjCs80Target) and OberheimObxa (layered loader, §5) done
-  2026-12-22, not yet in a package. Open: OB-Xa transpose-down quirk (Findings), user to decide. Not wired yet:
+  2026-12-22, not yet in a package. OB-Xa transpose radio fixed in brightonOBXa.c (both layers). Not wired yet:
   BassMaker, CrumarBitOne, EmsSynthiAks, RolandJupiter8, SequentialProphet10.
 - Tools of the preset work (in code):
   - `vst3-modern/brighton/bj_memory.c` (Bristol loadMemory walk; a skip sets nothing), shim export
@@ -20,7 +20,7 @@ Conversation-2026-12-21.md §6..§15 + Conversation-2026-12-22.md, all in this f
   - `BjPresets.h`: `PresetBackend.extra` + `extraParams` (per-synth steps after the map: OB-X PW, Polysix mode/hold, SID
     Poly-1 ganging/key mode/rounding), selftest fails on ids that are no parameter (BRISBANE_PRESET_MISSING).
   - Behaviour changes in Classic (user-approved): ArpOdyssey VCF Mod 1 no longer zeroed by KBD/SH toggles; SID loads in
-    Poly-1 deterministic (memory ganged before the walk).
+    Poly-1 deterministic (memory ganged before the walk); OB-Xa Transpose Down loads on both layers.
 - Lesson: package builds compile from the work tree: freeze edits (or use a worktree) while v3c/v3w build.
 - **Next**:
   1. (done) YamahaCS80 presets.

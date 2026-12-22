@@ -935,8 +935,13 @@ obxaModCallback(brightonWindow *cid, int panel, int index, float value)
 					synth->transpose = 36;
 					 */
 					bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_TRANSPOSE);
+					/*
+					 * Brisbane P4.7 (user 2026-12-22): only with both buttons off; it
+					 * reset the lower layer when a memory load turned the other
+					 * button on just before (layer A shifted, layer B not).
+					 */
+					bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, BRISTOL_TRANSPOSE);
 				}
-				bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, BRISTOL_TRANSPOSE);
 			}
 			else
 			{
@@ -959,8 +964,13 @@ obxaModCallback(brightonWindow *cid, int panel, int index, float value)
 				{
 					/* Default transpose */
 					bristolMidiSendMsg(global.controlfd, synth->sid, 127, 0, BRISTOL_TRANSPOSE);
+					/*
+					 * Brisbane P4.7 (user 2026-12-22): only with both buttons off; it
+					 * reset the lower layer when a memory load turned the other
+					 * button on just before (layer A shifted, layer B not).
+					 */
+					bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, BRISTOL_TRANSPOSE);
 				}
-				bristolMidiSendMsg(global.controlfd, synth->sid2, 127, 0, BRISTOL_TRANSPOSE);
 			}
 			else
 			{

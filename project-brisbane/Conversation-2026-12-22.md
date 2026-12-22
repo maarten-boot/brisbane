@@ -40,3 +40,7 @@
   same load sends layer B the default transpose, so after a load layer A is down, B is not; the processor's single
   transposeDown ends false. Factory memories 21 and 88 have Down set.
 - T-V46 PASS (13 memories, 106 mapped + extras), mini-daw PASS. Box on: 34 of 34.
+- User: "load as Down on both layers, fix the Classic panel too". brightonOBXa.c mods 10/11 (Transpose Down/Up radio):
+  "off" sends the lower layer (sid2) the default transpose only when the other button is off too, as it already did
+  for the upper layer. A load with Down now shifts both layers; clicks unchanged. List: Down = slot 100, Up = slot 101
+  only without Down. T-V46 PASS, mini-daw PASS, native Bristol build (tmp/bm) compiles clean, clang-format clean.

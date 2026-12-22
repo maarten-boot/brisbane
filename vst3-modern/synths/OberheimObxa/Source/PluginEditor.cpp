@@ -448,10 +448,11 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
         else if (!s.layer && s.panel == 2 && obxaButton(2, s.device) && s.device != 10 && s.device != 11)
             set(s.param, slot[90 + s.device] != 0.0f ? 1.0f : 0.0f);
     }
-    // Transpose radio pair (obxaMods 10, 11): Up off resets layer B to the default after Down, so a load never
-    // keeps Down in the host (Bristol: layer A down, layer B not; Findings).
-    set("transposeDown", 0.0f);
-    set("transposeUp", slot[101] != 0.0f ? 1.0f : 0.0f);
+    // Transpose radio pair (obxaMods 10, 11; the load sets Down first, Down on clears Up; brightonOBXa.c fixed so
+    // Up off no longer resets layer B after Down)
+    const bool down = slot[100] != 0.0f;
+    set("transposeDown", down ? 1.0f : 0.0f);
+    set("transposeUp", !down && slot[101] != 0.0f ? 1.0f : 0.0f);
     // osc 2 tune (0..47): Brighton's rotary rounding, then (int)
     set("a_osc2Tune", (float) obxaRotaryStep(juce::jlimit(0.0f, 47.0f, slot[16]), 47.0f));
     set("b_osc2Tune", (float) obxaRotaryStep(juce::jlimit(0.0f, 47.0f, slot[61]), 47.0f));
