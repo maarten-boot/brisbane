@@ -62,3 +62,15 @@
   button wins), key mode, linked memory (shim bjMemoryPeek) into b_, or All + Poly-1.
 - T-V46 PASS (8 memories, 134 mapped + extras), mini-daw PASS, native build: no new warnings. Double-click undo in the
   Classic panel: by hand only (the test calls the full load directly).
+
+## 7. SequentialProphet10 presets (user: "upper plus mode Poly, Classic unchanged")
+- Prophet-10 memories hold one manual (48 devices, no link, no mode). Classic: upper Load → upper manual, lower Load
+  → lower manual. Options asked: upper only / upper + Poly / both manuals. Chosen: upper + Poly.
+- Shim: `bjMemoryLoadViaPanel` = panel to Upper, loadMemory into the upper manual (as pro10Memory case 1), then the
+  Poly button (53); `bjMemoryDeviceOf` 0..47 → panel 0; `bjMemoryEnsureSeeded`. Editor: map u_ + kLayerSync, extra
+  mode = Poly. Classic Load buttons unchanged.
+- Port bug found: the mode parameter only changed the routing (lower channel, lowkey) via the Classic panel; the
+  Simple view drops the panel, so its mode control and a preset's Poly did nothing. processBlock applies a changed
+  mode (notes off, applyGuiMode).
+- T-V46 PASS (64 memories, 49 params), mini-daw PASS, unit tests rc 0.
+

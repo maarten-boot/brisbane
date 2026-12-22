@@ -1,6 +1,7 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #pragma once
 #include <JuceHeader.h>
+#include "BjPresets.h"
 #include "BjUiKeys.h"
 #include "../voice/voices/prophet_voice.h"
 #include "BrightonBridge.h"
@@ -24,6 +25,9 @@
 // semantics). A-440: Bristol audioEngine a440() sine. Release
 // button: BRISTOL_ALL_NOTES_OFF. Retune: multiTune() in the panel
 // file resets layer/Osc B tuning through normal dispatch.
+std::vector<bj::PresetMapEntry> brisbanePresetMap(); // PluginEditor.cpp (P4.7)
+void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set); // PluginEditor.cpp
+
 class Prophet10Processor : public juce::AudioProcessor
 {
 public:
@@ -61,6 +65,7 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys{{{"Upper", [this] { return upperChannel_ + 1; }}, {"Lower", [this] { return lowerChannel_ + 1; }}}}; // P4.7 on-screen keyboards (follow Dual/Layer)
+    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf, brisbanePresetExtra, {"mode"}}}; // P4.7 presets (Simple view): upper manual + Poly
 
     // Brighton dispatch seam: chan is BJ_SID_UPPER/BJ_SID_LOWER for
     // panel devices, or the manual MIDI channel for keyboard/mod.
@@ -85,6 +90,7 @@ private:
                          + juce::String(base)).toRawUTF8());
     }
     int mode() const { return (int) rawParam("mode"); }
+    int appliedMode_ = -1; // P4.7: routing follows the mode parameter without the panel (processBlock)
     int voiceLimit(int layer) const
     {
         return (layer == 0 && mode() == 2) ? 10 : 5;

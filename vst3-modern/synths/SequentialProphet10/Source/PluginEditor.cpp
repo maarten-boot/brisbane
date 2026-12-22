@@ -327,3 +327,19 @@ void Prophet10Editor::timerCallback()
     if (bjFramebufferDirty())
         repaint();
 }
+
+// P4.7 presets: a memory is one manual's patch; loaded as the upper Load does (u_ devices 0..47), then mode Poly
+// (shim bjMemoryLoadViaPanel), so the result never depends on the lower manual.
+std::vector<bj::PresetMapEntry> brisbanePresetMap()
+{
+    std::vector<bj::PresetMapEntry> m;
+    for (const auto& s : kLayerSync)
+        m.push_back({juce::String("u_") + s.param, 0, s.device});
+    return m;
+}
+
+void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set)
+{
+    (void) slot;
+    set("mode", 2.0f); // Poly
+}

@@ -718,6 +718,16 @@ void Prophet10Processor::processBlock(juce::AudioBuffer<float>& buffer,
     if (panic_.exchange(false))
         allNotesOff(-1, true); // editor closed / panic: nothing stuck
 
+    // P4.7: the mode parameter changed without the Classic panel (Simple view, preset, automation): the routing
+    // follows, as the panel's mode buttons do.
+    if (const int m = mode(); m != appliedMode_)
+    {
+        if (appliedMode_ >= 0)
+            allNotesOff(-1, false);
+        applyGuiMode(m);
+        appliedMode_ = m;
+    }
+
     // Panel keyboard notes queued from the message thread. The
     // editor makes Brighton keys momentary (re-press on release),
     // so these arrive as matched on/off pairs. chan is the
@@ -1112,7 +1122,7 @@ juce::AudioProcessorEditor* Prophet10Processor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<Prophet10Editor>(*this); }, true, &uiKeys); // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<Prophet10Editor>(*this); }, true, &uiKeys, &presets); // P4.7: Classic | Simple
 #endif
 }
 

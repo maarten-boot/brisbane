@@ -488,9 +488,46 @@ int bristolMidiOption(int fd, int controller, int value)
 #include "brightonKeyboards.h"
 #include "brightonVImages.h"
 
-/* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, Bristol's loadMemory walk
- * (bj_memory.c); 0 when the value sets no device. */
+/* Brisbane P4.7 presets (BjPresets.h). A memory is one manual's
+ * patch (48 devices); the preset box loads it as the upper Load does
+ * (pro10Memory case 1: panel to Upper, loadMemory into the upper
+ * manual) and then selects Poly, so the result never depends on the
+ * lower manual. The Classic Load buttons are unchanged. */
+void bjMemoryEnsureSeeded(void)
+{
+	bjMemorySeed(&bj_synth);
+}
+
+int bjMemoryLoadViaPanel(int slot)
+{
+	brightonEvent event;
+	int loc = slot - bj_synth.mbi;
+	if (bj_synth.win == 0 || bj_synth.mem.param == 0 || loc < 0)
+		return -1;
+	bjMemorySeed(&bj_synth);
+	if (slot < 0 || slot >= BJ_MEMORY_SLOTS || !bj_mem_occupied[slot])
+		return -1;
+	memset(&event, 0, sizeof(event));
+	if (bj_synth.mem.param[95] == 0) { /* PANEL_SWITCH: show Upper */
+		event.type = BRIGHTON_FLOAT;
+		event.value = 1.0f;
+		brightonParamChange(bj_synth.win, 0, 95, &event);
+	}
+	bj_synth.bank = (loc / 10) * 10;
+	bj_synth.location = loc % 10;
+	if (loadMemory(&bj_synth, "prophet", 0, loc, bj_synth.mem.active, 0, 0) < 0)
+		return -1;
+	bjSetDevicePanel(bj_synth.win, 0, 53, 1.0f); /* mode Poly */
+	return 0;
+}
+
+/* Memory index -> device of the upper Load: [0..47] main panel. */
 int bjMemoryDeviceOf(int index, float value, int *panel, int *device)
 {
-	return bjMemoryTarget(&pro10App, bj_synth.panel, index, value, panel, device);
+	(void) value;
+	if (index < 0 || index >= BJ_MEMORY_ACTIVE)
+		return 0;
+	*panel = 0;
+	*device = index;
+	return 1;
 }

@@ -326,3 +326,7 @@ clang 21 warnings (line numbers as of 7fe811a):
   Bristol bugs fixed in brightonJupiter.c: link 0 loaded nothing but switched the layer; Hold Upper reached the lower
   layer (dead c == 81 test); filter mode in key mode All went to the lower layer. Port: Mods host params now follow
   the panel (bjModsPoll, 0x1003). 35 synths with presets.
+- SequentialProphet10 PASS (Conversation-2026-12-22 §7): a memory is one manual (48 devices); the list loads it as
+  the upper Load does, then mode Poly (user 2026-12-22: "upper plus mode Poly, Classic unchanged"). Port fix: the mode
+  parameter changed routing only through the Classic panel (Simple view, automation: no effect); processBlock now
+  applies it. 36 synths with presets.
