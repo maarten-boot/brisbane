@@ -361,6 +361,11 @@ int saveSequence(guiSynth *synth, char *algo, int location, int flags)
 }
 
 /* brightonRoutines.c loadMemory(), in-process slots. */
+/* Brisbane P4.7: set by every memory load, the next bjAddrPoll sends
+ * all addresses (a load can leave the memory as it was while the
+ * engine-message reverse map rewrote parameters, e.g. 1.0 -> 0.5). */
+static int bj_addr_force;
+
 int loadMemory(guiSynth *synth, char *algo, char *name, int location,
 	int active, int skip, int flags)
 {
@@ -382,6 +387,7 @@ int loadMemory(guiSynth *synth, char *algo, char *name, int location,
 	}
 	synth->lmem = synth->cmem;
 	synth->cmem = location;
+	bj_addr_force = 1;
 	if (flags & BRISTOL_SEQLOAD) {
 		/* Bristol bug, verbatim: `if (BRISTOL_SID2)` is a
 		 * nonzero constant, so sequence loads always target
@@ -563,3 +569,84 @@ int bristolMidiOption(int fd, int controller, int value)
 
 #include "brightonKeyboards.h"
 #include "brightonVImages.h"
+
+/* Brisbane P4.7 presets (BjPresets.h). A memory is one layer (200
+ * addresses) plus its saved mode (196, 1 split / 2 double) and peer
+ * memory (198). List load (user 2026-12-22): the memory into the lower
+ * layer, as a Load click with Lower selected (synth->loadMemory =
+ * bitoneMemoryKey: addresses 189..0 through the entry pot); a dual
+ * memory then sets its mode and loads the peer into the upper layer
+ * (as the Load double click); otherwise mode Single. */
+void bjMemoryEnsureSeeded(void)
+{
+	bjMemorySeed();
+}
+
+/* A memory's floats (a peer), 0 when it is empty. */
+const float *bjMemoryPeek(int memory)
+{
+	int slot = memory + bj_synth.mbi;
+	bjMemorySeed();
+	if (slot < 0 || slot >= BJ_MEM_SLOTS || !bj_mem_occupied[slot])
+		return 0;
+	return bj_mem_slots[slot];
+}
+
+/* Brisbane P4.7: the processor rebuilt the address parameters from
+ * engine messages (reverseMap), which misses values a load sets
+ * (they kept the previous load's). Each pump diffs both layers'
+ * memories (0..199) and tells the processor (0x1004, oper = address,
+ * value = layer), which mirrors the loaded addresses; after a memory
+ * load all of them. The first call per panel only takes the snapshot. */
+static float bj_addr_snap[2][BJ_MEM_ACTIVE];
+static const float *bj_addr_snap_of;
+
+void bjAddrPoll(void)
+{
+	guiSynth *second = (guiSynth *) bj_synth.second;
+	const float *mem[2];
+	int l, a, first, force;
+	if (bj_synth.mem.param == 0 || second == 0 || second->mem.param == 0)
+		return;
+	mem[0] = bj_synth.mem.param;
+	mem[1] = second->mem.param;
+	first = bj_addr_snap_of != mem[0];
+	bj_addr_snap_of = mem[0];
+	force = bj_addr_force && !first;
+	bj_addr_force = 0;
+	for (l = 0; l < 2; l++)
+		for (a = 0; a < BJ_MEM_ACTIVE; a++)
+			if (force || mem[l][a] != bj_addr_snap[l][a]) {
+				bj_addr_snap[l][a] = mem[l][a];
+				if (!first && bj_midi_fn)
+					bj_midi_fn(0x1004, a, l, 0);
+			}
+}
+
+int bjMemoryLoadViaPanel(int slot)
+{
+	const float *m;
+	int loc = slot - bj_synth.mbi, mode, peer;
+	if (bj_synth.win == 0 || bj_synth.mem.param == 0 || bj_synth.loadMemory == 0 || loc < 0)
+		return -1;
+	bjMemorySeed();
+	if (slot >= BJ_MEM_SLOTS || !bj_mem_occupied[slot])
+		return -1;
+	m = bj_mem_slots[slot];
+	mode = (int) m[196];
+	peer = (int) m[198];
+	bjSetDevicePanel(bj_synth.win, 0, 220, 1.0f); /* enter Lower */
+	if (bj_synth.loadMemory(&bj_synth, "bitone", 0, loc, bj_synth.mem.active, 0, 0) != 0)
+		return -1;
+	if (mode >= 1 && mode <= 2 && bjMemoryPeek(peer) != 0) {
+		bjSetDevicePanel(bj_synth.win, 0, 200 + mode - 1, 1.0f); /* split / double */
+		bjSetDevicePanel(bj_synth.win, 0, 221, 1.0f); /* enter Upper */
+		bj_synth.loadMemory(&bj_synth, "bitone", 0, peer, bj_synth.mem.active, 0, 0);
+	} else {
+		bjSetDevicePanel(bj_synth.win, 0, 200, 0.0f); /* Single */
+		bjSetDevicePanel(bj_synth.win, 0, 201, 0.0f);
+	}
+	bjAddrPoll();
+	return 0;
+}
+

@@ -84,6 +84,7 @@ void bjPump(void *win)
 {
 	(void) win;
 	brightonEventMgr();
+	bjAddrPoll(); /* Brisbane P4.7 */
 }
 
 /* ------------------------------------------------------------------ */

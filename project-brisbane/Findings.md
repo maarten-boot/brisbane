@@ -332,3 +332,9 @@ clang 21 warnings (line numbers as of 7fe811a):
   applies it. 36 synths with presets.
 - BassMaker PASS (Conversation-2026-12-22 §8): memory index = device = parameter d<i>; the list load replays the
   panel's Load button (bmMemory c 10) and polls the memory diff. 37 synths with presets.
+- CrumarBitOne PASS (Conversation-2026-12-22 §9): lower layer, a dual memory's peer into upper with its mode, else
+  Single (user 2026-12-22). Port bug: the address parameters came only from the engine-message reverse map, which
+  missed values a load sets (they kept the previous load's) and writes stepped 1.0 as 0.5; now the shim mirrors both
+  layers' memory after every load (bjAddrPoll, 0x1004), Classic loads too. Dual path checked with a temporary dual
+  memory (incl. inherit-122). Pre-existing: BitOne unit test "brighton panel paint" BROKEN (97/98, also at HEAD).
+  38 synths with presets.

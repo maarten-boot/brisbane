@@ -1,6 +1,7 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #pragma once
 #include <JuceHeader.h>
+#include "BjPresets.h"
 #include "BjUiKeys.h"
 #include "../voice/voices/bitone_voice.h"
 #include "BrightonBridge.h"
@@ -22,6 +23,11 @@
 // automation is translated through the same bitoneRange table the
 // panel uses. Arpeggiator/sequencer/chord per layer via the
 // extended addresses 150..165.
+std::vector<bj::PresetMapEntry> brisbanePresetMap(); // PluginEditor.cpp (P4.7)
+int brisbanePresetDeviceOf(int index, float value, int* panel, int* device); // PluginEditor.cpp
+void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set); // PluginEditor.cpp
+std::vector<juce::String> brisbanePresetExtraParams(); // PluginEditor.cpp
+
 class BitOneProcessor : public juce::AudioProcessor
 {
 public:
@@ -59,6 +65,7 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
+    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, brisbanePresetDeviceOf, brisbanePresetExtra, brisbanePresetExtraParams()}}; // P4.7 presets (Simple view)
 
     void handleBrightonMsg(int controller, int oper, int value, int chan);
     bool syncingToGui = false;

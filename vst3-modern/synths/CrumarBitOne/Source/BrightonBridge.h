@@ -62,6 +62,13 @@ void bjSetMemParam(int index, float value);
 #define BJ_SEQ_FLOATS 270
 void bjMemExport(float *slots, unsigned char *occupied);
 void bjMemImport(const float *slots, const unsigned char *occupied);
+/* P4.7 presets (BjPresets.h) */
+#define BJ_MEMORY_SLOTS BJ_MEM_SLOTS
+#define BJ_MEMORY_ACTIVE BJ_MEM_ACTIVE
+void bjMemoryEnsureSeeded(void);
+const float *bjMemoryPeek(int memory);
+int bjMemoryLoadViaPanel(int slot);
+void bjAddrPoll(void);
 void bjSeqExport(float *seqs, unsigned char *seqOccupied);
 void bjSeqImport(const float *seqs, const unsigned char *seqOccupied);
 /* Push a processor-learned sequence/chord pattern (270 floats)

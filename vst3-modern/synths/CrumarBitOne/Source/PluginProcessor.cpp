@@ -718,6 +718,23 @@ void BitOneProcessor::handleBrightonMsg(int controller, int oper,
         return;
     const int layer = (chan == BJ_SID_B) ? 1 : 0;
 
+    // P4.7: a layer memory address changed in the panel (shim bjAddrPoll; oper = address, value = layer): mirror the
+    // addresses a memory load dispatches (lower 189..0, upper 99..0), which the engine-message reverse map can miss.
+    if (controller == 0x1004)
+    {
+        const int a = oper, l = value;
+        if (a < 0 || a >= 200 || l < 0 || l > 1)
+            return;
+        const int f = kBitOneRange[a].flags;
+        if ((f & (0x001 | 0x040)) != 0 || a >= (l == 0 ? 190 : 100)
+            || (l == 1 && (f & 0x004) != 0))
+            return;
+        const float m = l == 0 ? bjMemParam(a) : bjSecondMemParam(a);
+        if (m >= 0.0f)
+            setAddrParam(l, a, m);
+        return;
+    }
+
     // Panel keyboard: note on/off, chan = MIDI channel.
     if (controller == 0xd00 || controller == 0xe00)
     {
@@ -1461,7 +1478,7 @@ void BitOneProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
 juce::AudioProcessorEditor* BitOneProcessor::createEditor()
 {
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<BitOneEditor>(*this); }, true, &uiKeys); // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<BitOneEditor>(*this); }, true, &uiKeys, &presets); // P4.7: Classic | Simple
 }
 
 // ------------------------------------------------------------ state

@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include "BitOneRange.h"
 #include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
@@ -363,3 +364,64 @@ void BitOneEditor::timerCallback()
     if (bjFramebufferDirty())
         repaint();
 }
+
+// P4.7 presets (user 2026-12-22): a memory into the lower layer (a_p, as a Load click with Lower selected); a memory
+// saved as split/double with a peer: that mode and the peer into the upper layer (b_p, as the Load double click);
+// otherwise mode Single. Shim bjMemoryLoadViaPanel does the same through the panel.
+namespace
+{
+constexpr int kB1Inactive = 0x001, kB1InheritPri = 0x002, kB1InactivePeer = 0x004, kB1UsePri = 0x008,
+              kB1NoLoad = 0x040, kB1Inherit120 = 0x080, kB1Inherit121 = 0x100, kB1Inherit122 = 0x200;
+}
+
+std::vector<bj::PresetMapEntry> brisbanePresetMap()
+{
+    std::vector<bj::PresetMapEntry> m;
+    for (int a = 0; a < 200; ++a)
+        m.push_back({"a_p" + juce::String(a), 0, a});
+    return m;
+}
+
+// bitoneMemoryShim of the lower layer: addresses 189..0, not inactive, not no-load
+int brisbanePresetDeviceOf(int index, float, int* panel, int* device)
+{
+    if (index < 0 || index >= 190 || (kBitOneRange[index].flags & (kB1Inactive | kB1NoLoad)) != 0)
+        return 0;
+    *panel = 0;
+    *device = index;
+    return 1;
+}
+
+std::vector<juce::String> brisbanePresetExtraParams()
+{
+    std::vector<juce::String> r{"keyMode"};
+    for (int a = 0; a < 100; ++a)
+        r.push_back("b_p" + juce::String(a));
+    return r;
+}
+
+void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set)
+{
+    const int mode = (int) slot[196];
+    const float* peer = mode >= 1 && mode <= 2 ? bjMemoryPeek((int) slot[198]) : nullptr;
+    if (peer == nullptr)
+    {
+        set("keyMode", 0.0f); // Single
+        return;
+    }
+    set("keyMode", (float) mode);
+    // the upper load (bitoneMemoryShim + bitoneEntryPot while loading, entry Upper): addresses 99..0; the primary
+    // (lower) value for inherit/use-primary addresses, and for inherit-120/121/122 ones while that lower DE is 0
+    for (int a = 0; a < 100; ++a)
+    {
+        const int f = kBitOneRange[a].flags;
+        if ((f & (kB1Inactive | kB1NoLoad | kB1InactivePeer)) != 0)
+            continue;
+        float v = (f & (kB1InheritPri | kB1UsePri)) != 0 ? slot[a] : peer[a];
+        const int de = (f & kB1Inherit120) != 0 ? 120 : (f & kB1Inherit121) != 0 ? 121 : (f & kB1Inherit122) != 0 ? 122 : 0;
+        if (de != 0 ? slot[de] == 0.0f : (f & kB1InheritPri) != 0)
+            v = slot[a];
+        set(("b_p" + juce::String(a)).toRawUTF8(), juce::jlimit(0.0f, 1.0f, v));
+    }
+}
+

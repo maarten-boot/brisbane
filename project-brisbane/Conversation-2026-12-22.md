@@ -82,3 +82,18 @@
   Editor: map d<i> → device i, no deviceOf, no extra.
 - T-V46 PASS (2 memories, 532 params), mini-daw PASS, unit tests rc 0.
 
+## 9. CrumarBitOne presets (user: "Lower, peer if dual")
+- A memory = one layer (200 addresses) + saved mode (196: 1 split, 2 double) + peer (198). Classic: Load click =
+  layer being entered (lower 189..0 / upper 99..0 through the entry pot); double click = peer into the other layer +
+  mode, if dual. All 12 factory memories are Single without peer. Asked; chosen: lower, peer if dual, else Single.
+- Shim: `bjMemoryLoadViaPanel` = enter Lower (220), `synth->loadMemory` (bitoneMemoryKey); dual: mode button
+  (200/201), enter Upper (221), peer through bitoneMemoryKey; else Single (200/201 off). `bjMemoryPeek`,
+  `bjMemoryEnsureSeeded`.
+- Port bug: a_p/b_p were set only by the processor's reverse map of engine messages: values a load set but sent no
+  distinct message kept the previous load's; stepped 1.0 came back as 0.5. New `bjAddrPoll` (each pump): diff of both
+  layers' memories, all addresses after any memory load → processor 0x1004 mirrors the addresses a load dispatches.
+- Editor: map a_p0..199 (deviceOf: 0..189 not inactive/no-load), extra keyMode + upper peer with the inherit rules
+  (INHERIT_PRI/USE_PRI, INHERIT_120/121/122 while that lower DE is 0).
+- T-V46 PASS (12 memories, 301 params); with a temporary dual patch (memories 5, 7, 12 dual, 12 with DE 122) PASS too,
+  patch reverted. Mini-daw PASS. Unit tests 97/98: "brighton panel paint" BROKEN, same at HEAD (pre-existing).
+
