@@ -267,3 +267,5 @@ Scripts live in `project-brisbane/tools/`.
   Later the same night: ArpOdyssey (processor fix), ArpSolinaStringEnsemble (Load layout), SID (deterministic Poly-1
   load) PASS: 32 of 34 on; off: OberheimObxa (two-layer loader needed), YamahaCS80. Package build adbc66c
   (2026-12-22): v3c ABI/IDs/exports 40/40, tarball install PASS; v3w T-V20 9/9, T-V32 41/41, T-V33 PASS.
+  Package build 2b6d5ce (2026-12-22): presets on all 39 synths with memories; v3c ABI/IDs/exports 40/40, tarball
+  install PASS; v3w T-V20 9/9, T-V32 41/41, T-V33 PASS.

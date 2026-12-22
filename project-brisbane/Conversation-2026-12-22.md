@@ -104,3 +104,11 @@
   `bjPollMemParams` (0x1002 diffs → d<i>); `bjMemoryEnsureSeeded`. Editor: map d<i> → device i, deviceOf
   `bjMemoryDeviceOf`. No Classic change.
 - T-V46 PASS (4 memories, 315 params), mini-daw PASS, unit tests rc 0.
+
+## 11. Packages at 2b6d5ce (user: "rebuild tarball and zip with the new preset synths")
+- v3c rc 0 (ID modernise-153-g2b6d5ce): ABI 40/40 (max GLIBC 2.39), IDs 40/40, exports 40/40; tarball
+  `tmp/brisbane-u2404.tar.gz`: install.sh in a fake HOME 40 + 40 + 40 menu entries, uninstall leaves only mimeinfo.cache.
+- v3w rc 0 (same ID): T-V20 9/9, T-V32 41/41; zip `tmp/brisbane-win64.zip`: T-V33 in a fresh Wine prefix PASS (40
+  modules + 40 apps byte-identical, uninstall removes both folders).
+- Packages contain presets on all 39 synths with memories (new: CS80, OB-Xa, Jupiter-8, Prophet-10, BassMaker, BitOne,
+  EmsSynthiAks).
