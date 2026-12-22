@@ -14,3 +14,8 @@
 ## 2. Formatting before the release (user, 2026-12-21)
 - "one full round of clang-format fixing deviating styles, and a second round fixing all if/for/while/switch without
   { }"; brace style: follow the current style; switch/case labels need no { }. Plan.md "Release preparation".
+
+## 3. For later (user): window and view
+- "start simple view always in full screen, add an expand/collapse button in the window manager, like LMW add a
+  Normal/compact view for brisbane (compact default), items with only 0 or 1 still shown as fader → on/off button, the
+  resize has issues (like earlier in LMW), fix the resize on xfce". Plan P4.7 "Window and view"; reading asked to confirm.

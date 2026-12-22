@@ -291,6 +291,13 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - [ ] Schematic view (user 2026-12-21: "a schematic view like LMW … how the synth/organ internally routes"): decided
     per-synth routing from `bristol<synth>.c` (shares P6.2), own drawing code (LMW is AGPL: idea only), third view
     button; batches: subtractive synths, organs, DX7 / matrix synths. After presets.
+  - [ ] Window and view (user 2026-12-22, "for later"; reading to confirm, LMW S6.16 / 2026-11-24..26 as model):
+    - standalone opens filling the screen's work area (maximised, task bars stay visible), when Simple view
+    - maximise button in the window manager's title bar: fill the screen, or back to the size before
+    - Normal / Compact view in the header (like LMW), Compact the default
+    - parameters with only values 0 and 1 shown as On/Off buttons, not faders
+    - resize problems on XFCE (as LMW had: grey lines, freeze, keeps resizing after release): Linux standalone uses the
+      window manager's own frame (setUsingNativeTitleBar), as LMW 2026-11-26
   - [ ] BassMaker / Synthi: global controls come after many step / pin modules (order = parameter order)
   - [ ] CrumarBitOne: parameters are numbers only ("Lower 000".."199"), shown in pieces of 20; names from the BitOne table
   - decided by default (user may change): Classic stays the default view; first step groups automatically
