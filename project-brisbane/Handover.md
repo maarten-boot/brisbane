@@ -5,7 +5,7 @@ T-V46, Findings.md "Memory loads on multi-panel synths" (fix parts 1..3 and the 
 Conversation-2026-12-21.md §6..§15 + Conversation-2026-12-22.md, all in this folder.
 
 ## Where the work stopped (2026-12-22)
-- All committed (last code commit adbc66c, docs after it). Push pending (user pushes).
+- All committed; origin has adbc66c, the docs commit after it waits for the user's push. Code edit freeze over (packages done).
 - Packages handed over: `tmp/brisbane-u2404.tar.gz` and `tmp/brisbane-win64.zip`, ID modernise-142-gadbc66c, all
   package checks PASS (Conversation-2026-12-22 §1).
 - Presets (T-V46): box on for 32 of 34 synths. Off: OberheimObxa (two-layer memory: needs its own loader, details in
