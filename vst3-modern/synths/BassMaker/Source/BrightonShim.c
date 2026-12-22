@@ -451,3 +451,28 @@ int bristolMidiOption(int fd, int controller, int value)
  * modCallback, included the same way brighton.c does. */
 #include "brightonKeyboards.h"
 #include "brightonVImages.h"
+
+/* Brisbane P4.7 presets (BjPresets.h): memory index i = device i =
+ * host parameter d<i>. The list load replays the panel's Load button
+ * (bmMemory c 10: notes off, loadMemory, bmStuffCallbacks,
+ * bmMemShim) and forwards the memory diff to the host parameters. */
+void bjMemoryEnsureSeeded(void)
+{
+	bjMemorySeed(&bj_synth);
+}
+
+int bjMemoryLoadViaPanel(int slot)
+{
+	int loc = slot - bj_synth.mbi;
+	if (bj_synth.win == 0 || bj_synth.mem.param == 0 || loc < 0)
+		return -1;
+	bjMemorySeed(&bj_synth);
+	if (slot < 0 || slot >= BJ_MEMORY_SLOTS || !bj_mem_occupied[slot])
+		return -1;
+	bj_synth.location = loc;
+	bj_synth.dispatch[512 + 42].routine(&bj_synth, global.controlfd, bj_synth.sid,
+		bj_synth.dispatch[512 + 42].controller, bj_synth.dispatch[512 + 42].operator, 1);
+	bjPollMemParams();
+	return 0;
+}
+

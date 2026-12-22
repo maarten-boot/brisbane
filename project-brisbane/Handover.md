@@ -1,4 +1,4 @@
-# Brisbane: session handover (updated 2026-12-22, presets on 36 synths, packages at adbc66c)
+# Brisbane: session handover (updated 2026-12-22, presets on 37 synths, packages at adbc66c)
 
 Read this first in a new session. Then read Plan.md (P4.7 items, "Release preparation"), Spec.md S-V19, Tests.md
 T-V46, Findings.md "Memory loads on multi-panel synths" (fix parts 1..3 and the per-synth lines after it), and
@@ -8,9 +8,9 @@ Conversation-2026-12-21.md §6..§15 + Conversation-2026-12-22.md, all in this f
 - All committed; origin has adbc66c, the docs commit after it waits for the user's push. Code edit freeze over (packages done).
 - Packages handed over: `tmp/brisbane-u2404.tar.gz` and `tmp/brisbane-win64.zip`, ID modernise-142-gadbc66c, all
   package checks PASS (Conversation-2026-12-22 §1).
-- Presets (T-V46): box on for all 36 wired synths (Jupiter-8, Prophet-10 added 2026-12-22). YamahaCS80 (bjCs80Target) and OberheimObxa (layered loader, §5) done
-  2026-12-22, not yet in a package (nor Jupiter-8, Prophet-10). OB-Xa transpose radio fixed in brightonOBXa.c (both
-  layers). Not wired yet: BassMaker, CrumarBitOne, EmsSynthiAks.
+- Presets (T-V46): box on for all 37 wired synths (Jupiter-8, Prophet-10, BassMaker added 2026-12-22). YamahaCS80 (bjCs80Target) and OberheimObxa (layered loader, §5) done
+  2026-12-22, not yet in a package (nor Jupiter-8, Prophet-10, BassMaker). OB-Xa transpose radio fixed in brightonOBXa.c (both
+  layers). Not wired yet: CrumarBitOne, EmsSynthiAks.
 - Tools of the preset work (in code):
   - `vst3-modern/brighton/bj_memory.c` (Bristol loadMemory walk; a skip sets nothing), shim export
     `bjMemoryDeviceOf`; per-synth layouts where the panel's Load dispatches itself (Roadrunner `bjRoadrunnerTarget`,
@@ -27,8 +27,8 @@ Conversation-2026-12-21.md §6..§15 + Conversation-2026-12-22.md, all in this f
 - **Next**:
   1. (done) YamahaCS80 presets.
   2. Layered loaders: OberheimObxa done (pattern: pseudo panel per layer in bjMemoryDeviceOf, Load button replay
-     via dispatch); RolandJupiter8 done (full load lower + link upper, §6); SequentialProphet10 done (§7); next BassMaker,
-     CrumarBitOne, EmsSynthiAks.
+     via dispatch); RolandJupiter8 done (full load lower + link upper, §6); SequentialProphet10 done (§7); BassMaker done (§8);
+     next CrumarBitOne, EmsSynthiAks.
   3. Schematic view (Plan P4.7).
   4. Release preparation (Plan): clang-format round, then braces everywhere.
 - Waiting for the user's results with the new packages (Ubuntu 24.04, Windows/FL Studio).

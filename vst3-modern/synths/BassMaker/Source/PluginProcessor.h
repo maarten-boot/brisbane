@@ -1,6 +1,7 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #pragma once
 #include <JuceHeader.h>
+#include "BjPresets.h"
 #include "BjUiKeys.h"
 #include "../voice/voices/bassmaker_voice.h"
 #include "BrightonBridge.h"
@@ -26,6 +27,8 @@
 // MIDI in: note = root transpose offset (and audition
 // voice while stopped), pitch bend +/-2, mod wheel,
 // sustain, CC120/123. See README.txt.
+std::vector<bj::PresetMapEntry> brisbanePresetMap(); // PluginEditor.cpp (P4.7)
+
 class BassMakerProcessor : public juce::AudioProcessor
 {
 public:
@@ -64,6 +67,7 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
+    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap}}; // P4.7 presets (Simple view)
 
     void handleBrightonMsg(int controller, int oper, int value);
     bool syncingToGui = false;

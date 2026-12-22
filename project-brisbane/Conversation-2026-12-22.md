@@ -74,3 +74,11 @@
   mode (notes off, applyGuiMode).
 - T-V46 PASS (64 memories, 49 params), mini-daw PASS, unit tests rc 0.
 
+## 8. BassMaker presets (user: "continue with the BassMaker presets")
+- 532 host parameters d0..d531 = memory floats = panel devices (pages 0..3 x 128, controls on panel 4); 2 factory
+  memories (slot 1 damaged in Bristol, clamped the same way both paths).
+- Shim: `bjMemoryLoadViaPanel` = Load button replay (dispatch[512+42], bmMemory c 10: notes off, loadMemory,
+  bmStuffCallbacks, bmMemShim), then `bjPollMemParams` (0x1002 diffs → d<i>); `bjMemoryEnsureSeeded`.
+  Editor: map d<i> → device i, no deviceOf, no extra.
+- T-V46 PASS (2 memories, 532 params), mini-daw PASS, unit tests rc 0.
+

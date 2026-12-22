@@ -580,7 +580,7 @@ juce::AudioProcessorEditor* BassMakerProcessor::createEditor()
 #if BJ_NO_GUI
     return nullptr;
 #else
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<BassMakerEditor>(*this); }, true, &uiKeys); // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<BassMakerEditor>(*this); }, true, &uiKeys, &presets); // P4.7: Classic | Simple
 #endif
 }
 

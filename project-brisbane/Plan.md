@@ -284,7 +284,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     synth (Findings "Memory loads on multi-panel synths": Roadrunner shift by 4, Obx oscPWPanel, ...), switch each box
     on when it passes; then BassMaker, CrumarBitOne, EmsSynthiAks, RolandJupiter8, SequentialProphet10 (exports
     bjMemoryDeviceOf already, except BassMaker/BitOne); preset names (none in Bristol).
-    2026-12-22: all 34 on; Jupiter-8 and Prophet-10 (upper manual + Poly) on: 36. Left: BassMaker, CrumarBitOne,
+    2026-12-22: all 34 on; Jupiter-8, Prophet-10 (upper manual + Poly), BassMaker on: 37. Left: CrumarBitOne,
     EmsSynthiAks
   - (was) presets dropdown in the Simple view (user 2026-12-21: "program switchers … as presets dropdown"): Bristol memory
     slots (1000 per synth in the shim, factory ones seeded at panel init; .mem files have no names → "Memory nnn");

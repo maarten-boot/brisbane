@@ -72,6 +72,9 @@ int bjGetMidiChannel(void);
 void bjMemoryExport(float *slots, unsigned char *occupied);
 void bjMemoryImport(const float *slots, const unsigned char *occupied);
 void bjMemorySeedFromCurrent(void);
+/* P4.7 presets (BjPresets.h) */
+void bjMemoryEnsureSeeded(void);
+int bjMemoryLoadViaPanel(int slot);
 
 const uint32_t *bjFramebuffer(int *width, int *height);
 int bjFramebufferDirty(void);

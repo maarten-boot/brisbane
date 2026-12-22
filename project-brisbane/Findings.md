@@ -330,3 +330,5 @@ clang 21 warnings (line numbers as of 7fe811a):
   the upper Load does, then mode Poly (user 2026-12-22: "upper plus mode Poly, Classic unchanged"). Port fix: the mode
   parameter changed routing only through the Classic panel (Simple view, automation: no effect); processBlock now
   applies it. 36 synths with presets.
+- BassMaker PASS (Conversation-2026-12-22 §8): memory index = device = parameter d<i>; the list load replays the
+  panel's Load button (bmMemory c 10) and polls the memory diff. 37 synths with presets.
