@@ -441,3 +441,28 @@ int bjMemoryDeviceOf(int index, float value, int *panel, int *device)
 {
 	return bjMemoryTarget(&sAksApp, bj_synth.panel, index, value, panel, device);
 }
+
+/* Brisbane P4.7 presets: memory index i = device i = host parameter
+ * d<i>. The list load replays the panel's Load button
+ * (dispatch[MEM_START + 0] = sAksMemory c 1: loadMemory + PRG
+ * display) and forwards the memory diff to the host parameters. */
+#define BJ_AKS_MEM_LOAD (BJ_MEMORY_ACTIVE + 5)
+void bjMemoryEnsureSeeded(void)
+{
+	bjMemorySeed(&bj_synth);
+}
+
+int bjMemoryLoadViaPanel(int slot)
+{
+	int loc = slot - bj_synth.mbi;
+	if (bj_synth.win == 0 || bj_synth.mem.param == 0 || loc < 0)
+		return -1;
+	bjMemorySeed(&bj_synth);
+	if (slot < 0 || slot >= BJ_MEMORY_SLOTS || !bj_mem_occupied[slot])
+		return -1;
+	bj_synth.location = loc;
+	bj_synth.dispatch[BJ_AKS_MEM_LOAD].routine(&bj_synth, global.controlfd, bj_synth.sid,
+		bj_synth.dispatch[BJ_AKS_MEM_LOAD].controller, bj_synth.dispatch[BJ_AKS_MEM_LOAD].operator, 1);
+	bjPollMemParams();
+	return 0;
+}

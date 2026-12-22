@@ -97,3 +97,10 @@
 - T-V46 PASS (12 memories, 301 params); with a temporary dual patch (memories 5, 7, 12 dual, 12 with DE 122) PASS too,
   patch reverted. Mini-daw PASS. Unit tests 97/98: "brighton panel paint" BROKEN, same at HEAD (pre-existing).
 
+## 10. EmsSynthiAks presets (user: "continue with the EmsSynthiAks presets")
+- 315 memory floats = devices 0..314 = parameters d0..d314 (knobs, dummies, 256 pins); joystick and monitor switches
+  (d315..318) are not in a memory. 4 factory memories (0, 1, 2, 999; 2 and 999 short, padded 0, same on both paths).
+- Shim: `bjMemoryLoadViaPanel` = Load button replay (dispatch[MEM_START + 0], sAksMemory c 1: loadMemory), then
+  `bjPollMemParams` (0x1002 diffs → d<i>); `bjMemoryEnsureSeeded`. Editor: map d<i> → device i, deviceOf
+  `bjMemoryDeviceOf`. No Classic change.
+- T-V46 PASS (4 memories, 315 params), mini-daw PASS, unit tests rc 0.

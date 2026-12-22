@@ -251,3 +251,12 @@ void AksEditor::timerCallback()
     if (bjFramebufferDirty())
         repaint();
 }
+
+// P4.7 presets: memory index i = panel device i = parameter d<i> (the panel's Load, shim bjMemoryLoadViaPanel).
+std::vector<bj::PresetMapEntry> brisbanePresetMap()
+{
+    std::vector<bj::PresetMapEntry> m;
+    for (int i = 0; i < BJ_MEMORY_ACTIVE; ++i)
+        m.push_back({"d" + juce::String(i), 0, i});
+    return m;
+}

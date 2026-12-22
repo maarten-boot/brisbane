@@ -338,3 +338,5 @@ clang 21 warnings (line numbers as of 7fe811a):
   layers' memory after every load (bjAddrPoll, 0x1004), Classic loads too. Dual path checked with a temporary dual
   memory (incl. inherit-122). Pre-existing: BitOne unit test "brighton panel paint" BROKEN (97/98, also at HEAD).
   38 synths with presets.
+- EmsSynthiAks PASS (Conversation-2026-12-22 §10): memory index = device = parameter d<i>; the list load replays the
+  panel's Load button (sAksMemory c 1) and polls the memory diff. All 39 synths with memories have presets.
