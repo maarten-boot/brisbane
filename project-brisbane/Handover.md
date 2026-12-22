@@ -8,13 +8,13 @@ Conversation-2026-12-21.md §6..§15 + Conversation-2026-12-22.md, all in this f
 - All committed; origin has adbc66c, the docs commit after it waits for the user's push. Code edit freeze over (packages done).
 - Packages handed over: `tmp/brisbane-u2404.tar.gz` and `tmp/brisbane-win64.zip`, ID modernise-142-gadbc66c, all
   package checks PASS (Conversation-2026-12-22 §1).
-- Presets (T-V46): box on for 32 of 34 synths. Off: OberheimObxa (two-layer memory: needs its own loader, details in
-  Findings), YamahaCS80 (own Load dispatch cs80MemoryShim; diffs in tmp/t-poll14/YamahaCS80/). Not wired yet:
+- Presets (T-V46): box on for 33 of 34 synths. Off: OberheimObxa (two-layer memory: needs its own loader, details in
+  Findings). YamahaCS80 done 2026-12-22 (bjCs80Target), not yet in a package. Not wired yet:
   BassMaker, CrumarBitOne, EmsSynthiAks, RolandJupiter8, SequentialProphet10.
 - Tools of the preset work (in code):
   - `vst3-modern/brighton/bj_memory.c` (Bristol loadMemory walk; a skip sets nothing), shim export
     `bjMemoryDeviceOf`; per-synth layouts where the panel's Load dispatches itself (Roadrunner `bjRoadrunnerTarget`,
-    Solina `bjSolinaTarget`).
+    Solina `bjSolinaTarget`, CS80 `bjCs80Target`).
   - `bjMemoryLoadViaPanel` = what the panel's Load does (polls the memory diff; OB-X/Polysix replay the button's
     extra messages; SID calls `synth->loadMemory`).
   - `BjPresets.h`: `PresetBackend.extra` + `extraParams` (per-synth steps after the map: OB-X PW, Polysix mode/hold, SID
@@ -23,7 +23,7 @@ Conversation-2026-12-21.md §6..§15 + Conversation-2026-12-22.md, all in this f
     Poly-1 deterministic (memory ganged before the walk).
 - Lesson: package builds compile from the work tree: freeze edits (or use a worktree) while v3c/v3w build.
 - **Next**:
-  1. YamahaCS80 presets (cs80MemoryShim: main panel 1 devices 0..79, opts panel 0 80..127, mods panel 3 133..144).
+  1. (done) YamahaCS80 presets.
   2. Layered loaders: OberheimObxa (layer A v[0..44], B v[45+i] = mem.param[80+i], mods v[90+i], mode/PW v[104+j];
      panel side via the app's midiCallback MIDI_PROGRAM), RolandJupiter8, SequentialProphet10; then BassMaker,
      CrumarBitOne, EmsSynthiAks.

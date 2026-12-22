@@ -263,6 +263,27 @@ int fillSequencer(guiSynth *synth, arpeggiatorMemory *mem, int flags)
 }
 
 
+/* brightonCS80.c cs80MemoryShim layout: memory 0..79 main panel 1,
+ * 80..127 opts panel 0 (OPTS_COUNT 48), 133..144 mods panel 3
+ * (MODS_COUNT 12); other indexes set no device. */
+static int bjCs80Target(int index, int *panel, int *device)
+{
+	if (index < 0)
+		return 0;
+	if (index < 80) {
+		*panel = 1;
+		*device = index;
+	} else if (index < 128) {
+		*panel = 0;
+		*device = index - 80;
+	} else if (index >= 133 && index < 145) {
+		*panel = 3;
+		*device = index - 133;
+	} else
+		return 0;
+	return 1;
+}
+
 int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 	int active, int firstDev, int flags)
 {
@@ -290,15 +311,16 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 		return 0;
 	synth->flags |= MEM_LOADING;
 	memset(&event, 0, sizeof(event));
-	/* Panel mapping: brightonCS80.c always loads with
-	 * BRISTOL_NOCALLS and dispatches manually (cs80MemoryShim:
-	 * main panel 1 devices 0..79, opts panel 0 devices 80..127,
-	 * mods panel 3 devices 133..144), so this generic path is
-	 * only a fallback for midiCallback program changes. */
+	/* Panel mapping: brightonCS80.c's Load uses BRISTOL_NOCALLS and
+	 * dispatches itself (cs80MemoryShim, bjCs80Target). Brisbane
+	 * P4.7: a midiCallback program change takes the same layout
+	 * (Bristol's generic walk sent 0..47 to the opts panel). */
 	for (i = 0; i < count; i++) {
+		int panel, device;
 		event.type = BRIGHTON_FLOAT;
 		event.value = synth->mem.param[i];
-		bjMemoryParamChange(synth->win, synth->resources, synth->panel, i, &event);
+		if (bjCs80Target(i, &panel, &device))
+			brightonParamChange(synth->win, panel, device, &event);
 	}
 	synth->flags &= ~MEM_LOADING;
 	return 0;
@@ -475,5 +497,6 @@ int bjMemoryLoadViaPanel(int slot)
  * (bj_memory.c); 0 when the value sets no device. */
 int bjMemoryDeviceOf(int index, float value, int *panel, int *device)
 {
-	return bjMemoryTarget(&cs80App, bj_synth.panel, index, value, panel, device);
+	(void) value;
+	return bjCs80Target(index, panel, device);
 }

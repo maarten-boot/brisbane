@@ -316,3 +316,5 @@ clang 21 warnings (line numbers as of 7fe811a):
   load (a ganged write only lands when the device value changes). Box off pending a decision.
   Decided (user 2026-12-21): deterministic in the Classic panel too: the shim gangs the memory (voice 1 to voices 2,
   3) before the walk in Poly-1. SID PASS. Off now: OberheimObxa, YamahaCS80.
+- YamahaCS80 PASS (Conversation-2026-12-22 §4): Load dispatches itself (cs80MemoryShim layout), shim bjCs80Target;
+  a MIDI program change now takes the same layout (Bristol's walk sent memory 0..47 to the opts panel). Off: OberheimObxa.

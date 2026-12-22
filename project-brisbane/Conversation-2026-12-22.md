@@ -19,3 +19,10 @@
 - "start simple view always in full screen, add an expand/collapse button in the window manager, like LMW add a
   Normal/compact view for brisbane (compact default), items with only 0 or 1 still shown as fader → on/off button, the
   resize has issues (like earlier in LMW), fix the resize on xfce". Plan P4.7 "Window and view"; reading asked to confirm.
+
+## 4. YamahaCS80 presets (user: "continue", Handover next 1)
+- Diffs were a layout shift: CS80's Load (cs80MemoryLoad) loads with NOCALLS and dispatches itself (cs80MemoryShim:
+  memory 0..79 → main panel 1, 80..127 → opts panel 0, 133..144 → mods panel 3); the generic walk sent 0..47 to the
+  opts panel (first panel). Shim `bjCs80Target` for bjMemoryDeviceOf and the shim's loadMemory (MIDI program change
+  now uses the Load layout; deviation from Bristol, as Roadrunner). T-V46 PASS (4 memories, 147 parameters), mini-daw
+  PASS (r4/r5 silent as before, Tests.md). Box on: 33 of 34; off: OberheimObxa.
