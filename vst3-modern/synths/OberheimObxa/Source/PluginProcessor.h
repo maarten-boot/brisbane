@@ -23,6 +23,8 @@
 // second LFO with Lower(=B)/Upper(=A) routing, bend/mod sliders,
 // transpose down/up, MULTI LFO, layer copy.
 std::vector<bj::PresetMapEntry> brisbanePresetMap(); // PluginEditor.cpp (P4.7)
+void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set); // PluginEditor.cpp
+std::vector<juce::String> brisbanePresetExtraParams(); // PluginEditor.cpp
 
 class ObxaProcessor : public juce::AudioProcessor
 {
@@ -61,7 +63,7 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
-    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
+    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf, brisbanePresetExtra, brisbanePresetExtraParams()}}; // P4.7 presets (Simple view)
 
     void handleBrightonMsg(int controller, int oper, int value, int chan);
     bool syncingToGui = false;

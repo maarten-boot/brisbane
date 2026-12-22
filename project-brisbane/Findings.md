@@ -318,3 +318,7 @@ clang 21 warnings (line numbers as of 7fe811a):
   3) before the walk in Poly-1. SID PASS. Off now: OberheimObxa, YamahaCS80.
 - YamahaCS80 PASS (Conversation-2026-12-22 §4): Load dispatches itself (cs80MemoryShim layout), shim bjCs80Target;
   a MIDI program change now takes the same layout (Bristol's walk sent memory 0..47 to the opts panel). Off: OberheimObxa.
+- OberheimObxa PASS (Conversation-2026-12-22 §5): layered list loader (pseudo panel 10 = layer B), Load button replay,
+  Brighton button/rotary rules in brisbanePresetExtra; processor takes the release from memory when Reset turns on.
+  Open (Bristol quirk): a load with Transpose Down leaves layer A down and layer B normal (Up off resets B); the host
+  shows neither. All 34 wired synths on.

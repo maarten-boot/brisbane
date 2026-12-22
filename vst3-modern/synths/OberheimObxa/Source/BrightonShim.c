@@ -697,16 +697,46 @@ void bjMemoryEnsureSeeded(void)
 	bjMemorySeed();
 }
 
+/* The panel's Load button (brightonOBXa.c obxaMemory c 16 at
+ * dispatch[MEM_START = 50]): obxaLoadMemory of bank * 10 + location
+ * loads both layers, the mode, the four PWs and the mods. */
 int bjMemoryLoadViaPanel(int slot)
 {
-	if (bj_synth.win == 0 || bj_synth.mem.param == 0)
+	int loc = slot - bj_synth.mbi;
+	dispatcher *d;
+	if (bj_synth.win == 0 || bj_synth.mem.param == 0 || bj_synth.dispatch == 0)
 		return -1;
-	return loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);
+	bjMemorySeed();
+	bjMemorySync();
+	if (loc < 0 || slot >= BJ_MEMORY_SLOTS || !bj_mem_occupied[slot])
+		return -1;
+	bj_synth.bank = loc / 10;
+	bj_synth.location = loc % 10;
+	d = &bj_synth.dispatch[50];
+	if (d->routine == 0)
+		return -1;
+	d->routine(&bj_synth, global.controlfd, bj_synth.midichannel, d->controller, d->operator, 1);
+	return 0;
 }
 
-/* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, Bristol's loadMemory walk
- * (bj_memory.c); 0 when the value sets no device. */
+/* Brisbane P4.7 presets (BjPresets.h): slot index -> device as
+ * obxaLoadMemory sets it: [0..44] layer A main panel 0, [45..89]
+ * layer B (pseudo panel 10: the main panel with LAYER_SWITCH 1),
+ * [90..103] mods panel 2 except the wheels 4 and 5; mode, split and
+ * the PWs ([104..109]) go through brisbanePresetExtra. */
 int bjMemoryDeviceOf(int index, float value, int *panel, int *device)
 {
-	return bjMemoryTarget(&obxaApp, bj_synth.panel, index, value, panel, device);
+	(void) value;
+	if (index >= 0 && index < 45) {
+		*panel = 0;
+		*device = index;
+	} else if (index >= 45 && index < 90) {
+		*panel = 10;
+		*device = index - 45;
+	} else if (index >= 90 && index < 104 && index != 94 && index != 95) {
+		*panel = 2;
+		*device = index - 90;
+	} else
+		return 0;
+	return 1;
 }

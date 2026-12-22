@@ -8,8 +8,8 @@ Conversation-2026-12-21.md §6..§15 + Conversation-2026-12-22.md, all in this f
 - All committed; origin has adbc66c, the docs commit after it waits for the user's push. Code edit freeze over (packages done).
 - Packages handed over: `tmp/brisbane-u2404.tar.gz` and `tmp/brisbane-win64.zip`, ID modernise-142-gadbc66c, all
   package checks PASS (Conversation-2026-12-22 §1).
-- Presets (T-V46): box on for 33 of 34 synths. Off: OberheimObxa (two-layer memory: needs its own loader, details in
-  Findings). YamahaCS80 done 2026-12-22 (bjCs80Target), not yet in a package. Not wired yet:
+- Presets (T-V46): box on for all 34 wired synths. YamahaCS80 (bjCs80Target) and OberheimObxa (layered loader, §5) done
+  2026-12-22, not yet in a package. Open: OB-Xa transpose-down quirk (Findings), user to decide. Not wired yet:
   BassMaker, CrumarBitOne, EmsSynthiAks, RolandJupiter8, SequentialProphet10.
 - Tools of the preset work (in code):
   - `vst3-modern/brighton/bj_memory.c` (Bristol loadMemory walk; a skip sets nothing), shim export
@@ -24,9 +24,8 @@ Conversation-2026-12-21.md §6..§15 + Conversation-2026-12-22.md, all in this f
 - Lesson: package builds compile from the work tree: freeze edits (or use a worktree) while v3c/v3w build.
 - **Next**:
   1. (done) YamahaCS80 presets.
-  2. Layered loaders: OberheimObxa (layer A v[0..44], B v[45+i] = mem.param[80+i], mods v[90+i], mode/PW v[104+j];
-     panel side via the app's midiCallback MIDI_PROGRAM), RolandJupiter8, SequentialProphet10; then BassMaker,
-     CrumarBitOne, EmsSynthiAks.
+  2. Layered loaders: OberheimObxa done (pattern: pseudo panel per layer in bjMemoryDeviceOf, Load button replay
+     via dispatch); next RolandJupiter8, SequentialProphet10; then BassMaker, CrumarBitOne, EmsSynthiAks.
   3. Schematic view (Plan P4.7).
   4. Release preparation (Plan): clang-format round, then braces everywhere.
 - Waiting for the user's results with the new packages (Ubuntu 24.04, Windows/FL Studio).

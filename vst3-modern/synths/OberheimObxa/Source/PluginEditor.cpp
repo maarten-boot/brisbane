@@ -1,5 +1,6 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
+#include <set>
 #include "BjPresets.h"
 #include "BjKeyRegion.h"
 #include "BitmapManifest.h"
@@ -364,11 +365,107 @@ void ObxaEditor::timerCallback()
 }
 
 // P4.7 presets: the memories' device values back to host parameters (BjPresets.h)
+namespace
+{
+// brightonOBXa.c device types: buttons (type 2) are on for any value other than 0 in a load
+bool obxaButton(int panel, int device)
+{
+    static const std::set<int> main{1, 4, 5, 6, 8, 9, 10, 12, 13, 17, 18, 19, 20, 21, 22, 23, 27, 28, 29, 30, 31, 41, 42};
+    static const std::set<int> mods{1, 2, 6, 7, 8, 9, 10, 11, 12, 13};
+    return panel == 2 ? mods.count(device) != 0 : main.count(device) != 0;
+}
+
+// Devices brisbanePresetExtra sets: the PW knob (15), osc 2 tune (16, Brighton rounding), the buttons, transpose (mods 10/11)
+bool obxaExtra(int panel, int device)
+{
+    return obxaButton(panel, device) || (panel == 0 && (device == 15 || device == 16));
+}
+
+// A stepped rotary in a load (libbrighton brightonRotary.c): value / to, considercallback rounds the position
+// (fraction > 0.5 up) and calls back with position / to * to in float; the panel takes (int) of that
+int obxaRotaryStep(float v, float to)
+{
+    volatile float dv = v / to;
+    volatile float x = dv * to;
+    const int n = (int) x;
+    dv = (x - (float) n > 0.5f ? (float) (n + 1) : (float) n) / to;
+    x = dv * to;
+    return (int) x;
+}
+
+// obxaLoadMemory sends the stored PW raw: bristolMidiSendMsg(.., (int) pw); the processor takes value / 16383
+float obxaRawPw(float x)
+{
+    const double d = juce::jlimit(-2147483648.0, 2147483647.0, (double) x);
+    return (float) (int) d / 16383.0f;
+}
+} // namespace
+
 std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
-    // Bristol's OB-Xa memory holds devices 0..44 (ACTIVE_DEVS 45): its Load (obxaLoadMemory, the shim's loadMemory)
-    // sets only those; seqRate (device 79) keeps its value. The slot's values from 45 on are other data.
-    auto m = bj::presetMap(kDeviceSync);
-    std::erase_if(m, [](const bj::PresetMapEntry& e) { return e.device >= 45; });
+    // OB-Xa memory (shim slot image, obxaLoadMemory): [0..44] layer A on the main panel, [45..89] layer B (the main
+    // panel with the layer switch on: pseudo panel 10 in bjMemoryDeviceOf), [90..103] the Mods panel (panel 2).
+    // seqRate (device 79) is not in a memory. Devices obxaExtra names go through brisbanePresetExtra.
+    std::vector<bj::PresetMapEntry> m;
+    for (const auto& s : kDeviceSync)
+    {
+        if (s.layer && !obxaExtra(0, s.device))
+        {
+            m.push_back({juce::String("a_") + s.param, 0, s.device});
+            m.push_back({juce::String("b_") + s.param, 10, s.device});
+        }
+        else if (!s.layer && s.panel == 2 && !obxaExtra(2, s.device))
+            m.push_back({s.param, 2, s.device});
+    }
     return m;
+}
+
+std::vector<juce::String> brisbanePresetExtraParams()
+{
+    std::vector<juce::String> r{"a_osc1PW", "b_osc1PW", "a_osc2PW", "b_osc2PW", "mode"};
+    for (const auto& s : kDeviceSync)
+        if (s.layer && obxaExtra(0, s.device))
+        {
+            r.push_back(juce::String("a_") + s.param);
+            r.push_back(juce::String("b_") + s.param);
+        }
+        else if (!s.layer && s.panel == 2 && obxaExtra(2, s.device))
+            r.push_back(s.param);
+    return r;
+}
+
+void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set)
+{
+    // Slot image: layer A slot[d], layer B slot[45 + d], mods slot[90 + d]; slot[104..106] Poly/Split/Layer,
+    // slot[107/108] osc 2 PW of A/B (Bristol param index - 35 from slot 45 on).
+    for (const auto& s : kDeviceSync)
+    {
+        if (s.layer && obxaButton(0, s.device))
+        {
+            set((juce::String("a_") + s.param).toRawUTF8(), slot[s.device] != 0.0f ? 1.0f : 0.0f);
+            set((juce::String("b_") + s.param).toRawUTF8(), slot[45 + s.device] != 0.0f ? 1.0f : 0.0f);
+        }
+        else if (!s.layer && s.panel == 2 && obxaButton(2, s.device) && s.device != 10 && s.device != 11)
+            set(s.param, slot[90 + s.device] != 0.0f ? 1.0f : 0.0f);
+    }
+    // Transpose radio pair (obxaMods 10, 11): Up off resets layer B to the default after Down, so a load never
+    // keeps Down in the host (Bristol: layer A down, layer B not; Findings).
+    set("transposeDown", 0.0f);
+    set("transposeUp", slot[101] != 0.0f ? 1.0f : 0.0f);
+    // osc 2 tune (0..47): Brighton's rotary rounding, then (int)
+    set("a_osc2Tune", (float) obxaRotaryStep(juce::jlimit(0.0f, 47.0f, slot[16]), 47.0f));
+    set("b_osc2Tune", (float) obxaRotaryStep(juce::jlimit(0.0f, 47.0f, slot[61]), 47.0f));
+    const float a1 = obxaRawPw(slot[15]), b1 = obxaRawPw(slot[60]);
+    set("a_osc1PW", a1);
+    set("a_oscPWPanel", a1);
+    set("b_osc1PW", b1);
+    set("b_oscPWPanel", b1);
+    set("a_osc2PW", obxaRawPw(slot[107]));
+    set("b_osc2PW", obxaRawPw(slot[108]));
+    if (slot[104] != 0.0f)
+        set("mode", 0.0f);
+    else if (slot[105] != 0.0f)
+        set("mode", 1.0f);
+    else if (slot[106] != 0.0f)
+        set("mode", 2.0f);
 }

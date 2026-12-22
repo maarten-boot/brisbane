@@ -291,7 +291,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - [ ] Schematic view (user 2026-12-21: "a schematic view like LMW … how the synth/organ internally routes"): decided
     per-synth routing from `bristol<synth>.c` (shares P6.2), own drawing code (LMW is AGPL: idea only), third view
     button; batches: subtractive synths, organs, DX7 / matrix synths. After presets.
-  - [ ] Window and view (user 2026-12-22, "for later"; reading to confirm, LMW S6.16 / 2026-11-24..26 as model):
+  - [ ] Window and view (user 2026-12-22, "for later"; reading confirmed, standalone only; LMW S6.16 / 2026-11-24..26 as model):
     - standalone opens filling the screen's work area (maximised, task bars stay visible), when Simple view
     - maximise button in the window manager's title bar: fill the screen, or back to the size before
     - Normal / Compact view in the header (like LMW), Compact the default

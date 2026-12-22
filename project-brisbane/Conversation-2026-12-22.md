@@ -26,3 +26,17 @@
   opts panel (first panel). Shim `bjCs80Target` for bjMemoryDeviceOf and the shim's loadMemory (MIDI program change
   now uses the Load layout; deviation from Bristol, as Roadrunner). T-V46 PASS (4 memories, 147 parameters), mini-daw
   PASS (r4/r5 silent as before, Tests.md). Box on: 33 of 34; off: OberheimObxa.
+
+## 5. OberheimObxa presets (user: "yes, standalone only; continue with the OB-Xa loader")
+- Window/view reading confirmed, standalone only (Plan updated).
+- Panel side: shim bjMemoryLoadViaPanel presses the Load button (dispatch[MEM_START 50], c 16 → obxaLoadMemory at
+  bank*10+location). List side: bjMemoryDeviceOf slot [0..44] → main panel (a_), [45..89] → pseudo panel 10 (b_),
+  [90..103] → mods panel 2 (wheels 4/5 skipped); brisbanePresetExtra: buttons on for any value other than 0 (Brighton
+  buttons), osc 2 tune through Brighton's rotary rounding (value/to, round, ×to, int), the four raw PWs (/16383),
+  mode from slot 104..106, transpose: Up = slot 101, Down never kept (see below).
+- Processor fix: Reset on (obxaDecay, dreset shared by both layers) sends no release knob, so the host kept an older
+  release; on the Reset-on message the processor takes the release from the layer's memory.
+- Bristol quirk (not changed, asked): transpose radio pair in the mods panel: Down (10) on, then Up (11) off in the
+  same load sends layer B the default transpose, so after a load layer A is down, B is not; the processor's single
+  transposeDown ends false. Factory memories 21 and 88 have Down set.
+- T-V46 PASS (13 memories, 106 mapped + extras), mini-daw PASS. Box on: 34 of 34.

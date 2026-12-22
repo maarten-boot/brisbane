@@ -886,6 +886,11 @@ void ObxaProcessor::handleBrightonMsg(int controller, int oper, int value,
             if (oper == 3 && value == 20)
             {
                 setLB("reset", true);
+                // Brisbane P4.7: with Reset on obxaDecay sends no release knob at all (its dreset is shared by
+                // both layers), so the host kept an older value; take the knob from the layer's memory.
+                const float r = bjMemParam((layer == 0 ? 0 : 80) + (vcf ? 35 : 39));
+                if (r >= 0.0f)
+                    setL(names[3], r);
                 return;
             }
             if (oper == 3)
@@ -1098,7 +1103,7 @@ void ObxaProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
 juce::AudioProcessorEditor* ObxaProcessor::createEditor()
 {
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<ObxaEditor>(*this); }, true, &uiKeys, nullptr); // presets: T-V46 not yet passing // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<ObxaEditor>(*this); }, true, &uiKeys, &presets); // P4.7: Classic | Simple
 }
 
 // ---------------------------------------------------------------- state
