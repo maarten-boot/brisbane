@@ -563,6 +563,23 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper,
         guiNotes_.push_back({value, controller == 0xd00, chan});
         return;
     }
+    // P4.7: the Mods panel changed (shim bjModsPoll): host parameters follow memory 65..79.
+    if (controller == 0x1003)
+    {
+        static const char* kMods[15] = {
+            "bendVcoDepth", "bendVcfDepth", "lfo2VcoDepth", "lfo2VcfDepth",
+            "bendVco1En", "bendVco2En", "bendVcfEn", "lfo2VcoEn",
+            "lfo2VcfEn", "lfo2Delay", "glide", "glideMode",
+            "transposeLower", "transposeUpper", "bendSlider",
+        };
+        for (int i = 0; i < 15; ++i)
+        {
+            const float m = bjMemParam(65 + i);
+            if (m >= 0.0f)
+                setParam(kMods[i], m);
+        }
+        return;
+    }
     // Bend slider: bristolMidiControl CC1 (jupiterBend).
     if (controller == 0x1001)
     {
@@ -1062,7 +1079,7 @@ void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
 juce::AudioProcessorEditor* JupiterProcessor::createEditor()
 {
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<JupiterEditor>(*this); }, true, &uiKeys); // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<JupiterEditor>(*this); }, true, &uiKeys, &presets); // P4.7: Classic | Simple
 }
 
 // ---------------------------------------------------------------- state

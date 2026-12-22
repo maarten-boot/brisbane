@@ -44,3 +44,21 @@
   "off" sends the lower layer (sid2) the default transpose only when the other button is off too, as it already did
   for the upper layer. A load with Down now shifts both layers; clicks unchanged. List: Down = slot 100, Up = slot 101
   only without Down. T-V46 PASS, mini-daw PASS, native Bristol build (tmp/bm) compiles clean, clang-format clean.
+
+## 6. RolandJupiter8 presets (user: "full load into lower, linked into upper, fix Classic too")
+- One Jupiter memory = one layer (101 floats; 90 = link). Bristol's Load: single click = 65 voice devices into the
+  layer shown; double click = full load into the layer shown, then the linked memory into the other layer.
+- brightonJupiter.c (Classic, also native Bristol):
+  - double click → `brisbaneJupiterFullLoad` (new, callable by the shim): memory into lower always, link only if
+    > 0 and not empty (Bristol took link 0 = memory 0 and loaded nothing) → upper, else key mode All + Poly-1;
+  - the first click of a double click loaded the voice into the layer shown: when that was upper, it is put back
+    (undo copy) before the full load;
+  - Hold Upper (device 93) reached the lower layer (jupiterChord tests c == 81, c was the arpeggiator controller):
+    dispatch[93].controller = 81;
+  - jupiterFilter sent the upper panel's filter mode to the lower layer in key mode All, unlike all other controls.
+- Port: the processor kept the Mods panel only as engine depths (host params stale): shim bjModsPoll (event pump and
+  after the test load) → message 0x1003 → host params from memory 65..79 (first poll only snapshots).
+- List (editor): lower layer, mods, hold/modEn/arp globals via bjMemoryDeviceOf + map; extra: radio groups (last set
+  button wins), key mode, linked memory (shim bjMemoryPeek) into b_, or All + Poly-1.
+- T-V46 PASS (8 memories, 134 mapped + extras), mini-daw PASS, native build: no new warnings. Double-click undo in the
+  Classic panel: by hand only (the test calls the full load directly).

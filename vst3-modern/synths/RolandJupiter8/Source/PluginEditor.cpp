@@ -364,3 +364,77 @@ void JupiterEditor::timerCallback()
     if (bjFramebufferDirty())
         repaint();
 }
+
+// P4.7 presets: a Bristol full load (Load double click, brisbaneJupiterFullLoad): the memory into the lower layer
+// (a_), mods and globals, the linked memory (index 90, > 0 and not empty) into the upper layer (b_); without a link
+// key mode All and Poly-1.
+std::vector<bj::PresetMapEntry> brisbanePresetMap()
+{
+    std::vector<bj::PresetMapEntry> m;
+    for (int d = 0; d < 53; ++d)
+        m.push_back({juce::String("a_") + kDeviceIds[d], 0, d});
+    for (int i = 0; i < 15; ++i)
+        m.push_back({kModsIds[i], 2, i});
+    for (const auto& g : kGlobals)
+        if (g.mem <= 100)
+            m.push_back({g.param, 0, g.device});
+    return m;
+}
+
+namespace
+{
+// a radio group in a load: its buttons are dispatched in order, the last one set wins; -1 when none is set
+int jupiterRadio(const float* v, int first, int count)
+{
+    int r = -1;
+    for (int i = 0; i < count; ++i)
+        if (v[first + i] != 0.0f)
+            r = i;
+    return r;
+}
+
+void jupiterLayerRadios(const float* v, const juce::String& pre, const std::function<void(const char*, float)>& set)
+{
+    static const int kArpDirOrder[4] = {1, 2, 0, 3}; // dir -> button (syncParamsToGui)
+    const int range = jupiterRadio(v, 53, 4), button = jupiterRadio(v, 57, 4), poly = jupiterRadio(v, 61, 4);
+    if (range >= 0)
+        set((pre + "arpRange").toRawUTF8(), (float) range);
+    for (int d = 0; d < 4 && button >= 0; ++d)
+        if (kArpDirOrder[d] == button)
+            set((pre + "arpDir").toRawUTF8(), (float) d);
+    if (poly >= 0)
+        set((pre + "polyMode").toRawUTF8(), (float) poly);
+}
+} // namespace
+
+std::vector<juce::String> brisbanePresetExtraParams()
+{
+    std::vector<juce::String> r{"keyMode"};
+    for (const char* pre : {"a_", "b_"})
+        for (const char* id : {"arpRange", "arpDir", "polyMode"})
+            r.push_back(juce::String(pre) + id);
+    for (int d = 0; d < 53; ++d)
+        r.push_back(juce::String("b_") + kDeviceIds[d]);
+    return r;
+}
+
+void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set)
+{
+    jupiterLayerRadios(slot, "a_", set);
+    const int key = jupiterRadio(slot, 96, 3);
+    if (key >= 0)
+        set("keyMode", (float) key);
+    const int link = (int) slot[90];
+    const float* peer = link > 0 ? bjMemoryPeek(link) : nullptr;
+    if (peer == nullptr)
+    {
+        set("keyMode", 2.0f);   // All
+        set("a_polyMode", 2.0f); // Poly-1
+        return;
+    }
+    for (int d = 0; d < 53; ++d)
+        if (std::isfinite(peer[d]))
+            set((juce::String("b_") + kDeviceIds[d]).toRawUTF8(), peer[d]);
+    jupiterLayerRadios(peer, "b_", set);
+}
+

@@ -510,9 +510,82 @@ int bristolMidiOption(int fd, int controller, int value)
 #include "brightonKeyboards.h"
 #include "brightonVImages.h"
 
-/* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, Bristol's loadMemory walk
- * (bj_memory.c); 0 when the value sets no device. */
+/* Brisbane P4.7 presets (BjPresets.h). */
+extern int brisbaneJupiterFullLoad(guiSynth *synth);
+
+/* Brisbane P4.7: the processor keeps the Mods panel (memory 65..79)
+ * only as engine depths; when the panel changes them (a click, a
+ * load) tell it (0x1003) so the host parameters follow. The first
+ * call only takes the snapshot (a restored session keeps its own). */
+static float bj_mods_snap[15];
+static int bj_mods_snap_ok;
+
+void bjModsPoll(void)
+{
+	int i, changed = 0;
+	if (bj_synth.mem.param == 0)
+		return;
+	for (i = 0; i < 15; i++)
+		if (bj_synth.mem.param[65 + i] != bj_mods_snap[i]) {
+			bj_mods_snap[i] = bj_synth.mem.param[65 + i];
+			changed = 1;
+		}
+	if (changed && bj_mods_snap_ok && bj_midi_fn)
+		bj_midi_fn(0x1003, 0, 0, 0);
+	bj_mods_snap_ok = 1;
+}
+
+void bjMemoryEnsureSeeded(void)
+{
+	bjMemorySeed();
+}
+
+void bjMemoryExport(float *slots, unsigned char *occupied)
+{
+	bjMemExport(slots, occupied);
+}
+
+/* A memory's floats (a link target), 0 when it is empty. */
+const float *bjMemoryPeek(int memory)
+{
+	int slot = memory + bj_synth.mbi;
+	bjMemorySeed();
+	if (slot < 0 || slot >= BJ_MEM_SLOTS || !bj_mem_occupied[slot])
+		return 0;
+	return bj_mem_slots[slot];
+}
+
+/* The Load button's double click (brightonJupiter.c
+ * brisbaneJupiterFullLoad): memory into the lower layer, its link
+ * into the upper one. */
+int bjMemoryLoadViaPanel(int slot)
+{
+	int loc = slot - bj_synth.mbi;
+	if (bj_synth.win == 0 || bj_synth.mem.param == 0 || loc < 0)
+		return -1;
+	bj_synth.bank = (loc / 10) * 10;
+	bj_synth.location = loc % 10;
+	if (brisbaneJupiterFullLoad(&bj_synth) != 0)
+		return -1;
+	bjModsPoll();
+	return 0;
+}
+
+/* Memory index -> device of the full load: [0..64] lower layer
+ * (main panel), [65..79] the Mods panel (modPanelFix), [80..100]
+ * main panel globals; the linked upper layer goes through
+ * brisbanePresetExtra. */
 int bjMemoryDeviceOf(int index, float value, int *panel, int *device)
 {
-	return bjMemoryTarget(&jupiterApp, bj_synth.panel, index, value, panel, device);
+	(void) value;
+	if (index < 0 || index > 100)
+		return 0;
+	if (index >= 65 && index < 80) {
+		*panel = 2;
+		*device = index - 65;
+	} else {
+		*panel = 0;
+		*device = index;
+	}
+	return 1;
 }

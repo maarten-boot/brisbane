@@ -80,10 +80,13 @@ void bjMouse(void *win, int type, int x, int y, int button)
 	bjPump(win);
 }
 
+void bjModsPoll(void); /* BrightonShim.c (P4.7) */
+
 void bjPump(void *win)
 {
 	(void) win;
 	brightonEventMgr();
+	bjModsPoll();
 }
 
 /* ------------------------------------------------------------------ */

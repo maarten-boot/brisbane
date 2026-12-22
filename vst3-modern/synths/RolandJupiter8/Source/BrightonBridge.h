@@ -71,7 +71,14 @@ void bjFramebufferClearDirty(void);
 void bjSetSuppressDispatch(int suppress);
 int bjDispatchSuppressed(void);
 
-/* P4.7 (bj_memory.c) */
+/* P4.7 presets (BjPresets.h) */
+#define BJ_MEMORY_SLOTS BJ_MEM_SLOTS
+#define BJ_MEMORY_ACTIVE BJ_MEM_ACTIVE
+void bjMemoryEnsureSeeded(void);
+void bjMemoryExport(float *slots, unsigned char *occupied);
+const float *bjMemoryPeek(int memory);
+int bjMemoryLoadViaPanel(int slot);
+void bjModsPoll(void);
 int bjMemoryDeviceOf(int index, float value, int *panel, int *device);
 
 #ifdef __cplusplus

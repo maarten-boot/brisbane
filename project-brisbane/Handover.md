@@ -8,7 +8,7 @@ Conversation-2026-12-21.md §6..§15 + Conversation-2026-12-22.md, all in this f
 - All committed; origin has adbc66c, the docs commit after it waits for the user's push. Code edit freeze over (packages done).
 - Packages handed over: `tmp/brisbane-u2404.tar.gz` and `tmp/brisbane-win64.zip`, ID modernise-142-gadbc66c, all
   package checks PASS (Conversation-2026-12-22 §1).
-- Presets (T-V46): box on for all 34 wired synths. YamahaCS80 (bjCs80Target) and OberheimObxa (layered loader, §5) done
+- Presets (T-V46): box on for all 35 wired synths (Jupiter-8 added 2026-12-22). YamahaCS80 (bjCs80Target) and OberheimObxa (layered loader, §5) done
   2026-12-22, not yet in a package. OB-Xa transpose radio fixed in brightonOBXa.c (both layers). Not wired yet:
   BassMaker, CrumarBitOne, EmsSynthiAks, RolandJupiter8, SequentialProphet10.
 - Tools of the preset work (in code):
@@ -20,12 +20,13 @@ Conversation-2026-12-21.md §6..§15 + Conversation-2026-12-22.md, all in this f
   - `BjPresets.h`: `PresetBackend.extra` + `extraParams` (per-synth steps after the map: OB-X PW, Polysix mode/hold, SID
     Poly-1 ganging/key mode/rounding), selftest fails on ids that are no parameter (BRISBANE_PRESET_MISSING).
   - Behaviour changes in Classic (user-approved): ArpOdyssey VCF Mod 1 no longer zeroed by KBD/SH toggles; SID loads in
-    Poly-1 deterministic (memory ganged before the walk); OB-Xa Transpose Down loads on both layers.
+    Poly-1 deterministic (memory ganged before the walk); OB-Xa Transpose Down loads on both layers; Jupiter-8 full load
+    lower + link upper, Hold Upper and All-mode filter fixes (hand test of the double-click undo pending).
 - Lesson: package builds compile from the work tree: freeze edits (or use a worktree) while v3c/v3w build.
 - **Next**:
   1. (done) YamahaCS80 presets.
   2. Layered loaders: OberheimObxa done (pattern: pseudo panel per layer in bjMemoryDeviceOf, Load button replay
-     via dispatch); next RolandJupiter8, SequentialProphet10; then BassMaker, CrumarBitOne, EmsSynthiAks.
+     via dispatch); RolandJupiter8 done (full load lower + link upper, §6); next SequentialProphet10; then BassMaker, CrumarBitOne, EmsSynthiAks.
   3. Schematic view (Plan P4.7).
   4. Release preparation (Plan): clang-format round, then braces everywhere.
 - Waiting for the user's results with the new packages (Ubuntu 24.04, Windows/FL Studio).

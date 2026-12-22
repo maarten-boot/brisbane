@@ -322,3 +322,7 @@ clang 21 warnings (line numbers as of 7fe811a):
   Brighton button/rotary rules in brisbanePresetExtra; processor takes the release from memory when Reset turns on.
   Bristol bug fixed (user 2026-12-22): a load with Transpose Down left layer A down and layer B normal (Up off reset
   B); brightonOBXa.c now resets B only with both buttons off. All 34 wired synths on.
+- RolandJupiter8 PASS (Conversation-2026-12-22 §6): full load lower + linked upper (brisbaneJupiterFullLoad), and three
+  Bristol bugs fixed in brightonJupiter.c: link 0 loaded nothing but switched the layer; Hold Upper reached the lower
+  layer (dead c == 81 test); filter mode in key mode All went to the lower layer. Port: Mods host params now follow
+  the panel (bjModsPoll, 0x1003). 35 synths with presets.

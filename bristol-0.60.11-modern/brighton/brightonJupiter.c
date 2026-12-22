@@ -60,6 +60,9 @@ static int jupiterKeyCallback(brightonWindow *, int, int, float);
  * scale the 64 available memories into banks of banks
  */
 static int dc1, mw = 0;
+/* Brisbane P4.7: undo copy of the layer a first click loaded (double click) */
+static float dcUndo[65];
+static int dcUndoLayer, dcUndoValid;
 
 #define DEVICE_COUNT 134
 #define LAYER_DEVS   65 /* 65 voice devices */
@@ -1316,6 +1319,126 @@ jupiterPanelSwitch(guiSynth *synth, int fd, int chan, int c, int o, int v)
 	jupiterSetDisplay(synth);
 }
 
+/*
+ * Brisbane P4.7 (user 2026-12-22): the double click full load of the Load button
+ * as a function (the plugin's preset test calls it too): load the memory into
+ * the lower layer, its linked memory into the upper one.
+ */
+int
+brisbaneJupiterFullLoad(guiSynth *synth)
+{
+	brightonEvent event;
+	int mymem, mylink;
+	int flags = BRISTOL_SEQLOAD | BRISTOL_SEQFORCE;
+	int location = synth->bank + synth->location + mw;
+
+	/*
+	 * Brisbane P4.7 (user 2026-12-22): a full load always goes to the
+	 * lower layer and a linked memory to the upper one, whichever
+	 * layer the panel showed.
+	 */
+	if (loadMemory(synth, "jupiter8", 0, location, synth->mem.active, 0, BRISTOL_STAT) < 0)
+	{
+		return (-1);
+	}
+	if (synth->mem.param[PANEL_SELECT] != 0)
+	{
+		event.type = BRIGHTON_FLOAT;
+		event.value = 0.0;
+		brightonParamChange(synth->win, 0, PANEL_SELECT, &event);
+	}
+
+	/*
+	 * Do a full load of my memory, fix any mod panel controls,
+	 * set up the function masks and activate them.
+	 */
+	if (loadMemory(synth, "jupiter8", 0, location, synth->mem.active, 0, flags) >= 0)
+	{
+		if (jupiterDebug(synth, 2))
+		{
+			printf("am %2.0f (%i), peer layer loading %2.0f\n", synth->mem.param[MY_MEM], synth->bank + synth->location,
+				synth->mem.param[MEM_LINK]);
+		}
+
+		modPanelFix(synth->win, synth);
+
+		fBmask = ((int) synth->mem.param[FUNCTION_SAVE]) >> 8;
+		fPmask = ((int) synth->mem.param[FUNCTION_SAVE]) & 0x00ff;
+
+		if (jupiterDebug(synth, 4))
+		{
+			printf("loading functions %x %x from %x\n", fBmask, fPmask, (int) synth->mem.param[FUNCTION_SAVE]);
+		}
+
+		jupiterSetFuncs(synth);
+	}
+	else
+	{
+		return (-1);
+	}
+
+	/*
+	 * Build our links and also set our display values.
+	 */
+	mymem = synth->mem.param[MY_MEM] = synth->bank + synth->location;
+
+	flags = BRISTOL_SEQLOAD | BRISTOL_SEQFORCE;
+
+	/*
+	 * Take a peek at the peer memory to see if one is configured.
+	 * If there is one and we have split/double selected then load
+	 * it and activate the splits, etc.
+	 */
+	/*
+	 * Brisbane P4.7: link 0 (memory 0 is no panel location) or a link to an
+	 * empty memory is no link: Bristol switched the layer and loaded nothing.
+	 */
+	if (((mylink = synth->mem.param[MEM_LINK]) > 0)
+		&& (loadMemory(synth, "jupiter8", 0, mylink + mw, LAYER_DEVS, 0, BRISTOL_STAT) >= 0))
+	{
+		event.type = BRIGHTON_FLOAT;
+		event.value = 1.0 - synth->mem.param[PANEL_SELECT];
+		brightonParamChange(synth->win, 0, PANEL_SELECT, &event);
+
+		/*
+		 * This should actually have happened due to the fully
+		 * loaded memory.
+		jupiterSetSplit(synth);
+		jupiterSetVoices(synth);
+		 */
+
+		if (jupiterDebug(synth, 2))
+		{
+			printf("dual load %i (%i), peer layer is %2.0f\n", mylink, synth->bank + synth->location,
+				synth->mem.param[MEM_LINK]);
+		}
+
+		if (synth->mem.param[PANEL_SELECT] != 0)
+		{
+			flags |= BRISTOL_SID2;
+		}
+
+		loadMemory(synth, "jupiter8", 0, mylink + mw, LAYER_DEVS, 0, flags);
+
+		synth->mem.param[MY_MEM] = mylink;
+		synth->mem.param[MEM_LINK] = mymem;
+	}
+	else
+	{
+		/*
+		 * Clear any dual/split state
+		 */
+		event.type = BRIGHTON_FLOAT;
+		event.value = 1.0;
+
+		/* Set 'All' state */
+		brightonParamChange(synth->win, 0, KEY_MODE + 2, &event);
+		/* Set 'Poly-1' state */
+		brightonParamChange(synth->win, 0, POLY_MODE + 2, &event);
+	}
+	return (0);
+}
+
 static void
 jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
@@ -1357,104 +1480,36 @@ jupiterMemory(guiSynth *synth, int fd, int chan, int c, int o, int v)
 			 */
 			if (brightonDoubleClick(dc1))
 			{
-				brightonEvent event;
-				int mymem, mylink;
-				int flags = BRISTOL_SEQLOAD | BRISTOL_SEQFORCE;
-
-				if (synth->mem.param[PANEL_SELECT] != 0)
-				{
-					flags |= BRISTOL_SID2;
-				}
-
 				/*
-				 * Do a full load of my memory, fix any mod panel controls,
-				 * set up the function masks and activate them.
+				 * Brisbane P4.7: the first click of this double click loaded the
+				 * voice into the layer shown; put the upper layer back if it was
+				 * that one (the full load below sets the lower layer).
 				 */
-				if (loadMemory(synth, "jupiter8", 0, synth->bank + synth->location + mw, synth->mem.active, 0, flags)
-					>= 0)
+				if (dcUndoValid && (dcUndoLayer != 0) && (synth->mem.param[PANEL_SELECT] != 0))
 				{
-					if (jupiterDebug(synth, 2))
-					{
-						printf("am %2.0f (%i), peer layer loading %2.0f\n", synth->mem.param[MY_MEM],
-							synth->bank + synth->location, synth->mem.param[MEM_LINK]);
-					}
+					brightonEvent event;
+					int i;
 
-					modPanelFix(synth->win, synth);
-
-					fBmask = ((int) synth->mem.param[FUNCTION_SAVE]) >> 8;
-					fPmask = ((int) synth->mem.param[FUNCTION_SAVE]) & 0x00ff;
-
-					if (jupiterDebug(synth, 4))
-					{
-						printf(
-							"loading functions %x %x from %x\n", fBmask, fPmask, (int) synth->mem.param[FUNCTION_SAVE]);
-					}
-
-					jupiterSetFuncs(synth);
-				}
-				else
-				{
-					return;
-				}
-
-				/*
-				 * Build our links and also set our display values.
-				 */
-				mymem = synth->mem.param[MY_MEM] = synth->bank + synth->location;
-
-				flags = BRISTOL_SEQLOAD | BRISTOL_SEQFORCE;
-
-				/*
-				 * Take a peek at the peer memory to see if one is configured.
-				 * If there is one and we have split/double selected then load
-				 * it and activate the splits, etc.
-				 */
-				if ((mylink = synth->mem.param[MEM_LINK]) >= 0)
-				{
 					event.type = BRIGHTON_FLOAT;
-					event.value = 1.0 - synth->mem.param[PANEL_SELECT];
-					brightonParamChange(synth->win, 0, PANEL_SELECT, &event);
-
-					/*
-					 * This should actually have happened due to the fully
-					 * loaded memory.
-					jupiterSetSplit(synth);
-					jupiterSetVoices(synth);
-					 */
-
-					if (jupiterDebug(synth, 2))
+					synth->flags |= MEM_LOADING;
+					for (i = 0; i < LAYER_DEVS; i++)
 					{
-						printf("dual load %i (%i), peer layer is %2.0f\n", mylink, synth->bank + synth->location,
-							synth->mem.param[MEM_LINK]);
+						event.value = dcUndo[i];
+						brightonParamChange(synth->win, 0, i, &event);
 					}
-
-					if (synth->mem.param[PANEL_SELECT] != 0)
-					{
-						flags |= BRISTOL_SID2;
-					}
-
-					loadMemory(synth, "jupiter8", 0, mylink + mw, LAYER_DEVS, 0, flags);
-
-					synth->mem.param[MY_MEM] = mylink;
-					synth->mem.param[MEM_LINK] = mymem;
+					synth->flags &= ~MEM_LOADING;
 				}
-				else
-				{
-					/*
-					 * Clear any dual/split state
-					 */
-					event.type = BRIGHTON_FLOAT;
-					event.value = 1.0;
-
-					/* Set 'All' state */
-					brightonParamChange(synth->win, 0, KEY_MODE + 2, &event);
-					/* Set 'Poly-1' state */
-					brightonParamChange(synth->win, 0, POLY_MODE + 2, &event);
-				}
+				dcUndoValid = 0;
+				brisbaneJupiterFullLoad(synth);
 			}
 			else
 			{
 				int link = synth->mem.param[MEM_LINK];
+
+				/* Brisbane P4.7: undo copy for a double click (above) */
+				bcopy(synth->mem.param, dcUndo, LAYER_DEVS * sizeof(float));
+				dcUndoLayer = synth->mem.param[PANEL_SELECT];
+				dcUndoValid = 1;
 
 				if (jupiterDebug(synth, 1))
 				{
@@ -2660,7 +2715,13 @@ jupiterFilter(guiSynth *synth, int fd, int chan, int c, int o, int v)
 {
 	int sid;
 
-	if ((synth->mem.param[PANEL_SELECT] == 0) || (mode == MODE_SINGLE))
+	/*
+	 * Brisbane P4.7: was also the lower layer in key mode All (MODE_SINGLE):
+	 * the upper panel's filter mode changed the lower layer, unlike every
+	 * other control (jupiterMidiSendMsg), and a linked load in All mode
+	 * gave the lower layer the upper memory's filter mode.
+	 */
+	if (synth->mem.param[PANEL_SELECT] == 0)
 	{
 		sid = synth->sid;
 	}
@@ -3061,7 +3122,12 @@ jupiterInit(brightonWindow *win)
 	dispatch[92].controller = BRISTOL_ARPEGGIATOR;
 	dispatch[92].operator = BRISTOL_CHORD_ENABLE;
 	dispatch[92].routine = (synthRoutine) jupiterChord;
-	dispatch[93].controller = BRISTOL_ARPEGGIATOR;
+	/*
+	 * Brisbane P4.7: jupiterChord sends to the upper layer for c == 81, but
+	 * both Hold buttons had the arpeggiator controller as c, so Hold Upper
+	 * reached the lower layer. Its messages name the controller themselves.
+	 */
+	dispatch[93].controller = 81;
 	dispatch[93].operator = BRISTOL_CHORD_ENABLE;
 	dispatch[93].routine = (synthRoutine) jupiterChord;
 
