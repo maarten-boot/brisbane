@@ -1,9 +1,11 @@
 // BjEditorHost.h — Brisbane P4.7 (Spec S-V19): the editor every synth returns from createEditor().
-// A header (synth name, Classic | Simple, Contrast) above one of two views:
-//   Classic: the synth's own Brighton editor, unchanged, as a child component (aspect kept, centred);
-//   Simple:  bj::SimpleView (BjSimpleView.h), built from the host parameters.
+// A header (synth name, Classic | Simple | Schematic, Contrast) above one of three views:
+//   Classic:   the synth's own Brighton editor, unchanged, as a child component (aspect kept, centred);
+//   Simple:    bj::SimpleView (BjSimpleView.h), built from the host parameters;
+//   Schematic: bj::SchematicView (BjSchematicView.h, S-V20), the synth's routing, live; only for synths that
+//              give a diagram (a click on a block opens its module in the Simple view).
 // The view is saved in the processor state (apvts.state property "bjView"); a new instance takes the
-// default from <config>/standalone.conf "view = classic|simple" (default classic). Switching to Simple
+// default from <config>/standalone.conf "view = classic|simple|schematic" (default classic). Leaving Classic
 // deletes the Brighton editor, which tears the panel down like an editor close (S-V10).
 // Env: BRISBANE_SIMPLE_REPORT=1 prints the Simple view's control counts to stderr (T-V39);
 // BRISBANE_SIMPLE_SELFTEST=1 also moves every control and checks its parameter (T-V41).
@@ -13,10 +15,12 @@
 #include <JuceHeader.h>
 #include <functional>
 #include <memory>
+#include <set>
 
 #include "BjContrast.h"
 #include "BjKeyboardPanel.h"
 #include "BjPresets.h"
+#include "BjSchematicView.h"
 #include "BjSimpleView.h"
 
 namespace bj
@@ -26,15 +30,19 @@ class EditorHost : public juce::AudioProcessorEditor
 {
 public:
     using ClassicFactory = std::function<std::unique_ptr<juce::AudioProcessorEditor>()>;
+    using SchematicFactory = schematic::Diagram (*)();
+    enum class View { Classic, Simple, Schematic };
     static constexpr int kHeaderH = 30;
 
     // simpleAvailable = false: Classic only, no view buttons (Mixer: 1533 parameters, user 2026-12-20)
     // keys: the processor's on-screen keyboard notes (BjUiKeys.h); the Simple view shows the keyboard(s) under it.
     // presets: the Bristol memories (BjPresets.h); the Simple view shows them in a Preset box in the header.
+    // schematic: the synth's routing (Source/Schematic.cpp); null = no Schematic button.
     EditorHost(juce::AudioProcessor& p, juce::AudioProcessorValueTreeState& state, ClassicFactory classic,
-               bool simpleAvailable = true, UiKeys* keys = nullptr, Presets* presets = nullptr)
+               bool simpleAvailable = true, UiKeys* keys = nullptr, Presets* presets = nullptr,
+               SchematicFactory schematic = nullptr)
         : juce::AudioProcessorEditor(p), state_(state), makeClassic_(std::move(classic)), simpleAvailable_(simpleAvailable),
-          keys_(keys), presets_(presets)
+          keys_(keys), presets_(presets), makeSchematic_(simpleAvailable ? schematic : nullptr)
     {
         presetBox_.setTooltip("Bristol memories (the panel's program switchers): choose one to load it");
         presetBox_.setTitle("Preset");
@@ -52,16 +60,18 @@ public:
         title_.setText(p.getName(), juce::dontSendNotification);
         title_.setFont(juce::Font(15.0f, juce::Font::bold));
         addAndMakeVisible(title_);
-        for (auto* b : {&classicBtn_, &simpleBtn_})
+        for (auto* b : {&classicBtn_, &simpleBtn_, &schematicBtn_})
         {
             b->setClickingTogglesState(false);
-            if (simpleAvailable_)
+            if (simpleAvailable_ && (b != &schematicBtn_ || makeSchematic_ != nullptr))
                 addAndMakeVisible(*b);
         }
         classicBtn_.setTooltip("The original Bristol panel");
         simpleBtn_.setTooltip("One fader per parameter, the same look for every synth");
-        classicBtn_.onClick = [this] { setView(false, true); };
-        simpleBtn_.onClick = [this] { setView(true, true); };
+        schematicBtn_.setTooltip("How the synth routes its signal, live; click a block for its controls");
+        classicBtn_.onClick = [this] { setView(View::Classic, true); };
+        simpleBtn_.onClick = [this] { setView(View::Simple, true); };
+        schematicBtn_.onClick = [this] { setView(View::Schematic, true); };
         contrastBtn_.setTooltip("Contrast: AA 4.5:1, AAA 7:1, Max 21:1 or a custom minimum ratio");
         contrastBtn_.onClick = [this] { showContrastMenu(); };
         addAndMakeVisible(contrastBtn_);
@@ -70,13 +80,18 @@ public:
         auto v = state_.state.getProperty("bjView").toString();
         if (v.isEmpty())
             v = loadConfigValue("view");
-        setView(simpleAvailable_ && v.equalsIgnoreCase("simple"), false);
+        setView(!simpleAvailable_                                                ? View::Classic
+                : v.equalsIgnoreCase("simple")                                    ? View::Simple
+                : v.equalsIgnoreCase("schematic") && makeSchematic_ != nullptr    ? View::Schematic
+                                                                                  : View::Classic,
+                false);
     }
 
     ~EditorHost() override
     {
         classic_.reset(); // Brighton teardown before the look-and-feel goes
         simple_.reset();
+        schematic_.reset();
         setLookAndFeel(nullptr);
     }
 
@@ -93,6 +108,8 @@ public:
         auto h = r.removeFromTop(kHeaderH - 1).reduced(6, 3);
         contrastBtn_.setBounds(h.removeFromRight(110));
         h.removeFromRight(12);
+        if (schematicBtn_.isVisible())
+            schematicBtn_.setBounds(h.removeFromRight(92));
         simpleBtn_.setBounds(h.removeFromRight(72));
         classicBtn_.setBounds(h.removeFromRight(72));
         if (presetBox_.isVisible())
@@ -107,6 +124,8 @@ public:
             keyboard_->setBounds(r.removeFromBottom(keyboard_->preferredHeight()));
         if (simple_)
             simple_->setBounds(r);
+        if (schematic_)
+            schematic_->setBounds(r);
         if (classic_)
         {
             // keep the panel's aspect ratio, centred on white
@@ -122,18 +141,41 @@ public:
     }
 
     bool isSimple() const { return simple_ != nullptr; }
+    View view() const { return simple_ ? View::Simple : schematic_ ? View::Schematic : View::Classic; }
 
 private:
-    void setView(bool simple, bool remember)
+    static const char* viewName(View v)
+    {
+        return v == View::Simple ? "simple" : v == View::Schematic ? "schematic" : "classic";
+    }
+
+    void setView(View v, bool remember)
     {
         if (remember)
-            state_.state.setProperty("bjView", simple ? "simple" : "classic", nullptr);
-        if (simple == isSimple() && (simple_ || classic_))
+            state_.state.setProperty("bjView", viewName(v), nullptr);
+        if (v == view() && (simple_ || classic_ || schematic_))
             return;
+        const bool simple = v == View::Simple;
         classic_.reset();
         simple_.reset();
+        schematic_.reset();
         keyboard_.reset();
-        if (simple)
+        if (v == View::Schematic)
+        {
+            schematic_ = std::make_unique<SchematicView>(state_, makeSchematic_());
+            schematic_->setPalette(palette_);
+            schematic_->onOpen = [this](const std::string& layer, const std::string& section) {
+                openSection(layer, section);
+            };
+            addAndMakeVisible(*schematic_);
+            if (keys_ != nullptr)
+                makeKeyboard();
+            const int kh = keyboard_ ? keyboard_->preferredHeight() : 0;
+            setResizeLimits(420, 260, 4000, 3000);
+            setSize(1200, 620 + kHeaderH + kh);
+            schematicReport();
+        }
+        else if (simple)
         {
             simple_ = std::make_unique<SimpleView>(processor);
             simple_->setPalette(palette_);
@@ -163,12 +205,120 @@ private:
         // re-create the resize corner so it sits above the new view
         setResizable(false, false);
         setResizable(true, true);
-        fillPresets(simple);
-        classicBtn_.setToggleState(!simple, juce::dontSendNotification);
+        fillPresets(v != View::Classic);
+        classicBtn_.setToggleState(v == View::Classic, juce::dontSendNotification);
         simpleBtn_.setToggleState(simple, juce::dontSendNotification);
+        schematicBtn_.setToggleState(v == View::Schematic, juce::dontSendNotification);
         resized();
         repaint();
         announce();
+    }
+
+    // Schematic click: the Simple view, scrolled to the module
+    void openSection(const std::string& layer, const std::string& section)
+    {
+        juce::Component::SafePointer<EditorHost> self(this);
+        const juce::String l(layer), sct(section);
+        // not from inside the schematic's own mouse handler: setView deletes it
+        juce::MessageManager::callAsync([self, l, sct] {
+            if (self == nullptr)
+                return;
+            self->setView(View::Simple, true);
+            const bool ok = self->simple_ != nullptr && self->simple_->showSection(l, sct);
+            if (testEnv())
+                std::fprintf(stderr, "BRISBANE_SCHEMATIC_OPEN %s \"%s\" %s\n", self->processor.getName().toRawUTF8(),
+                             sct.toRawUTF8(), ok ? "PASS" : "FAIL");
+        });
+    }
+
+    // T-V47: problems of the diagram against the parameters and the Simple view modules; with the selftest, every
+    // condition parameter is moved to both ends and the live state must follow
+    void schematicReport()
+    {
+        if (!testEnv() || !schematic_)
+            return;
+        const auto& d = schematic_->diagram();
+        std::set<std::string> ids;
+        std::vector<std::string> names;
+        std::vector<juce::String> idOf;
+        for (auto* ap : processor.getParameters())
+            if (auto* rp = dynamic_cast<juce::RangedAudioParameter*>(ap))
+            {
+                ids.insert(rp->getParameterID().toStdString());
+                names.push_back(rp->getName(64).toStdString());
+            }
+        std::set<std::pair<std::string, std::string>> sections;
+        for (auto& l : modules::group(names, (size_t) SimpleView::kMaxSectionControls).layers)
+            for (auto& m : l.modules)
+                sections.insert({l.title, m.title});
+        const auto problems = schematic::check(d, ids, sections);
+        int solid = 0, used = 0;
+        for (bool b : schematic_->state().edgeSolid)
+            solid += b ? 1 : 0;
+        for (bool b : schematic_->state().blockUsed)
+            used += b ? 1 : 0;
+        const auto name = processor.getName();
+        for (auto& p : problems)
+            std::fprintf(stderr, "BRISBANE_SCHEMATIC_PROBLEM %s %s\n", name.toRawUTF8(), p.c_str());
+        // the switches: per edge and condition, with the edge's other conditions made to hold, the condition's
+        // parameter at both ends must turn the edge on and off
+        int conds = 0, dead = 0;
+        if (juce::SystemStats::getEnvironmentVariable("BRISBANE_SIMPLE_SELFTEST", {}) == "1")
+        {
+            auto holdValue = [this](const schematic::Cond& c) {
+                auto* prm = state_.getParameter(juce::String(c.param));
+                const float lo = prm->convertFrom0to1(0.0f), hi = prm->convertFrom0to1(1.0f);
+                switch (c.op)
+                {
+                case '=': return prm->convertTo0to1(c.value);
+                case '<': return 0.0f;
+                case '!': return std::abs(lo - c.value) < 1e-3f ? 1.0f : 0.0f;
+                default: break;
+                }
+                return hi > c.value ? 1.0f : 0.0f;
+            };
+            for (size_t ei = 0; ei < d.edges.size(); ++ei)
+            {
+                auto& e = d.edges[ei];
+                bool known = true;
+                for (auto& c : e.when)
+                    known = known && state_.getParameter(juce::String(c.param)) != nullptr;
+                if (!known)
+                    continue;
+                std::vector<std::pair<juce::RangedAudioParameter*, float>> saved;
+                for (auto& c : e.when)
+                {
+                    auto* prm = state_.getParameter(juce::String(c.param));
+                    saved.push_back({prm, prm->getValue()});
+                }
+                for (size_t ci = 0; ci < e.when.size(); ++ci)
+                {
+                    conds++;
+                    for (size_t cj = 0; cj < e.when.size(); ++cj)
+                        if (cj != ci)
+                            state_.getParameter(juce::String(e.when[cj].param))->setValueNotifyingHost(holdValue(e.when[cj]));
+                    auto* prm = state_.getParameter(juce::String(e.when[ci].param));
+                    bool on[2];
+                    for (int k = 0; k < 2; ++k)
+                    {
+                        prm->setValueNotifyingHost((float) k);
+                        on[k] = schematic::evaluate(d, schematic_->lookup()).edgeOn[ei];
+                    }
+                    if (on[0] == on[1])
+                    {
+                        dead++;
+                        std::fprintf(stderr, "BRISBANE_SCHEMATIC_PROBLEM %s edge %s->%s: %s changes nothing\n",
+                                     name.toRawUTF8(), e.from.c_str(), e.to.c_str(), e.when[ci].param.c_str());
+                    }
+                }
+                for (auto& sv : saved)
+                    sv.first->setValueNotifyingHost(sv.second);
+            }
+            schematic_->refresh();
+        }
+        std::fprintf(stderr, "BRISBANE_SCHEMATIC %s blocks=%d edges=%d solid=%d used=%d problems=%d conds=%d dead=%d\n",
+                     name.toRawUTF8(), (int) d.blocks.size(), (int) d.edges.size(), solid, used,
+                     (int) problems.size() + dead, conds, dead);
     }
 
     // keyboard open or closed: saved with the state ("bjKeys"), default from the config ("keyboard = shown|hidden")
@@ -254,8 +404,22 @@ private:
             if (self == nullptr || !self->isShowing())
                 return;
             auto c = self->classicBtn_.getScreenBounds().getCentre(), s = self->simpleBtn_.getScreenBounds().getCentre();
-            std::fprintf(stderr, "BRISBANE_EDITOR view=%s classic=%d,%d simple=%d,%d\n",
-                         self->isSimple() ? "simple" : "classic", c.x, c.y, s.x, s.y);
+            auto m = self->schematicBtn_.isVisible() ? self->schematicBtn_.getScreenBounds().getCentre()
+                                                     : juce::Point<int>(-1, -1);
+            std::fprintf(stderr, "BRISBANE_EDITOR view=%s classic=%d,%d simple=%d,%d schematic=%d,%d\n",
+                         viewName(self->view()), c.x, c.y, s.x, s.y, m.x, m.y);
+            if (self->schematic_) // T-V47: screen centres of the blocks that open a module
+            {
+                juce::String at;
+                const auto& d = self->schematic_->diagram();
+                for (size_t i = 0; i < d.blocks.size(); ++i)
+                    if (!d.blocks[i].section.empty())
+                    {
+                        const auto p = self->schematic_->blockCentre(i);
+                        at << " " << juce::String(d.blocks[i].id) << "=" << p.x << "," << p.y;
+                    }
+                std::fprintf(stderr, "BRISBANE_SCHEMATIC_AT%s\n", at.toRawUTF8());
+            }
         });
     }
 
@@ -291,6 +455,8 @@ private:
         contrastBtn_.setButtonText("Contrast " + s.name);
         if (simple_)
             simple_->setPalette(palette_);
+        if (schematic_)
+            schematic_->setPalette(palette_);
         if (keyboard_)
             keyboard_->setPalette(palette_);
         sendLookAndFeelChange();
@@ -345,16 +511,18 @@ private:
     bool simpleAvailable_ = true;
     UiKeys* keys_ = nullptr;
     Presets* presets_ = nullptr;
+    SchematicFactory makeSchematic_ = nullptr;
     SimpleLookAndFeel laf_; // declared before the components that use it
     Palette palette_{4.5};
     ContrastSetting contrast_;
     juce::Label title_;
-    juce::TextButton classicBtn_{"Classic"}, simpleBtn_{"Simple"}, contrastBtn_{"Contrast"};
+    juce::TextButton classicBtn_{"Classic"}, simpleBtn_{"Simple"}, schematicBtn_{"Schematic"}, contrastBtn_{"Contrast"};
     juce::ComboBox presetBox_;
     juce::Label presetLabel_;
     juce::TooltipWindow tooltips_{this, 1500};
     std::unique_ptr<juce::AudioProcessorEditor> classic_;
     std::unique_ptr<SimpleView> simple_;
+    std::unique_ptr<SchematicView> schematic_;
     std::unique_ptr<KeyboardPanel> keyboard_;
     int classicW_ = 700, classicH_ = 400;
 };

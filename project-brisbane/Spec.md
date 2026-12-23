@@ -1,6 +1,6 @@
 # Bristol modernisation — Specification
 
-Version 0.21 (2026-12-21: S-V19 layers and modules with LMW tints, placeholders hidden, on-screen keyboard, presets). Version 0.20 (2026-12-20: S-V19 long names readable). Version 0.19 (2026-12-20: S-V19 Simple view, shared editor). Version 0.18 (2026-12-19: S-V17 a saved device that does not open → the sound server again, G28). Version 0.17 (2026-12-18: S-V13 case-only twins extracted case-unique, G15). Version 0.16 (2026-12-18 crosscheck: S-V12 apps, S-V15 drag wording, S-V16 apps, S-V17 output choice and install dirs). Version 0.15 (2026-12-18: S-V17, S-V18 standalone apps). Version 0.14 (2026-12-18: S-V15 momentary mouse keyboard, S-V16 build ID). Version 0.13 (2026-12-17: S-V10 real teardown on editor close). Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9 offline render vs real-time playback). Version 0.10 (2026-12-16: S-V8 validator version, platforms, extensive mode). Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
+Version 0.22 (2026-12-23: S-V20 Schematic view; S-V19 presets on all 39 synths with memories). Version 0.21 (2026-12-21: S-V19 layers and modules with LMW tints, placeholders hidden, on-screen keyboard, presets). Version 0.20 (2026-12-20: S-V19 long names readable). Version 0.19 (2026-12-20: S-V19 Simple view, shared editor). Version 0.18 (2026-12-19: S-V17 a saved device that does not open → the sound server again, G28). Version 0.17 (2026-12-18: S-V13 case-only twins extracted case-unique, G15). Version 0.16 (2026-12-18 crosscheck: S-V12 apps, S-V15 drag wording, S-V16 apps, S-V17 output choice and install dirs). Version 0.15 (2026-12-18: S-V17, S-V18 standalone apps). Version 0.14 (2026-12-18: S-V15 momentary mouse keyboard, S-V16 build ID). Version 0.13 (2026-12-17: S-V10 real teardown on editor close). Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9 offline render vs real-time playback). Version 0.10 (2026-12-16: S-V8 validator version, platforms, extensive mode). Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 
 ## Context and constraints
 - C1 Licence: GPLv3 (Bristol "v3 or later"; VST3 port GPLv3). No commercial use planned.
@@ -144,8 +144,20 @@ Version 0.21 (2026-12-21: S-V19 layers and modules with LMW tints, placeholders 
   give the same parameters as Brighton's own loadMemory (T-V46). The chosen memory is saved with the state (`bjPreset`).
   Memory value → device follows Bristol's loadMemory panel walk (`brighton/bj_memory.c`), in the Classic panel's Load
   too (the port sent every value to one panel); a skipped value (text device, out of range) sets no device.
-  First 34 synths (those with a device table); BassMaker, CrumarBitOne, EmsSynthiAks, RolandJupiter8,
-  SequentialProphet10: later; Mixer: none.
+  All 39 synths with memories (2026-12-22; layered synths load as their Classic panel does, see Findings); Mixer: none.
+- S-V20 Schematic view (P4.7, user 2026-12-21: "a schematic view like LMW … how the synth/organ internally routes";
+  2026-12-23: live view, a click opens the module; pilot Minimoog): a third header button "Schematic" next to Classic and
+  Simple, for synths that give a diagram (per synth, from its voice code / bristol<synth>.c; `common/BjSchematic.h`
+  data, `common/BjSchematicView.h` drawing, own code: LMW is the model for the look only). Blocks on a grid, signal left
+  to right: VCO/VCF/VCA/MIX/LFO as triangles, ENV a box with an ADSR curve, NOISE a noise trace, KEYS a small keyboard,
+  OUT a circle; fills = the Simple view's unit tints (contrast setting applies), named ports. Live from the host
+  parameters (10 Hz): a line is solid when its switch/level conditions hold and the block it feeds is used, else
+  dashed; a block that reaches no output through solid lines is dashed. Hover text: block or line, its switch and the
+  current value. Click on a block (or a line) = the Simple view on that module, scrolled to it and outlined for 2 s;
+  keys: Tab/arrows move between blocks, Return opens. The on-screen keyboard and the preset box stay. Saved like the other
+  views (`bjView = schematic`, config `view = schematic`; a synth without a diagram falls back to Classic). Batches:
+  pilot Minimoog (2026-12-23), then the subtractive synths, organs, DX7 / matrix synths. Not editable (Bristol's routing is
+  fixed; switches only choose between paths).
 - Note: S-B1/S-B2 (no gnu17) apply to the VST3 C code once P3.2 builds it from the modernised tree; until then the pristine brighton copies need gnu17.
 
 ## S-L: Later (phase 5, separate decisions)

@@ -269,3 +269,16 @@ Scripts live in `project-brisbane/tools/`.
   (2026-12-22): v3c ABI/IDs/exports 40/40, tarball install PASS; v3w T-V20 9/9, T-V32 41/41, T-V33 PASS.
   Package build 2b6d5ce (2026-12-22): presets on all 39 synths with memories; v3c ABI/IDs/exports 40/40, tarball
   install PASS; v3w T-V20 9/9, T-V32 41/41, T-V33 PASS.
+- T-V47 [S-V20] (P4.7) Schematic view: `tools/check-schematic-view.sh <builddir> <outdir> [synth...]`: app on Xvfb with
+  `view = schematic` and BRISBANE_SIMPLE_SELFTEST=1. Synth with a diagram: opens in Schematic; BRISBANE_SCHEMATIC
+  problems=0 (diagram vs parameter ids and Simple view modules, no overlapping blocks, an output block; per edge and
+  condition, with the edge's other conditions made to hold, the parameter at both ends turns the edge on and off);
+  every block that names a module is clicked: BRISBANE_SCHEMATIC_OPEN PASS (Simple view on that module), the Schematic
+  button brings the drawing back; restart: the saved view wins. Synth without a diagram: no Schematic button
+  (schematic=-1,-1), opens in Classic. Pilot 2026-12-23: MoogMinimoog PASS (12 blocks, 23 edges, 21 conditions, opened
+  12/12, reopen schematic); MoogSonicSix (no diagram) PASS.
+- T-V48 [S-V20] (P4.7) schematic model: `g++ -std=c++17 -O1 -Wall -Wextra -I vst3-modern/common
+  project-brisbane/tools/check-schematic.cpp -o tmp/check-schematic && tmp/check-schematic`: conditions, edge on/off,
+  used blocks to a fixed point (chain, branch into a block without output, cycle), solid lines, and every kind of
+  problem check() reports. 2026-12-23: 23/23 PASS.
+- Result 2026-12-23 (v3p3 full rebuild): T-V47 40/40 PASS; T-V39..T-V45 regression 40/40 PASS.

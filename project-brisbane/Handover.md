@@ -1,39 +1,35 @@
-# Brisbane: session handover (updated 2026-12-22, presets on 39 synths, packages at 2b6d5ce)
+# Brisbane: session handover (updated 2026-12-23, schematic view pilot on MoogMinimoog)
 
-Read this first in a new session. Then read Plan.md (P4.7 items, "Release preparation"), Spec.md S-V19, Tests.md
-T-V46, Findings.md "Memory loads on multi-panel synths" (fix parts 1..3 and the per-synth lines after it), and
-Conversation-2026-12-21.md §6..§15 + Conversation-2026-12-22.md, all in this folder.
+Read this first in a new session. Then read Plan.md (P4.7 "Schematic view", "Window and view", "Release
+preparation"), Spec.md S-V20 (schematic) + S-V19 (presets), Tests.md T-V47/T-V48, and Conversation-2026-12-23.md,
+all in this folder.
 
-## Where the work stopped (2026-12-22)
-- All committed; push pending by the user. Code edit freeze over (packages done).
-- Packages handed over: `tmp/brisbane-u2404.tar.gz` and `tmp/brisbane-win64.zip`, ID modernise-153-g2b6d5ce, all
-  package checks PASS (Conversation-2026-12-22 §11), presets on all 39 synths with memories.
-- Presets (T-V46): box on for all 39 synths with memories (Jupiter-8, Prophet-10, BassMaker, BitOne, EmsSynthiAks added 2026-12-22). YamahaCS80 (bjCs80Target) and OberheimObxa (layered loader, §5) done
-  2026-12-22; all in the 2b6d5ce packages. OB-Xa transpose radio fixed in brightonOBXa.c (both
-  layers). Presets series complete.
-- Tools of the preset work (in code):
-  - `vst3-modern/brighton/bj_memory.c` (Bristol loadMemory walk; a skip sets nothing), shim export
-    `bjMemoryDeviceOf`; per-synth layouts where the panel's Load dispatches itself (Roadrunner `bjRoadrunnerTarget`,
-    Solina `bjSolinaTarget`, CS80 `bjCs80Target`).
-  - `bjMemoryLoadViaPanel` = what the panel's Load does (polls the memory diff; OB-X/Polysix replay the button's
-    extra messages; SID calls `synth->loadMemory`).
-  - `BjPresets.h`: `PresetBackend.extra` + `extraParams` (per-synth steps after the map: OB-X PW, Polysix mode/hold, SID
-    Poly-1 ganging/key mode/rounding), selftest fails on ids that are no parameter (BRISBANE_PRESET_MISSING).
-  - Behaviour changes in Classic (user-approved): ArpOdyssey VCF Mod 1 no longer zeroed by KBD/SH toggles; SID loads in
-    Poly-1 deterministic (memory ganged before the walk); OB-Xa Transpose Down loads on both layers; Jupiter-8 full load
-    lower + link upper, Hold Upper and All-mode filter fixes (hand test of the double-click undo pending). Prophet-10:
-    list loads upper manual + Poly (§7), Classic unchanged; mode param now routes without the panel (Simple view).
-- Lesson: package builds compile from the work tree: freeze edits (or use a worktree) while v3c/v3w build.
+## Where the work stopped (2026-12-23)
+- Schematic view pilot done on MoogMinimoog (Conversation-2026-12-23 §1); committed, push pending by the user.
+  - Third view button "Schematic" in EditorHost (Classic | Simple | Schematic), only when the synth passes a diagram
+    factory (7th EditorHost arg). Config `view = schematic`; synths without diagram fall back to Classic.
+  - Model `vst3-modern/common/BjSchematic.h` (JUCE-free): blocks (id, title, unit, shape, x/y grid, ins/outs,
+    section = Simple module title), edges with conditions on real param values; `evaluate` -> edge on/solid,
+    block used; `check()` finds layout/name/param problems. Builders `block()`/`edge()`.
+  - View `vst3-modern/common/BjSchematicView.h`: live 10 Hz, unit tints as Simple view, dashed = switched off,
+    tooltips, click/Return opens the module in Simple view (`SimpleView::showSection`, 2 s highlight). No editing.
+  - Minimoog diagram: `synths/MoogMinimoog/Source/PluginEditor.cpp` `brisbaneSchematic()` (12 blocks, 23 edges).
+  - Model idea/look from LMW (AGPL): own drawing code only, no copying.
+- Presets series complete (39 synths, packages at 2b6d5ce, see Conversation-2026-12-22).
 - **Next**:
-  1. (done) YamahaCS80 presets.
-  2. Layered loaders: OberheimObxa done (pattern: pseudo panel per layer in bjMemoryDeviceOf, Load button replay
-     via dispatch); RolandJupiter8 done (full load lower + link upper, §6); SequentialProphet10 done (§7); BassMaker done (§8); CrumarBitOne
-     done (§9, lower + dual peer, address mirror bjAddrPoll); EmsSynthiAks done (§10). Series complete.
-  3. Schematic view (Plan P4.7); window/view items (Plan P4.7 "Window and view").
-  4. Release preparation (Plan): clang-format round, then braces everywhere.
-- Waiting for the user's results with the new packages (Ubuntu 24.04, Windows/FL Studio).
+  1. Schematic batch 1: subtractive synths (one diagram per synth in its PluginEditor.cpp, wire the factory in
+     PluginProcessor.cpp, run T-V47 + selftest for each). Then batch 2 organs, batch 3 DX7 / matrix synths.
+  2. Window/view items (Plan P4.7 "Window and view", standalone only).
+  3. Release preparation (Plan): clang-format round, then braces everywhere.
+  4. User hand test of the Jupiter-8 double-click undo; user results with the 2b6d5ce packages.
+- Lesson: package builds compile from the work tree: freeze edits (or use a worktree) while v3c/v3w build.
 
 ## How to run the new tests
+- `tools/check-schematic-view.sh <builddir> <outdir> [synth...]` (T-V47: selftest, problems=0, click every block
+  -> OPEN PASS, reopen schematic; synths without diagram must open Classic).
+- `g++ -std=c++17 -O1 -Wall -I vst3-modern/common project-brisbane/tools/check-schematic.cpp -o tmp/check-schematic`
+  then `tmp/check-schematic` (T-V48, model unit test).
+- Single-app helper for screenshots: write one in tmp (Xvfb + xfwm4, view=schematic in a fake XDG_CONFIG_HOME).
 - `tools/check-simple-view.sh <builddir> <outdir> [synth...]` (T-V39..T-V45, incl. keyboard BRISBANE_KEYS).
 - `tools/check-presets.sh <builddir> <outdir> [synth...]` (T-V46; default = synths with the box on).
 - `g++ -std=c++17 -O1 -Wall -I vst3-modern/common project-brisbane/tools/check-bjmodules.cpp -o tmp/check-bjmodules`

@@ -2,6 +2,7 @@
 #pragma once
 #include <JuceHeader.h>
 #include "BjPresets.h"
+#include "BjSchematic.h"
 #include "BjUiKeys.h"
 #include "../voice/voices/mini_voice.h"
 #include "BrightonBridge.h"
@@ -15,6 +16,7 @@
 // Monophonic, last-note priority, legato glide; Multitrig switch
 // retriggers envelopes on legato note changes (Bristol
 // BRISTOL_MULTITRIG / KEYREON semantics).
+bj::schematic::Diagram brisbaneSchematic(); // PluginEditor.cpp (P4.7 S-V20)
 std::vector<bj::PresetMapEntry> brisbanePresetMap(); // PluginEditor.cpp (P4.7)
 
 class MiniProcessor : public juce::AudioProcessor

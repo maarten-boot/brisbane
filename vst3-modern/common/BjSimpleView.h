@@ -262,6 +262,35 @@ public:
         content_.repaint();
     }
 
+    // P4.7 S-V20: a click in the Schematic view opens a module here: scroll to it, outline it for 2 s.
+    // layer: the layer box title ("" = the global modules). False if there is no such module.
+    bool showSection(const juce::String& layer, const juce::String& title)
+    {
+        for (auto& l : layers_)
+        {
+            if (l.title != layer)
+                continue;
+            for (auto* sec : l.sections)
+                if (sec->title == title)
+                {
+                    resized();
+                    viewport_.setViewPosition(0, juce::jmax(0, sec->bounds.getY() - kGap));
+                    content_.highlight = sec;
+                    content_.repaint();
+                    juce::Component::SafePointer<juce::Component> c(&content_);
+                    juce::Timer::callAfterDelay(2000, [c, sec] {
+                        if (auto* cc = dynamic_cast<Content*>(c.getComponent()); cc != nullptr && cc->highlight == sec)
+                        {
+                            cc->highlight = nullptr;
+                            cc->repaint();
+                        }
+                    });
+                    return true;
+                }
+        }
+        return false;
+    }
+
     void resized() override
     {
         viewport_.setBounds(getLocalBounds());
@@ -350,6 +379,7 @@ private:
         Palette palette{4.5};
         const std::vector<std::unique_ptr<Section>>* sections = nullptr;
         const std::vector<LayerBox>* layers = nullptr;
+        const Section* highlight = nullptr; // opened from the Schematic view
         void paint(juce::Graphics& g) override
         {
             g.fillAll(palette.gap());
@@ -378,6 +408,11 @@ private:
                 g.setFont(juce::Font(14.0f, juce::Font::bold));
                 g.drawText(s->title, bar.reduced(kPad, 0), juce::Justification::centredLeft, true);
                 g.drawHorizontalLine(s->bounds.getY() + kTitleH, (float) s->bounds.getX(), (float) s->bounds.getRight());
+                if (s.get() == highlight)
+                {
+                    g.setColour(palette.text);
+                    g.drawRect(s->bounds.expanded(2), 3);
+                }
             }
         }
     };

@@ -9,7 +9,7 @@
 //   Windows:   %APPDATA%\brisbane
 // The Brighton panel inside the window keeps its original look.
 // P4.7: the editors' header and Simple view (BjEditorHost.h, BjSimpleView.h) use the same palette
-// and file; the file also holds "view = classic|simple".
+// and file; the file also holds "view = classic|simple|schematic".
 // Part of Brisbane (GPLv3); see ../../CREDITS.
 #pragma once
 
@@ -113,7 +113,7 @@ inline bool saveConfigValue(const juce::String& key, const juce::String& value)
     if (lines.isEmpty())
         lines.addArray({"# Brisbane apps and editors (P4.6, P4.7). Unknown keys are kept.",
                         "# contrast = AA (4.5:1) | AAA (7:1) | Max (21:1) | <minimum ratio, 4.5 .. 21>",
-                        "# view = classic | simple   (editor view for new instances; a saved project keeps its own)"});
+                        "# view = classic | simple | schematic   (editor view for new instances; a saved project keeps its own)"});
     bool found = false;
     for (auto& l : lines)
     {

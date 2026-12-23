@@ -303,3 +303,57 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Minimoog's routing for the Schematic view, from voice/voices/mini_voice.cpp (bristolmm.c).
+// Osc 3 tracks the keys, or (Osc 3 LFO) runs at a rate set by the mod wheel; the mod bus is osc 3 blended with
+// noise sampled at osc 3's rising zero crossing (Mod knob), times the mod wheel; Osc Mod 1/2 and Filter Mod send it
+// to osc 1/2 and the filter. The Mix knobs are the oscillator gains (osc 3's also scales its part of the mod bus).
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Minimoog";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 4.2f, {}, {"pitch", "gate", "vel", "wheel"}, "General"),
+        block("vco1", "VCO 1", U::Vco, Shape::Triangle, 3.4f, 0.0f, {"pitch", "fm"}, {"out"}, "VCO 1"),
+        block("vco2", "VCO 2", U::Vco, Shape::Triangle, 3.4f, 2.4f, {"pitch", "fm"}, {"out"}, "VCO 2"),
+        block("vco3", "VCO 3", U::Vco, Shape::Triangle, 3.4f, 4.8f, {"pitch", "rate"}, {"out"}, "VCO 3"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 3.4f, 7.4f, {}, {"out"}, "NOISE"),
+        block("mod", "MOD BUS", U::Lfo, Shape::Triangle, 6.8f, 6.4f, {"osc3", "s&h", "wheel"}, {"out"}, "MOD"),
+        block("mix", "MIXER", U::Mix, Shape::Triangle, 6.8f, 0.6f, {"osc1", "osc2", "osc3", "noise"}, {"out"}, "MIX"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 10.2f, 1.4f, {"in", "cutoff", "key"}, {"out"}, "VCF"),
+        block("fenv", "ENV VCF", U::Env, Shape::Env, 6.9f, 3.9f, {"gate"}, {"out"}, "ENV VCF"),
+        block("aenv", "ENV", U::Env, Shape::Env, 10.2f, 4.4f, {"gate", "vel"}, {"out"}, "ENV"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 13.4f, 1.4f, {"in", "cv"}, {"out"}, "OUT"),
+        block("out", "OUT", U::Other, Shape::Out, 16.4f, 1.9f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "vco1", "pitch"),
+        edge("keys", "pitch", "vco2", "pitch"),
+        edge("keys", "pitch", "vco3", "pitch", {{"osc3Lfo", '=', 0}}, "Osc 3 LFO off: osc 3 follows the keys", "VCO 3"),
+        edge("keys", "wheel", "vco3", "rate", {{"osc3Lfo", '=', 1}}, "Osc 3 LFO on: the mod wheel sets osc 3's rate", "VCO 3"),
+        edge("keys", "wheel", "mod", "wheel", {}, "Mod wheel: amount of the mod bus"),
+        edge("vco3", "out", "mod", "osc3", {{"modMix", '<', 1}, {"osc3Mix", '>', 0}}, "Mod knob towards osc 3"),
+        edge("noise", "out", "mod", "s&h", {{"modMix", '>', 0}}, "Mod knob towards noise (sample and hold)"),
+        edge("mod", "out", "vco1", "fm", {{"oscMod1", '=', 1}}, "Osc Mod 1", "VCO"),
+        edge("mod", "out", "vco2", "fm", {{"oscMod2", '=', 1}}, "Osc Mod 2", "VCO"),
+        edge("mod", "out", "vcf", "cutoff", {{"filterMod", '=', 1}}, "Filter Mod"),
+        edge("vco1", "out", "mix", "osc1", {{"mixOsc1", '=', 1}, {"osc1Mix", '>', 0}}, "Mix Osc1 and Osc1 Mix"),
+        edge("vco2", "out", "mix", "osc2", {{"mixOsc2", '=', 1}, {"osc2Mix", '>', 0}}, "Mix Osc2 and Osc2 Mix"),
+        edge("vco3", "out", "mix", "osc3", {{"mixOsc3", '=', 1}, {"osc3Mix", '>', 0}}, "Mix Osc3 and Osc3 Mix"),
+        edge("noise", "out", "mix", "noise", {{"mixNoise", '=', 1}, {"noiseMix", '>', 0}}, "Mix Noise and Noise Mix"),
+        edge("mix", "out", "vcf", "in"),
+        edge("fenv", "out", "vcf", "cutoff", {{"contour", '>', 0}}, "Filter Contour (amount)"),
+        edge("keys", "pitch", "vcf", "key", {{"filterVelocity", '=', 1}}, "Filter key tracking (switch \"Filter Velocity\")"),
+        edge("keys", "gate", "fenv", "gate"),
+        edge("keys", "gate", "aenv", "gate"),
+        edge("keys", "vel", "aenv", "vel", {{"filterKbd", '=', 1}}, "Velocity on the loudness (switch \"Filter KBD\")", "VCF"),
+        edge("vcf", "out", "vca", "in"),
+        edge("aenv", "out", "vca", "cv"),
+        edge("vca", "out", "out", "in", {{"power", '=', 1}, {"masterVolume", '>', 0}}, "On/Off and Master Volume"),
+    };
+    d.notes = {"Mix Ext: no external input in the plugin", "the switch names \"Filter Velocity\" / \"Filter KBD\" are as in Bristol"};
+    return d;
+}
