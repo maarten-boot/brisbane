@@ -1,48 +1,42 @@
-# Brisbane: session handover (updated 2026-12-23, schematic view on 39 synths)
+# Brisbane: session handover (updated 2026-12-23, schematic view done: 39 diagrams)
 
 Read this first in a new session. Then read Plan.md (P4.7 "Schematic view", "Window and view", "Release
-preparation"), Spec.md S-V20 (schematic, 0.24), Tests.md T-V47/T-V48, and Conversation-2026-12-23.md §5–§8.
+preparation"), Spec.md S-V20 (schematic, 0.25), Tests.md T-V47/T-V48, and Conversation-2026-12-23.md §7–§9.
 
 ## Where the work stopped (2026-12-23)
-- Committed on `modernise`: a8fec73 pilot (Minimoog), 5ace6a2 batch 1 (21 subtractive synths). Push pending by user.
-- **Uncommitted in the main tree** (two parts, keep them apart):
-  - Part A, built in `tmp/v3p3` and under test: organs (10), DX7/matrix (DX7, Synthi AKS, ARP 2600, MS-20),
-    BjSchematic.h (Block.openLayer, Edge.onlyWhenOn), BjSchematicView.h (triangle output names outside the slanted
-    edge; drawTitle() squeezes then shrinks titles), BjEditorHost.h (selftest also probes 0.5), check-schematic.cpp
-    (T-V48 28/28), docs (Spec 0.24, Tests, Plan, Conversation §7–§8).
-  - Part B, written only (static check 0 problems, NOT built): SID, Granular, BassMaker diagrams
-    (`synths/{SID,Granular,BassMaker}/Source/PluginEditor.cpp` + PluginProcessor.h/.cpp wiring).
-  - Mixer: no diagram (user 2026-12-23: skip; it has no Simple view and the Schematic needs one).
-- Test runs at the stop:
-  - `tmp/t-v47-b3` (T-V47 on the Part A build, log `tmp/t-v47-b3.log`, line `schematic: pass=N fail=M` at the end).
-    The run before (b2, before the probe/view fixes) was 38/40, only Stratus/Trilogy failing (fixed by the 0.5 probe).
-- **Next**:
-  1. Check `tmp/t-v47-b3.log` (expect 40/40). Look at screenshots `tmp/t-v47-b3/<synth>/schematic*.png`: ARP 2600,
-     AKS, HammondB3 (Lower), Vox 300 (labels outside triangles, "LOWER KEYS" not cut).
-  2. T-V39..T-V45: `project-brisbane/tools/check-simple-view.sh tmp/v3p3 tmp/t-sv-b3` (expect 40/40).
-  3. Commit Part A only (`git add` the Part A files; leave SID/Granular/BassMaker out). Add the result lines to Tests.md.
-  4. Rebuild v3p3 (`cd tmp/v3p3 && ninja -j2`), T-V47 for SID Granular BassMaker Mixer (Mixer: no-diagram PASS),
-     screenshots, commit Part B. Update Tests/Plan (39 diagrams).
-  5. Clean up tmp (session helpers, see below), worktree `git worktree remove tmp/wt-b1`, `git branch -D schematic-b1`
-     (its content is in Part A).
-  6. Then: window/view items (Plan P4.7), release formatting round, new packages (tarball, zip) on request.
-- Rule: never edit tracked files while a build compiles from the tree (stop it, or use a worktree).
+- Committed on `modernise` (push pending by user: `git push origin modernise`):
+  a8fec73 pilot (Minimoog), 5ace6a2 batch 1 (21 subtractive), ef25999 organs + DX7/matrix + label/title placement,
+  71477ca SID/Granular/BassMaker. 39 diagrams; Mixer none (no Simple view, user 2026-12-23). Working tree clean.
+- Placement rules now (BjSchematicView.h, Spec S-V20): triangle output names outside the slanted edge (above the wire in
+  the upper half, below in the lower half; font fits the gap); titles break only between words (drawTitleFit: largest
+  size, 1 line before 2, squeeze 70 %, floor 9 pt at 50 %), triangle title as wide as its height allows; a box with
+  port names has its title above the ports. Wider blocks set in the editors after the block list (B3 u_wheels,
+  l_wheels, pgen; ARP lfo: `b.w = 2.8f`).
+- Tests on v3p3 (full rebuild, ID modernise dirty at 71477ca code): T-V47 40/40, T-V39..T-V45 40/40, T-V48 28/28.
+  T-V47 can flake (Memorymoog once: window moved, click back to Schematic missed; rerun PASS).
+- Schematic generator helpers (tmp/*-sch.py, schgen*) deleted with the user's OK: edit diagrams directly in each
+  `synths/<S>/Source/PluginEditor.cpp` (`brisbaneSchematic`). Worktree tmp/wt-b1 and branch schematic-b1 deleted.
+- v3c / v3w not rebuilt with the schematic view; packages for the user still at the Simple view level.
 
-## Schematic helpers (session tools in tmp/, delete after Part B)
-- `tmp/schgen_main.py` (c/e/b/emit; emit replaces an existing appended diagram), generators `tmp/{sid,granular,
-  bassmaker}-sch.py` (run from repo top), older `tmp/{dx7,arp2600,ms20,voyager}-sch.py`, `tmp/schgen.py` (worktree).
-- `tmp/wire-sch-main.sh <synth>` (include + 7th EditorHost arg), `tmp/sch-static-main.sh <synth>` (static check vs
-  param ids + `tmp/schst/<S>.ids.extra` and Simple view modules from `tmp/pnames/<S>.names`).
-- `tmp/schst/grp <names> 40`: prints the Simple view module of each control (to pick block sections).
-- Old test dirs to delete: tmp/t-v47-b2-old, tmp/t-v47-b3 (after use), logs tmp/v3p3-b2.log, v3p3-b3.log, t-v47-b*.log.
-- Keep: tmp/brisbane-u2404.tar.gz (handed to the user), tmp/v3p3, tmp/v3c, tmp/v3w.
+## Next
+1. User pushes. Optional: look at the remaining crowded diagrams (ARP 2600 wires over VCO names: density, not a bug).
+2. Plan P4.7 "Window and view" items (standalone maximised, maximise button, Normal/Compact, On/Off buttons for 0/1
+   params, XFCE resize → native title bar), BassMaker/Synthi control order, Bit One names.
+3. Release preparation: clang-format round + always {} (memory: pre-release formatting).
+4. On request: rebuild v3c/v3w and new packages (pack-linux.sh, pack-win.sh).
+5. Suggest a crosscheck Spec/Plan/code after P4.7 (last: Crosscheck-2026-12-15.md).
+- Rule: never edit tracked files while a build compiles from the tree (stop it, or use a worktree).
+- tmp leftovers from earlier sessions, ask before deleting: check-schematic-b1, sch-static.sh, sch-syntax.sh,
+  wire-sch.sh, t-p47c, logs (*-b1.log, *-sv.log, v3c-*.log, v3p3-off.log, mm-simple.log), __pycache__.
+  Keep: v3p3, v3c, v3w, pnames, packages, toolchains, juce-7.0.12, vst3sdk*, bm, mm, keys.
 
 ## How to run the new tests
 - `tools/check-schematic-view.sh <builddir> <outdir> [synth...]` (T-V47: selftest, problems=0, click every block
   -> OPEN PASS, reopen schematic; synths without diagram must open Classic).
-- `g++ -std=c++17 -O1 -Wall -I vst3-modern/common project-brisbane/tools/check-schematic.cpp -o tmp/check-schematic`
-  then `tmp/check-schematic` (T-V48, model unit test).
-- Single-app helper for screenshots: write one in tmp (Xvfb + xfwm4, view=schematic in a fake XDG_CONFIG_HOME).
+- `g++ -std=c++17 -O1 -Wall -Wextra -I vst3-modern/common project-brisbane/tools/check-schematic.cpp -o tmp/check-schematic`
+  then `tmp/check-schematic` (T-V48, model unit test, 28 checks).
+- Screenshots: T-V47 writes `<outdir>/<synth>/schematic*.png` and `opened.png`; it runs the Standalone apps
+  (build `Bristol<S>_Standalone`, not only `_VST3`, before a quick check of one synth).
 - `tools/check-simple-view.sh <builddir> <outdir> [synth...]` (T-V39..T-V45, incl. keyboard BRISBANE_KEYS).
 - `tools/check-presets.sh <builddir> <outdir> [synth...]` (T-V46; default = synths with the box on).
 - `g++ -std=c++17 -O1 -Wall -I vst3-modern/common project-brisbane/tools/check-bjmodules.cpp -o tmp/check-bjmodules`
