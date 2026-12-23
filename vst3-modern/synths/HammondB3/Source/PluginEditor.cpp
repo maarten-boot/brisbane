@@ -343,3 +343,80 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/hammond_b3_voice.cpp (parameter ids d0..d76 =
+// Bristol devices): per manual tonewheels and drawbars, upper percussion, pedal bass; vibrato, reverb, Leslie shared.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Hammond B3";
+    d.blocks = {
+        block("u_keys", "UPPER KEYS", U::Other, Shape::Keys, 0.0f, 3.0f, {}, {"note", "gate"}, "", "Upper"),
+        block("u_wheels", "TONEWHEELS", U::Vco, Shape::Triangle, 3.2f, 0.6f, {"note"}, {"16'", "5 1/3'", "8'", "4'", "2 2/3'", "2'", "1 3/5'", "1 1/3'", "1'"}, "Drawbars", "Upper"),
+        block("u_bars", "DRAWBARS", U::Mix, Shape::Triangle, 7.2f, 0.6f, {"16'", "5 1/3'", "8'", "4'", "2 2/3'", "2'", "1 3/5'", "1 1/3'", "1'"}, {"out"}, "Drawbars", "Upper"),
+        block("l_keys", "LOWER KEYS", U::Other, Shape::Keys, 0.0f, 3.0f, {}, {"note", "pedal"}, "", "Lower"),
+        block("l_wheels", "TONEWHEELS", U::Vco, Shape::Triangle, 3.2f, 0.6f, {"note"}, {"16'", "5 1/3'", "8'", "4'", "2 2/3'", "2'", "1 3/5'", "1 1/3'", "1'"}, "Drawbars", "Lower"),
+        block("l_bars", "DRAWBARS", U::Mix, Shape::Triangle, 7.2f, 0.6f, {"16'", "5 1/3'", "8'", "4'", "2 2/3'", "2'", "1 3/5'", "1 1/3'", "1'"}, {"out"}, "Drawbars", "Lower"),
+        block("penv", "PERC ENV", U::Env, Shape::Env, 3.2f, 9.6f, {"gate"}, {"out"}, "Perc", "Upper"),
+        block("perc", "PERC", U::Vca, Shape::Triangle, 7.2f, 9.0f, {"4'", "2 2/3'", "env"}, {"out"}, "Perc", "Upper"),
+        block("pgen", "PEDAL GEN", U::Vco, Shape::Triangle, 3.2f, 9.0f, {"note"}, {"16'", "8'"}, "Bass Drawbars", "Lower"),
+        block("pbars", "BASS DRAWBARS", U::Mix, Shape::Triangle, 7.2f, 9.0f, {"16'", "8'"}, {"out"}, "Bass Drawbars", "Lower"),
+        block("mix", "MIX", U::Mix, Shape::Triangle, 11.2f, 1.6f, {"upper", "lower", "pedal"}, {"out"}, "General"),
+        block("vibra", "VIBRA CHORUS", U::Effect, Shape::Triangle, 14.4f, 0.0f, {"in"}, {"out"}, "FX"),
+        block("sum", "SUM", U::Mix, Shape::Triangle, 17.6f, 2.0f, {"vibra", "dry", "perc"}, {"out"}, "General"),
+        block("rev", "REVERB", U::Effect, Shape::Triangle, 20.8f, 0.6f, {"in"}, {"out"}, "FX"),
+        block("leslie", "LESLIE", U::Effect, Shape::Triangle, 24.0f, 2.0f, {"in", "dry"}, {"out"}, "FX"),
+        block("vol", "VOLUME", U::Vca, Shape::Triangle, 27.2f, 2.0f, {"in"}, {"out"}, "OUT"),
+        block("out", "OUT", U::Other, Shape::Out, 30.4f, 2.5f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    for (auto& b : d.blocks) // generators a little wider: room for the title between note and the 9 footages
+        if (b.id == "u_wheels" || b.id == "l_wheels" || b.id == "pgen")
+            b.w = 2.8f;
+    d.edges = {
+        edge("u_keys", "note", "u_wheels", "note", {}, "upper manual (MIDI channel 1)"),
+        edge("u_wheels", "16'", "u_bars", "16'", {{"d9", '>', 0}}, "Upper Drawbar 16"),
+        edge("u_wheels", "5 1/3'", "u_bars", "5 1/3'", {{"d10", '>', 0}}, "Upper Drawbar 5 1/3"),
+        edge("u_wheels", "8'", "u_bars", "8'", {{"d11", '>', 0}}, "Upper Drawbar 8"),
+        edge("u_wheels", "4'", "u_bars", "4'", {{"d12", '>', 0}}, "Upper Drawbar 4"),
+        edge("u_wheels", "2 2/3'", "u_bars", "2 2/3'", {{"d13", '>', 0}}, "Upper Drawbar 2 2/3"),
+        edge("u_wheels", "2'", "u_bars", "2'", {{"d14", '>', 0}}, "Upper Drawbar 2"),
+        edge("u_wheels", "1 3/5'", "u_bars", "1 3/5'", {{"d15", '>', 0}}, "Upper Drawbar 1 3/5"),
+        edge("u_wheels", "1 1/3'", "u_bars", "1 1/3'", {{"d16", '>', 0}}, "Upper Drawbar 1 1/3"),
+        edge("u_wheels", "1'", "u_bars", "1'", {{"d17", '>', 0}}, "Upper Drawbar 1"),
+        edge("u_bars", "out", "mix", "upper"),
+        edge("l_keys", "note", "l_wheels", "note", {}, "lower manual (MIDI channel 2) C2 and up"),
+        edge("l_wheels", "16'", "l_bars", "16'", {{"d0", '>', 0}}, "Lower Drawbar 16"),
+        edge("l_wheels", "5 1/3'", "l_bars", "5 1/3'", {{"d1", '>', 0}}, "Lower Drawbar 5 1/3"),
+        edge("l_wheels", "8'", "l_bars", "8'", {{"d2", '>', 0}}, "Lower Drawbar 8"),
+        edge("l_wheels", "4'", "l_bars", "4'", {{"d3", '>', 0}}, "Lower Drawbar 4"),
+        edge("l_wheels", "2 2/3'", "l_bars", "2 2/3'", {{"d4", '>', 0}}, "Lower Drawbar 2 2/3"),
+        edge("l_wheels", "2'", "l_bars", "2'", {{"d5", '>', 0}}, "Lower Drawbar 2"),
+        edge("l_wheels", "1 3/5'", "l_bars", "1 3/5'", {{"d6", '>', 0}}, "Lower Drawbar 1 3/5"),
+        edge("l_wheels", "1 1/3'", "l_bars", "1 1/3'", {{"d7", '>', 0}}, "Lower Drawbar 1 1/3"),
+        edge("l_wheels", "1'", "l_bars", "1'", {{"d8", '>', 0}}, "Lower Drawbar 1"),
+        edge("l_bars", "out", "mix", "lower"),
+        edge("u_keys", "gate", "penv", "gate", {}, "first key after all keys up (single trigger)", "Perc"),
+        edge("u_wheels", "4'", "perc", "4'", {{"d22", '=', 1}}, "Perc 4", "Perc"),
+        edge("u_wheels", "2 2/3'", "perc", "2 2/3'", {{"d23", '=', 1}}, "Perc 2 2/3", "Perc"),
+        edge("penv", "out", "perc", "env", {}, "Perc Slow (decay), Perc Soft (attack)", "Perc"),
+        edge("perc", "out", "sum", "perc", {}, "the percussion skips the vibrato", "Perc"),
+        edge("l_keys", "pedal", "pgen", "note", {}, "lower manual below C2: the pedal bass", "Bass Drawbars"),
+        edge("pgen", "16'", "pbars", "16'", {{"d26", '>', 0}}, "Bass Drawbar 16"),
+        edge("pgen", "8'", "pbars", "8'", {{"d27", '>', 0}}, "Bass Drawbar 8"),
+        edge("pbars", "out", "mix", "pedal"),
+        edge("mix", "out", "vibra", "in", {{"d20", '!', 3}}, "VibraChorus V1..V3 / C1..C3 (3 = off)", "FX"),
+        edge("vibra", "out", "sum", "vibra"),
+        edge("mix", "out", "sum", "dry", {{"d20", '=', 3}}, "VibraChorus off", "FX"),
+        edge("sum", "out", "rev", "in", {{"d19", '=', 1}}, "Reverb on (Reverb Wet)", "FX"),
+        edge("rev", "out", "leslie", "in"),
+        edge("sum", "out", "leslie", "dry", {{"d19", '=', 0}}, "Reverb off: dry", "FX"),
+        edge("leslie", "out", "vol", "in", {}, "Leslie on rotates (Fast/Slow, Break); off passes through"),
+        edge("vol", "out", "out", "in", {{"d75", '>', 0}}, "Master Volume (x expression pedal)"),
+    };
+    d.notes = {"the layer buttons show the Upper or Lower manual; Bright, Preacher, Compression and Click shape the tone",
+               "the lower manual below C2 plays the pedal bass"};
+    return d;
+}

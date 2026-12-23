@@ -310,3 +310,73 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/ms20_voice.cpp (parameter ids d0..d78 = panel devices).
+// Patch output device d40 + o holds the input it feeds (1..17, 0 = unpatched); a patched input replaces its normal.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "MS-20";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 0.0f, {}, {"cv", "gate"}, "General"),
+        block("mg", "MG", U::Lfo, Shape::Triangle, 0.0f, 2.6f, {}, {"shaped", "pulse"}, "LFO"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 0.0f, 5.2f, {}, {"pink", "white"}, ""),
+        block("extin", "EXT IN", U::Other, Shape::Box, 0.0f, 7.2f, {}, {"out"}, "ESP"),
+        block("sh", "S&H", U::Other, Shape::Box, 3.6f, 5.4f, {"in", "clock"}, {"out"}, ""),
+        block("eg1", "EG 1", U::Env, Shape::Env, 3.6f, 0.0f, {"gate"}, {"out", "rev"}, "ENV 1"),
+        block("eg2", "EG 2", U::Env, Shape::Env, 3.6f, 2.4f, {"gate"}, {"out", "rev"}, "ENV 2"),
+        block("esp", "ESP", U::Other, Shape::Box, 3.6f, 8.0f, {"sig"}, {"out", "bp", "cv", "env", "trig"}, "ESP"),
+        block("vco1", "VCO 1", U::Vco, Shape::Triangle, 7.2f, 0.0f, {"kbd", "fm", "cv", "pwm"}, {"out"}, "VCO 1"),
+        block("vco2", "VCO 2", U::Vco, Shape::Triangle, 7.2f, 3.2f, {"kbd", "fm", "cv", "freq", "ring"}, {"out"}, "VCO 2"),
+        block("mixer", "MIXER", U::Mix, Shape::Triangle, 10.8f, 1.4f, {"vco 1", "vco 2", "ext"}, {"out"}, "MIX"),
+        block("hpf", "HPF", U::Vcf, Shape::Triangle, 14.0f, 1.0f, {"in", "mod", "cv"}, {"out"}, "VCF"),
+        block("lpf", "LPF", U::Vcf, Shape::Triangle, 17.2f, 1.0f, {"in", "mod", "cv"}, {"out"}, "VCF"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 20.4f, 1.0f, {"in", "gain", "cv"}, {"out"}, "OUT"),
+        block("out", "OUT", U::Other, Shape::Out, 23.6f, 1.5f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "cv", "vco1", "kbd", {{"d40", '!', 9}, {"d41", '!', 9}, {"d42", '!', 9}, {"d43", '!', 9}, {"d44", '!', 9}, {"d45", '!', 9}, {"d46", '!', 9}, {"d47", '!', 9}, {"d48", '!', 9}, {"d49", '!', 9}, {"d50", '!', 9}, {"d51", '!', 9}, {"d52", '!', 9}, {"d53", '!', 9}, {"d54", '!', 9}, {"d55", '!', 9}}, "keyboard CV (KBD CV IN unpatched)", "Patch"),
+        edge("keys", "cv", "vco2", "kbd", {{"d40", '!', 9}, {"d41", '!', 9}, {"d42", '!', 9}, {"d43", '!', 9}, {"d44", '!', 9}, {"d45", '!', 9}, {"d46", '!', 9}, {"d47", '!', 9}, {"d48", '!', 9}, {"d49", '!', 9}, {"d50", '!', 9}, {"d51", '!', 9}, {"d52", '!', 9}, {"d53", '!', 9}, {"d54", '!', 9}, {"d55", '!', 9}}, "keyboard CV (KBD CV IN unpatched)", "Patch"),
+        edge("keys", "gate", "eg1", "gate", {{"d40", '!', 10}, {"d41", '!', 10}, {"d42", '!', 10}, {"d43", '!', 10}, {"d44", '!', 10}, {"d45", '!', 10}, {"d46", '!', 10}, {"d47", '!', 10}, {"d48", '!', 10}, {"d49", '!', 10}, {"d50", '!', 10}, {"d51", '!', 10}, {"d52", '!', 10}, {"d53", '!', 10}, {"d54", '!', 10}, {"d55", '!', 10}, {"d40", '!', 7}, {"d41", '!', 7}, {"d42", '!', 7}, {"d43", '!', 7}, {"d44", '!', 7}, {"d45", '!', 7}, {"d46", '!', 7}, {"d47", '!', 7}, {"d48", '!', 7}, {"d49", '!', 7}, {"d50", '!', 7}, {"d51", '!', 7}, {"d52", '!', 7}, {"d53", '!', 7}, {"d54", '!', 7}, {"d55", '!', 7}}, "keyboard trigger (KBD TRIG IN, EG1 CTRL IN unpatched)", "Patch"),
+        edge("keys", "gate", "eg2", "gate", {{"d40", '!', 10}, {"d41", '!', 10}, {"d42", '!', 10}, {"d43", '!', 10}, {"d44", '!', 10}, {"d45", '!', 10}, {"d46", '!', 10}, {"d47", '!', 10}, {"d48", '!', 10}, {"d49", '!', 10}, {"d50", '!', 10}, {"d51", '!', 10}, {"d52", '!', 10}, {"d53", '!', 10}, {"d54", '!', 10}, {"d55", '!', 10}, {"d40", '!', 8}, {"d41", '!', 8}, {"d42", '!', 8}, {"d43", '!', 8}, {"d44", '!', 8}, {"d45", '!', 8}, {"d46", '!', 8}, {"d47", '!', 8}, {"d48", '!', 8}, {"d49", '!', 8}, {"d50", '!', 8}, {"d51", '!', 8}, {"d52", '!', 8}, {"d53", '!', 8}, {"d54", '!', 8}, {"d55", '!', 8}}, "keyboard trigger (KBD TRIG IN, EG2 TRIG IN unpatched)", "Patch"),
+        edge("mg", "shaped", "vco1", "fm", {{"d10", '>', 0}, {"d40", '!', 1}, {"d41", '!', 1}, {"d42", '!', 1}, {"d43", '!', 1}, {"d44", '!', 1}, {"d45", '!', 1}, {"d46", '!', 1}, {"d47", '!', 1}, {"d48", '!', 1}, {"d49", '!', 1}, {"d50", '!', 1}, {"d51", '!', 1}, {"d52", '!', 1}, {"d53", '!', 1}, {"d54", '!', 1}, {"d55", '!', 1}}, "FM MG/TEXT (TOTAL unpatched)", "LFO"),
+        edge("mg", "shaped", "vco2", "fm", {{"d10", '>', 0}, {"d40", '!', 1}, {"d41", '!', 1}, {"d42", '!', 1}, {"d43", '!', 1}, {"d44", '!', 1}, {"d45", '!', 1}, {"d46", '!', 1}, {"d47", '!', 1}, {"d48", '!', 1}, {"d49", '!', 1}, {"d50", '!', 1}, {"d51", '!', 1}, {"d52", '!', 1}, {"d53", '!', 1}, {"d54", '!', 1}, {"d55", '!', 1}}, "FM MG/TEXT (TOTAL unpatched)", "LFO"),
+        edge("eg1", "out", "vco1", "fm", {{"d11", '>', 0}}, "FM EG1/EXT", "ENV 1"),
+        edge("eg1", "out", "vco2", "fm", {{"d11", '>', 0}}, "FM EG1/EXT", "ENV 1"),
+        edge("mg", "shaped", "vco1", "pwm", {{"d0", '=', 3}}, "VCO1 Waveform PWM", "VCO 1"),
+        edge("vco1", "out", "vco2", "ring", {{"d4", '=', 0}}, "VCO2 Waveform ring (VCO1 x VCO2)", "VCO 2"),
+        edge("vco1", "out", "mixer", "vco 1", {{"d8", '>', 0}}, "Mixer VCO1", ""),
+        edge("vco2", "out", "mixer", "vco 2", {{"d9", '>', 0}}, "Mixer VCO2", ""),
+        edge("mixer", "out", "hpf", "in", {}, "", ""),
+        edge("hpf", "out", "lpf", "in", {}, "", ""),
+        edge("mg", "shaped", "hpf", "mod", {{"d14", '>', 0}}, "HPF FcM MG/TEXT", ""),
+        edge("eg2", "out", "hpf", "mod", {{"d15", '>', 0}}, "HPF FcM EG2/EXT", ""),
+        edge("mg", "shaped", "lpf", "mod", {{"d18", '>', 0}}, "LPF FcM MG/TEXT", ""),
+        edge("eg2", "out", "lpf", "mod", {{"d19", '>', 0}}, "LPF FcM EG2/EXT", ""),
+        edge("lpf", "out", "vca", "in", {{"d40", '!', 14}, {"d41", '!', 14}, {"d42", '!', 14}, {"d43", '!', 14}, {"d44", '!', 14}, {"d45", '!', 14}, {"d46", '!', 14}, {"d47", '!', 14}, {"d48", '!', 14}, {"d49", '!', 14}, {"d50", '!', 14}, {"d51", '!', 14}, {"d52", '!', 14}, {"d53", '!', 14}, {"d54", '!', 14}, {"d55", '!', 14}}, "normalled (VCA IN unpatched)", "Patch"),
+        edge("eg2", "out", "vca", "gain", {}, "EG2 opens the VCA (velocity on the level)", ""),
+        edge("vca", "out", "out", "in", {{"d35", '>', 0}}, "Volume", "OUT"),
+        edge("noise", "white", "sh", "in", {{"d40", '!', 13}, {"d41", '!', 13}, {"d42", '!', 13}, {"d43", '!', 13}, {"d44", '!', 13}, {"d45", '!', 13}, {"d46", '!', 13}, {"d47", '!', 13}, {"d48", '!', 13}, {"d49", '!', 13}, {"d50", '!', 13}, {"d51", '!', 13}, {"d52", '!', 13}, {"d53", '!', 13}, {"d54", '!', 13}, {"d55", '!', 13}}, "white noise (S&H IN unpatched)", "Patch"),
+        edge("mg", "pulse", "sh", "clock", {{"d40", '!', 12}, {"d41", '!', 12}, {"d42", '!', 12}, {"d43", '!', 12}, {"d44", '!', 12}, {"d45", '!', 12}, {"d46", '!', 12}, {"d47", '!', 12}, {"d48", '!', 12}, {"d49", '!', 12}, {"d50", '!', 12}, {"d51", '!', 12}, {"d52", '!', 12}, {"d53", '!', 12}, {"d54", '!', 12}, {"d55", '!', 12}}, "MG pulse (S&H CLOCK unpatched)", "Patch"),
+        edge("extin", "out", "esp", "sig", {{"d40", '!', 17}, {"d41", '!', 17}, {"d42", '!', 17}, {"d43", '!', 17}, {"d44", '!', 17}, {"d45", '!', 17}, {"d46", '!', 17}, {"d47", '!', 17}, {"d48", '!', 17}, {"d49", '!', 17}, {"d50", '!', 17}, {"d51", '!', 17}, {"d52", '!', 17}, {"d53", '!', 17}, {"d54", '!', 17}, {"d55", '!', 17}, {"d30", '>', 0}}, "host audio input (ESP SIG IN unpatched), ESP Sig Level", "Patch"),
+    };
+    struct Port { const char* block; const char* port; const char* name; };
+    static const Port outs[16] = {{"mg", "shaped", "MG OUT"}, {"mg", "pulse", "MG OUT Pulse"}, {"eg1", "out", "ENV1 OUT"}, {"eg1", "rev", "ENV1 REV OUT"}, {"eg2", "rev", "ENV2 REV OUT"}, {"keys", "cv", "KBD CV OUT"}, {"keys", "gate", "KBD TRIG OUT"}, {"sh", "out", "S&H OUT"}, {"vca", "out", "VCA OUT"}, {"noise", "pink", "Noise Pink"}, {"noise", "white", "Noise White"}, {"esp", "out", "ESP OUT"}, {"esp", "bp", "ESP Bandpass OUT"}, {"esp", "cv", "ESP CV OUT"}, {"esp", "env", "ESP Env OUT"}, {"esp", "trig", "ESP Trig OUT"}};
+    struct Dest { int input; const char* name; const char* block; const char* port; const char* level; };
+    static const Dest dests[] = {{1, "TOTAL", "vco1", "fm", "d10"}, {1, "TOTAL", "vco2", "fm", "d10"}, {2, "VCO2 FREQ", "vco2", "freq", nullptr}, {3, "EXT IN", "mixer", "ext", nullptr}, {4, "HPF Cutoff", "hpf", "cv", nullptr}, {5, "LPF Cutoff", "lpf", "cv", nullptr}, {6, "VCA Gain", "vca", "cv", nullptr}, {7, "EG1 Ctrl In", "eg1", "gate", nullptr}, {8, "EG2 Trig In", "eg2", "gate", nullptr}, {9, "KBD CV In", "vco1", "kbd", nullptr}, {9, "KBD CV In", "vco2", "kbd", nullptr}, {10, "KBD Trig In", "eg1", "gate", nullptr}, {10, "KBD Trig In", "eg2", "gate", nullptr}, {11, "VCO1+2 CV In", "vco1", "cv", nullptr}, {11, "VCO1+2 CV In", "vco2", "cv", nullptr}, {12, "S&H Clock", "sh", "clock", nullptr}, {13, "S&H In", "sh", "in", nullptr}, {14, "VCA In", "vca", "in", nullptr}, {15, "Aux Trig In", "eg1", "gate", nullptr}, {15, "Aux Trig In", "eg2", "gate", nullptr}, {16, "Aux CV In", "vco1", "cv", nullptr}, {16, "Aux CV In", "vco2", "cv", nullptr}, {17, "ESP Sig In", "esp", "sig", "d30"}};
+    for (const auto& t : dests)
+        for (int o = 0; o < 16; ++o)
+        {
+            std::vector<Cond> when{{"d" + std::to_string(40 + o), '=', (float) t.input}};
+            if (t.level != nullptr)
+                when.push_back({t.level, '>', 0});
+            d.edges.push_back(onlyWhenOn(edge(outs[o].block, outs[o].port, t.block, t.port, when,
+                                              std::string("patch ") + outs[o].name + " to " + t.name, "Patch")));
+        }
+    d.notes = {"normalled lines are drawn while no patch cord replaces them; patch cords are drawn while patched",
+               "the MS-20 engine is finished in Brisbane (Bristol 0.60.11 has the panel only)"};
+    return d;
+}

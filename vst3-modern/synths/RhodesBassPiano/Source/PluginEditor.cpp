@@ -268,3 +268,50 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from the voice code (parameter ids = Bristol devices): two FM
+// stacks per note, two modulators into a carrier each.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Rhodes Bass Piano";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 1.6f, {}, {"pitch"}, ""),
+        block("bass", "BASS", U::Other, Shape::Box, 0.0f, 6.0f, {}, {"out"}, "General"),
+        block("op1", "OP 1", U::Vco, Shape::Triangle, 3.2f, 0.0f, {"pitch", "fm"}, {"out"}, "Programme"),
+        block("op2", "OP 2", U::Vco, Shape::Triangle, 3.2f, 2.6f, {"pitch", "fm"}, {"out"}, "Programme"),
+        block("op3", "OP 3", U::Vco, Shape::Triangle, 6.8f, 1.3f, {"pitch", "mod"}, {"out"}, "Programme"),
+        block("op4", "OP 4", U::Vco, Shape::Triangle, 3.2f, 5.2f, {"pitch", "fm"}, {"out"}, "Programme"),
+        block("op5", "OP 5", U::Vco, Shape::Triangle, 3.2f, 7.8f, {"pitch", "fm"}, {"out"}, "Programme"),
+        block("op6", "OP 6", U::Vco, Shape::Triangle, 6.8f, 6.5f, {"pitch", "mod"}, {"out"}, "Programme"),
+        block("mix", "MIX", U::Mix, Shape::Triangle, 10.4f, 3.6f, {"pair 1", "pair 2"}, {"out"}, "Programme"),
+        block("vol", "VOLUME", U::Vca, Shape::Triangle, 13.6f, 3.6f, {"in"}, {"out"}, "OUT"),
+        block("out", "OUT", U::Other, Shape::Out, 16.8f, 4.1f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "op1", "pitch"),
+        edge("keys", "pitch", "op2", "pitch"),
+        edge("keys", "pitch", "op3", "pitch"),
+        edge("op1", "out", "op3", "mod", {}, "modulator (programme sets level and envelope)"),
+        edge("op2", "out", "op3", "mod", {}, "modulator (programme sets level and envelope)"),
+        edge("bass", "out", "op1", "fm", {{"d8", '>', 0}}, "Bass (= mod wheel): FM depth where the programme uses it"),
+        edge("bass", "out", "op2", "fm", {{"d8", '>', 0}}, "Bass (= mod wheel): FM depth where the programme uses it"),
+        edge("op3", "out", "mix", "pair 1", {}, "carrier"),
+        edge("keys", "pitch", "op4", "pitch"),
+        edge("keys", "pitch", "op5", "pitch"),
+        edge("keys", "pitch", "op6", "pitch"),
+        edge("op4", "out", "op6", "mod", {}, "modulator (programme sets level and envelope)"),
+        edge("op5", "out", "op6", "mod", {}, "modulator (programme sets level and envelope)"),
+        edge("bass", "out", "op4", "fm", {{"d8", '>', 0}}, "Bass (= mod wheel): FM depth where the programme uses it"),
+        edge("bass", "out", "op5", "fm", {{"d8", '>', 0}}, "Bass (= mod wheel): FM depth where the programme uses it"),
+        edge("op6", "out", "mix", "pair 2", {}, "carrier"),
+        edge("mix", "out", "vol", "in"),
+        edge("vol", "out", "out", "in", {{"d9", '>', 0}}, "Volume"),
+    };
+    d.notes = {"Programme 1..8 chooses the FM voice: operator levels, ratios and envelopes",
+               "two operator stacks per note (DX algorithm, Bristol DXalgoN case 3)"};
+    return d;
+}

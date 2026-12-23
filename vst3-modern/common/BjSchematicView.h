@@ -87,7 +87,8 @@ public:
     bool edgeShown(size_t i) const
     {
         const int f = schematic::blockIndex(d_, d_.edges[i].from), t = schematic::blockIndex(d_, d_.edges[i].to);
-        return f >= 0 && t >= 0 && blockShown((size_t) f) && blockShown((size_t) t);
+        const bool live = !d_.edges[i].onlyWhenOn || (i < s_.edgeOn.size() && s_.edgeOn[i]);
+        return live && f >= 0 && t >= 0 && blockShown((size_t) f) && blockShown((size_t) t);
     }
     const schematic::State& state() const { return s_; }
 
@@ -334,6 +335,10 @@ private:
         // ports and their names
         const float fs = portFontSize();
         const float pr = juce::jlimit(3.0f, 6.0f, scale_ * 0.09f);
+        // a triangle's output names sit between two wires: no taller than that gap
+        float tfs = fs;
+        if (b.shape == schematic::Shape::Triangle && b.outs.size() > 2)
+            tfs = juce::jlimit(8.0f, fs, r.getHeight() * 0.6f / (float) (b.outs.size() - 1) * 0.85f);
         g.setFont(juce::Font(fs));
         for (int side = 0; side < 2; ++side)
         {
@@ -348,6 +353,18 @@ private:
                 if (b.shape == schematic::Shape::Out || (out && b.outs.size() == 1 && b.shape != schematic::Shape::Keys))
                     continue;
                 const float tw = scale_ * 1.1f;
+                if (out && b.shape == schematic::Shape::Triangle)
+                {
+                    // outside the slanted edge: above the wire in the upper half, below it in the lower
+                    // half (the edge leans away there), so neither the edge nor the title is crossed
+                    const bool below = pp.y > r.getCentreY() + 0.5f;
+                    const float ly = below ? pp.y + tfs * 0.1f : pp.y - tfs * 1.15f;
+                    g.setFont(juce::Font(tfs));
+                    g.drawText(juce::String(port), juce::Rectangle<float>(pp.x + pr + 1, ly, tw, tfs * 1.1f),
+                               juce::Justification::centredLeft, false);
+                    g.setFont(juce::Font(fs));
+                    continue;
+                }
                 const auto box = out ? juce::Rectangle<float>(pp.x - pr - 2 - tw, pp.y - fs * 0.6f, tw, fs * 1.2f)
                                      : juce::Rectangle<float>(pp.x + pr + 2, pp.y - fs * 0.6f, tw, fs * 1.2f);
                 g.drawText(juce::String(port), box,
@@ -358,6 +375,84 @@ private:
 
     float titleSize() const { return juce::jlimit(11.0f, 18.0f, scale_ * 0.36f); }
     float portFontSize() const { return juce::jlimit(10.0f, 14.0f, scale_ * 0.26f); }
+
+    // the title split into n lines (1 or 2) at the space that gives the narrowest widest line;
+    // words are never broken
+    static juce::StringArray titleLines(const juce::String& title, int n, const juce::Font& f)
+    {
+        juce::StringArray out;
+        if (n <= 1 || !title.containsChar(' '))
+        {
+            out.add(title);
+            return out;
+        }
+        int best = -1;
+        float bestW = 1e9f;
+        for (int k = title.indexOfChar(' '); k >= 0; k = title.indexOfChar(k + 1, ' '))
+        {
+            const float w = std::max(f.getStringWidthFloat(title.substring(0, k).trim()),
+                                     f.getStringWidthFloat(title.substring(k + 1).trim()));
+            if (w < bestW)
+                bestW = w, best = k;
+        }
+        out.add(title.substring(0, best).trim());
+        out.add(title.substring(best + 1).trim());
+        return out;
+    }
+
+    // fit a title: largest font first, then 1 line before 2; each line may be squeezed to 70 %.
+    // areaFor(lines, size) gives the room for that many lines (a triangle is wider for one line).
+    template <typename AreaFn>
+    void drawTitleFit(juce::Graphics& g, const juce::String& title, AreaFn areaFor, juce::Justification just,
+                      int maxLines)
+    {
+        constexpr float minScale = 0.7f;
+        float size = titleSize();
+        juce::StringArray lines;
+        juce::Rectangle<float> area;
+        float scale = minScale;
+        bool fitted = false;
+        for (; size >= 9.0f && !fitted; size -= 0.5f)
+        {
+            const juce::Font f(size, juce::Font::bold);
+            for (int n = 1; n <= maxLines && !fitted; ++n)
+            {
+                if (n > 1 && !title.containsChar(' '))
+                    break;
+                lines = titleLines(title, n, f);
+                area = areaFor(n, size);
+                float w = 0;
+                for (auto& l : lines)
+                    w = std::max(w, f.getStringWidthFloat(l));
+                fitted = (float) n * size * 1.15f <= area.getHeight() + 0.5f && w * minScale <= area.getWidth();
+            }
+        }
+        if (fitted)
+            size += 0.5f; // undo the loop's last step
+        else // floor: 9 pt, squeezed further, in as many lines as allowed
+        {
+            size = 9.0f;
+            const int n = title.containsChar(' ') ? maxLines : 1;
+            lines = titleLines(title, n, juce::Font(size, juce::Font::bold));
+            area = areaFor(n, size);
+            scale = 0.5f;
+        }
+        g.setFont(juce::Font(size, juce::Font::bold));
+        const float lh = size * 1.15f;
+        auto y = area.getCentreY() - lh * (float) lines.size() * 0.5f;
+        for (auto& l : lines)
+        {
+            g.drawFittedText(l, juce::Rectangle<float>(area.getX(), y, area.getWidth(), lh).toNearestInt(), just, 1, scale);
+            y += lh;
+        }
+        g.setFont(juce::Font(titleSize(), juce::Font::bold));
+    }
+
+    void drawTitle(juce::Graphics& g, const juce::String& title, juce::Rectangle<float> area,
+                   juce::Justification just, int lines)
+    {
+        drawTitleFit(g, title, [area](int, float) { return area; }, just, lines);
+    }
 
     void drawSymbol(juce::Graphics& g, const schematic::Block& b, juce::Rectangle<float> r)
     {
@@ -374,10 +469,15 @@ private:
             const juce::Font pf(portFontSize());
             for (auto& in : b.ins)
                 lw = std::max(lw, pf.getStringWidthFloat(juce::String(in)));
-            const float left = std::max(r.getWidth() * 0.18f, lw + 12.0f);
-            auto area = r.withTrimmedLeft(left).withTrimmedRight(r.getWidth() * 0.18f);
-            area = area.withSizeKeepingCentre(area.getWidth(), r.getHeight() * 0.5f);
-            g.drawFittedText(title, area.toNearestInt(), juce::Justification::centredLeft, 2, 1.0f);
+            const float left = r.getX() + std::max(r.getWidth() * 0.18f, lw + 12.0f);
+            // right edge: where the triangle is still as tall as the text lines plus a margin
+            auto areaFor = [r, left](int n, float size) {
+                const float hb = (float) n * size * 1.15f;
+                const float right = std::min(r.getRight() - r.getWidth() * 0.08f,
+                                             r.getX() + r.getWidth() * (1.0f - (hb + 4.0f) / r.getHeight()));
+                return juce::Rectangle<float>(left, r.getCentreY() - hb * 0.5f, std::max(0.0f, right - left), hb);
+            };
+            drawTitleFit(g, title, areaFor, juce::Justification::centredLeft, 2);
             break;
         }
         case schematic::Shape::Out:
@@ -385,7 +485,7 @@ private:
             break;
         case schematic::Shape::Env:
         {
-            g.drawText(title, r.reduced(scale_ * 0.12f).withHeight(ts * 1.3f), juce::Justification::centredLeft, false);
+            drawTitle(g, title, r.reduced(scale_ * 0.12f).withHeight(ts * 1.3f), juce::Justification::centredLeft, 1);
             auto a = juce::Rectangle<float>(r.getX() + r.getWidth() * 0.4f, r.getY() + ts * 1.5f, r.getWidth() * 0.45f,
                                             r.getHeight() - ts * 1.5f - r.getHeight() * 0.15f);
             juce::Path adsr;
@@ -399,7 +499,7 @@ private:
         }
         case schematic::Shape::Noise:
         {
-            g.drawText(title, r.reduced(scale_ * 0.12f).withHeight(ts * 1.3f), juce::Justification::centredLeft, false);
+            drawTitle(g, title, r.reduced(scale_ * 0.12f).withHeight(ts * 1.3f), juce::Justification::centredLeft, 1);
             auto a = r.reduced(r.getWidth() * 0.15f, r.getHeight() * 0.2f).withTrimmedTop(ts * 0.8f).withTrimmedRight(
                 r.getWidth() * 0.2f);
             juce::Path n;
@@ -412,7 +512,7 @@ private:
         }
         case schematic::Shape::Keys:
         {
-            g.drawText(title, r.reduced(scale_ * 0.12f).withHeight(ts * 1.3f), juce::Justification::centredLeft, false);
+            drawTitle(g, title, r.reduced(scale_ * 0.12f).withHeight(ts * 1.3f), juce::Justification::centredLeft, 1);
             auto a = r.reduced(r.getWidth() * 0.1f, r.getHeight() * 0.15f).withTrimmedTop(ts).withWidth(r.getWidth() * 0.4f);
             g.drawRect(a, 1.2f);
             for (int k = 1; k < 5; ++k)
@@ -423,7 +523,14 @@ private:
             break;
         }
         case schematic::Shape::Box:
-            g.drawFittedText(title, r.reduced(4).toNearestInt(), juce::Justification::centred, 2, 0.8f);
+            if (b.ins.empty() && b.outs.size() <= 1) // no port names: the whole box
+                drawTitle(g, title, r.reduced(4), juce::Justification::centred, 2);
+            else // above the ports (portPos starts them below this band)
+            {
+                const float band = std::max(r.getHeight() * 0.15f, ts * 2.1f) - ts * 0.55f;
+                drawTitle(g, title, r.reduced(4, 0).withTrimmedTop(2).withHeight(band - 2),
+                          juce::Justification::centred, 1);
+            }
             break;
         }
     }
@@ -547,14 +654,14 @@ private:
     {
         auto& b = d_.blocks[i];
         if (!b.section.empty() && onOpen)
-            onOpen(b.layer, b.section);
+            onOpen(b.opens(), b.section);
     }
 
     void openEdge(size_t i)
     {
         auto& e = d_.edges[i];
         const int t = schematic::blockIndex(d_, e.to);
-        const std::string layer = t < 0 ? std::string() : d_.blocks[(size_t) t].layer;
+        const std::string layer = t < 0 ? std::string() : d_.blocks[(size_t) t].opens();
         const auto sec = e.section.empty() ? sectionOfBlock(e.to) : e.section;
         if (!sec.empty() && onOpen)
             onOpen(layer, sec);

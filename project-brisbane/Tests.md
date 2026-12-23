@@ -273,7 +273,7 @@ Scripts live in `project-brisbane/tools/`.
   `view = schematic` and BRISBANE_SIMPLE_SELFTEST=1. Synth with a diagram: opens in Schematic; BRISBANE_SCHEMATIC
   problems=0 (diagram vs parameter ids and Simple view modules, no overlapping blocks, an output block; per edge and
   condition, with the edge's other conditions made to hold, the parameter at 0, 1 and the condition's own value turns
-  the edge on and off, so the middle of a 3-way switch counts); layered diagram: each layer button is clicked
+  the edge on and off, so the middle of a 3-way switch counts; also 0.5, the middle of the range, for a window such as > 0 and < 1); layered diagram: each layer button is clicked
   (BRISBANE_SCHEMATIC_LAYERS, screenshot `schematic-<layer>.png`) and that layer's blocks are clicked;
   every block that names a module is clicked: BRISBANE_SCHEMATIC_OPEN PASS (Simple view on that module), the Schematic
   button brings the drawing back; restart: the saved view wins. Synth without a diagram: no Schematic button
@@ -283,7 +283,11 @@ Scripts live in `project-brisbane/tools/`.
   project-brisbane/tools/check-schematic.cpp -o tmp/check-schematic && tmp/check-schematic`: conditions, edge on/off,
   used blocks to a fixed point (chain, branch into a block without output, cycle), solid lines, and every kind of
   problem check() reports; layers: overlap across layers allowed, same-layer overlap found, a layer line naming a
-  shared module accepted. 2026-12-23: 23/23 PASS; with layers 25/25 PASS.
+  shared module accepted; a shared block opening a layer (openLayer), a line drawn only while on (onlyWhenOn).
+  2026-12-23: 23/23 PASS; with layers 25/25 PASS; with openLayer/onlyWhenOn 28/28 PASS.
 - Result 2026-12-23 (v3p3 full rebuild): T-V47 40/40 PASS; T-V39..T-V45 regression 40/40 PASS.
 - Result 2026-12-23 (batch 1, v3p3 full rebuild): T-V47 40/40 PASS (22 diagrams, layered Prophet-10 28/28, Jupiter-8
   32/32, OB-Xa 22/22, CS-80 28/28, Bit One 24/24 opened); T-V39..T-V45 40/40 PASS; T-V48 25/25 PASS.
+- Result 2026-12-23 (organs, DX7/matrix, label/title placement; v3p3 full rebuild): T-V47 40/40 PASS (ARP 2600 19/19,
+  Hammond B3 22/22 opened; one run had MoogMemorymoog FAIL "reopen=simple": the click back to Schematic missed after
+  the window moved, rerun PASS: test timing, not the view); T-V39..T-V45 40/40 PASS; T-V48 28/28 PASS.

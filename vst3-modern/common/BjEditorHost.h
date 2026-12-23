@@ -301,15 +301,16 @@ private:
                         if (cj != ci)
                             state_.getParameter(juce::String(e.when[cj].param))->setValueNotifyingHost(holdValue(e.when[cj]));
                     auto* prm = state_.getParameter(juce::String(e.when[ci].param));
-                    // both ends, and the condition's own value (a middle position of a 3-way switch)
-                    bool on[3];
-                    const float probe[3] = {0.0f, 1.0f, prm->convertTo0to1(e.when[ci].value)};
-                    for (int k = 0; k < 3; ++k)
+                    // both ends, the condition's own value (a middle position of a 3-way switch)
+                    // and the middle of the range (a window such as > 0 and < 1)
+                    bool on[4];
+                    const float probe[4] = {0.0f, 1.0f, prm->convertTo0to1(e.when[ci].value), 0.5f};
+                    for (int k = 0; k < 4; ++k)
                     {
                         prm->setValueNotifyingHost(probe[k]);
                         on[k] = schematic::evaluate(d, schematic_->lookup()).edgeOn[ei];
                     }
-                    if (on[0] == on[1] && on[1] == on[2])
+                    if (on[0] == on[1] && on[1] == on[2] && on[2] == on[3])
                     {
                         dead++;
                         std::fprintf(stderr, "BRISBANE_SCHEMATIC_PROBLEM %s edge %s->%s: %s changes nothing\n",

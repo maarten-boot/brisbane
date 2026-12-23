@@ -281,3 +281,81 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/vox_voice.cpp (parameter ids d0..d36 = Bristol
+// devices): per manual tone generator, drawbars, flute and reed; lower bass; upper percussion; vibrato shared.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Vox Continental 300";
+    d.blocks = {
+        block("l_keys", "LOWER KEYS", U::Other, Shape::Keys, 0.0f, 2.0f, {}, {"note", "bass", "gate"}, "", "Lower"),
+        block("l_gen", "TONE GEN", U::Vco, Shape::Triangle, 3.2f, 0.0f, {"note"}, {"8'", "4'", "2'", "IV"}, "General", "Lower"),
+        block("l_bars", "DRAWBARS", U::Mix, Shape::Triangle, 6.4f, 0.0f, {"8'", "4'", "2'", "IV"}, {"out"}, "General", "Lower"),
+        block("l_flute", "FLUTE", U::Vcf, Shape::Triangle, 9.6f, 0.0f, {"in"}, {"out"}, "General", "Lower"),
+        block("l_reed", "REED", U::Vcf, Shape::Triangle, 9.6f, 2.0f, {"in"}, {"out"}, "General", "Lower"),
+        block("l_tone", "TONE", U::Mix, Shape::Triangle, 12.8f, 0.6f, {"flute", "reed"}, {"out"}, "General", "Lower"),
+        block("bgen", "BASS GEN", U::Vco, Shape::Triangle, 3.2f, 4.2f, {"note"}, {"out"}, "Bass", "Lower"),
+        block("bflute", "BASS FLUTE", U::Vcf, Shape::Triangle, 6.4f, 3.6f, {"in"}, {"out"}, "Bass", "Lower"),
+        block("breed", "BASS REED", U::Vcf, Shape::Triangle, 6.4f, 5.6f, {"in"}, {"out"}, "Bass", "Lower"),
+        block("benv", "BASS ENV", U::Env, Shape::Env, 9.6f, 6.4f, {"gate"}, {"out"}, "Bass", "Lower"),
+        block("bvca", "BASS VCA", U::Vca, Shape::Triangle, 12.8f, 4.4f, {"flute", "reed", "env"}, {"out"}, "Bass", "Lower"),
+        block("u_keys", "UPPER KEYS", U::Other, Shape::Keys, 0.0f, 2.0f, {}, {"note", "gate"}, "", "Upper"),
+        block("u_gen", "TONE GEN", U::Vco, Shape::Triangle, 3.2f, 0.0f, {"note"}, {"16'", "8'", "4'", "II", "III"}, "General", "Upper"),
+        block("u_bars", "DRAWBARS", U::Mix, Shape::Triangle, 6.4f, 0.0f, {"16'", "8'", "4'", "II", "III"}, {"out"}, "General", "Upper"),
+        block("u_flute", "FLUTE", U::Vcf, Shape::Triangle, 9.6f, 0.0f, {"in"}, {"out"}, "General", "Upper"),
+        block("u_reed", "REED", U::Vcf, Shape::Triangle, 9.6f, 2.0f, {"in"}, {"out"}, "General", "Upper"),
+        block("penv", "PERC ENV", U::Env, Shape::Env, 3.2f, 5.0f, {"gate"}, {"out"}, "Perc", "Upper"),
+        block("perc", "PERC", U::Vca, Shape::Triangle, 9.6f, 4.4f, {"4'", "II", "env"}, {"out"}, "VCA", "Upper"),
+        block("u_tone", "TONE", U::Mix, Shape::Triangle, 12.8f, 0.6f, {"flute", "reed", "perc"}, {"out"}, "General", "Upper"),
+        block("vol", "VOLUME", U::Vca, Shape::Triangle, 16.0f, 0.6f, {"lower", "upper"}, {"out"}, "OUT"),
+        block("vib", "VIBRATO", U::Effect, Shape::Triangle, 19.2f, 0.0f, {"in", "bass"}, {"out"}, "FX"),
+        block("out", "OUT", U::Other, Shape::Out, 22.4f, 2.2f, {"in", "dry", "bass"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("l_keys", "note", "l_gen", "note", {}, "lower manual (MIDI channel 1), C2 and up"),
+        edge("l_keys", "bass", "bgen", "note", {}, "lower manual below C2: the bass", "Bass"),
+        edge("l_keys", "gate", "benv", "gate", {}, "", "Bass"),
+        edge("l_gen", "8'", "l_bars", "8'", {{"d0", '>', 0}}, "Lower 8"),
+        edge("l_gen", "4'", "l_bars", "4'", {{"d1", '>', 0}}, "Lower 4"),
+        edge("l_gen", "2'", "l_bars", "2'", {{"d2", '>', 0}}, "Lower 2"),
+        edge("l_gen", "IV", "l_bars", "IV", {{"d3", '>', 0}}, "Lower IV"),
+        edge("l_bars", "out", "l_flute", "in", {{"d4", '>', 0}}, "Lower Flute"),
+        edge("l_bars", "out", "l_reed", "in", {{"d5", '>', 0}}, "Lower Reed"),
+        edge("l_flute", "out", "l_tone", "flute"),
+        edge("l_reed", "out", "l_tone", "reed"),
+        edge("bgen", "out", "bflute", "in", {{"d13", '>', 0}}, "Bass Flute (Harmonics adds the upper footage)"),
+        edge("bgen", "out", "breed", "in", {{"d14", '>', 0}}, "Bass Reed"),
+        edge("bflute", "out", "bvca", "flute"),
+        edge("breed", "out", "bvca", "reed"),
+        edge("benv", "out", "bvca", "env", {}, "Bass Sustain (release)"),
+        edge("bvca", "out", "vib", "bass", {{"d21", '=', 1}}, "Vibrato on (the bass skips the volume)", "FX"),
+        edge("bvca", "out", "out", "bass", {{"d21", '=', 0}}, "Vibrato off: dry", "FX"),
+        edge("u_keys", "note", "u_gen", "note", {}, "upper manual (MIDI channel 2)"),
+        edge("u_keys", "gate", "penv", "gate", {}, "the percussion restarts on a key", "Perc"),
+        edge("u_gen", "16'", "u_bars", "16'", {{"d6", '>', 0}}, "Upper 16"),
+        edge("u_gen", "8'", "u_bars", "8'", {{"d7", '>', 0}}, "Upper 8"),
+        edge("u_gen", "4'", "u_bars", "4'", {{"d8", '>', 0}}, "Upper 4 (Perc I forces full)"),
+        edge("u_gen", "II", "u_bars", "II", {{"d9", '>', 0}}, "Upper II (Perc II forces full)"),
+        edge("u_gen", "III", "u_bars", "III", {{"d10", '>', 0}}, "Upper III"),
+        edge("u_bars", "out", "u_flute", "in", {{"d11", '>', 0}}, "Upper Flute"),
+        edge("u_bars", "out", "u_reed", "in", {{"d12", '>', 0}}, "Upper Reed"),
+        edge("u_gen", "4'", "perc", "4'", {{"d15", '=', 1}}, "Perc I", "Perc"),
+        edge("u_gen", "II", "perc", "II", {{"d16", '=', 1}}, "Perc II", "Perc"),
+        edge("penv", "out", "perc", "env", {}, "Perc Long / Soft, decay and gain", "Perc"),
+        edge("u_flute", "out", "u_tone", "flute"),
+        edge("u_reed", "out", "u_tone", "reed"),
+        edge("perc", "out", "u_tone", "perc"),
+        edge("l_tone", "out", "vol", "lower", {{"d23", '>', 0}}, "Volume"),
+        edge("u_tone", "out", "vol", "upper", {{"d23", '>', 0}}, "Volume"),
+        edge("vol", "out", "vib", "in", {{"d21", '=', 1}}, "Vibrato on (Speed, Depth, Vibra Chorus)", "FX"),
+        edge("vol", "out", "out", "dry", {{"d21", '=', 0}}, "Vibrato off: dry", "FX"),
+        edge("vib", "out", "out", "in"),
+    };
+    d.notes = {"the layer buttons show the Lower or Upper manual",
+               "the lower manual below C2 plays the bass with its own envelope"};
+    return d;
+}

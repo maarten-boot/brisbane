@@ -353,3 +353,86 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/arp2600_voice.cpp (parameter ids d0..d121 = Bristol
+// devices). Patching as the engine does it: every input has one source, its normalled output unless a patch output
+// device (d82 + engine output, value = engine input + 1) names it. Patch lines are drawn only while patched.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "ARP 2600";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 0.0f, {}, {"cv", "gate"}, "General"),
+        block("preamp", "PREAMP", U::Other, Shape::Box, 0.0f, 2.6f, {}, {"out"}, "VCA"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 0.0f, 5.2f, {}, {"out"}, "NOISE"),
+        block("lfo", "CLOCK / S&H", U::Lfo, Shape::Triangle, 3.6f, 0.0f, {"s&h in"}, {"clock", "s&h"}, "LFO"),
+        block("envf", "ENV FOLLOW", U::Other, Shape::Box, 3.6f, 2.6f, {"in"}, {"out"}, "VCA"),
+        block("adsr", "ADSR", U::Env, Shape::Env, 3.6f, 5.2f, {"gate"}, {"out"}, "ENV"),
+        block("ar", "AR", U::Env, Shape::Env, 3.6f, 7.2f, {"gate", "ext gate"}, {"out"}, "ENV AR"),
+        block("vco1", "VCO 1", U::Vco, Shape::Triangle, 7.2f, 0.0f, {"kbd", "fm 1", "fm 2", "fm 3"}, {"saw", "sqr"}, "VCO 1"),
+        block("vco2", "VCO 2", U::Vco, Shape::Triangle, 7.2f, 3.4f, {"kbd", "fm 1", "fm 2", "fm 3", "pwm"}, {"tri", "sin", "saw", "sqr"}, "VCO 2"),
+        block("vco3", "VCO 3", U::Vco, Shape::Triangle, 7.2f, 7.4f, {"kbd", "fm 1", "fm 2", "fm 3", "pwm"}, {"tri", "sin", "saw", "sqr"}, "VCO 3"),
+        block("ring", "RING MOD", U::Mix, Shape::Triangle, 7.2f, 11.4f, {"in 1", "in 2"}, {"out"}, "VCA"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 10.8f, 0.0f, {"mix 1", "mix 2", "mix 3", "mix 4", "mix 5", "mod 1", "mod 2", "mod 3"}, {"out"}, "VCF"),
+        block("vproc", "VOLTAGE PROC", U::Mix, Shape::Triangle, 10.8f, 5.6f, {"mix1 1", "mix1 2", "mix1 3", "mix1 4", "mix2 1", "mix2 2", "lag"}, {"mix 1", "mix 2", "mix 2b", "lag"}, "MIX 1"),
+        block("switch", "SWITCH", U::Other, Shape::Box, 10.8f, 10.6f, {"1", "2", "clock"}, {"out"}, ""),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 14.4f, 0.0f, {"vcf", "rm", "ar", "adsr"}, {"out"}, "VCA"),
+        block("mixer", "MIXER", U::Mix, Shape::Triangle, 14.4f, 3.4f, {"vcf", "vca"}, {"out 1", "out 2", "sum"}, "MIX"),
+        block("chorus", "CHORUS", U::Effect, Shape::Triangle, 18.0f, 3.6f, {"in"}, {"out"}, "FX"),
+        block("output", "OUTPUT", U::Vca, Shape::Triangle, 21.2f, 3.2f, {"fx", "pan", "left", "right"}, {"out"}, "OUT"),
+        block("rev", "REVERB", U::Effect, Shape::Triangle, 24.4f, 3.6f, {"in"}, {"out"}, "FX"),
+        block("out", "OUT", U::Other, Shape::Out, 27.6f, 4.0f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    for (auto& b : d.blocks) // a little wider: room for the title next to the long input name "s&h in"
+        if (b.id == "lfo")
+            b.w = 2.8f;
+    struct Port { const char* block; const char* port; };
+    // engine outputs (ARP_O_*); nullptr = not drawn (jack IO, zero, pan)
+    static const Port outs[35] = {{"preamp", "out"}, {"ring", "out"}, {"envf", "out"}, {"vco1", "saw"}, {"vco1", "sqr"}, {"vco2", "tri"}, {"vco2", "sin"}, {"vco2", "saw"}, {"vco2", "sqr"}, {"vco3", "tri"}, {"vco3", "sin"}, {"vco3", "saw"}, {"vco3", "sqr"}, {"vcf", "out"}, {"adsr", "out"}, {"ar", "out"}, {"vca", "out"}, {"mixer", "sum"}, {"noise", "out"}, {"lfo", "clock"}, {"lfo", "s&h"}, {"switch", "out"}, {"mixer", "out 1"}, {"mixer", "out 2"}, {"vproc", "mix 1"}, {"vproc", "mix 2"}, {"vproc", "mix 2b"}, {"vproc", "lag"}, {nullptr, nullptr}, {nullptr, nullptr}, {nullptr, nullptr}, {nullptr, nullptr}, {nullptr, nullptr}, {"keys", "cv"}, {nullptr, nullptr}};
+    // engine inputs (ARP_I_*): port, gain device (-1 none), normalled output; nullptr = unused by the engine
+    struct In { const char* block; const char* port; int gain; int normal; };
+    static const In ins[55] = {{"envf", "in", -1, 0}, {"ring", "in 1", -1, 3}, {"ring", "in 2", -1, 6}, {"vco1", "kbd", -1, 33}, {"vco1", "fm 1", 5, 20}, {"vco1", "fm 2", 6, 14}, {"vco1", "fm 3", 7, 6}, {"vco2", "kbd", -1, 33}, {"vco2", "fm 1", 13, 20}, {"vco2", "fm 2", 14, 14}, {"vco2", "fm 3", 15, 4}, {"vco2", "pwm", 16, 18}, {"vco3", "kbd", -1, 33}, {"vco3", "fm 1", 22, 18}, {"vco3", "fm 2", 23, 14}, {"vco3", "fm 3", 24, 6}, {"vco3", "pwm", 25, 5}, {"vcf", "mix 1", 29, 1}, {"vcf", "mix 2", 30, 4}, {"vcf", "mix 3", 31, 8}, {"vcf", "mix 4", 32, 11}, {"vcf", "mix 5", 33, 18}, {"vcf", "mod 1", 34, 33}, {"vcf", "mod 2", 35, 14}, {"vcf", "mod 3", 36, 6}, {nullptr, nullptr, -1, 34}, {"ar", "ext gate", -1, 19}, {nullptr, nullptr, -1, 34}, {nullptr, nullptr, -1, 34}, {"vca", "vcf", 46, 13}, {"vca", "rm", 47, 1}, {"vca", "ar", 48, 15}, {"vca", "adsr", 49, 14}, {"mixer", "vcf", 50, 13}, {"mixer", "vca", 51, 16}, {"output", "fx", -1, 17}, {"output", "left", -1, 34}, {"output", "right", -1, 34}, {"switch", "1", -1, 34}, {"switch", "2", -1, 34}, {"lfo", "s&h in", -1, 18}, {nullptr, nullptr, -1, 34}, {"switch", "clock", -1, 19}, {"output", "pan", -1, 17}, {"vproc", "mix1 1", 72, 34}, {"vproc", "mix1 2", 73, 34}, {"vproc", "mix2 1", 74, 34}, {"vproc", "lag", -1, 34}, {"vproc", "mix1 3", -1, 34}, {"vproc", "mix1 4", -1, 34}, {"vproc", "mix2 2", -1, 34}, {nullptr, nullptr, -1, 34}, {nullptr, nullptr, -1, 34}, {nullptr, nullptr, -1, 34}, {nullptr, nullptr, -1, 34}};
+    auto dev = [](int i) { return "d" + std::to_string(i); };
+    d.edges = {edge("keys", "gate", "adsr", "gate", {}, "the keyboard gate"),
+               edge("keys", "gate", "ar", "gate", {}, "the keyboard gate (AR Gate: also needs the AR gate input)"),
+               edge("chorus", "out", "output", "fx", {}, "Chorus Speed, Depth, Scan, Gain"),
+               edge("output", "out", "rev", "in", {{"d68", '>', 0}}, "Volume Program (Volume Pan)"),
+               edge("rev", "out", "out", "in", {}, "Reverb (Delay, Feedback, Crossover, Wet)")};
+    for (int i = 0; i < 55; ++i)
+    {
+        const In& in = ins[i];
+        if (in.block == nullptr)
+            continue;
+        std::vector<Cond> base;
+        std::string level;
+        if (in.gain >= 0)
+        {
+            base.push_back({dev(in.gain), '>', 0});
+            level = " (level " + dev(in.gain) + ")";
+        }
+        const Port& n = outs[in.normal];
+        if (n.block != nullptr)
+        {
+            auto when = base;
+            for (int o = 0; o < 35; ++o)
+                when.push_back({dev(82 + o), '!', (float) (i + 1)});
+            d.edges.push_back(edge(n.block, n.port, in.block, in.port, when,
+                                   std::string("normalled") + level + "; a patch cord into this input replaces it", "Patch"));
+        }
+        for (int o = 0; o < 35; ++o)
+        {
+            if (outs[o].block == nullptr)
+                continue;
+            auto when = base;
+            when.push_back({dev(82 + o), '=', (float) (i + 1)});
+            d.edges.push_back(onlyWhenOn(edge(outs[o].block, outs[o].port, in.block, in.port, when,
+                                              "Patch Output " + std::to_string(o + 1) + level, "Patch")));
+        }
+    }
+    d.notes = {"normalled lines are drawn while no patch cord replaces them; patch cords are drawn while patched",
+               "a click on a line opens the Patch module; the ARP 2600 is monophonic"};
+    return d;
+}

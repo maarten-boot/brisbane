@@ -275,3 +275,43 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/vox_voice.cpp (parameter ids d0..d10 = Bristol
+// devices): tone generator, drawbar footages, flute and reed tone, vibrato, volume.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Vox Continental";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 1.6f, {}, {"pitch", "gate"}, "VCO"),
+        block("gen", "TONE GEN", U::Vco, Shape::Triangle, 3.2f, 1.0f, {"pitch"}, {"16'", "8'", "4'", "IV"}, "VCO"),
+        block("bars", "DRAWBARS", U::Mix, Shape::Triangle, 6.4f, 1.0f, {"16'", "8'", "4'", "IV"}, {"out"}, "Drawbars"),
+        block("flute", "FLUTE", U::Vcf, Shape::Triangle, 9.6f, 0.0f, {"in"}, {"out"}, "Drawbars"),
+        block("reed", "REED", U::Vcf, Shape::Triangle, 9.6f, 2.6f, {"in"}, {"out"}, "Drawbars"),
+        block("tone", "TONE", U::Mix, Shape::Triangle, 12.8f, 1.2f, {"flute", "reed"}, {"out"}, "Drawbars"),
+        block("vib", "VIBRATO", U::Effect, Shape::Triangle, 16.0f, 0.0f, {"in"}, {"out"}, "FX"),
+        block("vol", "VOLUME", U::Vca, Shape::Triangle, 19.2f, 1.2f, {"in", "dry"}, {"out"}, "OUT"),
+        block("out", "OUT", U::Other, Shape::Out, 22.4f, 1.7f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "gen", "pitch", {}, "key on: the note's tone sounds (organ, no envelope)"),
+        edge("gen", "16'", "bars", "16'", {{"d4", '>', 0}}, "Drawbar 16"),
+        edge("gen", "8'", "bars", "8'", {{"d5", '>', 0}}, "Drawbar 8"),
+        edge("gen", "4'", "bars", "4'", {{"d6", '>', 0}}, "Drawbar 4"),
+        edge("gen", "IV", "bars", "IV", {{"d7", '>', 0}}, "Drawbar IV (mixture)"),
+        edge("bars", "out", "flute", "in", {{"d8", '>', 0}}, "Drawbar Sine (flute tone)"),
+        edge("bars", "out", "reed", "in", {{"d9", '>', 0}}, "Drawbar Ramp (reed tone)"),
+        edge("flute", "out", "tone", "flute"),
+        edge("reed", "out", "tone", "reed"),
+        edge("tone", "out", "vib", "in", {{"d10", '=', 1}}, "Vibrato on (Speed, Depth)", "FX"),
+        edge("vib", "out", "vol", "in"),
+        edge("tone", "out", "vol", "dry", {{"d10", '=', 0}}, "Vibrato off: dry", "FX"),
+        edge("vol", "out", "out", "in", {{"d0", '>', 0}}, "Volume"),
+    };
+    d.notes = {"Waveform switches the tone generator's wave shape",
+               "notes below C2 are silent, as in Bristol"};
+    return d;
+}

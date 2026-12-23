@@ -37,6 +37,9 @@ struct Block
     std::string section, layer;                // Simple view module to open on a click ("" = none)
     float w = 0, h = 0;                        // 0 = default for the shape
     bool output = false;                       // the synth's output (reachability starts here)
+    std::string openLayer;                     // with no layer: the Simple view layer a click opens (DX7 OP1..OP6)
+
+    const std::string& opens() const { return layer.empty() ? openLayer : layer; }
 
     float width() const { return w > 0 ? w : shape == Shape::Out ? 1.2f : shape == Shape::Keys ? 2.0f : 2.2f; }
     float height() const
@@ -75,7 +78,20 @@ struct Edge
     std::vector<Cond> when;   // all must hold; empty = always
     std::string label;        // shown in the hover text ("Osc Mod 1")
     std::string section;      // Simple view module that holds the edge's switch ("" = the target block's)
+    bool onlyWhenOn = false;  // drawn only while its conditions hold (one of many alternatives, e.g. DX7 algorithms)
 };
+
+inline Edge onlyWhenOn(Edge e)
+{
+    e.onlyWhenOn = true;
+    return e;
+}
+
+inline Block opening(Block b, std::string layer)
+{
+    b.openLayer = std::move(layer);
+    return b;
+}
 
 struct Diagram
 {
@@ -187,7 +203,8 @@ inline std::vector<std::string> check(const Diagram& d, const std::set<std::stri
         if (!ids.insert(b.id).second)
             p.push_back("duplicate block " + b.id);
         anyOutput = anyOutput || b.output;
-        if (!b.section.empty() && !sections.count({b.layer, b.section}))
+        // a layer's block may name a shared module (no layer): the click falls back to it
+        if (!b.section.empty() && !sections.count({b.opens(), b.section}) && !sections.count({"", b.section}))
             p.push_back("block " + b.id + ": no Simple view module \"" + b.section + "\"");
     }
     if (!anyOutput)
@@ -222,7 +239,7 @@ inline std::vector<std::string> check(const Diagram& d, const std::set<std::stri
             if (!paramIds.count(c.param))
                 p.push_back("edge " + name + ": no parameter " + c.param);
         // an edge into a layer block may name a shared module (no layer): the click falls back to it
-        if (!e.section.empty() && !sections.count({t >= 0 ? d.blocks[(size_t) t].layer : "", e.section}) &&
+        if (!e.section.empty() && !sections.count({t >= 0 ? d.blocks[(size_t) t].opens() : "", e.section}) &&
             !sections.count({"", e.section}))
             p.push_back("edge " + name + ": no Simple view module \"" + e.section + "\"");
     }

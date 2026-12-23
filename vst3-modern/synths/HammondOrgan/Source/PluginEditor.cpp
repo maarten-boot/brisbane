@@ -301,3 +301,55 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/hammond_voice.cpp (parameter ids d0..d50 = Bristol
+// devices): tonewheels, drawbars, percussion buses, vibrato, reverb, Leslie.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Hammond";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 3.0f, {}, {"note", "gate"}, ""),
+        block("wheels", "TONEWHEELS", U::Vco, Shape::Triangle, 3.2f, 0.6f, {"note"}, {"16'", "5 1/3'", "8'", "4'", "2 2/3'", "2'", "1 3/5'", "1 1/3'", "1'"}, "Drawbars"),
+        block("bars", "DRAWBARS", U::Mix, Shape::Triangle, 7.2f, 0.6f, {"16'", "5 1/3'", "8'", "4'", "2 2/3'", "2'", "1 3/5'", "1 1/3'", "1'"}, {"main", "perc"}, "Drawbars"),
+        block("penv", "PERC ENV", U::Env, Shape::Env, 7.2f, 9.6f, {"gate"}, {"out"}, "Percussion"),
+        block("perc", "PERC", U::Vca, Shape::Triangle, 11.2f, 7.0f, {"in", "env"}, {"out"}, "Percussion"),
+        block("vibra", "VIBRATO", U::Effect, Shape::Triangle, 11.2f, 0.0f, {"in"}, {"out"}, "FX"),
+        block("sum", "SUM", U::Mix, Shape::Triangle, 14.4f, 2.0f, {"vibra", "dry", "perc"}, {"out"}, "General"),
+        block("rev", "REVERB", U::Effect, Shape::Triangle, 17.6f, 0.6f, {"in"}, {"out"}, "FX"),
+        block("leslie", "LESLIE", U::Effect, Shape::Triangle, 20.8f, 2.0f, {"in", "dry"}, {"out"}, "FX"),
+        block("vol", "VOLUME", U::Vca, Shape::Triangle, 24.0f, 2.0f, {"in"}, {"out"}, "OUT"),
+        block("out", "OUT", U::Other, Shape::Out, 27.2f, 2.5f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "note", "wheels", "note"),
+        edge("wheels", "16'", "bars", "16'", {{"d27", '>', 0}}, "Drawbar 16"),
+        edge("wheels", "5 1/3'", "bars", "5 1/3'", {{"d28", '>', 0}}, "Drawbar 5 1/3"),
+        edge("wheels", "8'", "bars", "8'", {{"d29", '>', 0}}, "Drawbar 8"),
+        edge("wheels", "4'", "bars", "4'", {{"d30", '>', 0}}, "Drawbar 4"),
+        edge("wheels", "2 2/3'", "bars", "2 2/3'", {{"d31", '>', 0}}, "Drawbar 2 2/3"),
+        edge("wheels", "2'", "bars", "2'", {{"d32", '>', 0}}, "Drawbar 2"),
+        edge("wheels", "1 3/5'", "bars", "1 3/5'", {{"d33", '>', 0}}, "Drawbar 1 3/5"),
+        edge("wheels", "1 1/3'", "bars", "1 1/3'", {{"d34", '>', 0}}, "Drawbar 1 1/3"),
+        edge("wheels", "1'", "bars", "1'", {{"d35", '>', 0}}, "Drawbar 1"),
+        edge("keys", "gate", "penv", "gate", {}, "first key after all keys up (single trigger)", "Percussion"),
+        edge("bars", "perc", "perc", "in", {{"d41", '=', 1}, {"d30", '>', 0}}, "Percussion Bus 3: the 4' drawbar to the percussion"),
+        edge("bars", "perc", "perc", "in", {{"d42", '=', 1}, {"d31", '>', 0}}, "Percussion Bus 4: the 2 2/3' drawbar to the percussion"),
+        edge("penv", "out", "perc", "env", {}, "Decay Select (A/B)"),
+        edge("perc", "out", "sum", "perc", {}, "the percussion skips the vibrato", "Percussion"),
+        edge("bars", "main", "vibra", "in", {{"d39", '=', 1}}, "Vibrato on (Selector, Chorus)", "FX"),
+        edge("vibra", "out", "sum", "vibra"),
+        edge("bars", "main", "sum", "dry", {{"d39", '=', 0}}, "Vibrato off", "FX"),
+        edge("sum", "out", "rev", "in", {{"d45", '=', 1}}, "Reverb 1", "FX"),
+        edge("sum", "out", "rev", "in", {{"d46", '=', 1}}, "Reverb 2", "FX"),
+        edge("rev", "out", "leslie", "in"),
+        edge("sum", "out", "leslie", "dry", {{"d45", '=', 0}, {"d46", '=', 0}}, "Reverb off: dry", "FX"),
+        edge("leslie", "out", "vol", "in", {}, "Leslie on rotates (Fast, Type, Brake); off passes through"),
+        edge("vol", "out", "out", "in", {{"d50", '>', 0}}, "Volume"),
+    };
+    d.notes = {"Bright, Preacher, Compress, Grooming and Click shape the tone; Overdrive drives the Leslie"};
+    return d;
+}

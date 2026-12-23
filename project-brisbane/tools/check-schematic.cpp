@@ -112,6 +112,16 @@ int main()
     ld.blocks[2].layer = "Upper";
     expect(!check(ld, ids, lsec).empty(), "check: same layer overlap found");
 
+    // openLayer: a shared block opening a Simple view layer's module (DX7 operators)
+    Diagram od;
+    od.blocks = {opening(block("op1", "OP 1", U::Vco, Shape::Triangle, 0, 0, {"mod"}, {"out"}, "VCO"), "OP1"),
+                 block("out", "OUT", U::Other, Shape::Out, 3, 0, {"in"}, {}, "")};
+    od.blocks.back().output = true;
+    od.edges = {onlyWhenOn(edge("op1", "out", "out", "in", {{"lfoOn", '=', 1}}, "", ""))};
+    expect(od.blocks[0].opens() == "OP1" && od.edges[0].onlyWhenOn, "openLayer / onlyWhenOn set");
+    expect(check(od, ids, {{"OP1", "VCO"}}).empty(), "check: openLayer module found");
+    expect(!check(od, ids, {{"OP2", "VCO"}}).empty(), "check: openLayer module missing found");
+
     std::printf("schematic: %s (%d failed)\n", fails ? "FAIL" : "PASS", fails);
     return fails ? 1 : 0;
 }

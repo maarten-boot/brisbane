@@ -338,3 +338,62 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/trilogy_voice.cpp (parameter ids d0..d69 = Bristol
+// devices): synth section (two oscillators, VCF, VCA), organ and string sections, one mix.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Trilogy";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 4.4f, {}, {"pitch", "gate"}, "Glide"),
+        block("lfo", "LFO", U::Lfo, Shape::Triangle, 0.0f, 0.0f, {}, {"out"}, "LFO"),
+        block("osc1", "OSC 1", U::Vco, Shape::Triangle, 3.6f, 0.0f, {"pitch", "lfo"}, {"out", "sync"}, "VCO 1"),
+        block("osc2", "OSC 2", U::Vco, Shape::Triangle, 3.6f, 2.6f, {"pitch", "sync"}, {"out"}, "VCO 2"),
+        block("env", "ENV", U::Env, Shape::Env, 3.6f, 5.2f, {"gate"}, {"out"}, "ENV"),
+        block("alt", "ALTERNATE", U::Mix, Shape::Triangle, 7.2f, 1.2f, {"osc 1", "osc 2"}, {"out"}, "VCO"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 10.4f, 1.2f, {"in", "env", "lfo", "key"}, {"out"}, "VCF"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 13.6f, 1.6f, {"in", "env", "lfo"}, {"out"}, "OUT"),
+        block("gen", "TOP OCTAVE", U::Vco, Shape::Triangle, 3.6f, 8.0f, {"gate"}, {"16'", "8'", "4'", "2'", "string"}, "Organ"),
+        block("organ", "ORGAN", U::Mix, Shape::Triangle, 7.2f, 7.6f, {"16'", "8'", "4'", "2'"}, {"out"}, "Organ"),
+        block("oenv", "ORGAN ENV", U::Env, Shape::Env, 10.4f, 7.2f, {"in"}, {"out"}, "ENV"),
+        block("string", "STRINGS", U::Vco, Shape::Triangle, 7.2f, 11.2f, {"in"}, {"out"}, "String"),
+        block("senv", "STRING ENV", U::Env, Shape::Env, 10.4f, 10.6f, {"in"}, {"out"}, "String"),
+        block("mix", "MIX", U::Mix, Shape::Triangle, 16.8f, 4.6f, {"synth", "organ", "string"}, {"out"}, "MIX"),
+        block("out", "OUT", U::Other, Shape::Out, 20.0f, 5.1f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "osc1", "pitch", {}, "Glide (Amount, Speed, Dir)"),
+        edge("keys", "pitch", "osc2", "pitch", {}, "Osc2 Trill: an octave up with the LFO"),
+        edge("keys", "gate", "env", "gate", {}, "Env Touch: velocity on the level"),
+        edge("keys", "gate", "gen", "gate", {}, "every key also plays the organ and string section"),
+        edge("lfo", "out", "osc1", "lfo", {{"d18", '<', 0.5}}, "LFO Routing towards O (oscillator)", "LFO"),
+        edge("osc1", "sync", "osc2", "sync", {{"d13", '=', 1}}, "Osc1 Sync", "VCO 1"),
+        edge("osc1", "out", "alt", "osc 1", {}, "Osc Wave Alt on: one oscillator per note, else both"),
+        edge("osc2", "out", "alt", "osc 2"),
+        edge("alt", "out", "vcf", "in"),
+        edge("env", "out", "vcf", "env", {{"d4", '!', 0.5}}, "VCF Env (centre = none)", "VCF"),
+        edge("lfo", "out", "vcf", "lfo", {{"d18", '>', 0}, {"d18", '<', 1}}, "LFO Routing through F (filter)", "LFO"),
+        edge("keys", "pitch", "vcf", "key", {{"d60", '>', 0}}, "Filter Tracking", "VCF"),
+        edge("vcf", "out", "vca", "in"),
+        edge("env", "out", "vca", "env"),
+        edge("lfo", "out", "vca", "lfo", {{"d18", '>', 0.5}}, "LFO Routing towards A (amplifier)", "LFO"),
+        edge("vca", "out", "mix", "synth", {{"d21", '>', 0}}, "Mix Synth (Synth Pan)"),
+        edge("gen", "16'", "organ", "16'", {{"d3", '>', 0}}, "Organ 15'"),
+        edge("gen", "8'", "organ", "8'", {{"d2", '>', 0}}, "Organ 8'"),
+        edge("gen", "4'", "organ", "4'", {{"d1", '>', 0}}, "Organ 4'"),
+        edge("gen", "2'", "organ", "2'", {{"d0", '>', 0}}, "Organ 2'"),
+        edge("organ", "out", "oenv", "in", {}, "Organ Env Click", "ENV"),
+        edge("oenv", "out", "mix", "organ", {{"d22", '>', 0}}, "Mix Organ (Organ Pan, Space)"),
+        edge("gen", "string", "string", "in", {}, "String Harmonics, String-footage, String-Timbre (sub)"),
+        edge("string", "out", "senv", "in", {}, "String Attack, String Decay (release)", "String"),
+        edge("senv", "out", "mix", "string", {{"d23", '>', 0}}, "Mix String (String Pan, Space)"),
+        edge("mix", "out", "out", "in", {{"d47", '>', 0}}, "Master Volume", "OUT"),
+    };
+    d.notes = {"every key plays the synth, organ and string sections; Mix sets their balance"};
+    return d;
+}

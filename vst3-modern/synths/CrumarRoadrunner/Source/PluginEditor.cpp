@@ -293,3 +293,51 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/roadrunner_voice.cpp (parameter ids d0..d27 =
+// Bristol devices): mid, treble and bass oscillators, one envelope, reverb and chorus.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Roadrunner";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 3.2f, {}, {"pitch", "gate"}, ""),
+        block("lfo", "LFO", U::Lfo, Shape::Triangle, 0.0f, 0.0f, {}, {"out"}, "LFO"),
+        block("mid", "MID", U::Vco, Shape::Triangle, 3.6f, 0.0f, {"pitch", "vib", "pwm"}, {"out"}, "Mid"),
+        block("treb", "TREBLE", U::Vco, Shape::Triangle, 3.6f, 3.0f, {"pitch", "vib", "pwm"}, {"out"}, "Treble"),
+        block("bass", "BASS", U::Vco, Shape::Triangle, 3.6f, 6.0f, {"pitch", "vib", "pwm"}, {"out"}, "Bass"),
+        block("env", "ENV", U::Env, Shape::Env, 7.2f, 7.2f, {"gate"}, {"out"}, "ENV"),
+        block("mix", "MIX", U::Mix, Shape::Triangle, 7.6f, 1.8f, {"mid", "treble", "bass"}, {"out"}, "General"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 10.8f, 2.6f, {"in", "env", "trem"}, {"out"}, "OUT"),
+        block("rev", "REVERB", U::Effect, Shape::Triangle, 14.0f, 2.6f, {"in"}, {"out"}, "FX"),
+        block("chorus", "CHORUS", U::Effect, Shape::Triangle, 17.2f, 2.6f, {"in"}, {"out"}, "FX"),
+        block("out", "OUT", U::Other, Shape::Out, 20.4f, 3.1f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "mid", "pitch"),
+        edge("keys", "pitch", "treb", "pitch"),
+        edge("keys", "pitch", "bass", "pitch"),
+        edge("keys", "gate", "env", "gate", {}, "Touch Sense: velocity on the level"),
+        edge("lfo", "out", "mid", "vib", {{"d2", '>', 0}}, "Vibrato", "FX"),
+        edge("lfo", "out", "mid", "pwm", {{"d6", '>', 0}}, "Pulse Width Mod", "VCO"),
+        edge("lfo", "out", "treb", "vib", {{"d2", '>', 0}}, "Vibrato", "FX"),
+        edge("lfo", "out", "treb", "pwm", {{"d6", '>', 0}}, "Pulse Width Mod", "VCO"),
+        edge("lfo", "out", "bass", "vib", {{"d2", '>', 0}}, "Vibrato", "FX"),
+        edge("lfo", "out", "bass", "pwm", {{"d6", '>', 0}}, "Pulse Width Mod", "VCO"),
+        edge("mid", "out", "mix", "mid", {{"d9", '=', 1}}, "Mid 1 (ramp)", "Mid"),
+        edge("mid", "out", "mix", "mid", {{"d10", '=', 1}}, "Mid 2 (pulse)", "Mid"),
+        edge("treb", "out", "mix", "treble", {{"d27", '>', 0}}, "Treble level; Treble 1 / 2 (both off: sine)"),
+        edge("bass", "out", "mix", "bass", {{"d26", '>', 0}}, "Bass level; Bass 1 / 2 (both off: sine)"),
+        edge("mix", "out", "vca", "in"),
+        edge("env", "out", "vca", "env", {{"d3", '>', 0}}, "Decay, Release, Volume", "OUT"),
+        edge("lfo", "out", "vca", "trem", {{"d16", '>', 0}}, "Tremelo", "FX"),
+        edge("vca", "out", "rev", "in", {}, "Reverb (Length, Cross, Feed, Wet)"),
+        edge("rev", "out", "chorus", "in", {}, "Chorus (Speed, D1, D2, Wet)"),
+        edge("chorus", "out", "out", "in"),
+    };
+    d.notes = {"LFO Multi: one LFO per voice, else one shared"};
+    return d;
+}

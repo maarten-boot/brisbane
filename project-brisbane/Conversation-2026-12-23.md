@@ -72,3 +72,35 @@
 - Arp2600: 35 engine outputs, 55 inputs; normalled line per input (off when any patch output names it), every patch
   cord in a loop (1404 lines). MS-20: normalled paths plus 16 outputs x 24 destinations (392 lines).
 - Left without a diagram (4): SID, Granular, Mixer, BassMaker.
+
+## 7. Organs + DX7/matrix applied, tested (v3p3 rebuild)
+- Applied to the main tree; build rc=0, no warnings on new lines.
+- T-V47 first run 38/40: CrumarStratus/Trilogy "lfo->vcf: d18 changes nothing" — the window > 0 and < 1 was never
+  probed (probes 0, 1, own value). EditorHost selftest also probes 0.5. ARP 2600 (1404 lines) PASS, no timeout.
+- Screenshots: output names inside narrow triangles ran into input names (ARP 2600 VCOs, mixer, AKS OSC 3, B3
+  tonewheels) → drawn outside the slanted edge, above the wire; box/keys titles cut ("LOWER KE", "DRAW...") →
+  drawTitle(): squeeze to 55 %, then a smaller font. Spec 0.24.
+
+## 8. SID, Granular, BassMaker schematics (user: "meanwhile continue with SID, Granular, Mixer and BassMaker schematics")
+- SID: 3 voices (4 waveform lines each into the voice envelope), sync/ring from the neighbour voice, Filt switch to
+  the filter or direct (V1/V2 Mute cuts both, V3 Mute only the direct path), filter LP/BP/HP outputs, LFO and Mod Env
+  routes to PW/pitch/filter (14 blocks, 51 lines).
+- Granular: 3 envelopes, LFO (depth = mod wheel), noise; the 5 x 9 route switches to grain gain/frequency/delay/duration,
+  their scatter, and output gain (10 blocks, 53 lines).
+- BassMaker: pages A-D (Active) into the sequencer, the fixed bass voice, MIDI OUT (second output block), CONT by Cont
+  Type (CC, Note, Tune, Glide, Mod, Operator) (12 blocks, 21 lines).
+- Mixer: no Simple view (2026-12-20), Schematic needs one → user: skip Mixer (Classic only).
+- Static check problems=0 for all three. Not yet built/tested (the test run of the batch before uses the binaries).
+
+## 9. Labels and titles fixed (user: "fix ARP 2600 and B3 labels first")
+- T-V47 b3 (organs + DX7/matrix build): 40/40 PASS. Screenshots: ARP 2600 "VOLTA / GE PROC" broken inside the word,
+  VCO output names on the wires, "s&h" in the CLOCK title; B3 footage names over the edge and lines, "TONEWHEELS" tiny,
+  PEDAL GEN names over its title.
+- BjSchematicView.h: triangle output names above the wire in the upper half, below it in the lower half (outside the
+  edge), font no taller than the gap between wires; titles break only between words (drawTitleFit: largest size
+  first, 1 line before 2, squeeze to 70 %, floor 9 pt squeezed to 50 %), a triangle title as wide as the triangle is
+  tall enough. B3 TONEWHEELS / PEDAL GEN and ARP CLOCK / S&H 2.8 units wide (in the editors, not in the generators).
+- Box titles (SID KEY ASSIGN, BassMaker SEQUENCER over their port names): a box with port names has its title in the
+  band above the ports. Spec 0.25.
+- v3p3 full rebuild (incl. SID, Granular, BassMaker): T-V47 40/40 (one earlier run: Memorymoog flaky, the switch back to
+  Schematic missed after the window moved; rerun 15/15 PASS), T-V39..T-V45 40/40, T-V48 28/28.

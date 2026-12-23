@@ -298,3 +298,53 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/solina_voice.cpp (parameter ids d0..d32 = Bristol
+// devices): 16' and 8' oscillators, bass oscillator, one envelope, reverb and ensemble.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Solina";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 3.2f, {}, {"pitch", "gate"}, ""),
+        block("lfo", "LFO", U::Lfo, Shape::Triangle, 0.0f, 0.0f, {}, {"out"}, "LFO"),
+        block("o16", "OSC 16'", U::Vco, Shape::Triangle, 3.6f, 0.0f, {"pitch", "vib", "pwm"}, {"saw", "square"}, "VCO"),
+        block("o8", "OSC 8'", U::Vco, Shape::Triangle, 3.6f, 3.0f, {"pitch", "vib", "pwm"}, {"saw", "square"}, "VCO"),
+        block("ob", "BASS OSC", U::Vco, Shape::Triangle, 3.6f, 6.0f, {"pitch", "vib", "pwm"}, {"saw", "square"}, "Bass"),
+        block("env", "ENV", U::Env, Shape::Env, 7.2f, 7.2f, {"gate"}, {"out"}, "ENV"),
+        block("mix", "MIX", U::Mix, Shape::Triangle, 7.6f, 1.8f, {"16'", "8'", "bass"}, {"out"}, "String"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 10.8f, 2.6f, {"in", "env", "trem"}, {"out"}, "VCA"),
+        block("rev", "REVERB", U::Effect, Shape::Triangle, 14.0f, 2.6f, {"in"}, {"out"}, "FX"),
+        block("chorus", "ENSEMBLE", U::Effect, Shape::Triangle, 17.2f, 2.6f, {"in"}, {"out"}, "FX"),
+        block("out", "OUT", U::Other, Shape::Out, 20.4f, 3.1f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "o16", "pitch", {}, "from B1 up"),
+        edge("keys", "pitch", "o8", "pitch", {}, "from B1 up"),
+        edge("keys", "pitch", "ob", "pitch", {}, "up to B2 (bass)"),
+        edge("keys", "gate", "env", "gate"),
+        edge("lfo", "out", "o16", "vib", {{"d31", '>', 0}}, "Vibrato", "FX"),
+        edge("lfo", "out", "o8", "vib", {{"d31", '>', 0}}, "Vibrato", "FX"),
+        edge("lfo", "out", "ob", "vib", {{"d31", '>', 0}}, "Vibrato", "FX"),
+        edge("lfo", "out", "o16", "pwm", {{"d26", '>', 0}}, "Pulse Width Mod", "VCO"),
+        edge("lfo", "out", "o8", "pwm", {{"d26", '>', 0}}, "Pulse Width Mod", "VCO"),
+        edge("lfo", "out", "ob", "pwm", {{"d26", '>', 0}}, "Pulse Width Mod", "VCO"),
+        edge("o16", "saw", "mix", "16'", {{"d6", '=', 1}}, "String 16"),
+        edge("o16", "square", "mix", "16'", {{"d7", '=', 1}}, "Horn 16", "Horn"),
+        edge("o8", "saw", "mix", "8'", {{"d8", '=', 1}}, "String 8"),
+        edge("o8", "square", "mix", "8'", {{"d9", '=', 1}}, "Horn 8", "Horn"),
+        edge("ob", "saw", "mix", "bass", {{"d0", '=', 1}, {"d2", '>', 0}}, "Bass String, Bass Gain", "Bass"),
+        edge("ob", "square", "mix", "bass", {{"d1", '=', 1}, {"d2", '>', 0}}, "Bass Horn, Bass Gain", "Bass"),
+        edge("mix", "out", "vca", "in"),
+        edge("env", "out", "vca", "env", {{"d10", '>', 0}}, "Crescendo (attack), Sustain (release), Master Volume", "OUT"),
+        edge("lfo", "out", "vca", "trem", {{"d32", '>', 0}}, "Tremelo", "FX"),
+        edge("vca", "out", "rev", "in", {}, "Wet/Dry: On Wet Dry when FX on, else Off Wet Dry", "FX"),
+        edge("rev", "out", "chorus", "in", {}, "Chorus Speed, Depth, Scan", "FX"),
+        edge("chorus", "out", "out", "in"),
+    };
+    d.notes = {"divide-down: every key sounds, the oscillators run on between notes"};
+    return d;
+}
