@@ -296,7 +296,10 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     2026-12-23 (user: live view, click opens the module; pilot Minimoog): Spec S-V20; `common/BjSchematic.h` (data,
     live state, check), `common/BjSchematicView.h` (drawing), EditorHost 7th arg + Schematic button, SimpleView
     showSection; Minimoog diagram in its PluginEditor.cpp (`brisbaneSchematic`). T-V47 (GUI) and T-V48 (model) PASS.
-    Next: batch 1 subtractive synths (one diagram each from the voice code), then organs, DX7 / matrix synths.
+    Batch 1 (21 subtractive synths, layer buttons for Prophet-10/Jupiter-8/OB-Xa/CS-80/Bit One) committed, T-V47 40/40.
+    Organs (10) and DX7/matrix (DX7, Synthi AKS, ARP 2600, MS-20) written on branch schematic-b1 (worktree tmp/wt-b1),
+    static check 0 problems; next: apply, rebuild, T-V47 (watch selftest time on ARP 2600, 1404 lines), titles squeezed
+    not cut. Left without a diagram: SID, Granular, Mixer, BassMaker (decide with the user).
   - [ ] Window and view (user 2026-12-22, "for later"; reading confirmed, standalone only; LMW S6.16 / 2026-11-24..26 as model):
     - standalone opens filling the screen's work area (maximised, task bars stay visible), when Simple view
     - maximise button in the window manager's title bar: fill the screen, or back to the size before

@@ -5,7 +5,8 @@
 #   synth with a diagram: opens in the Schematic view; BRISBANE_SCHEMATIC problems=0 (diagram vs parameter ids and
 #     Simple view modules, no overlap, an output block; with BRISBANE_SIMPLE_SELFTEST=1 every edge condition turns its
 #     edge on and off); schematic.png; then every block that names a module is clicked: the Simple view opens on that
-#     module (BRISBANE_SCHEMATIC_OPEN PASS), the Schematic button brings the drawing back; SIGTERM, start again: the
+#     module (BRISBANE_SCHEMATIC_OPEN PASS), the Schematic button brings the drawing back; layered synths: each layer
+#     button in turn (BRISBANE_SCHEMATIC_LAYERS), then that layer's blocks; SIGTERM, start again: the
 #     saved view (schematic) wins.
 #   synth without one: no Schematic button (schematic=-1,-1), the config value falls back to Classic.
 set -u
@@ -75,21 +76,40 @@ for s in "$@"; do
 			grep '^BRISBANE_SCHEMATIC_PROBLEM' "$L" >> "$O/problems.txt"
 			sleep 0.5
 			shot $ap "$d/schematic.png"
-			at=$(grep '^BRISBANE_SCHEMATIC_AT' "$L" | tail -1 | sed 's/^BRISBANE_SCHEMATIC_AT//')
-			k=0 opened=0
-			for item in $at; do
-				id=${item%%=*}
-				xy=$(grep '^BRISBANE_SCHEMATIC_AT' "$L" | tail -1 | tr ' ' '\n' | sed -n "s/^$id=//p")
-				k=$((k + 1))
-				xdotool mousemove ${xy%,*} ${xy#*,} click 1
-				if ! wait_count "$L" '^BRISBANE_SCHEMATIC_OPEN' $k 50; then f="$f open-$id"; break; fi
-				grep '^BRISBANE_SCHEMATIC_OPEN' "$L" | tail -1 | grep -q ' PASS$' && opened=$((opened + 1)) || f="$f open-$id"
-				wait_count "$L" '^BRISBANE_EDITOR view=simple' $k || { f="$f no-simple-$id"; break; }
-				[ $k -eq 1 ] && shot $ap "$d/opened.png"
-				sxy=$(xy_of "$(last_editor "$L")" schematic)
-				xdotool mousemove $sxy click 1
-				wait_count "$L" '^BRISBANE_SCHEMATIC_AT' $((k + 1)) || { f="$f no-back-$id"; break; }
+			cnt() { grep -c "$1" "$L"; }
+			# layered synths: every layer button in turn (it re-prints the AT line), its blocks clicked as below
+			layers=$(grep '^BRISBANE_SCHEMATIC_LAYERS' "$L" | tail -1 | tr ' ' '\n' | grep '=' | grep -v '^shown=' | cut -d= -f1)
+			[ -n "$layers" ] || layers=-
+			k=0 opened=0 nl=0
+			for ly in $layers; do
+				if [ "$ly" != - ]; then
+					nl=$((nl + 1))
+					shown=$(grep '^BRISBANE_SCHEMATIC_LAYERS' "$L" | tail -1 | sed -n 's/.* shown=\([^ ]*\).*/\1/p')
+					if [ "$shown" != "$ly" ]; then
+						lxy=$(grep '^BRISBANE_SCHEMATIC_LAYERS' "$L" | tail -1 | tr ' ' '\n' | sed -n "s/^$ly=//p")
+						na=$(cnt '^BRISBANE_SCHEMATIC_AT')
+						xdotool mousemove ${lxy%,*} ${lxy#*,} click 1
+						wait_count "$L" '^BRISBANE_SCHEMATIC_AT' $((na + 1)) || { f="$f no-layer-$ly"; break; }
+					fi
+					shot $ap "$d/schematic-$ly.png"
+				fi
+				at=$(grep '^BRISBANE_SCHEMATIC_AT' "$L" | tail -1 | sed 's/^BRISBANE_SCHEMATIC_AT//')
+				for item in $at; do
+					id=${item%%=*}
+					xy=$(grep '^BRISBANE_SCHEMATIC_AT' "$L" | tail -1 | tr ' ' '\n' | sed -n "s/^$id=//p")
+					k=$((k + 1))
+					no=$(cnt '^BRISBANE_SCHEMATIC_OPEN'); ns=$(cnt '^BRISBANE_EDITOR view=simple'); na=$(cnt '^BRISBANE_SCHEMATIC_AT')
+					xdotool mousemove ${xy%,*} ${xy#*,} click 1
+					if ! wait_count "$L" '^BRISBANE_SCHEMATIC_OPEN' $((no + 1)) 50; then f="$f open-$id"; break 2; fi
+					grep '^BRISBANE_SCHEMATIC_OPEN' "$L" | tail -1 | grep -q ' PASS$' && opened=$((opened + 1)) || f="$f open-$id"
+					wait_count "$L" '^BRISBANE_EDITOR view=simple' $((ns + 1)) || { f="$f no-simple-$id"; break 2; }
+					[ $k -eq 1 ] && shot $ap "$d/opened.png"
+					sxy=$(xy_of "$(last_editor "$L")" schematic)
+					xdotool mousemove $sxy click 1
+					wait_count "$L" '^BRISBANE_SCHEMATIC_AT' $((na + 1)) || { f="$f no-back-$id"; break 2; }
+				done
 			done
+			[ $nl -gt 0 ] && info="$info layers=$nl"
 			info="$info opened=$opened/$k"
 		fi
 		kill -0 $ap 2>/dev/null || f="$f died"

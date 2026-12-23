@@ -341,3 +341,61 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/bme700_voice.cpp (parameter ids d0..d76 = Bristol
+// devices; a switch is on above 0.5). Each mix knob crossfades between its two inputs.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "BME-700";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 4.0f, {}, {"pitch", "gate", "vel"}, "General"),
+        block("lfo1", "LFO 1", U::Lfo, Shape::Triangle, 3.0f, 0.0f, {}, {"out"}, "MOD"),
+        block("lfo2", "LFO 2", U::Lfo, Shape::Triangle, 3.0f, 2.2f, {}, {"out"}, "MOD"),
+        block("env1", "ENV 1", U::Env, Shape::Env, 3.0f, 4.4f, {"gate", "vel"}, {"out"}, "ENV 1"),
+        block("env2", "ENV 2", U::Env, Shape::Env, 3.0f, 6.8f, {"gate", "vel"}, {"out"}, "ENV 2"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 3.0f, 9.2f, {}, {"out"}, "NOISE"),
+        block("vco", "VCO", U::Vco, Shape::Triangle, 6.0f, 0.0f, {"pitch", "vib", "pwm"}, {"out"}, "VCO"),
+        block("mix", "MIXER", U::Mix, Shape::Triangle, 9.0f, 0.6f, {"vco", "noise"}, {"out"}, "MIX"),
+        block("res", "RESONATOR", U::Vcf, Shape::Triangle, 12.0f, 4.4f, {"in"}, {"out"}, "VCF"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 12.0f, 0.4f, {"in", "mod", "key"}, {"out"}, "VCF"),
+        block("omix", "VCF/RES", U::Mix, Shape::Triangle, 15.0f, 1.0f, {"vcf", "res"}, {"out"}, "MIX"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 18.0f, 0.8f, {"in", "env", "lfo"}, {"out"}, "VCA"),
+        block("out", "OUT", U::Other, Shape::Out, 21.0f, 1.3f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "vco", "pitch"),
+        edge("keys", "gate", "env1", "gate"),
+        edge("keys", "gate", "env2", "gate"),
+        edge("keys", "vel", "env1", "vel", {{"d56", '>', 0}}, "Opts Env1 Velocity", "ENV 1"),
+        edge("keys", "vel", "env2", "vel", {{"d59", '>', 0}}, "Opts Env2 Velocity", "ENV 2"),
+        edge("env1", "out", "vco", "vib", {{"d4", '<', 0.5f}, {"d5", '<', 1}, {"d10", '>', 0}}, "Mod1/Env on Env, ModMix, Vibrato", "MOD"),
+        edge("lfo1", "out", "vco", "vib", {{"d4", '>', 0.5f}, {"d5", '<', 1}, {"d10", '>', 0}}, "Mod1/Env on Mod1, ModMix, Vibrato", "MOD"),
+        edge("lfo2", "out", "vco", "vib", {{"d5", '>', 0}, {"d10", '>', 0}}, "ModMix towards Mod2, Vibrato", "MOD"),
+        edge("env1", "out", "vco", "pwm", {{"d13", '<', 0.5f}, {"d14", '>', 0.5f}, {"d9", '>', 0}}, "PW Auto, PW Env, PW amount", "VCO"),
+        edge("lfo1", "out", "vco", "pwm", {{"d13", '<', 0.5f}, {"d14", '<', 0.5f}, {"d9", '>', 0}}, "PW Auto, PW Mod, PW amount", "VCO"),
+        edge("lfo2", "out", "vco", "pwm", {{"d13", '<', 0.5f}, {"d14", '<', 0.5f}, {"d6", '<', 0.5f}, {"d9", '>', 0}}, "PW Auto, PW Mod, Double, PW amount", "VCO"),
+        edge("vco", "out", "mix", "vco", {{"d17", '>', 0}}, "Mix Noise/VCO towards VCO"),
+        edge("noise", "out", "mix", "noise", {{"d17", '<', 1}}, "Mix Noise/VCO towards noise"),
+        edge("mix", "out", "vcf", "in"),
+        edge("mix", "out", "res", "in"),
+        edge("env1", "out", "vcf", "mod", {{"d30", '<', 1}, {"d35", '>', 0}}, "VCF Env Mix towards Env 1, Filt ModMix", "VCF"),
+        edge("env2", "out", "vcf", "mod", {{"d30", '>', 0}, {"d35", '>', 0}}, "VCF Env Mix towards Env 2, Filt ModMix", "VCF"),
+        edge("lfo1", "out", "vcf", "mod", {{"d38", '<', 0.5f}, {"d37", '>', 0.5f}, {"d35", '<', 1}}, "F-KBD/Mod on Mod, F-Mod1, Filt ModMix", "MOD"),
+        edge("lfo2", "out", "vcf", "mod", {{"d38", '<', 0.5f}, {"d37", '<', 0.5f}, {"d35", '<', 1}}, "F-KBD/Mod on Mod, F-Mod2, Filt ModMix", "MOD"),
+        edge("keys", "pitch", "vcf", "key", {{"d38", '>', 0.5f}, {"d62", '>', 0}}, "F-KBD/Mod on KBD, Filter Tracking Amount", "MOD"),
+        edge("vcf", "out", "omix", "vcf", {{"d39", '<', 1}}, "Mix VCF/Res towards the VCF"),
+        edge("res", "out", "omix", "res", {{"d39", '>', 0}}, "Mix VCF/Res towards the resonator"),
+        edge("omix", "out", "vca", "in"),
+        edge("env1", "out", "vca", "env", {{"d31", '<', 1}, {"d40", '>', 0}}, "VCA Env Mix towards Env 1, VCA ModMix", "VCA"),
+        edge("env2", "out", "vca", "env", {{"d31", '>', 0}, {"d40", '>', 0}}, "VCA Env Mix towards Env 2, VCA ModMix", "VCA"),
+        edge("lfo1", "out", "vca", "lfo", {{"d41", '>', 0.5f}, {"d40", '<', 1}}, "VCA Mod Mod1, VCA ModMix (tremolo)", "VCA"),
+        edge("lfo2", "out", "vca", "lfo", {{"d41", '<', 0.5f}, {"d40", '<', 1}}, "VCA Mod Mod2, VCA ModMix (tremolo)", "VCA"),
+        edge("vca", "out", "out", "in", {{"d76", '>', 0}}, "Volume"),
+    };
+    d.notes = {"the Tri/Square switches pick each LFO's wave per destination; Res 1..16 set the resonator's frequency"};
+    return d;
+}

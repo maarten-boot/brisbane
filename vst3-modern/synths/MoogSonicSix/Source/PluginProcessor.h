@@ -2,6 +2,8 @@
 #pragma once
 #include <JuceHeader.h>
 #include "BjPresets.h"
+#include "BjSchematic.h"
+bj::schematic::Diagram brisbaneSchematic(); // PluginEditor.cpp (P4.7 S-V20)
 #include "BjUiKeys.h"
 #include "../voice/voices/sonic6_voice.h"
 #include "../voice/engines/BristolReverb.h"

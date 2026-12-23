@@ -343,3 +343,103 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
     (void) slot;
     set("mode", 2.0f); // Poly
 }
+
+// P4.7 S-V20: the Schematic view's routing: per layer (Upper, Lower) the Prophet voice of voice/voices/prophet_voice.cpp
+// (Poly Mod and Wheel Mod buses), the keys and the master shared. Mode Poly: the upper layer only, ten voices.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Prophet-10";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 4.2f, {}, {"pitch", "gate", "vel", "wheel"}, "General"),
+        block("u_lfo", "LFO", U::Lfo, Shape::Triangle, 3.2f, 0.0f, {}, {"out"}, "LFO", "Upper"),
+        block("u_noise", "NOISE", U::Noise, Shape::Noise, 3.2f, 2.5f, {}, {"out"}, "MIX", "Upper"),
+        block("u_vcob", "VCO B", U::Vco, Shape::Triangle, 3.2f, 4.8f, {"pitch", "fm", "pw"}, {"out"}, "VCO B", "Upper"),
+        block("u_fenv", "ENV VCF", U::Env, Shape::Env, 3.2f, 7.6f, {"gate", "vel"}, {"out"}, "ENV VCF", "Upper"),
+        block("u_wmod", "WHEEL MOD", U::Lfo, Shape::Triangle, 6.4f, 0.4f, {"lfo", "noise", "wheel"}, {"out"}, "WheelMod", "Upper"),
+        block("u_pmod", "POLY MOD", U::Lfo, Shape::Triangle, 6.4f, 5.6f, {"f.env", "osc b"}, {"out"}, "PolyMod", "Upper"),
+        block("u_vcoa", "VCO A", U::Vco, Shape::Triangle, 9.6f, 2.4f, {"pitch", "fm", "pw", "sync"}, {"out"}, "VCO A", "Upper"),
+        block("u_mix", "MIXER", U::Mix, Shape::Triangle, 12.8f, 0.4f, {"osc a", "osc b", "noise"}, {"out"}, "MIX", "Upper"),
+        block("u_vcf", "VCF", U::Vcf, Shape::Triangle, 16.0f, 0.4f, {"in", "poly", "wheel", "key"}, {"out"}, "VCF", "Upper"),
+        block("u_aenv", "ENV VCA", U::Env, Shape::Env, 12.8f, 4.8f, {"gate", "vel"}, {"out"}, "ENV VCA", "Upper"),
+        block("u_vca", "VCA", U::Vca, Shape::Triangle, 19.2f, 1.2f, {"in", "cv"}, {"out"}, "OUT", "Upper"),
+        block("l_lfo", "LFO", U::Lfo, Shape::Triangle, 3.2f, 0.0f, {}, {"out"}, "LFO", "Lower"),
+        block("l_noise", "NOISE", U::Noise, Shape::Noise, 3.2f, 2.5f, {}, {"out"}, "MIX", "Lower"),
+        block("l_vcob", "VCO B", U::Vco, Shape::Triangle, 3.2f, 4.8f, {"pitch", "fm", "pw"}, {"out"}, "VCO B", "Lower"),
+        block("l_fenv", "ENV VCF", U::Env, Shape::Env, 3.2f, 7.6f, {"gate", "vel"}, {"out"}, "ENV VCF", "Lower"),
+        block("l_wmod", "WHEEL MOD", U::Lfo, Shape::Triangle, 6.4f, 0.4f, {"lfo", "noise", "wheel"}, {"out"}, "WheelMod", "Lower"),
+        block("l_pmod", "POLY MOD", U::Lfo, Shape::Triangle, 6.4f, 5.6f, {"f.env", "osc b"}, {"out"}, "PolyMod", "Lower"),
+        block("l_vcoa", "VCO A", U::Vco, Shape::Triangle, 9.6f, 2.4f, {"pitch", "fm", "pw", "sync"}, {"out"}, "VCO A", "Lower"),
+        block("l_mix", "MIXER", U::Mix, Shape::Triangle, 12.8f, 0.4f, {"osc a", "osc b", "noise"}, {"out"}, "MIX", "Lower"),
+        block("l_vcf", "VCF", U::Vcf, Shape::Triangle, 16.0f, 0.4f, {"in", "poly", "wheel", "key"}, {"out"}, "VCF", "Lower"),
+        block("l_aenv", "ENV VCA", U::Env, Shape::Env, 12.8f, 4.8f, {"gate", "vel"}, {"out"}, "ENV VCA", "Lower"),
+        block("l_vca", "VCA", U::Vca, Shape::Triangle, 19.2f, 1.2f, {"in", "cv"}, {"out"}, "OUT", "Lower"),
+        block("master", "MASTER", U::Vca, Shape::Triangle, 22.2f, 1.2f, {"upper", "lower"}, {"out"}, "OUT"),
+        block("out", "OUT", U::Other, Shape::Out, 25.4f, 1.7f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "u_vcoa", "pitch"),
+        edge("keys", "pitch", "u_vcob", "pitch", {{"u_oscBKbd", '=', 1}}, "Osc B Keyboard: osc B follows the keys", "VCO B"),
+        edge("keys", "pitch", "u_vcf", "key", {{"u_vcfKbd", '=', 1}}, "VCF Keyboard (key tracking)"),
+        edge("keys", "gate", "u_fenv", "gate"),
+        edge("keys", "gate", "u_aenv", "gate"),
+        edge("keys", "vel", "u_fenv", "vel", {}, "Velocity on the filter envelope"),
+        edge("keys", "vel", "u_aenv", "vel", {}, "Velocity on the loudness"),
+        edge("keys", "wheel", "u_wmod", "wheel", {}, "Mod wheel: amount of the wheel mod bus"),
+        edge("u_lfo", "out", "u_wmod", "lfo", {{"u_wheelMix", '<', 1}}, "Wheel Mix towards the LFO", "MIX"),
+        edge("u_noise", "out", "u_wmod", "noise", {{"u_wheelMix", '>', 0}}, "Wheel Mix towards noise", "MIX"),
+        edge("u_fenv", "out", "u_pmod", "f.env", {{"u_polyModFilt", '>', 0}}, "PolyMod Filter Env"),
+        edge("u_vcob", "out", "u_pmod", "osc b", {{"u_polyModOscB", '>', 0}}, "PolyMod Osc B"),
+        edge("u_pmod", "out", "u_vcoa", "fm", {{"u_pmFreqA", '=', 1}}, "PolyMod Freq A"),
+        edge("u_pmod", "out", "u_vcoa", "pw", {{"u_pmPwA", '=', 1}}, "PolyMod PW A"),
+        edge("u_pmod", "out", "u_vcf", "poly", {{"u_pmFilter", '=', 1}}, "PolyMod Filter (filter env scaled by VCF Envelope Amt)"),
+        edge("u_wmod", "out", "u_vcoa", "fm", {{"u_wmFreqA", '=', 1}}, "WheelMod Freq A"),
+        edge("u_wmod", "out", "u_vcob", "fm", {{"u_wmFreqB", '=', 1}}, "WheelMod Freq B"),
+        edge("u_wmod", "out", "u_vcoa", "pw", {{"u_wmPwA", '=', 1}}, "WheelMod PW A (replaces PolyMod PW A)"),
+        edge("u_wmod", "out", "u_vcob", "pw", {{"u_wmPwB", '=', 1}}, "WheelMod PW B"),
+        edge("u_wmod", "out", "u_vcf", "wheel", {{"u_wmFilter", '=', 1}}, "WheelMod Filter"),
+        edge("u_vcob", "out", "u_vcoa", "sync", {{"u_oscASync", '=', 1}}, "Osc A Sync (to osc B)", "VCO A"),
+        edge("u_vcoa", "out", "u_mix", "osc a", {{"u_mixA", '>', 0}}, "Mixer Osc A"),
+        edge("u_vcob", "out", "u_mix", "osc b", {{"u_mixB", '>', 0}}, "Mixer Osc B"),
+        edge("u_noise", "out", "u_mix", "noise", {{"u_mixNoise", '>', 0}}, "Mixer Noise"),
+        edge("u_mix", "out", "u_vcf", "in"),
+        edge("u_vcf", "out", "u_vca", "in"),
+        edge("u_aenv", "out", "u_vca", "cv"),
+        edge("u_vca", "out", "master", "upper", {{"u_layerVolume", '>', 0}, {"masterBalance", '>', 0}}, "Upper Layer Volume, Master Balance", "OUT"),
+        edge("keys", "pitch", "l_vcoa", "pitch", {{"mode", '!', 2}}, "Mode Dual or Layer: the lower layer plays"),
+        edge("keys", "pitch", "l_vcob", "pitch", {{"mode", '!', 2}, {"l_oscBKbd", '=', 1}}, "Osc B Keyboard: osc B follows the keys", "VCO B"),
+        edge("keys", "pitch", "l_vcf", "key", {{"mode", '!', 2}, {"l_vcfKbd", '=', 1}}, "VCF Keyboard (key tracking)"),
+        edge("keys", "gate", "l_fenv", "gate", {{"mode", '!', 2}}, "Mode Dual or Layer: the lower layer plays"),
+        edge("keys", "gate", "l_aenv", "gate", {{"mode", '!', 2}}, "Mode Dual or Layer: the lower layer plays"),
+        edge("keys", "vel", "l_fenv", "vel", {{"mode", '!', 2}}, "Velocity on the filter envelope"),
+        edge("keys", "vel", "l_aenv", "vel", {{"mode", '!', 2}}, "Velocity on the loudness"),
+        edge("keys", "wheel", "l_wmod", "wheel", {{"mode", '!', 2}}, "Mod wheel: amount of the wheel mod bus"),
+        edge("l_lfo", "out", "l_wmod", "lfo", {{"l_wheelMix", '<', 1}}, "Wheel Mix towards the LFO", "MIX"),
+        edge("l_noise", "out", "l_wmod", "noise", {{"l_wheelMix", '>', 0}}, "Wheel Mix towards noise", "MIX"),
+        edge("l_fenv", "out", "l_pmod", "f.env", {{"l_polyModFilt", '>', 0}}, "PolyMod Filter Env"),
+        edge("l_vcob", "out", "l_pmod", "osc b", {{"l_polyModOscB", '>', 0}}, "PolyMod Osc B"),
+        edge("l_pmod", "out", "l_vcoa", "fm", {{"l_pmFreqA", '=', 1}}, "PolyMod Freq A"),
+        edge("l_pmod", "out", "l_vcoa", "pw", {{"l_pmPwA", '=', 1}}, "PolyMod PW A"),
+        edge("l_pmod", "out", "l_vcf", "poly", {{"l_pmFilter", '=', 1}}, "PolyMod Filter (filter env scaled by VCF Envelope Amt)"),
+        edge("l_wmod", "out", "l_vcoa", "fm", {{"l_wmFreqA", '=', 1}}, "WheelMod Freq A"),
+        edge("l_wmod", "out", "l_vcob", "fm", {{"l_wmFreqB", '=', 1}}, "WheelMod Freq B"),
+        edge("l_wmod", "out", "l_vcoa", "pw", {{"l_wmPwA", '=', 1}}, "WheelMod PW A (replaces PolyMod PW A)"),
+        edge("l_wmod", "out", "l_vcob", "pw", {{"l_wmPwB", '=', 1}}, "WheelMod PW B"),
+        edge("l_wmod", "out", "l_vcf", "wheel", {{"l_wmFilter", '=', 1}}, "WheelMod Filter"),
+        edge("l_vcob", "out", "l_vcoa", "sync", {{"l_oscASync", '=', 1}}, "Osc A Sync (to osc B)", "VCO A"),
+        edge("l_vcoa", "out", "l_mix", "osc a", {{"l_mixA", '>', 0}}, "Mixer Osc A"),
+        edge("l_vcob", "out", "l_mix", "osc b", {{"l_mixB", '>', 0}}, "Mixer Osc B"),
+        edge("l_noise", "out", "l_mix", "noise", {{"l_mixNoise", '>', 0}}, "Mixer Noise"),
+        edge("l_mix", "out", "l_vcf", "in"),
+        edge("l_vcf", "out", "l_vca", "in"),
+        edge("l_aenv", "out", "l_vca", "cv"),
+        edge("l_vca", "out", "master", "lower", {{"l_layerVolume", '>', 0}, {"masterBalance", '<', 1}}, "Lower Layer Volume, Master Balance", "OUT"),
+        edge("master", "out", "out", "in", {{"masterVolume", '>', 0}}, "Master Volume"),
+    };
+    d.notes = {"the layer buttons show the Upper or the Lower voice; Mode Dual splits the keyboard, Layer plays both",
+               "the filter envelope reaches the filter only through PolyMod Filter, as in Bristol"};
+    return d;
+}

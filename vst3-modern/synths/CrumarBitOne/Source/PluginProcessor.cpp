@@ -1478,7 +1478,7 @@ void BitOneProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
 juce::AudioProcessorEditor* BitOneProcessor::createEditor()
 {
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<BitOneEditor>(*this); }, true, &uiKeys, &presets); // P4.7: Classic | Simple
+    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<BitOneEditor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 }
 
 // ------------------------------------------------------------ state

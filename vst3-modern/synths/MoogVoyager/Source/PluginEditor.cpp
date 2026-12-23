@@ -321,3 +321,87 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/voyager_voice.cpp (parameter ids d0..d55 = Bristol
+// devices). Mod bus 1 (wheel) and 2 (pedal): Source x Shape x Gain to the Dest; Dest Pitch = all three VCOs.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Voyager";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 5.0f, {}, {"pitch", "gate", "vel", "wheel"}, "General"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 3.0f, 0.0f, {}, {"out"}, "MIX"),
+        block("lfo", "LFO", U::Lfo, Shape::Triangle, 3.0f, 2.2f, {"s&h in"}, {"out"}, "LFO"),
+        block("fenv", "ENV VCF", U::Env, Shape::Env, 3.0f, 4.8f, {"gate"}, {"out"}, "ENV VCF"),
+        block("mod1", "MOD 1 WHEEL", U::Lfo, Shape::Triangle, 6.0f, 0.0f, {"lfo", "osc 3", "f.env", "wheel"}, {"out"}, "MOD"),
+        block("mod2", "MOD 2 PEDAL", U::Lfo, Shape::Triangle, 6.0f, 3.4f, {"lfo", "osc 3", "f.env"}, {"out"}, "MOD"),
+        block("vco3", "VCO 3", U::Vco, Shape::Triangle, 9.0f, 0.0f, {"pitch", "fm", "wave"}, {"out"}, "VCO 3"),
+        block("vco1", "VCO 1", U::Vco, Shape::Triangle, 9.0f, 2.6f, {"pitch", "fm", "wave", "fm 3"}, {"out"}, "VCO 1"),
+        block("vco2", "VCO 2", U::Vco, Shape::Triangle, 9.0f, 5.8f, {"pitch", "fm", "wave", "sync"}, {"out"}, "VCO 2"),
+        block("mix", "MIXER", U::Mix, Shape::Triangle, 12.0f, 0.6f, {"osc 1", "osc 2", "osc 3", "noise"}, {"out"}, "MIX O"),
+        block("vcf1", "VCF 1", U::Vcf, Shape::Triangle, 15.0f, 0.0f, {"in", "env", "mod", "key"}, {"out"}, "VCF"),
+        block("vcf2", "VCF 2", U::Vcf, Shape::Triangle, 15.0f, 3.4f, {"in", "env", "space", "key"}, {"out"}, "VCF"),
+        block("aenv", "ENV VCA", U::Env, Shape::Env, 15.0f, 7.0f, {"gate", "vel"}, {"out"}, "ENV VCA"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 18.0f, 1.4f, {"left", "right", "env"}, {"out"}, "VCA"),
+        block("out", "OUT", U::Other, Shape::Out, 21.0f, 2.0f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "vco1", "pitch"),
+        edge("keys", "pitch", "vco2", "pitch"),
+        edge("keys", "pitch", "vco3", "pitch", {{"d22", '>', 0}}, "KBD-3: VCO 3 follows the keys (off: low, rate from the mod wheel)", "General"),
+        edge("keys", "gate", "fenv", "gate"),
+        edge("keys", "gate", "aenv", "gate"),
+        edge("keys", "vel", "aenv", "vel", {{"d48", '>', 0}}, "VCA Veloc", "VCA"),
+        edge("noise", "out", "lfo", "s&h in", {}, "Noise feeds the sample and hold"),
+        edge("keys", "wheel", "mod1", "wheel", {}, "Mod wheel: amount of bus 1"),
+        edge("lfo", "out", "mod1", "lfo", {{"d4", '<', 3}}, "Mod1 Source LFO (tri, ramp, S&H)", "MOD"),
+        edge("vco3", "out", "mod1", "osc 3", {{"d4", '=', 3}}, "Mod1 Source Osc 3", "MOD"),
+        edge("fenv", "out", "mod1", "f.env", {{"d5", '=', 2}}, "Mod1 Shape Filter Env", "MOD"),
+        edge("mod1", "out", "vco1", "fm", {{"d6", '=', 0}, {"d5", '!', 0}, {"d7", '>', 0}}, "Mod1 Dest Pitch, Shape on, Gain", "MOD"),
+        edge("mod1", "out", "vco2", "fm", {{"d6", '=', 0}, {"d5", '!', 0}, {"d7", '>', 0}}, "Mod1 Dest Pitch, Shape on, Gain", "MOD"),
+        edge("mod1", "out", "vco2", "fm", {{"d6", '=', 1}, {"d5", '!', 0}, {"d7", '>', 0}}, "Mod1 Dest Osc 2, Shape on, Gain", "MOD"),
+        edge("mod1", "out", "vco3", "fm", {{"d6", '=', 0}, {"d5", '!', 0}, {"d7", '>', 0}}, "Mod1 Dest Pitch, Shape on, Gain", "MOD"),
+        edge("mod1", "out", "vco3", "fm", {{"d6", '=', 2}, {"d5", '!', 0}, {"d7", '>', 0}}, "Mod1 Dest Osc 3, Shape on, Gain", "MOD"),
+        edge("mod1", "out", "vcf1", "mod", {{"d6", '=', 3}, {"d5", '!', 0}, {"d7", '>', 0}}, "Mod1 Dest Filter, Shape on, Gain", "MOD"),
+        edge("mod1", "out", "vcf2", "space", {{"d6", '=', 4}, {"d5", '!', 0}, {"d7", '>', 0}}, "Mod1 Dest Filter Space, Shape on, Gain", "MOD"),
+        edge("mod1", "out", "vco1", "wave", {{"d6", '=', 5}, {"d5", '!', 0}, {"d7", '>', 0}}, "Mod1 Dest Wave, Shape on, Gain", "MOD"),
+        edge("mod1", "out", "vco2", "wave", {{"d6", '=', 5}, {"d5", '!', 0}, {"d7", '>', 0}}, "Mod1 Dest Wave, Shape on, Gain", "MOD"),
+        edge("mod1", "out", "vco3", "wave", {{"d6", '=', 5}, {"d5", '!', 0}, {"d7", '>', 0}}, "Mod1 Dest Wave, Shape on, Gain", "MOD"),
+        edge("lfo", "out", "mod2", "lfo", {{"d8", '<', 3}}, "Mod2 Source LFO (tri, ramp, S&H)", "MOD"),
+        edge("vco3", "out", "mod2", "osc 3", {{"d8", '=', 3}}, "Mod2 Source Osc 3", "MOD"),
+        edge("fenv", "out", "mod2", "f.env", {{"d9", '=', 2}}, "Mod2 Shape Filter Env", "MOD"),
+        edge("mod2", "out", "vco1", "fm", {{"d10", '=', 0}, {"d9", '!', 0}, {"d11", '>', 0}}, "Mod2 Dest Pitch, Shape on, Gain", "MOD"),
+        edge("mod2", "out", "vco2", "fm", {{"d10", '=', 0}, {"d9", '!', 0}, {"d11", '>', 0}}, "Mod2 Dest Pitch, Shape on, Gain", "MOD"),
+        edge("mod2", "out", "vco2", "fm", {{"d10", '=', 1}, {"d9", '!', 0}, {"d11", '>', 0}}, "Mod2 Dest Osc 2, Shape on, Gain", "MOD"),
+        edge("mod2", "out", "vco3", "fm", {{"d10", '=', 0}, {"d9", '!', 0}, {"d11", '>', 0}}, "Mod2 Dest Pitch, Shape on, Gain", "MOD"),
+        edge("mod2", "out", "vco3", "fm", {{"d10", '=', 2}, {"d9", '!', 0}, {"d11", '>', 0}}, "Mod2 Dest Osc 3, Shape on, Gain", "MOD"),
+        edge("mod2", "out", "vcf1", "mod", {{"d10", '=', 3}, {"d9", '!', 0}, {"d11", '>', 0}}, "Mod2 Dest Filter, Shape on, Gain", "MOD"),
+        edge("mod2", "out", "vcf2", "space", {{"d10", '=', 4}, {"d9", '!', 0}, {"d11", '>', 0}}, "Mod2 Dest Filter Space, Shape on, Gain", "MOD"),
+        edge("mod2", "out", "vco1", "wave", {{"d10", '=', 5}, {"d9", '!', 0}, {"d11", '>', 0}}, "Mod2 Dest Wave, Shape on, Gain", "MOD"),
+        edge("mod2", "out", "vco2", "wave", {{"d10", '=', 5}, {"d9", '!', 0}, {"d11", '>', 0}}, "Mod2 Dest Wave, Shape on, Gain", "MOD"),
+        edge("mod2", "out", "vco3", "wave", {{"d10", '=', 5}, {"d9", '!', 0}, {"d11", '>', 0}}, "Mod2 Dest Wave, Shape on, Gain", "MOD"),
+        edge("vco3", "out", "vco1", "fm 3", {{"d21", '>', 0}}, "FM-1/3 (VCO 3 modulates VCO 1)", "General"),
+        edge("vco1", "out", "vco2", "sync", {{"d20", '>', 0}}, "Sync-1/2", "VCO"),
+        edge("vco1", "out", "mix", "osc 1", {{"d30", '>', 0}, {"d25", '>', 0}}, "Mix O1 on, level"),
+        edge("vco2", "out", "mix", "osc 2", {{"d31", '>', 0}, {"d26", '>', 0}}, "Mix O2 on, level"),
+        edge("vco3", "out", "mix", "osc 3", {{"d32", '>', 0}, {"d27", '>', 0}}, "Mix O3 on, level"),
+        edge("noise", "out", "mix", "noise", {{"d33", '>', 0}, {"d28", '>', 0}}, "Mix Nse on, level", "MIX"),
+        edge("mix", "out", "vcf1", "in"),
+        edge("mix", "out", "vcf2", "in", {{"d38", '=', 0}}, "VCF Mode parallel (VCF 2 on the right)", "VCF"),
+        edge("vcf1", "out", "vcf2", "in", {{"d38", '>', 0}}, "VCF Mode serial", "VCF"),
+        edge("fenv", "out", "vcf1", "env", {{"d43", '!', 0.5}}, "VCF Env Level (centre: none; below: inverted)"),
+        edge("fenv", "out", "vcf2", "env", {{"d43", '!', 0.5}}, "VCF Env Level (centre: none; below: inverted)"),
+        edge("keys", "pitch", "vcf1", "key", {{"d37", '>', 0}}, "VCF KBD (key tracking)", "VCF"),
+        edge("keys", "pitch", "vcf2", "key", {{"d37", '>', 0}}, "VCF KBD (key tracking)", "VCF"),
+        edge("vcf1", "out", "vca", "left"),
+        edge("vcf2", "out", "vca", "right"),
+        edge("aenv", "out", "vca", "env"),
+        edge("vca", "out", "out", "in", {{"d49", '>', 0}, {"d50", '>', 0}}, "Volume, On/Off", "OUT"),
+    };
+    d.notes = {"Mod Source Ext / Mix EXT: no external input in the plugin; Mod Shape Key/On = constant amount",
+               "VCF Mode parallel: VCF 1 left, VCF 2 right; serial: VCF 1 into VCF 2, both sides"};
+    return d;
+}

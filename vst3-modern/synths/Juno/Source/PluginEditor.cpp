@@ -302,3 +302,49 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/juno_voice.cpp; the chorus is global (processor).
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Juno";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 3.6f, {}, {"pitch", "gate", "vel", "wheel"}, "General"),
+        block("lfo", "LFO", U::Lfo, Shape::Triangle, 3.2f, 0.0f, {"gate"}, {"out"}, "LFO"),
+        block("env", "ENV", U::Env, Shape::Env, 3.2f, 2.6f, {"gate", "vel"}, {"out"}, "ENV"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 3.2f, 5.4f, {}, {"out"}, "NOISE"),
+        block("dco", "DCO", U::Vco, Shape::Triangle, 6.4f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO"),
+        block("hpf", "HPF", U::Vcf, Shape::Triangle, 9.6f, 0.4f, {"dco", "noise"}, {"out"}, "VCF"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 12.8f, 0.0f, {"in", "env", "lfo", "wheel", "key"}, {"out"}, "VCF"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 16.0f, 0.6f, {"in", "env", "gate"}, {"out"}, "VCA"),
+        block("fx", "CHORUS", U::Effect, Shape::Triangle, 19.2f, 2.6f, {"in"}, {"out"}, "FX"),
+        block("out", "OUT", U::Other, Shape::Out, 22.4f, 0.9f, {"in"}, {}, "VCA"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "dco", "pitch"),
+        edge("keys", "gate", "env", "gate"),
+        edge("keys", "vel", "env", "vel", {}, "Velocity on the envelope"),
+        edge("keys", "gate", "lfo", "gate", {{"lfoAuto", '=', 1}}, "LFO Man/Auto on Auto: the key starts the LFO delay"),
+        edge("lfo", "out", "dco", "fm", {{"dcoLfoMod", '>', 0}}, "DCO-LFO Mod"),
+        edge("lfo", "out", "dco", "pwm", {{"pwmSource", '=', 1}, {"pwmAmount", '>', 0}}, "PWM Source LFO, PWM Amount"),
+        edge("env", "out", "dco", "pwm", {{"pwmSource", '=', 2}, {"pwmAmount", '>', 0}}, "PWM Source ENV, PWM Amount"),
+        edge("dco", "out", "hpf", "dco"),
+        edge("noise", "out", "hpf", "noise", {{"noiseLevel", '>', 0}}, "Noise Level"),
+        edge("hpf", "out", "vcf", "in"),
+        edge("env", "out", "vcf", "env", {{"envAmt", '>', 0}}, "Filter Env Amt (Env +/- sets the polarity)"),
+        edge("lfo", "out", "vcf", "lfo", {{"lfoAmt", '>', 0}}, "Filter LFO Amt"),
+        edge("keys", "wheel", "vcf", "wheel", {{"wheelVcf", '>', 0}}, "VCF Mod (Wheel)"),
+        edge("keys", "pitch", "vcf", "key", {{"keyTrack", '>', 0}}, "Filter Key Track"),
+        edge("vcf", "out", "vca", "in"),
+        edge("env", "out", "vca", "env", {{"ampGate", '=', 0}}, "Amp Env/Gate on Env"),
+        edge("keys", "gate", "vca", "gate", {{"ampGate", '=', 1}}, "Amp Env/Gate on Gate", "VCA"),
+        edge("vca", "out", "fx", "in", {{"chorus", '!', 0}, {"level", '>', 0}}, "Chorus on, Level"),
+        edge("vca", "out", "out", "in", {{"chorus", '=', 0}, {"level", '>', 0}, {"power", '=', 1}}, "Chorus off, Level, Power"),
+        edge("fx", "out", "out", "in", {{"power", '=', 1}}, "Power"),
+    };
+    d.notes = {"LFO Manual holds the LFO on without a key; the arpeggiator plays the keys"};
+    return d;
+}

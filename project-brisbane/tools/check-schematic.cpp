@@ -96,6 +96,22 @@ int main()
         std::string what = std::string("check finds: ") + t;
         expect(has(t), what.c_str());
     }
+    // layers: blocks on different layers may share a place; an edge into a layer block may name a shared module
+    Diagram ld;
+    ld.blocks = {
+        block("lfo", "LFO", U::Lfo, Shape::Triangle, 0, 0, {}, {"out"}, "LFO"),
+        block("a_osc", "VCO", U::Vco, Shape::Triangle, 3, 0, {"fm"}, {"out"}, "VCO", "Upper"),
+        block("b_osc", "VCO", U::Vco, Shape::Triangle, 3, 0, {"fm"}, {"out"}, "VCO", "Lower"),
+        block("out", "OUT", U::Other, Shape::Out, 6, 0, {"a", "b"}, {}, ""),
+    };
+    ld.blocks.back().output = true;
+    ld.edges = {edge("lfo", "out", "a_osc", "fm", {}, "", "LFO"), edge("lfo", "out", "b_osc", "fm", {}, "", "LFO"),
+                edge("a_osc", "out", "out", "a"), edge("b_osc", "out", "out", "b")};
+    std::set<std::pair<std::string, std::string>> lsec{{"", "LFO"}, {"Upper", "VCO"}, {"Lower", "VCO"}};
+    expect(check(ld, ids, lsec).empty(), "check: layers may overlap, shared module from a layer edge");
+    ld.blocks[2].layer = "Upper";
+    expect(!check(ld, ids, lsec).empty(), "check: same layer overlap found");
+
     std::printf("schematic: %s (%d failed)\n", fails ? "FAIL" : "PASS", fails);
     return fails ? 1 : 0;
 }

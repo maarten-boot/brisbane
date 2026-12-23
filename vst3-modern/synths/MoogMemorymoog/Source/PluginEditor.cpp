@@ -359,3 +359,71 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/memorymoog_voice.cpp (parameter ids d0..d94 = Bristol
+// devices; a switch is on above 0). MOD = LFO x Mod Depth x mod wheel; POLY MOD = Osc 3 and the filter envelope.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Memorymoog";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 4.6f, {}, {"pitch", "gate", "vel", "wheel"}, "General"),
+        block("lfo", "LFO", U::Lfo, Shape::Triangle, 3.0f, 0.0f, {}, {"out"}, "LFO"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 3.0f, 2.4f, {}, {"out"}, "MIX"),
+        block("fenv", "ENV VCF", U::Env, Shape::Env, 3.0f, 4.8f, {"gate"}, {"out"}, "ENV VCF"),
+        block("mod", "MOD", U::Lfo, Shape::Triangle, 6.0f, 0.0f, {"lfo", "wheel"}, {"out"}, "MOD"),
+        block("pmod", "POLY MOD", U::Lfo, Shape::Triangle, 6.0f, 5.0f, {"osc 3", "env"}, {"out"}, "PolyMod"),
+        block("vco3", "VCO 3", U::Vco, Shape::Triangle, 9.0f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 3"),
+        block("vco1", "VCO 1", U::Vco, Shape::Triangle, 9.0f, 2.6f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 1"),
+        block("vco2", "VCO 2", U::Vco, Shape::Triangle, 9.0f, 5.2f, {"pitch", "fm", "pwm", "sync"}, {"out"}, "VCO 2"),
+        block("mix", "MIXER", U::Mix, Shape::Triangle, 12.0f, 0.6f, {"osc 1", "osc 2", "osc 3", "noise"}, {"out"}, "MIX"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 15.0f, 0.2f, {"in", "env", "mod", "poly", "key"}, {"out"}, "VCF"),
+        block("aenv", "ENV VCA", U::Env, Shape::Env, 15.0f, 5.2f, {"gate", "vel"}, {"out"}, "ENV VCA"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 18.0f, 1.0f, {"in", "cv"}, {"out"}, "OUT"),
+        block("fx", "CHORUS", U::Effect, Shape::Triangle, 21.0f, 1.4f, {"in"}, {"out"}, "FX"),
+        block("out", "OUT", U::Other, Shape::Out, 24.0f, 1.9f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "vco1", "pitch"),
+        edge("keys", "pitch", "vco2", "pitch"),
+        edge("keys", "pitch", "vco3", "pitch", {{"d28", '=', 0}}, "Osc3 KBD off in Bristol's sense: osc 3 follows the keys", "VCO 3"),
+        edge("keys", "gate", "fenv", "gate"),
+        edge("keys", "gate", "aenv", "gate"),
+        edge("keys", "vel", "aenv", "vel", {}, "Velocity on the loudness"),
+        edge("lfo", "out", "mod", "lfo"),
+        edge("keys", "wheel", "mod", "wheel", {{"d90", '>', 0}}, "Mod Depth (x mod wheel)"),
+        edge("mod", "out", "vco1", "fm", {{"d58", '>', 0}}, "Mod FM1"),
+        edge("mod", "out", "vco2", "fm", {{"d59", '>', 0}}, "Mod FM2"),
+        edge("mod", "out", "vco3", "fm", {{"d60", '>', 0}}, "Mod FM3"),
+        edge("mod", "out", "vco1", "pwm", {{"d61", '>', 0}}, "Mod PW1"),
+        edge("mod", "out", "vco2", "pwm", {{"d62", '>', 0}}, "Mod PW2"),
+        edge("mod", "out", "vco3", "pwm", {{"d63", '>', 0}}, "Mod PW3"),
+        edge("mod", "out", "vcf", "mod", {{"d64", '>', 0}}, "Mod Filter"),
+        edge("vco3", "out", "pmod", "osc 3", {{"d65", '>', 0}}, "PolyMod Osc3"),
+        edge("fenv", "out", "pmod", "env", {{"d66", '>', 0}}, "PolyMod Env (Contour: Osc3 x Env)"),
+        edge("pmod", "out", "vco1", "fm", {{"d69", '>', 0}}, "PolyMod FM1"),
+        edge("pmod", "out", "vco2", "fm", {{"d70", '>', 0}}, "PolyMod FM2"),
+        edge("pmod", "out", "vco1", "pwm", {{"d71", '>', 0}}, "PolyMod PM1"),
+        edge("pmod", "out", "vco2", "pwm", {{"d72", '>', 0}}, "PolyMod PM2"),
+        edge("pmod", "out", "vcf", "poly", {{"d73", '>', 0}}, "PolyMod Filter"),
+        edge("vco1", "out", "vco2", "sync", {{"d4", '>', 0}}, "Osc1 Sync (osc 2 synced to osc 1)", "VCO 1"),
+        edge("vco1", "out", "mix", "osc 1", {{"d29", '>', 0}}, "Mix Osc1"),
+        edge("vco2", "out", "mix", "osc 2", {{"d30", '>', 0}}, "Mix Osc2"),
+        edge("vco3", "out", "mix", "osc 3", {{"d31", '>', 0}}, "Mix Osc3"),
+        edge("noise", "out", "mix", "noise", {{"d32", '>', 0}}, "Mix Noise"),
+        edge("mix", "out", "vcf", "in"),
+        edge("fenv", "out", "vcf", "env", {{"d35", '>', 0}}, "VCF Env"),
+        edge("keys", "pitch", "vcf", "key", {{"d40", '>', 0}}, "VCF KBD 1/3", "VCF"),
+        edge("keys", "pitch", "vcf", "key", {{"d41", '>', 0}}, "VCF KBD 2/3", "VCF"),
+        edge("vcf", "out", "vca", "in"),
+        edge("aenv", "out", "vca", "cv"),
+        edge("vca", "out", "fx", "in", {{"d50", '>', 0}}, "Prog Volume"),
+        edge("fx", "out", "out", "in", {{"d92", '>', 0}}, "Master Volume (chorus: Depth, Gain)"),
+    };
+    d.notes = {"PolyMod Invert flips the poly mod; Osc3 LFO makes osc 3 a slow LFO",
+               "pedals 1 and 2 (pitch, filter, volume, osc 2): no pedal input in the plugin"};
+    return d;
+}

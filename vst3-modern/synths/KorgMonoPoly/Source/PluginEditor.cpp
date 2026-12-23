@@ -279,3 +279,76 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/monopoly_voice.cpp. EFFECTS = X-Mod / Sync from VCO 1
+// (Single: on VCO 2..4; Double: VCO 1 on 2, VCO 3 on 4), plus the Mod Source envelope on the same targets.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Mono/Poly";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 5.0f, {}, {"pitch", "gate", "vel", "wheel", "bend"}, "General"),
+        block("mg1", "MG 1", U::Lfo, Shape::Triangle, 3.2f, 0.0f, {}, {"out"}, "LFO 1"),
+        block("mg2", "MG 2", U::Lfo, Shape::Triangle, 3.2f, 2.4f, {}, {"out"}, "LFO"),
+        block("fenv", "ENV VCF", U::Env, Shape::Env, 3.2f, 4.8f, {"gate"}, {"out"}, "ENV VCF"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 3.2f, 10.6f, {}, {"out"}, "NOISE"),
+        block("pwm", "PWM", U::Lfo, Shape::Triangle, 6.4f, 0.0f, {"mg 2", "mg 1", "env"}, {"out"}, "VCO"),
+        block("mgw", "MG WHEEL", U::Lfo, Shape::Triangle, 6.4f, 3.0f, {"mg 1", "wheel"}, {"out"}, "MOD"),
+        block("fxb", "EFFECTS", U::Lfo, Shape::Triangle, 6.4f, 5.6f, {"vco 1", "vco 3", "env", "wheel"}, {"out"}, "MOD"),
+        block("vco1", "VCO 1", U::Vco, Shape::Triangle, 9.6f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 1"),
+        block("vco2", "VCO 2", U::Vco, Shape::Triangle, 9.6f, 2.6f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 2"),
+        block("vco3", "VCO 3", U::Vco, Shape::Triangle, 9.6f, 5.2f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 3"),
+        block("vco4", "VCO 4", U::Vco, Shape::Triangle, 9.6f, 7.8f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 4"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 12.8f, 0.6f, {"vco 1", "vco 2", "vco 3", "vco 4", "noise", "env", "mg", "bend", "key"}, {"out"}, "VCF"),
+        block("aenv", "ENV VCA", U::Env, Shape::Env, 12.8f, 7.2f, {"gate", "vel"}, {"out"}, "ENV VCA"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 16.0f, 2.6f, {"in", "cv"}, {"out"}, "OUT"),
+        block("out", "OUT", U::Other, Shape::Out, 19.2f, 3.1f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "gate", "fenv", "gate"),
+        edge("keys", "gate", "aenv", "gate"),
+        edge("keys", "vel", "aenv", "vel", {}, "Velocity on the loudness"),
+        edge("mg2", "out", "pwm", "mg 2", {{"pwSource", '=', 0}, {"pwmDepth", '>', 0}}, "PW Source MG2, PWM Depth"),
+        edge("mg1", "out", "pwm", "mg 1", {{"pwSource", '=', 1}, {"pwmDepth", '>', 0}}, "PW Source MG1, PWM Depth"),
+        edge("fenv", "out", "pwm", "env", {{"pwSource", '=', 2}, {"pwmDepth", '>', 0}}, "PW Source Env, PWM Depth"),
+        edge("mg1", "out", "mgw", "mg 1"),
+        edge("keys", "wheel", "mgw", "wheel", {{"modDepth", '>', 0}}, "Mod Wheel Depth"),
+        edge("vco1", "out", "fxb", "vco 1", {}, "X-Mod / Sync source"),
+        edge("vco3", "out", "fxb", "vco 3", {{"modSingle", '=', 1}}, "Mod Double: VCO 3 modulates VCO 4", "MOD"),
+        edge("fenv", "out", "fxb", "env", {{"modSource", '=', 0}, {"modFreq", '>', 0}}, "Mod Source Env, Mod Freq", "MOD"),
+        edge("mgw", "out", "fxb", "wheel", {{"modDest", '=', 2}}, "Mod Wheel Destination VCO (the effect targets)"),
+        edge("mgw", "out", "vcf", "mg", {{"modDest", '=', 0}}, "Mod Wheel Destination VCF"),
+        edge("keys", "bend", "vcf", "bend", {{"bendDest", '=', 0}, {"bendDepth", '>', 0}}, "Bend Destination VCF, Bend Depth", "Bend"),
+        edge("fenv", "out", "vcf", "env", {{"vcfEnv", '>', 0}}, "VCF Env"),
+        edge("keys", "pitch", "vcf", "key", {{"vcfKbd", '>', 0}}, "VCF Keyboard (key tracking)"),
+        edge("noise", "out", "vcf", "noise", {{"noise", '>', 0}}, "Noise"),
+        edge("keys", "pitch", "vco1", "pitch"),
+        edge("pwm", "out", "vco1", "pwm", {{"osc1Wave", '=', 2}}, "Osc1 Wave on pulse (PWM)", "VCO 1"),
+        edge("mgw", "out", "vco1", "fm", {{"modDest", '=', 1}}, "Mod Wheel Destination Pitch", "MOD"),
+        edge("vco1", "out", "vcf", "vco 1", {{"osc1Gain", '>', 0}}, "Osc1 Gain"),
+        edge("keys", "pitch", "vco2", "pitch"),
+        edge("pwm", "out", "vco2", "pwm", {{"osc2Wave", '=', 2}}, "Osc2 Wave on pulse (PWM)", "VCO 2"),
+        edge("mgw", "out", "vco2", "fm", {{"modDest", '=', 1}}, "Mod Wheel Destination Pitch", "MOD"),
+        edge("vco2", "out", "vcf", "vco 2", {{"osc2Gain", '>', 0}}, "Osc2 Gain"),
+        edge("keys", "pitch", "vco3", "pitch"),
+        edge("pwm", "out", "vco3", "pwm", {{"osc3Wave", '=', 2}}, "Osc3 Wave on pulse (PWM)", "VCO 3"),
+        edge("mgw", "out", "vco3", "fm", {{"modDest", '=', 1}}, "Mod Wheel Destination Pitch", "MOD"),
+        edge("vco3", "out", "vcf", "vco 3", {{"osc3Gain", '>', 0}}, "Osc3 Gain"),
+        edge("keys", "pitch", "vco4", "pitch"),
+        edge("pwm", "out", "vco4", "pwm", {{"osc4Wave", '=', 2}}, "Osc4 Wave on pulse (PWM)", "VCO 4"),
+        edge("mgw", "out", "vco4", "fm", {{"modDest", '=', 1}}, "Mod Wheel Destination Pitch", "MOD"),
+        edge("vco4", "out", "vcf", "vco 4", {{"osc4Gain", '>', 0}}, "Osc4 Gain"),
+        edge("fxb", "out", "vco2", "fm", {{"fx", '=', 1}}, "Effects On: X-Mod / Sync (Mod Mode)"),
+        edge("fxb", "out", "vco3", "fm", {{"fx", '=', 1}, {"modSingle", '=', 0}}, "Effects On, Mod Single: X-Mod / Sync"),
+        edge("fxb", "out", "vco4", "fm", {{"fx", '=', 1}}, "Effects On: X-Mod / Sync (Mod Mode)"),
+        edge("vcf", "out", "vca", "in"),
+        edge("aenv", "out", "vca", "cv"),
+        edge("vca", "out", "out", "in", {{"volume", '>', 0}}, "Volume"),
+    };
+    d.notes = {"Mode Mono / Poly / Share and Hold (chord arpeggio) set how keys reach the four VCOs",
+               "Bend to Pitch / VCO bends the VCOs; Mod Mode picks X-Mod, X-Mod + Sync or Sync"};
+    return d;
+}

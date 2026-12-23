@@ -412,3 +412,84 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/cs80_voice.cpp (parameter ids d0..d146 = Bristol
+// devices; a switch is on above 0.5): per channel (CH-I, CH-II) VCO, HPF, LPF, VCA; sub oscillator, noise, channel
+// mix, ring modulator and tremolo/chorus shared.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "CS-80";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 4.0f, {}, {"pitch", "gate"}, "General"),
+        block("sub", "SUB OSC", U::Lfo, Shape::Triangle, 0.0f, 0.0f, {}, {"out"}, "VCO"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 0.0f, 7.0f, {}, {"out"}, "NOISE"),
+        block("c1_pwml", "PWM LFO", U::Lfo, Shape::Triangle, 3.2f, 0.0f, {}, {"out"}, "LFO", "CH-I"),
+        block("c1_aenv", "ENV VCA", U::Env, Shape::Env, 3.2f, 2.4f, {"gate"}, {"out"}, "ENV VCA", "CH-I"),
+        block("c1_fenv", "ENV VCF", U::Env, Shape::Env, 3.2f, 4.8f, {"gate"}, {"out"}, "ENV VCF", "CH-I"),
+        block("c1_vco", "VCO", U::Vco, Shape::Triangle, 6.4f, 0.0f, {"pitch", "pwm", "env", "sub"}, {"sq/ramp", "sine"}, "VCO", "CH-I"),
+        block("c1_hpf", "HPF", U::Vcf, Shape::Triangle, 9.6f, 0.4f, {"osc", "noise", "key"}, {"out"}, "VCF", "CH-I"),
+        block("c1_lpf", "LPF", U::Vcf, Shape::Triangle, 12.8f, 0.2f, {"in", "env", "env 2", "sub", "key"}, {"out"}, "VCF", "CH-I"),
+        block("c1_vca", "VCA", U::Vca, Shape::Triangle, 16.0f, 0.6f, {"in", "sine", "env", "sub"}, {"out"}, "VCA", "CH-I"),
+        block("c2_pwml", "PWM LFO", U::Lfo, Shape::Triangle, 3.2f, 0.0f, {}, {"out"}, "LFO", "CH-II"),
+        block("c2_aenv", "ENV VCA", U::Env, Shape::Env, 3.2f, 2.4f, {"gate"}, {"out"}, "ENV VCA", "CH-II"),
+        block("c2_fenv", "ENV VCF", U::Env, Shape::Env, 3.2f, 4.8f, {"gate"}, {"out"}, "ENV VCF", "CH-II"),
+        block("c2_vco", "VCO", U::Vco, Shape::Triangle, 6.4f, 0.0f, {"pitch", "pwm", "env", "sub"}, {"sq/ramp", "sine"}, "VCO", "CH-II"),
+        block("c2_hpf", "HPF", U::Vcf, Shape::Triangle, 9.6f, 0.4f, {"osc", "noise", "key"}, {"out"}, "VCF", "CH-II"),
+        block("c2_lpf", "LPF", U::Vcf, Shape::Triangle, 12.8f, 0.2f, {"in", "env", "env 2", "sub", "key"}, {"out"}, "VCF", "CH-II"),
+        block("c2_vca", "VCA", U::Vca, Shape::Triangle, 16.0f, 0.6f, {"in", "sine", "env", "sub"}, {"out"}, "VCA", "CH-II"),
+        block("mix", "CH MIX", U::Mix, Shape::Triangle, 19.2f, 0.6f, {"ch-i", "ch-ii"}, {"out"}, "MIX"),
+        block("ring", "RING MOD", U::Mix, Shape::Triangle, 22.4f, 0.8f, {"in"}, {"out"}, "Ring"),
+        block("fx", "TREM/CHORUS", U::Effect, Shape::Triangle, 25.6f, 0.8f, {"in"}, {"out"}, "FX"),
+        block("out", "OUT", U::Other, Shape::Out, 28.8f, 1.3f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "c1_vco", "pitch"),
+        edge("keys", "gate", "c1_aenv", "gate"),
+        edge("keys", "gate", "c1_fenv", "gate"),
+        edge("keys", "pitch", "c1_hpf", "key", {{"d92", '>', 0}}, "Filter Key Track (HPF and LPF)", "VCF"),
+        edge("keys", "pitch", "c1_lpf", "key", {{"d92", '>', 0}}, "Filter Key Track (HPF and LPF)", "VCF"),
+        edge("c1_pwml", "out", "c1_vco", "pwm", {{"d1", '>', 0}}, "PWM Depth", "VCO"),
+        edge("c1_aenv", "out", "c1_vco", "env", {{"d91", '>', 0}}, "Amp Env to VCO", "VCA"),
+        edge("sub", "out", "c1_vco", "sub", {{"d121", '>', 0.5}, {"d60", '>', 0}}, "Sub Osc On, Sub to VCO"),
+        edge("c1_vco", "sq/ramp", "c1_hpf", "osc", {}, "Square On / Ramp On with their levels"),
+        edge("noise", "out", "c1_hpf", "noise", {{"d5", '>', 0}}, "Noise Level", "NOISE"),
+        edge("c1_hpf", "out", "c1_lpf", "in"),
+        edge("c1_fenv", "out", "c1_lpf", "env", {{"d86", '>', 0}}, "Env Gain (the same mod drives the HPF)", "ENV"),
+        edge("c1_aenv", "out", "c1_lpf", "env 2", {{"d88", '>', 0}}, "Env2 to LPF", "ENV 2"),
+        edge("sub", "out", "c1_lpf", "sub", {{"d121", '>', 0.5}, {"d61", '>', 0}}, "Sub Osc On, Sub to VCF"),
+        edge("c1_lpf", "out", "c1_vca", "in", {{"d15", '>', 0}}, "Filter Level", "VCF"),
+        edge("c1_vco", "sine", "c1_vca", "sine", {{"d16", '>', 0}}, "Sine Level (bypasses the filters)", "VCO"),
+        edge("c1_aenv", "out", "c1_vca", "env"),
+        edge("sub", "out", "c1_vca", "sub", {{"d121", '>', 0.5}, {"d62", '>', 0}}, "Sub Osc On, Sub to VCA"),
+        edge("c1_vca", "out", "mix", "ch-i", {{"d118", '>', 0.5}, {"d139", '<', 0.5}, {"d69", '>', 0}}, "Layer I On (Layer Select off), Channel Mix", "Layer"),
+        edge("keys", "pitch", "c2_vco", "pitch"),
+        edge("keys", "gate", "c2_aenv", "gate"),
+        edge("keys", "gate", "c2_fenv", "gate"),
+        edge("keys", "pitch", "c2_hpf", "key", {{"d108", '>', 0}}, "Filter Key Track (HPF and LPF)", "VCF"),
+        edge("keys", "pitch", "c2_lpf", "key", {{"d108", '>', 0}}, "Filter Key Track (HPF and LPF)", "VCF"),
+        edge("c2_pwml", "out", "c2_vco", "pwm", {{"d27", '>', 0}}, "PWM Depth", "VCO"),
+        edge("c2_aenv", "out", "c2_vco", "env", {{"d107", '>', 0}}, "Amp Env to VCO", "VCA"),
+        edge("sub", "out", "c2_vco", "sub", {{"d121", '>', 0.5}, {"d60", '>', 0}}, "Sub Osc On, Sub to VCO"),
+        edge("c2_vco", "sq/ramp", "c2_hpf", "osc", {}, "Square On / Ramp On with their levels"),
+        edge("noise", "out", "c2_hpf", "noise", {{"d31", '>', 0}}, "Noise Level", "NOISE"),
+        edge("c2_hpf", "out", "c2_lpf", "in"),
+        edge("c2_fenv", "out", "c2_lpf", "env", {{"d102", '>', 0}}, "Env Gain (the same mod drives the HPF)", "ENV"),
+        edge("c2_aenv", "out", "c2_lpf", "env 2", {{"d104", '>', 0}}, "Env2 to LPF", "ENV 2"),
+        edge("sub", "out", "c2_lpf", "sub", {{"d121", '>', 0.5}, {"d61", '>', 0}}, "Sub Osc On, Sub to VCF"),
+        edge("c2_lpf", "out", "c2_vca", "in", {{"d41", '>', 0}}, "Filter Level", "VCF"),
+        edge("c2_vco", "sine", "c2_vca", "sine", {{"d42", '>', 0}}, "Sine Level (bypasses the filters)", "VCO"),
+        edge("c2_aenv", "out", "c2_vca", "env"),
+        edge("sub", "out", "c2_vca", "sub", {{"d121", '>', 0.5}, {"d62", '>', 0}}, "Sub Osc On, Sub to VCA"),
+        edge("c2_vca", "out", "mix", "ch-ii", {{"d119", '>', 0.5}, {"d69", '<', 1}}, "Layer II On, Channel Mix", "Layer"),
+        edge("mix", "out", "ring", "in", {}, "Ring On, Ring Depth, Ring Mod (off: dry)"),
+        edge("ring", "out", "fx", "in", {}, "Tremolo On / Chorus On, Trem Chorus Master (off: dry)"),
+        edge("fx", "out", "out", "in", {{"d146", '>', 0}, {"d123", '>', 0}}, "Volume, Master Trim"),
+    };
+    d.notes = {"the layer buttons show CH-I or CH-II; brilliance and level follow key, velocity and pressure",
+               "touch (pressure) adds to pitch, the sub oscillator speed and the VCF"};
+    return d;
+}

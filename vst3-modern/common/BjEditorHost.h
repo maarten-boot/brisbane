@@ -167,6 +167,7 @@ private:
             schematic_->onOpen = [this](const std::string& layer, const std::string& section) {
                 openSection(layer, section);
             };
+            schematic_->onLayer = [this] { announce(); };
             addAndMakeVisible(*schematic_);
             if (keys_ != nullptr)
                 makeKeyboard();
@@ -224,7 +225,9 @@ private:
             if (self == nullptr)
                 return;
             self->setView(View::Simple, true);
-            const bool ok = self->simple_ != nullptr && self->simple_->showSection(l, sct);
+            // a layer's edge may name a shared module (no layer)
+            const bool ok = self->simple_ != nullptr &&
+                            (self->simple_->showSection(l, sct) || (l.isNotEmpty() && self->simple_->showSection({}, sct)));
             if (testEnv())
                 std::fprintf(stderr, "BRISBANE_SCHEMATIC_OPEN %s \"%s\" %s\n", self->processor.getName().toRawUTF8(),
                              sct.toRawUTF8(), ok ? "PASS" : "FAIL");
@@ -261,7 +264,7 @@ private:
         for (auto& p : problems)
             std::fprintf(stderr, "BRISBANE_SCHEMATIC_PROBLEM %s %s\n", name.toRawUTF8(), p.c_str());
         // the switches: per edge and condition, with the edge's other conditions made to hold, the condition's
-        // parameter at both ends must turn the edge on and off
+        // parameter at both ends or at its own value (3-way switches) must turn the edge on and off
         int conds = 0, dead = 0;
         if (juce::SystemStats::getEnvironmentVariable("BRISBANE_SIMPLE_SELFTEST", {}) == "1")
         {
@@ -298,13 +301,15 @@ private:
                         if (cj != ci)
                             state_.getParameter(juce::String(e.when[cj].param))->setValueNotifyingHost(holdValue(e.when[cj]));
                     auto* prm = state_.getParameter(juce::String(e.when[ci].param));
-                    bool on[2];
-                    for (int k = 0; k < 2; ++k)
+                    // both ends, and the condition's own value (a middle position of a 3-way switch)
+                    bool on[3];
+                    const float probe[3] = {0.0f, 1.0f, prm->convertTo0to1(e.when[ci].value)};
+                    for (int k = 0; k < 3; ++k)
                     {
-                        prm->setValueNotifyingHost((float) k);
+                        prm->setValueNotifyingHost(probe[k]);
                         on[k] = schematic::evaluate(d, schematic_->lookup()).edgeOn[ei];
                     }
-                    if (on[0] == on[1])
+                    if (on[0] == on[1] && on[1] == on[2])
                     {
                         dead++;
                         std::fprintf(stderr, "BRISBANE_SCHEMATIC_PROBLEM %s edge %s->%s: %s changes nothing\n",
@@ -408,12 +413,25 @@ private:
                                                      : juce::Point<int>(-1, -1);
             std::fprintf(stderr, "BRISBANE_EDITOR view=%s classic=%d,%d simple=%d,%d schematic=%d,%d\n",
                          viewName(self->view()), c.x, c.y, s.x, s.y, m.x, m.y);
-            if (self->schematic_) // T-V47: screen centres of the blocks that open a module
+            if (self->schematic_) // T-V47: screen centres of the layer buttons and of the shown blocks that open a module
             {
                 juce::String at;
                 const auto& d = self->schematic_->diagram();
+                const auto& layers = self->schematic_->layers();
+                if (!layers.empty())
+                {
+                    juce::String ls;
+                    for (size_t k = 0; k < layers.size(); ++k)
+                    {
+                        const auto p = self->schematic_->layerButtonCentre((int) k);
+                        ls << " " << juce::String(layers[k]).replaceCharacter(' ', '_') << "=" << p.x << "," << p.y;
+                    }
+                    std::fprintf(stderr, "BRISBANE_SCHEMATIC_LAYERS shown=%s%s\n",
+                                 juce::String(layers[(size_t) self->schematic_->layer()]).replaceCharacter(' ', '_').toRawUTF8(),
+                                 ls.toRawUTF8());
+                }
                 for (size_t i = 0; i < d.blocks.size(); ++i)
-                    if (!d.blocks[i].section.empty())
+                    if (!d.blocks[i].section.empty() && self->schematic_->blockShown(i))
                     {
                         const auto p = self->schematic_->blockCentre(i);
                         at << " " << juce::String(d.blocks[i].id) << "=" << p.x << "," << p.y;

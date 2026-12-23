@@ -277,3 +277,60 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/poly800_voice.cpp. Each DCO and the noise have their
+// own envelope (DEG 1..3, gain = Level); the switches are stepped, on at 0.5 and up.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Poly-800";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 4.6f, {}, {"pitch", "gate", "vel"}, "General"),
+        block("lfo", "LFO", U::Lfo, Shape::Triangle, 3.2f, 0.0f, {}, {"out"}, "LFO"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 3.2f, 2.4f, {}, {"out"}, "NOISE"),
+        block("deg1", "DEG 1", U::Env, Shape::Env, 3.2f, 4.8f, {"gate"}, {"out"}, "DEG1"),
+        block("deg2", "DEG 2", U::Env, Shape::Env, 3.2f, 7.2f, {"gate"}, {"out"}, "DEG2"),
+        block("deg3", "DEG 3", U::Env, Shape::Env, 3.2f, 9.6f, {"gate", "vel"}, {"out"}, "DEG3"),
+        block("dco1", "DCO 1", U::Vco, Shape::Triangle, 6.4f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 1"),
+        block("dco2", "DCO 2", U::Vco, Shape::Triangle, 6.4f, 2.6f, {"pitch", "fm", "pwm", "sync"}, {"out"}, "VCO 2"),
+        block("vca1", "VCA 1", U::Vca, Shape::Triangle, 9.6f, 0.0f, {"in", "env"}, {"out"}, "VCO 1"),
+        block("vca2", "VCA 2", U::Vca, Shape::Triangle, 9.6f, 2.6f, {"in", "env"}, {"out"}, "VCO 2"),
+        block("vca3", "VCA N", U::Vca, Shape::Triangle, 9.6f, 5.2f, {"in", "env"}, {"out"}, "NOISE"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 12.8f, 0.6f, {"dco 1", "dco 2", "noise", "env", "lfo", "key"}, {"out"}, "VCF"),
+        block("fx", "CHORUS", U::Effect, Shape::Triangle, 16.0f, 1.4f, {"in"}, {"out"}, "FX"),
+        block("out", "OUT", U::Other, Shape::Out, 19.2f, 1.9f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "dco1", "pitch"),
+        edge("keys", "pitch", "dco2", "pitch", {{"dcoMode", '>', 0.49f}}, "DCO Mode Double: DCO 2 sounds (4 voices)", "VCO"),
+        edge("keys", "gate", "deg1", "gate"),
+        edge("keys", "gate", "deg2", "gate"),
+        edge("keys", "gate", "deg3", "gate"),
+        edge("keys", "vel", "deg3", "vel", {{"deg3Velocity", '>', 0.49f}}, "DEG3 Velocity"),
+        edge("lfo", "out", "dco1", "fm", {{"lfoDco", '>', 0}, {"dco2Sync", '<', 0.5f}}, "LFO DCO (sync off: DCO 1)", "LFO"),
+        edge("lfo", "out", "dco2", "fm", {{"lfoDco", '>', 0}, {"dco2Sync", '>', 0.49f}}, "LFO DCO (sync on: DCO 2)", "LFO"),
+        edge("lfo", "out", "dco1", "pwm", {{"dco1Pwm", '>', 0}}, "DCO1 PWM"),
+        edge("lfo", "out", "dco2", "pwm", {{"dco1Pwm", '>', 0}}, "DCO1 PWM (Bristol applies it to both DCOs)", "VCO 1"),
+        edge("dco1", "out", "dco2", "sync", {{"dco2Sync", '>', 0.49f}}, "DCO2 Sync"),
+        edge("dco1", "out", "vca1", "in"),
+        edge("dco2", "out", "vca2", "in"),
+        edge("noise", "out", "vca3", "in", {{"noise", '>', 0}}, "Noise"),
+        edge("deg1", "out", "vca1", "env"),
+        edge("deg2", "out", "vca2", "env"),
+        edge("deg3", "out", "vca3", "env"),
+        edge("vca1", "out", "vcf", "dco 1", {{"dco1Level", '>', 0}}, "DCO1 Level"),
+        edge("vca2", "out", "vcf", "dco 2", {{"dcoMode", '>', 0.49f}, {"dco2Level", '>', 0}}, "DCO Mode Double, DCO2 Level"),
+        edge("vca3", "out", "vcf", "noise"),
+        edge("deg3", "out", "vcf", "env", {{"vcfEnvAmount", '>', 0}}, "VCF Env Amount (Env Polarity sets the sign)"),
+        edge("lfo", "out", "vcf", "lfo", {{"lfoVcf", '>', 0}}, "LFO VCF"),
+        edge("keys", "pitch", "vcf", "key", {{"vcfKbd", '>', 0}}, "VCF KBD Track"),
+        edge("vcf", "out", "fx", "in", {}, "Chorus On/Off and Chorus Amount (off: dry)"),
+        edge("fx", "out", "out", "in", {{"masterVolume", '>', 0}}, "Master Volume"),
+    };
+    d.notes = {"VCF Env Trigger Single: one filter and DEG 3 for all voices (highest key); Multi: one per voice",
+               "joystick: down adds LFO to the DCOs, up adds LFO to the VCF"};
+    return d;
+}

@@ -4,6 +4,8 @@
 // Own drawing code (LMW's schematic was the model for the look only). Scales to the component, aspect kept.
 // Mouse: hover shows what a block or line is; click opens its module in the Simple view (onOpen).
 // Keys: Tab / Shift+Tab or the arrow keys move between blocks, Return opens the focused one.
+// Layered synths (blocks with a layer name): one button per layer at the top; the drawing shows that layer's blocks
+// plus the shared ones (no layer). The choice is kept in the state ("bjSchLayer").
 // Part of Brisbane (GPLv3); see ../../CREDITS.
 #pragma once
 
@@ -21,12 +23,29 @@ class SchematicView : public juce::Component, public juce::SettableTooltipClient
 public:
     // onOpen(layer, module title): show that module in the Simple view
     std::function<void(const std::string& layer, const std::string& section)> onOpen;
+    // the shown layer changed (layer buttons)
+    std::function<void()> onLayer;
 
     SchematicView(juce::AudioProcessorValueTreeState& state, schematic::Diagram diagram)
         : state_(state), d_(std::move(diagram))
     {
         setWantsKeyboardFocus(true);
         setTitle("Schematic");
+        for (auto& b : d_.blocks)
+            if (!b.layer.empty() && std::find(layers_.begin(), layers_.end(), b.layer) == layers_.end())
+                layers_.push_back(b.layer);
+        const auto saved = state_.state.getProperty("bjSchLayer").toString().toStdString();
+        for (size_t k = 0; k < layers_.size(); ++k)
+        {
+            if (layers_[k] == saved)
+                layer_ = (int) k;
+            auto* btn = layerBtns_.add(new juce::TextButton(layers_[k]));
+            btn->setClickingTogglesState(false);
+            btn->setTooltip("Show the " + juce::String(layers_[k]) + " layer");
+            btn->onClick = [this, k] { setLayer((int) k); };
+            addAndMakeVisible(btn);
+        }
+        updateLayerButtons();
         refresh();
         startTimerHz(10);
     }
@@ -38,6 +57,38 @@ public:
     }
 
     const schematic::Diagram& diagram() const { return d_; }
+
+    // layers (empty: not layered), the shown one, and its buttons' screen centres (T-V47)
+    const std::vector<std::string>& layers() const { return layers_; }
+    int layer() const { return layer_; }
+    juce::Point<int> layerButtonCentre(int k) const
+    {
+        return k >= 0 && k < layerBtns_.size() ? layerBtns_[k]->getScreenBounds().getCentre() : juce::Point<int>(-1, -1);
+    }
+    void setLayer(int k)
+    {
+        if (k < 0 || k >= (int) layers_.size())
+            return;
+        layer_ = k;
+        state_.state.setProperty("bjSchLayer", juce::String(layers_[(size_t) k]), nullptr);
+        hoverBlock_ = hoverEdge_ = focus_ = -1;
+        setTooltip({});
+        updateLayerButtons();
+        repaint();
+        if (onLayer)
+            onLayer();
+    }
+    // a block is drawn: no layers, a shared block, or one of the shown layer
+    bool blockShown(size_t i) const
+    {
+        const auto& l = d_.blocks[i].layer;
+        return layers_.empty() || l.empty() || l == layers_[(size_t) layer_];
+    }
+    bool edgeShown(size_t i) const
+    {
+        const int f = schematic::blockIndex(d_, d_.edges[i].from), t = schematic::blockIndex(d_, d_.edges[i].to);
+        return f >= 0 && t >= 0 && blockShown((size_t) f) && blockShown((size_t) t);
+    }
     const schematic::State& state() const { return s_; }
 
     schematic::Lookup lookup() const
@@ -66,14 +117,28 @@ public:
     {
         g.fillAll(palette_.bg);
         computeTransform();
-        for (size_t i = 0; i < d_.edges.size(); ++i)
-            drawEdge(g, i);
+        // dashed (switched off) first, so a solid edge on the same path (other switch position) stays on top
+        for (int pass = 0; pass < 2; ++pass)
+            for (size_t i = 0; i < d_.edges.size(); ++i)
+                if (edgeShown(i) && (i < s_.edgeSolid.size() && s_.edgeSolid[i]) == (pass == 1))
+                    drawEdge(g, i);
         for (size_t i = 0; i < d_.blocks.size(); ++i)
-            drawBlock(g, i);
+            if (blockShown(i))
+                drawBlock(g, i);
         drawLegend(g);
     }
 
-    void resized() override { computeTransform(); }
+    void resized() override
+    {
+        computeTransform();
+        int x = 8;
+        for (auto* b : layerBtns_)
+        {
+            const int w = juce::jmax(70, b->getBestWidthForHeight(kLayerH - 6) + 16);
+            b->setBounds(x, 4, w, kLayerH - 6);
+            x += w + 6;
+        }
+    }
 
     void mouseMove(const juce::MouseEvent& e) override { setHover(e.position); }
     void mouseExit(const juce::MouseEvent&) override { setHover({-1000, -1000}); }
@@ -99,7 +164,14 @@ public:
             k.getKeyCode() == juce::KeyPress::rightKey || k.getKeyCode() == juce::KeyPress::upKey ||
             k.getKeyCode() == juce::KeyPress::downKey)
         {
-            focus_ = focus_ < 0 ? (back ? n - 1 : 0) : (focus_ + (back ? n - 1 : 1)) % n;
+            int f = focus_;
+            for (int tries = 0; tries < n; ++tries)
+            {
+                f = f < 0 ? (back ? n - 1 : 0) : (f + (back ? n - 1 : 1)) % n;
+                if (blockShown((size_t) f))
+                    break;
+            }
+            focus_ = f;
             setTooltip(blockText((size_t) focus_));
             repaint();
             return true;
@@ -121,6 +193,13 @@ public:
 
 private:
     static constexpr float kLegendH = 28.0f;
+    static constexpr int kLayerH = 30;
+
+    void updateLayerButtons()
+    {
+        for (int k = 0; k < layerBtns_.size(); ++k)
+            layerBtns_[k]->setToggleState(k == layer_, juce::dontSendNotification);
+    }
 
     void timerCallback() override { refresh(); }
 
@@ -133,16 +212,20 @@ private:
     void computeTransform()
     {
         float maxX = 1, maxY = 1;
-        for (auto& b : d_.blocks)
-        {
-            maxX = std::max(maxX, b.x + b.width());
-            maxY = std::max(maxY, b.y + b.height());
-        }
+        for (size_t i = 0; i < d_.blocks.size(); ++i)
+            if (blockShown(i))
+            {
+                auto& b = d_.blocks[i];
+                maxX = std::max(maxX, b.x + b.width());
+                maxY = std::max(maxY, b.y + b.height());
+            }
         const float margin = 0.6f;
-        const float aw = (float) getWidth(), ah = (float) getHeight() - kLegendH - (d_.notes.empty() ? 0.0f : 20.0f);
+        const float top = layers_.empty() ? 0.0f : (float) kLayerH;
+        const float aw = (float) getWidth(),
+                    ah = (float) getHeight() - kLegendH - (d_.notes.empty() ? 0.0f : 20.0f) - top;
         scale_ = std::max(4.0f, std::min(aw / (maxX + 2 * margin), ah / (maxY + 2 * margin)));
         ox_ = (aw - (maxX + 2 * margin) * scale_) * 0.5f + margin * scale_;
-        oy_ = std::max(0.0f, (ah - (maxY + 2 * margin) * scale_) * 0.5f) + margin * scale_;
+        oy_ = top + std::max(0.0f, (ah - (maxY + 2 * margin) * scale_) * 0.5f) + margin * scale_;
     }
 
     juce::Rectangle<float> blockRect(size_t i) const
@@ -221,7 +304,10 @@ private:
         case schematic::Shape::Out:
             outline.addEllipse(r);
             break;
-        default:
+        case schematic::Shape::Env:
+        case schematic::Shape::Keys:
+        case schematic::Shape::Noise:
+        case schematic::Shape::Box:
             outline.addRectangle(r);
             break;
         }
@@ -423,7 +509,7 @@ private:
     {
         int hb = -1, he = -1;
         for (size_t i = d_.blocks.size(); i-- > 0;)
-            if (blockRect(i).contains(pos))
+            if (blockShown(i) && blockRect(i).contains(pos))
             {
                 hb = (int) i;
                 break;
@@ -433,6 +519,8 @@ private:
             float best = 6.0f;
             for (size_t i = 0; i < d_.edges.size(); ++i)
             {
+                if (!edgeShown(i))
+                    continue;
                 juce::Point<float> np;
                 edgePath(i).getNearestPoint(pos, np);
                 const float dist = np.getDistanceFrom(pos);
@@ -478,6 +566,9 @@ private:
     Palette palette_{4.5};
     float scale_ = 40, ox_ = 0, oy_ = 0;
     int hoverBlock_ = -1, hoverEdge_ = -1, focus_ = -1;
+    std::vector<std::string> layers_;
+    int layer_ = 0;
+    juce::OwnedArray<juce::TextButton> layerBtns_;
 };
 
 } // namespace bj

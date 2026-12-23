@@ -294,3 +294,53 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/axxe_voice.cpp. The VCO is Bristol's two oscillators
+// (ramp, pulse) on one pitch; the VCA mixes a fixed gate envelope (VCA Gain) and the ADSR (VCA ADSR).
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Axxe";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 4.2f, {}, {"pitch", "gate"}, "General"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 3.2f, 0.0f, {}, {"out"}, "MIX"),
+        block("lfo", "LFO", U::Lfo, Shape::Triangle, 3.2f, 2.4f, {"s&h in"}, {"sine", "square", "s&h"}, "LFO"),
+        block("env", "ADSR", U::Env, Shape::Env, 3.2f, 5.4f, {"gate"}, {"out"}, "ENV"),
+        block("genv", "GATE ENV", U::Env, Shape::Env, 3.2f, 7.8f, {"gate"}, {"out"}, "VCA"),
+        block("vco", "VCO", U::Vco, Shape::Triangle, 6.6f, 1.6f, {"pitch", "fm", "trill", "pwm"}, {"ramp", "pulse"}, "VCO"),
+        block("mix", "MIXER", U::Mix, Shape::Triangle, 9.8f, 0.6f, {"noise", "ramp", "pulse"}, {"out"}, "MIX"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 13.0f, 0.8f, {"in", "mod", "key"}, {"out"}, "VCF"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 16.2f, 1.0f, {"in", "gate env", "adsr"}, {"out"}, "VCA"),
+        block("out", "OUT", U::Other, Shape::Out, 19.4f, 1.5f, {"in"}, {}, "VCA"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "vco", "pitch"),
+        edge("keys", "pitch", "vcf", "key", {{"kbdTrack", '>', 0}}, "VCF KBD (key tracking)"),
+        edge("keys", "gate", "env", "gate"),
+        edge("keys", "gate", "genv", "gate"),
+        edge("noise", "out", "lfo", "s&h in", {}, "Noise feeds the sample and hold"),
+        edge("lfo", "sine", "vco", "fm", {{"vcoSineMod", '>', 0}}, "VCO LFO Sine Mod"),
+        edge("lfo", "square", "vco", "fm", {{"vcoSquareMod", '>', 0}}, "VCO LFO Square Mod"),
+        edge("lfo", "s&h", "vco", "fm", {{"vcoShMod", '>', 0}}, "VCO S/H Mod"),
+        edge("env", "out", "vco", "fm", {{"vcoAdsrMod", '>', 0}}, "VCO ADSR Mod"),
+        edge("lfo", "sine", "vco", "trill", {{"pitchTrill", '=', 1}}, "Pitch Trill", "Pitch"),
+        edge("lfo", "sine", "vco", "pwm", {{"vcoPwmLfo", '>', 0}}, "VCO PWM LFO"),
+        edge("env", "out", "vco", "pwm", {{"vcoPwmAdsr", '>', 0}}, "VCO PWM ADSR"),
+        edge("noise", "out", "mix", "noise", {{"mixNoise", '>', 0}}, "Mix Noise"),
+        edge("vco", "ramp", "mix", "ramp", {{"mixRamp", '>', 0}}, "Mix VCO Ramp"),
+        edge("vco", "pulse", "mix", "pulse", {{"mixPulse", '>', 0}}, "Mix VCO Pulse"),
+        edge("mix", "out", "vcf", "in"),
+        edge("lfo", "sine", "vcf", "mod", {{"vcfSine", '>', 0}}, "VCF LFO Sine"),
+        edge("env", "out", "vcf", "mod", {{"vcfAdsr", '>', 0}}, "VCF ADSR"),
+        edge("vcf", "out", "vca", "in"),
+        edge("genv", "out", "vca", "gate env", {{"vcaGain", '>', 0}}, "VCA Gain (fixed gate envelope)"),
+        edge("env", "out", "vca", "adsr", {{"vcaAdsr", '>', 0}}, "VCA ADSR"),
+        edge("vca", "out", "out", "in"),
+    };
+    d.notes = {"LFO Trig (Auto Repeat) retriggers both envelopes at the LFO Freq rate while a key is held",
+               "Pitch Flat / Sharp bend the pitch; Pink/White picks the noise colour"};
+    return d;
+}

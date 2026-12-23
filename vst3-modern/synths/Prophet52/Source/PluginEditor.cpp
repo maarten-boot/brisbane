@@ -317,3 +317,63 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/prophet_voice.cpp (Poly Mod and Wheel Mod buses).
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Prophet-52";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 4.2f, {}, {"pitch", "gate", "vel", "wheel"}, "General"),
+        block("lfo", "LFO", U::Lfo, Shape::Triangle, 3.2f, 0.0f, {}, {"out"}, "LFO"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 3.2f, 2.5f, {}, {"out"}, "MIX"),
+        block("vcob", "VCO B", U::Vco, Shape::Triangle, 3.2f, 4.8f, {"pitch", "fm", "pw"}, {"out"}, "VCO B"),
+        block("fenv", "ENV VCF", U::Env, Shape::Env, 3.2f, 7.6f, {"gate", "vel"}, {"out"}, "ENV VCF"),
+        block("wmod", "WHEEL MOD", U::Lfo, Shape::Triangle, 6.4f, 0.4f, {"lfo", "noise", "wheel"}, {"out"}, "WheelMod"),
+        block("pmod", "POLY MOD", U::Lfo, Shape::Triangle, 6.4f, 5.6f, {"f.env", "osc b"}, {"out"}, "PolyMod"),
+        block("vcoa", "VCO A", U::Vco, Shape::Triangle, 9.6f, 2.4f, {"pitch", "fm", "pw", "sync"}, {"out"}, "VCO A"),
+        block("mix", "MIXER", U::Mix, Shape::Triangle, 12.8f, 0.4f, {"osc a", "osc b", "noise"}, {"out"}, "MIX"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 16.0f, 0.4f, {"in", "poly", "wheel", "key"}, {"out"}, "VCF"),
+        block("aenv", "ENV VCA", U::Env, Shape::Env, 12.8f, 4.8f, {"gate", "vel"}, {"out"}, "ENV VCA"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 19.2f, 1.2f, {"in", "cv"}, {"out"}, "OUT"),
+        block("fx", "CHORUS", U::Effect, Shape::Triangle, 22.4f, 1.2f, {"in"}, {"out"}, "FX"),
+        block("out", "OUT", U::Other, Shape::Out, 25.4f, 1.7f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "vcoa", "pitch"),
+        edge("keys", "pitch", "vcob", "pitch", {{"oscBKbd", '=', 1}}, "Osc B Keyboard: osc B follows the keys", "VCO B"),
+        edge("keys", "pitch", "vcf", "key", {{"vcfKbd", '=', 1}}, "VCF Keyboard (key tracking)"),
+        edge("keys", "gate", "fenv", "gate"),
+        edge("keys", "gate", "aenv", "gate"),
+        edge("keys", "vel", "fenv", "vel", {}, "Velocity on the filter envelope"),
+        edge("keys", "vel", "aenv", "vel", {}, "Velocity on the loudness"),
+        edge("keys", "wheel", "wmod", "wheel", {}, "Mod wheel: amount of the wheel mod bus"),
+        edge("lfo", "out", "wmod", "lfo", {{"wheelMix", '<', 1}}, "Wheel Mix towards the LFO", "MIX"),
+        edge("noise", "out", "wmod", "noise", {{"wheelMix", '>', 0}}, "Wheel Mix towards noise", "MIX"),
+        edge("fenv", "out", "pmod", "f.env", {{"polyModFilt", '>', 0}}, "PolyMod Filter Env"),
+        edge("vcob", "out", "pmod", "osc b", {{"polyModOscB", '>', 0}}, "PolyMod Osc B"),
+        edge("pmod", "out", "vcoa", "fm", {{"pmFreqA", '=', 1}}, "PolyMod Freq A"),
+        edge("pmod", "out", "vcoa", "pw", {{"pmPwA", '=', 1}}, "PolyMod PW A"),
+        edge("pmod", "out", "vcf", "poly", {{"pmFilter", '=', 1}}, "PolyMod Filter (filter env scaled by VCF Envelope Amt)"),
+        edge("wmod", "out", "vcoa", "fm", {{"wmFreqA", '=', 1}}, "WheelMod Freq A"),
+        edge("wmod", "out", "vcob", "fm", {{"wmFreqB", '=', 1}}, "WheelMod Freq B"),
+        edge("wmod", "out", "vcoa", "pw", {{"wmPwA", '=', 1}}, "WheelMod PW A (replaces PolyMod PW A)"),
+        edge("wmod", "out", "vcob", "pw", {{"wmPwB", '=', 1}}, "WheelMod PW B"),
+        edge("wmod", "out", "vcf", "wheel", {{"wmFilter", '=', 1}}, "WheelMod Filter"),
+        edge("vcob", "out", "vcoa", "sync", {{"oscASync", '=', 1}}, "Osc A Sync (to osc B)", "VCO A"),
+        edge("vcoa", "out", "mix", "osc a", {{"mixA", '>', 0}}, "Mixer Osc A"),
+        edge("vcob", "out", "mix", "osc b", {{"mixB", '>', 0}}, "Mixer Osc B"),
+        edge("noise", "out", "mix", "noise", {{"mixNoise", '>', 0}}, "Mixer Noise"),
+        edge("mix", "out", "vcf", "in"),
+        edge("vcf", "out", "vca", "in"),
+        edge("aenv", "out", "vca", "cv"),
+        edge("vca", "out", "fx", "in", {{"masterVolume", '>', 0}}, "Master Volume"),
+        edge("fx", "out", "out", "in", {}, "Stereo chorus, always in the path (Chorus Gain sets its level)"),
+    };
+    d.notes = {"the filter envelope reaches the filter only through PolyMod Filter, as in Bristol",
+               "WheelMod PW A replaces PolyMod PW A when both are on (Bristol)"};
+    return d;
+}

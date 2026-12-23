@@ -29,3 +29,46 @@
 - T-V47 (check-schematic-view.sh, all synths): pass=40 fail=0 (Minimoog opens 12/12 blocks, reopen schematic;
   39 others no diagram -> Classic).
 - Handover.md updated; next: schematic batch 1 (subtractive synths).
+
+## 3. Package at a8fec73 (user: "yes, rebuild tarball , skip the zip for now")
+- v3c build rc=0, ABI pass=40 fail=0 (max GLIBC_2.39 GLIBCXX_3.4.32 CXXABI_1.3.15), pack rc=0:
+  tmp/brisbane-u2404.tar.gz, 40 plugins, 40 apps, git=modernise-155-ga8fec73 (clean).
+- Install test in a fake HOME: 40 vst3, 40 apps, 40 launchers; `install.sh --uninstall` leaves only mimeinfo.cache.
+- Known: one -Wswitch-enum warning from BjSchematicView.h (drawBlock switch), harmless; fixed in batch 1.
+- Zip skipped (user).
+
+## 4. Schematic batch 1 (user: "meanwhile continue with schematic batch 1")
+- Work in worktree tmp/wt-b1 (branch schematic-b1) while the package compiled from the main tree.
+- 21 diagrams: SequentialProOne, SequentialProphet5, Prophet52, ArpAxxe, ArpOdyssey, Juno, KorgMonoPoly, KorgPoly800,
+  KorgPolysix, MoogSonicSix, MoogVoyager, MoogVoyagerBlueIce, MoogMemorymoog, OberheimObx, RealisticMg1Concertmate,
+  Bme700, and layered: SequentialProphet10, RolandJupiter8, OberheimObxa, YamahaCS80 (CH-I/CH-II), CrumarBitOne.
+  Static check (diagram vs parameter ids and Simple view modules): problems=0 for all.
+- View: layer buttons (Simple view layer names, saved bjSchLayer), shared blocks on every layer; solid lines drawn on
+  top of dashed; a layer's line may open a shared module (Jupiter-8 LFO 2). Selftest probes 0, 1 and the condition's
+  own value (3-way switches). drawBlock switch lists every shape (-Wswitch-enum fixed).
+- T-V47 script layer aware; T-V48 layer cases: 25/25 PASS. Spec 0.23.
+- Left without a diagram (18): organs (HammondB3, HammondOrgan, VoxContinental, VoxContinental300, RhodesStage73,
+  RhodesBassPiano, CrumarRoadrunner, CrumarStratus, CrumarTrilogy, ArpSolinaStringEnsemble), Arp2600, KorgMs20,
+  EmsSynthiAks, YamahaDX7, SID, Granular, Mixer, BassMaker.
+
+## 5. Schematic organs batch (user: "meanwhile continue with the organs schematic batch")
+- Worktree tmp/wt-b1, commit bb4ba1d on schematic-b1 (main tree builds batch 1 in v3p3 meanwhile).
+- 10 diagrams, static check problems=0: HammondB3 (layers Upper/Lower: tonewheels, 9 drawbars; percussion on Upper,
+  pedal bass on Lower; vibrato/chorus, reverb, Leslie shared), HammondOrgan (percussion buses 3/4), VoxContinental,
+  VoxContinental300 (layers: lower with bass below C2, upper with percussion), RhodesStage73 and RhodesBassPiano (two FM
+  stacks, Bass = mod wheel), ArpSolinaStringEnsemble, CrumarRoadrunner, CrumarStratus, CrumarTrilogy (synth, organ and
+  string sections).
+- BjSchematic.h: a layer's block may also name a shared module (check() accepts it, the click falls back already).
+- tmp/pnames/CrumarStratus.names was empty: rebuilt from kDevs.
+- Left without a diagram (8): Arp2600, KorgMs20, EmsSynthiAks, YamahaDX7, SID, Granular, Mixer, BassMaker.
+
+## 6. Schematic DX7 and matrix synths (user: "meanwhile continue with the DX7 and matrix synths schematic batch")
+- Worktree commits d8dfe65, ac1b3cb on schematic-b1. Static check problems=0; T-V48 28/28 PASS.
+- Model: Block.openLayer (a shared block opens a Simple view layer: DX7 OP1..OP6), Edge.onlyWhenOn (drawn only while
+  its conditions hold: algorithm lines, pins, patch cords).
+- YamahaDX7: 6 operators; per algorithm (24) the modulator/carrier lines generated from renderVoice's buffer flow
+  (181 lines); Algorithm 13 has no carrier (Bristol mixes an unused buffer).
+- EmsSynthiAks: one line per pin (256, d59 + 16 row + column), 262 lines.
+- Arp2600: 35 engine outputs, 55 inputs; normalled line per input (off when any patch output names it), every patch
+  cord in a loop (1404 lines). MS-20: normalled paths plus 16 outputs x 24 destinations (392 lines).
+- Left without a diagram (4): SID, Granular, Mixer, BassMaker.

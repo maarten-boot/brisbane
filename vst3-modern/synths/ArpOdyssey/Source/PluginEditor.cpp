@@ -325,3 +325,83 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/odyssey_voice.cpp. Each two-way switch picks the source
+// of one input; the slider next to it sets the amount (both on the edge).
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Odyssey";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 5.0f, {}, {"pitch", "gate"}, "General"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 3.2f, 0.0f, {}, {"out"}, "NOISE"),
+        block("lfo", "LFO", U::Lfo, Shape::Triangle, 3.2f, 2.4f, {"s&h in"}, {"sine", "square", "s&h"}, "LFO"),
+        block("adsr", "ADSR", U::Env, Shape::Env, 3.2f, 5.2f, {"gate", "repeat"}, {"out"}, "ENV ADSR"),
+        block("ar", "AR", U::Env, Shape::Env, 3.2f, 7.6f, {"gate", "repeat"}, {"out"}, "ENV AR"),
+        block("genv", "GATE ENV", U::Env, Shape::Env, 3.2f, 10.0f, {"gate"}, {"out"}, "VCA"),
+        block("vco1", "VCO 1", U::Vco, Shape::Triangle, 6.4f, 0.0f, {"pitch", "fm 1", "fm 2", "pwm"}, {"ramp", "pulse"}, "VCO 1"),
+        block("vco2", "VCO 2", U::Vco, Shape::Triangle, 6.4f, 3.4f, {"pitch", "fm 1", "fm 2", "pwm", "sync"}, {"ramp", "pulse"}, "VCO 2"),
+        block("ring", "RING MOD", U::Mix, Shape::Triangle, 9.6f, 4.0f, {"a", "b"}, {"out"}, "MIX"),
+        block("shmix", "S/H MIXER", U::Mix, Shape::Triangle, 9.6f, 7.0f, {"mix 1", "mix 2"}, {"out"}, "MIX 1"),
+        block("mix", "MIXER", U::Mix, Shape::Triangle, 12.8f, 0.4f, {"noise/rm", "vco 1", "vco 2"}, {"out"}, "MIX"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 16.0f, 0.4f, {"in", "mod 1", "mod 2", "mod 3", "key"}, {"out"}, "VCF"),
+        block("hpf", "HPF", U::Vcf, Shape::Triangle, 19.2f, 0.6f, {"in"}, {"out"}, "VCF"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 22.4f, 0.6f, {"in", "s&h", "gate env", "env"}, {"out"}, "VCA"),
+        block("out", "OUT", U::Other, Shape::Out, 25.6f, 1.4f, {"in"}, {}, "VCA"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "vco1", "pitch", {{"vco1Kbd", '=', 1}}, "VCO1 KBD/LFO on KBD: VCO 1 follows the keys", "VCO 1"),
+        edge("keys", "pitch", "vco2", "pitch"),
+        edge("keys", "gate", "adsr", "gate"),
+        edge("keys", "gate", "ar", "gate"),
+        edge("keys", "gate", "genv", "gate"),
+        edge("lfo", "square", "adsr", "repeat", {{"adsrRepeat", '=', 1}}, "ADSR Repeat (from the LFO)"),
+        edge("lfo", "square", "ar", "repeat", {{"arRepeat", '=', 1}}, "AR Repeat (from the LFO)"),
+        edge("vco1", "ramp", "shmix", "mix 1", {{"shMix1Ramp", '=', 1}, {"shMix1", '>', 0}}, "S/H Mix 1 (Ramp)"),
+        edge("vco1", "pulse", "shmix", "mix 1", {{"shMix1Ramp", '=', 0}, {"shMix1", '>', 0}}, "S/H Mix 1 (Square)"),
+        edge("noise", "out", "shmix", "mix 2", {{"shMix2Noise", '=', 1}, {"shMix2", '>', 0}}, "S/H Mix 2 (Noise)", "MIX 2"),
+        edge("vco2", "pulse", "shmix", "mix 2", {{"shMix2Noise", '=', 0}, {"shMix2", '>', 0}}, "S/H Mix 2 (VCO 2)", "MIX 2"),
+        edge("shmix", "out", "lfo", "s&h in", {}, "S/H mixer feeds the sample and hold"),
+        edge("lfo", "sine", "vco1", "fm 1", {{"vco1Mod1Sin", '=', 1}, {"vco1Fm1", '>', 0}}, "VCO1 FM 1 (Sine)"),
+        edge("lfo", "square", "vco1", "fm 1", {{"vco1Mod1Sin", '=', 0}, {"vco1Fm1", '>', 0}}, "VCO1 FM 1 (Square)"),
+        edge("lfo", "s&h", "vco1", "fm 2", {{"vco1Mod2Sh", '=', 1}, {"vco1Fm2", '>', 0}}, "VCO1 FM 2 (S/H)"),
+        edge("adsr", "out", "vco1", "fm 2", {{"vco1Mod2Sh", '=', 0}, {"vco1Fm2", '>', 0}}, "VCO1 FM 2 (ADSR)"),
+        edge("lfo", "sine", "vco1", "pwm", {{"vco1PwmSine", '=', 1}, {"vco1Pwm", '>', 0}}, "VCO1 PWM (Sine)"),
+        edge("adsr", "out", "vco1", "pwm", {{"vco1PwmSine", '=', 0}, {"vco1Pwm", '>', 0}}, "VCO1 PWM (ADSR)"),
+        edge("lfo", "sine", "vco2", "fm 1", {{"vco2Mod1Sin", '=', 1}, {"vco2Fm1", '>', 0}}, "VCO2 FM 1 (Sine)"),
+        edge("shmix", "out", "vco2", "fm 1", {{"vco2Mod1Sin", '=', 0}, {"vco2Fm1", '>', 0}}, "VCO2 FM 1 (S/H mixer)", "VCO 2"),
+        edge("lfo", "s&h", "vco2", "fm 2", {{"vco2Mod2Sh", '=', 1}, {"vco2Fm2", '>', 0}}, "VCO2 FM 2 (S/H)"),
+        edge("adsr", "out", "vco2", "fm 2", {{"vco2Mod2Sh", '=', 0}, {"vco2Fm2", '>', 0}}, "VCO2 FM 2 (ADSR)"),
+        edge("lfo", "sine", "vco2", "pwm", {{"vco2PwmSine", '=', 1}, {"vco2Pwm", '>', 0}}, "VCO2 PWM (Sine)"),
+        edge("adsr", "out", "vco2", "pwm", {{"vco2PwmSine", '=', 0}, {"vco2Pwm", '>', 0}}, "VCO2 PWM (ADSR)"),
+        edge("vco1", "ramp", "vco2", "sync", {{"vco2Sync", '=', 1}}, "VCO2 Sync (to VCO 1)", "VCO 2"),
+        edge("vco1", "pulse", "ring", "a"),
+        edge("vco2", "pulse", "ring", "b"),
+        edge("noise", "out", "mix", "noise/rm", {{"mixNoise", '=', 1}, {"mix1", '>', 0}}, "Mix Noise/RM on Noise, Mix 1 Level"),
+        edge("ring", "out", "mix", "noise/rm", {{"mixNoise", '=', 0}, {"mix1", '>', 0}}, "Mix Noise/RM on RM, Mix 1 Level"),
+        edge("vco1", "ramp", "mix", "vco 1", {{"mixVco1Ramp", '=', 1}, {"mix2", '>', 0}}, "Mix VCO1 Ramp, Mix 2 Level"),
+        edge("vco1", "pulse", "mix", "vco 1", {{"mixVco1Ramp", '=', 0}, {"mix2", '>', 0}}, "Mix VCO1 Square, Mix 2 Level"),
+        edge("vco2", "ramp", "mix", "vco 2", {{"mixVco2Ramp", '=', 1}, {"mix3", '>', 0}}, "Mix VCO2 Ramp, Mix 3 Level"),
+        edge("vco2", "pulse", "mix", "vco 2", {{"mixVco2Ramp", '=', 0}, {"mix3", '>', 0}}, "Mix VCO2 Square, Mix 3 Level"),
+        edge("mix", "out", "vcf", "in"),
+        edge("keys", "pitch", "vcf", "key", {{"vcfMod1Sh", '=', 0}, {"vcfMod1", '>', 0}}, "VCF Mod 1 (KBD: key tracking)", "VCF"),
+        edge("shmix", "out", "vcf", "mod 1", {{"vcfMod1Sh", '=', 1}, {"vcfMod1", '>', 0}}, "VCF Mod 1 (S/H mixer)", "VCF"),
+        edge("lfo", "s&h", "vcf", "mod 2", {{"vcfMod2Sh", '=', 1}, {"vcfMod2", '>', 0}}, "VCF Mod 2 (S/H)"),
+        edge("lfo", "sine", "vcf", "mod 2", {{"vcfMod2Sh", '=', 0}, {"vcfMod2", '>', 0}}, "VCF Mod 2 (LFO sine)"),
+        edge("adsr", "out", "vcf", "mod 3", {{"vcfMod3Adsr", '=', 1}, {"vcfMod3", '>', 0}}, "VCF Mod 3 (ADSR)"),
+        edge("ar", "out", "vcf", "mod 3", {{"vcfMod3Adsr", '=', 0}, {"vcfMod3", '>', 0}}, "VCF Mod 3 (AR)"),
+        edge("vcf", "out", "hpf", "in"),
+        edge("hpf", "out", "vca", "in"),
+        edge("shmix", "out", "vca", "s&h", {{"shGain", '>', 0}}, "S/H Gain (S/H mixer straight to the VCA)", "VCA"),
+        edge("genv", "out", "vca", "gate env", {{"vcaGain", '>', 0}}, "VCA Gain (fixed gate envelope)"),
+        edge("ar", "out", "vca", "env", {{"vcaAr", '=', 1}, {"vcaEnvLvl", '>', 0}}, "VCA ADSR/AR on AR, Env Level"),
+        edge("adsr", "out", "vca", "env", {{"vcaAr", '=', 0}, {"vcaEnvLvl", '>', 0}}, "VCA ADSR/AR on ADSR, Env Level"),
+        edge("vca", "out", "out", "in"),
+    };
+    d.notes = {"VCO2 Dual: VCO 2 plays the second held key; S/H Trig KBD/LFO: sample on key or LFO",
+               "Pitch Trill adds the LFO sine to both VCOs; Alt Panel picks the filter type"};
+    return d;
+}

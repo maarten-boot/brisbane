@@ -470,3 +470,93 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
     else if (slot[106] != 0.0f)
         set("mode", 2.0f);
 }
+
+// P4.7 S-V20: the Schematic view's routing: per layer (Layer A = upper, Layer B = lower) the OB-X style voice of
+// voice/voices/obxa_voice.cpp; the keys and the Mod LFO (wheel) shared. Mode Poly: layer A only, ten voices.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "OB-Xa";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 3.8f, {}, {"pitch", "gate", "vel", "wheel"}, "General"),
+        block("mlfo", "MOD LFO", U::Lfo, Shape::Triangle, 3.0f, 7.4f, {"wheel"}, {"out"}, "MOD"),
+        block("a_lfo", "LFO", U::Lfo, Shape::Triangle, 3.0f, 0.0f, {}, {"out"}, "LFO", "Layer A"),
+        block("a_noise", "NOISE", U::Noise, Shape::Noise, 3.0f, 2.4f, {}, {"out"}, "MIX", "Layer A"),
+        block("a_fenv", "ENV VCF", U::Env, Shape::Env, 3.0f, 4.8f, {"gate"}, {"out"}, "ENV VCF", "Layer A"),
+        block("a_vco1", "VCO 1", U::Vco, Shape::Triangle, 6.0f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 1", "Layer A"),
+        block("a_vco2", "VCO 2", U::Vco, Shape::Triangle, 9.0f, 2.4f, {"pitch", "fm", "x-env", "pwm", "sync"}, {"out"}, "VCO 2", "Layer A"),
+        block("a_vcf", "VCF", U::Vcf, Shape::Triangle, 12.0f, 0.0f, {"osc 1", "osc 2", "noise", "env", "lfo", "key"}, {"out"}, "VCF", "Layer A"),
+        block("a_aenv", "ENV VCA", U::Env, Shape::Env, 12.0f, 5.0f, {"gate", "vel"}, {"out"}, "ENV VCA", "Layer A"),
+        block("a_vca", "VCA", U::Vca, Shape::Triangle, 15.0f, 1.0f, {"in", "cv", "lfo"}, {"out"}, "OUT", "Layer A"),
+        block("b_lfo", "LFO", U::Lfo, Shape::Triangle, 3.0f, 0.0f, {}, {"out"}, "LFO", "Layer B"),
+        block("b_noise", "NOISE", U::Noise, Shape::Noise, 3.0f, 2.4f, {}, {"out"}, "MIX", "Layer B"),
+        block("b_fenv", "ENV VCF", U::Env, Shape::Env, 3.0f, 4.8f, {"gate"}, {"out"}, "ENV VCF", "Layer B"),
+        block("b_vco1", "VCO 1", U::Vco, Shape::Triangle, 6.0f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 1", "Layer B"),
+        block("b_vco2", "VCO 2", U::Vco, Shape::Triangle, 9.0f, 2.4f, {"pitch", "fm", "x-env", "pwm", "sync"}, {"out"}, "VCO 2", "Layer B"),
+        block("b_vcf", "VCF", U::Vcf, Shape::Triangle, 12.0f, 0.0f, {"osc 1", "osc 2", "noise", "env", "lfo", "key"}, {"out"}, "VCF", "Layer B"),
+        block("b_aenv", "ENV VCA", U::Env, Shape::Env, 12.0f, 5.0f, {"gate", "vel"}, {"out"}, "ENV VCA", "Layer B"),
+        block("b_vca", "VCA", U::Vca, Shape::Triangle, 15.0f, 1.0f, {"in", "cv", "lfo"}, {"out"}, "OUT", "Layer B"),
+        block("out", "OUT", U::Other, Shape::Out, 18.0f, 1.5f, {"upper", "lower"}, {}, "General"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "wheel", "mlfo", "wheel", {{"modLfoDepth", '>', 0}}, "Mod LFO Depth (x mod wheel)"),
+        edge("keys", "pitch", "a_vco1", "pitch", {}),
+        edge("keys", "pitch", "a_vco2", "pitch", {}),
+        edge("keys", "gate", "a_fenv", "gate", {}),
+        edge("keys", "gate", "a_aenv", "gate", {}),
+        edge("keys", "vel", "a_aenv", "vel", {}, "Velocity on the loudness"),
+        edge("a_lfo", "out", "a_vco1", "fm", {{"a_fmOsc1", '=', 1}, {"a_fmDepth", '>', 0}}, "Mod FM Osc1, FM Gain"),
+        edge("a_lfo", "out", "a_vco2", "fm", {{"a_fmOsc2", '=', 1}, {"a_fmDepth", '>', 0}}, "Mod FM Osc2, FM Gain"),
+        edge("a_fenv", "out", "a_vco2", "x-env", {{"a_osc1Env", '=', 1}, {"a_fmDepth", '>', 0}}, "Osc1 Env Mod (filter envelope on osc 2), FM Gain", "VCO 1"),
+        edge("a_lfo", "out", "a_vco1", "pwm", {{"a_pwmOsc1", '=', 1}, {"a_pwmDepth", '>', 0}}, "Mod PWM Osc1, PWM Gain"),
+        edge("a_lfo", "out", "a_vco2", "pwm", {{"a_pwmOsc2", '=', 1}, {"a_pwmDepth", '>', 0}}, "Mod PWM Osc2, PWM Gain"),
+        edge("mlfo", "out", "a_vco1", "fm", {{"modUpper", '=', 1}, {"modOsc1Btn", '=', 1}}, "Mod Upper, Mod Osc1", "MOD"),
+        edge("mlfo", "out", "a_vco2", "fm", {{"modUpper", '=', 1}, {"modOsc2Btn", '=', 1}}, "Mod Upper, Mod Osc2", "MOD"),
+        edge("mlfo", "out", "a_vco1", "pwm", {{"modUpper", '=', 1}, {"modPwmBtn", '=', 1}}, "Mod Upper, Mod PWM", "MOD"),
+        edge("mlfo", "out", "a_vco2", "pwm", {{"modUpper", '=', 1}, {"modPwmBtn", '=', 1}}, "Mod Upper, Mod PWM", "MOD"),
+        edge("a_vco1", "out", "a_vco2", "sync", {{"a_sync", '=', 1}}, "Osc Sync", "VCO"),
+        edge("a_vco1", "out", "a_vcf", "osc 1", {{"a_mixOsc1", '=', 1}}, "Mix Osc1"),
+        edge("a_vco2", "out", "a_vcf", "osc 2", {{"a_mixOsc2Half", '=', 1}}, "Mix Osc2 Half", "MIX"),
+        edge("a_vco2", "out", "a_vcf", "osc 2", {{"a_mixOsc2Full", '=', 1}}, "Mix Osc2 Full", "MIX"),
+        edge("a_noise", "out", "a_vcf", "noise", {{"a_mixNoise", '=', 1}}, "Mix Noise"),
+        edge("a_fenv", "out", "a_vcf", "env", {{"a_modLevel", '>', 0}}, "VCF Mod Level", "VCF"),
+        edge("a_lfo", "out", "a_vcf", "lfo", {{"a_fmFilt", '=', 1}, {"a_fmDepth", '>', 0}, {"a_modLevel", '>', 0}}, "Mod FM Filter, FM Gain, VCF Mod Level"),
+        edge("keys", "pitch", "a_vcf", "key", {{"a_vcfKbd", '=', 1}}, "VCF Keyboard (key tracking)"),
+        edge("a_vcf", "out", "a_vca", "in"),
+        edge("a_aenv", "out", "a_vca", "cv"),
+        edge("a_lfo", "out", "a_vca", "lfo", {{"a_tremolo", '=', 1}, {"a_pwmDepth", '>', 0}}, "LFO Mod VCA (tremolo), PWM Gain", "LFO"),
+        edge("a_vca", "out", "out", "upper", {{"a_masterVolume", '>', 0}}, "Master Volume (Balance: pan)"),
+        edge("keys", "pitch", "b_vco1", "pitch", {{"mode", '!', 0}}, "Mode Split or Layer: layer B plays"),
+        edge("keys", "pitch", "b_vco2", "pitch", {{"mode", '!', 0}}, "Mode Split or Layer: layer B plays"),
+        edge("keys", "gate", "b_fenv", "gate", {{"mode", '!', 0}}, "Mode Split or Layer: layer B plays"),
+        edge("keys", "gate", "b_aenv", "gate", {{"mode", '!', 0}}, "Mode Split or Layer: layer B plays"),
+        edge("keys", "vel", "b_aenv", "vel", {{"mode", '!', 0}}, "Velocity on the loudness"),
+        edge("b_lfo", "out", "b_vco1", "fm", {{"b_fmOsc1", '=', 1}, {"b_fmDepth", '>', 0}}, "Mod FM Osc1, FM Gain"),
+        edge("b_lfo", "out", "b_vco2", "fm", {{"b_fmOsc2", '=', 1}, {"b_fmDepth", '>', 0}}, "Mod FM Osc2, FM Gain"),
+        edge("b_fenv", "out", "b_vco2", "x-env", {{"b_osc1Env", '=', 1}, {"b_fmDepth", '>', 0}}, "Osc1 Env Mod (filter envelope on osc 2), FM Gain", "VCO 1"),
+        edge("b_lfo", "out", "b_vco1", "pwm", {{"b_pwmOsc1", '=', 1}, {"b_pwmDepth", '>', 0}}, "Mod PWM Osc1, PWM Gain"),
+        edge("b_lfo", "out", "b_vco2", "pwm", {{"b_pwmOsc2", '=', 1}, {"b_pwmDepth", '>', 0}}, "Mod PWM Osc2, PWM Gain"),
+        edge("mlfo", "out", "b_vco1", "fm", {{"modLower", '=', 1}, {"modOsc1Btn", '=', 1}}, "Mod Lower, Mod Osc1", "MOD"),
+        edge("mlfo", "out", "b_vco2", "fm", {{"modLower", '=', 1}, {"modOsc2Btn", '=', 1}}, "Mod Lower, Mod Osc2", "MOD"),
+        edge("mlfo", "out", "b_vco1", "pwm", {{"modLower", '=', 1}, {"modPwmBtn", '=', 1}}, "Mod Lower, Mod PWM", "MOD"),
+        edge("mlfo", "out", "b_vco2", "pwm", {{"modLower", '=', 1}, {"modPwmBtn", '=', 1}}, "Mod Lower, Mod PWM", "MOD"),
+        edge("b_vco1", "out", "b_vco2", "sync", {{"b_sync", '=', 1}}, "Osc Sync", "VCO"),
+        edge("b_vco1", "out", "b_vcf", "osc 1", {{"b_mixOsc1", '=', 1}}, "Mix Osc1"),
+        edge("b_vco2", "out", "b_vcf", "osc 2", {{"b_mixOsc2Half", '=', 1}}, "Mix Osc2 Half", "MIX"),
+        edge("b_vco2", "out", "b_vcf", "osc 2", {{"b_mixOsc2Full", '=', 1}}, "Mix Osc2 Full", "MIX"),
+        edge("b_noise", "out", "b_vcf", "noise", {{"b_mixNoise", '=', 1}}, "Mix Noise"),
+        edge("b_fenv", "out", "b_vcf", "env", {{"b_modLevel", '>', 0}}, "VCF Mod Level", "VCF"),
+        edge("b_lfo", "out", "b_vcf", "lfo", {{"b_fmFilt", '=', 1}, {"b_fmDepth", '>', 0}, {"b_modLevel", '>', 0}}, "Mod FM Filter, FM Gain, VCF Mod Level"),
+        edge("keys", "pitch", "b_vcf", "key", {{"mode", '!', 0}, {"b_vcfKbd", '=', 1}}, "VCF Keyboard (key tracking)"),
+        edge("b_vcf", "out", "b_vca", "in"),
+        edge("b_aenv", "out", "b_vca", "cv"),
+        edge("b_lfo", "out", "b_vca", "lfo", {{"b_tremolo", '=', 1}, {"b_pwmDepth", '>', 0}}, "LFO Mod VCA (tremolo), PWM Gain", "LFO"),
+        edge("b_vca", "out", "out", "lower", {{"b_masterVolume", '>', 0}}, "Master Volume (Balance: pan)"),
+    };
+    d.notes = {"the layer buttons show Layer A (upper) or Layer B (lower)",
+               "Mode: Poly plays layer A, Split divides the keyboard at the Split Point, Layer plays both"};
+    return d;
+}

@@ -329,3 +329,67 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/sonic6_voice.cpp (parameter ids d0..d59 = Bristol
+// devices). XY MIX = LFO-MIX between LFO X and LFO Y; the Direct knobs bypass the filter.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Sonic Six";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 5.0f, {}, {"pitch", "gate", "vel", "wheel"}, "General"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 3.0f, 0.0f, {}, {"out"}, "MIX"),
+        block("lfox", "LFO X", U::Lfo, Shape::Triangle, 3.0f, 2.2f, {"env", "wheel"}, {"out"}, "LFO"),
+        block("lfoy", "LFO Y", U::Lfo, Shape::Triangle, 3.0f, 4.8f, {"env", "wheel"}, {"out"}, "LFO Y"),
+        block("env", "ENV", U::Env, Shape::Env, 3.0f, 7.6f, {"gate", "vel", "retrig"}, {"out"}, "ENV"),
+        block("xy", "XY MIX", U::Lfo, Shape::Triangle, 6.0f, 2.8f, {"x", "y"}, {"out"}, "LFO"),
+        block("osca", "OSC A", U::Vco, Shape::Triangle, 9.0f, 0.0f, {"pitch", "fm"}, {"out"}, "VCO A"),
+        block("oscb", "OSC B", U::Vco, Shape::Triangle, 9.0f, 2.6f, {"pitch", "fm", "pwm"}, {"out"}, "VCO B"),
+        block("rm", "RING MOD", U::Mix, Shape::Triangle, 12.0f, 4.4f, {"src 1", "src 2"}, {"out"}, "RM"),
+        block("mix", "MIXER", U::Mix, Shape::Triangle, 15.0f, 0.2f, {"osc a/b", "rm", "noise"}, {"out"}, "MIX"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 18.0f, 0.2f, {"in", "env", "xy", "key"}, {"out"}, "VCF"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 21.0f, 0.6f, {"in", "env"}, {"out"}, "ENV"),
+        block("out", "OUT", U::Other, Shape::Out, 24.0f, 1.0f, {"vca", "direct"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "gate", "env", "gate"),
+        edge("keys", "vel", "env", "vel", {{"d40", '>', 0}}, "Velocity"),
+        edge("lfox", "out", "env", "retrig", {{"d47", '>', 0}}, "Trigger LFO X (retriggers the envelope)", "Trigger"),
+        edge("lfoy", "out", "env", "retrig", {{"d48", '>', 0}}, "Trigger LFO-Y (retriggers the envelope)", "LFO Y"),
+        edge("env", "out", "lfox", "env", {{"d3", '=', 0}}, "LFO X Dest ADSR: the envelope sets the depth"),
+        edge("keys", "wheel", "lfox", "wheel", {{"d3", '=', 1}}, "LFO X Dest Wheel: the mod wheel sets the depth", "LFO"),
+        edge("env", "out", "lfoy", "env", {{"d6", '=', 0}}, "LFO Y Dest ADSR: the envelope adds depth"),
+        edge("keys", "wheel", "lfoy", "wheel", {{"d6", '=', 1}}, "LFO Y Dest Wheel: the mod wheel sets the depth", "LFO Y"),
+        edge("lfox", "out", "xy", "x", {{"d7", '<', 1}}, "LFO MIX towards X"),
+        edge("lfoy", "out", "xy", "y", {{"d7", '>', 0}}, "LFO MIX towards Y"),
+        edge("keys", "pitch", "osca", "pitch", {{"d16", '=', 1}}, "OscA Mode KBD (High / LFO: fixed pitch)", "VCO A"),
+        edge("xy", "out", "osca", "fm", {{"d14", '>', 0}}, "OscA FM-XY", "VCO A"),
+        edge("env", "out", "osca", "fm", {{"d15", '>', 0}}, "OscA FM-ADSR"),
+        edge("keys", "pitch", "oscb", "pitch"),
+        edge("osca", "out", "oscb", "fm", {{"d23", '>', 0}}, "OscB FM-XY knob (Bristol: FM from Osc A)", "VCO B"),
+        edge("xy", "out", "oscb", "fm", {{"d24", '>', 0}}, "OscB FM-OscA knob (Bristol: FM from the LFO)", "VCO B"),
+        edge("xy", "out", "oscb", "pwm", {{"d25", '>', 0}}, "OscB PWM"),
+        edge("osca", "out", "rm", "src 1", {{"d27", '=', 0}}, "RM Src1 on Osc A (else Ext: no input in the plugin)"),
+        edge("xy", "out", "rm", "src 2", {{"d28", '=', 0}}, "RM Src2 on XY"),
+        edge("oscb", "out", "rm", "src 2", {{"d28", '>', 0}}, "RM Src2 on Osc B"),
+        edge("osca", "out", "mix", "osc a/b", {{"d26", '<', 1}, {"d30", '>', 0}}, "Osc A/B Mix towards A, Mix Osc A/B", "MIX"),
+        edge("oscb", "out", "mix", "osc a/b", {{"d26", '>', 0}, {"d30", '>', 0}}, "Osc A/B Mix towards B, Mix Osc A/B", "MIX"),
+        edge("rm", "out", "mix", "rm", {{"d31", '>', 0}}, "Mix RM"),
+        edge("noise", "out", "mix", "noise", {{"d33", '>', 0}}, "Mix Noise"),
+        edge("mix", "out", "vcf", "in"),
+        edge("env", "out", "vcf", "env", {{"d49", '>', 0}}, "Filter FM-ADSR"),
+        edge("xy", "out", "vcf", "xy", {{"d51", '>', 0}}, "Filter FM-X/Y"),
+        edge("keys", "pitch", "vcf", "key", {{"d50", '>', 0}}, "Filter FM-KBD (key tracking)"),
+        edge("vcf", "out", "vca", "in"),
+        edge("env", "out", "vca", "env", {{"d34", '=', 0}}, "Bypass off: the envelope shapes the loudness", "ENV"),
+        edge("vca", "out", "out", "vca", {{"volume", '>', 0}}, "Volume"),
+        edge("osca", "out", "out", "direct", {{"d43", '>', 0}, {"volume", '>', 0}}, "Direct-Osc A", "VCO A"),
+        edge("oscb", "out", "out", "direct", {{"d44", '>', 0}, {"volume", '>', 0}}, "Direct-Osc B", "VCO B"),
+        edge("rm", "out", "out", "direct", {{"d45", '>', 0}, {"volume", '>', 0}}, "Direct-Ringmod", "General"),
+    };
+    d.notes = {"FX-1..4: the reverb after the output; Mix Ext / RM Ext: no external input in the plugin"};
+    return d;
+}

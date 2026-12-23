@@ -292,3 +292,55 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/mg1_voice.cpp (parameter ids d0..d27 = Bristol
+// devices). Mono synth (two VCOs) plus the poly organ section, both into the one filter.
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "MG-1";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 3.6f, {}, {"pitch", "gate"}, "MOD"),
+        block("lfo", "LFO", U::Lfo, Shape::Triangle, 3.0f, 0.0f, {}, {"out"}, "MOD"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 3.0f, 2.4f, {}, {"out"}, "MIX"),
+        block("env", "ENV", U::Env, Shape::Env, 3.0f, 4.8f, {"gate", "trig"}, {"out"}, "ENV"),
+        block("poly", "POLY", U::Vco, Shape::Triangle, 3.0f, 7.4f, {"pitch"}, {"out"}, "MIX"),
+        block("vco1", "VCO 1", U::Vco, Shape::Triangle, 6.0f, 0.0f, {"pitch", "fm"}, {"out"}, "VCO 1"),
+        block("vco2", "VCO 2", U::Vco, Shape::Triangle, 6.0f, 2.4f, {"pitch", "fm", "sync"}, {"out"}, "VCO 2"),
+        block("ring", "BELL", U::Mix, Shape::Triangle, 9.0f, 4.6f, {"a", "b"}, {"out"}, "MIX"),
+        block("mix", "MIXER", U::Mix, Shape::Triangle, 12.0f, 0.2f, {"osc 1", "osc 2", "noise", "bell", "poly"}, {"out"}, "MIX"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 15.0f, 0.4f, {"in", "mod", "env", "key"}, {"out"}, "VCF"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 18.0f, 0.8f, {"in", "env", "gate"}, {"out"}, "ENV"),
+        block("out", "OUT", U::Other, Shape::Out, 21.0f, 1.3f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "vco1", "pitch"),
+        edge("keys", "pitch", "vco2", "pitch"),
+        edge("keys", "pitch", "poly", "pitch", {}, "Every key also plays the poly section"),
+        edge("keys", "gate", "env", "gate"),
+        edge("lfo", "out", "env", "trig", {{"d7", '=', 0}}, "Mod Env Trig: the LFO square retriggers the contour", "MOD"),
+        edge("lfo", "out", "vco1", "fm", {{"d2", '>', 0}}, "Mod Tone", "MOD"),
+        edge("lfo", "out", "vco2", "fm", {{"d2", '>', 0}}, "Mod Tone", "MOD"),
+        edge("vco1", "out", "vco2", "sync", {{"d8", '>', 0}}, "Osc1 Sync", "VCO 1"),
+        edge("vco1", "out", "ring", "a"),
+        edge("vco2", "out", "ring", "b"),
+        edge("vco1", "out", "mix", "osc 1", {{"d22", '>', 0}}, "Mix Osc1"),
+        edge("vco2", "out", "mix", "osc 2", {{"d23", '>', 0}}, "Mix Osc2"),
+        edge("noise", "out", "mix", "noise", {{"d24", '>', 0}}, "Mix Noise"),
+        edge("ring", "out", "mix", "bell", {{"d25", '>', 0}}, "Mix Bell (ring modulator)"),
+        edge("poly", "out", "mix", "poly", {{"d26", '>', 0}}, "Mix Poly"),
+        edge("mix", "out", "vcf", "in"),
+        edge("lfo", "out", "vcf", "mod", {{"d3", '>', 0}}, "Mod Filter", "MOD"),
+        edge("env", "out", "vcf", "env", {{"d21", '>', 0}}, "VCF Env", "VCF"),
+        edge("keys", "pitch", "vcf", "key", {{"d18", '<', 2}}, "VCF Key Track (full, half, off)", "VCF"),
+        edge("vcf", "out", "vca", "in"),
+        edge("env", "out", "vca", "env", {{"d15", '!', 1}}, "Env Trigger not Gate: the contour shapes the loudness"),
+        edge("keys", "gate", "vca", "gate", {{"d15", '=', 1}}, "Env Trigger Gate: the key gates the filter output", "ENV"),
+        edge("vca", "out", "out", "in", {{"d27", '>', 0}}, "Master Volume"),
+    };
+    d.notes = {"Mod Shape picks S&H, square or triangle for the LFO"};
+    return d;
+}

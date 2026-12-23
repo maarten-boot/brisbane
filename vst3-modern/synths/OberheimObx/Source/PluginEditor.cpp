@@ -305,3 +305,51 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
     set("oscPWPanel", pw1);
     set("osc2PW", pw2);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/obx_voice.cpp (LFO and noise are global).
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "OB-X";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 3.8f, {}, {"pitch", "gate", "vel"}, "General"),
+        block("lfo", "LFO", U::Lfo, Shape::Triangle, 3.0f, 0.0f, {}, {"out"}, "LFO"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 3.0f, 2.4f, {}, {"out"}, "MIX"),
+        block("fenv", "ENV VCF", U::Env, Shape::Env, 3.0f, 4.8f, {"gate"}, {"out"}, "ENV VCF"),
+        block("vco1", "VCO 1", U::Vco, Shape::Triangle, 6.0f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 1"),
+        block("vco2", "VCO 2", U::Vco, Shape::Triangle, 9.0f, 2.4f, {"pitch", "fm", "x-mod", "pwm", "sync"}, {"out"}, "VCO 2"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 12.0f, 0.0f, {"osc 1", "osc 2", "noise", "env", "lfo", "key"}, {"out"}, "VCF"),
+        block("aenv", "ENV VCA", U::Env, Shape::Env, 12.0f, 5.0f, {"gate", "vel"}, {"out"}, "ENV VCA"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 15.0f, 1.0f, {"in", "cv"}, {"out"}, "OUT"),
+        block("out", "OUT", U::Other, Shape::Out, 18.0f, 1.5f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "vco1", "pitch"),
+        edge("keys", "pitch", "vco2", "pitch"),
+        edge("keys", "gate", "fenv", "gate"),
+        edge("keys", "gate", "aenv", "gate"),
+        edge("keys", "vel", "aenv", "vel", {}, "Velocity on the loudness"),
+        edge("lfo", "out", "vco1", "fm", {{"fmOsc1", '=', 1}, {"fmDepth", '>', 0}}, "LFO FM Osc1, FM Depth"),
+        edge("lfo", "out", "vco2", "fm", {{"fmOsc2", '=', 1}, {"fmDepth", '>', 0}}, "LFO FM Osc2, FM Depth"),
+        edge("lfo", "out", "vco1", "pwm", {{"pwmOsc1", '=', 1}, {"pwmDepth", '>', 0}}, "LFO PWM Osc1, PWM Depth"),
+        edge("lfo", "out", "vco2", "pwm", {{"pwmOsc2", '=', 1}, {"pwmDepth", '>', 0}}, "LFO PWM Osc2, PWM Depth"),
+        edge("vco1", "out", "vco2", "x-mod", {{"crossMod", '=', 1}}, "Cross Modulation (osc 1 on osc 2)", "MOD"),
+        edge("vco1", "out", "vco2", "sync", {{"sync", '=', 1}}, "Osc Sync", "VCO"),
+        edge("vco1", "out", "vcf", "osc 1", {{"mixOsc1", '=', 1}}, "Mix Osc1"),
+        edge("vco2", "out", "vcf", "osc 2", {{"mixOsc2Half", '=', 1}}, "Mix Osc2 Half", "MIX"),
+        edge("vco2", "out", "vcf", "osc 2", {{"mixOsc2Full", '=', 1}}, "Mix Osc2 Full", "MIX"),
+        edge("noise", "out", "vcf", "noise", {{"mixNoiseHalf", '=', 1}}, "Mix Noise Half"),
+        edge("noise", "out", "vcf", "noise", {{"mixNoiseFull", '=', 1}}, "Mix Noise Full"),
+        edge("fenv", "out", "vcf", "env", {{"modLevel", '>', 0}}, "VCF Mod Level", "VCF"),
+        edge("lfo", "out", "vcf", "lfo", {{"fmFilt", '=', 1}, {"fmDepth", '>', 0}, {"modLevel", '>', 0}}, "LFO FM Filter, FM Depth, VCF Mod Level"),
+        edge("keys", "pitch", "vcf", "key", {{"vcfKbd", '=', 1}}, "VCF Keyboard (key tracking)"),
+        edge("vcf", "out", "vca", "in"),
+        edge("aenv", "out", "vca", "cv"),
+        edge("vca", "out", "out", "in", {{"masterVolume", '>', 0}}, "Master Volume"),
+    };
+    d.notes = {"Unison / Hold set how keys reach the voices; Reset shortens the release"};
+    return d;
+}

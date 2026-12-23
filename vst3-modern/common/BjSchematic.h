@@ -197,6 +197,8 @@ inline std::vector<std::string> check(const Diagram& d, const std::set<std::stri
         {
             auto& a = d.blocks[i];
             auto& b = d.blocks[j];
+            if (a.layer != b.layer && !a.layer.empty() && !b.layer.empty())
+                continue; // different layers are never drawn together
             if (a.x < b.x + b.width() && b.x < a.x + a.width() && a.y < b.y + b.height() && b.y < a.y + a.height())
                 p.push_back("blocks overlap: " + a.id + " " + b.id);
         }
@@ -219,7 +221,9 @@ inline std::vector<std::string> check(const Diagram& d, const std::set<std::stri
         for (auto& c : e.when)
             if (!paramIds.count(c.param))
                 p.push_back("edge " + name + ": no parameter " + c.param);
-        if (!e.section.empty() && !sections.count({t >= 0 ? d.blocks[(size_t) t].layer : "", e.section}))
+        // an edge into a layer block may name a shared module (no layer): the click falls back to it
+        if (!e.section.empty() && !sections.count({t >= 0 ? d.blocks[(size_t) t].layer : "", e.section}) &&
+            !sections.count({"", e.section}))
             p.push_back("edge " + name + ": no Simple view module \"" + e.section + "\"");
     }
     return p;

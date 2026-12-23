@@ -316,3 +316,63 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/proone_voice.cpp. Two mod buses: each source goes
+// "direct" or through the mod wheel (its Wheel switch); each destination slider picks direct (0), off (1) or wheel (2).
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Pro-One";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 4.2f, {}, {"pitch", "gate", "vel", "wheel"}, "General"),
+        block("vcob", "VCO B", U::Vco, Shape::Triangle, 3.4f, 0.0f, {"pitch", "fm", "pw"}, {"out"}, "VCO B"),
+        block("lfo", "LFO", U::Lfo, Shape::Triangle, 3.4f, 3.0f, {}, {"out"}, "LFO"),
+        block("fenv", "ENV VCF", U::Env, Shape::Env, 3.4f, 5.2f, {"gate"}, {"out"}, "ENV VCF"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 3.4f, 7.6f, {}, {"out"}, "NOISE"),
+        block("direct", "MOD DIRECT", U::Lfo, Shape::Triangle, 6.8f, 2.6f, {"f.env", "lfo", "osc b"}, {"out"}, "MOD"),
+        block("wheel", "MOD WHEEL", U::Lfo, Shape::Triangle, 6.8f, 5.4f, {"f.env", "lfo", "osc b", "wheel"}, {"out"}, "MOD"),
+        block("vcoa", "VCO A", U::Vco, Shape::Triangle, 10.2f, 0.0f, {"pitch", "fm", "pw", "sync"}, {"out"}, "VCO A"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 13.6f, 0.6f, {"osc a", "osc b", "noise", "mod", "key"}, {"out"}, "VCF"),
+        block("aenv", "ENV", U::Env, Shape::Env, 13.6f, 4.8f, {"gate", "vel"}, {"out"}, "ENV"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 17.0f, 1.4f, {"in", "cv"}, {"out"}, "OUT"),
+        block("out", "OUT", U::Other, Shape::Out, 20.0f, 1.9f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "vcoa", "pitch"),
+        edge("keys", "pitch", "vcob", "pitch", {{"oscBKey", '=', 1}}, "Osc B Keyboard: osc B follows the keys", "VCO B"),
+        edge("keys", "pitch", "vcf", "key", {{"keyAmt", '>', 0}}, "Key Amt (filter key tracking)", "VCF"),
+        edge("keys", "gate", "fenv", "gate"),
+        edge("keys", "gate", "aenv", "gate"),
+        edge("keys", "vel", "aenv", "vel", {}, "Velocity on the loudness"),
+        edge("keys", "wheel", "wheel", "wheel", {}, "Mod wheel: amount of the wheel bus"),
+        edge("vcob", "out", "vcoa", "sync", {{"oscASync", '=', 1}}, "Osc A Sync (to osc B)", "VCO A"),
+        edge("fenv", "out", "direct", "f.env", {{"filtEnvWheel", '=', 0}, {"modFiltEnv", '>', 0}}, "Filt Env direct (Mod Filt Env)"),
+        edge("fenv", "out", "wheel", "f.env", {{"filtEnvWheel", '=', 1}, {"modFiltEnv", '>', 0}}, "Filt Env Wheel (Mod Filt Env)"),
+        edge("lfo", "out", "direct", "lfo", {{"lfoWheel", '=', 0}, {"modLfo", '>', 0}}, "LFO direct (Mod LFO)"),
+        edge("lfo", "out", "wheel", "lfo", {{"lfoWheel", '=', 1}, {"modLfo", '>', 0}}, "LFO Wheel (Mod LFO)"),
+        edge("vcob", "out", "direct", "osc b", {{"oscBWheel", '=', 0}, {"modOscB", '>', 0}}, "Osc B direct (Mod Osc B)"),
+        edge("vcob", "out", "wheel", "osc b", {{"oscBWheel", '=', 1}, {"modOscB", '>', 0}}, "Osc B Wheel (Mod Osc B)"),
+        edge("direct", "out", "vcoa", "fm", {{"modOscAFreq", '=', 0}}, "Mod Osc A Freq: direct"),
+        edge("wheel", "out", "vcoa", "fm", {{"modOscAFreq", '=', 2}}, "Mod Osc A Freq: wheel"),
+        edge("direct", "out", "vcoa", "pw", {{"modOscAPW", '=', 0}}, "Mod Osc A PW: direct"),
+        edge("wheel", "out", "vcoa", "pw", {{"modOscAPW", '=', 2}}, "Mod Osc A PW: wheel"),
+        edge("direct", "out", "vcob", "fm", {{"modOscBFreq", '=', 0}}, "Mod Osc B Freq: direct"),
+        edge("wheel", "out", "vcob", "fm", {{"modOscBFreq", '=', 2}}, "Mod Osc B Freq: wheel"),
+        edge("direct", "out", "vcob", "pw", {{"modOscBPW", '=', 0}}, "Mod Osc B PW: direct"),
+        edge("wheel", "out", "vcob", "pw", {{"modOscBPW", '=', 2}}, "Mod Osc B PW: wheel"),
+        edge("direct", "out", "vcf", "mod", {{"modFilter", '=', 0}, {"envAmt", '>', 0}}, "Mod Filter: direct (Env Amt)"),
+        edge("wheel", "out", "vcf", "mod", {{"modFilter", '=', 2}, {"envAmt", '>', 0}}, "Mod Filter: wheel (Env Amt)"),
+        edge("vcoa", "out", "vcf", "osc a", {{"mixA", '>', 0}}, "Osc A Mix"),
+        edge("vcob", "out", "vcf", "osc b", {{"mixB", '>', 0}}, "Osc B Mix"),
+        edge("noise", "out", "vcf", "noise", {{"mixNoise", '>', 0}}, "Noise Mix"),
+        edge("vcf", "out", "vca", "in"),
+        edge("aenv", "out", "vca", "cv"),
+        edge("vca", "out", "out", "in", {{"masterVolume", '>', 0}}, "Master Volume"),
+    };
+    d.notes = {"the filter envelope reaches the filter only through the mod buses (Mod Filter, Env Amt), as in Bristol",
+               "Drone holds the gate open; Repeat retriggers the loudness envelope from the LFO"};
+    return d;
+}

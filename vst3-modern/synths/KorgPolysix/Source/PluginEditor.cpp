@@ -284,3 +284,49 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
     set("modePoly", mono ? 0.0f : 1.0f);
     set("hold", slot[17] != 0.0f ? 1.0f : 0.0f);
 }
+
+// P4.7 S-V20: the Schematic view's routing, from voice/voices/polysix_voice.cpp (MG, PWM LFO and noise are global).
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Polysix";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 4.0f, {}, {"pitch", "gate", "vel", "wheel"}, "General"),
+        block("mg", "MG", U::Lfo, Shape::Triangle, 3.2f, 0.0f, {"gate", "wheel"}, {"out"}, "LFO"),
+        block("pwml", "PWM LFO", U::Lfo, Shape::Triangle, 3.2f, 2.4f, {}, {"out"}, "VCO"),
+        block("fenv", "ENV VCF", U::Env, Shape::Env, 3.2f, 4.8f, {"gate"}, {"out"}, "ENV VCF"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 3.2f, 7.2f, {}, {"out"}, "NOISE"),
+        block("vco", "VCO", U::Vco, Shape::Triangle, 6.4f, 0.4f, {"pitch", "fm", "pwm"}, {"osc", "sub"}, "VCO"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 9.6f, 0.4f, {"osc", "sub", "noise", "env", "mg", "key"}, {"out"}, "VCF"),
+        block("aenv", "ENV", U::Env, Shape::Env, 9.6f, 5.2f, {"gate", "vel"}, {"out"}, "ENV"),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 12.8f, 1.0f, {"in", "env", "mg"}, {"out"}, "VCA"),
+        block("fx", "CHORUS", U::Effect, Shape::Triangle, 16.0f, 1.4f, {"in"}, {"out"}, "FX"),
+        block("out", "OUT", U::Other, Shape::Out, 19.2f, 1.9f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "vco", "pitch"),
+        edge("keys", "gate", "fenv", "gate"),
+        edge("keys", "gate", "aenv", "gate"),
+        edge("keys", "vel", "aenv", "vel", {}, "Velocity on the loudness"),
+        edge("keys", "gate", "mg", "gate", {}, "Any key starts the MG delay"),
+        edge("keys", "wheel", "mg", "wheel", {}, "Mod wheel: MG depth"),
+        edge("mg", "out", "vco", "fm", {{"lfoDest", '=', 2}, {"lfoLevel", '>', 0}}, "MG Destination VCO, MG Level"),
+        edge("mg", "out", "vcf", "mg", {{"lfoDest", '=', 1}, {"lfoLevel", '>', 0}}, "MG Destination VCF, MG Level"),
+        edge("mg", "out", "vca", "mg", {{"lfoDest", '=', 0}, {"lfoLevel", '>', 0}}, "MG Destination VCA, MG Level"),
+        edge("pwml", "out", "vco", "pwm", {{"wave", '=', 3}, {"pwm", '>', 0}}, "OSC Waveform PWM, OSC PWM (rate: Osc Tuning)"),
+        edge("vco", "osc", "vcf", "osc"),
+        edge("vco", "sub", "vcf", "sub", {{"subwave", '!', 2}}, "Sub Oscillator (1 or 2 octaves down; off)"),
+        edge("noise", "out", "vcf", "noise", {{"noise", '>', 0}}, "Noise"),
+        edge("fenv", "out", "vcf", "env", {{"vcfEnv", '>', 0}}, "VCF Env"),
+        edge("keys", "pitch", "vcf", "key", {{"vcfKbd", '>', 0}}, "VCF Keyboard (key tracking)"),
+        edge("vcf", "out", "vca", "in"),
+        edge("aenv", "out", "vca", "env", {}, "Amp Env/Gate picks ADSR or gate shape"),
+        edge("vca", "out", "fx", "in", {{"masterVolume", '>', 0}, {"ampGain", '>', 0}}, "Master Volume, Amp Gain"),
+        edge("fx", "out", "out", "in", {}, "Chorus Mode / Depth (depth 0: dry)"),
+    };
+    d.notes = {"Mode Mono (unison) / Poly / Hold set how keys reach the voices"};
+    return d;
+}
