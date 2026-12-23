@@ -291,3 +291,5 @@ Scripts live in `project-brisbane/tools/`.
 - Result 2026-12-23 (organs, DX7/matrix, label/title placement; v3p3 full rebuild): T-V47 40/40 PASS (ARP 2600 19/19,
   Hammond B3 22/22 opened; one run had MoogMemorymoog FAIL "reopen=simple": the click back to Schematic missed after
   the window moved, rerun PASS: test timing, not the view); T-V39..T-V45 40/40 PASS; T-V48 28/28 PASS.
+- Result 2026-12-23 (SID, Granular, BassMaker: 39 diagrams, same build): T-V47 SID 14/14, Granular 10/10, BassMaker 8/8
+  opened, Mixer no-diagram PASS (opens Classic).

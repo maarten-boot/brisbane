@@ -104,3 +104,4 @@
   band above the ports. Spec 0.25.
 - v3p3 full rebuild (incl. SID, Granular, BassMaker): T-V47 40/40 (one earlier run: Memorymoog flaky, the switch back to
   Schematic missed after the window moved; rerun 15/15 PASS), T-V39..T-V45 40/40, T-V48 28/28.
+- Committed ef25999 (organs, DX7/matrix, placement), then SID/Granular/BassMaker (39 diagrams, Mixer none).

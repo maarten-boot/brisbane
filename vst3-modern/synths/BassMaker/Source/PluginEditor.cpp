@@ -294,3 +294,56 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
     return m;
 }
 
+
+// P4.7 S-V20: schematic (PluginProcessor.cpp step logic, bassmaker_voice.cpp); devices d0..d532
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "BassMaker";
+    d.blocks = {
+        block("keys", "MIDI IN", U::Other, Shape::Keys, 0.0f, 9.8f, {}, {"note"}, "VCO"),
+        block("pageA", "PAGE A", U::Other, Shape::Box, 0.0f, 0.0f, {}, {"steps"}, "Page A"),
+        block("pageB", "PAGE B", U::Other, Shape::Box, 0.0f, 2.4f, {}, {"steps"}, "Page B"),
+        block("pageC", "PAGE C", U::Other, Shape::Box, 0.0f, 4.8f, {}, {"steps"}, "Page C"),
+        block("pageD", "PAGE D", U::Other, Shape::Box, 0.0f, 7.2f, {}, {"steps"}, "Page D"),
+        block("seq", "SEQUENCER", U::Other, Shape::Box, 3.6f, 3.2f, {"a", "b", "c", "d", "transpose"}, {"note", "gate", "vel", "cont"}, "General"),
+        block("midi", "MIDI OUT", U::Other, Shape::Box, 8.0f, 7.6f, {"note", "cont"}, {}, "Cont"),
+        block("vco", "VCO", U::Vco, Shape::Triangle, 8.0f, 0.0f, {"note", "tune", "glide"}, {"out"}, "VCO"),
+        block("env", "ENV", U::Env, Shape::Env, 8.0f, 3.4f, {"gate"}, {"out"}, ""),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 11.6f, 0.6f, {"in", "env", "vel", "cont"}, {"out"}, ""),
+        block("vca", "VCA", U::Vca, Shape::Triangle, 15.0f, 0.8f, {"in", "env"}, {"out"}, ""),
+        block("out", "OUT", U::Other, Shape::Out, 18.4f, 1.2f, {"in"}, {}, ""),
+    };
+    d.blocks.back().output = true;
+    for (auto& b : d.blocks)
+        if (b.id == "midi")
+            b.output = true; // MIDI OUT drives another synth
+    d.edges = {
+        edge("pageA", "steps", "seq", "a", {{"d518", '>', 0.5}}, "Page A Active"),
+        edge("pageB", "steps", "seq", "b", {{"d519", '>', 0.5}}, "Page B Active"),
+        edge("pageC", "steps", "seq", "c", {{"d520", '>', 0.5}}, "Page C Active"),
+        edge("pageD", "steps", "seq", "d", {{"d521", '>', 0.5}}, "Page D Active"),
+        edge("keys", "note", "seq", "transpose", {}, "a MIDI note transposes the pattern (36 = as written)"),
+        edge("seq", "note", "vco", "note"),
+        edge("seq", "gate", "env", "gate", {}, "Duty sets the gate length; step Mode: note, tie, rest, sustain"),
+        edge("seq", "note", "midi", "note", {}, "the sequence goes out on the First MIDI channel"),
+        edge("seq", "vel", "vcf", "vel", {}, "step Velocity accents the filter envelope"),
+        edge("seq", "cont", "vcf", "cont", {{"d527", '>', -0.5}}, "Cont Type CC: also opens the filter", "Cont"),
+        edge("seq", "cont", "vcf", "cont", {{"d527", '=', -5}}, "Cont Type Operator: filter cutoff", "Cont"),
+        edge("seq", "cont", "vco", "tune", {{"d527", '=', -2}}, "Cont Type Tune (+/-1 semitone)", "Cont"),
+        edge("seq", "cont", "vco", "glide", {{"d527", '=', -3}}, "Cont Type Glide", "Cont"),
+        edge("seq", "cont", "midi", "cont", {{"d527", '>', -0.5}}, "Cont Type CC: controller Cont CC/Channel", "Cont"),
+        edge("seq", "cont", "midi", "cont", {{"d527", '=', -4}}, "Cont Type Mod (mod wheel, also on the filter)", "Cont"),
+        edge("seq", "cont", "midi", "note", {{"d527", '=', -1}}, "Cont Type Note: second note on channel Cont CC/Channel", "Cont"),
+        edge("vco", "out", "vcf", "in"),
+        edge("env", "out", "vcf", "env"),
+        edge("env", "out", "vca", "env"),
+        edge("vcf", "out", "vca", "in"),
+        edge("vca", "out", "out", "in"),
+    };
+    d.notes = {"4 pages x 16 steps; Direction sets the order of the active pages; Speed = step time",
+               "the bass voice is a fixed patch (saw + square + sub, lowpass, envelopes): the panel has no synth knobs"};
+    return d;
+}

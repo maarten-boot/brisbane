@@ -391,3 +391,83 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     return bj::presetMap(kDeviceSync);
 }
+
+// P4.7 S-V20: schematic (granular_voice.cpp: kRouteBase, bus 0..8); devices d0..d129
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "Granular";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 4.4f, {}, {"pitch", "gate", "wheel"}, "General"),
+        block("env1", "ENV 1", U::Env, Shape::Env, 3.4f, 0.0f, {"gate"}, {"out"}, "ENV 1"),
+        block("env2", "ENV 2", U::Env, Shape::Env, 3.4f, 2.2f, {"gate"}, {"out"}, "ENV 2"),
+        block("env3", "ENV 3", U::Env, Shape::Env, 3.4f, 4.4f, {"gate"}, {"out"}, "ENV 3"),
+        block("lfo", "LFO", U::Lfo, Shape::Triangle, 3.4f, 6.4f, {"wheel"}, {"out"}, "LFO"),
+        block("noise", "NOISE", U::Noise, Shape::Noise, 3.4f, 8.8f, {}, {"out"}, "NOISE"),
+        block("grains", "GRAINS", U::Vco, Shape::Triangle, 8.4f, 1.2f, {"pitch", "freq", "freq sc", "delay", "delay sc", "dur", "dur sc"}, {"out"}, "VCO"),
+        block("vca", "GRAIN GAIN", U::Vca, Shape::Triangle, 12.6f, 1.6f, {"in", "gain", "gain sc"}, {"out"}, "VCA"),
+        block("outg", "OUTPUT", U::Vca, Shape::Triangle, 16.4f, 1.8f, {"in", "mod"}, {"out"}, "General"),
+        block("out", "OUT", U::Other, Shape::Out, 20.0f, 2.2f, {"in"}, {}, "General"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "pitch", "grains", "pitch"),
+        edge("keys", "gate", "env1", "gate"),
+        edge("keys", "gate", "env2", "gate"),
+        edge("keys", "gate", "env3", "gate"),
+        edge("keys", "wheel", "lfo", "wheel", {}, "LFO depth = mod wheel"),
+        edge("grains", "out", "vca", "in"),
+        edge("vca", "out", "outg", "in", {{"d15", '>', 0}}, "Grain Gain"),
+        edge("outg", "out", "out", "in"),
+        edge("env1", "out", "vca", "gain", {{"d26", '>', 0.5}}, "Env1 to Gain", "ENV 1"),
+        edge("env1", "out", "vca", "gain sc", {{"d27", '>', 0.5}}, "Env1 to Gain Scatter", "ENV 1"),
+        edge("env1", "out", "grains", "freq", {{"d28", '>', 0.5}}, "Env1 to Frequency", "ENV 1"),
+        edge("env1", "out", "grains", "freq sc", {{"d29", '>', 0.5}}, "Env1 to Frequency Scatter", "ENV 1"),
+        edge("env1", "out", "grains", "delay", {{"d30", '>', 0.5}}, "Env1 to Delay", "ENV 1"),
+        edge("env1", "out", "grains", "delay sc", {{"d31", '>', 0.5}}, "Env1 to Delay Scatter", "ENV 1"),
+        edge("env1", "out", "grains", "dur", {{"d32", '>', 0.5}}, "Env1 to Duration", "ENV 1"),
+        edge("env1", "out", "grains", "dur sc", {{"d33", '>', 0.5}}, "Env1 to Duration Scatter", "ENV 1"),
+        edge("env1", "out", "outg", "mod", {{"d34", '>', 0.5}}, "Env1 to Output Gain", "ENV 1"),
+        edge("env2", "out", "vca", "gain", {{"d35", '>', 0.5}}, "Env2 to Gain", "ENV 2"),
+        edge("env2", "out", "vca", "gain sc", {{"d36", '>', 0.5}}, "Env2 to Gain Scatter", "ENV 2"),
+        edge("env2", "out", "grains", "freq", {{"d37", '>', 0.5}}, "Env2 to Frequency", "ENV 2"),
+        edge("env2", "out", "grains", "freq sc", {{"d38", '>', 0.5}}, "Env2 to Frequency Scatter", "ENV 2"),
+        edge("env2", "out", "grains", "delay", {{"d39", '>', 0.5}}, "Env2 to Delay", "ENV 2"),
+        edge("env2", "out", "grains", "delay sc", {{"d40", '>', 0.5}}, "Env2 to Delay Scatter", "ENV 2"),
+        edge("env2", "out", "grains", "dur", {{"d41", '>', 0.5}}, "Env2 to Duration", "ENV 2"),
+        edge("env2", "out", "grains", "dur sc", {{"d42", '>', 0.5}}, "Env2 to Duration Scatter", "ENV 2"),
+        edge("env2", "out", "outg", "mod", {{"d43", '>', 0.5}}, "Env2 to Output Gain", "ENV 2"),
+        edge("env3", "out", "vca", "gain", {{"d44", '>', 0.5}}, "Env3 to Gain", "ENV 3"),
+        edge("env3", "out", "vca", "gain sc", {{"d45", '>', 0.5}}, "Env3 to Gain Scatter", "ENV 3"),
+        edge("env3", "out", "grains", "freq", {{"d46", '>', 0.5}}, "Env3 to Frequency", "ENV 3"),
+        edge("env3", "out", "grains", "freq sc", {{"d47", '>', 0.5}}, "Env3 to Frequency Scatter", "ENV 3"),
+        edge("env3", "out", "grains", "delay", {{"d48", '>', 0.5}}, "Env3 to Delay", "ENV 3"),
+        edge("env3", "out", "grains", "delay sc", {{"d49", '>', 0.5}}, "Env3 to Delay Scatter", "ENV 3"),
+        edge("env3", "out", "grains", "dur", {{"d50", '>', 0.5}}, "Env3 to Duration", "ENV 3"),
+        edge("env3", "out", "grains", "dur sc", {{"d51", '>', 0.5}}, "Env3 to Duration Scatter", "ENV 3"),
+        edge("env3", "out", "outg", "mod", {{"d52", '>', 0.5}}, "Env3 to Output Gain", "ENV 3"),
+        edge("lfo", "out", "vca", "gain", {{"d63", '>', 0.5}}, "LFO to Gain", "LFO"),
+        edge("lfo", "out", "vca", "gain sc", {{"d64", '>', 0.5}}, "LFO to Gain Scatter", "LFO"),
+        edge("lfo", "out", "grains", "freq", {{"d65", '>', 0.5}}, "LFO to Frequency", "LFO"),
+        edge("lfo", "out", "grains", "freq sc", {{"d66", '>', 0.5}}, "LFO to Frequency Scatter", "LFO"),
+        edge("lfo", "out", "grains", "delay", {{"d67", '>', 0.5}}, "LFO to Delay", "LFO"),
+        edge("lfo", "out", "grains", "delay sc", {{"d68", '>', 0.5}}, "LFO to Delay Scatter", "LFO"),
+        edge("lfo", "out", "grains", "dur", {{"d69", '>', 0.5}}, "LFO to Duration", "LFO"),
+        edge("lfo", "out", "grains", "dur sc", {{"d70", '>', 0.5}}, "LFO to Duration Scatter", "LFO"),
+        edge("lfo", "out", "outg", "mod", {{"d71", '>', 0.5}}, "LFO to Output Gain", "LFO"),
+        edge("noise", "out", "vca", "gain", {{"d73", '>', 0.5}, {"d72", '>', 0}}, "Noise to Gain, Noise Gain", "NOISE"),
+        edge("noise", "out", "vca", "gain sc", {{"d74", '>', 0.5}, {"d72", '>', 0}}, "Noise to Gain Scatter, Noise Gain", "NOISE"),
+        edge("noise", "out", "grains", "freq", {{"d75", '>', 0.5}, {"d72", '>', 0}}, "Noise to Frequency, Noise Gain", "NOISE"),
+        edge("noise", "out", "grains", "freq sc", {{"d76", '>', 0.5}, {"d72", '>', 0}}, "Noise to Frequency Scatter, Noise Gain", "NOISE"),
+        edge("noise", "out", "grains", "delay", {{"d77", '>', 0.5}, {"d72", '>', 0}}, "Noise to Delay, Noise Gain", "NOISE"),
+        edge("noise", "out", "grains", "delay sc", {{"d78", '>', 0.5}, {"d72", '>', 0}}, "Noise to Delay Scatter, Noise Gain", "NOISE"),
+        edge("noise", "out", "grains", "dur", {{"d79", '>', 0.5}, {"d72", '>', 0}}, "Noise to Duration, Noise Gain", "NOISE"),
+        edge("noise", "out", "grains", "dur sc", {{"d80", '>', 0.5}, {"d72", '>', 0}}, "Noise to Duration Scatter, Noise Gain", "NOISE"),
+        edge("noise", "out", "outg", "mod", {{"d81", '>', 0.5}, {"d72", '>', 0}}, "Noise to Output Gain, Noise Gain", "NOISE"),
+    };
+    d.notes = {"each grain thread plays a short window of the selected waves; Delay, Duration and Threads (Grain) shape the cloud",
+               "the 5 x 9 switches route each source to a grain property; sc = scatter (random spread around the knob)"};
+    return d;
+}

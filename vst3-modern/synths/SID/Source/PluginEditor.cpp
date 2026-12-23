@@ -426,3 +426,85 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
         if (m[i] != slot[i])
             set(("d" + juce::String(i)).toRawUTF8(), m[i]);
 }
+
+// P4.7 S-V20: schematic (sid_voice.cpp: controller(), deviceOperator()); devices d0..d117
+bj::schematic::Diagram brisbaneSchematic()
+{
+    using namespace bj::schematic;
+    using U = bj::modules::Unit;
+    Diagram d;
+    d.name = "SID";
+    d.blocks = {
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 4.0f, {}, {"notes"}, "Mods"),
+        block("assign", "KEY ASSIGN", U::Other, Shape::Box, 3.0f, 3.8f, {"notes"}, {"pitch", "gate"}, "Mods"),
+        block("lfo", "LFO", U::Lfo, Shape::Triangle, 3.0f, 0.0f, {}, {"out"}, "LFO"),
+        block("menv", "MOD ENV", U::Env, Shape::Env, 3.0f, 7.6f, {"gate"}, {"out"}, "MOD"),
+        block("osc1", "VOICE 1", U::Vco, Shape::Triangle, 6.6f, 0.0f, {"pitch", "pw", "sync", "ring"}, {"noise", "tri", "ramp", "sqr"}, "VCO"),
+        block("env1", "ENV 1", U::Env, Shape::Env, 10.2f, 0.5f, {"in", "gate"}, {"out"}, "V1"),
+        block("osc2", "VOICE 2", U::Vco, Shape::Triangle, 6.6f, 3.6f, {"pitch", "pw", "sync", "ring"}, {"noise", "tri", "ramp", "sqr"}, "VCO"),
+        block("env2", "ENV 2", U::Env, Shape::Env, 10.2f, 4.1f, {"in", "gate"}, {"out"}, "V2"),
+        block("osc3", "VOICE 3", U::Vco, Shape::Triangle, 6.6f, 7.2f, {"pitch", "pw", "sync", "ring"}, {"noise", "tri", "ramp", "sqr"}, "VCO"),
+        block("env3", "ENV 3", U::Env, Shape::Env, 10.2f, 7.7f, {"in", "gate"}, {"out"}, "V3"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 13.8f, 1.6f, {"v1", "v2", "v3", "lfo", "env"}, {"lp", "bp", "hp"}, "VCF"),
+        block("mix", "MIX", U::Mix, Shape::Triangle, 17.4f, 2.8f, {"filter", "direct"}, {"out"}, "VCF"),
+        block("vol", "VOLUME", U::Vca, Shape::Triangle, 20.8f, 2.8f, {"in"}, {"out"}, "OUT"),
+        block("out", "OUT", U::Other, Shape::Out, 24.2f, 3.2f, {"in"}, {}, "OUT"),
+    };
+    d.blocks.back().output = true;
+    d.edges = {
+        edge("keys", "notes", "assign", "notes"),
+        edge("assign", "pitch", "osc1", "pitch"),
+        edge("assign", "gate", "env1", "gate"),
+        edge("osc1", "noise", "env1", "in", {{"d0", '>', 0.5}}, "V1-Noise"),
+        edge("osc1", "tri", "env1", "in", {{"d1", '>', 0.5}}, "V1-Tri"),
+        edge("osc1", "ramp", "env1", "in", {{"d2", '>', 0.5}}, "V1-Ramp"),
+        edge("osc1", "sqr", "env1", "in", {{"d3", '>', 0.5}}, "V1-Square"),
+        edge("osc3", "sqr", "osc1", "sync", {{"d9", '>', 0.5}}, "V1 Sync from voice 3"),
+        edge("osc3", "tri", "osc1", "ring", {{"d8", '>', 0.5}}, "V1 Ring mod from voice 3 (with Tri)"),
+        edge("lfo", "out", "osc1", "pw", {{"d80", '>', 0.5}}, "LFO-PW-V1", "LFO"),
+        edge("lfo", "out", "osc1", "pitch", {{"d83", '>', 0.5}}, "LFO-FM-V1", "LFO"),
+        edge("menv", "out", "osc1", "pw", {{"d99", '>', 0.5}}, "ModEnv-PW-V1", "MOD"),
+        edge("menv", "out", "osc1", "pitch", {{"d95", '>', 0.5}}, "ModEnv-FM-V1", "MOD"),
+        edge("env1", "out", "vcf", "v1", {{"d10", '<', 0.5}, {"d11", '>', 0.5}}, "V1-Filt on, not muted"),
+        edge("env1", "out", "mix", "direct", {{"d10", '<', 0.5}, {"d11", '<', 0.5}}, "V1-Filt off, V1-Mute off"),
+        edge("assign", "pitch", "osc2", "pitch"),
+        edge("assign", "gate", "env2", "gate"),
+        edge("osc2", "noise", "env2", "in", {{"d20", '>', 0.5}}, "V2-Noise"),
+        edge("osc2", "tri", "env2", "in", {{"d21", '>', 0.5}}, "V2-Tri"),
+        edge("osc2", "ramp", "env2", "in", {{"d22", '>', 0.5}}, "V2-Ramp"),
+        edge("osc2", "sqr", "env2", "in", {{"d23", '>', 0.5}}, "V2-Square"),
+        edge("osc1", "sqr", "osc2", "sync", {{"d29", '>', 0.5}}, "V2 Sync from voice 1"),
+        edge("osc1", "tri", "osc2", "ring", {{"d28", '>', 0.5}}, "V2 Ring mod from voice 1 (with Tri)"),
+        edge("lfo", "out", "osc2", "pw", {{"d81", '>', 0.5}}, "LFO-PW-V2", "LFO"),
+        edge("lfo", "out", "osc2", "pitch", {{"d84", '>', 0.5}}, "LFO-FM-V2", "LFO"),
+        edge("menv", "out", "osc2", "pw", {{"d100", '>', 0.5}}, "ModEnv-PW-V2", "MOD"),
+        edge("menv", "out", "osc2", "pitch", {{"d96", '>', 0.5}}, "ModEnv-FM-V2", "MOD"),
+        edge("env2", "out", "vcf", "v2", {{"d30", '<', 0.5}, {"d31", '>', 0.5}}, "V2-Filt on, not muted"),
+        edge("env2", "out", "mix", "direct", {{"d30", '<', 0.5}, {"d31", '<', 0.5}}, "V2-Filt off, V2-Mute off"),
+        edge("assign", "pitch", "osc3", "pitch"),
+        edge("assign", "gate", "env3", "gate"),
+        edge("osc3", "noise", "env3", "in", {{"d40", '>', 0.5}}, "V3-Noise"),
+        edge("osc3", "tri", "env3", "in", {{"d41", '>', 0.5}}, "V3-Tri"),
+        edge("osc3", "ramp", "env3", "in", {{"d42", '>', 0.5}}, "V3-Ramp"),
+        edge("osc3", "sqr", "env3", "in", {{"d43", '>', 0.5}}, "V3-Square"),
+        edge("osc2", "sqr", "osc3", "sync", {{"d49", '>', 0.5}}, "V3 Sync from voice 2"),
+        edge("osc2", "tri", "osc3", "ring", {{"d48", '>', 0.5}}, "V3 Ring mod from voice 2 (with Tri)"),
+        edge("lfo", "out", "osc3", "pw", {{"d82", '>', 0.5}}, "LFO-PW-V3", "LFO"),
+        edge("lfo", "out", "osc3", "pitch", {{"d85", '>', 0.5}}, "LFO-FM-V3", "LFO"),
+        edge("menv", "out", "osc3", "pw", {{"d101", '>', 0.5}}, "ModEnv-PW-V3", "MOD"),
+        edge("menv", "out", "osc3", "pitch", {{"d97", '>', 0.5}}, "ModEnv-FM-V3", "MOD"),
+        edge("env3", "out", "vcf", "v3", {{"d51", '>', 0.5}}, "V3-Filt on"),
+        edge("env3", "out", "mix", "direct", {{"d50", '<', 0.5}, {"d51", '<', 0.5}}, "V3-Filt off, V3-Mute off"),
+        edge("assign", "gate", "menv", "gate"),
+        edge("lfo", "out", "vcf", "lfo", {{"d86", '>', 0.5}}, "LFO-FM-Filt", "LFO"),
+        edge("menv", "out", "vcf", "env", {{"d98", '>', 0.5}}, "ModEnv-FM-Filt", "MOD"),
+        edge("vcf", "lp", "mix", "filter", {{"d62", '>', 0.5}}, "VCF-LP"),
+        edge("vcf", "bp", "mix", "filter", {{"d61", '>', 0.5}}, "VCF-BP"),
+        edge("vcf", "hp", "mix", "filter", {{"d60", '>', 0.5}}, "VCF-HP"),
+        edge("mix", "out", "vol", "in"),
+        edge("vol", "out", "out", "in", {{"d68", '>', 0}}, "MasterVolume"),
+    };
+    d.notes = {"two SID chips: voices 1..3 on one, the LFO and Mod Env on the second chip's voice 3",
+               "Key Assign = Mode (mono, poly, arpeggiator); VCF-Mix feeds the unfiltered sound forward; V3-Mute only cuts the direct path"};
+    return d;
+}
