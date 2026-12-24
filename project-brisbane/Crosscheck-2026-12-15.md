@@ -393,6 +393,7 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
   older than S-V20/S-V21. Rebuild v3w + T-V20/T-V32 (Plan Next 4).
 - G32 (new, follow-up of today): Bit One Simple view shows 0..1 values for addresses whose Bristol range is 0..63 etc.
   and keeps stepped 0/1 addresses as faders (Bristol treats them as continuous); decide whether to show ranges.
+  FIXED 2026-12-24 (user: ranges): text functions in the Bit One processor; 0/1 addresses stay faders. T-V55.
 - Builds: v3p3 only partly rebuilt after today's `BjModules.h` change (Bit One, BassMaker, Synthi); full rebuild + 40-synth
   T-V39..T-V47 before release.
 - Open from before: G12/G13, G25 (Windows editor/sound, user's FL Studio test), G29 (editor upscaling, later).

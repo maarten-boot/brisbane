@@ -52,3 +52,11 @@
 - v3p3 Minimoog app rebuilt; check-simple-view: run 1 FAIL (audio device not opened → keys notes=0, follow-on
   no-simple-1: sound-server flake, not G30), run 2 PASS (3 cycles, selftest PASS, keys PASS).
 - Next: full v3p3 rebuild + 40-synth regressions.
+
+## 6. Full v3p3 rebuild; G32 (user: "pushed; show Bit One values in Bristol ranges")
+- v3p3 full rebuild at 568a962: 72 min, 0 errors.
+- G32: Bit One address parameters get stringFromValue/valueFromString (panel entry display value; typed value →
+  middle of its step). Storage stays 0..1: states, automation, engine unchanged. 0/1 addresses stay faders.
+- New `tools/check-bitone-text.py` (T-V55): 400/400 PASS (float32 emulation needed: Pan Mono 0.78 → 78 as in C).
+- Bit One rebuilt: mini-daw PASS, Simple view PASS, screenshot shows integers.
+- Next: 40-synth regressions on v3p3.

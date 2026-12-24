@@ -45,6 +45,21 @@ int steppedOf(int addr, float raw)
     if (v < (int) r.minV) v = (int) r.minV;
     return v;
 }
+// G32: host/Simple-view text of an address = the panel's two-digit entry display
+// (bitoneEntryPot decimal, B1_INACTIVE shows 0). The value stays 0..1 (states,
+// automation unchanged); typed text maps to the middle of that decimal's step.
+juce::String displayOf(int addr, float raw)
+{
+    if (kBitOneRange[addr].flags & 1)
+        return "0";
+    return juce::String(steppedOf(addr, clamp01(raw)));
+}
+float rawOfText(int addr, const juce::String& t)
+{
+    const auto& r = kBitOneRange[addr];
+    const float d = juce::jlimit(r.minV, r.maxV, (float) t.trim().getIntValue());
+    return clamp01((d - r.minV + 0.5f) / (r.maxV - r.minV + 1.0f));
+}
 } // namespace
 
 juce::AudioProcessorValueTreeState::ParameterLayout
@@ -75,10 +90,13 @@ BitOneProcessor::createLayout()
         {
             float def = layer == 0 ? kFactoryMem[0].param[addr] : 0.0f;
             def = clamp01(def);
-            addFloat(addrId(layer, addr),
-                     (layer == 0 ? "Lower " : "Upper ")
-                         + juce::String(kBitOneName[addr]),
-                     0.0f, 1.0f, def);
+            layout.add(std::make_unique<juce::AudioParameterFloat>(
+                juce::ParameterID{addrId(layer, addr), 1},
+                (layer == 0 ? "Lower " : "Upper ") + juce::String(kBitOneName[addr]),
+                juce::NormalisableRange<float>(0.0f, 1.0f), def,
+                juce::AudioParameterFloatAttributes()
+                    .withStringFromValueFunction([addr](float v, int) { return displayOf(addr, v); })
+                    .withValueFromStringFunction([addr](const juce::String& t) { return rawOfText(addr, t); })));
         }
     return layout;
 }

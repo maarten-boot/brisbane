@@ -333,3 +333,7 @@ Scripts live in `project-brisbane/tools/`.
   "Page A Step n", Synthi "Pin X") after the other modules. `tmp/check-bjmodules` built-in "family order" case (FAILs on
   the old classifier); name lists of all synths: only BassMaker and EmsSynthiAks change. T-V39..T-V45 + T-V47 on both
   PASS 2026-12-24 (v3p3); screenshots: globals (Speed, Direction, Page A..D, Cont / Joystick, Monitor) first.
+- T-V55 [S-V19, G32] Bit One value text: every one of the 400 address parameters shows Bristol's entry display value
+  (float32 int(min + v·(max−min+1)) clamped; B1_INACTIVE 0). `tools/check-bitone-text.py <minidaw run2.report.txt>`
+  (from `minidaw-vst3.sh <builddir> <outdir> CrumarBitOne`, AUTOMATE=1 default). PASS 2026-12-24 (v3p3: seen=400 bad=0;
+  mini-daw PASS, T-V39..T-V45 PASS, Simple screenshot integers e.g. LFO-1 Frequency 13, Gain 10).
