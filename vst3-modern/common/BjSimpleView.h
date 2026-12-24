@@ -339,7 +339,8 @@ public:
     void paint(juce::Graphics& g) override { g.fillAll(palette_.bg); }
 
     // Selftest (T-V41): set each control to both ends through the control itself, read the host
-    // parameter back, restore. Returns the number of controls whose parameter did not follow.
+    // parameter back, restore; G30: each control wants keyboard focus, Up moves a fader. Returns the number of
+    // controls that failed.
     int selftest(juce::String& log)
     {
         int bad = 0;
@@ -359,6 +360,22 @@ public:
                                                     juce::sendNotificationSync);
                 if (std::abs(prm->getValue() - target) > 0.02f)
                     ok = false;
+            }
+            // G30: every control takes keyboard focus; Up on a fader at its bottom raises the parameter
+            if (!c->widget()->getWantsKeyboardFocus())
+            {
+                ok = false;
+                log << "NOFOCUS " << prm->getName(64) << "\n";
+            }
+            if (c->slider)
+            {
+                c->slider->setValue(c->slider->getMinimum(), juce::sendNotificationSync);
+                const float low = prm->getValue();
+                if (!c->slider->keyPressed(juce::KeyPress(juce::KeyPress::upKey)) || !(prm->getValue() > low))
+                {
+                    ok = false;
+                    log << "NOKEY " << prm->getName(64) << "\n";
+                }
             }
             prm->beginChangeGesture();
             prm->setValueNotifyingHost(before);
@@ -532,6 +549,7 @@ private:
                 c->slider = std::make_unique<juce::Slider>(juce::Slider::LinearVertical, juce::Slider::TextBoxBelow);
                 c->slider->setTextBoxStyle(juce::Slider::TextBoxBelow, false, m_.colW - 4, m_.valueH);
                 c->slider->setTooltip(tip);
+                c->slider->setWantsKeyboardFocus(true); // G30: Tab reaches it, arrow keys move it (JUCE default: off)
                 c->sa = std::make_unique<juce::SliderParameterAttachment>(*rp, *c->slider);
                 c->slider->setDoubleClickReturnValue(true, rp->convertFrom0to1(rp->getDefaultValue()));
                 // A parameter without its own text function prints 7 decimals: show 3 significant digits

@@ -44,3 +44,11 @@
 - Fixed docs: Spec 0.29 (sections wording, what the Simple view lacks, Bit One paragraph place), Plan boxes, README P4.7.
 - New gaps: G30 faders without keyboard focus (code), G31 Windows S-V21 uncompiled, G32 Bit One value display.
   Plan "After the P4.7 crosscheck" lists the next steps.
+
+## 5. G30 fix (after /clear, "continue")
+- Push confirmed (origin/modernise = 6a23998).
+- `BjSimpleView.h` addControl: faders `setWantsKeyboardFocus(true)`. Selftest: every control wants focus (NOFOCUS),
+  Up on a fader at its minimum raises the parameter (NOKEY). Buttons/combos take focus by JUCE default.
+- v3p3 Minimoog app rebuilt; check-simple-view: run 1 FAIL (audio device not opened → keys notes=0, follow-on
+  no-simple-1: sound-server flake, not G30), run 2 PASS (3 cycles, selftest PASS, keys PASS).
+- Next: full v3p3 rebuild + 40-synth regressions.

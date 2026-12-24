@@ -230,6 +230,8 @@ Scripts live in `project-brisbane/tools/`.
   `BRISBANE_SIMPLE_SELFTEST=1`: each control set to min/max, parameter read back, restored). Result 2026-12-20: selftest
   40/40 PASS (every view open). Colours: the Simple view draws only palette pairs (text/bg, accent/bg; fader cap has a 1px bg
   edge, so cap-on-track needs no ratio), covered by T-V31 `--contrast-report` (Minimoog rc 0; T-V36 40/40 uses it too).
+  G30 (2026-12-24): the selftest also requires every control to want keyboard focus (`NOFOCUS <name>`) and Up on a fader
+  at its minimum to raise the parameter (`NOKEY <name>`). Minimoog PASS (v3p3); all 40 with the next full v3p3 run.
   No separate palette unit test.
 - T-V42 [S-V19] (P4.7) names: `check-simple-view.sh` reads `names-2line`, `names-small` (below 12 pt), `names-cut` from the
   BRISBANE_SIMPLE line; cut names listed in `<outdir>/cut-names.txt`; more than MAXCUT (0) cut = FAIL. Result: 40/40 PASS

@@ -388,6 +388,7 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
   arrows do nothing; the focus outline in `SimpleLookAndFeel::drawLinearSlider` is never drawn. Buttons and choice boxes
   do take focus. Fix: `c->slider->setWantsKeyboardFocus(true)`; test: extend the selftest (T-V41) or an xdotool Tab +
   Up check in check-simple-view.sh. T-V41 did not catch it (it moves values through the parameters, not keys).
+  FIXED 2026-12-24: `setWantsKeyboardFocus(true)` in addControl; selftest (T-V41) checks focus + Up key per control.
 - G31 (new): S-V21 Windows path (`maximiseButtonPressed`, the `#if` guards, no header Options) never compiled: v3w is
   older than S-V20/S-V21. Rebuild v3w + T-V20/T-V32 (Plan Next 4).
 - G32 (new, follow-up of today): Bit One Simple view shows 0..1 values for addresses whose Bristol range is 0..63 etc.
