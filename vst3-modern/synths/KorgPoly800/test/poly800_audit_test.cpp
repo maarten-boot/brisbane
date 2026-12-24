@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // poly800_audit_test.cpp — Bristol - Korg Poly-800 audit.
 // Every panel parameter: measured DSP effect; membrane/Mods/
 // keyboard devices: real Brighton mouse probes -> APVTS/memory.

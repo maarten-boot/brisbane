@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // device_coords.h - Brighton panel device centres in 788x350
 // pixels, converted from brightonBitOne.c locations (rel coords
 // in the 1000-scale panel at x=12,y=4,w=978,h=677) via

@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // bitone_voice.cpp - see bitone_voice.h. Operate order follows
 // bristolbitone.c operateOneBitone(): noise, LFO1+env, LFO2+env,
 // filter ADSR, amp ADSR, env invert, DCO1, DCO2 (sync/FM), mix

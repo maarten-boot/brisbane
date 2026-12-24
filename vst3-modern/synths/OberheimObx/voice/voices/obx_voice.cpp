@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // obx_voice.cpp — Bristol - Oberheim OB-X voice.
 // See obx_voice.h. Mod buses keep Bristol bufmerge coefficients:
 //   LFO freq mod:  step += lfo * d_mod1 * 0.4   (step units)

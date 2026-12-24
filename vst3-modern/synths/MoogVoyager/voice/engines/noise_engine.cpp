@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // noise_engine.cpp — Noise engine.
 // Port of bristol-0.60.11/bristol/noise.c (GPL v3).
 // See noise_engine.h for the map of Bristol functions — and for the

@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // aks_voice.h — Bristol EMS Synthi AKS voice core.
 //
 // Port of the Bristol 0.60.11 AKS engine, which is PARTIAL in

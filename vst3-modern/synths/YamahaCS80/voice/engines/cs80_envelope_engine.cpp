@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // cs80_envelope_engine.cpp — CS-80 envelope engine.
 // Port of bristol-0.60.11/bristol/cs80env.c (GPL v3).
 // See cs80_envelope_engine.h for the map of Bristol functions — and for

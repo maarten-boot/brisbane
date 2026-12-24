@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // memorymoog_voice.h — Bristol - Moog Memorymoog voice core.
 //
 // Ports the Bristol MemoryMoog engine (bristol/bristolmemorymoog.c:

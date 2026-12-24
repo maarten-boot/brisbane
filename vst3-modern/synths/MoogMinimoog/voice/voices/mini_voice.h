@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // mini_voice.h — Bristol - Minimoog voice core.
 //
 // Ports the Bristol Mini voice (bristol/bristolmm.c

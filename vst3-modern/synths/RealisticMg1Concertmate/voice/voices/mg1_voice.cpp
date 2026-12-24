@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // mg1_voice.cpp — Bristol - Realistic MG-1 Concertmate voice.
 // See mg1_voice.h. Chain and scalings follow
 // bristolrealistic.c mg1Preops / operateOneMg1 / mg1Postops /

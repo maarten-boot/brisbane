@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #pragma once
 // Factory memories memory/cs80/cs80<N>.mem as shipped in Bristol
 // 0.60.11 (72-byte header + 145 device floats, ACTIVE_DEVS order:

@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // rhodes_audit_test.cpp - Bristol - Rhodes Stage 73 audit.
 // Every Brighton panel device: dispatch (real Brighton mouse
 // probe) -> APVTS parameter -> measured DSP effect.

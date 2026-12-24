@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // bassmaker_voice.cpp — see bassmaker_voice.h. Fixed bass
 // patch (panel has no synth knobs): saw 0.55 + square 0.30 +
 // sub square 0.45, SVF lowpass base 160 Hz, env amount

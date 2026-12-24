@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // prophet_dco_engine.cpp — Prophet DCO oscillator engine.
 // Port of bristol-0.60.11/bristol/prophetdco.c + blo.c (GPL v3).
 // See prophet_dco_engine.h for the map of Bristol functions to this code.

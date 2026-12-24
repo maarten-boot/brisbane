@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // proone_voice.cpp — Bristol - Sequential Pro-One voice.
 // See proone_voice.h. Mod buses are kept in Bristol internal units
 // (bristolprophet1.c bufmerge arithmetic):

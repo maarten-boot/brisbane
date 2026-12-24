@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #pragma once
 // FactoryMemories.h - Bristol 0.60.11 memory/bitone/bitone<N>.mem
 // decoded verbatim: 72-byte header (32 algo + 32 name + 4 shorts)

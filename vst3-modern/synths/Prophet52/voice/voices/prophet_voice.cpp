@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // prophet_voice.cpp — Bristol - Prophet-52 voice (Prophet voice).
 // See prophet_voice.h. Mod buses are kept in Bristol internal units
 // (bristolprophet.c bufmerge arithmetic):

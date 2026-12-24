@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // bristol_blo.h — band-limited wavetables, ported from Bristol blo.c.
 //
 // generateBLOwaveforms() (blo.c:57-186) with Bristol's defaults

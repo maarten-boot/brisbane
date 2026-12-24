@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // ringmod_engine.h — Ring Modulator engine (no SynthEdit dependency).
 //
 // A C++ port of the Bristol ring modulator operator:

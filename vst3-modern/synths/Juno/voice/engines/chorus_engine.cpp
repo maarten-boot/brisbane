@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // chorus_engine.cpp — Dimension chorus engine.
 // Port of bristol-0.60.11/bristol/dimensionD.c operate() (GPL v3).
 // See chorus_engine.h for the port map and the Mod-In deviation.

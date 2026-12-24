@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // BristolReverb.h — Bristol reverb operator (bristol/reverb.c,
 // palette 22, effect[0] of the ARP 2600) ported verbatim:
 // 6 delay lines (primes 2999/2331/1893/1097/1051/337, lengths

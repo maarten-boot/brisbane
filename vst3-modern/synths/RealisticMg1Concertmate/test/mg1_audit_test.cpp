@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // mg1_audit_test.cpp — Bristol - Realistic MG-1 Concertmate audit.
 // Every Brighton panel device: dispatch (real Brighton mouse
 // probe) -> APVTS parameter -> measured DSP effect. Bristol

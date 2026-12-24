@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // polysix_voice.cpp — see polysix_voice.h for the Bristol mapping.
 #include "polysix_voice.h"
 #include <algorithm>

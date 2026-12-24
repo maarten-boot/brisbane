@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // bitone_audit_test.cpp - Bristol - Crumar Bit One audit.
 // Every data-entry address and panel device: dispatch (host
 // parameter translation and real Brighton mouse probes) ->

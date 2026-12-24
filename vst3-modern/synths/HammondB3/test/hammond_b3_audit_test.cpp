@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // hammond_b3_audit_test.cpp - Bristol - Hammond B3 audit.
 // Every Brighton panel device: dispatch (real Brighton mouse
 // probe where reachable) -> APVTS parameter -> measured DSP

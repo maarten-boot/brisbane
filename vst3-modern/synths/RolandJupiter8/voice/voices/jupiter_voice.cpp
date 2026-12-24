@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // jupiter_voice.cpp — Bristol - Roland Jupiter-8 voice (one layer).
 // See jupiter_voice.h. Mod-bus coefficients are bristoljupiter.c's
 // bufmerge coefficients; envelope buffers are scaled to Bristol

@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // dx_programmes.h -- Bristol factory DX programmes, decoded
 // verbatim from memory/dx/dx<N>.mem (Bristol 0.60.11): 72-byte
 // header (algo "dx", name "no name", count 166, active 149)

@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // bassmaker_voice.h — Bristol - BassMaker internal bass voice.
 //
 // Bristol 0.60.11 BassMaker is a GUI step sequencer with an

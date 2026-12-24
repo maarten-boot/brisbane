@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // voyager_voice.h — Bristol - Moog Voyager voice core.
 //
 // Ports the Bristol Explorer voice (bristol/bristolexplorer.c:

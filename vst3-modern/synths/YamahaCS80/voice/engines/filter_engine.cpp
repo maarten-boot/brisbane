@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // filter_engine.cpp — Bristol DCF (filter.c) engine.
 // See filter_engine.h for the port notes and the deliberate deviations.
 #include "filter_engine.h"

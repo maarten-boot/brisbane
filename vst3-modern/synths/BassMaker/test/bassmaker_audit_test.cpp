@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // bassmaker_audit_test.cpp — Bristol - BassMaker audit.
 // Panel dispatch (real Brighton mouse probes) -> APVTS
 // parameter -> measured DSP/MIDI effect. Bristol originals

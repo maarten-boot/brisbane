@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // bitone_voice.h - Crumar Bit One voice core: port of Bristol
 // bristol/bristolbitone.c operateOneBitone() + bitonePreops() over
 // the ported Bristol operator engines (algo 16 LFO x2, algo 1 ADSR

@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // mixer_audit_test.cpp — Bristol - Mixer audit.
 // Every strip/bus/control: parameter -> measured DSP effect,
 // plus Brighton mouse probes (dispatch -> APVTS) and named

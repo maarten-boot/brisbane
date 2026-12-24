@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // voice_common.h — shared helpers for the Bristol engine voices
 // (one-module-per-engine SynthEdit modules, Option B). No SynthEdit
 // dependency: the voice cores are plain C++ over the ported Bristol

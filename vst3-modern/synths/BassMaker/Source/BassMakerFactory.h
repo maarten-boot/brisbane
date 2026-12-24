@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // BassMakerFactory.h — factory memories decoded verbatim from
 // Bristol 0.60.11 memory/bassmaker/bassmaker{0,1}.mem
 // (72-byte header + 532 device floats, ACTIVE_DEVS order).

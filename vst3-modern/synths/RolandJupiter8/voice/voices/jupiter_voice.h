@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // jupiter_voice.h — Bristol - Roland Jupiter-8 voice core (one layer).
 //
 // Ports bristol/bristoljupiter.c (jupiterController + jupiterPreops

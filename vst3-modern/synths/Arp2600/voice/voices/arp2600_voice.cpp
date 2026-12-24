@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // arp2600_voice.cpp — Bristol - ARP 2600 voice.
 // See arp2600_voice.h. Buffer scales: audio/envelope buffers in
 // port scale (+-1 / 0..0.917); KBD CV in wavetable-step units

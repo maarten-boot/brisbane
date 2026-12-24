@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // cs80_envelope_engine.h — CS-80 envelope engine (no SynthEdit dependency).
 //
 // A C++ port of the Bristol CS-80 envelope operator:

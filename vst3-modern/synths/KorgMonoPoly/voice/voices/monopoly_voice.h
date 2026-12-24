@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // monopoly_voice.h — Bristol - Korg Mono/Poly voice core.
 //
 // Ports the Bristol Mono/Poly engine (bristol/bristolpoly.c:

@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // trilogy_voice.cpp - see trilogy_voice.h. Chain order and
 // merge gains follow bristoltrilogy.c operate functions verbatim;
 // dispatch mapping follows brightonStratus.c stratusInit table +

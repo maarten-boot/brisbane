@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // cs80_audit_test.cpp - Bristol - Yamaha CS-80 audit.
 // Every panel device 0..146: measured DSP effect (baseline vs
 // changed, diff RMS); visible devices also get a real Brighton

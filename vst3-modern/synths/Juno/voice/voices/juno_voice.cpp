@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // juno_voice.cpp — Juno voice core. See juno_voice.h for the chain map.
 
 #include "juno_voice.h"

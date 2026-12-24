@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // sonic6_voice.cpp — Bristol - Moog Sonic Six voice. See
 // sonic6_voice.h. Chain and scalings follow bristolsonic6.c
 // operateSonic6Preops / operateOneSonic6Voice /

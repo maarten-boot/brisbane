@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // rhodes_programmes.h -- Bristol factory Rhodes programmes,
 // decoded verbatim from memory/rhodes/rhodes1000..1007.mem
 // (Bristol 0.60.11): 72-byte header (algo "dx", count 166/164,

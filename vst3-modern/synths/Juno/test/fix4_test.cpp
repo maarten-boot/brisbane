@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // fix4_test.cpp — Bristol Juno JUCE fix round 4.
 // Jonathan: "Check the vco vcf and tuning in this section, something
 // is wrong" (TUNE section photo) + "J'aimerais travaillier le

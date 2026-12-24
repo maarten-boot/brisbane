@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // ringmod_engine.cpp — Ring Modulator engine.
 // Port of bristol-0.60.11/bristol/ringmod.c operate() (GPL v3).
 // See ringmod_engine.h for the map of Bristol functions to this code.

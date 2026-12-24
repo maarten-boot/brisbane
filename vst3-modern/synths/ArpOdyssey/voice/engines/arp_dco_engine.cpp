@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // arp_dco_engine.cpp — ARP DCO oscillator engine.
 // Port of bristol-0.60.11/bristol/arpdco.c + blo.c (GPL v3).
 // See arp_dco_engine.h.

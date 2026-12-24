@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // juno_voice.h — Juno voice core (one-module-per-engine, Option B).
 //
 // Ports the Bristol Juno voice (bristoljuno.c, operateOneJuno +

@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // dco_engine.cpp — generic Bristol DCO oscillator engine.
 // Port of bristol-0.60.11/bristol/dco.c + blo.c (GPL v3).
 // See dco_engine.h for the map of Bristol functions to this code.

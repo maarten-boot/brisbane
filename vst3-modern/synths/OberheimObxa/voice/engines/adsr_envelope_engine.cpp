@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // adsr_envelope_engine.cpp — ADSR envelope engine.
 // Port of bristol-0.60.11/bristol/envelope.c (GPL v3).
 // See adsr_envelope_engine.h for the map of Bristol functions to this code.

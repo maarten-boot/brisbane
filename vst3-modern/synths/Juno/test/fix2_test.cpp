@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // fix2_test.cpp — native tests for Bristol Juno JUCE fix round 2.
 // Feeds MIDI through the real JunoProcessor voice allocation and
 // measures pitch during attack/sustain/release; checks arpeggiator

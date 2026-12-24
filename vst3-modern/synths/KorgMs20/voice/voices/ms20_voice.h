@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // ms20_voice.h — Bristol - Korg MS-20 voice core.
 //
 // Bristol 0.60.11 ships the MS-20 as a PANEL ONLY: brighton/

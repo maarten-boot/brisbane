@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // Device centres in 900x350 window pixels, generated from
 // brightonJupiter.c locations/jmods with C integer macro
 // arithmetic + panel geometry (main 5,30,990,670;

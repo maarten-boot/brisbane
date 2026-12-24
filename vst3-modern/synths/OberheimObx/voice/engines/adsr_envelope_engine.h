@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // adsr_envelope_engine.h — ADSR envelope engine (no SynthEdit dependency).
 //
 // A C++ port of the Bristol ADSR envelope operator:

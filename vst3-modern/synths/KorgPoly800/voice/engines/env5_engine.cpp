@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // env5_engine.cpp — see env5_engine.h; stage math verbatim from
 // env5stage.c operate().
 #include "env5_engine.h"

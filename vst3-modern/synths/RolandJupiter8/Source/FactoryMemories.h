@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 /* FactoryMemories.h — Bristol memory/jupiter8 factory slots
  * 11..18 (bank 1, patches 1-8), verbatim floats from
  * jupiter811.mem .. jupiter818.mem (algo "jupiter8"). Slots

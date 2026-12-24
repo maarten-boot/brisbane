@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // sid_programmes.h - factory memories memory/sidney/sidney<N>.mem
 // from Bristol 0.60.11, decoded verbatim: 72-byte header
 // (name "sidney", DEVICE_COUNT 135, ACTIVE_DEVS 118) +

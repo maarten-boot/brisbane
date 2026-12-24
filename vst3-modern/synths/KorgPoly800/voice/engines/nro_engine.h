@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // nro_engine.h — Bristol NRO oscillator (algo 35), Poly-800 DCOs.
 // Port of bristol-0.60.11/bristol/nro.c operate()/param() for the
 // TEND_FORMAT_P8 emulation (poly800Init sends (0/1,15,0)): five

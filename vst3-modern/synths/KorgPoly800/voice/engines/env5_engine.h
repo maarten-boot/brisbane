@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // env5_engine.h — Bristol ENV5S (algo 34), Poly-800 DEG1/2/3.
 // Port of bristol-0.60.11/bristol/env5stage.c operate()/param().
 // Stages: 0 attack rate->level1, 1 decay rate->level2 (break),

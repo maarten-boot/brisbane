@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // ms20_voice.cpp — see ms20_voice.h for the original-vs-finished
 // split. Per-sample render; patch signals use the previous
 // sample's output values (one-sample delay, as in the AKS port),

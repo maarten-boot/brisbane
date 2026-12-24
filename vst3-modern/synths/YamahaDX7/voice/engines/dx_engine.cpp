@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // dx_engine.cpp — DX FM operator engine.
 // Port of bristol-0.60.11/bristol/dxop.c + gainTable (midihandlers.c).
 // See dx_engine.h for the map of Bristol functions to this code.

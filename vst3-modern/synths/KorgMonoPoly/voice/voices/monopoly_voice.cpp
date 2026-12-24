@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // monopoly_voice.cpp — Bristol - Korg Mono/Poly voice.
 // See monopoly_voice.h. Mod buses keep Bristol bufmerge
 // coefficients; internal-scale conversions: osc audio x24

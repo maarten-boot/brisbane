@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // fix3_test.cpp — Bristol Juno JUCE fix round 3: full panel audit.
 //
 // Jonathan's field report: bend/mod do nothing, arpeggio not working,

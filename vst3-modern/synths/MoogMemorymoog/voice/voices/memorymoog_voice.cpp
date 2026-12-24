@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // memorymoog_voice.cpp — Bristol - Moog Memorymoog voice.
 // See memorymoog_voice.h. Mod buses in Bristol internal units:
 //   filter env adsrbuf: port env * 12 (peak 11 * gain 1)

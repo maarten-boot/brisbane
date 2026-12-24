@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 
 // polysix_audit_test.cpp — Bristol - Korg Polysix audit.
 // Every Brighton panel device: dispatch (real Brighton mouse probe)

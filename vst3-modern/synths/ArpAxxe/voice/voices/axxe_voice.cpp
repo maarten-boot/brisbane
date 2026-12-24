@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // axxe_voice.cpp — Bristol - ARP Axxe voice.
 // See axxe_voice.h. Mod buses in Bristol internal units:
 //   ADSR/grooming env: port env * 12 (peak 11 * gain)

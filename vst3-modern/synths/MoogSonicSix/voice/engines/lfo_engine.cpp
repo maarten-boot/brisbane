@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // lfo_engine.cpp — LFO engine.
 // Port of bristol-0.60.11/bristol/lfo.c (GPL v3).
 // See lfo_engine.h for the map of Bristol functions to this code.

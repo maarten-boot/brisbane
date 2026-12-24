@@ -1,3 +1,4 @@
+/* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 // nro_engine.cpp — see nro_engine.h. Tendency generators verbatim
 // from nro.c genSquareTendency/genSawTendency (ramp 8, drain 0.98,
 // ulimit/llimit +-12); output ls*gn normalised by /12 and gn by /4.
