@@ -31,3 +31,9 @@ cec0d02167862407578ddc0d3891dc017b5b88c8 # P2b.7: braces on every control body i
 732141d73b7c67acfeeb918af6e04e969aa19979 # Format round 1: vst3-modern synths/*/Source
 4f416dd57049723897a2c8e4bdfb6f3ddc2e888f # Format round 1: vst3-modern synths/*/voice
 f7bbfc2e56dd4e9776d06136e6a47c427860e81f # Format round 1: vst3-modern synths/*/test
+
+# Release preparation round 2 (2026-12-24): clang-format InsertBraces in vst3-modern (only { } lines added).
+0a4cd21b66e26ee4ad17e1f9b294dee9cc9e4662 # Format round 2: braces on every control body (InsertBraces); config, common, brighton
+1b0e9d245b92a37d185f36ce8dd69bc1ea8de2d3 # Format round 2: braces on every control body in vst3-modern synths/*/Source
+5bd8656b6fc11a3ccd64d2bffe6807ff8f3c5073 # Format round 2: braces on every control body in vst3-modern synths/*/voice
+2e3de5f8598f29253c8373f58b18af2049505ea3 # Format round 2: braces on every control body in vst3-modern synths/*/test

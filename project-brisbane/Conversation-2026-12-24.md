@@ -75,3 +75,8 @@
 - User: handover before reboot; round 2 approved to start after round 1 tests pass.
 - Round 1 regressions done: all PASS except audit Jupiter8 49/52 → built at 3fe157f in a worktree: same 3 failures,
   so pre-existing (G34). Handover rewritten for the reboot; round 2 next.
+
+## 8. Release preparation round 2: braces (user: "continue")
+- `InsertBraces: true` in both sections of vst3-modern/.clang-format. 468 files, +22261 (all `{`/`}` lines), 9 lines
+  changed = trailing comment alignment. Stable in one pass. 4 commits, blame-ignored. modnotice --check clean.
+- Full v3p3 rebuild + regressions started (tmp/fmt2).

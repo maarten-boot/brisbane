@@ -341,8 +341,11 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     blo_tables.h, hammond tables). 819 files, whitespace only (whitespace-stripped compare), stable after 2 passes.
     Commits 0f47de8 732141d 4f416dd f7bbfc2 (blame-ignored); notices 299b057 (502 port files, modnotice.py).
   - [x] full v3p3 rebuild + regressions: all PASS except audit Jupiter8 (G34, pre-existing, same at 3fe157f)
-- [ ] Round 2: braces on every if/for/while/do body (no one-liners or brace-less single statements), clang-format
+- [x] Round 2: braces on every if/for/while/do body (no one-liners or brace-less single statements), clang-format
   `InsertBraces: true` + short-statement options off; `switch`/`case` labels need no braces of their own.
+  - 2026-12-24: Bristol tree done in P2b.7. vst3-modern: 22261 brace lines in 468 files, nothing else but 9 trailing
+    comments re-aligned; stable in one pass; S-N4 check clean. Commits 0a4cd21 1b0e9d2 5bd8656 2e3de5f (blame-ignored).
+  - [ ] full v3p3 rebuild + regressions (output tmp/fmt2)
 - Each round its own commit, listed in `.git-blame-ignore-revs`; full build + regression tests after each.
 
 ## Phase 5 — Later (separate decisions)
