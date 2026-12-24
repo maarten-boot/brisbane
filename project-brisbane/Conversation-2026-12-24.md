@@ -62,3 +62,12 @@
 - Next: 40-synth regressions on v3p3.
 - Regressions on v3p3 (fc5a9ac): Simple 40/40, Schematic 40/40, Window 40/40. check-presets.sh ran 0 synths (stale
   grep after the schematic argument) → fixed; T-V46 38/39, Bit One flake once (G33), 3 reruns PASS.
+
+## 7. Release preparation round 1: clang-format (user: "start the clang-format round")
+- Bristol tree: 0 deviations against its config (InsertBraces already on): nothing to do, round 2 also done there.
+- vst3-modern: C files (BrightonShim/Backend/C.c, brighton/*.c) tab Allman like Bristol; C++ porter code mixed
+  (if-brace attached 209 vs own line 218; 80 vs 120 cols). Trials: every config changes ~50% of porter lines.
+- User decisions: C++ one style for all (common/ style, recommended); C files exact Bristol config (recommended).
+- BreakStringLiterals off (first try split long literals: only non-whitespace change). Second pass changed 24 files,
+  third 0. 819 files, 75k+/51k-, whitespace-stripped identical. 4 commits + blame-ignore; S-N4 notices on 502 files.
+- Next: full v3p3 rebuild + regressions, then round 2 (braces).

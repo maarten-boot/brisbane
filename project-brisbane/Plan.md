@@ -331,8 +331,15 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
 - Open: G12/G13, G25 (user's Windows/FL Studio test), G29 (later)
 
 ## Release preparation (user 2026-12-21: "as we near the release")
-- [ ] Round 1: full clang-format pass, fixing code that deviates from the style. Each tree keeps its current brace style
+- [x] Round 1: full clang-format pass, fixing code that deviates from the style. Each tree keeps its current brace style
   (`bristol-0.60.11-modern/.clang-format`); `vst3-modern/` needs a `.clang-format` in its current style first.
+  - 2026-12-24: Bristol tree already clean (0 deviations, braces done in P2b.7). vst3-modern: porter's C++ had no single
+    style (least-churn trials: ~50% of lines change with any config) → user: one style for all = common/ style (Allman,
+    4 spaces, 120 cols, `float* p`, `(float) x`, short statements on own line, no string-literal breaking); C files =
+    Bristol config. `vst3-modern/.clang-format` (Cpp + C sections), `.clang-format-ignore` (BitmapManifest.h,
+    blo_tables.h, hammond tables). 819 files, whitespace only (whitespace-stripped compare), stable after 2 passes.
+    Commits 0f47de8 732141d 4f416dd f7bbfc2 (blame-ignored); notices 299b057 (502 port files, modnotice.py).
+  - [ ] full v3p3 rebuild + regressions (T-V39..T-V47, T-V49..T-V52, mini-daw 40, audit tests)
 - [ ] Round 2: braces on every if/for/while/do body (no one-liners or brace-less single statements), clang-format
   `InsertBraces: true` + short-statement options off; `switch`/`case` labels need no braces of their own.
 - Each round its own commit, listed in `.git-blame-ignore-revs`; full build + regression tests after each.

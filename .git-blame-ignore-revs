@@ -25,3 +25,9 @@ aa4ab1454475e4a2b30f31aad53df82136486770 # P2b.7: braces on every control body i
 8623a988325a6a5e01dbabb062c4065edb09fccd # P2b.7: braces on every control body in bristol-0.60.11-modern/libbristolmidi (objects identical)
 cec0d02167862407578ddc0d3891dc017b5b88c8 # P2b.7: braces on every control body in bristol-0.60.11-modern/libbvg (objects identical)
 09c3652a1485fd8f095f718a6b4a14a9f6ece899 # P2b.7: braces on every control body in bristol-0.60.11-modern/bin (objects identical)
+
+# Release preparation round 1 (2026-12-24): clang-format vst3-modern (whitespace only: whitespace-stripped files identical).
+0f47de8446dad9bf629248cf732b918d9ca5d4cd # Format round 1: vst3-modern .clang-format (C++ = common/ style, C = Bristol style); common, brighton
+732141d73b7c67acfeeb918af6e04e969aa19979 # Format round 1: vst3-modern synths/*/Source
+4f416dd57049723897a2c8e4bdfb6f3ddc2e888f # Format round 1: vst3-modern synths/*/voice
+f7bbfc2e56dd4e9776d06136e6a47c427860e81f # Format round 1: vst3-modern synths/*/test
