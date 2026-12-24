@@ -21,8 +21,7 @@
 static int failures = 0;
 static void audit(const char* what, bool ok, const char* detail)
 {
-    std::printf("AUDIT %-26s %s %s\n", what, ok ? "WORKS" : "BROKEN",
-                detail);
+    std::printf("AUDIT %-26s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
         ++failures;
 }
@@ -77,9 +76,12 @@ static void setupClean(JunoProcessor& p)
     setParam(p, "envPolarity", 0.0f);
     setParam(p, "keyTrack", 0.0f);
 }
-struct Event { int at; juce::MidiMessage msg; };
-static std::vector<float> render(JunoProcessor& p, double seconds,
-                                 std::vector<Event> events)
+struct Event
+{
+    int at;
+    juce::MidiMessage msg;
+};
+static std::vector<float> render(JunoProcessor& p, double seconds, std::vector<Event> events)
 {
     const int total = (int) (seconds * kSr);
     std::vector<float> left;
@@ -94,29 +96,27 @@ static std::vector<float> render(JunoProcessor& p, double seconds,
             if (e.at >= pos && e.at < pos + n)
                 midi.addEvent(e.msg, e.at - pos);
         p.processBlock(buf, midi);
-        left.insert(left.end(), buf.getReadPointer(0),
-                    buf.getReadPointer(0) + n);
+        left.insert(left.end(), buf.getReadPointer(0), buf.getReadPointer(0) + n);
         pos += n;
     }
     return left;
 }
-static std::vector<float> renderNote(JunoProcessor& p, int note,
-                                     double seconds)
+static std::vector<float> renderNote(JunoProcessor& p, int note, double seconds)
 {
-    return render(p, seconds,
-                  {{0, juce::MidiMessage::noteOn(1, note, 0.9f)}});
+    return render(p, seconds, {{0, juce::MidiMessage::noteOn(1, note, 0.9f)}});
 }
 static double rms(const std::vector<float>& x, double a, double b)
 {
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
-    if (i1 <= i0) return 0.0;
+    if (i1 <= i0)
+        return 0.0;
     double s = 0.0;
-    for (int i = i0; i < i1; ++i) s += (double) x[(size_t) i] * x[(size_t) i];
+    for (int i = i0; i < i1; ++i)
+        s += (double) x[(size_t) i] * x[(size_t) i];
     return std::sqrt(s / (i1 - i0));
 }
-static double goertzel(const std::vector<float>& x, double freq,
-                       double a, double b)
+static double goertzel(const std::vector<float>& x, double freq, double a, double b)
 {
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
@@ -126,18 +126,20 @@ static double goertzel(const std::vector<float>& x, double freq,
     for (int i = i0; i < i1; ++i)
     {
         s0 = x[(size_t) i] + coeff * s1 - s2;
-        s2 = s1; s1 = s0;
+        s2 = s1;
+        s1 = s0;
     }
-    return std::sqrt(std::max(0.0, s1 * s1 + s2 * s2 - coeff * s1 * s2))
-           / std::max(1, i1 - i0);
+    return std::sqrt(std::max(0.0, s1 * s1 + s2 * s2 - coeff * s1 * s2)) / std::max(1, i1 - i0);
 }
 static double measurePitch(const std::vector<float>& x, double a, double b)
 {
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
-    if (i1 - i0 < 512) return 0.0;
+    if (i1 - i0 < 512)
+        return 0.0;
     double mean = 0.0;
-    for (int i = i0; i < i1; ++i) mean += x[(size_t) i];
+    for (int i = i0; i < i1; ++i)
+        mean += x[(size_t) i];
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -153,30 +155,46 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
-        if (corrs[(size_t) lag] >= best) { bestLag = lag; break; }
+        if (corrs[(size_t) lag] >= best)
+        {
+            bestLag = lag;
+            break;
+        }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
-        double halfBest = -1e30; int halfLag = half;
-        for (int lag = std::max(minLag, half - 2);
-             lag <= std::min(maxLag, half + 2); ++lag)
+        double halfBest = -1e30;
+        int halfLag = half;
+        for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
             if (corrs[(size_t) lag] > halfBest)
-            { halfBest = corrs[(size_t) lag]; halfLag = lag; }
-        if (halfBest > best * 0.92) { bestLag = halfLag; best = halfBest; }
-        else break;
+            {
+                halfBest = corrs[(size_t) lag];
+                halfLag = lag;
+            }
+        if (halfBest > best * 0.92)
+        {
+            bestLag = halfLag;
+            best = halfBest;
+        }
+        else
+            break;
     }
     return bestLag > 0 ? kSr / bestLag : 0.0;
 }
 static double noteFreq(int note)
-{ return 440.0 * std::pow(2.0, (note - 69) / 12.0); }
+{
+    return 440.0 * std::pow(2.0, (note - 69) / 12.0);
+}
 static double semis(double measured, int note)
-{ return measured > 0 ? 12.0 * std::log2(measured / noteFreq(note)) : 999.0; }
-static double brightness(const std::vector<float>& x, int note,
-                         double a, double b)
+{
+    return measured > 0 ? 12.0 * std::log2(measured / noteFreq(note)) : 999.0;
+}
+static double brightness(const std::vector<float>& x, int note, double a, double b)
 {
     const double f0 = noteFreq(note);
     double harm = 0.0;
-    for (int h = 2; h <= 8; ++h) harm += goertzel(x, f0 * h, a, b);
+    for (int h = 2; h <= 8; ++h)
+        harm += goertzel(x, f0 * h, a, b);
     return harm / std::max(1e-9, goertzel(x, f0, a, b));
 }
 // Fraction of samples above zero (pulse duty, DC-removed by mean).
@@ -184,13 +202,16 @@ static double duty(const std::vector<float>& x, double a, double b)
 {
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
-    if (i1 <= i0) return 0.0;
+    if (i1 <= i0)
+        return 0.0;
     double mean = 0.0;
-    for (int i = i0; i < i1; ++i) mean += x[(size_t) i];
+    for (int i = i0; i < i1; ++i)
+        mean += x[(size_t) i];
     mean /= (i1 - i0);
     int above = 0;
     for (int i = i0; i < i1; ++i)
-        if (x[(size_t) i] > mean) ++above;
+        if (x[(size_t) i] > mean)
+            ++above;
     return (double) above / (i1 - i0);
 }
 
@@ -198,7 +219,8 @@ static double duty(const std::vector<float>& x, double a, double b)
 static JunoProcessor* g_proc = nullptr;
 static void onBrighton(int c, int o, int v)
 {
-    if (g_proc) g_proc->handleBrightonMsg(c, o, v);
+    if (g_proc)
+        g_proc->handleBrightonMsg(c, o, v);
 }
 static void* g_win = nullptr;
 static void click(int x, int y)
@@ -241,7 +263,8 @@ static int greenPixels(int x0, int y0, int x1, int y1)
             const int r = (int) (px >> 16) & 0xff;
             const int g = (int) (px >> 8) & 0xff;
             const int b = (int) px & 0xff;
-            if (g > 120 && g > r + 40 && g > b + 40) ++n;
+            if (g > 120 && g > r + 40 && g > b + 40)
+                ++n;
         }
     return n;
 }
@@ -254,46 +277,45 @@ int main(int argc, char** argv)
 
     // ============ TUNE: Tuning knob = Bristol gtune +-1 st ========
     {
-        JunoProcessor p; setupClean(p);
+        JunoProcessor p;
+        setupClean(p);
         auto centre = renderNote(p, 69, 0.8);
         p.handleBrightonMsg(126, 1, 16383); // Tuning max
         auto hi = renderNote(p, 69, 0.8);
-        p.handleBrightonMsg(126, 1, 0);     // Tuning min
+        p.handleBrightonMsg(126, 1, 0); // Tuning min
         auto lo = renderNote(p, 69, 0.8);
         const double c = semis(measurePitch(centre, 0.2, 0.7), 69);
         const double h = semis(measurePitch(hi, 0.2, 0.7), 69);
         const double l = semis(measurePitch(lo, 0.2, 0.7), 69);
         std::snprintf(detail, sizeof(detail),
                       "centre %+.2f st, max %+.2f st, min %+.2f st "
-                      "(Bristol gtune +-1; was +-7)", c, h, l);
-        audit("Tuning knob (gtune)",
-              std::abs(c) < 0.15 && h > 0.8 && h < 1.2
-                  && l < -0.8 && l > -1.2, detail);
+                      "(Bristol gtune +-1; was +-7)",
+                      c, h, l);
+        audit("Tuning knob (gtune)", std::abs(c) < 0.15 && h > 0.8 && h < 1.2 && l < -0.8 && l > -1.2, detail);
     }
     // DCO Mod slider: bend range 0 / default / full.
     {
-        JunoProcessor p; setupClean(p);
+        JunoProcessor p;
+        setupClean(p);
         setParam(p, "pitchBendRange", 0.0f);
-        auto flat = render(p, 0.8,
-            {{0, juce::MidiMessage::pitchWheel(1, 16383)},
-             {0, juce::MidiMessage::noteOn(1, 69, 0.9f)}});
+        auto flat =
+            render(p, 0.8, {{0, juce::MidiMessage::pitchWheel(1, 16383)}, {0, juce::MidiMessage::noteOn(1, 69, 0.9f)}});
         setParam(p, "pitchBendRange", 1.0f);
-        auto wide = render(p, 0.8,
-            {{0, juce::MidiMessage::pitchWheel(1, 12288)},
-             {0, juce::MidiMessage::noteOn(1, 57, 0.9f)}});
+        auto wide =
+            render(p, 0.8, {{0, juce::MidiMessage::pitchWheel(1, 12288)}, {0, juce::MidiMessage::noteOn(1, 57, 0.9f)}});
         std::snprintf(detail, sizeof(detail),
                       "range0+bend %+.2f st, rangeFull+halfBend %+.2f st "
                       "(expect 0 / +12)",
-                      semis(measurePitch(flat, 0.2, 0.7), 69),
-                      semis(measurePitch(wide, 0.2, 0.7), 57));
+                      semis(measurePitch(flat, 0.2, 0.7), 69), semis(measurePitch(wide, 0.2, 0.7), 57));
         audit("DCO Mod slider",
-              std::abs(semis(measurePitch(flat, 0.2, 0.7), 69)) < 0.3
-                  && std::abs(semis(measurePitch(wide, 0.2, 0.7), 57)
-                              - 12.0) < 0.6, detail);
+              std::abs(semis(measurePitch(flat, 0.2, 0.7), 69)) < 0.3 &&
+                  std::abs(semis(measurePitch(wide, 0.2, 0.7), 57) - 12.0) < 0.6,
+              detail);
     }
     // VCF Mod slider: bend wheel -> filter brightness.
     {
-        JunoProcessor p; setupClean(p);
+        JunoProcessor p;
+        setupClean(p);
         setParam(p, "cutoff", 0.15f);
         setParam(p, "wheelVcf", 1.0f);
         setParam(p, "pitchBendRange", 0.0f);
@@ -301,18 +323,15 @@ int main(int argc, char** argv)
         auto dark = renderNote(p, 60, 0.8);
         p.handleBrightonMsg(0xf00, 0, 16383);
         auto bright = renderNote(p, 60, 0.8);
-        std::snprintf(detail, sizeof(detail),
-                      "bendDown brightness %.3f bendUp %.3f",
-                      brightness(dark, 60, 0.2, 0.7),
+        std::snprintf(detail, sizeof(detail), "bendDown brightness %.3f bendUp %.3f", brightness(dark, 60, 0.2, 0.7),
                       brightness(bright, 60, 0.2, 0.7));
-        audit("VCF Mod slider",
-              brightness(bright, 60, 0.2, 0.7)
-                  > brightness(dark, 60, 0.2, 0.7) * 1.5, detail);
+        audit("VCF Mod slider", brightness(bright, 60, 0.2, 0.7) > brightness(dark, 60, 0.2, 0.7) * 1.5, detail);
     }
 
     // ============ Brighton mouse: TUNE section + MEMORY ===========
     {
-        JunoProcessor p; setupClean(p);
+        JunoProcessor p;
+        setupClean(p);
         g_proc = &p;
         bjSetMidiCallback(&onBrighton);
         bjInitSynth();
@@ -322,11 +341,11 @@ int main(int argc, char** argv)
         {
             bjPump(g_win);
             // Editor-style sync of TUNE defaults.
-            bjSetDevice(g_win, 0, 1.0f);    // power on
-            bjSetDevice(g_win, 1, 0.471f);  // DCO Mod juno0
-            bjSetDevice(g_win, 2, 0.0f);    // VCF Mod juno0
-            bjSetDevice(g_win, 3, 0.5f);    // Tuning centre
-            bjSetDevice(g_win, 4, 0.0f);    // Glide 0
+            bjSetDevice(g_win, 0, 1.0f);   // power on
+            bjSetDevice(g_win, 1, 0.471f); // DCO Mod juno0
+            bjSetDevice(g_win, 2, 0.0f);   // VCF Mod juno0
+            bjSetDevice(g_win, 3, 0.5f);   // Tuning centre
+            bjSetDevice(g_win, 4, 0.0f);   // Glide 0
             bjPump(g_win);
             const uint32_t dcoCapMid = regionHash(50, 40, 64, 112);
             const uint32_t powerOnHash = regionHash(24, 40, 44, 90);
@@ -338,21 +357,16 @@ int main(int argc, char** argv)
             const float dcoDown = raw(p, "pitchBendRange");
             std::snprintf(detail, sizeof(detail),
                           "drag up -> %.3f, down -> %.3f, cap pixels "
-                          "moved=%s", dcoUp, dcoDown,
-                          dcoCapMid != dcoCapTop ? "yes" : "NO");
-            audit("DCO Mod mouse+cap",
-                  dcoUp > 0.9f && dcoDown < 0.1f
-                      && dcoCapMid != dcoCapTop, detail);
+                          "moved=%s",
+                          dcoUp, dcoDown, dcoCapMid != dcoCapTop ? "yes" : "NO");
+            audit("DCO Mod mouse+cap", dcoUp > 0.9f && dcoDown < 0.1f && dcoCapMid != dcoCapTop, detail);
 
             dragY(70, 105, 45); // VCF Mod up
             const float vcfUp = raw(p, "wheelVcf");
             dragY(70, 45, 105);
             const float vcfDown = raw(p, "wheelVcf");
-            std::snprintf(detail, sizeof(detail),
-                          "drag up -> %.3f, down -> %.3f",
-                          vcfUp, vcfDown);
-            audit("VCF Mod mouse", vcfUp > 0.9f && vcfDown < 0.1f,
-                  detail);
+            std::snprintf(detail, sizeof(detail), "drag up -> %.3f, down -> %.3f", vcfUp, vcfDown);
+            audit("VCF Mod mouse", vcfUp > 0.9f && vcfDown < 0.1f, detail);
 
             // Tuning knob: angular drag around knob centre (~92,52).
             bjMouse(g_win, 0, 92, 44, 1);
@@ -362,13 +376,8 @@ int main(int argc, char** argv)
             bjPump(g_win);
             const float tuneAfter = raw(p, "tune");
             bjSetDevice(g_win, 3, 0.5f); // recentre
-            std::snprintf(detail, sizeof(detail),
-                          "knob drag -> tune %.3f, recentred %.3f",
-                          tuneAfter, raw(p, "tune"));
-            audit("Tuning knob mouse",
-                  tuneAfter > 0.55f
-                      && std::abs(raw(p, "tune") - 0.5f) < 0.02f,
-                  detail);
+            std::snprintf(detail, sizeof(detail), "knob drag -> tune %.3f, recentred %.3f", tuneAfter, raw(p, "tune"));
+            audit("Tuning knob mouse", tuneAfter > 0.55f && std::abs(raw(p, "tune") - 0.5f) < 0.02f, detail);
 
             // Glide knob (~92,79).
             bjMouse(g_win, 0, 92, 71, 1);
@@ -378,8 +387,7 @@ int main(int argc, char** argv)
             bjPump(g_win);
             const float glideAfter = raw(p, "glide");
             bjSetDevice(g_win, 4, 0.0f);
-            std::snprintf(detail, sizeof(detail),
-                          "knob drag -> glide %.3f", glideAfter);
+            std::snprintf(detail, sizeof(detail), "knob drag -> glide %.3f", glideAfter);
             audit("Glide knob mouse", glideAfter > 0.1f, detail);
 
             // Power button toggle + rendering change.
@@ -390,25 +398,21 @@ int main(int argc, char** argv)
             std::snprintf(detail, sizeof(detail),
                           "click -> power %.0f, click -> %.0f, "
                           "button pixels changed=%s",
-                          powerOff, raw(p, "power"),
-                          powerOnHash != powerOffHash ? "yes" : "NO");
-            audit("Power button",
-                  powerOff < 0.5f && raw(p, "power") > 0.5f
-                      && powerOnHash != powerOffHash, detail);
+                          powerOff, raw(p, "power"), powerOnHash != powerOffHash ? "yes" : "NO");
+            audit("Power button", powerOff < 0.5f && raw(p, "power") > 0.5f && powerOnHash != powerOffHash, detail);
 
             // ---- MEMORY: factory slots seeded ----
-            std::vector<float> slots(
-                (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE, 0.0f);
+            std::vector<float> slots((size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE, 0.0f);
             std::vector<unsigned char> occupied(BJ_MEMORY_SLOTS, 0);
             bjMemoryExport(slots.data(), occupied.data());
             int factoryCount = 0;
             for (int s : {0, 1, 2, 3, 4, 5, 6, 7, 100})
-                if (occupied[(size_t) s]) ++factoryCount;
+                if (occupied[(size_t) s])
+                    ++factoryCount;
             std::snprintf(detail, sizeof(detail),
                           "%d/9 factory slots occupied (0-7,100), "
                           "slot1 cutoff=%.3f slot100 cutoff=%.3f",
-                          factoryCount,
-                          slots[(size_t) 1 * BJ_MEMORY_ACTIVE + 20],
+                          factoryCount, slots[(size_t) 1 * BJ_MEMORY_ACTIVE + 20],
                           slots[(size_t) 100 * BJ_MEMORY_ACTIVE + 20]);
             audit("Memory factory seed", factoryCount == 9, detail);
 
@@ -430,12 +434,8 @@ int main(int argc, char** argv)
                           "slot1 cutoff %.3f (juno1 0.538) slot0 "
                           "cutoff %.3f (juno0 0.000), brightness "
                           "%.3f vs %.3f, display green px=%d",
-                          cut1, cut0,
-                          brightness(snd1, 60, 0.2, 0.7),
-                          brightness(snd0, 60, 0.2, 0.7), green1);
-            audit("Memory factory recall",
-                  std::abs(cut1 - 0.538f) < 0.03f && cut0 < 0.03f
-                      && green1 > 5, detail);
+                          cut1, cut0, brightness(snd1, 60, 0.2, 0.7), brightness(snd0, 60, 0.2, 0.7), green1);
+            audit("Memory factory recall", std::abs(cut1 - 0.538f) < 0.03f && cut0 < 0.03f && green1 > 5, detail);
 
             // Save current panel to slot 42, change, recall.
             bjSetDevice(g_win, 20, 0.33f); // cutoff
@@ -456,11 +456,9 @@ int main(int argc, char** argv)
             const float cutRecalled = raw(p, "cutoff");
             std::snprintf(detail, sizeof(detail),
                           "saved cutoff 0.33, changed to %.3f, "
-                          "recalled %.3f", cutChanged, cutRecalled);
-            audit("Memory save/recall",
-                  cutChanged > 0.9f
-                      && std::abs(cutRecalled - 0.33f) < 0.03f,
-                  detail);
+                          "recalled %.3f",
+                          cutChanged, cutRecalled);
+            audit("Memory save/recall", cutChanged > 0.9f && std::abs(cutRecalled - 0.33f) < 0.03f, detail);
 
             // Up/down buttons walk occupied slots, no hang, display
             // updates (green pixels present, region hash changes).
@@ -471,11 +469,10 @@ int main(int argc, char** argv)
             const uint32_t dispDown = regionHash(700, 20, 800, 55);
             std::snprintf(detail, sizeof(detail),
                           "display hash before=%08x up=%08x down=%08x "
-                          "green=%d", dispBefore, dispUp, dispDown,
-                          greenPixels(700, 20, 800, 55));
+                          "green=%d",
+                          dispBefore, dispUp, dispDown, greenPixels(700, 20, 800, 55));
             audit("Memory up/down+display",
-                  dispBefore != dispUp && dispUp != dispDown
-                      && greenPixels(700, 20, 800, 55) > 5, detail);
+                  dispBefore != dispUp && dispUp != dispDown && greenPixels(700, 20, 800, 55) > 5, detail);
 
             // Host state round-trip preserves user slot + factory.
             juce::MemoryBlock state;
@@ -492,8 +489,7 @@ int main(int argc, char** argv)
             std::vector<float> after(slots.size(), 0.0f);
             std::vector<unsigned char> occAfter(BJ_MEMORY_SLOTS, 0);
             bjMemoryExport(after.data(), occAfter.data());
-            audit("Memory host-state",
-                  after == before && occAfter == occBefore,
+            audit("Memory host-state", after == before && occAfter == occBefore,
                   "slots identical after save/wipe/restore");
         }
         g_proc = nullptr;
@@ -504,7 +500,8 @@ int main(int argc, char** argv)
         // Pulse only, MAN, amount 0: duty vs pulseWidth param.
         // junodco: cpwm +8 while wtp > width - mod, width =
         // pulseWidth*512, mod = amount*500.
-        JunoProcessor p; setupClean(p);
+        JunoProcessor p;
+        setupClean(p);
         setParam(p, "saw", 0.0f);
         setParam(p, "pulse", 1.0f);
         setParam(p, "pwmSource", 0.0f); // MAN
@@ -518,20 +515,16 @@ int main(int argc, char** argv)
         std::snprintf(detail, sizeof(detail),
                       "duty width1.0=%.3f width0.5=%.3f width0=%.3f "
                       "pitch %.1f Hz",
-                      duty(sq, 0.2, 0.7), duty(wide, 0.2, 0.7),
-                      duty(narrow, 0.2, 0.7),
-                      measurePitch(sq, 0.2, 0.7));
+                      duty(sq, 0.2, 0.7), duty(wide, 0.2, 0.7), duty(narrow, 0.2, 0.7), measurePitch(sq, 0.2, 0.7));
         audit("Pulse duty vs width",
-              std::abs(duty(sq, 0.2, 0.7) - 0.5) < 0.06
-                  && duty(wide, 0.2, 0.7) > 0.68
-                  && duty(wide, 0.2, 0.7) < 0.82
-                  && duty(narrow, 0.2, 0.7) > 0.9
-                  && std::abs(semis(measurePitch(sq, 0.2, 0.7), 69))
-                         < 0.2, detail);
+              std::abs(duty(sq, 0.2, 0.7) - 0.5) < 0.06 && duty(wide, 0.2, 0.7) > 0.68 && duty(wide, 0.2, 0.7) < 0.82 &&
+                  duty(narrow, 0.2, 0.7) > 0.9 && std::abs(semis(measurePitch(sq, 0.2, 0.7), 69)) < 0.2,
+              detail);
     }
     {
         // PWM amount MAN: mod = amount*500 shifts duty.
-        JunoProcessor p; setupClean(p);
+        JunoProcessor p;
+        setupClean(p);
         setParam(p, "saw", 0.0f);
         setParam(p, "pulse", 1.0f);
         setParam(p, "pwmSource", 0.0f);
@@ -540,15 +533,14 @@ int main(int argc, char** argv)
         auto d0 = renderNote(p, 69, 0.8);
         setParam(p, "pwmAmount", 1.0f); // mod 500, threshold 12
         auto d1 = renderNote(p, 69, 0.8);
-        std::snprintf(detail, sizeof(detail),
-                      "MAN amount0 duty %.3f amount1 duty %.3f",
-                      duty(d0, 0.2, 0.7), duty(d1, 0.2, 0.7));
-        audit("PWM MAN amount",
-              duty(d1, 0.2, 0.7) > duty(d0, 0.2, 0.7) + 0.3, detail);
+        std::snprintf(detail, sizeof(detail), "MAN amount0 duty %.3f amount1 duty %.3f", duty(d0, 0.2, 0.7),
+                      duty(d1, 0.2, 0.7));
+        audit("PWM MAN amount", duty(d1, 0.2, 0.7) > duty(d0, 0.2, 0.7) + 0.3, detail);
     }
     {
         // PWM ENV: duty sweeps as envelope decays.
-        JunoProcessor p; setupClean(p);
+        JunoProcessor p;
+        setupClean(p);
         setParam(p, "saw", 0.0f);
         setParam(p, "pulse", 1.0f);
         setParam(p, "pwmSource", 1.0f); // choice index 2 = ENV (norm)
@@ -559,97 +551,93 @@ int main(int argc, char** argv)
         auto env = renderNote(p, 69, 1.2);
         const double early = duty(env, 0.02, 0.12);
         const double late = duty(env, 0.9, 1.1);
-        std::snprintf(detail, sizeof(detail),
-                      "ENV duty early %.3f late %.3f", early, late);
+        std::snprintf(detail, sizeof(detail), "ENV duty early %.3f late %.3f", early, late);
         audit("PWM ENV sweep", std::abs(early - late) > 0.15, detail);
     }
     {
         // PWM LFO: duty oscillates.
-        JunoProcessor p; setupClean(p);
+        JunoProcessor p;
+        setupClean(p);
         setParam(p, "saw", 0.0f);
         setParam(p, "pulse", 1.0f);
         setParam(p, "pwmSource", 0.5f); // choice index 1 = LFO
         setParam(p, "pwmAmount", 1.0f);
-        auto lfo = render(p, 1.6,
-            {{0, juce::MidiMessage::controllerEvent(1, 1, 127)},
-             {0, juce::MidiMessage::noteOn(1, 69, 0.9f)}});
+        auto lfo = render(
+            p, 1.6, {{0, juce::MidiMessage::controllerEvent(1, 1, 127)}, {0, juce::MidiMessage::noteOn(1, 69, 0.9f)}});
         double lo = 1.0, hi = 0.0;
         for (double t = 0.2; t < 1.4; t += 0.01)
         {
             const double d = duty(lfo, t, t + 0.01);
-            lo = std::min(lo, d); hi = std::max(hi, d);
+            lo = std::min(lo, d);
+            hi = std::max(hi, d);
         }
-        std::snprintf(detail, sizeof(detail),
-                      "LFO duty min %.3f max %.3f", lo, hi);
+        std::snprintf(detail, sizeof(detail), "LFO duty min %.3f max %.3f", lo, hi);
         audit("PWM LFO sweep", hi - lo > 0.2, detail);
     }
     {
         // Mix levels: pulse vs saw vs sub, each alone then together.
-        JunoProcessor p; setupClean(p);
-        setParam(p, "saw", 0.0f); setParam(p, "pulse", 1.0f);
+        JunoProcessor p;
+        setupClean(p);
+        setParam(p, "saw", 0.0f);
+        setParam(p, "pulse", 1.0f);
         auto pulseOnly = renderNote(p, 60, 0.8);
-        setParam(p, "pulse", 0.0f); setParam(p, "saw", 1.0f);
+        setParam(p, "pulse", 0.0f);
+        setParam(p, "saw", 1.0f);
         auto sawOnly = renderNote(p, 60, 0.8);
-        setParam(p, "saw", 0.0f); setParam(p, "subLevel", 1.0f);
+        setParam(p, "saw", 0.0f);
+        setParam(p, "subLevel", 1.0f);
         auto subOnly = renderNote(p, 60, 0.8);
-        setParam(p, "saw", 1.0f); setParam(p, "pulse", 1.0f);
+        setParam(p, "saw", 1.0f);
+        setParam(p, "pulse", 1.0f);
         auto all = renderNote(p, 60, 0.8);
-        std::snprintf(detail, sizeof(detail),
-                      "RMS pulse %.3f saw %.3f sub %.3f all %.3f",
-                      rms(pulseOnly, 0.2, 0.7), rms(sawOnly, 0.2, 0.7),
-                      rms(subOnly, 0.2, 0.7), rms(all, 0.2, 0.7));
+        std::snprintf(detail, sizeof(detail), "RMS pulse %.3f saw %.3f sub %.3f all %.3f", rms(pulseOnly, 0.2, 0.7),
+                      rms(sawOnly, 0.2, 0.7), rms(subOnly, 0.2, 0.7), rms(all, 0.2, 0.7));
         audit("Pulse/saw/sub mix",
-              rms(pulseOnly, 0.2, 0.7) > 0.05
-                  && rms(sawOnly, 0.2, 0.7) > 0.05
-                  && rms(subOnly, 0.2, 0.7) > 0.05
-                  && rms(all, 0.2, 0.7)
-                         > rms(pulseOnly, 0.2, 0.7), detail);
+              rms(pulseOnly, 0.2, 0.7) > 0.05 && rms(sawOnly, 0.2, 0.7) > 0.05 && rms(subOnly, 0.2, 0.7) > 0.05 &&
+                  rms(all, 0.2, 0.7) > rms(pulseOnly, 0.2, 0.7),
+              detail);
     }
     {
         // Pulse button dispatch (dev14: c1 o7).
-        JunoProcessor p; setupClean(p);
+        JunoProcessor p;
+        setupClean(p);
         p.handleBrightonMsg(1, 7, 16383);
         const bool on = raw(p, "pulse") > 0.5f;
         p.handleBrightonMsg(1, 7, 0);
-        audit("Pulse button dispatch",
-              on && raw(p, "pulse") < 0.5f, "c1/o7 toggles pulse");
+        audit("Pulse button dispatch", on && raw(p, "pulse") < 0.5f, "c1/o7 toggles pulse");
     }
 
     // ============ Hold regression (field-confirmed OK) ============
     {
-        JunoProcessor p; setupClean(p);
+        JunoProcessor p;
+        setupClean(p);
         setParam(p, "hold", 1.0f);
-        auto held = render(p, 1.6,
-            {{0, juce::MidiMessage::noteOn(1, 60, 0.9f)},
-             {(int) (0.4 * kSr), juce::MidiMessage::noteOff(1, 60)}});
+        auto held = render(
+            p, 1.6,
+            {{0, juce::MidiMessage::noteOn(1, 60, 0.9f)}, {(int) (0.4 * kSr), juce::MidiMessage::noteOff(1, 60)}});
         // Hold off via panel dispatch, then silence.
         p.handleBrightonMsg(127, 0, 0xc00); // BRISTOL_HOLD|0
         auto released = render(p, 0.8, {});
-        std::snprintf(detail, sizeof(detail),
-                      "held RMS %.3f after key-up, hold-off RMS %.4f",
-                      rms(held, 1.0, 1.5), rms(released, 0.4, 0.7));
-        audit("Hold regression",
-              rms(held, 1.0, 1.5) > 0.05
-                  && rms(released, 0.4, 0.7) < 0.01, detail);
+        std::snprintf(detail, sizeof(detail), "held RMS %.3f after key-up, hold-off RMS %.4f", rms(held, 1.0, 1.5),
+                      rms(released, 0.4, 0.7));
+        audit("Hold regression", rms(held, 1.0, 1.5) > 0.05 && rms(released, 0.4, 0.7) < 0.01, detail);
     }
     {
         // Hold + arp: chord arpeggiates hands-free.
-        JunoProcessor p; setupClean(p);
+        JunoProcessor p;
+        setupClean(p);
         setParam(p, "arpOn", 1.0f);
         setParam(p, "arpRate", 0.75f);
         setParam(p, "hold", 1.0f);
         auto arp = render(p, 2.0,
-            {{0, juce::MidiMessage::noteOn(1, 60, 0.9f)},
-             {0, juce::MidiMessage::noteOn(1, 64, 0.9f)},
-             {(int) (0.3 * kSr), juce::MidiMessage::noteOff(1, 60)},
-             {(int) (0.3 * kSr), juce::MidiMessage::noteOff(1, 64)}});
-        std::snprintf(detail, sizeof(detail),
-                      "arp+hold RMS late %.3f", rms(arp, 1.5, 1.9));
-        audit("Hold+arp regression", rms(arp, 1.5, 1.9) > 0.03,
-              detail);
+                          {{0, juce::MidiMessage::noteOn(1, 60, 0.9f)},
+                           {0, juce::MidiMessage::noteOn(1, 64, 0.9f)},
+                           {(int) (0.3 * kSr), juce::MidiMessage::noteOff(1, 60)},
+                           {(int) (0.3 * kSr), juce::MidiMessage::noteOff(1, 64)}});
+        std::snprintf(detail, sizeof(detail), "arp+hold RMS late %.3f", rms(arp, 1.5, 1.9));
+        audit("Hold+arp regression", rms(arp, 1.5, 1.9) > 0.03, detail);
     }
 
-    std::printf(failures == 0 ? "ALL FIX4 TESTS PASSED\n"
-                              : "%d FAILURES\n", failures);
+    std::printf(failures == 0 ? "ALL FIX4 TESTS PASSED\n" : "%d FAILURES\n", failures);
     return failures == 0 ? 0 : 1;
 }

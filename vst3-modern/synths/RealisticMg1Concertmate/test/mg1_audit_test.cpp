@@ -18,8 +18,7 @@ static int checks = 0;
 static void audit(const char* what, bool ok, const char* detail)
 {
     ++checks;
-    std::printf("AUDIT %-42s %s %s\n", what, ok ? "WORKS" : "BROKEN",
-                detail);
+    std::printf("AUDIT %-42s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
         ++failures;
 }
@@ -28,9 +27,12 @@ static constexpr int kBlock = 512;
 static constexpr double kPi = 3.14159265358979;
 static char buf[256];
 
-struct Event { int at; juce::MidiMessage msg; };
-static std::vector<float> renderStereo(Mg1Processor& p, double seconds,
-                                       std::vector<Event> events, int ch)
+struct Event
+{
+    int at;
+    juce::MidiMessage msg;
+};
+static std::vector<float> renderStereo(Mg1Processor& p, double seconds, std::vector<Event> events, int ch)
 {
     const int total = (int) (seconds * kSr);
     std::vector<float> out;
@@ -45,22 +47,18 @@ static std::vector<float> renderStereo(Mg1Processor& p, double seconds,
             if (e.at >= pos && e.at < pos + n)
                 midi.addEvent(e.msg, e.at - pos);
         p.processBlock(buf, midi);
-        out.insert(out.end(), buf.getReadPointer(ch),
-                   buf.getReadPointer(ch) + n);
+        out.insert(out.end(), buf.getReadPointer(ch), buf.getReadPointer(ch) + n);
         pos += n;
     }
     return out;
 }
-static std::vector<float> render(Mg1Processor& p, double seconds,
-                                 std::vector<Event> events)
+static std::vector<float> render(Mg1Processor& p, double seconds, std::vector<Event> events)
 {
     return renderStereo(p, seconds, events, 0);
 }
-static std::vector<float> renderNote(Mg1Processor& p, int note,
-                                     double seconds, float vel = 0.9f)
+static std::vector<float> renderNote(Mg1Processor& p, int note, double seconds, float vel = 0.9f)
 {
-    return render(p, seconds,
-                  {{0, juce::MidiMessage::noteOn(1, note, vel)}});
+    return render(p, seconds, {{0, juce::MidiMessage::noteOn(1, note, vel)}});
 }
 static void setDevRaw(Mg1Processor& p, int i, float raw)
 {
@@ -102,21 +100,23 @@ static void setupClean(Mg1Processor& p)
     setDevRaw(p, 19, 0.9f);  // cutoff open
     setDevRaw(p, 22, 0.8f);  // mix osc1
     setDevRaw(p, 27, 1.0f);  // master
-    render(p, 0.6, {{0, juce::MidiMessage::controllerEvent(1, 120, 0)},
-                    {0, juce::MidiMessage::controllerEvent(1, 64, 0)},
-                    {0, juce::MidiMessage::pitchWheel(1, 8192)}});
+    render(p, 0.6,
+           {{0, juce::MidiMessage::controllerEvent(1, 120, 0)},
+            {0, juce::MidiMessage::controllerEvent(1, 64, 0)},
+            {0, juce::MidiMessage::pitchWheel(1, 8192)}});
 }
 static double rms(const std::vector<float>& x, double a, double b)
 {
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
-    if (i1 <= i0) return 0.0;
+    if (i1 <= i0)
+        return 0.0;
     double s = 0.0;
-    for (int i = i0; i < i1; ++i) s += (double) x[(size_t) i] * x[(size_t) i];
+    for (int i = i0; i < i1; ++i)
+        s += (double) x[(size_t) i] * x[(size_t) i];
     return std::sqrt(s / (i1 - i0));
 }
-static double goertzel(const std::vector<float>& x, double freq,
-                       double a, double b)
+static double goertzel(const std::vector<float>& x, double freq, double a, double b)
 {
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
@@ -126,18 +126,20 @@ static double goertzel(const std::vector<float>& x, double freq,
     for (int i = i0; i < i1; ++i)
     {
         s0 = x[(size_t) i] + coeff * s1 - s2;
-        s2 = s1; s1 = s0;
+        s2 = s1;
+        s1 = s0;
     }
-    return std::sqrt(std::max(0.0, s1 * s1 + s2 * s2 - coeff * s1 * s2))
-           / std::max(1, i1 - i0);
+    return std::sqrt(std::max(0.0, s1 * s1 + s2 * s2 - coeff * s1 * s2)) / std::max(1, i1 - i0);
 }
 static double measurePitch(const std::vector<float>& x, double a, double b)
 {
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
-    if (i1 - i0 < 512) return 0.0;
+    if (i1 - i0 < 512)
+        return 0.0;
     double mean = 0.0;
-    for (int i = i0; i < i1; ++i) mean += x[(size_t) i];
+    for (int i = i0; i < i1; ++i)
+        mean += x[(size_t) i];
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -153,13 +155,17 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
-        if (corrs[(size_t) lag] >= best) { bestLag = lag; break; }
+        if (corrs[(size_t) lag] >= best)
+        {
+            bestLag = lag;
+            break;
+        }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
-        double halfBest = -1e30; int halfLag = half;
-        for (int lag = std::max(minLag, half - 2);
-             lag <= std::min(maxLag, half + 2); ++lag)
+        double halfBest = -1e30;
+        int halfLag = half;
+        for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
@@ -190,9 +196,12 @@ static double pitchSpread(const std::vector<float>& x, double a, double b)
     double lo = 1e9, hi = 0.0;
     for (int s = 0; s < 8; ++s)
     {
-        double f = measurePitch(x, a + (b - a) * s / 8.0,
-                                a + (b - a) * (s + 1) / 8.0);
-        if (f > 0.0) { lo = std::min(lo, f); hi = std::max(hi, f); }
+        double f = measurePitch(x, a + (b - a) * s / 8.0, a + (b - a) * (s + 1) / 8.0);
+        if (f > 0.0)
+        {
+            lo = std::min(lo, f);
+            hi = std::max(hi, f);
+        }
     }
     return hi > lo ? hi - lo : 0.0;
 }
@@ -201,18 +210,16 @@ static double rmsSpread(const std::vector<float>& x, double a, double b)
     double lo = 1e9, hi = 0.0;
     for (int sgm = 0; sgm < 16; ++sgm)
     {
-        double r = rms(x, a + (b - a) * sgm / 16.0,
-                       a + (b - a) * (sgm + 1) / 16.0);
-        lo = std::min(lo, r); hi = std::max(hi, r);
+        double r = rms(x, a + (b - a) * sgm / 16.0, a + (b - a) * (sgm + 1) / 16.0);
+        lo = std::min(lo, r);
+        hi = std::max(hi, r);
     }
     return hi > lo ? hi - lo : 0.0;
 }
-static double diffRms(const std::vector<float>& a,
-                      const std::vector<float>& b, double t0, double t1)
+static double diffRms(const std::vector<float>& a, const std::vector<float>& b, double t0, double t1)
 {
     const int i0 = (int) (t0 * kSr);
-    const int i1 = std::min({(int) a.size(), (int) b.size(),
-                             (int) (t1 * kSr)});
+    const int i1 = std::min({(int) a.size(), (int) b.size(), (int) (t1 * kSr)});
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
     {
@@ -232,7 +239,12 @@ static void brightonCb(int controller, int oper, int value)
 }
 // Device locations (brightonRealistic.c locations table, panel
 // rel coords). type 0=rotary 1=slider 2=button.
-struct DevXY { int index; float x, y, w, h; int type; };
+struct DevXY
+{
+    int index;
+    float x, y, w, h;
+    int type;
+};
 static const DevXY kDevXY[] = {
     {0, 30, 150, 170, 170, 0},   // SynthTuning
     {1, 121, 150, 170, 170, 0},  // PolyTuning
@@ -274,7 +286,11 @@ static void devXY(int index, int& x, int& y)
     const double pw = 975.0 * 600.0 / 1000.0;
     const double ph = 500.0 * 320.0 / 1000.0;
     double aw = d.w * pw / 1000.0, ah = d.h * ph / 1000.0;
-    if (d.type == 0) { const double m = std::min(aw, ah); aw = ah = m; }
+    if (d.type == 0)
+    {
+        const double m = std::min(aw, ah);
+        aw = ah = m;
+    }
     x = (int) (22.0 * 600.0 / 1000.0 + d.x * pw / 1000.0 + aw / 2.0);
     y = (int) (d.y * ph / 1000.0 + ah / 2.0);
 }
@@ -297,10 +313,8 @@ static void dragKnob(int index, bool up)
     bjMouse(g_win, 0, cx - r, cy + (up ? r : -r), 1);
     for (int i = 1; i <= 8; ++i)
     {
-        double ang = (up ? -0.75 : 0.75) * kPi
-                     + (up ? 1.5 : -1.5) * kPi * i / 8.0;
-        bjMouse(g_win, 2, cx + (int) (r * std::sin(ang)),
-                cy - (int) (r * std::cos(ang)), 1);
+        double ang = (up ? -0.75 : 0.75) * kPi + (up ? 1.5 : -1.5) * kPi * i / 8.0;
+        bjMouse(g_win, 2, cx + (int) (r * std::sin(ang)), cy - (int) (r * std::cos(ang)), 1);
     }
     bjMouse(g_win, 1, cx + r, cy + (up ? r : -r), 1);
 }
@@ -338,12 +352,16 @@ int main(int argc, char** argv)
         int badDev = -1;
         for (int i = 0; i < 28; ++i)
             if (std::abs(rawDev(proc, i) - d.d[(size_t) i]) > 0.001f)
-            { ok = false; if (badDev < 0) badDev = i; }
+            {
+                ok = false;
+                if (badDev < 0)
+                    badDev = i;
+            }
         if (badDev >= 0)
-            std::printf("default mismatch d%d param=%.4f voice=%.4f\n",
-                        badDev, rawDev(proc, badDev), d.d[(size_t) badDev]);
-        std::snprintf(buf, sizeof(buf), "cutoff=%.3f mixOsc2=%.3f master=%.3f",
-                      rawDev(proc, 19), rawDev(proc, 23), rawDev(proc, 27));
+            std::printf("default mismatch d%d param=%.4f voice=%.4f\n", badDev, rawDev(proc, badDev),
+                        d.d[(size_t) badDev]);
+        std::snprintf(buf, sizeof(buf), "cutoff=%.3f mixOsc2=%.3f master=%.3f", rawDev(proc, 19), rawDev(proc, 23),
+                      rawDev(proc, 27));
         audit("defaults = realistic0.mem", ok, buf);
     }
     {
@@ -352,12 +370,9 @@ int main(int argc, char** argv)
         // 0), so the note is a short filter-env blip.
         double r = rms(x, 0.0, 0.08);
         double rLate = rms(x, 0.4, 0.9);
-        std::snprintf(buf, sizeof(buf), "factory blip rms=%.5f late rms=%.5f",
-                      r, rLate);
+        std::snprintf(buf, sizeof(buf), "factory blip rms=%.5f late rms=%.5f", r, rLate);
         audit("factory slot0 sounds (blip)", r > 0.0005, buf);
-        double idle = rms(render(proc, 0.5,
-            {{0, juce::MidiMessage::controllerEvent(1, 120, 0)}}),
-            0.1, 0.45);
+        double idle = rms(render(proc, 0.5, {{0, juce::MidiMessage::controllerEvent(1, 120, 0)}}), 0.1, 0.45);
         std::snprintf(buf, sizeof(buf), "idle rms=%.5f", idle);
         audit("idle silence (not rendered)", idle < 0.001, buf);
     }
@@ -368,8 +383,7 @@ int main(int argc, char** argv)
     proc.syncingToGui = true;
     g_win = bjCreate(bitmapRoot);
     proc.syncingToGui = false;
-    audit("brighton panel create", g_win != nullptr,
-          g_win ? "600x320 realisticApp" : "bjCreate failed");
+    audit("brighton panel create", g_win != nullptr, g_win ? "600x320 realisticApp" : "bjCreate failed");
     if (g_win == nullptr)
     {
         std::printf("AUDIT SUMMARY %d/%d passed\n", checks - failures, checks);
@@ -383,8 +397,7 @@ int main(int argc, char** argv)
             if (fb[i] & 0x00ffffffu)
                 ++nonzero;
         std::snprintf(buf, sizeof(buf), "%dx%d nonzero=%ld", w, h, nonzero);
-        audit("panel framebuffer painted",
-              w == 600 && h == 320 && nonzero > 50000, buf);
+        audit("panel framebuffer painted", w == 600 && h == 320 && nonzero > 50000, buf);
     }
 
     // --- Mouse probes: devices 0..27 (28/29 withdrawn) ----------
@@ -412,47 +425,33 @@ int main(int argc, char** argv)
         // Location 5 (empty/FRE): recall changes nothing, then
         // save distinctive cutoff there with the panel button.
         setPanelDev(proc, 19, 0.123f);
-        render(proc, 0.1,
-               {{0, juce::MidiMessage::programChange(1, 5)}});
-        std::snprintf(buf, sizeof(buf), "cutoff after FRE=%.3f",
-                      rawDev(proc, 19));
-        audit("memory empty slot FRE",
-              std::abs(rawDev(proc, 19) - 0.123f) < 0.01f, buf);
+        render(proc, 0.1, {{0, juce::MidiMessage::programChange(1, 5)}});
+        std::snprintf(buf, sizeof(buf), "cutoff after FRE=%.3f", rawDev(proc, 19));
+        audit("memory empty slot FRE", std::abs(rawDev(proc, 19) - 0.123f) < 0.01f, buf);
         clickDev(30); // save to location 5
         setPanelDev(proc, 19, 0.9f);
-        render(proc, 0.1,
-               {{0, juce::MidiMessage::programChange(1, 5)}});
-        std::snprintf(buf, sizeof(buf), "cutoff after recall=%.3f",
-                      rawDev(proc, 19));
-        audit("memory save/recall slot5",
-              std::abs(rawDev(proc, 19) - 0.123f) < 0.01f, buf);
+        render(proc, 0.1, {{0, juce::MidiMessage::programChange(1, 5)}});
+        std::snprintf(buf, sizeof(buf), "cutoff after recall=%.3f", rawDev(proc, 19));
+        audit("memory save/recall slot5", std::abs(rawDev(proc, 19) - 0.123f) < 0.01f, buf);
         // Factory slot 0: cutoff 0.
-        render(proc, 0.1,
-               {{0, juce::MidiMessage::programChange(1, 0)}});
-        std::snprintf(buf, sizeof(buf), "slot0 cutoff=%.3f mixOsc2=%.3f",
-                      rawDev(proc, 19), rawDev(proc, 23));
-        audit("memory factory slot0 load",
-              rawDev(proc, 19) < 0.01f
-                  && std::abs(rawDev(proc, 23) - 1.0f) < 0.01f, buf);
+        render(proc, 0.1, {{0, juce::MidiMessage::programChange(1, 0)}});
+        std::snprintf(buf, sizeof(buf), "slot0 cutoff=%.3f mixOsc2=%.3f", rawDev(proc, 19), rawDev(proc, 23));
+        audit("memory factory slot0 load", rawDev(proc, 19) < 0.01f && std::abs(rawDev(proc, 23) - 1.0f) < 0.01f, buf);
         // Persistence through host state + slot occupancy.
         juce::MemoryBlock state;
         proc.getStateInformation(state);
         Mg1Processor proc2;
         proc2.setStateInformation(state.getData(), (int) state.getSize());
-        std::snprintf(buf, sizeof(buf), "restored cutoff=%.3f",
-                      rawDev(proc2, 19));
-        audit("state persistence params",
-              std::abs(rawDev(proc2, 19) - rawDev(proc, 19)) < 0.01f, buf);
+        std::snprintf(buf, sizeof(buf), "restored cutoff=%.3f", rawDev(proc2, 19));
+        audit("state persistence params", std::abs(rawDev(proc2, 19) - rawDev(proc, 19)) < 0.01f, buf);
         std::vector<float> slots(1000 * 28);
         std::vector<unsigned char> occ(1000);
         bjMemoryExport(slots.data(), occ.data());
         int occCount = 0;
-        for (auto o : occ) occCount += o ? 1 : 0;
-        std::snprintf(buf, sizeof(buf), "occupied=%d slot0=%d slot5=%d slot6=%d",
-                      occCount, occ[0], occ[5], occ[6]);
-        audit("memory slots seeded+saved",
-              occCount == 2 && occ[0] == 1 && occ[5] == 1 && occ[6] == 0,
-              buf);
+        for (auto o : occ)
+            occCount += o ? 1 : 0;
+        std::snprintf(buf, sizeof(buf), "occupied=%d slot0=%d slot5=%d slot6=%d", occCount, occ[0], occ[5], occ[6]);
+        audit("memory slots seeded+saved", occCount == 2 && occ[0] == 1 && occ[5] == 1 && occ[6] == 0, buf);
     }
 
     // --- Panel keyboard (momentary in editor; raw seam here) ----
@@ -462,8 +461,7 @@ int main(int argc, char** argv)
         clickXY(150, 300);
         auto x = render(proc, 0.6, {});
         double r = rms(x, 0.15, 0.55);
-        std::snprintf(buf, sizeof(buf), "panel key rms=%.4f pitch=%.0f",
-                      r, measurePitch(x, 0.15, 0.55));
+        std::snprintf(buf, sizeof(buf), "panel key rms=%.4f pitch=%.0f", r, measurePitch(x, 0.15, 0.55));
         audit("panel keyboard note on", r > 0.005, buf);
         clickXY(150, 300); // toggle off (Brighton latch)
         auto y = render(proc, 1.2, {});
@@ -480,24 +478,15 @@ int main(int argc, char** argv)
         baseRms = rms(x, 0.3, 0.9);
         basePitch = measurePitch(x, 0.3, 0.9);
         baseBright = brightness(x, 0.3, 0.9);
-        std::snprintf(buf, sizeof(buf), "rms=%.4f pitch=%.1f bright=%.3f",
-                      baseRms, basePitch, baseBright);
-        audit("clean baseline A440",
-              baseRms > 0.005 && std::abs(basePitch - 440.0) < 15.0, buf);
-        auto xR = renderStereo(proc, 1.0,
-            {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}}, 1);
+        std::snprintf(buf, sizeof(buf), "rms=%.4f pitch=%.1f bright=%.3f", baseRms, basePitch, baseBright);
+        audit("clean baseline A440", baseRms > 0.005 && std::abs(basePitch - 440.0) < 15.0, buf);
+        auto xR = renderStereo(proc, 1.0, {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}}, 1);
         std::snprintf(buf, sizeof(buf), "right rms=%.4f", rms(xR, 0.3, 0.9));
         audit("stereo right channel", rms(xR, 0.3, 0.9) > 0.005, buf);
     }
-    auto notePitch = [&](int note) {
-        return measurePitch(renderNote(proc, note, 1.0), 0.3, 0.9);
-    };
-    auto noteRms = [&](int note, double a = 0.3, double b = 0.9) {
-        return rms(renderNote(proc, note, 1.0), a, b);
-    };
-    auto noteBright = [&](int note) {
-        return brightness(renderNote(proc, note, 1.0), 0.3, 0.9);
-    };
+    auto notePitch = [&](int note) { return measurePitch(renderNote(proc, note, 1.0), 0.3, 0.9); };
+    auto noteRms = [&](int note, double a = 0.3, double b = 0.9) { return rms(renderNote(proc, note, 1.0), a, b); };
+    auto noteBright = [&](int note) { return brightness(renderNote(proc, note, 1.0), 0.3, 0.9); };
 
     // d0 SynthTuning (fine +-1 st, osc1+osc2)
     {
@@ -507,8 +496,7 @@ int main(int argc, char** argv)
         double f1 = notePitch(69);
         setDevRaw(proc, 0, 0.0f);
         double f2 = notePitch(69);
-        std::snprintf(buf, sizeof(buf), "centre=%.0f up=%.0f down=%.0f",
-                      f0, f1, f2);
+        std::snprintf(buf, sizeof(buf), "centre=%.0f up=%.0f down=%.0f", f0, f1, f2);
         audit("d0 SynthTuning", f1 > f0 + 8.0 && f2 < f0 - 8.0, buf);
     }
     // d1 PolyTuning
@@ -549,14 +537,13 @@ int main(int argc, char** argv)
         setupClean(proc);
         auto glideRender = [&]() {
             return render(proc, 1.4,
-                {{0, juce::MidiMessage::noteOn(1, 60, 0.9f)},
-                 {(int) (0.5 * kSr), juce::MidiMessage::noteOn(1, 69, 0.9f)}});
+                          {{0, juce::MidiMessage::noteOn(1, 60, 0.9f)},
+                           {(int) (0.5 * kSr), juce::MidiMessage::noteOn(1, 69, 0.9f)}});
         };
         double fFast = measurePitch(glideRender(), 0.6, 0.9);
         setDevRaw(proc, 4, 0.5f); // glide 1.25 s
         double fSlow = measurePitch(glideRender(), 0.6, 0.9);
-        std::snprintf(buf, sizeof(buf), "glide0 pitch=%.0f glide.5 pitch=%.0f",
-                      fFast, fSlow);
+        std::snprintf(buf, sizeof(buf), "glide0 pitch=%.0f glide.5 pitch=%.0f", fFast, fSlow);
         audit("d4 Mod-Glide", fFast > 420.0 && fSlow < 400.0, buf);
     }
     // d5 Mod-LFO-Rate
@@ -570,8 +557,7 @@ int main(int argc, char** argv)
         double df = diffRms(x0, x1, 0.2, 1.5);
         // Fast LFO also moves pitch within short windows.
         double s1 = pitchSpread(x1, 0.2, 1.5);
-        std::snprintf(buf, sizeof(buf), "diff rate0-vs-.8 rms=%.4f spread=%.0f",
-                      df, s1);
+        std::snprintf(buf, sizeof(buf), "diff rate0-vs-.8 rms=%.4f spread=%.0f", df, s1);
         audit("d5 Mod-LFO-Rate", df > 0.01, buf);
     }
     // d6 Mod-Shape (0 S&H, 1 square, 2 tri)
@@ -587,8 +573,7 @@ int main(int argc, char** argv)
         auto sh = renderNote(proc, 69, 1.2);
         double dTS = diffRms(tri, sqr, 0.3, 1.1);
         double dSH = diffRms(tri, sh, 0.3, 1.1);
-        std::snprintf(buf, sizeof(buf), "diff tri-square=%.4f tri-SH=%.4f",
-                      dTS, dSH);
+        std::snprintf(buf, sizeof(buf), "diff tri-square=%.4f tri-SH=%.4f", dTS, dSH);
         audit("d6 Mod-Shape tri/square/SH", dTS > 0.005 && dSH > 0.005, buf);
     }
     // d7 Mod-EnvTrig (0 = LFO retrigger)
@@ -598,8 +583,7 @@ int main(int argc, char** argv)
         double s0 = rmsSpread(renderNote(proc, 69, 1.6), 0.2, 1.5);
         setDevRaw(proc, 7, 0.0f);
         double s1 = rmsSpread(renderNote(proc, 69, 1.6), 0.2, 1.5);
-        std::snprintf(buf, sizeof(buf), "rmsSpread trigOff=%.4f trigOn=%.4f",
-                      s0, s1);
+        std::snprintf(buf, sizeof(buf), "rmsSpread trigOff=%.4f trigOn=%.4f", s0, s1);
         audit("d7 Mod-EnvTrig retrigger", s1 > s0 + 0.01, buf);
     }
     // d8 Osc1-Sync (sync flag on osc2)
@@ -607,7 +591,7 @@ int main(int argc, char** argv)
         setupClean(proc);
         setDevRaw(proc, 22, 0.0f);
         setDevRaw(proc, 23, 0.8f);
-        setDevRaw(proc, 13, 1.0f); // osc2 triangle
+        setDevRaw(proc, 13, 1.0f);  // osc2 triangle
         setDevRaw(proc, 11, 0.65f); // detune up ~2.4 st
         auto xOff = renderNote(proc, 69, 1.0);
         double fOff = measurePitch(xOff, 0.3, 0.9);
@@ -616,11 +600,8 @@ int main(int argc, char** argv)
         double df = diffRms(xOff, x, 0.3, 0.9);
         double g440 = goertzel(x, 440.0, 0.3, 0.9);
         double gDet = goertzel(x, 507.0, 0.3, 0.9);
-        std::snprintf(buf, sizeof(buf),
-                      "syncOff=%.0f diff=%.4f g440=%.4f g507=%.4f",
-                      fOff, df, g440, gDet);
-        audit("d8 Osc1-Sync locks osc2",
-              fOff > 470.0 && df > 0.01 && g440 > gDet, buf);
+        std::snprintf(buf, sizeof(buf), "syncOff=%.0f diff=%.4f g440=%.4f g507=%.4f", fOff, df, g440, gDet);
+        audit("d8 Osc1-Sync locks osc2", fOff > 470.0 && df > 0.01 && g440 > gDet, buf);
     }
     // d9 Osc1-Transpose (0 x1, 1 x.5, 2 x.25)
     {
@@ -631,9 +612,7 @@ int main(int argc, char** argv)
         setDevRaw(proc, 9, 2.0f);
         double f2 = notePitch(69);
         std::snprintf(buf, sizeof(buf), "x1=%.0f x.5=%.0f x.25=%.0f", f0, f1, f2);
-        audit("d9 Osc1-Transpose",
-              std::abs(f0 - 440) < 15 && std::abs(f1 - 220) < 10
-                  && std::abs(f2 - 110) < 6, buf);
+        audit("d9 Osc1-Transpose", std::abs(f0 - 440) < 15 && std::abs(f1 - 220) < 10 && std::abs(f2 - 110) < 6, buf);
     }
     // d10 Osc1-Waveform (0 square, 1 tri)
     {
@@ -641,8 +620,7 @@ int main(int argc, char** argv)
         double bSqr = noteBright(69);
         setDevRaw(proc, 10, 1.0f);
         double bTri = noteBright(69);
-        std::snprintf(buf, sizeof(buf), "square bright=%.3f tri bright=%.3f",
-                      bSqr, bTri);
+        std::snprintf(buf, sizeof(buf), "square bright=%.3f tri bright=%.3f", bSqr, bTri);
         audit("d10 Osc1-Waveform", bSqr > bTri + 0.02, buf);
     }
     // d11 Osc2-Detune
@@ -668,9 +646,7 @@ int main(int argc, char** argv)
         setDevRaw(proc, 12, 2.0f);
         double f2 = notePitch(69);
         std::snprintf(buf, sizeof(buf), "x2=%.0f x1=%.0f x.5=%.0f", f0, f1, f2);
-        audit("d12 Osc2-Transpose",
-              std::abs(f0 - 880) < 30 && std::abs(f1 - 440) < 15
-                  && std::abs(f2 - 220) < 10, buf);
+        audit("d12 Osc2-Transpose", std::abs(f0 - 880) < 30 && std::abs(f1 - 440) < 15 && std::abs(f2 - 220) < 10, buf);
     }
     // d13 Osc2-Waveform
     {
@@ -680,8 +656,7 @@ int main(int argc, char** argv)
         double bSqr = noteBright(69);
         setDevRaw(proc, 13, 1.0f);
         double bTri = noteBright(69);
-        std::snprintf(buf, sizeof(buf), "square bright=%.3f tri bright=%.3f",
-                      bSqr, bTri);
+        std::snprintf(buf, sizeof(buf), "square bright=%.3f tri bright=%.3f", bSqr, bTri);
         audit("d13 Osc2-Waveform", bSqr > bTri + 0.02, buf);
     }
     // d14 Env-AR/ASR (sustain full only at 0)
@@ -693,10 +668,8 @@ int main(int argc, char** argv)
         double rAr = noteRms(69, 0.6, 0.95);
         setDevRaw(proc, 14, 1.0f);
         double rMid = noteRms(69, 0.6, 0.95);
-        std::snprintf(buf, sizeof(buf), "sustain rms=%.4f d14=2 rms=%.4f d14=1 rms=%.4f",
-                      rSus, rAr, rMid);
-        audit("d14 Env-AR/ASR sustain switch",
-              rSus > 0.01 && rAr < rSus * 0.3 && rMid < rSus * 0.3, buf);
+        std::snprintf(buf, sizeof(buf), "sustain rms=%.4f d14=2 rms=%.4f d14=1 rms=%.4f", rSus, rAr, rMid);
+        audit("d14 Env-AR/ASR sustain switch", rSus > 0.01 && rAr < rSus * 0.3 && rMid < rSus * 0.3, buf);
     }
     // d15 Env-Trigger modes (2 envelope, 1 gate, 0 continuous)
     {
@@ -704,27 +677,24 @@ int main(int argc, char** argv)
         setDevRaw(proc, 14, 2.0f); // sustain 0, decay fast
         setDevRaw(proc, 17, 0.05f);
         double rEnv = noteRms(69, 0.6, 0.95); // decayed while held
-        setDevRaw(proc, 15, 1.0f); // gate bypass
-        auto xg = render(proc, 1.4,
-            {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)},
-             {(int) (1.0 * kSr), juce::MidiMessage::noteOff(1, 69)}});
+        setDevRaw(proc, 15, 1.0f);            // gate bypass
+        auto xg = render(
+            proc, 1.4,
+            {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}, {(int) (1.0 * kSr), juce::MidiMessage::noteOff(1, 69)}});
         double rGateHeld = rms(xg, 0.6, 0.95);
         double rGateOff = rms(xg, 1.15, 1.35);
         setDevRaw(proc, 15, 0.0f); // continuous
         setDevRaw(proc, 14, 0.0f); // sustain full
         auto xc = render(proc, 1.6,
-            {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)},
-             {(int) (0.5 * kSr), juce::MidiMessage::noteOff(1, 69)},
-             {(int) (1.2 * kSr),
-              juce::MidiMessage::controllerEvent(1, 123, 0)}});
+                         {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)},
+                          {(int) (0.5 * kSr), juce::MidiMessage::noteOff(1, 69)},
+                          {(int) (1.2 * kSr), juce::MidiMessage::controllerEvent(1, 123, 0)}});
         double rCont = rms(xc, 0.8, 1.1);
         double rContStop = rms(xc, 1.4, 1.55);
-        std::snprintf(buf, sizeof(buf),
-                      "envDecay=%.4f gateHeld=%.4f gateOff=%.5f cont=%.4f cc123=%.5f",
-                      rEnv, rGateHeld, rGateOff, rCont, rContStop);
+        std::snprintf(buf, sizeof(buf), "envDecay=%.4f gateHeld=%.4f gateOff=%.5f cont=%.4f cc123=%.5f", rEnv,
+                      rGateHeld, rGateOff, rCont, rContStop);
         audit("d15 Env-Trigger env/gate/continuous",
-              rGateHeld > rEnv * 3.0 && rGateOff < 0.002
-                  && rCont > 0.01 && rContStop < 0.005, buf);
+              rGateHeld > rEnv * 3.0 && rGateOff < 0.002 && rCont > 0.01 && rContStop < 0.005, buf);
     }
     // d16 Env-Attack
     {
@@ -735,24 +705,22 @@ int main(int argc, char** argv)
         setupClean(proc);
         setDevRaw(proc, 16, 1.0f);
         double rSlow = noteRms(69, 0.0, 0.08);
-        std::snprintf(buf, sizeof(buf), "fast rms=%.4f slow rms=%.4f",
-                      rFast, rSlow);
+        std::snprintf(buf, sizeof(buf), "fast rms=%.4f slow rms=%.4f", rFast, rSlow);
         audit("d16 Env-Attack", rSlow < rFast * 0.5, buf);
     }
     // d17 Env-Release
     {
         setupClean(proc);
         auto relRender = [&]() {
-            return render(proc, 1.4,
-                {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)},
-                 {(int) (0.5 * kSr), juce::MidiMessage::noteOff(1, 69)}});
+            return render(
+                proc, 1.4,
+                {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}, {(int) (0.5 * kSr), juce::MidiMessage::noteOff(1, 69)}});
         };
         setDevRaw(proc, 17, 0.02f);
         double rShort = rms(relRender(), 0.8, 1.1);
         setDevRaw(proc, 17, 0.6f);
         double rLong = rms(relRender(), 0.8, 1.1);
-        std::snprintf(buf, sizeof(buf), "short rms=%.5f long rms=%.4f",
-                      rShort, rLong);
+        std::snprintf(buf, sizeof(buf), "short rms=%.5f long rms=%.4f", rShort, rLong);
         audit("d17 Env-Release", rLong > rShort + 0.005, buf);
     }
     // d18 VCF-KeyTrack (0 full, 1 quarter, 2 none)
@@ -764,9 +732,7 @@ int main(int argc, char** argv)
         double bLoNone = noteBright(48);
         setDevRaw(proc, 18, 0.0f);
         double bHiFull = noteBright(84);
-        std::snprintf(buf, sizeof(buf),
-                      "hiNone=%.3f loNone=%.3f hiFull=%.3f",
-                      bHiNone, bLoNone, bHiFull);
+        std::snprintf(buf, sizeof(buf), "hiNone=%.3f loNone=%.3f hiFull=%.3f", bHiNone, bLoNone, bHiFull);
         audit("d18 VCF-KeyTrack", bHiFull > bHiNone + 0.01, buf);
     }
     // d19 VCF-Cutoff
@@ -777,8 +743,7 @@ int main(int argc, char** argv)
         double rDark = noteRms(69);
         setDevRaw(proc, 19, 0.9f);
         double bOpen = noteBright(69);
-        std::snprintf(buf, sizeof(buf), "dark bright=%.3f rms=%.4f open bright=%.3f",
-                      bDark, rDark, bOpen);
+        std::snprintf(buf, sizeof(buf), "dark bright=%.3f rms=%.4f open bright=%.3f", bDark, rDark, bOpen);
         audit("d19 VCF-Cutoff", bOpen > bDark + 0.02, buf);
     }
     // d20 VCF-Emphasis
@@ -790,10 +755,8 @@ int main(int argc, char** argv)
         setDevRaw(proc, 20, 0.95f);
         double b1 = noteBright(69);
         double r1 = noteRms(69);
-        std::snprintf(buf, sizeof(buf), "res0 bright=%.3f rms=%.4f res.95 bright=%.3f rms=%.4f",
-                      b0, r0, b1, r1);
-        audit("d20 VCF-Emphasis",
-              std::abs(b1 - b0) > 0.01 || std::abs(r1 - r0) > 0.01, buf);
+        std::snprintf(buf, sizeof(buf), "res0 bright=%.3f rms=%.4f res.95 bright=%.3f rms=%.4f", b0, r0, b1, r1);
+        audit("d20 VCF-Emphasis", std::abs(b1 - b0) > 0.01 || std::abs(r1 - r0) > 0.01, buf);
     }
     // d21 VCF-Env
     {
@@ -832,8 +795,7 @@ int main(int argc, char** argv)
         auto x = renderNote(proc, 69, 1.0);
         double r1 = rms(x, 0.3, 0.9);
         double b1 = brightness(x, 0.3, 0.9);
-        std::snprintf(buf, sizeof(buf), "noise 0 rms=%.5f .8 rms=%.4f bright=%.3f",
-                      r0, r1, b1);
+        std::snprintf(buf, sizeof(buf), "noise 0 rms=%.5f .8 rms=%.4f bright=%.3f", r0, r1, b1);
         audit("d24 Mix-Noise", r0 < 0.002 && r1 > 0.005 && b1 > 0.3, buf);
     }
     // d25 Mix-Bell (ringmod of osc1 x osc2, prev block)
@@ -855,19 +817,17 @@ int main(int argc, char** argv)
         setDevRaw(proc, 26, 0.9f);
         double r1 = noteRms(69);
         auto chord = render(proc, 1.0,
-            {{0, juce::MidiMessage::noteOn(1, 60, 0.9f)},
-             {0, juce::MidiMessage::noteOn(1, 64, 0.9f)},
-             {0, juce::MidiMessage::noteOn(1, 67, 0.9f)}});
+                            {{0, juce::MidiMessage::noteOn(1, 60, 0.9f)},
+                             {0, juce::MidiMessage::noteOn(1, 64, 0.9f)},
+                             {0, juce::MidiMessage::noteOn(1, 67, 0.9f)}});
         double g60 = goertzel(chord, 261.63, 0.3, 0.9);
         double g64 = goertzel(chord, 329.63, 0.3, 0.9);
         double g67 = goertzel(chord, 392.00, 0.3, 0.9);
         double gOff = goertzel(chord, 466.16, 0.3, 0.9);
-        std::snprintf(buf, sizeof(buf),
-                      "poly 0 rms=%.5f .9 rms=%.4f chord %.4f/%.4f/%.4f off=%.4f",
-                      r0, r1, g60, g64, g67, gOff);
+        std::snprintf(buf, sizeof(buf), "poly 0 rms=%.5f .9 rms=%.4f chord %.4f/%.4f/%.4f off=%.4f", r0, r1, g60, g64,
+                      g67, gOff);
         audit("d26 Mix-Poly polyphonic organ",
-              r0 < 0.002 && r1 > 0.005 && g60 > gOff * 2.0
-                  && g64 > gOff * 2.0 && g67 > gOff * 2.0, buf);
+              r0 < 0.002 && r1 > 0.005 && g60 > gOff * 2.0 && g64 > gOff * 2.0 && g67 > gOff * 2.0, buf);
     }
     // d27 MasterVolume
     {
@@ -876,8 +836,8 @@ int main(int argc, char** argv)
         double rLo = noteRms(69);
         setDevRaw(proc, 27, 1.0f);
         double rHi = noteRms(69);
-        std::snprintf(buf, sizeof(buf), "master .2 rms=%.4f 1 rms=%.4f ratio=%.2f",
-                      rLo, rHi, rHi / std::max(1e-9, rLo));
+        std::snprintf(buf, sizeof(buf), "master .2 rms=%.4f 1 rms=%.4f ratio=%.2f", rLo, rHi,
+                      rHi / std::max(1e-9, rLo));
         audit("d27 MasterVolume", rHi > rLo * 3.0, buf);
     }
 
@@ -885,44 +845,38 @@ int main(int argc, char** argv)
     {
         setupClean(proc);
         auto x = render(proc, 1.6,
-            {{0, juce::MidiMessage::noteOn(1, 60, 0.9f)},
-             {(int) (0.4 * kSr), juce::MidiMessage::noteOn(1, 69, 0.9f)},
-             {(int) (0.8 * kSr), juce::MidiMessage::noteOff(1, 69)}});
+                        {{0, juce::MidiMessage::noteOn(1, 60, 0.9f)},
+                         {(int) (0.4 * kSr), juce::MidiMessage::noteOn(1, 69, 0.9f)},
+                         {(int) (0.8 * kSr), juce::MidiMessage::noteOff(1, 69)}});
         double fMono = measurePitch(x, 0.5, 0.75);
         double fBack = measurePitch(x, 1.0, 1.4);
-        std::snprintf(buf, sizeof(buf), "last-note=%.0f fallback=%.0f",
-                      fMono, fBack);
-        audit("mono last-note + fallback",
-              std::abs(fMono - 440) < 15 && std::abs(fBack - 261.63) < 12,
-              buf);
+        std::snprintf(buf, sizeof(buf), "last-note=%.0f fallback=%.0f", fMono, fBack);
+        audit("mono last-note + fallback", std::abs(fMono - 440) < 15 && std::abs(fBack - 261.63) < 12, buf);
     }
     // --- Pedal / CC123 / CC120 / panic --------------------------
     {
         setupClean(proc);
         auto x = render(proc, 1.8,
-            {{0, juce::MidiMessage::controllerEvent(1, 64, 127)},
-             {0, juce::MidiMessage::noteOn(1, 69, 0.9f)},
-             {(int) (0.4 * kSr), juce::MidiMessage::noteOff(1, 69)},
-             {(int) (1.0 * kSr), juce::MidiMessage::controllerEvent(1, 64, 0)}});
+                        {{0, juce::MidiMessage::controllerEvent(1, 64, 127)},
+                         {0, juce::MidiMessage::noteOn(1, 69, 0.9f)},
+                         {(int) (0.4 * kSr), juce::MidiMessage::noteOff(1, 69)},
+                         {(int) (1.0 * kSr), juce::MidiMessage::controllerEvent(1, 64, 0)}});
         double rPedal = rms(x, 0.7, 0.95);
         double rAfter = rms(x, 1.4, 1.7);
-        std::snprintf(buf, sizeof(buf), "pedal-held rms=%.4f after rms=%.5f",
-                      rPedal, rAfter);
+        std::snprintf(buf, sizeof(buf), "pedal-held rms=%.4f after rms=%.5f", rPedal, rAfter);
         audit("sustain pedal", rPedal > 0.01 && rAfter < 0.005, buf);
     }
     {
         setupClean(proc);
         auto x = render(proc, 1.2,
-            {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)},
-             {(int) (0.4 * kSr),
-              juce::MidiMessage::controllerEvent(1, 123, 0)}});
+                        {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)},
+                         {(int) (0.4 * kSr), juce::MidiMessage::controllerEvent(1, 123, 0)}});
         double r = rms(x, 0.8, 1.1);
         std::snprintf(buf, sizeof(buf), "after CC123 rms=%.5f", r);
         audit("CC123 all notes off", r < 0.005, buf);
         auto y = render(proc, 1.2,
-            {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)},
-             {(int) (0.4 * kSr),
-              juce::MidiMessage::controllerEvent(1, 120, 0)}});
+                        {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)},
+                         {(int) (0.4 * kSr), juce::MidiMessage::controllerEvent(1, 120, 0)}});
         double r2 = rms(y, 0.45, 0.8);
         std::snprintf(buf, sizeof(buf), "after CC120 rms=%.5f", r2);
         audit("CC120 all sound off", r2 < 0.002, buf);
@@ -936,13 +890,12 @@ int main(int argc, char** argv)
     {
         setupClean(proc);
         auto x = render(proc, 1.0,
-            {{0, juce::MidiMessage::pitchWheel(1, 16383)},
-             {0, juce::MidiMessage::noteOn(1, 69, 0.9f)}});
+                        {{0, juce::MidiMessage::pitchWheel(1, 16383)}, {0, juce::MidiMessage::noteOn(1, 69, 0.9f)}});
         double f = measurePitch(x, 0.3, 0.9);
         std::snprintf(buf, sizeof(buf), "bend up pitch=%.0f (expect ~494)", f);
         audit("pitch wheel +2st", f > 470.0 && f < 520.0, buf);
-        render(proc, 0.2, {{0, juce::MidiMessage::pitchWheel(1, 8192)},
-                           {0, juce::MidiMessage::controllerEvent(1, 120, 0)}});
+        render(proc, 0.2,
+               {{0, juce::MidiMessage::pitchWheel(1, 8192)}, {0, juce::MidiMessage::controllerEvent(1, 120, 0)}});
     }
 
     std::printf("AUDIT SUMMARY %d/%d passed\n", checks - failures, checks);

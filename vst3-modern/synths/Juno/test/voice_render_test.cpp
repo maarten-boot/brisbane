@@ -47,10 +47,9 @@ static int check(const char* name, float pitch, double expectHz)
     }
     const double rms = std::sqrt(sumsq / (N / 2));
     const double freq = crossings * 2.0; // crossings in 0.5 s
-    const bool ok = rms > 0.01 && std::isfinite(rms)
-                    && std::abs(freq - expectHz) <= expectHz * 0.03;
-    std::printf("%s %s: RMS=%.4f peak=%.4f approxFreq=%.0f Hz (expect %.0f)\n",
-                ok ? "WORKS" : "BROKEN", name, rms, peak, freq, expectHz);
+    const bool ok = rms > 0.01 && std::isfinite(rms) && std::abs(freq - expectHz) <= expectHz * 0.03;
+    std::printf("%s %s: RMS=%.4f peak=%.4f approxFreq=%.0f Hz (expect %.0f)\n", ok ? "WORKS" : "BROKEN", name, rms,
+                peak, freq, expectHz);
     return ok ? 0 : 1;
 }
 

@@ -21,8 +21,7 @@ static int checks = 0;
 static void audit(const char* what, bool ok, const char* detail)
 {
     ++checks;
-    std::printf("AUDIT %-44s %s %s\n", what, ok ? "WORKS" : "BROKEN",
-                detail);
+    std::printf("AUDIT %-44s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
         ++failures;
 }
@@ -31,14 +30,17 @@ static constexpr int kBlock = 512;
 static constexpr double kPi = 3.14159265358979;
 static char buf[256];
 
-struct Event { int at; juce::MidiMessage msg; };
-static void renderBoth(Cs80Processor& p, double seconds,
-                       std::vector<Event> events,
-                       std::vector<float>& outL,
+struct Event
+{
+    int at;
+    juce::MidiMessage msg;
+};
+static void renderBoth(Cs80Processor& p, double seconds, std::vector<Event> events, std::vector<float>& outL,
                        std::vector<float>& outR)
 {
     const int total = (int) (seconds * kSr);
-    outL.clear(); outR.clear();
+    outL.clear();
+    outR.clear();
     int pos = 0;
     while (pos < total)
     {
@@ -49,15 +51,12 @@ static void renderBoth(Cs80Processor& p, double seconds,
             if (e.at >= pos && e.at < pos + n)
                 midi.addEvent(e.msg, e.at - pos);
         p.processBlock(b, midi);
-        outL.insert(outL.end(), b.getReadPointer(0),
-                    b.getReadPointer(0) + n);
-        outR.insert(outR.end(), b.getReadPointer(1),
-                    b.getReadPointer(1) + n);
+        outL.insert(outL.end(), b.getReadPointer(0), b.getReadPointer(0) + n);
+        outR.insert(outR.end(), b.getReadPointer(1), b.getReadPointer(1) + n);
         pos += n;
     }
 }
-static std::vector<float> render(Cs80Processor& p, double seconds,
-                                 std::vector<Event> events)
+static std::vector<float> render(Cs80Processor& p, double seconds, std::vector<Event> events)
 {
     std::vector<float> l, r;
     renderBoth(p, seconds, events, l, r);
@@ -83,11 +82,12 @@ static void clearAll(Cs80Processor& p)
         p.setPlayConfigDetails(0, 2, kSr, kBlock);
         p.prepareToPlay(kSr, kBlock);
     }
-    render(p, 0.2, {{0, juce::MidiMessage::controllerEvent(1, 64, 0)},
-                    {0, juce::MidiMessage::controllerEvent(1, 123, 0)},
-                    {0, juce::MidiMessage::pitchWheel(1, 8192)},
-                    {0, juce::MidiMessage::controllerEvent(1, 1, 0)},
-                    {0, juce::MidiMessage::channelPressureChange(1, 0)}});
+    render(p, 0.2,
+           {{0, juce::MidiMessage::controllerEvent(1, 64, 0)},
+            {0, juce::MidiMessage::controllerEvent(1, 123, 0)},
+            {0, juce::MidiMessage::pitchWheel(1, 8192)},
+            {0, juce::MidiMessage::controllerEvent(1, 1, 0)},
+            {0, juce::MidiMessage::channelPressureChange(1, 0)}});
     render(p, 0.1, {{0, juce::MidiMessage::controllerEvent(1, 120, 0)}});
 }
 // Baseline: both layers sounding with every completed section
@@ -101,28 +101,38 @@ static void setup(Cs80Processor& p)
     for (int ch = 0; ch < 2; ++ch)
     {
         const int b = ch * 26, o = ch == 0 ? 80 : 96;
-        setDevRaw(p, b + 0, 0.4f);  setDevRaw(p, b + 1, 0.5f);
+        setDevRaw(p, b + 0, 0.4f);
+        setDevRaw(p, b + 1, 0.5f);
         setDevRaw(p, b + 5, 0.25f); // noise
-        setDevRaw(p, b + 6, 0.2f);  setDevRaw(p, b + 7, 0.4f);
-        setDevRaw(p, b + 8, 0.6f);  setDevRaw(p, b + 9, 0.4f);
+        setDevRaw(p, b + 6, 0.2f);
+        setDevRaw(p, b + 7, 0.4f);
+        setDevRaw(p, b + 8, 0.6f);
+        setDevRaw(p, b + 9, 0.4f);
         setDevRaw(p, o + 8, 0.5f);  // env2->LPF
         setDevRaw(p, o + 10, 0.5f); // vel->filter
         setDevRaw(p, o + 11, 0.4f); // env->VCO
     }
-    setDevRaw(p, 53, 0.2f); setDevRaw(p, 54, 0.4f);
-    setDevRaw(p, 55, 0.5f); setDevRaw(p, 56, 0.4f);
+    setDevRaw(p, 53, 0.2f);
+    setDevRaw(p, 54, 0.4f);
+    setDevRaw(p, 55, 0.5f);
+    setDevRaw(p, 56, 0.4f);
     setDevRaw(p, 57, 0.6f); // ring engaged
     setDevRaw(p, 59, 0.5f);
-    setDevRaw(p, 60, 0.3f); setDevRaw(p, 61, 0.3f);
+    setDevRaw(p, 60, 0.3f);
+    setDevRaw(p, 61, 0.3f);
     setDevRaw(p, 62, 0.3f); // sub engaged
     setDevRaw(p, 65, 0.4f); // glide engaged (switch 140 on)
-    setDevRaw(p, 72, 0.4f); setDevRaw(p, 73, 0.4f);
-    setDevRaw(p, 74, 0.4f); setDevRaw(p, 75, 0.4f); // touch
-    setDevRaw(p, 136, 0.5f); setDevRaw(p, 137, 0.4f);
+    setDevRaw(p, 72, 0.4f);
+    setDevRaw(p, 73, 0.4f);
+    setDevRaw(p, 74, 0.4f);
+    setDevRaw(p, 75, 0.4f); // touch
+    setDevRaw(p, 136, 0.5f);
+    setDevRaw(p, 137, 0.4f);
     // tremolo + chorus engaged (142/143/144 on by default)
-    render(p, 0.05, {{0, juce::MidiMessage::controllerEvent(1, 1, 100)},
-                     {0, juce::MidiMessage::channelPressureChange(1, 100)},
-                     {0, juce::MidiMessage::pitchWheel(1, 10000)}});
+    render(p, 0.05,
+           {{0, juce::MidiMessage::controllerEvent(1, 1, 100)},
+            {0, juce::MidiMessage::channelPressureChange(1, 100)},
+            {0, juce::MidiMessage::pitchWheel(1, 10000)}});
 }
 static std::vector<Event> chordEvents()
 {
@@ -136,7 +146,8 @@ static double rms(const std::vector<float>& x, double a, double b)
 {
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
-    if (i1 <= i0) return 0.0;
+    if (i1 <= i0)
+        return 0.0;
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
         s += (double) x[(size_t) i] * x[(size_t) i];
@@ -151,14 +162,12 @@ static double peak(const std::vector<float>& x, double a, double b)
         m = std::max(m, (double) std::abs(x[(size_t) i]));
     return m;
 }
-static double diffRms(const std::vector<float>& a,
-                      const std::vector<float>& b,
-                      double t0, double t1)
+static double diffRms(const std::vector<float>& a, const std::vector<float>& b, double t0, double t1)
 {
     const int i0 = (int) (t0 * kSr);
-    const int i1 = std::min({(int) a.size(), (int) b.size(),
-                             (int) (t1 * kSr)});
-    if (i1 <= i0) return 0.0;
+    const int i1 = std::min({(int) a.size(), (int) b.size(), (int) (t1 * kSr)});
+    if (i1 <= i0)
+        return 0.0;
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
     {
@@ -167,12 +176,12 @@ static double diffRms(const std::vector<float>& a,
     }
     return std::sqrt(s / (i1 - i0));
 }
-static double measurePitch(const std::vector<float>& x,
-                           double a, double b)
+static double measurePitch(const std::vector<float>& x, double a, double b)
 {
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
-    if (i1 - i0 < 512) return 0.0;
+    if (i1 - i0 < 512)
+        return 0.0;
     int crossings = 0;
     for (int i = i0 + 1; i < i1; ++i)
         if ((x[(size_t) i - 1] < 0.0f) != (x[(size_t) i] < 0.0f))
@@ -192,8 +201,14 @@ static void brightonCb(int controller, int oper, int value)
 // 940x435): Opts (28,58,235,382), CS80 (23,47,957,677),
 // Keyboard (208,724,758,248), Mods (23,724,186,248),
 // Mods2 (943,724,38,248).
-static int px1000(double x) { return (int) (x * 940.0 / 1000.0); }
-static int py1000(double y) { return (int) (y * 435.0 / 1000.0); }
+static int px1000(double x)
+{
+    return (int) (x * 940.0 / 1000.0);
+}
+static int py1000(double y)
+{
+    return (int) (y * 435.0 / 1000.0);
+}
 static void clickXY(int x, int y)
 {
     bjMouse(g_win, 0, x, y, 1);
@@ -210,10 +225,21 @@ static void dragXY(int cx, int cy, bool up)
 }
 static void panelOf(int index, int& panel, int& dev)
 {
-    if (index >= 80 && index <= 127) { panel = 0; dev = index - 80; }
+    if (index >= 80 && index <= 127)
+    {
+        panel = 0;
+        dev = index - 80;
+    }
     else if (index >= 133 && index <= 144)
-    { panel = 3; dev = index - 133; }
-    else { panel = 1; dev = index; }
+    {
+        panel = 3;
+        dev = index - 133;
+    }
+    else
+    {
+        panel = 1;
+        dev = index;
+    }
 }
 static void setPanelDev(Cs80Processor& p, int index, float value)
 {
@@ -253,10 +279,8 @@ static void dumpPpm(const char* path)
         std::fprintf(f, "P6\n%d %d\n255\n", w, h);
         for (int i = 0; i < w * h; ++i)
         {
-            unsigned char rgb[3] = {
-                (unsigned char) ((fb[i] >> 16) & 0xff),
-                (unsigned char) ((fb[i] >> 8) & 0xff),
-                (unsigned char) (fb[i] & 0xff)};
+            unsigned char rgb[3] = {(unsigned char) ((fb[i] >> 16) & 0xff), (unsigned char) ((fb[i] >> 8) & 0xff),
+                                    (unsigned char) (fb[i] & 0xff)};
             std::fwrite(rgb, 1, 3, f);
         }
         std::fclose(f);
@@ -279,8 +303,7 @@ static void modsXY(double relx, double rely, int& x, int& y)
     x = px1000(23 + relx * 186.0 / 1000.0);
     y = py1000(724 + rely * 248.0 / 1000.0);
 }
-static void probeDrag(Cs80Processor& proc, int index, int x, int y,
-                      float start = 0.3f)
+static void probeDrag(Cs80Processor& proc, int index, int x, int y, float start = 0.3f)
 {
     setPanelDev(proc, index, start);
     const float before = rawDev(proc, index);
@@ -290,8 +313,7 @@ static void probeDrag(Cs80Processor& proc, int index, int x, int y,
     const float after = rawDev(proc, index);
     char name[64];
     std::snprintf(name, sizeof(name), "mouse probe d%d", index);
-    std::snprintf(buf, sizeof(buf), "%.3f -> %.3f @(%d,%d)",
-                  before, after, x, y);
+    std::snprintf(buf, sizeof(buf), "%.3f -> %.3f @(%d,%d)", before, after, x, y);
     audit(name, std::abs(after - before) > 0.01f, buf);
 }
 static void probeButton(Cs80Processor& proc, int index, int x, int y)
@@ -300,8 +322,7 @@ static void probeButton(Cs80Processor& proc, int index, int x, int y)
     clickXY(x, y);
     char name[64];
     std::snprintf(name, sizeof(name), "mouse probe d%d button", index);
-    std::snprintf(buf, sizeof(buf), "d%d=%.3f @(%d,%d)",
-                  index, rawDev(proc, index), x, y);
+    std::snprintf(buf, sizeof(buf), "d%d=%.3f @(%d,%d)", index, rawDev(proc, index), x, y);
     audit(name, rawDev(proc, index) > 0.5f, buf);
 }
 
@@ -317,19 +338,15 @@ int main(int argc, char** argv)
 
     // --- Bitmap manifest vs BinaryData ----------------------
     {
-        const int n = (int) (sizeof(kBjBitmaps)
-                             / sizeof(kBjBitmaps[0]));
+        const int n = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
         int okCount = 0;
         for (const auto& b : kBjBitmaps)
         {
             int size = 0;
-            if (BinaryData::getNamedResource(b.symbol, size)
-                    != nullptr && size > 0)
+            if (BinaryData::getNamedResource(b.symbol, size) != nullptr && size > 0)
                 ++okCount;
         }
-        std::snprintf(buf, sizeof(buf),
-                      "extractable %d/%d named=%d",
-                      okCount, n, BinaryData::namedResourceListSize);
+        std::snprintf(buf, sizeof(buf), "extractable %d/%d named=%d", okCount, n, BinaryData::namedResourceListSize);
         audit("bitmap symbols in BinaryData", okCount == n, buf);
     }
 
@@ -340,65 +357,48 @@ int main(int argc, char** argv)
         int badDev = -1;
         for (int i = 0; i < 147; ++i)
             if (std::abs(rawDev(proc, i) - d.d[(size_t) i]) > 0.001f)
-            { ok = false; badDev = i; }
-        std::snprintf(buf, sizeof(buf), "badDev=%d vol=%.3f",
-                      badDev, rawDev(proc, 146));
+            {
+                ok = false;
+                badDev = i;
+            }
+        std::snprintf(buf, sizeof(buf), "badDev=%d vol=%.3f", badDev, rawDev(proc, 146));
         audit("defaults = completed startup patch", ok, buf);
         std::vector<float> l, r;
-        renderBoth(proc, 1.5,
-                   {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}},
-                   l, r);
+        renderBoth(proc, 1.5, {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}}, l, r);
         double rl = rms(l, 0.05, 1.2), rr = rms(r, 0.05, 1.2);
-        std::snprintf(buf, sizeof(buf),
-                      "rmsL=%.4f rmsR=%.4f peak=%.4f zc=%.1f",
-                      rl, rr, peak(l, 0.0, 1.5),
+        std::snprintf(buf, sizeof(buf), "rmsL=%.4f rmsR=%.4f peak=%.4f zc=%.1f", rl, rr, peak(l, 0.0, 1.5),
                       measurePitch(l, 0.1, 0.6));
-        audit("startup sounds stereo", rl > 0.003 && rr > 0.003,
-              buf);
-        double idle = rms(render(proc, 0.5,
-                          {{0, juce::MidiMessage::controllerEvent(
-                                   1, 120, 0)}}),
-                          0.2, 0.5);
+        audit("startup sounds stereo", rl > 0.003 && rr > 0.003, buf);
+        double idle = rms(render(proc, 0.5, {{0, juce::MidiMessage::controllerEvent(1, 120, 0)}}), 0.2, 0.5);
         std::snprintf(buf, sizeof(buf), "idle rms=%.6f", idle);
         audit("idle silence (not rendered)", idle < 0.001, buf);
     }
 
     // --- Factory slots: 4 seeded, verbatim, silent as shipped
     {
-        std::vector<float> slots(
-            (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE);
-        std::vector<unsigned char> occupied(
-            (size_t) BJ_MEMORY_SLOTS);
+        std::vector<float> slots((size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE);
+        std::vector<unsigned char> occupied((size_t) BJ_MEMORY_SLOTS);
         bjMemoryExport(slots.data(), occupied.data());
         int occ = 0;
-        for (auto o : occupied) occ += o ? 1 : 0;
-        std::snprintf(buf, sizeof(buf),
-                      "occupied=%d (0,1,11,12)", occ);
-        audit("factory slots seeded", occ == 4
-                  && occupied[0] && occupied[1]
-                  && occupied[11] && occupied[12], buf);
+        for (auto o : occupied)
+            occ += o ? 1 : 0;
+        std::snprintf(buf, sizeof(buf), "occupied=%d (0,1,11,12)", occ);
+        audit("factory slots seeded", occ == 4 && occupied[0] && occupied[1] && occupied[11] && occupied[12], buf);
         // cs800 verbatim spot checks + NaN sanitised
         float v6 = slots[6], v132 = slots[132];
-        std::snprintf(buf, sizeof(buf), "cs800 d6=%.3f d132=%.3f",
-                      v6, v132);
-        audit("factory verbatim + NaN sanitised",
-              std::abs(v6 - 0.364f) < 0.01f && v132 == 0.0f, buf);
+        std::snprintf(buf, sizeof(buf), "cs800 d6=%.3f d132=%.3f", v6, v132);
+        audit("factory verbatim + NaN sanitised", std::abs(v6 - 0.364f) < 0.01f && v132 == 0.0f, buf);
         for (int loc : {0, 1, 11, 12})
         {
             setup(proc);
             for (int d = 0; d < 145; ++d)
-                setDevRaw(proc, d,
-                          slots[(size_t) loc * BJ_MEMORY_ACTIVE + d]);
+                setDevRaw(proc, d, slots[(size_t) loc * BJ_MEMORY_ACTIVE + d]);
             setDevRaw(proc, 145, 0.5f);
             setDevRaw(proc, 146, 0.9f);
-            auto x = render(proc, 0.8,
-                            {{0, juce::MidiMessage::noteOn(
-                                     1, 60, 0.9f)}});
+            auto x = render(proc, 0.8, {{0, juce::MidiMessage::noteOn(1, 60, 0.9f)}});
             char name[64];
-            std::snprintf(name, sizeof(name),
-                          "factory cs80%d as shipped", loc);
-            std::snprintf(buf, sizeof(buf), "rms=%.5f peak=%.3f",
-                          rms(x, 0.02, 0.7), peak(x, 0.0, 0.8));
+            std::snprintf(name, sizeof(name), "factory cs80%d as shipped", loc);
+            std::snprintf(buf, sizeof(buf), "rms=%.5f peak=%.3f", rms(x, 0.02, 0.7), peak(x, 0.0, 0.8));
             // Documented: silent/near-silent as shipped
             // (unfinished), must not blow up.
             audit(name, peak(x, 0.0, 0.8) < 1.5, buf);
@@ -406,19 +406,13 @@ int main(int argc, char** argv)
         // Host program change: 11 = factory, 55 = FRE
         setup(proc);
         setDevRaw(proc, 6, 0.99f);
-        render(proc, 0.1,
-               {{0, juce::MidiMessage::programChange(1, 11)}});
-        std::snprintf(buf, sizeof(buf), "d6=%.3f (cs8011 0.273)",
-                      rawDev(proc, 6));
-        audit("program 11 = factory cs8011",
-              std::abs(rawDev(proc, 6) - 0.273f) < 0.01f, buf);
+        render(proc, 0.1, {{0, juce::MidiMessage::programChange(1, 11)}});
+        std::snprintf(buf, sizeof(buf), "d6=%.3f (cs8011 0.273)", rawDev(proc, 6));
+        audit("program 11 = factory cs8011", std::abs(rawDev(proc, 6) - 0.273f) < 0.01f, buf);
         float before = rawDev(proc, 6);
-        render(proc, 0.1,
-               {{0, juce::MidiMessage::programChange(1, 55)}});
-        std::snprintf(buf, sizeof(buf), "d6 %.3f -> %.3f",
-                      before, rawDev(proc, 6));
-        audit("program 55 empty = FRE",
-              rawDev(proc, 6) == before, buf);
+        render(proc, 0.1, {{0, juce::MidiMessage::programChange(1, 55)}});
+        std::snprintf(buf, sizeof(buf), "d6 %.3f -> %.3f", before, rawDev(proc, 6));
+        audit("program 55 empty = FRE", rawDev(proc, 6) == before, buf);
     }
 
     // --- Every device: measured DSP effect ------------------
@@ -427,8 +421,7 @@ int main(int argc, char** argv)
         std::vector<float> baseL, baseR;
         renderBoth(proc, 0.9, chordEvents(), baseL, baseR);
         double baseRms = rms(baseL, 0.02, 0.85);
-        std::snprintf(buf, sizeof(buf), "baseline rms=%.4f",
-                      baseRms);
+        std::snprintf(buf, sizeof(buf), "baseline rms=%.4f", baseRms);
         audit("baseline patch sounds", baseRms > 0.005, buf);
         for (int dev = 0; dev < 147; ++dev)
         {
@@ -442,34 +435,29 @@ int main(int argc, char** argv)
             else
                 alt = 0.95f;
             // Glide devices need a second note.
-            const bool glideDev = dev == 65 || dev == 89
-                                  || dev == 105 || dev == 140
-                                  || dev == 141;
+            const bool glideDev = dev == 65 || dev == 89 || dev == 105 || dev == 140 || dev == 141;
             setDevRaw(proc, dev, alt);
             std::vector<float> l, r;
             if (glideDev)
             {
                 const int at = (int) (0.4 * kSr);
                 renderBoth(proc, 0.9,
-                    {{0, juce::MidiMessage::noteOn(1, 48, 0.9f)},
-                     {at, juce::MidiMessage::noteOff(1, 48)},
-                     {at, juce::MidiMessage::noteOn(1, 72, 0.9f)}},
-                    l, r);
+                           {{0, juce::MidiMessage::noteOn(1, 48, 0.9f)},
+                            {at, juce::MidiMessage::noteOff(1, 48)},
+                            {at, juce::MidiMessage::noteOn(1, 72, 0.9f)}},
+                           l, r);
                 // Compare against same sequence at baseline.
                 setup(proc);
                 std::vector<float> bl, br;
                 renderBoth(proc, 0.9,
-                    {{0, juce::MidiMessage::noteOn(1, 48, 0.9f)},
-                     {at, juce::MidiMessage::noteOff(1, 48)},
-                     {at, juce::MidiMessage::noteOn(1, 72, 0.9f)}},
-                    bl, br);
-                double dd = diffRms(bl, l, 0.4, 0.85)
-                            + diffRms(br, r, 0.4, 0.85);
+                           {{0, juce::MidiMessage::noteOn(1, 48, 0.9f)},
+                            {at, juce::MidiMessage::noteOff(1, 48)},
+                            {at, juce::MidiMessage::noteOn(1, 72, 0.9f)}},
+                           bl, br);
+                double dd = diffRms(bl, l, 0.4, 0.85) + diffRms(br, r, 0.4, 0.85);
                 char name[64];
-                std::snprintf(name, sizeof(name),
-                              "device d%d DSP effect", dev);
-                std::snprintf(buf, sizeof(buf),
-                              "%.3f->%.3f diff=%.4f", cur, alt, dd);
+                std::snprintf(name, sizeof(name), "device d%d DSP effect", dev);
+                std::snprintf(buf, sizeof(buf), "%.3f->%.3f diff=%.4f", cur, alt, dd);
                 audit(name, dd > 0.0008, buf);
                 continue;
             }
@@ -477,37 +465,28 @@ int main(int argc, char** argv)
             {
                 // Mono: second note kills first.
                 renderBoth(proc, 0.9,
-                    {{0, juce::MidiMessage::noteOn(1, 48, 0.9f)},
-                     {(int) (0.3 * kSr),
-                      juce::MidiMessage::noteOn(1, 72, 0.9f)}},
-                    l, r);
+                           {{0, juce::MidiMessage::noteOn(1, 48, 0.9f)},
+                            {(int) (0.3 * kSr), juce::MidiMessage::noteOn(1, 72, 0.9f)}},
+                           l, r);
                 setup(proc);
                 std::vector<float> bl, br;
                 renderBoth(proc, 0.9,
-                    {{0, juce::MidiMessage::noteOn(1, 48, 0.9f)},
-                     {(int) (0.3 * kSr),
-                      juce::MidiMessage::noteOn(1, 72, 0.9f)}},
-                    bl, br);
+                           {{0, juce::MidiMessage::noteOn(1, 48, 0.9f)},
+                            {(int) (0.3 * kSr), juce::MidiMessage::noteOn(1, 72, 0.9f)}},
+                           bl, br);
                 double dd = diffRms(bl, l, 0.32, 0.85);
                 char name[64];
-                std::snprintf(name, sizeof(name),
-                              "device d%d DSP effect", dev);
-                std::snprintf(buf, sizeof(buf),
-                              "mono diff=%.4f", dd);
+                std::snprintf(name, sizeof(name), "device d%d DSP effect", dev);
+                std::snprintf(buf, sizeof(buf), "mono diff=%.4f", dd);
                 audit(name, dd > 0.0008, buf);
                 continue;
             }
             renderBoth(proc, 0.9, chordEvents(), l, r);
-            double dd = diffRms(baseL, l, 0.0, 0.9)
-                        + diffRms(baseR, r, 0.0, 0.9);
+            double dd = diffRms(baseL, l, 0.0, 0.9) + diffRms(baseR, r, 0.0, 0.9);
             char name[64];
-            std::snprintf(name, sizeof(name),
-                          "device d%d DSP effect", dev);
-            std::snprintf(buf, sizeof(buf),
-                          "%.3f->%.3f diff=%.4f rms=%.4f",
-                          cur, alt, dd, rms(l, 0.02, 0.85));
-            audit(name, dd > 0.0008
-                      && peak(l, 0.0, 0.9) < 1.5, buf);
+            std::snprintf(name, sizeof(name), "device d%d DSP effect", dev);
+            std::snprintf(buf, sizeof(buf), "%.3f->%.3f diff=%.4f rms=%.4f", cur, alt, dd, rms(l, 0.02, 0.85));
+            audit(name, dd > 0.0008 && peak(l, 0.0, 0.9) < 1.5, buf);
         }
     }
 
@@ -516,30 +495,22 @@ int main(int argc, char** argv)
         setup(proc);
         const int off = (int) (0.3 * kSr);
         auto x = render(proc, 1.0,
-            {{0, juce::MidiMessage::controllerEvent(1, 64, 127)},
-             {0, juce::MidiMessage::noteOn(1, 60, 0.9f)},
-             {off, juce::MidiMessage::noteOff(1, 60)}});
-        std::snprintf(buf, sizeof(buf), "pedal rms=%.4f",
-                      rms(x, 0.5, 0.9));
-        audit("sustain pedal holds", rms(x, 0.5, 0.9) > 0.003,
-              buf);
+                        {{0, juce::MidiMessage::controllerEvent(1, 64, 127)},
+                         {0, juce::MidiMessage::noteOn(1, 60, 0.9f)},
+                         {off, juce::MidiMessage::noteOff(1, 60)}});
+        std::snprintf(buf, sizeof(buf), "pedal rms=%.4f", rms(x, 0.5, 0.9));
+        audit("sustain pedal holds", rms(x, 0.5, 0.9) > 0.003, buf);
         setup(proc);
         x = render(proc, 1.0,
-            {{0, juce::MidiMessage::noteOn(1, 60, 0.9f)},
-             {off, juce::MidiMessage::controllerEvent(1, 120, 0)}});
-        std::snprintf(buf, sizeof(buf), "panic rms=%.6f",
-                      rms(x, 0.5, 0.9));
-        audit("CC120 panic silences", rms(x, 0.5, 0.9) < 0.001,
-              buf);
+                   {{0, juce::MidiMessage::noteOn(1, 60, 0.9f)}, {off, juce::MidiMessage::controllerEvent(1, 120, 0)}});
+        std::snprintf(buf, sizeof(buf), "panic rms=%.6f", rms(x, 0.5, 0.9));
+        audit("CC120 panic silences", rms(x, 0.5, 0.9) < 0.001, buf);
         setup(proc);
-        setDevRaw(proc, 20, 0.6f); setDevRaw(proc, 46, 0.6f);
-        x = render(proc, 1.2,
-            {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)},
-             {off, juce::MidiMessage::noteOff(1, 69)}});
-        std::snprintf(buf, sizeof(buf), "release rms=%.4f",
-                      rms(x, 0.35, 0.8));
-        audit("release tail sounds", rms(x, 0.35, 0.8) > 0.001,
-              buf);
+        setDevRaw(proc, 20, 0.6f);
+        setDevRaw(proc, 46, 0.6f);
+        x = render(proc, 1.2, {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}, {off, juce::MidiMessage::noteOff(1, 69)}});
+        std::snprintf(buf, sizeof(buf), "release rms=%.4f", rms(x, 0.35, 0.8));
+        audit("release tail sounds", rms(x, 0.35, 0.8) > 0.001, buf);
     }
 
     // --- Brighton panel -------------------------------------
@@ -548,8 +519,7 @@ int main(int argc, char** argv)
     proc.syncingToGui = true;
     g_win = bjCreate(bitmapRoot);
     proc.syncingToGui = false;
-    audit("brighton panel created", g_win != nullptr,
-          g_win ? "940x435" : "null");
+    audit("brighton panel created", g_win != nullptr, g_win ? "940x435" : "null");
     if (g_win != nullptr)
     {
         bjPump(g_win);
@@ -560,9 +530,8 @@ int main(int argc, char** argv)
 
         // Main panel sliders: layer rows rel centres.
         // C1..C26 x = 270+25k (+gaps), rows y 53/346 h200.
-        const double cx[26] = {270,295,320,350,375,400,445,470,
-            495,520,545,570,595,620,645,690,715,740,765,790,815,
-            840,885,910,935,960};
+        const double cx[26] = {270, 295, 320, 350, 375, 400, 445, 470, 495, 520, 545, 570, 595,
+                               620, 645, 690, 715, 740, 765, 790, 815, 840, 885, 910, 935, 960};
         for (int ch = 0; ch < 2; ++ch)
         {
             const double ry = ch == 0 ? 153 : 446;
@@ -577,18 +546,15 @@ int main(int argc, char** argv)
             }
         }
         // Global levers 52..64 (CB2..CB14 x, y 663+60)
-        const double gx1[13] = {46,77,101,125,149,173,201,241,
-            265,289,313,337,369};
+        const double gx1[13] = {46, 77, 101, 125, 149, 173, 201, 241, 265, 289, 313, 337, 369};
         for (int j = 0; j < 13; ++j)
         {
             int x, y;
             mainXY(gx1[j] + 8, 723, x, y);
-            probeDrag(proc, 52 + j, x, y,
-                      (52 + j == 58 || 52 + j >= 63) ? 1.0f : 0.3f);
+            probeDrag(proc, 52 + j, x, y, (52 + j == 58 || 52 + j >= 63) ? 1.0f : 0.3f);
         }
         // Global levers 69..79
-        const double gx2[11] = {665,689,713,747,771,795,820,
-            852,877,901,925};
+        const double gx2[11] = {665, 689, 713, 747, 771, 795, 820, 852, 877, 901, 925};
         for (int j = 0; j < 11; ++j)
         {
             int x, y;
@@ -601,10 +567,8 @@ int main(int argc, char** argv)
         probeDrag(proc, 146, 895, 235);
         // Mods panel 133..144
         {
-            const double mx[12] = {85,345,470,687,877,85,210,
-                335,460,685,785,885};
-            const double my[12] = {250,250,250,200,200,700,700,
-                700,700,620,620,620};
+            const double mx[12] = {85, 345, 470, 687, 877, 85, 210, 335, 460, 685, 785, 885};
+            const double my[12] = {250, 250, 250, 200, 200, 700, 700, 700, 700, 620, 620, 620};
             for (int j = 0; j < 12; ++j)
             {
                 int x, y;
@@ -625,16 +589,17 @@ int main(int argc, char** argv)
                     clickXY(xx, yy);
                     bjPump(g_win);
                     if (fbRegionChecksum() != before)
-                    { sx = xx; sy = yy; break; }
+                    {
+                        sx = xx;
+                        sy = yy;
+                        break;
+                    }
                 }
             dumpPpm("panel-opts.ppm");
-            std::snprintf(buf, sizeof(buf),
-                          "switch at (%d,%d) fb %ld -> %ld",
-                          sx, sy, before, fbRegionChecksum());
+            std::snprintf(buf, sizeof(buf), "switch at (%d,%d) fb %ld -> %ld", sx, sy, before, fbRegionChecksum());
             audit("opts panel switch", sx >= 0, buf);
-            const double ox[12] = {104,177,250,323,396,469,542,
-                615,688,761,834,907};
-            const double oy[3] = {235,515,795};
+            const double ox[12] = {104, 177, 250, 323, 396, 469, 542, 615, 688, 761, 834, 907};
+            const double oy[3] = {235, 515, 795};
             const int obase[3] = {80, 96, 112};
             for (int row = 0; row < 3; ++row)
                 for (int j = 0; j < 12; ++j)
@@ -643,7 +608,8 @@ int main(int argc, char** argv)
                     optsXY(ox[j] + 25, oy[row], px, py);
                     probeDrag(proc, obase[row] + j, px, py);
                 }
-            if (sx >= 0) clickXY(sx, sy); // back to main
+            if (sx >= 0)
+                clickXY(sx, sy); // back to main
             bjPump(g_win);
         }
         // Memory buttons: upper bank 1 + patch 1 + load.
@@ -659,11 +625,8 @@ int main(int argc, char** argv)
             mainXY(405 + 14 * 16 + 8, 668 + 25, x, y); // LOAD (161)
             clickXY(x, y);
             bjPump(g_win);
-            std::snprintf(buf, sizeof(buf),
-                          "after load d6=%.3f (cs8011 0.273 or layer)",
-                          rawDev(proc, 6));
-            audit("panel memory load dispatch",
-                  std::abs(rawDev(proc, 6) - 0.99f) > 0.01f, buf);
+            std::snprintf(buf, sizeof(buf), "after load d6=%.3f (cs8011 0.273 or layer)", rawDev(proc, 6));
+            audit("panel memory load dispatch", std::abs(rawDev(proc, 6) - 0.99f) > 0.01f, buf);
         }
         // Panel keyboard: click a white key, note sounds,
         // release via editor momentary logic is editor-side;
@@ -675,13 +638,9 @@ int main(int argc, char** argv)
             clickXY(x, y);
             auto a = render(proc, 0.6, {});
             clickXY(x, y);
-            render(proc, 0.3,
-                   {{0, juce::MidiMessage::controllerEvent(
-                            1, 120, 0)}});
-            std::snprintf(buf, sizeof(buf), "kbd rms=%.4f @(%d,%d)",
-                          rms(a, 0.05, 0.5), x, y);
-            audit("panel keyboard sounds",
-                  rms(a, 0.05, 0.5) > 0.003, buf);
+            render(proc, 0.3, {{0, juce::MidiMessage::controllerEvent(1, 120, 0)}});
+            std::snprintf(buf, sizeof(buf), "kbd rms=%.4f @(%d,%d)", rms(a, 0.05, 0.5), x, y);
+            audit("panel keyboard sounds", rms(a, 0.05, 0.5) > 0.003, buf);
         }
         // Ribbon (device 179): drag -> pitch bend.
         {
@@ -692,16 +651,11 @@ int main(int argc, char** argv)
             bjMouse(g_win, 2, x + 60, y, 1);
             bjMouse(g_win, 1, x + 60, y, 1);
             bjPump(g_win);
-            auto a = render(proc, 0.6,
-                {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}});
-            std::snprintf(buf, sizeof(buf), "ribbon rms=%.4f",
-                          rms(a, 0.05, 0.5));
-            audit("ribbon pitchbend dispatch",
-                  rms(a, 0.05, 0.5) > 0.003, buf);
+            auto a = render(proc, 0.6, {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}});
+            std::snprintf(buf, sizeof(buf), "ribbon rms=%.4f", rms(a, 0.05, 0.5));
+            audit("ribbon pitchbend dispatch", rms(a, 0.05, 0.5) > 0.003, buf);
             render(proc, 0.1,
-                   {{0, juce::MidiMessage::pitchWheel(1, 8192)},
-                    {0, juce::MidiMessage::controllerEvent(
-                            1, 120, 0)}});
+                   {{0, juce::MidiMessage::pitchWheel(1, 8192)}, {0, juce::MidiMessage::controllerEvent(1, 120, 0)}});
         }
     }
 
@@ -715,25 +669,20 @@ int main(int argc, char** argv)
         Cs80Processor& proc2 = *proc2Ptr;
         proc2.setPlayConfigDetails(0, 2, kSr, kBlock);
         proc2.prepareToPlay(kSr, kBlock);
-        proc2.setStateInformation(state.getData(),
-                                  (int) state.getSize());
-        std::snprintf(buf, sizeof(buf), "d6=%.3f",
-                      rawDev(proc2, 6));
-        audit("state persistence",
-              std::abs(rawDev(proc2, 6) - 0.123f) < 0.01f, buf);
+        proc2.setStateInformation(state.getData(), (int) state.getSize());
+        std::snprintf(buf, sizeof(buf), "d6=%.3f", rawDev(proc2, 6));
+        audit("state persistence", std::abs(rawDev(proc2, 6) - 0.123f) < 0.01f, buf);
         // Memory slot persistence: save via panel slot export
-        std::vector<float> slots(
-            (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE);
-        std::vector<unsigned char> occupied(
-            (size_t) BJ_MEMORY_SLOTS);
+        std::vector<float> slots((size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE);
+        std::vector<unsigned char> occupied((size_t) BJ_MEMORY_SLOTS);
         bjMemoryExport(slots.data(), occupied.data());
         int occ = 0;
-        for (auto o : occupied) occ += o ? 1 : 0;
+        for (auto o : occupied)
+            occ += o ? 1 : 0;
         std::snprintf(buf, sizeof(buf), "occupied=%d", occ);
         audit("memory slots persist in state", occ >= 4, buf);
     }
 
-    std::printf("AUDIT SUMMARY checks=%d failures=%d\n",
-                checks, failures);
+    std::printf("AUDIT SUMMARY checks=%d failures=%d\n", checks, failures);
     return failures == 0 ? 0 : 1;
 }
