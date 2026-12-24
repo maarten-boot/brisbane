@@ -1,29 +1,27 @@
-# Brisbane: session handover (updated 2026-12-24, crosscheck after P4.7 done)
+# Brisbane: session handover (updated 2026-12-24 evening, G30 + G32 done)
 
 Read this first in a new session. Then read Plan.md ("After the P4.7 crosscheck", "Release preparation"), the last
 section of Crosscheck-2026-12-15.md ("after P4.7"), Spec.md S-V19..S-V21 (0.29), Tests.md T-V49..T-V54, and
 Conversation-2026-12-24.md.
 
-## Where the work stopped (2026-12-24)
-- On `modernise`, push pending by user (`git push origin modernise`), working tree clean after the crosscheck commit.
-- Today: Bit One parameter names (8cccf8e, `synths/CrumarBitOne/Source/BitOneNames.h`, T-V53); large module families
-  last (04d25fa, `common/BjModules.h`, T-V54); crosscheck after P4.7 (docs only: Spec 0.29, Plan, README "Changes in
-  P4.7"). P4.7 open list is done except "per-synth layouts" (later).
-- Crosscheck gaps:
-  - G30 (code, small): Simple-view faders never take keyboard focus (JUCE Slider default) → Tab skips them, arrows
-    do nothing; fix `c->slider->setWantsKeyboardFocus(true)` in BjSimpleView.h addControl + a key test (xdotool Tab/Up
-    in check-simple-view.sh, or selftest).
-  - G31: Windows build of S-V20/S-V21 code never compiled (v3w older). Rebuild v3w, T-V20, T-V32.
-  - G32: Bit One values shown 0..1 (Bristol ranges 0..63 …); 0/1 addresses stay faders. User decision.
-- v3p3 only partly rebuilt after the BjModules.h change (Bit One, BassMaker, Synthi). Full rebuild + 40-synth runs
-  (T-V39..T-V47, T-V49..T-V52) before release. v3c / v3w / packages still at the Simple-view level.
+## Where the work stopped (2026-12-24, evening)
+- On `modernise`, push pending by user (`git push origin modernise`): 568a962 (G30), fc5a9ac (G32), 237321b (presets
+  script fix + results). Working tree clean.
+- G30 FIXED: Simple-view faders take keyboard focus; selftest checks focus (NOFOCUS) and Up key (NOKEY).
+- G32 FIXED (user: Bristol ranges): Bit One address parameters show the panel's entry display value (text functions in
+  `synths/CrumarBitOne/Source/PluginProcessor.cpp` displayOf/rawOfText); storage stays 0..1. T-V55
+  `tools/check-bitone-text.py` 400/400.
+- v3p3 fully rebuilt at 568a962 + Bit One at fc5a9ac. Regressions: T-V39..T-V45, T-V47, T-V49..T-V52 40/40; T-V46 38/39 +
+  Bit One flake (G33, 3 reruns PASS). Results kept in `tmp/g30/reg`.
+- Not rerun on this build: mini-daw 40 (T-V8..T-V11), standalone T-V29/T-V36, IDs/exports (no ID/export change expected).
+- Spec 0.30. Open: G31 (Windows build of S-V20/S-V21/G30/G32 code), G33 (watch), G12/G13/G25, G29.
 
 ## Next
 1. User pushes.
-2. G30 fix + test (small), then full v3p3 rebuild + 40-synth regressions.
-3. Release preparation: clang-format round + always {} (memory: pre-release formatting); full rebuild + regressions
-   after each round.
-4. G31: rebuild v3w and v3c, new packages (pack-linux.sh, pack-win.sh). Ask user about G32.
+2. Release preparation: clang-format round + always {} (memory: pre-release formatting); full rebuild + regressions
+   after each round (full v3p3 build ~72 min at -j2).
+3. G31: rebuild v3w and v3c, T-V20, T-V32, new packages (pack-linux.sh, pack-win.sh).
+4. Crosscheck before release.
 - Rule: never edit tracked files while a build compiles from the tree (stop it, or use a worktree).
 - tmp leftovers from earlier sessions, ask before deleting: check-schematic-b1, sch-static.sh, sch-syntax.sh,
   wire-sch.sh, t-p47c, logs (*-b1.log, *-sv.log, v3c-*.log, v3p3-off.log, mm-simple.log), __pycache__.
