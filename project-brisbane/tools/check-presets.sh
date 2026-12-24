@@ -10,7 +10,7 @@ set -u
 B=$(cd "$1" && pwd); O=$2; shift 2
 mkdir -p "$O"; O=$(cd "$O" && pwd)
 TOP=$(cd "$(dirname "$0")/../.." && pwd)
-[ $# -eq 0 ] && set -- $(grep -l '&uiKeys, &presets)' "$TOP"/vst3-modern/synths/*/Source/PluginProcessor.cpp | sed 's|.*/synths/||; s|/Source.*||')
+[ $# -eq 0 ] && set -- $(grep -lE '&uiKeys, &presets(\)|,)' "$TOP"/vst3-modern/synths/*/Source/PluginProcessor.cpp | sed 's|.*/synths/||; s|/Source.*||')
 TMO=${TMO:-30}
 : > "$O/summary.txt"
 

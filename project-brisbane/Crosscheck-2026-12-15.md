@@ -397,3 +397,6 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
 - Builds: v3p3 only partly rebuilt after today's `BjModules.h` change (Bit One, BassMaker, Synthi); full rebuild + 40-synth
   T-V39..T-V47 before release.
 - Open from before: G12/G13, G25 (Windows editor/sound, user's FL Studio test), G29 (editor upscaling, later).
+- G33 (new, 2026-12-24, flaky test or race): T-V46 Bit One once FAIL: Memory 006 loaded through the panel gives
+  a_p27/a_p38 (DCO-1/DCO-2 4') = 1, through the Simple preset box 0; 3 reruns PASS. Suspect: harmonics dispatch
+  (bitoneHarmonics, restricted harmonics) order against the async panel sync. Watch; investigate if it recurs.

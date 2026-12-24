@@ -337,3 +337,6 @@ Scripts live in `project-brisbane/tools/`.
   (float32 int(min + v·(max−min+1)) clamped; B1_INACTIVE 0). `tools/check-bitone-text.py <minidaw run2.report.txt>`
   (from `minidaw-vst3.sh <builddir> <outdir> CrumarBitOne`, AUTOMATE=1 default). PASS 2026-12-24 (v3p3: seen=400 bad=0;
   mini-daw PASS, T-V39..T-V45 PASS, Simple screenshot integers e.g. LFO-1 Frequency 13, Gain 10).
+- Regression 2026-12-24 at fc5a9ac (v3p3 full rebuild, G30 + G32): T-V39..T-V45 40/40 (selftest incl. focus/Up key),
+  T-V47 40/40, T-V49..T-V52 40/40, T-V46 38/39 + Bit One flake (Memory 006 a_p27/a_p38 DCO 4' panel 1 vs simple 0;
+  3 reruns PASS; G33). check-presets.sh default list fixed (grep missed the added schematic argument: ran 0 synths).

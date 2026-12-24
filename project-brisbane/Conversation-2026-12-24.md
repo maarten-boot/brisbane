@@ -60,3 +60,5 @@
 - New `tools/check-bitone-text.py` (T-V55): 400/400 PASS (float32 emulation needed: Pan Mono 0.78 → 78 as in C).
 - Bit One rebuilt: mini-daw PASS, Simple view PASS, screenshot shows integers.
 - Next: 40-synth regressions on v3p3.
+- Regressions on v3p3 (fc5a9ac): Simple 40/40, Schematic 40/40, Window 40/40. check-presets.sh ran 0 synths (stale
+  grep after the schematic argument) → fixed; T-V46 38/39, Bit One flake once (G33), 3 reruns PASS.

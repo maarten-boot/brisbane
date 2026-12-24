@@ -326,6 +326,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
 - [x] G30: Simple-view faders take keyboard focus (Tab + arrows, S-V19); selftest checks focus + Up key (2026-12-24)
 - [ ] G31: rebuild v3w (first Windows compile of S-V20/S-V21 code), T-V20, T-V32; then v3c, packages
 - [x] G32: Bit One values in Bristol ranges (text only, 0..1 storage kept); 0/1 addresses stay faders (2026-12-24, T-V55)
+- [ ] G33: Bit One T-V46 flake (Memory 006 DCO 4' panel vs preset box); investigate if it recurs
 - [ ] full v3p3 rebuild + 40-synth T-V39..T-V47, T-V49..T-V52 (BjModules.h changed)
 - Open: G12/G13, G25 (user's Windows/FL Studio test), G29 (later)
 
