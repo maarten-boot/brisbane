@@ -327,6 +327,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
 - [ ] G31: rebuild v3w (first Windows compile of S-V20/S-V21 code), T-V20, T-V32; then v3c, packages
 - [x] G32: Bit One values in Bristol ranges (text only, 0..1 storage kept); 0/1 addresses stay faders (2026-12-24, T-V55)
 - [ ] G33: Bit One T-V46 flake (Memory 006 DCO 4' panel vs preset box); investigate if it recurs
+- [ ] G34: Jupiter8 audit test 49/52 (panel arp/poly/hold, memory load, save/recall); pre-existing before round 1; bisect
 - [ ] full v3p3 rebuild + 40-synth T-V39..T-V47, T-V49..T-V52 (BjModules.h changed)
 - Open: G12/G13, G25 (user's Windows/FL Studio test), G29 (later)
 
@@ -339,7 +340,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     Bristol config. `vst3-modern/.clang-format` (Cpp + C sections), `.clang-format-ignore` (BitmapManifest.h,
     blo_tables.h, hammond tables). 819 files, whitespace only (whitespace-stripped compare), stable after 2 passes.
     Commits 0f47de8 732141d 4f416dd f7bbfc2 (blame-ignored); notices 299b057 (502 port files, modnotice.py).
-  - [ ] full v3p3 rebuild + regressions (T-V39..T-V47, T-V49..T-V52, mini-daw 40, audit tests)
+  - [x] full v3p3 rebuild + regressions: all PASS except audit Jupiter8 (G34, pre-existing, same at 3fe157f)
 - [ ] Round 2: braces on every if/for/while/do body (no one-liners or brace-less single statements), clang-format
   `InsertBraces: true` + short-statement options off; `switch`/`case` labels need no braces of their own.
 - Each round its own commit, listed in `.git-blame-ignore-revs`; full build + regression tests after each.

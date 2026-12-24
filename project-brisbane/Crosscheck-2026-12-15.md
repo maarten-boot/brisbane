@@ -400,3 +400,5 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
 - G33 (new, 2026-12-24, flaky test or race): T-V46 Bit One once FAIL: Memory 006 loaded through the panel gives
   a_p27/a_p38 (DCO-1/DCO-2 4') = 1, through the Simple preset box 0; 3 reruns PASS. Suspect: harmonics dispatch
   (bitoneHarmonics, restricted harmonics) order against the async panel sync. Watch; investigate if it recurs.
+- G34 (new, 2026-12-24, code): BristolRolandJupiter8Tests 49/52 (panel arp/poly/hold/key; memory load/full/FRE; memory
+  save/recall). Deterministic, also at 3fe157f (before format round 1). Last T-V12 44/44 was 2026-12-19/20. Bisect.

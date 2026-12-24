@@ -1,38 +1,44 @@
-# Brisbane: session handover (updated 2026-12-24, format round 1 done, regressions running)
+# Brisbane: session handover (updated 2026-12-24, format round 1 done and tested; round 2 next)
 
 Read this first in a new session. Then read Plan.md ("After the P4.7 crosscheck", "Release preparation"), the last
 section of Crosscheck-2026-12-15.md ("after P4.7"), Spec.md S-V19..S-V21 (0.29), Tests.md T-V49..T-V54, and
 Conversation-2026-12-24.md.
 
-## Where the work stopped (2026-12-24, ~13:15, before a reboot)
-- On `modernise`, pushed through 2d9252f; this handover commit may be unpushed (`git push origin modernise`).
-- Release preparation **round 1 (clang-format) DONE and committed**: Bristol tree already clean; vst3-modern got
+## Where the work stopped (2026-12-24, ~14:30, before a reboot)
+- On `modernise`; commit after 8a3b6bf (this handover) to push: `git push origin modernise`. Working tree clean.
+- Release preparation **round 1 (clang-format) DONE, committed, tested**: Bristol tree already clean; vst3-modern got
   `.clang-format` (Cpp = common/ style, C = Bristol config; BreakStringLiterals false) + `.clang-format-ignore`
   (BitmapManifest.h, blo_tables.h, hammond tables). 819 files whitespace-only (whitespace-stripped compare), commits
   0f47de8 732141d 4f416dd f7bbfc2 (in .git-blame-ignore-revs), S-N4 notices 299b057 (502 files).
-- v3p3 fully rebuilt after round 1 (70.5 min, 0 errors). Regression chain running (output `tmp/fmt1/`):
-  simple-view 40/40 PASS, schematic-view 40/40 PASS, presets (39) / window-view / minidaw (40) / audit tests /
-  check-bitone-text still running or not yet run when this was written. A reboot kills the chain: rerun what is
-  missing (commands below). Check `tmp/fmt1/*.log` last lines first.
-- G30, G32 done earlier today (568a962, fc5a9ac). G33 = Bit One T-V46 flake (watch).
+- Regressions on v3p3 after round 1 (rebuild 70.5 min, 0 errors; output `tmp/fmt1/`): simple-view 40/40,
+  schematic-view 40/40, presets 39/39, window-view 40/40, mini-daw 39 + Mixer SKIP, T-V55 400/400, audit 43/44.
+- Audit FAIL = **G34 (new, pre-existing)**: BristolRolandJupiter8Tests 49/52, deterministic: "panel arp/poly/hold/key"
+  (arpRange 0 arpDir 2->-1 poly 0/1/3 …), "memory load/full/FRE" (slot13 cut 0.000 …), "memory save/recall" (saved
+  cutoff 0.222 recalled 0.900). Same result built at 3fe157f (before round 1) → not the format round. Last audit PASS
+  44/44 was 2026-12-19/20; suspect a P4.7 change (presets wiring / panel memory path / Simple view) since then.
+  Logs: `tmp/fmt1/audit/BristolRolandJupiter8Tests.log`, `tmp/fmt1/audit-j8-pre/`.
+- G30, G32 done (568a962, fc5a9ac). G33 = Bit One T-V46 flake (watch; presets 39/39 this time).
 
 ## Next
-1. Finish round 1 regressions (whatever is missing in tmp/fmt1):
+1. User pushes.
+2. User approved **round 2 (braces)** after round 1 tests pass (they did, G34 aside). Recipe: add `InsertBraces: true`
+   after both `Language:` lines in `vst3-modern/.clang-format` (the C line has a trailing comment), `clang-format -i`
+   on `git ls-files '*.c' '*.h' '*.cpp'` in vst3-modern (ignore file respected), repeat until stable. Measured: ~17.8k
+   lines in C++ + 4.4k in C (~468 files). Verify: `git diff --numstat` deletions 0 and every added line is only `{`
+   or `}` (P2b.7 rule). Commits per area (config+common+brighton, synths/*/Source, voice, test), add to
+   .git-blame-ignore-revs, `modnotice.py --check`, then full v3p3 rebuild + the same regressions:
    ```
-   T=project-brisbane/tools; R=tmp/fmt1
-   $T/check-presets.sh tmp/v3p3 $R/presets > $R/presets.log 2>&1
-   $T/check-window-view.sh tmp/v3p3 $R/window-view > $R/window-view.log 2>&1
+   T=project-brisbane/tools; R=tmp/fmt2
+   $T/build-vst3.sh $PWD/tmp/v3p3 > $R/build.log 2>&1
+   for t in simple-view schematic-view presets window-view; do $T/check-$t.sh tmp/v3p3 $R/$t > $R/$t.log 2>&1; done
    $T/minidaw-vst3.sh tmp/v3p3 $R/minidaw > $R/minidaw.log 2>&1
    $T/run-audit-tests.sh tmp/v3p3 $R/audit > $R/audit.log 2>&1
    python3 $T/check-bitone-text.py $R/minidaw/CrumarBitOne/run2.report.txt
    ```
-2. User approved: **round 2 (braces) after round 1 tests pass**. Recipe: add `InsertBraces: true` after both
-   `Language:` lines in `vst3-modern/.clang-format` (the C line has a trailing comment), `clang-format -i` on
-   `git ls-files '*.c' '*.h' '*.cpp'` in vst3-modern (ignore file respected), repeat until stable. Measured: ~17.8k
-   lines in C++ + 4.4k in C (~468 files). Verify: `git diff --numstat` deletions 0 and every added line is only
-   `{` or `}` (P2b.7 rule). Commits per area (common+brighton+config, synths/*/Source, voice, test), add to
-   .git-blame-ignore-revs, modnotice.py --check, then full v3p3 rebuild + same regressions.
-3. G31: rebuild v3w and v3c, T-V20, T-V32, new packages (pack-linux.sh, pack-win.sh). Crosscheck before release.
+3. G34: find the commit (git bisect between the 12-19/20 audit PASS and 3fe157f, building only
+   `BristolRolandJupiter8Tests` with `CMAKE_ARGS="-DBJ_BUILD_TESTS=ON -DBRISBANE_STANDALONE=OFF"` in a worktree, ~5 min a
+   step), fix.
+4. G31: rebuild v3w and v3c, T-V20, T-V32, new packages (pack-linux.sh, pack-win.sh). Crosscheck before release.
 - Rule: never edit tracked files while a build compiles from the tree (stop it, or use a worktree).
 - tmp leftovers from earlier sessions, ask before deleting: check-schematic-b1, sch-static.sh, sch-syntax.sh,
   wire-sch.sh, t-p47c, logs (*-b1.log, *-sv.log, v3c-*.log, v3p3-off.log, mm-simple.log), __pycache__.

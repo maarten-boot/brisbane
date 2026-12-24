@@ -73,3 +73,5 @@
 - Next: full v3p3 rebuild + regressions, then round 2 (braces).
 - v3p3 rebuilt after round 1: 70.5 min, 0 errors. simple-view 40/40, schematic-view 40/40; rest running.
 - User: handover before reboot; round 2 approved to start after round 1 tests pass.
+- Round 1 regressions done: all PASS except audit Jupiter8 49/52 → built at 3fe157f in a worktree: same 3 failures,
+  so pre-existing (G34). Handover rewritten for the reboot; round 2 next.

@@ -340,3 +340,6 @@ Scripts live in `project-brisbane/tools/`.
 - Regression 2026-12-24 at fc5a9ac (v3p3 full rebuild, G30 + G32): T-V39..T-V45 40/40 (selftest incl. focus/Up key),
   T-V47 40/40, T-V49..T-V52 40/40, T-V46 38/39 + Bit One flake (Memory 006 a_p27/a_p38 DCO 4' panel 1 vs simple 0;
   3 reruns PASS; G33). check-presets.sh default list fixed (grep missed the added schematic argument: ran 0 synths).
+- Regression 2026-12-24 after format round 1 (v3p3 full rebuild, 0 errors): T-V39..T-V45 40/40, T-V47 40/40, T-V46 39/39,
+  T-V49..T-V52 40/40, mini-daw (T-V8..T-V11) 39 + Mixer SKIP, T-V55 400/400, T-V12 audit 43/44: Jupiter8 49/52 (G34;
+  same failures built at 3fe157f, before the round: not caused by formatting).
