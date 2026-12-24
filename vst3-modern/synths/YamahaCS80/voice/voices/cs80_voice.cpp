@@ -42,36 +42,52 @@ void Cs80Voice::noteOn(int note, float velocity)
     const bool mono = dev(131) > 0.5f; // mono/poly [completed]
     Voice* slot = nullptr;
     for (auto& v : voices_)
+    {
         if (v.active && v.note == note)
         {
             slot = &v;
             break;
         }
+    }
     if (slot == nullptr && mono)
+    {
         slot = &voices_[0];
+    }
     if (slot == nullptr)
+    {
         for (auto& v : voices_)
+        {
             if (!v.active)
             {
                 slot = &v;
                 break;
             }
+        }
+    }
     if (slot == nullptr)
     {
         // Voice steal: oldest (d131 > 0.5 steals quietest-age
         // first - same oldest policy, documented).
         slot = &voices_[0];
         for (auto& v : voices_)
+        {
             if (v.age < slot->age)
+            {
                 slot = &v; // steal oldest
+            }
+        }
     }
     if (mono)
+    {
         for (auto& v : voices_)
+        {
             if (&v != slot)
             {
                 v.active = false;
                 v.gate = false;
             }
+        }
+    }
     slot->active = true;
     slot->gate = true;
     slot->trigPending = true;
@@ -90,8 +106,12 @@ void Cs80Voice::noteOn(int note, float velocity)
 void Cs80Voice::noteOff(int note)
 {
     for (auto& v : voices_)
+    {
         if (v.active && v.note == note)
+        {
             v.gate = false; // pitch kept through release
+        }
+    }
 }
 
 void Cs80Voice::allNotesOff(bool soundOff)
@@ -111,14 +131,20 @@ void Cs80Voice::allNotesOff(bool soundOff)
         }
     }
     if (soundOff && chorusPrepared_)
+    {
         chorus_.reset();
+    }
 }
 
 bool Cs80Voice::isActive() const
 {
     for (const auto& v : voices_)
+    {
         if (v.active)
+        {
             return true;
+        }
+    }
     // Chorus tail.
     return dev(137) > 0.01f && dev(143) > 0.5f && dev(144) > 0.5f;
 }
@@ -127,7 +153,9 @@ void Cs80Voice::ensure(int frames)
 {
     auto grow = [frames](std::vector<float>& b) {
         if ((int) b.size() < frames)
+        {
             b.assign((size_t) frames, 0.0f);
+        }
     };
     grow(bufNoise_);
     grow(bufSub_);
@@ -171,7 +199,9 @@ void Cs80Voice::renderLayer(Voice& v, int ch, int frames, const float* pitch, co
     l.pwmLfo.render(nullptr, trig, bufPwm_.data(), frames);
     const float pwmDepth = D(base + 1) * 160.0f;
     for (int i = 0; i < frames; ++i)
+    {
         bufPwm_[i] *= pwmDepth;
+    }
 
     // Oscillator (sound[1/7]). Wave levels: square/ramp switches
     // gate the opts levels (cs80WaveLevel verbatim logic), sine
@@ -202,7 +232,9 @@ void Cs80Voice::renderLayer(Voice& v, int ch, int frames, const float* pitch, co
     if (D(obase + 11) > 0.0f)
     {
         for (int i = 0; i < frames; ++i)
+        {
             bufPitchL_[i] = pitch[i] + bufAmp_[i] * D(obase + 11) * 2.0f / 120.0f;
+        }
         pitchUse = bufPitchL_.data();
     }
     l.osc.render(pitchUse, trig, bufPwm_.data(), bufOsc_.data(), frames, bufSine_.data());
@@ -212,7 +244,9 @@ void Cs80Voice::renderLayer(Voice& v, int ch, int frames, const float* pitch, co
     // i.e. noise * value * 0.5 in osc-output units.
     const float noiseLevel = D(base + 5) * 0.5f;
     for (int i = 0; i < frames; ++i)
+    {
         bufOsc_[i] += noiseBuf[i] * noiseLevel;
+    }
 
     // Filter envelope (sound[4/10], cs80env): IL/AL/A/D/R with
     // the release shim scale (device 134 * release).
@@ -236,9 +270,11 @@ void Cs80Voice::renderLayer(Voice& v, int ch, int frames, const float* pitch, co
     const float subVcf = dev(121) > 0.5f ? D(61) + params_.pressure * D(75) : 0.0f; // touch VCF
     const float velFilt = D(obase + 10) * v.velocity;
     for (int i = 0; i < frames; ++i)
+    {
         bufMod_[i] = (bufEnv_[i] * envGain + bufAmp_[i] * D(obase + 8) + filtBrill * keybrill * 0.5f +
                       subLfo[i] * subVcf + velFilt * 0.5f) *
                      0.25f;
+    }
 
     // HPF (sound[2/8], Chamberlain HP) -> LPF (sound[3/9],
     // Huovilainen LP). Resonance through the resonance shim:
@@ -258,7 +294,9 @@ void Cs80Voice::renderLayer(Voice& v, int ch, int frames, const float* pitch, co
     // HPF/LPF link (d128) [completed]: LPF follows HPF offset.
     float lpfCut = D(base + 8);
     if (dev(128) > 0.5f)
+    {
         lpfCut = clamp01(lpfCut + (D(base + 6) - 0.15f));
+    }
     l.lpf.setCutoff(lpfCut);
     l.lpf.setResonance(D(base + 9) * resScale);
     l.lpf.setModAmount(1.0f); // init constant (2/3/8/9,2,max)
@@ -283,7 +321,9 @@ void Cs80Voice::renderLayer(Voice& v, int ch, int frames, const float* pitch, co
 void Cs80Voice::render(int frames, float* outL, float* outR)
 {
     if (frames <= 0)
+    {
         return;
+    }
     ensure(frames);
     std::fill(outL, outL + frames, 0.0f);
     std::fill(outR, outR + frames, 0.0f);
@@ -308,12 +348,16 @@ void Cs80Voice::render(int frames, float* outL, float* outR)
         // global sub LFO on note-on when enabled.
         std::vector<float> trig((size_t) frames, 0.0f);
         if (subTrigPending_ && dev(113) > 0.5f)
+        {
             trig[0] = 1.0f;
+        }
         subTrigPending_ = false;
         subLfo_.render(bufNoise_.data(), trig.data(), bufSub_.data(), frames);
     }
     if (!(dev(121) > 0.5f))
+    {
         std::fill(bufSub_.begin(), bufSub_.begin() + frames, 0.0f);
+    }
 
     // Ring modulator LFO (sound[12]) + tremolo LFO (sound[18])
     // [completed: allocated in Bristol, never operated].
@@ -335,14 +379,20 @@ void Cs80Voice::render(int frames, float* outL, float* outR)
     for (auto& v : voices_)
     {
         if (!v.active)
+        {
             continue;
+        }
         // Glide progression (per block; rate from devices
         // 65/89/105 + mods knob 136).
         float glideAmt = std::max(D(65), std::max(D(89), D(105)));
         if (dev(140) <= 0.5f)
+        {
             glideAmt = 0.0f; // glide switch (mods rocker)
+        }
         if (dev(141) > 0.5f && v.glideFrom == v.glideTo)
-            glideAmt = 0.0f;                                // portamento: legato only
+        {
+            glideAmt = 0.0f; // portamento: legato only
+        }
         const float glideTime = glideAmt * glideAmt * 2.0f; // s
         float noteNow = (float) v.note;
         if (glideTime > 0.001f && v.glidePos < 1.0f)
@@ -363,11 +413,13 @@ void Cs80Voice::render(int frames, float* outL, float* outR)
             bufTrig_[i] = (i == 0 && v.trigPending) ? 1.0f : 0.0f;
         }
         if (v.trigPending && dev(129) > 0.5f)
+        {
             for (auto& l : v.layer)
             {
                 l.ampEnv.reset();
                 l.filtEnv.reset();
             }
+        }
         const bool trigNow = v.trigPending;
         v.trigPending = false;
         (void) trigNow;
@@ -433,31 +485,39 @@ void Cs80Voice::render(int frames, float* outL, float* outR)
         {
             const int shift = (vIdx * 997) % std::max(1, frames);
             for (int i = 0; i < frames; ++i)
+            {
                 bufSubV_[i] = bufSub_[(i + shift) % frames];
+            }
             subBuf = bufSubV_.data();
         }
         if (dev(114) > 0.5f)
         {
             const int shift = (vIdx * 613) % std::max(1, frames);
             for (int i = 0; i < frames; ++i)
+            {
                 bufNoiseV_[i] = bufNoise_[(i + shift) % frames] * (vIdx % 2 ? -1.0f : 1.0f);
+            }
             noiseBuf = bufNoiseV_.data();
         }
         for (int ch = 0; ch < 2; ++ch)
         {
             if (!layerOn[ch])
+            {
                 continue;
+            }
             renderLayer(v, ch, frames, bufPitch_.data(), bufGate_.data(), bufTrig_.data(), bufLayer_.data(),
                         keybrill[ch], keylevel[ch], subBuf, noiseBuf);
             // Ring modulation (sound[14], ringmod.c operate:
             // out = in1 * in2 * gain, mixed by depth * env).
             if (ringDepth > 0.0f)
+            {
                 for (int i = 0; i < frames; ++i)
                 {
                     const float ring = bufLayer_[i] * bufRing_[i] * 4.0f;
                     const float m = ringDepth * ringEnvBuf[i];
                     bufLayer_[i] = bufLayer_[i] * (1.0f - m) + ring * m;
                 }
+            }
             // Channel mix + pan (operateOneCs80: CH-I *
             // channelmix, CH-II * (1-channelmix); pan devices
             // 85/101, cs80Controller cases 3/4).
@@ -478,12 +538,15 @@ void Cs80Voice::render(int frames, float* outL, float* outR)
         // Voice done when both amp envelopes finished and gate
         // is off (Bristol KEYDONE logic, both layers).
         if (!v.gate && dev(138) <= 0.5f && v.layer[0].ampEnv.isDone() && v.layer[1].ampEnv.isDone())
+        {
             v.active = false;
+        }
     }
 
     // Tremolo (sound[18] LFO into postops gain) [completed].
     const float tremDepth = (dev(142) > 0.5f && dev(144) > 0.5f) ? D(137) : 0.0f;
     if (tremDepth > 0.0f)
+    {
         for (int i = 0; i < frames; ++i)
         {
             const float g = 1.0f - tremDepth * 0.5f * (1.0f + bufTrem_[i]);
@@ -491,6 +554,7 @@ void Cs80Voice::render(int frames, float* outL, float* outR)
             outR[i] *= g;
             bufMix_[i] *= g;
         }
+    }
 
     // Vibra-chorus (dimensionD operator) [completed: Nick
     // listed VibraChorus/Tremelo in bristolCs80Init comments

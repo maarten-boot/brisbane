@@ -50,7 +50,9 @@ void setupLfo1(lfo::Lfo& l, const JupiterVoice::Params& p)
 void JupiterGlobal::setSampleRate(double sr)
 {
     if (sr <= 0)
+    {
         return;
+    }
     lfo1_.setSampleRate(sr);
     lfo2_.setSampleRate(sr);
     lfo1Delay_.setSampleRate(sr);
@@ -75,7 +77,9 @@ void JupiterGlobal::update(const JupiterVoice::Params& p)
 void JupiterGlobal::render(int frames, bool gateHeld)
 {
     if (frames <= 0)
+    {
         return;
+    }
     float* raw = rawBuf_.get(frames);
     float* delay = delayBuf_.get(frames);
     float* gate = gateBuf_.get(frames);
@@ -83,27 +87,37 @@ void JupiterGlobal::render(int frames, bool gateHeld)
     float* lfo2 = lfo2Buf_.get(frames);
     float* noise = noiseBuf_.get(frames);
     for (int i = 0; i < frames; ++i)
+    {
         gate[i] = gateHeld ? 1.0f : 0.0f;
+    }
     noise_.render(noise, frames);
     for (int i = 0; i < frames; ++i)
+    {
         noise[i] *= 0.21f / 24.0f;
+    }
     // UNI LFO1 (jupiterPreops) + delay envelope
     lfo1_.render(noise, nullptr, raw, frames);
     lfo1Delay_.render(gate, delay, frames);
     for (int i = 0; i < frames; ++i)
+    {
         lfo1[i] = raw[i] * delay[i];
+    }
     // LFO2 sine through its delay envelope
     lfo2_.render(nullptr, nullptr, raw, frames);
     lfo2Delay_.render(gate, delay, frames);
     for (int i = 0; i < frames; ++i)
+    {
         lfo2[i] = raw[i] * delay[i];
+    }
 }
 
 // ---------------------------------------------------------------- voice
 void JupiterVoice::setSampleRate(double sr)
 {
     if (sr <= 0)
+    {
         return;
+    }
     sampleRate_ = sr;
     lfo1_.setSampleRate(sr);
     lfoDelayEnv_.setSampleRate(sr);
@@ -165,7 +179,9 @@ void JupiterVoice::render(const float* gate, const float* trigger, const float* 
                           const float* noiseGlobal, const float* lfo2, int frames, float* out)
 {
     if (frames <= 0 || !out || !pitch)
+    {
         return;
+    }
     const Params& p = params_;
     float* lfoRaw = lfoRaw_.get(frames);
     float* lfo1Buf = lfo1Buf_.get(frames);
@@ -196,7 +212,9 @@ void JupiterVoice::render(const float* gate, const float* trigger, const float* 
     {
         noise_.render(noiseBuf, frames);
         for (int i = 0; i < frames; ++i)
+        {
             noiseBuf[i] *= 0.21f / 24.0f;
+        }
     }
     // LFO1 (per voice unless UNI), through delay envelope
     const float* lfo1 = lfo1Buf;
@@ -209,27 +227,41 @@ void JupiterVoice::render(const float* gate, const float* trigger, const float* 
         lfo1_.render(noise, nullptr, lfoRaw, frames);
         lfoDelayEnv_.render(gate, delayBuf, frames);
         for (int i = 0; i < frames; ++i)
+        {
             lfo1Buf[i] = lfoRaw[i] * delayBuf[i];
+        }
     }
     // ADSRs; env-invert negates ADSR1 (operateOneJupiter)
     adsr1_.render(gate, adsr1Buf, frames);
     adsr2_.render(gate, adsr2Buf, frames);
     if (p.envInv)
+    {
         for (int i = 0; i < frames; ++i)
+        {
             adsr1Buf[i] = -adsr1Buf[i];
+        }
+    }
 
     // PWM buffer: pw = pwmLvl*100 (126,16); env1/LFO1/manual source
     const float pwAmt = p.pwmLvl * 100.0f;
     for (int i = 0; i < frames; ++i)
     {
         if (pwAmt == 0.0f)
+        {
             pwmBuf[i] = 0.0f;
+        }
         else if (p.pwmSrc == 0)
+        {
             pwmBuf[i] = adsr1Buf[i] * 12.0f * pwAmt;
+        }
         else if (p.pwmSrc == 1)
+        {
             pwmBuf[i] = lfo1[i] * pwAmt;
+        }
         else
+        {
             pwmBuf[i] = pwAmt;
+        }
     }
     auto applyStepMod = [&](const float* stepMod, float* outPitch) {
         for (int i = 0; i < frames; ++i)
@@ -263,13 +295,19 @@ void JupiterVoice::render(const float* gate, const float* trigger, const float* 
             }
         }
         if (p.modOscSel != 0) // FREQ_MOD_VCO1
+        {
             step += lfo1[i] * (p.modLfoLvl * 0.05f) + adsr1Buf[i] * 12.0f * p.modEnvLvl;
+        }
         if (p.modEnable)
         {
             if (p.lfo2VcoEn && lfo2)
+            {
                 step += lfo2[i] * (p.lfo2VcoDepth * 0.1f);
+            }
             if (p.bendVco1En)
+            {
                 step += bend * (p.bendVcoDepth * 2.0f);
+            }
         }
         stepBuf[i] = step;
     }
@@ -284,13 +322,19 @@ void JupiterVoice::render(const float* gate, const float* trigger, const float* 
     {
         float step = 0.0f;
         if (p.modOscSel != 2) // FREQ_MOD_VCO2
+        {
             step += lfo1[i] * (p.modLfoLvl * 0.05f) + adsr1Buf[i] * 12.0f * p.modEnvLvl;
+        }
         if (p.modEnable)
         {
             if (p.lfo2VcoEn && lfo2)
+            {
                 step += lfo2[i] * (p.lfo2VcoDepth * 0.1f);
+            }
             if (p.bendVco2En)
+            {
                 step += bend * (p.bendVcoDepth * 2.0f);
+            }
         }
         stepBuf[i] = step;
     }
@@ -298,33 +342,49 @@ void JupiterVoice::render(const float* gate, const float* trigger, const float* 
     const float* syncIn2 = (p.sync == 0) ? syncBuf : nullptr;
     osc2_.render(pitch2, trigger, pwmBuf, syncIn2, p.sync == 2 ? syncBuf : nullptr, osc2Buf, frames);
     for (int i = 0; i < frames; ++i)
+    {
         prevDco2[i] = osc2Buf[i];
+    }
     if (p.noiseOn)
+    {
         for (int i = 0; i < frames; ++i)
+        {
             osc2Buf[i] += noise[i];
+        }
+    }
     // Mix: lmix=(1-mix)*5, rmix=mix*5 (port: /5)
     for (int i = 0; i < frames; ++i)
+    {
         mixBuf[i] = osc1Buf[i] * (1.0f - p.mix) + osc2Buf[i] * p.mix;
+    }
     hpf_.render(mixBuf, trigger, mixBuf, frames);
     // --- VCF ------------------------------------------------------
     for (int i = 0; i < frames; ++i)
     {
         float mod = 0.0f;
         if (p.vcfEnvLvl != 0.0f)
+        {
             mod += (p.vcfEnvSel ? adsr2Buf[i] : adsr1Buf[i]) * 12.0f * p.vcfEnvLvl;
+        }
         mod += lfo1[i] * (p.vcfLfo * 0.7f) * 12.0f;
         if (p.modEnable)
         {
             if (p.lfo2VcfEn && lfo2)
+            {
                 mod += lfo2[i] * (p.lfo2VcfDepth * 0.5f) * 12.0f;
+            }
             if (p.bendVcfEn)
+            {
                 mod += bend * (p.bendVcfDepth * 2.0f) * 12.0f;
+            }
         }
         filtMod[i] = mod;
     }
     filter_.render(mixBuf, filtMod, pitch, trigger, filtBuf, frames);
     // --- VCA ------------------------------------------------------
     for (int i = 0; i < frames; ++i)
+    {
         ampMod[i] = adsr2Buf[i] * p.vcaEnv + lfo1[i] * p.vcaLfo;
+    }
     amp_.render(filtBuf, ampMod, out, frames);
 }

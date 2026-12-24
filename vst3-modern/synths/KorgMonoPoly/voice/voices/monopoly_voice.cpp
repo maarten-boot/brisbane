@@ -37,10 +37,14 @@ bool dampActive(const MonoPolyVoice::Params& p)
 void MonoPolyVoice::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     for (auto& o : osc_)
+    {
         o.setSampleRate(sr);
+    }
     filtEnv_.setSampleRate(sr);
     ampEnv_.setSampleRate(sr);
     filter_.setSampleRate(sr);
@@ -54,17 +58,23 @@ void MonoPolyVoice::update(const Params& p)
     const int arpModeWas = params_.arpegMode;
     params_ = p;
     if (p.arpegMode != arpModeWas)
+    {
         arpegdir_ = p.arpegMode; // 126,28 sets arpegdir
+    }
     if (holdWas && !p.hold)
     {
         // P_CHORD_OFF: postops clears the oscillator keys.
         for (auto& k : keydata_)
+        {
             k.key = -1;
+        }
         gate_ = false;
         reon_ = false;
     }
     if (!holdWas && p.hold)
+    {
         firstchord_ = -1; // 126,27
+    }
 
     // Filter ADSR (sound[3]): gain max (polyInit 3,4,16383).
     filtEnv_.setAttack(p.vcfAttack);
@@ -145,8 +155,12 @@ int MonoPolyVoice::keysOn() const
 {
     int i = 0;
     for (auto& k : keydata_)
+    {
         if (k.key != -1)
+        {
             ++i;
+        }
+    }
     return i;
 }
 
@@ -187,16 +201,22 @@ void MonoPolyVoice::noteOn(int note, float velocity)
 
     auto maybeTrigger = [&](bool first) {
         if (p.multiTrigger || first || !wasGate)
+        {
             retrigger();
+        }
         else
+        {
             oscTriggerPending_ = true;
+        }
     };
 
     if (p.hold) // P_CHORD
     {
         const int i = keysOn();
         if (i == 0)
+        {
             firstchord_ = note;
+        }
         if (i == 4)
         {
             lastchord_ = note;
@@ -224,13 +244,17 @@ void MonoPolyVoice::noteOn(int note, float velocity)
                     }
                 }
                 else
+                {
                     maybeTrigger(false);
+                }
                 return;
             }
             // Poly chord: rotate one oscillator to the new note.
             int osc = ++nextosc_;
             if (osc > 3)
+            {
                 osc = nextosc_ = 0;
+            }
             assignOsc(osc, note, (float) (osc - 2) * detune);
             if (reon_)
             {
@@ -245,9 +269,13 @@ void MonoPolyVoice::noteOn(int note, float velocity)
         // Bristol: i > 1 (not i > 0) keeps the second chord
         // note triggering even in single-trigger mode.
         if (p.multiTrigger || i <= 1 || !wasGate)
+        {
             retrigger();
+        }
         else
+        {
             oscTriggerPending_ = true;
+        }
         return;
     }
 
@@ -294,18 +322,26 @@ void MonoPolyVoice::noteOn(int note, float velocity)
                 const int osc = nextosc_;
                 assignOsc(osc, note, (float) (osc - 2) * detune);
                 if (++nextosc_ > 3)
+                {
                     nextosc_ = 0;
+                }
             }
         }
         else
         {
             int osc = 3;
             if (keydata_[0].key == -1)
+            {
                 osc = 0;
+            }
             else if (keydata_[1].key == -1)
+            {
                 osc = 1;
+            }
             else if (keydata_[2].key == -1)
+            {
                 osc = 2;
+            }
             assignOsc(osc, note, (float) (osc - 2) * detune);
         }
         maybeTrigger(false);
@@ -317,17 +353,21 @@ void MonoPolyVoice::noteOn(int note, float velocity)
     // every level; the free-osc search here is the intent.)
     int osc = -1;
     for (int i = 0; i < 4; ++i)
+    {
         if (keydata_[(size_t) i].key == -1 || keydata_[(size_t) i].key == note)
         {
             osc = i;
             break;
         }
+    }
     if (osc < 0)
     {
         // Bristol: if ((osc = nextosc++) >= 3) nextosc = 0;
         osc = nextosc_++;
         if (osc >= 3)
+        {
             nextosc_ = 0;
+        }
     }
     const bool first = keysOn() == 0;
     assignOsc(osc, note, (float) (osc - 2) * detune);
@@ -343,11 +383,17 @@ void MonoPolyVoice::noteOff(int note)
     if (p.hold) // P_CHORD
     {
         if (!isShare(p) && !p.multiTrigger)
+        {
             return; // gate stays (Bristol clears KEYOFF)
+        }
         if (i < 4)
+        {
             return;
+        }
         if (lastchord_ != note)
+        {
             return;
+        }
         gate_ = false;
         return;
     }
@@ -366,11 +412,17 @@ void MonoPolyVoice::noteOff(int note)
                 // Was dual, go unison on the remaining note.
                 int src;
                 if (keydata_[0].key == note)
+                {
                     src = 2;
+                }
                 else if (keydata_[2].key == note)
+                {
                     src = 0;
+                }
                 else
+                {
                     return; // already-dropped note
+                }
                 const int remain = keydata_[(size_t) src].key;
                 const float detune = p.detune / 4.0f;
                 assignOsc(0, remain, detune);
@@ -380,11 +432,13 @@ void MonoPolyVoice::noteOff(int note)
                 return; // gate stays
             }
             for (int o = 0; o < 4; ++o)
+            {
                 if (keydata_[(size_t) o].key == note)
                 {
                     keydata_[(size_t) o].key = -1;
                     nextosc_ = o;
                 }
+            }
             return; // gate stays (other notes sounding)
         }
         // Three (or fewer) keys: redistribute as two pairs.
@@ -395,13 +449,21 @@ void MonoPolyVoice::noteOff(int note)
         {
             const int k = keydata_[(size_t) o].key;
             if (k == -1 || k == note)
+            {
                 continue;
+            }
             bool dup = false;
             for (int j = 0; j < n; ++j)
+            {
                 if (remain[j] == k)
+                {
                     dup = true;
+                }
+            }
             if (!dup && n < 4)
+            {
                 remain[n++] = k;
+            }
         }
         if (n == 0)
         {
@@ -429,7 +491,9 @@ void MonoPolyVoice::noteOff(int note)
     if (isUnison(p))
     {
         if (keydata_[0].key == note)
+        {
             gate_ = false; // pitch kept through release
+        }
         return;
     }
 
@@ -438,10 +502,16 @@ void MonoPolyVoice::noteOff(int note)
     if (i != 1)
     {
         for (int o = 0; o < 4; ++o)
+        {
             if (keydata_[(size_t) o].key == note && !dampActive(p))
+            {
                 keydata_[(size_t) o].key = -1;
+            }
+        }
         if (keysOn() == 0)
+        {
             gate_ = false;
+        }
         return;
     }
     gate_ = false;
@@ -453,7 +523,9 @@ void MonoPolyVoice::allNotesOff(bool soundOff)
     if (soundOff)
     {
         for (auto& k : keydata_)
+        {
             k.key = -1;
+        }
         reon_ = false;
     }
 }
@@ -461,7 +533,9 @@ void MonoPolyVoice::allNotesOff(bool soundOff)
 void MonoPolyVoice::render(int frames, float* out)
 {
     if (frames <= 0 || !out)
+    {
         return;
+    }
     const Params& p = params_;
     fillZero(out, frames);
 
@@ -491,7 +565,9 @@ void MonoPolyVoice::render(int frames, float* out)
     mg1_.render(nullptr, nullptr, mg1, frames);
     mg2_.render(nullptr, nullptr, mg2, frames);
     if (idle)
+    {
         return;
+    }
 
     // --- Arpeggiator step (operateOnePoly, per segment) -------
     // arpegtotal = 10 + (1 - mg2Rate) * 300 segments (126,26 via
@@ -511,11 +587,15 @@ void MonoPolyVoice::render(int frames, float* out)
                 {
                     case 2: // P_ARPEG_UP
                         if (++arpegstep_ > 3)
+                        {
                             arpegstep_ = 0;
+                        }
                         break;
                     case 0: // P_ARPEG_DOWN
                         if (--arpegstep_ < 0)
+                        {
                             arpegstep_ = 3;
+                        }
                         break;
                     case 1: // P_ARPEG_UPDOWN
                         if (++arpegstep_ > 3)
@@ -533,12 +613,16 @@ void MonoPolyVoice::render(int frames, float* out)
                         break;
                 }
                 if (p.multiTrigger && gate_)
+                {
                     arpRetrigger = true;
+                }
             }
         }
     }
     if (arpRetrigger)
+    {
         retrigger();
+    }
 
     // --- Gate / trigger buffers --------------------------------
     // Multitrig restrike while gate held: brief forced-low pulse
@@ -551,30 +635,42 @@ void MonoPolyVoice::render(int frames, float* out)
         {
             const int low = std::min(32, frames);
             for (int i = 0; i < low; ++i)
+            {
                 gate[i] = 0.0f;
+            }
             if (low < frames)
+            {
                 trig[low] = 1.0f;
+            }
         }
         triggerPending_ = false;
     }
     if (oscTriggerPending_)
     {
         if (trig[0] == 0.0f && frames > 32)
+        {
             trig[32] = 1.0f;
+        }
         else
+        {
             trig[0] = 1.0f;
+        }
         oscTriggerPending_ = false;
     }
 
     // --- Filter envelope (adsrbuf, x12 Bristol scale) ----------
     filtEnv_.render(gate, fenv, frames);
     for (int i = 0; i < frames; ++i)
+    {
         fenv[i] *= 12.0f;
+    }
 
     // --- PWM scratch -------------------------------------------
     const float* pwmSrc = p.pwSource == 1 ? mg1 : p.pwSource == 2 ? fenv : mg2;
     for (int i = 0; i < frames; ++i)
+    {
         pwm[i] = pwmSrc[i] * p.pwmDepth * 128.0f;
+    }
 
     // --- Oscillators -------------------------------------------
     const double gtune = 1.0 + (std::pow(2.0, 1.0 / 12.0) - 1.0) * ((double) p.masterTuning * 2.0 - 1.0);
@@ -588,7 +684,9 @@ void MonoPolyVoice::render(int frames, float* out)
     {
         auto& kd = keydata_[(size_t) o];
         if (kd.key == -1)
+        {
             continue;
+        }
         const float target = (float) kd.key + gtuneSemis;
 
         // Mod routing selection for this osc (verbatim logic).
@@ -622,13 +720,19 @@ void MonoPolyVoice::render(int frames, float* out)
         }
         bool bendOn = false;
         if (p.bendDest == 1)
+        {
             bendOn = true;
+        }
         else if (p.bendDest == 2)
         {
             if (!p.fx && o == 0)
+            {
                 bendOn = true;
+            }
             else if (p.fx && modSingle(p) && o != 0)
+            {
                 bendOn = true;
+            }
             // Double+FX: Bristol condition (o==1 && o==3) never
             // fires; preserved verbatim.
         }
@@ -639,24 +743,38 @@ void MonoPolyVoice::render(int frames, float* out)
             {
                 const float diff = target - kd.curNote;
                 if (std::abs(diff) <= kd.glideStep)
+                {
                     kd.curNote = target;
+                }
                 else
+                {
                     kd.curNote += diff > 0.0f ? kd.glideStep : -kd.glideStep;
+                }
             }
             else
+            {
                 kd.curNote = target;
+            }
 
             const double freq = 440.0 * std::pow(2.0, ((double) kd.curNote - 69.0) / 12.0);
             const double stepUnits = 1024.0 * freq / sampleRate_;
             double stepMod = kd.detuneStep;
             if (mgWheel)
+            {
                 stepMod += (double) mg1[i] * mgWheelGain;
+            }
             if (bendOn)
+            {
                 stepMod += bendStep;
+            }
             if (xmodOn)
+            {
                 stepMod += (double) oscBuf[fxSrc][i] * 24.0 * p.xmod;
+            }
             if (fxTarget && modEnv(p))
+            {
                 stepMod += (double) fenv[i] * p.modFreq * 2.0;
+            }
             const double ratio = 1.0 + stepMod / stepUnits;
             pitch[i] = (float) (0.5 + ((double) kd.curNote - 69.0) / 120.0 + std::log2(std::max(0.01, ratio)) / 10.0);
         }
@@ -685,33 +803,43 @@ void MonoPolyVoice::render(int frames, float* out)
     else
     {
         for (int o = 0; o < 4; ++o)
+        {
             addScaledInto(mix, oscBuf[o], p.oscGain[o], frames);
+        }
     }
     noise_.render(noiseBuf, frames);
     addInto(mix, noiseBuf, frames);
     // Bristol drives the filter x192; absorbed into port-scale
     // normalization (see header). 0.5 keeps 4-osc unison in range.
     for (int i = 0; i < frames; ++i)
+    {
         mix[i] *= 0.5f;
+    }
 
     // --- Filter (mod = adsrbuf + wheel/bend adds, verbatim) ----
     for (int i = 0; i < frames; ++i)
     {
         float m = fenv[i];
         if (p.modDest == 0) // DEST_FLT
+        {
             m += mg1[i] * p.modDepth * p.modWheel * 2.0f;
+        }
         if (p.bendDest == 0)
+        {
             m += ((p.pitchWheel + 1.0f) * 0.5f) * p.bendDepth * 8.0f;
+        }
         filtMod[i] = m;
     }
     // Filter pitch reference: first assigned osc key (voice key).
     float refNote = 69.0f;
     for (auto& k : keydata_)
+    {
         if (k.key != -1)
         {
             refNote = (float) k.key;
             break;
         }
+    }
     fillConst(pitch, 0.5f + (refNote - 69.0f) / 120.0f, frames);
     filter_.render(mix, filtMod, pitch, trig, filt, frames);
 
@@ -721,5 +849,7 @@ void MonoPolyVoice::render(int frames, float* out)
 
     // Postops: chord voice done -> REON for next chord note.
     if (p.hold && !isUnison(p) && ampEnv_.isDone() && !gate_)
+    {
         reon_ = true;
+    }
 }

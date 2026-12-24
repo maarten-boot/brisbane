@@ -20,7 +20,9 @@ constexpr float kTrNum[5] = {8.0f, 4.0f, 2.0f, 1.0f, 16.0f};
 void Nro::reset()
 {
     for (auto& t : tend_)
+    {
         t = Tendency{};
+    }
     syncLsv_ = kU;
 }
 
@@ -38,7 +40,9 @@ void Nro::setCoarseTune(float v)
     const float nd = std::pow(2.0f, 1.0f / 12.0f);
     float notes = 1.0f;
     for (int i = 0; i < 11; ++i)
+    {
         notes = tune > 0 ? notes * nd : notes / nd;
+    }
     coarse_ = tune > 0 ? 1.0f + (notes - 1.0f) * tune : 1.0f - (1.0f - notes) * -tune;
 }
 
@@ -75,7 +79,9 @@ void Nro::genSquare(Tendency& t, const float* fb, const float* mb, const float* 
                 {
                     case 1:
                         if ((t.ls += kRamp) > kU)
+                        {
                             t.flags = 2;
+                        }
                         break;
                     case 2:
                         t.ls = kU;
@@ -107,7 +113,9 @@ void Nro::genSquare(Tendency& t, const float* fb, const float* mb, const float* 
                 {
                     case 1:
                         if ((t.ls -= kRamp) < kL)
+                        {
                             t.flags = 2;
+                        }
                         break;
                     case 2:
                         t.ls = kL;
@@ -144,7 +152,9 @@ void Nro::genSaw(Tendency& t, const float* fb, const float* mb, const float* sb,
             {
                 case 1:
                     if ((t.ls += kRamp) > kU)
+                    {
                         t.flags = 2;
+                    }
                     break;
                 case 2:
                     t.ls = kU;
@@ -163,7 +173,9 @@ void Nro::render(const float* freqHz, const float* pwmMod, const float* syncIn, 
                  bool keyOn)
 {
     if (frames <= 0)
+    {
         return;
+    }
     if ((int) fb_.size() < frames)
     {
         fb_.assign(frames, 0);
@@ -172,6 +184,7 @@ void Nro::render(const float* freqHz, const float* pwmMod, const float* syncIn, 
         sb_.assign(frames, 0);
     }
     if (keyOn) // initNROlocal on KEYON/REON
+    {
         for (auto& t : tend_)
         {
             t.climit = kU;
@@ -180,6 +193,7 @@ void Nro::render(const float* freqHz, const float* pwmMod, const float* syncIn, 
             t.lsv = kU;
             t.flags = 0;
         }
+    }
 
     // addpwm: pwmb = clamp(pwmIn + PW, max 0.9)
     for (int i = 0; i < frames; ++i)
@@ -205,23 +219,31 @@ void Nro::render(const float* freqHz, const float* pwmMod, const float* syncIn, 
         fbm_[i] = (float) sampleRate_ / (f * 2.0f);
     }
     if (square_ != 0.0f)
+    {
         for (int h = 0; h < 5; ++h)
         {
             auto& t = tend_[h];
             if ((t.gn = harm_[h] * square_) == 0.0f)
+            {
                 continue;
+            }
             t.tr = kTrNum[h] / transpose_ + kDt[h] * detune_;
             genSquare(t, fbm_.data(), pwmb_.data(), sb_.data(), out, frames);
         }
+    }
     if (saw_ != 0.0f)
+    {
         for (int h = 0; h < 5; ++h)
         {
             auto& t = tend_[5 + h];
             if ((t.gn = harm_[h] * saw_) == 0.0f)
+            {
                 continue;
+            }
             t.tr = kTrNum[h] / transpose_ + kDt[5 + h] * detune_;
             genSaw(t, fbm_.data(), pwmb_.data(), sb_.data(), out, frames);
         }
+    }
     if (syncOut != nullptr)
     {
         // Sync tendency: square, tr = 4/transpose, gn 1, pwmb 0.5,

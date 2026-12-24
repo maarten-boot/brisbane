@@ -69,7 +69,9 @@ void VoxVoice::buildTable(const int level[6], int form)
                 {
                     table_[j] += source[(int) oscindex] * gain;
                     if ((oscindex += sweep) >= kWaveSize)
+                    {
                         oscindex -= kWaveSize;
+                    }
                 }
             }
         }
@@ -84,7 +86,9 @@ void VoxVoice::buildTable(const int level[6], int form)
                 {
                     table_[j] += wave7_[(int) oscindex] * gain;
                     if ((oscindex += sweep) >= kWaveSize)
+                    {
                         oscindex -= kWaveSize;
+                    }
                 }
             }
         }
@@ -93,7 +97,9 @@ void VoxVoice::buildTable(const int level[6], int form)
     for (int i = 3; i < 9; i++)
     {
         if ((i == 6) || (i == 7))
+        {
             continue;
+        }
         {
             const float* source = form == 0 ? wave0_ : tri;
             const float gain =
@@ -106,7 +112,9 @@ void VoxVoice::buildTable(const int level[6], int form)
                 {
                     table_[j] += source[(int) oscindex] * gain;
                     if ((oscindex += sweep) >= kWaveSize)
+                    {
                         oscindex -= kWaveSize;
+                    }
                 }
             }
         }
@@ -120,7 +128,9 @@ void VoxVoice::buildTable(const int level[6], int form)
                 {
                     table_[j] += wave7_[(int) oscindex] * gain;
                     if ((oscindex += sweep) >= kWaveSize)
+                    {
                         oscindex -= kWaveSize;
+                    }
                 }
             }
         }
@@ -131,16 +141,24 @@ void VoxVoice::rebuildTableIfNeeded()
 {
     int level[6];
     for (int i = 0; i < 6; i++)
+    {
         level[i] = std::clamp((int) std::lround(params_.d[4 + i]), 0, 8);
+    }
     const int form = params_.d[3] > 0.5f ? 1 : 0;
     bool same = form == cachedForm_;
     for (int i = 0; i < 6; i++)
+    {
         same = same && level[i] == cachedLevel_[i];
+    }
     if (same)
+    {
         return;
+    }
     buildTable(level, form);
     for (int i = 0; i < 6; i++)
+    {
         cachedLevel_[i] = level[i];
+    }
     cachedForm_ = form;
 }
 
@@ -149,21 +167,33 @@ void VoxVoice::noteOn(int note, float /*velocity*/)
     // Retrigger same note, else free voice, else steal oldest.
     Voice* v = nullptr;
     for (auto& c : voices_)
+    {
         if (c.active && c.note == note)
+        {
             v = &c;
+        }
+    }
     if (v == nullptr)
+    {
         for (auto& c : voices_)
+        {
             if (!c.active)
             {
                 v = &c;
                 break;
             }
+        }
+    }
     if (v == nullptr)
     {
         v = &voices_[0];
         for (auto& c : voices_)
+        {
             if (c.age < v->age)
+            {
                 v = &c;
+            }
+        }
     }
     v->active = true;
     v->gate = true;
@@ -176,6 +206,7 @@ void VoxVoice::noteOn(int note, float /*velocity*/)
 void VoxVoice::noteOff(int note)
 {
     for (auto& v : voices_)
+    {
         if (v.active && v.note == note && v.gate)
         {
             v.gate = false;
@@ -185,6 +216,7 @@ void VoxVoice::noteOff(int note)
             v.releasing = true;
             v.releaseLeft = 256;
         }
+    }
 }
 
 void VoxVoice::allNotesOff(bool soundOff)
@@ -209,8 +241,12 @@ void VoxVoice::allNotesOff(bool soundOff)
 bool VoxVoice::isActive() const
 {
     for (const auto& v : voices_)
+    {
         if (v.active)
+        {
             return true;
+        }
+    }
     return false;
 }
 
@@ -228,11 +264,15 @@ void VoxVoice::render(int frames, float* outL, float* outR)
     for (auto& v : voices_)
     {
         if (!v.active)
+        {
             continue;
+        }
         if (v.note < 36)
         {
             if (v.releasing && --v.releaseLeft <= 0)
+            {
                 v.active = false;
+            }
             continue;
         }
         const double freq = 440.0 * std::pow(2.0, (v.note + params_.bendSemis - 69.0) / 12.0);
@@ -245,12 +285,18 @@ void VoxVoice::render(int frames, float* outL, float* outR)
             const float frac = (float) (wtp - idx);
             float s;
             if (wtp >= kWaveSize - 1)
+            {
                 s = table_[0] * frac + table_[idx] * (1.0f - frac);
+            }
             else
+            {
                 s = table_[idx + 1] * frac + table_[idx] * (1.0f - frac);
+            }
             outbuf[(size_t) i] += s * gain;
             if ((wtp += inc) >= kWaveSize)
+            {
                 wtp -= kWaveSize;
+            }
             if (v.releasing)
             {
                 // Click cut: stop at a near-zero sample.
@@ -267,7 +313,9 @@ void VoxVoice::render(int frames, float* outL, float* outR)
 
     // operateVoxPostops: bufmerge(outbuf, 0, outbuf, 4.0).
     for (int i = 0; i < frames; i++)
+    {
         outbuf[(size_t) i] *= 4.0f;
+    }
 
     std::vector<float> dest((size_t) frames, 0.0f);
     if (vibra)
@@ -276,16 +324,22 @@ void VoxVoice::render(int frames, float* outL, float* outR)
         {
             // vibrachorus.c buildSineTable verbatim.
             for (int i = 260; i < (kTabSize + 260); i++)
+            {
                 vibraTable_[i - 260] = (float) std::sin(2 * kPi * ((double) i) / kTabSize);
+            }
             vibraTableBuilt_ = true;
         }
         // vibrachorus.c param: int_val = value * 256, min 1.
         int speed = (int) (params_.d[1] * 256.0f);
         if (speed <= 0)
+        {
             speed = 1;
+        }
         int depth = (int) (params_.d[2] * 256.0f);
         if (depth <= 0)
+        {
             depth = 1;
+        }
         const int chorus = 0; // voxInit sends (1,2,0): vibra only
         float freq1 = freq1_;
         int histin = histin_;
@@ -298,18 +352,28 @@ void VoxVoice::render(int frames, float* outL, float* outR)
             history_[histin] = (int) source; // int history, as Bristol
             float value;
             if ((histout + 1) >= kHistSize)
+            {
                 value = history_[0] * (histout - (float) (int) histout) +
                         history_[(int) histout] * (1.0f - (histout - (float) (int) histout));
+            }
             else
+            {
                 value = history_[(int) histout + 1] * (histout - (float) (int) histout) +
                         history_[(int) histout] * (1.0f - (histout - (float) (int) histout));
+            }
             dest[(size_t) i] = chorus ? source + value : value;
             if (++histin >= kHistSize)
+            {
                 histin = 0;
+            }
             if ((histout += freq1) >= kHistSize)
+            {
                 histout -= kHistSize;
+            }
             if (histout < 0)
+            {
                 histout = 0;
+            }
             if ((scanr -= 1) <= 0)
             {
                 scanr = (float) speed;
@@ -319,7 +383,9 @@ void VoxVoice::render(int frames, float* outL, float* outR)
                                                                  : (float) histin + speed - histout;
                 freq1 = (delay - freq1) / speed;
                 if (++scanp >= kTabSize)
+                {
                     scanp = 0;
+                }
             }
         }
         freq1_ = freq1;

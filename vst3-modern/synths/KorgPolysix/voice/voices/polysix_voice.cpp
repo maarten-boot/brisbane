@@ -56,7 +56,9 @@ void PolysixGlobal::render(bool anyGate, int frames)
     pwmLfo_.render(nullptr, nullptr, pmod, frames);
     const float depth = params_.wave == 3 ? params_.pwm * 300.0f : 0.0f;
     for (int i = 0; i < frames; ++i)
+    {
         pmod[i] *= depth;
+    }
 }
 
 void PolysixVoice::setSampleRate(double sr)
@@ -155,7 +157,9 @@ void PolysixVoice::render(const float* gate, const float* trigger, const float* 
     if (p.lfoDest == 2)
     {
         for (int i = 0; i < frames; ++i)
+        {
             pitchMod[i] = mg[i] * 12.0f * p.modWheel;
+        }
         modPitch(pitch, pitchMod, pitchMod, frames, sampleRate_);
         oscPitch = pitchMod;
     }
@@ -165,13 +169,17 @@ void PolysixVoice::render(const float* gate, const float* trigger, const float* 
     // Noise merge bufmerge(noisebuf, 48, oscabuf, 96): noise at
     // 0.5 relative; osc+sub at 0.5 each for port-scale headroom.
     for (int i = 0; i < frames; ++i)
+    {
         mix[i] = (osc[i] + sub[i]) * 0.5f + noise[i] * 0.5f;
+    }
 
     // Filter ADSR + filter; MG to adsrbuf when dest = VCF:
     // bufmerge(mgbuf, cc1, adsrbuf, 1.0), internal scale x12.
     filtEnv_.render(gate, fenv, frames);
     for (int i = 0; i < frames; ++i)
+    {
         filtMod[i] = fenv[i] * 12.0f + (p.lfoDest == 1 ? mg[i] * 12.0f * p.modWheel : 0.0f);
+    }
     filter_.render(mix, filtMod, pitch, trigger, filt, frames);
 
     // Amp ADSR + amplifier; adsrbuf = adsrbuf * 0.5 plus MG when

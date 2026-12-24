@@ -57,11 +57,15 @@ float VoxM2Voice::Env::step(float attackVal, float decayVal, float sustainVal, f
                             double sr)
 {
     if (state == 0)
+    {
         return 0.0f;
+    }
     const float a = clamp01(attackVal);
     int idx = (int) (16383.0f * a * a);
     if (idx < 1)
+    {
         idx = 1;
+    }
     const float attackRate = std::pow(12.0f, (float) (16383.0 / (idx * 10.0 * sr)));
     auto drRate = [sr](float v) {
         v = clamp01(v);
@@ -75,7 +79,9 @@ float VoxM2Voice::Env::step(float attackVal, float decayVal, float sustainVal, f
             cgain *= attackRate;
             out = (cgain - 1.0f) * egain;
             if (cgain >= 12.0f)
+            {
                 state = 2;
+            }
             break;
         case 2: // decay
             if (cgain > sustain)
@@ -103,16 +109,22 @@ float VoxM2Voice::Env::step(float attackVal, float decayVal, float sustainVal, f
                 out = 0.0f;
             }
             else
+            {
                 out = (cgain - 1.0f) * egain;
+            }
             break;
         default:
             state = 0;
             break;
     }
     if (egain < gainTarget)
+    {
         egain = std::min(gainTarget, egain + 0.01f);
+    }
     else if (egain > gainTarget)
+    {
         egain = std::max(gainTarget, egain - 0.01f);
+    }
     return out;
 }
 
@@ -123,13 +135,17 @@ void VoxM2Voice::buildLowerTable(const int level[6], float* dest)
     std::memset(dest, 0, sizeof(float) * kWaveSize);
     auto addGroup = [&](const float* source, float gain, float sweep) {
         if (gain == 0)
+        {
             return;
+        }
         float oscindex = 0;
         for (int j = 0; j < kWaveSize; j++)
         {
             dest[j] += source[(int) oscindex] * gain;
             if ((oscindex += sweep) >= kWaveSize)
+            {
                 oscindex -= kWaveSize;
+            }
         }
     };
     for (int i = 0; i < 3; i++)
@@ -140,7 +156,9 @@ void VoxM2Voice::buildLowerTable(const int level[6], float* dest)
     for (int i = 3; i < 9; i++)
     {
         if (i == 6 || i == 7)
+        {
             continue;
+        }
         addGroup(wave0_, (float) (level[3] * level[4]) / 64.0f, kSweeps[i]);
         addGroup(wave7_, (float) (level[3] * level[5]) / 64.0f, kSweeps[i] * 2);
     }
@@ -155,13 +173,17 @@ void VoxM2Voice::buildUpperTables(const int level[8], int percI, int percII)
     std::memset(percTable_, 0, sizeof(percTable_));
     auto addGroup = [](float* dest, const float* source, float gain, float sweep) {
         if (gain == 0)
+        {
             return;
+        }
         float oscindex = 0;
         for (int j = 0; j < kWaveSize; j++)
         {
             dest[j] += source[(int) oscindex] * gain;
             if ((oscindex += sweep) >= kWaveSize)
+            {
                 oscindex -= kWaveSize;
+            }
         }
     };
     for (int i = 0; i < 3; i++)
@@ -234,7 +256,9 @@ void VoxM2Voice::rebuildTablesIfNeeded()
                    0,
                    0};
     if (cacheValid_ && std::memcmp(key, cachedKey_, sizeof(key)) == 0)
+    {
         return;
+    }
     std::memcpy(cachedKey_, key, sizeof(key));
     cacheValid_ = true;
     const int lower[6] = {key[0], key[1], key[2], key[3], key[4], key[5]};
@@ -250,21 +274,33 @@ void VoxM2Voice::noteOn(int manual, int note, float velocity)
     manual = std::clamp(manual, 0, 1);
     Voice* v = nullptr;
     for (auto& c : voices_[manual])
+    {
         if (c.active && c.note == note)
+        {
             v = &c;
+        }
+    }
     if (v == nullptr)
+    {
         for (auto& c : voices_[manual])
+        {
             if (!c.active)
             {
                 v = &c;
                 break;
             }
+        }
+    }
     if (v == nullptr)
     {
         v = &voices_[manual][0];
         for (auto& c : voices_[manual])
+        {
             if (c.age < v->age)
+            {
                 v = &c;
+            }
+        }
     }
     const bool wasGate = v->active && v->gate;
     v->active = true;
@@ -275,7 +311,9 @@ void VoxM2Voice::noteOn(int manual, int note, float velocity)
     v->age = ++ageCounter_;
     v->phase = 0.0;
     if (manual == 0 && note < 36)
+    {
         v->bassEnv.trigger();
+    }
     if (manual == 1 && !wasGate)
     {
         // operateVoxM2Preops: perc env KEYON only when no
@@ -293,6 +331,7 @@ void VoxM2Voice::noteOff(int manual, int note)
 {
     manual = std::clamp(manual, 0, 1);
     for (auto& v : voices_[manual])
+    {
         if (v.active && v.note == note && v.gate)
         {
             v.gate = false;
@@ -312,6 +351,7 @@ void VoxM2Voice::noteOff(int manual, int note)
                 v.bassEnv.release();
             }
         }
+    }
 }
 
 void VoxM2Voice::allNotesOff(int manual, bool soundOff)
@@ -344,16 +384,24 @@ void VoxM2Voice::allNotesOff(int manual, bool soundOff)
         upperHeld_ = 0;
         percEnv_.release();
         if (soundOff)
+        {
             percEnv_.state = 0;
+        }
     }
 }
 
 bool VoxM2Voice::isActive() const
 {
     for (int m = 0; m < 2; m++)
+    {
         for (auto& v : voices_[m])
+        {
             if (v.active)
+            {
                 return true;
+            }
+        }
+    }
     return false;
 }
 
@@ -371,7 +419,9 @@ void VoxM2Voice::render(int frames, float* outL, float* outR)
         const float decayVal = params_.percDecay;
         const float gainVal = params_.percGain * percVelocity_;
         for (int i = 0; i < frames; i++)
+        {
             percEnvBuf[(size_t) i] = percEnv_.step(5.0f / 16383.0f, decayVal, 0.0f, 0.0f, gainVal, sampleRate_);
+        }
     }
 
     for (int manual = 0; manual < 2; manual++)
@@ -379,7 +429,9 @@ void VoxM2Voice::render(int frames, float* outL, float* outR)
         for (auto& v : voices_[manual])
         {
             if (!v.active)
+            {
                 continue;
+            }
             const bool bass = manual == 0 && v.note < 36;
             const float* table = manual == 1 ? upperTable_ : bass ? bassTable_ : lowerTable_;
             const float gain = bass ? 1.0f : volume;
@@ -396,13 +448,19 @@ void VoxM2Voice::render(int frames, float* outL, float* outR)
                 };
                 float s = interp(table) * gain;
                 if (manual == 1)
+                {
                     s += interp(percTable_) * gain * percEnvBuf[(size_t) i];
+                }
                 if (bass)
+                {
                     s *= v.bassEnv.step(100.0f / 16383.0f, 100.0f / 16383.0f, 1.0f, d[20],
                                         v.velocity * (12000.0f / 16383.0f), sampleRate_);
+                }
                 outbuf[(size_t) i] += s;
                 if ((wtp += inc) >= kWaveSize)
+                {
                     wtp -= kWaveSize;
+                }
                 if (v.releasing)
                 {
                     if (std::abs(s) < 1.0f || --v.releaseLeft <= 0)
@@ -418,7 +476,9 @@ void VoxM2Voice::render(int frames, float* outL, float* outR)
     }
 
     for (int i = 0; i < frames; i++)
+    {
         outbuf[(size_t) i] *= 4.0f;
+    }
 
     std::vector<float> dest((size_t) frames, 0.0f);
     if (d[21] > 0.5f)
@@ -426,15 +486,21 @@ void VoxM2Voice::render(int frames, float* outL, float* outR)
         if (!vibraTableBuilt_)
         {
             for (int i = 260; i < (kTabSize + 260); i++)
+            {
                 vibraTable_[i - 260] = (float) std::sin(2 * kPi * ((double) i) / kTabSize);
+            }
             vibraTableBuilt_ = true;
         }
         int speed = (int) (d[24] * 256.0f);
         if (speed <= 0)
+        {
             speed = 1;
+        }
         int depth = (int) (d[25] * 256.0f);
         if (depth <= 0)
+        {
             depth = 1;
+        }
         const int chorus = d[26] > 0.5f ? 1 : 0;
         float freq1 = freq1_;
         int histin = histin_;
@@ -445,18 +511,28 @@ void VoxM2Voice::render(int frames, float* outL, float* outR)
             history_[histin] = (int) source;
             float value;
             if ((histout + 1) >= kHistSize)
+            {
                 value = history_[0] * (histout - (float) (int) histout) +
                         history_[(int) histout] * (1.0f - (histout - (float) (int) histout));
+            }
             else
+            {
                 value = history_[(int) histout + 1] * (histout - (float) (int) histout) +
                         history_[(int) histout] * (1.0f - (histout - (float) (int) histout));
+            }
             dest[(size_t) i] = chorus ? source + value : value;
             if (++histin >= kHistSize)
+            {
                 histin = 0;
+            }
             if ((histout += freq1) >= kHistSize)
+            {
                 histout -= kHistSize;
+            }
             if (histout < 0)
+            {
                 histout = 0;
+            }
             if ((scanr -= 1) <= 0)
             {
                 scanr = (float) speed;
@@ -466,7 +542,9 @@ void VoxM2Voice::render(int frames, float* outL, float* outR)
                                                                  : (float) histin + speed - histout;
                 freq1 = (delay - freq1) / speed;
                 if (++scanp >= kTabSize)
+                {
                     scanp = 0;
+                }
             }
         }
         freq1_ = freq1;

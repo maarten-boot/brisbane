@@ -43,7 +43,9 @@ float pulseWave(double ph, double dt, double width)
     v += blep(ph, dt);
     double ph2 = ph - width;
     if (ph2 < 0.0)
+    {
         ph2 += 1.0;
+    }
     v -= blep(ph2, dt);
     return (float) v;
 }
@@ -79,10 +81,14 @@ void Ms20Voice::update(const Params& p)
     {
         int in = (int) std::lround(p.d[(size_t) (40 + o)]);
         if (in < 1 || in > kInputs)
+        {
             in = 0;
+        }
         link_[(size_t) o] = in;
         if (in > 0)
+        {
             inSource_[(size_t) in] = o;
+        }
     }
 }
 
@@ -140,7 +146,9 @@ void Ms20Voice::render(const float* gate, const float* trigger, const float* pit
         double mgHz = 0.1 + (double) mgRate * mgRate * mgRate * 20.0;
         mgPhase_ += mgHz / sr;
         if (mgPhase_ >= 1.0)
+        {
             mgPhase_ -= 1.0;
+        }
         float mgShapeKnob = clamp01(dev(20));
         float mgTri = triWave(mgPhase_);
         float mgPulse = mgPhase_ < (0.5 - 0.45 * mgShapeKnob) ? 1.0f : -1.0f;
@@ -152,7 +160,9 @@ void Ms20Voice::render(const float* gate, const float* trigger, const float* pit
         bool trig = trigger[i] > 0.5f;
         bool baseGate = pKbdTrig ? (sKbdTrig > 0.5f) : keyGate;
         if (pAuxTrig && sAuxTrig > 0.5f)
+        {
             baseGate = true;
+        }
         bool eg1Gate = pEg1Ctl ? (sEg1Ctl > 0.5f) : baseGate;
         bool eg2Gate = pEg2Trig ? (sEg2Trig > 0.5f) : baseGate;
 
@@ -163,17 +173,23 @@ void Ms20Voice::render(const float* gate, const float* trigger, const float* pit
                 e.stage = 1;
                 e.timer = dev(22) * dev(22) * 2.0; // delay, s
                 if (e.timer <= 0.0)
+                {
                     e.stage = 2;
+                }
             }
             if (!eg1Gate && e.gate && e.stage != 0 && e.stage != 6)
+            {
                 e.stage = 6;
+            }
             e.gate = eg1Gate;
             switch (e.stage)
             {
                 case 1:
                     e.timer -= 1.0 / sr;
                     if (e.timer <= 0.0)
+                    {
                         e.stage = 2;
+                    }
                     break;
                 case 2:
                     e.level += (1.0f - e.level) * attackCoeff(dev(23), sr);
@@ -211,7 +227,9 @@ void Ms20Voice::render(const float* gate, const float* trigger, const float* pit
                 e.stage = 2;
             }
             if (!eg2Gate && e.gate && e.stage != 0 && e.stage != 6)
+            {
                 e.stage = 6;
+            }
             e.gate = eg2Gate;
             switch (e.stage)
             {
@@ -227,12 +245,16 @@ void Ms20Voice::render(const float* gate, const float* trigger, const float* pit
                 case 3:
                     e.timer -= 1.0 / sr;
                     if (e.timer <= 0.0)
+                    {
                         e.stage = 4;
+                    }
                     break;
                 case 4:
                     e.level += (clamp01(dev(28)) - e.level) * decayCoeff(dev(27), sr);
                     if (std::abs(e.level - clamp01(dev(28))) < 0.001f)
+                    {
                         e.stage = 5;
+                    }
                     break;
                 case 5:
                     e.level = clamp01(dev(28));
@@ -257,7 +279,9 @@ void Ms20Voice::render(const float* gate, const float* trigger, const float* pit
         // ---- Pitch ----
         double note = (pitch[i] - 0.5) * 120.0 + 69.0;
         if (pKbdCv)
+        {
             note = 69.0 + 12.0 * clampf(sKbdCv, -4.0f, 4.0f);
+        }
         float fmSrc = pTotal ? sTotal : mg;
         double fmOct = 0.5 * (clamp01(dev(10)) * fmSrc + clamp01(dev(11)) * eg1) + 0.1 * params_.modWheel * mg;
         double tuneSt = (clamp01(dev(7)) - 0.5) * 2.0;
@@ -274,10 +298,14 @@ void Ms20Voice::render(const float* gate, const float* trigger, const float* pit
         double dt1 = hz1 / sr, dt2 = hz2 / sr;
         phase1_ += dt1;
         if (phase1_ >= 1.0)
+        {
             phase1_ -= std::floor(phase1_);
+        }
         phase2_ += dt2;
         if (phase2_ >= 1.0)
+        {
             phase2_ -= std::floor(phase2_);
+        }
 
         float pw = 0.05f + 0.9f * clamp01(dev(1));
         float vco1 = 0.0f, vco2 = 0.0f;
@@ -330,7 +358,9 @@ void Ms20Voice::render(const float* gate, const float* trigger, const float* pit
         float shIn = pShIn ? sShIn : white;
         float shClock = pShClock ? sShClock : mgPulse;
         if (shClock > 0.5f && shClockPrev_ <= 0.5f)
+        {
             shValue_ = shIn;
+        }
         shClockPrev_ = shClock;
 
         // ---- ESP ----

@@ -24,7 +24,9 @@ void panGains(float pan, float& gl, float& gr)
 float coeffForTime(float seconds, double sr)
 {
     if (seconds <= 0.0f)
+    {
         return 0.0f;
+    }
     return std::exp(-1.0f / (seconds * (float) sr));
 }
 } // namespace
@@ -32,19 +34,29 @@ float coeffForTime(float seconds, double sr)
 float MixerVoice::defaultDevice(int index)
 {
     if (index == 0)
+    {
         return 0.5f; // master, mixConfigure value; gain law 2*v
+    }
     if (index < 253)
     {
         int dev = index - 1;
         if (dev >= 240) // stereo bus: pan centre, faders down
+        {
             return (dev % 3 == 0) ? 0.5f : 0.0f;
+        }
         int bdev = dev % 30;
         if (bdev < 6)
+        {
             return 0.5f; // igain/spd/dpt/m/pan/gain centred
+        }
         if (bdev == kBusAlgo)
+        {
             return 1.01f; // algorithm 0 = off (factory value)
+        }
         if (bdev == kBusOut || bdev == kBusOut + 1)
+        {
             return 1.01f; // outputs L/R (factory)
+        }
         return 0.0f;
     }
     int chan = (index - 253) / 80;
@@ -53,17 +65,29 @@ float MixerVoice::defaultDevice(int index)
     // pattern (input = own channel, pre/post group of 4, FX
     // algorithm pairs, stereo bus 1, outputs L/R).
     if (dev < 16)
+    {
         return dev == chan ? 1.01f : 0.0f;
+    }
     if (dev >= kPreSelect && dev < kPreSelect + 4)
+    {
         return (dev - kPreSelect) == chan / 4 ? 1.0f : 0.0f;
+    }
     if (dev >= kDynSelect && dev < kDynSelect + 3)
+    {
         return 0.0f; // dynamics off until selected
+    }
     if (dev >= kFiltSelect && dev < kFiltSelect + 4)
+    {
         return dev == kFiltSelect ? 1.01f : 0.0f; // filter off
+    }
     if (dev >= kPostSelect && dev < kPostSelect + 4)
+    {
         return (dev - kPostSelect) == chan / 4 ? 1.0f : 0.0f;
+    }
     if (dev >= kFxSelect && dev < kFxSelect + 7)
+    {
         return (dev - kFxSelect) == std::min(chan / 2, 6) ? 1.01f : 0.0f;
+    }
     if (dev >= kGain && dev <= kPan)
     {
         switch (dev)
@@ -81,12 +105,18 @@ float MixerVoice::defaultDevice(int index)
         }
     }
     if (dev == kOutSelect || dev == kOutSelect + 1)
+    {
         return 1.0f;
+    }
     if (dev == kStereoBus)
+    {
         return 1.01f;
+    }
     if (dev == kVol)
+    {
         return chan < 2 ? 1.0f : 0.0f; // strips 1/2 pass stereo
-    return 0.0f;                       // mute/solo/boost, other selects, display slot
+    }
+    return 0.0f; // mute/solo/boost, other selects, display slot
 }
 
 MixerVoice::MixerVoice()
@@ -106,9 +136,13 @@ void MixerVoice::FxUnit::prepare(double sr)
     for (int ch = 0; ch < 2; ++ch)
     {
         for (int i = 0; i < 4; ++i)
+        {
             combs[ch][i].b.assign((size_t) std::max(16.0, combLen[i] * scale), 0.0f);
+        }
         for (int i = 0; i < 2; ++i)
+        {
             aps[ch][i].b.assign((size_t) std::max(16.0, apLen[i] * scale), 0.0f);
+        }
     }
     clear();
 }
@@ -121,18 +155,22 @@ void MixerVoice::FxUnit::clear()
     lfoPhase = 0;
     lpL = lpR = 0;
     for (auto& ch : combs)
+    {
         for (auto& c : ch)
         {
             std::fill(c.b.begin(), c.b.end(), 0.0f);
             c.i = 0;
             c.lp = 0;
         }
+    }
     for (auto& ch : aps)
+    {
         for (auto& a : ch)
         {
             std::fill(a.b.begin(), a.b.end(), 0.0f);
             a.i = 0;
         }
+    }
 }
 
 void MixerVoice::FxUnit::tick(float inL, float inR, int algo, float spd, float dpt, float mix, double sr, float& outL,
@@ -208,7 +246,9 @@ void MixerVoice::FxUnit::tick(float inL, float inR, int algo, float spd, float d
             float rate = 0.08f + spd * spd * 6.0f; // SPD = LFO rate
             lfoPhase += rate / (float) sr;
             if (lfoPhase >= 1.0f)
+            {
                 lfoPhase -= 1.0f;
+            }
             float lfo = std::sin(lfoPhase * 6.2831853f);
             float baseMs = algo == 2 ? 14.0f : algo == 3 ? 3.0f : 9.0f;
             float depthMs = (algo == 2 ? 9.0f : algo == 3 ? 2.6f : 6.0f) * dpt;
@@ -229,7 +269,9 @@ void MixerVoice::FxUnit::tick(float inL, float inR, int algo, float spd, float d
             float rate = 0.1f + spd * spd * 14.0f;
             lfoPhase += rate / (float) sr;
             if (lfoPhase >= 1.0f)
+            {
                 lfoPhase -= 1.0f;
+            }
             float lfo = 0.5f + 0.5f * std::sin(lfoPhase * 6.2831853f);
             float g = 1.0f - dpt * lfo;
             wetL = inL * g;
@@ -259,9 +301,13 @@ void MixerVoice::setSampleRate(double sr)
 {
     sr_ = sr > 0 ? sr : 44100.0;
     for (auto& s : strips_)
+    {
         s.fx.prepare(sr_);
+    }
     for (auto& b : buses_)
+    {
         b.fx.prepare(sr_);
+    }
     update(p_);
 }
 
@@ -279,15 +325,21 @@ void MixerVoice::reset()
         s.hold = 0;
     }
     for (auto& b : buses_)
+    {
         b.fx.clear();
+    }
     peak_ = 0;
 }
 
 int MixerVoice::radio(int base, int count) const
 {
     for (int i = 0; i < count; ++i)
+    {
         if (on(dev(base + i)))
+        {
             return i;
+        }
+    }
     return -1;
 }
 
@@ -378,8 +430,12 @@ void MixerVoice::update(const Params& p)
     p_ = p;
     anySolo_ = false;
     for (int c = 0; c < kChans; ++c)
+    {
         if (on(dev(chanIndex(c, kSolo))))
+        {
             anySolo_ = true;
+        }
+    }
     for (int c = 0; c < kChans; ++c)
     {
         auto& s = strips_[c];
@@ -393,12 +449,18 @@ void MixerVoice::update(const Params& p)
         shelf(s.treble, sr_, tFreq, trebDb, true);
         int f = radio(chanIndex(c, kFiltSelect), 4);
         if (f == 1)
+        {
             filter(s.filt, sr_, 100.0f * std::pow(160.0f, clamp01(dev(chanIndex(c, kTFreq)))), 0.707f, 1);
+        }
         else if (f == 2)
+        {
             filter(s.filt, sr_, 20.0f * std::pow(100.0f, clamp01(dev(chanIndex(c, kBFreq)))), 0.707f, 2);
+        }
         else if (f == 3)
+        {
             filter(s.filt, sr_, 100.0f * std::pow(80.0f, clamp01(dev(chanIndex(c, kTFreq)))),
                    0.5f + clamp01(dev(chanIndex(c, kMid))) * 8.0f, 3);
+        }
         else
         {
             s.filt.b0 = 1;
@@ -430,8 +492,12 @@ void MixerVoice::process(float* left, float* right, int num)
             // Pre-send tap (before dynamics/EQ/FX).
             float pre = x * clamp01(dev(base + kPreSend));
             for (int b = 0; b < 4; ++b)
+            {
                 if (on(dev(base + kPreSelect + b)))
+                {
                     busIn[b] += pre;
+                }
+            }
 
             // Dynamics.
             int dyn = radio(base + kDynSelect, 3);
@@ -459,15 +525,21 @@ void MixerVoice::process(float* left, float* right, int num)
                 else if (dyn == 1) // gate, SUST = floor, DEC = hold
                 {
                     if (s.env > thr)
+                    {
                         s.hold = decT * (float) sr_;
+                    }
                     else if (s.hold > 0)
+                    {
                         s.hold -= 1.0f;
+                    }
                     target = (s.env > thr || s.hold > 0) ? 1.0f : sus * 0.5f;
                 }
                 else // limiter, SUST = makeup gain
                 {
                     if (s.env > thr && s.env > 0.0f)
+                    {
                         target = thr / s.env;
+                    }
                     target *= 1.0f + sus;
                 }
                 float cr = coeffForTime(target < s.dynGain ? attT : relT, sr_);
@@ -499,22 +571,34 @@ void MixerVoice::process(float* left, float* right, int num)
             // Post-send tap.
             float post = x * clamp01(dev(base + kPostSend));
             for (int b = 0; b < 4; ++b)
+            {
                 if (on(dev(base + kPostSelect + b)))
+                {
                     busIn[4 + b] += post;
+                }
+            }
 
             bool muted = on(dev(base + kMute)) || (anySolo_ && !on(dev(base + kSolo)));
             if (muted)
+            {
                 continue;
+            }
             float y = x * clamp01(dev(base + kVol));
             if (on(dev(base + kBoost)))
+            {
                 y *= 2.0f;
+            }
             float gl, gr;
             panGains(dev(base + kPan), gl, gr);
             float yL = y * gl, yR = y * gr;
             if (on(dev(base + kOutSelect)))
+            {
                 outL += yL;
+            }
             if (on(dev(base + kOutSelect + 1)))
+            {
                 outR += yR;
+            }
             int vb = radio(base + kStereoBus, 4);
             if (vb >= 0)
             {
@@ -536,9 +620,13 @@ void MixerVoice::process(float* left, float* right, int num)
             panGains(dev(base + kBusPan), gl, gr);
             float g = clamp01(dev(base + kBusGain)) * 2.0f;
             if (on(dev(base + kBusOut)))
+            {
                 outL += oL * gl * g;
+            }
             if (on(dev(base + kBusOut + 1)))
+            {
                 outR += oR * gr * g;
+            }
         }
 
         // Stereo busses: pan knob (balance) + L/R faders.

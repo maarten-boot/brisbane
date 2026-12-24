@@ -59,7 +59,9 @@ void HammondVoice::setSampleRate(double sr)
         downgain_[i] = std::cos((float) i * 0.5f * kPi / (float) scanrate_);
     }
     if (revHist_.empty())
+    {
         revHist_.assign(6 * kRevDmax, 0.0f);
+    }
     bufL_.assign(kChunk, 0.0f);
     bufR_.assign(kChunk, 0.0f);
     bufMain_.assign(kChunk, 0.0f);
@@ -69,7 +71,9 @@ void HammondVoice::setSampleRate(double sr)
     {
         // rotary.c buildSineTable()
         for (int i = 130; i < 360 + 130; ++i)
+        {
             leslieTable_[i - 130] = (float) std::sin(2.0 * 3.141592653589793 * (double) i / 360.0);
+        }
         leslieTableBuilt_ = true;
     }
     if (!wavesBuilt_)
@@ -85,9 +89,13 @@ void HammondVoice::setSampleRate(double sr)
             {
                 wave_[t][i] = (float) (std::sin(j * kPi) * 8.0);
                 if (i < 512)
+                {
                     j += delta;
+                }
                 else
+                {
                     j -= delta;
+                }
             }
         }
         wavesBuilt_ = true;
@@ -106,7 +114,9 @@ HammondVoice::Derived HammondVoice::derive() const
         int parm = cont * 8 + stepped(d[27 + cont], 0, 7);
         int controller = parm / 9;
         if (controller <= 8)
+        {
             r.wavelevel[controller] = parm - controller * 9;
+        }
     }
     // doPercussion: sends 24/25 and 32/33.
     r.percussion[3] = on(d[41]) ? 1 : 0;
@@ -114,7 +124,9 @@ HammondVoice::Derived HammondVoice::derive() const
     // doBright / doSineform.
     int form = on(d[48]) ? stepped(d[22], 0, 7) : 0;
     for (int i = 0; i < 9; ++i)
+    {
         r.sineform[i] = form;
+    }
     r.bright = form != 0;
     // doClick: 0,6 = opts23 or 0; hammond.c stores
     // value * value * 0.25.
@@ -132,9 +144,13 @@ HammondVoice::Derived HammondVoice::derive() const
     r.vibraOn = on(d[39]);
     int sel = stepped(d[38], 0, 2);
     if (sel == 0)
+    {
         r.vibraDelay = r.vibraFilter = 1.0f - eng(d[13]);
+    }
     else if (sel == 1)
+    {
         r.vibraDelay = r.vibraFilter = 1.0f - eng(d[14]);
+    }
     else
     {
         r.vibraDelay = 1.0f - eng(d[15]);
@@ -144,8 +160,12 @@ HammondVoice::Derived HammondVoice::derive() const
     // doLeslieSpeed / hammondOption / hammondGlobalController.
     int type = 0;
     for (int i = 0; i < 3; ++i)
+    {
         if (on(d[i]))
+        {
             type = i + 1;
+        }
+    }
     r.leslieFlag = on(d[36]) ? type : 0;
     r.leslieBrake = on(d[3]) ? 1 : 0;
     bool fast = on(d[37]);
@@ -170,10 +190,16 @@ void HammondVoice::rebuildOscTables(const Derived& d)
 {
     bool same = true;
     for (int i = 0; i < 9; ++i)
+    {
         if (cachedLevel_[i] != d.wavelevel[i] || cachedPerc_[i] != d.percussion[i] || cachedSine_[i] != d.sineform[i])
+        {
             same = false;
+        }
+    }
     if (same)
+    {
         return;
+    }
     // hammond.c buildHammondSound()
     std::memset(wave1_, 0, sizeof(wave1_));
     std::memset(wave2_, 0, sizeof(wave2_));
@@ -183,7 +209,9 @@ void HammondVoice::rebuildOscTables(const Derived& d)
         cachedPerc_[i] = d.percussion[i];
         cachedSine_[i] = d.sineform[i];
         if (d.wavelevel[i] == 0)
+        {
             continue;
+        }
         float* dest = d.percussion[i] == 1 ? wave2_ : wave1_;
         const float* source = wave_[d.sineform[i]];
         float gain = (float) d.wavelevel[i] / 8.0f;
@@ -192,7 +220,9 @@ void HammondVoice::rebuildOscTables(const Derived& d)
         {
             dest[j] += source[(int) oscindex] * gain;
             if ((oscindex += (float) kSweeps[i]) >= 1024.0f)
+            {
                 oscindex -= 1024.0f;
+            }
         }
     }
 }
@@ -219,7 +249,9 @@ void HammondVoice::update(const Params& p)
         {
             chorusDelayInt_ = (int) (chorusDelayFloat_ * 0.5f);
             if (chorusDelayInt_ < 2)
+            {
                 chorusDelayInt_ = 2;
+            }
         }
         chorusReDelay_ = true;
     }
@@ -228,36 +260,56 @@ void HammondVoice::update(const Params& p)
         lastVibraFilter_ = derived_.vibraFilter;
         tapfilt_[0] = derived_.vibraFilter;
         for (int i = 1; i < 10; ++i)
+        {
             tapfilt_[i] = tapfilt_[i - 1] * derived_.vibraFilter;
+        }
     }
     // doCompress -> initthesermon() rebuild.
     if (!sermonReady_ || derived_.compress != sermonCompress_ || sermonSr_ != sampleRate_)
+    {
         initSermon(derived_.compress);
+    }
 }
 
 void HammondVoice::noteOn(int note, float velocity)
 {
     bool anyGated = false;
     for (auto& v : voices_)
+    {
         if (v.active && v.gate)
+        {
             anyGated = true;
+        }
+    }
     Voice* slot = nullptr;
     for (auto& v : voices_)
+    {
         if (v.active && v.note == note)
+        {
             slot = &v;
+        }
+    }
     if (!slot)
+    {
         for (auto& v : voices_)
+        {
             if (!v.active)
             {
                 slot = &v;
                 break;
             }
+        }
+    }
     if (!slot)
     {
         slot = &voices_[0];
         for (auto& v : voices_)
+        {
             if (v.age < slot->age)
+            {
                 slot = &v;
+            }
+        }
     }
     slot->active = true;
     slot->gate = true;
@@ -279,15 +331,21 @@ void HammondVoice::noteOn(int note, float velocity)
 void HammondVoice::noteOff(int note)
 {
     for (auto& v : voices_)
+    {
         if (v.active && v.note == note && v.gate)
         {
             v.gate = false;
             v.keyOff = true;
         }
+    }
     bool anyGated = false;
     for (auto& v : voices_)
+    {
         if (v.active && v.gate)
+        {
             anyGated = true;
+        }
+    }
     if (!anyGated)
     {
         percKeyOff_ = true;
@@ -315,7 +373,9 @@ void HammondVoice::allNotesOff(bool soundOff)
         // Panic also clears effect filter/rotation state so
         // the crossover does not ring into the next note.
         for (auto& loc : leslie_)
+        {
             loc = LeslieLocal{};
+        }
         leslieNSpeed_ = 0;
         leslieTinc_ = 0.0f;
         leslieInertiaCount_ = 0;
@@ -329,11 +389,13 @@ void HammondVoice::allNotesOff(bool soundOff)
     else
     {
         for (auto& v : voices_)
+        {
             if (v.active && v.gate)
             {
                 v.gate = false;
                 v.keyOff = true;
             }
+        }
         percKeyOff_ = true;
         tailLeft_ = (int) (sampleRate_ * 3.0);
     }
@@ -342,8 +404,12 @@ void HammondVoice::allNotesOff(bool soundOff)
 bool HammondVoice::isActive() const
 {
     for (const auto& v : voices_)
+    {
         if (v.active)
+        {
             return true;
+        }
+    }
     return tailLeft_ > 0;
 }
 
@@ -358,10 +424,14 @@ void HammondVoice::envRender(Env& e, float attack, float decay, float sustain, f
         e.cgain = 1.0f;
     }
     if (keyOff && e.state != 4)
+    {
         e.state = 3;
+    }
     int idx = (int) (16383.0f * attack * attack);
     if (idx < 1)
+    {
         idx = 1;
+    }
     // gainTable[idx].rate = 12^(16383 / (idx * 10 * sr)),
     // BRISTOL_RAMP_RATE 10 (configure default).
     float attackRate = (float) std::pow(12.0, 16383.0 / ((double) idx * 10.0 * sampleRate_));
@@ -379,13 +449,17 @@ void HammondVoice::envRender(Env& e, float attack, float decay, float sustain, f
                 e.cgain *= attackRate;
                 out[i] = (e.cgain - 1.0f) * e.egain;
                 if (e.cgain >= 12.0f)
+                {
                     e.state = 1;
+                }
                 break;
             case 1: // decay
                 e.cgain *= decayRate;
                 out[i] = (e.cgain - 1.0f) * e.egain;
                 if (e.cgain <= sustainLevel)
+                {
                     e.state = 2;
+                }
                 break;
             case 2: // sustain
                 e.cgain = sustainLevel;
@@ -395,7 +469,9 @@ void HammondVoice::envRender(Env& e, float attack, float decay, float sustain, f
                 e.cgain *= releaseRate;
                 out[i] = (e.cgain - 1.0f) * e.egain;
                 if (e.cgain <= 1.0f)
+                {
                     e.state = 4;
+                }
                 break;
             default:
                 out[i] = 0.0f;
@@ -407,13 +483,17 @@ void HammondVoice::envRender(Env& e, float attack, float decay, float sustain, f
             {
                 e.egain += 0.01f;
                 if (e.egain > gain)
+                {
                     e.egain = gain;
+                }
             }
             else if (e.egain > gain)
             {
                 e.egain -= 0.01f;
                 if (e.egain < gain)
+                {
                     e.egain = gain;
+                }
             }
         }
     }
@@ -436,11 +516,17 @@ void HammondVoice::initSermon(bool compress)
         {
             wave[i] = std::sin(j * kPi);
             if (i < 256)
+            {
                 j += delta * value;
+            }
             else if (i < 768)
+            {
                 j -= delta * value;
+            }
             else
+            {
                 j += delta * value;
+            }
             if (comp)
             {
                 float x = wave[i];
@@ -454,9 +540,13 @@ void HammondVoice::initSermon(bool compress)
         {
             wave[i] = (float) std::sin(j * kPi);
             if (i < 512)
+            {
                 j += delta;
+            }
             else
+            {
                 j -= delta;
+            }
             if (comp)
             {
                 float x = wave[i];
@@ -468,14 +558,22 @@ void HammondVoice::initSermon(bool compress)
     {
         float wp = kWavepointsNormal[i];
         if (wp > 0.9f)
+        {
             fillSquare(tmpl(0, i), wp, compress ? 1 : 0);
+        }
         else
+        {
             fillTri(tmpl(0, i), wp, compress ? 1 : 0);
+        }
         wp = kWavepointsBright[i];
         if (wp > 0.9f)
+        {
             fillSquare(tmpl(1, i), wp, wp > 0.55f ? 1 : 2);
+        }
         else
+        {
             fillTri(tmpl(1, i), wp, 0);
+        }
     }
     // initGearbox(): wheel frequencies from wheel 21 = 220.
     const float base[12] = {220.0f,     233.08188f, 246.94165f, 261.62557f, 277.18262f, 293.66476f,
@@ -490,7 +588,9 @@ void HammondVoice::initSermon(bool compress)
         gearboxFreq_[9 + i] = base[i] / 2.0f;
     }
     for (int i = 0; i < 9; ++i)
+    {
         gearboxFreq_[i] = gearboxFreq_[21 + i] / 4.0f;
+    }
     gearboxFreq_[81] = gearboxFreq_[69] * 2.0f;
     gearboxFreq_[82] = gearboxFreq_[70] * 2.0f;
     gearboxFreq_[83] = gearboxFreq_[71] * 2.0f;
@@ -503,7 +603,9 @@ void HammondVoice::initSermon(bool compress)
     gearboxFreq_[90] = gearboxFreq_[78] * 2.0f;
     // Profile wheel: overrides (flattened 192-tooth wheels).
     for (int i = 0; i < 7; ++i)
+    {
         gearboxFreq_[84 + i] = kWheelFreqOverride[i];
+    }
     // initGearbox crosstalk: compartments + defct values,
     // including its overwrite order. XT indices: 0 compartment
     // low, 1 compartment high, 2 filter, 3 far-2, 4 drawbar,
@@ -512,11 +614,13 @@ void HammondVoice::initSermon(bool compress)
     {
         const float* defct = b ? kCrosstalkBright : kCrosstalkNormal;
         for (int i = 0; i < kWheels; ++i)
+        {
             for (int j = 0; j < 9; ++j)
             {
                 xtWheel_[b][i][j] = -1;
                 xtGain_[b][i][j] = 0.0f;
             }
+        }
         for (int i = 0; i < 24; ++i)
         {
             int first = kCompartments[i][0];
@@ -590,12 +694,18 @@ void HammondVoice::sermonChunk(int count, bool bright)
             // Guard: original can read source[1024].
             int idx = (int) index;
             if (idx > 1023)
+            {
                 idx = 1023;
+            }
             if (idx < 0)
+            {
                 idx = 0;
+            }
             tonewheel_[wheel][i] = source[idx];
             if ((index += freq) > 1024.0f)
+            {
                 index -= 1024.0f;
+            }
         }
         toneindeces_[wheel] = index;
         tonegains_[wheel] = eq[wheel];
@@ -625,7 +735,9 @@ void HammondVoice::preach(float* buf, float* pbuf, int note, const Derived& d, i
         {
             drawTdelay_[btDelay_][note] = (int) ((float) (int) delayMap[bus] * (float) sampleRate_ / 1024.0f * vf);
             if (++btDelay_ == 9)
+            {
                 btDelay_ = 0;
+            }
         }
     }
     else
@@ -637,19 +749,25 @@ void HammondVoice::preach(float* buf, float* pbuf, int note, const Derived& d, i
     {
         int index = wheelnumbers[note + kBusOffsets[bus]];
         if (index < 0 || index >= kWheels)
+        {
             continue;
+        }
         float gain = gn * busEQ[bus] * kStops[d.wavelevel[bus]] * tonegains_[index] * kTapers[note][d.wavelevel[bus]];
         tonegains_[index] *= damp * damping[index];
         float* dest = d.percussion[bus] == 1 ? pbuf : buf;
         const float* source = tonewheel_[index];
         if (gain <= 0.0f)
+        {
             continue;
+        }
         int tdelay = drawTdelay_[bus][note];
         // Bus contact delay / click (NEW_CLICK branch).
         if (offset > tdelay + CLICK_SIZE)
         {
             for (int j = 0; j < count; ++j)
+            {
                 dest[j] += source[j] * gain;
+            }
         }
         else if (offset + count < tdelay)
         {
@@ -659,19 +777,27 @@ void HammondVoice::preach(float* buf, float* pbuf, int note, const Derived& d, i
         {
             float clickg = cg * clickGainMap[bus];
             if (invertMap[bus] >= 0.9f)
+            {
                 clickg = -clickg;
+            }
             int pulse = (int) pulseMap[bus];
             if (pulse >= C_PULSE_LIMIT)
+            {
                 pulse = C_PULSE_LIMIT - 1;
+            }
             if (pulse < 0)
+            {
                 pulse = 0;
+            }
             const float* clickp = waves[pulse];
             if (offset + count > tdelay + CLICK_SIZE)
             {
                 // Verbatim loop bound bug: j > halfway never
                 // runs, so the full count is added from dest.
                 for (int j = 0; j < count; ++j)
+                {
                     dest[j] += source[j] * gain;
+                }
             }
             else if (offset < tdelay)
             {
@@ -680,7 +806,9 @@ void HammondVoice::preach(float* buf, float* pbuf, int note, const Derived& d, i
                 {
                     int ci = j - start;
                     if (ci > CLICK_SIZE - 1)
+                    {
                         ci = CLICK_SIZE - 1;
+                    }
                     dest[j] += source[j] * gain + clickp[ci] * clickg;
                 }
             }
@@ -690,40 +818,60 @@ void HammondVoice::preach(float* buf, float* pbuf, int note, const Derived& d, i
                 {
                     int ci = offset - tdelay + j;
                     if (ci > CLICK_SIZE - 1)
+                    {
                         ci = CLICK_SIZE - 1;
+                    }
                     if (ci < 0)
+                    {
                         ci = 0;
+                    }
                     dest[j] += source[j] * gain + clickp[ci] * clickg;
                 }
             }
         }
         // Crosstalk, skipping drawbar and far-2 entries.
         if (d.wavelevel[bus] == 0 || offset < tdelay)
+        {
             continue;
+        }
         for (int i = 0; i < 9; ++i)
         {
             if (i == 4 || i == 3)
+            {
                 continue;
+            }
             int wheel = xtWheel_[b][index][i];
             if (wheel < 0)
+            {
                 continue;
+            }
             float g = xtGain_[b][index][i];
             for (int j = 0; j < count; ++j)
+            {
                 dest[j] += tonewheel_[wheel][j] * g;
+            }
         }
         // Adjacent drawbar leakage.
         const float* defct = b ? kCrosstalkBright : kCrosstalkNormal;
         auto leak = [&](int busOff) {
             int wheel = wheelnumbers[note + busOff];
             if (wheel < 0 || wheel >= kWheels)
+            {
                 return;
+            }
             for (int j = 0; j < count; ++j)
+            {
                 dest[j] += tonewheel_[wheel][j] * defct[4];
+            }
         };
         if (bus == 0)
+        {
             leak(kBusOffsets[1]);
+        }
         else if (bus == 8)
+        {
             leak(kBusOffsets[7]);
+        }
         else
         {
             leak(kBusOffsets[bus + 1]);
@@ -731,7 +879,9 @@ void HammondVoice::preach(float* buf, float* pbuf, int note, const Derived& d, i
         }
     }
     if (++btNote_ >= 61)
+    {
         btNote_ = 0;
+    }
 }
 
 // hammondchorus.c operate() in vibrato mode (param 4 VC is
@@ -754,7 +904,9 @@ void HammondVoice::chorusOperate(float* buf, int count)
         chorusPh_ = buf[0];
     }
     if (!chorusTapsSet_)
-        return;                // tap1 == NULL: dest unchanged
+    {
+        return; // tap1 == NULL: dest unchanged
+    }
     const float depth = 0.10f; // DEPTH case 1
     for (int n = 0; n < count; ++n)
     {
@@ -762,10 +914,14 @@ void HammondVoice::chorusOperate(float* buf, int count)
         for (int j = 0; j <= 9; ++j)
         {
             if (--chorusMcur_[j] < 0)
+            {
                 chorusMcur_[j] = kChorusMem - 1;
+            }
             int idx = chorusMcur_[j];
             if (idx >= kChorusMem)
+            {
                 idx = kChorusMem - 1;
+            }
             chorusPhaseOut_[j] += (chorusHist_[idx] - chorusPhaseOut_[j]) * tapfilt_[j] * depth;
         }
         chorusHist_[chorusMcur_[9]] = src;
@@ -773,7 +929,9 @@ void HammondVoice::chorusOperate(float* buf, int count)
         {
             chorusTcount_ = 0;
             if (++chorusTap_ >= 32)
+            {
                 chorusTap_ = 0;
+            }
             chorusG_[0] = kTapgain[kAtap[chorusTap_]];
             chorusG_[1] = kTapgain[kBtap[chorusTap_]];
         }
@@ -814,17 +972,23 @@ void HammondVoice::reverbOperate(float* left, float* right, int count)
             linedata += revHist_[revLptr_[j]];
             revHist_[revLptr_[j]] = src * wetdry + (wet + revHist_[revLptr_[j]]) * feedback;
             if (++revLptr_[j] >= revEnd_[j])
+            {
                 revLptr_[j] = revStart_[j];
+            }
         }
         float oldL = left[i], oldR = right[i];
         left[i] = oldL * 0.5f + (revHist_[revLptr_[5]] - linedata * 0.25f);
         right[i] = oldR * 0.5f + (revHist_[revLptr_[4]] - linedata * 0.25f);
         revHist_[revLptr_[5]] = linedata * 0.25f - wet * crossover;
         if (++revLptr_[5] >= revEnd_[5])
+        {
             revLptr_[5] = revStart_[5];
+        }
         revHist_[revLptr_[4]] = linedata * 0.25f - wet * crossover;
         if (++revLptr_[4] >= revEnd_[4])
+        {
             revLptr_[4] = revStart_[4];
+        }
     }
 }
 
@@ -834,7 +998,9 @@ void newValvify(float* buf, int count, float valve, float& lpf)
 {
     int div = (int) (valve * 3.0f);
     if (div >= 2)
+    {
         return;
+    }
     for (int i = 0; i < count; ++i)
     {
         float s;
@@ -887,9 +1053,13 @@ void HammondVoice::leslieOperate(float* left, float* right, int count, const Der
             leslieStopped_ = false;
         }
         if (d.leslieSpeedInt == 532)
+        {
             speed = (int) (532.0f - params_.modwheel * 512.0f);
+        }
         else
+        {
             speed = (int) (d.leslieSpeedInt + (127.0f - params_.modwheel * 127.0f));
+        }
     }
     float feedback = d.leslieFeedback;
     float reverb = d.leslieDepth;
@@ -907,7 +1077,9 @@ void HammondVoice::leslieOperate(float* left, float* right, int count, const Der
             {
                 leslieInertiaCount_ = 0;
                 if ((leslieTinc_ -= d.leslieInertia) < 0.0f)
+                {
                     leslieTinc_ = 0.0f;
+                }
                 if (++leslieNSpeed_ >= speed)
                 {
                     leslieNSpeed_ = speed;
@@ -922,7 +1094,9 @@ void HammondVoice::leslieOperate(float* left, float* right, int count, const Der
                 leslieInertiaCount_ = 0;
                 leslieTinc_ += d.leslieInertia;
                 if (--leslieNSpeed_ <= speed)
+                {
                     leslieNSpeed_ = speed;
+                }
             }
         }
     }
@@ -950,7 +1124,9 @@ void HammondVoice::leslieOperate(float* left, float* right, int count, const Der
     }
     std::vector<float> low(count, 0.0f), high(count, 0.0f);
     for (int i = 0; i < count; ++i)
+    {
         in[i] += 1.0f;
+    }
     butterFilter(in.data(), low.data(), leslie_[0].a, 2.0f, count);
     butterFilter(in.data(), high.data(), leslie_[1].a, 2.0f, count);
     std::memset(left, 0, sizeof(float) * count);
@@ -964,39 +1140,63 @@ void HammondVoice::leslieOperate(float* left, float* right, int count, const Der
         int histin = loc.histin;
         int revout, revout1, revout2, revout3;
         if ((revout = histin - kRevTaps[0]) < 0)
+        {
             revout = histin - kRevTaps[0] + 8192;
+        }
         if ((revout1 = histin - kRevTaps[1]) < 0)
+        {
             revout1 = histin - kRevTaps[1] + 8192;
+        }
         if ((revout2 = histin - kRevTaps[2]) < 0)
+        {
             revout2 = histin - kRevTaps[2] + 8192;
+        }
         if ((revout3 = histin - kRevTaps[3]) < 0)
+        {
             revout3 = histin - kRevTaps[3] + 8192;
+        }
         for (int i = 0; i < count; ++i)
         {
             history[histin] = ib[i];
             float frac = histout - (float) (int) histout;
             float value;
             if ((histout + 1.0f) >= 8192.0f)
+            {
                 value = history[0] * frac + history[(int) histout] * (1.0f - frac);
+            }
             else
+            {
                 value = history[(int) histout + 1] * frac + history[(int) histout] * (1.0f - frac);
+            }
             float rev = history[revout1] * 0.8f + history[revout2] * 0.36f + history[revout3] * 0.62f;
             obr[i] += ib[i] * volright + value * reverb + (history[revout] + rev) * volleft * feedback;
             obl[i] += ib[i] * volleft + value * reverb + (history[revout] + rev) * volright * feedback;
             history[revout] += (value + rev) * feedback;
             history[histin] += rev * feedback * 0.5f;
             if (++histin >= 8192)
+            {
                 histin = 0;
+            }
             if ((histout += freq1) >= 8192.0f)
+            {
                 histout -= 8192.0f;
+            }
             if (++revout >= 8192)
+            {
                 revout = 0;
+            }
             if (++revout1 >= 8192)
+            {
                 revout1 = 0;
+            }
             if (++revout2 >= 8192)
+            {
                 revout2 = 0;
+            }
             if (++revout3 >= 8192)
+            {
                 revout3 = 0;
+            }
             if (--scanr <= 0.0f)
             {
                 scanr = scan;
@@ -1009,9 +1209,13 @@ void HammondVoice::leslieOperate(float* left, float* right, int count, const Der
                                                                   : (float) histin + scan - histout;
                 freq1 = (depth - freq1) / scan;
                 if ((scan > 400.0f) && (scanp == (360 >> 1) + loc.toff))
+                {
                     --scanp;
+                }
                 if (++scanp >= 360.0f)
+                {
                     scanp = 0.0f;
+                }
             }
         }
         loc.vol1 = volleft;
@@ -1048,12 +1252,16 @@ void HammondVoice::renderChunk(int count, float* outL, float* outR)
     std::fill(bufL_.begin(), bufL_.begin() + count, 0.0f);
     std::fill(bufR_.begin(), bufR_.begin() + count, 0.0f);
     if (d.preacher)
+    {
         sermonChunk(count, d.bright);
+    }
     bool anyActive = false;
     for (auto& v : voices_)
     {
         if (!v.active)
+        {
             continue;
+        }
         anyActive = true;
         std::fill(bufMain_.begin(), bufMain_.begin() + count, 0.0f);
         std::fill(bufPerc_.begin(), bufPerc_.begin() + count, 0.0f);
@@ -1061,9 +1269,13 @@ void HammondVoice::renderChunk(int count, float* outL, float* outR)
         {
             int note = v.note - 36;
             while (note < 0)
+            {
                 note += 12;
+            }
             while (note > 60)
+            {
                 note -= 12;
+            }
             preach(bufMain_.data(), bufPerc_.data(), note, d, count, v.keyOn, v.velocity);
         }
         else
@@ -1086,14 +1298,18 @@ void HammondVoice::renderChunk(int count, float* outL, float* outR)
                 bufPerc_[i] = (wave2_[idx] * (1.0f - frac) + wave2_[idx2] * frac) * gain;
                 v.wtp += ib * 0.25;
                 if (v.wtp >= 1024.0)
+                {
                     v.wtp -= 1024.0;
+                }
             }
             int& cs = clickset_[v.note & 127];
             if (cs < CLICK_SIZE - count)
             {
                 float cg = d.clickLev * gain;
                 for (int i = 0; i < count; ++i)
+                {
                     bufMain_[i] += click[cs + i] * cg;
+                }
             }
             cs += count;
         }
@@ -1110,7 +1326,9 @@ void HammondVoice::renderChunk(int count, float* outL, float* outR)
         v.keyOn = false;
         v.keyOff = false;
         if (v.env.state == 4 && !v.gate)
+        {
             v.active = false;
+        }
     }
     // Postops: percussive envelope (sound[4]).
     envRender(percEnv_, 2.0f / 16384.0f, d.percDecay, 0.0f, 20.0f / 16384.0f, 13000.0f / 16384.0f, percKeyOn_,
@@ -1118,7 +1336,9 @@ void HammondVoice::renderChunk(int count, float* outL, float* outR)
     percKeyOn_ = false;
     percKeyOff_ = false;
     if (d.vibraOn)
+    {
         chorusOperate(bufL_.data(), count);
+    }
     // Percussive high-pass + DCA into left, left *= 4.
     for (int i = 0; i < count; ++i)
     {
@@ -1140,7 +1360,9 @@ void HammondVoice::renderChunk(int count, float* outL, float* outR)
         outR[i] += bufR_[i] * scale;
     }
     if (!anyActive && tailLeft_ > 0)
+    {
         tailLeft_ = std::max(0, tailLeft_ - count);
+    }
 }
 
 void HammondVoice::render(int frames, float* outL, float* outR)

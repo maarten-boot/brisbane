@@ -18,7 +18,9 @@ float arpTune(float value)
     const float tune = (value - 0.5f) * 2.0f;
     float notes = 1.0f;
     for (int i = 0; i < 7; ++i)
+    {
         notes = tune > 0.0f ? notes * noteDiff : notes / noteDiff;
+    }
     return tune > 0.0f ? 1.0f + (notes - 1.0f) * tune : 1.0f - (1.0f - notes) * -tune;
 }
 float lfoTri(float phase1024)
@@ -43,16 +45,24 @@ void RoadrunnerVoice::setSampleRate(double sr)
         {
             rampTable_[(size_t) i] = std::sin(j);
             if (i < compress)
+            {
                 j += inc1;
+            }
             else if (i > (count - 2 * compress))
+            {
                 j += inc1;
+            }
             else
+            {
                 j += inc2;
+            }
         }
         tableBuilt_ = true;
     }
     if (revHist_.empty())
+    {
         revHist_.assign((size_t) kDMax * 6, 0.0f);
+    }
 }
 
 float RoadrunnerVoice::rampAt(float pos) const
@@ -69,24 +79,34 @@ void RoadrunnerVoice::noteOn(int note, float velocity)
 {
     Voice* v = nullptr;
     for (auto& c : voices_)
+    {
         if (c.active && c.note == note)
         {
             v = &c;
             break;
         }
+    }
     if (v == nullptr)
+    {
         for (auto& c : voices_)
+        {
             if (!c.active)
             {
                 v = &c;
                 break;
             }
+        }
+    }
     if (v == nullptr)
     {
         v = &voices_[0];
         for (auto& c : voices_)
+        {
             if (!c.gate && (v->gate || c.age < v->age))
+            {
                 v = &c;
+            }
+        }
     }
     v->active = true;
     v->gate = true;
@@ -97,18 +117,24 @@ void RoadrunnerVoice::noteOn(int note, float velocity)
     v->envState = 1;
     v->lfoPhase = 0.0f; // LFO sync (5/1 = 8092 in Configure)
     if (params_.d[25] <= 0.5f)
+    {
         lfoPhase_ = 0.0f; // single LFO also restarts on key-on
+    }
 }
 
 void RoadrunnerVoice::noteOff(int note)
 {
     for (auto& c : voices_)
+    {
         if (c.active && c.note == note && c.gate)
         {
             c.gate = false;
             if (c.envState != 0)
+            {
                 c.envState = 4; // pitch kept through release
+            }
         }
+    }
 }
 
 void RoadrunnerVoice::allNotesOff(bool soundOff)
@@ -126,7 +152,9 @@ void RoadrunnerVoice::allNotesOff(bool soundOff)
         {
             c.gate = false;
             if (c.envState != 0)
+            {
                 c.envState = 4;
+            }
         }
     }
     if (soundOff)
@@ -140,20 +168,32 @@ void RoadrunnerVoice::allNotesOff(bool soundOff)
 bool RoadrunnerVoice::isActive() const
 {
     for (const auto& c : voices_)
+    {
         if (c.active)
+        {
             return true;
+        }
+    }
     for (float s : dimHist_)
+    {
         if (s != 0.0f)
+        {
             return true;
+        }
+    }
     return false;
 }
 
 void RoadrunnerVoice::render(int frames, float* outL, float* outR)
 {
     if (frames <= 0)
+    {
         return;
+    }
     if ((int) monoBuf_.size() < frames)
+    {
         monoBuf_.assign((size_t) frames, 0.0f);
+    }
     float* mono = monoBuf_.data();
     std::fill(mono, mono + frames, 0.0f);
 
@@ -165,9 +205,13 @@ void RoadrunnerVoice::render(int frames, float* outL, float* outR)
     // osc1 8192+t, osc2 8192-t (arpdco tune values /16384).
     float t = 8192.0f - clamp01(d[4]) * 16383.0f;
     if (t >= 8192.0f)
+    {
         t = 8191.0f;
+    }
     if (t <= -8191.0f)
+    {
         t = -8191.0f;
+    }
     const float tuneMul[3] = {arpTune(8192.0f / 16384.0f), arpTune((8192.0f + t) / 16384.0f),
                               arpTune((8192.0f - t) / 16384.0f)};
     // PulseWidth (d5): sends v/2, 3v/4, v; width = value*512.
@@ -227,13 +271,17 @@ void RoadrunnerVoice::render(int frames, float* outL, float* outR)
         const float globalLfo = lfoTri(lfoPhase_);
         lfoPhase_ += lfoStep;
         if (lfoPhase_ >= 1024.0f)
+        {
             lfoPhase_ -= 1024.0f;
+        }
 
         float sum = 0.0f;
         for (auto& v : voices_)
         {
             if (!v.active)
+            {
                 continue;
+            }
             switch (v.envState)
             {
                 case 1:
@@ -268,12 +316,18 @@ void RoadrunnerVoice::render(int frames, float* outL, float* outR)
                     break;
             }
             if (!v.active)
+            {
                 continue;
+            }
             const float envGain = clamp01(d[3]) * (touch ? v.velocity : 1.0f);
             if (v.egain < envGain)
+            {
                 v.egain = std::min(envGain, v.egain + 0.01f);
+            }
             else if (v.egain > envGain)
+            {
                 v.egain = std::max(envGain, v.egain - 0.01f);
+            }
 
             float lfo;
             if (multiLfo)
@@ -281,10 +335,14 @@ void RoadrunnerVoice::render(int frames, float* outL, float* outR)
                 lfo = lfoTri(v.lfoPhase);
                 v.lfoPhase += lfoStep;
                 if (v.lfoPhase >= 1024.0f)
+                {
                     v.lfoPhase -= 1024.0f;
+                }
             }
             else
+            {
                 lfo = globalLfo;
+            }
             const float modBuf = lfo * pwmScale;
             // env buffer + tremelo merge, /12 normalisation
             const float env = ((v.cgain - 1.0f) * v.egain + lfo * tremScale) / 12.0f;
@@ -300,7 +358,9 @@ void RoadrunnerVoice::render(int frames, float* outL, float* outR)
                     const float pos = v.phase[o];
                     float osc = 0.0f;
                     if (sawOn[o])
+                    {
                         osc += rampAt(pos);
+                    }
                     if (sqrOn[o])
                     {
                         float w = width[o] + modBuf;
@@ -308,7 +368,9 @@ void RoadrunnerVoice::render(int frames, float* outL, float* outR)
                         osc += rampAt(pos) - rampAt(pos + w);
                     }
                     if (triOn[o]) // io[5] sine, normalised
+                    {
                         osc += std::sin(2.0f * kPi * pos / 1024.0f);
+                    }
                     voiceSum += osc * oscGain[o] * mixGain[o];
                 }
                 v.phase[o] += step * transp[o] * tuneMul[o];
@@ -339,9 +401,13 @@ void RoadrunnerVoice::renderFx(int frames, float* mono, float* outL, float* outR
             revStart_[j] = revPtr_[j] = j * kDMax;
             int len = primes[j] * (int) ((float) mult[j] * clamp01(d[21]));
             if (len < 1)
+            {
                 len = 1;
+            }
             if (len > kDMax)
+            {
                 len = kDMax;
+            }
             revEnd_[j] = revStart_[j] + len;
         }
         revDelaySeen_ = d[21];
@@ -361,15 +427,21 @@ void RoadrunnerVoice::renderFx(int frames, float* mono, float* outL, float* outR
             linedata += hist[revPtr_[j]];
             hist[revPtr_[j]] = source * wetDry + (wet + hist[revPtr_[j]]) * feedback;
             if (++revPtr_[j] >= revEnd_[j])
+            {
                 revPtr_[j] = revStart_[j];
+            }
         }
         mono[i] = source * 0.5f + (hist[revPtr_[4]] - linedata * 0.25f);
         hist[revPtr_[5]] = linedata * 0.25f - wet * crossover;
         if (++revPtr_[5] >= revEnd_[5])
+        {
             revPtr_[5] = revStart_[5];
+        }
         hist[revPtr_[4]] = linedata * 0.25f - wet * crossover;
         if (++revPtr_[4] >= revEnd_[4])
+        {
             revPtr_[4] = revStart_[4];
+        }
     }
 
     // ---- effect[1] Dimension chorus (dimensionD.c) ----
@@ -389,10 +461,14 @@ void RoadrunnerVoice::renderFx(int frames, float* mono, float* outL, float* outR
         if (dimDir_ == 0)
         {
             if ((dimCg_ += scan) > gain)
+            {
                 dimDir_ = 1;
+            }
         }
         else if ((dimCg_ -= scan) < 0.0f)
+        {
             dimDir_ = 0;
+        }
         if (scan == 0.0f)
         {
             outR[i] += source * (1.5f - gain) + value * gain;
@@ -405,11 +481,15 @@ void RoadrunnerVoice::renderFx(int frames, float* mono, float* outL, float* outR
         }
         dimHist_[(size_t) dimIn_] += value * gain * 0.5f;
         if (++dimIn_ >= kHistSize)
+        {
             dimIn_ = 0;
+        }
         dimOut_ = (float) dimIn_ - dimScanP_;
         dimOut_ = bjWrap(dimOut_, (float) kHistSize); // G18: bounded
         if ((dimScanR_ += speed) >= 1024.0f)
+        {
             dimScanR_ -= 1024.0f;
+        }
         dimScanP_ = (std::sin((float) ((int) dimScanR_) * 2.0f * kPi / 1024.0f) + 1.0f) * depth;
     }
 }

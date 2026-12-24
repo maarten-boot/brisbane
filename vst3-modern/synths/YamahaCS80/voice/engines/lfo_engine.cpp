@@ -25,9 +25,13 @@ void Lfo::setSampleRate(double sampleRate)
 void Lfo::setRate(float value)
 {
     if (value < 0.0f)
+    {
         value = 0.0f;
+    }
     if (value > 1.0f)
+    {
         value = 1.0f;
+    }
     rate_ = value;
     recomputeStep();
 }
@@ -35,16 +39,22 @@ void Lfo::setRate(float value)
 void Lfo::setWaveform(int wave)
 {
     if (wave < 0)
+    {
         wave = 0;
+    }
     if (wave > 5)
+    {
         wave = 5;
+    }
     waveform_ = wave;
 }
 
 void Lfo::setMinHz(float hz)
 {
     if (hz < 0.0f)
+    {
         hz = 0.0f;
+    }
     minHz_ = hz;
     recomputeStep();
 }
@@ -52,7 +62,9 @@ void Lfo::setMinHz(float hz)
 void Lfo::setMaxHz(float hz)
 {
     if (hz < 0.0f)
+    {
         hz = 0.0f;
+    }
     maxHz_ = hz;
     recomputeStep();
 }
@@ -91,9 +103,13 @@ void Lfo::buildTables()
     }
     // case 4: triangle, -1..+1..-1.
     for (int i = 0; i < count / 2; ++i)
+    {
         tri_[i] = -1.0f + (static_cast<float>(i) * 2.0f / (count / 2));
+    }
     for (int i = count / 2; i < count; ++i)
+    {
         tri_[i] = 1.0f - (static_cast<float>(i - count / 2) * 2.0f / (count / 2));
+    }
 }
 
 // operate() — lfo.c, rewritten per-sample (Bristol works on whole blocks
@@ -106,14 +122,20 @@ void Lfo::render(const float* shIn, const float* trigger, float* out, int frames
         // Sync (lfo.c): KEYON/REON + sync flag resets the phase to 0.
         const bool tr = trigger && trigger[n] > 0.5f;
         if (sync_ && tr && !prevTrigger_)
+        {
             phase_ = 0.0f;
+        }
         prevTrigger_ = tr;
 
         int idx = static_cast<int>(phase_);
         if (idx < 0)
+        {
             idx = 0;
+        }
         if (idx >= kWaveSize)
+        {
             idx = kWaveSize - 1;
+        }
 
         switch (waveform_)
         {
@@ -147,10 +169,14 @@ void Lfo::render(const float* shIn, const float* trigger, float* out, int frames
         {
             phase_ -= kWaveSize;
             if (shIn)
+            {
                 sandh_ = shIn[n];
+            }
         }
         if (phase_ < 0.0f)
+        {
             phase_ += kWaveSize;
+        }
     }
 }
 

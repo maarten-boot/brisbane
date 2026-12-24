@@ -66,7 +66,9 @@ public:
     void setSampleRate(double sr)
     {
         if (sr > 0)
+        {
             sampleRate_ = sr;
+        }
     }
     void setHarmonic(int i, float v) { p_[i] = v; }
     void setWaveBuild(float v)
@@ -100,7 +102,9 @@ public:
     void noteOn()
     {
         for (auto& w : wtp_)
+        {
             w = 0;
+        }
     }
 
     // pitch normalized (0.5=A440); mod = lfobuf (Bristol PWM buf);
@@ -109,7 +113,9 @@ public:
     void render(const float* pitch, const float* mod, float detune, float* out1, float* out2, int frames)
     {
         if ((int) ib_.size() < frames)
+        {
             ib_.assign((size_t) frames, 0.0f);
+        }
         for (int i = 0; i < frames; ++i)
         {
             const double note = (pitch[i] - 0.5) * 120.0 + 69.0;
@@ -123,14 +129,18 @@ public:
         // plain harmonics: out1,out2,out2,out1
         float* outs[4] = {out1, out2, out2, out1};
         for (int h = 0; h < 4; ++h)
+        {
             wtp_[h] = genWave(outs[h], nullptr, wave, p_[h], sweeps[h] * transp, wtp_[h], frames, 0.0f);
+        }
         // detuned/modulated harmonics: out2,out1,out1,out2
         float* outs2[4] = {out2, out1, out1, out2};
         static const float detC[4] = {-0.11f, 0.13f, -0.5f, 0.7f};
         static const float invC[4] = {0.195f, -0.19f, 0.18f, -0.21f};
         for (int h = 0; h < 4; ++h)
+        {
             wtp_[4 + h] = genWave(outs2[h], mod, wave, p_[h], sweeps[h] * transp + detC[h] * detune * p_[5],
                                   wtp_[4 + h], frames, invC[h] * p_[6]);
+        }
         wtp_[8] = genWave(out1, nullptr, ramp_, p_[12], sweeps[4] * transp, wtp_[8], frames, 0.0f);
         wtp_[9] = genWave(out2, nullptr, ramp_, p_[12], sweeps[4] * transp, wtp_[9], frames, 0.0f);
         for (int i = 0; i < frames; ++i)
@@ -145,7 +155,9 @@ private:
                   float inv)
     {
         if (gain == 0.0f)
+        {
             return wtp;
+        }
         wtp = bjWrap(wtp, 1024.0f); // G18: bounded
         for (int i = 0; i < count; ++i)
         {
@@ -171,7 +183,9 @@ private:
             float compress = 1.0f - (p_[4] - 0.5f) * 2.0f;
             int comp = (int) (compress * 1024 / 4);
             if (comp < 1)
+            {
                 comp = 1;
+            }
             const float inc1 = (float) M_PI / (2.0f * comp);
             const float inc2 = (float) M_PI / (float) (1024 - 2 * comp);
             float j = 0;
@@ -185,15 +199,21 @@ private:
         { // fillsquarewave, reach = v*2
             float reach = p_[4] * 2.0f;
             if (reach < 0.025f)
+            {
                 reach = 0.025f;
+            }
             const int newcount = (int) (reach * 1024);
             const float r = 2.0f / (float) newcount;
             float increment = 0.0f;
             int i = 0;
             for (; i < newcount && i < 1024; ++i)
+            {
                 wave0_[i] = std::cos((float) M_PI * (increment += r)) * 12.0f;
+            }
             for (; i < 1024; ++i)
+            {
                 wave0_[i] = 12.0f;
+            }
         }
     }
     float ramp_[1024] = {}, wave0_[1024] = {};

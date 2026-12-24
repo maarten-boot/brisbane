@@ -29,14 +29,18 @@ int Engine::activeCount() const
 {
     int n = 0;
     for (auto& v : voices_)
+    {
         n += v.active ? 1 : 0;
+    }
     return n;
 }
 int Engine::gatedCount() const
 {
     int n = 0;
     for (auto& v : voices_)
+    {
         n += (v.active && v.gate) ? 1 : 0;
+    }
     return n;
 }
 
@@ -46,25 +50,43 @@ void Engine::noteOn(int note, float velocity, bool doubleMode)
     const int limit = doubleMode ? 4 : 8; // P800_DOUBLE voicecount/2
     Voice* target = nullptr;
     for (auto& v : voices_)
+    {
         if (v.active && v.gate && v.note == note)
+        {
             target = &v;
+        }
+    }
     if (target == nullptr && activeCount() < limit)
+    {
         for (auto& v : voices_)
+        {
             if (!v.active)
             {
                 target = &v;
                 break;
             }
+        }
+    }
     if (target == nullptr) // steal oldest releasing, else oldest gated
+    {
         for (auto& v : voices_)
+        {
             if (v.active && !v.gate && (target == nullptr || v.age < target->age))
+            {
                 target = &v;
+            }
+        }
+    }
     if (target == nullptr)
     {
         target = &voices_[0];
         for (auto& v : voices_)
+        {
             if (v.age < target->age)
+            {
                 target = &v;
+            }
+        }
     }
     const bool wasActive = target->active;
     const bool firstGate = gatedCount() == 0;
@@ -75,9 +97,13 @@ void Engine::noteOn(int note, float velocity, bool doubleMode)
     target->age = ++ageCounter_;
     target->keyOff = false;
     if (wasActive)
+    {
         target->reOn = true;
+    }
     else
+    {
         target->keyOn = true;
+    }
     if (firstGate)
     {
         sharedKeyOn_ = true;
@@ -89,13 +115,17 @@ void Engine::noteOn(int note, float velocity, bool doubleMode)
 void Engine::noteOff(int note)
 {
     for (auto& v : voices_)
+    {
         if (v.active && v.gate && v.note == note)
         {
             v.gate = false;
             v.keyOff = true;
         }
+    }
     if (gatedCount() == 0)
+    {
         sharedKeyOff_ = true;
+    }
 }
 
 void Engine::allNotesOff(bool soundOff)
@@ -103,7 +133,9 @@ void Engine::allNotesOff(bool soundOff)
     for (auto& v : voices_)
     {
         if (v.gate)
+        {
             v.keyOff = true;
+        }
         v.gate = false;
         if (soundOff)
         {
@@ -147,7 +179,9 @@ void setupFilter(bristolfilter::Filter& f, const Params& p)
 void Engine::render(const Params& par, float bendSemis, float modWheel, float* out, int frames)
 {
     if (frames <= 0)
+    {
         return;
+    }
     fillZero(out, frames);
     const float* p = par.p;
     const bool dbl = par.doubleMode();
@@ -178,9 +212,13 @@ void Engine::render(const Params& par, float bendSemis, float modWheel, float* o
     const float modDepth = 0.1f + (par.bendSteps / 12.0f) * 1.9f;
     float mod2vco = 0.0f, mod2vcf = 0.0f;
     if (modWheel < 0.5f)
+    {
         mod2vco = (0.5f - modWheel) * modDepth;
+    }
     else
+    {
         mod2vcf = (modWheel - 0.5f) * 4.0f;
+    }
     const float lfoDelaySamples = p[82] * (float) sampleRate_ * 15.0f;
     const float lfoRate = lfoDelaySamples == 0.0f ? 1.0f : 1.0f / lfoDelaySamples;
     const int velBits = par.stepped(57, 0, 7);
@@ -191,7 +229,9 @@ void Engine::render(const Params& par, float bendSemis, float modWheel, float* o
             delayLeft = lfoDelaySamples;
             gain = 0.0f;
             if (lfoMulti)
+            {
                 lfo.reset(); // (8,1,1) sync on keyon
+            }
         }
         if ((delayLeft -= (float) frames) <= 0.0f)
         {
@@ -203,18 +243,24 @@ void Engine::render(const Params& par, float bendSemis, float modWheel, float* o
             for (int i = 0; i < frames; ++i)
             {
                 if ((gain += lfoRate) > 1.0f)
+                {
                     gain = 1.0f;
+                }
                 lfoBuf[i] = (osc[i] + 1.0f) * gain; // DCA (sine+1)*ramp
             }
         }
         else
+        {
             fillZero(lfoBuf, frames);
+        }
     };
 
     // Preops (single LFO/noise).
     bool anyKeyOn = false;
     for (auto& v : voices_)
+    {
         anyKeyOn = anyKeyOn || v.keyOn || v.reOn;
+    }
     if (!lfoMulti)
     {
         renderLfo(globalLfo_, globalLfoDelayLeft_, globalLfoGain_, anyKeyOn && gatedCount() <= 1);
@@ -224,13 +270,19 @@ void Engine::render(const Params& par, float bendSemis, float modWheel, float* o
 
     int maxNote = -1;
     for (auto& v : voices_)
+    {
         if (v.active)
+        {
             maxNote = std::max(maxNote, v.note);
+        }
+    }
 
     for (auto& v : voices_)
     {
         if (!v.active)
+        {
             continue; // idle voices not rendered
+        }
         if (lfoMulti)
         {
             renderLfo(v.lfo, v.lfoDelayLeft, v.lfoGain, v.keyOn || v.reOn);
@@ -240,7 +292,9 @@ void Engine::render(const Params& par, float bendSemis, float modWheel, float* o
         // fillFreqBuf + glide (exponential, fillFreqBuf cfreqmult).
         const double target = 440.0 * std::pow(2.0, ((double) v.note + bendSemis - 69.0) / 12.0) * gtune;
         if (v.currentFreq <= 0.0 || glideSec <= 0.0f)
+        {
             v.currentFreq = target;
+        }
         const double mult = glideSec > 0.0f && v.currentFreq != target
                                 ? std::exp(std::log(target / v.currentFreq) / (glideSec * sampleRate_))
                                 : 1.0;
@@ -250,10 +304,14 @@ void Engine::render(const Params& par, float bendSemis, float modWheel, float* o
             {
                 v.currentFreq *= mult;
                 if ((mult > 1.0 && v.currentFreq > target) || (mult < 1.0 && v.currentFreq < target))
+                {
                     v.currentFreq = target;
+                }
             }
             else
+            {
                 v.currentFreq = target;
+            }
             freq[i] = (float) v.currentFreq;
         }
         // DCO1 freq mods: vcomod only when sync off; mod2vco always.
@@ -261,12 +319,16 @@ void Engine::render(const Params& par, float bendSemis, float modWheel, float* o
         {
             float f = freq[i];
             if (!sync)
+            {
                 f *= 1.0f + lfoBuf[i] * vcoMod;
+            }
             f *= 1.0f + lfoBuf[i] * mod2vco;
             freq2[i] = f; // freq2 = DCO1 freq; freq kept for DCO2 base
         }
         for (int i = 0; i < frames; ++i)
+        {
             pwmBuf[i] = lfoBuf[i] * (p[35] * 0.5f); // dco1pwm, both DCOs
+        }
 
         // DCO1
         fillZero(osc, frames);
@@ -282,7 +344,9 @@ void Engine::render(const Params& par, float bendSemis, float modWheel, float* o
         setupDeg(v.deg1, par, 51, p[17], (velBits & 1) != 0, false, true);
         v.deg1.render(v.keyOn, v.reOn, v.keyOff, v.velocity, env, frames);
         for (int i = 0; i < frames; ++i)
+        {
             outbuf[i] += osc[i] * env[i];
+        }
         bool done = v.deg1.done();
 
         // DCO2 (Double only)
@@ -292,11 +356,17 @@ void Engine::render(const Params& par, float bendSemis, float modWheel, float* o
             {
                 float f = freq[i];
                 if (sync)
+                {
                     f *= 1.0f + lfoBuf[i] * vcoMod;
+                }
                 else
+                {
                     f = freq2[i];
+                }
                 if (sync)
+                {
                     f *= 1.0f + lfoBuf[i] * mod2vco;
+                }
                 freq2[i] = f;
             }
             fillZero(osc, frames);
@@ -312,7 +382,9 @@ void Engine::render(const Params& par, float bendSemis, float modWheel, float* o
             setupDeg(v.deg2, par, 61, p[27], (velBits & 2) != 0, false, true);
             v.deg2.render(v.keyOn, v.reOn, v.keyOff, v.velocity, env, frames);
             for (int i = 0; i < frames; ++i)
+            {
                 outbuf[i] += osc[i] * env[i];
+            }
             done = done && v.deg2.done();
         }
 
@@ -328,17 +400,25 @@ void Engine::render(const Params& par, float bendSemis, float modWheel, float* o
             setupFilter(v.filter, par);
             fillZero(trig, frames);
             if (v.keyOn)
+            {
                 trig[0] = 1.0f;
+            }
             // Pitch CV for key tracking (0.5 = A440).
             for (int i = 0; i < frames; ++i)
+            {
                 freq[i] = 0.5f + ((float) v.note + bendSemis - 69.0f) / 120.0f;
+            }
             v.filter.render(outbuf, scratch, freq, trig, filt, frames);
             for (int i = 0; i < frames; ++i)
+            {
                 out[i] += filt[i];
+            }
             fillZero(outbuf, frames);
         }
         if (!v.gate && done)
+        {
             v.active = false;
+        }
         v.keyOn = v.reOn = v.keyOff = false;
     }
 
@@ -358,24 +438,34 @@ void Engine::render(const Params& par, float bendSemis, float modWheel, float* o
             setupFilter(sharedFilter_, par);
             fillZero(trig, frames);
             if (sharedKeyOn_)
+            {
                 trig[0] = 1.0f;
+            }
             const int kn = maxNote >= 0 ? maxNote : sharedNote_;
             for (int i = 0; i < frames; ++i)
+            {
                 freq[i] = 0.5f + ((float) kn + bendSemis - 69.0f) / 120.0f;
+            }
             sharedFilter_.render(outbuf, scratch, freq, trig, filt, frames);
             for (int i = 0; i < frames; ++i)
+            {
                 out[i] += filt[i];
+            }
         }
     }
     sharedKeyOn_ = false;
     sharedKeyOff_ = false;
     if (maxNote >= 0)
+    {
         sharedNote_ = maxNote;
+    }
 
     // Postops volume: leftbuf *= volume*4, normalised /4.
     const float vol = par.volume;
     for (int i = 0; i < frames; ++i)
+    {
         out[i] *= vol;
+    }
 }
 
 } // namespace poly800

@@ -51,7 +51,9 @@ struct BloTables
             {
                 square[i] += sine[k] * gain;
                 if ((k += j) >= kBloSize)
+                {
                     k -= kBloSize;
+                }
             }
         }
         // Saw (blo.c:134-155), then ramp = -saw (blo.c:158-159).
@@ -63,18 +65,28 @@ struct BloTables
             for (int i = 0; i < kBloSize; ++i)
             {
                 if (j & 1)
+                {
                     saw[i] += sine[k] * gain;
+                }
                 else
+                {
                     saw[i] -= sine[k] * gain;
+                }
                 if ((k += j) >= kBloSize)
+                {
                     k -= kBloSize;
+                }
             }
         }
         for (int i = 0; i < kBloSize; ++i)
+        {
             ramp[i] = -saw[i];
+        }
         // Triangle (blo.c:162-185).
         for (int i = 0; i < kBloSize; ++i)
+        {
             triangle[i] = sine[i];
+        }
         for (int j = 3; j <= kBloHarmonics; j += 2)
         {
             int k = 0;
@@ -83,7 +95,9 @@ struct BloTables
             {
                 triangle[i] += cosine[k] * gain;
                 if ((k += j) >= kBloSize)
+                {
                     k -= kBloSize;
+                }
             }
         }
     }

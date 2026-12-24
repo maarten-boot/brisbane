@@ -13,9 +13,13 @@ namespace {
 float clamp01(float v)
 {
     if (v < 0.0f)
+    {
         return 0.0f;
+    }
     if (v > 1.0f)
+    {
         return 1.0f;
+    }
     return v;
 }
 
@@ -24,9 +28,13 @@ float clamp01(float v)
 float gainTableRate(int i, double sr)
 {
     if (i < 1)
+    {
         i = 1;
+    }
     if (i > 16383)
+    {
         i = 16383;
+    }
     return std::pow(12.0f, static_cast<float>(16383.0 / (i * 10.0 * sr)));
 }
 
@@ -69,16 +77,24 @@ void Cs80Envelope::setAttack(float value)
     attackRaw_ = clamp01(value);
     float v = attackRaw_;
     if (v <= 0.0f)
+    {
         v = 1.0f / 16384.0f;
+    }
     const float param = 5.0f / (v * static_cast<float>(sampleRate_));
     int idx = static_cast<int>(16383.0f * param);
     if (idx < 1)
+    {
         idx = 1;
+    }
     if (idx > 16383)
+    {
         idx = 16383; // original reads out of bounds here
+    }
     attackRate_ = gainTableRate(idx, sampleRate_);
     if (attackRate_ == 0.0f)
+    {
         attackRate_ = 1.0f / 16384.0f;
+    }
 }
 
 // cs80env.c param() cases 3, 4: linear step 5/(value*sr) per sample.
@@ -87,7 +103,9 @@ void Cs80Envelope::setDecay(float value)
     decayRaw_ = clamp01(value);
     float v = decayRaw_;
     if (v <= 0.0f)
+    {
         v = 1.0f / 16384.0f;
+    }
     decayStep_ = 5.0f / (v * static_cast<float>(sampleRate_));
 }
 
@@ -96,7 +114,9 @@ void Cs80Envelope::setRelease(float value)
     releaseRaw_ = clamp01(value);
     float v = releaseRaw_;
     if (v <= 0.0f)
+    {
         v = 1.0f / 16384.0f;
+    }
     releaseStep_ = 5.0f / (v * static_cast<float>(sampleRate_));
 }
 
@@ -139,13 +159,17 @@ void Cs80Envelope::render(const float* gate, float* out, int frames)
                 {
                     cgain_ *= attackRate_;
                     if (cgain_ >= al_)
+                    {
                         state_ = State::Decay;
+                    }
                 }
                 else if (cgain_ > al_)
                 {
                     cgain_ /= attackRate_;
                     if (cgain_ <= al_)
+                    {
                         state_ = State::Decay;
+                    }
                 }
                 else
                 {
@@ -159,13 +183,17 @@ void Cs80Envelope::render(const float* gate, float* out, int frames)
                 {
                     cgain_ -= decayStep_;
                     if (cgain_ <= il_)
+                    {
                         state_ = State::Sustain;
+                    }
                 }
                 else if (cgain_ < il_)
                 {
                     cgain_ += decayStep_;
                     if (cgain_ >= il_)
+                    {
                         state_ = State::Sustain;
+                    }
                 }
                 else
                 {

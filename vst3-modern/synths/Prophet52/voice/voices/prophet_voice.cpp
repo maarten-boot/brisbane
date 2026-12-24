@@ -23,7 +23,9 @@ using namespace bristolvoice;
 void ProphetGlobal::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     lfo_.setSampleRate(sr);
 }
@@ -47,7 +49,9 @@ void ProphetGlobal::update(const ProphetVoice::Params& p)
 void ProphetGlobal::render(int frames)
 {
     if (frames <= 0)
+    {
         return;
+    }
     const ProphetVoice::Params& p = params_;
     float* tri = triBuf_.get(frames);
     float* sqr = sqrBuf_.get(frames);
@@ -66,9 +70,13 @@ void ProphetGlobal::render(int frames)
     {
         float v;
         if (anyWave)
+        {
             v = (p.lfoTri ? tri[i] : 0.0f) + (p.lfoSquare ? sqr[i] : 0.0f) + (p.lfoRamp ? ramp[i] : 0.0f);
+        }
         else
+        {
             v = sine[i];
+        }
         osc3[i] = v * 12.0f;
     }
 
@@ -91,7 +99,9 @@ void ProphetGlobal::render(int frames)
 void ProphetVoice::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     filtEnv_.setSampleRate(sr);
     oscA_.setSampleRate(sr);
@@ -173,7 +183,9 @@ void ProphetVoice::render(const float* gate, const float* trigger, const float* 
                           const float* noise, int frames, float* out)
 {
     if (frames <= 0 || !out || !pitch)
+    {
         return;
+    }
     const Params& p = params_;
     const float pmFiltEnv = p.polyModFilt * 64.0f; // pm_filtenv
     const float pmOscB = p.polyModOscB * 64.0f;    // pm_oscb
@@ -191,7 +203,9 @@ void ProphetVoice::render(const float* gate, const float* trigger, const float* 
     // --- Filter envelope (PolyMod source) -------------------------
     filtEnv_.render(gate, fenvBuf, frames);
     for (int i = 0; i < frames; ++i)
+    {
         fenvBuf[i] *= 12.0f; // adsrbuf Bristol units
+    }
 
     // Apply a step-domain freq mod to a pitch buffer: Bristol adds
     // the mod to the wavetable step (step = 1024 * freq / sr).
@@ -221,11 +235,17 @@ void ProphetVoice::render(const float* gate, const float* trigger, const float* 
         {
             double step;
             if (p.oscBKbd)
+            {
                 step = 1024.0 * pitchToFreq(pitch[i]) / sampleRate_;
+            }
             else
+            {
                 step = 0.1;
+            }
             if (p.oscBLfo)
+            {
                 step *= 0.25;
+            }
             pitchModBuf[i] = freqToPitch(step * sampleRate_ / 1024.0);
         }
         pitchB = pitchModBuf;
@@ -235,13 +255,17 @@ void ProphetVoice::render(const float* gate, const float* trigger, const float* 
     if (p.wmFreqB && wmod)
     {
         for (int i = 0; i < frames; ++i)
+        {
             filtInBuf[i] = wmod[i] * 0.025f;
+        }
         applyStepMod(pitchB, filtInBuf, filtModBuf);
         pitchB = filtModBuf;
     }
     // WheelMod PW B: scratch = wmodbuf * 16 (wavetable samples).
     for (int i = 0; i < frames; ++i)
+    {
         pwmModBuf[i] = (p.wmPwB && wmod) ? wmod[i] * 16.0f : 0.0f;
+    }
     oscB_.render(pitchB, trigger, pwmModBuf, nullptr, false, oscbBuf, frames);
 
     // --- Osc A (sync from osc B) ------------------------------------
@@ -253,9 +277,13 @@ void ProphetVoice::render(const float* gate, const float* trigger, const float* 
     {
         float step = 0.0f;
         if (p.pmFreqA)
+        {
             step += fenvBuf[i] * 0.04f * pmFiltEnv + oscbBuf[i] * 24.0f * 0.002f * pmOscB;
+        }
         if (p.wmFreqA && wmod)
+        {
             step += wmod[i] * 0.025f;
+        }
         filtInBuf[i] = step;
         freqModA = freqModA || step != 0.0f;
     }
@@ -272,16 +300,22 @@ void ProphetVoice::render(const float* gate, const float* trigger, const float* 
     {
         float scratch = 0.0f;
         if (p.pmPwA)
+        {
             scratch = fenvBuf[i] * pmFiltEnv + oscbBuf[i] * 24.0f * pmOscB;
+        }
         if (p.wmPwA && wmod)
+        {
             scratch = wmod[i] * 16.0f;
+        }
         pwmModBuf[i] = scratch;
     }
     oscA_.render(pitchA, trigger, pwmModBuf, oscbBuf, p.oscASync, oscaBuf, frames);
 
     // --- Mixer -> filter ----------------------------------------------
     for (int i = 0; i < frames; ++i)
+    {
         filtInBuf[i] = oscaBuf[i] * p.mixA + oscbBuf[i] * p.mixB + (noise ? noise[i] : 0.0f);
+    }
     // Filter mod scratch: PolyMod filter (env scaled by f_envlevel)
     // + WheelMod filter (wmodbuf * 0.1 * CC1, CC1 twice verbatim).
     // With PolyMod-Filt off the filter envelope does not reach the
@@ -290,9 +324,13 @@ void ProphetVoice::render(const float* gate, const float* trigger, const float* 
     {
         float scratch = 0.0f;
         if (p.pmFilter)
+        {
             scratch += fenvBuf[i] * p.vcfEnv * pmFiltEnv * 0.05f + oscbBuf[i] * 24.0f * pmOscB * 0.001f;
+        }
         if (p.wmFilter && wmod)
+        {
             scratch += wmod[i] * 0.1f * p.modWheel;
+        }
         filtModBuf[i] = scratch;
     }
     filter_.render(filtInBuf, filtModBuf, pitch, trigger, filtBuf, frames);

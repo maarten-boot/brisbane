@@ -73,7 +73,9 @@ void Globals::render(const Params& p, const float* gateBuf, float modwheel, int 
     // init noise gain; ported noise peaks at gainOp).
     float* sh = scratch.get(frames);
     for (int i = 0; i < frames; ++i)
+    {
         sh[i] = nb[i] * 16.0f;
+    }
     float* eb = envBuf.get(frames);
     if (p.lfo1Uni)
     {
@@ -200,12 +202,18 @@ void Voice::render(const Params& p, const float* pitch, const float* gate, float
 
     float* nb = noiseBuf_.get(frames);
     if (gNoise)
+    {
         copyBuf(nb, gNoise, frames);
+    }
     else
+    {
         noise_.render(nb, frames);
+    }
     float* sh = scratch_.get(frames);
     for (int i = 0; i < frames; ++i)
+    {
         sh[i] = nb[i] * 16.0f;
+    }
 
     float* lfo1 = lfo1Buf_.get(frames);
     float* lfo2 = lfo2Buf_.get(frames);
@@ -236,8 +244,12 @@ void Voice::render(const Params& p, const float* pitch, const float* gate, float
     filtEnv_.render(gate, fEnv, frames);
     ampEnv_.render(gate, aEnv, frames);
     if (p.envInv)
+    {
         for (int i = 0; i < frames; ++i)
+        {
             fEnv[i] = -fEnv[i];
+        }
+    }
 
     // DCO1: pitch step mod + PWM bus (wavetable samples).
     float* step = stepBuf_.get(frames);
@@ -266,25 +278,35 @@ void Voice::render(const Params& p, const float* pitch, const float* gate, float
     // Mix: dco2 + dco1*mix + noise (see header scaling note).
     float* mix = dco2;
     for (int i = 0; i < frames; ++i)
+    {
         mix[i] += dco1[i] * p.dco1Mix + nb[i] * p.noiseMix * 0.052f;
+    }
 
     // Filter mod: env*12 + LFO VCF gains (Bristol value*0.2).
     float* mod = modBuf_.get(frames);
     for (int i = 0; i < frames; ++i)
+    {
         mod[i] = fEnv[i] * 12.0f + lfo1[i] * p.lfo1Vcf * 0.2f + lfo2[i] * p.lfo2Vcf * 0.2f;
+    }
     float* filt = outBuf_.get(frames);
     filter_.render(mix, mod, pitch, gate, filt, frames);
 
     // VCA mod: amp env + LFO VCA gains /12 (ratio preserved).
     for (int i = 0; i < frames; ++i)
+    {
         mod[i] = aEnv[i] + (lfo1[i] * p.lfo1Vca + lfo2[i] * p.lfo2Vca) * 0.5f / 12.0f;
+    }
     float* out = mixBuf_.get(frames);
     amp_.render(filt, mod, out, frames);
 
     if (lg != 0.0f)
+    {
         addScaledInto(outL, out, lg, frames);
+    }
     if (rg != 0.0f)
+    {
         addScaledInto(outR, out, rg, frames);
+    }
 }
 
 } // namespace bitonevoice

@@ -43,7 +43,9 @@ public:
     void setSampleRate(double sr)
     {
         if (sr > 0)
+        {
             sampleRate_ = sr;
+        }
     }
 
     // param 0..3 harmonic gains (16,8,4,2 ft)
@@ -58,7 +60,9 @@ public:
     void setWaveform(float v)
     {
         if (v == p_[4])
+        {
             return;
+        }
         p_[4] = v;
         rebuild();
     }
@@ -82,7 +86,9 @@ public:
     void setSquareGain(float v)
     {
         if (v == p_[11])
+        {
             return;
+        }
         p_[11] = v;
         rebuild();
     }
@@ -110,9 +116,13 @@ public:
             out1[i] = 0.0f;
             out2[i] = 0.0f;
             if (trigger && trigger[i] > 0.5f && prevTrig_ <= 0.5f)
+            {
                 noteOn();
+            }
             if (trigger)
+            {
                 prevTrig_ = trigger[i];
+            }
         }
         const float* wave = selector_ ? ramp_ : wave0_;
         const float transp = p_[8] * p_[9];
@@ -148,15 +158,21 @@ private:
                   float inv)
     {
         if (gain == 0.0f)
+        {
             return wtp;
+        }
         wtp = bjWrap(wtp, 1024.0f); // G18: bounded
         for (int i = 0; i < count; ++i)
         {
             const float frac = wtp - (float) (int) wtp;
             if ((int) wtp == 1023)
+            {
                 ob[i] += (wt1[0] * frac + wt1[(int) wtp] * (1.0f - frac)) * gain;
+            }
             else
+            {
                 ob[i] += (wt1[(int) wtp + 1] * frac + wt1[(int) wtp] * (1.0f - frac)) * gain;
+            }
             wtp += ib_[i] * 0.5f * tune + (modbuf ? modbuf[i] : 0.0f) * inv;
             wtp = bjWrap(wtp, 1024.0f); // G18: bounded
         }
@@ -171,29 +187,41 @@ private:
     void rebuild()
     {
         if (p_[4] > 0.5f)
+        {
             fillPDcos(wave0_, 1024, 1.0f - (p_[4] - 0.5f) * 2.0f);
+        }
         else
+        {
             fillsquarewave(wave0_, 1024, p_[4] * 2.0f);
+        }
     }
     static void fillsquarewave(float* mem, int count, float reach)
     {
         if (reach < 0.025f)
+        {
             reach = 0.025f;
+        }
         const int newcount = (int) (reach * count);
         reach = 2.0f / (float) newcount;
         float increment = 0.0f;
         int i;
         for (i = 0; i < newcount; ++i)
+        {
             mem[i] = std::cos(3.141592653589793f * (increment += reach)) * 12.0f;
+        }
         for (; i < count; ++i)
+        {
             mem[i] = 12.0f;
+        }
     }
     static void fillPDcos(float* mem, int count, float compress)
     {
         float j = 0;
         int comp = (int) (compress * count / 4);
         if (comp < 1)
+        {
             comp = 1;
+        }
         const float inc1 = 3.141592653589793f / (2.0f * comp);
         const float inc2 = 3.141592653589793f / (float) (count - 2 * comp);
         for (int i = 0; i < count; ++i)

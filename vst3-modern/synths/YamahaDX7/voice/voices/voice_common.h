@@ -37,7 +37,9 @@ inline double pitchToFreq(double pitch)
 inline float freqToPitch(double freqHz)
 {
     if (!(freqHz > 0.0))
+    {
         return -4.0f;
+    }
     const double note = 69.0 + 12.0 * std::log2(freqHz / 440.0);
     return static_cast<float>(0.5 + (note - 69.0) / 120.0);
 }
@@ -49,7 +51,9 @@ struct Scratch
     float* get(int frames)
     {
         if (static_cast<int>(buf.size()) < frames)
+        {
             buf.assign(static_cast<size_t>(frames), 0.0f);
+        }
         return buf.data();
     }
 };
@@ -57,38 +61,50 @@ struct Scratch
 inline void fillZero(float* dst, int frames)
 {
     for (int i = 0; i < frames; ++i)
+    {
         dst[i] = 0.0f;
+    }
 }
 
 inline void fillConst(float* dst, float v, int frames)
 {
     for (int i = 0; i < frames; ++i)
+    {
         dst[i] = v;
+    }
 }
 
 inline void addInto(float* dst, const float* src, int frames)
 {
     for (int i = 0; i < frames; ++i)
+    {
         dst[i] += src[i];
+    }
 }
 
 inline void addScaledInto(float* dst, const float* src, float scale, int frames)
 {
     for (int i = 0; i < frames; ++i)
+    {
         dst[i] += src[i] * scale;
+    }
 }
 
 inline void copyBuf(float* dst, const float* src, int frames)
 {
     for (int i = 0; i < frames; ++i)
+    {
         dst[i] = src[i];
+    }
 }
 
 // out[i] = a[i] * b[i] (per-sample multiply, e.g. LFO * delay envelope).
 inline void mulBuf(float* out, const float* a, const float* b, int frames)
 {
     for (int i = 0; i < frames; ++i)
+    {
         out[i] = a[i] * b[i];
+    }
 }
 
 // Apply a step-domain modulation to a pitch buffer, as Bristol's
@@ -103,7 +119,9 @@ inline void modPitch(const float* pitch, const float* stepMod, float* out, int f
     {
         double f = pitchToFreq(pitch[i]) + static_cast<double>(stepMod[i]) * scale;
         if (f < 1.0)
+        {
             f = 1.0;
+        }
         out[i] = freqToPitch(f);
     }
 }

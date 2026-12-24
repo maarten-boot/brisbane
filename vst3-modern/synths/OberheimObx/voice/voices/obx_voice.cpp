@@ -21,7 +21,9 @@ using namespace bristolvoice;
 void ObxGlobal::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     lfo_.setSampleRate(sr);
 }
@@ -42,7 +44,9 @@ void ObxGlobal::update(const ObxVoice::Params& p)
 void ObxGlobal::render(int frames)
 {
     if (frames <= 0)
+    {
         return;
+    }
     const ObxVoice::Params& p = params_;
     float* sine = sineBuf_.get(frames);
     float* sqr = sqrBuf_.get(frames);
@@ -55,7 +59,9 @@ void ObxGlobal::render(int frames)
     // buffer (unit * 0.21 internal).
     noise_.render(noiseOut, frames);
     for (int i = 0; i < frames; ++i)
+    {
         shIn[i] = noiseOut[i] * 0.21f;
+    }
 
     lfo_.renderMultiSH(shIn, sine, sqr, sh, frames);
 
@@ -68,11 +74,17 @@ void ObxGlobal::render(int frames)
         {
             float v = 0.0f;
             if (p.lfoSine)
+            {
                 v += sine[i];
+            }
             if (p.lfoSquare)
+            {
                 v += sqr[i];
+            }
             if (p.lfoSH)
+            {
                 v += sh[i] * 0.1f;
+            }
             lfoOut[i] = v;
         }
     }
@@ -84,7 +96,9 @@ void ObxGlobal::render(int frames)
 void ObxVoice::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     filtEnv_.setSampleRate(sr);
     osc1_.setSampleRate(sr);
@@ -172,7 +186,9 @@ void ObxVoice::render(const float* gate, const float* trigger, const float* pitc
                       int frames, float* out)
 {
     if (frames <= 0 || !out || !pitch)
+    {
         return;
+    }
     const Params& p = params_;
 
     float* fenvBuf = fenvBuf_.get(frames);
@@ -189,7 +205,9 @@ void ObxVoice::render(const float* gate, const float* trigger, const float* pitc
     // --- Filter envelope -------------------------------------------
     filtEnv_.render(gate, fenvBuf, frames);
     for (int i = 0; i < frames; ++i)
+    {
         fenvBuf[i] *= 12.0f; // adsrbuf Bristol units
+    }
 
     // Apply a step-domain freq mod to a pitch buffer (Bristol
     // bufmerge into freqbuf, step = 1024 * freq / sr).
@@ -214,7 +232,9 @@ void ObxVoice::render(const float* gate, const float* trigger, const float* pitc
     {
         float step = 0.0f;
         if (p.fmOsc1 && lfo)
+        {
             step = lfo[i] * p.fmDepth * 0.4f;
+        }
         stepModBuf[i] = step;
         freqMod1 = freqMod1 || step != 0.0f;
         pwmModBuf[i] = (p.pwmOsc1 && lfo) ? lfo[i] * p.pwmDepth * 128.0f : 0.0f;
@@ -233,9 +253,13 @@ void ObxVoice::render(const float* gate, const float* trigger, const float* pitc
     {
         float step = 0.0f;
         if (p.fmOsc2 && lfo)
+        {
             step += lfo[i] * p.fmDepth * 0.4f;
+        }
         if (p.crossMod)
+        {
             step += osc1Buf[i] * 24.0f * 0.4f; // internal osc1 * 0.4
+        }
         stepModBuf[i] = step;
         freqMod2 = freqMod2 || step != 0.0f;
         pwmModBuf[i] = (p.pwmOsc2 && lfo) ? lfo[i] * p.pwmDepth * 128.0f : 0.0f;
@@ -253,29 +277,45 @@ void ObxVoice::render(const float* gate, const float* trigger, const float* pitc
     // the Bristol noise buffer (unit*0.21 internal, /24 port).
     float osc2Gain = 0.0f;
     if (p.mixOsc2Half && p.mixOsc2Full)
+    {
         osc2Gain = 1.0f;
+    }
     else if (p.mixOsc2Half)
+    {
         osc2Gain = 0.25f;
+    }
     else if (p.mixOsc2Full)
+    {
         osc2Gain = 0.5f;
+    }
     float noiseGain = 0.0f;
     if (p.mixNoiseHalf && p.mixNoiseFull)
+    {
         noiseGain = 0.8f;
+    }
     else if (p.mixNoiseHalf)
+    {
         noiseGain = 0.2f;
+    }
     else if (p.mixNoiseFull)
+    {
         noiseGain = 0.4f;
+    }
     noiseGain *= 0.21f / 24.0f;
 
     for (int i = 0; i < frames; ++i)
+    {
         filtInBuf[i] = (p.mixOsc1 ? osc1Buf[i] : 0.0f) + osc2Buf[i] * osc2Gain + (noise ? noise[i] * noiseGain : 0.0f);
+    }
 
     // Filter mod scratch: env * 1.5 + LFO FM-Filt * d_mod1 * 1.5.
     for (int i = 0; i < frames; ++i)
     {
         float scratch = fenvBuf[i] * 1.5f;
         if (p.fmFilt && lfo)
+        {
             scratch += lfo[i] * p.fmDepth * 1.5f;
+        }
         filtModBuf[i] = scratch;
     }
     filter_.render(filtInBuf, filtModBuf, pitch, trigger, filtBuf, frames);

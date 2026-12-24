@@ -10,7 +10,9 @@ using namespace bristolvoice;
 void MiniVoice::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     osc1_.setSampleRate(sr);
     osc2_.setSampleRate(sr);
@@ -86,7 +88,9 @@ bool MiniVoice::envelopeDone() const
 void MiniVoice::render(const float* gate, const float* trigger, const float* pitch, int frames, float* out)
 {
     if (frames <= 0 || !out || !pitch)
+    {
         return;
+    }
     const Params& p = params_;
     if (!p.power)
     {
@@ -121,9 +125,13 @@ void MiniVoice::render(const float* gate, const float* trigger, const float* pit
 
     fillZero(scratch, frames);
     if (p.mixOsc3)
+    {
         addInto(scratch, osc3Buf, frames);
+    }
     if (p.mixNoise)
+    {
         addScaledInto(scratch, noiseBuf, p.noiseMix, frames);
+    }
     // Mix Ext: no external input in the plugin (documented deviation).
 
     // --- Mod bus (bristolmm.c): S&H of noise on osc3 rising zero
@@ -131,7 +139,9 @@ void MiniVoice::render(const float* gate, const float* trigger, const float* pit
     for (int i = 0; i < frames; ++i)
     {
         if (shLastOsc3_ < 0.0f && osc3Buf[i] >= 0.0f)
+        {
             shSample_ = noiseBuf[i];
+        }
         shLastOsc3_ = osc3Buf[i];
         modBuf[i] = p.modWheel * (shSample_ * p.modMix + osc3Buf[i] * (1.0f - p.modMix));
     }
@@ -141,7 +151,9 @@ void MiniVoice::render(const float* gate, const float* trigger, const float* pit
     // pressure = 0 here (step-domain conversion in renderOsc).
     auto renderOsc = [&](dco::Dco& osc, bool modOn, bool mixOn) {
         if (!mixOn)
+        {
             return;
+        }
         if (modOn)
         {
             // Bristol freqbuf is step units (1024*freq/sr) and its
@@ -175,7 +187,9 @@ void MiniVoice::render(const float* gate, const float* trigger, const float* pit
     {
         float m = fenvBuf[i] * 12.0f;
         if (p.filterMod)
+        {
             m += modBuf[i] * 12.0f; // bufmerge(modbuf,0.5,adsrbuf,1), 24x port scale
+        }
         fenvBuf[i] = m;
     }
     filter_.render(scratch, fenvBuf, pitch, trigger, filtBuf, frames);

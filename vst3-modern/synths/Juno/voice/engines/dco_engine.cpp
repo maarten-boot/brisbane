@@ -40,9 +40,13 @@ float tuneFactor(float value)
     const double tune = (static_cast<double>(value) - 0.5) * 2.0;
     double notes = 1.0;
     for (int i = 0; i < 7; ++i)
+    {
         notes = (tune > 0) ? notes * noteDiff : notes / noteDiff;
+    }
     if (tune > 0)
+    {
         return static_cast<float>(1.0 + (notes - 1.0) * tune);
+    }
     return static_cast<float>(1.0 - (1.0 - notes) * -tune);
 }
 
@@ -54,7 +58,9 @@ float interpRead(const float* wt, float wtp)
     const int i = static_cast<int>(wtp);
     const float frac = wtp - static_cast<float>(i);
     if (wtp >= kWaveMask)
+    {
         return wt[0] * frac + wt[i] * (1.0f - frac);
+    }
     return wt[i + 1] * frac + wt[i] * (1.0f - frac);
 }
 
@@ -68,27 +74,39 @@ Dco::Dco()
 void Dco::setWaveform(int wave)
 {
     if (wave < 0)
+    {
         wave = 0;
+    }
     if (wave > 6)
+    {
         wave = 6;
+    }
     waveform_ = wave;
 }
 
 void Dco::setTranspose(int steps)
 {
     if (steps < 0)
+    {
         steps = 0;
+    }
     if (steps > 5)
+    {
         steps = 5;
+    }
     transpose_ = transposeFactor(steps);
 }
 
 void Dco::setTune(float value)
 {
     if (value < 0.0f)
+    {
         value = 0.0f;
+    }
     if (value > 1.0f)
+    {
         value = 1.0f;
+    }
     tune_ = tuneFactor(value);
 }
 
@@ -101,7 +119,9 @@ void Dco::setTune(float value)
 void Dco::buildTables()
 {
     if (tablesBuilt_)
+    {
         return;
+    }
     tablesBuilt_ = true;
 
     for (int i = 0; i < kWaveSize; ++i)
@@ -115,9 +135,13 @@ void Dco::buildTables()
         // Tangent (dco.c fillWave case 6), clamped as written.
         float tanv = std::tan(M_PI * i / kWaveSize) * kVpo / 16.0f;
         if (tanv > kVpo * 8.0f)
+        {
             tanv = kVpo * 6.0f;
+        }
         if (tanv < -kVpo * 6.0f)
+        {
             tanv = -kVpo * 6.0f;
+        }
         staticWave_[kTan][i] = tanv;
     }
 }
@@ -150,7 +174,9 @@ void Dco::buildBloWave(float step)
             std::memset(bloTmp_, 0, sizeof(bloTmp_));
             blo_.generate(step, bloTmp_, bristolblo::kSaw);
             for (int i = 0; i < kWaveSize; ++i)
+            {
                 bloBuf_[i] = (bloTmp_[i] + bloTmp_[(i * 2) & 1023]) * 0.5f;
+            }
             return;
         }
         case kTan:
@@ -199,7 +225,9 @@ void Dco::render(const float* pitch, const float* trigger, float* out, int frame
         {
             const float t = trigger[n];
             if (t > 0.5f && prevTrigger <= 0.5f)
+            {
                 wtp = 0.0f;
+            }
             prevTrigger = t;
         }
 
@@ -220,7 +248,9 @@ void Dco::render(const float* pitch, const float* trigger, float* out, int frame
         // input (while-loop spun forever on huge pitch steps).
         wtp = std::fmod(wtp, kWaveSize);
         if (wtp < 0.0f)
+        {
             wtp += kWaveSize;
+        }
     }
 
     phase_ = wtp;

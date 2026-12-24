@@ -141,7 +141,9 @@ private:
         void release()
         {
             if (state != 0)
+            {
                 state = 4;
+            }
         }
         float step(float attackVal, float decayVal, float sustainVal, float releaseVal, float gainTarget, double sr);
     };

@@ -17,7 +17,9 @@ using namespace bristolvoice;
 void OdysseyVoice::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     lfo_.setSampleRate(sr);
     arEnv_.setSampleRate(sr);
@@ -114,7 +116,9 @@ void OdysseyVoice::render(const float* gate, const float* trigger, const float* 
                           float* out)
 {
     if (frames <= 0 || !out || !pitch)
+    {
         return;
+    }
     const Params& p = params_;
     auto sq = [](float v) { return v * v; };
 
@@ -176,13 +180,23 @@ void OdysseyVoice::render(const float* gate, const float* trigger, const float* 
     {
         bool keyOn = false;
         if (trigger)
+        {
             for (int i = 0; i < frames; ++i)
+            {
                 if (trigger[i] > 0.5f)
+                {
                     keyOn = true;
+                }
+            }
+        }
         if (keyOn && frames > 0)
+        {
             shKbd_ = shBuf[0];
+        }
         for (int i = 0; i < frames; ++i)
+        {
             shBuf[i] = shKbd_;
+        }
     }
 
     // --- Envelopes (auto-repeat on LFO square rising edge) -------
@@ -191,12 +205,16 @@ void OdysseyVoice::render(const float* gate, const float* trigger, const float* 
     // a brief forced-low gate pulse so the ADSR sees KEYREON.
     auto envGate = [&](bool repeat, float* dst) -> const float* {
         if (!repeat || !gate)
+        {
             return gate;
+        }
         int cross = -1;
         for (int i = 0; i < frames; ++i)
         {
             if (cross < 0 && arAutoTransit_ < 0.0f && squareBuf[i] > 0.0f && gate[i] > 0.5f)
+            {
                 cross = i;
+            }
             arAutoTransit_ = squareBuf[i];
             dst[i] = gate[i];
         }
@@ -204,7 +222,9 @@ void OdysseyVoice::render(const float* gate, const float* trigger, const float* 
         {
             const int low = std::min(frames - cross, 32);
             for (int i = 0; i < low; ++i)
+            {
                 dst[cross + i] = 0.0f;
+            }
             return dst;
         }
         return gate;
@@ -216,7 +236,9 @@ void OdysseyVoice::render(const float* gate, const float* trigger, const float* 
     arAutoTransit_ = transitIn;
     const float* adsrGate = envGate(p.adsrRepeat, gateAdsrBuf);
     if (frames > 0)
+    {
         arAutoTransit_ = squareBuf[frames - 1];
+    }
 
     arEnv_.render(arGate, arBuf, frames);
     adsrEnv_.render(adsrGate, adsrBuf, frames);
@@ -247,7 +269,9 @@ void OdysseyVoice::render(const float* gate, const float* trigger, const float* 
         {
             float stepMod = 0.0f;
             if (p.pitchTrill)
+            {
                 stepMod += sineBuf[i] * 0.2f;
+            }
             stepMod += srcAt(srcA, i) * sq(amtA);
             stepMod += srcAt(srcB, i) * sq(amtB);
             if (stepMod == 0.0f)
@@ -265,13 +289,17 @@ void OdysseyVoice::render(const float* gate, const float* trigger, const float* 
     // --- VCO1 ------------------------------------------------------
     applyFm(pitch, p.vco1Mod1Sin ? 0 : 1, p.vco1Fm1, p.vco1Mod2Sh ? 2 : 3, p.vco1Fm2, pitchModBuf);
     for (int i = 0; i < frames; ++i)
+    {
         pwmBuf[i] = srcAt(p.vco1PwmSine ? 0 : 3, i) * sq(p.vco1Pwm) * 512.0f;
+    }
     vco1_.render(pitchModBuf, pwmBuf, nullptr, false, osc1Ramp, osc1Puls, frames);
 
     // --- VCO2 (sync from VCO1 ramp, io[3] = osc1ramp) -------------
     applyFm(pitch2 ? pitch2 : pitch, p.vco2Mod1Sin ? 0 : 5, p.vco2Fm1, p.vco2Mod2Sh ? 2 : 3, p.vco2Fm2, pitchModBuf);
     for (int i = 0; i < frames; ++i)
+    {
         pwmBuf[i] = srcAt(p.vco2PwmSine ? 0 : 3, i) * sq(p.vco2Pwm) * 512.0f;
+    }
     vco2_.render(pitchModBuf, pwmBuf, osc1Ramp, p.vco2Sync, osc2Ramp, osc2Puls, frames);
 
     copyBuf(prevOsc1Ramp_.get(frames), osc1Ramp, frames);
@@ -281,7 +309,9 @@ void OdysseyVoice::render(const float* gate, const float* trigger, const float* 
 
     // --- Ringmod (square x square, port gain 0.25) ----------------
     for (int i = 0; i < frames; ++i)
+    {
         ringBuf[i] = osc1Puls[i] * osc2Puls[i] * 0.25f;
+    }
 
     // --- Mixer ------------------------------------------------------
     for (int i = 0; i < frames; ++i)
@@ -297,7 +327,9 @@ void OdysseyVoice::render(const float* gate, const float* trigger, const float* 
     {
         float mod = 0.0f;
         if (p.vcfMod1Sh)
+        {
             mod += shmixBuf[i] * sq(p.vcfMod1);
+        }
         mod += srcAt(p.vcfMod2Sh ? 2 : 0, i) * sq(p.vcfMod2);
         mod += srcAt(p.vcfMod3Adsr ? 3 : 4, i) * sq(p.vcfMod3);
         filtModBuf[i] = mod;
@@ -307,7 +339,9 @@ void OdysseyVoice::render(const float* gate, const float* trigger, const float* 
     // --- HPF + S/H gain feed (post-HPF, verbatim) ------------------
     hpf_.render(filtBuf, trigger, hpfBuf, frames);
     for (int i = 0; i < frames; ++i)
+    {
         hpfBuf[i] += (shmixBuf[i] / 24.0f) * sq(p.shGain);
+    }
 
     // --- Amplifier --------------------------------------------------
     for (int i = 0; i < frames; ++i)

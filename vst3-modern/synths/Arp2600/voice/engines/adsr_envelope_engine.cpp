@@ -12,9 +12,13 @@ namespace {
 float clamp01(float v)
 {
     if (v < 0.0f)
+    {
         return 0.0f;
+    }
     if (v > 1.0f)
+    {
         return 1.0f;
+    }
     return v;
 }
 
@@ -24,9 +28,13 @@ float clamp01(float v)
 float gainTableRate(int i, double sr)
 {
     if (i < 1)
+    {
         i = 1;
+    }
     if (i > 16383)
+    {
         i = 16383;
+    }
     return std::pow(12.0f, static_cast<float>(16383.0 / (i * 10.0 * sr)));
 }
 
@@ -121,7 +129,9 @@ void AdsrEnvelope::render(const float* gate, float* out, int frames)
             gateOn_ = true;
             keyoffing_ = false;
             if (rezero_ || cgain_ < 1.0f)
+            {
                 cgain_ = 1.0f;
+            }
             state_ = State::Attack;
         }
         else if (!on && gateOn_)
@@ -147,13 +157,17 @@ void AdsrEnvelope::render(const float* gate, float* out, int frames)
         {
             egain_ += 0.01f;
             if (egain_ > gain_)
+            {
                 egain_ = gain_;
+            }
         }
         else if (egain_ > gain_)
         {
             egain_ -= 0.01f;
             if (egain_ < gain_)
+            {
                 egain_ = gain_;
+            }
         }
 
         float s = 0.0f;
@@ -161,18 +175,26 @@ void AdsrEnvelope::render(const float* gate, float* out, int frames)
         {
             case State::Attack:
                 if (linear_)
+                {
                     cgain_ += attackStep_;
+                }
                 else
+                {
                     cgain_ *= attackRate_;
+                }
                 s = (cgain_ - 1.0f) * egain_ / 12.0f;
                 if (cgain_ >= 12.0f)
+                {
                     state_ = State::Decay;
+                }
                 break;
             case State::Decay:
                 cgain_ *= decayRate_;
                 s = (cgain_ - 1.0f) * egain_ / 12.0f;
                 if (cgain_ <= sustainLevel_)
+                {
                     state_ = State::Sustain;
+                }
                 break;
             case State::Sustain:
                 cgain_ = sustainLevel_;

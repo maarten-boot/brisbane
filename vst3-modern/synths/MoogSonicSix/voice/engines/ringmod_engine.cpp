@@ -17,7 +17,9 @@ void RingMod::render(const float* in1, const float* in2, float* out, int frames)
     {
         const float gain = 0.0833f * gain1_ * gain2_ * gain_;
         for (int n = 0; n < frames; ++n)
+        {
             out[n] = in1[n] * in2[n] * gain;
+        }
     }
     else
     {
@@ -28,7 +30,9 @@ void RingMod::render(const float* in1, const float* in2, float* out, int frames)
         // inputs advance every sample.
         const float gain = gain1_;
         for (int n = 0; n < frames; ++n)
+        {
             out[n] = (in2[n] >= 0.0f) ? in1[n] * gain : 0.0f;
+        }
     }
 }
 

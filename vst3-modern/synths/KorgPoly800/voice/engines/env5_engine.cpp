@@ -9,7 +9,9 @@ float Env5::rate(float v) const
 {
     float r = v * v;
     if (r == 0.0f)
+    {
         r = 1.0f / (16384.0f * 16384.0f);
+    }
     r = 1.0f / (r * (float) sampleRate_ * 10.0f);
     return r > 0.5f ? 0.5f : r;
 }
@@ -27,14 +29,18 @@ void Env5::setDeg(float attack, float decay, float breakLevel, float slope, floa
 void Env5::render(bool keyOn, bool reOn, bool keyOff, float velocity, float* out, int frames)
 {
     if (keyOff)
+    {
         state_ = 4; // RELEASE_STAGE
+    }
     const float gain = velocityOn_ ? gain_ * velocity : gain_;
     if (reOn)
     {
         if (retrigger_)
         {
             if (rezero_)
+            {
                 current_ = level_[0];
+            }
             state_ = 0;
         }
     }
@@ -58,12 +64,16 @@ void Env5::render(bool keyOn, bool reOn, bool keyOff, float velocity, float* out
                 if (current_ > target)
                 {
                     if ((out[i] = (current_ -= rate_[s])) < target)
+                    {
                         state_++;
+                    }
                 }
                 else
                 {
                     if ((out[i] = (current_ += rate_[s])) >= target)
+                    {
                         state_++;
+                    }
                 }
                 break;
             }
@@ -71,15 +81,21 @@ void Env5::render(bool keyOn, bool reOn, bool keyOff, float velocity, float* out
                 if (current_ > level_[3])
                 {
                     if ((out[i] = (current_ -= rate_[2])) < level_[3])
+                    {
                         current_ = level_[3];
+                    }
                 }
                 else if (current_ < level_[3])
                 {
                     if ((out[i] = (current_ += rate_[2])) >= level_[3])
+                    {
                         current_ = level_[3];
+                    }
                 }
                 else
+                {
                     out[i] = current_;
+                }
                 break;
             default:
                 out[i] = level_[4];
@@ -88,12 +104,16 @@ void Env5::render(bool keyOn, bool reOn, bool keyOff, float velocity, float* out
         if (cgain_ > gain)
         {
             if ((cgain_ -= 0.067f) < gain)
+            {
                 cgain_ = gain;
+            }
         }
         else if (cgain_ < gain)
         {
             if ((cgain_ += 0.067f) > gain)
+            {
                 cgain_ = gain;
+            }
         }
         out[i] *= cgain_;
     }

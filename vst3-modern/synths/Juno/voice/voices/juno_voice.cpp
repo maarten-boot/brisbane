@@ -9,7 +9,9 @@ using namespace bristolvoice;
 void JunoVoice::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     lfoDco_.setSampleRate(sr);
     lfoDelayEnv_.setSampleRate(sr);
@@ -89,7 +91,9 @@ void JunoVoice::update(const Params& p)
 void JunoVoice::render(const float* gate, const float* trigger, const float* pitch, int frames, float* out)
 {
     if (frames <= 0 || !out || !pitch)
+    {
         return;
+    }
     const Params& p = params_;
 
     float* lfoBuf = lfoBuf_.get(frames);
@@ -116,7 +120,9 @@ void JunoVoice::render(const float* gate, const float* trigger, const float* pit
     double notes = 1.0;
     const double tuneAmt = ((double) tune01 - 0.5) * 2.0;
     for (int i = 0; i < 7; ++i)
+    {
         notes = tuneAmt > 0 ? notes * noteDiff : notes / noteDiff;
+    }
     const double tuneFactor = tuneAmt > 0 ? 1.0 + (notes - 1.0) * tuneAmt : 1.0 - (1.0 - notes) * -tuneAmt;
     const double modWheel = p.modWheel < 0.0f ? 0.0 : p.modWheel > 1.0f ? 1.0 : p.modWheel;
     const float lfoHz = (float) ((0.0025 + modWheel * 0.5) * sampleRate_ / 1024.0 * tuneFactor);
@@ -139,7 +145,9 @@ void JunoVoice::render(const float* gate, const float* trigger, const float* pit
     {
         // Constant gate into the same delay envelope.
         for (int i = 0; i < frames; ++i)
+        {
             pitchModBuf[i] = 1.0f;
+        }
         lfoDelayEnv_.render(pitchModBuf, delayEnvBuf, frames);
     }
     else
@@ -163,14 +171,18 @@ void JunoVoice::render(const float* gate, const float* trigger, const float* pit
         // LFO: Bristol bufmerge(oscbbuf, pwmodval*3, pmodbuf).
         // Engine applies mod*amount*3, so feed oscbbuf equivalent.
         for (int i = 0; i < frames; ++i)
+        {
             modBuf[i] = lfoBuf[i] * 300.0f;
+        }
         pwmMod = modBuf;
     }
     else if (p.pwmSource == 2)
     {
         // ENV: Bristol bufmerge(adsrbuf, pwmodval*40, pmodbuf).
         for (int i = 0; i < frames; ++i)
+        {
             modBuf[i] = envBuf[i] * 160.0f;
+        }
         pwmMod = modBuf;
     }
     // DCO-LFO Mod: Bristol bufmerge(oscbbuf, lfo_fgain=value/128,
@@ -186,7 +198,9 @@ void JunoVoice::render(const float* gate, const float* trigger, const float* pit
             const double deltaStep = (double) lfoBuf[i] * 2.4 * p.dcoLfoMod;
             double ratio = 1.0 + deltaStep / step;
             if (ratio < 0.1)
+            {
                 ratio = 0.1;
+            }
             pitchModBuf[i] = pitch[i] + (float) (std::log2(ratio) / 10.0);
         }
         dcoPitch = pitchModBuf;
@@ -234,14 +248,18 @@ void JunoVoice::render(const float* gate, const float* trigger, const float* pit
         // the LFO does NOT modulate the amplifier (fix round 3:
         // env+lfo tremolo was invented and made everything wobble).
         for (int i = 0; i < frames; ++i)
+        {
             ampModBuf[i] = envBuf[i];
+        }
     }
     amp_.render(filtBuf, ampModBuf, ampBuf, frames);
 
     // --- Output level (chorus is global stereo, in the processor) -------
     const float levelGain = p.level * 2.0f; // Bristol: level = value * 2
     for (int i = 0; i < frames; ++i)
+    {
         out[i] = ampBuf[i] * levelGain;
+    }
 }
 
 bool JunoVoice::envelopeDone() const

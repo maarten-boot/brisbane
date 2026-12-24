@@ -19,7 +19,9 @@ using namespace bristolvoice;
 void AxxeVoice::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     lfo_.setSampleRate(sr);
     adsrEnv_.setSampleRate(sr);
@@ -104,7 +106,9 @@ bool AxxeVoice::envelopeDone() const
 void AxxeVoice::render(const float* gate, const float* trigger, const float* pitch, int frames, float* out)
 {
     if (frames <= 0 || !out || !pitch)
+    {
         return;
+    }
     const Params& p = params_;
 
     float* noiseBuf = noiseBuf_.get(frames);
@@ -127,7 +131,9 @@ void AxxeVoice::render(const float* gate, const float* trigger, const float* pit
     // --- Preops: noise + LFO (S&H input = noise buffer) ----------
     noise_.render(noiseBuf, frames);
     for (int i = 0; i < frames; ++i)
+    {
         noiseIntBuf[i] = noiseBuf[i] * 24.0f;
+    }
     lfo_.renderSH(noiseIntBuf, trigger, sineBuf, squareBuf, shBuf, frames);
 
     // --- Auto envelope repeat (lfoAuto) ---------------------------
@@ -153,17 +159,25 @@ void AxxeVoice::render(const float* gate, const float* trigger, const float* pit
                     pulsed = true;
                     const int low = std::min(frames - i, 32);
                     for (int j = 0; j < low; ++j)
+                    {
                         gateBuf[i + j] = 0.0f;
+                    }
                 }
             }
             else
+            {
                 autoCount_ = 0.0;
+            }
         }
         if (pulsed)
+        {
             envGate = gateBuf;
+        }
     }
     else
+    {
         autoCount_ = 0.0;
+    }
 
     // --- Envelopes -------------------------------------------------
     adsrEnv_.render(envGate, adsrBuf, frames);
@@ -174,7 +188,9 @@ void AxxeVoice::render(const float* gate, const float* trigger, const float* pit
     {
         float stepMod = 0.0f;
         if (p.pitchTrill)
+        {
             stepMod += sineBuf[i] * 0.2f;
+        }
         stepMod += sineBuf[i] * p.vcoSineMod;
         stepMod += squareBuf[i] * p.vcoSquareMod;
         stepMod += shBuf[i] * (p.vcoShMod / 16.0f);
@@ -196,21 +212,29 @@ void AxxeVoice::render(const float* gate, const float* trigger, const float* pit
     // --- DCO1 PWM square --------------------------------------------
     // scratch = sine * (pwmLfo*512) + adsrInternal * (pwmAdsr*100)
     for (int i = 0; i < frames; ++i)
+    {
         pwmBuf[i] = sineBuf[i] * (p.vcoPwmLfo * 512.0f) + (adsrBuf[i] * 12.0f) * (p.vcoPwmAdsr * 100.0f);
+    }
     dcoPulse_.render(pitchModBuf, trigger, pwmBuf, nullptr, false, pulseBuf, frames);
 
     // --- Mixer (linear; Bristol x96 common factor absorbed) --------
     for (int i = 0; i < frames; ++i)
+    {
         mixBuf[i] = noiseBuf[i] * p.mixNoise + rampBuf[i] * p.mixRamp + pulseBuf[i] * p.mixPulse;
+    }
 
     // --- Filter + mods ----------------------------------------------
     for (int i = 0; i < frames; ++i)
+    {
         filtModBuf[i] = sineBuf[i] * p.vcfSine + (adsrBuf[i] * 12.0f) * p.vcfAdsr;
+    }
     filter_.render(mixBuf, filtModBuf, pitch, trigger, filtBuf, frames);
 
     // --- Amplifier ----------------------------------------------------
     // control = groomingEnv * a_gain + ADSR * a_adsr (linear)
     for (int i = 0; i < frames; ++i)
+    {
         ampCtlBuf[i] = groomBuf[i] * p.vcaGain + adsrBuf[i] * p.vcaAdsr;
+    }
     amp_.render(filtBuf, ampCtlBuf, out, frames);
 }

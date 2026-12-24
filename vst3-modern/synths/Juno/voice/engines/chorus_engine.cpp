@@ -15,7 +15,9 @@ Chorus::Chorus()
 void Chorus::reset()
 {
     for (int i = 0; i < kHistSize; ++i)
+    {
         history_[i] = 0.0f;
+    }
     histin_ = 0;
     histout_ = 0.0f;
     cg_ = 0.0f;
@@ -51,24 +53,34 @@ void Chorus::render(const float* in, const float* mod, float* out, int frames)
         if (dir_ == 0.0f)
         {
             if ((cg_ += scanStep) > gain)
+            {
                 dir_ = 1.0f;
+            }
         }
         else
         {
             if ((cg_ -= scanStep) < 0.0f)
+            {
                 dir_ = 0.0f;
+            }
         }
 
         // Mono = Bristol left channel.
         if (scanStep == 0.0f)
+        {
             out[n] = src * dryFactor + value * gain;
+        }
         else
+        {
             out[n] = src * dryFactor + value * cg_;
+        }
 
         history_[histin_] += value * gain * 0.5f;
 
         if (++histin_ >= kHistSize)
+        {
             histin_ = 0;
+        }
 
         // Scan position: external Mod In replaces the internal sine LFO.
         // mod -1..+1 -> scanp 0..depth; uncabled -> depth/2 (static).
@@ -78,7 +90,9 @@ void Chorus::render(const float* in, const float* mod, float* out, int frames)
         // input (while-loop spun forever on huge pitch steps).
         histout_ = std::fmod(histout_, kHistSize);
         if (histout_ < 0.0f)
+        {
             histout_ += kHistSize;
+        }
     }
 }
 

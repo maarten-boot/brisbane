@@ -150,10 +150,14 @@ float clamp01(float v)
 void Arp2600Voice::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     for (auto& v : vco_)
+    {
         v.setSampleRate(sr);
+    }
     filter_.setSampleRate(sr);
     lag_.setSampleRate(sr);
     adsrEnv_.setSampleRate(sr);
@@ -171,12 +175,16 @@ void Arp2600Voice::update(const Params& p)
     // and out-of-range inputs are ignored, as the panel
     // withdraws those jacks.
     for (int i = 0; i < kInputs; ++i)
+    {
         inSource_[(size_t) i] = kDefaults[i];
+    }
     for (int o = 0; o < kOutputs; ++o)
     {
         const int connect = (int) std::lround(d(82 + o));
         if (connect >= 1 && connect <= kInputs)
+        {
             inSource_[(size_t) (connect - 1)] = o;
+        }
     }
 
     // Oscillators (sound 0/1/2, ARP DCO): transpose steps
@@ -261,19 +269,25 @@ void Arp2600Voice::render(const float* gate, const float* trigger, const float* 
                           float* fxIn, float* pan, float* leftIn, float* rightIn)
 {
     if (frames <= 0 || !pitch)
+    {
         return;
+    }
     const Params& p = params_;
     auto d = [&p](int i) { return p.dev(i); };
 
     float* out[kOutputs];
     for (int i = 0; i < kOutputs; ++i)
+    {
         out[i] = outBuf_[(size_t) i].get(frames);
+    }
     // Buffers persist between blocks (Bristol global abufs):
     // the S&H input reads the previous block when patched to a
     // source rendered later in the chain. Only the never-
     // written buffers are zeroed.
     for (int o : {O_IN_1, O_IN_2, O_IN_3, O_IN_4, O_ZERO, O_PAN})
+    {
         fillZero(out[o], frames);
+    }
     auto in = [&](int input) -> const float* { return out[inSource_[(size_t) input]]; };
     auto gain = [&](int input) -> float {
         const int dev = kGainDevice[input];
@@ -285,7 +299,9 @@ void Arp2600Voice::render(const float* gate, const float* trigger, const float* 
     // --- Preamp (arp2600Preops: startbuf * preamp gain) ------
     // Bristol gain is device70 * 16; normalized to device70.
     for (int i = 0; i < frames; ++i)
+    {
         out[O_PREAMP][i] = (extIn ? extIn[i] : 0.0f) * clamp01(d(70));
+    }
 
     // --- Envelope follower (sound 11, follower.c verbatim) ---
     {
@@ -299,9 +315,13 @@ void Arp2600Voice::render(const float* gate, const float* trigger, const float* 
         {
             float signal = std::abs(src[i]);
             if (signal > env)
+            {
                 env *= attack;
+            }
             else if (signal < env)
+            {
                 env *= decay;
+            }
             out[O_ENVFOLLOW][i] = env;
         }
         followerEnv_ = env;
@@ -316,7 +336,9 @@ void Arp2600Voice::render(const float* gate, const float* trigger, const float* 
     // global buffers do the same); normalled noise is fresh.
     lfo_.renderClockSH(in(I_SH_IN), trigger, out[O_CLOCK], out[O_SH], frames);
     for (int i = 0; i < frames; ++i)
+    {
         out[O_CLOCK][i] *= 4.0f * clamp01(d(65)); // LFO Level
+    }
 
     // --- Envelopes (sound 7 AR, then sound 4 ADSR) ------------
     {
@@ -327,7 +349,9 @@ void Arp2600Voice::render(const float* gate, const float* trigger, const float* 
             float* g = gateArBuf_.get(frames);
             const float* src = in(I_AR_GATE);
             for (int i = 0; i < frames; ++i)
+            {
                 g[i] = (gate && gate[i] > 0.5f && src[i] > 0.0f) ? 1.0f : 0.0f;
+            }
             arGate = g;
         }
         arEnv_.render(arGate, out[O_AR], frames);
@@ -336,7 +360,9 @@ void Arp2600Voice::render(const float* gate, const float* trigger, const float* 
 
     // --- KBD CV (fillFreqTable step units) --------------------
     for (int i = 0; i < frames; ++i)
+    {
         out[O_KBD_CV][i] = (float) (1024.0 * pitchToFreq(pitch[i]) / sampleRate_);
+    }
 
     // --- Oscillators ------------------------------------------
     float* pitchMod = pitchModBuf_.get(frames);
@@ -380,17 +406,23 @@ void Arp2600Voice::render(const float* gate, const float* trigger, const float* 
                 float mult = tracking == 2 ? 0.10f : 0.25f;
                 const float value = tracking == 2 ? 0.005f : 5.0f;
                 if (kbdNormalled)
+                {
                     mult *= p.modWheel;
+                }
                 step = mult + value;
             }
             for (int m = 0; m < 3; ++m)
             {
                 const float g = gain(fmIn[m]);
                 if (g != 0.0f)
+                {
                     step += fmSrc[m][i] * internalScale(fmOut[m]) * g;
+                }
             }
             if (step < 0.001f)
+            {
                 step = 0.001f;
+            }
             pitchMod[i] = freqToPitch(step * sampleRate_ / 1024.0);
         }
         const float* pwmPtr = nullptr;
@@ -401,7 +433,9 @@ void Arp2600Voice::render(const float* gate, const float* trigger, const float* 
             const float* src = in(c.pwmIn);
             const float g = gain(c.pwmIn);
             for (int i = 0; i < frames; ++i)
+            {
                 pwm[i] = src[i] * g * 256.0f;
+            }
             pwmPtr = pwm;
         }
         const float* syncIn = osc == 1 ? out[O_VCO1_SQR] : nullptr;
@@ -415,7 +449,9 @@ void Arp2600Voice::render(const float* gate, const float* trigger, const float* 
         const float* in2 = in(I_RM2);
         const float g1 = clamp01(d(1)), g2 = clamp01(d(2));
         for (int i = 0; i < frames; ++i)
+        {
             out[O_RINGMOD][i] = g2 > 0.0f ? in1[i] * in2[i] * g1 * g2 : (in2[i] >= 0.0f ? in1[i] * g1 : 0.0f);
+        }
     }
 
     // --- Voltage processors + lag -----------------------------
@@ -430,7 +466,9 @@ void Arp2600Voice::render(const float* gate, const float* trigger, const float* 
 
     // --- Electronic switch (sound 10) -------------------------
     for (int i = 0; i < frames; ++i)
+    {
         out[O_SWITCH][i] = in(I_SWITCHCLK)[i] >= 0.0f ? in(I_SWITCH_1)[i] : in(I_SWITCH_2)[i];
+    }
 
     // --- Filter mixer + VCF (sound 3) -------------------------
     float* mix = mixBuf_.get(frames);
@@ -449,7 +487,9 @@ void Arp2600Voice::render(const float* gate, const float* trigger, const float* 
         const float g = gain(I_FILT_KBD) * cfreq * 1024.0f / (float) sampleRate_;
         // Only overwrite after oscillators used it (above).
         for (int i = 0; i < frames; ++i)
+        {
             out[O_KBD_CV][i] = g;
+        }
     }
     for (int i = 0; i < frames; ++i)
     {
@@ -484,11 +524,19 @@ void Arp2600Voice::render(const float* gate, const float* trigger, const float* 
 
     // --- Postops feeds -----------------------------------------
     if (fxIn)
+    {
         copyBuf(fxIn, in(I_MIX_FX), frames);
+    }
     if (pan)
+    {
         copyBuf(pan, in(I_PAN), frames);
+    }
     if (leftIn)
+    {
         copyBuf(leftIn, in(I_LEFT_IN), frames);
+    }
     if (rightIn)
+    {
         copyBuf(rightIn, in(I_RIGHT_IN), frames);
+    }
 }

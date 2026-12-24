@@ -22,7 +22,9 @@ float grainTune(float value)
     const float tune = (clamp01(value) - 0.5f) * 2.0f;
     float notes = 1.0f;
     for (int i = 0; i < 7; ++i)
+    {
         notes = tune > 0.0f ? notes * noteDiff : notes / noteDiff;
+    }
     return tune > 0.0f ? 1.0f + (notes - 1.0f) * tune : 1.0f - (1.0f - notes) * -tune;
 }
 // granulardco.c GDCO_TRANSPOSE table (knob 0..9, 6 = unity).
@@ -599,7 +601,9 @@ void GranularVoice::setSampleRate(double sr)
 {
     sampleRate_ = sr > 0.0 ? sr : 44100.0;
     if (tablesBuilt_)
+    {
         return;
+    }
     // granulardco.c fillWave types 0..7, normalised by
     // BRISTOL_VPO (12): sine, square (BRISTOL_SQR 4, constant
     // S_DEC plateau as written), pulse, PD-sine (compress 5),
@@ -613,19 +617,29 @@ void GranularVoice::setSampleRate(double sr)
             case 0:
             case 7:
                 for (int i = 0; i < count; ++i)
+                {
                     mem[i] = std::sin(2.0f * kPi * (float) i / count);
+                }
                 break;
             case 1:
                 for (int i = 0; i < count / 2; ++i)
+                {
                     mem[i] = (4.0f * 0.999f) / 12.0f;
+                }
                 for (int i = count / 2; i < count; ++i)
+                {
                     mem[i] = (-4.0f * 0.999f) / 12.0f;
+                }
                 break;
             case 2:
                 for (int i = 0; i < count / 5; ++i)
+                {
                     mem[i] = 2.0f / 3.0f;
+                }
                 for (int i = count / 5; i < count; ++i)
+                {
                     mem[i] = -2.0f / 3.0f;
+                }
                 break;
             case 3:
             {
@@ -642,9 +656,13 @@ void GranularVoice::setSampleRate(double sr)
             }
             case 4:
                 for (int i = 0; i < count / 2; ++i)
+                {
                     mem[i] = -1.0f + ((float) i / (count / 2)) * 2.0f;
+                }
                 for (int i = count / 2; i < count; ++i)
+                {
                     mem[i] = 1.0f - (((float) (i - count / 2) * 2.0f) / (count / 2));
+                }
                 break;
             default: // 5, 6 jagged (verbatim accum logic /12)
             {
@@ -653,14 +671,22 @@ void GranularVoice::setSampleRate(double sr)
                 {
                     mem[i] = accum + (0.5f - ((float) i / count)) * 4.0f;
                     if (i == count / 8)
+                    {
                         accum = -0.75f;
+                    }
                     if (i == count / 4)
+                    {
                         accum = -0.5f;
+                    }
                     if (i == count * 3 / 8)
+                    {
                         accum = -0.25f;
+                    }
                 }
                 for (int i = count / 2; i < count; ++i)
+                {
                     mem[i] = -mem[count - i < count ? count - i : 0];
+                }
                 break;
             }
         }
@@ -672,24 +698,34 @@ void GranularVoice::noteOn(int note, float velocity)
 {
     Voice* v = nullptr;
     for (auto& c : voices_)
+    {
         if (c.active && c.note == note)
         {
             v = &c;
             break;
         }
+    }
     if (v == nullptr)
+    {
         for (auto& c : voices_)
+        {
             if (!c.active)
             {
                 v = &c;
                 break;
             }
+        }
+    }
     if (v == nullptr)
     {
         v = &voices_[0];
         for (auto& c : voices_)
+        {
             if (!c.gate && (v->gate || c.age < v->age))
+            {
                 v = &c;
+            }
+        }
     }
     const float freq = 440.0f * std::pow(2.0f, ((float) note - 69.0f) / 12.0f);
     v->active = true;
@@ -728,14 +764,20 @@ void GranularVoice::noteOn(int note, float velocity)
 void GranularVoice::noteOff(int note)
 {
     for (auto& c : voices_)
+    {
         if (c.active && c.note == note && c.gate)
         {
             c.gate = false;
             c.releaseSamples = 0;
             for (auto& e : c.env)
+            {
                 if (e.state != 0)
+                {
                     e.state = 4; // pitch kept
+                }
+            }
         }
+    }
 }
 
 void GranularVoice::allNotesOff(bool soundOff)
@@ -756,8 +798,12 @@ void GranularVoice::allNotesOff(bool soundOff)
         {
             c.gate = false;
             for (auto& e : c.env)
+            {
                 if (e.state != 0)
+                {
                     e.state = 4;
+                }
+            }
         }
     }
 }
@@ -765,8 +811,12 @@ void GranularVoice::allNotesOff(bool soundOff)
 bool GranularVoice::isActive() const
 {
     for (const auto& c : voices_)
+    {
         if (c.active)
+        {
             return true;
+        }
+    }
     return false;
 }
 
@@ -804,7 +854,9 @@ float GranularVoice::envStep(Voice& v, int e, float a, float dec, float sus, flo
                 }
             }
             else
+            {
                 env.state = 3;
+            }
             break;
         }
         case 3:
@@ -823,9 +875,13 @@ float GranularVoice::envStep(Voice& v, int e, float a, float dec, float sus, flo
     }
     const float target = clamp01(gainKnob) * (velTrack ? v.velocity : 1.0f);
     if (env.egain < target)
+    {
         env.egain = std::min(target, env.egain + 0.01f);
+    }
     else if (env.egain > target)
+    {
         env.egain = std::max(target, env.egain - 0.01f);
+    }
     return (env.cgain - 1.0f) / 12.0f * env.egain;
 }
 
@@ -845,19 +901,31 @@ void GranularVoice::regrain(Voice& v, int channel, const float* bus)
     // fallback (search cycles back to the starting wave).
     int flags = 0;
     for (int i = 0; i < 9; ++i)
+    {
         if (d[53 + i] > 0.5f)
+        {
             flags |= (1 << i);
+        }
+    }
     int wave;
     if (flags & 0x100)
+    {
         wave = (int) (kQuantumRand[cri & 4095] & 0x07);
+    }
     else
+    {
         wave = channel & 0x07;
+    }
     for (int i = 0; i < 8; ++i)
     {
         if (flags & (1 << wave))
+        {
             break;
+        }
         if (++wave >= 8)
+        {
             wave = 0;
+        }
     }
     L.wave = R.wave = wave;
     L.gain = 1.0f;
@@ -873,14 +941,18 @@ void GranularVoice::regrain(Voice& v, int channel, const float* bus)
 
     L.gtp = R.gtp = 0.0f;
     if ((cri += (unsigned int) channel) >= 4096)
+    {
         cri %= 4096;
+    }
     L.cri = (int) cri;
 
     const float freqScatter = clamp01(d[20]) + bus[3];
     L.wtp = 0.0f;
     L.wtr = (kQuantumRand[cri & 4095] & 0x01) == 0 ? 1.0f + freqScatter * 0.1f : 1.0f - freqScatter * 0.1f;
     if (++cri >= 4096)
+    {
         cri = 0;
+    }
     R.cri = (int) cri;
     R.wtp = 0.0f;
     R.wtr = (kQuantumRand[cri & 4095] & 0x01) == 0 ? 1.0f + freqScatter * 0.1f : 1.0f - freqScatter * 0.1f;
@@ -911,8 +983,12 @@ void GranularVoice::render(int frames, float* outL, float* outR)
     static const int kRouteBase[5] = {26, 35, 44, 63, 73};
     bool route[5][9];
     for (int s = 0; s < 5; ++s)
+    {
         for (int b = 0; b < 9; ++b)
+        {
             route[s][b] = d[kRouteBase[s] + b] > 0.5f;
+        }
+    }
 
     for (int i = 0; i < frames; ++i)
     {
@@ -920,12 +996,16 @@ void GranularVoice::render(int frames, float* outL, float* outR)
         for (auto& v : voices_)
         {
             if (!v.active)
+            {
                 continue;
+            }
             // Sources (bristolgranular.c order: LFO, noise, envs).
             const float lfo = lfoTri(v.lfoPhase) * params_.modWheel;
             v.lfoPhase += lfoStep;
             if (v.lfoPhase >= 1024.0f)
+            {
                 v.lfoPhase -= 1024.0f;
+            }
             // noise.c recurrence, level normalised (see header):
             // amplitude ~0.537 * knob.
             v.noiseX1 ^= v.noiseX2;
@@ -939,9 +1019,15 @@ void GranularVoice::render(int frames, float* outL, float* outR)
             src[4] = noise;
             float bus[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
             for (int s = 0; s < 5; ++s)
+            {
                 for (int b = 0; b < 9; ++b)
+                {
                     if (route[s][b])
+                    {
                         bus[b] += src[s];
+                    }
+                }
+            }
 
             // Glide (fillFreqTable exponential approach).
             const float targetFreq = 440.0f * std::pow(2.0f, ((float) v.note - 69.0f) / 12.0f);
@@ -950,10 +1036,14 @@ void GranularVoice::render(int frames, float* outL, float* outR)
                 const float mult = std::exp(std::log(targetFreq / v.curFreq) / (glideTime * sr));
                 v.curFreq *= mult;
                 if ((mult > 1.0f && v.curFreq > targetFreq) || (mult < 1.0f && v.curFreq < targetFreq))
+                {
                     v.curFreq = targetFreq;
+                }
             }
             else
+            {
                 v.curFreq = targetFreq;
+            }
             // Key tracking into bus 3 (freq step) + routed mods.
             const float freqStep = 1024.0f * v.curFreq * bend / sr + bus[2];
 
@@ -963,7 +1053,9 @@ void GranularVoice::render(int frames, float* outL, float* outR)
                 Grain& L = v.grains[g];
                 Grain& R = v.grains[g + 1];
                 if (L.gtp >= 1024.0f && R.gtp >= 1024.0f)
+                {
                     regrain(v, g, bus);
+                }
                 const float* wave = waves_[(size_t) L.wave].data();
                 if (L.cdt-- < 0.0f)
                 {
@@ -972,7 +1064,9 @@ void GranularVoice::render(int frames, float* outL, float* outR)
                     L.wtp += freqStep * L.wtr * tune;
                     L.wtp = bjWrap(L.wtp, 1024.0f); // G18: bounded
                     if ((L.gtp += L.gts) > 1024.0f)
+                    {
                         L.gtp = 1024.0f;
+                    }
                 }
                 if (R.cdt-- < 0.0f)
                 {
@@ -981,7 +1075,9 @@ void GranularVoice::render(int frames, float* outL, float* outR)
                     R.wtp += freqStep * R.wtr * tune;
                     R.wtp = bjWrap(R.wtp, 1024.0f); // G18: bounded
                     if ((R.gtp += R.gts) > 1024.0f)
+                    {
                         R.gtp = 1024.0f;
+                    }
                 }
             }
             // Completed bus 9: output gain modulation.
@@ -993,7 +1089,9 @@ void GranularVoice::render(int frames, float* outL, float* outR)
             {
                 const bool envsDone = v.env[0].state == 0 && v.env[1].state == 0 && v.env[2].state == 0;
                 if (envsDone || ++v.releaseSamples > (int) (sr * 12.0f))
+                {
                     v.active = false;
+                }
             }
         }
         // Bristol internal mix normalised: grain waves ~1, hann

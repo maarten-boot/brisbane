@@ -42,7 +42,9 @@ float Filter::effectiveResonance() const
 {
     // filter.c param() case 1: type 1 uses the reversed gainTable.
     if (type_ == 1)
+    {
         return gainTableGain(16383 - static_cast<int>(resonanceRaw_ * 16383.0f));
+    }
     return resonanceRaw_;
 }
 
@@ -105,7 +107,9 @@ void Filter::noteOn()
 void Filter::render(const float* in, const float* mod, const float* pitch, const float* trigger, float* out, int frames)
 {
     if (frames <= 0 || !in || !out)
+    {
         return;
+    }
 
     const float sr = static_cast<float>(sampleRate_);
     // Key-tracking voice constants, from pitch[0] (Bristol: per-note
@@ -123,7 +127,9 @@ void Filter::render(const float* in, const float* mod, const float* pitch, const
     // Rising-edge detector for the Trigger pin (Bristol KEYON).
     auto trigEdge = [&](int i) -> bool {
         if (!trigger)
+        {
             return false;
+        }
         const float t = trigger[i];
         const bool edge = (t > 0.5f) && (lastTrigger_ <= 0.5f);
         lastTrigger_ = t;
@@ -142,12 +148,18 @@ void Filter::render(const float* in, const float* mod, const float* pitch, const
             for (int i = 0; i < frames; ++i)
             {
                 if (trigEdge(i))
+                {
                     noteOn();
+                }
                 float freqcut = cutoff * 2.0f + (mod ? mod[i] : 0.0f) * modAmt / 12.0f;
                 if (freqcut > kVcfFreqMax)
+                {
                     freqcut = kVcfFreqMax;
+                }
                 else if (freqcut <= 0.000001f)
+                {
                     freqcut = 0.000001f;
+                }
                 // delay2/4 = lowpass output
                 delay2_ = delay2_ + freqcut * delay1_;
                 float highpass = in[i] * 16.0f - delay2_ - qres * delay1_;
@@ -178,13 +190,19 @@ void Filter::render(const float* in, const float* mod, const float* pitch, const
             {
                 blim = effCut + static_cast<float>(dFreq) / (128.0f * keyTrk + 1.0f);
                 if (blim > 1.0f)
+                {
                     blim = 1.0f;
+                }
                 cutoff = effCut * static_cast<float>(dFreq) / (8.0f * keyTrk + 1.0f);
                 res = effRes * static_cast<float>(dFreq) / (8.0f * keyTrk + 1.0f);
                 if (res == 0.0f)
+                {
                     res = 0.000030f;
+                }
                 if (res > 1.0f)
+                {
                     res = 1.0f;
+                }
             }
             else
             {
@@ -194,23 +212,35 @@ void Filter::render(const float* in, const float* mod, const float* pitch, const
             for (int i = 0; i < frames; ++i)
             {
                 if (trigEdge(i))
+                {
                     noteOn();
+                }
                 const float mb = mod ? mod[i] : 0.0f;
                 const float cvdelta = cutoff * res;
                 float ccut = cutoff * (1.0f - modAmt) + mb * modAmt;
                 if (ccut < 0.001f)
+                {
                     ccut = 0.001f;
+                }
                 velocity_ += (in[i] - output_) * cvdelta;
                 if (velocity_ > ccut)
+                {
                     velocity_ = ccut;
+                }
                 if (velocity_ < -ccut)
+                {
                     velocity_ = -ccut;
+                }
                 output_ += velocity_;
                 float g = blim * (1.0f - modAmt) + mb * modAmt;
                 if (g > 1.0f)
+                {
                     g = 1.0f;
+                }
                 else if (g < 0.0f)
+                {
                     g = 0.0f;
+                }
                 out[i] = ((bout_ += (in[i] - bout_) * g) * res + output_ * (1.0f - res) * 4.0f) * (1.25f - blim) * 4.0f;
             }
             break;
@@ -222,12 +252,18 @@ void Filter::render(const float* in, const float* mod, const float* pitch, const
             for (int i = 0; i < frames; ++i)
             {
                 if (trigEdge(i))
+                {
                     noteOn();
+                }
                 float f = fc * 1.16f + (mod ? mod[i] : 0.0f) * modAmt;
                 if (f > 1.0f)
+                {
                     f = 1.0f;
+                }
                 if (f < 0.0f)
+                {
                     f = 0.000001f;
+                }
                 const float fb = res * (1.0f - 0.15f * f * f);
                 // Bristol does "*ib /= 12" in place; here on a local copy.
                 float x = in[i] / 12.0f;
@@ -251,7 +287,9 @@ void Filter::render(const float* in, const float* mod, const float* pitch, const
             for (int i = 0; i < frames; ++i)
             {
                 if (trigEdge(i))
+                {
                     noteOn();
+                }
                 out[i] = (bout_ += (in[i] - bout_) * blim);
             }
             break;
@@ -260,9 +298,13 @@ void Filter::render(const float* in, const float* mod, const float* pitch, const
         { // --- Huovilainen (filter.c param[4] == 4) ---
             float coff;
             if (keyTrk == 0.0f)
+            {
                 coff = effCut * effCut * 20000.0f / sr;
+            }
             else
+            {
                 coff = keyTrk * effCut * 4.0f * static_cast<float>(freqHz) / sr;
+            }
             const float resonance = effRes;
             const float lim = 20000.0f / sr; // _f_lim
             if (sampleRate_ >= kFResample)
@@ -272,12 +314,18 @@ void Filter::render(const float* in, const float* mod, const float* pitch, const
                 for (int i = 0; i < frames; ++i)
                 {
                     if (trigEdge(i))
+                    {
                         noteOn(); // no-op for Huovilainen, kept for symmetry
+                    }
                     float kfc = coff + (mod ? mod[i] : 0.0f) * mod2;
                     if (kfc > lim)
+                    {
                         kfc = lim;
+                    }
                     else if (kfc < 1e-10f)
+                    {
                         kfc = 1e-10f;
+                    }
                     const float kfcr = kfc * (kfc * (1.8730f * kfc + 0.4955f) - 0.6490f) + 0.9988f;
                     const float kacr = kfc * (-3.9364f * kfc + 1.8409f) + 0.9968f;
                     const float k2vg = 1.0f - std::exp(-2.0f * static_cast<float>(M_PI) * kfcr * kfc);
@@ -304,12 +352,18 @@ void Filter::render(const float* in, const float* mod, const float* pitch, const
                 for (int i = 0; i < frames; ++i)
                 {
                     if (trigEdge(i))
+                    {
                         noteOn();
+                    }
                     float kfc = coff + (mod ? mod[i] : 0.0f) * mod2;
                     if (kfc > 0.5f)
+                    {
                         kfc = 0.5f;
+                    }
                     else if (kfc < 1e-10f)
+                    {
                         kfc = 1e-10f;
+                    }
                     const float kfcr = kfc * (kfc * (1.8730f * kfc + 0.4955f) - 0.6490f) + 0.9988f;
                     const float kacr = kfc * (-3.9364f * kfc + 1.8409f) + 0.9968f;
                     const float k2vg = 1.0f - std::exp(-2.0f * static_cast<float>(M_PI) * kfcr * kfc * 0.5f);

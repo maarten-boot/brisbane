@@ -42,9 +42,13 @@ float tuneFactor(float value)
     const double tune = (static_cast<double>(value) - 0.5) * 2.0;
     double notes = 1.0;
     for (int i = 0; i < 7; ++i)
+    {
         notes = (tune > 0) ? notes * noteDiff : notes / noteDiff;
+    }
     if (tune > 0)
+    {
         return static_cast<float>(1.0 + (notes - 1.0) * tune);
+    }
     return static_cast<float>(1.0 - (1.0 - notes) * -tune);
 }
 
@@ -54,7 +58,9 @@ float interpRead(const float* wt, float wtp)
     const int i = static_cast<int>(wtp);
     const float frac = wtp - static_cast<float>(i);
     if (wtp >= kWaveMask)
+    {
         return wt[i] + (wt[0] - wt[i]) * frac;
+    }
     return wt[i] + (wt[i + 1] - wt[i]) * frac;
 }
 
@@ -68,27 +74,39 @@ ExplorerDco::ExplorerDco()
 void ExplorerDco::setWaveform(float value)
 {
     if (value < 0.0f)
+    {
         value = 0.0f;
+    }
     if (value > 1.0f)
+    {
         value = 1.0f;
+    }
     waveform_ = value;
 }
 
 void ExplorerDco::setTranspose(int steps)
 {
     if (steps < 0)
+    {
         steps = 0;
+    }
     if (steps > 5)
+    {
         steps = 5;
+    }
     transpose_ = transposeFactor(steps);
 }
 
 void ExplorerDco::setTune(float value)
 {
     if (value < 0.0f)
+    {
         value = 0.0f;
+    }
     if (value > 1.0f)
+    {
         value = 1.0f;
+    }
     tune_ = tuneFactor(value);
 }
 
@@ -123,7 +141,9 @@ void ExplorerDco::buildWaves(float step)
 float genSyncPoints(float* sbuf, const float* sb, float lsv, int count)
 {
     for (; count > 0; count--, lsv = *sb++)
+    {
         *sbuf++ = ((lsv < 0) && (*sb >= 0)) ? lsv / (lsv - *sb) : 0.0f;
+    }
     return lsv;
 }
 
@@ -166,7 +186,9 @@ void ExplorerDco::render(const float* pitch, const float* trigger, const float* 
         {
             const float t = trigger[n];
             if (t > 0.5f && prevTrigger <= 0.5f)
+            {
                 wtp = 0.0f;
+            }
             prevTrigger = t;
         }
 
@@ -177,7 +199,9 @@ void ExplorerDco::render(const float* pitch, const float* trigger, const float* 
         // Waveform morph: wform = wave + mod, clamped below at 0 only.
         float wform = wave + (waveMod ? waveMod[n] : 0.0f);
         if (wform < 0.0f)
+        {
             wform = 0.0f;
+        }
 
         float sample = 0.0f;
         if (wform <= 0.33f)
@@ -202,13 +226,17 @@ void ExplorerDco::render(const float* pitch, const float* trigger, const float* 
             if (wtp >= threshold)
             {
                 if (cpwm > 0)
+                {
                     cpwm = -static_cast<int>(kSqr);
+                }
                 sample = cpwm * ssg * gain;
             }
             else
             {
                 if (cpwm <= 0)
+                {
                     cpwm = static_cast<int>(kSqr);
+                }
                 sample = cpwm * ssg * gain;
             }
         }
@@ -224,10 +252,14 @@ void ExplorerDco::render(const float* pitch, const float* trigger, const float* 
             const int wi = static_cast<int>(wtp);
             const float gdelta = wtp - static_cast<float>(wi);
             if (wtp >= kWaveMask)
+            {
                 syncOut[n] = sqrAt(static_cast<float>(wi)) + (sqrAt(0.0f) - sqrAt(static_cast<float>(wi))) * gdelta;
+            }
             else
+            {
                 syncOut[n] = sqrAt(static_cast<float>(wi)) +
                              (sqrAt(static_cast<float>(wi + 1)) - sqrAt(static_cast<float>(wi))) * gdelta;
+            }
         }
 
         // Sync point: flip the square sign, reset the phase to the
@@ -247,7 +279,9 @@ void ExplorerDco::render(const float* pitch, const float* trigger, const float* 
         // input (while-loop spun forever on huge pitch steps).
         wtp = std::fmod(wtp, kWaveSize);
         if (wtp < 0.0f)
+        {
             wtp += kWaveSize;
+        }
     }
 
     phase_ = wtp;

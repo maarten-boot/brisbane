@@ -63,7 +63,9 @@ public:
     void render(const float* in, const float* trigger, float* out, int frames)
     {
         if (frames <= 0 || !in || !out)
+        {
             return;
+        }
         const float blim = cutoff_ * 0.5f; // hpf.c param() case 0
         for (int i = 0; i < frames; ++i)
         {
@@ -71,7 +73,9 @@ public:
             {
                 const float t = trigger[i];
                 if (t > 0.5f && lastTrigger_ <= 0.5f)
+                {
                     noteOn();
+                }
                 lastTrigger_ = t;
             }
             bout_ += (in[i] - bout_) * blim;

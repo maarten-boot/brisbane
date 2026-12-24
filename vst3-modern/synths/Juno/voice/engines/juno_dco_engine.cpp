@@ -40,9 +40,13 @@ float tuneFactor(float value)
     const double tune = (static_cast<double>(value) - 0.5) * 2.0;
     double notes = 1.0;
     for (int i = 0; i < 7; ++i)
+    {
         notes = (tune > 0) ? notes * noteDiff : notes / noteDiff;
+    }
     if (tune > 0)
+    {
         return static_cast<float>(1.0 + (notes - 1.0) * tune);
+    }
     return static_cast<float>(1.0 - (1.0 - notes) * -tune);
 }
 
@@ -59,29 +63,43 @@ void JunoDco::setPulseWidth(float value)
     // junodco.c param() case 0: value * JUNODCO_WAVE_SZE / 2, min 25.
     // Field fix 2026-12-11: clamp the 0..1 pin (0..10 knob defence).
     if (value < 0.0f)
+    {
         value = 0.0f;
+    }
     if (value > 1.0f)
+    {
         value = 1.0f;
+    }
     width_ = value * (kWaveSize / 2.0f);
     if (width_ < 25.0f)
+    {
         width_ = 25.0f;
+    }
 }
 
 void JunoDco::setTranspose(int steps)
 {
     if (steps < 0)
+    {
         steps = 0;
+    }
     if (steps > 5)
+    {
         steps = 5;
+    }
     transpose_ = transposeFactor(steps);
 }
 
 void JunoDco::setTune(float value)
 {
     if (value < 0.0f)
+    {
         value = 0.0f;
+    }
     if (value > 1.0f)
+    {
         value = 1.0f;
+    }
     tune_ = tuneFactor(value);
 }
 
@@ -98,7 +116,9 @@ void JunoDco::setSaw(bool on)
 void JunoDco::buildMixedWave()
 {
     for (int i = 0; i < kWaveSize; ++i)
+    {
         mixedStatic_[i] = waveRamp_[i] * rampMix_ + waveTri_[i] * triMix_;
+    }
 }
 
 // --- Static tables -------------------------------------------------------
@@ -109,7 +129,9 @@ void JunoDco::buildMixedWave()
 void JunoDco::buildTables()
 {
     if (tablesBuilt_)
+    {
         return;
+    }
     tablesBuilt_ = true;
 
     const int harmonics = kBloHarmonics;
@@ -133,20 +155,30 @@ void JunoDco::buildTables()
         for (int i = 0; i < kBloSize; ++i)
         {
             if (j & 1)
+            {
                 saw[i] += bloSine_[k] * gain;
+            }
             else
+            {
                 saw[i] -= bloSine_[k] * gain;
+            }
             if ((k += j) >= kBloSize)
+            {
                 k -= kBloSize;
+            }
         }
     }
     // Ramp is the inverted saw (blo.c:158-159).
     for (int i = 0; i < kBloSize; ++i)
+    {
         bloRamp_[i] = -saw[i];
+    }
 
     // Triangle (blo.c:162-185): sine + odd cosine harmonics, gain 1/j^2.
     for (int i = 0; i < kBloSize; ++i)
+    {
         bloTriangle_[i] = bloSine_[i];
+    }
     for (int j = 3; j <= harmonics; j += 2)
     {
         int k = 0;
@@ -155,7 +187,9 @@ void JunoDco::buildTables()
         {
             bloTriangle_[i] += bloCosine_[k] * gain;
             if ((k += j) >= kBloSize)
+            {
                 k -= kBloSize;
+            }
         }
     }
 
@@ -184,15 +218,23 @@ void JunoDco::generateBlo(float step, float* dst, int wave)
                 int k = 0;
                 const float gain = 1.0f / static_cast<float>(j);
                 if (step * j > kBloFraction)
+                {
                     break;
+                }
                 for (int i = 0; i < kBloSize; ++i)
                 {
                     if (j & 1)
+                    {
                         dst[i] += bloSine_[k] * gain;
+                    }
                     else
+                    {
                         dst[i] -= bloSine_[k] * gain;
+                    }
                     if ((k += j) >= kBloSize)
+                    {
                         k -= kBloSize;
+                    }
                 }
             }
             return;
@@ -206,18 +248,24 @@ void JunoDco::generateBlo(float step, float* dst, int wave)
             // effectively never triggers. The triangle is never rolled off.
             int k = 0;
             for (int i = 0; i < kBloSize; ++i)
+            {
                 dst[i] = bloSine_[i];
+            }
             for (int j = 3; j <= kBloHarmonics; j += 2)
             {
                 if (step * j > 1024.0f * kBloFraction)
+                {
                     return;
+                }
                 k = 0;
                 const float gain = 1.0f / static_cast<float>(j * j);
                 for (int i = 0; i < kBloSize; ++i)
                 {
                     dst[i] += bloCosine_[k] * gain;
                     if ((k += j) >= kBloSize)
+                    {
                         k -= kBloSize;
+                    }
                 }
             }
             return;
@@ -253,7 +301,9 @@ void JunoDco::render(const float* pitch, const float* trigger, const float* pwmM
         generateBlo(step0, bloRampBuf_, kBloRamp);
         generateBlo(step0, bloTriBuf_, kBloTri);
         for (int i = 0; i < kWaveSize; ++i)
+        {
             mixedBlo_[i] = bloRampBuf_[i] * rampMix_ + bloTriBuf_[i] * triMix_;
+        }
         wt = mixedBlo_;
     }
     else
@@ -274,7 +324,9 @@ void JunoDco::render(const float* pitch, const float* trigger, const float* pwmM
         {
             const float t = trigger[n];
             if (t > 0.5f && prevTrigger <= 0.5f)
+            {
                 wtp = 0.0f;
+            }
             prevTrigger = t;
         }
 
@@ -289,9 +341,13 @@ void JunoDco::render(const float* pitch, const float* trigger, const float* pwmM
         //   LFO:           mod = lfo * pwmodval * 3
         float mod;
         if (pwmMod)
+        {
             mod = pwmMod[n] * pwmAmount * 3.0f;
+        }
         else
+        {
             mod = pwmAmount * 500.0f;
+        }
 
         // Main output (junodco): ob += (wt[wtp] + subw * subgain) * gain.
         // No interpolation in junodco (unlike generic dco.c).
@@ -305,13 +361,17 @@ void JunoDco::render(const float* pitch, const float* trigger, const float* pwmM
             if (wtp > width - mod)
             {
                 if (cpwm <= 0.0f)
+                {
                     cpwm = kSqr;
+                }
                 sample += (cpwm * 0.98f) * gain * 4.0f;
             }
             else
             {
                 if (cpwm > 0.0f)
+                {
                     cpwm = -kSqr;
+                }
                 sample += (cpwm * 0.98f) * gain * 4.0f;
             }
         }
@@ -335,7 +395,9 @@ void JunoDco::render(const float* pitch, const float* trigger, const float* pwmM
             const double wraps = std::floor(static_cast<double>(wtp) / static_cast<double>(kWaveSize));
             wtp = std::fmod(wtp, kWaveSize);
             if (wtp < 0.0f)
+            {
                 wtp += kWaveSize;
+            }
             if (wraps >= 1.0)
             {
                 const bool oddWraps = (static_cast<long long>(wraps) & 1LL) != 0;
@@ -346,9 +408,13 @@ void JunoDco::render(const float* pitch, const float* trigger, const float* pwmM
                 // (Flipping the decayed value instead would let the
                 // sub decay to silence after the first cycles.)
                 if (subw == 0.0f)
+                {
                     subw = oddWraps ? kSqr : -kSqr;
+                }
                 else
+                {
                     subw = ((subw > 0.0f) != oddWraps) ? kSqr : -kSqr;
+                }
             }
         }
     }

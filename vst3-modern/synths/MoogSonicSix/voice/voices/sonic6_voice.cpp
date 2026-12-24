@@ -73,7 +73,9 @@ void setWave(prophetdco::ProphetDco& osc, float v)
 void Sonic6Voice::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     oscA_.setSampleRate(sr);
     oscB_.setSampleRate(sr);
@@ -183,7 +185,9 @@ void Sonic6Voice::render(const float* gate, const float* trigger, const float* p
                          const float* extIn, int frames, float* outL, float* outR)
 {
     if (frames <= 0 || !outL || !outR || !pitch || !pitchGlide)
+    {
         return;
+    }
     const Params& p = params_;
     const auto& d = p.d;
     fillZero(outL, frames);
@@ -207,9 +211,13 @@ void Sonic6Voice::render(const float* gate, const float* trigger, const float* p
     float* directBuf = directBuf_.get(frames);
     fillZero(directBuf, frames);
     if (extIn)
+    {
         copyBuf(extBuf, extIn, frames);
+    }
     else
+    {
         fillZero(extBuf, frames);
+    }
 
     // Preops: noise, then LFO X/Y (S&H samples noise).
     // Bristol adds 1.0 to each LFO buffer (bufadd).
@@ -226,28 +234,38 @@ void Sonic6Voice::render(const float* gate, const float* trigger, const float* p
     // sample of the block, rising past 0.5 (verbatim check).
     const bool keyOn = trigger && trigger[0] > 0.5f;
     if (keyOn)
+    {
         xtrigState_ = ytrigState_ = 0.0f;
+    }
     bool retrig = false;
     if (d[47] != 0.0f)
     {
         if (xtrigState_ < 0.5f && lfoxBuf[0] > 0.5f)
+        {
             retrig = true;
+        }
         xtrigState_ = lfoxBuf[0];
     }
     if (d[48] != 0.0f)
     {
         if (ytrigState_ < 0.5f && lfoyBuf[0] > 0.5f)
+        {
             retrig = true;
+        }
         ytrigState_ = lfoyBuf[0];
     }
     for (int i = 0; i < frames; ++i)
+    {
         envGate[i] = gate ? gate[i] : 0.0f;
+    }
     if (retrig && envGate[0] > 0.5f && !keyOn)
     {
         // KEYREON restrike: brief forced-low gate pulse so the
         // envelope sees a new KEYON edge (program recipe).
         for (int i = 0; i < std::min(frames, 32); ++i)
+        {
             envGate[i] = 0.0f;
+        }
     }
     env_.render(envGate, envBuf, frames);
     // Bristol adsrbuf scale (peak ~11): port env * 12.
@@ -261,23 +279,35 @@ void Sonic6Voice::render(const float* gate, const float* trigger, const float* p
     {
         const float envB = envBuf[i] * 12.0f;
         if (destX == 0)
+        {
             lfoxBuf[i] = lfoxBuf[i] * 0.1f * envB;
+        }
         else if (destX == 1)
+        {
             lfoxBuf[i] *= p.modWheel;
+        }
         if (destY == 0)
+        {
             // Y accumulates (buffer not zeroed, verbatim).
             lfoyBuf[i] += lfoyBuf[i] * 0.1f * envB;
+        }
         else if (destY == 1)
+        {
             lfoyBuf[i] *= p.modWheel;
+        }
     }
     const float genXY = clamp01(d[7]);
     for (int i = 0; i < frames; ++i)
+    {
         lfoxyBuf[i] = lfoxBuf[i] * (1.0f - genXY) + lfoyBuf[i] * genXY;
+    }
 
     auto pitchWithStep = [&](float basePitch, float stepAdd) {
         double f = pitchToFreq(basePitch) + (double) stepAdd * sampleRate_ / 1024.0;
         if (f < 0.1)
+        {
             f = 0.1;
+        }
         return freqToPitch(f);
     };
 
@@ -322,7 +352,9 @@ void Sonic6Voice::render(const float* gate, const float* trigger, const float* p
     // Src1 rocker 0 = OscA, 1 = ext; src2 0 = XY*12, 1 = OscB.
     const float* rmIn1 = d[27] == 0.0f ? oscABuf : extBuf;
     for (int i = 0; i < frames; ++i)
+    {
         modBuf[i] = lfoxyBuf[i] * 0.5f; // XY*12 at port scale
+    }
     const float* rmIn2 = d[28] == 0.0f ? modBuf : oscBBuf;
     ring_.render(rmIn1, rmIn2, rmBuf, frames);
     // Direct RM: rm * directRM (value*64, half of direct A/B).
@@ -341,14 +373,18 @@ void Sonic6Voice::render(const float* gate, const float* trigger, const float* p
     const float fmodAdsr = d[49] * 2.0f;
     const float fmodXy = d[51] * d[51] * 24.0f;
     for (int i = 0; i < frames; ++i)
+    {
         modBuf[i] = envBuf[i] * 12.0f * fmodAdsr + lfoxyBuf[i] * fmodXy;
+    }
     // Filter engine pitch pin is Bristol normalized pitch
     // (0.5 = note 69), not Hz.
     float* pitchNormBuf = pitchNormBuf_.get(frames);
     const double hz0 = pitch && pitch[0] > 1.0f ? pitch[0] : 440.0;
     const float pitchNorm = static_cast<float>(0.5 + std::log2(hz0 / 440.0) / 10.0);
     for (int i = 0; i < frames; ++i)
+    {
         pitchNormBuf[i] = pitchNorm;
+    }
     filt_.render(mixBuf, modBuf, pitchNormBuf, trigger, filtBuf, frames);
 
     // --- Amplifier / Bypass + direct + master volume ----------

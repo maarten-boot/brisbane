@@ -56,20 +56,24 @@ void TrilogyVoice::noteOn(int note, float velocity)
     // Synth section: 6 voices (stratusInit voices=6), steal oldest.
     SynthVoice* sv = nullptr;
     for (auto& v : synth_)
+    {
         if (!v.active)
         {
             sv = &v;
             break;
         }
+    }
     if (!sv)
     {
         sv = &synth_[0];
         for (auto& v : synth_)
+        {
             if (!v.gate)
             {
                 sv = &v;
                 break;
             }
+        }
     }
     sv->active = true;
     sv->gate = true;
@@ -82,20 +86,24 @@ void TrilogyVoice::noteOn(int note, float velocity)
     // ODC section: BRISTOL_VOICECOUNT voices.
     OdcVoice* ov = nullptr;
     for (auto& v : odc_)
+    {
         if (!v.active)
         {
             ov = &v;
             break;
         }
+    }
     if (!ov)
     {
         ov = &odc_[0];
         for (auto& v : odc_)
+        {
             if (!v.gate)
             {
                 ov = &v;
                 break;
             }
+        }
     }
     ov->active = true;
     ov->gate = true;
@@ -105,7 +113,9 @@ void TrilogyVoice::noteOn(int note, float velocity)
     ov->organEnv.reset();
     ov->stringEnv.reset();
     if (heldCount_ == 0)
+    {
         gKeyOnPending_ = true;
+    }
     ++heldCount_;
     // Alternate legato flip happens on keyon with no voices held
     // (operateOneTrilogyVoice, lvoices==0): done in render via
@@ -115,13 +125,23 @@ void TrilogyVoice::noteOn(int note, float velocity)
 void TrilogyVoice::noteOff(int note)
 {
     for (auto& v : synth_)
+    {
         if (v.active && v.gate && v.note == note)
+        {
             v.gate = false;
+        }
+    }
     for (auto& v : odc_)
+    {
         if (v.active && v.gate && v.note == note)
+        {
             v.gate = false;
+        }
+    }
     if (heldCount_ > 0)
+    {
         --heldCount_;
+    }
 }
 
 void TrilogyVoice::allNotesOff(bool soundOff)
@@ -130,13 +150,17 @@ void TrilogyVoice::allNotesOff(bool soundOff)
     {
         v.gate = false;
         if (soundOff)
+        {
             v.active = false;
+        }
     }
     for (auto& v : odc_)
     {
         v.gate = false;
         if (soundOff)
+        {
             v.active = false;
+        }
     }
     heldCount_ = 0;
 }
@@ -144,11 +168,19 @@ void TrilogyVoice::allNotesOff(bool soundOff)
 bool TrilogyVoice::isActive() const
 {
     for (auto& v : synth_)
+    {
         if (v.active)
+        {
             return true;
+        }
+    }
     for (auto& v : odc_)
+    {
         if (v.active)
+        {
             return true;
+        }
+    }
     return false;
 }
 
@@ -205,7 +237,9 @@ void TrilogyVoice::renderGlobalLfos(int frames)
     else
     {
         for (int i = 0; i < frames; ++i)
+        {
             lfo[i] = 0.0f;
+        }
         gKeyOnPending_ = false;
     }
 }
@@ -213,14 +247,18 @@ void TrilogyVoice::renderGlobalLfos(int frames)
 void TrilogyVoice::render(int frames, float* outL, float* outR)
 {
     if (frames <= 0)
+    {
         return;
+    }
     renderGlobalLfos(frames);
     const float* d = params_.d;
     const bool multi = d[19] != 0.0f;
     for (auto& v : synth_)
     {
         if (!v.active)
+        {
             continue;
+        }
         // per-voice LFO in multi mode (operateOneTrilogyVoice)
         const float* lfoBuf = lfoBuf_.get(frames);
         if (multi)
@@ -260,8 +298,12 @@ void TrilogyVoice::render(int frames, float* outL, float* outR)
         renderSynthVoice(v, lfoBuf, frames, outL, outR);
     }
     for (auto& v : odc_)
+    {
         if (v.active)
+        {
             renderOdcVoice(v, odcLfoBuf_.get(frames), frames, outL, outR);
+        }
+    }
 }
 
 void TrilogyVoice::renderSynthVoice(SynthVoice& v, const float* lfoBuf, int frames, float* outL, float* outR)
@@ -331,7 +373,9 @@ void TrilogyVoice::renderSynthVoice(SynthVoice& v, const float* lfoBuf, int fram
     float* pitch = pitchBuf_.get(frames);
     float* gate = gateBuf_.get(frames);
     for (int i = 0; i < frames; ++i)
+    {
         gate[i] = v.gate ? 1.0f : 0.0f;
+    }
 
     auto fillPitch = [&](int oscIdx, bool applyGlide, float lfoGain) {
         // exponential glide toward baseFreq over glideRate samples
@@ -346,7 +390,9 @@ void TrilogyVoice::renderSynthVoice(SynthVoice& v, const float* lfoBuf, int fram
                 const double prev = cur;
                 cur *= scaler;
                 if ((prev < baseFreq && cur >= baseFreq) || (prev > baseFreq && cur <= baseFreq))
+                {
                     cur = baseFreq;
+                }
                 f = cur;
             }
             else
@@ -357,7 +403,9 @@ void TrilogyVoice::renderSynthVoice(SynthVoice& v, const float* lfoBuf, int fram
             // freqbuf is step (1024*f/sr); lfobuf 0..2*gain.
             double step = 1024.0 * f / sampleRate_ + (double) lfoBuf[i] * lfoGain * 2.0;
             if (step < 0.001)
+            {
                 step = 0.001;
+            }
             double ff = step * sampleRate_ / 1024.0;
             pitch[i] = (float) (0.5 + (69.0 + 12.0 * std::log2(ff / 440.0) - 69.0) / 120.0);
         }
@@ -370,7 +418,9 @@ void TrilogyVoice::renderSynthVoice(SynthVoice& v, const float* lfoBuf, int fram
     v.osc1.setTune(d[12]);
     v.osc1.setPulseWidth(0.5f);
     if (v.keyOnPending)
+    {
         v.osc1.noteOn();
+    }
     float* oscA = oscA_.get(frames);
     float* sync = syncBuf_.get(frames);
     const bool glideOsc1 = (glideDir == 0 || glideDir == 3);
@@ -388,7 +438,9 @@ void TrilogyVoice::renderSynthVoice(SynthVoice& v, const float* lfoBuf, int fram
     v.osc2.setTune(d[17]);
     v.osc2.setPulseWidth(0.5f);
     if (v.keyOnPending)
+    {
         v.osc2.noteOn();
+    }
     float* oscB = oscB_.get(frames);
     fillPitch(1, true, 0.0f);
     if (d[15] != 0.0f)
@@ -401,7 +453,9 @@ void TrilogyVoice::renderSynthVoice(SynthVoice& v, const float* lfoBuf, int fram
             double scratch = d[34] > 0.001f ? (lfoBuf[i] / std::max(0.001f, d[34]) - 1.0) : 0.0;
             step = step * 2.0 + scratch * 2.0;
             if (step < 0.001)
+            {
                 step = 0.001;
+            }
             double ff = step * sampleRate_ / 1024.0;
             pitch[i] = (float) (0.5 + 12.0 * std::log2(ff / 440.0) / 120.0);
         }
@@ -417,7 +471,9 @@ void TrilogyVoice::renderSynthVoice(SynthVoice& v, const float* lfoBuf, int fram
         if (legato)
         {
             if (v.keyOnPending && heldCount_ <= 1)
+            {
                 alternateA_ = !alternateA_;
+            }
             gainA = alternateA_ ? 24.0f : 0.0f;
             gainB = alternateA_ ? 0.0f : 24.0f;
         }
@@ -429,7 +485,9 @@ void TrilogyVoice::renderSynthVoice(SynthVoice& v, const float* lfoBuf, int fram
     }
     float* mix = filtBuf_.get(frames);
     for (int i = 0; i < frames; ++i)
+    {
         mix[i] = (oscA[i] * gainA + oscB[i] * gainB) / 16.0f;
+    }
     // osc port output is Bristol/24; merge gains above are
     // Bristol's, so mix is Bristol/24 scale. Filter port expects
     // normalised input; env/mod bus rebuilt below.
@@ -441,7 +499,9 @@ void TrilogyVoice::renderSynthVoice(SynthVoice& v, const float* lfoBuf, int fram
     v.env.setRelease(d[69]);
     float envGain = 1.0f;
     if (d[58] != 0.0f)
+    {
         envGain = v.velocity * d[58] + (1.0f - d[58]);
+    }
     v.env.setGain(clamp01(envGain));
     float* env = envBuf_.get(frames);
     v.env.render(gate, env, frames);
@@ -454,7 +514,9 @@ void TrilogyVoice::renderSynthVoice(SynthVoice& v, const float* lfoBuf, int fram
     {
         float s = lfoBuf[i] * (routeF + controlVCF) * 4.0f + env[i] * 12.0f * env2filter;
         if (d[7] != 0.0f)
+        {
             s += params_.expression;
+        }
         mod[i] = s;
     }
     v.filter.setCutoff(d[5]);
@@ -463,10 +525,14 @@ void TrilogyVoice::renderSynthVoice(SynthVoice& v, const float* lfoBuf, int fram
     v.filter.setKeyTrack(d[60]);
     v.filter.setType(std::max(0, std::min(4, (int) std::lround(d[59]))));
     if (v.keyOnPending)
+    {
         v.filter.noteOn();
+    }
     // pitch for key tracking (no LFO)
     for (int i = 0; i < frames; ++i)
+    {
         pitch[i] = (float) (0.5 + (v.note - 69) / 120.0 + params_.bendSemis / 120.0);
+    }
     float* filt = out1_.get(frames);
     v.filter.render(mix, mod, pitch, nullptr, filt, frames);
 
@@ -478,7 +544,9 @@ void TrilogyVoice::renderSynthVoice(SynthVoice& v, const float* lfoBuf, int fram
     {
         float e = env[i] * 12.0f;
         if (touchSense)
+        {
             e *= v.velocity;
+        }
         ampMod[i] = (e + lfoBuf[i] * routeA * 6.0f) / 12.0f;
     }
     amplifier::Amplifier amp;
@@ -498,7 +566,9 @@ void TrilogyVoice::renderSynthVoice(SynthVoice& v, const float* lfoBuf, int fram
     }
     v.keyOnPending = false;
     if (!v.gate && v.env.isDone())
+    {
         v.active = false;
+    }
 }
 
 void TrilogyVoice::renderOdcVoice(OdcVoice& v, const float* lfoBuf, int frames, float* outL, float* outR)
@@ -552,7 +622,9 @@ void TrilogyVoice::renderOdcVoice(OdcVoice& v, const float* lfoBuf, int frames, 
         v.organ.setSquareGain(1.0f); // init (0,11,16383)
         v.organ.setSub(0.0f);
         if (v.keyOnPending)
+        {
             v.organ.noteOn();
+        }
         float* o1 = oscA_.get(frames);
         float* o2 = oscB_.get(frames);
         v.organ.render(pitch, lfoBuf, 1.0f, o1, o2, frames);
@@ -594,7 +666,9 @@ void TrilogyVoice::renderOdcVoice(OdcVoice& v, const float* lfoBuf, int frames, 
         v.string.setSquareGain(1.0f);
         v.string.setSub(d[25]);
         if (v.keyOnPending)
+        {
             v.string.noteOn();
+        }
         float* o1 = oscA_.get(frames);
         float* o2 = oscB_.get(frames);
         v.string.render(pitch, lfoBuf, 1.0f, o1, o2, frames);
@@ -608,7 +682,9 @@ void TrilogyVoice::renderOdcVoice(OdcVoice& v, const float* lfoBuf, int frames, 
     }
     v.keyOnPending = false;
     if (!v.gate && v.stringEnv.isDone() && v.organEnv.isDone())
+    {
         v.active = false;
+    }
 }
 
 } // namespace trilogyvoice

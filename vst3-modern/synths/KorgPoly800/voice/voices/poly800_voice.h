@@ -138,7 +138,9 @@ struct Params
     Params()
     {
         for (int i = 0; i < 89; ++i)
+        {
             p[i] = kDefaultParams[i];
+        }
     }
     // Stepped value as poly800EntryPot computes it (decimal, rezeroed).
     int stepped(int index, float mn, float mx) const

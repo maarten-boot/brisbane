@@ -40,7 +40,9 @@ void setWave(prophetdco::ProphetDco& osc, float v)
 void Mg1Voice::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     osc1_.setSampleRate(sr);
     osc2_.setSampleRate(sr);
@@ -154,24 +156,34 @@ void Mg1Voice::noteOn(int note, float velocity, bool monoRetrigger)
     // oldest (32 voices, realisticApp).
     PolyVoice* slot = nullptr;
     for (auto& v : poly_)
+    {
         if (v.note == note)
         {
             slot = &v;
             break;
         }
+    }
     if (!slot)
+    {
         for (auto& v : poly_)
+        {
             if (v.note < 0 || (v.env.isDone() && !v.gate))
             {
                 slot = &v;
                 break;
             }
+        }
+    }
     if (!slot)
     {
         slot = &poly_[0];
         for (auto& v : poly_)
+        {
             if (v.age < slot->age)
+            {
                 slot = &v;
+            }
+        }
     }
     slot->note = note;
     slot->gate = true;
@@ -185,7 +197,9 @@ void Mg1Voice::noteOn(int note, float velocity, bool monoRetrigger)
     monoGate_ = true;
     monoVelocity_ = velocity;
     if (monoRetrigger)
+    {
         monoTriggerPending_ = true;
+    }
     if (!havePitch_)
     {
         currentPitch_ = 0.5f + ((float) note - 69.0f) / 120.0f;
@@ -196,8 +210,12 @@ void Mg1Voice::noteOn(int note, float velocity, bool monoRetrigger)
 void Mg1Voice::noteOff(int note)
 {
     for (auto& v : poly_)
+    {
         if (v.note == note)
+        {
             v.gate = false;
+        }
+    }
 }
 
 void Mg1Voice::monoGateOff()
@@ -207,7 +225,9 @@ void Mg1Voice::monoGateOff()
     // processor still forces release on CC123/panic via
     // allNotesOff().
     if (paramsValid_ && stepped(params_.d[15], 2) == 0)
+    {
         return;
+    }
     monoGate_ = false;
 }
 
@@ -243,23 +263,35 @@ void Mg1Voice::allNotesOff(bool soundOff)
 bool Mg1Voice::isActive() const
 {
     if (monoGate_ || monoTriggerPending_)
+    {
         return true;
+    }
     if (!env_.isDone())
+    {
         return true;
+    }
     for (const auto& v : poly_)
+    {
         if (v.gate || v.triggerPending || (v.note >= 0 && !v.env.isDone()))
+        {
             return true;
+        }
+    }
     return false;
 }
 
 void Mg1Voice::render(int frames, float* outL, float* outR)
 {
     if (frames <= 0 || !outL || !outR)
+    {
         return;
+    }
     fillZero(outL, frames);
     fillZero(outR, frames);
     if (!paramsValid_)
+    {
         update(Params());
+    }
     const auto& d = params_.d;
 
     float* noiseBuf = noiseBuf_.get(frames);
@@ -286,7 +318,9 @@ void Mg1Voice::render(int frames, float* outL, float* outR)
         // Previous-block osc buffers start silent (Bristol
         // bristolmalloc0); only the new tail needs zeroing.
         for (int i = prevFrames_; i < frames; ++i)
+        {
             prevOsc1[i] = prevOsc2[i] = 0.0f;
+        }
     }
 
     // Mono trigger pulse (KEYON): gate pulse + trigger sample
@@ -312,19 +346,25 @@ void Mg1Voice::render(int frames, float* outL, float* outR)
     for (auto& v : poly_)
     {
         if (v.note < 0)
+        {
             continue;
+        }
         if (!v.gate && v.env.isDone() && !v.triggerPending)
         {
             v.note = -1; // idle poly voice not rendered
             continue;
         }
         for (int i = 0; i < frames; ++i)
+        {
             gateBuf[i] = v.gate ? 1.0f : 0.0f;
+        }
         const bool polyTrig = v.triggerPending;
         if (polyTrig)
         {
             for (int i = 0; i < std::min(frames, 32); ++i)
+            {
                 gateBuf[i] = 0.0f;
+            }
             v.triggerPending = false;
         }
         v.env.render(gateBuf, polyEnv, frames);
@@ -334,17 +374,23 @@ void Mg1Voice::render(int frames, float* outL, float* outR)
         // phase reset via trigger buffer on first sample.
         fillZero(trigBuf, frames);
         if (polyTrig)
+        {
             trigBuf[0] = 1.0f;
+        }
         v.osc.render(pitchBuf, trigBuf, zeroBuf, nullptr, false, polyOsc, frames);
         // Bristol: oscp * 12 -> amplifier (grooming env) ->
         // scratch. Normalized (see header).
         for (int i = 0; i < frames; ++i)
+        {
             scratch[i] += polyOsc[i] * polyEnv[i];
+        }
     }
     // Restore mono trigger for osc/filter KEYON below.
     fillZero(trigBuf, frames);
     if (monoTrig)
+    {
         trigBuf[0] = 1.0f;
+    }
 
     // --- mg1Postops: mono oscs ------------------------------
     // Glide: glide = d4^2 * glidemax (5 s), linear in pitch
@@ -366,9 +412,13 @@ void Mg1Voice::render(int frames, float* outL, float* outR)
             const float step = glideStep;
             const float diff = targetPitch - currentPitch_;
             if (std::abs(diff) <= step)
+            {
                 currentPitch_ = targetPitch;
+            }
             else
+            {
                 currentPitch_ += diff > 0.0f ? step : -step;
+            }
         }
         else
         {
@@ -391,7 +441,9 @@ void Mg1Voice::render(int frames, float* outL, float* outR)
     {
         bool g = monoGate_;
         if (envTrig && monoGate_)
+        {
             g = squareBuf[i] > 0.0f;
+        }
         gateBuf[i] = g ? 1.0f : 0.0f;
     }
     if (monoTrig && monoGate_)
@@ -399,7 +451,9 @@ void Mg1Voice::render(int frames, float* outL, float* outR)
         // KEYON/REON restrike: brief forced-low gate pulse so
         // the contour sees a new edge even legato.
         for (int i = 0; i < std::min(frames, 32); ++i)
+        {
             gateBuf[i] = 0.0f;
+        }
     }
     env_.render(gateBuf, envBuf, frames);
     prevSquare_ = squareBuf[0];
@@ -416,7 +470,9 @@ void Mg1Voice::render(int frames, float* outL, float* outR)
     const float filterMod = clamp01(d[3]) * clamp01(d[3]);
     const float filterEnv = clamp01(d[21]);
     for (int i = 0; i < frames; ++i)
+    {
         modBuf[i] = modBuf[i] * filterMod + envBuf[i] * 12.0f * filterEnv;
+    }
     const float pitchNorm = currentPitch_ + params_.bendSemis / 120.0f;
     fillConst(pitchBuf, pitchNorm, frames);
     filt_.render(scratch, modBuf, pitchBuf, trigBuf, filtBuf, frames);

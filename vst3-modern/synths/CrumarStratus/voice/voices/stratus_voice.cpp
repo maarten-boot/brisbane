@@ -69,7 +69,9 @@ StratusVoice::Derived StratusVoice::derive() const
     g.lfoGain = clamp01(d[34]);
     double slopeV = (double) clamp01(d[32]) * sampleRate_ * 10.0;
     if (slopeV <= 0)
+    {
         slopeV = 64.0; // Bristol: baudio->samplecount
+    }
     g.lfoSlope = (float) (g.lfoGain / slopeV);
     const double delayV = clamp01(d[33]);
     g.lfoDelay = delayV * delayV * sampleRate_ * 10.0;
@@ -78,7 +80,9 @@ StratusVoice::Derived StratusVoice::derive() const
     const double spd = clamp01(d[9]);
     g.glideRate = spd * spd * sampleRate_ * 10.0;
     if (g.glideRate < 64.0)
+    {
         g.glideRate = 63.0; // samplecount-1
+    }
     g.glideLegato = (d[10] == 0.0f);
     g.glideDir = std::min(3, std::max(0, (int) std::lround(d[11])));
     g.sync = (d[13] != 0.0f);
@@ -101,37 +105,47 @@ void StratusVoice::noteOn(int note, float velocity)
     const int heldBefore = synthHeld_;
     // Alternate legato: toggle selection on first note
     if (g.alternate && g.legato && heldBefore == 0)
+    {
         alternateA_ = !alternateA_;
+    }
     if (!g.multiLfo && heldBefore == 0)
+    {
         globalLfoResetPending_ = true;
+    }
 
     auto alloc = [](auto& pool) -> int {
         int best = -1;
         for (int i = 0; i < (int) pool.size(); ++i)
+        {
             if (!pool[i].active)
             {
                 best = i;
                 break;
             }
+        }
         if (best < 0)
         { // oldest releasing
             uint64_t age = UINT64_MAX;
             for (int i = 0; i < (int) pool.size(); ++i)
+            {
                 if (!pool[i].gate && pool[i].age < age)
                 {
                     age = pool[i].age;
                     best = i;
                 }
+            }
         }
         if (best < 0)
         { // oldest
             uint64_t age = UINT64_MAX;
             for (int i = 0; i < (int) pool.size(); ++i)
+            {
                 if (pool[i].age < age)
                 {
                     age = pool[i].age;
                     best = i;
                 }
+            }
         }
         return best;
     };
@@ -192,22 +206,38 @@ void StratusVoice::noteOn(int note, float velocity)
     }
     synthHeld_ = 0;
     for (auto& v : synth_)
+    {
         if (v.active && v.gate)
+        {
             ++synthHeld_;
+        }
+    }
 }
 
 void StratusVoice::noteOff(int note)
 {
     for (auto& v : synth_)
+    {
         if (v.active && v.note == note)
+        {
             v.gate = false;
+        }
+    }
     for (auto& v : odc_)
+    {
         if (v.active && v.note == note)
+        {
             v.gate = false;
+        }
+    }
     synthHeld_ = 0;
     for (auto& v : synth_)
+    {
         if (v.active && v.gate)
+        {
             ++synthHeld_;
+        }
+    }
 }
 
 void StratusVoice::allNotesOff(bool soundOff)
@@ -216,13 +246,17 @@ void StratusVoice::allNotesOff(bool soundOff)
     {
         v.gate = false;
         if (soundOff)
+        {
             v.active = false;
+        }
     }
     for (auto& v : odc_)
     {
         v.gate = false;
         if (soundOff)
+        {
             v.active = false;
+        }
     }
     synthHeld_ = 0;
 }
@@ -230,11 +264,19 @@ void StratusVoice::allNotesOff(bool soundOff)
 bool StratusVoice::isActive() const
 {
     for (auto& v : synth_)
+    {
         if (v.active)
+        {
             return true;
+        }
+    }
     for (auto& v : odc_)
+    {
         if (v.active)
+        {
             return true;
+        }
+    }
     return false;
 }
 
@@ -249,7 +291,9 @@ void StratusVoice::renderSynthLfo(const Derived& g, int frames, float* scratch, 
     // trigBuf_ holds the current voice trigger (justStarted edge)
     lfo.render(nullptr, trig, scratch, frames);
     for (int i = 0; i < frames; ++i)
+    {
         scratch[i] += 1.0f; // bufadd 1.0
+    }
     if (resetEnv)
     {
         delay = g.lfoDelay;
@@ -261,7 +305,9 @@ void StratusVoice::renderSynthLfo(const Derived& g, int frames, float* scratch, 
         {
             gainCur += g.lfoSlope;
             if (gainCur > g.lfoGain)
+            {
                 gainCur = g.lfoGain;
+            }
             lfobuf[i] = scratch[i] * gainCur;
         }
         delay = 0;
@@ -275,7 +321,9 @@ void StratusVoice::renderSynthLfo(const Derived& g, int frames, float* scratch, 
 void StratusVoice::render(int frames, float* outL, float* outR)
 {
     if (frames <= 0)
+    {
         return;
+    }
     const Derived g = derive();
     const float* d = params_.d;
     float* gate = gateBuf_.get(frames);
@@ -317,7 +365,9 @@ void StratusVoice::render(int frames, float* outL, float* outR)
     {
         auto& v = synth_[(size_t) slot];
         if (!v.active)
+        {
             continue;
+        }
         for (int i = 0; i < frames; ++i)
         {
             gate[i] = v.gate ? 1.0f : 0.0f;
@@ -352,7 +402,9 @@ void StratusVoice::render(int frames, float* outL, float* outR)
             if (dFreq > cur)
             {
                 if (glideScaler_ < 1.0f)
+                {
                     glideScaler_ = 1.0f / glideScaler_;
+                }
                 for (int i = 0; i < frames; ++i)
                 {
                     if (dFreq > cur)
@@ -363,7 +415,9 @@ void StratusVoice::render(int frames, float* outL, float* outR)
                     else
                     {
                         for (; i < frames; ++i)
+                        {
                             freq[i] = dFreq;
+                        }
                         cur = dFreq;
                         break;
                     }
@@ -372,7 +426,9 @@ void StratusVoice::render(int frames, float* outL, float* outR)
             else
             {
                 if (glideScaler_ > 1.0f)
+                {
                     glideScaler_ = 1.0f / glideScaler_;
+                }
                 for (int i = 0; i < frames; ++i)
                 {
                     if (dFreq < cur)
@@ -383,7 +439,9 @@ void StratusVoice::render(int frames, float* outL, float* outR)
                     else
                     {
                         for (; i < frames; ++i)
+                        {
                             freq[i] = dFreq;
+                        }
                         cur = dFreq;
                         break;
                     }
@@ -393,38 +451,64 @@ void StratusVoice::render(int frames, float* outL, float* outR)
         const bool glideOn = (g.glideRate != 0 && g.glideDepth != 1.0f);
         // Osc-1 freqbuf
         if (glideOn && (g.glideDir == 0 || g.glideDir == 3) && dFreq != v.glideCur[0])
+        {
             glideFill(v.glideCur[0]);
+        }
         else
+        {
             for (int i = 0; i < frames; ++i)
+            {
                 freq[i] = dFreq;
+            }
+        }
         for (int i = 0; i < frames; ++i)
+        {
             freq[i] += lfobuf[i] * (g.routeO + controlVCO) * 2.0f;
+        }
         for (int i = 0; i < frames; ++i)
+        {
             pitch[i] = bristolvoice::freqToPitch(freq[i] * sampleRate_ / 1024.0);
+        }
         v.osc1.render(pitch, trig, nullptr, nullptr, sync, oscA, frames);
         // Osc-2 freqbuf
         if (glideOn && dFreq != v.glideCur[1])
+        {
             glideFill(v.glideCur[1]);
+        }
         else
+        {
             for (int i = 0; i < frames; ++i)
+            {
                 freq[i] = dFreq;
+            }
+        }
         if (g.trill)
+        {
             for (int i = 0; i < frames; ++i)
+            {
                 freq[i] = freq[i] * 2.0f + scratch[i] * 2.0f;
+            }
+        }
         for (int i = 0; i < frames; ++i)
+        {
             pitch[i] = bristolvoice::freqToPitch(freq[i] * sampleRate_ / 1024.0);
+        }
         v.osc2.render(pitch, trig, nullptr, g.sync ? sync : nullptr, nullptr, oscB, frames);
         // Alternate / mix (bufmerge into oscbbuf)
         if (g.alternate)
         {
             const bool useA = g.legato ? alternateA_ : (slot % 2 == 0);
             for (int i = 0; i < frames; ++i)
+            {
                 oscB[i] = useA ? oscA[i] : oscB[i]; // *24/24
+            }
         }
         else
         {
             for (int i = 0; i < frames; ++i)
+            {
                 oscB[i] = (oscA[i] + oscB[i]) * (16.0f / 24.0f);
+            }
         }
         // ADSR (gain: param4=1, param5 = env touch d58)
         v.env.setAttack(clamp01(d[66]));
@@ -435,7 +519,9 @@ void StratusVoice::render(int frames, float* outL, float* outR)
         v.env.render(gate, env, frames);
         // Filter mod bus (Bristol scale; pedal add overwritten)
         for (int i = 0; i < frames; ++i)
+        {
             mod[i] = lfobuf[i] * (g.routeF + controlVCF) * 4.0f + env[i] * 12.0f * g.env2filter;
+        }
         v.filter.setCutoff(clamp01(d[5]));
         v.filter.setResonance(clamp01(d[6]));
         v.filter.setModAmount(8192.0f / 16383.0f); // init (3,2,8192)
@@ -444,11 +530,15 @@ void StratusVoice::render(int frames, float* outL, float* outR)
         v.filter.setGain(1.0f);
         const float notePitch = bristolvoice::freqToPitch(dFreq * sampleRate_ / 1024.0);
         for (int i = 0; i < frames; ++i)
+        {
             pitch[i] = notePitch;
+        }
         v.filter.render(oscB, mod, pitch, trig, filt, frames);
         // Amp bus: env (velocity if TOUCH_SENSE) + LFO route A
         for (int i = 0; i < frames; ++i)
+        {
             ampBuf[i] = env[i] * (g.touchSense ? v.velocity : 1.0f) + lfobuf[i] * g.routeA * 6.0f / 12.0f;
+        }
         v.amp.render(filt, ampBuf, oscA, frames);
         // Postops pan/master/mix
         const float gl = g.master * (1.0f - g.panSynth) * g.mixSynth;
@@ -460,7 +550,9 @@ void StratusVoice::render(int frames, float* outL, float* outR)
         }
         v.justStarted = false;
         if (!v.gate && v.env.isDone())
+        {
             v.active = false;
+        }
     }
 
     // ---------------- Organ/string section ----------------
@@ -468,7 +560,9 @@ void StratusVoice::render(int frames, float* outL, float* outR)
     {
         auto& v = odc_[(size_t) slot];
         if (!v.active)
+        {
             continue;
+        }
         for (int i = 0; i < frames; ++i)
         {
             gate[i] = v.gate ? 1.0f : 0.0f;
@@ -477,7 +571,9 @@ void StratusVoice::render(int frames, float* outL, float* outR)
         const float dFreq = stepForNote(v.note, g.gtuneOdc);
         const float notePitch = bristolvoice::freqToPitch(dFreq * sampleRate_ / 1024.0);
         for (int i = 0; i < frames; ++i)
+        {
             pitch[i] = notePitch;
+        }
 
         // Organ envelope (stratusOrganEnv clicky sets)
         if (d[53] == 0.0f)
@@ -565,6 +661,8 @@ void StratusVoice::render(int frames, float* outL, float* outR)
         v.justStarted = false;
         // Bristol: string envelope decides KEYDONE for the ODC voice
         if (!v.gate && v.stringEnv.isDone())
+        {
             v.active = false;
+        }
     }
 }

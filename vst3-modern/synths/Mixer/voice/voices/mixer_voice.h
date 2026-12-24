@@ -122,7 +122,9 @@ public:
         Params()
         {
             for (int i = 0; i < kDevices; ++i)
+            {
                 d[(size_t) i] = defaultDevice(i);
+            }
         }
     };
 

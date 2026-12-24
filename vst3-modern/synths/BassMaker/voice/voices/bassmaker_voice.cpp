@@ -30,7 +30,9 @@ double polyBlep(double phase, double dt)
 float envStep(float level, float target, double seconds, double sr)
 {
     if (seconds <= 0.0)
+    {
         return target;
+    }
     const double coeff = 1.0 - std::exp(-1.0 / (seconds * sr));
     return level + (float) ((target - level) * coeff);
 }
@@ -51,9 +53,13 @@ void BassMakerVoice::render(const float* gate, const float* trigger, const float
         else if (!g && gate_)
         {
             if (ampStage_ != 0)
+            {
                 ampStage_ = 4;
+            }
             if (filtStage_ != 0)
+            {
                 filtStage_ = 4;
+            }
         }
         gate_ = g;
 
@@ -72,7 +78,9 @@ void BassMakerVoice::render(const float* gate, const float* trigger, const float
             case 2:
                 ampLevel_ = envStep(ampLevel_, 0.55f, 0.22, sampleRate_);
                 if (std::abs(ampLevel_ - 0.55f) < 0.002f)
+                {
                     ampStage_ = 3;
+                }
                 break;
             case 3:
                 ampLevel_ = 0.55f;
@@ -103,7 +111,9 @@ void BassMakerVoice::render(const float* gate, const float* trigger, const float
             case 2:
                 filtLevel_ = envStep(filtLevel_, 0.25f, 0.16, sampleRate_);
                 if (std::abs(filtLevel_ - 0.25f) < 0.002f)
+                {
                     filtStage_ = 3;
+                }
                 break;
             case 3:
                 filtLevel_ = 0.25f;
@@ -125,10 +135,14 @@ void BassMakerVoice::render(const float* gate, const float* trigger, const float
         const double dt = freq / sampleRate_;
         phase_ += dt;
         if (phase_ >= 1.0)
+        {
             phase_ -= std::floor(phase_);
+        }
         subPhase_ += dt * 0.5;
         if (subPhase_ >= 1.0)
+        {
             subPhase_ -= std::floor(subPhase_);
+        }
 
         double saw = 2.0 * phase_ - 1.0 - polyBlep(phase_, dt);
         double square = (phase_ < 0.5 ? 1.0 : -1.0) + polyBlep(phase_, dt) - polyBlep(std::fmod(phase_ + 0.5, 1.0), dt);

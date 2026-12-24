@@ -172,17 +172,23 @@ private:
         // envelope.c: if param5 int != 0
         //   gain = param4 * (velocity*param5 + (1-param5))
         if (velTrack == 0.0f)
+        {
             return gain;
+        }
         return gain * (velocity * velTrack + (1.0f - velTrack));
     }
     static float envAttack(float attack, float velAdr, float velocity)
     {
         // envelope.c MM_PARAM: attack^2 scaled by (1-vel*param8)^2
         if (velAdr == 0.0f)
+        {
             return attack;
+        }
         float f = 1.0f - velocity * velAdr;
         if (f < 0.0f)
+        {
             f = 0.0f;
+        }
         return attack * f;
     }
     static float lfoRateEff(float rate, float velSens, float wheelSens, float velocity, float modwheel, double sr)
@@ -190,14 +196,20 @@ private:
         // lfo.c: step += velocity*param2*15 + wheel*param3*15
         // (param2/3 stored value*15); step = 16384*freq/sr.
         if (velSens == 0.0f && wheelSens == 0.0f)
+        {
             return rate;
+        }
         double freq = 0.1 + (double) rate * rate * rate * 20.0;
         freq += (velocity * velSens + modwheel * wheelSens) * 15.0 * sr / 16384.0;
         double r = std::cbrt((freq - 0.1) / 20.0);
         if (r < 0.0)
+        {
             r = 0.0;
+        }
         if (r > 2.0)
+        {
             r = 2.0;
+        }
         return (float) r;
     }
 

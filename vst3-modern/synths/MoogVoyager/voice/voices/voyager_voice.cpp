@@ -36,9 +36,13 @@ Bus makeBus(float source, float shape, float dest, float gain)
     b.flags |= kShapeOff << std::clamp((int) std::lround(shape), 0, 3);
     const int d = std::clamp((int) std::lround(dest), 0, 5);
     if (d == 0)
+    {
         b.flags |= kOsc1Mod | kOsc2Mod | kOsc3Mod;
+    }
     else
+    {
         b.flags |= kOsc1Mod << d;
+    }
     return b;
 }
 } // namespace
@@ -46,7 +50,9 @@ Bus makeBus(float source, float shape, float dest, float gain)
 void VoyagerVoice::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     osc1_.setSampleRate(sr);
     osc2_.setSampleRate(sr);
@@ -142,13 +148,17 @@ void VoyagerVoice::render(const float* gate, const float* trigger, const float* 
                           float* outL, float* outR)
 {
     if (frames <= 0 || !outL || !outR || !pitch)
+    {
         return;
+    }
     const Params& p = params_;
     const auto& d = p.d;
     fillZero(outL, frames);
     fillZero(outR, frames);
     if (d[50] == 0.0f) // MASTER_ONOFF
+    {
         return;
+    }
 
     float* noiseBuf = noiseBuf_.get(frames);
     float* triBuf = triBuf_.get(frames);
@@ -170,10 +180,16 @@ void VoyagerVoice::render(const float* gate, const float* trigger, const float* 
     // External input into the mix (startbuf): extgain = Mix-EXT
     // knob (controller 14), only if MIX_EXT switch on.
     if (extIn && d[29] != 0.0f)
+    {
         for (int i = 0; i < frames; ++i)
+        {
             extBuf[i] = extIn[i] * d[24];
+        }
+    }
     else
+    {
         fillZero(extBuf, frames);
+    }
     copyBuf(mixBuf, extBuf, frames);
 
     // Preops: noise, then LFO tri/dramp/S&H (S&H samples noise).
@@ -184,7 +200,9 @@ void VoyagerVoice::render(const float* gate, const float* trigger, const float* 
     // adsrbuf scale: our envelope peaks 11/12, Bristol ~11.
     filtEnv_.render(gate, fenvBuf, frames);
     for (int i = 0; i < frames; ++i)
+    {
         fenvBuf[i] *= 12.0f;
+    }
 
     const Bus bus[2] = {makeBus(d[4], d[5], d[6], d[7]), makeBus(d[8], d[9], d[10], d[11])};
 
@@ -242,23 +260,33 @@ void VoyagerVoice::render(const float* gate, const float* trigger, const float* 
         // port-scale noise buffer the same way.
         const float srcScale = (b.flags & (kModOsc3 | kModExt | kModSH)) ? 24.0f : 1.0f;
         for (int i = 0; i < frames; ++i)
+        {
             dest[i] = source[i] * srcScale * (mod ? mod[i] : 12.0f) * gain;
+        }
     };
 
     fillZero(mbuf1, frames); // bristolbzero(mbuf1/mbuf2)
     fillZero(mbuf2, frames);
     // Mod buses that do not need osc3 first (Bristol order).
     if (!(bus[0].flags & kModOsc3))
+    {
         explorerMods(bus[0], mbuf1, p.modWheel);
+    }
     if (!(bus[1].flags & kModOsc3))
+    {
         explorerMods(bus[1], mbuf2, 1.0f);
+    }
 
     // Wave-mod buffer: bus2 wins over bus1 (io[2] selection).
     auto waveModFor = [&]() -> const float* {
         if (bus[1].flags & kWaveMod)
+        {
             return mbuf2;
+        }
         if (bus[0].flags & kWaveMod)
+        {
             return mbuf1;
+        }
         return nullptr;
     };
 
@@ -267,16 +295,22 @@ void VoyagerVoice::render(const float* gate, const float* trigger, const float* 
     auto pitchWithStep = [&](float basePitch, float stepAdd) {
         double f = pitchToFreq(basePitch) + (double) stepAdd * sampleRate_ / 1024.0;
         if (f < 0.1)
+        {
             f = 0.1;
+        }
         return freqToPitch(f);
     };
     // Osc pitch-mod step addition from both buses (dest flag).
     auto oscStepAdd = [&](int destFlag, int i) {
         float add = 0.0f;
         if (bus[1].flags & destFlag)
+        {
             add += mbuf2[i] * 12.0f;
+        }
         if (bus[0].flags & destFlag)
+        {
             add += mbuf1[i] * 12.0f;
+        }
         return add;
     };
 
@@ -291,47 +325,67 @@ void VoyagerVoice::render(const float* gate, const float* trigger, const float* 
         const float step = 0.001f + p.modWheel / div;
         const float basePitch = freqToPitch((double) step * sampleRate_ / 1024.0);
         for (int i = 0; i < frames; ++i)
+        {
             pitchBuf[i] = pitchWithStep(basePitch, oscStepAdd(kOsc3Mod, i));
+        }
     }
     else
     {
         for (int i = 0; i < frames; ++i)
+        {
             pitchBuf[i] = pitchWithStep(pitch[i], oscStepAdd(kOsc3Mod, i));
+        }
     }
     osc3_.render(pitchBuf, nullptr, waveModFor(), nullptr, osc3Buf, frames);
     if (d[32] != 0.0f) // MIX_OSC3
+    {
         addInto(mixBuf, osc3Buf, frames);
+    }
 
     // Mod buses with osc3 source, now that osc3 exists.
     if (bus[0].flags & kModOsc3)
+    {
         explorerMods(bus[0], mbuf1, p.modWheel);
+    }
     if (bus[1].flags & kModOsc3)
+    {
         explorerMods(bus[1], mbuf2, 1.0f);
+    }
     // Equal dests: bus1 merges into bus2 (and is still applied
     // separately below — Bristol quirk, kept).
     if ((bus[0].flags & 0xfff0000) == (bus[1].flags & 0xfff0000))
+    {
         addInto(mbuf2, mbuf1, frames);
+    }
 
     if (d[33] != 0.0f) // MIX_NOISE, gain = Mix-NSE knob
+    {
         addScaledInto(mixBuf, noiseBuf, d[28], frames);
+    }
 
     // --- Osc1 (sync-out for osc2) ----------------------------
     for (int i = 0; i < frames; ++i)
     {
         float add = oscStepAdd(kOsc1Mod, i);
         if (d[21] != 0.0f) // FM-1/3: freqbuf += osc3buf
+        {
             add += osc3Buf[i] * 24.0f;
+        }
         pitchBuf[i] = pitchWithStep(pitch[i], add);
     }
     osc1_.render(pitchBuf, nullptr, waveModFor(), nullptr, oscBuf, frames, syncBuf);
     if (d[30] != 0.0f) // MIX_OSC1
+    {
         addInto(mixBuf, oscBuf, frames);
+    }
 
     // --- Osc2 (only operated if mixed, as Bristol) -----------
     if (d[31] != 0.0f)
     { // MIX_OSC2
         for (int i = 0; i < frames; ++i)
+        {
             pitchBuf[i] = pitchWithStep(pitch[i], oscStepAdd(kOsc2Mod, i));
+        }
         // Osc2 output accumulates into the mix in Bristol
         // (io[1] = startbuf); render to oscBuf and add.
         osc2_.render(pitchBuf, nullptr, waveModFor(), d[20] != 0.0f ? syncBuf : nullptr, oscBuf, frames);
@@ -345,9 +399,13 @@ void VoyagerVoice::render(const float* gate, const float* trigger, const float* 
     {
         float m = fenvBuf[i] * fenvgain;
         if (bus[1].flags & kFilterMod)
+        {
             m += mbuf2[i] * 4.0f;
+        }
         if (bus[0].flags & kFilterMod)
+        {
             m += mbuf1[i] * 4.0f;
+        }
         fenvBuf[i] = m;
     }
     filt1_.render(mixBuf, fenvBuf, pitch, trigger, filtBuf, frames);
@@ -356,9 +414,13 @@ void VoyagerVoice::render(const float* gate, const float* trigger, const float* 
     for (int i = 0; i < frames; ++i)
     {
         if (bus[1].flags & kFSpaceMod)
+        {
             fenvBuf[i] += mbuf2[i] * 4.0f;
+        }
         if (bus[0].flags & kFSpaceMod)
+        {
             fenvBuf[i] += mbuf1[i] * 4.0f;
+        }
     }
     const bool serial = d[38] != 0.0f;
     filt2_.render(serial ? filtBuf : mixBuf, fenvBuf, pitch, trigger, filt2Buf, frames);

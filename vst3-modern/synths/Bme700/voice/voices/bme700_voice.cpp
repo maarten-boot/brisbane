@@ -31,25 +31,43 @@ void Bme700Voice::noteOn(int note, float velocity)
 {
     Voice* slot = nullptr;
     for (auto& v : voices_)
+    {
         if (v.active && v.note == note && v.gate)
+        {
             slot = &v;
+        }
+    }
     if (slot == nullptr)
+    {
         for (auto& v : voices_)
+        {
             if (!v.active)
             {
                 slot = &v;
                 break;
             }
+        }
+    }
     if (slot == nullptr)
     {
         // Oldest releasing, else oldest.
         for (auto& v : voices_)
+        {
             if (!v.gate && (slot == nullptr || v.age < slot->age))
+            {
                 slot = &v;
+            }
+        }
         if (slot == nullptr)
+        {
             for (auto& v : voices_)
+            {
                 if (slot == nullptr || v.age < slot->age)
+                {
                     slot = &v;
+                }
+            }
+        }
     }
     const float keepFreq = slot->active && slot->cfreq > 0.0f ? slot->cfreq : lastFreq_;
     *slot = Voice{};
@@ -62,17 +80,25 @@ void Bme700Voice::noteOn(int note, float velocity)
     // LFO sync (lfo.c param 1): reset phase on keyon.
     const float* d = params_.d;
     if (on(d[44]) && !on(d[43]))
+    {
         lfoPhase_[0] = 0.0f;
+    }
     if (on(d[46]) && !on(d[45]))
+    {
         lfoPhase_[1] = 0.0f;
+    }
     lastFreq_ = 440.0f * std::pow(2.0f, ((float) note - 69.0f) / 12.0f);
 }
 
 void Bme700Voice::noteOff(int note)
 {
     for (auto& v : voices_)
+    {
         if (v.active && v.note == note)
+        {
             v.gate = false;
+        }
+    }
 }
 
 void Bme700Voice::allNotesOff(bool soundOff)
@@ -81,15 +107,21 @@ void Bme700Voice::allNotesOff(bool soundOff)
     {
         v.gate = false;
         if (soundOff)
+        {
             v.active = false;
+        }
     }
 }
 
 bool Bme700Voice::isActive() const
 {
     for (const auto& v : voices_)
+    {
         if (v.active)
+        {
             return true;
+        }
+    }
     return false;
 }
 
@@ -113,7 +145,9 @@ float Bme700Voice::genSquare(Tendency& t, float fb, float mb, bool sqr2, float d
             {
                 case 1:
                     if ((t.ls += kRamp) > kU)
+                    {
                         t.flags = 2;
+                    }
                     break;
                 case 2:
                     t.ls = kU;
@@ -121,9 +155,13 @@ float Bme700Voice::genSquare(Tendency& t, float fb, float mb, bool sqr2, float d
                     break;
                 default:
                     if (sqr2)
+                    {
                         t.ls -= (t.climit + t.ls) * drain;
+                    }
                     else
+                    {
                         t.ls *= drain;
+                    }
                     break;
             }
         }
@@ -142,7 +180,9 @@ float Bme700Voice::genSquare(Tendency& t, float fb, float mb, bool sqr2, float d
             {
                 case 1:
                     if ((t.ls -= kRamp) < kL)
+                    {
                         t.flags = 2;
+                    }
                     break;
                 case 2:
                     t.ls = kL;
@@ -150,9 +190,13 @@ float Bme700Voice::genSquare(Tendency& t, float fb, float mb, bool sqr2, float d
                     break;
                 default:
                     if (sqr2)
+                    {
                         t.ls -= (t.climit + t.ls) * drain;
+                    }
                     else
+                    {
                         t.ls *= drain;
+                    }
                     break;
             }
         }
@@ -182,11 +226,17 @@ float Bme700Voice::runEnv(Env& e, bool gate, float velocity, float attack, float
     // velocity tracking int is on (param5 float != 0).
     float target = gain;
     if (velTrack != 0.0f)
+    {
         target = gain * velocity * velTrack + (1.0f - velTrack);
+    }
     if (e.egain < target)
+    {
         e.egain = std::min(target, e.egain + 0.01f);
+    }
     else if (e.egain > target)
+    {
         e.egain = std::max(target, e.egain - 0.01f);
+    }
 
     const float sr = (float) sampleRate_;
     switch (e.state)
@@ -196,11 +246,15 @@ float Bme700Voice::runEnv(Env& e, bool gate, float velocity, float attack, float
             const float a = clamp01(attack);
             int idx = (int) (16383.0f * a * a);
             if (idx < 1)
+            {
                 idx = 1;
+            }
             const float rate = std::pow(12.0f, 16383.0f / ((float) idx * 10.0f * sr));
             e.cgain *= rate;
             if (e.cgain >= 12.0f)
+            {
                 e.state = 2;
+            }
             break;
         }
         case 2: // decay to sustain (1 or 13)
@@ -210,7 +264,9 @@ float Bme700Voice::runEnv(Env& e, bool gate, float velocity, float attack, float
             e.cgain *= rate;
             const float sustain = sustainMax ? 13.0f : 1.0f;
             if (e.cgain <= sustain)
+            {
                 e.state = 3;
+            }
             break;
         }
         case 3:
@@ -248,9 +304,13 @@ float Bme700Voice::runFilter(Filter& f, bool rob2, float in, float mod, float cu
     float kfc = coff + mod * modCoeff;
     const float lim = 20000.0f / (sr * 2.0f);
     if (kfc > lim)
+    {
         kfc = lim;
+    }
     else if (kfc < 0.0f)
+    {
         kfc = 0.0f;
+    }
     const float kfcr = kfc * (kfc * (1.8730f * kfc + 0.4955f) - 0.6490f) + 0.9988f;
     const float kacr = kfc * (-3.9364f * kfc + 1.8409f) + 0.9968f;
     const float k2vg = 1.0f - std::exp(-2.0f * kPi * kfcr * kfc * 0.5f);
@@ -276,13 +336,19 @@ float Bme700Voice::runFilter(Filter& f, bool rob2, float in, float mod, float cu
         f.ay4 = f.az4 + k2vg * (f.ay3 - f.az4);
         f.az4 = f.ay4;
         if (rob2)
+        {
             f.amf = (f.ay4 + f.az5 + (-f.ay1 - f.az2 + f.ay3 + f.az4 - f.ay2 - f.az3) * mix) * 0.5f;
+        }
         else
+        {
             f.amf = (f.ay4 + f.az5) * 0.5f;
+        }
         f.az5 = f.ay4;
     }
     if (rob2)
+    {
         return f.amf * kV2;
+    }
     return kV2 * (f.amf + (-f.ay3 - f.az4 + f.ay2 + f.az3 - f.ay1 - f.az2) * mix) * 0.5f;
 }
 
@@ -319,9 +385,13 @@ void Bme700Voice::render(int frames, float* outL, float* outR)
         {
             detune = clamp01(d[48]) * clamp01(d[48]);
             if (!on(d[16]))
+            {
                 harm[2] = 1.0f; // 4'
+            }
             else
+            {
                 harm[0] = 1.0f; // 16'
+            }
         }
     }
     else
@@ -329,7 +399,9 @@ void Bme700Voice::render(int frames, float* outL, float* outR)
         harm[1] = 1.0f;
         transposeSemis = 12.0f;
         if (!on(d[15]))
+        {
             transposeSemis = on(d[16]) ? 0.0f : 24.0f;
+        }
     }
     const float transpose = std::pow(2.0f, transposeSemis / 12.0f);
     // PWM (pwm()): pw param, mod amount, man/env flags.
@@ -361,7 +433,9 @@ void Bme700Voice::render(int frames, float* outL, float* outR)
             gTri[w] = lfoTri(lfoPhase_[w]);
             gSqr[w] = lfoSqr(lfoPhase_[w]);
             if (!on(d[w == 0 ? 43 : 45]))
+            {
                 lfoPhase_[w] += lfoStep[w];
+            }
         }
         float gNoise = 0.0f;
         if (!on(d[64]))
@@ -370,14 +444,18 @@ void Bme700Voice::render(int frames, float* outL, float* outR)
             gNoise = (float) nx2_ * (1e-6f * 0.0001f);
             nx2_ += nx1_;
             if (on(d[50]))
+            {
                 gNoise = (noiseCoff_ += (gNoise - noiseCoff_) * clamp01(d[51]));
+            }
         }
 
         float sum = 0.0f;
         for (auto& v : voices_)
         {
             if (!v.active)
+            {
                 continue;
+            }
             float tri[2], sqr[2];
             for (int w = 0; w < 2; ++w)
             {
@@ -400,13 +478,17 @@ void Bme700Voice::render(int frames, float* outL, float* outR)
             // Frequency + glide + vibrato (Hz, bufmerge).
             const float dfreq = 440.0f * std::pow(2.0f, ((float) v.note - 69.0f) / 12.0f) * gtune * bendMul;
             if (v.cfreq <= 0.0f || glideSec <= 0.0f)
+            {
                 v.cfreq = dfreq;
+            }
             else if (v.cfreq != dfreq)
             {
                 const float mult = std::exp(std::log(dfreq / v.cfreq) / (glideSec * sr));
                 v.cfreq *= mult;
                 if ((mult > 1.0f && v.cfreq > dfreq) || (mult < 1.0f && v.cfreq < dfreq))
+                {
                     v.cfreq = dfreq;
+                }
             }
             float freq = v.cfreq;
             const float vibSrc1 = !on(d[4]) ? env1 // 126/10 inverted
@@ -414,23 +496,31 @@ void Bme700Voice::render(int frames, float* outL, float* outR)
             const float vibSrc2 = on(d[3]) ? tri[1] : sqr[1];
             freq += vibSrc1 * (1.0f - vibramix) * vibra + vibSrc2 * vibramix * vibra;
             if (freq < 1.0f)
+            {
                 freq = 1.0f;
+            }
             // PWM buffer.
             float pwmMod = 0.0f;
             if (!pwmMan)
             {
                 if (pwmEnv)
+                {
                     pwmMod = env1 * pwmAmt;
+                }
                 else
                 {
                     pwmMod = (on(d[7]) ? tri[0] : sqr[0]) * pwmAmt;
                     if (!on(d[6])) // PWM_DOUBLE inverted (126/14)
+                    {
                         pwmMod += (on(d[7]) ? tri[1] : sqr[1]) * pwmAmt;
+                    }
                 }
             }
             float pwmb = pwmMod + std::min(0.9f, std::max(0.1f, pwParam));
             if (pwmb > 0.9f)
+            {
                 pwmb = 0.9f;
+            }
             // NRO tendencies: fb = sr/(freq*2), tr per harm.
             const float fb = sr / (freq * 2.0f);
             static constexpr float kTrNum[3] = {8.0f, 4.0f, 2.0f};
@@ -440,7 +530,9 @@ void Bme700Voice::render(int frames, float* outL, float* outR)
             {
                 const float gn = harm[h] * 4.0f; // *4, square level 1
                 if (gn == 0.0f)
+                {
                     continue;
+                }
                 const float tr = kTrNum[h] / transpose + kDt[h] * detune;
                 osc += genSquare(v.tend[h], fb * tr, pwmb, h == 0, drain) * gn;
             }
@@ -451,7 +543,9 @@ void Bme700Voice::render(int frames, float* outL, float* outR)
                 noise = (float) nx2_ * (1e-6f * 0.0001f);
                 nx2_ += nx1_;
                 if (on(d[50]))
+                {
                     noise = (v.noiseCoff += (noise - v.noiseCoff) * clamp01(d[51]));
+                }
             }
             const float oscbuf = osc * oscmix + noise * (32.0f - oscmix) * 32.0f;
             const float resbuf =
@@ -473,7 +567,9 @@ void Bme700Voice::render(int frames, float* outL, float* outR)
             aScratch += tremSrc * (1.0f - aModmix) * 4.0f;
             sum += filtbuf * aScratch;
             if (!v.gate && v.env[0].state == 0 && v.env[1].state == 0)
+            {
                 v.active = false;
+            }
         }
         const float out = sum * volume * kOutGain;
         outL[i] = out;

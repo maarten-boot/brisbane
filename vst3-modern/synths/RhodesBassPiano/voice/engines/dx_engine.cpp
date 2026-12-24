@@ -38,9 +38,13 @@ float tuneFactor(float value)
     const double tune = (static_cast<double>(value) - 0.5) * 2.0;
     double notes = 1.0;
     for (int i = 0; i < 7; ++i)
+    {
         notes = (tune > 0) ? notes * noteDiff : notes / noteDiff;
+    }
     if (tune > 0)
+    {
         return static_cast<float>(1.0 + (notes - 1.0) * tune);
+    }
     return static_cast<float>(1.0 - (1.0 - notes) * -tune);
 }
 
@@ -49,7 +53,9 @@ float tuneFactor(float value)
 DxOperator::DxOperator()
 {
     for (int i = 0; i < kWaveSize; ++i)
+    {
         wave_[i] = std::sin(2.0 * M_PI * i / kWaveSize) * kDpo;
+    }
     buildGainTable();
     // Bristol reset defaults (dxop.c:105-121).
     attack_ = tableRate(100);
@@ -80,30 +86,42 @@ void DxOperator::buildGainTable()
     double accum = 1.0;
     gainTable_[0] = static_cast<float>((accum *= gainDiff) / 16384.0);
     for (int i = 1; i < kTableSize; ++i)
+    {
         gainTable_[i] = static_cast<float>((accum *= gainDiff) / 16384.0 - gainTable_[0]);
+    }
     gainTable_[0] = gainTable_[1];
     gainTable_[kTableSize - 1] = gainTable_[kTableSize - 2];
 
     for (int i = 1; i < kTableSize; ++i)
+    {
         rateTable_[i] = std::pow(12.0f, static_cast<float>(1.0 / (i * kRampRate * sampleRate_ / (kTableSize - 1))));
+    }
     rateTable_[0] = rateTable_[1];
 }
 
 void DxOperator::setTranspose(int steps)
 {
     if (steps < 0)
+    {
         steps = 0;
+    }
     if (steps > 5)
+    {
         steps = 5;
+    }
     transpose_ = transposeFactor(steps);
 }
 
 void DxOperator::setTune(float value)
 {
     if (value < 0.0f)
+    {
         value = 0.0f;
+    }
     if (value > 1.0f)
+    {
         value = 1.0f;
+    }
     tune_ = tuneFactor(value);
 }
 
@@ -114,7 +132,9 @@ void DxOperator::setAttack(float value)
     // dxop.c param() case 2: offset = value^2 * 16383 + 1.
     int offset = static_cast<int>(value * value * (kTableSize - 1)) + 1;
     if (offset >= kTableSize)
+    {
         offset = kTableSize - 1;
+    }
     attack_ = tableRate(offset);
 }
 
@@ -125,7 +145,9 @@ void DxOperator::setDecay(float value)
     // dxop.c param() case 3: offset = value * 16383 + 1.
     int offset = static_cast<int>(value * (kTableSize - 1)) + 1;
     if (offset >= kTableSize)
+    {
         offset = kTableSize - 1;
+    }
     decay_ = tableRate(offset);
 }
 
@@ -142,7 +164,9 @@ void DxOperator::setRelease(float value)
     // dxop.c param() case 5: release = 1 / gainTable[offset].rate.
     int offset = static_cast<int>(value * (kTableSize - 1)) + 1;
     if (offset >= kTableSize)
+    {
         offset = kTableSize - 1;
+    }
     release_ = 1.0f / tableRate(offset);
 }
 
@@ -153,7 +177,9 @@ void DxOperator::setGain(float value)
     // dxop.c param() case 6: gain = gainTable[offset].gain.
     int offset = static_cast<int>(value * (kTableSize - 1)) + 1;
     if (offset >= kTableSize)
+    {
         offset = kTableSize - 1;
+    }
     gainParam_ = tableGain(offset);
 }
 
@@ -169,7 +195,9 @@ void DxOperator::setAttack2(float value)
     attack2Value_ = value;
     int offset = static_cast<int>(value * value * (kTableSize - 1)) + 1;
     if (offset >= kTableSize)
+    {
         offset = kTableSize - 1;
+    }
     attack2_ = tableRate(offset);
 }
 
@@ -197,13 +225,17 @@ void DxOperator::stepEnvelope(float targetGain)
     {
         egain_ += 0.01f;
         if (egain_ > targetGain)
+        {
             egain_ = targetGain;
+        }
     }
     else if (egain_ > targetGain)
     {
         egain_ -= 0.01f;
         if (egain_ < targetGain)
+        {
             egain_ = targetGain;
+        }
     }
 
     // Compat mode (dxop.c operate()): L1 == 0 -> ADSR.
@@ -222,13 +254,17 @@ void DxOperator::stepEnvelope(float targetGain)
             {
                 cgain_ *= attack_;
                 if (cgain_ >= l1)
+                {
                     state_ = kAttack2;
+                }
             }
             else
             {
                 cgain_ *= 1.0f / attack_;
                 if (cgain_ <= l1)
+                {
                     state_ = kAttack2;
+                }
             }
             break;
         case kAttack2:
@@ -236,13 +272,17 @@ void DxOperator::stepEnvelope(float targetGain)
             {
                 cgain_ *= a2;
                 if (cgain_ >= l2)
+                {
                     state_ = kDecay;
+                }
             }
             else
             {
                 cgain_ *= 1.0f / a2;
                 if (cgain_ <= l2)
+                {
                     state_ = kDecay;
+                }
             }
             break;
         case kDecay:
@@ -250,13 +290,17 @@ void DxOperator::stepEnvelope(float targetGain)
             {
                 cgain_ *= 1.0f / decay_;
                 if (cgain_ <= sustain_)
+                {
                     state_ = kSustain;
+                }
             }
             else
             {
                 cgain_ *= decay_;
                 if (cgain_ >= sustain_)
+                {
                     state_ = kSustain;
+                }
             }
             break;
         case kSustain:
@@ -294,14 +338,18 @@ void DxOperator::render(const float* pitch, const float* trigger, const float* g
         {
             const float t = trigger[n];
             if (t > 0.5f && prevTrigger <= 0.5f)
+            {
                 noteOn();
+            }
             prevTrigger = t;
         }
         if (gate)
         {
             const bool high = gate[n] >= 0.5f;
             if (!high && gateWasHigh)
+            {
                 noteOff();
+            }
             gateWasHigh = high;
         }
 
@@ -311,9 +359,13 @@ void DxOperator::render(const float* pitch, const float* trigger, const float* g
         const float frac = wtp - static_cast<float>(static_cast<int>(wtp));
         float s;
         if (wtp >= kWaveMask)
+        {
             s = wave_[0] * frac + wave_[static_cast<int>(wtp)] * (1.0f - frac);
+        }
         else
+        {
             s = wave_[static_cast<int>(wtp) + 1] * frac + wave_[static_cast<int>(wtp)] * (1.0f - frac);
+        }
 
         // Bristol: ob += wt * ((cgain-1) * egain). Normalised by 96*12.
         out[n] = (s / kDpo) * ((cgain_ - 1.0f) / kVpo) * egain_;
@@ -323,17 +375,25 @@ void DxOperator::render(const float* pitch, const float* trigger, const float* g
         const double freq = pitchToFreq(pitch[n]);
         float step = keyTracking_ ? static_cast<float>(kWaveSize * freq / sampleRate_) : lfoStep_;
         if (modIn)
+        {
             step += modIn[n];
+        }
         if (step > 4096.0f)
+        {
             step = 4096.0f;
+        }
         if (step < -4096.0f)
+        {
             step = -4096.0f;
+        }
         wtp += step * transp;
         // v4 anti-stall guard: fmod wrap terminates for any finite
         // input (while-loop spun forever on huge pitch steps).
         wtp = std::fmod(wtp, kWaveSize);
         if (wtp < 0.0f)
+        {
             wtp += kWaveSize;
+        }
     }
 
     phase_ = wtp;

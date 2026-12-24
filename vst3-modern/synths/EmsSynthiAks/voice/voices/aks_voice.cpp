@@ -20,13 +20,21 @@ namespace {
 float gainTableGain(int i)
 {
     if (i < 0)
+    {
         i = 0;
+    }
     if (i > 16383)
+    {
         i = 16383;
+    }
     if (i == 0)
+    {
         i = 1;
+    }
     if (i == 16383)
+    {
         i = 16382;
+    }
     const double g1 = std::pow(16384.0, 1.0 / 16384.0);
     const double gi = std::pow(16384.0, (double) i / 16384.0);
     return (float) ((gi - g1) / 16384.0);
@@ -115,9 +123,13 @@ float coarseFactor(float value)
     const float tune = (value - 0.5f) * 2.0f;
     float notes = 1.0f;
     for (int i = 0; i < 80; ++i)
+    {
         notes = tune > 0 ? notes * kNoteDiff : notes / kNoteDiff;
+    }
     if (tune > 0)
+    {
         return 1.0f + (notes - 1.0f) * tune;
+    }
     return 1.0f - (1.0f - notes) * -tune;
 }
 } // namespace
@@ -142,16 +154,22 @@ void AksVoice::rebuildOsc(Osc& o, float waveform, float gain1, float gain2)
 {
     // aksdco.c param() cases 2/3/4 rebuild both wavetables.
     if (waveform == o.waveform && gain1 == o.gain1 && gain2 == o.gain2)
+    {
         return;
+    }
     o.waveform = waveform;
     o.gain1 = gain1;
     o.gain2 = gain2;
     const float count = 1024.0f;
     float distort = waveform;
     if (distort <= kSineLim)
+    {
         distort = kSineLim;
+    }
     else if (distort >= 1.0f - kSineLim)
+    {
         distort = 1.0f - kSineLim;
+    }
     if (o.type == 0)
     {
         // fillSineWave(wave1, distort, gain1)
@@ -182,7 +200,9 @@ void AksVoice::rebuildOsc(Osc& o, float waveform, float gain1, float gain2)
         {
             o.wave1[(size_t) i] = j * gain1;
             if (i > distort * count)
+            {
                 j = -1.0f;
+            }
         }
         // fillTriWave(wave2, distort, gain2)
         float t = -1.0f;
@@ -203,8 +223,12 @@ void AksVoice::update(const Params& p)
     // Pin matrix: device 59 + out*16 + in (brightonSAks.c
     // PATCHBUS rows, dispatch controller=in, operator=out).
     for (int out = 0; out < kOuts; ++out)
+    {
         for (int in = 0; in < kIns; ++in)
+        {
             matrix_[in][out] = pinGainFor(p.d[(size_t) (59 + out * 16 + in)]);
+        }
+    }
     // Oscillators: devices 4..8 / 15..19 / 22..26 =
     // coarse, fine, waveform, gain1, gain2 (dispatch op 0..4).
     const int oscBase[3] = {4, 15, 22};
@@ -252,8 +276,12 @@ float AksVoice::fillInput(int input, const std::array<float, 20>& outs) const
     // fillmodbuf(): sum of matrix[input][i] * outputs[i].
     float s = 0.0f;
     for (int i = 0; i < kOuts; ++i)
+    {
         if (matrix_[input][i] != 0.0f)
+        {
             s += outs[(size_t) i] * matrix_[input][i];
+        }
+    }
     return s;
 }
 
@@ -288,9 +316,13 @@ void AksVoice::render(float pitchHz, const float* inL, const float* inR, float* 
     // delay/feedback = v/2, crossover = v/4; d21 = line1 gain.
     int delay1 = (int) (d[20] * 0.5f * 2048.0f);
     if (delay1 < 2)
+    {
         delay1 = 2;
+    }
     if (delay1 > 2048)
+    {
         delay1 = 2048;
+    }
     const int delay2 = std::max(1, delay1 * 25 / 28);
     const float revFb = 0.5f - d[20] * 0.5f;
     const float revCo = 0.5f - d[20] * 0.25f;
@@ -332,9 +364,13 @@ void AksVoice::render(float pitchHz, const float* inL, const float* inR, float* 
             const float s1 = o.wave1[(size_t) idx] + (o.wave1[(size_t) nxt] - o.wave1[(size_t) idx]) * gdelta;
             const float s2 = o.wave2[(size_t) idx] + (o.wave2[(size_t) nxt] - o.wave2[(size_t) idx]) * gdelta;
             if (k == 0)
+            {
                 outs[O_OSC1] = s1 + s2; // folded (bufmerge tmpbuf)
+            }
             else if (k == 1)
+            {
                 outs[O_OSC2] = s1 + s2;
+            }
             else
             {
                 outs[O_OSC3_SQR] = s1;
@@ -348,7 +384,9 @@ void AksVoice::render(float pitchHz, const float* inL, const float* inR, float* 
             {
                 wtp = std::isfinite(wtp) ? wtp - 1024.0f * std::floor(wtp / 1024.0f) : 0.0f;
                 if (!(wtp >= 0.0f && wtp < 1024.0f))
+                {
                     wtp = 0.0f;
+                }
             }
             o.wtp = wtp;
         }
@@ -359,7 +397,9 @@ void AksVoice::render(float pitchHz, const float* inL, const float* inR, float* 
         {
             float cgain = fillInput(I_DECAY, outs) * 0.01f + d[11];
             if (cgain < 3.0f / 15000.0f)
+            {
                 cgain = 3.0f / 15000.0f;
+            }
             const float decayDec = 1.0f / (cgain * rate * 15.0f);
             if (envEstate_ == 0)
             {
@@ -387,7 +427,9 @@ void AksVoice::render(float pitchHz, const float* inL, const float* inR, float* 
                 case kOn:
                     envGain_ = 1.0f;
                     if (--envOnCount_ <= 0.0f)
+                    {
                         envState_ = kDecay;
+                    }
                     break;
                 case kDecay:
                     envGain_ -= decayDec;
@@ -401,7 +443,9 @@ void AksVoice::render(float pitchHz, const float* inL, const float* inR, float* 
                 case kOff:
                     envGain_ = 0.0f;
                     if (--envOnCount_ <= 0.0f && envAuto)
+                    {
                         envState_ = kAttack;
+                    }
                     break;
             }
             // VCA (dca): ENVELOPE input * env, scaled by signal;
@@ -428,22 +472,32 @@ void AksVoice::render(float pitchHz, const float* inL, const float* inR, float* 
         {
             float freq = filtCutoff_ + fillInput(I_VCF, outs) * 0.1f;
             if (freq < 0.0f)
+            {
                 freq = 0.00001f;
+            }
             else if (freq > 1.0f)
+            {
                 freq = 1.0f;
+            }
             const float ib = fillInput(I_FILTER, outs);
             float ob = (filtBout_ += (ib - filtBout_) * freq);
             if ((filtRoc_ += (ob - filtEout_) * freq) > 8.1f)
+            {
                 filtRoc_ = 8.1f;
+            }
             filtEout_ += filtRoc_;
             // Host-safety completion: Bristol lets Eout grow
             // without bound while roc stays positive; clamp to
             // Bristol's own E_LIM so raising resonance later
             // cannot explode the host mix.
             if (filtEout_ > 8.1f)
+            {
                 filtEout_ = 8.1f;
+            }
             else if (filtEout_ < -8.1f)
+            {
                 filtEout_ = -8.1f;
+            }
             ob += filtEout_ * filtEmphasis_ * 10.25f;
             outs[O_VCF] = ob * filtGain_;
         }
@@ -460,9 +514,13 @@ void AksVoice::render(float pitchHz, const float* inL, const float* inR, float* 
             revHistR_[(size_t) revIn2_] =
                 revHistR_[(size_t) revIn2_] * feedback + revHistL_[(size_t) revIn1_] * crossover + source;
             if (++revIn1_ >= delay1)
+            {
                 revIn1_ = 0;
+            }
             if (++revIn2_ >= delay2)
+            {
                 revIn2_ = 0;
+            }
             outs[O_REVERB] = (revHistL_[(size_t) revIn1_] + revHistR_[(size_t) revIn2_]) * revLine1;
         }
 

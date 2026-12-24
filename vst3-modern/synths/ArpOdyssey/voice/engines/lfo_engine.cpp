@@ -25,9 +25,13 @@ void Lfo::setSampleRate(double sampleRate)
 void Lfo::setRate(float value)
 {
     if (value < 0.0f)
+    {
         value = 0.0f;
+    }
     if (value > 1.0f)
+    {
         value = 1.0f;
+    }
     rate_ = value;
     recomputeStep();
 }
@@ -35,16 +39,22 @@ void Lfo::setRate(float value)
 void Lfo::setWaveform(int wave)
 {
     if (wave < 0)
+    {
         wave = 0;
+    }
     if (wave > 5)
+    {
         wave = 5;
+    }
     waveform_ = wave;
 }
 
 void Lfo::setMinHz(float hz)
 {
     if (hz < 0.0f)
+    {
         hz = 0.0f;
+    }
     minHz_ = hz;
     recomputeStep();
 }
@@ -52,7 +62,9 @@ void Lfo::setMinHz(float hz)
 void Lfo::setMaxHz(float hz)
 {
     if (hz < 0.0f)
+    {
         hz = 0.0f;
+    }
     maxHz_ = hz;
     recomputeStep();
 }
@@ -91,9 +103,13 @@ void Lfo::buildTables()
     }
     // case 4: triangle, -1..+1..-1.
     for (int i = 0; i < count / 2; ++i)
+    {
         tri_[i] = -1.0f + (static_cast<float>(i) * 2.0f / (count / 2));
+    }
     for (int i = count / 2; i < count; ++i)
+    {
         tri_[i] = 1.0f - (static_cast<float>(i - count / 2) * 2.0f / (count / 2));
+    }
 }
 
 // operate() — lfo.c, rewritten per-sample (Bristol works on whole blocks
@@ -106,14 +122,20 @@ void Lfo::render(const float* shIn, const float* trigger, float* out, int frames
         // Sync (lfo.c): KEYON/REON + sync flag resets the phase to 0.
         const bool tr = trigger && trigger[n] > 0.5f;
         if (sync_ && tr && !prevTrigger_)
+        {
             phase_ = 0.0f;
+        }
         prevTrigger_ = tr;
 
         int idx = static_cast<int>(phase_);
         if (idx < 0)
+        {
             idx = 0;
+        }
         if (idx >= kWaveSize)
+        {
             idx = kWaveSize - 1;
+        }
 
         switch (waveform_)
         {
@@ -147,10 +169,14 @@ void Lfo::render(const float* shIn, const float* trigger, float* out, int frames
         {
             phase_ -= kWaveSize;
             if (shIn)
+            {
                 sandh_ = shIn[n];
+            }
         }
         if (phase_ < 0.0f)
+        {
             phase_ += kWaveSize;
+        }
     }
 }
 
@@ -165,26 +191,44 @@ void Lfo::renderMulti(const float* trigger, float* tri, float* square, float* si
     {
         const bool tr = trigger && trigger[n] > 0.5f;
         if (sync_ && tr && !prevTrigger_)
+        {
             phase_ = 0.0f;
+        }
         prevTrigger_ = tr;
         int idx = static_cast<int>(phase_);
         if (idx < 0)
+        {
             idx = 0;
+        }
         if (idx >= kWaveSize)
+        {
             idx = kWaveSize - 1;
+        }
         if (tri)
+        {
             tri[n] = tri_[idx];
+        }
         if (square)
+        {
             square[n] = square_[idx];
+        }
         if (sine)
+        {
             sine[n] = sine_[idx];
+        }
         if (ramp)
+        {
             ramp[n] = ramp_[idx];
+        }
         phase_ += step_;
         if (phase_ >= kWaveSize)
+        {
             phase_ -= kWaveSize;
+        }
         if (phase_ < 0.0f)
+        {
             phase_ += kWaveSize;
+        }
     }
 }
 } // namespace lfo
@@ -196,28 +240,44 @@ void Lfo::renderSH(const float* shIn, const float* trigger, float* sine, float* 
     {
         const bool tr = trigger && trigger[n] > 0.5f;
         if (sync_ && tr && !prevTrigger_)
+        {
             phase_ = 0.0f;
+        }
         prevTrigger_ = tr;
         int idx = static_cast<int>(phase_);
         if (idx < 0)
+        {
             idx = 0;
+        }
         if (idx >= kWaveSize)
+        {
             idx = kWaveSize - 1;
+        }
         if (sine)
+        {
             sine[n] = sine_[idx];
+        }
         if (square)
+        {
             square[n] = square_[idx];
+        }
         if (sh)
+        {
             sh[n] = sandh_;
+        }
         phase_ += step_;
         if (phase_ >= kWaveSize)
         {
             phase_ -= kWaveSize;
             if (shIn)
+            {
                 sandh_ = shIn[n];
+            }
         }
         if (phase_ < 0.0f)
+        {
             phase_ += kWaveSize;
+        }
     }
 }
 } // namespace lfo

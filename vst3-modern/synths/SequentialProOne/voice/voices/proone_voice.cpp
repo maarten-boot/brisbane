@@ -17,7 +17,9 @@ using namespace bristolvoice;
 void ProOneVoice::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     lfo_.setSampleRate(sr);
     filtEnv_.setSampleRate(sr);
@@ -111,7 +113,9 @@ bool ProOneVoice::envelopeDone() const
 void ProOneVoice::render(const float* gate, const float* trigger, const float* pitch, int frames, float* out)
 {
     if (frames <= 0 || !out || !pitch)
+    {
         return;
+    }
     const Params& p = params_;
 
     float* lfoBuf = lfoBuf_.get(frames);
@@ -141,10 +145,14 @@ void ProOneVoice::render(const float* gate, const float* trigger, const float* p
     {
         float v;
         if (anyWave)
+        {
             v = (p.lfoTri ? pitchModBuf[i] : 0.0f) + (p.lfoPulse ? pwmModBuf[i] : 0.0f) +
                 (p.lfoSaw ? filtInBuf[i] : 0.0f);
+        }
         else
+        {
             v = filtModBuf[i]; // sine
+        }
         lfoBuf[i] = v * 12.0f;
     }
 
@@ -152,7 +160,9 @@ void ProOneVoice::render(const float* gate, const float* trigger, const float* p
     noise_.render(noiseBuf, frames);
     filtEnv_.render(gate, fenvBuf, frames);
     for (int i = 0; i < frames; ++i)
+    {
         fenvBuf[i] *= 12.0f; // adsrbuf Bristol units
+    }
 
     // Mod bus builder: sources routed direct or wheel (x CC1).
     // oscBSource is port-scale osc B audio (x24 inside).
@@ -161,19 +171,31 @@ void ProOneVoice::render(const float* gate, const float* trigger, const float* p
         {
             float d = 0.0f, w = 0.0f;
             if (p.filtEnvWheel)
+            {
                 w += fenvBuf[i] * p.modWheel;
+            }
             else
+            {
                 d += fenvBuf[i];
+            }
             const float lfoSrc = lfoBuf[i] * p.modLfo;
             if (p.lfoWheel)
+            {
                 w += lfoSrc * p.modWheel;
+            }
             else
+            {
                 d += lfoSrc;
+            }
             const float oscBSrc = oscBSource[i] * 24.0f * p.modOscB;
             if (p.oscBWheel)
+            {
                 w += oscBSrc * p.modWheel;
+            }
             else
+            {
                 d += oscBSrc;
+            }
             dmodBuf[i] = d;
             wmodBuf[i] = w;
         }
@@ -213,11 +235,17 @@ void ProOneVoice::render(const float* gate, const float* trigger, const float* p
         {
             double step;
             if (p.oscBKey)
+            {
                 step = 1024.0 * pitchToFreq(pitch[i]) / sampleRate_;
+            }
             else
+            {
                 step = 0.1;
+            }
             if (p.oscBLfo)
+            {
                 step *= 0.25;
+            }
             pitchModBuf[i] = freqToPitch(step * sampleRate_ / 1024.0);
         }
         pitchB = pitchModBuf;
@@ -225,30 +253,42 @@ void ProOneVoice::render(const float* gate, const float* trigger, const float* p
     // Freq mod into a second buffer (filtInBuf scratch).
     applyFreqMod(pitchB, p.modOscBFreq, filtInBuf);
     for (int i = 0; i < frames; ++i)
+    {
         pwmModBuf[i] = destBus(p.modOscBPW, i) * 24.0f;
+    }
     oscB_.render(filtInBuf, trigger, pwmModBuf, nullptr, false, oscbBuf, frames);
 
     // --- Osc A (fresh osc B in its mod bus; sync from osc B) -----
     buildBuses(oscbBuf);
     applyFreqMod(pitch, p.modOscAFreq, pitchModBuf);
     for (int i = 0; i < frames; ++i)
+    {
         pwmModBuf[i] = destBus(p.modOscAPW, i) * 24.0f;
+    }
     oscA_.render(pitchModBuf, trigger, pwmModBuf, oscbBuf, p.oscASync, oscaBuf, frames);
     copyBuf(prevOscbBuf, oscbBuf, frames);
 
     // --- Mixer -> filter ------------------------------------------
     for (int i = 0; i < frames; ++i)
+    {
         filtInBuf[i] = oscaBuf[i] * p.mixA + oscbBuf[i] * p.mixB + noiseBuf[i];
+    }
     for (int i = 0; i < frames; ++i)
     {
         // Wheel destination is halved in Bristol:
         // bufmerge(wmodbuf, 0.5 * f_envlevel, scratch, 0).
         if (p.modFilter == 2)
+        {
             filtModBuf[i] = wmodBuf[i] * 0.5f * p.envAmt;
+        }
         else if (p.modFilter == 0)
+        {
             filtModBuf[i] = dmodBuf[i] * p.envAmt;
+        }
         else
+        {
             filtModBuf[i] = 0.0f;
+        }
     }
     filter_.render(filtInBuf, filtModBuf, pitch, trigger, filtBuf, frames);
 
@@ -265,7 +305,9 @@ void ProOneVoice::render(const float* gate, const float* trigger, const float* p
         for (int i = 0; i < frames; ++i)
         {
             if (cross < 0 && lfoHist_ > 0.0f && lfoBuf[i] <= 0.0f)
+            {
                 cross = i;
+            }
             lfoHist_ = lfoBuf[i];
             gateBuf[i] = gate[i];
         }
@@ -273,12 +315,16 @@ void ProOneVoice::render(const float* gate, const float* trigger, const float* p
         {
             const int low = std::min(frames - cross, 32);
             for (int i = 0; i < low; ++i)
+            {
                 gateBuf[cross + i] = 0.0f;
+            }
             ampGate = gateBuf;
         }
     }
     else if (frames > 0)
+    {
         lfoHist_ = lfoBuf[frames - 1];
+    }
 
     ampEnv_.render(ampGate, aenvBuf, frames);
     amp_.render(filtBuf, aenvBuf, out, frames);

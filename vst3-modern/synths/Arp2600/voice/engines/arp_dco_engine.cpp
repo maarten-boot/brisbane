@@ -17,9 +17,13 @@ float tuneFactor(float value, int semis)
     const double tune = (static_cast<double>(value) - 0.5) * 2.0;
     double notes = 1.0;
     for (int i = 0; i < semis; ++i)
+    {
         notes = (tune > 0) ? notes * noteDiff : notes / noteDiff;
+    }
     if (tune > 0)
+    {
         return static_cast<float>(1.0 + (notes - 1.0) * tune);
+    }
     return static_cast<float>(1.0 - (1.0 - notes) * -tune);
 }
 
@@ -29,7 +33,9 @@ float fineSemiFactor(float value)
     const double tune = static_cast<double>(value) - 0.5;
     const double notes = (tune > 0) ? noteDiff : 1.0 / noteDiff;
     if (tune > 0)
+    {
         return static_cast<float>(1.0 + (notes - 1.0) * tune);
+    }
     return static_cast<float>(1.0 - (1.0 - notes) * -tune);
 }
 
@@ -38,7 +44,9 @@ float interpRead(const float* wt, float wtp)
     const int i = static_cast<int>(wtp);
     const float frac = wtp - static_cast<float>(i);
     if (wtp >= kWaveMask)
+    {
         return wt[i] + (wt[0] - wt[i]) * frac;
+    }
     return wt[i] + (wt[i + 1] - wt[i]) * frac;
 }
 
@@ -65,7 +73,9 @@ void ArpDco::renderAll(const float* pitch, const float* pwmMod, const float* syn
                        float* squareOut, float* sineOut, float* triOut, int frames)
 {
     if (frames <= 0 || !pitch)
+    {
         return;
+    }
     const float transp = transpose_ * tune_ * fineSemi_;
     const float gain = gain_;
 
@@ -110,22 +120,34 @@ void ArpDco::renderAll(const float* pitch, const float* pwmMod, const float* syn
     for (int n = 0; n < frames; ++n)
     {
         if (rampOut)
+        {
             rampOut[n] = interpRead(ramp, wtp) * gain * kOutScale;
+        }
         if (sineOut)
+        {
             sineOut[n] = interpRead(sine, wtp) * gain * kOutScale;
+        }
         if (triOut)
+        {
             triOut[n] = interpRead(tri, wtp) * gain * kOutScale;
+        }
 
         if (squareOut)
         {
             float off = width_ + (pwmMod ? pwmMod[n] : 0.0f);
             if (off < kPwMin)
+            {
                 off = kPwMin;
+            }
             else if (off > kPwMax)
+            {
                 off = kPwMax;
+            }
             float wtpSqr = wtp + off;
             if (wtpSqr > kWaveMask)
+            {
                 wtpSqr -= kWaveSize;
+            }
             squareOut[n] = (interpRead(ramp, wtp) - interpRead(ramp, wtpSqr)) * ssg * kOutScale;
         }
 
@@ -142,7 +164,9 @@ void ArpDco::renderAll(const float* pitch, const float* pwmMod, const float* syn
         const float step = static_cast<float>(kWaveSize * freq / sampleRate_ * transp);
         wtp = std::fmod(wtp + step, (float) kWaveSize);
         if (wtp < 0.0f)
+        {
             wtp += kWaveSize;
+        }
     }
 
     phase_ = wtp;

@@ -20,8 +20,12 @@ namespace {
 int lfoWaveIndex(const MemorymoogVoice::Params& p)
 {
     for (int i = 0; i < 5; ++i)
+    {
         if (p.on(53 + i))
+        {
             return i;
+        }
+    }
     return 4; // postMemory default: last radio
 }
 void setupLfo(lfo::Lfo& l, const MemorymoogVoice::Params& p)
@@ -52,8 +56,12 @@ void setupLfo(lfo::Lfo& l, const MemorymoogVoice::Params& p)
 int radioIndex(const MemorymoogVoice::Params& p, int base, int count, int fallback)
 {
     for (int i = 0; i < count; ++i)
+    {
         if (p.on(base + i))
+        {
             return i;
+        }
+    }
     return fallback; // postMemory: last radio when none set
 }
 } // namespace
@@ -64,7 +72,9 @@ int radioIndex(const MemorymoogVoice::Params& p, int base, int count, int fallba
 void MemorymoogGlobal::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     lfo_.setSampleRate(sr);
 }
@@ -80,24 +90,32 @@ void MemorymoogGlobal::update(const MemorymoogVoice::Params& p)
 void MemorymoogGlobal::render(int frames)
 {
     if (frames <= 0)
+    {
         return;
+    }
     float* raw = rawNoiseBuf_.get(frames);
     float* noiseOut = noiseBuf_.get(frames);
     float* lfoOut = lfoBuf_.get(frames);
     noise_.render(raw, frames);
     for (int i = 0; i < frames; ++i)
+    {
         noiseOut[i] = raw[i] * 0.2f; // mixer-ready (Prophet port level)
-    if (!params_.on(83))             // G-Multi off: LFO in preops
+    }
+    if (!params_.on(83)) // G-Multi off: LFO in preops
     {
         // S&H samples the noise buffer; scaled 0.1 of unit noise
         // (Bristol samples internal-level noise, see header).
         float* sh = shBuf_.get(frames);
         for (int i = 0; i < frames; ++i)
+        {
             sh[i] = raw[i] * 0.1f;
+        }
         lfo_.render(sh, nullptr, lfoOut, frames);
     }
     else
+    {
         fillZero(lfoOut, frames); // voices run their own LFO
+    }
 }
 
 // ------------------------------------------------------------------
@@ -106,7 +124,9 @@ void MemorymoogGlobal::render(int frames)
 void MemorymoogVoice::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     osc1_.setSampleRate(sr);
     osc2_.setSampleRate(sr);
@@ -190,14 +210,18 @@ void MemorymoogVoice::render(const float* gate, const float* trigger, const floa
                              const float* noise, int frames, float* out)
 {
     if (frames <= 0 || !out || !pitch)
+    {
         return;
+    }
     const Params& p = params_;
     const auto& d = p.d;
 
     // modval = lfogain * CC1 (+ pedal2 mod term)
     float modval = d[90] * p.modWheel;
     if (p.on(79))
+    {
         modval += p.pedal2 * d[78];
+    }
     const float modmode = p.on(68) ? -1.0f : 1.0f; // PolyMod-Invert
 
     // LFO buffer: global preops, or per-voice when G-Multi.
@@ -208,7 +232,9 @@ void MemorymoogVoice::render(const float* gate, const float* trigger, const floa
         // S&H input is the noise buffer (mixer scale / 2 = 0.1 unit).
         float* sh = shBuf_.get(frames);
         for (int i = 0; i < frames; ++i)
+        {
             sh[i] = noise ? noise[i] * 0.5f : 0.0f;
+        }
         lfo_->render(sh, nullptr, buf, frames);
         lfo = buf;
     }
@@ -248,12 +274,16 @@ void MemorymoogVoice::render(const float* gate, const float* trigger, const floa
         const float fixedPitch = freqToPitch(0.1 * sampleRate_ / 1024.0);
         const float lfoOff = p.on(27) ? (float) (std::log2(0.015) / 10.0) : 0.0f;
         for (int i = 0; i < frames; ++i)
+        {
             pitchMod[i] = (p.on(28) ? fixedPitch : pitch[i]) + lfoOff;
+        }
         for (int i = 0; i < frames; ++i)
         {
             float step = pedalPitchStep;
             if (p.on(60) && lfo) // Mod-FM3: freq += lfo * modval
+            {
                 step += lfo[i] * modval;
+            }
             stepMod[i] = step;
             pwmMod[i] = (p.on(63) && lfo) // Mod-PW3
                             ? lfo[i] * 512.0f * modval
@@ -266,17 +296,23 @@ void MemorymoogVoice::render(const float* gate, const float* trigger, const floa
     // --- Filter ADSR + PolyMod scratch ------------------------------
     filtEnv_.render(gate, fenvBuf, frames);
     for (int i = 0; i < frames; ++i)
+    {
         fenvBuf[i] *= 12.0f; // adsrbuf Bristol units
-    if (p.on(67))            // PolyMod-Cont: Amp(osc3, env) * pmOsc3*pmEnv
+    }
+    if (p.on(67)) // PolyMod-Cont: Amp(osc3, env) * pmOsc3*pmEnv
     {
         // Port amp (osc3 * env/12), scaled back to internal units.
         for (int i = 0; i < frames; ++i)
+        {
             scratch[i] = osc3Buf[i] * 24.0f * (fenvBuf[i] / 12.0f) * d[65] * d[66] * modmode;
+        }
     }
     else
     {
         for (int i = 0; i < frames; ++i)
+        {
             scratch[i] = (osc3Buf[i] * 24.0f * d[65] + fenvBuf[i] * d[66]) * modmode;
+        }
     }
 
     // --- Osc1 ---------------------------------------------------------
@@ -285,15 +321,21 @@ void MemorymoogVoice::render(const float* gate, const float* trigger, const floa
         {
             float step = pedalPitchStep;
             if (p.on(58) && lfo) // Mod-FM1
+            {
                 step += lfo[i] * modval;
+            }
             if (p.on(69)) // PolyMod-FM1: freq += scratch * 0.5
+            {
                 step += scratch[i] * 0.5f;
+            }
             stepMod[i] = step;
             float pwm = (p.on(61) && lfo) // Mod-PW1
                             ? lfo[i] * 512.0f * modval
                             : 0.0f;
             if (p.on(71)) // PolyMod-PM1: modbuf += scratch * 25
+            {
                 pwm += scratch[i] * 25.0f;
+            }
             pwmMod[i] = pwm;
         }
         applyStepMod(pitch, stepMod, pitchMod);
@@ -307,15 +349,21 @@ void MemorymoogVoice::render(const float* gate, const float* trigger, const floa
         {
             float step = pedalPitchStep + pedalOsc2Step;
             if (p.on(59) && lfo) // Mod-FM2
+            {
                 step += lfo[i] * modval;
+            }
             if (p.on(70)) // PolyMod-FM2
+            {
                 step += scratch[i] * 0.5f;
+            }
             stepMod[i] = step;
             float pwm = (p.on(62) && lfo) // Mod-PW2
                             ? lfo[i] * 512.0f * modval
                             : 0.0f;
             if (p.on(72)) // PolyMod-PM2
+            {
                 pwm += scratch[i] * 25.0f;
+            }
             pwmMod[i] = pwm;
         }
         applyStepMod(pitch, stepMod, pitchMod);
@@ -324,7 +372,9 @@ void MemorymoogVoice::render(const float* gate, const float* trigger, const floa
 
     // --- Mixer ----------------------------------------------------------
     for (int i = 0; i < frames; ++i)
+    {
         mixBuf[i] = osc1Buf[i] * d[29] + osc2Buf[i] * d[30] + osc3Buf[i] * d[31] + (noise ? noise[i] * d[32] : 0.0f);
+    }
 
     // --- Filter -----------------------------------------------------------
     // adsrbuf = env * fenvgain (+ lfo*modval*2 Mod-Filter;
@@ -334,9 +384,13 @@ void MemorymoogVoice::render(const float* gate, const float* trigger, const floa
     {
         float m = fenvBuf[i] * d[35] + pedalFilt;
         if (p.on(64) && lfo)
+        {
             m += lfo[i] * modval * 2.0f;
+        }
         if (p.on(73))
+        {
             m += scratch[i];
+        }
         filtModBuf[i] = m;
     }
     filter_.render(mixBuf, filtModBuf, pitch, trigger, filtBuf, frames);

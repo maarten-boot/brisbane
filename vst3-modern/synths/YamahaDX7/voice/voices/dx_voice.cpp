@@ -8,8 +8,12 @@ void DxVoice::setSampleRate(double sr)
 {
     sampleRate_ = sr > 0 ? sr : 44100.0;
     for (auto& v : voices_)
+    {
         for (auto& op : v.op)
+        {
             op.setSampleRate(sampleRate_);
+        }
+    }
 }
 
 void DxVoice::update(const Params& p)
@@ -18,8 +22,12 @@ void DxVoice::update(const Params& p)
     // Algorithm selectors: last nonzero wins (sequential
     // dispatch order in loadMemory); none on = unchanged.
     for (int i = 0; i < 24; ++i)
+    {
         if (params_.d[120 + i] > 0.5f)
+        {
             algo_ = i;
+        }
+    }
 }
 
 void DxVoice::applyParams(Voice& v) const
@@ -50,21 +58,33 @@ void DxVoice::noteOn(int note, float velocity)
 {
     Voice* slot = nullptr;
     for (auto& v : voices_)
+    {
         if (v.active && v.note == note)
+        {
             slot = &v;
+        }
+    }
     if (slot == nullptr)
+    {
         for (auto& v : voices_)
+        {
             if (!v.active)
             {
                 slot = &v;
                 break;
             }
+        }
+    }
     if (slot == nullptr)
     {
         slot = &voices_[0];
         for (auto& v : voices_)
+        {
             if (v.age < slot->age)
+            {
                 slot = &v;
+            }
+        }
     }
     slot->active = true;
     slot->gate = true;
@@ -95,12 +115,16 @@ void DxVoice::noteOn(int note, float velocity)
 void DxVoice::noteOff(int note)
 {
     for (auto& v : voices_)
+    {
         if (v.active && v.note == note && v.gate)
         {
             v.gate = false;
             for (auto& op : v.op)
+            {
                 op.noteOff(); // pitch kept through release
+            }
         }
+    }
 }
 
 void DxVoice::allNotesOff(bool soundOff)
@@ -112,13 +136,17 @@ void DxVoice::allNotesOff(bool soundOff)
             v.active = false;
             v.gate = false;
             for (auto& op : v.op)
+            {
                 op.reset();
+            }
         }
         else if (v.active && v.gate)
         {
             v.gate = false;
             for (auto& op : v.op)
+            {
                 op.noteOff();
+            }
         }
     }
 }
@@ -126,8 +154,12 @@ void DxVoice::allNotesOff(bool soundOff)
 bool DxVoice::isActive() const
 {
     for (const auto& v : voices_)
+    {
         if (v.active)
+        {
             return true;
+        }
+    }
     return false;
 }
 
@@ -143,21 +175,29 @@ void DxVoice::renderVoice(Voice& v, int frames, float* left, float* right)
     const float lfoStep = 0.001f + cc1 / 2.0f;
 
     for (int b = 0; b < 5; ++b)
+    {
         std::fill(buf_[b].begin(), buf_[b].begin() + frames, 0.0f);
+    }
 
     auto zero = [&](int b) { std::fill(buf_[b].begin(), buf_[b].begin() + frames, 0.0f); };
     auto op = [&](int ind, int in, int out) {
         float igain = params_.d[ind * 20 + 0] * 4.0f;
         if (params_.d[ind * 20 + 11] != 0.0f) // DX_IGC
+        {
             igain *= cc1;
+        }
         v.op[ind].setLfoStep(lfoStep);
         v.op[ind].setCc1(cc1);
         v.op[ind].setVelocity(v.velocity);
         for (int i = 0; i < frames; ++i)
+        {
             modBuf_[(size_t) i] = buf_[in][(size_t) i] * 1152.0f * igain;
+        }
         v.op[ind].render(pitchBuf_.data(), nullptr, nullptr, modBuf_.data(), tmpBuf_.data(), frames);
         for (int i = 0; i < frames; ++i)
+        {
             buf_[out][(size_t) i] += tmpBuf_[(size_t) i];
+        }
     };
     auto merge = [&](int b, int panOp) {
         const float pan = params_.d[panOp * 20 + 10];
@@ -456,24 +496,34 @@ void DxVoice::renderVoice(Voice& v, int frames, float* left, float* right)
 void DxVoice::render(int frames, float* outL, float* outR)
 {
     if (frames <= 0)
+    {
         return;
+    }
     auto ensure = [frames](std::vector<float>& b) {
         if ((int) b.size() < frames)
+        {
             b.assign((size_t) frames, 0.0f);
+        }
     };
     ensure(pitchBuf_);
     ensure(tmpBuf_);
     ensure(modBuf_);
     for (auto& b : buf_)
+    {
         ensure(b);
+    }
 
     // Re-apply operator params to sounding voices on change
     // (panel edits / memory load dispatch to the engine).
     if (!appliedValid_ || std::memcmp(applied_, params_.d, sizeof(applied_)) != 0)
     {
         for (auto& v : voices_)
+        {
             if (v.active)
+            {
                 applyParams(v);
+            }
+        }
         std::memcpy(applied_, params_.d, sizeof(applied_));
         appliedValid_ = true;
     }
@@ -482,7 +532,9 @@ void DxVoice::render(int frames, float* outL, float* outR)
     for (auto& v : voices_)
     {
         if (!v.active)
+        {
             continue;
+        }
         const float target = (float) v.note + params_.bendSemis;
         for (int i = 0; i < frames; ++i)
         {
@@ -495,19 +547,29 @@ void DxVoice::render(int frames, float* outL, float* outR)
                     v.glideStep = 0.0f;
                 }
                 else
+                {
                     v.pitchSemis += diff > 0.0f ? v.glideStep : -v.glideStep;
+                }
             }
             else
+            {
                 v.pitchSemis = target;
+            }
             pitchBuf_[(size_t) i] = 0.5f + (v.pitchSemis - 69.0f) / 120.0f;
         }
         renderVoice(v, frames, mixL.data(), mixR.data());
         bool done = true;
         for (auto& op : v.op)
+        {
             if (!op.isDone())
+            {
                 done = false;
+            }
+        }
         if (done && !v.gate)
+        {
             v.active = false;
+        }
     }
 
     // DXalgoNpostops: left/right * 8, platform normalisation

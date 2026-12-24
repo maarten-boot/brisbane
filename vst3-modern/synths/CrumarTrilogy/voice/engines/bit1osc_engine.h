@@ -37,7 +37,9 @@ public:
     void setSampleRate(double sr)
     {
         if (sr > 0)
+        {
             sampleRate_ = sr;
+        }
     }
     // gains[0..3]=16,8,4,2 ft; tri, ramp, pulse, square, sub
     void setGains(float g16, float g8, float g4, float g2, float tri, float ramp, float pulse, float square, float sub)
@@ -45,12 +47,20 @@ public:
         float ng[13] = {g16, g8, g4, g2, tri, ramp, pulse * 0.7f, p_[7], p_[8], p_[9], p_[10], square, sub};
         bool changed = false;
         for (int i = 0; i < 13; ++i)
+        {
             if (ng[i] != p_[i])
+            {
                 changed = true;
+            }
+        }
         for (int i = 0; i < 13; ++i)
+        {
             p_[i] = ng[i];
+        }
         if (changed)
+        {
             rebuild();
+        }
     }
     void setPulseWidth(float v) { p_[7] = v * 1024.0f; }
     void setTune(float v) // param 9, +-1 semitone
@@ -83,15 +93,21 @@ public:
             ib_[i] = (float) (1024.0 * 440.0 * std::pow(2.0, (note - 69.0) / 12.0) / sampleRate_);
             out[i] = 0.0f;
             if (syncOut)
+            {
                 syncOut[i] = 0.0f;
+            }
             // genSyncPoints
             const float sb = syncIn ? syncIn[i] : 0.0f;
             sbuf_[i] = (syncIn && lsv_ < 0 && sb >= 0) ? lsv_ / (lsv_ - sb) : 0.0f;
             lsv_ = sb;
             if (trigger && trigger[i] > 0.5f && prevTrig_ <= 0.5f)
+            {
                 noteOn();
+            }
             if (trigger)
+            {
                 prevTrig_ = trigger[i];
+            }
         }
         float ssg = ssg_ >= 0 ? p_[6] : -p_[6];
         const float transp = p_[8] * p_[9];
@@ -109,7 +125,9 @@ public:
             const int nxt = idx >= 1023 ? 0 : idx + 1;
             out[i] += wt1_[idx] * (1.0f - frac) + wt1_[nxt] * frac;
             if (syncOut)
+            {
                 syncOut[i] = wt2_[idx] * (1.0f - frac) + wt2_[nxt] * frac;
+            }
             if (sbuf_[i] != 0)
             {
                 ssg = -ssg;
@@ -122,10 +140,16 @@ public:
         wtp_ = wtp;
         ssg_ = ssg;
         for (int i = 0; i < frames; ++i)
+        {
             out[i] /= 24.0f;
+        }
         if (syncOut)
+        {
             for (int i = 0; i < frames; ++i)
+            {
                 syncOut[i] /= 24.0f;
+            }
+        }
     }
     void setDetune(float d) { detune_ = d; }
 
@@ -133,17 +157,25 @@ private:
     float genPWM(float* ob, const float* pwmb, float gain, float tune, float wtp, int count, float width)
     {
         if (gain == 0.0f)
+        {
             return wtp;
+        }
         wtp = bjWrap(wtp, 1024.0f); // G18: bounded
         for (int i = 0; i < count; ++i)
         {
             float wtpSqr = width + (pwmb ? pwmb[i] : 0.0f);
             if (wtpSqr < 50.0f)
+            {
                 wtpSqr = 50.0f;
+            }
             else if (wtpSqr > 975.0f)
+            {
                 wtpSqr = 975.0f;
+            }
             if ((wtpSqr = wtp + wtpSqr) >= 1024.0f)
+            {
                 wtpSqr -= 1024.0f;
+            }
             const float gd = wtp - (float) (int) wtp;
             const float pd = wtpSqr - (float) (int) wtpSqr;
             const int a = (int) wtp, b = (int) wtpSqr;
@@ -197,16 +229,22 @@ private:
             {
                 const float gain = (i == 4 ? p_[12] : p_[i]) * gainScale;
                 if (gain == 0)
+                {
                     continue;
+                }
                 if (countDone)
+                {
                     ++done;
+                }
                 float oscindex = 0;
                 const float sweep = sweeps[i] * 2.0f; // Bristol buildBitoneSound
                 for (int j = 0; j < 1024; ++j)
                 {
                     wt1_[j] += source[(int) oscindex] * gain;
                     if ((oscindex += sweep) >= 1024.0f)
+                    {
                         oscindex -= 1024.0f;
+                    }
                 }
             }
         };
@@ -219,11 +257,15 @@ private:
             {
                 wt2_[j] += square_[(int) oscindex];
                 if ((oscindex += 8.0f) >= 1024.0f)
+                {
                     oscindex -= 1024.0f;
+                }
             }
         }
         if (done != 0 || p_[6] != 0)
+        {
             return;
+        }
         addWave(sine_, 1.0f, true);
     }
 

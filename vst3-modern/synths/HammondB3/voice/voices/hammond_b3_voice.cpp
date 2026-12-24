@@ -64,7 +64,9 @@ void HammondB3Voice::setSampleRate(double sr)
         downgain_[i] = std::cos((float) i * 0.5f * kPi / (float) scanrate_);
     }
     if (revHist_.empty())
+    {
         revHist_.assign(6 * kRevDmax, 0.0f);
+    }
     bufL_.assign(kChunk, 0.0f);
     bufR_.assign(kChunk, 0.0f);
     bufMain_.assign(kChunk, 0.0f);
@@ -75,7 +77,9 @@ void HammondB3Voice::setSampleRate(double sr)
     {
         // rotary.c buildSineTable()
         for (int i = 130; i < 360 + 130; ++i)
+        {
             leslieTable_[i - 130] = (float) std::sin(2.0 * 3.141592653589793 * (double) i / 360.0);
+        }
         leslieTableBuilt_ = true;
     }
     if (!wavesBuilt_)
@@ -91,9 +95,13 @@ void HammondB3Voice::setSampleRate(double sr)
             {
                 wave_[t][i] = (float) (std::sin(j * kPi) * 8.0);
                 if (i < 512)
+                {
                     j += delta;
+                }
                 else
+                {
                     j -= delta;
+                }
             }
         }
         wavesBuilt_ = true;
@@ -112,7 +120,9 @@ HammondB3Voice::Derived HammondB3Voice::derive() const
             int parm = cont * 9 + stepped(d[base + cont], 0, 8);
             int controller = parm / 9;
             if (controller <= 8)
+            {
                 md.wavelevel[controller] = parm - controller * 9;
+            }
         }
     };
     drawbars(r.lower, 0, 9);
@@ -124,7 +134,9 @@ HammondB3Voice::Derived HammondB3Voice::derive() const
     // doBright: form knob 57 gated by rocker 21, upper+lower.
     int form = on(d[21]) ? stepped(d[57], 0, 7) : 0;
     for (int i = 0; i < 9; ++i)
+    {
         r.upper.sineform[i] = r.lower.sineform[i] = form;
+    }
     r.bright = form != 0;
     // doClick: knob 58, scaled 0.1 while vibra/chorus engaged
     // (rotary 20 != 3); hammond.c stores value*value*0.25.
@@ -179,24 +191,39 @@ void HammondB3Voice::rebuildOscTables(const Derived& d)
     const ManualDerived* mds[3] = {&d.upper, &d.lower, &d.pedal};
     bool same = true;
     for (int m = 0; m < 3; ++m)
+    {
         for (int i = 0; i < 9; ++i)
+        {
             if (cachedLevel_[m][i] != mds[m]->wavelevel[i] || cachedSine_[m][i] != mds[m]->sineform[i] ||
                 (m == 0 && cachedPerc_[i] != d.upper.percussion[i]))
+            {
                 same = false;
+            }
+        }
+    }
     if (same)
+    {
         return;
+    }
     // hammond.c buildHammondSound() per oscillator.
     for (int tab = 0; tab < 4; ++tab)
+    {
         std::memset(waveTab_[tab], 0, sizeof(waveTab_[tab]));
+    }
     for (int m = 0; m < 3; ++m)
+    {
         for (int i = 0; i < 9; ++i)
         {
             cachedLevel_[m][i] = mds[m]->wavelevel[i];
             cachedSine_[m][i] = mds[m]->sineform[i];
             if (m == 0)
+            {
                 cachedPerc_[i] = d.upper.percussion[i];
+            }
             if (mds[m]->wavelevel[i] == 0)
+            {
                 continue;
+            }
             float* dest = (m == 0 && d.upper.percussion[i] == 1) ? waveTab_[1] : waveTab_[m == 0 ? 0 : m + 1];
             const float* source = wave_[mds[m]->sineform[i]];
             float gain = (float) mds[m]->wavelevel[i] / 8.0f;
@@ -205,9 +232,12 @@ void HammondB3Voice::rebuildOscTables(const Derived& d)
             {
                 dest[j] += source[(int) oscindex] * gain;
                 if ((oscindex += (float) kSweeps[i]) >= 1024.0f)
+                {
                     oscindex -= 1024.0f;
+                }
             }
         }
+    }
 }
 
 void HammondB3Voice::update(const Params& p)
@@ -218,23 +248,35 @@ void HammondB3Voice::update(const Params& p)
     // buttons 35..37 (hammondOption radio, rising edge).
     auto applyStateful = [&](int i, float v) {
         if (i == 19)
+        {
             revWet_ = on(v) ? eng(p.d[65]) : 0.0f;
+        }
         else if (i == 65)
+        {
             revWet_ = eng(v);
+        }
         else if (i >= 35 && i <= 37 && on(v))
+        {
             leslieType_ = i - 34;
+        }
     };
     if (!paramsInit_)
     {
         for (int i = 0; i < kDevices; ++i)
+        {
             applyStateful(i, p.d[i]);
+        }
         paramsInit_ = true;
     }
     else
     {
         for (int i = 0; i < kDevices; ++i)
+        {
             if (p.d[i] != params_.d[i])
+            {
                 applyStateful(i, p.d[i]);
+            }
+        }
     }
     params_ = p;
     derived_ = derive();
@@ -255,14 +297,22 @@ void HammondB3Voice::update(const Params& p)
         {
             int mode = chorusModeApplied_;
             if (mode == 1)
+            {
                 chorusDelayInt_ = (int) (chorusDelayFloat_ * 0.5f);
+            }
             else if (mode == 2)
+            {
                 chorusDelayInt_ = (int) (1.0f + chorusDelayFloat_);
+            }
             else
+            {
                 chorusDelayInt_ = (int) (1.0f + chorusDelayFloat_ * 2.0f);
+            }
             int lo = mode == 1 ? 2 : 3;
             if (chorusDelayInt_ < lo)
+            {
                 chorusDelayInt_ = lo;
+            }
         }
         chorusReDelay_ = true;
     }
@@ -271,7 +321,9 @@ void HammondB3Voice::update(const Params& p)
         lastChorusFilter_ = derived_.chorusFilter;
         tapfilt_[0] = derived_.chorusFilter;
         for (int i = 1; i < 10; ++i)
+        {
             tapfilt_[i] = tapfilt_[i - 1] * derived_.chorusFilter;
+        }
     }
     if (derived_.chorusRate != lastChorusRate_)
     {
@@ -279,7 +331,9 @@ void HammondB3Voice::update(const Params& p)
         // param 5: scanrate = 65 + (1 - value) * 256.
         scanrate_ = (int) (65.0f + (1.0f - derived_.chorusRate) * 256.0f);
         if (scanrate_ < 1)
+        {
             scanrate_ = 1;
+        }
         std::fill(upgain_.begin(), upgain_.end(), 1.0f);
         std::fill(downgain_.begin(), downgain_.end(), 1.0f);
         for (int i = 0; i < scanrate_ && i < 2048; ++i)
@@ -289,7 +343,9 @@ void HammondB3Voice::update(const Params& p)
         }
     }
     if (!sermonReady_ || derived_.compress != sermonCompress_ || sermonSr_ != sampleRate_)
+    {
         initSermon(derived_.compress);
+    }
 }
 
 void HammondB3Voice::noteOn(int manual, int note, float velocity)
@@ -298,25 +354,41 @@ void HammondB3Voice::noteOn(int manual, int note, float velocity)
     auto& voices = voices_[manual];
     bool anyGated = false;
     for (auto& v : voices)
+    {
         if (v.active && v.gate)
+        {
             anyGated = true;
+        }
+    }
     Voice* slot = nullptr;
     for (auto& v : voices)
+    {
         if (v.active && v.note == note)
+        {
             slot = &v;
+        }
+    }
     if (!slot)
+    {
         for (auto& v : voices)
+        {
             if (!v.active)
             {
                 slot = &v;
                 break;
             }
+        }
+    }
     if (!slot)
     {
         slot = &voices[0];
         for (auto& v : voices)
+        {
             if (v.age < slot->age)
+            {
                 slot = &v;
+            }
+        }
     }
     slot->active = true;
     slot->gate = true;
@@ -340,24 +412,40 @@ void HammondB3Voice::noteOff(int manual, int note)
     manual = manual ? 1 : 0;
     auto& voices = voices_[manual];
     for (auto& v : voices)
+    {
         if (v.active && v.note == note && v.gate)
         {
             v.gate = false;
             v.keyOff = true;
         }
+    }
     bool anyGated = false;
     for (auto& v : voices)
+    {
         if (v.active && v.gate)
+        {
             anyGated = true;
+        }
+    }
     if (manual == 0 && !anyGated)
+    {
         percKeyOff_ = true;
+    }
     bool anyAll = false;
     for (int m = 0; m < 2; ++m)
+    {
         for (auto& v : voices_[m])
+        {
             if (v.active && v.gate)
+            {
                 anyAll = true;
+            }
+        }
+    }
     if (!anyAll)
+    {
         tailLeft_ = (int) (sampleRate_ * 3.0);
+    }
 }
 
 void HammondB3Voice::allNotesOff(bool soundOff)
@@ -365,6 +453,7 @@ void HammondB3Voice::allNotesOff(bool soundOff)
     if (soundOff)
     {
         for (int m = 0; m < 2; ++m)
+        {
             for (auto& v : voices_[m])
             {
                 v.active = false;
@@ -372,6 +461,7 @@ void HammondB3Voice::allNotesOff(bool soundOff)
                 v.keyOn = v.keyOff = false;
                 v.env.state = 4;
             }
+        }
         percEnv_.state = 4;
         percKeyOn_ = percKeyOff_ = false;
         tailLeft_ = 0;
@@ -379,7 +469,9 @@ void HammondB3Voice::allNotesOff(bool soundOff)
         std::memset(leslieHist_, 0, sizeof(leslieHist_));
         std::memset(chorusHist_, 0, sizeof(chorusHist_));
         for (auto& loc : leslie_)
+        {
             loc = LeslieLocal{};
+        }
         leslieNSpeed_ = 0;
         leslieTinc_ = 0.0f;
         leslieInertiaCount_ = 0;
@@ -393,12 +485,16 @@ void HammondB3Voice::allNotesOff(bool soundOff)
     else
     {
         for (int m = 0; m < 2; ++m)
+        {
             for (auto& v : voices_[m])
+            {
                 if (v.active && v.gate)
                 {
                     v.gate = false;
                     v.keyOff = true;
                 }
+            }
+        }
         percKeyOff_ = true;
         tailLeft_ = (int) (sampleRate_ * 3.0);
     }
@@ -407,9 +503,15 @@ void HammondB3Voice::allNotesOff(bool soundOff)
 bool HammondB3Voice::isActive() const
 {
     for (int m = 0; m < 2; ++m)
+    {
         for (const auto& v : voices_[m])
+        {
             if (v.active)
+            {
                 return true;
+            }
+        }
+    }
     return tailLeft_ > 0;
 }
 
@@ -424,10 +526,14 @@ void HammondB3Voice::envRender(Env& e, float attack, float decay, float sustain,
         e.cgain = 1.0f;
     }
     if (keyOff && e.state != 4)
+    {
         e.state = 3;
+    }
     int idx = (int) (16383.0f * attack * attack);
     if (idx < 1)
+    {
         idx = 1;
+    }
     // gainTable[idx].rate = 12^(16383 / (idx * 10 * sr)),
     // BRISTOL_RAMP_RATE 10 (configure default).
     float attackRate = (float) std::pow(12.0, 16383.0 / ((double) idx * 10.0 * sampleRate_));
@@ -445,13 +551,17 @@ void HammondB3Voice::envRender(Env& e, float attack, float decay, float sustain,
                 e.cgain *= attackRate;
                 out[i] = (e.cgain - 1.0f) * e.egain;
                 if (e.cgain >= 12.0f)
+                {
                     e.state = 1;
+                }
                 break;
             case 1: // decay
                 e.cgain *= decayRate;
                 out[i] = (e.cgain - 1.0f) * e.egain;
                 if (e.cgain <= sustainLevel)
+                {
                     e.state = 2;
+                }
                 break;
             case 2: // sustain
                 e.cgain = sustainLevel;
@@ -461,7 +571,9 @@ void HammondB3Voice::envRender(Env& e, float attack, float decay, float sustain,
                 e.cgain *= releaseRate;
                 out[i] = (e.cgain - 1.0f) * e.egain;
                 if (e.cgain <= 1.0f)
+                {
                     e.state = 4;
+                }
                 break;
             default:
                 out[i] = 0.0f;
@@ -473,13 +585,17 @@ void HammondB3Voice::envRender(Env& e, float attack, float decay, float sustain,
             {
                 e.egain += 0.01f;
                 if (e.egain > gain)
+                {
                     e.egain = gain;
+                }
             }
             else if (e.egain > gain)
             {
                 e.egain -= 0.01f;
                 if (e.egain < gain)
+                {
                     e.egain = gain;
+                }
             }
         }
     }
@@ -502,11 +618,17 @@ void HammondB3Voice::initSermon(bool compress)
         {
             wave[i] = std::sin(j * kPi);
             if (i < 256)
+            {
                 j += delta * value;
+            }
             else if (i < 768)
+            {
                 j -= delta * value;
+            }
             else
+            {
                 j += delta * value;
+            }
             if (comp)
             {
                 float x = wave[i];
@@ -520,9 +642,13 @@ void HammondB3Voice::initSermon(bool compress)
         {
             wave[i] = (float) std::sin(j * kPi);
             if (i < 512)
+            {
                 j += delta;
+            }
             else
+            {
                 j -= delta;
+            }
             if (comp)
             {
                 float x = wave[i];
@@ -534,14 +660,22 @@ void HammondB3Voice::initSermon(bool compress)
     {
         float wp = kWavepointsNormal[i];
         if (wp > 0.9f)
+        {
             fillSquare(tmpl(0, i), wp, compress ? 1 : 0);
+        }
         else
+        {
             fillTri(tmpl(0, i), wp, compress ? 1 : 0);
+        }
         wp = kWavepointsBright[i];
         if (wp > 0.9f)
+        {
             fillSquare(tmpl(1, i), wp, wp > 0.55f ? 1 : 2);
+        }
         else
+        {
             fillTri(tmpl(1, i), wp, 0);
+        }
     }
     // initGearbox(): wheel frequencies from wheel 21 = 220.
     const float base[12] = {220.0f,     233.08188f, 246.94165f, 261.62557f, 277.18262f, 293.66476f,
@@ -556,7 +690,9 @@ void HammondB3Voice::initSermon(bool compress)
         gearboxFreq_[9 + i] = base[i] / 2.0f;
     }
     for (int i = 0; i < 9; ++i)
+    {
         gearboxFreq_[i] = gearboxFreq_[21 + i] / 4.0f;
+    }
     gearboxFreq_[81] = gearboxFreq_[69] * 2.0f;
     gearboxFreq_[82] = gearboxFreq_[70] * 2.0f;
     gearboxFreq_[83] = gearboxFreq_[71] * 2.0f;
@@ -569,7 +705,9 @@ void HammondB3Voice::initSermon(bool compress)
     gearboxFreq_[90] = gearboxFreq_[78] * 2.0f;
     // Profile wheel: overrides (flattened 192-tooth wheels).
     for (int i = 0; i < 7; ++i)
+    {
         gearboxFreq_[84 + i] = kWheelFreqOverride[i];
+    }
     // initGearbox crosstalk: compartments + defct values,
     // including its overwrite order. XT indices: 0 compartment
     // low, 1 compartment high, 2 filter, 3 far-2, 4 drawbar,
@@ -578,11 +716,13 @@ void HammondB3Voice::initSermon(bool compress)
     {
         const float* defct = b ? kCrosstalkBright : kCrosstalkNormal;
         for (int i = 0; i < kWheels; ++i)
+        {
             for (int j = 0; j < 9; ++j)
             {
                 xtWheel_[b][i][j] = -1;
                 xtGain_[b][i][j] = 0.0f;
             }
+        }
         for (int i = 0; i < 24; ++i)
         {
             int first = kCompartments[i][0];
@@ -656,12 +796,18 @@ void HammondB3Voice::sermonChunk(int count, bool bright)
             // Guard: original can read source[1024].
             int idx = (int) index;
             if (idx > 1023)
+            {
                 idx = 1023;
+            }
             if (idx < 0)
+            {
                 idx = 0;
+            }
             tonewheel_[wheel][i] = source[idx];
             if ((index += freq) > 1024.0f)
+            {
                 index -= 1024.0f;
+            }
         }
         toneindeces_[wheel] = index;
         tonegains_[wheel] = eq[wheel];
@@ -692,7 +838,9 @@ void HammondB3Voice::preach(float* buf, float* pbuf, int note, const ManualDeriv
         {
             drawTdelay_[btDelay_][note] = (int) ((float) (int) delayMap[bus] * (float) sampleRate_ / 1024.0f * vf);
             if (++btDelay_ == 9)
+            {
                 btDelay_ = 0;
+            }
         }
     }
     else
@@ -704,19 +852,25 @@ void HammondB3Voice::preach(float* buf, float* pbuf, int note, const ManualDeriv
     {
         int index = wheelnumbers[note + kBusOffsets[bus]];
         if (index < 0 || index >= kWheels)
+        {
             continue;
+        }
         float gain = gn * busEQ[bus] * kStops[md.wavelevel[bus]] * tonegains_[index] * kTapers[note][md.wavelevel[bus]];
         tonegains_[index] *= damp * damping[index];
         float* dest = md.percussion[bus] == 1 ? pbuf : buf;
         const float* source = tonewheel_[index];
         if (gain <= 0.0f)
+        {
             continue;
+        }
         int tdelay = drawTdelay_[bus][note];
         // Bus contact delay / click (NEW_CLICK branch).
         if (offset > tdelay + CLICK_SIZE)
         {
             for (int j = 0; j < count; ++j)
+            {
                 dest[j] += source[j] * gain;
+            }
         }
         else if (offset + count < tdelay)
         {
@@ -726,19 +880,27 @@ void HammondB3Voice::preach(float* buf, float* pbuf, int note, const ManualDeriv
         {
             float clickg = cg * clickGainMap[bus];
             if (invertMap[bus] >= 0.9f)
+            {
                 clickg = -clickg;
+            }
             int pulse = (int) pulseMap[bus];
             if (pulse >= C_PULSE_LIMIT)
+            {
                 pulse = C_PULSE_LIMIT - 1;
+            }
             if (pulse < 0)
+            {
                 pulse = 0;
+            }
             const float* clickp = waves[pulse];
             if (offset + count > tdelay + CLICK_SIZE)
             {
                 // Verbatim loop bound bug: j > halfway never
                 // runs, so the full count is added from dest.
                 for (int j = 0; j < count; ++j)
+                {
                     dest[j] += source[j] * gain;
+                }
             }
             else if (offset < tdelay)
             {
@@ -747,7 +909,9 @@ void HammondB3Voice::preach(float* buf, float* pbuf, int note, const ManualDeriv
                 {
                     int ci = j - start;
                     if (ci > CLICK_SIZE - 1)
+                    {
                         ci = CLICK_SIZE - 1;
+                    }
                     dest[j] += source[j] * gain + clickp[ci] * clickg;
                 }
             }
@@ -757,40 +921,60 @@ void HammondB3Voice::preach(float* buf, float* pbuf, int note, const ManualDeriv
                 {
                     int ci = offset - tdelay + j;
                     if (ci > CLICK_SIZE - 1)
+                    {
                         ci = CLICK_SIZE - 1;
+                    }
                     if (ci < 0)
+                    {
                         ci = 0;
+                    }
                     dest[j] += source[j] * gain + clickp[ci] * clickg;
                 }
             }
         }
         // Crosstalk, skipping drawbar and far-2 entries.
         if (md.wavelevel[bus] == 0 || offset < tdelay)
+        {
             continue;
+        }
         for (int i = 0; i < 9; ++i)
         {
             if (i == 4 || i == 3)
+            {
                 continue;
+            }
             int wheel = xtWheel_[b][index][i];
             if (wheel < 0)
+            {
                 continue;
+            }
             float g = xtGain_[b][index][i];
             for (int j = 0; j < count; ++j)
+            {
                 dest[j] += tonewheel_[wheel][j] * g;
+            }
         }
         // Adjacent drawbar leakage.
         const float* defct = b ? kCrosstalkBright : kCrosstalkNormal;
         auto leak = [&](int busOff) {
             int wheel = wheelnumbers[note + busOff];
             if (wheel < 0 || wheel >= kWheels)
+            {
                 return;
+            }
             for (int j = 0; j < count; ++j)
+            {
                 dest[j] += tonewheel_[wheel][j] * defct[4];
+            }
         };
         if (bus == 0)
+        {
             leak(kBusOffsets[1]);
+        }
         else if (bus == 8)
+        {
             leak(kBusOffsets[7]);
+        }
         else
         {
             leak(kBusOffsets[bus + 1]);
@@ -798,7 +982,9 @@ void HammondB3Voice::preach(float* buf, float* pbuf, int note, const ManualDeriv
         }
     }
     if (++btNote_ >= 61)
+    {
         btNote_ = 0;
+    }
 }
 
 // hammondchorus.c operate(): depth modes 1 (atap/btap,
@@ -821,7 +1007,9 @@ void HammondB3Voice::chorusOperate(float* buf, int count)
         chorusPh_ = buf[0];
     }
     if (!chorusTapsSet_)
+    {
         return; // tap1 == NULL: dest unchanged
+    }
     const int* taps[6];
     float depth;
     if (chorusModeApplied_ == 2)
@@ -862,10 +1050,14 @@ void HammondB3Voice::chorusOperate(float* buf, int count)
         for (int j = 0; j <= 9; ++j)
         {
             if (--chorusMcur_[j] < 0)
+            {
                 chorusMcur_[j] = kChorusMem - 1;
+            }
             int idx = chorusMcur_[j];
             if (idx >= kChorusMem)
+            {
                 idx = kChorusMem - 1;
+            }
             chorusPhaseOut_[j] += (chorusHist_[idx] - chorusPhaseOut_[j]) * tapfilt_[j] * depth;
         }
         chorusHist_[chorusMcur_[9]] = src;
@@ -873,10 +1065,16 @@ void HammondB3Voice::chorusOperate(float* buf, int count)
         {
             chorusTcount_ = 0;
             if (++chorusTap_ >= 32)
+            {
                 chorusTap_ = 0;
+            }
             if (vc)
+            {
                 for (int j = 0; j < 6; ++j)
+                {
                     chorusG_[j] = kTapgain[taps[j][chorusTap_]] * (1.0f - gain);
+                }
+            }
             else
             {
                 chorusG_[0] = kTapgain[taps[0][chorusTap_]];
@@ -885,6 +1083,7 @@ void HammondB3Voice::chorusOperate(float* buf, int count)
         }
         int tt = std::min(chorusTcount_, 2047);
         if (vc)
+        {
             buf[n] = src * gain + (chorusPhaseOut_[taps[0][chorusTap_]] * downgain_[tt] * chorusG_[0] +
                                    chorusPhaseOut_[taps[1][chorusTap_]] * upgain_[tt] * chorusG_[1] +
                                    chorusPhaseOut_[taps[2][chorusTap_]] * downgain_[tt] * chorusG_[2] +
@@ -892,10 +1091,13 @@ void HammondB3Voice::chorusOperate(float* buf, int count)
                                    chorusPhaseOut_[taps[4][chorusTap_]] * downgain_[tt] * chorusG_[4] +
                                    chorusPhaseOut_[taps[5][chorusTap_]] * upgain_[tt] * chorusG_[5]) *
                                       0.5f;
+        }
         else
+        {
             buf[n] = (chorusPhaseOut_[taps[0][chorusTap_]] * downgain_[tt] * chorusG_[0] +
                       chorusPhaseOut_[taps[1][chorusTap_]] * upgain_[tt] * chorusG_[1]) *
                      0.7f;
+        }
         chorusPh_ = src;
     }
 }
@@ -918,7 +1120,9 @@ void HammondB3Voice::reverbOperate(float* left, float* right, int count)
             revStart_[j] = revLptr_[j] = j * kRevDmax;
             revEnd_[j] = revStart_[j] + kPrimes[j] * (int) (mult[j] * d.revDelay);
             if (revEnd_[j] <= revStart_[j])
+            {
                 revEnd_[j] = revStart_[j] + 1;
+            }
         }
     }
     const float feedback = d.revFeedback * 0.5f;
@@ -935,17 +1139,23 @@ void HammondB3Voice::reverbOperate(float* left, float* right, int count)
             linedata += revHist_[revLptr_[j]];
             revHist_[revLptr_[j]] = src * wetdry + (wet + revHist_[revLptr_[j]]) * feedback;
             if (++revLptr_[j] >= revEnd_[j])
+            {
                 revLptr_[j] = revStart_[j];
+            }
         }
         float oldL = left[i], oldR = right[i];
         left[i] = oldL * 0.5f + (revHist_[revLptr_[5]] - linedata * 0.25f) * gain;
         right[i] = oldR * 0.5f + (revHist_[revLptr_[4]] - linedata * 0.25f) * gain;
         revHist_[revLptr_[5]] = linedata * 0.25f - wet * crossover;
         if (++revLptr_[5] >= revEnd_[5])
+        {
             revLptr_[5] = revStart_[5];
+        }
         revHist_[revLptr_[4]] = linedata * 0.25f - wet * crossover;
         if (++revLptr_[4] >= revEnd_[4])
+        {
             revLptr_[4] = revStart_[4];
+        }
     }
 }
 
@@ -955,7 +1165,9 @@ void newValvify(float* buf, int count, float valve, float& lpf)
 {
     int div = (int) (valve * 3.0f);
     if (div >= 2)
+    {
         return;
+    }
     for (int i = 0; i < count; ++i)
     {
         float s;
@@ -1008,9 +1220,13 @@ void HammondB3Voice::leslieOperate(float* left, float* right, int count, const D
             leslieStopped_ = false;
         }
         if (d.leslieSpeedInt == 532)
+        {
             speed = (int) (532.0f - params_.modwheel * 512.0f);
+        }
         else
+        {
             speed = (int) (d.leslieSpeedInt + (127.0f - params_.modwheel * 127.0f));
+        }
     }
     float feedback = d.leslieFeedback;
     float reverb = d.leslieDepth;
@@ -1028,7 +1244,9 @@ void HammondB3Voice::leslieOperate(float* left, float* right, int count, const D
             {
                 leslieInertiaCount_ = 0;
                 if ((leslieTinc_ -= d.leslieInertia) < 0.0f)
+                {
                     leslieTinc_ = 0.0f;
+                }
                 if (++leslieNSpeed_ >= speed)
                 {
                     leslieNSpeed_ = speed;
@@ -1043,7 +1261,9 @@ void HammondB3Voice::leslieOperate(float* left, float* right, int count, const D
                 leslieInertiaCount_ = 0;
                 leslieTinc_ += d.leslieInertia;
                 if (--leslieNSpeed_ <= speed)
+                {
                     leslieNSpeed_ = speed;
+                }
             }
         }
     }
@@ -1071,7 +1291,9 @@ void HammondB3Voice::leslieOperate(float* left, float* right, int count, const D
     }
     std::vector<float> low(count, 0.0f), high(count, 0.0f);
     for (int i = 0; i < count; ++i)
+    {
         in[i] += 1.0f;
+    }
     butterFilter(in.data(), low.data(), leslie_[0].a, 2.0f, count);
     butterFilter(in.data(), high.data(), leslie_[1].a, 2.0f, count);
     std::memset(left, 0, sizeof(float) * count);
@@ -1085,39 +1307,63 @@ void HammondB3Voice::leslieOperate(float* left, float* right, int count, const D
         int histin = loc.histin;
         int revout, revout1, revout2, revout3;
         if ((revout = histin - kRevTaps[0]) < 0)
+        {
             revout = histin - kRevTaps[0] + 8192;
+        }
         if ((revout1 = histin - kRevTaps[1]) < 0)
+        {
             revout1 = histin - kRevTaps[1] + 8192;
+        }
         if ((revout2 = histin - kRevTaps[2]) < 0)
+        {
             revout2 = histin - kRevTaps[2] + 8192;
+        }
         if ((revout3 = histin - kRevTaps[3]) < 0)
+        {
             revout3 = histin - kRevTaps[3] + 8192;
+        }
         for (int i = 0; i < count; ++i)
         {
             history[histin] = ib[i];
             float frac = histout - (float) (int) histout;
             float value;
             if ((histout + 1.0f) >= 8192.0f)
+            {
                 value = history[0] * frac + history[(int) histout] * (1.0f - frac);
+            }
             else
+            {
                 value = history[(int) histout + 1] * frac + history[(int) histout] * (1.0f - frac);
+            }
             float rev = history[revout1] * 0.8f + history[revout2] * 0.36f + history[revout3] * 0.62f;
             obr[i] += ib[i] * volright + value * reverb + (history[revout] + rev) * volleft * feedback;
             obl[i] += ib[i] * volleft + value * reverb + (history[revout] + rev) * volright * feedback;
             history[revout] += (value + rev) * feedback;
             history[histin] += rev * feedback * 0.5f;
             if (++histin >= 8192)
+            {
                 histin = 0;
+            }
             if ((histout += freq1) >= 8192.0f)
+            {
                 histout -= 8192.0f;
+            }
             if (++revout >= 8192)
+            {
                 revout = 0;
+            }
             if (++revout1 >= 8192)
+            {
                 revout1 = 0;
+            }
             if (++revout2 >= 8192)
+            {
                 revout2 = 0;
+            }
             if (++revout3 >= 8192)
+            {
                 revout3 = 0;
+            }
             if (--scanr <= 0.0f)
             {
                 scanr = scan;
@@ -1130,9 +1376,13 @@ void HammondB3Voice::leslieOperate(float* left, float* right, int count, const D
                                                                   : (float) histin + scan - histout;
                 freq1 = (depth - freq1) / scan;
                 if ((scan > 400.0f) && (scanp == (360 >> 1) + loc.toff))
+                {
                     --scanp;
+                }
                 if (++scanp >= 360.0f)
+                {
                     scanp = 0.0f;
+                }
             }
         }
         loc.vol1 = volleft;
@@ -1171,7 +1421,9 @@ void HammondB3Voice::renderManual(int manual, const ManualDerived& md, float* ma
     for (auto& v : voices_[manual])
     {
         if (!v.active)
+        {
             continue;
+        }
         const bool pedal = manual == 1 && v.note < 36;
         const ManualDerived& omd = pedal ? d.pedal : md;
         std::fill(bufMain_.begin(), bufMain_.begin() + count, 0.0f);
@@ -1181,9 +1433,13 @@ void HammondB3Voice::renderManual(int manual, const ManualDerived& md, float* ma
             int key = pedal ? v.note + 36 : v.note;
             int note = key - 36;
             while (note < 0)
+            {
                 note += 12;
+            }
             while (note > 60)
+            {
                 note -= 12;
+            }
             preach(bufMain_.data(), bufPerc_.data(), note, omd, d.bright, d.oscGain, count, v.keyOn, v.velocity);
         }
         else
@@ -1206,17 +1462,23 @@ void HammondB3Voice::renderManual(int manual, const ManualDerived& md, float* ma
                 int idx2 = idx >= 1023 ? 0 : idx + 1;
                 bufMain_[i] = (tabMain[idx] * (1.0f - frac) + tabMain[idx2] * frac) * gain;
                 if (manual == 0)
+                {
                     bufPerc_[i] = (tabPerc[idx] * (1.0f - frac) + tabPerc[idx2] * frac) * gain;
+                }
                 v.wtp += ib * 0.25;
                 if (v.wtp >= 1024.0)
+                {
                     v.wtp -= 1024.0;
+                }
             }
             int& cs = clickset_[manual][v.note & 127];
             if (cs < CLICK_SIZE - count)
             {
                 float cg = omd.clickLev * gain;
                 for (int i = 0; i < count; ++i)
+                {
                     bufMain_[i] += click[cs + i] * cg;
+                }
             }
             cs += count;
         }
@@ -1227,12 +1489,16 @@ void HammondB3Voice::renderManual(int manual, const ManualDerived& md, float* ma
         {
             mainBuf[i] += bufMain_[i] * bufEnv_[i];
             if (percBuf)
+            {
                 percBuf[i] += bufPerc_[i] * bufEnv_[i];
+            }
         }
         v.keyOn = false;
         v.keyOff = false;
         if (v.env.state == 4 && !v.gate)
+        {
             v.active = false;
+        }
     }
 }
 
@@ -1245,12 +1511,20 @@ void HammondB3Voice::renderChunk(int count, float* outL, float* outR)
     std::fill(bufR_.begin(), bufR_.begin() + count, 0.0f);
     std::fill(bufLower_.begin(), bufLower_.begin() + count, 0.0f);
     if (d.preacher)
+    {
         sermonChunk(count, d.bright);
+    }
     bool anyActive = false;
     for (int m = 0; m < 2; ++m)
+    {
         for (auto& v : voices_[m])
+        {
             if (v.active)
+            {
                 anyActive = true;
+            }
+        }
+    }
     renderManual(0, d.upper, bufL_.data(), bufR_.data(), count);
     renderManual(1, d.lower, bufLower_.data(), nullptr, count);
     // Postops: percussive envelope (sound[4], gain 15500).
@@ -1260,9 +1534,13 @@ void HammondB3Voice::renderChunk(int count, float* outL, float* outR)
     percKeyOff_ = false;
     // Merge lower manual (tmpbuf4) into upper leftbuf.
     for (int i = 0; i < count; ++i)
+    {
         bufL_[i] += bufLower_[i];
+    }
     if (d.vibraOn)
+    {
         chorusOperate(bufL_.data(), count);
+    }
     for (int i = 0; i < count; ++i)
     {
         float hpf = bufR_[i];
@@ -1282,7 +1560,9 @@ void HammondB3Voice::renderChunk(int count, float* outL, float* outR)
         outR[i] += bufR_[i] * scale;
     }
     if (!anyActive && tailLeft_ > 0)
+    {
         tailLeft_ = std::max(0, tailLeft_ - count);
+    }
 }
 
 void HammondB3Voice::render(int frames, float* outL, float* outR)

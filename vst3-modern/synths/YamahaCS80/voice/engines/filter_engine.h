@@ -95,13 +95,21 @@ inline constexpr float kDenormScale = 0.00000000001f; // scale (filter.c:335)
 inline float gainTableGain(int i)
 {
     if (i < 0)
+    {
         i = 0;
+    }
     if (i > 16383)
+    {
         i = 16383;
+    }
     if (i == 0)
+    {
         i = 1;
+    }
     if (i == 16383)
+    {
         i = 16382;
+    }
     const double g1 = std::pow(16384.0, 1.0 / 16384.0);
     const double gi = std::pow(16384.0, static_cast<double>(i) / 16384.0);
     return static_cast<float>((gi - g1) / 16384.0);

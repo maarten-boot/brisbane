@@ -42,9 +42,13 @@ float tuneFactor(float value, int semis)
     const double tune = (static_cast<double>(value) - 0.5) * 2.0;
     double notes = 1.0;
     for (int i = 0; i < semis; ++i)
+    {
         notes = (tune > 0) ? notes * noteDiff : notes / noteDiff;
+    }
     if (tune > 0)
+    {
         return static_cast<float>(1.0 + (notes - 1.0) * tune);
+    }
     return static_cast<float>(1.0 - (1.0 - notes) * -tune);
 }
 
@@ -56,7 +60,9 @@ float fineSemiFactor(float value)
     const double tune = static_cast<double>(value) - 0.5;
     const double notes = (tune > 0) ? noteDiff : 1.0 / noteDiff;
     if (tune > 0)
+    {
         return static_cast<float>(1.0 + (notes - 1.0) * tune);
+    }
     return static_cast<float>(1.0 - (1.0 - notes) * -tune);
 }
 
@@ -66,7 +72,9 @@ float interpRead(const float* wt, float wtp)
     const int i = static_cast<int>(wtp);
     const float frac = wtp - static_cast<float>(i);
     if (wtp >= kWaveMask)
+    {
         return wt[i] + (wt[0] - wt[i]) * frac;
+    }
     return wt[i] + (wt[i + 1] - wt[i]) * frac;
 }
 
@@ -75,7 +83,9 @@ float interpRead(const float* wt, float wtp)
 ProphetDco::ProphetDco()
 {
     for (int i = 0; i < kWaveSize; ++i)
+    {
         sineTable_[i] = std::sin(2.0 * M_PI * i / kWaveSize) * kVpo;
+    }
     buildWaves(0.0f);
     dirty_ = true;
 }
@@ -83,50 +93,72 @@ ProphetDco::ProphetDco()
 void ProphetDco::setTranspose(int steps)
 {
     if (steps < 0)
+    {
         steps = 0;
+    }
     if (steps > 5)
+    {
         steps = 5;
+    }
     transpose_ = transposeFactor(steps);
 }
 
 void ProphetDco::setTune(float value)
 {
     if (value < 0.0f)
+    {
         value = 0.0f;
+    }
     if (value > 1.0f)
+    {
         value = 1.0f;
+    }
     tune_ = tuneFactor(value, 7);
 }
 
 void ProphetDco::setSemitone(int steps)
 {
     if (steps < 0)
+    {
         steps = 0;
+    }
     if (steps > 12)
+    {
         steps = 12;
+    }
     // pdcoparam() case 9: factor = note_diff ^ semitones.
     const double noteDiff = std::pow(2.0, 1.0 / 12.0);
     double factor = 1.0;
     for (int i = 0; i < steps; ++i)
+    {
         factor *= noteDiff;
+    }
     semitone_ = static_cast<float>(factor);
 }
 
 void ProphetDco::setFineSemitone(float value)
 {
     if (value < 0.0f)
+    {
         value = 0.0f;
+    }
     if (value > 1.0f)
+    {
         value = 1.0f;
+    }
     fineSemi_ = fineSemiFactor(value);
 }
 
 void ProphetDco::setBend(float value)
 {
     if (value < 0.0f)
+    {
         value = 0.0f;
+    }
     if (value > 1.0f)
+    {
         value = 1.0f;
+    }
     bend_ = tuneFactor(value, 12);
 }
 
@@ -153,12 +185,16 @@ void ProphetDco::buildWaves(float step)
             std::memset(tmp_, 0, sizeof(tmp_));
             blo_.generate(step, tmp_, bristolblo::kSaw); // BLO_SAW = ramp
             for (int i = 0; i < kWaveSize; ++i)
+            {
                 mixed_[i] += tmp_[i];
+            }
         }
         else
         {
             for (int i = 0; i < kWaveSize; ++i)
+            {
                 mixed_[i] += blo_.ramp()[i];
+            }
         }
     }
     if (tri_)
@@ -168,12 +204,16 @@ void ProphetDco::buildWaves(float step)
             std::memset(tmp_, 0, sizeof(tmp_));
             blo_.generate(step, tmp_, bristolblo::kTri);
             for (int i = 0; i < kWaveSize; ++i)
+            {
                 mixed_[i] += tmp_[i];
+            }
         }
         else
         {
             for (int i = 0; i < kWaveSize; ++i)
+            {
                 mixed_[i] += blo_.tri()[i];
+            }
         }
     }
     if (sine_)
@@ -183,12 +223,16 @@ void ProphetDco::buildWaves(float step)
             std::memset(tmp_, 0, sizeof(tmp_));
             blo_.generate(step, tmp_, bristolblo::kSine);
             for (int i = 0; i < kWaveSize; ++i)
+            {
                 mixed_[i] += tmp_[i];
+            }
         }
         else
         {
             for (int i = 0; i < kWaveSize; ++i)
+            {
                 mixed_[i] += sineTable_[i];
+            }
         }
     }
 
@@ -211,7 +255,9 @@ void ProphetDco::buildWaves(float step)
 float genSyncPoints(float* sbuf, const float* sb, float lsv, int count)
 {
     for (; count > 0; count--, lsv = *sb++)
+    {
         *sbuf++ = ((lsv < 0) && (*sb >= 0)) ? lsv / (lsv - *sb) : 0.0f;
+    }
     return lsv;
 }
 
@@ -247,7 +293,9 @@ void ProphetDco::render(const float* pitch, const float* trigger, const float* p
         }
     }
     if (dirty_ || keyOn)
+    {
         buildWaves(step0);
+    }
 
     // Sync points for this block (genSyncPoints), if sync is on and a
     // sync signal is cabled. sbuf is a per-render scratch buffer sized
@@ -276,7 +324,9 @@ void ProphetDco::render(const float* pitch, const float* trigger, const float* p
         {
             const float t = trigger[n];
             if (t > 0.5f && prevTrigger <= 0.5f)
+            {
                 wtp = 0.0f;
+            }
             prevTrigger = t;
         }
 
@@ -298,12 +348,18 @@ void ProphetDco::render(const float* pitch, const float* trigger, const float* p
             S2 = interpRead(ramp, wtp) * ssg * gain;
             float off = width + (pwmMod ? pwmMod[n] : 0.0f);
             if (off < kPwMin)
+            {
                 off = kPwMin;
+            }
             else if (off > kPwMax)
+            {
                 off = kPwMax;
+            }
             wtpSqr = wtp + off;
             if (wtpSqr > kWaveMask)
+            {
                 wtpSqr -= kWaveSize;
+            }
             S2 -= interpRead(ramp, wtpSqr) * ssg * gain;
         }
 
@@ -318,9 +374,13 @@ void ProphetDco::render(const float* pitch, const float* trigger, const float* p
 
             float off = width + (pwmMod ? pwmMod[n] : 0.0f) + wtp;
             if (off < kPwMin)
+            {
                 off = kPwMin;
+            }
             else if (off > kPwMax)
+            {
                 off = kPwMax;
+            }
             wtpSqr = off;
 
             // s1 uses the STALE gdelta from the top of the loop (before
@@ -347,7 +407,9 @@ void ProphetDco::render(const float* pitch, const float* trigger, const float* p
         // input (while-loop spun forever on huge pitch steps).
         wtp = std::fmod(wtp, kWaveSize);
         if (wtp < 0.0f)
+        {
             wtp += kWaveSize;
+        }
     }
 
     phase_ = wtp;

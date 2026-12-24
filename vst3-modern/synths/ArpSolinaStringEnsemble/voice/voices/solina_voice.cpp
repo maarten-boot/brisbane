@@ -18,7 +18,9 @@ float arpTune(float value)
     const float tune = (value - 0.5f) * 2.0f;
     float notes = 1.0f;
     for (int i = 0; i < 7; ++i)
+    {
         notes = tune > 0.0f ? notes * noteDiff : notes / noteDiff;
+    }
     return tune > 0.0f ? 1.0f + (notes - 1.0f) * tune : 1.0f - (1.0f - notes) * -tune;
 }
 } // namespace
@@ -38,16 +40,24 @@ void SolinaVoice::setSampleRate(double sr)
         {
             rampTable_[(size_t) i] = std::sin(j);
             if (i < compress)
+            {
                 j += inc1;
+            }
             else if (i > (count - 2 * compress))
+            {
                 j += inc1;
+            }
             else
+            {
                 j += inc2;
+            }
         }
         tableBuilt_ = true;
     }
     if (revHist_.empty())
+    {
         revHist_.assign((size_t) kDMax * 6, 0.0f);
+    }
 }
 
 float SolinaVoice::rampAt(float pos) const
@@ -65,25 +75,35 @@ void SolinaVoice::noteOn(int note, float /*velocity*/)
     // Retrigger same-note voice if present (divide-down key).
     Voice* v = nullptr;
     for (auto& c : voices_)
+    {
         if (c.active && c.note == note)
         {
             v = &c;
             break;
         }
+    }
     if (v == nullptr)
+    {
         for (auto& c : voices_)
+        {
             if (!c.active)
             {
                 v = &c;
                 break;
             }
+        }
+    }
     if (v == nullptr)
     {
         // Steal oldest releasing, else oldest.
         v = &voices_[0];
         for (auto& c : voices_)
+        {
             if (!c.gate && (v->gate || c.age < v->age))
+            {
                 v = &c;
+            }
+        }
     }
     v->active = true;
     v->gate = true;
@@ -99,12 +119,16 @@ void SolinaVoice::noteOn(int note, float /*velocity*/)
 void SolinaVoice::noteOff(int note)
 {
     for (auto& c : voices_)
+    {
         if (c.active && c.note == note && c.gate)
         {
             c.gate = false;
             if (c.envState != 0)
+            {
                 c.envState = 4; // STATE_RELEASE (pitch kept)
+            }
         }
+    }
 }
 
 void SolinaVoice::allNotesOff(bool soundOff)
@@ -122,7 +146,9 @@ void SolinaVoice::allNotesOff(bool soundOff)
         {
             c.gate = false;
             if (c.envState != 0)
+            {
                 c.envState = 4;
+            }
         }
     }
     if (soundOff)
@@ -136,24 +162,36 @@ void SolinaVoice::allNotesOff(bool soundOff)
 bool SolinaVoice::isActive() const
 {
     for (const auto& c : voices_)
+    {
         if (c.active)
+        {
             return true;
+        }
+    }
     // Effects tails: keep rendering briefly is handled by the
     // processor calling render while voices were recently active;
     // Bristol rolls effects past voice end (audioEngine.c), so
     // report active while the Dimension history is non-silent.
     for (float s : dimHist_)
+    {
         if (s != 0.0f)
+        {
             return true;
+        }
+    }
     return false;
 }
 
 void SolinaVoice::render(int frames, float* outL, float* outR)
 {
     if (frames <= 0)
+    {
         return;
+    }
     if ((int) monoBuf_.size() < frames)
+    {
         monoBuf_.assign((size_t) frames, 0.0f);
+    }
     float* mono = monoBuf_.data();
     std::fill(mono, mono + frames, 0.0f);
 
@@ -165,9 +203,13 @@ void SolinaVoice::render(int frames, float* outL, float* outR)
     // osc0 8192, osc1 8192+t, osc2 8192-t (arpdco tune values /16384)
     float t = 8192.0f - clamp01(d[22]) * 16383.0f;
     if (t >= 8192.0f)
+    {
         t = 8191.0f;
+    }
     if (t <= -8191.0f)
+    {
         t = -8191.0f;
+    }
     const float tuneMul[3] = {arpTune(8192.0f / 16384.0f), arpTune((8192.0f + t) / 16384.0f),
                               arpTune((8192.0f - t) / 16384.0f)};
     // PulseWidth routine (d23): sends v/2, 3v/4, v; arpdco width =
@@ -214,13 +256,17 @@ void SolinaVoice::render(int frames, float* outL, float* outR)
         const float lfoBuf = tri * pwmScale; // bufmerge pwm scaling
         lfoPhase_ += lfoStep;
         if (lfoPhase_ >= 1024.0f)
+        {
             lfoPhase_ -= 1024.0f;
+        }
 
         float sum = 0.0f;
         for (auto& v : voices_)
         {
             if (!v.active)
+            {
                 continue;
+            }
             // Envelope step (envelope.c operate)
             switch (v.envState)
             {
@@ -256,12 +302,18 @@ void SolinaVoice::render(int frames, float* outL, float* outR)
                     break;
             }
             if (!v.active)
+            {
                 continue;
+            }
             // egain slews to gain by 0.01/sample
             if (v.egain < envGain)
+            {
                 v.egain = std::min(envGain, v.egain + 0.01f);
+            }
             else if (v.egain > envGain)
+            {
                 v.egain = std::max(envGain, v.egain - 0.01f);
+            }
             // env buffer + tremelo merge, /12 normalisation
             const float env = ((v.cgain - 1.0f) * v.egain + lfoBuf * tremScale) / 12.0f;
 
@@ -277,7 +329,9 @@ void SolinaVoice::render(int frames, float* outL, float* outR)
                 {
                     const float pos = v.phase[o];
                     if (sawOn[o])
+                    {
                         voiceSum += rampAt(pos) * oscGain[o];
+                    }
                     if (sqrOn[o])
                     {
                         float w = width[o] + lfoBuf;
@@ -318,9 +372,13 @@ void SolinaVoice::renderFx(int frames, float* mono, float* outL, float* outR)
             revStart_[j] = revPtr_[j] = j * kDMax;
             int len = primes[j] * (int) ((float) mult[j] * clamp01(d[28]));
             if (len < 1)
+            {
                 len = 1;
+            }
             if (len > kDMax)
+            {
                 len = kDMax;
+            }
             revEnd_[j] = revStart_[j] + len;
         }
         revDelaySeen_ = d[28];
@@ -339,16 +397,22 @@ void SolinaVoice::renderFx(int frames, float* mono, float* outL, float* outR)
             linedata += hist[revPtr_[j]];
             hist[revPtr_[j]] = source * wetDry + (wet + hist[revPtr_[j]]) * feedback;
             if (++revPtr_[j] >= revEnd_[j])
+            {
                 revPtr_[j] = revStart_[j];
+            }
         }
         // dest (left) = dry*0.5 + (line4 - linedata*0.25) * rgain(1)
         mono[i] = source * 0.5f + (hist[revPtr_[4]] - linedata * 0.25f);
         hist[revPtr_[5]] = linedata * 0.25f - wet * crossover;
         if (++revPtr_[5] >= revEnd_[5])
+        {
             revPtr_[5] = revStart_[5];
+        }
         hist[revPtr_[4]] = linedata * 0.25f - wet * crossover;
         if (++revPtr_[4] >= revEnd_[4])
+        {
             revPtr_[4] = revStart_[4];
+        }
     }
 
     // ---- effect[1] Dimension chorus (dimensionD.c) ----
@@ -368,10 +432,14 @@ void SolinaVoice::renderFx(int frames, float* mono, float* outL, float* outR)
         if (dimDir_ == 0)
         {
             if ((dimCg_ += scan) > gain)
+            {
                 dimDir_ = 1;
+            }
         }
         else if ((dimCg_ -= scan) < 0.0f)
+        {
             dimDir_ = 0;
+        }
         if (scan == 0.0f)
         {
             outR[i] += source * (1.5f - gain) + value * gain;
@@ -384,11 +452,15 @@ void SolinaVoice::renderFx(int frames, float* mono, float* outL, float* outR)
         }
         dimHist_[(size_t) dimIn_] += value * gain * 0.5f;
         if (++dimIn_ >= kHistSize)
+        {
             dimIn_ = 0;
+        }
         dimOut_ = (float) dimIn_ - dimScanP_;
         dimOut_ = bjWrap(dimOut_, (float) kHistSize); // G18: bounded
         if ((dimScanR_ += speed) >= 1024.0f)
+        {
             dimScanR_ -= 1024.0f;
+        }
         dimScanP_ = (std::sin((float) ((int) dimScanR_) * 2.0f * kPi / 1024.0f) + 1.0f) * depth;
     }
 }

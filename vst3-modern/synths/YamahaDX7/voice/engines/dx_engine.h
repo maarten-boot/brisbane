@@ -126,7 +126,9 @@ public:
     void noteOff()
     {
         if (state_ != kDone)
+        {
             state_ = kRelease;
+        }
     }
     void reset()
     {
@@ -163,17 +165,25 @@ private:
     float tableRate(int offset) const
     {
         if (offset < 1)
+        {
             offset = 1;
+        }
         if (offset >= kTableSize)
+        {
             offset = kTableSize - 1;
+        }
         return rateTable_[offset];
     }
     float tableGain(int offset) const
     {
         if (offset < 0)
+        {
             offset = 0;
+        }
         if (offset >= kTableSize)
+        {
             offset = kTableSize - 1;
+        }
         return gainTable_[offset];
     }
     void stepEnvelope(float targetGain);

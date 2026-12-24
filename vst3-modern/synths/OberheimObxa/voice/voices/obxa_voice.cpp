@@ -13,7 +13,9 @@ using namespace bristolvoice;
 void ObxaGlobal::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     lfo_.setSampleRate(sr);
     modLfo_.setSampleRate(sr);
 }
@@ -37,7 +39,9 @@ void ObxaGlobal::update(const ObxaVoice::Params& p)
 void ObxaGlobal::render(int frames, bool modTrigger)
 {
     if (frames <= 0)
+    {
         return;
+    }
     const ObxaVoice::Params& p = params_;
     float* sine = sineBuf_.get(frames);
     float* sqr = sqrBuf_.get(frames);
@@ -50,7 +54,9 @@ void ObxaGlobal::render(int frames, bool modTrigger)
 
     noise_.render(noiseOut, frames);
     for (int i = 0; i < frames; ++i)
+    {
         shIn[i] = noiseOut[i] * 0.21f;
+    }
 
     // Main LFO global only when MULTI is off (operateOBXPreops);
     // with MULTI on each voice renders its own (operateOneOBX).
@@ -63,11 +69,17 @@ void ObxaGlobal::render(int frames, bool modTrigger)
             {
                 float v = 0.0f;
                 if (p.lfoSine)
+                {
                     v += sine[i];
+                }
                 if (p.lfoSquare)
+                {
                     v += sqr[i];
+                }
                 if (p.lfoSH)
+                {
                     v += sh[i] * 0.1f;
+                }
                 lfoOut[i] = v;
             }
         }
@@ -77,7 +89,9 @@ void ObxaGlobal::render(int frames, bool modTrigger)
     // sync is on (MULTI); trigger is a one-sample pulse on
     // note-on, supplied by the processor.
     for (int i = 0; i < frames; ++i)
+    {
         trig[i] = (modTrigger && i == 0) ? 1.0f : 0.0f;
+    }
     modLfo_.renderMulti(trig, nullptr, nullptr, modOut, nullptr, frames);
 }
 
@@ -87,7 +101,9 @@ void ObxaGlobal::render(int frames, bool modTrigger)
 void ObxaVoice::setSampleRate(double sr)
 {
     if (sr <= 0.0)
+    {
         return;
+    }
     sampleRate_ = sr;
     filtEnv_.setSampleRate(sr);
     osc1_.setSampleRate(sr);
@@ -164,7 +180,9 @@ void ObxaVoice::render(const float* gate, const float* trigger, const float* pit
                        const float* noise, const float* modSine, int frames, float* out)
 {
     if (frames <= 0 || !out || !pitch)
+    {
         return;
+    }
     const Params& p = params_;
 
     float* fenvBuf = fenvBuf_.get(frames);
@@ -188,7 +206,9 @@ void ObxaVoice::render(const float* gate, const float* trigger, const float* pit
         float* shIn = shInBuf_.get(frames);
         float* vlfo = voiceLfoBuf_.get(frames);
         for (int i = 0; i < frames; ++i)
+        {
             shIn[i] = noise ? noise[i] * 0.21f : 0.0f;
+        }
         voiceLfo_.renderMultiSH(shIn, sine, sqr, sh, frames);
         if (p.lfoSine || p.lfoSquare || p.lfoSH)
         {
@@ -196,11 +216,17 @@ void ObxaVoice::render(const float* gate, const float* trigger, const float* pit
             {
                 float v = 0.0f;
                 if (p.lfoSine)
+                {
                     v += sine[i];
+                }
                 if (p.lfoSquare)
+                {
                     v += sqr[i];
+                }
                 if (p.lfoSH)
+                {
                     v += sh[i] * 0.1f;
+                }
                 vlfo[i] = v;
             }
         }
@@ -209,7 +235,9 @@ void ObxaVoice::render(const float* gate, const float* trigger, const float* pit
 
     filtEnv_.render(gate, fenvBuf, frames);
     for (int i = 0; i < frames; ++i)
+    {
         fenvBuf[i] *= 12.0f; // adsrbuf Bristol units
+    }
 
     auto applyStepMod = [&](const float* basePitch, const float* stepMod, float* outPitch) {
         for (int i = 0; i < frames; ++i)
@@ -234,14 +262,20 @@ void ObxaVoice::render(const float* gate, const float* trigger, const float* pit
     {
         float step = 0.0f;
         if (p.fmOsc1 && lfoBuf)
+        {
             step += lfoBuf[i] * p.fmDepth * 0.4f;
+        }
         if (p.modOsc1 && modSine)
+        {
             step += modSine[i] * wheel * 0.6f;
+        }
         stepModBuf[i] = step;
         freqMod1 = freqMod1 || step != 0.0f;
         float pwm = (p.pwmOsc1 && lfoBuf) ? lfoBuf[i] * p.pwmDepth * 128.0f : 0.0f;
         if (p.modPwm && modSine)
+        {
             pwm += modSine[i] * wheel * 512.0f;
+        }
         pwmModBuf[i] = pwm;
     }
     const float* pitch1 = pitch;
@@ -258,16 +292,24 @@ void ObxaVoice::render(const float* gate, const float* trigger, const float* pit
     {
         float step = 0.0f;
         if (p.fmOsc2 && lfoBuf)
+        {
             step += lfoBuf[i] * p.fmDepth * 0.4f;
+        }
         if (p.osc1Env)
+        {
             step += fenvBuf[i] * p.fmDepth; // adsrbuf * d_mod1
+        }
         if (p.modOsc2 && modSine)
+        {
             step += modSine[i] * wheel * 0.6f;
+        }
         stepModBuf[i] = step;
         freqMod2 = freqMod2 || step != 0.0f;
         float pwm = (p.pwmOsc2 && lfoBuf) ? lfoBuf[i] * p.pwmDepth * 128.0f : 0.0f;
         if (p.modPwm && modSine)
+        {
             pwm += modSine[i] * wheel * 512.0f;
+        }
         pwmModBuf[i] = pwm;
     }
     const float* pitch2 = pitch;
@@ -281,21 +323,31 @@ void ObxaVoice::render(const float* gate, const float* trigger, const float* pit
     // --- Mixer ---------------------------------------------------
     float osc2Gain = 0.0f;
     if (p.mixOsc2Half && p.mixOsc2Full)
+    {
         osc2Gain = 1.0f;
+    }
     else if (p.mixOsc2Half)
+    {
         osc2Gain = 0.25f;
+    }
     else if (p.mixOsc2Full)
+    {
         osc2Gain = 0.5f;
+    }
     const float noiseGain = p.mixNoise ? 0.4f * 0.21f / 24.0f : 0.0f;
 
     for (int i = 0; i < frames; ++i)
+    {
         filtInBuf[i] = (p.mixOsc1 ? osc1Buf[i] : 0.0f) + osc2Buf[i] * osc2Gain + (noise ? noise[i] * noiseGain : 0.0f);
+    }
 
     for (int i = 0; i < frames; ++i)
     {
         float scratch = fenvBuf[i] * 1.5f;
         if (p.fmFilt && lfoBuf)
+        {
             scratch += lfoBuf[i] * p.fmDepth * 1.5f;
+        }
         filtModBuf[i] = scratch;
     }
     filter_.render(filtInBuf, filtModBuf, pitch, trigger, filtBuf, frames);
@@ -303,7 +355,11 @@ void ObxaVoice::render(const float* gate, const float* trigger, const float* pit
     // --- Amp envelope (+ tremolo) --------------------------------
     ampEnv_.render(gate, aenvBuf, frames);
     if (p.tremolo && lfoBuf)
+    {
         for (int i = 0; i < frames; ++i)
+        {
             aenvBuf[i] += lfoBuf[i] * p.pwmDepth * 0.4f;
+        }
+    }
     amp_.render(filtBuf, aenvBuf, out, frames);
 }
