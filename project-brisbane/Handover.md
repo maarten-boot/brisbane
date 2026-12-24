@@ -1,36 +1,42 @@
-# Brisbane: session handover (updated 2026-12-23, schematic view done: 39 diagrams)
+# Brisbane: session handover (updated 2026-12-24, window and view done)
 
-Read this first in a new session. Then read Plan.md (P4.7 "Schematic view", "Window and view", "Release
-preparation"), Spec.md S-V20 (schematic, 0.25), Tests.md T-V47/T-V48, and Conversation-2026-12-23.md §7–§9.
+Read this first in a new session. Then read Plan.md (P4.7 open items, "Release preparation"), Spec.md S-V21 (0.27),
+Tests.md T-V49..T-V52, and Conversation-2026-12-24.md (plus 2026-12-23 §10).
 
-## Where the work stopped (2026-12-23)
-- Committed on `modernise` (push pending by user: `git push origin modernise`):
-  a8fec73 pilot (Minimoog), 5ace6a2 batch 1 (21 subtractive), ef25999 organs + DX7/matrix + label/title placement,
-  71477ca SID/Granular/BassMaker. 39 diagrams; Mixer none (no Simple view, user 2026-12-23). Working tree clean.
-- Placement rules now (BjSchematicView.h, Spec S-V20): triangle output names outside the slanted edge (above the wire in
-  the upper half, below in the lower half; font fits the gap); titles break only between words (drawTitleFit: largest
-  size, 1 line before 2, squeeze 70 %, floor 9 pt at 50 %), triangle title as wide as its height allows; a box with
-  port names has its title above the ports. Wider blocks set in the editors after the block list (B3 u_wheels,
-  l_wheels, pgen; ARP lfo: `b.w = 2.8f`).
-- Tests on v3p3 (full rebuild, ID modernise dirty at 71477ca code): T-V47 40/40, T-V39..T-V45 40/40, T-V48 28/28.
-  T-V47 can flake (Memorymoog once: window moved, click back to Schematic missed; rerun PASS).
-- Schematic generator helpers (tmp/*-sch.py, schgen*) deleted with the user's OK: edit diagrams directly in each
-  `synths/<S>/Source/PluginEditor.cpp` (`brisbaneSchematic`). Worktree tmp/wt-b1 and branch schematic-b1 deleted.
-- v3c / v3w not rebuilt with the schematic view; packages for the user still at the Simple view level.
+## Where the work stopped (2026-12-24)
+- Committed on `modernise`: f910b5c "P4.7: Window and view (S-V21)". Push pending by user: `git push origin modernise`.
+  Working tree clean.
+- S-V21 (all recommended choices, user 2026-12-23): Simple + Schematic fill the work area (`_NET_WORKAREA`), Classic
+  leaves the maximised state and fits the panel (at least header width, 798 px with Preset/Schematic/Options); Linux
+  standalone uses the native WM frame; JUCE's Options items in an "Options" header button; Windows gets a maximise
+  button; Normal/Compact header button (compact default, `bjSize` in state, `size =` in standalone.conf); On/Off push
+  buttons for bools and 0/1 params; names above every control.
+- Code: `common/BjWindowHooks.h` (window ↔ editor hooks incl. windowBusy), `BjStandaloneApp.cpp` (workArea,
+  linuxSetMaximised = EWMH message via dlopen'd libX11, maximise retry every 700 ms ×8, pending_/wantFill_/busy()),
+  `BjEditorHost.h` (Compact/Options buttons, naturalSize/headerMinWidth, announce waits for still bounds + !busy, ≤10 s),
+  `BjSimpleView.h` (Metrics normal/compact, OnOffButton, more short forms), `BjContrast.h` (On button pair).
+- Gotcha found: JUCE's fullScreen flag does not follow the WM (drops on setBounds; frame button never sets it), and
+  the WM ignores a maximise request before the window is mapped → ask the WM directly and retry.
+- Tests on v3p3 (full rebuild at f910b5c code): T-V49..T-V52 40/40, T-V39..T-V45 40/40, T-V47 40/40, T-V36/T-V37
+  40/40, T-V31 40/40, T-V48 PASS.
+- Not done: Windows build (v3w) of the new BjStandaloneApp code is untested (maximiseButtonPressed path, #if guards);
+  v3c / v3w and packages still at the Simple-view level (before schematic and window/view).
 
 ## Next
-1. User pushes. Optional: look at the remaining crowded diagrams (ARP 2600 wires over VCO names: density, not a bug).
-2. Plan P4.7 "Window and view" items (standalone maximised, maximise button, Normal/Compact, On/Off buttons for 0/1
-   params, XFCE resize → native title bar), BassMaker/Synthi control order, Bit One names.
+1. User pushes.
+2. Plan P4.7 remaining: BassMaker/Synthi control order (globals after step/pin modules), Crumar Bit One names.
 3. Release preparation: clang-format round + always {} (memory: pre-release formatting).
-4. On request: rebuild v3c/v3w and new packages (pack-linux.sh, pack-win.sh).
-5. Suggest a crosscheck Spec/Plan/code after P4.7 (last: Crosscheck-2026-12-15.md).
+4. On request: rebuild v3c/v3w (first Windows compile of S-V21 code) and new packages (pack-linux.sh, pack-win.sh).
+5. Crosscheck Spec/Plan/code after P4.7 (last full one: Crosscheck-2026-12-15.md); S-V21 vs code checked 2026-12-24.
 - Rule: never edit tracked files while a build compiles from the tree (stop it, or use a worktree).
 - tmp leftovers from earlier sessions, ask before deleting: check-schematic-b1, sch-static.sh, sch-syntax.sh,
   wire-sch.sh, t-p47c, logs (*-b1.log, *-sv.log, v3c-*.log, v3p3-off.log, mm-simple.log), __pycache__.
-  Keep: v3p3, v3c, v3w, pnames, packages, toolchains, juce-7.0.12, vst3sdk*, bm, mm, keys.
+  Keep: v3p3, v3c, v3w, pnames, packages, toolchains, juce-7.0.12, vst3sdk*, bm, mm, keys, check-schematic.
 
 ## How to run the new tests
+- `tools/check-window-view.sh <builddir> <outdir> [synth...]` (T-V49..T-V52): Xvfb 1920x1200 + xfwm4 + `strutwin`
+  (40 px dock, work area 0 0 1920 1160); fill/frame/maximised, Compact→Normal, Classic not maximised, Options dialog,
+  restart keeps Normal. Rebuild `Bristol<S>_Standalone` before a one-synth check.
 - `tools/check-schematic-view.sh <builddir> <outdir> [synth...]` (T-V47: selftest, problems=0, click every block
   -> OPEN PASS, reopen schematic; synths without diagram must open Classic).
 - `g++ -std=c++17 -O1 -Wall -Wextra -I vst3-modern/common project-brisbane/tools/check-schematic.cpp -o tmp/check-schematic`
@@ -137,7 +143,7 @@ and "suggest /clear with an updated Handover.md at break points".
   Editors' keyboard areas: `vst3-modern/synths/<synth>/Source/BjKeyRegion.h`.
 - `check-standalone-settings.sh <builddir> <outdir> [synth...]` (T-V36, T-V37, G28): per app on Xvfb with a private HOME
   (`.asoundrc`: ALSA `default` = null PCM, extra null PCM "Brisbane test output"): saved device wins, missing saved device
-  falls back to the sound server; Options > Contrast AAA/Max/Custom 10 via xdotool keys, conf + menu colour + restart.
+  falls back to the sound server; header Contrast AAA/Max/Custom 10 via xdotool keys, conf + menu colour + restart.
 - `check-bitmap-retry.sh <builddir> <outdir> [synth...]` (T-V34, G16): mini-daw `--remote` on Xvfb; read-only cache dir at
   the first editor open, writable at the second: full manifest must be extracted then. Default synth MoogMinimoog.
 - `check-lc-twins.sh <builddir> <outdir> [synth...]` (T-V35, G15) + `lc-twin-roots.py`: case-only twin bitmaps draw as in
