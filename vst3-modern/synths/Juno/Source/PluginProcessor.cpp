@@ -93,7 +93,9 @@ void JunoProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     allNotesOff(true);
     sampleRate_ = sampleRate > 0.0 ? sampleRate : 44100.0;
     for (auto& v : voices_)
+    {
         v.voice.setSampleRate(sampleRate_);
+    }
     chorus_.prepare(sampleRate_);
     const size_t n = (size_t) std::max(1, samplesPerBlock);
     gateBuf_.assign(n, 0.0f);
@@ -149,28 +151,46 @@ void JunoProcessor::voiceNoteOn(int note, float velocity)
     Voice* target = nullptr;
     // Retrigger the same note's voice if it is still gated.
     for (auto& v : voices_)
+    {
         if (v.active && v.gate && v.note == note)
+        {
             target = &v;
+        }
+    }
     // Then a free voice.
     if (target == nullptr)
+    {
         for (auto& v : voices_)
+        {
             if (!v.active)
             {
                 target = &v;
                 break;
             }
+        }
+    }
     // Then the oldest releasing voice.
     if (target == nullptr)
+    {
         for (auto& v : voices_)
+        {
             if (!v.gate && (target == nullptr || v.age < target->age))
+            {
                 target = &v;
+            }
+        }
+    }
     // Then steal the oldest gated voice.
     if (target == nullptr)
     {
         target = &voices_[0];
         for (auto& v : voices_)
+        {
             if (v.age < target->age)
+            {
                 target = &v;
+            }
+        }
     }
     const bool hadLastKey = target->note >= 0;
     target->note = note;
@@ -209,14 +229,20 @@ void JunoProcessor::voiceNoteOn(int note, float velocity)
 void JunoProcessor::voiceNoteOff(int note)
 {
     for (auto& v : voices_)
+    {
         if (v.active && v.gate && v.note == note)
+        {
             v.gate = false; // pitch (v.note) is kept through release
+        }
+    }
 }
 
 void JunoProcessor::stopArpVoice()
 {
     if (arpCurrentNote_ >= 0)
+    {
         voiceNoteOff(arpCurrentNote_);
+    }
     arpCurrentNote_ = -1;
 }
 
@@ -225,10 +251,14 @@ void JunoProcessor::rebuildArpSequence()
     std::vector<int> notes;
     notes.reserve(held_.size());
     for (auto& h : held_)
+    {
         notes.push_back(h.sounding);
+    }
     arpSequence_ = bristolarp::buildSequence(notes, (int) rawParam("arpDir"), (int) rawParam("arpRange"));
     if (arpIndex_ >= arpSequence_.size())
+    {
         arpIndex_ = 0;
+    }
 }
 
 void JunoProcessor::startArpNote(int note, float velocity)
@@ -239,8 +269,12 @@ void JunoProcessor::startArpNote(int note, float velocity)
     // of allocating a fresh voice per step.
     Voice* target = nullptr;
     for (auto& v : voices_)
+    {
         if (v.active && v.note == arpCurrentNote_ && arpCurrentNote_ >= 0)
+        {
             target = &v;
+        }
+    }
     if (target == nullptr)
     {
         voiceNoteOn(note, velocity);
@@ -260,15 +294,23 @@ void JunoProcessor::startArpNote(int note, float velocity)
 void JunoProcessor::arpStep()
 {
     if (arpSequence_.empty())
+    {
         return;
+    }
     if (arpIndex_ >= arpSequence_.size())
+    {
         arpIndex_ = 0;
+    }
     const int note = arpSequence_[arpIndex_];
     arpIndex_ = (arpIndex_ + 1) % arpSequence_.size();
     float velocity = 0.9f;
     for (auto& h : held_)
+    {
         if (h.sounding % 12 == note % 12)
+        {
             velocity = h.velocity;
+        }
+    }
     startArpNote(note, velocity);
     arpCountdown_ = bristolarp::rateSamples(rawParam("arpRate"), sampleRate_);
 }
@@ -279,14 +321,18 @@ void JunoProcessor::inputNoteOn(int note, float velocity)
     const int sounding = juce::jlimit(0, 127, note + transposeOffset_);
     bool found = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             h.velocity = velocity;
             h.released = false;
             found = true;
         }
+    }
     if (!found)
+    {
         held_.push_back({note, sounding, velocity, false});
+    }
 
     if (arpEnabled())
     {
@@ -315,6 +361,7 @@ void JunoProcessor::inputNoteOff(int note)
     // this note-off (stuck note, fix round 3).
     int sounding = -1;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             if (hold_ || sustainPedal_)
@@ -324,15 +371,20 @@ void JunoProcessor::inputNoteOff(int note)
             }
             sounding = h.sounding;
         }
+    }
     if (sounding < 0)
+    {
         return; // unknown note-off: nothing held under this input
+    }
     held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     if (arpEnabled())
     {
         rebuildArpSequence();
         if (held_.empty())
+        {
             stopArpVoice();
+        }
     }
     else
     {
@@ -348,22 +400,30 @@ void JunoProcessor::releaseHeldNotes()
     held_.erase(std::remove_if(held_.begin(), held_.end(),
                                [&gone](const HeldNote& h) {
                                    if (h.released)
+                                   {
                                        gone.push_back(h);
+                                   }
                                    return h.released;
                                }),
                 held_.end());
     if (gone.empty())
+    {
         return;
+    }
     if (arpEnabled())
     {
         rebuildArpSequence();
         if (held_.empty())
+        {
             stopArpVoice();
+        }
     }
     else
     {
         for (auto& h : gone)
+        {
             voiceNoteOff(h.sounding);
+        }
     }
 }
 
@@ -377,14 +437,18 @@ void JunoProcessor::allNotesOff(bool soundOff)
         v.gate = false;
         v.gatePulse = 0;
         if (soundOff)
+        {
             v.active = false;
+        }
     }
 }
 
 void JunoProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     // Grow scratch if the host gave a bigger block than prepared for.
     if ((int) mixBuf_.size() < num)
     {
@@ -404,7 +468,9 @@ void JunoProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
         for (auto& v : voices_)
         {
             if (!v.active)
+            {
                 continue; // never render idle voices (fix round 2)
+            }
             auto p = params;
             p.velocity = v.velocity;
             v.voice.update(p);
@@ -440,20 +506,28 @@ void JunoProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
                         v.glideStep = 0.0f;
                     }
                     else
+                    {
                         v.currentPitch += diff > 0.0f ? v.glideStep : -v.glideStep;
+                    }
                 }
                 else
+                {
                     v.currentPitch = targetPitch;
+                }
                 pitchBuf_[(size_t) i] = v.currentPitch;
             }
 
             std::fill(monoBuf_.begin(), monoBuf_.begin() + num, 0.0f);
             v.voice.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), num, monoBuf_.data());
             for (int i = 0; i < num; ++i)
+            {
                 mixBuf_[(size_t) i] += monoBuf_[(size_t) i];
+            }
 
             if (!v.gate && v.voice.envelopeDone())
+            {
                 v.active = false;
+            }
         }
     }
 
@@ -485,7 +559,9 @@ void JunoProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
     uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
+    {
         allNotesOff(true); // editor closed / panic: nothing stuck
+    }
 
     // Panel state that lives in APVTS (also settable by host automation).
     transposeOffset_ = ((int) rawParam("keyTranspose") - 1) * 12;
@@ -501,7 +577,9 @@ void JunoProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
     if (!powerNow)
     {
         for (auto& v : voices_)
+        {
             v.gate = false;
+        }
     }
     else if (!powerWasOn_)
     {
@@ -511,12 +589,20 @@ void JunoProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
             rebuildArpSequence();
             arpIndex_ = 0;
             if (!arpSequence_.empty())
+            {
                 arpStep();
+            }
         }
         else
+        {
             for (auto& h : held_)
+            {
                 if (!h.released)
+                {
                     voiceNoteOn(h.sounding, h.velocity);
+                }
+            }
+        }
     }
     powerWasOn_ = powerNow;
 
@@ -526,17 +612,23 @@ void JunoProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
     {
         // Silence directly-played voices; arp takes over held notes.
         for (auto& v : voices_)
+        {
             v.gate = false;
+        }
         rebuildArpSequence();
         arpIndex_ = 0;
         if (!arpSequence_.empty())
+        {
             arpStep();
+        }
     }
     else if (!arpNow && arpWasOn_)
     {
         stopArpVoice();
         for (auto& h : held_)
+        {
             voiceNoteOn(h.sounding, h.velocity);
+        }
     }
     arpWasOn_ = arpNow;
     if (arpNow)
@@ -544,7 +636,9 @@ void JunoProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
         // Direction/range may have changed via panel or automation.
         rebuildArpSequence();
         if (held_.empty() && arpCurrentNote_ >= 0)
+        {
             stopArpVoice();
+        }
     }
 
     // GUI keyboard notes queued from the message thread.
@@ -555,10 +649,16 @@ void JunoProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
             notes.swap(guiNotes_);
         }
         for (auto& n : notes)
+        {
             if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f);
+            }
             else
+            {
                 inputNoteOff(n.note);
+            }
+        }
     }
 
     // Sample-accurate-ish rendering: split at MIDI events and at
@@ -569,16 +669,22 @@ void JunoProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         int segmentEnd = nextEvent;
         if (arpEnabled() && !arpSequence_.empty())
+        {
             segmentEnd = std::min(segmentEnd, pos + std::max(1, arpCountdown_));
+        }
 
         if (segmentEnd > pos)
         {
             renderSegment(buffer, pos, segmentEnd - pos);
             if (arpEnabled() && !arpSequence_.empty())
+            {
                 arpCountdown_ -= (segmentEnd - pos);
+            }
             pos = segmentEnd;
         }
 
@@ -589,11 +695,17 @@ void JunoProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
             ++midiIt;
             progressed = true;
             if (msg.isNoteOn())
+            {
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+            }
             else if (msg.isNoteOff())
+            {
                 inputNoteOff(msg.getNoteNumber());
+            }
             else if (msg.isPitchWheel())
+            {
                 pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 1)
             {
                 // Mod wheel = LFO rate (Bristol contcontroller[1]);
@@ -611,9 +723,13 @@ void JunoProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
                 sustainPedal_ = pedal;
             }
             else if (msg.isAllNotesOff())
+            {
                 allNotesOff(false);
+            }
             else if (msg.isAllSoundOff())
+            {
                 allNotesOff(true);
+            }
         }
 
         if (arpEnabled() && !arpSequence_.empty() && arpCountdown_ <= 0 && pos < numSamples)
@@ -623,31 +739,43 @@ void JunoProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
         }
 
         if (!progressed && segmentEnd == pos)
+        {
             break; // safety: never spin
+        }
     }
     // Drain any MIDI stamped at/after the block end (rare).
     for (; midiIt != midi.end(); ++midiIt)
     {
         auto msg = (*midiIt).getMessage();
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber());
+        }
     }
 }
 
 void JunoProcessor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
     auto setFloat = [this](const char* id, float v01) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, v01));
+        }
     };
     auto setNorm = setFloat;
     auto setBool = [this](const char* id, bool on) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost(on ? 1.0f : 0.0f);
+        }
     };
     const float v = (float) value / 16383.0f;
 
@@ -708,9 +836,13 @@ void JunoProcessor::handleBrightonMsg(int controller, int oper, int value)
         // value): the payload is in value, not oper.
         (void) oper;
         if (value == 0xb18 - 12 || value == 0xb18 || value == 0xb18 + 12)
+        {
             setNorm("keyTranspose", (float) ((value - 0xb18) / 12 + 1) / 2.0f);
+        }
         else if ((value & ~1) == 0xc00) // BRISTOL_HOLD
+        {
             setBool("hold", (value & 1) != 0);
+        }
         return;
     }
 
@@ -769,42 +901,70 @@ void JunoProcessor::handleBrightonMsg(int controller, int oper, int value)
         }
     }
     else if (controller == 0 && oper == 2)
+    {
         setFloat("lfoRate", v);
+    }
     else if (controller == 7 && oper == 0)
+    {
         setFloat("lfoDelay", v);
+    }
     else if (controller == 1)
     {
         if (oper == 7)
+        {
             setBool("pulse", value > 0);
+        }
         else if (oper == 4)
+        {
             setBool("saw", value > 0);
+        }
         else if (oper == 6)
+        {
             setFloat("subLevel", v);
+        }
     }
     else if (controller == 6 && oper == 0)
+    {
         setFloat("noiseLevel", v);
+    }
     else if (controller == 2 && oper == 0)
+    {
         setFloat("hpf", v);
+    }
     else if (controller == 3)
     {
         if (oper == 0)
+        {
             setFloat("cutoff", v);
+        }
         else if (oper == 1)
+        {
             setFloat("resonance", v);
+        }
         else if (oper == 3)
+        {
             setFloat("keyTrack", v);
+        }
         // oper 4 = filter type init, ignored
     }
     else if (controller == 4)
     {
         if (oper == 0)
+        {
             setFloat("attack", v);
+        }
         else if (oper == 1)
+        {
             setFloat("decay", v);
+        }
         else if (oper == 2)
+        {
             setFloat("sustain", v);
+        }
         else if (oper == 3)
+        {
             setFloat("release", v);
+        }
     }
     // Memory/MIDI management devices are handled inside Brighton
     // (loadMemory/saveMemory in BrightonShim.c); nothing to map here.

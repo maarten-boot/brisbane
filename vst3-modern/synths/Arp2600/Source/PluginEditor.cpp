@@ -39,9 +39,13 @@ int extractBitmaps(juce::File& rootOut)
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
         if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
+        {
             ++ok;
+        }
         else
+        {
             bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
+        }
     }
     extractedCount = ok;
     rootOut = root;
@@ -56,7 +60,9 @@ Arp2600Processor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
 {
     if (g_processorForBrighton != nullptr)
+    {
         g_processorForBrighton->handleBrightonMsg(controller, oper, value);
+    }
 }
 
 // APVTS param -> Brighton ARP 2600 panel device index
@@ -128,7 +134,9 @@ Arp2600Editor::Arp2600Editor(Arp2600Processor& p) : AudioProcessorEditor(&p), pr
     setResizable(true, true);
     setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
+    {
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
+    }
     setSize(BJ_WIDTH, BJ_HEIGHT);
     if (brightonWin_ != nullptr)
     {
@@ -145,7 +153,9 @@ Arp2600Editor::~Arp2600Editor()
     processor_.requestPanic(); // no stuck notes after editor close
     bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
+    {
         g_processorForBrighton = nullptr;
+    }
 }
 
 void Arp2600Editor::paint(juce::Graphics& g)
@@ -201,7 +211,9 @@ juce::Point<int> Arp2600Editor::toBrighton(juce::Point<float> pos) const
 void Arp2600Editor::mouseDown(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // No keyboard panel on the 2600. The Manual Start button
@@ -218,7 +230,9 @@ void Arp2600Editor::mouseDown(const juce::MouseEvent& e)
 void Arp2600Editor::mouseUp(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -237,7 +251,9 @@ void Arp2600Editor::mouseUp(const juce::MouseEvent& e)
 void Arp2600Editor::mouseDrag(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -246,17 +262,23 @@ void Arp2600Editor::mouseDrag(const juce::MouseEvent& e)
 void Arp2600Editor::mouseMove(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 void Arp2600Editor::syncParamsToGui()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     processor_.syncingToGui = true;
     for (const auto& s : kDeviceSync)
     {
@@ -275,12 +297,18 @@ void Arp2600Editor::syncParamsToGui()
 void Arp2600Editor::timerCallback()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+    {
         syncParamsToGui();
+    }
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 // P4.7 presets: the memories' device values back to host parameters (BjPresets.h)
@@ -328,8 +356,12 @@ bj::schematic::Diagram brisbaneSchematic()
     };
     d.blocks.back().output = true;
     for (auto& b : d.blocks) // a little wider: room for the title next to the long input name "s&h in"
+    {
         if (b.id == "lfo")
+        {
             b.w = 2.8f;
+        }
+    }
     struct Port
     {
         const char* block;
@@ -381,7 +413,9 @@ bj::schematic::Diagram brisbaneSchematic()
     {
         const In& in = ins[i];
         if (in.block == nullptr)
+        {
             continue;
+        }
         std::vector<Cond> base;
         std::string level;
         if (in.gain >= 0)
@@ -394,7 +428,9 @@ bj::schematic::Diagram brisbaneSchematic()
         {
             auto when = base;
             for (int o = 0; o < 35; ++o)
+            {
                 when.push_back({dev(82 + o), '!', (float) (i + 1)});
+            }
             d.edges.push_back(edge(n.block, n.port, in.block, in.port, when,
                                    std::string("normalled") + level + "; a patch cord into this input replaces it",
                                    "Patch"));
@@ -402,7 +438,9 @@ bj::schematic::Diagram brisbaneSchematic()
         for (int o = 0; o < 35; ++o)
         {
             if (outs[o].block == nullptr)
+            {
                 continue;
+            }
             auto when = base;
             when.push_back({dev(82 + o), '=', (float) (i + 1)});
             d.edges.push_back(onlyWhenOn(edge(outs[o].block, outs[o].port, in.block, in.port, when,

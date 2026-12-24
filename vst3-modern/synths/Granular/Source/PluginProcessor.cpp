@@ -12,7 +12,9 @@ juce::AudioParameterFloat* floatParam(const char* id, const char* name, float lo
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
+    {
         range.interval = step;
+    }
     return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, def);
 }
 
@@ -198,7 +200,9 @@ GranularVoice::Params GranularProcessor::readParams() const
 {
     GranularVoice::Params p;
     for (int i = 0; i < GranularVoice::kDevices; ++i)
+    {
         p.d[(size_t) i] = dev(i);
+    }
     p.bendSemis = pitchWheel_.load() * 2.0f;
     p.modWheel = modWheel_.load();
     return p;
@@ -207,11 +211,15 @@ GranularVoice::Params GranularProcessor::readParams() const
 void GranularProcessor::setDevRaw(int device, float raw)
 {
     if (device < 0 || device >= 129)
+    {
         return;
+    }
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", device);
     if (auto* par = apvts.getParameter(id))
+    {
         par->setValueNotifyingHost(par->convertTo0to1(raw));
+    }
 }
 
 // ------------------------------------------------------------------ notes
@@ -221,14 +229,18 @@ void GranularProcessor::inputNoteOn(int note, float velocity)
     note = juce::jlimit(0, 127, note);
     bool found = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             h.velocity = velocity;
             h.released = false;
             found = true;
         }
+    }
     if (!found)
+    {
         held_.push_back({note, velocity, false});
+    }
     // Polyphonic granular: a voice per note (16).
     voice_.noteOn(note, velocity);
 }
@@ -237,6 +249,7 @@ void GranularProcessor::inputNoteOff(int note)
 {
     bool known = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             known = true;
@@ -246,8 +259,11 @@ void GranularProcessor::inputNoteOff(int note)
                 return;
             }
         }
+    }
     if (!known)
+    {
         return;
+    }
     held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     voice_.noteOff(note); // pitch kept through release
@@ -269,15 +285,21 @@ void GranularProcessor::programChange(int program)
     std::vector<unsigned char> occupied((size_t) BJ_MEMORY_SLOTS);
     bjMemoryExport(slots.data(), occupied.data());
     if (program < 0 || program >= BJ_MEMORY_SLOTS || !occupied[(size_t) program])
+    {
         return;
+    }
     for (int i = 0; i < BJ_MEMORY_ACTIVE; ++i)
+    {
         setDevRaw(i, slots[(size_t) program * BJ_MEMORY_ACTIVE + i]);
+    }
 }
 
 void GranularProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) outLBuf_.size() < num)
     {
         outLBuf_.assign((size_t) num, 0.0f);
@@ -297,11 +319,17 @@ void GranularProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int star
     {
         float* out = buffer.getWritePointer(ch) + start;
         if (ch == 0)
+        {
             std::copy(outLBuf_.begin(), outLBuf_.begin() + num, out);
+        }
         else if (ch == 1)
+        {
             std::copy(outRBuf_.begin(), outRBuf_.begin() + num, out);
+        }
         else
+        {
             std::fill(out, out + num, 0.0f);
+        }
     }
 }
 
@@ -313,7 +341,9 @@ void GranularProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
     uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
+    {
         allNotesOff(true); // editor closed / panic: nothing stuck
+    }
 
     {
         std::vector<GuiNote> notes;
@@ -322,10 +352,16 @@ void GranularProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
             notes.swap(guiNotes_);
         }
         for (auto& n : notes)
+        {
             if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f);
+            }
             else
+            {
                 inputNoteOff(n.note);
+            }
+        }
     }
 
     int pos = 0;
@@ -334,7 +370,9 @@ void GranularProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
@@ -347,15 +385,25 @@ void GranularProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
             ++midiIt;
             progressed = true;
             if (msg.isNoteOn())
+            {
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+            }
             else if (msg.isNoteOff())
+            {
                 inputNoteOff(msg.getNoteNumber());
+            }
             else if (msg.isController() && msg.getControllerNumber() == 1)
+            {
                 modWheel_.store(msg.getControllerValue() / 127.0f);
+            }
             else if (msg.isPitchWheel())
+            {
                 pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            }
             else if (msg.isProgramChange())
+            {
                 programChange(msg.getProgramChangeNumber());
+            }
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
                 const bool pedal = msg.getControllerValue() >= 64;
@@ -364,37 +412,57 @@ void GranularProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
                     sustainPedal_ = false;
                     std::vector<int> gone;
                     for (auto& h : held_)
+                    {
                         if (h.released)
+                        {
                             gone.push_back(h.input);
+                        }
+                    }
                     for (int n : gone)
+                    {
                         inputNoteOff(n);
+                    }
                 }
                 sustainPedal_ = pedal;
             }
             else if (msg.isAllNotesOff()) // CC123
+            {
                 allNotesOff(false);
+            }
             else if (msg.isAllSoundOff()) // CC120
+            {
                 allNotesOff(true);
+            }
         }
         if (!progressed && nextEvent == pos)
+        {
             break;
+        }
     }
     for (; midiIt != midi.end(); ++midiIt)
     {
         auto msg = (*midiIt).getMessage();
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber());
+        }
         else if (msg.isProgramChange())
+        {
             programChange(msg.getProgramChangeNumber());
+        }
     }
 }
 
 void GranularProcessor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
 
     if (controller == 0xd00) // BRISTOL_EVENT_KEYON (panel keyboard)
     {

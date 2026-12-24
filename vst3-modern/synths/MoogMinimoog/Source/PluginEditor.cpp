@@ -38,9 +38,13 @@ int extractBitmaps(juce::File& rootOut)
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
         if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
+        {
             ++ok;
+        }
         else
+        {
             bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
+        }
     }
     extractedCount = ok;
     rootOut = root;
@@ -55,7 +59,9 @@ MiniProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
 {
     if (g_processorForBrighton != nullptr)
+    {
         g_processorForBrighton->handleBrightonMsg(controller, oper, value);
+    }
 }
 
 // APVTS param -> Brighton Mini panel device index (brightonMini.c
@@ -119,7 +125,9 @@ MiniEditor::MiniEditor(MiniProcessor& p) : AudioProcessorEditor(&p), processor_(
     setResizable(true, true);
     setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
+    {
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
+    }
     setSize(BJ_WIDTH, BJ_HEIGHT);
     if (brightonWin_ != nullptr)
     {
@@ -136,7 +144,9 @@ MiniEditor::~MiniEditor()
     processor_.requestPanic(); // no stuck notes after editor close
     bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
+    {
         g_processorForBrighton = nullptr;
+    }
 }
 
 void MiniEditor::paint(juce::Graphics& g)
@@ -192,7 +202,9 @@ juce::Point<int> MiniEditor::toBrighton(juce::Point<float> pos) const
 void MiniEditor::mouseDown(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     // P4.5: ask libbrighton (BRIGHTON_KEY_PANEL) instead of a fixed rectangle.
     pressWasKeyboard_ = bjKeyPanelAt(brightonWin_, pt.x, pt.y) != 0;
@@ -204,7 +216,9 @@ void MiniEditor::mouseDown(const juce::MouseEvent& e)
 void MiniEditor::mouseUp(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -223,28 +237,38 @@ void MiniEditor::mouseUp(const juce::MouseEvent& e)
 void MiniEditor::mouseDrag(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
+    {
         bjReleaseKeys(brightonWin_, 1); // glide: only the key under the pointer stays on
+    }
     repaint();
 }
 
 void MiniEditor::mouseMove(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 void MiniEditor::syncParamsToGui()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     processor_.syncingToGui = true;
     for (const auto& s : kDeviceSync)
     {
@@ -262,12 +286,18 @@ void MiniEditor::syncParamsToGui()
 void MiniEditor::timerCallback()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+    {
         syncParamsToGui();
+    }
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 // P4.7 presets: the memories' device values back to host parameters (BjPresets.h)

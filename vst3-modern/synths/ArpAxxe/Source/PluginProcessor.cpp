@@ -135,7 +135,9 @@ void AxxeProcessor::startNote(int note, float velocity, bool retrigger)
     {
         triggerPending_ = true;
         if (wasGated)
+        {
             gatePulse_ = 32; // restrike: brief gate low (KEYREON)
+        }
     }
     // Bristol glide: time = value^2 * glidemax (5 s default,
     // axxeController case 0), constant log-frequency rate. No
@@ -148,9 +150,13 @@ void AxxeProcessor::startNote(int note, float velocity, bool retrigger)
         const float glide = rawParam("glide");
         const double glideSeconds = (double) glide * glide * 5.0;
         if (glideSeconds > 0.0)
+        {
             glideStep_ = (float) (std::abs(targetPitch - currentPitch_) / (glideSeconds * sampleRate_));
+        }
         else
+        {
             currentPitch_ = targetPitch;
+        }
     }
     else
     {
@@ -175,6 +181,7 @@ void AxxeProcessor::inputNoteOff(int note)
 {
     bool found = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             found = true;
@@ -184,8 +191,11 @@ void AxxeProcessor::inputNoteOff(int note)
                 return;
             }
         }
+    }
     if (!found)
+    {
         return;
+    }
     held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     if (!held_.empty())
@@ -204,7 +214,9 @@ void AxxeProcessor::releaseHeldNotes()
 {
     held_.erase(std::remove_if(held_.begin(), held_.end(), [](const HeldNote& h) { return h.released; }), held_.end());
     if (held_.empty())
+    {
         gate_ = false;
+    }
     else
     {
         auto& last = held_.back();
@@ -217,13 +229,17 @@ void AxxeProcessor::allNotesOff(bool soundOff)
     held_.clear();
     gate_ = false;
     if (soundOff)
+    {
         active_ = false;
+    }
 }
 
 void AxxeProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) monoBuf_.size() < num)
     {
         gateBuf_.assign((size_t) num, 0.0f);
@@ -248,7 +264,9 @@ void AxxeProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
         {
             gateBuf_[(size_t) i] = (gate_ && gatePulse_ <= 0) ? 1.0f : 0.0f;
             if (gatePulse_ > 0)
+            {
                 --gatePulse_;
+            }
             if (glideStep_ > 0.0f)
             {
                 const float diff = targetPitch - currentPitch_;
@@ -258,10 +276,14 @@ void AxxeProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
                     glideStep_ = 0.0f;
                 }
                 else
+                {
                     currentPitch_ += diff > 0.0f ? glideStep_ : -glideStep_;
+                }
             }
             else
+            {
                 currentPitch_ = targetPitch;
+            }
             pitchBuf_[(size_t) i] = currentPitch_;
         }
         std::fill(trigBuf_.begin(), trigBuf_.begin() + num, 0.0f);
@@ -272,16 +294,22 @@ void AxxeProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
         }
         voice_.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), num, monoBuf_.data());
         if (!gate_ && voice_.envelopeDone())
+        {
             active_ = false; // idle voice not rendered
+        }
     }
 
     for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
     {
         float* out = buffer.getWritePointer(ch) + start;
         if (ch < 2)
+        {
             std::copy(monoBuf_.begin(), monoBuf_.begin() + num, out);
+        }
         else
+        {
             std::fill(out, out + num, 0.0f);
+        }
     }
 }
 
@@ -293,7 +321,9 @@ void AxxeProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
     uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
+    {
         allNotesOff(true);
+    }
 
     {
         std::vector<GuiNote> notes;
@@ -302,10 +332,16 @@ void AxxeProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
             notes.swap(guiNotes_);
         }
         for (auto& n : notes)
+        {
             if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f);
+            }
             else
+            {
                 inputNoteOff(n.note);
+            }
+        }
     }
 
     int pos = 0;
@@ -314,7 +350,9 @@ void AxxeProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
@@ -327,13 +365,21 @@ void AxxeProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
             ++midiIt;
             progressed = true;
             if (msg.isNoteOn())
+            {
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+            }
             else if (msg.isNoteOff())
+            {
                 inputNoteOff(msg.getNoteNumber());
+            }
             else if (msg.isPitchWheel())
+            {
                 pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 1)
+            {
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
                 const bool pedal = msg.getControllerValue() >= 64;
@@ -345,34 +391,50 @@ void AxxeProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
                 sustainPedal_ = pedal;
             }
             else if (msg.isAllNotesOff()) // CC123
+            {
                 allNotesOff(false);
+            }
             else if (msg.isAllSoundOff()) // CC120
+            {
                 allNotesOff(true);
+            }
         }
         if (!progressed && nextEvent == pos)
+        {
             break;
+        }
     }
     for (; midiIt != midi.end(); ++midiIt)
     {
         auto msg = (*midiIt).getMessage();
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber());
+        }
     }
 }
 
 void AxxeProcessor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
     auto setFloat = [this](const char* id, float v01) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, v01));
+        }
     };
     auto setBool = [this](const char* id, bool on) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost(on ? 1.0f : 0.0f);
+        }
     };
     const float v = (float) value / 16383.0f;
 
@@ -399,7 +461,9 @@ void AxxeProcessor::handleBrightonMsg(int controller, int oper, int value)
         return;
     }
     if (controller == 127) // MIDI channel buttons: host covers this
+    {
         return;
+    }
 
     // Panel dispatch table from brightonAxxe.c axxeInit().
     // axxeInit also sends operator constants at startup (grooming
@@ -413,33 +477,53 @@ void AxxeProcessor::handleBrightonMsg(int controller, int oper, int value)
     {
         case 1: // DCO1 (pulse) PW; oper 6 = axxeInit PWM flag
             if (oper == 0)
+            {
                 setFloat("vcoPw", v);
+            }
             break;
         case 2: // LFO; oper 1 = axxeInit sync constant
             if (oper == 0)
+            {
                 setFloat("lfoFreq", v);
+            }
             break;
         case 3: // Filter; oper 2/4 = axxeInit mod amount / type
             if (oper == 0)
+            {
                 setFloat("cutoff", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("resonance", v);
+            }
             else if (oper == 3)
+            {
                 setFloat("kbdTrack", v);
+            }
             break;
         case 4: // ADSR; oper 4 = axxeInit gain constant
             if (oper == 0)
+            {
                 setFloat("attack", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("decay", v);
+            }
             else if (oper == 2)
+            {
                 setFloat("sustain", v);
+            }
             else if (oper == 3)
+            {
                 setFloat("release", v);
+            }
             break;
         case 6: // Noise
             if (oper == 1)
+            {
                 setBool("noisePink", value > 0);
+            }
             break;
         case 126: // axxeController panel parameters
             switch (oper)

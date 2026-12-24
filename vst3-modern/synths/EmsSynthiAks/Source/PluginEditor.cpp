@@ -38,9 +38,13 @@ int extractBitmaps(juce::File& rootOut)
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
         if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
+        {
             ++ok;
+        }
         else
+        {
             bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
+        }
     }
     extractedCount = ok;
     rootOut = root;
@@ -55,7 +59,9 @@ AksProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
 {
     if (g_processorForBrighton != nullptr)
+    {
         g_processorForBrighton->handleBrightonMsg(controller, oper, value);
+    }
 }
 
 // APVTS params d0..d318 map 1:1 onto brightonSAks.c panel
@@ -96,7 +102,9 @@ AksEditor::AksEditor(AksProcessor& p) : AudioProcessorEditor(&p), processor_(p)
     setResizable(true, true);
     setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
+    {
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
+    }
     setSize(BJ_WIDTH, BJ_HEIGHT);
     if (brightonWin_ != nullptr)
     {
@@ -113,7 +121,9 @@ AksEditor::~AksEditor()
     processor_.requestPanic(); // no stuck notes after editor close
     bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
+    {
         g_processorForBrighton = nullptr;
+    }
 }
 
 void AksEditor::paint(juce::Graphics& g)
@@ -169,7 +179,9 @@ juce::Point<int> AksEditor::toBrighton(juce::Point<float> pos) const
 void AksEditor::mouseDown(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // No keyboard panel on the AKS. The trigger button
@@ -185,7 +197,9 @@ void AksEditor::mouseDown(const juce::MouseEvent& e)
 void AksEditor::mouseUp(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -203,7 +217,9 @@ void AksEditor::mouseUp(const juce::MouseEvent& e)
 void AksEditor::mouseDrag(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -212,17 +228,23 @@ void AksEditor::mouseDrag(const juce::MouseEvent& e)
 void AksEditor::mouseMove(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 void AksEditor::syncParamsToGui()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     processor_.syncingToGui = true;
     for (int i = 0; i < AksVoice::kDevices; ++i)
     {
@@ -242,12 +264,18 @@ void AksEditor::syncParamsToGui()
 void AksEditor::timerCallback()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+    {
         syncParamsToGui();
+    }
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 // P4.7 presets: memory index i = panel device i = parameter d<i> (the panel's Load, shim bjMemoryLoadViaPanel).
@@ -255,7 +283,9 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     std::vector<bj::PresetMapEntry> m;
     for (int i = 0; i < BJ_MEMORY_ACTIVE; ++i)
+    {
         m.push_back({"d" + juce::String(i), 0, i});
+    }
     return m;
 }
 

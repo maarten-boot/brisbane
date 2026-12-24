@@ -30,9 +30,13 @@ const uint32_t *
 bjFramebuffer(int *width, int *height)
 {
 	if (width)
+	{
 		*width = BJ_WIDTH;
+	}
 	if (height)
+	{
 		*height = BJ_HEIGHT;
+	}
 	return bj_fb;
 }
 int
@@ -56,7 +60,9 @@ bjQueueEvent(int type, int command, int x, int y, int w, int h, int key)
 	int next = (bj_qtail + 1) % BJ_QUEUE_SIZE;
 	brightonEvent *e;
 	if (next == bj_qhead)
+	{
 		return; /* full: drop (motion floods) */
+	}
 	e = &bj_queue[bj_qtail];
 	memset(e, 0, sizeof(*e));
 	e->type = type;
@@ -85,11 +91,17 @@ bjMouse(void *win, int type, int x, int y, int button)
 {
 	(void) win;
 	if (type == 0)
+	{
 		bjQueueEvent(BJ_X_BUTTONPRESS, BRIGHTON_BUTTONPRESS, x, y, 0, 0, button);
+	}
 	else if (type == 1)
+	{
 		bjQueueEvent(BJ_X_BUTTONRELEASE, BRIGHTON_BUTTONRELEASE, x, y, 0, 0, button);
+	}
 	else
+	{
 		bjQueueEvent(BJ_X_MOTION, BRIGHTON_MOTION, x, y, 0, 0, 0);
+	}
 	bjPump(win);
 }
 
@@ -251,7 +263,9 @@ BAllocColorByName(brightonDisplay *display, brightonPalette *color, char *name)
 	 * Brighton bitmaps. Map Blue to pure blue so BDrawArea skips it,
 	 * anything else to black. */
 	if (name && strcmp(name, "Blue") == 0)
+	{
 		return BAllocColor(display, color, 0, 0, 65535);
+	}
 	return BAllocColor(display, color, 0, 0, 0);
 }
 
@@ -279,9 +293,13 @@ BDrawArea(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int 
 		int by = sy + y;
 		int dy = desty + y;
 		if (by < 0 || by >= bitmap->height)
+		{
 			continue;
+		}
 		if (dy < 0 || dy >= BJ_HEIGHT)
+		{
 			continue;
+		}
 		for (x = 0; x < sw; x++)
 		{
 			int bx = sx + x;
@@ -289,18 +307,28 @@ BDrawArea(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int 
 			int pindex;
 			brightonPalette *pal;
 			if (bx < 0 || bx >= bitmap->width)
+			{
 				continue;
+			}
 			if (dx < 0 || dx >= BJ_WIDTH)
+			{
 				continue;
+			}
 			pindex = pixels[by * bitmap->width + bx];
 			if (pindex < 0)
+			{
 				continue;
+			}
 			pal = &palette[pindex];
 			/* Do not render blue (transparency), as in bRender.c */
 			if (pal->red == 0 && pal->green == 0 && pal->blue == 65535)
+			{
 				continue;
+			}
 			if (pal->pixel < 0)
+			{
 				BAllocColor(display, pal, pal->red, pal->green, pal->blue);
+			}
 			bj_fb[dy * BJ_WIDTH + dx] = (uint32_t) pal->pixel;
 		}
 	}
@@ -318,14 +346,20 @@ BCopyArea(brightonDisplay *display, int x, int y, int w, int h, int dx, int dy)
 	int row;
 	(void) display;
 	if (x == dx && y == dy)
+	{
 		return 0;
+	}
 	for (row = 0; row < h; row++)
 	{
 		int sy = y + row, ty = dy + row;
 		if (sy < 0 || sy >= BJ_HEIGHT || ty < 0 || ty >= BJ_HEIGHT)
+		{
 			continue;
+		}
 		if (x < 0 || dx < 0 || x + w > BJ_WIDTH || dx + w > BJ_WIDTH)
+		{
 			continue;
+		}
 		memmove(&bj_fb[ty * BJ_WIDTH + dx], &bj_fb[sy * BJ_WIDTH + x], (size_t) w * sizeof(uint32_t));
 	}
 	bj_dirty = 1;
@@ -341,7 +375,9 @@ BNextEvent(brightonDisplay *display, brightonEvent *event)
 {
 	(void) display;
 	if (bj_qhead == bj_qtail)
+	{
 		return 0;
+	}
 	*event = bj_queue[bj_qhead];
 	bj_qhead = (bj_qhead + 1) % BJ_QUEUE_SIZE;
 	return 1;
@@ -393,7 +429,9 @@ bjCreate(const char *bitmapRoot)
 	bjTemplateRestore(&pro1App);
 	win = brightonInterface(&pro1App, 4, 0, 0, 0.0f, 0, 0, 0);
 	if (win == NULL)
+	{
 		return NULL;
+	}
 	bjSetSynthWindow(win);
 	/* brightonCreateWindow forces 10x10 and waits for the window
 	 * manager's ConfigureNotify; the editor is the window manager. */
@@ -412,7 +450,9 @@ bjDestroy(void *win)
 	 * porter kept the window because brightonRemoveInterface() crashed;
 	 * that was a use-after-free in libbrighton, fixed in P4.4 (ASan). */
 	if (win == NULL || win != bj_window || --bj_refs > 0)
+	{
 		return;
+	}
 	brightonRemoveInterface((brightonWindow *) win);
 	bj_window = 0;
 	bj_refs = 0;

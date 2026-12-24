@@ -38,9 +38,13 @@ int extractBitmaps(juce::File& rootOut)
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
         if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
+        {
             ++ok;
+        }
         else
+        {
             bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
+        }
     }
     extractedCount = ok;
     rootOut = root;
@@ -55,7 +59,9 @@ Prophet10Processor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value, int chan)
 {
     if (g_processorForBrighton != nullptr)
+    {
         g_processorForBrighton->handleBrightonMsg(controller, oper, value, chan);
+    }
 }
 
 // APVTS param -> Brighton Prophet-10 panel device index
@@ -123,7 +129,9 @@ Prophet10Editor::Prophet10Editor(Prophet10Processor& p) : AudioProcessorEditor(&
     setResizable(true, true);
     setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
+    {
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
+    }
     setSize(BJ_WIDTH, BJ_HEIGHT);
     if (brightonWin_ != nullptr)
     {
@@ -140,7 +148,9 @@ Prophet10Editor::~Prophet10Editor()
     processor_.requestPanic(); // no stuck notes after editor close
     bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
+    {
         g_processorForBrighton = nullptr;
+    }
 }
 
 void Prophet10Editor::paint(juce::Graphics& g)
@@ -196,7 +206,9 @@ juce::Point<int> Prophet10Editor::toBrighton(juce::Point<float> pos) const
 void Prophet10Editor::mouseDown(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Two keyboard panels: upper (148,505,860,240) and lower
@@ -213,7 +225,9 @@ void Prophet10Editor::mouseDown(const juce::MouseEvent& e)
 void Prophet10Editor::mouseUp(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -232,7 +246,9 @@ void Prophet10Editor::mouseUp(const juce::MouseEvent& e)
 void Prophet10Editor::mouseDrag(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -241,30 +257,40 @@ void Prophet10Editor::mouseDrag(const juce::MouseEvent& e)
 void Prophet10Editor::mouseMove(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 void Prophet10Editor::syncParamsToGui()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     // Reconcile manual selection: a panel Upper/Lower click
     // changes bjPanelUpper() (update the host parameter); a host
     // automation change of panelUpper switches the Brighton panel.
     const int guiUpper = bjPanelUpper() ? 1 : 0;
     const int paramUpper = processor_.apvts.getRawParameterValue("panelUpper")->load() > 0.5f ? 1 : 0;
     if (lastPanelUpper_ < 0)
+    {
         lastPanelUpper_ = guiUpper;
+    }
     if (guiUpper != lastPanelUpper_)
     {
         // User clicked Upper/Lower in Brighton.
         lastPanelUpper_ = guiUpper;
         if (auto* p = processor_.apvts.getParameter("panelUpper"))
+        {
             p->setValueNotifyingHost((float) guiUpper);
+        }
         lastSynced_.clear(); // layer devices now show other manual
     }
     else if (paramUpper != guiUpper)
@@ -290,9 +316,13 @@ void Prophet10Editor::syncParamsToGui()
         }
     };
     for (const auto& s : kLayerSync)
+    {
         syncOne(juce::String(prefix) + s.param, s.device);
+    }
     for (const auto& s : kGlobalSync)
+    {
         syncOne(s.param, s.device);
+    }
     // Mode buttons 51/52/53 (Dual/Layer/Poly): click the selected
     // one in Brighton when the host parameter changed. Routing is
     // updated first because dispatch is suppressed while syncing.
@@ -312,12 +342,18 @@ void Prophet10Editor::syncParamsToGui()
 void Prophet10Editor::timerCallback()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+    {
         syncParamsToGui();
+    }
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 // P4.7 presets: a memory is one manual's patch; loaded as the upper Load does (u_ devices 0..47), then mode Poly
@@ -326,7 +362,9 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     std::vector<bj::PresetMapEntry> m;
     for (const auto& s : kLayerSync)
+    {
         m.push_back({juce::String("u_") + s.param, 0, s.device});
+    }
     return m;
 }
 

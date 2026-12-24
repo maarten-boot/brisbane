@@ -39,9 +39,13 @@ int extractBitmaps(juce::File& rootOut)
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
         if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
+        {
             ++ok;
+        }
         else
+        {
             bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
+        }
     }
     extractedCount = ok;
     rootOut = root;
@@ -56,7 +60,9 @@ Ms20Processor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
 {
     if (g_processorForBrighton != nullptr)
+    {
         g_processorForBrighton->handleBrightonMsg(controller, oper, value);
+    }
 }
 
 // APVTS param -> Brighton MS-20 panel device index
@@ -118,7 +124,9 @@ Ms20Editor::Ms20Editor(Ms20Processor& p) : AudioProcessorEditor(&p), processor_(
     setResizable(true, true);
     setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
+    {
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
+    }
     setSize(BJ_WIDTH, BJ_HEIGHT);
     if (brightonWin_ != nullptr)
     {
@@ -135,7 +143,9 @@ Ms20Editor::~Ms20Editor()
     processor_.requestPanic(); // no stuck notes after editor close
     bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
+    {
         g_processorForBrighton = nullptr;
+    }
 }
 
 void Ms20Editor::paint(juce::Graphics& g)
@@ -191,7 +201,9 @@ juce::Point<int> Ms20Editor::toBrighton(juce::Point<float> pos) const
 void Ms20Editor::mouseDown(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel: brightonMS20.c ms20App panels in
@@ -208,7 +220,9 @@ void Ms20Editor::mouseDown(const juce::MouseEvent& e)
 void Ms20Editor::mouseUp(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -227,7 +241,9 @@ void Ms20Editor::mouseUp(const juce::MouseEvent& e)
 void Ms20Editor::mouseDrag(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -236,17 +252,23 @@ void Ms20Editor::mouseDrag(const juce::MouseEvent& e)
 void Ms20Editor::mouseMove(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 void Ms20Editor::syncParamsToGui()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     processor_.syncingToGui = true;
     for (const auto& s : kDeviceSync)
     {
@@ -265,12 +287,18 @@ void Ms20Editor::syncParamsToGui()
 void Ms20Editor::timerCallback()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+    {
         syncParamsToGui();
+    }
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 // P4.7 presets: the memories' device values back to host parameters (BjPresets.h)
@@ -522,14 +550,18 @@ bj::schematic::Diagram brisbaneSchematic()
         {16, "Aux CV In", "vco1", "cv", nullptr},    {16, "Aux CV In", "vco2", "cv", nullptr},
         {17, "ESP Sig In", "esp", "sig", "d30"}};
     for (const auto& t : dests)
+    {
         for (int o = 0; o < 16; ++o)
         {
             std::vector<Cond> when{{"d" + std::to_string(40 + o), '=', (float) t.input}};
             if (t.level != nullptr)
+            {
                 when.push_back({t.level, '>', 0});
+            }
             d.edges.push_back(onlyWhenOn(edge(outs[o].block, outs[o].port, t.block, t.port, when,
                                               std::string("patch ") + outs[o].name + " to " + t.name, "Patch")));
         }
+    }
     d.notes = {"normalled lines are drawn while no patch cord replaces them; patch cords are drawn while patched",
                "the MS-20 engine is finished in Brisbane (Bristol 0.60.11 has the panel only)"};
     return d;

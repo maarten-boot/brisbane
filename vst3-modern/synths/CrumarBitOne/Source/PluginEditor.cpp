@@ -38,9 +38,13 @@ int extractBitmaps(juce::File& rootOut)
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
         if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
+        {
             ++ok;
+        }
         else
+        {
             bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
+        }
     }
     extractedCount = ok;
     rootOut = root;
@@ -55,7 +59,9 @@ BitOneProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value, int chan)
 {
     if (g_processorForBrighton != nullptr)
+    {
         g_processorForBrighton->handleBrightonMsg(controller, oper, value, chan);
+    }
 }
 } // namespace
 
@@ -90,7 +96,9 @@ BitOneEditor::BitOneEditor(BitOneProcessor& p) : AudioProcessorEditor(&p), proce
     setResizable(true, true);
     setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
+    {
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
+    }
     setSize(BJ_WIDTH, BJ_HEIGHT);
     if (brightonWin_ != nullptr)
     {
@@ -106,7 +114,9 @@ BitOneEditor::~BitOneEditor()
     processor_.requestPanic(); // no stuck notes after editor close
     bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
+    {
         g_processorForBrighton = nullptr;
+    }
 }
 
 void BitOneEditor::paint(juce::Graphics& g)
@@ -153,7 +163,9 @@ juce::Point<int> BitOneEditor::toBrighton(juce::Point<float> pos) const
 void BitOneEditor::mouseDown(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel: x>=11, y>=238 in 788x350 pixels.
@@ -166,7 +178,9 @@ void BitOneEditor::mouseDown(const juce::MouseEvent& e)
 void BitOneEditor::mouseUp(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -185,7 +199,9 @@ void BitOneEditor::mouseUp(const juce::MouseEvent& e)
 void BitOneEditor::mouseDrag(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -194,11 +210,15 @@ void BitOneEditor::mouseDrag(const juce::MouseEvent& e)
 void BitOneEditor::mouseMove(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 // Brighton mem -> host params for values whose dispatch does not
@@ -207,10 +227,14 @@ void BitOneEditor::mouseMove(const juce::MouseEvent& e)
 void BitOneEditor::pollMemToParams()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto setHost = [this](const juce::String& id, float v) {
         if (auto* p = processor_.apvts.getParameter(id))
+        {
             p->setValueNotifyingHost(p->convertTo0to1(juce::jlimit(0.0f, 1.0f, v)));
+        }
     };
     // Mode buttons 200 (split) / 201 (layer).
     const float split = bjMemParam(200);
@@ -221,7 +245,9 @@ void BitOneEditor::pollMemToParams()
         auto it = lastSynced_.find("mem:keyMode");
         const float host = processor_.apvts.getRawParameterValue("keyMode")->load();
         if (it != lastSynced_.end() && std::abs(it->second - host) < 0.01f && std::abs(mode - host) > 0.01f)
+        {
             setHost("keyMode", mode);
+        }
         lastSynced_["mem:keyMode"] = processor_.apvts.getRawParameterValue("keyMode")->load();
     }
     struct Poll
@@ -237,12 +263,16 @@ void BitOneEditor::pollMemToParams()
     {
         const float gui = bjMemParam(poll.mem);
         if (gui < 0.0f)
+        {
             continue;
+        }
         const float host = processor_.apvts.getRawParameterValue(poll.id)->load();
         const juce::String key = juce::String("mem:") + poll.id;
         auto it = lastSynced_.find(key);
         if (it != lastSynced_.end() && std::abs(it->second - host) < 0.001f && std::abs(gui - host) > 0.001f)
+        {
             setHost(poll.id, gui);
+        }
         lastSynced_[key] = processor_.apvts.getRawParameterValue(poll.id)->load();
     }
     // Extended addresses in lower synth mem (100..199): memory
@@ -254,7 +284,9 @@ void BitOneEditor::pollMemToParams()
     {
         const float gui = bjMemParam(addr);
         if (gui < 0.0f || gui > 1.0f)
+        {
             continue;
+        }
         const juce::String key = "ext:" + juce::String(addr);
         auto it = lastSynced_.find(key);
         if (it == lastSynced_.end())
@@ -274,7 +306,9 @@ void BitOneEditor::pollMemToParams()
 void BitOneEditor::syncParamsToGui()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     pollMemToParams();
     processor_.syncingToGui = true;
     // Panel globals.
@@ -292,9 +326,13 @@ void BitOneEditor::syncParamsToGui()
     if (itMode == lastSynced_.end() || std::abs(itMode->second - mode) > 0.01f)
     {
         if ((int) mode == 1)
+        {
             bjSetDevice(brightonWin_, 200, 1.0f);
+        }
         else if ((int) mode == 2)
+        {
             bjSetDevice(brightonWin_, 201, 1.0f);
+        }
         else
         {
             bjSetDevice(brightonWin_, 200, 0.0f);
@@ -319,7 +357,9 @@ void BitOneEditor::syncParamsToGui()
     for (int i = 0; i < n; ++i)
     {
         if (layers[i] == 1 && processor_.keyMode() == 0)
+        {
             continue;
+        }
         if (layers[i] != currentLayer)
         {
             bjSetDevice(brightonWin_, layers[i] == 1 ? 221 : 220, 1.0f);
@@ -330,19 +370,27 @@ void BitOneEditor::syncParamsToGui()
         processor_.panelSyncDone(layers[i], addrs[i], values[i]);
     }
     if (n > 0)
+    {
         bjSetMemParam(0, 0.0f); // exit extended entry flag
+    }
     processor_.syncingToGui = false;
 }
 
 void BitOneEditor::timerCallback()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+    {
         syncParamsToGui();
+    }
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 // P4.7 presets (user 2026-12-22): a memory into the lower layer (a_p, as a Load click with Lower selected); a memory
@@ -357,7 +405,9 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     std::vector<bj::PresetMapEntry> m;
     for (int a = 0; a < 200; ++a)
+    {
         m.push_back({"a_p" + juce::String(a), 0, a});
+    }
     return m;
 }
 
@@ -365,7 +415,9 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 int brisbanePresetDeviceOf(int index, float, int* panel, int* device)
 {
     if (index < 0 || index >= 190 || (kBitOneRange[index].flags & (kB1Inactive | kB1NoLoad)) != 0)
+    {
         return 0;
+    }
     *panel = 0;
     *device = index;
     return 1;
@@ -375,7 +427,9 @@ std::vector<juce::String> brisbanePresetExtraParams()
 {
     std::vector<juce::String> r{"keyMode"};
     for (int a = 0; a < 100; ++a)
+    {
         r.push_back("b_p" + juce::String(a));
+    }
     return r;
 }
 
@@ -395,14 +449,18 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
     {
         const int f = kBitOneRange[a].flags;
         if ((f & (kB1Inactive | kB1NoLoad | kB1InactivePeer)) != 0)
+        {
             continue;
+        }
         float v = (f & (kB1InheritPri | kB1UsePri)) != 0 ? slot[a] : peer[a];
         const int de = (f & kB1Inherit120) != 0   ? 120
                        : (f & kB1Inherit121) != 0 ? 121
                        : (f & kB1Inherit122) != 0 ? 122
                                                   : 0;
         if (de != 0 ? slot[de] == 0.0f : (f & kB1InheritPri) != 0)
+        {
             v = slot[a];
+        }
         set(("b_p" + juce::String(a)).toRawUTF8(), juce::jlimit(0.0f, 1.0f, v));
     }
 }

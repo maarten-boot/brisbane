@@ -39,9 +39,13 @@ int extractBitmaps(juce::File& rootOut)
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
         if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
+        {
             ++ok;
+        }
         else
+        {
             bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
+        }
     }
     extractedCount = ok;
     rootOut = root;
@@ -56,7 +60,9 @@ JunoProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
 {
     if (g_processorForBrighton != nullptr)
+    {
         g_processorForBrighton->handleBrightonMsg(controller, oper, value);
+    }
 }
 
 // APVTS param -> Brighton Juno panel device index (brightonJuno.c
@@ -112,7 +118,9 @@ JunoEditor::JunoEditor(JunoProcessor& p) : AudioProcessorEditor(&p), processor_(
     setResizable(true, true);
     setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
+    {
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
+    }
     setSize(BJ_WIDTH, BJ_HEIGHT);
     if (brightonWin_ != nullptr)
     {
@@ -129,7 +137,9 @@ JunoEditor::~JunoEditor()
     processor_.requestPanic(); // no stuck notes after editor close
     bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
+    {
         g_processorForBrighton = nullptr;
+    }
 }
 
 void JunoEditor::paint(juce::Graphics& g)
@@ -185,7 +195,9 @@ juce::Point<int> JunoEditor::toBrighton(juce::Point<float> pos) const
 void JunoEditor::mouseDown(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel occupies x>=93, y>=140 in Brighton pixels
@@ -199,7 +211,9 @@ void JunoEditor::mouseDown(const juce::MouseEvent& e)
 void JunoEditor::mouseUp(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -218,7 +232,9 @@ void JunoEditor::mouseUp(const juce::MouseEvent& e)
 void JunoEditor::mouseDrag(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -227,17 +243,23 @@ void JunoEditor::mouseDrag(const juce::MouseEvent& e)
 void JunoEditor::mouseMove(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 void JunoEditor::syncParamsToGui()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     processor_.syncingToGui = true;
     for (const auto& s : kDeviceSync)
     {
@@ -271,7 +293,9 @@ void JunoEditor::syncParamsToGui()
     if (subIt == lastSynced_.end() || subIt->second != sub)
     {
         if (sub > 0.0f)
+        {
             bjSetDevice(brightonWin_, 17, sub);
+        }
         bjSetDevice(brightonWin_, 16, sub > 0.0f ? 1.0f : 0.0f);
         lastSynced_["subButton"] = sub;
     }
@@ -281,12 +305,18 @@ void JunoEditor::syncParamsToGui()
 void JunoEditor::timerCallback()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+    {
         syncParamsToGui();
+    }
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 // P4.7 presets: the memories' device values back to host parameters (BjPresets.h)

@@ -52,11 +52,17 @@ juce::AudioProcessorValueTreeState::ParameterLayout JupiterProcessor::createLayo
         {
             const float def = kFactoryMem[layer][d];
             if (kDeviceMax[d] > 0)
+            {
                 addInt(pre + kDeviceIds[d], 0, kDeviceMax[d], juce::jlimit(0, kDeviceMax[d], (int) def));
+            }
             else if (kDeviceMax[d] < 0)
+            {
                 addBool(pre + kDeviceIds[d], def != 0.0f);
+            }
             else
+            {
                 addFloat(pre + kDeviceIds[d], juce::jlimit(0.0f, 1.0f, def));
+            }
         }
         // Arp range/mode + poly mode are cached per layer by
         // Brighton (devices 53..64); slot 11 range 3 oct, slot 12
@@ -118,7 +124,9 @@ void JupiterProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     {
         L.global.setSampleRate(sampleRate);
         for (auto& v : L.voices)
+        {
             v.voice.setSampleRate(sampleRate);
+        }
     }
     const size_t n = (size_t) juce::jmax(1024, samplesPerBlock);
     gateBuf_.assign(n, 0.0f);
@@ -133,9 +141,13 @@ int JupiterProcessor::voiceLimit(int layer) const
 {
     const auto& L = layers_[(size_t) layer];
     if (L.voiceCountMode == 2)
+    {
         return 1; // Solo
+    }
     if (layer == 0 && keyMode() == 2)
+    {
         return 8; // All: lower takes all 8
+    }
     return 4;
 }
 
@@ -203,7 +215,9 @@ JupiterVoice::Params JupiterProcessor::readParams(int layer) const
     p.bendVco1En = bendVco1Depth_ != 0.0f;
     p.bendVco2En = bendVco2Depth_ != 0.0f;
     if (p.bendVco2En && !p.bendVco1En)
+    {
         p.bendVcoDepth = bendVco2Depth_;
+    }
     p.bendVcfDepth = bendVcfDepth_;
     p.bendVcfEn = bendVcfDepth_ != 0.0f;
     p.lfo2VcoDepth = lfo2VcoDepth_;
@@ -226,7 +240,9 @@ JupiterVoice::Params JupiterProcessor::readParams(int layer) const
 void JupiterProcessor::setParam(const char* id, float v)
 {
     if (auto* p = apvts.getParameter(id))
+    {
         p->setValueNotifyingHost(p->convertTo0to1(v));
+    }
 }
 void JupiterProcessor::setLayerParam(int layer, const char* base, float v)
 {
@@ -248,7 +264,9 @@ void JupiterProcessor::voiceNoteOn(int layer, int note, float velocity)
     if (L.unison)
     {
         for (int i = 0; i < limit; ++i)
+        {
             targets.push_back(&L.voices[(size_t) i]);
+        }
     }
     else
     {
@@ -257,28 +275,42 @@ void JupiterProcessor::voiceNoteOn(int layer, int note, float velocity)
         {
             auto& v = L.voices[(size_t) i];
             if (v.active && v.gate && v.note == note)
+            {
                 target = &v;
+            }
         }
         if (target == nullptr)
+        {
             for (int i = 0; i < limit; ++i)
+            {
                 if (!L.voices[(size_t) i].active)
                 {
                     target = &L.voices[(size_t) i];
                     break;
                 }
+            }
+        }
         if (target == nullptr)
+        {
             for (int i = 0; i < limit; ++i)
             {
                 auto& v = L.voices[(size_t) i];
                 if (!v.gate && (target == nullptr || v.age < target->age))
+                {
                     target = &v;
+                }
             }
+        }
         if (target == nullptr)
         {
             target = &L.voices[0];
             for (int i = 0; i < limit; ++i)
+            {
                 if (L.voices[(size_t) i].age < target->age)
+                {
                     target = &L.voices[(size_t) i];
+                }
+            }
         }
         targets.push_back(target);
     }
@@ -299,17 +331,25 @@ void JupiterProcessor::voiceNoteOn(int layer, int note, float velocity)
         target->age = ++ageCounter_;
         target->glideStep = 0.0f;
         if (hadLastKey && glideSeconds > 0.0)
+        {
             target->glideStep = (float) (std::abs(targetPitch - target->currentPitch) / (glideSeconds * sampleRate_));
+        }
         if (!hadLastKey || glideSeconds == 0.0)
+        {
             target->currentPitch = targetPitch;
+        }
     }
 }
 
 void JupiterProcessor::voiceNoteOff(int layer, int note)
 {
     for (auto& v : layers_[(size_t) layer].voices)
+    {
         if (v.active && v.gate && v.note == note)
+        {
             v.gate = false; // pitch kept through release
+        }
+    }
 }
 
 int JupiterProcessor::rateSamples(int layer) const
@@ -321,7 +361,9 @@ void JupiterProcessor::stopStep(int layer)
 {
     auto& L = layers_[(size_t) layer];
     if (L.currentStepNote >= 0)
+    {
         voiceNoteOff(layer, L.currentStepNote);
+    }
     L.currentStepNote = -1;
 }
 
@@ -332,38 +374,56 @@ void JupiterProcessor::stepArpSeq(int layer)
     if (L.seqOn)
     {
         if (L.held.empty() || L.seqOffsets.empty())
+        {
             return;
+        }
         const int base = L.held[0].input;
         std::vector<int> offs = L.seqOffsets;
         if (L.arpDir == 0)
+        {
             std::reverse(offs.begin(), offs.end());
+        }
         else if (L.arpDir == 1 && offs.size() > 2)
         {
             std::vector<int> ud = offs;
             for (int i = (int) offs.size() - 2; i >= 1; --i)
+            {
                 ud.push_back(offs[(size_t) i]);
+            }
             offs = ud;
         }
         for (int o : offs)
+        {
             seq.push_back(base + o);
+        }
     }
     else
     {
         std::vector<int> notes;
         for (auto& h : L.held)
+        {
             notes.push_back(h.input);
+        }
         seq = bristolarp::buildSequence(notes, L.arpDir, L.arpRange);
     }
     if (seq.empty())
+    {
         return;
+    }
     if (L.stepIndex >= (int) seq.size())
+    {
         L.stepIndex = 0;
+    }
     const int note = juce::jlimit(0, 127, seq[(size_t) L.stepIndex]);
     L.stepIndex = (L.stepIndex + 1) % (int) seq.size();
     if (L.currentStepNote >= 0 && L.currentStepNote != note)
+    {
         voiceNoteOff(layer, L.currentStepNote);
+    }
     if (L.arpTrigger || L.currentStepNote != note)
+    {
         voiceNoteOn(layer, note, L.stepVelocity);
+    }
     L.currentStepNote = note;
 }
 
@@ -374,9 +434,13 @@ void JupiterProcessor::syncPatternToGui(int layer)
     pattern[0] = (float) L.seqOffsets.size();
     pattern[1] = (float) L.chordOffsets.size();
     for (size_t i = 0; i < L.seqOffsets.size() && i < 257; ++i)
+    {
         pattern[4 + i] = (float) L.seqOffsets[i];
+    }
     for (size_t i = 0; i < L.chordOffsets.size() && i < 9; ++i)
+    {
         pattern[261 + i] = (float) L.chordOffsets[i];
+    }
     bjSeqSetPattern(layer, pattern);
 }
 
@@ -387,25 +451,37 @@ void JupiterProcessor::layerNoteOn(int layer, int note, float velocity)
     if (L.chordLearnArmed || L.seqLearnArmed)
     {
         if (L.learnBuf.empty())
+        {
             L.learnFirst = note;
+        }
         const int cap = L.chordLearnArmed ? 8 : 256;
         if ((int) L.learnBuf.size() < cap)
+        {
             L.learnBuf.push_back(note - L.learnFirst);
+        }
         if (L.chordLearnArmed)
+        {
             L.chordOffsets = L.learnBuf;
+        }
         if (L.seqLearnArmed)
+        {
             L.seqOffsets = L.learnBuf;
+        }
     }
     bool found = false;
     for (auto& h : L.held)
+    {
         if (h.input == note)
         {
             h.velocity = velocity;
             h.released = false;
             found = true;
         }
+    }
     if (!found)
+    {
         L.held.push_back({note, velocity, false});
+    }
 
     if (L.arpOn || L.seqOn)
     {
@@ -420,10 +496,14 @@ void JupiterProcessor::layerNoteOn(int layer, int note, float velocity)
     else if (L.chordOn && !L.chordOffsets.empty())
     {
         for (int o : L.chordOffsets)
+        {
             voiceNoteOn(layer, note + o, velocity);
+        }
     }
     else
+    {
         voiceNoteOn(layer, note, velocity);
+    }
 }
 
 void JupiterProcessor::layerNoteOff(int layer, int note)
@@ -431,6 +511,7 @@ void JupiterProcessor::layerNoteOff(int layer, int note)
     auto& L = layers_[(size_t) layer];
     bool known = false;
     for (auto& h : L.held)
+    {
         if (h.input == note)
         {
             known = true;
@@ -440,22 +521,31 @@ void JupiterProcessor::layerNoteOff(int layer, int note)
                 return;
             }
         }
+    }
     if (!known)
+    {
         return;
+    }
     L.held.erase(std::remove_if(L.held.begin(), L.held.end(), [note](const HeldNote& h) { return h.input == note; }),
                  L.held.end());
     if (L.arpOn || L.seqOn)
     {
         if (L.held.empty())
+        {
             stopStep(layer);
+        }
     }
     else if (L.chordOn && !L.chordOffsets.empty())
     {
         for (int o : L.chordOffsets)
+        {
             voiceNoteOff(layer, note + o);
+        }
     }
     else
+    {
         voiceNoteOff(layer, note);
+    }
 }
 
 void JupiterProcessor::releaseHeldNotes(int layer)
@@ -465,7 +555,9 @@ void JupiterProcessor::releaseHeldNotes(int layer)
     L.held.erase(std::remove_if(L.held.begin(), L.held.end(),
                                 [&gone](const HeldNote& h) {
                                     if (h.released)
+                                    {
                                         gone.push_back(h);
+                                    }
                                     return h.released;
                                 }),
                  L.held.end());
@@ -474,15 +566,21 @@ void JupiterProcessor::releaseHeldNotes(int layer)
         if (L.arpOn || L.seqOn)
         {
             if (L.held.empty())
+            {
                 stopStep(layer);
+            }
         }
         else if (L.chordOn && !L.chordOffsets.empty())
         {
             for (int o : L.chordOffsets)
+            {
                 voiceNoteOff(layer, h.input + o);
+            }
         }
         else
+        {
             voiceNoteOff(layer, h.input);
+        }
     }
 }
 
@@ -491,7 +589,9 @@ void JupiterProcessor::allNotesOff(int layer, bool soundOff)
     for (int l = 0; l < 2; ++l)
     {
         if (layer >= 0 && l != layer)
+        {
             continue;
+        }
         auto& L = layers_[(size_t) l];
         L.held.clear();
         L.currentStepNote = -1;
@@ -499,7 +599,9 @@ void JupiterProcessor::allNotesOff(int layer, bool soundOff)
         {
             v.gate = false;
             if (soundOff)
+            {
                 v.active = false;
+            }
         }
     }
 }
@@ -512,20 +614,28 @@ void JupiterProcessor::inputNoteOn(int note, float velocity, int channel)
         return;
     }
     if (channel != baseChannel_)
+    {
         return;
+    }
     const int km = keyMode();
     if (km == 2) // All: lower 8 voices, upper lowkey 127
     {
         layerNoteOn(0, note, velocity);
         if (note >= 127)
+        {
             layerNoteOn(1, note, velocity);
+        }
     }
     else if (km == 1) // Split
     {
         if (note <= (int) rawParam("splitPoint"))
+        {
             layerNoteOn(0, note, velocity);
+        }
         else
+        {
             layerNoteOn(1, note, velocity);
+        }
     }
     else // Dual
     {
@@ -537,7 +647,9 @@ void JupiterProcessor::inputNoteOn(int note, float velocity, int channel)
 void JupiterProcessor::inputNoteOff(int note, int channel)
 {
     if (channel != baseChannel_ && channel != baseChannel_ + 1)
+    {
         return;
+    }
     // Release from both layers regardless of current mode/split
     // so a mode change cannot stick a note.
     layerNoteOff(0, note);
@@ -548,7 +660,9 @@ void JupiterProcessor::inputNoteOff(int note, int channel)
 void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, int chan)
 {
     if (syncingToGui)
+    {
         return;
+    }
     const float v = juce::jlimit(0.0f, 1.0f, value / 16383.0f);
     const int layer = (chan == BJ_SID_B) ? 1 : 0;
     auto& L = layers_[(size_t) layer];
@@ -572,7 +686,9 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
         {
             const float m = bjMemParam(65 + i);
             if (m >= 0.0f)
+            {
                 setParam(kMods[i], m);
+            }
         }
         return;
     }
@@ -580,26 +696,34 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
     if (controller == 0x1001)
     {
         if (oper == 1)
+        {
             setParam("bendSlider", juce::jlimit(0.0f, 1.0f, value / 127.0f));
+        }
         return;
     }
     // System messages (controller 127, oper 0, encoded value).
     if (controller == 127 && oper == 0)
     {
         if ((value & 0xffffff00) == 0x800) // BRISTOL_ALL_NOTES_OFF
+        {
             allNotesOff(layer, false);
+        }
         else if ((value & 0xffffff00) == 0x900) // LOWKEY
         {
             const int low = value & 0xff;
             if (low >= 127)
+            {
                 setParam("keyMode", 2.0f); // All
+            }
             else if (low > 0)
             {
                 setParam("keyMode", 1.0f); // Split
                 setParam("splitPoint", (float) (low - 1 - 12));
             }
             else
+            {
                 setParam("keyMode", 0.0f); // Dual
+            }
         }
         else if ((value & 0xffffff00) == 0xa00) // HIGHKEY
         {
@@ -611,11 +735,15 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
             }
         }
         else if (value >= 0xb00 && value < 0xc00) // TRANSPOSE
+        {
             L.transpose = value - 0xb18;
+        }
         else if ((value & 0xfffffff0) == 0x700) // MIDICHANNEL
         {
             if (layer == 0)
+            {
                 baseChannel_ = juce::jlimit(0, 14, value & 0xf);
+            }
         }
         return;
     }
@@ -628,14 +756,18 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
                 L.arpOn = value != 0;
                 setLayerParam(layer, "arpDir", L.arpOn ? (float) L.arpDir : -1.0f);
                 if (!L.arpOn && !L.seqOn)
+                {
                     stopStep(layer);
+                }
                 break;
             case 1: // ARP_DIR
                 if (value >= 0 && value <= 3)
                 {
                     L.arpDir = value;
                     if (L.arpOn)
+                    {
                         setLayerParam(layer, "arpDir", (float) value);
+                    }
                 }
                 break;
             case 2: // ARP_RANGE
@@ -652,7 +784,9 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
             case 6: // POLY_2
                 L.poly2 = value != 0;
                 if (L.poly2)
+                {
                     setLayerParam(layer, "polyMode", 3.0f);
+                }
                 break;
             case 16: // CHORD_ENABLE (Hold; lower layer, Bristol bug)
                 L.chordOn = value != 0;
@@ -669,9 +803,13 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
                 else
                 {
                     if (!L.fillBuf.empty())
+                    {
                         L.chordOffsets = L.fillBuf;
+                    }
                     else if (!L.learnBuf.empty())
+                    {
                         L.chordOffsets = L.learnBuf;
+                    }
                     L.fillChordActive = false;
                     L.chordLearnArmed = false;
                     syncPatternToGui(layer);
@@ -679,16 +817,22 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
                 break;
             case 18: // CHORD_KEY
                 if (L.fillChordActive)
+                {
                     L.fillBuf.push_back(value);
+                }
                 break;
             case 32: // SEQ_ENABLE
                 L.seqOn = value != 0;
                 if (!L.seqOn && !L.arpOn)
+                {
                     stopStep(layer);
+                }
                 break;
             case 33: // SEQ_DIR (101 from jupiterSeqMode bug: ignore)
                 if (value >= 0 && value <= 3)
+                {
                     L.arpDir = value;
+                }
                 break;
             case 34: // SEQ_RANGE
                 L.arpRange = juce::jlimit(0, 3, value);
@@ -707,9 +851,13 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
                 else
                 {
                     if (!L.fillBuf.empty())
+                    {
                         L.seqOffsets = L.fillBuf;
+                    }
                     else if (!L.learnBuf.empty())
+                    {
                         L.seqOffsets = L.learnBuf;
+                    }
                     L.fillSeqActive = false;
                     L.seqLearnArmed = false;
                     syncPatternToGui(layer);
@@ -717,7 +865,9 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
                 break;
             case 39: // SEQ_KEY
                 if (L.fillSeqActive)
+                {
                     L.fillBuf.push_back(value);
+                }
                 break;
             default:
                 break;
@@ -729,23 +879,35 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
     {
         case 0: // LFO1
             if (oper == 0)
+            {
                 setLayerParam(layer, "lfoRate", v);
+            }
             else if (oper == 1)
+            {
                 lfoUni_ = value != 0;
+            }
             break;
         case 1: // LFO2 (function touch sense)
             if (oper == 1 || oper == 2)
+            {
                 lfo2Kbd_ = value != 0;
+            }
             break;
         case 2: // LFO1 delay ADSR
             if (oper == 0)
+            {
                 setLayerParam(layer, "lfoDelay", v);
+            }
             else if (oper == 5)
+            {
                 lfoVelTrack_ = value != 0;
+            }
             break;
         case 3: // LFO2 delay ADSR
             if (oper == 0)
+            {
                 setParam("lfo2Delay", v);
+            }
             break;
         case 4: // DCO1
             switch (oper)
@@ -832,13 +994,19 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
                     break;
                 case 4:
                     if (value == 4)
+                    {
                         setLayerParam(layer, "vcfMode", 0.0f);
+                    }
                     break;
                 case 6:
                     if (value == 1)
+                    {
                         setLayerParam(layer, "vcfMode", 1.0f);
+                    }
                     else if (value == 2)
+                    {
                         setLayerParam(layer, "vcfMode", 2.0f);
+                    }
                     break;
                 default:
                     break;
@@ -908,11 +1076,15 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
             break;
         case 10: // noise
             if (oper == 1)
+            {
                 pinkNoise_ = value != 0;
+            }
             break;
         case 11: // HPF
             if (oper == 0)
+            {
                 setLayerParam(layer, "hpf", v);
+            }
             break;
         case 126: // global
             switch (oper)
@@ -926,9 +1098,13 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
                 case 2: // voice count mode
                     L.voiceCountMode = juce::jlimit(0, 2, value);
                     if (value == 2)
+                    {
                         setLayerParam(layer, "polyMode", 0.0f);
+                    }
                     else if (!L.unison && !L.poly2)
+                    {
                         setLayerParam(layer, "polyMode", 2.0f);
+                    }
                     break;
                 case 3:
                     L.layerGain = v;
@@ -945,9 +1121,13 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
                 case 7:
                     L.unison = value != 0;
                     if (L.unison)
+                    {
                         setLayerParam(layer, "polyMode", 1.0f);
+                    }
                     else if (L.voiceCountMode != 2 && !L.poly2)
+                    {
                         setLayerParam(layer, "polyMode", 2.0f);
+                    }
                     break;
                 case 8:
                     setLayerParam(layer, "xmodLvl", v);
@@ -1035,7 +1215,9 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
 void JupiterProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) mixL_.size() < num)
     {
         mixL_.assign((size_t) num, 0.0f);
@@ -1057,7 +1239,9 @@ void JupiterProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
             anyGate = anyGate || (v.active && v.gate);
         }
         if (!anyActive)
+        {
             continue; // idle layer not rendered
+        }
         auto params = readParams(layer);
         L.global.update(params);
         L.global.render(num, anyGate);
@@ -1067,7 +1251,9 @@ void JupiterProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
         for (auto& v : L.voices)
         {
             if (!v.active)
+            {
                 continue; // idle voices not rendered
+            }
             auto vp = params;
             vp.velocity = v.velocity;
             v.voice.update(vp);
@@ -1081,11 +1267,17 @@ void JupiterProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
                                                  (rawParam("masterTune") - 0.5f) * 2.0f + (float) L.transpose - 69.0f) /
                                                     120.0f;
                     if (v.currentPitch < target)
+                    {
                         v.currentPitch = juce::jmin(target, v.currentPitch + v.glideStep);
+                    }
                     else
+                    {
                         v.currentPitch = juce::jmax(target, v.currentPitch - v.glideStep);
+                    }
                     if (v.currentPitch == target)
+                    {
                         v.glideStep = 0.0f;
+                    }
                 }
                 pitchBuf_[(size_t) i] = v.currentPitch;
             }
@@ -1098,7 +1290,9 @@ void JupiterProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
                 mixR_[(size_t) i] += monoBuf_[(size_t) i] * gainR;
             }
             if (!v.gate && v.voice.envelopeDone())
+            {
                 v.active = false;
+            }
         }
     }
     float* outL = buffer.getWritePointer(0, start);
@@ -1107,7 +1301,9 @@ void JupiterProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
     {
         outL[i] += mixL_[(size_t) i];
         if (outR != nullptr)
+        {
             outR[i] += mixR_[(size_t) i];
+        }
     }
 }
 
@@ -1116,7 +1312,9 @@ void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
     if (panic_.exchange(false))
+    {
         allNotesOff(-1, true);
+    }
     // Panel keyboard notes queued from the editor thread.
     {
         std::vector<GuiNote> notes;
@@ -1127,9 +1325,13 @@ void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
         for (auto& n : notes)
         {
             if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f, n.chan);
+            }
             else
+            {
                 inputNoteOff(n.note, n.chan);
+            }
         }
     }
     const int numSamples = buffer.getNumSamples();
@@ -1148,9 +1350,13 @@ void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
         const auto msg = metadata.getMessage();
         const int channel = msg.getChannel() - 1;
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity(), channel);
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber(), channel);
+        }
         else if (msg.isPitchWheel())
         {
             const float pw = (msg.getPitchWheelValue() - 8192) / 8192.0f;
@@ -1159,12 +1365,18 @@ void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
                 layers_[0].pitchWheel = pw;
                 layers_[1].pitchWheel = pw;
                 for (auto& L : layers_)
+                {
                     for (auto& v : L.voices)
+                    {
                         if (v.active && v.gate)
+                        {
                             v.currentPitch =
                                 0.5f + ((float) v.note + pw * 2.0f + (rawParam("masterTune") - 0.5f) * 2.0f +
                                         (float) L.transpose - 69.0f) /
                                            120.0f;
+                        }
+                    }
+                }
             }
         }
         else if (msg.isController())
@@ -1172,13 +1384,17 @@ void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
             const int cc = msg.getControllerNumber();
             const int val = msg.getControllerValue();
             if (cc == 1) // mod wheel = bend control (contcontroller[1])
+            {
                 setParam("bendSlider", val / 127.0f);
+            }
             else if (cc == 64) // sustain pedal
             {
                 for (int l = 0; l < 2; ++l)
                 {
                     if (channel != baseChannel_ + l && channel != baseChannel_)
+                    {
                         continue;
+                    }
                     auto& L = layers_[(size_t) l];
                     const bool down = val >= 64;
                     if (L.sustainPedal && !down)
@@ -1187,13 +1403,19 @@ void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
                         releaseHeldNotes(l);
                     }
                     else
+                    {
                         L.sustainPedal = down;
+                    }
                 }
             }
             else if (cc == 120) // all sound off
+            {
                 allNotesOff(-1, true);
+            }
             else if (cc == 123) // all notes off
+            {
                 allNotesOff(-1, false);
+            }
         }
     }
     // Arpeggiator/sequencer stepping per layer.
@@ -1241,9 +1463,13 @@ void JupiterProcessor::getStateInformation(juce::MemoryBlock& dest)
         state.setProperty(pre + "Poly2", layers_[(size_t) l].poly2, nullptr);
         juce::String seq, chord;
         for (int o : layers_[(size_t) l].seqOffsets)
+        {
             seq += juce::String(o) + ",";
+        }
         for (int o : layers_[(size_t) l].chordOffsets)
+        {
             chord += juce::String(o) + ",";
+        }
         state.setProperty(pre + "Seq", seq, nullptr);
         state.setProperty(pre + "Chord", chord, nullptr);
     }
@@ -1260,17 +1486,23 @@ void JupiterProcessor::getStateInformation(juce::MemoryBlock& dest)
                       nullptr);
     state.setProperty("seqOccupied", juce::MemoryBlock(seqOcc.data(), seqOcc.size()).toBase64Encoding(), nullptr);
     if (auto xml = state.createXml())
+    {
         copyXmlToBinary(*xml, dest);
+    }
 }
 
 void JupiterProcessor::setStateInformation(const void* data, int size)
 {
     auto xml = getXmlFromBinary(data, size);
     if (xml == nullptr)
+    {
         return;
+    }
     auto state = juce::ValueTree::fromXml(*xml);
     if (!state.isValid())
+    {
         return;
+    }
     apvts.replaceState(state);
     baseChannel_ = (int) state.getProperty("baseChannel", 0);
     bendVco1Depth_ = (float) state.getProperty("bendVco1Depth", 0.35);
@@ -1293,39 +1525,55 @@ void JupiterProcessor::setStateInformation(const void* data, int size)
         const int dir = (int) rawLayer(l, "arpDir");
         L.arpOn = dir >= 0;
         if (dir >= 0)
+        {
             L.arpDir = dir;
+        }
         L.arpRate = rawParam("arpRate");
         auto parse = [](const juce::String& s) {
             std::vector<int> out;
             for (auto tok : juce::StringArray::fromTokens(s, ",", ""))
+            {
                 if (tok.isNotEmpty())
+                {
                     out.push_back(tok.getIntValue());
+                }
+            }
             return out;
         };
         auto seq = parse(state.getProperty(pre + "Seq", "").toString());
         if (!seq.empty())
+        {
             L.seqOffsets = seq;
+        }
         auto chord = parse(state.getProperty(pre + "Chord", "").toString());
         if (!chord.empty())
+        {
             L.chordOffsets = chord;
+        }
     }
     auto decode = [&state](const char* name, void* out, size_t bytes) {
         juce::MemoryBlock block;
         if (block.fromBase64Encoding(state.getProperty(name, "").toString()) && block.getSize() >= bytes)
+        {
             std::memcpy(out, block.getData(), bytes);
+        }
     };
     std::vector<float> slots((size_t) BJ_MEM_SLOTS * BJ_MEM_ACTIVE, 0.0f);
     std::vector<unsigned char> occupied(BJ_MEM_SLOTS, 0);
     decode("memSlots", slots.data(), slots.size() * sizeof(float));
     decode("memOccupied", occupied.data(), occupied.size());
     if (state.hasProperty("memSlots"))
+    {
         bjMemImport(slots.data(), occupied.data());
+    }
     std::vector<float> seqs((size_t) BJ_MEM_SLOTS * BJ_SEQ_FLOATS, 0.0f);
     std::vector<unsigned char> seqOcc(BJ_MEM_SLOTS, 0);
     decode("seqSlots", seqs.data(), seqs.size() * sizeof(float));
     decode("seqOccupied", seqOcc.data(), seqOcc.size());
     if (state.hasProperty("seqSlots"))
+    {
         bjSeqImport(seqs.data(), seqOcc.data());
+    }
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

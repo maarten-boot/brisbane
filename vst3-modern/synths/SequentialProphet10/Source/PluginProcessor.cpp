@@ -85,12 +85,18 @@ juce::AudioProcessorValueTreeState::ParameterLayout Prophet10Processor::createLa
             const juce::String id = juce::String(prefix) + lp.id;
             const juce::String name = juce::String(layerName) + lp.name;
             if (lp.kind == 1)
+            {
                 p.push_back(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{id, 1}, name, def > 0.5f));
+            }
             else if (lp.kind == 2)
+            {
                 p.push_back(std::make_unique<juce::AudioParameterInt>(juce::ParameterID{id, 1}, name, 0, 5, (int) def));
+            }
             else
+            {
                 p.push_back(std::make_unique<juce::AudioParameterFloat>(
                     juce::ParameterID{id, 1}, name, juce::NormalisableRange<float>(0.0f, 1.0f), def));
+            }
         }
     }
     // Globals (devices 49-56, not in memory): pro10Configure sets
@@ -125,7 +131,9 @@ void Prophet10Processor::prepareToPlay(double sampleRate, int samplesPerBlock)
     for (auto& layer : layers_)
     {
         for (auto& v : layer.voices)
+        {
             v.voice.setSampleRate(sampleRate_);
+        }
         layer.global.setSampleRate(sampleRate_);
     }
     const size_t n = (size_t) std::max(1, samplesPerBlock);
@@ -228,7 +236,9 @@ void Prophet10Processor::voiceNoteOn(int layer, int note, float velocity)
     if (rawLayer(layer, "unison") > 0.5f)
     {
         for (int i = 0; i < limit; ++i)
+        {
             targets.push_back(&L.voices[(size_t) i]);
+        }
     }
     else
     {
@@ -237,28 +247,42 @@ void Prophet10Processor::voiceNoteOn(int layer, int note, float velocity)
         {
             auto& v = L.voices[(size_t) i];
             if (v.active && v.gate && v.note == note)
+            {
                 target = &v;
+            }
         }
         if (target == nullptr)
+        {
             for (int i = 0; i < limit; ++i)
+            {
                 if (!L.voices[(size_t) i].active)
                 {
                     target = &L.voices[(size_t) i];
                     break;
                 }
+            }
+        }
         if (target == nullptr)
+        {
             for (int i = 0; i < limit; ++i)
             {
                 auto& v = L.voices[(size_t) i];
                 if (!v.gate && (target == nullptr || v.age < target->age))
+                {
                     target = &v;
+                }
             }
+        }
         if (target == nullptr)
         {
             target = &L.voices[0];
             for (int i = 0; i < limit; ++i)
+            {
                 if (L.voices[(size_t) i].age < target->age)
+                {
                     target = &L.voices[(size_t) i];
+                }
+            }
         }
         targets.push_back(target);
     }
@@ -279,17 +303,25 @@ void Prophet10Processor::voiceNoteOn(int layer, int note, float velocity)
         target->age = ++ageCounter_;
         target->glideStep = 0.0f;
         if (hadLastKey && glideSeconds > 0.0)
+        {
             target->glideStep = (float) (std::abs(targetPitch - target->currentPitch) / (glideSeconds * sampleRate_));
+        }
         if (!hadLastKey)
+        {
             target->currentPitch = targetPitch;
+        }
     }
 }
 
 void Prophet10Processor::voiceNoteOff(int layer, int note)
 {
     for (auto& v : layers_[(size_t) layer].voices)
+    {
         if (v.active && v.gate && v.note == note)
+        {
             v.gate = false; // pitch (v.note) is kept through release
+        }
+    }
 }
 
 int Prophet10Processor::rateSamples(int layer) const
@@ -301,7 +333,9 @@ void Prophet10Processor::stopStep(int layer)
 {
     auto& L = layers_[(size_t) layer];
     if (L.currentStepNote >= 0)
+    {
         voiceNoteOff(layer, L.currentStepNote);
+    }
     L.currentStepNote = -1;
 }
 
@@ -312,39 +346,57 @@ void Prophet10Processor::stepArpSeq(int layer)
     if (L.seqOn)
     {
         if (L.held.empty() || L.seqOffsets.empty())
+        {
             return;
+        }
         const int base = L.held[0].input;
         std::vector<int> offs = L.seqOffsets;
         if (L.arpDir == 0)
+        {
             std::reverse(offs.begin(), offs.end());
+        }
         else if (L.arpDir == 1 && offs.size() > 2)
         {
             std::vector<int> ping = offs;
             for (int i = (int) offs.size() - 2; i >= 1; --i)
+            {
                 ping.push_back(offs[(size_t) i]);
+            }
             offs = ping;
         }
         const int span = std::max(1, std::min(3, L.arpRange + 1));
         for (int oct = 0; oct < span; ++oct)
+        {
             for (int o : offs)
             {
                 const int n = base + o + oct * 12;
                 if (n >= 0 && n <= 127)
+                {
                     seq.push_back(n);
+                }
             }
+        }
     }
     else
     {
         std::vector<int> notes;
         for (auto& h : L.held)
+        {
             if (!h.released)
+            {
                 notes.push_back(h.input);
+            }
+        }
         seq = bristolarp::buildSequence(notes, L.arpDir, L.arpRange);
     }
     if (seq.empty())
+    {
         return;
+    }
     if (L.stepIndex >= (int) seq.size())
+    {
         L.stepIndex = 0;
+    }
     const int note = seq[(size_t) L.stepIndex];
     L.stepIndex = (L.stepIndex + 1) % (int) seq.size();
 
@@ -354,18 +406,24 @@ void Prophet10Processor::stepArpSeq(int layer)
         // envelopes keep running (BRISTOL_A_TRIGGER off).
         bool retuned = false;
         for (auto& v : L.voices)
+        {
             if (v.active && v.gate && v.note == L.currentStepNote)
             {
                 v.note = note;
                 retuned = true;
             }
+        }
         if (!retuned)
+        {
             voiceNoteOn(layer, note, L.stepVelocity);
+        }
     }
     else
     {
         if (L.currentStepNote >= 0 && L.currentStepNote != note)
+        {
             voiceNoteOff(layer, L.currentStepNote);
+        }
         voiceNoteOn(layer, note, L.stepVelocity);
     }
     L.currentStepNote = note;
@@ -381,25 +439,37 @@ void Prophet10Processor::layerNoteOn(int layer, int note, float velocity)
     if (L.chordLearn || L.seqLearn)
     {
         if (L.learnBuf.empty())
+        {
             L.learnFirst = note;
+        }
         const int cap = L.chordLearn ? 8 : 256; // CHORD/SEQ_MAX
         if ((int) L.learnBuf.size() < cap)
+        {
             L.learnBuf.push_back(note - L.learnFirst);
+        }
         if (L.chordLearn)
+        {
             L.chordOffsets = L.learnBuf;
+        }
         if (L.seqLearn)
+        {
             L.seqOffsets = L.learnBuf;
+        }
     }
     bool found = false;
     for (auto& h : L.held)
+    {
         if (h.input == note)
         {
             h.velocity = velocity;
             h.released = false;
             found = true;
         }
+    }
     if (!found)
+    {
         L.held.push_back({note, velocity, false});
+    }
     L.stepVelocity = velocity;
 
     if (L.arpOn || L.seqOn)
@@ -419,10 +489,14 @@ void Prophet10Processor::layerNoteOn(int layer, int note, float velocity)
     else if (L.chordOn && !L.chordOffsets.empty())
     {
         for (int o : L.chordOffsets)
+        {
             voiceNoteOn(layer, note + o, velocity);
+        }
     }
     else
+    {
         voiceNoteOn(layer, note, velocity);
+    }
 }
 
 void Prophet10Processor::layerNoteOff(int layer, int note)
@@ -430,6 +504,7 @@ void Prophet10Processor::layerNoteOff(int layer, int note)
     auto& L = layers_[(size_t) layer];
     bool known = false;
     for (auto& h : L.held)
+    {
         if (h.input == note)
         {
             known = true;
@@ -439,22 +514,31 @@ void Prophet10Processor::layerNoteOff(int layer, int note)
                 return;
             }
         }
+    }
     if (!known)
+    {
         return;
+    }
     L.held.erase(std::remove_if(L.held.begin(), L.held.end(), [note](const HeldNote& h) { return h.input == note; }),
                  L.held.end());
     if (L.arpOn || L.seqOn)
     {
         if (L.held.empty())
+        {
             stopStep(layer);
+        }
     }
     else if (L.chordOn && !L.chordOffsets.empty())
     {
         for (int o : L.chordOffsets)
+        {
             voiceNoteOff(layer, note + o);
+        }
     }
     else
+    {
         voiceNoteOff(layer, note);
+    }
 }
 
 void Prophet10Processor::releaseHeldNotes(int layer)
@@ -464,7 +548,9 @@ void Prophet10Processor::releaseHeldNotes(int layer)
     L.held.erase(std::remove_if(L.held.begin(), L.held.end(),
                                 [&gone](const HeldNote& h) {
                                     if (h.released)
+                                    {
                                         gone.push_back(h);
+                                    }
                                     return h.released;
                                 }),
                  L.held.end());
@@ -473,15 +559,21 @@ void Prophet10Processor::releaseHeldNotes(int layer)
         if (L.arpOn || L.seqOn)
         {
             if (L.held.empty())
+            {
                 stopStep(layer);
+            }
         }
         else if (L.chordOn && !L.chordOffsets.empty())
         {
             for (int o : L.chordOffsets)
+            {
                 voiceNoteOff(layer, h.input + o);
+            }
         }
         else
+        {
             voiceNoteOff(layer, h.input);
+        }
     }
 }
 
@@ -490,7 +582,9 @@ void Prophet10Processor::allNotesOff(int layer, bool soundOff)
     for (int l = 0; l < 2; ++l)
     {
         if (layer >= 0 && l != layer)
+        {
             continue;
+        }
         auto& L = layers_[(size_t) l];
         L.held.clear();
         L.currentStepNote = -1;
@@ -498,7 +592,9 @@ void Prophet10Processor::allNotesOff(int layer, bool soundOff)
         {
             v.gate = false;
             if (soundOff)
+            {
                 v.active = false;
+            }
         }
     }
 }
@@ -507,9 +603,13 @@ std::vector<int> Prophet10Processor::layersForChannel(int channel) const
 {
     std::vector<int> out;
     if (channel == upperChannel_)
+    {
         out.push_back(0);
+    }
     if (channel == lowerChannel_)
+    {
         out.push_back(1);
+    }
     return out;
 }
 
@@ -518,7 +618,9 @@ void Prophet10Processor::inputNoteOn(int note, float velocity, int channel)
     for (int layer : layersForChannel(channel))
     {
         if (layer == 1 && note < lowerLowkey_)
+        {
             continue; // Poly mode: lower lowkey 127 (pro10DLP)
+        }
         layerNoteOn(layer, note, velocity);
     }
 }
@@ -528,7 +630,9 @@ void Prophet10Processor::inputNoteOff(int note, int channel)
     for (int layer : layersForChannel(channel))
     {
         if (layer == 1 && note < lowerLowkey_)
+        {
             continue;
+        }
         layerNoteOff(layer, note);
     }
 }
@@ -536,7 +640,9 @@ void Prophet10Processor::inputNoteOff(int note, int channel)
 void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) mixL_.size() < num)
     {
         gateBuf_.assign((size_t) num, 0.0f);
@@ -563,7 +669,9 @@ void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer, int sta
                 stepArpSeq(layer);
                 L.countdown += carry;
                 if (L.currentStepNote == -1)
+                {
                     break;
+                }
             }
         }
     }
@@ -600,7 +708,9 @@ void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer, int sta
         for (auto& v : L.voices)
         {
             if (!v.active)
+            {
                 continue; // never render idle voices
+            }
             auto p = params;
             p.velocity = v.velocity;
             v.voice.update(p);
@@ -625,7 +735,9 @@ void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer, int sta
                         v.glideStep = 0.0f;
                     }
                     else
+                    {
                         v.currentPitch += diff > 0.0f ? v.glideStep : -v.glideStep;
+                    }
                     pitchBuf_[(size_t) i] = v.currentPitch + gtuneSemis / 120.0f;
                 }
                 else
@@ -645,7 +757,9 @@ void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer, int sta
             }
 
             if (!v.gate && v.voice.envelopeDone())
+            {
                 v.active = false;
+            }
         }
     }
 
@@ -661,7 +775,9 @@ void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer, int sta
             mixR_[(size_t) i] += s;
             a440Phase_ += step;
             if (a440Phase_ > 2.0 * juce::MathConstants<double>::pi)
+            {
                 a440Phase_ -= 2.0 * juce::MathConstants<double>::pi;
+            }
         }
     }
 
@@ -669,11 +785,17 @@ void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer, int sta
     {
         float* out = buffer.getWritePointer(ch) + start;
         if (ch == 0)
+        {
             std::copy(mixL_.begin(), mixL_.begin() + num, out);
+        }
         else if (ch == 1)
+        {
             std::copy(mixR_.begin(), mixR_.begin() + num, out);
+        }
         else
+        {
             std::fill(out, out + num, 0.0f);
+        }
     }
 }
 
@@ -685,14 +807,18 @@ void Prophet10Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
     uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
+    {
         allNotesOff(-1, true); // editor closed / panic: nothing stuck
+    }
 
     // P4.7: the mode parameter changed without the Classic panel (Simple view, preset, automation): the routing
     // follows, as the panel's mode buttons do.
     if (const int m = mode(); m != appliedMode_)
     {
         if (appliedMode_ >= 0)
+        {
             allNotesOff(-1, false);
+        }
         applyGuiMode(m);
         appliedMode_ = m;
     }
@@ -708,12 +834,20 @@ void Prophet10Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
             notes.swap(guiNotes_);
         }
         for (auto& n : notes)
+        {
             if (n.note < 0)
+            {
                 allNotesOff(-1, false); // panel Release button
+            }
             else if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f, n.chan);
+            }
             else
+            {
                 inputNoteOff(n.note, n.chan);
+            }
+        }
     }
 
     int pos = 0;
@@ -722,7 +856,9 @@ void Prophet10Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
@@ -736,18 +872,26 @@ void Prophet10Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
             progressed = true;
             const int channel = msg.getChannel() - 1;
             if (msg.isNoteOn())
+            {
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity(), channel);
+            }
             else if (msg.isNoteOff())
+            {
                 inputNoteOff(msg.getNoteNumber(), channel);
+            }
             else if (msg.isPitchWheel())
             {
                 for (int layer : layersForChannel(channel))
+                {
                     layers_[(size_t) layer].pitchWheel = ((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f;
+                }
             }
             else if (msg.isController() && msg.getControllerNumber() == 1)
             {
                 for (int layer : layersForChannel(channel))
+                {
                     layers_[(size_t) layer].modWheel = (float) msg.getControllerValue() / 127.0f;
+                }
             }
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
@@ -766,43 +910,61 @@ void Prophet10Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
             else if (msg.isAllNotesOff()) // CC123
             {
                 for (int layer : layersForChannel(channel))
+                {
                     allNotesOff(layer, false);
+                }
             }
             else if (msg.isAllSoundOff()) // CC120
             {
                 for (int layer : layersForChannel(channel))
+                {
                     allNotesOff(layer, true);
+                }
             }
         }
         if (!progressed && nextEvent == pos)
+        {
             break; // safety: never spin
+        }
     }
     for (; midiIt != midi.end(); ++midiIt)
     {
         auto msg = (*midiIt).getMessage();
         const int channel = msg.getChannel() - 1;
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity(), channel);
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber(), channel);
+        }
     }
 }
 
 void Prophet10Processor::handleBrightonMsg(int controller, int oper, int value, int chan)
 {
     if (syncingToGui)
+    {
         return;
+    }
     auto setFloat = [this](const juce::String& id, float v01) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, v01));
+        }
     };
     auto setBool = [this](const juce::String& id, bool on) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost(on ? 1.0f : 0.0f);
+        }
     };
     auto setInt = [this](const juce::String& id, int v, int hi) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost((float) juce::jlimit(0, hi, v) / (float) hi);
+        }
     };
     const float v = (float) value / 16383.0f;
     const int layer = chan == BJ_SID_UPPER ? 0 : chan == BJ_SID_LOWER ? 1 : -1;
@@ -825,13 +987,17 @@ void Prophet10Processor::handleBrightonMsg(int controller, int oper, int value, 
     if (controller == 0xf00) // BRISTOL_EVENT_PITCH
     {
         for (int l : layersForChannel(chan))
+        {
             layers_[(size_t) l].pitchWheel = ((float) value - 8192.0f) / 8192.0f;
+        }
         return;
     }
     if (controller == 0x1001) // mod wheel CC1 via bristolMidiControl
     {
         for (int l : layersForChannel(chan))
+        {
             layers_[(size_t) l].modWheel = juce::jlimit(0.0f, 1.0f, (float) value / 127.0f);
+        }
         return;
     }
     if (controller == 127)
@@ -852,17 +1018,23 @@ void Prophet10Processor::handleBrightonMsg(int controller, int oper, int value, 
                 upperChannel_ = ch;
             }
             else if (layer == 1)
+            {
                 lowerChannel_ = ch;
+            }
         }
         else if ((value & 0xff00) == 0x900) // BRISTOL_LOWKEY|key
         {
             if (layer == 1)
+            {
                 lowerLowkey_ = value & 0xff;
+            }
         }
         return;
     }
     if (layer < 0)
+    {
         return;
+    }
     auto& L = layers_[(size_t) layer];
 
     // Arpeggiator / sequencer / chord (controller 64 =
@@ -874,9 +1046,13 @@ void Prophet10Processor::handleBrightonMsg(int controller, int oper, int value, 
             case 0: // ARPEG_ENABLE
                 L.arpOn = value != 0;
                 if (L.arpOn)
+                {
                     L.seqOn = false;
+                }
                 else
+                {
                     stopStep(layer);
+                }
                 break;
             case 1: // ARPEG_DIR (0 down / 1 up-down / 2 up)
                 L.arpDir = juce::jlimit(0, 2, value);
@@ -909,7 +1085,9 @@ void Prophet10Processor::handleBrightonMsg(int controller, int oper, int value, 
                     L.seqLearn = false;
                 }
                 else
+                {
                     stopStep(layer);
+                }
                 break;
             case 33: // SEQ_DIR
                 L.arpDir = juce::jlimit(0, 2, value);
@@ -944,63 +1122,111 @@ void Prophet10Processor::handleBrightonMsg(int controller, int oper, int value, 
     {
         case 0: // Osc A
             if (oper == 0)
+            {
                 setFloat(pre + "oscAPW", v);
+            }
             else if (oper == 1)
+            {
                 setInt(pre + "oscATranspose", value, 5);
+            }
             else if (oper == 4)
+            {
                 setBool(pre + "oscARamp", value > 0);
+            }
             else if (oper == 6)
+            {
                 setBool(pre + "oscAPulse", value > 0);
+            }
             else if (oper == 7)
+            {
                 setBool(pre + "oscASync", value > 0);
+            }
             break;
         case 1: // Osc B
             if (oper == 0)
+            {
                 setFloat(pre + "oscBPW", v);
+            }
             else if (oper == 1)
+            {
                 setInt(pre + "oscBTranspose", value, 5);
+            }
             else if (oper == 2)
+            {
                 setFloat(pre + "oscBTune", v);
+            }
             else if (oper == 4)
+            {
                 setBool(pre + "oscBRamp", value > 0);
+            }
             else if (oper == 5)
+            {
                 setBool(pre + "oscBTri", value > 0);
+            }
             else if (oper == 6)
+            {
                 setBool(pre + "oscBPulse", value > 0);
+            }
             break;
         case 2: // LFO
             if (oper == 0)
+            {
                 setFloat(pre + "lfoFreq", v);
+            }
             break;
         case 3: // Filter ADSR
             if (oper == 0)
+            {
                 setFloat(pre + "vcfAttack", v);
+            }
             else if (oper == 1)
+            {
                 setFloat(pre + "vcfDecay", v);
+            }
             else if (oper == 2)
+            {
                 setFloat(pre + "vcfSustain", v);
+            }
             else if (oper == 3)
+            {
                 setFloat(pre + "vcfRelease", v);
+            }
             break;
         case 4: // Filter
             if (oper == 0)
+            {
                 setFloat(pre + "cutoff", v);
+            }
             else if (oper == 1)
+            {
                 setFloat(pre + "resonance", v);
+            }
             else if (oper == 3)
+            {
                 setBool(pre + "vcfKbd", value > 0);
+            }
             break;
         case 5: // Amp ADSR + layer volume
             if (oper == 0)
+            {
                 setFloat(pre + "vcaAttack", v);
+            }
             else if (oper == 1)
+            {
                 setFloat(pre + "vcaDecay", v);
+            }
             else if (oper == 2)
+            {
                 setFloat(pre + "vcaSustain", v);
+            }
             else if (oper == 3)
+            {
                 setFloat(pre + "vcaRelease", v);
+            }
             else if (oper == 4)
+            {
                 setFloat(pre + "layerVolume", v);
+            }
             break;
         case 126: // prophetController panel parameters
             switch (oper)
@@ -1026,7 +1252,9 @@ void Prophet10Processor::handleBrightonMsg(int controller, int oper, int value, 
                         setFloat("masterTune", tg);
                     }
                     else
+                    {
                         setFloat(pre + "layerTuning", v);
+                    }
                     break;
                 }
                 case 3:
@@ -1127,7 +1355,9 @@ void Prophet10Processor::handleBrightonMsg(int controller, int oper, int value, 
                         const float sum = lastGain_[0] + lastGain_[1];
                         setFloat("masterVolume", sum);
                         if (sum > 0.001f)
+                        {
                             setFloat("masterBalance", lastGain_[0] / sum);
+                        }
                     }
                     break;
                 }
@@ -1176,10 +1406,14 @@ void Prophet10Processor::getStateInformation(juce::MemoryBlock& dest)
         arp << ";" << (L.arpOn ? 1 : 0) << "," << (L.seqOn ? 1 : 0) << "," << (L.chordOn ? 1 : 0) << ","
             << (L.arpTrigger ? 1 : 0) << "," << L.arpDir << "," << L.arpRange << "," << L.arpRate << ":";
         for (size_t i = 0; i < L.seqOffsets.size(); ++i)
+        {
             arp << (i ? "," : "") << L.seqOffsets[i];
+        }
         arp << ":";
         for (size_t i = 0; i < L.chordOffsets.size(); ++i)
+        {
             arp << (i ? "," : "") << L.chordOffsets[i];
+        }
     }
     state.setProperty("arpSeqState", arp, nullptr);
     std::unique_ptr<juce::XmlElement> xml(state.createXml());
@@ -1236,14 +1470,22 @@ void Prophet10Processor::setStateInformation(const void* data, int size)
                     auto parseOffsets = [](const juce::String& s) {
                         std::vector<int> out;
                         if (s.isNotEmpty())
+                        {
                             for (auto& tok : juce::StringArray::fromTokens(s, ",", ""))
+                            {
                                 out.push_back(tok.getIntValue());
+                            }
+                        }
                         return out;
                     };
                     if (secs.size() >= 2 && secs[1].isNotEmpty())
+                    {
                         L.seqOffsets = parseOffsets(secs[1]);
+                    }
                     if (secs.size() >= 3 && secs[2].isNotEmpty())
+                    {
                         L.chordOffsets = parseOffsets(secs[2]);
+                    }
                 }
             }
         }

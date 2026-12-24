@@ -187,7 +187,9 @@ void ProOneProcessor::startNote(int note, float velocity, bool retrigger)
     {
         triggerPending_ = true;
         if (wasGated)
+        {
             gatePulse_ = 32; // restrike: brief gate low (KEYREON)
+        }
     }
     // Bristol glide: time = value^2 * glidemax (5 s default,
     // pro1Controller case 0), constant log-frequency rate. Auto
@@ -202,9 +204,13 @@ void ProOneProcessor::startNote(int note, float velocity, bool retrigger)
         const float glide = rawParam("glide");
         const double glideSeconds = (double) glide * glide * 5.0;
         if (glideSeconds > 0.0)
+        {
             glideStep_ = (float) (std::abs(targetPitch - currentPitch_) / (glideSeconds * sampleRate_));
+        }
         else
+        {
             currentPitch_ = targetPitch;
+        }
     }
     else
     {
@@ -219,13 +225,17 @@ void ProOneProcessor::inputNoteOn(int note, float velocity)
     // Sequencer learn (Rec/Play on): panel and host key-ons are
     // recorded, as the Bristol engine records them in learn mode.
     if (seqLearn_ && sequence_.size() < 256)
+    {
         sequence_.push_back(note);
+    }
     held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     const bool wasGated = gate_ && !held_.empty();
     held_.push_back({note, velocity, false});
     if (seqDriving() || (int) rawParam("upDown") != 1)
+    {
         return; // arp/seq step engine drives the voice
+    }
     // Legato: retrigger only with Metro (multitrig) on.
     const bool retrigger = !wasGated || rawParam("metro") > 0.5f;
     startNote(note, velocity, retrigger);
@@ -235,6 +245,7 @@ void ProOneProcessor::inputNoteOff(int note)
 {
     bool found = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             found = true;
@@ -244,14 +255,19 @@ void ProOneProcessor::inputNoteOff(int note)
                 return;
             }
         }
+    }
     if (!found)
+    {
         return;
+    }
     held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     if (seqDriving() || (int) rawParam("upDown") != 1)
     {
         if (held_.empty() && !seqDriving() && !droneOn())
+        {
             gate_ = false;
+        }
         return;
     }
     if (!held_.empty())
@@ -272,13 +288,17 @@ void ProOneProcessor::releaseHeldNotes()
     if (seqDriving() || (int) rawParam("upDown") != 1)
     {
         if (held_.empty() && !seqDriving() && !droneOn())
+        {
             gate_ = false;
+        }
         return;
     }
     if (held_.empty())
     {
         if (!droneOn())
+        {
             gate_ = false;
+        }
     }
     else
     {
@@ -292,7 +312,9 @@ void ProOneProcessor::allNotesOff(bool soundOff)
     held_.clear();
     gate_ = false;
     if (soundOff)
+    {
         active_ = false;
+    }
 }
 
 // One arpeggiator/sequencer step. Arp: held notes sorted, span 3
@@ -312,25 +334,41 @@ void ProOneProcessor::stepArpSeq()
         return;
     }
     if (!arpDriving())
+    {
         return;
+    }
     std::vector<int> notes;
     for (auto& h : held_)
+    {
         if (!h.released)
+        {
             notes.push_back(h.input);
+        }
+    }
     if (notes.empty())
+    {
         return;
+    }
     std::sort(notes.begin(), notes.end());
     notes.erase(std::unique(notes.begin(), notes.end()), notes.end());
     std::vector<int> expanded;
     for (int octave = 0; octave < 3; ++octave)
+    {
         for (int n : notes)
+        {
             if (n + octave * 12 <= 127)
+            {
                 expanded.push_back(n + octave * 12);
+            }
+        }
+    }
     if ((int) rawParam("upDown") == 0 && expanded.size() > 2)
     {
         std::vector<int> seq = expanded;
         for (int i = (int) expanded.size() - 2; i >= 1; --i)
+        {
             seq.push_back(expanded[(size_t) i]);
+        }
         expanded = seq;
     }
     const int note = expanded[arpIndex_ % expanded.size()];
@@ -341,7 +379,9 @@ void ProOneProcessor::stepArpSeq()
 void ProOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) monoBuf_.size() < num)
     {
         gateBuf_.assign((size_t) num, 0.0f);
@@ -373,7 +413,9 @@ void ProOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start,
         {
             gateBuf_[(size_t) i] = (gate_ && gatePulse_ <= 0) ? 1.0f : 0.0f;
             if (gatePulse_ > 0)
+            {
                 --gatePulse_;
+            }
             if (glideStep_ > 0.0f)
             {
                 const float diff = targetPitch - currentPitch_;
@@ -383,10 +425,14 @@ void ProOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start,
                     glideStep_ = 0.0f;
                 }
                 else
+                {
                     currentPitch_ += diff > 0.0f ? glideStep_ : -glideStep_;
+                }
             }
             else
+            {
                 currentPitch_ = targetPitch;
+            }
             pitchBuf_[(size_t) i] = currentPitch_;
         }
         std::fill(trigBuf_.begin(), trigBuf_.begin() + num, 0.0f);
@@ -397,16 +443,22 @@ void ProOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start,
         }
         voice_.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), num, monoBuf_.data());
         if (!gate_ && voice_.envelopeDone())
+        {
             active_ = false; // idle voice not rendered
+        }
     }
 
     for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
     {
         float* out = buffer.getWritePointer(ch) + start;
         if (ch < 2)
+        {
             std::copy(monoBuf_.begin(), monoBuf_.begin() + num, out);
+        }
         else
+        {
             std::fill(out, out + num, 0.0f);
+        }
     }
 }
 
@@ -418,7 +470,9 @@ void ProOneProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
     uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
+    {
         allNotesOff(true);
+    }
 
     {
         std::vector<GuiNote> notes;
@@ -431,7 +485,9 @@ void ProOneProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
         for (auto& m : msgs)
         {
             if (m.controller == 0x1003) // save sequence with slot
+            {
                 seqSlots_[m.oper] = sequence_;
+            }
             else if (m.controller == 0x1004) // load sequence from slot
             {
                 auto it = seqSlots_.find(m.oper);
@@ -443,10 +499,16 @@ void ProOneProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
             }
         }
         for (auto& n : notes)
+        {
             if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f);
+            }
             else
+            {
                 inputNoteOff(n.note);
+            }
+        }
     }
 
     // Mode transitions (direct / arp / seq).
@@ -456,9 +518,13 @@ void ProOneProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
         if (mode == 0)
         {
             if (!held_.empty())
+            {
                 startNote(held_.back().input, held_.back().velocity, true);
+            }
             else if (!droneOn())
+            {
                 gate_ = false;
+            }
         }
         else
         {
@@ -475,15 +541,21 @@ void ProOneProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         const bool stepping = seqDriving() || arpDriving();
         if (stepping)
+        {
             nextEvent = std::min(nextEvent, pos + std::max(1, stepCountdown_));
+        }
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             if (stepping)
+            {
                 stepCountdown_ -= (nextEvent - pos);
+            }
             pos = nextEvent;
         }
         bool progressed = false;
@@ -493,13 +565,21 @@ void ProOneProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
             ++midiIt;
             progressed = true;
             if (msg.isNoteOn())
+            {
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+            }
             else if (msg.isNoteOff())
+            {
                 inputNoteOff(msg.getNoteNumber());
+            }
             else if (msg.isPitchWheel())
+            {
                 pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 1)
+            {
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
                 const bool pedal = msg.getControllerValue() >= 64;
@@ -513,12 +593,18 @@ void ProOneProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
             else if (msg.isAllNotesOff()) // CC123
             {
                 if (!droneOn())
+                {
                     allNotesOff(false);
+                }
                 else
+                {
                     held_.clear();
+                }
             }
             else if (msg.isAllSoundOff()) // CC120
+            {
                 allNotesOff(true);
+            }
         }
         if ((seqDriving() || arpDriving()) && stepCountdown_ <= 0 && pos < numSamples)
         {
@@ -526,33 +612,47 @@ void ProOneProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
             progressed = true;
         }
         if (!progressed && nextEvent == pos)
+        {
             break;
+        }
     }
     for (; midiIt != midi.end(); ++midiIt)
     {
         auto msg = (*midiIt).getMessage();
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber());
+        }
     }
 }
 
 void ProOneProcessor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
     auto setFloat = [this](const char* id, float v01) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, v01));
+        }
     };
     auto setBool = [this](const char* id, bool on) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost(on ? 1.0f : 0.0f);
+        }
     };
     auto setInt = [this](const char* id, int v, int hi) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost((float) juce::jlimit(0, hi, v) / (float) hi);
+        }
     };
     const float v = (float) value / 16383.0f;
 
@@ -587,7 +687,9 @@ void ProOneProcessor::handleBrightonMsg(int controller, int oper, int value)
     if (controller == 127) // pro1Hold / pro1Midi
     {
         if (oper == 0 && (value & ~1) == 0xc00) // BRISTOL_HOLD|on
+        {
             setBool("drone", (value & 1) != 0);
+        }
         return; // MIDI channel buttons: host channel covers this
     }
     if (controller == 64) // BRISTOL_ARPEGGIATOR (seq/arp routines)
@@ -596,7 +698,9 @@ void ProOneProcessor::handleBrightonMsg(int controller, int oper, int value)
         {
             case 0: // ARPEG_ENABLE: derive slider from dir state
                 if (value == 0)
+                {
                     setInt("upDown", 1, 2);
+                }
                 break;
             case 1: // ARPEG_DIR: 2 = up, 1 = up/down
                 setInt("upDown", value == 2 ? 2 : 0, 2);
@@ -620,7 +724,9 @@ void ProOneProcessor::handleBrightonMsg(int controller, int oper, int value)
                 break;
             case 39: // SEQ_KEY (fillSequencer; unused, see shim)
                 if (sequence_.size() < 256)
+                {
                     sequence_.push_back(juce::jlimit(0, 127, value));
+                }
                 break;
             default: // range/rate/trigger: constants in stepArpSeq
                 break;
@@ -636,67 +742,119 @@ void ProOneProcessor::handleBrightonMsg(int controller, int oper, int value)
     {
         case 0: // Osc A
             if (oper == 0)
+            {
                 setFloat("oscAPW", v);
+            }
             else if (oper == 1)
+            {
                 setInt("oscAOct", value, 3);
+            }
             else if (oper == 2)
+            {
                 setFloat("oscAFine", v);
+            }
             else if (oper == 4)
+            {
                 setBool("oscASaw", value > 0);
+            }
             else if (oper == 6)
+            {
                 setBool("oscAPulse", value > 0);
+            }
             else if (oper == 7)
+            {
                 setBool("oscASync", value > 0);
+            }
             break;
         case 1: // Osc B
             if (oper == 0)
+            {
                 setFloat("oscBPW", v);
+            }
             else if (oper == 1)
+            {
                 setInt("oscBOct", value, 3);
+            }
             else if (oper == 2)
+            {
                 setFloat("oscBFine", v);
+            }
             else if (oper == 4)
+            {
                 setBool("oscBSaw", value > 0);
+            }
             else if (oper == 5)
+            {
                 setBool("oscBTri", value > 0);
+            }
             else if (oper == 6)
+            {
                 setBool("oscBPulse", value > 0);
+            }
             break;
         case 2: // LFO (rate also sent as arp/seq rate, controller 64)
             if (oper == 0)
+            {
                 setFloat("lfoRate", v);
+            }
             break;
         case 3: // Filter ADSR
             if (oper == 0)
+            {
                 setFloat("filtAttack", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("filtDecay", v);
+            }
             else if (oper == 2)
+            {
                 setFloat("filtSustain", v);
+            }
             else if (oper == 3)
+            {
                 setFloat("filtRelease", v);
+            }
             else if (oper == 4)
+            {
                 setFloat("modFiltEnv", v);
+            }
             break;
         case 4: // Filter
             if (oper == 0)
+            {
                 setFloat("cutoff", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("emphasis", v);
+            }
             else if (oper == 3)
+            {
                 setFloat("keyAmt", v);
+            }
             break;
         case 5: // Amp ADSR
             if (oper == 0)
+            {
                 setFloat("attack", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("decay", v);
+            }
             else if (oper == 2)
+            {
                 setFloat("sustain", v);
+            }
             else if (oper == 3)
+            {
                 setFloat("release", v);
+            }
             else if (oper == 4)
+            {
                 setFloat("masterVolume", v);
+            }
             break;
         case 126: // pro1Controller panel parameters
             switch (oper)
@@ -811,14 +969,18 @@ void ProOneProcessor::getStateInformation(juce::MemoryBlock& dest)
     // Current sequence + per-slot sequences.
     juce::StringArray seqParts;
     for (int n : sequence_)
+    {
         seqParts.add(juce::String(n));
+    }
     state.setProperty("proOneSequence", seqParts.joinIntoString(","), nullptr);
     juce::StringArray slotParts;
     for (auto& kv : seqSlots_)
     {
         juce::StringArray notes;
         for (int n : kv.second)
+        {
             notes.add(juce::String(n));
+        }
         slotParts.add(juce::String(kv.first) + ":" + notes.joinIntoString(","));
     }
     state.setProperty("proOneSeqSlots", slotParts.joinIntoString(";"), nullptr);
@@ -850,18 +1012,28 @@ void ProOneProcessor::setStateInformation(const void* data, int size)
         }
         sequence_.clear();
         for (auto& tok : juce::StringArray::fromTokens(state.getProperty("proOneSequence").toString(), ",", ""))
+        {
             if (tok.isNotEmpty())
+            {
                 sequence_.push_back(juce::jlimit(0, 127, tok.getIntValue()));
+            }
+        }
         seqSlots_.clear();
         for (auto& part : juce::StringArray::fromTokens(state.getProperty("proOneSeqSlots").toString(), ";", ""))
         {
             auto colon = part.indexOfChar(':');
             if (colon <= 0)
+            {
                 continue;
+            }
             std::vector<int> notes;
             for (auto& tok : juce::StringArray::fromTokens(part.substring(colon + 1), ",", ""))
+            {
                 if (tok.isNotEmpty())
+                {
                     notes.push_back(juce::jlimit(0, 127, tok.getIntValue()));
+                }
+            }
             seqSlots_[part.substring(0, colon).getIntValue()] = notes;
         }
     }

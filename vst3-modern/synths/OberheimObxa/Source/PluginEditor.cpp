@@ -40,9 +40,13 @@ int extractBitmaps(juce::File& rootOut)
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
         if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
+        {
             ++ok;
+        }
         else
+        {
             bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
+        }
     }
     extractedCount = ok;
     rootOut = root;
@@ -57,7 +61,9 @@ ObxaProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value, int chan)
 {
     if (g_processorForBrighton != nullptr)
+    {
         g_processorForBrighton->handleBrightonMsg(controller, oper, value, chan);
+    }
 }
 
 // APVTS param -> Brighton OB-Xa panel device index
@@ -128,7 +134,9 @@ ObxaEditor::ObxaEditor(ObxaProcessor& p) : AudioProcessorEditor(&p), processor_(
     setResizable(true, true);
     setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
+    {
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
+    }
     setSize(BJ_WIDTH, BJ_HEIGHT);
     if (brightonWin_ != nullptr)
     {
@@ -145,7 +153,9 @@ ObxaEditor::~ObxaEditor()
     processor_.requestPanic(); // no stuck notes after editor close
     bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
+    {
         g_processorForBrighton = nullptr;
+    }
 }
 
 void ObxaEditor::paint(juce::Graphics& g)
@@ -201,7 +211,9 @@ juce::Point<int> ObxaEditor::toBrighton(juce::Point<float> pos) const
 void ObxaEditor::mouseDown(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel (155,690,854,290) in 1000-scale; in
@@ -217,7 +229,9 @@ void ObxaEditor::mouseDown(const juce::MouseEvent& e)
 void ObxaEditor::mouseUp(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -236,7 +250,9 @@ void ObxaEditor::mouseUp(const juce::MouseEvent& e)
 void ObxaEditor::mouseDrag(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -245,17 +261,23 @@ void ObxaEditor::mouseDrag(const juce::MouseEvent& e)
 void ObxaEditor::mouseMove(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 void ObxaEditor::syncParamsToGui()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     processor_.syncingToGui = true;
     // Panel layer reconciliation: a panel LayerSelect click
     // changes Brighton first (host param follows); a host
@@ -267,9 +289,13 @@ void ObxaEditor::syncParamsToGui()
         auto it = lastSynced_.find("panelLayer");
         const bool hostChanged = it != lastSynced_.end() && std::abs(it->second - (float) hostLayer) > 0.5f;
         if (hostChanged)
+        {
             bjSetDevicePanel(brightonWin_, 0, 70, (float) hostLayer);
+        }
         else if (auto* p = processor_.apvts.getParameter("panelLayer"))
+        {
             p->setValueNotifyingHost((float) guiLayer);
+        }
         lastSynced_.clear();
     }
     // Narrow button sends no dispatch (flag only in Bristol):
@@ -282,7 +308,9 @@ void ObxaEditor::syncParamsToGui()
             std::abs(it->second - hostNarrow) < 0.5f)
         {
             if (auto* p = processor_.apvts.getParameter("modNarrow"))
+            {
                 p->setValueNotifyingHost(guiNarrow != 0.0f ? 1.0f : 0.0f);
+            }
             lastSynced_["modNarrow@2"] = guiNarrow;
         }
     }
@@ -326,12 +354,18 @@ void ObxaEditor::syncParamsToGui()
 void ObxaEditor::timerCallback()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+    {
         syncParamsToGui();
+    }
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 // P4.7 presets: the memories' device values back to host parameters (BjPresets.h)
@@ -385,7 +419,9 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
             m.push_back({juce::String("b_") + s.param, 10, s.device});
         }
         else if (!s.layer && s.panel == 2 && !obxaExtra(2, s.device))
+        {
             m.push_back({s.param, 2, s.device});
+        }
     }
     return m;
 }
@@ -394,13 +430,17 @@ std::vector<juce::String> brisbanePresetExtraParams()
 {
     std::vector<juce::String> r{"a_osc1PW", "b_osc1PW", "a_osc2PW", "b_osc2PW", "mode"};
     for (const auto& s : kDeviceSync)
+    {
         if (s.layer && obxaExtra(0, s.device))
         {
             r.push_back(juce::String("a_") + s.param);
             r.push_back(juce::String("b_") + s.param);
         }
         else if (!s.layer && s.panel == 2 && obxaExtra(2, s.device))
+        {
             r.push_back(s.param);
+        }
+    }
     return r;
 }
 
@@ -416,7 +456,9 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
             set((juce::String("b_") + s.param).toRawUTF8(), slot[45 + s.device] != 0.0f ? 1.0f : 0.0f);
         }
         else if (!s.layer && s.panel == 2 && obxaButton(2, s.device) && s.device != 10 && s.device != 11)
+        {
             set(s.param, slot[90 + s.device] != 0.0f ? 1.0f : 0.0f);
+        }
     }
     // Transpose radio pair (obxaMods 10, 11; the load sets Down first, Down on clears Up; brightonOBXa.c fixed so
     // Up off no longer resets layer B after Down)
@@ -434,11 +476,17 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
     set("a_osc2PW", obxaRawPw(slot[107]));
     set("b_osc2PW", obxaRawPw(slot[108]));
     if (slot[104] != 0.0f)
+    {
         set("mode", 0.0f);
+    }
     else if (slot[105] != 0.0f)
+    {
         set("mode", 1.0f);
+    }
     else if (slot[106] != 0.0f)
+    {
         set("mode", 2.0f);
+    }
 }
 
 // P4.7 S-V20: the Schematic view's routing: per layer (Layer A = upper, Layer B = lower) the OB-X style voice of

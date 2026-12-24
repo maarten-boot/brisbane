@@ -61,7 +61,9 @@ void
 brightonfree(void *mem)
 {
 	if (mem)
+	{
 		free(mem);
+	}
 }
 
 FILE *
@@ -112,7 +114,9 @@ brightonfgets(char *line, int size, FILE *FD)
 		if (read(fd, &line[count], 1) < 0)
 		{
 			if (count == 0)
+			{
 				return (NULL);
+			}
 			line[count] = '\0';
 			return (line);
 		}

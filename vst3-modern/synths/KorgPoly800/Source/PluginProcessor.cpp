@@ -19,7 +19,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout Poly800Processor::createLayo
     // 11..88 in brightonPoly800.c index order, plus Mods devices.
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> p;
     for (const auto& d : poly800::kParamDefs)
+    {
         p.emplace_back(floatParam(d.id, d.name, poly800::kDefaultParams[d.index]));
+    }
     p.emplace_back(floatParam("masterVolume", "Master Volume", 0.822646f));
     p.emplace_back(floatParam("masterTuning", "Master Tuning", 0.5f));
     p.emplace_back(floatParam("bendDepth", "Bend Depth (slider)", 2.0f, 11.0f));
@@ -50,7 +52,9 @@ poly800::Params Poly800Processor::readParams() const
 {
     poly800::Params par;
     for (const auto& d : poly800::kParamDefs)
+    {
         par.p[d.index] = rawParam(d.id);
+    }
     par.volume = rawParam("masterVolume");
     par.tune = rawParam("masterTuning");
     par.bendSteps = rawParam("bendDepth");
@@ -60,12 +64,16 @@ poly800::Params Poly800Processor::readParams() const
 void Poly800Processor::setParamByIndex(int index, float v01)
 {
     for (const auto& d : poly800::kParamDefs)
+    {
         if (d.index == index)
         {
             if (auto* par = apvts.getParameter(d.id))
+            {
                 par->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, v01));
+            }
             return;
         }
+    }
 }
 
 void Poly800Processor::loadMemorySlot(int slot)
@@ -73,15 +81,21 @@ void Poly800Processor::loadMemorySlot(int slot)
     // MIDI program change (midiCallback, DE87 ProgEnable):
     // loadMemoryShim(slot); empty slot = FRE, nothing changes.
     if (slot < 0 || slot >= BJ_MEMORY_SLOTS)
+    {
         return;
+    }
     std::vector<float> slots((size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE);
     std::vector<unsigned char> occupied((size_t) BJ_MEMORY_SLOTS);
     bjMemoryExport(slots.data(), occupied.data());
     if (!occupied[(size_t) slot])
+    {
         return;
+    }
     const float* mem = &slots[(size_t) slot * BJ_MEMORY_ACTIVE];
     for (const auto& d : poly800::kParamDefs)
+    {
         setParamByIndex(d.index, mem[d.index]);
+    }
 }
 
 // ---------------------------------------------------------------- notes
@@ -100,43 +114,64 @@ void Poly800Processor::inputNoteOn(int note, float velocity)
             chordIntervals_.clear();
         }
         if ((int) chordIntervals_.size() < 8)
+        {
             chordIntervals_.push_back(note - chordBase_);
+        }
         if ((int) chordIntervals_.size() >= 8)
+        {
             chordLearn_.store(false); // BRISTOL_CHORD_MAX reached
+        }
         expanded = {note};
     }
     else if (chordEnable_.load())
     {
         std::lock_guard<std::mutex> lock(chordMutex_);
         if (!chordIntervals_.empty())
+        {
             for (int iv : chordIntervals_)
+            {
                 expanded.push_back(juce::jlimit(0, 127, note + iv));
+            }
+        }
         else
+        {
             expanded = {note};
+        }
     }
     else
+    {
         expanded = {note};
+    }
 
     bool found = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             h.expanded = expanded;
             h.released = false;
             found = true;
         }
+    }
     if (!found)
+    {
         held_.push_back({note, expanded, false});
+    }
     for (int n : expanded)
+    {
         engine_.noteOn(n, velocity, dbl);
+    }
 }
 
 void Poly800Processor::inputNoteOff(int note)
 {
     if (holdMode_.load())
+    {
         return; // BRISTOL_HOLD: note-offs ignored while Hold on
+    }
     bool known = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             known = true;
@@ -146,18 +181,25 @@ void Poly800Processor::inputNoteOff(int note)
                 return;
             }
         }
+    }
     if (!known)
+    {
         return;
+    }
     std::vector<int> expanded;
     held_.erase(std::remove_if(held_.begin(), held_.end(),
                                [&](const HeldNote& h) {
                                    if (h.input == note)
+                                   {
                                        expanded = h.expanded;
+                                   }
                                    return h.input == note;
                                }),
                 held_.end());
     for (int n : expanded)
+    {
         engine_.noteOff(n);
+    }
 }
 
 void Poly800Processor::releaseHeldNotes()
@@ -166,13 +208,19 @@ void Poly800Processor::releaseHeldNotes()
     held_.erase(std::remove_if(held_.begin(), held_.end(),
                                [&gone](const HeldNote& h) {
                                    if (h.released)
+                                   {
                                        gone.push_back(h);
+                                   }
                                    return h.released;
                                }),
                 held_.end());
     for (auto& h : gone)
+    {
         for (int n : h.expanded)
+        {
             engine_.noteOff(n);
+        }
+    }
 }
 
 void Poly800Processor::allNotesOff(bool soundOff)
@@ -184,7 +232,9 @@ void Poly800Processor::allNotesOff(bool soundOff)
 void Poly800Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) monoBuf_.size() < num)
     {
         monoBuf_.assign((size_t) num, 0.0f);
@@ -203,11 +253,17 @@ void Poly800Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start
     {
         float* out = buffer.getWritePointer(ch) + start;
         if (ch == 0)
+        {
             std::copy(outLBuf_.begin(), outLBuf_.begin() + num, out);
+        }
         else if (ch == 1)
+        {
             std::copy(outRBuf_.begin(), outRBuf_.begin() + num, out);
+        }
         else
+        {
             std::fill(out, out + num, 0.0f);
+        }
     }
 }
 
@@ -219,7 +275,9 @@ void Poly800Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
+    {
         allNotesOff(true);
+    }
 
     const bool hold = holdMode_.load();
     if (prevHold_ && !hold)
@@ -227,8 +285,12 @@ void Poly800Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
         auto heldCopy = held_;
         held_.clear();
         for (auto& h : heldCopy)
+        {
             for (int n : h.expanded)
+            {
                 engine_.noteOff(n);
+            }
+        }
     }
     prevHold_ = hold;
 
@@ -239,10 +301,16 @@ void Poly800Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
             notes.swap(guiNotes_);
         }
         for (auto& n : notes)
+        {
             if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f);
+            }
             else
+            {
                 inputNoteOff(n.note);
+            }
+        }
     }
 
     // DE86 MIDI channel / DE88 omni (p800midichannel): default
@@ -257,7 +325,9 @@ void Poly800Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
@@ -270,15 +340,25 @@ void Poly800Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
             ++midiIt;
             progressed = true;
             if (!omni && msg.getChannel() != midiChannel && !msg.isAllNotesOff() && !msg.isAllSoundOff())
+            {
                 continue;
+            }
             if (msg.isNoteOn())
+            {
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+            }
             else if (msg.isNoteOff())
+            {
                 inputNoteOff(msg.getNoteNumber());
+            }
             else if (msg.isPitchWheel())
+            {
                 pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 1)
+            {
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
                 const bool pedal = msg.getControllerValue() >= 64;
@@ -292,37 +372,55 @@ void Poly800Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
             else if (msg.isProgramChange())
             {
                 if (rawParam("progEnable") != 0.0f)
+                {
                     loadMemorySlot(msg.getProgramChangeNumber());
+                }
             }
             else if (msg.isAllNotesOff()) // CC123
+            {
                 allNotesOff(false);
+            }
             else if (msg.isAllSoundOff()) // CC120
+            {
                 allNotesOff(true);
+            }
         }
         if (!progressed && nextEvent == pos)
+        {
             break;
+        }
     }
     for (; midiIt != midi.end(); ++midiIt)
     {
         auto msg = (*midiIt).getMessage();
         if (!omni && msg.getChannel() != midiChannel)
+        {
             continue;
+        }
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber());
+        }
     }
 }
 
 void Poly800Processor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
     const float v = (float) value / 16383.0f;
     auto setIdx = [this](int index, float v01) { setParamByIndex(index, v01); };
     auto setNamed = [this](const char* id, float norm) {
         if (auto* par = apvts.getParameter(id))
+        {
             par->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, norm));
+        }
     };
 
     if (controller == 0xd00) // BRISTOL_EVENT_KEYON (panel keyboard)
@@ -345,7 +443,9 @@ void Poly800Processor::handleBrightonMsg(int controller, int oper, int value)
     if (controller == 0x1001) // joystick Y mod wheel (CC1)
     {
         if (oper == 1)
+        {
             modWheel_.store((float) value / 127.0f);
+        }
         return;
     }
     if (controller == 0x1002) // shim mem.param forward, oper = index
@@ -356,7 +456,9 @@ void Poly800Processor::handleBrightonMsg(int controller, int oper, int value)
     if (controller == 127) // BRISTOL_HOLD / BRISTOL_MIDICHANNEL
     {
         if ((value & 0x0c00) == 0x0c00)
+        {
             holdMode_.store((value & 1) != 0);
+        }
         return;
     }
     if (controller == 64) // BRISTOL_ARPEGGIATOR chord commands
@@ -365,7 +467,9 @@ void Poly800Processor::handleBrightonMsg(int controller, int oper, int value)
         {
             chordEnable_.store(value != 0);
             if (value != 0)
+            {
                 chordLearn_.store(false);
+            }
         }
         else if (oper == 17 && value != 0) // BRISTOL_CHORD_RESEQ
         {
@@ -383,101 +487,181 @@ void Poly800Processor::handleBrightonMsg(int controller, int oper, int value)
     {
         case 0: // DCO1 NRO
             if (oper == 2)
+            {
                 setIdx(11, (float) value / 24.0f);
+            }
             else if (oper == 3)
+            {
                 setIdx(38, v);
+            }
             else if (oper >= 4 && oper <= 7)
+            {
                 setIdx(13 + oper - 4, v);
+            }
             else if (oper == 10)
+            {
                 setIdx(12, v);
+            }
             else if (oper == 13)
+            {
                 setIdx(34, v);
+            }
             break;
         case 1: // DCO2 NRO ((1,2) octave/interval via 0x1002)
             if (oper == 0)
+            {
                 setIdx(32, (float) (value - 8192) * 2.0f / 16383.0f);
+            }
             else if (oper == 3)
+            {
                 setIdx(38, v);
+            }
             else if (oper >= 4 && oper <= 7)
+            {
                 setIdx(23 + oper - 4, v);
+            }
             else if (oper == 10)
+            {
                 setIdx(22, v);
+            }
             else if (oper == 13)
+            {
                 setIdx(36, v);
+            }
             break;
         case 2: // Filter
             if (oper == 0)
+            {
                 setIdx(41, v);
+            }
             else if (oper == 1)
+            {
                 setIdx(42, v);
+            }
             else if (oper == 3)
+            {
                 setIdx(43, v);
+            }
             break;
         case 3: // Noise
             if (oper == 0)
+            {
                 setIdx(33, v);
+            }
             break;
         case 4: // DEG1 ((4,10) velocity via 0x1002)
             if (oper == 1)
+            {
                 setIdx(51, v);
+            }
             else if (oper == 3)
+            {
                 setIdx(52, v);
+            }
             else if (oper == 4)
+            {
                 setIdx(53, v);
+            }
             else if (oper == 5)
+            {
                 setIdx(54, v);
+            }
             else if (oper == 6)
+            {
                 setIdx(55, v);
+            }
             else if (oper == 7)
+            {
                 setIdx(56, v);
+            }
             else if (oper == 9)
+            {
                 setIdx(17, v);
+            }
             break;
         case 5: // DEG2
             if (oper == 1)
+            {
                 setIdx(61, v);
+            }
             else if (oper == 3)
+            {
                 setIdx(62, v);
+            }
             else if (oper == 4)
+            {
                 setIdx(63, v);
+            }
             else if (oper == 5)
+            {
                 setIdx(64, v);
+            }
             else if (oper == 6)
+            {
                 setIdx(65, v);
+            }
             else if (oper == 7)
+            {
                 setIdx(66, v);
+            }
             else if (oper == 9)
+            {
                 setIdx(27, v);
+            }
             break;
         case 6: // DEG3
             if (oper == 1)
+            {
                 setIdx(71, v);
+            }
             else if (oper == 3)
+            {
                 setIdx(72, v);
+            }
             else if (oper == 4)
+            {
                 setIdx(73, v);
+            }
             else if (oper == 5)
+            {
                 setIdx(74, v);
+            }
             else if (oper == 6)
+            {
                 setIdx(75, v);
+            }
             else if (oper == 7)
+            {
                 setIdx(76, v);
+            }
             else if (oper == 10)
+            {
                 setIdx(77, value != 0 ? 1.0f : 0.0f);
+            }
             break;
         case 8: // LFO
             if (oper == 0)
+            {
                 setIdx(81, v);
+            }
             else if (oper == 1)
+            {
                 setIdx(85, value != 0 ? 1.0f : 0.0f);
+            }
             break;
         case 100: // Chorus ((100,3) amount/on-off via 0x1002)
             if (oper == 0)
+            {
                 setIdx(58, v);
+            }
             else if (oper == 1)
+            {
                 setIdx(68, v);
+            }
             else if (oper == 2)
+            {
                 setIdx(78, v);
+            }
             break;
         case 126: // poly800Controller panel parameters
             switch (oper)

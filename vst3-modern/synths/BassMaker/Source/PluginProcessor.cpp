@@ -14,7 +14,9 @@ juce::AudioParameterFloat* floatParam(const char* id, const juce::String& name, 
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
+    {
         range.interval = step;
+    }
     return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, juce::jlimit(lo, hi, def));
 }
 } // namespace
@@ -31,7 +33,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout BassMakerProcessor::createLa
     const char* pageName = "ABCD";
     const char* stepName[8] = {"Note", "Octave", "Velocity", "Cont", "Mode LED", "Mode", "Pad1", "Pad2"};
     for (int page = 0; page < 4; ++page)
+    {
         for (int step = 0; step < 16; ++step)
+        {
             for (int k = 0; k < 8; ++k)
             {
                 const int i = page * 128 + step * 8 + k;
@@ -41,14 +45,24 @@ juce::AudioProcessorValueTreeState::ParameterLayout BassMakerProcessor::createLa
                                     juce::String(step + 1) + " " + stepName[k];
                 const float def = kBassMakerFactory[0][i];
                 if (k == 0)
+                {
                     p.emplace_back(floatParam(id, name, 0, 12, 1, def));
+                }
                 else if (k == 1)
+                {
                     p.emplace_back(floatParam(id, name, 0, 2, 1, def));
+                }
                 else if (k == 4 || k == 5)
+                {
                     p.emplace_back(floatParam(id, name, 0, 3, 1, def));
+                }
                 else
+                {
                     p.emplace_back(floatParam(id, name, 0, 1, 0, def));
+                }
             }
+        }
+    }
     struct Ctl
     {
         const char* name;
@@ -120,36 +134,64 @@ std::vector<BassMakerProcessor::Step> BassMakerProcessor::buildSequence() const
 {
     std::vector<int> pages;
     for (int pg = 0; pg < 4; ++pg)
+    {
         if (dev(518 + pg) > 0.5f)
+        {
             pages.push_back(pg);
+        }
+    }
     std::vector<Step> seq;
     if (pages.empty())
+    {
         return seq;
+    }
     int dir = 0; // up default (also when memory has none)
     if (dev(515) > 0.5f)
+    {
         dir = 1;
+    }
     else if (dev(516) > 0.5f)
+    {
         dir = 2;
+    }
     else if (dev(517) > 0.5f)
+    {
         dir = 3;
+    }
     else if (dev(514) > 0.5f)
+    {
         dir = 0;
+    }
     auto addPage = [&](int pg, bool up) {
         for (int i = 0; i < 16; ++i)
+        {
             seq.push_back({pg, up ? i : 15 - i});
+        }
     };
     if (dir == 0)
+    {
         for (int pg : pages)
+        {
             addPage(pg, true);
+        }
+    }
     else if (dir == 1)
+    {
         for (int pg : pages)
+        {
             addPage(pg, false);
+        }
+    }
     else if (dir == 2)
     {
         for (int pg : pages)
+        {
             addPage(pg, true);
+        }
         for (auto it = pages.rbegin(); it != pages.rend(); ++it)
+        {
             addPage(*it, false);
+        }
     }
     else
     {
@@ -171,15 +213,21 @@ void BassMakerProcessor::gateOff(juce::MidiBuffer& midiOut, int at, bool soundOf
 
     const int chan = bjGetMidiChannel() + 1;
     if (soundingNote_ >= 0)
+    {
         midiOut.addEvent(juce::MidiMessage::noteOff(chan, soundingNote_), at);
+    }
     if (secondNote_ >= 0)
+    {
         midiOut.addEvent(juce::MidiMessage::noteOff((int) std::lround(dev(528)) % 16 + 1, secondNote_), at);
+    }
     soundingNote_ = -1;
     secondNote_ = -1;
     gate_ = false;
     samplesToGateOff_ = -1.0;
     if (soundOff)
+    {
         voice_.resetEnvelopes();
+    }
 }
 
 void BassMakerProcessor::triggerStep(const Step& s, juce::MidiBuffer& midiOut, int at)
@@ -217,7 +265,9 @@ void BassMakerProcessor::triggerStep(const Step& s, juce::MidiBuffer& midiOut, i
         {
             const int n2 = juce::jlimit(0, 127, (int) (cont_ * 12.0f) + transpose + octave * 12);
             if (secondNote_ >= 0 && secondNote_ != n2)
+            {
                 midiOut.addEvent(juce::MidiMessage::noteOff(cc % 16 + 1, secondNote_), at);
+            }
             if (mode != 2 && velocity_ > 0.01f)
             {
                 midiOut.addEvent(juce::MidiMessage::noteOn(cc % 16 + 1, n2, juce::jlimit(0.01f, 1.0f, velocity_)), at);
@@ -263,28 +313,40 @@ void BassMakerProcessor::triggerStep(const Step& s, juce::MidiBuffer& midiOut, i
     }
     const bool tie = mode == 1 && gate_;
     if (soundingNote_ >= 0 && soundingNote_ != note)
+    {
         midiOut.addEvent(juce::MidiMessage::noteOff(chan, soundingNote_), at);
+    }
     midiOut.addEvent(juce::MidiMessage::noteOn(chan, note, juce::jlimit(0.01f, 1.0f, velocity_)), at);
     soundingNote_ = note;
     gate_ = true;
     if (tie)
+    {
         glideSeconds_ = std::max(glideSeconds_, 0.08f);
+    }
     else
+    {
         triggerPending_ = true;
+    }
 
     const float speed = juce::jlimit(0.0f, 1.0f, dev(512));
     const double tickMs = 10.0 + (double) speed * speed * 990.0;
     const float duty = juce::jlimit(0.05f, 1.0f, dev(513));
     if (mode == 1 || duty >= 0.99f)
+    {
         samplesToGateOff_ = -1.0; // tie / full duty
+    }
     else
+    {
         samplesToGateOff_ = tickMs * 0.001 * duty * sampleRate_;
+    }
 }
 
 void BassMakerProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) gateBuf_.size() < num)
     {
         gateBuf_.assign((size_t) num, 0.0f);
@@ -307,7 +369,9 @@ void BassMakerProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int sta
         if (triggerPending_)
         {
             for (int i = 0; i < std::min(num, 32); ++i)
+            {
                 gateBuf_[(size_t) i] = 0.0f;
+            }
             trigBuf_[0] = 1.0f;
             triggerPending_ = false;
         }
@@ -315,7 +379,9 @@ void BassMakerProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int sta
         const float target = 0.5f + ((float) (note >= 0 ? note : 36) + tuneSemis_ + bend - 69.0f) / 120.0f;
         const float glideTarget = 0.5f + ((float) (note >= 0 ? note : 36) + tuneSemis_ - 69.0f) / 120.0f;
         if (glideSeconds_ <= 0.0f || !gate_)
+        {
             currentPitch_ = glideTarget;
+        }
         const double coeff = glideSeconds_ > 0.0f ? 1.0 - std::exp(-1.0 / (glideSeconds_ * sampleRate_)) : 1.0;
         for (int i = 0; i < num; ++i)
         {
@@ -342,7 +408,9 @@ void BassMakerProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
     // Panel start/stop/all-notes-off actions (GUI thread).
     const int actions = guiAction_.exchange(0);
     if (actions & 4)
+    {
         gateOff(midiOut, 0, false);
+    }
     if (actions & 2)
     {
         running_.store(false);
@@ -365,7 +433,9 @@ void BassMakerProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
             samplesToNextStep_ = 0.0;
         }
         else
+        {
             gateOff(midiOut, 0, false);
+        }
     }
 
     // Panel preview notes (audition while stopped).
@@ -376,6 +446,7 @@ void BassMakerProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
             notes.swap(guiNotes_);
         }
         if (!running_.load())
+        {
             for (auto& n : notes)
             {
                 if (n.on)
@@ -393,6 +464,7 @@ void BassMakerProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
                     soundingNote_ = -1;
                 }
             }
+        }
     }
 
     // Collect MIDI-in events with positions.
@@ -403,7 +475,9 @@ void BassMakerProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
     };
     std::vector<Ev> events;
     for (auto meta : midi)
+    {
         events.push_back({juce::jlimit(0, numSamples, meta.samplePosition), meta.getMessage()});
+    }
 
     int pos = 0;
     size_t evIdx = 0;
@@ -411,23 +485,33 @@ void BassMakerProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
     {
         int next = numSamples;
         if (evIdx < events.size())
+        {
             next = std::min(next, events[evIdx].at);
+        }
         if (running_.load())
+        {
             next = std::min(next, pos + (int) std::ceil(samplesToNextStep_));
+        }
         if (samplesToGateOff_ >= 0.0 && !sustainPedal_)
+        {
             next = std::min(next, pos + (int) std::ceil(samplesToGateOff_));
+        }
         next = juce::jlimit(pos, numSamples, next);
         if (next > pos)
         {
             renderSegment(buffer, pos, next - pos);
             const int advanced = next - pos;
             if (running_.load())
+            {
                 samplesToNextStep_ -= advanced;
+            }
             if (samplesToGateOff_ >= 0.0)
             {
                 samplesToGateOff_ -= advanced;
                 if (samplesToGateOff_ < 0.0)
+                {
                     samplesToGateOff_ = 0.0; // ceil overshoot
+                }
             }
             pos = next;
         }
@@ -462,13 +546,21 @@ void BassMakerProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
                 }
             }
             else if (msg.isPitchWheel())
+            {
                 pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 1)
+            {
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 64)
+            {
                 sustainPedal_ = msg.getControllerValue() >= 64;
+            }
             else if (msg.isAllNotesOff())
+            {
                 gateOff(midiOut, pos, false);
+            }
             else if (msg.isAllSoundOff())
             {
                 gateOff(midiOut, pos, true);
@@ -488,7 +580,9 @@ void BassMakerProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
             const double tickMs = 10.0 + (double) speed * speed * 990.0;
             samplesToNextStep_ += tickMs * 0.001 * sampleRate_;
             if (!sequence_.empty())
+            {
                 triggerStep(sequence_[seqPos_++], midiOut, pos);
+            }
             else
             {
                 curPage_.store(-1);
@@ -501,7 +595,9 @@ void BassMakerProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
             gateOff(midiOut, pos, false);
         }
         if (!progressed && next == pos)
+        {
             break;
+        }
     }
     midi.swapWith(midiOut);
 }
@@ -509,7 +605,9 @@ void BassMakerProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
 void BassMakerProcessor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
     if (controller == 0xd00 || controller == 0xe00)
     {
         std::lock_guard<std::mutex> lock(guiMutex_);
@@ -529,12 +627,18 @@ void BassMakerProcessor::handleBrightonMsg(int controller, int oper, int value)
             char id[8];
             std::snprintf(id, sizeof(id), "d%d", oper);
             if (auto* par = apvts.getParameter(id))
+            {
                 par->setValueNotifyingHost(par->convertTo0to1(raw));
+            }
         }
         else if (oper == 556 && raw > 0.5f) // Start button
+        {
             guiAction_.fetch_or(1);
+        }
         else if (oper == 557 && raw > 0.5f) // Stop button
+        {
             guiAction_.fetch_or(2);
+        }
         return;
     }
     // 126 glide/tune and 0/1 CC/mod seams are sequencer
@@ -576,7 +680,9 @@ void BassMakerProcessor::setStateInformation(const void* data, int size)
         auto state = juce::ValueTree::fromXml(*xml);
         apvts.replaceState(state);
         if (state.hasProperty("sequencerRunning"))
+        {
             running_.store((bool) state.getProperty("sequencerRunning"));
+        }
         auto encoded = state.getProperty("brightonMemory").toString();
         if (encoded.isNotEmpty())
         {
@@ -586,8 +692,10 @@ void BassMakerProcessor::setStateInformation(const void* data, int size)
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
                 const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
+                {
                     bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
                                    (const unsigned char*) memBlock.getData());
+                }
             }
         }
     }

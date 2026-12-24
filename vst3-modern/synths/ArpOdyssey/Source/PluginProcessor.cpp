@@ -194,16 +194,22 @@ int OdysseyProcessor::dualNote() const
     // A_VCO_DUAL: VCO2 takes the other held extreme (lowest when
     // the sounding note is the highest and vice versa).
     if (rawParam("vco2Dual") < 0.5f || held_.size() < 2)
+    {
         return currentNote_;
+    }
     int lo = 127, hi = 0;
     for (auto& h : held_)
+    {
         if (!h.released)
         {
             lo = std::min(lo, h.input);
             hi = std::max(hi, h.input);
         }
+    }
     if (lo > hi)
+    {
         return currentNote_;
+    }
     return currentNote_ >= hi ? lo : hi;
 }
 
@@ -218,7 +224,9 @@ void OdysseyProcessor::startNote(int note, float velocity, bool retrigger)
     {
         triggerPending_ = true;
         if (wasGated)
+        {
             gatePulse_ = 32; // restrike: brief gate low (KEYREON)
+        }
     }
     // Bristol glide: time = value^2 * glidemax (5 s default,
     // odysseyController case 0), constant log-frequency rate. No
@@ -231,9 +239,13 @@ void OdysseyProcessor::startNote(int note, float velocity, bool retrigger)
         const float glide = rawParam("glide");
         const double glideSeconds = (double) glide * glide * 5.0;
         if (glideSeconds > 0.0)
+        {
             glideStep_ = (float) (std::abs(targetPitch - currentPitch_) / (glideSeconds * sampleRate_));
+        }
         else
+        {
             currentPitch_ = targetPitch;
+        }
     }
     else
     {
@@ -258,6 +270,7 @@ void OdysseyProcessor::inputNoteOff(int note)
 {
     bool found = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             found = true;
@@ -267,8 +280,11 @@ void OdysseyProcessor::inputNoteOff(int note)
                 return;
             }
         }
+    }
     if (!found)
+    {
         return;
+    }
     held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     if (!held_.empty())
@@ -287,7 +303,9 @@ void OdysseyProcessor::releaseHeldNotes()
 {
     held_.erase(std::remove_if(held_.begin(), held_.end(), [](const HeldNote& h) { return h.released; }), held_.end());
     if (held_.empty())
+    {
         gate_ = false;
+    }
     else
     {
         auto& last = held_.back();
@@ -300,13 +318,17 @@ void OdysseyProcessor::allNotesOff(bool soundOff)
     held_.clear();
     gate_ = false;
     if (soundOff)
+    {
         active_ = false;
+    }
 }
 
 void OdysseyProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) monoBuf_.size() < num)
     {
         gateBuf_.assign((size_t) num, 0.0f);
@@ -333,7 +355,9 @@ void OdysseyProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
         {
             gateBuf_[(size_t) i] = (gate_ && gatePulse_ <= 0) ? 1.0f : 0.0f;
             if (gatePulse_ > 0)
+            {
                 --gatePulse_;
+            }
             if (glideStep_ > 0.0f)
             {
                 const float diff = targetPitch - currentPitch_;
@@ -343,10 +367,14 @@ void OdysseyProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
                     glideStep_ = 0.0f;
                 }
                 else
+                {
                     currentPitch_ += diff > 0.0f ? glideStep_ : -glideStep_;
+                }
             }
             else
+            {
                 currentPitch_ = targetPitch;
+            }
             pitchBuf_[(size_t) i] = currentPitch_;
             // Dual VCO2 pitch is not glided in Bristol (dFreq is
             // set directly in odysseyPreops).
@@ -360,16 +388,22 @@ void OdysseyProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
         }
         voice_.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), pitch2Buf_.data(), num, monoBuf_.data());
         if (!gate_ && voice_.envelopeDone())
+        {
             active_ = false; // idle voice not rendered
+        }
     }
 
     for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
     {
         float* out = buffer.getWritePointer(ch) + start;
         if (ch < 2)
+        {
             std::copy(monoBuf_.begin(), monoBuf_.begin() + num, out);
+        }
         else
+        {
             std::fill(out, out + num, 0.0f);
+        }
     }
 }
 
@@ -381,7 +415,9 @@ void OdysseyProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
+    {
         allNotesOff(true);
+    }
 
     {
         std::vector<GuiNote> notes;
@@ -390,10 +426,16 @@ void OdysseyProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
             notes.swap(guiNotes_);
         }
         for (auto& n : notes)
+        {
             if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f);
+            }
             else
+            {
                 inputNoteOff(n.note);
+            }
+        }
     }
 
     int pos = 0;
@@ -402,7 +444,9 @@ void OdysseyProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
@@ -415,13 +459,21 @@ void OdysseyProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
             ++midiIt;
             progressed = true;
             if (msg.isNoteOn())
+            {
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+            }
             else if (msg.isNoteOff())
+            {
                 inputNoteOff(msg.getNoteNumber());
+            }
             else if (msg.isPitchWheel())
+            {
                 pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 1)
+            {
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
                 const bool pedal = msg.getControllerValue() >= 64;
@@ -433,34 +485,50 @@ void OdysseyProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
                 sustainPedal_ = pedal;
             }
             else if (msg.isAllNotesOff()) // CC123
+            {
                 allNotesOff(false);
+            }
             else if (msg.isAllSoundOff()) // CC120
+            {
                 allNotesOff(true);
+            }
         }
         if (!progressed && nextEvent == pos)
+        {
             break;
+        }
     }
     for (; midiIt != midi.end(); ++midiIt)
     {
         auto msg = (*midiIt).getMessage();
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber());
+        }
     }
 }
 
 void OdysseyProcessor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
     auto setFloat = [this](const char* id, float v01) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, v01));
+        }
     };
     auto setBool = [this](const char* id, bool on) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost(on ? 1.0f : 0.0f);
+        }
     };
     const float v = (float) value / 16383.0f;
 
@@ -487,7 +555,9 @@ void OdysseyProcessor::handleBrightonMsg(int controller, int oper, int value)
         return;
     }
     if (controller == 127) // MIDI channel buttons: host covers this
+    {
         return;
+    }
 
     // Panel dispatch table from brightonOdyssey.c odysseyInit().
     // odysseyInit also sends operator constants at startup (filter
@@ -498,33 +568,55 @@ void OdysseyProcessor::handleBrightonMsg(int controller, int oper, int value)
     {
         case 0: // VCO1
             if (oper == 0)
+            {
                 setFloat("vco1Pw", v);
+            }
             else if (oper == 1)
+            {
                 setBool("vco1Kbd", value == 2);
+            }
             else if (oper == 2)
+            {
                 setFloat("vco1Coarse", v);
+            }
             else if (oper == 10)
+            {
                 setFloat("vco1Fine", v);
+            }
             break;
         case 1: // VCO2
             if (oper == 0)
+            {
                 setFloat("vco2Pw", v);
+            }
             else if (oper == 2)
+            {
                 setFloat("vco2Coarse", v);
+            }
             else if (oper == 7)
+            {
                 setBool("vco2Sync", value > 0);
+            }
             else if (oper == 10)
+            {
                 setFloat("vco2Fine", v);
+            }
             break;
         case 2: // LFO
             if (oper == 0)
+            {
                 setFloat("lfoFreq", v);
+            }
             break;
         case 3: // Filter
             if (oper == 0)
+            {
                 setFloat("cutoff", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("resonance", v);
+            }
             else if (oper == 3)
             {
                 // odysseyFiltOpt: the VCF Mod 1 slider sends (3,3) or
@@ -532,36 +624,58 @@ void OdysseyProcessor::handleBrightonMsg(int controller, int oper, int value)
                 // the slider's own state follows); either carries the
                 // slider. After a toggle message both are the toggle's.
                 if (filtToggleSkip_ > 0)
+                {
                     --filtToggleSkip_;
+                }
                 else
+                {
                     setFloat("vcfMod1", v);
+                }
             }
             else if (oper == 4)
+            {
                 setBool("altPanel", value == 4);
+            }
             break;
         case 4: // ADSR
             if (oper == 0)
+            {
                 setFloat("attack", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("decay", v);
+            }
             else if (oper == 2)
+            {
                 setFloat("sustain", v);
+            }
             else if (oper == 3)
+            {
                 setFloat("release", v);
+            }
             break;
         case 6: // Noise
             if (oper == 1)
+            {
                 setBool("noisePink", value > 0);
+            }
             break;
         case 7: // AR envelope (decay/sustain derived, see voice)
             if (oper == 0)
+            {
                 setFloat("arAttack", v);
+            }
             else if (oper == 3)
+            {
                 setFloat("arRelease", v);
+            }
             break;
         case 9: // HPF
             if (oper == 0)
+            {
                 setFloat("hpfCutoff", v);
+            }
             break;
         case 126: // odysseyController panel parameters
             switch (oper)
@@ -635,9 +749,13 @@ void OdysseyProcessor::handleBrightonMsg(int controller, int oper, int value)
                 case 23:
                     // VCF Mod 1 slider (other route, see (3,3) above)
                     if (filtToggleSkip_ > 0)
+                    {
                         --filtToggleSkip_;
+                    }
                     else
+                    {
                         setFloat("vcfMod1", v);
+                    }
                     break;
                 case 24:
                     setFloat("vcfMod2", v);

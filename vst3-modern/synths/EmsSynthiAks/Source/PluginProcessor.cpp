@@ -12,7 +12,9 @@ juce::AudioParameterFloat* floatParam(const char* id, const char* name, float lo
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
+    {
         range.interval = step;
+    }
     return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, def);
 }
 
@@ -58,7 +60,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout AksProcessor::createLayout()
         juce::String name;
         float hi = 1.0f, step = 0.0f;
         if (i < 40)
+        {
             name = kKnobNames[i];
+        }
         else if (i < 59)
         {
             // Withdrawn dummies: factory .mem stores values up to
@@ -74,9 +78,13 @@ juce::AudioProcessorValueTreeState::ParameterLayout AksProcessor::createLayout()
             step = 1.0f;
         }
         else if (i == 315)
+        {
             name = "Joystick H";
+        }
         else if (i == 316)
+        {
             name = "Joystick V";
+        }
         else
         {
             name = i == 317 ? "Monitor Switch 1" : "Monitor Switch 2";
@@ -101,7 +109,9 @@ bool AksProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
 {
     const auto out = layouts.getMainOutputChannelSet();
     if (out != juce::AudioChannelSet::mono() && out != juce::AudioChannelSet::stereo())
+    {
         return false;
+    }
     const auto in = layouts.getMainInputChannelSet();
     return in.isDisabled() || in == juce::AudioChannelSet::mono() || in == juce::AudioChannelSet::stereo();
 }
@@ -120,7 +130,9 @@ AksVoice::Params AksProcessor::readParams() const
 {
     AksVoice::Params p;
     for (int i = 0; i < AksVoice::kDevices; ++i)
+    {
         p.d[(size_t) i] = dev(i);
+    }
     return p;
 }
 
@@ -139,13 +151,17 @@ void AksProcessor::inputNoteOn(int note, float /*velocity*/)
     note = juce::jlimit(0, 127, note);
     bool found = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             h.released = false;
             found = true;
         }
+    }
     if (!found)
+    {
         held_.push_back({note, false});
+    }
     // Monophonic, last-note priority (emulate.voices = 1).
     // Bristol KEYON restrikes the trapezoid envelope.
     note_ = note;
@@ -156,6 +172,7 @@ void AksProcessor::inputNoteOff(int note)
 {
     bool known = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             known = true;
@@ -165,12 +182,17 @@ void AksProcessor::inputNoteOff(int note)
                 return;
             }
         }
+    }
     if (!known)
+    {
         return;
+    }
     held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     if (!held_.empty())
+    {
         note_ = held_.back().input; // pitch fallback, no retrigger
+    }
     // Note-off does not stop the trapezoid (aksenv.c has no
     // key-off branch; it cycles attack/on/decay/off).
 }
@@ -179,14 +201,18 @@ void AksProcessor::allNotesOff(bool soundOff)
 {
     held_.clear();
     if (soundOff)
+    {
         voice_.resetEnvelopes(); // panic/CC120: silence now,
-                                 // trapezoid auto-resumes
+    }
+    // trapezoid auto-resumes
 }
 
 void AksProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) outLBuf_.size() < num)
     {
         outLBuf_.assign((size_t) num, 0.0f);
@@ -216,11 +242,17 @@ void AksProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, in
     {
         float* out = buffer.getWritePointer(ch) + start;
         if (ch == 0)
+        {
             std::copy(outLBuf_.begin(), outLBuf_.begin() + num, out);
+        }
         else if (ch == 1)
+        {
             std::copy(outRBuf_.begin(), outRBuf_.begin() + num, out);
+        }
         else
+        {
             std::fill(out, out + num, 0.0f);
+        }
     }
 }
 
@@ -234,7 +266,9 @@ void AksProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuff
     // renderSegment overwrites every output channel.
 
     if (panic_.exchange(false))
+    {
         allNotesOff(true); // editor closed / panic: nothing stuck
+    }
 
     {
         std::vector<GuiNote> notes;
@@ -243,10 +277,16 @@ void AksProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuff
             notes.swap(guiNotes_);
         }
         for (auto& n : notes)
+        {
             if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f);
+            }
             else if (n.note >= 0)
+            {
                 inputNoteOff(n.note);
+            }
+        }
     }
 
     int pos = 0;
@@ -255,7 +295,9 @@ void AksProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuff
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
@@ -268,11 +310,17 @@ void AksProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuff
             ++midiIt;
             progressed = true;
             if (msg.isNoteOn())
+            {
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+            }
             else if (msg.isNoteOff())
+            {
                 inputNoteOff(msg.getNoteNumber());
+            }
             else if (msg.isPitchWheel())
+            {
                 pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
                 const bool pedal = msg.getControllerValue() >= 64;
@@ -283,32 +331,46 @@ void AksProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuff
                         std::remove_if(held_.begin(), held_.end(), [](const HeldNote& h) { return h.released; }),
                         held_.end());
                     if (!held_.empty())
+                    {
                         note_ = held_.back().input;
+                    }
                 }
                 sustainPedal_ = pedal;
             }
             else if (msg.isAllNotesOff()) // CC123
+            {
                 allNotesOff(false);
+            }
             else if (msg.isAllSoundOff()) // CC120
+            {
                 allNotesOff(true);
+            }
         }
         if (!progressed && nextEvent == pos)
+        {
             break;
+        }
     }
     for (; midiIt != midi.end(); ++midiIt)
     {
         auto msg = (*midiIt).getMessage();
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber());
+        }
     }
 }
 
 void AksProcessor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
     if (controller == 0xd00) // BRISTOL_EVENT_KEYON (trigger button)
     {
         std::lock_guard<std::mutex> lock(guiMutex_);
@@ -316,16 +378,22 @@ void AksProcessor::handleBrightonMsg(int controller, int oper, int value)
         return;
     }
     if (controller == 0xe00) // BRISTOL_EVENT_KEYOFF: env ignores it
+    {
         return;
+    }
     if (controller == 0x1002) // shim mem.param diff forward:
     {                         // operator = device index,
                               // value = raw * 16383 / 4
         if (oper < 0 || oper >= AksVoice::kDevices)
+        {
             return;
+        }
         char id[8];
         std::snprintf(id, sizeof(id), "d%d", oper);
         if (auto* par = apvts.getParameter(id))
+        {
             par->setValueNotifyingHost(par->convertTo0to1((float) value * 4.0f / 16383.0f));
+        }
         return;
     }
     // All other seam triples (dispatch table values incl. pin

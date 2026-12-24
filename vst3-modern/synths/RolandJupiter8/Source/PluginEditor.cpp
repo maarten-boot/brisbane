@@ -37,9 +37,13 @@ int extractBitmaps(juce::File& rootOut)
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
         if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
+        {
             ++ok;
+        }
         else
+        {
             bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
+        }
     }
     extractedCount = ok;
     rootOut = root;
@@ -54,7 +58,9 @@ JupiterProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value, int chan)
 {
     if (g_processorForBrighton != nullptr)
+    {
         g_processorForBrighton->handleBrightonMsg(controller, oper, value, chan);
+    }
 }
 
 // Layer device param ids, devices 0..52 (brightonJupiter.c order).
@@ -117,7 +123,9 @@ JupiterEditor::JupiterEditor(JupiterProcessor& p) : AudioProcessorEditor(&p), pr
     setResizable(true, true);
     setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
+    {
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
+    }
     setSize(BJ_WIDTH, BJ_HEIGHT);
     if (brightonWin_ != nullptr)
     {
@@ -133,7 +141,9 @@ JupiterEditor::~JupiterEditor()
     processor_.requestPanic(); // no stuck notes after editor close
     bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
+    {
         g_processorForBrighton = nullptr;
+    }
 }
 
 void JupiterEditor::paint(juce::Graphics& g)
@@ -182,7 +192,9 @@ juce::Point<int> JupiterEditor::toBrighton(juce::Point<float> pos) const
 void JupiterEditor::mouseDown(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel (180,695,810,300) in 1000-scale; in
@@ -197,7 +209,9 @@ void JupiterEditor::mouseDown(const juce::MouseEvent& e)
 void JupiterEditor::mouseUp(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -216,7 +230,9 @@ void JupiterEditor::mouseUp(const juce::MouseEvent& e)
 void JupiterEditor::mouseDrag(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -225,11 +241,15 @@ void JupiterEditor::mouseDrag(const juce::MouseEvent& e)
 void JupiterEditor::mouseMove(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 // Brighton mem -> host params for devices whose dispatch does
@@ -238,34 +258,48 @@ void JupiterEditor::mouseMove(const juce::MouseEvent& e)
 void JupiterEditor::pollMemToParams()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto poll = [this](const char* id, int memIndex) {
         const float gui = bjMemParam(memIndex);
         if (gui < 0.0f)
+        {
             return;
+        }
         auto* raw = processor_.apvts.getRawParameterValue(id);
         if (raw == nullptr)
+        {
             return;
+        }
         const float host = raw->load();
         const juce::String key = juce::String("mem:") + id;
         auto it = lastSynced_.find(key);
         if (it != lastSynced_.end() && std::abs(it->second - host) < 0.001f && std::abs(gui - host) > 0.001f)
         {
             if (auto* p = processor_.apvts.getParameter(id))
+            {
                 p->setValueNotifyingHost(p->convertTo0to1(gui));
+            }
         }
         lastSynced_[key] = processor_.apvts.getRawParameterValue(id)->load();
     };
     for (int i = 0; i < 15; ++i)
+    {
         poll(kModsIds[i], 65 + i);
+    }
     for (const auto& g : kGlobals)
+    {
         poll(g.param, g.mem);
+    }
 }
 
 void JupiterEditor::syncParamsToGui()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     pollMemToParams();
     processor_.syncingToGui = true;
     // Panel layer reconciliation (device 105).
@@ -276,9 +310,13 @@ void JupiterEditor::syncParamsToGui()
         auto it = lastSynced_.find("panelLayer");
         const bool hostChanged = it != lastSynced_.end() && std::abs(it->second - (float) hostLayer) > 0.5f;
         if (hostChanged)
+        {
             bjSetDevicePanel(brightonWin_, 0, 105, (float) hostLayer);
+        }
         else if (auto* p = processor_.apvts.getParameter("panelLayer"))
+        {
             p->setValueNotifyingHost((float) guiLayer);
+        }
         lastSynced_.clear();
     }
     const int layer = bjPanelLayer() == 1 ? 1 : 0;
@@ -294,11 +332,17 @@ void JupiterEditor::syncParamsToGui()
         }
     };
     for (int d = 0; d < 53; ++d)
+    {
         syncOne(juce::String(layer == 0 ? "a_" : "b_") + kDeviceIds[d], 0, d);
+    }
     for (int i = 0; i < 15; ++i)
+    {
         syncOne(kModsIds[i], 2, i);
+    }
     for (const auto& g : kGlobals)
+    {
         syncOne(g.param, 0, g.device);
+    }
     // Radio groups for the selected layer + key mode.
     const juce::String pre = layer == 0 ? "a_" : "b_";
     auto radio = [this](const juce::String& key, int value, int firstDevice, const int* order) {
@@ -306,7 +350,9 @@ void JupiterEditor::syncParamsToGui()
         if (it == lastSynced_.end() || std::abs(it->second - (float) value) > 0.5f)
         {
             if (value >= 0)
+            {
                 bjSetDevicePanel(brightonWin_, 0, firstDevice + order[value], 1.0f);
+            }
             lastSynced_[key] = (float) value;
         }
     };
@@ -322,12 +368,18 @@ void JupiterEditor::syncParamsToGui()
 void JupiterEditor::timerCallback()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+    {
         syncParamsToGui();
+    }
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 // P4.7 presets: a Bristol full load (Load double click, brisbaneJupiterFullLoad): the memory into the lower layer
@@ -337,12 +389,20 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     std::vector<bj::PresetMapEntry> m;
     for (int d = 0; d < 53; ++d)
+    {
         m.push_back({juce::String("a_") + kDeviceIds[d], 0, d});
+    }
     for (int i = 0; i < 15; ++i)
+    {
         m.push_back({kModsIds[i], 2, i});
+    }
     for (const auto& g : kGlobals)
+    {
         if (g.mem <= 100)
+        {
             m.push_back({g.param, 0, g.device});
+        }
+    }
     return m;
 }
 
@@ -352,8 +412,12 @@ int jupiterRadio(const float* v, int first, int count)
 {
     int r = -1;
     for (int i = 0; i < count; ++i)
+    {
         if (v[first + i] != 0.0f)
+        {
             r = i;
+        }
+    }
     return r;
 }
 
@@ -362,12 +426,20 @@ void jupiterLayerRadios(const float* v, const juce::String& pre, const std::func
     static const int kArpDirOrder[4] = {1, 2, 0, 3}; // dir -> button (syncParamsToGui)
     const int range = jupiterRadio(v, 53, 4), button = jupiterRadio(v, 57, 4), poly = jupiterRadio(v, 61, 4);
     if (range >= 0)
+    {
         set((pre + "arpRange").toRawUTF8(), (float) range);
+    }
     for (int d = 0; d < 4 && button >= 0; ++d)
+    {
         if (kArpDirOrder[d] == button)
+        {
             set((pre + "arpDir").toRawUTF8(), (float) d);
+        }
+    }
     if (poly >= 0)
+    {
         set((pre + "polyMode").toRawUTF8(), (float) poly);
+    }
 }
 } // namespace
 
@@ -375,10 +447,16 @@ std::vector<juce::String> brisbanePresetExtraParams()
 {
     std::vector<juce::String> r{"keyMode"};
     for (const char* pre : {"a_", "b_"})
+    {
         for (const char* id : {"arpRange", "arpDir", "polyMode"})
+        {
             r.push_back(juce::String(pre) + id);
+        }
+    }
     for (int d = 0; d < 53; ++d)
+    {
         r.push_back(juce::String("b_") + kDeviceIds[d]);
+    }
     return r;
 }
 
@@ -387,7 +465,9 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
     jupiterLayerRadios(slot, "a_", set);
     const int key = jupiterRadio(slot, 96, 3);
     if (key >= 0)
+    {
         set("keyMode", (float) key);
+    }
     const int link = (int) slot[90];
     const float* peer = link > 0 ? bjMemoryPeek(link) : nullptr;
     if (peer == nullptr)
@@ -397,8 +477,12 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
         return;
     }
     for (int d = 0; d < 53; ++d)
+    {
         if (std::isfinite(peer[d]))
+        {
             set((juce::String("b_") + kDeviceIds[d]).toRawUTF8(), peer[d]);
+        }
+    }
     jupiterLayerRadios(peer, "b_", set);
 }
 

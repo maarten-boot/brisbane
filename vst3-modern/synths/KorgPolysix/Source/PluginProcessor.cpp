@@ -81,7 +81,9 @@ void PolysixProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     allNotesOff(true);
     sampleRate_ = sampleRate > 0.0 ? sampleRate : 44100.0;
     for (auto& v : voices_)
+    {
         v.voice.setSampleRate(sampleRate_);
+    }
     global_.setSampleRate(sampleRate_);
     chorus_.prepare(sampleRate_);
     const size_t n = (size_t) std::max(1, samplesPerBlock);
@@ -149,31 +151,51 @@ void PolysixProcessor::voiceNoteOn(int note, float velocity)
     if (rawParam("modeMono") > 0.5f)
     {
         for (auto& v : voices_)
+        {
             targets.push_back(&v);
+        }
     }
     else
     {
         Voice* target = nullptr;
         for (auto& v : voices_)
+        {
             if (v.active && v.gate && v.note == note)
+            {
                 target = &v;
+            }
+        }
         if (target == nullptr)
+        {
             for (auto& v : voices_)
+            {
                 if (!v.active)
                 {
                     target = &v;
                     break;
                 }
+            }
+        }
         if (target == nullptr)
+        {
             for (auto& v : voices_)
+            {
                 if (!v.gate && (target == nullptr || v.age < target->age))
+                {
                     target = &v;
+                }
+            }
+        }
         if (target == nullptr)
         {
             target = &voices_[0];
             for (auto& v : voices_)
+            {
                 if (v.age < target->age)
+                {
                     target = &v;
+                }
+            }
         }
         targets.push_back(target);
     }
@@ -194,17 +216,25 @@ void PolysixProcessor::voiceNoteOn(int note, float velocity)
         target->age = ++ageCounter_;
         target->glideStep = 0.0f;
         if (hadLastKey && glideSeconds > 0.0)
+        {
             target->glideStep = (float) (std::abs(targetPitch - target->currentPitch) / (glideSeconds * sampleRate_));
+        }
         if (!hadLastKey)
+        {
             target->currentPitch = targetPitch;
+        }
     }
 }
 
 void PolysixProcessor::voiceNoteOff(int note)
 {
     for (auto& v : voices_)
+    {
         if (v.active && v.gate && v.note == note)
+        {
             v.gate = false; // pitch (v.note) kept through release
+        }
+    }
 }
 
 void PolysixProcessor::inputNoteOn(int note, float velocity)
@@ -212,14 +242,18 @@ void PolysixProcessor::inputNoteOn(int note, float velocity)
     note = juce::jlimit(0, 127, note);
     bool found = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             h.velocity = velocity;
             h.released = false;
             found = true;
         }
+    }
     if (!found)
+    {
         held_.push_back({note, velocity, false});
+    }
     voiceNoteOn(note, velocity);
 }
 
@@ -229,9 +263,12 @@ void PolysixProcessor::inputNoteOff(int note)
     // Hold is on (midinote.c). Turning Hold off releases them
     // (see processBlock prevHold_ transition).
     if (rawParam("hold") > 0.5f)
+    {
         return;
+    }
     bool known = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             known = true;
@@ -241,8 +278,11 @@ void PolysixProcessor::inputNoteOff(int note)
                 return;
             }
         }
+    }
     if (!known)
+    {
         return;
+    }
     held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     voiceNoteOff(note);
@@ -254,12 +294,16 @@ void PolysixProcessor::releaseHeldNotes()
     held_.erase(std::remove_if(held_.begin(), held_.end(),
                                [&gone](const HeldNote& h) {
                                    if (h.released)
+                                   {
                                        gone.push_back(h);
+                                   }
                                    return h.released;
                                }),
                 held_.end());
     for (auto& h : gone)
+    {
         voiceNoteOff(h.input);
+    }
 }
 
 void PolysixProcessor::allNotesOff(bool soundOff)
@@ -269,14 +313,18 @@ void PolysixProcessor::allNotesOff(bool soundOff)
     {
         v.gate = false;
         if (soundOff)
+        {
             v.active = false;
+        }
     }
 }
 
 void PolysixProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) mixBuf_.size() < num)
     {
         gateBuf_.assign((size_t) num, 0.0f);
@@ -293,7 +341,9 @@ void PolysixProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
     // Global preops run every block (MG/noise/PWM LFO free-run).
     bool anyGate = false;
     for (auto& v : voices_)
+    {
         anyGate = anyGate || (v.active && v.gate);
+    }
     global_.update(params);
     global_.render(anyGate, num);
 
@@ -306,7 +356,9 @@ void PolysixProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
     for (auto& v : voices_)
     {
         if (!v.active)
+        {
             continue; // never render idle voices
+        }
         auto p = params;
         p.velocity = v.velocity;
         v.voice.update(p);
@@ -331,7 +383,9 @@ void PolysixProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
                     v.glideStep = 0.0f;
                 }
                 else
+                {
                     v.currentPitch += diff > 0.0f ? v.glideStep : -v.glideStep;
+                }
                 pitchBuf_[(size_t) i] = v.currentPitch + gtuneSemis / 120.0f;
             }
             else
@@ -345,9 +399,13 @@ void PolysixProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
         v.voice.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), global_.mg(), global_.noise(),
                        global_.pmod(), num, monoBuf_.data());
         for (int i = 0; i < num; ++i)
+        {
             mixBuf_[(size_t) i] += monoBuf_[(size_t) i];
+        }
         if (!v.gate && v.voice.envelopeDone())
+        {
             v.active = false;
+        }
     }
 
     // Global stereo vibrachorus (effect[0], dimensionD).
@@ -358,11 +416,17 @@ void PolysixProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
     {
         float* out = buffer.getWritePointer(ch) + start;
         if (ch == 0)
+        {
             std::copy(outLBuf_.begin(), outLBuf_.begin() + num, out);
+        }
         else if (ch == 1)
+        {
             std::copy(outRBuf_.begin(), outRBuf_.begin() + num, out);
+        }
         else
+        {
             std::fill(out, out + num, 0.0f);
+        }
     }
 }
 
@@ -374,7 +438,9 @@ void PolysixProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
+    {
         allNotesOff(true); // editor closed / panic: nothing stuck
+    }
 
     // Hold released: notes held only by KEYHOLD let go.
     const bool hold = rawParam("hold") > 0.5f;
@@ -382,10 +448,14 @@ void PolysixProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     {
         std::vector<int> heldNotes;
         for (auto& h : held_)
+        {
             heldNotes.push_back(h.input);
+        }
         held_.clear();
         for (int n : heldNotes)
+        {
             voiceNoteOff(n);
+        }
     }
     prevHold_ = hold;
 
@@ -396,10 +466,16 @@ void PolysixProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
             notes.swap(guiNotes_);
         }
         for (auto& n : notes)
+        {
             if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f);
+            }
             else
+            {
                 inputNoteOff(n.note);
+            }
+        }
     }
 
     int pos = 0;
@@ -408,7 +484,9 @@ void PolysixProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
@@ -421,13 +499,21 @@ void PolysixProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
             ++midiIt;
             progressed = true;
             if (msg.isNoteOn())
+            {
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+            }
             else if (msg.isNoteOff())
+            {
                 inputNoteOff(msg.getNoteNumber());
+            }
             else if (msg.isPitchWheel())
+            {
                 pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 1)
+            {
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
                 const bool pedal = msg.getControllerValue() >= 64;
@@ -439,38 +525,56 @@ void PolysixProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
                 sustainPedal_ = pedal;
             }
             else if (msg.isAllNotesOff()) // CC123
+            {
                 allNotesOff(false);
+            }
             else if (msg.isAllSoundOff()) // CC120
+            {
                 allNotesOff(true);
+            }
         }
         if (!progressed && nextEvent == pos)
+        {
             break;
+        }
     }
     for (; midiIt != midi.end(); ++midiIt)
     {
         auto msg = (*midiIt).getMessage();
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber());
+        }
     }
 }
 
 void PolysixProcessor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
     auto setFloat = [this](const char* id, float v01) {
         if (auto* par = apvts.getParameter(id))
+        {
             par->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, v01));
+        }
     };
     auto setBool = [this](const char* id, bool on) {
         if (auto* par = apvts.getParameter(id))
+        {
             par->setValueNotifyingHost(on ? 1.0f : 0.0f);
+        }
     };
     auto setInt = [this](const char* id, int v, int hi) {
         if (auto* par = apvts.getParameter(id))
+        {
             par->setValueNotifyingHost((float) juce::jlimit(0, hi, v) / (float) hi);
+        }
     };
     const float v = (float) value / 16383.0f;
 
@@ -496,31 +600,49 @@ void PolysixProcessor::handleBrightonMsg(int controller, int oper, int value)
     if (controller == 0x1001) // Mods mod wheel (poly6ModCallback)
     {
         if (oper == 1)
+        {
             modWheel_.store((float) value / 127.0f);
+        }
         return;
     }
     if (controller == 0x1002) // shim forward: dual-purpose devices
     {
         if (oper == 0)
+        {
             setFloat("masterVolume", v);
+        }
         else if (oper == 29)
+        {
             setFloat("ampGain", v);
+        }
         else if (oper == 28)
+        {
             setBool("ampGate", value > 0);
+        }
         else if (oper == 24)
+        {
             setFloat("vcaAttack", v);
+        }
         else if (oper == 25)
+        {
             setFloat("vcaDecay", v);
+        }
         else if (oper == 26)
+        {
             setFloat("vcaSustain", v);
+        }
         else if (oper == 27)
+        {
             setFloat("vcaRelease", v);
+        }
         return;
     }
     if (controller == 127) // BRISTOL_HOLD / BRISTOL_MIDICHANNEL
     {
         if ((value & 0x0c00) == 0x0c00)
+        {
             setBool("hold", (value & 1) != 0);
+        }
         return;
     }
 
@@ -529,46 +651,78 @@ void PolysixProcessor::handleBrightonMsg(int controller, int oper, int value)
         case 0: // Main OSC: (0,0) PW, (0,1) transpose,
             // (0,4/5/6) ramp/tri/pulse (poly6Waveform)
             if (oper == 0)
+            {
                 setFloat("pwm", v);
+            }
             else if (oper == 1)
+            {
                 setInt("transpose", value, 3);
+            }
             else if (oper == 4 && value > 0)
+            {
                 setInt("wave", 1, 3);
+            }
             else if (oper == 5 && value > 0)
+            {
                 setInt("wave", 0, 3);
+            }
             else if (oper == 6 && value > 0 && rawParam("wave") < 2.0f)
+            {
                 setInt("wave", 2, 3);
+            }
             break;
         case 1: // SUBOSC: (1,1) transpose step, (1,6) on/off;
             // (1,0) pulse-width init constant ignored
             if (oper == 1)
+            {
                 setInt("subwave", value, 2);
+            }
             else if (oper == 6 && value == 0)
+            {
                 setInt("subwave", 2, 2);
+            }
             break;
         case 2: // MG LFO rate
             if (oper == 0)
+            {
                 setFloat("lfoFreq", v);
+            }
             break;
         case 3: // Filter ((3,4,4) type init ignored)
             if (oper == 0)
+            {
                 setFloat("cutoff", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("resonance", v);
+            }
             else if (oper == 2)
+            {
                 setFloat("vcfEnv", v);
+            }
             else if (oper == 3)
+            {
                 setFloat("vcfKbd", v);
+            }
             break;
         case 4: // Filter ADSR ((4,4,max) gain init ignored)
             if (oper == 0)
+            {
                 setFloat("vcfAttack", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("vcfDecay", v);
+            }
             else if (oper == 2)
+            {
                 setFloat("vcfSustain", v);
+            }
             else if (oper == 3)
+            {
                 setFloat("vcfRelease", v);
+            }
             break;
         case 6: // Amp ADSR from poly6Gain: env knob values when
             // Gate is off; gate shape (ignored, ampGate and
@@ -577,47 +731,77 @@ void PolysixProcessor::handleBrightonMsg(int controller, int oper, int value)
             if (rawParam("ampGate") < 0.5f)
             {
                 if (oper == 0)
+                {
                     setFloat("vcaAttack", v);
+                }
                 else if (oper == 1)
+                {
                     setFloat("vcaDecay", v);
+                }
                 else if (oper == 2)
+                {
                     setFloat("vcaSustain", v);
+                }
                 else if (oper == 3)
+                {
                     setFloat("vcaRelease", v);
+                }
             }
             break;
         case 7: // Noise
             if (oper == 0)
+            {
                 setFloat("noise", v);
+            }
             break;
         case 8: // LFO delay ADSR: (8,0) delay, (8,3) release seam,
             // (8,4) level; (8,1/2/5) init constants ignored
             if (oper == 0)
+            {
                 setFloat("lfoDelay", v);
+            }
             else if (oper == 3)
+            {
                 lfoEnvRelease_.store(v);
+            }
             else if (oper == 4)
+            {
                 setFloat("lfoLevel", v);
+            }
             break;
         case 10: // PWM LFO rate ("Osc-Tuning" knob, verbatim)
             if (oper == 0)
+            {
                 setFloat("oscTuning", v);
+            }
             break;
         case 99: // Amp env knobs (poly6Gain case 99)
             if (oper == 0)
+            {
                 setFloat("vcaAttack", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("vcaDecay", v);
+            }
             else if (oper == 2)
+            {
                 setFloat("vcaSustain", v);
+            }
             else if (oper == 3)
+            {
                 setFloat("vcaRelease", v);
+            }
             break;
         case 100: // Chorus: (100,0) mode stepped, (100,1) depth
             if (oper == 0)
+            {
                 setInt("chorusMode", value, 3);
+            }
             else if (oper == 1)
+            {
                 setFloat("chorusDepth", v);
+            }
             break;
         case 126: // poly6Controller panel parameters
             switch (oper)
@@ -635,7 +819,9 @@ void PolysixProcessor::handleBrightonMsg(int controller, int oper, int value)
                     break; // PWM depth duplicate of (0,0)
                 case 5:    // P6_PWM flag: pulse <-> pulse+PWM
                     if (rawParam("wave") >= 2.0f)
+                    {
                         setInt("wave", value > 0 ? 3 : 2, 3);
+                    }
                     break;
                 case 6:
                     setInt("lfoDest", value, 2);

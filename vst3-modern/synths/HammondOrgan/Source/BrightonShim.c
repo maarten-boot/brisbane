@@ -43,7 +43,9 @@ bjInitSynth(void)
 	/* Another editor of this synth is open: the guiSynth is in use
 	 * (bjCreate shares the window). bjFreeSynth() clears it. */
 	if (bj_synth.mem.param != 0)
+	{
 		return;
+	}
 	memset(&global, 0, sizeof(global));
 	memset(&bj_synth, 0, sizeof(bj_synth));
 	global.synths = &bj_synth;
@@ -98,10 +100,16 @@ bjFreeSynth(void)
 	for (i = 0; i < n; i++)
 	{
 		for (j = 0; j < i; j++)
+		{
 			if (p[j] == p[i])
+			{
 				break;
+			}
+		}
 		if (j == i)
+		{
 			brightonfree(p[i]);
+		}
 	}
 	brightonfree(second);
 	memset(&bj_synth, 0, sizeof(bj_synth));
@@ -111,11 +119,17 @@ guiSynth *
 findSynth(guiSynth *synth, brightonWindow *win)
 {
 	if (synth == 0)
+	{
 		return 0;
+	}
 	if (synth->win == win)
+	{
 		return synth;
+	}
 	if (win == 0)
+	{
 		return synth;
+	}
 	return findSynth(synth->next, win);
 }
 
@@ -163,7 +177,9 @@ displayText(guiSynth *synth, char *text, int value, int index)
 	char display[32];
 
 	if (synth == 0 || synth->win == 0)
+	{
 		return 0;
+	}
 	memset(&event, 0, sizeof(brightonEvent));
 	sprintf(display, "%s: %i", text, value);
 	event.type = BRIGHTON_MEM;
@@ -216,8 +232,12 @@ bjMemorySeed(guiSynth *synth)
 	int i;
 	(void) synth;
 	for (i = 0; i < BJ_MEMORY_SLOTS; i++)
+	{
 		if (bj_mem_occupied[i])
+		{
 			return;
+		}
+	}
 	for (i = 0; i < (int) (sizeof(bj_factory) / sizeof(bj_factory[0])); i++)
 	{
 		memcpy(bj_mem_slots[bj_factory[i].slot], bj_factory[i].param, BJ_MEMORY_ACTIVE * sizeof(float));
@@ -247,18 +267,26 @@ void
 bjMemoryExport(float *slots, unsigned char *occupied)
 {
 	if (slots)
+	{
 		memcpy(slots, bj_mem_slots, sizeof(bj_mem_slots));
+	}
 	if (occupied)
+	{
 		memcpy(occupied, bj_mem_occupied, sizeof(bj_mem_occupied));
+	}
 }
 
 void
 bjMemoryImport(const float *slots, const unsigned char *occupied)
 {
 	if (slots)
+	{
 		memcpy(bj_mem_slots, slots, sizeof(bj_mem_slots));
+	}
 	if (occupied)
+	{
 		memcpy(bj_mem_occupied, occupied, sizeof(bj_mem_occupied));
+	}
 	bj_mem_autoseeded = 0;
 }
 
@@ -270,7 +298,9 @@ displayPanel(guiSynth *synth, char *text, int value, int panel, int index)
 	char display[32];
 	(void) value;
 	if (synth == 0 || synth->win == 0)
+	{
 		return;
+	}
 	memset(&event, 0, sizeof(brightonEvent));
 	sprintf(display, "%s", text);
 	event.type = BRIGHTON_MEM;
@@ -286,7 +316,9 @@ displayPanelText(guiSynth *synth, char *text, int value, int panel, int index)
 	brightonEvent event;
 	char display[32];
 	if (synth == 0 || synth->win == 0)
+	{
 		return 0;
+	}
 	memset(&event, 0, sizeof(brightonEvent));
 	sprintf(display, "%s: %i", text, value);
 	event.type = BRIGHTON_MEM;
@@ -336,23 +368,35 @@ loadMemory(guiSynth *synth, char *name, char *unused, int location, int active, 
 	(void) unused;
 	(void) firstDev;
 	if (synth == 0 || synth->win == 0 || synth->mem.param == 0)
+	{
 		return -1;
+	}
 	if (active == 0)
+	{
 		active = synth->mem.active;
+	}
 	bjMemorySeed(synth);
 	synth->lmem = synth->cmem;
 	synth->cmem = location;
 	location += synth->mbi;
 	if (location < 0 || location >= BJ_MEMORY_SLOTS)
+	{
 		return -1;
+	}
 	if (!bj_mem_occupied[location])
+	{
 		return -1;
+	}
 	if (flags & BRISTOL_STAT)
+	{
 		return 0;
+	}
 	count = active < BJ_MEMORY_ACTIVE ? active : BJ_MEMORY_ACTIVE;
 	memcpy(synth->mem.param, bj_mem_slots[location], count * sizeof(float));
 	if (flags & BRISTOL_NOCALLS)
+	{
 		return 0;
+	}
 	synth->flags |= MEM_LOADING;
 	memset(&event, 0, sizeof(event));
 	/* Panel mapping as brightonRoutines.c (bj_memory.c)
@@ -378,14 +422,20 @@ saveMemory(guiSynth *synth, char *name, char *unused, int location, int firstDev
 	(void) unused;
 	(void) firstDev;
 	if (synth == 0 || synth->mem.param == 0 || location < 0)
+	{
 		return -1;
+	}
 	bjMemorySeed(synth);
 	location += synth->mbi;
 	if (location < 0 || location >= BJ_MEMORY_SLOTS)
+	{
 		return -1;
+	}
 	count = synth->mem.active;
 	if (count <= 0 || count > BJ_MEMORY_ACTIVE)
+	{
 		count = BJ_MEMORY_ACTIVE;
+	}
 	memcpy(bj_mem_slots[location], synth->mem.param, count * sizeof(float));
 	bj_mem_occupied[location] = 1;
 	return 0;
@@ -401,7 +451,9 @@ bristolMidiSendMsg(int fd, int chan, int controller, int oper, int value)
 	(void) fd;
 	(void) chan;
 	if (bj_midi_fn)
+	{
 		bj_midi_fn(controller, oper, value);
+	}
 	return 0;
 }
 
@@ -414,7 +466,9 @@ bristolMidiSendControlMsg(int fd, int chan, int controller, int value)
 	(void) fd;
 	(void) chan;
 	if (bj_midi_fn)
+	{
 		bj_midi_fn(0x1003, controller, value);
+	}
 	return 0;
 }
 
@@ -439,7 +493,9 @@ bjPollMemParams(void)
 {
 	int i;
 	if (bj_synth.mem.param == 0)
+	{
 		return;
+	}
 	if (!bj_mem_snapshot_valid)
 	{
 		memcpy(bj_mem_snapshot, bj_synth.mem.param, sizeof(bj_mem_snapshot));
@@ -453,7 +509,9 @@ bjPollMemParams(void)
 		{
 			bj_mem_snapshot[i] = v;
 			if (bj_midi_fn)
+			{
 				bj_midi_fn(0x1002, i, (int) (v * 1000000.0f));
+			}
 		}
 	}
 }
@@ -468,7 +526,9 @@ bristolMidiControl(int fd, int chan, int controller, int oper, int value)
 	(void) chan;
 	(void) controller;
 	if (bj_midi_fn)
+	{
 		bj_midi_fn(0x1001, oper, value);
+	}
 	return 0;
 }
 
@@ -591,7 +651,9 @@ int
 bjMemoryLoadViaPanel(int slot)
 {
 	if (bj_synth.win == 0 || bj_synth.mem.param == 0)
+	{
 		return -1;
+	}
 	{
 		/* the editor's event pump follows a Load click: forward the memory diff now */
 		int r = loadMemory(&bj_synth, bj_synth.name, 0, slot - bj_synth.mbi, bj_synth.mem.active, 0, 0);

@@ -41,9 +41,13 @@ int steppedOf(int addr, float raw)
     const auto& r = kBitOneRange[addr];
     int v = (int) decimalOf(addr, raw);
     if (v > (int) r.maxV)
+    {
         v = (int) r.maxV;
+    }
     if (v < (int) r.minV)
+    {
         v = (int) r.minV;
+    }
     return v;
 }
 // G32: host/Simple-view text of an address = the panel's two-digit entry display
@@ -52,7 +56,9 @@ int steppedOf(int addr, float raw)
 juce::String displayOf(int addr, float raw)
 {
     if (kBitOneRange[addr].flags & 1)
+    {
         return "0";
+    }
     return juce::String(steppedOf(addr, clamp01(raw)));
 }
 float rawOfText(int addr, const juce::String& t)
@@ -83,6 +89,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout BitOneProcessor::createLayou
     // slot 0 (panel configure loads it); upper defaults = 0
     // (upper scratchpad starts zeroed in Bristol).
     for (int layer = 0; layer < 2; ++layer)
+    {
         for (int addr = 0; addr < 200; ++addr)
         {
             float def = layer == 0 ? kFactoryMem[0].param[addr] : 0.0f;
@@ -95,6 +102,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout BitOneProcessor::createLayou
                     .withStringFromValueFunction([addr](float v, int) { return displayOf(addr, v); })
                     .withValueFromStringFunction([addr](const juce::String& t) { return rawOfText(addr, t); })));
         }
+    }
     return layout;
 }
 
@@ -104,8 +112,12 @@ BitOneProcessor::BitOneProcessor()
 {
     bjLog("processor ctor");
     for (int l = 0; l < 2; ++l)
+    {
         for (int i = 0; i < 6; ++i)
+        {
             layers_[(size_t) l].voices[(size_t) i].index = i;
+        }
+    }
     // Bristol startup: bitoneInit defaults are in Params; configure
     // loads slot 0 into the lower layer and shims addresses
     // 189..0 (skipping inactive / no-load), sets volumes 0.8,
@@ -115,20 +127,26 @@ BitOneProcessor::BitOneProcessor()
     {
         const auto& r = kBitOneRange[addr];
         if (r.flags & 1)
+        {
             continue; // B1_INACTIVE
+        }
         if (r.flags & 64)
+        {
             continue; // B1_NO_LOAD
+        }
         applyAddress(0, addr, clamp01(kFactoryMem[0].param[addr]), false);
     }
     layers_[0].params.lGain = layers_[0].params.rGain = 0.8f;
     layers_[1].params.lGain = layers_[1].params.rGain = 0.8f;
     layers_[1].params.lPan = layers_[1].params.rPan = 0.0f;
     for (int l = 0; l < 2; ++l)
+    {
         for (int addr = 0; addr < 200; ++addr)
         {
             engineSnapshot_[(size_t) l][(size_t) addr] = rawAddr(l, addr);
             panelMirror_[(size_t) l][(size_t) addr] = rawAddr(l, addr);
         }
+    }
     globalSnapshot_ = {0.0f, 0.0f, 0.5f, 0.8f, 0.8f, 0.0f, 0.5f, 0.0f};
 }
 
@@ -138,7 +156,9 @@ void BitOneProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     for (auto& L : layers_)
     {
         for (auto& v : L.voices)
+        {
             v.voice.setSampleRate(sampleRate);
+        }
         L.globals.setSampleRate(sampleRate);
     }
     const size_t n = (size_t) std::max(64, samplesPerBlock);
@@ -153,7 +173,9 @@ int BitOneProcessor::voiceLimit(int layer) const
     // bitoneInit: lower 6, upper 3; 126/2 halves the lower in
     // split/layer (upper configured count is already 3).
     if (layer == 1)
+    {
         return 3;
+    }
     return keyMode_ == 0 ? 6 : 3;
 }
 
@@ -161,8 +183,12 @@ int BitOneProcessor::activeVoiceCount(int layer) const
 {
     int n = 0;
     for (auto& v : layers_[(size_t) layer].voices)
+    {
         if (v.active && v.gate)
+        {
             ++n;
+        }
+    }
     return n;
 }
 
@@ -170,7 +196,9 @@ float BitOneProcessor::mapVelocity(int layer, float vel01) const
 {
     const float p = layers_[(size_t) layer].velPower;
     if (p == 1.0f)
+    {
         return clamp01(vel01);
+    }
     return std::pow(clamp01(vel01), p);
 }
 
@@ -178,7 +206,9 @@ void BitOneProcessor::setAddrParam(int layer, int addr, float raw)
 {
     raw = clamp01(raw);
     if (auto* p = apvts.getParameter(addrId(layer, addr)))
+    {
         p->setValueNotifyingHost(p->convertTo0to1(raw));
+    }
     engineSnapshot_[(size_t) layer][(size_t) addr] = raw;
     panelMirror_[(size_t) layer][(size_t) addr] = raw;
 }
@@ -186,7 +216,9 @@ void BitOneProcessor::setAddrParam(int layer, int addr, float raw)
 void BitOneProcessor::setGlobalParam(const char* id, float v)
 {
     if (auto* p = apvts.getParameter(id))
+    {
         p->setValueNotifyingHost(p->convertTo0to1(v));
+    }
 }
 
 // ------------------------------------------------------------ translation
@@ -205,11 +237,17 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw, bool /*fromPa
     // out the stepped conversion in bitoneExtendedEntry).
     int v;
     if (r.type == 1 && !extended)
+    {
         v = steppedOf(addr, raw);
+    }
     else
+    {
         v = (int) (clamp01(raw) * 16383.0f);
+    }
     if (!extended && (r.flags & 1))
+    {
         v = 0; // B1_INACTIVE forced zero in bitoneEntryPot
+    }
 
     switch (addr)
     {
@@ -225,7 +263,9 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw, bool /*fromPa
         case 87: // bitoneLFO: always sends to lower sid
         {
             if (v == 0)
+            {
                 return;
+            }
             const int cont = addr == 1    ? 13
                              : addr == 2  ? 14
                              : addr == 3  ? 15
@@ -253,27 +293,37 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw, bool /*fromPa
             {
                 bool any = false;
                 for (int i = 0; i < 4; ++i)
+                {
                     any = any || rawAddr(layer, base + i) > 0.0f;
+                }
                 if (!any)
+                {
                     return; // last harmonic stays (Bristol)
+                }
                 applyEngineMsg(layer, osc, parm, 0);
                 return;
             }
             applyEngineMsg(layer, osc, parm, v);
             const int exclAddr = addr >= 35 ? 96 : 95;
             if (rawAddr(layer, exclAddr) > 0.0f)
+            {
                 for (int i = 0; i < 4; ++i)
+                {
                     if (base + i != addr && rawAddr(layer, base + i) > 0.0f)
                     {
                         applyEngineMsg(layer, osc, i, 0);
                         setAddrParam(layer, base + i, 0.0f);
                     }
+                }
+            }
             return;
         }
         case 64: // b1SetSplit
         {
             if (keyMode_ == 0)
+            {
                 return;
+            }
             auto dec = [this](int l) { return steppedOf(64, rawAddr(l, 64)); };
             if (keyMode_ == 1)
             {
@@ -296,20 +346,32 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw, bool /*fromPa
         {
             int lt = -1, ut = -1;
             if (keyMode_ == 0)
+            {
                 lt = v;
+            }
             else if (rawAddr(0, 122) > 0.0f)
             {
                 if (layer == 1)
+                {
                     ut = v;
+                }
                 else
+                {
                     lt = v;
+                }
             }
             else
+            {
                 ut = steppedOf(65, rawAddr(0, 65));
+            }
             if (lt != -1)
+            {
                 layers_[0].transpose = lt - 12;
+            }
             else
+            {
                 layers_[1].transpose = ut - 12;
+            }
             return;
         }
         case 66:
@@ -347,7 +409,9 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw, bool /*fromPa
                     up.rPan = uvol * rawAddr(0, 115);
                 }
                 if (keyMode_ == 0)
+                {
                     up.lPan = up.rPan = 0.0f;
+                }
                 return;
             }
         case 69: // bitoneVelocity NRP
@@ -359,7 +423,9 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw, bool /*fromPa
                 layers_[1].velPower = kVelPower[idx];
             }
             else
+            {
                 L.velPower = kVelPower[idx];
+            }
             return;
         }
         case 72: // bitoneOmni: sends chord reseq 0 (Bristol bug)
@@ -369,7 +435,9 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw, bool /*fromPa
         {
             int newchan = juce::jlimit(0, 15, v - 1);
             if (layer == 1 && rawAddr(0, 120) == 0.0f)
+            {
                 newchan = juce::jlimit(0, 15, steppedOf(73, rawAddr(0, 73)) - 1);
+            }
             if (rawAddr(layer, 72) > 0.0f)
             {
                 L.channel = newchan; // omni: not sent to engine
@@ -381,9 +449,13 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw, bool /*fromPa
                 layers_[1].channel = newchan;
             }
             else if (layer == 1)
+            {
                 layers_[0].channel = newchan; // layer->sid2 bug
+            }
             else
+            {
                 layers_[0].channel = newchan;
+            }
             return;
         }
         case 74:
@@ -399,7 +471,9 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw, bool /*fromPa
             return;
         case 76: // bitoneRelease panic (lower sid only in panel)
             if (v != 0)
+            {
                 allNotesOff(-1, false);
+            }
             return;
         case 80: // unison via range 126/7 (panel button does both)
             applyEngineMsg(layer, 126, 7, v);
@@ -408,19 +482,27 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw, bool /*fromPa
         case 96: // harmonic exclusivity enable
         {
             if (v == 0)
+            {
                 return;
+            }
             const int osc = addr == 95 ? 4 : 5;
             const int base = addr == 95 ? 24 : 35;
             float value = 1.0f;
             for (int i = 0; i < 4; ++i)
+            {
                 if (rawAddr(layer, base + i) > 0.0f)
                 {
                     applyEngineMsg(layer, osc, i, (int) (value * 16383.0f));
                     if (value == 0.0f)
+                    {
                         setAddrParam(layer, base + i, 0.0f);
+                    }
                     if ((value -= 1.0f) < 0.0f)
+                    {
                         value = 0.0f;
+                    }
                 }
+            }
             return;
         }
         case 97: // bitoneFilter: stepped 2 -> 4
@@ -475,7 +557,9 @@ void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper, int va
             // Extended stepped values arrive raw*16383; fill/
             // relearn values arrive as small integers.
             if (value > 16)
+            {
                 return steppedOf(addr, clamp01(value / 16383.0f));
+            }
             return value;
         };
         switch (oper)
@@ -483,7 +567,9 @@ void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper, int va
             case 0: // ARP_ENABLE
                 L.arpOn = on;
                 if (!on && !L.seqOn)
+                {
                     stopStep(layer);
+                }
                 break;
             case 1:
                 L.arpDir = juce::jlimit(0, 3, stepped(151));
@@ -515,9 +601,13 @@ void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper, int va
                 else
                 {
                     if (!L.fillBuf.empty())
+                    {
                         L.chordOffsets = L.fillBuf;
+                    }
                     else if (!L.learnBuf.empty())
+                    {
                         L.chordOffsets = L.learnBuf;
+                    }
                     L.fillChordActive = false;
                     L.chordLearnArmed = false;
                     syncPatternToGui(layer);
@@ -525,12 +615,16 @@ void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper, int va
                 break;
             case 18: // CHORD_KEY
                 if (L.fillChordActive)
+                {
                     L.fillBuf.push_back(value);
+                }
                 break;
             case 32: // SEQ_ENABLE
                 L.seqOn = on;
                 if (!on && !L.arpOn)
+                {
                     stopStep(layer);
+                }
                 break;
             case 33:
                 L.arpDir = juce::jlimit(0, 3, stepped(160));
@@ -557,9 +651,13 @@ void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper, int va
                 else
                 {
                     if (!L.fillBuf.empty())
+                    {
                         L.seqOffsets = L.fillBuf;
+                    }
                     else if (!L.learnBuf.empty())
+                    {
                         L.seqOffsets = L.learnBuf;
+                    }
                     L.fillSeqActive = false;
                     L.seqLearnArmed = false;
                     syncPatternToGui(layer);
@@ -567,7 +665,9 @@ void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper, int va
                 break;
             case 39: // SEQ_KEY
                 if (L.fillSeqActive)
+                {
                     L.fillBuf.push_back(value);
+                }
                 break;
             default:
                 break;
@@ -610,19 +710,27 @@ void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper, int va
                 break;
             case 13:
                 if (on)
+                {
                     P.lfo1Wave = 0;
+                }
                 break;
             case 14:
                 if (on)
+                {
                     P.lfo1Wave = 1;
+                }
                 break;
             case 15:
                 if (on)
+                {
                     P.lfo1Wave = 2;
+                }
                 break;
             case 16:
                 if (on)
+                {
                     P.lfo1Wave = 4;
+                }
                 break;
             case 17:
                 P.lfo1Dco1 = v;
@@ -638,19 +746,27 @@ void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper, int va
                 break;
             case 21:
                 if (on)
+                {
                     P.lfo2Wave = 0;
+                }
                 break;
             case 22:
                 if (on)
+                {
                     P.lfo2Wave = 1;
+                }
                 break;
             case 23:
                 if (on)
+                {
                     P.lfo2Wave = 2;
+                }
                 break;
             case 24:
                 if (on)
+                {
                     P.lfo2Wave = 4;
+                }
                 break;
             case 25:
                 P.lfo2Dco1 = v;
@@ -719,161 +835,299 @@ void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper, int va
     {
         case 0: // LFO1
             if (oper == 0)
+            {
                 P.lfo1Rate = v;
+            }
             else if (oper == 1)
+            {
                 P.lfo1Sync = on;
+            }
             else if (oper == 2)
+            {
                 P.lfo1VelSens = v;
+            }
             else if (oper == 3)
+            {
                 P.lfo1WheelSens = v;
+            }
             break;
         case 1: // LFO2
             if (oper == 0)
+            {
                 P.lfo2Rate = v;
+            }
             else if (oper == 1)
+            {
                 P.lfo2Sync = on;
+            }
             else if (oper == 2)
+            {
                 P.lfo2VelSens = v;
+            }
             else if (oper == 3)
+            {
                 P.lfo2WheelSens = v;
+            }
             break;
         case 2: // LFO1 env
             if (oper == 0)
+            {
                 P.lfo1EnvA = v;
+            }
             else if (oper == 1)
+            {
                 P.lfoEnvD = v;
+            }
             else if (oper == 2)
+            {
                 P.lfoEnvS = v;
+            }
             else if (oper == 3)
+            {
                 P.lfoEnvR = v;
+            }
             else if (oper == 4)
+            {
                 P.lfo1EnvGain = v;
+            }
             else if (oper == 5)
+            {
                 P.lfo1EnvVel = v;
+            }
             else if (oper == 6)
+            {
                 P.lfo1EnvRezero = on;
+            }
             else if (oper == 7)
+            {
                 P.lfo1EnvCond = on;
+            }
             break;
         case 3: // LFO2 env
             if (oper == 0)
+            {
                 P.lfo2EnvA = v;
+            }
             else if (oper == 1)
+            {
                 P.lfoEnvD = v;
+            }
             else if (oper == 2)
+            {
                 P.lfoEnvS = v;
+            }
             else if (oper == 3)
+            {
                 P.lfoEnvR = v;
+            }
             else if (oper == 4)
+            {
                 P.lfo2EnvGain = v;
+            }
             else if (oper == 5)
+            {
                 P.lfo2EnvVel = v;
+            }
             else if (oper == 6)
+            {
                 P.lfo2EnvRezero = on;
+            }
             else if (oper == 7)
+            {
                 P.lfo2EnvCond = on;
+            }
             break;
         case 4: // DCO1
             if (oper >= 0 && oper <= 3)
+            {
                 P.dco1Harm[oper] = v;
+            }
             else if (oper == 4)
+            {
                 P.dco1Tri = v;
+            }
             else if (oper == 5)
+            {
                 P.dco1Ramp = v;
+            }
             else if (oper == 6)
+            {
                 P.dco1Pulse = v;
+            }
             else if (oper == 7)
+            {
                 P.dco1Pw = v;
+            }
             else if (oper == 8)
+            {
                 P.dco1Semi = value;
+            }
             else if (oper == 10)
+            {
                 P.dco1VelPwm = v;
+            }
             else if (oper == 11)
+            {
                 P.dco1Square = v;
+            }
             else if (oper == 12)
+            {
                 P.dco1Sub = v;
+            }
             break;
         case 5: // DCO2
             if (oper >= 0 && oper <= 3)
+            {
                 P.dco2Harm[oper] = v;
+            }
             else if (oper == 4)
+            {
                 P.dco2Tri = v;
+            }
             else if (oper == 5)
+            {
                 P.dco2Ramp = v;
+            }
             else if (oper == 6)
+            {
                 P.dco2Pulse = v;
+            }
             else if (oper == 7)
+            {
                 P.dco2Pw = v;
+            }
             else if (oper == 8)
+            {
                 P.dco2Semi = value;
+            }
             else if (oper == 9)
+            {
                 P.dco2Tune = v;
+            }
             else if (oper == 10)
+            {
                 P.dco2VelPwm = v;
+            }
             else if (oper == 11)
+            {
                 P.dco2Square = v;
+            }
             else if (oper == 12)
+            {
                 P.dco2Sub = v;
+            }
             break;
         case 6: // filter
             if (oper == 0)
+            {
                 P.cutoff = v;
+            }
             else if (oper == 1)
+            {
                 P.resonance = v;
+            }
             else if (oper == 2)
+            {
                 P.filterMod = v;
+            }
             else if (oper == 3)
+            {
                 P.keyTrack = v;
+            }
             else if (oper == 4)
+            {
                 P.filterType = value;
+            }
             break;
         case 7: // filter env
             if (oper == 0)
+            {
                 P.fEnvA = v;
+            }
             else if (oper == 1)
+            {
                 P.fEnvD = v;
+            }
             else if (oper == 2)
+            {
                 P.fEnvS = v;
+            }
             else if (oper == 3)
+            {
                 P.fEnvR = v;
+            }
             else if (oper == 4)
+            {
                 P.fEnvGain = v;
+            }
             else if (oper == 5)
+            {
                 P.fEnvVel = v;
+            }
             else if (oper == 6)
+            {
                 P.fEnvRezero = on;
+            }
             else if (oper == 7)
+            {
                 P.fEnvCond = on;
+            }
             else if (oper == 8)
+            {
                 P.fEnvVelAdr = v;
+            }
             break;
         case 9: // amp env
             if (oper == 0)
+            {
                 P.aEnvA = v;
+            }
             else if (oper == 1)
+            {
                 P.aEnvD = v;
+            }
             else if (oper == 2)
+            {
                 P.aEnvS = v;
+            }
             else if (oper == 3)
+            {
                 P.aEnvR = v;
+            }
             else if (oper == 4)
+            {
                 P.aEnvGain = v;
+            }
             else if (oper == 5)
+            {
                 P.aEnvVel = v;
+            }
             else if (oper == 6)
+            {
                 P.aEnvRezero = on;
+            }
             else if (oper == 7)
+            {
                 P.aEnvCond = on;
+            }
             else if (oper == 8)
+            {
                 P.aEnvVelAdr = v;
+            }
             break;
         case 10: // noise
             if (oper == 0)
+            {
                 P.noiseGainOp = v;
+            }
             else if (oper == 1)
+            {
                 P.noisePink = on;
+            }
             else if (oper == 2)
+            {
                 P.noisePinkAmt = v;
+            }
             break;
         default:
             break;
@@ -901,42 +1155,60 @@ void BitOneProcessor::reverseMap(int layer, int controller, int oper, int value)
     {
         const int addrs[4] = {1, 2, 3, 81};
         for (int i = 0; i < 4; ++i)
+        {
             setAddrParam(0, addrs[i], oper == 13 + i ? 1.0f : 0.0f);
+        }
         return;
     }
     if (controller == 126 && oper >= 21 && oper <= 24)
     {
         const int addrs[4] = {53, 54, 55, 87};
         for (int i = 0; i < 4; ++i)
+        {
             setAddrParam(0, addrs[i], oper == 21 + i ? 1.0f : 0.0f);
+        }
         return;
     }
     if (controller == 125 || controller == 64)
     {
         for (int addr = 150; addr <= 165; ++addr)
+        {
             if (kBitOneRange[addr].cont == oper)
             {
                 setAddrParam(layer, addr, clamp01(value / 16383.0f));
                 return;
             }
+        }
         return;
     }
     for (int addr = 0; addr < 200; ++addr)
     {
         const auto& r = kBitOneRange[addr];
         if (r.op != controller || r.cont != oper)
+        {
             continue;
+        }
         if (controller == 126 && oper == 101)
+        {
             return; // dummy, many addresses
+        }
         if (addr == 199)
+        {
             continue; // wheel duplicate of 12
+        }
         float raw;
         if (r.type == 1 && addr < 100)
+        {
             raw = (value - r.minV) / (r.maxV - r.minV + 1.0f);
+        }
         else
+        {
             raw = value / 16383.0f;
+        }
         if (addr == 97 && value == 4)
+        {
             raw = 2.0f / 3.0f; // stepped 2 sent as 4
+        }
         setAddrParam(layer, addr, clamp01(raw));
         return;
     }
@@ -945,7 +1217,9 @@ void BitOneProcessor::reverseMap(int layer, int controller, int oper, int value)
 void BitOneProcessor::handleBrightonMsg(int controller, int oper, int value, int chan)
 {
     if (syncingToGui)
+    {
         return;
+    }
     const int layer = (chan == BJ_SID_B) ? 1 : 0;
 
     // P4.7: a layer memory address changed in the panel (shim bjAddrPoll; oper = address, value = layer): mirror the
@@ -954,13 +1228,19 @@ void BitOneProcessor::handleBrightonMsg(int controller, int oper, int value, int
     {
         const int a = oper, l = value;
         if (a < 0 || a >= 200 || l < 0 || l > 1)
+        {
             return;
+        }
         const int f = kBitOneRange[a].flags;
         if ((f & (0x001 | 0x040)) != 0 || a >= (l == 0 ? 190 : 100) || (l == 1 && (f & 0x004) != 0))
+        {
             return;
+        }
         const float m = l == 0 ? bjMemParam(a) : bjSecondMemParam(a);
         if (m >= 0.0f)
+        {
             setAddrParam(l, a, m);
+        }
         return;
     }
 
@@ -1027,7 +1307,9 @@ void BitOneProcessor::handleBrightonMsg(int controller, int oper, int value, int
     if (controller == 127 && oper == 0)
     {
         if ((value & 0xffffff00) == 0x800) // ALL_NOTES_OFF
+        {
             allNotesOff(-1, false);
+        }
         else if ((value & 0xffffff00) == 0x900) // LOWKEY
         {
             lowKey_ = value & 0xff;
@@ -1043,9 +1325,13 @@ void BitOneProcessor::handleBrightonMsg(int controller, int oper, int value, int
             globalSnapshot_[0] = (float) keyMode_;
         }
         else if (value >= 0xb00 && value < 0xc00) // TRANSPOSE
+        {
             layers_[(size_t) layer].transpose = (value & 0xff) - 24;
+        }
         else if ((value & 0xfffffff0) == 0x700) // MIDICHANNEL
+        {
             layers_[(size_t) layer].channel = value & 0xf;
+        }
         return;
     }
     applyEngineMsg(layer, controller, oper, value);
@@ -1058,6 +1344,7 @@ void BitOneProcessor::handleBrightonMsg(int controller, int oper, int value, int
 void BitOneProcessor::pollHostParams()
 {
     for (int l = 0; l < 2; ++l)
+    {
         for (int addr = 0; addr < 200; ++addr)
         {
             const float raw = rawAddr(l, addr);
@@ -1067,6 +1354,7 @@ void BitOneProcessor::pollHostParams()
                 applyAddress(l, addr, raw, false);
             }
         }
+    }
     const float km = rawParam("keyMode");
     if (km != globalSnapshot_[0])
     {
@@ -1083,7 +1371,9 @@ void BitOneProcessor::pollHostParams()
             lowKey_ = 0;
         }
         else
+        {
             applyAddress(0, 64, rawAddr(0, 64), false);
+        }
         applyAddress(0, 66, rawAddr(0, 66), false); // stereo pans
     }
     const float st = rawParam("stereo");
@@ -1128,6 +1418,7 @@ int BitOneProcessor::pendingPanelSync(int* layers, int* addrs, float* values) co
 {
     int n = 0;
     for (int l = 0; l < 2; ++l)
+    {
         for (int addr = 0; addr < 200; ++addr)
         {
             const float raw = rawAddr(l, addr);
@@ -1139,6 +1430,7 @@ int BitOneProcessor::pendingPanelSync(int* layers, int* addrs, float* values) co
                 ++n;
             }
         }
+    }
     return n;
 }
 
@@ -1157,7 +1449,9 @@ void BitOneProcessor::voiceNoteOn(int layer, int note, float velocity)
     if (L.params.unison)
     {
         for (int i = 0; i < limit; ++i)
+        {
             targets.push_back(&L.voices[(size_t) i]);
+        }
     }
     else
     {
@@ -1166,28 +1460,42 @@ void BitOneProcessor::voiceNoteOn(int layer, int note, float velocity)
         {
             auto& v = L.voices[(size_t) i];
             if (v.active && v.gate && v.note == note)
+            {
                 target = &v;
+            }
         }
         if (target == nullptr)
+        {
             for (int i = 0; i < limit; ++i)
+            {
                 if (!L.voices[(size_t) i].active)
                 {
                     target = &L.voices[(size_t) i];
                     break;
                 }
+            }
+        }
         if (target == nullptr)
+        {
             for (int i = 0; i < limit; ++i)
             {
                 auto& v = L.voices[(size_t) i];
                 if (!v.gate && (target == nullptr || v.age < target->age))
+                {
                     target = &v;
+                }
             }
+        }
         if (target == nullptr)
         {
             target = &L.voices[0];
             for (int i = 0; i < limit; ++i)
+            {
                 if (L.voices[(size_t) i].age < target->age)
+                {
                     target = &L.voices[(size_t) i];
+                }
+            }
         }
         targets.push_back(target);
     }
@@ -1207,17 +1515,25 @@ void BitOneProcessor::voiceNoteOn(int layer, int note, float velocity)
         target->age = ++ageCounter_;
         target->glideStep = 0.0f;
         if (hadLastKey && glideSeconds > 0.0)
+        {
             target->glideStep = (float) (std::abs(targetPitch - target->currentPitch) / (glideSeconds * sampleRate_));
+        }
         if (!hadLastKey || glideSeconds == 0.0)
+        {
             target->currentPitch = targetPitch;
+        }
     }
 }
 
 void BitOneProcessor::voiceNoteOff(int layer, int note)
 {
     for (auto& v : layers_[(size_t) layer].voices)
+    {
         if (v.active && v.gate && v.note == note)
+        {
             v.gate = false; // pitch kept through release
+        }
+    }
 }
 
 int BitOneProcessor::rateSamples(int layer) const
@@ -1229,7 +1545,9 @@ void BitOneProcessor::stopStep(int layer)
 {
     auto& L = layers_[(size_t) layer];
     if (L.currentStepNote >= 0)
+    {
         voiceNoteOff(layer, L.currentStepNote);
+    }
     L.currentStepNote = -1;
 }
 
@@ -1240,38 +1558,56 @@ void BitOneProcessor::stepArpSeq(int layer)
     if (L.seqOn)
     {
         if (L.held.empty() || L.seqOffsets.empty())
+        {
             return;
+        }
         const int base = L.held[0].input;
         std::vector<int> offs = L.seqOffsets;
         if (L.arpDir == 0)
+        {
             std::reverse(offs.begin(), offs.end());
+        }
         else if (L.arpDir == 1 && offs.size() > 2)
         {
             std::vector<int> ud = offs;
             for (int i = (int) offs.size() - 2; i >= 1; --i)
+            {
                 ud.push_back(offs[(size_t) i]);
+            }
             offs = ud;
         }
         for (int o : offs)
+        {
             seq.push_back(base + o);
+        }
     }
     else
     {
         std::vector<int> notes;
         for (auto& h : L.held)
+        {
             notes.push_back(h.input);
+        }
         seq = bristolarp::buildSequence(notes, L.arpDir, L.arpRange);
     }
     if (seq.empty())
+    {
         return;
+    }
     if (L.stepIndex >= (int) seq.size())
+    {
         L.stepIndex = 0;
+    }
     const int note = juce::jlimit(0, 127, seq[(size_t) L.stepIndex]);
     L.stepIndex = (L.stepIndex + 1) % (int) seq.size();
     if (L.currentStepNote >= 0 && L.currentStepNote != note)
+    {
         voiceNoteOff(layer, L.currentStepNote);
+    }
     if (L.arpTrigger || L.currentStepNote != note)
+    {
         voiceNoteOn(layer, note, L.stepVelocity);
+    }
     L.currentStepNote = note;
 }
 
@@ -1282,9 +1618,13 @@ void BitOneProcessor::syncPatternToGui(int layer)
     pattern[0] = (float) L.seqOffsets.size();
     pattern[1] = (float) L.chordOffsets.size();
     for (size_t i = 0; i < L.seqOffsets.size() && i < 257; ++i)
+    {
         pattern[4 + i] = (float) L.seqOffsets[i];
+    }
     for (size_t i = 0; i < L.chordOffsets.size() && i < 9; ++i)
+    {
         pattern[261 + i] = (float) L.chordOffsets[i];
+    }
     bjSeqSetPattern(layer, pattern);
 }
 
@@ -1296,25 +1636,37 @@ void BitOneProcessor::layerNoteOn(int layer, int note, float velocity)
     if (L.chordLearnArmed || L.seqLearnArmed)
     {
         if (L.learnBuf.empty())
+        {
             L.learnFirst = note;
+        }
         const int cap = L.chordLearnArmed ? 8 : 256;
         if ((int) L.learnBuf.size() < cap)
+        {
             L.learnBuf.push_back(note - L.learnFirst);
+        }
         if (L.chordLearnArmed)
+        {
             L.chordOffsets = L.learnBuf;
+        }
         if (L.seqLearnArmed)
+        {
             L.seqOffsets = L.learnBuf;
+        }
     }
     bool found = false;
     for (auto& h : L.held)
+    {
         if (h.input == note)
         {
             h.velocity = velocity;
             h.released = false;
             found = true;
         }
+    }
     if (!found)
+    {
         L.held.push_back({note, velocity, false});
+    }
 
     if (L.arpOn || L.seqOn)
     {
@@ -1329,10 +1681,14 @@ void BitOneProcessor::layerNoteOn(int layer, int note, float velocity)
     else if (L.chordOn && !L.chordOffsets.empty())
     {
         for (int o : L.chordOffsets)
+        {
             voiceNoteOn(layer, note + o, velocity);
+        }
     }
     else
+    {
         voiceNoteOn(layer, note, velocity);
+    }
 }
 
 void BitOneProcessor::layerNoteOff(int layer, int note)
@@ -1340,6 +1696,7 @@ void BitOneProcessor::layerNoteOff(int layer, int note)
     auto& L = layers_[(size_t) layer];
     bool known = false;
     for (auto& h : L.held)
+    {
         if (h.input == note)
         {
             known = true;
@@ -1349,22 +1706,31 @@ void BitOneProcessor::layerNoteOff(int layer, int note)
                 return;
             }
         }
+    }
     if (!known)
+    {
         return;
+    }
     L.held.erase(std::remove_if(L.held.begin(), L.held.end(), [note](const HeldNote& h) { return h.input == note; }),
                  L.held.end());
     if (L.arpOn || L.seqOn)
     {
         if (L.held.empty())
+        {
             stopStep(layer);
+        }
     }
     else if (L.chordOn && !L.chordOffsets.empty())
     {
         for (int o : L.chordOffsets)
+        {
             voiceNoteOff(layer, note + o);
+        }
     }
     else
+    {
         voiceNoteOff(layer, note);
+    }
 }
 
 void BitOneProcessor::releaseHeldNotes(int layer)
@@ -1374,7 +1740,9 @@ void BitOneProcessor::releaseHeldNotes(int layer)
     L.held.erase(std::remove_if(L.held.begin(), L.held.end(),
                                 [&gone](const HeldNote& h) {
                                     if (h.released)
+                                    {
                                         gone.push_back(h);
+                                    }
                                     return h.released;
                                 }),
                  L.held.end());
@@ -1383,15 +1751,21 @@ void BitOneProcessor::releaseHeldNotes(int layer)
         if (L.arpOn || L.seqOn)
         {
             if (L.held.empty())
+            {
                 stopStep(layer);
+            }
         }
         else if (L.chordOn && !L.chordOffsets.empty())
         {
             for (int o : L.chordOffsets)
+            {
                 voiceNoteOff(layer, h.input + o);
+            }
         }
         else
+        {
             voiceNoteOff(layer, h.input);
+        }
     }
 }
 
@@ -1400,7 +1774,9 @@ void BitOneProcessor::allNotesOff(int layer, bool soundOff)
     for (int l = 0; l < 2; ++l)
     {
         if (layer >= 0 && l != layer)
+        {
             continue;
+        }
         auto& L = layers_[(size_t) l];
         L.held.clear();
         L.currentStepNote = -1;
@@ -1408,7 +1784,9 @@ void BitOneProcessor::allNotesOff(int layer, bool soundOff)
         {
             v.gate = false;
             if (soundOff)
+            {
                 v.active = false;
+            }
         }
     }
 }
@@ -1425,14 +1803,20 @@ void BitOneProcessor::inputNoteOn(int note, float velocity, int channel, bool gu
     if (!gui && !omni && channel != layers_[0].channel)
     {
         if (channel == layers_[1].channel)
+        {
             layerNoteOn(1, note, velocity);
+        }
         return;
     }
     // Mode routing by Bristol high/low keys.
     if (note <= highKey_)
+    {
         layerNoteOn(0, note, velocity);
+    }
     if (note >= lowKey_)
+    {
         layerNoteOn(1, note, velocity);
+    }
 }
 
 void BitOneProcessor::inputNoteOff(int note, int /*channel*/, bool /*gui*/)
@@ -1449,18 +1833,26 @@ void BitOneProcessor::applySlotToLayer(int layer, int slot, int fromAddr)
     std::vector<unsigned char> occupied(BJ_MEM_SLOTS);
     bjMemExport(slots.data(), occupied.data());
     if (slot < 0 || slot >= BJ_MEM_SLOTS || !occupied[(size_t) slot])
+    {
         return; // FRE: previous contents keep sounding, as Bristol
+    }
     const float* mem = &slots[(size_t) slot * BJ_MEM_ACTIVE];
     for (int addr = fromAddr - 1; addr >= 0; --addr)
     {
         const auto& r = kBitOneRange[addr];
         if (r.flags & 1)
+        {
             continue;
+        }
         if (r.flags & 64)
+        {
             continue;
+        }
         const float raw = clamp01(mem[addr]);
         if (auto* p = apvts.getParameter(addrId(layer, addr)))
+        {
             p->setValueNotifyingHost(p->convertTo0to1(raw));
+        }
         engineSnapshot_[(size_t) layer][(size_t) addr] = raw;
         // panelMirror left stale: editor injects into the panel.
         applyAddress(layer, addr, raw, false);
@@ -1479,13 +1871,17 @@ void BitOneProcessor::applySlotToLayer(int layer, int slot, int fromAddr)
         {
             L.seqOffsets.clear();
             for (int i = 0; i < sMax; ++i)
+            {
                 L.seqOffsets.push_back((int) pat[4 + i]);
+            }
         }
         if (cCount > 0)
         {
             L.chordOffsets.clear();
             for (int i = 0; i < cCount; ++i)
+            {
                 L.chordOffsets.push_back((int) pat[261 + i]);
+            }
         }
     }
 }
@@ -1494,7 +1890,9 @@ void BitOneProcessor::applySlotToLayer(int layer, int slot, int fromAddr)
 void BitOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) mixL_.size() < num)
     {
         mixL_.assign((size_t) num, 0.0f);
@@ -1514,12 +1912,18 @@ void BitOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start,
             anyActive = anyActive || v.active;
             anyGate = anyGate || (v.active && v.gate);
             if (v.active && v.gate)
+            {
                 maxVel = std::max(maxVel, v.velocity);
+            }
         }
         if (!anyActive)
+        {
             continue; // idle layer not rendered
+        }
         for (int i = 0; i < num; ++i)
+        {
             gateBuf_[(size_t) i] = anyGate ? 1.0f : 0.0f;
+        }
         L.globals.velocity = maxVel > 0.0f ? maxVel : 1.0f;
         L.globals.render(L.params, gateBuf_.data(), L.modWheel, num, sampleRate_);
         const float* gLfo1 = L.params.lfo1Uni ? L.globals.lfo1Buf.buf.data() : nullptr;
@@ -1528,7 +1932,9 @@ void BitOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start,
         for (auto& v : L.voices)
         {
             if (!v.active)
+            {
                 continue; // idle voices not rendered
+            }
             for (int i = 0; i < num; ++i)
             {
                 gateBuf_[(size_t) i] = v.gate ? 1.0f : 0.0f;
@@ -1538,14 +1944,22 @@ void BitOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start,
                 if (v.glideStep > 0.0f)
                 {
                     if (v.currentPitch < target)
+                    {
                         v.currentPitch = juce::jmin(target, v.currentPitch + v.glideStep);
+                    }
                     else
+                    {
                         v.currentPitch = juce::jmax(target, v.currentPitch - v.glideStep);
+                    }
                     if (v.currentPitch == target)
+                    {
                         v.glideStep = 0.0f;
+                    }
                 }
                 else
+                {
                     v.currentPitch = target;
+                }
                 pitchBuf_[(size_t) i] = v.currentPitch;
             }
             float lg = L.params.lPan * L.params.lGain;
@@ -1553,11 +1967,15 @@ void BitOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start,
             // Single-mode stereo voice-index pan swap
             // (operateOneBitone panning).
             if (keyMode_ == 0 && layer == 0 && (v.index & 1) == 0)
+            {
                 std::swap(lg, rg);
+            }
             v.voice.render(L.params, pitchBuf_.data(), gateBuf_.data(), v.velocity, L.modWheel, gLfo1, gLfo2, gNoise,
                            lg * 0.45f, rg * 0.45f, mixL_.data(), mixR_.data(), num);
             if (!v.gate && v.voice.envelopeDone())
+            {
                 v.active = false;
+            }
         }
     }
     float* outL = buffer.getWritePointer(0, start);
@@ -1566,7 +1984,9 @@ void BitOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start,
     {
         outL[i] += mixL_[(size_t) i];
         if (outR != nullptr)
+        {
             outR[i] += mixR_[(size_t) i];
+        }
     }
 }
 
@@ -1575,7 +1995,9 @@ void BitOneProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
     if (panic_.exchange(false))
+    {
         allNotesOff(-1, true);
+    }
     pollHostParams();
     // Panel keyboard notes queued from the editor thread.
     {
@@ -1587,9 +2009,13 @@ void BitOneProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
         for (auto& n : notes)
         {
             if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f, n.chan, true);
+            }
             else
+            {
                 inputNoteOff(n.note, n.chan, true);
+            }
         }
     }
     const int numSamples = buffer.getNumSamples();
@@ -1608,9 +2034,13 @@ void BitOneProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
         const auto msg = metadata.getMessage();
         const int channel = msg.getChannel() - 1;
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity(), channel, false);
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber(), channel, false);
+        }
         else if (msg.isPitchWheel())
         {
             const float pw = (msg.getPitchWheelValue() - 8192) / 8192.0f;
@@ -1625,7 +2055,9 @@ void BitOneProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
             // (accept program change) is 0; loads lower layer,
             // shims addresses 0..99 only.
             if (rawAddr(0, 71) == 0.0f)
+            {
                 applySlotToLayer(0, bank_ * 100 + msg.getProgramChangeNumber(), 100);
+            }
         }
         else if (msg.isController())
         {
@@ -1634,7 +2066,9 @@ void BitOneProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
             if (cc == 0) // bank select (panel loads, no shim)
             {
                 if (rawAddr(0, 71) == 0.0f)
+                {
                     bank_ = juce::jlimit(0, 9, val);
+                }
             }
             else if (cc == 1) // mod wheel
             {
@@ -1654,13 +2088,19 @@ void BitOneProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
                         releaseHeldNotes(l);
                     }
                     else
+                    {
                         L.sustainPedal = down;
+                    }
                 }
             }
             else if (cc == 120) // all sound off
+            {
                 allNotesOff(-1, true);
+            }
             else if (cc == 123) // all notes off
+            {
                 allNotesOff(-1, false);
+            }
         }
     }
     // Arpeggiator/sequencer stepping per layer.
@@ -1733,9 +2173,13 @@ void BitOneProcessor::getStateInformation(juce::MemoryBlock& dest)
         const juce::String pre = l == 0 ? "lower" : "upper";
         juce::String seq, chord;
         for (int o : L.seqOffsets)
+        {
             seq += juce::String(o) + ",";
+        }
         for (int o : L.chordOffsets)
+        {
             chord += juce::String(o) + ",";
+        }
         state.setProperty(pre + "Seq", seq, nullptr);
         state.setProperty(pre + "Chord", chord, nullptr);
     }
@@ -1767,22 +2211,30 @@ void BitOneProcessor::getStateInformation(juce::MemoryBlock& dest)
                       nullptr);
     state.setProperty("seqOccupied", juce::MemoryBlock(seqOcc.data(), seqOcc.size()).toBase64Encoding(), nullptr);
     if (auto xml = state.createXml())
+    {
         copyXmlToBinary(*xml, dest);
+    }
 }
 
 void BitOneProcessor::setStateInformation(const void* data, int size)
 {
     auto xml = getXmlFromBinary(data, size);
     if (xml == nullptr)
+    {
         return;
+    }
     auto state = juce::ValueTree::fromXml(*xml);
     if (!state.isValid())
+    {
         return;
+    }
     apvts.replaceState(state);
     auto decode = [&state](const char* name, void* out, size_t bytes) {
         juce::MemoryBlock block;
         if (block.fromBase64Encoding(state.getProperty(name, "").toString()) && block.getSize() >= bytes)
+        {
             std::memcpy(out, block.getData(), bytes);
+        }
     };
     if (state.hasProperty("engineBlob"))
     {
@@ -1807,16 +2259,24 @@ void BitOneProcessor::setStateInformation(const void* data, int size)
             auto parse = [](const juce::String& s) {
                 std::vector<int> out;
                 for (auto tok : juce::StringArray::fromTokens(s, ",", ""))
+                {
                     if (tok.isNotEmpty())
+                    {
                         out.push_back(tok.getIntValue());
+                    }
+                }
                 return out;
             };
             auto seq = parse(state.getProperty(pre + "Seq", "").toString());
             if (!seq.empty())
+            {
                 L.seqOffsets = seq;
+            }
             auto chord = parse(state.getProperty(pre + "Chord", "").toString());
             if (!chord.empty())
+            {
                 L.chordOffsets = chord;
+            }
         }
         keyMode_ = blob.keyMode;
         highKey_ = blob.highKey;
@@ -1828,11 +2288,13 @@ void BitOneProcessor::setStateInformation(const void* data, int size)
     // invalidated so the editor injects differences into the
     // panel scratchpads on open.
     for (int l = 0; l < 2; ++l)
+    {
         for (int addr = 0; addr < 200; ++addr)
         {
             engineSnapshot_[(size_t) l][(size_t) addr] = rawAddr(l, addr);
             panelMirror_[(size_t) l][(size_t) addr] = -1.0f;
         }
+    }
     globalSnapshot_ = {(float) keyMode_,    rawParam("stereo"),    rawParam("masterTune"), rawParam("volumeL"),
                        rawParam("volumeR"), rawParam("modSlider"), rawParam("bendSlider"), 0.0f};
     // Brisbane P4.4 (G19): states saved since then carry the snapshots the
@@ -1848,13 +2310,17 @@ void BitOneProcessor::setStateInformation(const void* data, int size)
     decode("memSlots", slots.data(), slots.size() * sizeof(float));
     decode("memOccupied", occupied.data(), occupied.size());
     if (state.hasProperty("memSlots"))
+    {
         bjMemImport(slots.data(), occupied.data());
+    }
     std::vector<float> seqs((size_t) BJ_MEM_SLOTS * BJ_SEQ_FLOATS, 0.0f);
     std::vector<unsigned char> seqOcc(BJ_MEM_SLOTS, 0);
     decode("seqSlots", seqs.data(), seqs.size() * sizeof(float));
     decode("seqOccupied", seqOcc.data(), seqOcc.size());
     if (state.hasProperty("seqSlots"))
+    {
         bjSeqImport(seqs.data(), seqOcc.data());
+    }
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

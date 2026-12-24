@@ -41,7 +41,9 @@ public:
         auto c01 = [](float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); };
         delay = c01(delay);
         if (std::abs(delay - delay_) > 1.0e-6f)
+        {
             needInit_ = true;
+        }
         delay_ = delay;
         feedback_ = c01(feedback);
         crossover_ = c01(crossover);
@@ -55,7 +57,9 @@ public:
     void process(float* left, float* right, int frames)
     {
         if (history_.empty())
+        {
             prepare(44100.0);
+        }
         if (needInit_)
         {
             needInit_ = false;
@@ -81,16 +85,22 @@ public:
                 linedata += history_[(size_t) lptr_[j]];
                 history_[(size_t) lptr_[j]] = source * wet_ + (wet + history_[(size_t) lptr_[j]]) * feedback;
                 if (++lptr_[j] >= end_[j])
+                {
                     lptr_[j] = start_[j];
+                }
             }
             right[i] = right[i] * 0.5f + (history_[(size_t) lptr_[5]] - linedata * 0.25f) * lgain_;
             left[i] = left[i] * 0.5f + (history_[(size_t) lptr_[4]] - linedata * 0.25f) * rgain_;
             history_[(size_t) lptr_[5]] = linedata * 0.25f - wet * crossover;
             if (++lptr_[5] >= end_[5])
+            {
                 lptr_[5] = start_[5];
+            }
             history_[(size_t) lptr_[4]] = linedata * 0.25f - wet * crossover;
             if (++lptr_[4] >= end_[4])
+            {
                 lptr_[4] = start_[4];
+            }
         }
     }
 

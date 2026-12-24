@@ -40,9 +40,13 @@ int extractBitmaps(juce::File& rootOut)
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
         if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
+        {
             ++ok;
+        }
         else
+        {
             bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
+        }
     }
     extractedCount = ok;
     rootOut = root;
@@ -57,7 +61,9 @@ MixerProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
 {
     if (g_processorForBrighton != nullptr)
+    {
         g_processorForBrighton->handleBrightonMsg(controller, oper, value);
+    }
 }
 
 } // namespace
@@ -94,7 +100,9 @@ MixerEditor::MixerEditor(MixerProcessor& p) : AudioProcessorEditor(&p), processo
     setResizable(true, true);
     setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
+    {
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
+    }
     setSize(BJ_WIDTH, BJ_HEIGHT);
     if (brightonWin_ != nullptr)
     {
@@ -111,7 +119,9 @@ MixerEditor::~MixerEditor()
     processor_.requestPanic(); // no stuck notes after editor close
     bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
+    {
         g_processorForBrighton = nullptr;
+    }
 }
 
 void MixerEditor::paint(juce::Graphics& g)
@@ -167,7 +177,9 @@ juce::Point<int> MixerEditor::toBrighton(juce::Point<float> pos) const
 void MixerEditor::mouseDown(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
@@ -177,7 +189,9 @@ void MixerEditor::mouseDown(const juce::MouseEvent& e)
 void MixerEditor::mouseUp(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     repaint();
@@ -186,7 +200,9 @@ void MixerEditor::mouseUp(const juce::MouseEvent& e)
 void MixerEditor::mouseDrag(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -195,11 +211,15 @@ void MixerEditor::mouseDrag(const juce::MouseEvent& e)
 void MixerEditor::mouseMove(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 namespace {
@@ -234,7 +254,9 @@ std::vector<RadioGroup> radioGroups()
 {
     std::vector<RadioGroup> g;
     for (int b = 0; b < 8; ++b)
+    {
         g.push_back({MixerVoice::busIndex(b, MixerVoice::kBusAlgo), 8});
+    }
     for (int c = 0; c < 16; ++c)
     {
         g.push_back({MixerVoice::chanIndex(c, MixerVoice::kInSelect), 16});
@@ -250,7 +272,9 @@ std::vector<RadioGroup> radioGroups()
 void MixerEditor::syncParamsToGui()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     processor_.syncingToGui = true;
     auto value = [this](int i) {
         char id[8];
@@ -266,13 +290,21 @@ void MixerEditor::syncParamsToGui()
         {
             inGroup[(size_t) (g.base + k)] = true;
             if (selected < 0 && value(g.base + k) > 0.5f)
+            {
                 selected = k;
+            }
         }
         int lastSelected = -2;
         if (syncedOnce_)
+        {
             for (int k = 0; k < g.count; ++k)
+            {
                 if (lastSynced_[(size_t) (g.base + k)] > 0.5f)
+                {
                     lastSelected = k;
+                }
+            }
+        }
         if (!syncedOnce_ || selected != lastSelected)
         {
             int panel, dev;
@@ -291,14 +323,20 @@ void MixerEditor::syncParamsToGui()
             }
         }
         for (int k = 0; k < g.count; ++k)
+        {
             lastSynced_[(size_t) (g.base + k)] = value(g.base + k);
+        }
     }
     for (int i = 0; i < MixerVoice::kDevices; ++i)
     {
         if (inGroup[(size_t) i])
+        {
             continue;
+        }
         if (i >= 253 && (i - 253) % 80 == 79)
+        {
             continue; // track-name display, not a device value
+        }
         float v = value(i);
         if (!syncedOnce_ || std::abs(lastSynced_[(size_t) i] - v) > 0.001f)
         {
@@ -315,10 +353,14 @@ void MixerEditor::syncParamsToGui()
 void MixerEditor::timerCallback()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+    {
         syncParamsToGui();
+    }
     // VU meter (function panel device 26): finished feed from
     // the processor peak (Bristol's doAlarm was a stub).
     {
@@ -329,5 +371,7 @@ void MixerEditor::timerCallback()
         processor_.syncingToGui = false;
     }
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }

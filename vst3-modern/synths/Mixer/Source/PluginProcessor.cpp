@@ -28,7 +28,9 @@ juce::String paramName(int i, bool& isButton)
 {
     isButton = false;
     if (i == 0)
+    {
         return "Master Gain";
+    }
     if (i < 253)
     {
         int dev = i - 1;
@@ -40,10 +42,14 @@ juce::String paramName(int i, bool& isButton)
         int bus = dev / 30, d = dev % 30;
         juce::String pre = bus < 4 ? "Pre " + juce::String(bus + 1) : "Post " + juce::String(bus - 3);
         if (d < 6)
+        {
             return pre + " Bus " + kBusKnobs[d];
+        }
         isButton = true;
         if (d < 14)
+        {
             return pre + " Bus FX " + (d == 6 ? juce::String("Off") : juce::String(kFxNames[d - 7]));
+        }
         return pre + " Bus Output " + juce::String(d - 13);
     }
     int chan = (i - 253) / 80, d = (i - 253) % 80;
@@ -81,7 +87,9 @@ juce::String paramName(int i, bool& isButton)
         return pre + "FX " + kFxNames[d - 31];
     }
     if (d < 55)
+    {
         return pre + kChanKnobs[d - 38];
+    }
     if (d == 55)
     {
         isButton = true;
@@ -108,7 +116,9 @@ juce::String paramName(int i, bool& isButton)
         return pre + "Stereo Bus " + juce::String(d - 73);
     }
     if (d == 78)
+    {
         return pre + "Volume";
+    }
     return pre + "Display";
 }
 } // namespace
@@ -141,7 +151,9 @@ bool MixerProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
 {
     const auto out = layouts.getMainOutputChannelSet();
     if (out != juce::AudioChannelSet::mono() && out != juce::AudioChannelSet::stereo())
+    {
         return false;
+    }
     const auto in = layouts.getMainInputChannelSet();
     return in.isDisabled() || in == juce::AudioChannelSet::mono() || in == juce::AudioChannelSet::stereo();
 }
@@ -160,18 +172,24 @@ MixerVoice::Params MixerProcessor::readParams() const
 {
     MixerVoice::Params p;
     for (int i = 0; i < MixerVoice::kDevices; ++i)
+    {
         p.d[(size_t) i] = dev(i);
+    }
     return p;
 }
 
 void MixerProcessor::setDev(int i, float v)
 {
     if (i < 0 || i >= MixerVoice::kDevices)
+    {
         return;
+    }
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", i);
     if (auto* par = apvts.getParameter(id))
+    {
         par->setValueNotifyingHost(par->convertTo0to1(v));
+    }
 }
 
 void MixerProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
@@ -179,10 +197,16 @@ void MixerProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBu
     juce::ScopedNoDenormals noDenormals;
     const int num = buffer.getNumSamples();
     if (panic_.exchange(false))
+    {
         voice_.reset();
+    }
     for (const auto meta : midi)
+    {
         if (meta.getMessage().isAllSoundOff()) // CC120
+        {
             voice_.reset();
+        }
+    }
 
     if ((int) bufL_.size() < num)
     {
@@ -202,21 +226,33 @@ void MixerProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBu
     {
         float* out = buffer.getWritePointer(ch);
         if (ch == 0 && buffer.getNumChannels() == 1)
+        {
             for (int i = 0; i < num; ++i)
+            {
                 out[i] = 0.5f * (bufL_[(size_t) i] + bufR_[(size_t) i]);
+            }
+        }
         else if (ch == 0)
+        {
             std::copy(bufL_.begin(), bufL_.begin() + num, out);
+        }
         else if (ch == 1)
+        {
             std::copy(bufR_.begin(), bufR_.begin() + num, out);
+        }
         else
+        {
             std::fill(out, out + num, 0.0f);
+        }
     }
 }
 
 void MixerProcessor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
     if (controller == 0x1003) // master gain (shim functionOp wrapper)
     {
         setDev(0, (float) value / 16383.0f);
@@ -225,7 +261,9 @@ void MixerProcessor::handleBrightonMsg(int controller, int oper, int value)
     if (controller >= 0 && controller < 16) // channel strip
     {
         if (oper < 0 || oper >= 79)
+        {
             return;
+        }
         bool knob = (oper >= 38 && oper <= 54) || oper == 78;
         setDev(MixerVoice::chanIndex(controller, oper), knob ? (float) value / 16383.0f : (value >= 1 ? 1.01f : 0.0f));
         return;
@@ -233,7 +271,9 @@ void MixerProcessor::handleBrightonMsg(int controller, int oper, int value)
     if (controller >= 64 && controller < 72) // FX bus
     {
         if (oper < 0 || oper >= 30)
+        {
             return;
+        }
         bool knob = oper < 6;
         setDev(MixerVoice::busIndex(controller - 64, oper),
                knob ? (float) value / 16383.0f : (value >= 1 ? 1.01f : 0.0f));
@@ -242,7 +282,9 @@ void MixerProcessor::handleBrightonMsg(int controller, int oper, int value)
     if (controller == 80) // stereo busses, oper 0..11, all knobs
     {
         if (oper < 0 || oper >= 12)
+        {
             return;
+        }
         setDev(1 + 240 + oper, (float) value / 16383.0f);
         return;
     }
@@ -267,7 +309,9 @@ void MixerProcessor::getStateInformation(juce::MemoryBlock& dest)
     int size = bjMixerMemExportSize();
     std::vector<unsigned char> blob((size_t) std::max(0, size));
     if (size > 0)
+    {
         bjMixerMemExport(blob.data());
+    }
     juce::MemoryBlock memBlock(blob.data(), blob.size());
     state.setProperty("mixerMemories", memBlock.toBase64Encoding(), nullptr);
     std::unique_ptr<juce::XmlElement> xml(state.createXml());
@@ -286,7 +330,9 @@ void MixerProcessor::setStateInformation(const void* data, int size)
         {
             juce::MemoryBlock memBlock;
             if (memBlock.fromBase64Encoding(encoded))
+            {
                 bjMixerMemImport((const unsigned char*) memBlock.getData(), (int) memBlock.getSize());
+            }
         }
     }
 }

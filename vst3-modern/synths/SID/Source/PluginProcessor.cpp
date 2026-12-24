@@ -12,7 +12,9 @@ juce::AudioParameterFloat* floatParam(const char* id, const char* name, float lo
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
+    {
         range.interval = step;
+    }
     return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, def);
 }
 
@@ -189,7 +191,9 @@ SidVoice::Params SidProcessor::readParams() const
 {
     SidVoice::Params p;
     for (int i = 0; i < SidVoice::kDevices; ++i)
+    {
         p.d[(size_t) i] = dev(i);
+    }
     p.pitchWheel = pitchWheel_.load();
     p.cc1 = modWheel_.load();
     return p;
@@ -198,11 +202,15 @@ SidVoice::Params SidProcessor::readParams() const
 void SidProcessor::setDevRaw(int device, float raw)
 {
     if (device < 0 || device >= 118)
+    {
         return;
+    }
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", device);
     if (auto* par = apvts.getParameter(id))
+    {
         par->setValueNotifyingHost(par->convertTo0to1(raw));
+    }
 }
 
 // ------------------------------------------------------------------ notes
@@ -212,14 +220,18 @@ void SidProcessor::inputNoteOn(int note, float velocity)
     note = juce::jlimit(0, 127, note);
     bool found = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             h.velocity = velocity;
             h.released = false;
             found = true;
         }
+    }
     if (!found)
+    {
         held_.push_back({note, velocity, false});
+    }
     // Params first for programme apply.
     voice_.update(readParams());
     voice_.noteOn(note, velocity);
@@ -229,6 +241,7 @@ void SidProcessor::inputNoteOff(int note)
 {
     bool known = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             known = true;
@@ -238,8 +251,11 @@ void SidProcessor::inputNoteOff(int note)
                 return;
             }
         }
+    }
     if (!known)
+    {
         return;
+    }
     held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     voice_.noteOff(note); // pitch kept through release
@@ -266,26 +282,38 @@ void SidProcessor::programChange(int program)
     std::vector<unsigned char> occupied((size_t) BJ_MEMORY_SLOTS);
     bjMemoryExport(slots.data(), occupied.data());
     if (program < 0 || program >= BJ_MEMORY_SLOTS || !occupied[(size_t) program])
+    {
         return;
+    }
     float v[BJ_MEMORY_ACTIVE];
     for (int i = 0; i < BJ_MEMORY_ACTIVE; ++i)
+    {
         v[i] = slots[(size_t) program * BJ_MEMORY_ACTIVE + i];
+    }
     if (v[109] == 0.0f)
     {
         const int mode = v[70] != 0 ? 0 : v[71] != 0 ? 1 : v[72] != 0 ? 2 : v[73] != 0 ? 3 : 0;
         for (int i = 69; i <= 73; ++i)
+        {
             v[i] = (i == 69 + mode) ? 1.0f : 0.0f;
+        }
     }
     if (v[70] != 0.0f)
+    {
         for (int i = 0; i < 20; ++i)
+        {
             v[i + 20] = v[i + 40] = v[i];
+        }
+    }
     for (int i = 0; i < BJ_MEMORY_ACTIVE; ++i)
     {
         // Bristol loadMemory skips out-of-range values (old
         // memories carry e.g. glide 16 on a 0..1 device);
         // the panel/engine keep their previous value.
         if (v[i] < 0.0f || v[i] > kDevs[i].hi)
+        {
             continue;
+        }
         setDevRaw(i, v[i]);
     }
 }
@@ -293,7 +321,9 @@ void SidProcessor::programChange(int program)
 void SidProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) outLBuf_.size() < num)
     {
         outLBuf_.assign((size_t) num, 0.0f);
@@ -313,11 +343,17 @@ void SidProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, in
     {
         float* out = buffer.getWritePointer(ch) + start;
         if (ch == 0)
+        {
             std::copy(outLBuf_.begin(), outLBuf_.begin() + num, out);
+        }
         else if (ch == 1)
+        {
             std::copy(outRBuf_.begin(), outRBuf_.begin() + num, out);
+        }
         else
+        {
             std::fill(out, out + num, 0.0f);
+        }
     }
 }
 
@@ -329,7 +365,9 @@ void SidProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuff
     uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
+    {
         allNotesOff(true); // editor closed / panic: nothing stuck
+    }
 
     {
         std::vector<GuiNote> notes;
@@ -338,10 +376,16 @@ void SidProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuff
             notes.swap(guiNotes_);
         }
         for (auto& n : notes)
+        {
             if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f);
+            }
             else
+            {
                 inputNoteOff(n.note);
+            }
+        }
     }
 
     int pos = 0;
@@ -350,7 +394,9 @@ void SidProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuff
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
@@ -363,15 +409,25 @@ void SidProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuff
             ++midiIt;
             progressed = true;
             if (msg.isNoteOn())
+            {
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+            }
             else if (msg.isNoteOff())
+            {
                 inputNoteOff(msg.getNoteNumber());
+            }
             else if (msg.isPitchWheel())
+            {
                 pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            }
             else if (msg.isProgramChange())
+            {
                 programChange(msg.getProgramChangeNumber());
+            }
             else if (msg.isController() && msg.getControllerNumber() == 1)
+            {
                 modWheel_.store(msg.getControllerValue() / 127.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
                 const bool pedal = msg.getControllerValue() >= 64;
@@ -380,37 +436,57 @@ void SidProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuff
                     sustainPedal_ = false;
                     std::vector<int> gone;
                     for (auto& h : held_)
+                    {
                         if (h.released)
+                        {
                             gone.push_back(h.input);
+                        }
+                    }
                     for (int n : gone)
+                    {
                         inputNoteOff(n);
+                    }
                 }
                 sustainPedal_ = pedal;
             }
             else if (msg.isAllNotesOff()) // CC123
+            {
                 allNotesOff(false);
+            }
             else if (msg.isAllSoundOff()) // CC120
+            {
                 allNotesOff(true);
+            }
         }
         if (!progressed && nextEvent == pos)
+        {
             break;
+        }
     }
     for (; midiIt != midi.end(); ++midiIt)
     {
         auto msg = (*midiIt).getMessage();
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber());
+        }
         else if (msg.isProgramChange())
+        {
             programChange(msg.getProgramChangeNumber());
+        }
     }
 }
 
 void SidProcessor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
 
     if (controller == 0xd00) // BRISTOL_EVENT_KEYON (panel keyboard)
     {
@@ -432,13 +508,17 @@ void SidProcessor::handleBrightonMsg(int controller, int oper, int value)
     if (controller == 0x1003) // modwheel seam (CC1, 0..127)
     {
         if (oper == 1)
+        {
             modWheel_.store((float) value / 127.0f);
+        }
         return;
     }
     if (controller == 0x1001) // bristolMidiControl seam (CC1)
     {
         if (oper == 1)
+        {
             modWheel_.store((float) value / 127.0f);
+        }
         return;
     }
     if (controller == 0x1002) // shim mem.param diff forward:

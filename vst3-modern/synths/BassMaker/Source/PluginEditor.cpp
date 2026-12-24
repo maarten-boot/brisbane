@@ -37,9 +37,13 @@ int extractBitmaps(juce::File& rootOut)
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
         if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
+        {
             ++ok;
+        }
         else
+        {
             bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
+        }
     }
     extractedCount = ok;
     rootOut = root;
@@ -54,7 +58,9 @@ BassMakerProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
 {
     if (g_processorForBrighton != nullptr)
+    {
         g_processorForBrighton->handleBrightonMsg(controller, oper, value);
+    }
 }
 
 // APVTS param -> Brighton device mapping is generated in
@@ -98,7 +104,9 @@ BassMakerEditor::BassMakerEditor(BassMakerProcessor& p) : AudioProcessorEditor(&
     setResizable(true, true);
     setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
+    {
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
+    }
     setSize(BJ_WIDTH, BJ_HEIGHT);
     if (brightonWin_ != nullptr)
     {
@@ -116,7 +124,9 @@ BassMakerEditor::~BassMakerEditor()
     // playing in the host (its purpose); Stop/CC120 stop it.
     bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
+    {
         g_processorForBrighton = nullptr;
+    }
 }
 
 void BassMakerEditor::paint(juce::Graphics& g)
@@ -172,7 +182,9 @@ juce::Point<int> BassMakerEditor::toBrighton(juce::Point<float> pos) const
 void BassMakerEditor::mouseDown(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     pressWasKeyboard_ = false; // no keyboard panel
@@ -184,7 +196,9 @@ void BassMakerEditor::mouseDown(const juce::MouseEvent& e)
 void BassMakerEditor::mouseUp(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -203,7 +217,9 @@ void BassMakerEditor::mouseUp(const juce::MouseEvent& e)
 void BassMakerEditor::mouseDrag(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -212,24 +228,34 @@ void BassMakerEditor::mouseDrag(const juce::MouseEvent& e)
 void BassMakerEditor::mouseMove(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 void BassMakerEditor::syncParamsToGui()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     processor_.syncingToGui = true;
     for (int dev = 0; dev < 532; ++dev)
     {
         if (dev < 512 && (dev % 8 == 5 || dev % 8 == 6 || dev % 8 == 7))
+        {
             continue; // button/pads: see mapping note above
+        }
         if (dev >= 522 && dev <= 525)
+        {
             continue; // page select: GUI-only
+        }
         char id[8];
         std::snprintf(id, sizeof(id), "d%d", dev);
         float v = processor_.apvts.getRawParameterValue(id)->load();
@@ -248,10 +274,14 @@ void BassMakerEditor::syncParamsToGui()
 void BassMakerEditor::timerCallback()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+    {
         syncParamsToGui();
+    }
     // Step LED animation: current step LED blue (4),
     // previous restored to its trigger-mode colour.
     // syncingToGui suppresses the bmCallLed note sends
@@ -270,14 +300,18 @@ void BassMakerEditor::timerCallback()
                                  processor_.apvts.getRawParameterValue(id)->load());
             }
             if (pg >= 0 && st >= 0)
+            {
                 bjSetDevicePanel(brightonWin_, pg, st * 8 + 4, 4.0f);
+            }
             processor_.syncingToGui = false;
             lastLedPage_ = pg;
             lastLedStep_ = st;
         }
     }
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 // P4.7 presets: memory index i = panel device i = parameter d<i> (the panel's Load, shim bjMemoryLoadViaPanel).
@@ -285,7 +319,9 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 {
     std::vector<bj::PresetMapEntry> m;
     for (int i = 0; i < BJ_MEMORY_ACTIVE; ++i)
+    {
         m.push_back({"d" + juce::String(i), 0, i});
+    }
     return m;
 }
 
@@ -314,8 +350,12 @@ bj::schematic::Diagram brisbaneSchematic()
     };
     d.blocks.back().output = true;
     for (auto& b : d.blocks)
+    {
         if (b.id == "midi")
+        {
             b.output = true; // MIDI OUT drives another synth
+        }
+    }
     d.edges = {
         edge("pageA", "steps", "seq", "a", {{"d518", '>', 0.5}}, "Page A Active"),
         edge("pageB", "steps", "seq", "b", {{"d519", '>', 0.5}}, "Page B Active"),

@@ -16,19 +16,27 @@ inline std::vector<int> buildSequence(std::vector<int> heldNotes, int direction,
     std::sort(heldNotes.begin(), heldNotes.end());
     heldNotes.erase(std::unique(heldNotes.begin(), heldNotes.end()), heldNotes.end());
     if (heldNotes.empty())
+    {
         return {};
+    }
 
     const int span = std::max(1, std::min(3, range + 1));
     std::vector<int> expanded;
     for (int octave = 0; octave < span; ++octave)
+    {
         for (int note : heldNotes)
         {
             const int n = note + octave * 12;
             if (n >= 0 && n <= 127)
+            {
                 expanded.push_back(n);
+            }
         }
+    }
     if (expanded.empty())
+    {
         return {};
+    }
 
     if (direction == 0) // down
     {
@@ -39,7 +47,9 @@ inline std::vector<int> buildSequence(std::vector<int> heldNotes, int direction,
     {
         std::vector<int> seq = expanded;
         for (int i = (int) expanded.size() - 2; i >= 1; --i)
+        {
             seq.push_back(expanded[(size_t) i]);
+        }
         return seq;
     }
     return expanded; // up

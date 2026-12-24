@@ -12,7 +12,9 @@ juce::AudioParameterFloat* floatParam(const char* id, const char* name, float lo
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
+    {
         range.interval = step;
+    }
     return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, def);
 }
 
@@ -55,7 +57,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout VoxM2Processor::createLayout
     for (int i = 0; i < 37; ++i)
     {
         if (i == 22)
+        {
             continue; // panel switch: GUI only
+        }
         char id[8];
         std::snprintf(id, sizeof(id), "d%d", i);
         p.emplace_back(
@@ -87,8 +91,12 @@ VoxM2Voice::Params VoxM2Processor::readParams()
 {
     VoxM2Voice::Params p;
     for (int i = 0; i < VoxM2Voice::kDevices; ++i)
+    {
         if (i != 22)
+        {
             p.d[(size_t) i] = dev(i);
+        }
+    }
     // Emulate brightonVoxM2.c dispatch order for the perc
     // env registers, in device order (memFix order on a
     // memory load): Perc-L toggle sends selected decay/4,
@@ -121,11 +129,15 @@ VoxM2Voice::Params VoxM2Processor::readParams()
 void VoxM2Processor::setDevRaw(int device, float raw)
 {
     if (device < 0 || device >= 37 || device == 22)
+    {
         return;
+    }
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", device);
     if (auto* par = apvts.getParameter(id))
+    {
         par->setValueNotifyingHost(par->convertTo0to1(raw));
+    }
 }
 
 void VoxM2Processor::inputNoteOn(int manual, int note, float velocity)
@@ -133,14 +145,18 @@ void VoxM2Processor::inputNoteOn(int manual, int note, float velocity)
     note = juce::jlimit(0, 127, note);
     bool found = false;
     for (auto& h : held_)
+    {
         if (h.manual == manual && h.input == note)
         {
             h.velocity = velocity;
             h.released = false;
             found = true;
         }
+    }
     if (!found)
+    {
         held_.push_back({manual, note, velocity, false});
+    }
     voice_.update(readParams());
     voice_.noteOn(manual, note, velocity);
 }
@@ -149,6 +165,7 @@ void VoxM2Processor::inputNoteOff(int manual, int note)
 {
     bool known = false;
     for (auto& h : held_)
+    {
         if (h.manual == manual && h.input == note)
         {
             known = true;
@@ -158,8 +175,11 @@ void VoxM2Processor::inputNoteOff(int manual, int note)
                 return;
             }
         }
+    }
     if (!known)
+    {
         return;
+    }
     held_.erase(std::remove_if(held_.begin(), held_.end(),
                                [&](const HeldNote& h) { return h.manual == manual && h.input == note; }),
                 held_.end());
@@ -169,10 +189,14 @@ void VoxM2Processor::inputNoteOff(int manual, int note)
 void VoxM2Processor::allNotesOff(int manual, bool soundOff)
 {
     if (manual < 0)
+    {
         held_.clear();
+    }
     else
+    {
         held_.erase(std::remove_if(held_.begin(), held_.end(), [&](const HeldNote& h) { return h.manual == manual; }),
                     held_.end());
+    }
     voice_.allNotesOff(manual, soundOff);
 }
 
@@ -183,15 +207,21 @@ void VoxM2Processor::programChange(int program)
     std::vector<unsigned char> occupied((size_t) BJ_MEMORY_SLOTS);
     bjMemoryExport(slots.data(), occupied.data());
     if (program < 0 || program >= BJ_MEMORY_SLOTS || !occupied[(size_t) program])
+    {
         return; // FRE: nothing changes
+    }
     for (int i = 0; i < BJ_MEMORY_ACTIVE; ++i)
+    {
         setDevRaw(i, slots[(size_t) program * BJ_MEMORY_ACTIVE + i]);
+    }
 }
 
 void VoxM2Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) outLBuf_.size() < num)
     {
         outLBuf_.assign((size_t) num, 0.0f);
@@ -208,11 +238,17 @@ void VoxM2Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, 
     {
         float* out = buffer.getWritePointer(ch) + start;
         if (ch == 0)
+        {
             std::copy(outLBuf_.begin(), outLBuf_.begin() + num, out);
+        }
         else if (ch == 1)
+        {
             std::copy(outRBuf_.begin(), outRBuf_.begin() + num, out);
+        }
         else
+        {
             std::fill(out, out + num, 0.0f);
+        }
     }
 }
 
@@ -226,7 +262,9 @@ void VoxM2Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBu
     // idle (toggle on+off between notes still loads decay).
     (void) readParams();
     if (panic_.exchange(false))
+    {
         allNotesOff(-1, true);
+    }
     {
         std::vector<GuiNote> notes;
         {
@@ -234,10 +272,16 @@ void VoxM2Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBu
             notes.swap(guiNotes_);
         }
         for (auto& n : notes)
+        {
             if (n.on)
+            {
                 inputNoteOn(n.manual, n.note, 100.0f / 127.0f);
+            }
             else
+            {
                 inputNoteOff(n.manual, n.note);
+            }
+        }
     }
     auto handle = [this](const juce::MidiMessage& msg) {
         const int ch = msg.getChannel(); // 1 lower, 2 upper
@@ -245,17 +289,25 @@ void VoxM2Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBu
         if (msg.isNoteOn())
         {
             if (ch == 1 || ch == 2)
+            {
                 inputNoteOn(manual, msg.getNoteNumber(), msg.getFloatVelocity());
+            }
         }
         else if (msg.isNoteOff())
         {
             if (ch == 1 || ch == 2)
+            {
                 inputNoteOff(manual, msg.getNoteNumber());
+            }
         }
         else if (msg.isPitchWheel() && (ch == 1 || ch == 2))
+        {
             pitchWheel_[manual].store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+        }
         else if (msg.isProgramChange())
+        {
             programChange(msg.getProgramChangeNumber());
+        }
         else if (msg.isController() && msg.getControllerNumber() == 64 && (ch == 1 || ch == 2))
         {
             const bool pedal = msg.getControllerValue() >= 64;
@@ -264,17 +316,27 @@ void VoxM2Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBu
                 sustainPedal_[manual] = false;
                 std::vector<int> gone;
                 for (auto& h : held_)
+                {
                     if (h.manual == manual && h.released)
+                    {
                         gone.push_back(h.input);
+                    }
+                }
                 for (int n : gone)
+                {
                     inputNoteOff(manual, n);
+                }
             }
             sustainPedal_[manual] = pedal;
         }
         else if (msg.isAllNotesOff() && (ch == 1 || ch == 2))
+        {
             allNotesOff(manual, false);
+        }
         else if (msg.isAllSoundOff() && (ch == 1 || ch == 2))
+        {
             allNotesOff(manual, true);
+        }
     };
     int pos = 0;
     auto midiIt = midi.begin();
@@ -282,7 +344,9 @@ void VoxM2Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBu
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
@@ -296,16 +360,22 @@ void VoxM2Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBu
             progressed = true;
         }
         if (!progressed && nextEvent == pos)
+        {
             break;
+        }
     }
     for (; midiIt != midi.end(); ++midiIt)
+    {
         handle((*midiIt).getMessage());
+    }
 }
 
 void VoxM2Processor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
     // Shim encodes the Bristol channel (sid 0 = lower,
     // sid2 1 = upper) in the high half for engine/keyboard
     // messages forwarded through bristolMidiSendMsg.
@@ -374,8 +444,10 @@ void VoxM2Processor::setStateInformation(const void* data, int size)
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
                 const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
+                {
                     bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
                                    (const unsigned char*) memBlock.getData());
+                }
             }
         }
     }

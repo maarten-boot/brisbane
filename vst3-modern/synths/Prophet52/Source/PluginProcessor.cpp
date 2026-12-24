@@ -98,7 +98,9 @@ void ProphetProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     allNotesOff(true);
     sampleRate_ = sampleRate > 0.0 ? sampleRate : 44100.0;
     for (auto& v : voices_)
+    {
         v.voice.setSampleRate(sampleRate_);
+    }
     global_.setSampleRate(sampleRate_);
     const size_t n = (size_t) std::max(1, samplesPerBlock);
     gateBuf_.assign(n, 0.0f);
@@ -179,31 +181,51 @@ void ProphetProcessor::voiceNoteOn(int note, float velocity)
     if (rawParam("unison") > 0.5f)
     {
         for (auto& v : voices_)
+        {
             targets.push_back(&v);
+        }
     }
     else
     {
         Voice* target = nullptr;
         for (auto& v : voices_)
+        {
             if (v.active && v.gate && v.note == note)
+            {
                 target = &v;
+            }
+        }
         if (target == nullptr)
+        {
             for (auto& v : voices_)
+            {
                 if (!v.active)
                 {
                     target = &v;
                     break;
                 }
+            }
+        }
         if (target == nullptr)
+        {
             for (auto& v : voices_)
+            {
                 if (!v.gate && (target == nullptr || v.age < target->age))
+                {
                     target = &v;
+                }
+            }
+        }
         if (target == nullptr)
         {
             target = &voices_[0];
             for (auto& v : voices_)
+            {
                 if (v.age < target->age)
+                {
                     target = &v;
+                }
+            }
         }
         targets.push_back(target);
     }
@@ -227,17 +249,25 @@ void ProphetProcessor::voiceNoteOn(int note, float velocity)
         // No last key => no glide, start on pitch (fillFreqBuf).
         target->glideStep = 0.0f;
         if (hadLastKey && glideSeconds > 0.0)
+        {
             target->glideStep = (float) (std::abs(targetPitch - target->currentPitch) / (glideSeconds * sampleRate_));
+        }
         if (!hadLastKey)
+        {
             target->currentPitch = targetPitch;
+        }
     }
 }
 
 void ProphetProcessor::voiceNoteOff(int note)
 {
     for (auto& v : voices_)
+    {
         if (v.active && v.gate && v.note == note)
+        {
             v.gate = false; // pitch (v.note) is kept through release
+        }
+    }
 }
 
 void ProphetProcessor::inputNoteOn(int note, float velocity)
@@ -245,14 +275,18 @@ void ProphetProcessor::inputNoteOn(int note, float velocity)
     note = juce::jlimit(0, 127, note);
     bool found = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             h.velocity = velocity;
             h.released = false;
             found = true;
         }
+    }
     if (!found)
+    {
         held_.push_back({note, velocity, false});
+    }
     voiceNoteOn(note, velocity);
 }
 
@@ -260,6 +294,7 @@ void ProphetProcessor::inputNoteOff(int note)
 {
     bool known = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             known = true;
@@ -269,8 +304,11 @@ void ProphetProcessor::inputNoteOff(int note)
                 return;
             }
         }
+    }
     if (!known)
+    {
         return;
+    }
     held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     voiceNoteOff(note);
@@ -282,12 +320,16 @@ void ProphetProcessor::releaseHeldNotes()
     held_.erase(std::remove_if(held_.begin(), held_.end(),
                                [&gone](const HeldNote& h) {
                                    if (h.released)
+                                   {
                                        gone.push_back(h);
+                                   }
                                    return h.released;
                                }),
                 held_.end());
     for (auto& h : gone)
+    {
         voiceNoteOff(h.input);
+    }
 }
 
 void ProphetProcessor::allNotesOff(bool soundOff)
@@ -297,14 +339,18 @@ void ProphetProcessor::allNotesOff(bool soundOff)
     {
         v.gate = false;
         if (soundOff)
+        {
             v.active = false;
+        }
     }
 }
 
 void ProphetProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) mixBuf_.size() < num)
     {
         gateBuf_.assign((size_t) num, 0.0f);
@@ -331,7 +377,9 @@ void ProphetProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
     for (auto& v : voices_)
     {
         if (!v.active)
+        {
             continue; // never render idle voices
+        }
         auto p = params;
         p.velocity = v.velocity;
         v.voice.update(p);
@@ -358,7 +406,9 @@ void ProphetProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
                     v.glideStep = 0.0f;
                 }
                 else
+                {
                     v.currentPitch += diff > 0.0f ? v.glideStep : -v.glideStep;
+                }
                 pitchBuf_[(size_t) i] = v.currentPitch + gtuneSemis / 120.0f;
             }
             else
@@ -372,10 +422,14 @@ void ProphetProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
         v.voice.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), global_.wmod(), global_.noise(), num,
                        monoBuf_.data());
         for (int i = 0; i < num; ++i)
+        {
             mixBuf_[(size_t) i] += monoBuf_[(size_t) i];
+        }
 
         if (!v.gate && v.voice.envelopeDone())
+        {
             v.active = false;
+        }
     }
 
     // A-440 reference sine (audioEngine a440(), amplitude
@@ -388,7 +442,9 @@ void ProphetProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
             mixBuf_[(size_t) i] += 0.25f * (float) std::sin(a440Phase_);
             a440Phase_ += step;
             if (a440Phase_ > 2.0 * juce::MathConstants<double>::pi)
+            {
                 a440Phase_ -= 2.0 * juce::MathConstants<double>::pi;
+            }
         }
     }
 
@@ -401,11 +457,17 @@ void ProphetProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start
     {
         float* out = buffer.getWritePointer(ch) + start;
         if (ch == 0)
+        {
             std::copy(chorusL_.begin(), chorusL_.begin() + num, out);
+        }
         else if (ch == 1)
+        {
             std::copy(chorusR_.begin(), chorusR_.begin() + num, out);
+        }
         else
+        {
             std::fill(out, out + num, 0.0f);
+        }
     }
 }
 
@@ -417,7 +479,9 @@ void ProphetProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
+    {
         allNotesOff(true); // editor closed / panic: nothing stuck
+    }
 
     // Panel keyboard notes queued from the message thread. The
     // editor makes Brighton keys momentary (re-press on release),
@@ -429,12 +493,20 @@ void ProphetProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
             notes.swap(guiNotes_);
         }
         for (auto& n : notes)
+        {
             if (n.note < 0)
+            {
                 allNotesOff(false); // panel Release button
+            }
             else if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f);
+            }
             else
+            {
                 inputNoteOff(n.note);
+            }
+        }
     }
 
     int pos = 0;
@@ -443,7 +515,9 @@ void ProphetProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
@@ -456,13 +530,21 @@ void ProphetProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
             ++midiIt;
             progressed = true;
             if (msg.isNoteOn())
+            {
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+            }
             else if (msg.isNoteOff())
+            {
                 inputNoteOff(msg.getNoteNumber());
+            }
             else if (msg.isPitchWheel())
+            {
                 pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 1)
+            {
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
                 const bool pedal = msg.getControllerValue() >= 64;
@@ -474,38 +556,56 @@ void ProphetProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
                 sustainPedal_ = pedal;
             }
             else if (msg.isAllNotesOff()) // CC123
+            {
                 allNotesOff(false);
+            }
             else if (msg.isAllSoundOff()) // CC120
+            {
                 allNotesOff(true);
+            }
         }
         if (!progressed && nextEvent == pos)
+        {
             break; // safety: never spin
+        }
     }
     for (; midiIt != midi.end(); ++midiIt)
     {
         auto msg = (*midiIt).getMessage();
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber());
+        }
     }
 }
 
 void ProphetProcessor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
     auto setFloat = [this](const char* id, float v01) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, v01));
+        }
     };
     auto setBool = [this](const char* id, bool on) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost(on ? 1.0f : 0.0f);
+        }
     };
     auto setInt = [this](const char* id, int v, int hi) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost((float) juce::jlimit(0, hi, v) / (float) hi);
+        }
     };
     const float v = (float) value / 16383.0f;
 
@@ -555,63 +655,111 @@ void ProphetProcessor::handleBrightonMsg(int controller, int oper, int value)
     {
         case 0: // Osc A
             if (oper == 0)
+            {
                 setFloat("oscAPW", v);
+            }
             else if (oper == 1)
+            {
                 setInt("oscATranspose", value, 5);
+            }
             else if (oper == 4)
+            {
                 setBool("oscARamp", value > 0);
+            }
             else if (oper == 6)
+            {
                 setBool("oscAPulse", value > 0);
+            }
             else if (oper == 7)
+            {
                 setBool("oscASync", value > 0);
+            }
             break;
         case 1: // Osc B
             if (oper == 0)
+            {
                 setFloat("oscBPW", v);
+            }
             else if (oper == 1)
+            {
                 setInt("oscBTranspose", value, 5);
+            }
             else if (oper == 2)
+            {
                 setFloat("oscBTune", v);
+            }
             else if (oper == 4)
+            {
                 setBool("oscBRamp", value > 0);
+            }
             else if (oper == 5)
+            {
                 setBool("oscBTri", value > 0);
+            }
             else if (oper == 6)
+            {
                 setBool("oscBPulse", value > 0);
+            }
             break;
         case 2: // LFO
             if (oper == 0)
+            {
                 setFloat("lfoFreq", v);
+            }
             break;
         case 3: // Filter ADSR
             if (oper == 0)
+            {
                 setFloat("vcfAttack", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("vcfDecay", v);
+            }
             else if (oper == 2)
+            {
                 setFloat("vcfSustain", v);
+            }
             else if (oper == 3)
+            {
                 setFloat("vcfRelease", v);
+            }
             break;
         case 4: // Filter
             if (oper == 0)
+            {
                 setFloat("cutoff", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("resonance", v);
+            }
             else if (oper == 3)
+            {
                 setBool("vcfKbd", value > 0);
+            }
             break;
         case 5: // Amp ADSR
             if (oper == 0)
+            {
                 setFloat("vcaAttack", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("vcaDecay", v);
+            }
             else if (oper == 2)
+            {
                 setFloat("vcaSustain", v);
+            }
             else if (oper == 3)
+            {
                 setFloat("vcaRelease", v);
+            }
             else if (oper == 4)
+            {
                 setFloat("masterVolume", v);
+            }
             break;
         case 126: // prophetController panel parameters
             switch (oper)

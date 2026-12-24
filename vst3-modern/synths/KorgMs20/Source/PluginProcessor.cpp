@@ -12,7 +12,9 @@ juce::AudioParameterFloat* floatParam(const char* id, const char* name, float lo
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
+    {
         range.interval = step;
+    }
     return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, def);
 }
 } // namespace
@@ -127,7 +129,9 @@ bool Ms20Processor::isBusesLayoutSupported(const BusesLayout& layouts) const
 {
     const auto out = layouts.getMainOutputChannelSet();
     if (out != juce::AudioChannelSet::mono() && out != juce::AudioChannelSet::stereo())
+    {
         return false;
+    }
     const auto in = layouts.getMainInputChannelSet();
     return in.isDisabled() || in == juce::AudioChannelSet::mono() || in == juce::AudioChannelSet::stereo();
 }
@@ -150,7 +154,9 @@ Ms20Voice::Params Ms20Processor::readParams() const
 {
     Ms20Voice::Params p;
     for (int i = 0; i < Ms20Voice::kDevices; ++i)
+    {
         p.d[(size_t) i] = dev(i);
+    }
     p.modWheel = modWheel_.load();
     return p;
 }
@@ -162,14 +168,18 @@ void Ms20Processor::inputNoteOn(int note, float velocity)
     note = juce::jlimit(0, 127, note);
     bool found = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             h.velocity = velocity;
             h.released = false;
             found = true;
         }
+    }
     if (!found)
+    {
         held_.push_back({note, velocity, false});
+    }
 
     // Monophonic, last-note priority (emulate.voices = 1).
     const bool hadLastKey = note_ >= 0;
@@ -183,15 +193,20 @@ void Ms20Processor::inputNoteOn(int note, float velocity)
     velocity_ = velocity;
     glideStep_ = 0.0f;
     if (hadLastKey && glideSeconds > 0.0)
+    {
         glideStep_ = (float) (std::abs(targetPitch - currentPitch_) / (glideSeconds * sampleRate_));
+    }
     if (!hadLastKey)
+    {
         currentPitch_ = targetPitch;
+    }
 }
 
 void Ms20Processor::inputNoteOff(int note)
 {
     bool known = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             known = true;
@@ -201,8 +216,11 @@ void Ms20Processor::inputNoteOff(int note)
                 return;
             }
         }
+    }
     if (!known)
+    {
         return;
+    }
     held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     if (!held_.empty())
@@ -216,7 +234,9 @@ void Ms20Processor::inputNoteOff(int note)
         triggerPending_ = true;
     }
     else if (note_ == note)
+    {
         gate_ = false; // pitch kept through release
+    }
 }
 
 void Ms20Processor::allNotesOff(bool soundOff)
@@ -234,7 +254,9 @@ void Ms20Processor::allNotesOff(bool soundOff)
 void Ms20Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) gateBuf_.size() < num)
     {
         gateBuf_.assign((size_t) num, 0.0f);
@@ -252,7 +274,9 @@ void Ms20Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
     {
         float s = 0.0f;
         for (int ch = 0; ch < inCh && ch < buffer.getNumChannels(); ++ch)
+        {
             s += buffer.getReadPointer(ch)[start + i];
+        }
         extBuf_[(size_t) i] = inCh > 0 ? s / (float) inCh : 0.0f;
     }
 
@@ -265,8 +289,12 @@ void Ms20Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
     // exists, since MG/S&H/ESP run continuously on an MS-20.
     bool patched = false;
     for (int o = 0; o < Ms20Voice::kOutputs; ++o)
+    {
         if (params.d[(size_t) (40 + o)] > 0.5f)
+        {
             patched = true;
+        }
+    }
     if (active_ || patched)
     {
         if (note_ < 0)
@@ -281,7 +309,9 @@ void Ms20Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
         {
             // Gate pulse: restrike envelopes even legato.
             for (int i = 0; i < std::min(num, 32); ++i)
+            {
                 gateBuf_[(size_t) i] = 0.0f;
+            }
             trigBuf_[0] = 1.0f;
             triggerPending_ = false;
         }
@@ -299,7 +329,9 @@ void Ms20Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
                     glideStep_ = 0.0f;
                 }
                 else
+                {
                     currentPitch_ += diff > 0.0f ? glideStep_ : -glideStep_;
+                }
                 pitchBuf_[(size_t) i] = currentPitch_ + bendSemis / 120.0f;
             }
             else
@@ -310,7 +342,9 @@ void Ms20Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
         }
         voice_.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), extBuf_.data(), num, outBuf_.data());
         if (!gate_ && voice_.envelopeDone() && !patched)
+        {
             active_ = false;
+        }
     }
 
     for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
@@ -329,7 +363,9 @@ void Ms20Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
     uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
+    {
         allNotesOff(true); // editor closed / panic: nothing stuck
+    }
 
     {
         std::vector<GuiNote> notes;
@@ -338,10 +374,16 @@ void Ms20Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
             notes.swap(guiNotes_);
         }
         for (auto& n : notes)
+        {
             if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f);
+            }
             else
+            {
                 inputNoteOff(n.note);
+            }
+        }
     }
 
     int pos = 0;
@@ -350,7 +392,9 @@ void Ms20Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
@@ -363,13 +407,21 @@ void Ms20Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
             ++midiIt;
             progressed = true;
             if (msg.isNoteOn())
+            {
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+            }
             else if (msg.isNoteOff())
+            {
                 inputNoteOff(msg.getNoteNumber());
+            }
             else if (msg.isPitchWheel())
+            {
                 pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 1)
+            {
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
                 const bool pedal = msg.getControllerValue() >= 64;
@@ -380,45 +432,67 @@ void Ms20Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
                     held_.erase(std::remove_if(held_.begin(), held_.end(),
                                                [&gone](const HeldNote& h) {
                                                    if (h.released)
+                                                   {
                                                        gone.push_back(h.input);
+                                                   }
                                                    return h.released;
                                                }),
                                 held_.end());
                     for (int n : gone)
+                    {
                         if (held_.empty() && note_ == n)
+                        {
                             gate_ = false;
+                        }
+                    }
                 }
                 sustainPedal_ = pedal;
             }
             else if (msg.isAllNotesOff()) // CC123
+            {
                 allNotesOff(false);
+            }
             else if (msg.isAllSoundOff()) // CC120
+            {
                 allNotesOff(true);
+            }
         }
         if (!progressed && nextEvent == pos)
+        {
             break;
+        }
     }
     for (; midiIt != midi.end(); ++midiIt)
     {
         auto msg = (*midiIt).getMessage();
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber());
+        }
     }
 }
 
 void Ms20Processor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
     auto setDevRaw = [this](int device, float raw) {
         if (device < 0 || device >= Ms20Voice::kDevices)
+        {
             return;
+        }
         char id[8];
         std::snprintf(id, sizeof(id), "d%d", device);
         if (auto* par = apvts.getParameter(id))
+        {
             par->setValueNotifyingHost(par->convertTo0to1(raw));
+        }
     };
 
     if (controller == 0xd00) // BRISTOL_EVENT_KEYON (panel keyboard)
@@ -455,13 +529,17 @@ void Ms20Processor::handleBrightonMsg(int controller, int oper, int value)
     if (controller == 100)
     {
         if (oper >= 0 && oper < Ms20Voice::kOutputs && value >= 1 && value <= Ms20Voice::kInputs)
+        {
             setDevRaw(40 + oper, (float) value);
+        }
         return;
     }
     if (controller == 101)
     {
         if (oper >= 0 && oper < Ms20Voice::kOutputs && (int) std::lround(dev(40 + oper)) == value)
+        {
             setDevRaw(40 + oper, 0.0f);
+        }
         return;
     }
     // MIDI channel (127) and any other seam triples are

@@ -58,7 +58,9 @@ bjInitSynth(void)
 	/* Another editor of this synth is open: the guiSynth is in use
 	 * (bjCreate shares the window). bjFreeSynth() clears it. */
 	if (bj_synth.mem.param != 0)
+	{
 		return;
+	}
 	memset(&global, 0, sizeof(global));
 	memset(&bj_synth, 0, sizeof(bj_synth));
 	global.synths = &bj_synth;
@@ -104,10 +106,16 @@ bjFreeSynth(void)
 	for (i = 0; i < n; i++)
 	{
 		for (j = 0; j < i; j++)
+		{
 			if (p[j] == p[i])
+			{
 				break;
+			}
+		}
 		if (j == i)
+		{
 			brightonfree(p[i]);
+		}
 	}
 	brightonfree(second);
 	memset(&bj_synth, 0, sizeof(bj_synth));
@@ -117,11 +125,17 @@ guiSynth *
 findSynth(guiSynth *synth, brightonWindow *win)
 {
 	if (synth == 0)
+	{
 		return 0;
+	}
 	if (synth->win == win)
+	{
 		return synth;
+	}
 	if (win == 0)
+	{
 		return synth;
+	}
 	return findSynth(synth->next, win);
 }
 
@@ -166,7 +180,9 @@ displayText(guiSynth *synth, char *text, int value, int index)
 	char display[32];
 
 	if (synth == 0 || synth->win == 0)
+	{
 		return 0;
+	}
 	memset(&event, 0, sizeof(brightonEvent));
 	sprintf(display, "%s: %i", text, value);
 	event.type = BRIGHTON_MEM;
@@ -183,7 +199,9 @@ displayPanel(guiSynth *synth, char *text, int value, int panel, int index)
 	char display[64];
 	(void) value;
 	if (synth == 0 || synth->win == 0)
+	{
 		return;
+	}
 	memset(&event, 0, sizeof(brightonEvent));
 	snprintf(display, sizeof(display), "%s", text);
 	event.type = BRIGHTON_MEM;
@@ -198,7 +216,9 @@ displayPanelText(guiSynth *synth, char *text, int value, int panel, int index)
 	brightonEvent event;
 	char display[32];
 	if (synth == 0 || synth->win == 0)
+	{
 		return 0;
+	}
 	memset(&event, 0, sizeof(brightonEvent));
 	sprintf(display, "%s: %i", text, value);
 	event.type = BRIGHTON_MEM;
@@ -271,7 +291,9 @@ bristolMidiSendMsg(int fd, int chan, int controller, int oper, int value)
 	(void) fd;
 	(void) chan;
 	if (bj_midi_fn)
+	{
 		bj_midi_fn(controller, oper, value);
+	}
 	return 0;
 }
 
@@ -288,7 +310,9 @@ bristolMidiControl(int fd, int chan, int controller, int oper, int value)
 	(void) chan;
 	(void) controller;
 	if (bj_midi_fn)
+	{
 		bj_midi_fn(0x1001, oper, value);
+	}
 	return 0;
 }
 
@@ -429,7 +453,9 @@ bjMemDefaults(mixerMem *m, int count)
 		snprintf(m->chan[i].scratch, sizeof(m->chan[i].scratch), "Trk: %i", i + 1);
 	}
 	for (i = 0; i < MAX_VBUS_COUNT; i++)
+	{
 		m->bus[i].b.clear.algorithm = -1;
+	}
 }
 
 /* Apply one plugin device value (MixerFactory.h order) to a
@@ -438,7 +464,9 @@ static void
 bjApplyDevice(mixerMem *m, int index, float value)
 {
 	if (index <= 0)
+	{
 		return; /* master gain is not saved in Bristol */
+	}
 	if (index < 253)
 	{
 		int dev = index - 1;
@@ -450,14 +478,20 @@ bjApplyDevice(mixerMem *m, int index, float value)
 		{
 			int bus = dev / 30, off = dev % 30;
 			if (off < 6)
+			{
 				m->bus[bus].b.opaque[off] = value;
+			}
 			else if (off < 14)
 			{
 				if (value > 0.5f)
+				{
 					m->bus[bus].b.clear.algorithm = off - 6;
+				}
 			}
 			else
+			{
 				m->bus[bus].b.clear.outputSelect[off - 14] = value;
+			}
 		}
 		return;
 	}
@@ -466,49 +500,77 @@ bjApplyDevice(mixerMem *m, int index, float value)
 		int off = (index - 253) % 80;
 		chanMem *c;
 		if (chan >= MAX_CHAN_COUNT)
+		{
 			return;
+		}
 		c = &m->chan[chan];
 		if (off < 16)
 		{
 			if (value > 0.5f)
+			{
 				c->inputSelect = off;
+			}
 		}
 		else if (off < 20)
+		{
 			c->preSend[off - 16] = (int) value;
+		}
 		else if (off < 23)
 		{
 			if (value > 0.5f)
+			{
 				c->dynamics = off - 20;
+			}
 		}
 		else if (off < 27)
 		{
 			if (value > 0.5f)
+			{
 				c->filter = off - 23;
+			}
 		}
 		else if (off < 31)
+		{
 			c->postSend[off - 27] = (int) value;
+		}
 		else if (off < 38)
 		{
 			if (value > 0.5f)
+			{
 				c->fxAlgo = off - 31;
+			}
 		}
 		else if (off < 55)
+		{
 			c->p.opaque[off - 38] = value;
+		}
 		else if (off == 55)
+		{
 			c->mute = (int) value;
+		}
 		else if (off == 56)
+		{
 			c->solo = (int) value;
+		}
 		else if (off == 57)
+		{
 			c->boost = (int) value;
+		}
 		else if (off < 74)
+		{
 			c->outputSelect[off - 58] = (int) value;
+		}
 		else if (off < 78)
 		{
 			if (value > 0.5f)
+			{
 				c->stereoBus = off - 74;
+			}
 		}
 		else if (off == 78)
+		{
 			c->p.clear.vol = value;
+		}
 	}
 }
 
@@ -517,10 +579,16 @@ bjFindSlot(const char *song, const char *name, int create)
 {
 	int i;
 	for (i = 0; i < bj_slotCount; i++)
+	{
 		if (strcmp(bj_slots[i].song, song) == 0 && strcmp(bj_slots[i].name, name) == 0)
+		{
 			return &bj_slots[i];
+		}
+	}
 	if (!create || bj_slotCount >= BJ_MAX_MEMS)
+	{
 		return NULL;
+	}
 	{
 		BjMemSlot *s = &bj_slots[bj_slotCount++];
 		memset(s, 0, sizeof(*s));
@@ -538,18 +606,26 @@ bjSeedSlots(void)
 {
 	int i, j;
 	if (bj_slotsSeeded)
+	{
 		return;
+	}
 	bj_slotsSeeded = 1;
 	for (i = 0; i < BJ_FACTORY_COUNT; i++)
 	{
 		BjMemSlot *s = bjFindSlot(bj_factory[i].song, bj_factory[i].name, 1);
 		if (s == NULL)
+		{
 			continue;
+		}
 		bjMemDefaults(s->mem, CHAN_COUNT);
 		for (j = 0; j < bj_factory[i].count; j++)
+		{
 			bjApplyDevice(s->mem, bj_factory[i].index[j], bj_factory[i].value[j]);
+		}
 		for (j = 0; j < 16; j++)
+		{
 			snprintf(s->mem->chan[j].scratch, sizeof(s->mem->chan[j].scratch), "%s", bj_factory[i].scratch[j]);
+		}
 		snprintf(s->mem->name, sizeof(s->mem->name), "%s", bj_factory[i].name);
 		s->dirty = 0;
 	}
@@ -567,7 +643,9 @@ initMixerMemory(int count)
 	bj_new = (mixerMem *) malloc(sizeof(mixerMem));
 	bj_prev = (mixerMem *) malloc(sizeof(mixerMem));
 	if (m == NULL || bj_new == NULL || bj_prev == NULL)
+	{
 		return 0;
+	}
 	bjMemDefaults(m, count);
 	memcpy(bj_prev, m, sizeof(mixerMem));
 	memcpy(bj_new, m, sizeof(mixerMem));
@@ -583,29 +661,41 @@ setMixerMemory(mixerMem *m, int op, int param, float *value, char *text)
 	int channel = 0, offset = 0;
 
 	if (m == NULL)
+	{
 		return -1;
+	}
 	switch (op)
 	{
 		case VBUS_PANEL:
 			channel = param / 3;
 			offset = param % 3;
 			if (channel < 0 || channel >= MAX_VBUS_COUNT || value == NULL)
+			{
 				return -1;
+			}
 			m->vbus[channel].opaque[offset] = *value;
 			break;
 		case BUS_PANEL:
 			channel = param / 30;
 			offset = param % 30;
 			if (channel < 0 || channel >= MAX_BUS_COUNT || value == NULL)
+			{
 				return -1;
+			}
 			if (offset < 6)
+			{
 				m->bus[channel].b.opaque[offset] = *value;
+			}
 			else if (offset < 14)
 			{
 				if (*value == 0)
+				{
 					m->bus[channel].b.clear.algorithm = -1;
+				}
 				else
+				{
 					m->bus[channel].b.clear.algorithm = offset - 6;
+				}
 			}
 			else if (offset < 30)
 			{
@@ -616,104 +706,154 @@ setMixerMemory(mixerMem *m, int op, int param, float *value, char *text)
 			channel = op - 4;
 			offset = param;
 			if (channel < 0 || channel >= MAX_CHAN_COUNT)
+			{
 				return -1;
+			}
 			if (offset < 16)
 			{
 				if (value == NULL)
+				{
 					return -1;
+				}
 				if (*value == 0)
+				{
 					m->chan[channel].inputSelect = -1;
+				}
 				else
+				{
 					m->chan[channel].inputSelect = offset;
+				}
 			}
 			else if (offset < 20)
 			{
 				if (value == NULL)
+				{
 					return -1;
+				}
 				m->chan[channel].preSend[offset - 16] = *value;
 			}
 			else if (offset < 23)
 			{
 				if (value == NULL)
+				{
 					return -1;
+				}
 				if (*value == 0)
+				{
 					m->chan[channel].dynamics = -1;
+				}
 				else
+				{
 					m->chan[channel].dynamics = offset - 20;
+				}
 			}
 			else if (offset < 27)
 			{
 				if (value == NULL)
+				{
 					return -1;
+				}
 				if (*value == 0)
+				{
 					m->chan[channel].filter = -1;
+				}
 				else
+				{
 					m->chan[channel].filter = offset - 23;
+				}
 			}
 			else if (offset < 31)
 			{
 				if (value == NULL)
+				{
 					return -1;
+				}
 				m->chan[channel].postSend[offset - 27] = *value;
 			}
 			else if (offset < 38)
 			{
 				if (value == NULL)
+				{
 					return -1;
+				}
 				if (*value == 0)
+				{
 					m->chan[channel].fxAlgo = -1;
+				}
 				else
+				{
 					m->chan[channel].fxAlgo = offset - 31;
+				}
 			}
 			else if (offset < 55)
 			{
 				if (value == NULL)
+				{
 					return -1;
+				}
 				m->chan[channel].p.opaque[offset - 38] = *value;
 			}
 			else if (offset == 55)
 			{
 				if (value == NULL)
+				{
 					return -1;
+				}
 				m->chan[channel].mute = *value;
 			}
 			else if (offset == 56)
 			{
 				if (value == NULL)
+				{
 					return -1;
+				}
 				m->chan[channel].solo = *value;
 			}
 			else if (offset == 57)
 			{
 				if (value == NULL)
+				{
 					return -1;
+				}
 				m->chan[channel].boost = *value;
 			}
 			else if (offset < 74)
 			{
 				if (value == NULL)
+				{
 					return -1;
+				}
 				m->chan[channel].outputSelect[offset - 58] = *value;
 			}
 			else if (offset < 78)
 			{
 				if (value == NULL)
+				{
 					return -1;
+				}
 				if (*value == 0)
+				{
 					m->chan[channel].stereoBus = -1;
+				}
 				else
+				{
 					m->chan[channel].stereoBus = offset - 74;
+				}
 			}
 			else if (offset == 78)
 			{
 				if (value == NULL)
+				{
 					return -1;
+				}
 				m->chan[channel].p.clear.vol = *value;
 			}
 			else if (offset == 79)
 			{
 				if (text != NULL)
+				{
 					snprintf(m->chan[channel].scratch, sizeof(m->chan[channel].scratch), "%s", text);
+				}
 			}
 			break;
 	}
@@ -746,16 +886,24 @@ getMixerMemory(mixerMem *m, int op, int param)
 					/* Song list: unique song names. */
 					int j, dup = 0;
 					for (j = 0; j < i; j++)
+					{
 						if (strcmp(bj_slots[j].song, bj_slots[i].song) == 0)
+						{
 							dup = 1;
+						}
+					}
 					if (dup)
+					{
 						continue;
+					}
 					entry = bj_slots[i].song;
 				}
 				else
 				{
 					if (strcmp(bj_slots[i].song, bj_songDir) != 0)
+					{
 						continue;
+					}
 					entry = bj_slots[i].name;
 				}
 				if (seen++ == listIndex)
@@ -770,7 +918,9 @@ getMixerMemory(mixerMem *m, int op, int param)
 		}
 		default:
 			if (param == 79 && m != NULL && op - 4 >= 0 && op - 4 < MAX_CHAN_COUNT)
+			{
 				return &m->chan[op - 4].scratch[0];
+			}
 	}
 	return 0;
 }
@@ -814,8 +964,10 @@ bjDoLoadMixerMemory(guiSynth *synth)
 		else
 		{
 			if (bj_new->bus[channel].b.clear.algorithm != bj_prev->bus[channel].b.clear.algorithm)
+			{
 				brightonParamChange(
 					synth->win, BUS_PANEL, channel * 30 + 6 + bj_new->bus[channel].b.clear.algorithm, &event);
+			}
 		}
 		for (param = 0; param < 16; param++)
 		{
@@ -944,7 +1096,9 @@ loadMixerMemory(guiSynth *synth, char *name, int param)
 
 	bjSeedSlots();
 	if (name == NULL)
+	{
 		return -1;
+	}
 	if (param == 1)
 	{
 		snprintf(bj_songDir, sizeof(bj_songDir), "%s", name);
@@ -955,11 +1109,15 @@ loadMixerMemory(guiSynth *synth, char *name, int param)
 		/* Create song: register it by switching to it; the
 		 * first save creates the slot (no directories). */
 		if (strlen(name) != 0)
+		{
 			snprintf(bj_songDir, sizeof(bj_songDir), "%s", name);
+		}
 		return 0;
 	}
 	if (synth == NULL || synth->win == NULL || synth->mem.param == NULL || bj_new == NULL)
+	{
 		return -1;
+	}
 	if (strcmp(name, "revert") == 0)
 	{
 		mixerMem *t;
@@ -972,7 +1130,9 @@ loadMixerMemory(guiSynth *synth, char *name, int param)
 	}
 	slot = bjFindSlot(bj_songDir, name, 0);
 	if (slot == NULL)
+	{
 		return -1; /* empty / unknown memory */
+	}
 	memcpy(bj_new, slot->mem, sizeof(mixerMem));
 	memcpy(bj_prev, synth->mem.param, sizeof(mixerMem));
 	bjDoLoadMixerMemory(synth);
@@ -986,12 +1146,18 @@ saveMixerMemory(guiSynth *synth, char *name)
 
 	bjSeedSlots();
 	if (synth == NULL || synth->mem.param == NULL)
+	{
 		return -1;
+	}
 	if (name == NULL || strlen(name) == 0)
+	{
 		name = "no name";
+	}
 	slot = bjFindSlot(bj_songDir, name, 1);
 	if (slot == NULL)
+	{
 		return -1;
+	}
 	memcpy(slot->mem, synth->mem.param, sizeof(mixerMem));
 	snprintf(slot->mem->name, sizeof(slot->mem->name), "%s", name);
 	slot->dirty = 1;
@@ -1032,8 +1198,12 @@ bjMixerMemExportSize(void)
 	int i, count = 0;
 	bjSeedSlots();
 	for (i = 0; i < bj_slotCount; i++)
+	{
 		if (bj_slots[i].dirty)
+		{
 			count++;
+		}
+	}
 	return (int) sizeof(int) + count * (32 + 32 + (int) sizeof(mixerMem));
 }
 
@@ -1046,7 +1216,9 @@ bjMixerMemExport(unsigned char *dst)
 	for (i = 0; i < bj_slotCount; i++)
 	{
 		if (!bj_slots[i].dirty)
+		{
 			continue;
+		}
 		memcpy(p, bj_slots[i].song, 32);
 		p += 32;
 		memcpy(p, bj_slots[i].name, 32);
@@ -1065,12 +1237,18 @@ bjMixerMemImport(const unsigned char *src, int size)
 	const unsigned char *p = src + sizeof(int);
 	bjSeedSlots();
 	if (src == NULL || size < (int) sizeof(int))
+	{
 		return -1;
+	}
 	memcpy(&count, src, sizeof(int));
 	if (count < 0 || count > BJ_MAX_MEMS)
+	{
 		return -1;
+	}
 	if (size < (int) sizeof(int) + count * (32 + 32 + (int) sizeof(mixerMem)))
+	{
 		return -1;
+	}
 	for (i = 0; i < count; i++)
 	{
 		char song[33], name[33];
@@ -1113,9 +1291,13 @@ functionOp(guiSynth *synth, int panel, int index, int operator_, float value)
 		{
 			int iv = (int) (value * 16383.0f);
 			if (iv < 0)
+			{
 				iv = 0;
+			}
 			if (iv > 16383)
+			{
 				iv = 16383;
+			}
 			bj_midi_fn(0x1003, 0, iv);
 		}
 		return 0;

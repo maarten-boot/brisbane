@@ -89,15 +89,23 @@ juce::AudioProcessorValueTreeState::ParameterLayout ObxaProcessor::createLayout(
             const juce::String id = juce::String(prefix) + lp.id;
             const juce::String name = juce::String(layerName) + lp.name;
             if (lp.kind == 1)
+            {
                 p.push_back(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{id, 1}, name, def > 0.5f));
+            }
             else if (lp.kind == 2)
+            {
                 p.push_back(std::make_unique<juce::AudioParameterInt>(juce::ParameterID{id, 1}, name, 0, 5, (int) def));
+            }
             else if (lp.kind == 3)
+            {
                 p.push_back(
                     std::make_unique<juce::AudioParameterInt>(juce::ParameterID{id, 1}, name, 0, 47, (int) def));
+            }
             else
+            {
                 p.push_back(std::make_unique<juce::AudioParameterFloat>(
                     juce::ParameterID{id, 1}, name, juce::NormalisableRange<float>(0.0f, 1.0f), def));
+            }
         }
     }
     auto F = [&p](const char* id, const char* name, float def) {
@@ -149,7 +157,9 @@ void ObxaProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     for (auto& layer : layers_)
     {
         for (auto& v : layer.voices)
+        {
             v.voice.setSampleRate(sampleRate_);
+        }
         layer.global.setSampleRate(sampleRate_);
     }
     const size_t n = (size_t) std::max(1, samplesPerBlock);
@@ -243,7 +253,9 @@ void ObxaProcessor::voiceNoteOn(int layer, int note, float velocity)
     if (rawLayer(layer, "unison") > 0.5f)
     {
         for (int i = 0; i < limit; ++i)
+        {
             targets.push_back(&L.voices[(size_t) i]);
+        }
     }
     else
     {
@@ -252,28 +264,42 @@ void ObxaProcessor::voiceNoteOn(int layer, int note, float velocity)
         {
             auto& v = L.voices[(size_t) i];
             if (v.active && v.gate && v.note == note)
+            {
                 target = &v;
+            }
         }
         if (target == nullptr)
+        {
             for (int i = 0; i < limit; ++i)
+            {
                 if (!L.voices[(size_t) i].active)
                 {
                     target = &L.voices[(size_t) i];
                     break;
                 }
+            }
+        }
         if (target == nullptr)
+        {
             for (int i = 0; i < limit; ++i)
             {
                 auto& v = L.voices[(size_t) i];
                 if (!v.gate && (target == nullptr || v.age < target->age))
+                {
                     target = &v;
+                }
             }
+        }
         if (target == nullptr)
         {
             target = &L.voices[0];
             for (int i = 0; i < limit; ++i)
+            {
                 if (L.voices[(size_t) i].age < target->age)
+                {
                     target = &L.voices[(size_t) i];
+                }
+            }
         }
         targets.push_back(target);
     }
@@ -295,17 +321,25 @@ void ObxaProcessor::voiceNoteOn(int layer, int note, float velocity)
         target->age = ++ageCounter_;
         target->glideStep = 0.0f;
         if (hadLastKey && glideSeconds > 0.0)
+        {
             target->glideStep = (float) (std::abs(targetPitch - target->currentPitch) / (glideSeconds * sampleRate_));
+        }
         if (!hadLastKey)
+        {
             target->currentPitch = targetPitch;
+        }
     }
 }
 
 void ObxaProcessor::voiceNoteOff(int layer, int note)
 {
     for (auto& v : layers_[(size_t) layer].voices)
+    {
         if (v.active && v.gate && v.note == note)
+        {
             v.gate = false; // pitch kept through release
+        }
+    }
 }
 
 int ObxaProcessor::rateSamples() const
@@ -316,7 +350,9 @@ int ObxaProcessor::rateSamples() const
 void ObxaProcessor::stopStep()
 {
     if (currentStepNote_ >= 0)
+    {
         voiceNoteOff(0, currentStepNote_);
+    }
     currentStepNote_ = -1;
 }
 
@@ -327,39 +363,57 @@ void ObxaProcessor::stepArpSeq()
     if (seqOn_)
     {
         if (L.held.empty() || seqOffsets_.empty())
+        {
             return;
+        }
         const int base = L.held[0].input;
         std::vector<int> offs = seqOffsets_;
         if (arpDir_ == 0)
+        {
             std::reverse(offs.begin(), offs.end());
+        }
         else if (arpDir_ == 1 && offs.size() > 2)
         {
             std::vector<int> ping = offs;
             for (int i = (int) offs.size() - 2; i >= 1; --i)
+            {
                 ping.push_back(offs[(size_t) i]);
+            }
             offs = ping;
         }
         const int span = std::max(1, std::min(3, arpRange_ + 1));
         for (int oct = 0; oct < span; ++oct)
+        {
             for (int o : offs)
             {
                 const int n = base + o + oct * 12;
                 if (n >= 0 && n <= 127)
+                {
                     seq.push_back(n);
+                }
             }
+        }
     }
     else
     {
         std::vector<int> notes;
         for (auto& h : L.held)
+        {
             if (!h.released)
+            {
                 notes.push_back(h.input);
+            }
+        }
         seq = bristolarp::buildSequence(notes, arpDir_, arpRange_);
     }
     if (seq.empty())
+    {
         return;
+    }
     if (stepIndex_ >= (int) seq.size())
+    {
         stepIndex_ = 0;
+    }
     const int note = seq[(size_t) stepIndex_];
     stepIndex_ = (stepIndex_ + 1) % (int) seq.size();
 
@@ -367,18 +421,24 @@ void ObxaProcessor::stepArpSeq()
     {
         bool retuned = false;
         for (auto& v : L.voices)
+        {
             if (v.active && v.gate && v.note == currentStepNote_)
             {
                 v.note = note;
                 retuned = true;
             }
+        }
         if (!retuned)
+        {
             voiceNoteOn(0, note, stepVelocity_);
+        }
     }
     else
     {
         if (currentStepNote_ >= 0 && currentStepNote_ != note)
+        {
             voiceNoteOff(0, currentStepNote_);
+        }
         voiceNoteOn(0, note, stepVelocity_);
     }
     currentStepNote_ = note;
@@ -392,25 +452,37 @@ void ObxaProcessor::layerNoteOn(int layer, int note, float velocity)
     if (layer == 0 && (chordLearn_ || seqLearn_))
     {
         if (learnBuf_.empty())
+        {
             learnFirst_ = note;
+        }
         const int cap = chordLearn_ ? 8 : 256;
         if ((int) learnBuf_.size() < cap)
+        {
             learnBuf_.push_back(note - learnFirst_);
+        }
         if (chordLearn_)
+        {
             chordOffsets_ = learnBuf_;
+        }
         if (seqLearn_)
+        {
             seqOffsets_ = learnBuf_;
+        }
     }
     bool found = false;
     for (auto& h : L.held)
+    {
         if (h.input == note)
         {
             h.velocity = velocity;
             h.released = false;
             found = true;
         }
+    }
     if (!found)
+    {
         L.held.push_back({note, velocity, false});
+    }
 
     if (layer == 0 && (arpOn_ || seqOn_))
     {
@@ -425,10 +497,14 @@ void ObxaProcessor::layerNoteOn(int layer, int note, float velocity)
     else if (layer == 0 && chordOn_ && !chordOffsets_.empty())
     {
         for (int o : chordOffsets_)
+        {
             voiceNoteOn(layer, note + o, velocity);
+        }
     }
     else
+    {
         voiceNoteOn(layer, note, velocity);
+    }
 }
 
 void ObxaProcessor::layerNoteOff(int layer, int note)
@@ -436,6 +512,7 @@ void ObxaProcessor::layerNoteOff(int layer, int note)
     auto& L = layers_[(size_t) layer];
     bool known = false;
     for (auto& h : L.held)
+    {
         if (h.input == note)
         {
             known = true;
@@ -445,22 +522,31 @@ void ObxaProcessor::layerNoteOff(int layer, int note)
                 return;
             }
         }
+    }
     if (!known)
+    {
         return;
+    }
     L.held.erase(std::remove_if(L.held.begin(), L.held.end(), [note](const HeldNote& h) { return h.input == note; }),
                  L.held.end());
     if (layer == 0 && (arpOn_ || seqOn_))
     {
         if (L.held.empty())
+        {
             stopStep();
+        }
     }
     else if (layer == 0 && chordOn_ && !chordOffsets_.empty())
     {
         for (int o : chordOffsets_)
+        {
             voiceNoteOff(layer, note + o);
+        }
     }
     else
+    {
         voiceNoteOff(layer, note);
+    }
 }
 
 void ObxaProcessor::releaseHeldNotes(int layer)
@@ -470,7 +556,9 @@ void ObxaProcessor::releaseHeldNotes(int layer)
     L.held.erase(std::remove_if(L.held.begin(), L.held.end(),
                                 [&gone](const HeldNote& h) {
                                     if (h.released)
+                                    {
                                         gone.push_back(h);
+                                    }
                                     return h.released;
                                 }),
                  L.held.end());
@@ -479,15 +567,21 @@ void ObxaProcessor::releaseHeldNotes(int layer)
         if (layer == 0 && (arpOn_ || seqOn_))
         {
             if (L.held.empty())
+            {
                 stopStep();
+            }
         }
         else if (layer == 0 && chordOn_ && !chordOffsets_.empty())
         {
             for (int o : chordOffsets_)
+            {
                 voiceNoteOff(layer, h.input + o);
+            }
         }
         else
+        {
             voiceNoteOff(layer, h.input);
+        }
     }
 }
 
@@ -496,16 +590,22 @@ void ObxaProcessor::allNotesOff(int layer, bool soundOff)
     for (int l = 0; l < 2; ++l)
     {
         if (layer >= 0 && l != layer)
+        {
             continue;
+        }
         auto& L = layers_[(size_t) l];
         L.held.clear();
         if (l == 0)
+        {
             currentStepNote_ = -1;
+        }
         for (auto& v : L.voices)
         {
             v.gate = false;
             if (soundOff)
+            {
                 v.active = false;
+            }
         }
     }
 }
@@ -513,20 +613,28 @@ void ObxaProcessor::allNotesOff(int layer, bool soundOff)
 void ObxaProcessor::inputNoteOn(int note, float velocity, int channel)
 {
     if (channel != baseChannel_)
+    {
         return;
+    }
     const int m = mode();
     if (m == 0) // Poly: A 10 voices, B lowkey 127
     {
         layerNoteOn(0, note, velocity);
         if (note >= 127)
+        {
             layerNoteOn(1, note, velocity);
+        }
     }
     else if (m == 1) // Split
     {
         if (note <= splitPoint_)
+        {
             layerNoteOn(0, note, velocity);
+        }
         else
+        {
             layerNoteOn(1, note, velocity);
+        }
     }
     else // Layer
     {
@@ -538,7 +646,9 @@ void ObxaProcessor::inputNoteOn(int note, float velocity, int channel)
 void ObxaProcessor::inputNoteOff(int note, int channel)
 {
     if (channel != baseChannel_)
+    {
         return;
+    }
     // Release from both layers regardless of current mode/split
     // so a mode change cannot stick a note.
     layerNoteOff(0, note);
@@ -551,17 +661,23 @@ namespace {
 void setFloat(juce::AudioProcessorValueTreeState& apvts, const char* id, float v)
 {
     if (auto* p = apvts.getParameter(id))
+    {
         p->setValueNotifyingHost(p->convertTo0to1(juce::jlimit(0.0f, 1.0f, v)));
+    }
 }
 void setBool(juce::AudioProcessorValueTreeState& apvts, const char* id, bool v)
 {
     if (auto* p = apvts.getParameter(id))
+    {
         p->setValueNotifyingHost(v ? 1.0f : 0.0f);
+    }
 }
 void setInt(juce::AudioProcessorValueTreeState& apvts, const char* id, int v)
 {
     if (auto* p = apvts.getParameter(id))
+    {
         p->setValueNotifyingHost(p->convertTo0to1((float) v));
+    }
 }
 } // namespace
 
@@ -572,7 +688,9 @@ void ObxaProcessor::pollModsAndMode()
 {
     const float lower = bjMemParam(126);
     if (lower < 0.0f)
+    {
         return; // GUI not created yet
+    }
     setFloat(apvts, "modLfoRate", bjMemParam(125));
     setBool(apvts, "modLower", lower != 0.0f);
     setBool(apvts, "modUpper", bjMemParam(127) != 0.0f);
@@ -593,7 +711,9 @@ void ObxaProcessor::pollModsAndMode()
 void ObxaProcessor::handleBrightonMsg(int controller, int oper, int value, int chan)
 {
     if (syncingToGui)
+    {
         return;
+    }
     const float v = juce::jlimit(0.0f, 1.0f, (float) value / 16383.0f);
     const int layer = chan == BJ_SID_B ? 1 : 0;
     const juce::String prefix = layer == 0 ? "a_" : "b_";
@@ -608,7 +728,9 @@ void ObxaProcessor::handleBrightonMsg(int controller, int oper, int value, int c
         const int cmd = value & 0xff00;
         const int arg = value & 0x7f;
         if (cmd == 0x700) // MIDICHANNEL (both layers)
+        {
             baseChannel_ = arg;
+        }
         else if (cmd == 0xa00 && layer == 0) // HIGHKEY (split point)
         {
             if (arg < 127)
@@ -619,7 +741,9 @@ void ObxaProcessor::handleBrightonMsg(int controller, int oper, int value, int c
             pollModsAndMode();
         }
         else if (cmd == 0x900) // LOWKEY
+        {
             pollModsAndMode();
+        }
         else if (cmd == 0xb00) // TRANSPOSE (+24 based)
         {
             setBool(apvts, "transposeDown", arg == 12);
@@ -640,9 +764,13 @@ void ObxaProcessor::handleBrightonMsg(int controller, int oper, int value, int c
         // chan = base is Lower (layer B), base+1 Upper (A).
         const float wheel = ((float) value - 8192.0f) / 8192.0f;
         if (chan == baseChannel_ + 1)
+        {
             layers_[0].pitchWheel = wheel;
+        }
         else
+        {
             layers_[1].pitchWheel = wheel;
+        }
         return;
     }
     if (controller == 0x1001) // mod slider CC1 (both channels sent)
@@ -661,7 +789,9 @@ void ObxaProcessor::handleBrightonMsg(int controller, int oper, int value, int c
             case 0: // ARPEG_ENABLE
                 arpOn_ = value != 0;
                 if (!arpOn_ && !seqOn_)
+                {
                     stopStep();
+                }
                 break;
             case 1: // ARPEG_DIR
                 arpDir_ = juce::jlimit(0, 2, value);
@@ -702,12 +832,16 @@ void ObxaProcessor::handleBrightonMsg(int controller, int oper, int value, int c
                 break;
             case 18: // CHORD_KEY (fillSequencer GUI offsets)
                 if (fillChordActive_)
+                {
                     chordOffsets_.push_back(value);
+                }
                 break;
             case 32: // SEQ_ENABLE
                 seqOn_ = value != 0;
                 if (!seqOn_ && !arpOn_)
+                {
                     stopStep();
+                }
                 break;
             case 33: // SEQ_DIR
                 arpDir_ = juce::jlimit(0, 2, value);
@@ -748,7 +882,9 @@ void ObxaProcessor::handleBrightonMsg(int controller, int oper, int value, int c
                 if (fillSeqActive_)
                 {
                     if (seqOffsets_.empty())
+                    {
                         fillSeqFirst_ = value;
+                    }
                     seqOffsets_.push_back(value - fillSeqFirst_);
                 }
                 break;
@@ -765,7 +901,9 @@ void ObxaProcessor::handleBrightonMsg(int controller, int oper, int value, int c
             pollModsAndMode();
         }
         else if (oper == 1)
+        {
             setBool(apvts, "multiLfo", value != 0);
+        }
         return;
     }
     if (controller == 126)
@@ -942,15 +1080,21 @@ void ObxaProcessor::handleBrightonMsg(int controller, int oper, int value, int c
                 // both layers), so the host kept an older value; take the knob from the layer's memory.
                 const float r = bjMemParam((layer == 0 ? 0 : 80) + (vcf ? 35 : 39));
                 if (r >= 0.0f)
+                {
                     setL(names[3], r);
+                }
                 return;
             }
             if (oper == 3)
+            {
                 setLB("reset", false);
+            }
             setL(names[oper], v);
         }
         else if (!vcf && oper == 4)
+        {
             setL("masterVolume", v);
+        }
         return;
     }
     if (controller == 4) // filter
@@ -984,7 +1128,9 @@ void ObxaProcessor::handleBrightonMsg(int controller, int oper, int value, int c
 void ObxaProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     const float transpose = rawParam("transposeUp") > 0.5f ? 12.0f : rawParam("transposeDown") > 0.5f ? -12.0f : 0.0f;
     for (int layer = 0; layer < 2; ++layer)
     {
@@ -994,10 +1140,16 @@ void ObxaProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
         const int limit = voiceLimit(layer);
         bool anyActive = false;
         for (int i = 0; i < limit; ++i)
+        {
             if (L.voices[(size_t) i].active)
+            {
                 anyActive = true;
+            }
+        }
         if (!anyActive && !L.modTriggerPending)
+        {
             continue;
+        }
         L.global.update(params);
         L.global.render(num, L.modTriggerPending);
         L.modTriggerPending = false;
@@ -1005,7 +1157,9 @@ void ObxaProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
         {
             auto& v = L.voices[(size_t) i];
             if (!v.active)
+            {
                 continue;
+            }
             // Master tuning gtune (obxController oper 2):
             // 1 + (2^(1/12) - 1) * (value*2 - 1), +-1 semitone.
             const double gtune = 1.0 + (std::pow(2.0, 1.0 / 12.0) - 1.0) * ((double) params.masterTuning * 2.0 - 1.0);
@@ -1014,9 +1168,13 @@ void ObxaProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
             for (int s = 0; s < num; ++s)
             {
                 if (v.glideStep > 0.0f && std::abs(targetPitch - v.currentPitch) > v.glideStep)
+                {
                     v.currentPitch += (targetPitch > v.currentPitch ? v.glideStep : -v.glideStep);
+                }
                 else
+                {
                     v.currentPitch = targetPitch;
+                }
                 pitchBuf_[(size_t) s] = v.currentPitch;
                 gateBuf_[(size_t) s] = v.gate ? 1.0f : 0.0f;
                 trigBuf_[(size_t) s] = (s == 0 && v.triggerPending) ? 1.0f : 0.0f;
@@ -1049,7 +1207,9 @@ void ObxaProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
     {
         outL[s] += mixL_[(size_t) s];
         if (outR != nullptr)
+        {
             outR[s] += mixR_[(size_t) s];
+        }
         mixL_[(size_t) s] = 0.0f;
         mixR_[(size_t) s] = 0.0f;
     }
@@ -1062,7 +1222,9 @@ void ObxaProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
     const int numSamples = buffer.getNumSamples();
     uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
     if (numSamples > (int) gateBuf_.size())
+    {
         prepareToPlay(sampleRate_, numSamples);
+    }
 
     // Host state -> runtime mirrors (automation-safe).
     arpDir_ = (int) rawParam("arpDir");
@@ -1071,7 +1233,9 @@ void ObxaProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
     splitPoint_ = (int) rawParam("splitPoint");
 
     if (panic_.exchange(false))
+    {
         allNotesOff(-1, true);
+    }
 
     std::vector<GuiNote> gui;
     {
@@ -1081,9 +1245,13 @@ void ObxaProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
     for (auto& g : gui)
     {
         if (g.on)
+        {
             inputNoteOn(g.note, 0.9f, g.chan);
+        }
         else
+        {
             inputNoteOff(g.note, g.chan);
+        }
     }
 
     int rendered = 0;
@@ -1098,9 +1266,13 @@ void ObxaProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
         const auto msg = metadata.getMessage();
         const int channel = msg.getChannel() - 1;
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity(), channel);
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber(), channel);
+        }
         else if (msg.isPitchWheel() && channel == baseChannel_)
         {
             const float w = (float) (msg.getPitchWheelValue() - 8192) / 8192.0f;
@@ -1123,23 +1295,33 @@ void ObxaProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
                     const bool was = layers_[(size_t) l].sustainPedal;
                     layers_[(size_t) l].sustainPedal = val >= 64;
                     if (was && val < 64)
+                    {
                         releaseHeldNotes(l);
+                    }
                 }
             }
             else if (cc == 120)
+            {
                 allNotesOff(-1, true);
+            }
             else if (cc == 123)
+            {
                 allNotesOff(-1, false);
+            }
         }
     }
     if (rendered < numSamples)
+    {
         renderSegment(buffer, rendered, numSamples - rendered);
+    }
 
     if ((arpOn_ || seqOn_) && !layers_[0].held.empty())
     {
         countdown_ -= numSamples;
         if (countdown_ <= 0)
+        {
             stepArpSeq();
+        }
     }
 }
 
@@ -1171,14 +1353,22 @@ void ObxaProcessor::getStateInformation(juce::MemoryBlock& dest)
     arp << baseChannel_ << "," << (arpOn_ ? 1 : 0) << "," << (seqOn_ ? 1 : 0) << "," << (chordOn_ ? 1 : 0) << ","
         << (arpTrigger_ ? 1 : 0) << ";";
     for (size_t i = 0; i < seqOffsets_.size(); ++i)
+    {
         arp << seqOffsets_[i] << (i + 1 < seqOffsets_.size() ? "," : ";");
+    }
     if (seqOffsets_.empty())
+    {
         arp << ";";
+    }
     for (size_t i = 0; i < chordOffsets_.size(); ++i)
+    {
         arp << chordOffsets_[i] << (i + 1 < chordOffsets_.size() ? "," : "");
+    }
     state.setProperty("bjArpState", arp, nullptr);
     if (auto xml = state.createXml())
+    {
         copyXmlToBinary(*xml, dest);
+    }
 }
 
 void ObxaProcessor::setStateInformation(const void* data, int size)
@@ -1197,7 +1387,9 @@ void ObxaProcessor::setStateInformation(const void* data, int size)
                 occBlock.fromBase64Encoding(occStr);
                 if (slotBlock.getSize() == (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float) &&
                     occBlock.getSize() == (size_t) BJ_MEMORY_SLOTS)
+                {
                     bjMemoryImport((const float*) slotBlock.getData(), (const unsigned char*) occBlock.getData());
+                }
             }
             const auto seqStr = tree.getProperty("bjSeqStore").toString();
             const int seqCount = (int) tree.getProperty("bjSeqCount", 0);
@@ -1206,7 +1398,9 @@ void ObxaProcessor::setStateInformation(const void* data, int size)
                 juce::MemoryBlock seqBlock;
                 seqBlock.fromBase64Encoding(seqStr);
                 if (seqBlock.getSize() == (size_t) seqCount * 271 * sizeof(float))
+                {
                     bjSeqImport((const float*) seqBlock.getData(), seqCount);
+                }
             }
             const auto arpStr = tree.getProperty("bjArpState").toString();
             if (arpStr.isNotEmpty())
@@ -1226,8 +1420,12 @@ void ObxaProcessor::setStateInformation(const void* data, int size)
                     auto parse = [](const juce::String& s) {
                         std::vector<int> out;
                         if (s.isNotEmpty())
+                        {
                             for (auto& t : juce::StringArray::fromTokens(s, ",", ""))
+                            {
                                 out.push_back(t.getIntValue());
+                            }
+                        }
                         return out;
                     };
                     seqOffsets_ = parse(parts[1]);

@@ -60,7 +60,9 @@ public:
     void process(const float* in, float* outL, float* outR, int frames)
     {
         if (frames <= 0 || in == nullptr || outL == nullptr || outR == nullptr)
+        {
             return;
+        }
 
         // dimensionD always runs in Bristol (effect[0]); at gain 0
         // the dry term is source * 1.5, kept verbatim.
@@ -82,12 +84,16 @@ public:
             if (cgDir_ == 0)
             {
                 if ((cg_ += scan) > gain)
+                {
                     cgDir_ = 1;
+                }
             }
             else
             {
                 if ((cg_ -= scan) < 0.0f)
+                {
                     cgDir_ = 0;
+                }
             }
 
             if (scan == 0.0f)
@@ -104,16 +110,24 @@ public:
             history_[(size_t) histIn_] += value * gain * 0.5f;
 
             if (++histIn_ >= kHistorySize)
+            {
                 histIn_ = 0;
+            }
 
             histOut_ = (float) histIn_ - scanPos_;
             while (histOut_ < 0.0f)
+            {
                 histOut_ += (float) kHistorySize;
+            }
             while (histOut_ >= (float) kHistorySize)
+            {
                 histOut_ -= (float) kHistorySize;
+            }
 
             if ((scanRead_ += speed) >= 1024.0f)
+            {
                 scanRead_ -= 1024.0f;
+            }
             const int scanIndex = ((int) scanRead_) & 1023;
             const float sine = std::sin((float) scanIndex * 6.28318530718f / 1024.0f) + 1.0f;
             scanPos_ = sine * depth;

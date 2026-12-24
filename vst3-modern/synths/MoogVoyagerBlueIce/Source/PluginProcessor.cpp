@@ -12,7 +12,9 @@ juce::AudioParameterFloat* floatParam(const char* id, const char* name, float lo
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
+    {
         range.interval = step;
+    }
     return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, def);
 }
 
@@ -56,8 +58,12 @@ int deviceForDispatch(int controller, int oper)
         {5, 5},  {5, 4}, {12, 1},  {12, 7},  {-1, -1}, {6, 0},  {8, 0},  {4, 0},
     };
     for (int i = 0; i < 54; ++i)
+    {
         if (table[i][0] == controller && table[i][1] == oper)
+        {
             return i;
+        }
+    }
     return -1;
 }
 } // namespace
@@ -104,7 +110,9 @@ VoyagerVoice::Params VoyagerBlueIceProcessor::readParams() const
 {
     VoyagerVoice::Params p;
     for (int i = 0; i < VoyagerVoice::kDevices; ++i)
+    {
         p.d[(size_t) i] = dev(i);
+    }
     p.modWheel = modWheel_.load();
     return p;
 }
@@ -112,11 +120,15 @@ VoyagerVoice::Params VoyagerBlueIceProcessor::readParams() const
 void VoyagerBlueIceProcessor::setDevRaw(int device, float raw)
 {
     if (device < 0 || device >= 56)
+    {
         return;
+    }
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", device);
     if (auto* par = apvts.getParameter(id))
+    {
         par->setValueNotifyingHost(par->convertTo0to1(raw));
+    }
 }
 
 // ------------------------------------------------------------------ mono
@@ -126,14 +138,18 @@ void VoyagerBlueIceProcessor::inputNoteOn(int note, float velocity)
     note = juce::jlimit(0, 127, note);
     bool found = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             h.velocity = velocity;
             h.released = false;
             found = true;
         }
+    }
     if (!found)
+    {
         held_.push_back({note, velocity, false});
+    }
 
     // Monophonic, last-note priority (emulate.voices = 1).
     // Glide: explorerGlide sends the Glide knob only if
@@ -149,15 +165,20 @@ void VoyagerBlueIceProcessor::inputNoteOn(int note, float velocity)
     velocity_ = velocity;
     glideStep_ = 0.0f;
     if (hadLastKey && glideSeconds > 0.0)
+    {
         glideStep_ = (float) (std::abs(targetPitch - currentPitch_) / (glideSeconds * sampleRate_));
+    }
     if (!hadLastKey)
+    {
         currentPitch_ = targetPitch;
+    }
 }
 
 void VoyagerBlueIceProcessor::inputNoteOff(int note)
 {
     bool known = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             known = true;
@@ -167,8 +188,11 @@ void VoyagerBlueIceProcessor::inputNoteOff(int note)
                 return;
             }
         }
+    }
     if (!known)
+    {
         return;
+    }
     held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     if (!held_.empty())
@@ -182,7 +206,9 @@ void VoyagerBlueIceProcessor::inputNoteOff(int note)
         triggerPending_ = true;
     }
     else if (note_ == note)
+    {
         gate_ = false; // pitch kept through release
+    }
 }
 
 void VoyagerBlueIceProcessor::allNotesOff(bool soundOff)
@@ -199,7 +225,9 @@ void VoyagerBlueIceProcessor::allNotesOff(bool soundOff)
 void VoyagerBlueIceProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) gateBuf_.size() < num)
     {
         gateBuf_.assign((size_t) num, 0.0f);
@@ -229,7 +257,9 @@ void VoyagerBlueIceProcessor::renderSegment(juce::AudioBuffer<float>& buffer, in
             // Gate pulse: Bristol KEYON/REON restrikes the
             // envelopes even legato.
             for (int i = 0; i < std::min(num, 32); ++i)
+            {
                 gateBuf_[(size_t) i] = 0.0f;
+            }
             trigBuf_[0] = 1.0f;
             triggerPending_ = false;
         }
@@ -252,7 +282,9 @@ void VoyagerBlueIceProcessor::renderSegment(juce::AudioBuffer<float>& buffer, in
                     glideStep_ = 0.0f;
                 }
                 else
+                {
                     currentPitch_ += diff > 0.0f ? glideStep_ : -glideStep_;
+                }
                 pitchBuf_[(size_t) i] = currentPitch_ + (bendSemis + gtuneSemis) / 120.0f;
             }
             else
@@ -264,18 +296,26 @@ void VoyagerBlueIceProcessor::renderSegment(juce::AudioBuffer<float>& buffer, in
         voice_.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), nullptr, num, outLBuf_.data(),
                       outRBuf_.data());
         if (!gate_ && voice_.envelopeDone())
+        {
             active_ = false;
+        }
     }
 
     for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
     {
         float* out = buffer.getWritePointer(ch) + start;
         if (ch == 0)
+        {
             std::copy(outLBuf_.begin(), outLBuf_.begin() + num, out);
+        }
         else if (ch == 1)
+        {
             std::copy(outRBuf_.begin(), outRBuf_.begin() + num, out);
+        }
         else
+        {
             std::fill(out, out + num, 0.0f);
+        }
     }
 }
 
@@ -287,7 +327,9 @@ void VoyagerBlueIceProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
     uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
+    {
         allNotesOff(true); // editor closed / panic: nothing stuck
+    }
 
     {
         std::vector<GuiNote> notes;
@@ -296,10 +338,16 @@ void VoyagerBlueIceProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
             notes.swap(guiNotes_);
         }
         for (auto& n : notes)
+        {
             if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f);
+            }
             else
+            {
                 inputNoteOff(n.note);
+            }
+        }
     }
 
     int pos = 0;
@@ -308,7 +356,9 @@ void VoyagerBlueIceProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
@@ -321,13 +371,21 @@ void VoyagerBlueIceProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
             ++midiIt;
             progressed = true;
             if (msg.isNoteOn())
+            {
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+            }
             else if (msg.isNoteOff())
+            {
                 inputNoteOff(msg.getNoteNumber());
+            }
             else if (msg.isPitchWheel())
+            {
                 pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 1)
+            {
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
                 const bool pedal = msg.getControllerValue() >= 64;
@@ -338,38 +396,56 @@ void VoyagerBlueIceProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
                     held_.erase(std::remove_if(held_.begin(), held_.end(),
                                                [&gone](const HeldNote& h) {
                                                    if (h.released)
+                                                   {
                                                        gone.push_back(h.input);
+                                                   }
                                                    return h.released;
                                                }),
                                 held_.end());
                     for (int n : gone)
+                    {
                         if (held_.empty() && note_ == n)
+                        {
                             gate_ = false;
+                        }
+                    }
                 }
                 sustainPedal_ = pedal;
             }
             else if (msg.isAllNotesOff()) // CC123
+            {
                 allNotesOff(false);
+            }
             else if (msg.isAllSoundOff()) // CC120
+            {
                 allNotesOff(true);
+            }
         }
         if (!progressed && nextEvent == pos)
+        {
             break;
+        }
     }
     for (; midiIt != midi.end(); ++midiIt)
     {
         auto msg = (*midiIt).getMessage();
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber());
+        }
     }
 }
 
 void VoyagerBlueIceProcessor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
 
     if (controller == 0xd00) // BRISTOL_EVENT_KEYON (panel keyboard)
     {
@@ -392,7 +468,9 @@ void VoyagerBlueIceProcessor::handleBrightonMsg(int controller, int oper, int va
     if (controller == 0x1001) // mods mod wheel via bristolMidiControl
     {
         if (oper == 1)
+        {
             modWheel_.store((float) value / 127.0f);
+        }
         return;
     }
     if (controller == 0x1003 || controller == 0x1004)
@@ -415,7 +493,9 @@ void VoyagerBlueIceProcessor::handleBrightonMsg(int controller, int oper, int va
             // exactly explorerCallback's sendvalue rule.
             const int target = touchTarget_[oper - 54];
             if (target >= 0 && target < 54)
+            {
                 setDevRaw(target, kDevs[target].stepped ? (float) (int) raw : juce::jlimit(0.0f, 1.0f, raw));
+            }
         }
         return;
     }

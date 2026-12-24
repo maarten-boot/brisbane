@@ -39,9 +39,13 @@ int extractBitmaps(juce::File& rootOut)
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
         if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
+        {
             ++ok;
+        }
         else
+        {
             bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
+        }
     }
     extractedCount = ok;
     rootOut = root;
@@ -56,7 +60,9 @@ SidProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
 {
     if (g_processorForBrighton != nullptr)
+    {
         g_processorForBrighton->handleBrightonMsg(controller, oper, value);
+    }
 }
 
 // APVTS param -> Brighton SID panel device index (main panel
@@ -138,7 +144,9 @@ SidEditor::SidEditor(SidProcessor& p) : AudioProcessorEditor(&p), processor_(p)
     setResizable(true, true);
     setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
+    {
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
+    }
     setSize(BJ_WIDTH, BJ_HEIGHT);
     if (brightonWin_ != nullptr)
     {
@@ -155,7 +163,9 @@ SidEditor::~SidEditor()
     processor_.requestPanic(); // no stuck notes after editor close
     bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
+    {
         g_processorForBrighton = nullptr;
+    }
 }
 
 void SidEditor::paint(juce::Graphics& g)
@@ -211,7 +221,9 @@ juce::Point<int> SidEditor::toBrighton(juce::Point<float> pos) const
 void SidEditor::mouseDown(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel (90,680,893,318) in 1000-scale; in
@@ -226,7 +238,9 @@ void SidEditor::mouseDown(const juce::MouseEvent& e)
 void SidEditor::mouseUp(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -245,7 +259,9 @@ void SidEditor::mouseUp(const juce::MouseEvent& e)
 void SidEditor::mouseDrag(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -254,17 +270,23 @@ void SidEditor::mouseDrag(const juce::MouseEvent& e)
 void SidEditor::mouseMove(const juce::MouseEvent& e)
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 void SidEditor::syncParamsToGui()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     processor_.syncingToGui = true;
     for (const auto& s : kDeviceSync)
     {
@@ -284,12 +306,18 @@ void SidEditor::syncParamsToGui()
 void SidEditor::timerCallback()
 {
     if (brightonWin_ == nullptr)
+    {
         return;
+    }
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+    {
         syncParamsToGui();
+    }
     if (bjFramebufferDirty())
+    {
         repaint();
+    }
 }
 
 // P4.7 presets: the memories' device values back to host parameters (BjPresets.h)
@@ -312,10 +340,16 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
 {
     float m[118];
     for (int i = 0; i < 118; ++i)
+    {
         m[i] = slot[i];
+    }
     if (m[70] != 0.0f)
+    {
         for (int i = 0; i < 16; ++i)
+        {
             m[20 + i] = m[40 + i] = m[i];
+        }
+    }
     if (m[109] == 0.0f)
     {
         const int k = m[70] != 0.0f ? 0 : m[71] != 0.0f ? 1 : m[72] != 0.0f ? 2 : m[73] != 0.0f ? 3 : 0;
@@ -323,8 +357,12 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
         m[69 + k] = 1.0f;
     }
     if (m[70] != 0.0f)
+    {
         for (int i = 0; i < 20; ++i)
+        {
             m[20 + i] = m[40 + i] = m[i];
+        }
+    }
     {
         const float to = 15.0f;
         float dv = juce::jlimit(0.0f, 1.0f, (to - m[110]) / to);
@@ -332,8 +370,12 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
         m[110] = cv - (float) (int) cv > 0.5f ? (float) ((int) cv + 1) : (float) (int) cv;
     }
     for (int i = 0; i < 118; ++i)
+    {
         if (m[i] != slot[i])
+        {
             set(("d" + juce::String(i)).toRawUTF8(), m[i]);
+        }
+    }
 }
 
 // P4.7 S-V20: schematic (sid_voice.cpp: controller(), deviceOperator()); devices d0..d117

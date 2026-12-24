@@ -94,7 +94,9 @@ void ObxProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     allNotesOff(true);
     sampleRate_ = sampleRate > 0.0 ? sampleRate : 44100.0;
     for (auto& v : voices_)
+    {
         v.voice.setSampleRate(sampleRate_);
+    }
     global_.setSampleRate(sampleRate_);
     const size_t n = (size_t) std::max(1, samplesPerBlock);
     gateBuf_.assign(n, 0.0f);
@@ -174,31 +176,51 @@ void ObxProcessor::voiceNoteOn(int note, float velocity)
     if (rawParam("unison") > 0.5f)
     {
         for (auto& v : voices_)
+        {
             targets.push_back(&v);
+        }
     }
     else
     {
         Voice* target = nullptr;
         for (auto& v : voices_)
+        {
             if (v.active && v.gate && v.note == note)
+            {
                 target = &v;
+            }
+        }
         if (target == nullptr)
+        {
             for (auto& v : voices_)
+            {
                 if (!v.active)
                 {
                     target = &v;
                     break;
                 }
+            }
+        }
         if (target == nullptr)
+        {
             for (auto& v : voices_)
+            {
                 if (!v.gate && (target == nullptr || v.age < target->age))
+                {
                     target = &v;
+                }
+            }
+        }
         if (target == nullptr)
         {
             target = &voices_[0];
             for (auto& v : voices_)
+            {
                 if (v.age < target->age)
+                {
                     target = &v;
+                }
+            }
         }
         targets.push_back(target);
     }
@@ -222,17 +244,25 @@ void ObxProcessor::voiceNoteOn(int note, float velocity)
         // No last key => no glide, start on pitch (fillFreqBuf).
         target->glideStep = 0.0f;
         if (hadLastKey && glideSeconds > 0.0)
+        {
             target->glideStep = (float) (std::abs(targetPitch - target->currentPitch) / (glideSeconds * sampleRate_));
+        }
         if (!hadLastKey)
+        {
             target->currentPitch = targetPitch;
+        }
     }
 }
 
 void ObxProcessor::voiceNoteOff(int note)
 {
     for (auto& v : voices_)
+    {
         if (v.active && v.gate && v.note == note)
+        {
             v.gate = false; // pitch (v.note) is kept through release
+        }
+    }
 }
 
 void ObxProcessor::inputNoteOn(int note, float velocity)
@@ -240,14 +270,18 @@ void ObxProcessor::inputNoteOn(int note, float velocity)
     note = juce::jlimit(0, 127, note);
     bool found = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             h.velocity = velocity;
             h.released = false;
             found = true;
         }
+    }
     if (!found)
+    {
         held_.push_back({note, velocity, false});
+    }
     voiceNoteOn(note, velocity);
 }
 
@@ -255,6 +289,7 @@ void ObxProcessor::inputNoteOff(int note)
 {
     bool known = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             known = true;
@@ -264,8 +299,11 @@ void ObxProcessor::inputNoteOff(int note)
                 return;
             }
         }
+    }
     if (!known)
+    {
         return;
+    }
     held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     voiceNoteOff(note);
@@ -277,12 +315,16 @@ void ObxProcessor::releaseHeldNotes()
     held_.erase(std::remove_if(held_.begin(), held_.end(),
                                [&gone](const HeldNote& h) {
                                    if (h.released)
+                                   {
                                        gone.push_back(h);
+                                   }
                                    return h.released;
                                }),
                 held_.end());
     for (auto& h : gone)
+    {
         voiceNoteOff(h.input);
+    }
 }
 
 void ObxProcessor::allNotesOff(bool soundOff)
@@ -292,14 +334,18 @@ void ObxProcessor::allNotesOff(bool soundOff)
     {
         v.gate = false;
         if (soundOff)
+        {
             v.active = false;
+        }
     }
 }
 
 void ObxProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) mixBuf_.size() < num)
     {
         gateBuf_.assign((size_t) num, 0.0f);
@@ -324,7 +370,9 @@ void ObxProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, in
     for (auto& v : voices_)
     {
         if (!v.active)
+        {
             continue; // never render idle voices
+        }
         auto p = params;
         p.velocity = v.velocity;
         v.voice.update(p);
@@ -351,7 +399,9 @@ void ObxProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, in
                     v.glideStep = 0.0f;
                 }
                 else
+                {
                     v.currentPitch += diff > 0.0f ? v.glideStep : -v.glideStep;
+                }
                 pitchBuf_[(size_t) i] = v.currentPitch + gtuneSemis / 120.0f;
             }
             else
@@ -365,10 +415,14 @@ void ObxProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, in
         v.voice.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), global_.lfo(), global_.noise(), num,
                        monoBuf_.data());
         for (int i = 0; i < num; ++i)
+        {
             mixBuf_[(size_t) i] += monoBuf_[(size_t) i];
+        }
 
         if (!v.gate && v.voice.envelopeDone())
+        {
             v.active = false;
+        }
     }
 
     // Postops pan fixed 0.5 (mono synth): mono duplicated to stereo.
@@ -376,9 +430,13 @@ void ObxProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, in
     {
         float* out = buffer.getWritePointer(ch) + start;
         if (ch < 2)
+        {
             std::copy(mixBuf_.begin(), mixBuf_.begin() + num, out);
+        }
         else
+        {
             std::fill(out, out + num, 0.0f);
+        }
     }
 }
 
@@ -390,7 +448,9 @@ void ObxProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuff
     uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
+    {
         allNotesOff(true); // editor closed / panic: nothing stuck
+    }
 
     // Panel keyboard notes queued from the message thread. The
     // editor makes Brighton keys momentary (re-press on release),
@@ -402,14 +462,24 @@ void ObxProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuff
             notes.swap(guiNotes_);
         }
         for (auto& n : notes)
+        {
             if (n.note == -2)
+            {
                 releaseHeldNotes(); // Hold button off
+            }
             else if (n.note < 0)
+            {
                 allNotesOff(false);
+            }
             else if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f);
+            }
             else
+            {
                 inputNoteOff(n.note);
+            }
+        }
     }
 
     int pos = 0;
@@ -418,7 +488,9 @@ void ObxProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuff
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
@@ -431,11 +503,17 @@ void ObxProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuff
             ++midiIt;
             progressed = true;
             if (msg.isNoteOn())
+            {
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+            }
             else if (msg.isNoteOff())
+            {
                 inputNoteOff(msg.getNoteNumber());
+            }
             else if (msg.isPitchWheel())
+            {
                 pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
                 const bool pedal = msg.getControllerValue() >= 64;
@@ -443,43 +521,63 @@ void ObxProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuff
                 {
                     sustainPedal_ = false;
                     if (rawParam("hold") <= 0.5f)
+                    {
                         releaseHeldNotes();
+                    }
                 }
                 sustainPedal_ = pedal;
             }
             else if (msg.isAllNotesOff()) // CC123
+            {
                 allNotesOff(false);
+            }
             else if (msg.isAllSoundOff()) // CC120
+            {
                 allNotesOff(true);
+            }
         }
         if (!progressed && nextEvent == pos)
+        {
             break; // safety: never spin
+        }
     }
     for (; midiIt != midi.end(); ++midiIt)
     {
         auto msg = (*midiIt).getMessage();
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber());
+        }
     }
 }
 
 void ObxProcessor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
     auto setFloat = [this](const char* id, float v01) {
         if (auto* par = apvts.getParameter(id))
+        {
             par->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, v01));
+        }
     };
     auto setBool = [this](const char* id, bool on) {
         if (auto* par = apvts.getParameter(id))
+        {
             par->setValueNotifyingHost(on ? 1.0f : 0.0f);
+        }
     };
     auto setInt = [this](const char* id, int v, int hi) {
         if (auto* par = apvts.getParameter(id))
+        {
             par->setValueNotifyingHost((float) juce::jlimit(0, hi, v) / (float) hi);
+        }
     };
     // Reset button: obxDecay never forwards (41,0); it sends
     // both releases = 20 when Reset goes on and the stored knob
@@ -493,7 +591,9 @@ void ObxProcessor::handleBrightonMsg(int controller, int oper, int value)
             return;
         }
         if (rawParam("reset") > 0.5f)
+        {
             setBool("reset", false);
+        }
         setFloat(id, v01);
     };
     const float v = (float) value / 16383.0f;
@@ -519,7 +619,9 @@ void ObxProcessor::handleBrightonMsg(int controller, int oper, int value)
         return;
     }
     if (controller == 0x1001) // mod wheel CC1: OB-X has no wheel
-        return;               // mod routing (dead in Bristol too)
+    {
+        return; // mod routing (dead in Bristol too)
+    }
     if (controller == 127)
     {
         // Hold button (obxHold): BRISTOL_HOLD|1 / BRISTOL_HOLD|0.
@@ -556,73 +658,129 @@ void ObxProcessor::handleBrightonMsg(int controller, int oper, int value)
                 setFloat("oscPWPanel", v);
             }
             else if (oper == 1)
+            {
                 setInt("osc1Transpose", value, 5);
+            }
             else if (oper == 4)
+            {
                 setBool("osc1Saw", value > 0);
+            }
             else if (oper == 5)
+            {
                 setBool("osc1Tri", value > 0);
+            }
             else if (oper == 6)
+            {
                 setBool("osc1Pulse", value > 0);
+            }
             else if (oper == 11)
+            {
                 setFloat("bendOsc1", v);
+            }
             break;
         case 1: // Osc2 DCO
             if (oper == 0)
+            {
                 setFloat("osc2PW", v);
+            }
             else if (oper == 4)
+            {
                 setBool("osc2Saw", value > 0);
+            }
             else if (oper == 5)
+            {
                 setBool("osc2Tri", value > 0);
+            }
             else if (oper == 6)
+            {
                 setBool("osc2Pulse", value > 0);
+            }
             else if (oper == 7)
+            {
                 setBool("sync", value > 0);
+            }
             else if (oper == 9)
+            {
                 setInt("osc2Tune", value, 47);
+            }
             else if (oper == 10)
+            {
                 setFloat("osc2Detune", v);
+            }
             else if (oper == 11)
+            {
                 setFloat("bendOsc2", v);
+            }
             break;
         case 2: // LFO (knob and Mods mod slider both send this)
             if (oper == 0)
+            {
                 setFloat("lfoFreq", v);
+            }
             break;
         case 3: // Filter ADSR
             if (oper == 0)
+            {
                 setFloat("vcfAttack", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("vcfDecay", v);
+            }
             else if (oper == 2)
+            {
                 setFloat("vcfSustain", v);
+            }
             else if (oper == 3)
+            {
                 releaseDispatch("vcfRelease", value, v);
+            }
             break;
         case 4: // Filter
             if (oper == 0)
+            {
                 setFloat("cutoff", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("resonance", v);
+            }
             else if (oper == 2)
+            {
                 setFloat("modLevel", v);
+            }
             else if (oper == 3)
+            {
                 setBool("vcfKbd", value > 0);
+            }
             break;
         case 5: // Amp ADSR
             if (oper == 0)
+            {
                 setFloat("vcaAttack", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("vcaDecay", v);
+            }
             else if (oper == 2)
+            {
                 setFloat("vcaSustain", v);
+            }
             else if (oper == 3)
+            {
                 releaseDispatch("vcaRelease", value, v);
+            }
             else if (oper == 4)
+            {
                 setFloat("masterVolume", v);
+            }
             break;
         case 41: // Reset button via obxDecay
             if (oper == 0)
+            {
                 setBool("reset", value > 0);
+            }
             break;
         case 126: // obxController panel parameters
             switch (oper)

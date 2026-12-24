@@ -156,7 +156,9 @@ void MiniProcessor::startNote(int note, float velocity, bool retrigger)
     {
         triggerPending_ = true;
         if (gate_)
+        {
             gatePulse_ = 32; // restrike: brief gate low (KEYREON)
+        }
     }
     // Bristol glide: time = value^2 * 5 s (bristolmm.c controller 9),
     // constant log-frequency rate from the previous pitch.
@@ -168,9 +170,13 @@ void MiniProcessor::startNote(int note, float velocity, bool retrigger)
         const float glide = rawParam("glide");
         const double glideSeconds = (double) glide * glide * 5.0;
         if (glideSeconds > 0.0)
+        {
             glideStep_ = (float) (std::abs(targetPitch - currentPitch_) / (glideSeconds * sampleRate_));
+        }
         else
+        {
             currentPitch_ = targetPitch;
+        }
     }
     else
     {
@@ -196,6 +202,7 @@ void MiniProcessor::inputNoteOff(int note)
 {
     bool found = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             found = true;
@@ -205,8 +212,11 @@ void MiniProcessor::inputNoteOff(int note)
                 return;
             }
         }
+    }
     if (!found)
+    {
         return;
+    }
     held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     if (!held_.empty())
@@ -226,7 +236,9 @@ void MiniProcessor::releaseHeldNotes()
 {
     held_.erase(std::remove_if(held_.begin(), held_.end(), [](const HeldNote& h) { return h.released; }), held_.end());
     if (held_.empty())
+    {
         gate_ = false;
+    }
     else
     {
         auto& last = held_.back();
@@ -239,13 +251,17 @@ void MiniProcessor::allNotesOff(bool soundOff)
     held_.clear();
     gate_ = false;
     if (soundOff)
+    {
         active_ = false;
+    }
 }
 
 void MiniProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) monoBuf_.size() < num)
     {
         gateBuf_.assign((size_t) num, 0.0f);
@@ -270,7 +286,9 @@ void MiniProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
         {
             gateBuf_[(size_t) i] = (gate_ && gatePulse_ <= 0) ? 1.0f : 0.0f;
             if (gatePulse_ > 0)
+            {
                 --gatePulse_;
+            }
             if (glideStep_ > 0.0f)
             {
                 const float diff = targetPitch - currentPitch_;
@@ -280,10 +298,14 @@ void MiniProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
                     glideStep_ = 0.0f;
                 }
                 else
+                {
                     currentPitch_ += diff > 0.0f ? glideStep_ : -glideStep_;
+                }
             }
             else
+            {
                 currentPitch_ = targetPitch;
+            }
             pitchBuf_[(size_t) i] = currentPitch_;
         }
         std::fill(trigBuf_.begin(), trigBuf_.begin() + num, 0.0f);
@@ -294,7 +316,9 @@ void MiniProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
         }
         voice_.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), num, monoBuf_.data());
         if (!gate_ && voice_.envelopeDone())
+        {
             active_ = false;
+        }
     }
 
     // A-440 reference tone (audioEngine.c a440(): sine * 48 in
@@ -306,7 +330,9 @@ void MiniProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
             monoBuf_[(size_t) i] += 0.25f * (float) std::sin(a440Phase_);
             a440Phase_ += 2.0 * juce::MathConstants<double>::pi * 440.0 / sampleRate_;
             if (a440Phase_ > 2.0 * juce::MathConstants<double>::pi)
+            {
                 a440Phase_ -= 2.0 * juce::MathConstants<double>::pi;
+            }
         }
     }
 
@@ -314,9 +340,13 @@ void MiniProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, i
     {
         float* out = buffer.getWritePointer(ch) + start;
         if (ch < 2)
+        {
             std::copy(monoBuf_.begin(), monoBuf_.begin() + num, out);
+        }
         else
+        {
             std::fill(out, out + num, 0.0f);
+        }
     }
 }
 
@@ -328,7 +358,9 @@ void MiniProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
     uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
+    {
         allNotesOff(true);
+    }
 
     {
         std::vector<GuiNote> notes;
@@ -337,10 +369,16 @@ void MiniProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
             notes.swap(guiNotes_);
         }
         for (auto& n : notes)
+        {
             if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f);
+            }
             else
+            {
                 inputNoteOff(n.note);
+            }
+        }
     }
 
     int pos = 0;
@@ -349,7 +387,9 @@ void MiniProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
@@ -362,13 +402,21 @@ void MiniProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
             ++midiIt;
             progressed = true;
             if (msg.isNoteOn())
+            {
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+            }
             else if (msg.isNoteOff())
+            {
                 inputNoteOff(msg.getNoteNumber());
+            }
             else if (msg.isPitchWheel())
+            {
                 pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 1)
+            {
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
                 const bool pedal = msg.getControllerValue() >= 64;
@@ -380,38 +428,56 @@ void MiniProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuf
                 sustainPedal_ = pedal;
             }
             else if (msg.isAllNotesOff())
+            {
                 allNotesOff(false);
+            }
             else if (msg.isAllSoundOff())
+            {
                 allNotesOff(true);
+            }
         }
         if (!progressed && nextEvent == pos)
+        {
             break;
+        }
     }
     for (; midiIt != midi.end(); ++midiIt)
     {
         auto msg = (*midiIt).getMessage();
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber());
+        }
     }
 }
 
 void MiniProcessor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
     auto setFloat = [this](const char* id, float v01) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, v01));
+        }
     };
     auto setBool = [this](const char* id, bool on) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost(on ? 1.0f : 0.0f);
+        }
     };
     auto setInt5 = [this](const char* id, int v) {
         if (auto* p = apvts.getParameter(id))
+        {
             p->setValueNotifyingHost((float) juce::jlimit(0, 5, v) / 5.0f);
+        }
     };
     const float v = (float) value / 16383.0f;
 
@@ -446,84 +512,142 @@ void MiniProcessor::handleBrightonMsg(int controller, int oper, int value)
     {
         case 10:
             if (oper == 0)
+            {
                 setFloat("tune", v);
+            }
             break;
         case 9:
             if (oper == 0)
+            {
                 setFloat("glide", v);
+            }
             break;
         case 11:
             if (oper == 1)
+            {
                 setFloat("modMix", v);
+            }
             break;
         case 0:
             if (oper == 1)
+            {
                 setInt5("osc1Transpose", value);
+            }
             else if (oper == 0)
+            {
                 setInt5("osc1Wave", value);
+            }
             else if (oper == 3)
+            {
                 setFloat("osc1Mix", v);
+            }
             break;
         case 1:
             if (oper == 1)
+            {
                 setInt5("osc2Transpose", value);
+            }
             else if (oper == 2)
+            {
                 setFloat("osc2Tune", v);
+            }
             else if (oper == 0)
+            {
                 setInt5("osc2Wave", value);
+            }
             else if (oper == 3)
+            {
                 setFloat("osc2Mix", v);
+            }
             break;
         case 2:
             if (oper == 1)
+            {
                 setInt5("osc3Transpose", value);
+            }
             else if (oper == 2)
+            {
                 setFloat("osc3Tune", v);
+            }
             else if (oper == 0)
+            {
                 setInt5("osc3Wave", value);
+            }
             else if (oper == 3)
+            {
                 setFloat("osc3Mix", v);
+            }
             break;
         case 8:
             if (oper == 0)
+            {
                 setFloat("extMix", v);
+            }
             break;
         case 7:
             if (oper == 0)
+            {
                 setFloat("noiseMix", v);
+            }
             else if (oper == 1)
+            {
                 setBool("noisePink", value > 0);
+            }
             break;
         case 4:
             if (oper == 0)
+            {
                 setFloat("cutoff", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("emphasis", v);
+            }
             else if (oper == 2)
+            {
                 setFloat("contour", v);
+            }
             else if (oper == 3)
+            {
                 setBool("filterVelocity", value > 0);
+            }
             break;
         case 3:
             if (oper == 0)
+            {
                 setFloat("filtAttack", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("filtDecay", v);
+            }
             else if (oper == 2)
+            {
                 setFloat("filtSustain", v);
+            }
             // oper 3 = dual-decay release write, derived in voice
             break;
         case 5:
             if (oper == 0)
+            {
                 setFloat("attack", v);
+            }
             else if (oper == 1)
+            {
                 setFloat("decay", v);
+            }
             else if (oper == 2)
+            {
                 setFloat("sustain", v);
+            }
             else if (oper == 4)
+            {
                 setFloat("masterVolume", v);
+            }
             else if (oper == 5)
+            {
                 setBool("filterKbd", value > 0);
+            }
             // oper 3 = dual-decay release write, derived in voice
             break;
         case 12:
@@ -580,7 +704,9 @@ void MiniProcessor::handleBrightonMsg(int controller, int oper, int value)
     // see PluginEditor (release switch readback is not possible from
     // dispatch alone, so the processor infers it here).
     if (controller == 5 && oper == 3)
+    {
         setBool("releaseSwitch", value != 1024);
+    }
 }
 
 juce::AudioProcessorEditor* MiniProcessor::createEditor()

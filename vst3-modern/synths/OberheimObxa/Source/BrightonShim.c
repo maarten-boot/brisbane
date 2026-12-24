@@ -64,15 +64,23 @@ bjRoot(void)
 {
 	const char *tmp;
 	if (bj_root[0])
+	{
 		return bj_root;
+	}
 #ifdef _WIN32
 	tmp = getenv("TMPDIR");
 	if (!tmp || !tmp[0])
+	{
 		tmp = getenv("TEMP");
+	}
 	if (!tmp || !tmp[0])
+	{
 		tmp = getenv("TMP");
+	}
 	if (!tmp || !tmp[0])
+	{
 		tmp = ".";
+	}
 	snprintf(bj_root, sizeof(bj_root), "%s/bristol-oberheim-ob-xa-memory", tmp);
 #else
 	{
@@ -83,7 +91,9 @@ bjRoot(void)
 		xdg = 0;
 #endif
 		if (xdg && xdg[0] == '/')
+		{
 			snprintf(base, sizeof(base), "%s", xdg);
+		}
 		else if (home && home[0] == '/')
 		{
 #ifdef __APPLE__
@@ -93,7 +103,9 @@ bjRoot(void)
 #endif
 		}
 		else
+		{
 			snprintf(base, sizeof(base), "/tmp"); /* no HOME: last resort */
+		}
 		bj_mkdir(base);
 		strncat(base, "/brisbane", sizeof(base) - strlen(base) - 1);
 		bj_mkdir(base);
@@ -116,7 +128,9 @@ bjInitSynth(void)
 	/* Another editor of this synth is open: the guiSynth is in use
 	 * (bjCreate shares the window). bjFreeSynth() clears it. */
 	if (bj_synth.mem.param != 0)
+	{
 		return;
+	}
 	memset(&global, 0, sizeof(global));
 	memset(&bj_synth, 0, sizeof(bj_synth));
 	global.synths = &bj_synth;
@@ -169,10 +183,16 @@ bjFreeSynth(void)
 	for (i = 0; i < n; i++)
 	{
 		for (j = 0; j < i; j++)
+		{
 			if (p[j] == p[i])
+			{
 				break;
+			}
+		}
 		if (j == i)
+		{
 			brightonfree(p[i]);
+		}
 	}
 	brightonfree(second);
 	memset(&bj_synth, 0, sizeof(bj_synth));
@@ -182,11 +202,17 @@ guiSynth *
 findSynth(guiSynth *synth, brightonWindow *win)
 {
 	if (synth == 0)
+	{
 		return 0;
+	}
 	if (synth->win == win)
+	{
 		return synth;
+	}
 	if (win == 0)
+	{
 		return synth;
+	}
 	return findSynth(synth->next, win);
 }
 
@@ -219,7 +245,9 @@ int
 bjPanelLayer(void)
 {
 	if (bj_synth.mem.param == 0)
+	{
 		return -1;
+	}
 	return bj_synth.mem.param[70] != 0.0f ? 1 : 0;
 }
 
@@ -227,7 +255,9 @@ float
 bjMemParam(int index)
 {
 	if (bj_synth.mem.param == 0 || index < 0 || index >= 160)
+	{
 		return -1.0f;
+	}
 	return bj_synth.mem.param[index];
 }
 
@@ -255,7 +285,9 @@ displayText(guiSynth *synth, char *text, int value, int index)
 	brightonEvent event;
 	char display[32];
 	if (synth == 0 || synth->win == 0)
+	{
 		return 0;
+	}
 	memset(&event, 0, sizeof(brightonEvent));
 	sprintf(display, "%s: %i", text, value);
 	event.type = BRIGHTON_MEM;
@@ -271,7 +303,9 @@ displayPanel(guiSynth *synth, char *text, int value, int panel, int index)
 	char display[32];
 	(void) value;
 	if (synth == 0 || synth->win == 0)
+	{
 		return;
+	}
 	memset(&event, 0, sizeof(brightonEvent));
 	sprintf(display, "%s", text);
 	event.type = BRIGHTON_MEM;
@@ -474,8 +508,12 @@ bjMemorySeed(void)
 {
 	int i;
 	for (i = 0; i < BJ_MEMORY_SLOTS; i++)
+	{
 		if (bj_mem_occupied[i])
+		{
 			return;
+		}
+	}
 	for (i = 0; i < (int) (sizeof(bj_factory) / sizeof(bj_factory[0])); i++)
 	{
 		memcpy(bj_mem_slots[bj_factory[i].slot], bj_factory[i].param, BJ_MEMORY_ACTIVE * sizeof(float));
@@ -519,7 +557,9 @@ bjMaterialize(int location)
 	bjSlotPath(location, path, sizeof(path));
 	fd = fopen(path, "wb");
 	if (!fd)
+	{
 		return;
+	}
 	memset(header, 0, sizeof(header));
 	strcpy((char *) header, "obxa");
 	strcpy((char *) header + 32, "no name");
@@ -542,15 +582,23 @@ bjMemorySync(void)
 		char path[640];
 		FILE *fd;
 		if (!bj_mem_occupied[i])
+		{
 			continue;
+		}
 		bjSlotPath(i, path, sizeof(path));
 		fd = fopen(path, "rb");
 		if (!fd)
+		{
 			continue;
+		}
 		if (fseek(fd, 72, SEEK_SET) == 0)
+		{
 			(void) fread(bj_mem_slots[i], sizeof(float), 45, fd);
+		}
 		if (fseek(fd, 320, SEEK_SET) == 0)
+		{
 			(void) fread(bj_mem_slots[i] + 45, sizeof(float), 80, fd);
+		}
 		fclose(fd);
 	}
 }
@@ -560,18 +608,26 @@ bjMemoryExport(float *slots, unsigned char *occupied)
 {
 	bjMemorySync();
 	if (slots)
+	{
 		memcpy(slots, bj_mem_slots, sizeof(bj_mem_slots));
+	}
 	if (occupied)
+	{
 		memcpy(occupied, bj_mem_occupied, sizeof(bj_mem_occupied));
+	}
 }
 
 void
 bjMemoryImport(const float *slots, const unsigned char *occupied)
 {
 	if (slots)
+	{
 		memcpy(bj_mem_slots, slots, sizeof(bj_mem_slots));
+	}
 	if (occupied)
+	{
 		memcpy(bj_mem_occupied, occupied, sizeof(bj_mem_occupied));
+	}
 }
 
 int
@@ -583,27 +639,39 @@ loadMemory(guiSynth *synth, char *name, char *unused, int location, int active, 
 	(void) unused;
 	(void) firstDev;
 	if (synth == 0 || synth->win == 0 || synth->mem.param == 0)
+	{
 		return -1;
+	}
 	if (active == 0)
+	{
 		active = synth->mem.active;
+	}
 	bjMemorySeed();
 	bjMemorySync();
 	synth->lmem = synth->cmem;
 	synth->cmem = location;
 	location += synth->mbi;
 	if (location < 0 || location >= BJ_MEMORY_SLOTS)
+	{
 		return -1;
+	}
 	if (!bj_mem_occupied[location])
+	{
 		return -1; /* FRE, as Bristol */
+	}
 	if (flags & BRISTOL_STAT)
+	{
 		return 0;
+	}
 	count = active < 45 ? active : 45;
 	memcpy(synth->mem.param, bj_mem_slots[location], count * sizeof(float));
 	/* Materialize so obxaLoadMemory's own second-layer read
 	 * finds the file Bristol would have on disk. */
 	bjMaterialize(location);
 	if (flags & BRISTOL_NOCALLS)
+	{
 		return 0;
+	}
 	synth->flags |= MEM_LOADING;
 	memset(&event, 0, sizeof(event));
 	for (i = 0; i < count; i++)
@@ -624,15 +692,21 @@ saveMemory(guiSynth *synth, char *name, char *unused, int location, int firstDev
 	(void) unused;
 	(void) firstDev;
 	if (synth == 0 || synth->mem.param == 0 || location < 0)
+	{
 		return -1;
+	}
 	bjMemorySeed();
 	bjMemorySync();
 	location += synth->mbi;
 	if (location < 0 || location >= BJ_MEMORY_SLOTS)
+	{
 		return -1;
+	}
 	count = synth->mem.active;
 	if (count <= 0 || count > 45)
+	{
 		count = 45;
+	}
 	memcpy(bj_mem_slots[location], synth->mem.param, count * sizeof(float));
 	bj_mem_occupied[location] = 1;
 	/* Create the file; obxaSaveMemory then writes the second
@@ -676,11 +750,13 @@ loadSequence(memory *seq, char *algo, int location, int flags)
 	(void) flags;
 	bjSeqAlloc(seq);
 	for (i = 0; i < bj_seq_count; i++)
+	{
 		if (bj_seq_store[i].slot == location)
 		{
 			memcpy(seq->param, bj_seq_store[i].param, BJ_SEQ_FLOATS * sizeof(float));
 			return 0;
 		}
+	}
 	if (location == 0)
 	{
 		arpeggiatorMemory *m = (arpeggiatorMemory *) seq->param;
@@ -712,13 +788,17 @@ saveSequence(guiSynth *synth, char *algo, int location, int flags)
 	(void) algo;
 	(void) flags;
 	if (synth->seq1.param == NULL)
+	{
 		return -1;
+	}
 	for (i = 0; i < bj_seq_count; i++)
+	{
 		if (bj_seq_store[i].slot == location)
 		{
 			memcpy(bj_seq_store[i].param, synth->seq1.param, BJ_SEQ_FLOATS * sizeof(float));
 			return 0;
 		}
+	}
 	if (bj_seq_count < BJ_SEQ_SLOTS)
 	{
 		bj_seq_store[bj_seq_count].slot = location;
@@ -732,7 +812,9 @@ static int
 checkSeqMem(arpeggiatorMemory *mem)
 {
 	if ((mem->s_max < 0) || (mem->s_max > BRISTOL_SEQ_MAX) || (mem->c_count < 0) || (mem->c_count > BRISTOL_CHORD_MAX))
+	{
 		return -1;
+	}
 	return 0;
 }
 
@@ -743,23 +825,33 @@ fillSequencer(guiSynth *synth, arpeggiatorMemory *mem, int flags)
 	int sid = synth->sid;
 	int i;
 	if (flags & BRISTOL_NOCALLS)
+	{
 		return 0;
+	}
 	if (checkSeqMem(mem) < 0)
+	{
 		return -1;
+	}
 	if (flags & BRISTOL_SID2)
+	{
 		sid = synth->sid2;
+	}
 	if (mem->s_max > 0)
 	{
 		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RESEQ, 1);
 		for (i = 0; i < mem->s_max; i++)
+		{
 			bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_KEY, (int) mem->sequence[i]);
+		}
 	}
 	bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_SEQ_RESEQ, 0);
 	if (mem->c_count > 0)
 	{
 		bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_RESEQ, 1);
 		for (i = 0; i < mem->c_count; i++)
+		{
 			bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_KEY, (int) mem->chord[i]);
+		}
 	}
 	bristolMidiSendMsg(global.controlfd, sid, BRISTOL_ARPEGGIATOR, BRISTOL_CHORD_RESEQ, 0);
 	return 0;
@@ -771,7 +863,9 @@ int
 seqInsert(arpeggiatorMemory *seq, int note, int transpose)
 {
 	if (seq->s_max == 0)
+	{
 		seq->s_dif = note + transpose;
+	}
 	seq->sequence[(int) (seq->s_max)] = (float) (note + transpose - seq->s_dif);
 	if ((seq->s_max += 1) >= BRISTOL_SEQ_MAX)
 	{
@@ -785,7 +879,9 @@ int
 chordInsert(arpeggiatorMemory *seq, int note, int transpose)
 {
 	if (seq->c_count == 0)
+	{
 		seq->c_dif = note + transpose;
+	}
 	seq->chord[(int) (seq->c_count)] = (float) (note + transpose - seq->c_dif);
 	if ((seq->c_count += 1) >= BRISTOL_CHORD_MAX)
 	{
@@ -808,17 +904,25 @@ bjSeqSetPattern(const int *seq, int seqCount, const int *chord, int chordCount)
 	bjSeqAlloc(&bj_synth.seq1);
 	m = (arpeggiatorMemory *) bj_synth.seq1.param;
 	if (seqCount > BRISTOL_SEQ_MAX)
+	{
 		seqCount = BRISTOL_SEQ_MAX;
+	}
 	if (chordCount > BRISTOL_CHORD_MAX)
+	{
 		chordCount = BRISTOL_CHORD_MAX;
+	}
 	m->s_max = (float) seqCount;
 	m->s_dif = 0;
 	for (i = 0; i < seqCount; i++)
+	{
 		m->sequence[i] = (float) seq[i];
+	}
 	m->c_count = (float) chordCount;
 	m->c_dif = 0;
 	for (i = 0; i < chordCount; i++)
+	{
 		m->chord[i] = (float) chord[i];
+	}
 }
 
 /* Sparse seq-store persistence for host state: flat buffer of
@@ -840,7 +944,9 @@ bjSeqImport(const float *in, int count)
 {
 	int i;
 	if (count > BJ_SEQ_SLOTS)
+	{
 		count = BJ_SEQ_SLOTS;
+	}
 	bj_seq_count = count;
 	for (i = 0; i < count; i++)
 	{
@@ -855,7 +961,9 @@ bristolMidiSendMsg(int fd, int chan, int controller, int oper, int value)
 {
 	(void) fd;
 	if (bj_midi_fn)
+	{
 		bj_midi_fn(controller, oper, value, chan);
+	}
 	return 0;
 }
 
@@ -865,7 +973,9 @@ bristolMidiControl(int fd, int chan, int controller, int oper, int value)
 	(void) fd;
 	(void) controller;
 	if (bj_midi_fn)
+	{
 		bj_midi_fn(0x1001, oper, value, chan);
+	}
 	return 0;
 }
 
@@ -971,16 +1081,22 @@ bjMemoryLoadViaPanel(int slot)
 	int loc = slot - bj_synth.mbi;
 	dispatcher *d;
 	if (bj_synth.win == 0 || bj_synth.mem.param == 0 || bj_synth.dispatch == 0)
+	{
 		return -1;
+	}
 	bjMemorySeed();
 	bjMemorySync();
 	if (loc < 0 || slot >= BJ_MEMORY_SLOTS || !bj_mem_occupied[slot])
+	{
 		return -1;
+	}
 	bj_synth.bank = loc / 10;
 	bj_synth.location = loc % 10;
 	d = &bj_synth.dispatch[50];
 	if (d->routine == 0)
+	{
 		return -1;
+	}
 	d->routine(&bj_synth, global.controlfd, bj_synth.midichannel, d->controller, d->operator, 1);
 	return 0;
 }
@@ -1010,6 +1126,8 @@ bjMemoryDeviceOf(int index, float value, int *panel, int *device)
 		*device = index - 90;
 	}
 	else
+	{
 		return 0;
+	}
 	return 1;
 }

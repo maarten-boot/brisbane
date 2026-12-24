@@ -134,7 +134,9 @@ void MemorymoogProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     allNotesOff(true);
     sampleRate_ = sampleRate > 0.0 ? sampleRate : 44100.0;
     for (auto& v : voices_)
+    {
         v.voice.setSampleRate(sampleRate_);
+    }
     global_.setSampleRate(sampleRate_);
     chorus_.prepare(sampleRate_);
     const size_t n = (size_t) std::max(1, samplesPerBlock);
@@ -151,8 +153,12 @@ MemorymoogVoice::Params MemorymoogProcessor::readParams() const
 {
     MemorymoogVoice::Params p;
     for (int i = 0; i < 95; ++i)
+    {
         if (i != 93)
+        {
             p.d[(size_t) i] = dev(i);
+        }
+    }
     p.modWheel = modWheel_.load();
     p.pedal1 = pedal1_.load();
     p.pedal2 = pedal2_.load();
@@ -171,31 +177,51 @@ void MemorymoogProcessor::voiceNoteOn(int note, float velocity)
     if (dev(81) > 0.0001f)
     {
         for (auto& v : voices_)
+        {
             targets.push_back(&v);
+        }
     }
     else
     {
         Voice* target = nullptr;
         for (auto& v : voices_)
+        {
             if (v.active && v.gate && v.note == note)
+            {
                 target = &v;
+            }
+        }
         if (target == nullptr)
+        {
             for (auto& v : voices_)
+            {
                 if (!v.active)
                 {
                     target = &v;
                     break;
                 }
+            }
+        }
         if (target == nullptr)
+        {
             for (auto& v : voices_)
+            {
                 if (!v.gate && (target == nullptr || v.age < target->age))
+                {
                     target = &v;
+                }
+            }
+        }
         if (target == nullptr)
         {
             target = &voices_[0];
             for (auto& v : voices_)
+            {
                 if (v.age < target->age)
+                {
                     target = &v;
+                }
+            }
         }
         targets.push_back(target);
     }
@@ -217,17 +243,25 @@ void MemorymoogProcessor::voiceNoteOn(int note, float velocity)
         target->age = ++ageCounter_;
         target->glideStep = 0.0f;
         if (hadLastKey && glideSeconds > 0.0)
+        {
             target->glideStep = (float) (std::abs(targetPitch - target->currentPitch) / (glideSeconds * sampleRate_));
+        }
         if (!hadLastKey)
+        {
             target->currentPitch = targetPitch;
+        }
     }
 }
 
 void MemorymoogProcessor::voiceNoteOff(int note)
 {
     for (auto& v : voices_)
+    {
         if (v.active && v.gate && v.note == note)
+        {
             v.gate = false; // pitch (v.note) kept through release
+        }
+    }
 }
 
 void MemorymoogProcessor::inputNoteOn(int note, float velocity)
@@ -235,14 +269,18 @@ void MemorymoogProcessor::inputNoteOn(int note, float velocity)
     note = juce::jlimit(0, 127, note);
     bool found = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             h.velocity = velocity;
             h.released = false;
             found = true;
         }
+    }
     if (!found)
+    {
         held_.push_back({note, velocity, false});
+    }
     voiceNoteOn(note, velocity);
 }
 
@@ -252,9 +290,12 @@ void MemorymoogProcessor::inputNoteOff(int note)
     // while Hold is on (midinote.c). Turning Hold off releases
     // them (see processBlock prevHold_ transition).
     if (dev(82) > 0.0001f)
+    {
         return;
+    }
     bool known = false;
     for (auto& h : held_)
+    {
         if (h.input == note)
         {
             known = true;
@@ -264,8 +305,11 @@ void MemorymoogProcessor::inputNoteOff(int note)
                 return;
             }
         }
+    }
     if (!known)
+    {
         return;
+    }
     held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     voiceNoteOff(note);
@@ -277,12 +321,16 @@ void MemorymoogProcessor::releaseHeldNotes()
     held_.erase(std::remove_if(held_.begin(), held_.end(),
                                [&gone](const HeldNote& h) {
                                    if (h.released)
+                                   {
                                        gone.push_back(h);
+                                   }
                                    return h.released;
                                }),
                 held_.end());
     for (auto& h : gone)
+    {
         voiceNoteOff(h.input);
+    }
 }
 
 void MemorymoogProcessor::allNotesOff(bool soundOff)
@@ -302,7 +350,9 @@ void MemorymoogProcessor::allNotesOff(bool soundOff)
 void MemorymoogProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
+    {
         return;
+    }
     if ((int) mixBuf_.size() < num)
     {
         gateBuf_.assign((size_t) num, 0.0f);
@@ -330,7 +380,9 @@ void MemorymoogProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int st
     for (auto& v : voices_)
     {
         if (!v.active)
+        {
             continue; // never render idle voices
+        }
         auto p = params;
         p.velocity = v.velocity;
         v.voice.update(p);
@@ -355,7 +407,9 @@ void MemorymoogProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int st
                     v.glideStep = 0.0f;
                 }
                 else
+                {
                     v.currentPitch += diff > 0.0f ? v.glideStep : -v.glideStep;
+                }
                 pitchBuf_[(size_t) i] = v.currentPitch + gtuneSemis / 120.0f;
             }
             else
@@ -369,18 +423,28 @@ void MemorymoogProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int st
         v.voice.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), global_.lfo(), global_.noise(), num,
                        monoBuf_.data());
         for (int i = 0; i < num; ++i)
+        {
             mixBuf_[(size_t) i] += monoBuf_[(size_t) i];
+        }
         if (!v.gate && v.voice.envelopeDone())
+        {
             v.active = false;
+        }
     }
 
     // Postops gain (memorymoogPostops): master (92) + pedal vol.
     float gain = params.d[92];
     if (params.on(77))
+    {
         gain += params.d[74] * pedal1_.load();
+    }
     if (gain != 1.0f)
+    {
         for (int i = 0; i < num; ++i)
+        {
             mixBuf_[(size_t) i] *= gain;
+        }
+    }
 
     // Global stereo vibrachorus (effect[0], dimensionD).
     chorus_.setMemoryMoog(params.d[51], params.d[91]);
@@ -390,11 +454,17 @@ void MemorymoogProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int st
     {
         float* out = buffer.getWritePointer(ch) + start;
         if (ch == 0)
+        {
             std::copy(outLBuf_.begin(), outLBuf_.begin() + num, out);
+        }
         else if (ch == 1)
+        {
             std::copy(outRBuf_.begin(), outRBuf_.begin() + num, out);
+        }
         else
+        {
             std::fill(out, out + num, 0.0f);
+        }
     }
 }
 
@@ -406,7 +476,9 @@ void MemorymoogProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::M
     uiKeys.merge(midi, numSamples); // P4.7: notes from the on-screen keyboard
 
     if (panic_.exchange(false))
+    {
         allNotesOff(true); // editor closed / panic: nothing stuck
+    }
 
     // Hold released: notes held only by KEYHOLD let go.
     const bool hold = dev(82) > 0.0001f;
@@ -414,10 +486,14 @@ void MemorymoogProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::M
     {
         std::vector<int> heldNotes;
         for (auto& h : held_)
+        {
             heldNotes.push_back(h.input);
+        }
         held_.clear();
         for (int n : heldNotes)
+        {
             voiceNoteOff(n);
+        }
     }
     prevHold_ = hold;
 
@@ -428,10 +504,16 @@ void MemorymoogProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::M
             notes.swap(guiNotes_);
         }
         for (auto& n : notes)
+        {
             if (n.on)
+            {
                 inputNoteOn(n.note, 0.9f);
+            }
             else
+            {
                 inputNoteOff(n.note);
+            }
+        }
     }
 
     int pos = 0;
@@ -440,7 +522,9 @@ void MemorymoogProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::M
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
+        {
             nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
+        }
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
@@ -453,17 +537,29 @@ void MemorymoogProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::M
             ++midiIt;
             progressed = true;
             if (msg.isNoteOn())
+            {
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+            }
             else if (msg.isNoteOff())
+            {
                 inputNoteOff(msg.getNoteNumber());
+            }
             else if (msg.isPitchWheel())
+            {
                 pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 1)
+            {
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 7)
+            {
                 pedal1_.store((float) msg.getControllerValue() / 127.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 11)
+            {
                 pedal2_.store((float) msg.getControllerValue() / 127.0f);
+            }
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
                 const bool pedal = msg.getControllerValue() >= 64;
@@ -475,34 +571,50 @@ void MemorymoogProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::M
                 sustainPedal_ = pedal;
             }
             else if (msg.isAllNotesOff()) // CC123
+            {
                 allNotesOff(false);
+            }
             else if (msg.isAllSoundOff()) // CC120
+            {
                 allNotesOff(true);
+            }
         }
         if (!progressed && nextEvent == pos)
+        {
             break;
+        }
     }
     for (; midiIt != midi.end(); ++midiIt)
     {
         auto msg = (*midiIt).getMessage();
         if (msg.isNoteOn())
+        {
             inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+        }
         else if (msg.isNoteOff())
+        {
             inputNoteOff(msg.getNoteNumber());
+        }
     }
 }
 
 void MemorymoogProcessor::handleBrightonMsg(int controller, int oper, int value)
 {
     if (syncingToGui)
+    {
         return;
+    }
     auto setDev = [this](int device, float v01) {
         if (device == 93 || device < 0 || device > 94)
+        {
             return;
+        }
         char id[8];
         std::snprintf(id, sizeof(id), "d%d", device);
         if (auto* par = apvts.getParameter(id))
+        {
             par->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, v01));
+        }
     };
     const float v = (float) value / 16383.0f;
 
@@ -527,7 +639,9 @@ void MemorymoogProcessor::handleBrightonMsg(int controller, int oper, int value)
     if (controller == 0x1001) // Mods mod wheel (memMoogModCallback)
     {
         if (oper == 1)
+        {
             modWheel_.store((float) value / 127.0f);
+        }
         return;
     }
     if (controller == 0x1002) // shim mem.param diff forward:
@@ -540,7 +654,9 @@ void MemorymoogProcessor::handleBrightonMsg(int controller, int oper, int value)
     if (controller == 127) // BRISTOL_HOLD (keyHold, device 82)
     {
         if ((value & 0x0c00) == 0x0c00)
+        {
             setDev(82, (value & 1) != 0 ? 1.0f : 0.0f);
+        }
         return;
     }
 
@@ -554,87 +670,155 @@ void MemorymoogProcessor::handleBrightonMsg(int controller, int oper, int value)
         case 0: // Osc1: (0,0) PW, (0,1) transpose step,
             // (0,4/5/6) ramp/tri/square; (0,2) tune init
             if (oper == 0)
+            {
                 setDev(5, v);
+            }
             else if (oper == 1 && value >= 0 && value <= 3)
+            {
                 for (int i = 0; i < 4; ++i)
+                {
                     setDev(i, i == value ? 1.0f : 0.0f);
+                }
+            }
             else if (oper == 6)
+            {
                 setDev(6, v);
+            }
             else if (oper == 4)
+            {
                 setDev(7, v);
+            }
             else if (oper == 5)
+            {
                 setDev(8, v);
+            }
             break;
         case 1: // Osc2 + Osc1-Sync (1,7)
             if (oper == 7)
+            {
                 setDev(4, v);
+            }
             else if (oper == 1 && value >= 0 && value <= 3)
+            {
                 for (int i = 0; i < 4; ++i)
+                {
                     setDev(9 + i, i == value ? 1.0f : 0.0f);
+                }
+            }
             else if (oper == 2)
+            {
                 setDev(13, v);
+            }
             else if (oper == 0)
+            {
                 setDev(14, v);
+            }
             else if (oper == 6)
+            {
                 setDev(15, v);
+            }
             else if (oper == 4)
+            {
                 setDev(16, v);
+            }
             else if (oper == 5)
+            {
                 setDev(17, v);
+            }
             break;
         case 2: // Osc3; (2,1,10) = Osc3-LFO, diff forward covers it
             if (oper == 1 && value >= 0 && value <= 3)
+            {
                 for (int i = 0; i < 4; ++i)
+                {
                     setDev(18 + i, i == value ? 1.0f : 0.0f);
+                }
+            }
             else if (oper == 2)
+            {
                 setDev(22, v);
+            }
             else if (oper == 0)
+            {
                 setDev(23, v);
+            }
             else if (oper == 6)
+            {
                 setDev(24, v);
+            }
             else if (oper == 4)
+            {
                 setDev(25, v);
+            }
             else if (oper == 5)
+            {
                 setDev(26, v);
+            }
             break;
         case 3: // Filter (3,0/1); (3,2) mod amount + (3,4) type
             // init constants ignored; (3,3) filterTrack result
             if (oper == 0)
+            {
                 setDev(33, v);
+            }
             else if (oper == 1)
+            {
                 setDev(34, v);
+            }
             break;
         case 4: // Filter ADSR; (4,4) gain/(4,5) velocity init
             if (oper >= 0 && oper <= 3)
+            {
                 setDev(36 + oper, v);
+            }
             break;
         case 6: // Amp ADSR (6,0..2,4,6,7,8); (6,3) joint release
             if (oper == 0)
+            {
                 setDev(42, v);
+            }
             else if (oper == 1)
+            {
                 setDev(43, v);
+            }
             else if (oper == 2)
+            {
                 setDev(44, v);
+            }
             else if (oper == 4)
+            {
                 setDev(50, v);
+            }
             else if (oper == 6)
+            {
                 setDev(46, v);
+            }
             else if (oper == 7)
+            {
                 setDev(47, v);
+            }
             else if (oper == 8)
+            {
                 setDev(48, v);
+            }
             break;
         case 7: // Noise gain init constant, no panel device
             break;
         case 8: // LFO rate
             if (oper == 0)
+            {
                 setDev(52, v);
+            }
             break;
         case 100: // Chorus: (100,0) depth, (100,1) gain
             if (oper == 0)
+            {
                 setDev(51, v);
+            }
             else if (oper == 1)
+            {
                 setDev(91, v);
+            }
             break;
         case 126: // memorymoogController panel parameters
             switch (oper)
@@ -650,8 +834,12 @@ void MemorymoogProcessor::handleBrightonMsg(int controller, int oper, int value)
                     break; // ModDepth lfogain
                 case 4:    // LFO waveform radio, raw 0..4
                     if (value >= 0 && value <= 4)
+                    {
                         for (int i = 0; i < 5; ++i)
+                        {
                             setDev(53 + i, i == value ? 1.0f : 0.0f);
+                        }
+                    }
                     break;
                 case 6:
                     setDev(83, v);
