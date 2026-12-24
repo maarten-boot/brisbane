@@ -21,7 +21,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-40s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -44,8 +46,12 @@ static std::vector<float> renderStereo(Arp2600Processor& p, double seconds, std:
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         out.insert(out.end(), buf.getReadPointer(ch), buf.getReadPointer(ch) + n);
         pos += n;
@@ -65,7 +71,9 @@ static void setDevRaw(Arp2600Processor& p, int i, float raw)
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", i);
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(raw));
+    }
 }
 static float rawDev(Arp2600Processor& p, int i)
 {
@@ -83,7 +91,9 @@ static void setupClean(Arp2600Processor& p)
         p.prepareToPlay(kSr, kBlock);
     }
     for (int i = 0; i < 122; ++i)
+    {
         setDevRaw(p, i, 0.0f);
+    }
     setDevRaw(p, 3, 2.0f);  // VCO1 transpose x1
     setDevRaw(p, 9, 0.5f);  // VCO1 coarse
     setDevRaw(p, 10, 0.5f); // VCO1 fine
@@ -120,10 +130,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -146,10 +160,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -159,30 +177,38 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest < best * 0.9)
+        {
             break;
+        }
         bestLag = halfLag;
         best = halfBest;
     }
@@ -238,7 +264,9 @@ static Arp2600Processor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value);
+    }
 }
 // Device centres in window pixels (panel 0,0,1000,1000 over
 // 886x500; brightonArp2600.c locations table). type 1=slider,
@@ -322,9 +350,13 @@ static void dragDev(int index, bool up)
                            index == 9 || index == 10 || index == 17 || index == 18 || index == 19 || index == 26 ||
                            index == 27 || index == 28 || index == 37 || index == 38;
         if (horiz)
+        {
             bjMouse(g_win, 2, cx + (up ? 6 : -6) * i, cy, 1);
+        }
         else
+        {
             bjMouse(g_win, 2, cx, cy + (up ? -10 : 10) * i, 1);
+        }
     }
     bjMouse(g_win, 1, cx, cy, 1);
 }
@@ -350,8 +382,12 @@ int main(int argc, char** argv)
         Arp2600Voice::Params d;
         bool ok = true;
         for (int i = 0; i < 122; ++i)
+        {
             if (std::abs(rawDev(proc, i) - d.d[(size_t) i]) > 0.001f)
+            {
                 ok = false;
+            }
+        }
         std::snprintf(buf, sizeof(buf), "d37=%.3f d68=%.3f patch83=%.0f patch107=%.0f d198=%.2f", rawDev(proc, 37),
                       rawDev(proc, 68), rawDev(proc, 83), rawDev(proc, 107), rawDev(proc, 198));
         audit("defaults = arp26000.mem", ok && std::abs(rawDev(proc, 198) - 0.8f) < 0.001f, buf);
@@ -383,8 +419,12 @@ int main(int argc, char** argv)
         const uint32_t* fb = bjFramebuffer(&w, &h);
         long nonzero = 0;
         for (int i = 0; i < w * h; ++i)
+        {
             if (fb[i] & 0x00ffffffu)
+            {
                 ++nonzero;
+            }
+        }
         std::snprintf(buf, sizeof(buf), "%dx%d nonzero=%ld", w, h, nonzero);
         audit("panel framebuffer painted", w == 886 && h == 500 && nonzero > 100000, buf);
     }
@@ -393,14 +433,20 @@ int main(int argc, char** argv)
     for (int i = 0; i <= 76; ++i)
     {
         if (i >= 77)
+        {
             break;
+        }
         const float mid = (i == 3 || i == 11 || i == 20) ? 2.0f : (i == 4 || i == 12 || i == 21) ? 1.0f : 0.5f;
         setPanelDev(proc, i, mid);
         const float before = rawDev(proc, i);
         if (kDevXY[i].type == 2)
+        {
             clickDev(i);
+        }
         else
+        {
             dragDev(i, true);
+        }
         const float after = rawDev(proc, i);
         char name[64];
         std::snprintf(name, sizeof(name), "mouse device %d", i);
@@ -800,7 +846,9 @@ int main(int argc, char** argv)
         auto xr = renderStereo(proc, 1.5, {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}}, 1);
         double diff = 0.0;
         for (size_t i = (size_t) (0.3 * kSr); i < xl.size(); ++i)
+        {
             diff += std::abs(xl[i] - xr[i]);
+        }
         diff /= (double) xl.size();
         std::snprintf(buf, sizeof(buf), "L-R meanabs=%.5f", diff);
         audit("chorus stereo width", diff > 0.001, buf);
@@ -866,7 +914,9 @@ int main(int argc, char** argv)
         auto x2 = renderNote(proc, 69, 1.0);
         double d = 0.0;
         for (size_t i = 0; i < x1.size(); ++i)
+        {
             d += std::abs(x1[i] - x2[i]);
+        }
         d /= (double) x1.size();
         std::snprintf(buf, sizeof(buf), "repeat meanabs diff=%.5f", d);
         audit("LFO sync repeatable", d < 0.01, buf);
@@ -994,7 +1044,9 @@ int main(int argc, char** argv)
         voice.setSampleRate(kSr);
         Arp2600Voice::Params vp;
         for (int i = 0; i < 122; ++i)
+        {
             vp.d[(size_t) i] = 0.0f;
+        }
         vp.d[3] = vp.d[11] = vp.d[20] = 2.0f;
         vp.d[9] = vp.d[10] = vp.d[17] = vp.d[18] = 0.5f;
         vp.d[26] = vp.d[27] = 0.5f;
@@ -1004,13 +1056,17 @@ int main(int argc, char** argv)
         const int n = 4096;
         std::vector<float> gate(n, 1.0f), trig(n, 0.0f), pitch(n, 0.5f), ext(n), fx(n), pan(n), li(n), ri(n);
         for (int i = 0; i < n; ++i)
+        {
             ext[(size_t) i] = 0.5f * std::sin(2.0 * kPi * 220.0 * i / kSr);
+        }
         voice.render(gate.data(), trig.data(), pitch.data(), ext.data(), n, fx.data(), pan.data(), li.data(),
                      ri.data());
         double pre = 0.0;
         const float* preBuf = voice.outputBuffer(0);
         for (int i = 0; i < n; ++i)
+        {
             pre += std::abs(preBuf[i]);
+        }
         pre /= n;
         std::snprintf(buf, sizeof(buf), "preamp meanabs=%.4f", pre);
         audit("preamp + input gain (voice)", pre > 0.1, buf);
@@ -1020,7 +1076,9 @@ int main(int argc, char** argv)
                      ri.data());
         pre = 0.0;
         for (int i = 0; i < n; ++i)
+        {
             pre += std::abs(preBuf[i]);
+        }
         pre /= n;
         std::snprintf(buf, sizeof(buf), "preamp meanabs=%.6f", pre);
         audit("input gain zero = silent preamp", pre < 0.001, buf);
@@ -1028,7 +1086,9 @@ int main(int argc, char** argv)
         const float* fol = voice.outputBuffer(2);
         double fmax = 0.0;
         for (int i = 0; i < n; ++i)
+        {
             fmax = std::max(fmax, (double) std::abs(fol[i]));
+        }
         std::snprintf(buf, sizeof(buf), "follower max=%.6f", fmax);
         audit("env follower Bristol quirk (dead)", fmax == 0.0, buf);
         // Patch table resolution.
@@ -1065,7 +1125,9 @@ int main(int argc, char** argv)
         // unchanged (display FRE in Brighton).
         const float before = rawDev(proc, 37);
         for (int i = 0; i < 3; ++i)
+        {
             clickDev(193); // 100->9->99->999
+        }
         clickDev(182);
         std::snprintf(buf, sizeof(buf), "d37=%.3f before=%.3f", rawDev(proc, 37), before);
         audit("memory empty = FRE no load", std::abs(rawDev(proc, 37) - before) < 0.001f, buf);

@@ -41,9 +41,13 @@ static int check(const char* name, float pitch, double expectHz)
     {
         sumsq += (double) out[i] * out[i];
         if (std::abs(out[i]) > peak)
+        {
             peak = std::abs(out[i]);
+        }
         if (out[i - 1] <= 0 && out[i] > 0)
+        {
             crossings++;
+        }
     }
     const double rms = std::sqrt(sumsq / (N / 2));
     const double freq = crossings * 2.0; // crossings in 0.5 s

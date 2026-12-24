@@ -21,7 +21,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-36s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -36,7 +38,9 @@ static std::vector<float> render(PolysixProcessor& p, double seconds, std::vecto
 static void setParam(PolysixProcessor& p, const char* id, float norm)
 {
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, norm));
+    }
 }
 static void setRawInt(PolysixProcessor& p, const char* id, int v, int hi)
 {
@@ -106,8 +110,12 @@ static std::vector<float> renderStereo(PolysixProcessor& p, double seconds, std:
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         out.insert(out.end(), buf.getReadPointer(ch), buf.getReadPointer(ch) + n);
         pos += n;
@@ -127,10 +135,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -153,10 +165,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -166,30 +182,38 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest < best * 0.9)
+        {
             break;
+        }
         bestLag = halfLag;
         best = halfBest;
     }
@@ -263,7 +287,9 @@ static double brightnessVar(const std::vector<float>& x, double a, double b)
     mean /= segs;
     double var = 0.0;
     for (int i = 0; i < segs; ++i)
+    {
         var += (vals[i] - mean) * (vals[i] - mean);
+    }
     return std::sqrt(var / segs);
 }
 static double noteFreq(int note)
@@ -277,7 +303,9 @@ static PolysixProcessor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value);
+    }
 }
 // Device centre in window pixels. Main panel (12,0) 976x560 in
 // 1000-scale over 800x240 px; rotary hit box shrinks to a
@@ -332,7 +360,9 @@ static void dragWheel(float relx, bool up)
     modsXY(relx, 170, 97, 620, cx, cy);
     bjMouse(g_win, 0, cx, cy, 1);
     for (int i = 1; i <= 6; ++i)
+    {
         bjMouse(g_win, 2, cx, cy + (up ? -1 : 1) * i * 6, 1);
+    }
     // No release: bend wheel is BRIGHTON_CENTER (springs back).
 }
 static void releaseWheel(float relx, bool up)
@@ -386,11 +416,15 @@ int main(int argc, char** argv)
         std::vector<Event> chord;
         const int notes[6] = {48, 55, 60, 64, 67, 72};
         for (int n : notes)
+        {
             chord.push_back({0, juce::MidiMessage::noteOn(1, n, 0.9f)});
+        }
         auto cx = render(p, 0.8, chord);
         double weakest = 1e9;
         for (int n : notes)
+        {
             weakest = std::min(weakest, goertzel(cx, noteFreq(n), 0.3, 0.75));
+        }
         std::snprintf(detail, sizeof(detail), "6-note chord weakest fundamental %.3f rms %.3f", weakest,
                       rms(cx, 0.3, 0.75));
         audit("19 mode poly 6 voices", weakest > 0.008, detail);
@@ -787,12 +821,16 @@ int main(int argc, char** argv)
         auto dryR = chorusRender(1, 0.0f, 1);
         double dryDiff = 0.0;
         for (size_t i = 0; i < dryL.size(); ++i)
+        {
             dryDiff = std::max(dryDiff, (double) std::abs(dryL[i] - dryR[i]));
+        }
         auto wetL = chorusRender(1, 0.8f, 0);
         auto wetR = chorusRender(1, 0.8f, 1);
         double wetDiff = 0.0, wetRms = rms(wetL, 0.3, 1.1);
         for (size_t i = (size_t) (0.3 * kSr); i < wetL.size(); ++i)
+        {
             wetDiff = std::max(wetDiff, (double) std::abs(wetL[i] - wetR[i]));
+        }
         std::snprintf(detail, sizeof(detail), "chorus depth0 L-R max %.4f depth.8 %.3f rms %.3f", dryDiff, wetDiff,
                       wetRms);
         audit("31 chorus depth stereo", dryDiff < 0.001 && wetDiff > 0.01 && wetRms > 0.01, detail);
@@ -801,7 +839,9 @@ int main(int argc, char** argv)
         auto mode3L = chorusRender(3, 0.8f, 0);
         double modeDiff = 0.0;
         for (size_t i = (size_t) (0.3 * kSr); i < mode0L.size(); ++i)
+        {
             modeDiff = std::max(modeDiff, (double) std::abs(mode0L[i] - mode3L[i]));
+        }
         std::snprintf(detail, sizeof(detail), "chorus mode0 vs mode3 max diff %.3f", modeDiff);
         audit("30 chorus mode", modeDiff > 0.005, detail);
 
@@ -907,8 +947,12 @@ int main(int argc, char** argv)
             const uint32_t* fb = bjFramebuffer(&w, &h);
             long nonBlack = 0;
             for (int i = 0; i < w * h; ++i)
+            {
                 if ((fb[i] & 0x00ffffffu) != 0)
+                {
                     ++nonBlack;
+                }
+            }
             std::snprintf(detail, sizeof(detail), "framebuffer %dx%d nonblack %ld", w, h, nonBlack);
             audit("brighton panel paint", w == BJ_WIDTH && h == BJ_HEIGHT && nonBlack > 50000, detail);
             {
@@ -918,7 +962,9 @@ int main(int argc, char** argv)
                 {
                     auto* row = (uint32_t*) bd.getLinePointer(y);
                     for (int x = 0; x < w; ++x)
+                    {
                         row[x] = 0xff000000u | (fb[y * w + x] & 0x00ffffffu);
+                    }
                 }
                 juce::File png = juce::File::getCurrentWorkingDirectory().getChildFile("panel.png");
                 juce::FileOutputStream out(png);
@@ -1008,7 +1054,9 @@ int main(int argc, char** argv)
                     ok = std::abs(after - before) > 0.01f;
                 }
                 if (ok)
+                {
                     ++probeOk;
+                }
                 std::snprintf(detail, sizeof(detail), "dev %d %s %.3f -> %.3f", i, ids[i], before, after);
                 audit((juce::String("probe ") + ids[i]).toRawUTF8(), ok, detail);
             }
@@ -1105,8 +1153,12 @@ int main(int argc, char** argv)
             int factoryCount = 0;
             const int factorySlots[] = {0, 11, 12, 13, 14, 21, 22, 23, 24, 25, 26, 27, 28, 88};
             for (int s : factorySlots)
+            {
                 if (occupied[(size_t) s])
+                {
                     ++factoryCount;
+                }
+            }
             std::snprintf(detail, sizeof(detail),
                           "state cutoff %.3f slot33 saved %.3f "
                           "factory occupied %d/14 empty77 %d",

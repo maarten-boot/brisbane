@@ -24,7 +24,9 @@ static void audit(const char* what, bool ok, const char* detail)
 {
     std::printf("AUDIT %-26s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -33,7 +35,9 @@ static constexpr double kPi = 3.14159265358979;
 static void setParam(JunoProcessor& p, const char* id, float norm)
 {
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, norm));
+    }
 }
 static float raw(JunoProcessor& p, const char* id)
 {
@@ -94,8 +98,12 @@ static std::vector<float> render(JunoProcessor& p, double seconds, std::vector<E
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         left.insert(left.end(), buf.getReadPointer(0), buf.getReadPointer(0) + n);
         pos += n;
@@ -111,10 +119,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -137,10 +149,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -150,35 +166,43 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest > best * 0.92)
         {
             bestLag = halfLag;
             best = halfBest;
         }
         else
+        {
             break;
+        }
     }
     return bestLag > 0 ? kSr / bestLag : 0.0;
 }
@@ -195,7 +219,9 @@ static double brightness(const std::vector<float>& x, int note, double a, double
     const double f0 = noteFreq(note);
     double harm = 0.0;
     for (int h = 2; h <= 8; ++h)
+    {
         harm += goertzel(x, f0 * h, a, b);
+    }
     return harm / std::max(1e-9, goertzel(x, f0, a, b));
 }
 // Fraction of samples above zero (pulse duty, DC-removed by mean).
@@ -204,15 +230,23 @@ static double duty(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     int above = 0;
     for (int i = i0; i < i1; ++i)
+    {
         if (x[(size_t) i] > mean)
+        {
             ++above;
+        }
+    }
     return (double) above / (i1 - i0);
 }
 
@@ -221,7 +255,9 @@ static JunoProcessor* g_proc = nullptr;
 static void onBrighton(int c, int o, int v)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(c, o, v);
+    }
 }
 static void* g_win = nullptr;
 static void click(int x, int y)
@@ -234,7 +270,9 @@ static void dragY(int x, int y0, int y1)
 {
     bjMouse(g_win, 0, x, y0, 1);
     for (int i = 1; i <= 8; ++i)
+    {
         bjMouse(g_win, 2, x, y0 + (y1 - y0) * i / 8, 1);
+    }
     bjMouse(g_win, 1, x, y1, 1);
     bjPump(g_win);
 }
@@ -245,11 +283,13 @@ static uint32_t regionHash(int x0, int y0, int x1, int y1)
     const uint32_t* fb = bjFramebuffer(&w, &h);
     uint32_t hash = 2166136261u;
     for (int y = y0; y < y1 && y < h; ++y)
+    {
         for (int x = x0; x < x1 && x < w; ++x)
         {
             hash ^= fb[y * w + x] & 0xffffffu;
             hash *= 16777619u;
         }
+    }
     return hash;
 }
 static int greenPixels(int x0, int y0, int x1, int y1)
@@ -258,6 +298,7 @@ static int greenPixels(int x0, int y0, int x1, int y1)
     const uint32_t* fb = bjFramebuffer(&w, &h);
     int n = 0;
     for (int y = y0; y < y1 && y < h; ++y)
+    {
         for (int x = x0; x < x1 && x < w; ++x)
         {
             const uint32_t px = fb[y * w + x];
@@ -265,8 +306,11 @@ static int greenPixels(int x0, int y0, int x1, int y1)
             const int g = (int) (px >> 8) & 0xff;
             const int b = (int) px & 0xff;
             if (g > 120 && g > r + 40 && g > b + 40)
+            {
                 ++n;
+            }
         }
+    }
     return n;
 }
 
@@ -408,8 +452,12 @@ int main(int argc, char** argv)
             bjMemoryExport(slots.data(), occupied.data());
             int factoryCount = 0;
             for (int s : {0, 1, 2, 3, 4, 5, 6, 7, 100})
+            {
                 if (occupied[(size_t) s])
+                {
                     ++factoryCount;
+                }
+            }
             std::snprintf(detail, sizeof(detail),
                           "%d/9 factory slots occupied (0-7,100), "
                           "slot1 cutoff=%.3f slot100 cutoff=%.3f",

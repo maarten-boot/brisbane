@@ -23,7 +23,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-46s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -48,8 +50,12 @@ static void renderBoth(HammondB3Processor& p, double seconds, std::vector<Event>
         juce::AudioBuffer<float> b(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(b, midi);
         outL.insert(outL.end(), b.getReadPointer(0), b.getReadPointer(0) + n);
         outR.insert(outR.end(), b.getReadPointer(1), b.getReadPointer(1) + n);
@@ -67,7 +73,9 @@ static void setDevRaw(HammondB3Processor& p, int i, float raw)
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", i);
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(raw));
+    }
 }
 static float rawDev(HammondB3Processor& p, int i)
 {
@@ -100,7 +108,9 @@ static void setup(HammondB3Processor& p)
     clearAll(p);
     float base[77] = {};
     for (int i = 0; i < 77; ++i)
+    {
         base[i] = 0.0f;
+    }
     base[18] = 1;
     base[20] = 3;
     base[35] = 1;
@@ -133,17 +143,23 @@ static void setup(HammondB3Processor& p)
     base[75] = 0.5f;
     base[76] = 0;
     for (int i = 0; i < 77; ++i)
+    {
         setDevRaw(p, i, base[i]);
+    }
 }
 static double rms(const std::vector<float>& x, double a, double b)
 {
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double peak(const std::vector<float>& x, double a, double b)
@@ -152,7 +168,9 @@ static double peak(const std::vector<float>& x, double a, double b)
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     double m = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         m = std::max(m, (double) std::abs(x[(size_t) i]));
+    }
     return m;
 }
 static double diffRms(const std::vector<float>& x, const std::vector<float>& y, double a, double b)
@@ -160,7 +178,9 @@ static double diffRms(const std::vector<float>& x, const std::vector<float>& y, 
     const int i0 = (int) (a * kSr);
     const int i1 = std::min({(int) x.size(), (int) y.size(), (int) (b * kSr)});
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
     {
@@ -219,7 +239,9 @@ int main(int argc, char** argv)
             ++total;
             int size = 0;
             if (BinaryData::getNamedResource(b.symbol, size) && size > 0)
+            {
                 ++ok;
+            }
         }
         std::snprintf(buf, sizeof(buf), "%d/%d symbols", ok, total);
         audit("bitmap manifest symbols resolve", ok == total, buf);
@@ -334,7 +356,9 @@ int main(int argc, char** argv)
         setDevRaw(p, 2, 8);
         setDevRaw(p, 26, 8);
         if (preDev >= 0)
+        {
             setDevRaw(p, preDev, preVal);
+        }
         setDevRaw(p, dev, val);
         auto b = note(p, chan, 60, 2.0);
         double d = diffRms(a, b, 0.3, 2.0);
@@ -514,9 +538,13 @@ int main(int argc, char** argv)
     {
         setup(p);
         for (int i = 9; i < 18; ++i)
+        {
             setDevRaw(p, i, 8);
+        }
         for (int i = 0; i < 9; ++i)
+        {
             setDevRaw(p, i, 8);
+        }
         setDevRaw(p, 75, 0.25f);
         auto chord = render(p, 1.5,
                             {{0, juce::MidiMessage::noteOn(1, 48, 0.9f)},
@@ -567,7 +595,9 @@ int main(int argc, char** argv)
         std::vector<unsigned char> occ((size_t) BJ_MEMORY_SLOTS);
         bjMemoryExport(slots.data(), occ.data());
         for (int i = 0; i < 77; ++i)
+        {
             slots[(size_t) 7 * BJ_MEMORY_ACTIVE + i] = rawDev(p, i);
+        }
         occ[7] = 1;
         bjMemoryImport(slots.data(), occ.data());
         juce::MemoryBlock state;
@@ -589,7 +619,9 @@ int main(int argc, char** argv)
         gproc = &p;
         bjSetMidiCallback([](int c, int o, int v) {
             if (gproc)
+            {
                 gproc->handleBrightonMsg(c, o, v);
+            }
         });
         bjInitSynth();
         void* win = bjCreate(root);
@@ -629,7 +661,9 @@ int main(int argc, char** argv)
             auto dragV = [&](int x, int y, int dy) {
                 bjMouse(win, 0, x, y, 1);
                 for (int i = 1; i <= 10; ++i)
+                {
                     bjMouse(win, 2, x, y + dy * i / 10, 1);
+                }
                 bjMouse(win, 1, x, y + dy, 1);
                 bjPump(win);
             };
@@ -674,7 +708,9 @@ int main(int argc, char** argv)
             {
                 bjMouse(win, 0, 117, 115, 1);
                 for (int i = 1; i <= 10; ++i)
+                {
                     bjMouse(win, 2, 117 + 6 * i, 115 - 4 * i, 1);
+                }
                 bjMouse(win, 1, 177, 75, 1);
                 bjPump(win);
             }
@@ -744,7 +780,9 @@ int main(int argc, char** argv)
             {
                 bjMouse(win, 0, 180, 160, 1);
                 for (int i = 1; i <= 10; ++i)
+                {
                     bjMouse(win, 2, 180 + 5 * i, 160 - 3 * i, 1);
+                }
                 bjMouse(win, 1, 230, 130, 1);
                 bjPump(win);
             }

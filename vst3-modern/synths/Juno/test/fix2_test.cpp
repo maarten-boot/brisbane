@@ -17,7 +17,9 @@ static void check(bool ok, const char* what)
 {
     std::printf("%s %s\n", ok ? "PASS" : "FAIL", what);
     if (!ok)
+    {
         ++failures;
+    }
 }
 
 static constexpr double kSr = 44100.0;
@@ -26,7 +28,9 @@ static constexpr int kBlock = 512;
 static void setParam(JunoProcessor& p, const char* id, float norm)
 {
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, norm));
+    }
 }
 
 static void setupClean(JunoProcessor& p)
@@ -67,7 +71,9 @@ static std::vector<float> render(JunoProcessor& p, double seconds, std::vector<E
     std::vector<float> left;
     left.reserve((size_t) total);
     if (rightOut)
+    {
         rightOut->reserve((size_t) total);
+    }
     int pos = 0;
     while (pos < total)
     {
@@ -75,12 +81,18 @@ static std::vector<float> render(JunoProcessor& p, double seconds, std::vector<E
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         left.insert(left.end(), buf.getReadPointer(0), buf.getReadPointer(0) + n);
         if (rightOut)
+        {
             rightOut->insert(rightOut->end(), buf.getReadPointer(1), buf.getReadPointer(1) + n);
+        }
         pos += n;
     }
     return left;
@@ -92,10 +104,14 @@ static double measurePitch(const std::vector<float>& x, double startSec, double 
     const int a = (int) (startSec * kSr);
     const int b = std::min((int) x.size(), (int) (endSec * kSr));
     if (b - a < 2048)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = a; i < b; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (b - a);
     const int minLag = (int) (kSr / 1200.0);
     const int maxLag = (int) (kSr / 80.0);
@@ -105,7 +121,9 @@ static double measurePitch(const std::vector<float>& x, double startSec, double 
     {
         double corr = 0.0;
         for (int i = a; i + lag < b; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         if (corr > best)
         {
             best = corr;
@@ -123,7 +141,9 @@ static double noteFreq(int note)
 static bool nearNote(double measured, int note, double tolSemis = 0.35)
 {
     if (measured <= 0.0)
+    {
         return false;
+    }
     const double semis = 12.0 * std::log2(measured / noteFreq(note));
     return std::abs(semis) < tolSemis;
 }
@@ -236,7 +256,9 @@ int main()
         const int n = (int) (2.0 * kSr);
         std::vector<float> in((size_t) n), outL((size_t) n), outR((size_t) n);
         for (int i = 0; i < n; ++i)
+        {
             in[(size_t) i] = 0.5f * std::sin(2.0 * 3.14159265358979 * 440.0 * i / kSr);
+        }
         BristolChorus chorus;
         chorus.prepare(kSr);
         chorus.setMode(0);

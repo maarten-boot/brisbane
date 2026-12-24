@@ -18,7 +18,9 @@ static void audit(const char* what, bool ok, const char* detail)
 {
     std::printf("AUDIT %-34s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -33,7 +35,9 @@ static std::vector<float> render(ProphetProcessor& p, double seconds, std::vecto
 static void setParam(ProphetProcessor& p, const char* id, float norm)
 {
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, norm));
+    }
 }
 static void setRawInt(ProphetProcessor& p, const char* id, int v, int hi)
 {
@@ -55,15 +59,21 @@ static void setupClean(ProphetProcessor& p)
     const char* floats[] = {"polyModFilt", "polyModOscB", "wheelMix",  "glide",
                             "mixB",        "mixNoise",    "resonance", "vcfEnv"};
     for (auto* id : floats)
+    {
         setParam(p, id, 0.0f);
+    }
     const char* off[] = {"pmFreqA", "pmPwA",     "pmFilter", "lfoRamp",  "lfoSquare", "wmFreqA",
                          "wmFreqB", "wmPwA",     "wmPwB",    "wmFilter", "oscAPulse", "oscASync",
                          "oscBTri", "oscBPulse", "oscBLfo",  "unison",   "vcfKbd",    "a440"};
     for (auto* id : off)
+    {
         setParam(p, id, 0.0f);
+    }
     const char* on[] = {"lfoTri", "oscARamp", "oscBRamp", "oscBKbd"};
     for (auto* id : on)
+    {
         setParam(p, id, 1.0f);
+    }
     setRawInt(p, "oscATranspose", 2, 5);
     setRawInt(p, "oscBTranspose", 2, 5);
     setParam(p, "oscAPW", 0.5f);
@@ -101,8 +111,12 @@ static std::vector<float> render(ProphetProcessor& p, double seconds, std::vecto
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         left.insert(left.end(), buf.getReadPointer(0), buf.getReadPointer(0) + n);
         pos += n;
@@ -118,10 +132,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -144,10 +162,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -157,30 +179,38 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest < best * 0.9)
+        {
             break;
+        }
         bestLag = halfLag;
         best = halfBest;
     }
@@ -226,7 +256,9 @@ static ProphetProcessor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value);
+    }
 }
 // Device centre in window pixels. Brighton panel 0 at (11,7),
 // 722x167 px; device ax=relx*722/1000, ay=rely*167/1000, and the
@@ -307,11 +339,15 @@ int main(int argc, char** argv)
         std::vector<Event> chord;
         const int notes[5] = {48, 55, 60, 64, 67};
         for (int n : notes)
+        {
             chord.push_back({0, juce::MidiMessage::noteOn(1, n, 0.9f)});
+        }
         auto cx = render(p, 0.8, chord);
         double weakest = 1e9;
         for (int n : notes)
+        {
             weakest = std::min(weakest, goertzel(cx, noteFreq(n), 0.3, 0.75));
+        }
         std::snprintf(detail, sizeof(detail), "5-note chord weakest fundamental %.3f rms %.3f", weakest,
                       rms(cx, 0.3, 0.75));
         audit("polyphony 5 voices", weakest > 0.01, detail);
@@ -737,7 +773,9 @@ int main(int argc, char** argv)
             setParam(p, "lfoFreq", 0.6f);
             setParam(p, "lfoTri", 0.0f);
             if (waveIds[w] != nullptr)
+            {
                 setParam(p, waveIds[w], 1.0f);
+            }
             waveSpread[w] = pitchSpread(wheelNote(1.2), 0.2, 1.1);
         }
         std::snprintf(detail, sizeof(detail), "lfo wave spread tri %.1f sqr %.1f ramp %.1f sine %.1f", waveSpread[0],
@@ -828,8 +866,12 @@ int main(int argc, char** argv)
             const uint32_t* fb = bjFramebuffer(&w, &h);
             long nonBlack = 0;
             for (int i = 0; i < w * h; ++i)
+            {
                 if ((fb[i] & 0x00ffffffu) != 0)
+                {
                     ++nonBlack;
+                }
+            }
             std::snprintf(detail, sizeof(detail), "framebuffer %dx%d nonblack %ld", w, h, nonBlack);
             audit("brighton panel paint", w == BJ_WIDTH && h == BJ_HEIGHT && nonBlack > 50000, detail);
             // Dump panel PNG for visual inspection.
@@ -840,7 +882,9 @@ int main(int argc, char** argv)
                 {
                     auto* row = (uint32_t*) bd.getLinePointer(y);
                     for (int x = 0; x < w; ++x)
+                    {
                         row[x] = 0xff000000u | (fb[y * w + x] & 0x00ffffffu);
+                    }
                 }
                 juce::File png = juce::File::getCurrentWorkingDirectory().getChildFile("panel.png");
                 juce::FileOutputStream out(png);
@@ -880,18 +924,28 @@ int main(int argc, char** argv)
                 bjSetDevice(g_win, i, isTranspose ? 2.0f : isKnob ? 0.5f : 0.0f);
                 bp.syncingToGui = false;
                 if (isTranspose)
+                {
                     setRawInt(bp, ids[i], 2, 5);
+                }
                 else
+                {
                     setParam(bp, ids[i], isKnob ? 0.5f : 0.0f);
+                }
                 const float before = raw(bp, ids[i]);
                 if (isKnob)
+                {
                     dragKnob(devs[i][0], devs[i][1], devs[i][2], devs[i][3], true);
+                }
                 else
+                {
                     clickDev(devs[i][0], devs[i][1], devs[i][2], devs[i][3]);
+                }
                 const float after = raw(bp, ids[i]);
                 const bool ok = std::abs(after - before) > 0.01f;
                 if (ok)
+                {
                     ++probeOk;
+                }
                 std::snprintf(detail, sizeof(detail), "dev %d %s %.3f -> %.3f", i, ids[i], before, after);
                 audit((juce::String("probe ") + ids[i]).toRawUTF8(), ok, detail);
             }
@@ -1017,7 +1071,9 @@ int main(int argc, char** argv)
             setParam(bp, "lfoFreq", 0.7f);
             bjMouse(g_win, 0, 59, 275, 1);
             for (int i = 1; i <= 6; ++i)
+            {
                 bjMouse(g_win, 2, 59, 275 - i * 9, 1);
+            }
             bjMouse(g_win, 1, 59, 222, 1);
             double leverSpread = pitchSpread(renderNote(bp, 69, 1.2), 0.2, 1.1);
             std::snprintf(detail, sizeof(detail), "mod lever spread %.1f Hz", leverSpread);
@@ -1027,7 +1083,9 @@ int main(int argc, char** argv)
             setupClean(bp);
             bjMouse(g_win, 0, 34, 275, 1);
             for (int i = 1; i <= 6; ++i)
+            {
                 bjMouse(g_win, 2, 34, 275 - i * 9, 1);
+            }
             // Pitch lever is spring-centred (BRIGHTON_CENTER):
             // measure while held, then release.
             double leverPitch = measurePitch(renderNote(bp, 69, 0.6), 0.2, 0.55);

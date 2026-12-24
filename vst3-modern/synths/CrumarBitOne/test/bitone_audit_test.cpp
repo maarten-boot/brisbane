@@ -27,7 +27,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-38s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
     std::fflush(stdout);
 }
 static constexpr double kSr = 44100.0;
@@ -42,7 +44,9 @@ struct Event
 static void setRaw(BitOneProcessor& p, const char* id, float rawV)
 {
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(rawV));
+    }
 }
 static float raw(BitOneProcessor& p, const char* id)
 {
@@ -63,7 +67,9 @@ static std::vector<float> render(BitOneProcessor& p, double seconds, std::vector
     std::vector<float> left;
     left.reserve((size_t) total);
     if (rightOut)
+    {
         rightOut->clear();
+    }
     int pos = 0;
     while (pos < total)
     {
@@ -71,12 +77,18 @@ static std::vector<float> render(BitOneProcessor& p, double seconds, std::vector
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         left.insert(left.end(), buf.getReadPointer(0), buf.getReadPointer(0) + n);
         if (rightOut)
+        {
             rightOut->insert(rightOut->end(), buf.getReadPointer(1), buf.getReadPointer(1) + n);
+        }
         pos += n;
     }
     return left;
@@ -93,10 +105,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -119,10 +135,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = (int) std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -132,30 +152,38 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest < best * 0.9)
+        {
             break;
+        }
         bestLag = halfLag;
         best = halfBest;
     }
@@ -235,7 +263,9 @@ static void setupClean(BitOneProcessor& p)
     {
         auto A = [&](int addr, float v) { setAddr(p, layer, addr, v); };
         for (int addr = 0; addr < 200; ++addr)
+        {
             A(addr, 0.0f);
+        }
         A(9, 0.5f);
         A(11, 0.5f); // LFO1 rate/env gain
         A(24, 1.0f);
@@ -294,7 +324,9 @@ static BitOneProcessor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value, int chan)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value, chan);
+    }
 }
 static void clickXY(int x, int y)
 {
@@ -311,7 +343,9 @@ static void dragKnob(int dev, bool up)
     const int cx = kDeviceCoords[dev].x, cy = kDeviceCoords[dev].y;
     bjMouse(g_win, 0, cx - 20, cy, 1);
     for (int i = 1; i <= 10; ++i)
+    {
         bjMouse(g_win, 2, cx - 20 + (up ? i * 8 : -i * 8), cy + (up ? -1 : 1) * i * 2, 1);
+    }
     bjMouse(g_win, 1, cx + (up ? 80 : -80), cy + (up ? -20 : 20), 1);
     bjPump(g_win);
 }
@@ -320,7 +354,9 @@ static void dragRotary(int dev, bool up)
     const int cx = kDeviceCoords[dev].x, cy = kDeviceCoords[dev].y;
     bjMouse(g_win, 0, cx - 20, cy, 1);
     for (int i = 1; i <= 10; ++i)
+    {
         bjMouse(g_win, 2, cx - 20 + (up ? i * 8 : -i * 8), cy + (up ? -1 : 1) * i * 2, 1);
+    }
     bjMouse(g_win, 1, cx + (up ? 80 : -80), cy + (up ? -20 : 20), 1);
     bjPump(g_win);
 }
@@ -329,7 +365,9 @@ static void dragSlider(int dev, bool up)
     const int cx = kDeviceCoords[dev].x, cy = kDeviceCoords[dev].y;
     bjMouse(g_win, 0, cx, cy, 1);
     for (int i = 1; i <= 10; ++i)
+    {
         bjMouse(g_win, 2, cx, cy + (up ? -1 : 1) * i * 4, 1);
+    }
     bjMouse(g_win, 1, cx, cy + (up ? -40 : 40), 1);
     bjPump(g_win);
 }
@@ -386,7 +424,9 @@ int main(int argc, char** argv)
         std::vector<Event> ev;
         ev.push_back({0, juce::MidiMessage::controllerEvent(1, 123, 0)});
         for (int n : {48, 52, 55, 60, 64, 67})
+        {
             ev.push_back({0, noteOn(n)});
+        }
         std::vector<float> r2;
         auto chord = render(p, 1.5, ev, &r2);
         std::snprintf(detail, sizeof(detail), "L %.4f R %.4f", rms(chord, 0.5, 1.4), rms(r2, 0.5, 1.4));
@@ -1197,7 +1237,9 @@ int main(int argc, char** argv)
         std::vector<Event> ev;
         ev.push_back({0, juce::MidiMessage::controllerEvent(1, 123, 0)});
         for (int n : {48, 50, 52, 53, 55, 57, 59, 60})
+        {
             ev.push_back({0, noteOn(n)});
+        }
         auto stolen = render(p, 1.5, ev);
         std::snprintf(detail, sizeof(detail), "rms %.4f g(60) %.4f", rms(stolen, 0.5, 1.4),
                       goertzel(stolen, noteFreq(60), 0.5, 1.4));
@@ -1276,9 +1318,13 @@ int main(int argc, char** argv)
             render(p, 0.2, {{0, juce::MidiMessage::programChange(1, slot)}});
             auto x = renderNote(p, 60, 1.2);
             if (rms(x, 0.4, 1.1) > 0.001)
+            {
                 ++sounding;
+            }
             else
+            {
                 std::printf("  factory slot %d rms %.5f\n", slot, rms(x, 0.4, 1.1));
+            }
         }
         std::snprintf(detail, sizeof(detail), "sounding %d/12", sounding);
         audit("factory slots program change", sounding >= 9, detail);
@@ -1318,9 +1364,13 @@ int main(int argc, char** argv)
             int size = 0;
             const char* data = BinaryData::getNamedResource(b.symbol, size);
             if (data != nullptr && size > 0)
+            {
                 ++extracted;
+            }
             else
+            {
                 std::printf("  absent bitmap symbol %s (%s)\n", b.symbol, b.relPath);
+            }
         }
         std::snprintf(detail, sizeof(detail), "extracted %d manifest %d absent %d", extracted, manifestCount,
                       manifestCount - extracted);
@@ -1345,8 +1395,12 @@ int main(int argc, char** argv)
             const uint32_t* fb = bjFramebuffer(&w, &h);
             long nonBlack = 0;
             for (int i = 0; i < w * h; ++i)
+            {
                 if ((fb[i] & 0x00ffffffu) != 0)
+                {
                     ++nonBlack;
+                }
+            }
             std::snprintf(detail, sizeof(detail), "framebuffer %dx%d nonblack %ld layer %d", w, h, nonBlack,
                           bjPanelLayer());
             audit("brighton panel paint", w == BJ_WIDTH && h == BJ_HEIGHT && nonBlack > 50000, detail);
@@ -1357,7 +1411,9 @@ int main(int argc, char** argv)
                 {
                     auto* row = (uint32_t*) bd.getLinePointer(y);
                     for (int x = 0; x < w; ++x)
+                    {
                         row[x] = 0xff000000u | (fb[y * w + x] & 0x00ffffffu);
+                    }
                 }
                 juce::File png = juce::File::getCurrentWorkingDirectory().getChildFile("panel.png");
                 juce::FileOutputStream out(png);
@@ -1371,17 +1427,23 @@ int main(int argc, char** argv)
             for (int dev = 1; dev <= 76; ++dev)
             {
                 if (dev == 12)
+                {
                     continue;
+                }
                 ++addrTotal;
                 clickDev(dev);
                 const int tens = (int) std::lround(bjMemParam(232));
                 const int units = (int) std::lround(bjMemParam(233));
                 if (tens * 10 + units == dev)
+                {
                     ++addrOk;
+                }
                 else
+                {
                     std::printf("  addr dev %d display %d%d mem232 %.3f"
                                 " mem233 %.3f\n",
                                 dev, tens, units, bjMemParam(232), bjMemParam(233));
+                }
             }
             std::snprintf(detail, sizeof(detail), "address buttons %d/%d", addrOk, addrTotal);
             audit("panel address buttons", addrOk == addrTotal, detail);
@@ -1487,7 +1549,9 @@ int main(int argc, char** argv)
             clickDev(219); // Address entry
             clickDev(19);
             for (int i = 0; i < 10; ++i)
+            {
                 clickDev(229); // inc cutoff
+            }
             const float editedCut = rawAddr(bp, 0, 19);
             clickDev(220); // Lower entry: reselect location 50
             clickDev(213);

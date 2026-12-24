@@ -24,7 +24,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-42s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -51,16 +53,24 @@ static std::vector<float> render(Ms20Processor& p, double seconds, std::vector<E
         juce::AudioBuffer<float> buf(2, n);
         buf.clear();
         if (extFreq > 0.0)
+        {
             for (int ch = 0; ch < 2; ++ch)
             {
                 float* w = buf.getWritePointer(ch);
                 for (int i = 0; i < n; ++i)
+                {
                     w[i] = extAmp * (float) std::sin(2.0 * kPi * extFreq * (pos + i) / kSr);
+                }
             }
+        }
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         out.insert(out.end(), buf.getReadPointer(0), buf.getReadPointer(0) + n);
         pos += n;
@@ -76,7 +86,9 @@ static void setDevRaw(Ms20Processor& p, int i, float raw)
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", i);
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(raw));
+    }
 }
 static float rawDev(Ms20Processor& p, int i)
 {
@@ -95,7 +107,9 @@ static void setupClean(Ms20Processor& p)
     }
     Ms20Voice::Params d;
     for (int i = 0; i < 79; ++i)
+    {
         setDevRaw(p, i, d.d[(size_t) i]);
+    }
     setDevRaw(p, 9, 0.0f);  // mixer VCO2 off
     setDevRaw(p, 16, 0.9f); // LPF open
     setDevRaw(p, 17, 0.0f); // LPF peak 0
@@ -112,10 +126,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double measurePitch(const std::vector<float>& x, double a, double b)
@@ -123,10 +141,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -136,30 +158,38 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest < best * 0.9)
+        {
             break;
+        }
         bestLag = halfLag;
         best = halfBest;
     }
@@ -210,7 +240,9 @@ static Ms20Processor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value);
+    }
 }
 // Device centres in window pixels: panel (12,25) 980x677 in
 // 1000-scale over 865x440 (brightonPanelMgt configurePanel:
@@ -285,8 +317,12 @@ int main(int argc, char** argv)
         Ms20Voice::Params d;
         bool ok = true;
         for (int i = 0; i < 79; ++i)
+        {
             if (std::abs(rawDev(proc, i) - d.d[(size_t) i]) > 0.001f)
+            {
                 ok = false;
+            }
+        }
         std::snprintf(buf, sizeof(buf), "d0=%.0f d16=%.2f d35=%.2f", rawDev(proc, 0), rawDev(proc, 16),
                       rawDev(proc, 35));
         audit("defaults = preset slot0", ok, buf);
@@ -308,7 +344,9 @@ int main(int argc, char** argv)
             int size = 0;
             const char* data = BinaryData::getNamedResource(b.symbol, size);
             if (data != nullptr && size > 0)
+            {
                 ++okCount;
+            }
         }
         std::snprintf(buf, sizeof(buf), "%d/%d symbols present", okCount, total);
         audit("bitmap manifest symbols", okCount == total, buf);
@@ -331,8 +369,12 @@ int main(int argc, char** argv)
         const uint32_t* fb = bjFramebuffer(&w, &h);
         long nonzero = 0;
         for (int i = 0; i < w * h; ++i)
+        {
             if (fb[i] & 0x00ffffffu)
+            {
                 ++nonzero;
+            }
+        }
         std::snprintf(buf, sizeof(buf), "%dx%d nonzero=%ld", w, h, nonzero);
         audit("panel framebuffer painted", w == 865 && h == 440 && nonzero > 100000, buf);
     }
@@ -1038,7 +1080,9 @@ int main(int argc, char** argv)
         setupClean(proc);
         // Sync panel knobs so memory save below is coherent.
         for (int i = 0; i <= 35; ++i)
+        {
             setPanelDev(proc, i, rawDev(proc, i));
+        }
         clickDev(40); // MG OUT jack
         clickDev(65); // LPF CUTOFF jack (input op 5)
         std::snprintf(buf, sizeof(buf), "d40=%.0f (5 exp)", rawDev(proc, 40));
@@ -1057,7 +1101,9 @@ int main(int argc, char** argv)
     {
         setupClean(proc);
         for (int i = 0; i <= 35; ++i)
+        {
             setPanelDev(proc, i, rawDev(proc, i));
+        }
         // Bristol digit entry accumulates into synth->location
         // (location = location*10 + digit, reset to digit at
         // >=1000; load/save do not reset it -- verbatim
@@ -1133,7 +1179,9 @@ int main(int argc, char** argv)
     {
         setupClean(proc);
         for (int i = 0; i <= 35; ++i)
+        {
             setPanelDev(proc, i, rawDev(proc, i));
+        }
         // White key in keyboard panel (x 121..848, y 308..440).
         bjMouse(g_win, 0, 400, 400, 1);
         bjMouse(g_win, 1, 400, 400, 1);
@@ -1151,7 +1199,9 @@ int main(int argc, char** argv)
         // bends up (verbatim Bristol panel behaviour).
         bjMouse(g_win, 0, 49, 368, 1);
         for (int i = 1; i <= 6; ++i)
+        {
             bjMouse(g_win, 2, 49, 368 + i * 8, 1);
+        }
         auto z = renderNote(proc, 69, 1.0);
         double fBend = measurePitch(z, 0.3, 0.9);
         bjMouse(g_win, 1, 49, 416, 1);
@@ -1162,7 +1212,9 @@ int main(int argc, char** argv)
         setDevRaw(proc, 21, 0.5f);
         bjMouse(g_win, 0, 87, 368, 1);
         for (int i = 1; i <= 6; ++i)
+        {
             bjMouse(g_win, 2, 87, 368 + i * 8, 1);
+        }
         bjMouse(g_win, 1, 87, 416, 1);
         auto w = renderNote(proc, 69, 1.5);
         double spread = pitchSpread(w, 0.3, 1.4);

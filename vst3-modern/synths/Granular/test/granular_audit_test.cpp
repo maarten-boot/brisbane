@@ -24,7 +24,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-44s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -49,8 +51,12 @@ static void renderBoth(GranularProcessor& p, double seconds, std::vector<Event> 
         juce::AudioBuffer<float> b(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(b, midi);
         outL.insert(outL.end(), b.getReadPointer(0), b.getReadPointer(0) + n);
         outR.insert(outR.end(), b.getReadPointer(1), b.getReadPointer(1) + n);
@@ -72,7 +78,9 @@ static void setDevRaw(GranularProcessor& p, int i, float raw)
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", i);
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(raw));
+    }
 }
 static float rawDev(GranularProcessor& p, int i)
 {
@@ -91,7 +99,9 @@ static void setupClean(GranularProcessor& p)
         p.prepareToPlay(kSr, kBlock);
     }
     for (int i = 0; i < 129; ++i)
+    {
         setDevRaw(p, i, 0.0f);
+    }
     setDevRaw(p, 0, 0.02f);
     setDevRaw(p, 1, 0.30f);
     setDevRaw(p, 2, 0.85f);
@@ -117,10 +127,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double peak(const std::vector<float>& x, double a, double b)
@@ -129,7 +143,9 @@ static double peak(const std::vector<float>& x, double a, double b)
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     double m = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         m = std::max(m, (double) std::abs(x[(size_t) i]));
+    }
     return m;
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -179,7 +195,9 @@ static GranularProcessor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value);
+    }
 }
 // Device centres in Brighton window pixels (740x400): panel 0
 // (5,5,990,560) in 1000-scale -> x 3.7..736, y 2..226, device
@@ -217,7 +235,9 @@ static void dragKnobXY(int cx, int cy, bool up)
     // Brighton rotary knobs respond to vertical drag.
     bjMouse(g_win, 0, cx, cy, 1);
     for (int i = 1; i <= 6; ++i)
+    {
         bjMouse(g_win, 2, cx, cy + (up ? -8 * i : 8 * i), 1);
+    }
     bjMouse(g_win, 1, cx, cy + (up ? -48 : 48), 1);
 }
 static void setPanelDev(GranularProcessor& p, int index, float value)
@@ -233,7 +253,9 @@ static long fbChecksum()
     const uint32_t* fb = bjFramebuffer(&w, &h);
     long s = 0;
     for (int i = 0; i < w * h; ++i)
+    {
         s += (long) (fb[i] & 0x00ffffffu) & 0xff;
+    }
     return s;
 }
 
@@ -273,9 +295,13 @@ int main(int argc, char** argv)
             // in the repo (BinaryData collision); editor extracts
             // it to the real path from the embedded resource.
             if (!f.existsAsFile() && std::strcmp(b.relPath, "bitmaps/textures/granular.xpm") == 0)
+            {
                 f = juce::File(bitmapRoot).getChildFile("bitmaps/textures/granular_tex.xpm");
+            }
             if (f.existsAsFile() && f.getSize() > 0)
+            {
                 ++okCount;
+            }
         }
         std::snprintf(buf, sizeof(buf), "%d/%d bitmap files", okCount, n);
         audit("bitmap manifest complete", okCount == n, buf);
@@ -287,11 +313,13 @@ int main(int argc, char** argv)
         bool ok = true;
         int badDev = -1;
         for (int i = 0; i < 129; ++i)
+        {
             if (std::abs(rawDev(proc, i) - d.d[(size_t) i]) > 0.001f)
             {
                 ok = false;
                 badDev = i;
             }
+        }
         std::snprintf(buf, sizeof(buf), "badDev=%d gain=%.2f env1->gain=%.2f", badDev, rawDev(proc, 15),
                       rawDev(proc, 26));
         audit("defaults = completed slot0", ok, buf);
@@ -329,7 +357,9 @@ int main(int argc, char** argv)
         audit("panel framebuffer painted", before != 0, buf);
     }
     for (int i = 0; i < 129; ++i)
+    {
         setPanelDev(proc, i, rawDev(proc, i));
+    }
 
     // Mouse probe every visible device (77).
     for (const auto& dxy : kDevXY)
@@ -338,9 +368,13 @@ int main(int argc, char** argv)
         setPanelDev(proc, dxy.index, start);
         const float before = rawDev(proc, dxy.index);
         if (dxy.type == 2)
+        {
             clickXY(dxy.x, dxy.y);
+        }
         else
+        {
             dragKnobXY(dxy.x, dxy.y, true);
+        }
         const float after = rawDev(proc, dxy.index);
         char name[64];
         std::snprintf(name, sizeof(name), "mouse probe d%d", dxy.index);
@@ -377,7 +411,9 @@ int main(int argc, char** argv)
             double r = rms(x, 0.1, 1.1);
             worst = std::min(worst, r);
             if (r < 0.003)
+            {
                 ok = false;
+            }
             render(proc, 0.1, {{0, juce::MidiMessage::controllerEvent(1, 120, 0)}});
         }
         std::snprintf(buf, sizeof(buf), "worst preset rms=%.4f", worst);
@@ -410,7 +446,9 @@ int main(int argc, char** argv)
         bjMemoryExport(slots.data(), occ.data());
         int occupied = 0;
         for (auto o : occ)
+        {
             occupied += o ? 1 : 0;
+        }
         std::snprintf(buf, sizeof(buf), "occupied slots=%d", occupied);
         audit("memory slots seeded+saved", occupied >= 8, buf);
     }
@@ -438,7 +476,9 @@ int main(int argc, char** argv)
         renderBoth(proc, secs, {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}}, aL, aR);
         std::vector<float> a(aL.size());
         for (size_t i = 0; i < a.size(); ++i)
+        {
             a[i] = aL[i] + aR[i];
+        }
         render(proc, 0.1, {{0, juce::MidiMessage::controllerEvent(1, 120, 0)}});
         setupClean(proc);
         setupB();
@@ -446,7 +486,9 @@ int main(int argc, char** argv)
         renderBoth(proc, secs, {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}}, bL, bR);
         std::vector<float> b(bL.size());
         for (size_t i = 0; i < b.size(); ++i)
+        {
             b[i] = bL[i] + bR[i];
+        }
         render(proc, 0.1, {{0, juce::MidiMessage::controllerEvent(1, 120, 0)}});
         return std::pair<std::vector<float>, std::vector<float>>{a, b};
     };
@@ -651,7 +693,9 @@ int main(int argc, char** argv)
                     setDevRaw(proc, 18, 0.3f);
                     setDevRaw(proc, 72, 1.0f); // noise level max
                     if (s == 0 && b == 0 && !routed)
+                    {
                         setDevRaw(proc, 26, 0.0f); // unroute Env1->Gain
+                    }
                     if (s == 1 || s == 2)
                     {
                         int base = s * 5;
@@ -662,20 +706,28 @@ int main(int argc, char** argv)
                         setDevRaw(proc, base + 4, 1.0f);
                     }
                     if (routed)
+                    {
                         setDevRaw(proc, kBase[s] + b, kBtnVal[b]);
+                    }
                 };
                 // LFO needs mod wheel; render with wheel event.
                 auto renderSrc = [&]() {
                     std::vector<float> L, R;
                     if (s == 3)
+                    {
                         renderBoth(proc, 1.0,
                                    {{0, juce::MidiMessage::controllerEvent(1, 1, 127)},
                                     {0, juce::MidiMessage::noteOn(1, 69, 0.9f)}},
                                    L, R);
+                    }
                     else
+                    {
                         renderBoth(proc, 1.0, {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}}, L, R);
+                    }
                     for (size_t i = 0; i < L.size(); ++i)
+                    {
                         L[i] += R[i];
+                    }
                     return L;
                 };
                 setupClean(proc);
@@ -762,7 +814,9 @@ int main(int argc, char** argv)
         auto pr = diffVs(
             [&] {
                 for (int i = 82; i < 129; ++i)
+                {
                     setDevRaw(proc, i, 1.0f);
+                }
             },
             [&] {});
         std::snprintf(buf, sizeof(buf), "diff=%.6f base=%.4f", diffRms(pr.first, pr.second, 0.1, 0.9),

@@ -24,7 +24,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-44s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -36,7 +38,9 @@ static void setDev(MixerProcessor& p, int i, float raw)
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", i);
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(raw));
+    }
 }
 static float rawDev(MixerProcessor& p, int i)
 {
@@ -47,7 +51,9 @@ static float rawDev(MixerProcessor& p, int i)
 static void defaults(MixerProcessor& p)
 {
     for (int i = 0; i < MV::kDevices; ++i)
+    {
         setDev(p, i, MV::defaultDevice(i));
+    }
     p.requestPanic();
 }
 // Render stereo input (sine L/R or burst) -> stereo output.
@@ -73,9 +79,13 @@ static Stereo render(MixerProcessor& p, double seconds, double hzL = 440.0, doub
             double t = (pos + i) / kSr;
             float env = 1.0f;
             if (burst == 1) // loud 0.15s, quiet after
+            {
                 env = t < 0.15 ? 1.0f : 0.08f;
+            }
             else if (burst == 2) // quiet, loud, quiet
+            {
                 env = (t > 0.2 && t < 0.45) ? 1.0f : 0.08f;
+            }
             float noise = 0.0f;
             if (hzL < 0)
             {
@@ -98,10 +108,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double diffRms(const std::vector<float>& a, const std::vector<float>& b, double t0, double t1)
@@ -109,7 +123,9 @@ static double diffRms(const std::vector<float>& a, const std::vector<float>& b, 
     const int i0 = (int) (t0 * kSr);
     const int i1 = std::min({(int) a.size(), (int) b.size(), (int) (t1 * kSr)});
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
     {
@@ -126,7 +142,9 @@ static void soloStrip(MixerProcessor& p, int chan, int input = 0)
     {
         setDev(p, MV::chanIndex(c, MV::kVol), 0.0f);
         for (int k = 0; k < 16; ++k)
+        {
             setDev(p, MV::chanIndex(c, k), k == input ? 1.01f : 0.0f);
+        }
     }
     setDev(p, MV::chanIndex(chan, MV::kVol), 1.0f);
     setDev(p, MV::chanIndex(chan, MV::kPan), 0.5f);
@@ -138,7 +156,9 @@ static MixerProcessor* g_proc = nullptr;
 static void brightonCb(int c, int o, int v)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(c, o, v);
+    }
 }
 static void clickXY(int x, int y)
 {
@@ -160,7 +180,9 @@ static void dragXY(int x, int y, int dx, int dy)
 {
     bjMouse(g_win, 0, x, y, 1);
     for (int i = 1; i <= 8; ++i)
+    {
         bjMouse(g_win, 2, x + dx * i / 8, y + dy * i / 8, 1);
+    }
     bjMouse(g_win, 1, x + dx, y + dy, 1);
 }
 
@@ -182,9 +204,13 @@ int main(int argc, char** argv)
             int size = 0;
             const char* data = BinaryData::getNamedResource(b.symbol, size);
             if (data != nullptr && size > 0)
+            {
                 ++ok;
+            }
             else
+            {
                 std::printf("  missing bitmap symbol %s (%s)\n", b.symbol, b.relPath);
+            }
         }
         std::snprintf(buf, sizeof(buf), "%d/%d symbols in BinaryData", ok, total);
         audit("bitmap manifest == BinaryData", ok == total, buf);
@@ -278,7 +304,9 @@ int main(int argc, char** argv)
             setDev(proc, MV::chanIndex(c, MV::kMute), 1.0f);
             double r2 = rms(render(proc, 0.3).l, 0.08, 0.25);
             if (r1 > r0 * 1.5 && r2 < 0.001)
+            {
                 ++okCount;
+            }
         }
         std::snprintf(buf, sizeof(buf), "%d/16 strips gain+mute", okCount);
         audit("all strips gain/mute", okCount == 16, buf);
@@ -333,7 +361,9 @@ int main(int argc, char** argv)
             setDev(proc, MV::chanIndex(0, MV::kBFreq), 1.0f);
             double r0 = rms(render(proc, 0.5, fh[f - 1], fh[f - 1]).l, 0.15, 0.45);
             for (int k = 0; k < 4; ++k)
+            {
                 setDev(proc, MV::chanIndex(0, MV::kFiltSelect + k), k == f ? 1.01f : 0.0f);
+            }
             double r1 = rms(render(proc, 0.5, fh[f - 1], fh[f - 1]).l, 0.15, 0.45);
             std::snprintf(buf, sizeof(buf), "rms %.4f -> %.4f", r0, r1);
             audit(fn[f - 1], r1 < r0 * 0.6, buf);
@@ -347,7 +377,9 @@ int main(int argc, char** argv)
             soloStrip(proc, 0, 0);
             auto x0 = render(proc, 0.8, 440, 440, 0.9f, 0.9f, 2);
             for (int k = 0; k < 3; ++k)
+            {
                 setDev(proc, MV::chanIndex(0, MV::kDynSelect + k), k == d ? 1.01f : 0.0f);
+            }
             setDev(proc, MV::chanIndex(0, MV::kDynSens), 0.85f);
             setDev(proc, MV::chanIndex(0, MV::kDynSus), 0.9f);
             auto x1 = render(proc, 0.8, 440, 440, 0.9f, 0.9f, 2);
@@ -373,7 +405,9 @@ int main(int argc, char** argv)
             auto run = [&](float v) {
                 soloStrip(proc, 0, 0);
                 for (int k = 0; k < 3; ++k)
+                {
                     setDev(proc, MV::chanIndex(0, MV::kDynSelect + k), k == t.dyn ? 1.01f : 0.0f);
+                }
                 setDev(proc, MV::chanIndex(0, MV::kDynSens), 0.85f);
                 setDev(proc, MV::chanIndex(0, MV::kDynSus), 0.9f);
                 setDev(proc, MV::chanIndex(0, t.dev), v);
@@ -394,7 +428,9 @@ int main(int argc, char** argv)
             auto run = [&](float amt, float spd, float dpt) {
                 soloStrip(proc, 0, 0);
                 for (int k = 0; k < 7; ++k)
+                {
                     setDev(proc, MV::chanIndex(0, MV::kFxSelect + k), k == a ? 1.01f : 0.0f);
+                }
                 setDev(proc, MV::chanIndex(0, MV::kFxVol), amt);
                 setDev(proc, MV::chanIndex(0, MV::kFxSpd), spd);
                 setDev(proc, MV::chanIndex(0, MV::kFxDpt), dpt);
@@ -423,13 +459,17 @@ int main(int argc, char** argv)
         {
             setDev(proc, MV::chanIndex(0, MV::kPreSend), 1.0f);
             for (int k = 0; k < 4; ++k)
+            {
                 setDev(proc, MV::chanIndex(0, MV::kPreSelect + k), k == b ? 1.0f : 0.0f);
+            }
         }
         else
         {
             setDev(proc, MV::chanIndex(0, MV::kPostSend), 1.0f);
             for (int k = 0; k < 4; ++k)
+            {
                 setDev(proc, MV::chanIndex(0, MV::kPostSelect + k), k == b - 4 ? 1.0f : 0.0f);
+            }
         }
         auto x = render(proc, 0.4);
         char name[64];
@@ -447,13 +487,17 @@ int main(int argc, char** argv)
             {
                 setDev(proc, MV::chanIndex(0, MV::kPreSend), 1.0f);
                 for (int k = 0; k < 4; ++k)
+                {
                     setDev(proc, MV::chanIndex(0, MV::kPreSelect + k), k == 0 ? 1.0f : 0.0f);
+                }
             }
             else
             {
                 setDev(proc, MV::chanIndex(0, MV::kPostSend), 1.0f);
                 for (int k = 0; k < 4; ++k)
+                {
                     setDev(proc, MV::chanIndex(0, MV::kPostSelect + k), k == 0 ? 1.0f : 0.0f);
+                }
             }
             return rms(render(proc, 0.5, 60, 60).l, 0.15, 0.45);
         };
@@ -466,7 +510,9 @@ int main(int argc, char** argv)
             setDev(proc, MV::chanIndex(0, MV::kVol), 0.0f);
             setDev(proc, MV::chanIndex(0, MV::kPreSend), 1.0f);
             for (int k = 0; k < 4; ++k)
+            {
                 setDev(proc, MV::chanIndex(0, MV::kPreSelect + k), k == 0 ? 1.0f : 0.0f);
+            }
         };
         busRun();
         double rb = rms(render(proc, 0.4).l, 0.1, 0.35);
@@ -500,7 +546,9 @@ int main(int argc, char** argv)
             auto run = [&](float m, float spd, float dpt) {
                 busRun();
                 for (int k = 0; k < 8; ++k)
+                {
                     setDev(proc, MV::busIndex(0, MV::kBusAlgo + k), k == a ? 1.01f : 0.0f);
+                }
                 setDev(proc, MV::busIndex(0, MV::kBusM), m);
                 setDev(proc, MV::busIndex(0, MV::kBusSpd), spd);
                 setDev(proc, MV::busIndex(0, MV::kBusDpt), dpt);
@@ -526,7 +574,9 @@ int main(int argc, char** argv)
         setDev(proc, MV::chanIndex(0, MV::kOutSelect), 0.0f);
         setDev(proc, MV::chanIndex(0, MV::kOutSelect + 1), 0.0f);
         for (int k = 0; k < 4; ++k)
+        {
             setDev(proc, MV::chanIndex(0, MV::kStereoBus + k), k == v ? 1.01f : 0.0f);
+        }
         setDev(proc, MV::vbusIndex(v, 1), 1.0f);
         setDev(proc, MV::vbusIndex(v, 2), 1.0f);
         auto x = render(proc, 0.4);
@@ -568,8 +618,12 @@ int main(int argc, char** argv)
         const uint32_t* fb = bjFramebuffer(&w, &h);
         long nonzero = 0;
         for (int i = 0; i < w * h; ++i)
+        {
             if (fb[i] & 0x00ffffffu)
+            {
                 ++nonzero;
+            }
+        }
         std::snprintf(buf, sizeof(buf), "%dx%d nonzero=%ld", w, h, nonzero);
         audit("panel framebuffer painted", w == 965 && h == 720 && nonzero > 200000, buf);
         // Dump framebuffer for visual check.
@@ -646,8 +700,12 @@ int main(int argc, char** argv)
         clickXY(710, 83);
         long changed = 0;
         for (int i = 0; i < w * h; ++i)
+        {
             if (fb[i] != before[(size_t) i])
+            {
                 ++changed;
+            }
+        }
         std::snprintf(buf, sizeof(buf), "changed px=%ld", changed);
         audit("mouse menu button", changed > 100, buf);
     }

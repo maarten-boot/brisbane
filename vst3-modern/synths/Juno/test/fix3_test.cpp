@@ -21,13 +21,17 @@ static void check(bool ok, const char* what)
 {
     std::printf("%s %s\n", ok ? "PASS" : "FAIL", what);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static void audit(const char* device, bool ok, const char* detail)
 {
     std::printf("AUDIT %-22s %s %s\n", device, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 
 static constexpr double kSr = 44100.0;
@@ -37,7 +41,9 @@ static constexpr double kPi = 3.14159265358979;
 static void setParam(JunoProcessor& p, const char* id, float norm)
 {
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, norm));
+    }
 }
 static float raw(JunoProcessor& p, const char* id)
 {
@@ -94,7 +100,9 @@ static std::vector<float> render(JunoProcessor& p, double seconds, std::vector<E
     std::vector<float> left;
     left.reserve((size_t) total);
     if (rightOut)
+    {
         rightOut->reserve((size_t) total);
+    }
     int pos = 0;
     while (pos < total)
     {
@@ -102,12 +110,18 @@ static std::vector<float> render(JunoProcessor& p, double seconds, std::vector<E
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         left.insert(left.end(), buf.getReadPointer(0), buf.getReadPointer(0) + n);
         if (rightOut)
+        {
             rightOut->insert(rightOut->end(), buf.getReadPointer(1), buf.getReadPointer(1) + n);
+        }
         pos += n;
     }
     return left;
@@ -116,7 +130,9 @@ static std::vector<float> renderNote(JunoProcessor& p, int note, double seconds,
 {
     std::vector<Event> ev{{0, juce::MidiMessage::noteOn(1, note, 0.9f)}};
     if (offAt >= 0.0)
+    {
         ev.push_back({(int) (offAt * kSr), juce::MidiMessage::noteOff(1, note)});
+    }
     return render(p, seconds, ev);
 }
 
@@ -125,10 +141,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double peak(const std::vector<float>& x, double a, double b)
@@ -137,7 +157,9 @@ static double peak(const std::vector<float>& x, double a, double b)
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     double m = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         m = std::max(m, (double) std::abs(x[(size_t) i]));
+    }
     return m;
 }
 // Goertzel magnitude at freq over window.
@@ -161,10 +183,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -174,17 +200,21 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     // Octave guard: if half the lag correlates nearly as well, the
     // true period is the shorter one.
     while (bestLag / 2 >= minLag)
@@ -193,18 +223,22 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest > best * 0.92)
         {
             bestLag = halfLag;
             best = halfBest;
         }
         else
+        {
             break;
+        }
     }
     return bestLag > 0 ? kSr / bestLag : 0.0;
 }
@@ -222,7 +256,9 @@ static double brightness(const std::vector<float>& x, int note, double a, double
     const double f0 = noteFreq(note);
     double harm = 0.0;
     for (int h = 2; h <= 8; ++h)
+    {
         harm += goertzel(x, f0 * h, a, b);
+    }
     return harm / std::max(1e-9, goertzel(x, f0, a, b));
 }
 
@@ -298,9 +334,13 @@ int main()
             setParam(p, "lfoRate", 0.5f); // slider tune factor 1.0
             std::vector<Event> ev;
             if (panel)
+            {
                 p.handleBrightonMsg(1, 1, (int) (modValue * 127));
+            }
             else
+            {
                 ev.push_back({0, juce::MidiMessage::controllerEvent(1, 1, (int) (modValue * 127))});
+            }
             ev.push_back({0, juce::MidiMessage::noteOn(1, 69, 0.9f)});
             auto audio = render(p, 2.0, ev);
             // Pitch in 50ms windows: min/max spread = vibrato depth.

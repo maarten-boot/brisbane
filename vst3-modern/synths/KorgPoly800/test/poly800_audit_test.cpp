@@ -20,7 +20,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-38s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -35,8 +37,10 @@ static std::vector<float> render(Poly800Processor& p, double seconds, std::vecto
 static void setParam(Poly800Processor& p, const char* id, float v)
 {
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(
             juce::jlimit(param->getNormalisableRange().start, param->getNormalisableRange().end, v)));
+    }
 }
 static float raw(Poly800Processor& p, const char* id)
 {
@@ -45,8 +49,12 @@ static float raw(Poly800Processor& p, const char* id)
 static void setIdx(Poly800Processor& p, int index, float v)
 {
     for (auto& d : poly800::kParamDefs)
+    {
         if (d.index == index)
+        {
             setParam(p, d.id, v);
+        }
+    }
 }
 // Clean baseline: single DCO1 saw 8' at written pitch, DEG1
 // sustain 1, filter open, no chorus/noise/LFO, omni on.
@@ -58,7 +66,9 @@ static void setupClean(Poly800Processor& p)
         p.prepareToPlay(kSr, kBlock);
     }
     for (auto& d : poly800::kParamDefs)
+    {
         setParam(p, d.id, 0.0f);
+    }
     setIdx(p, 11, 0.5f); // DCO1 octave middle
     setIdx(p, 12, 1.0f); // saw
     setIdx(p, 14, 1.0f); // 8'
@@ -113,8 +123,12 @@ static std::vector<float> renderStereo(Poly800Processor& p, double seconds, std:
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         out.insert(out.end(), buf.getReadPointer(ch), buf.getReadPointer(ch) + n);
         pos += n;
@@ -134,10 +148,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -160,10 +178,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 3000.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -173,30 +195,38 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest < best * 0.9)
+        {
             break;
+        }
         bestLag = halfLag;
         best = halfBest;
     }
@@ -251,7 +281,9 @@ static Poly800Processor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value);
+    }
 }
 // Panel geometry (1000-scale over 1016x370 px):
 // main (317,40,674,444), keyboard (32,550,952,430), mods (7,20,300,444).
@@ -335,11 +367,15 @@ int main(int argc, char** argv)
         std::vector<Event> chord;
         const int notes[8] = {45, 52, 57, 60, 64, 67, 71, 76};
         for (int n : notes)
+        {
             chord.push_back({0, juce::MidiMessage::noteOn(1, n, 0.9f)});
+        }
         auto cx = render(p, 0.8, chord);
         double weakest = 1e9;
         for (int n : notes)
+        {
             weakest = std::min(weakest, goertzel(cx, noteFreq(n), 0.3, 0.75));
+        }
         std::snprintf(detail, sizeof(detail), "8-note chord weakest %.3f rms %.3f", weakest, rms(cx, 0.3, 0.75));
         audit("8 voices single mode", weakest > 0.004, detail);
 
@@ -365,7 +401,9 @@ int main(int argc, char** argv)
         std::vector<Event> ch4;
         const int n4[5] = {48, 55, 60, 64, 67};
         for (int n : n4)
+        {
             ch4.push_back({0, juce::MidiMessage::noteOn(1, n, 0.9f)});
+        }
         auto c4 = render(p, 0.8, ch4);
         double first = goertzel(c4, noteFreq(48), 0.3, 0.75);
         double last = goertzel(c4, noteFreq(67), 0.3, 0.75);
@@ -411,7 +449,9 @@ int main(int argc, char** argv)
         {
             setupClean(p);
             for (int j = 0; j < 4; ++j)
+            {
                 setIdx(p, footIdx[j], i == j ? 1.0f : 0.0f);
+            }
             auto fx = renderNote(p, 69, 0.5);
             double g = goertzel(fx, footFreq[i], 0.2, 0.45);
             std::snprintf(detail, sizeof(detail), "footage %.0fHz %.3f", footFreq[i], g);
@@ -498,7 +538,9 @@ int main(int argc, char** argv)
         {
             dco2Only();
             for (int j = 0; j < 4; ++j)
+            {
                 setIdx(p, footIdx[j], i == j ? 1.0f : 0.0f);
+            }
             double g = goertzel(renderNote(p, 69, 0.5), footFreq[i], 0.2, 0.45);
             std::snprintf(detail, sizeof(detail), "footage %.0fHz %.3f", footFreq[i], g);
             char name[32];
@@ -1104,14 +1146,18 @@ int main(int argc, char** argv)
         auto offR = renderStereo(p, 1.0, {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}}, 1);
         double offDiff = 0.0;
         for (size_t i = 0; i < offL.size(); ++i)
+        {
             offDiff = std::max(offDiff, (double) std::abs(offL[i] - offR[i]));
+        }
         chorusSetup(1.0f, 0.8f);
         auto onL = renderStereo(p, 1.0, {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}}, 0);
         chorusSetup(1.0f, 0.8f);
         auto onR = renderStereo(p, 1.0, {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}}, 1);
         double onDiff = 0.0;
         for (size_t i = 0; i < onL.size(); ++i)
+        {
             onDiff = std::max(onDiff, (double) std::abs(onL[i] - onR[i]));
+        }
         std::snprintf(detail, sizeof(detail), "stereo diff chorus off %.4f on %.3f", offDiff, onDiff);
         audit("48 chorus on/off", onDiff > 0.01 && offDiff < onDiff * 0.3, detail);
 
@@ -1144,7 +1190,9 @@ int main(int argc, char** argv)
             auto R = renderStereo(p, 1.2, {{0, juce::MidiMessage::noteOn(1, 69, 0.9f)}}, 1);
             double d = 0.0;
             for (size_t i = 0; i < L.size(); ++i)
+            {
                 d = std::max(d, (double) std::abs(L[i] - R[i]));
+            }
             return d;
         };
         double sc0 = scanDiff(0.0f), sc1 = scanDiff(1.0f);
@@ -1225,15 +1273,21 @@ int main(int argc, char** argv)
             const uint32_t* fb = bjFramebuffer(&w, &h);
             int nonBlank = 0;
             for (int i = 0; i < w * h; i += 97)
+            {
                 if ((fb[i] & 0xffffff) != 0)
+                {
                     ++nonBlank;
+                }
+            }
             std::snprintf(detail, sizeof(detail), "fb %dx%d nonblank %d", w, h, nonBlank);
             audit("panel framebuffer", w == 1016 && h == 370 && nonBlank > 100, detail);
 
             // Sync panel memory to clean params.
             setupClean(p);
             for (auto& d : poly800::kParamDefs)
+            {
                 bjSyncMemParam(d.index, raw(p, d.id));
+            }
             bjSetDevicePanel(g_win, 2, 10, raw(p, "masterVolume"));
             bjSetDevicePanel(g_win, 2, 11, raw(p, "masterTuning"));
             bjSetDevicePanel(g_win, 2, 12, raw(p, "bendDepth"));
@@ -1314,7 +1368,9 @@ int main(int argc, char** argv)
             // Mods volume knob / tune slider / bend slider.
             setupClean(p);
             for (auto& d : poly800::kParamDefs)
+            {
                 bjSyncMemParam(d.index, raw(p, d.id));
+            }
             bjSetDevicePanel(g_win, 2, 10, 1.0f);
             dragRotaryMods(210, 645, 130, 180, false);
             std::snprintf(detail, sizeof(detail), "volume -> %.3f", raw(p, "masterVolume"));
@@ -1378,7 +1434,9 @@ int main(int argc, char** argv)
             modsXY(3, 620, 150, 240, jx, jy);
             bjMouse(g_win, 0, jx, jy, 1);
             for (int i = 1; i <= 60; ++i)
+            {
                 bjMouse(g_win, 2, jx + i / 2, jy - i / 2, 1);
+            }
             auto joyX = renderNote(p, 69, 0.6);
             double joyPitch = measurePitch(joyX, 0.2, 0.55);
             bjMouse(g_win, 1, jx + 15, jy - 15, 1);

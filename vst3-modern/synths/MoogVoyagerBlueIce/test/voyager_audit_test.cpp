@@ -21,7 +21,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-42s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -45,8 +47,12 @@ static std::vector<float> renderStereo(VoyagerBlueIceProcessor& p, double second
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         out.insert(out.end(), buf.getReadPointer(ch), buf.getReadPointer(ch) + n);
         pos += n;
@@ -73,8 +79,12 @@ static std::pair<std::vector<float>, std::vector<float>> renderBoth(VoyagerBlueI
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         outL.insert(outL.end(), buf.getReadPointer(0), buf.getReadPointer(0) + n);
         outR.insert(outR.end(), buf.getReadPointer(1), buf.getReadPointer(1) + n);
@@ -87,7 +97,9 @@ static void setDevRaw(VoyagerBlueIceProcessor& p, int i, float raw)
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", i);
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(raw));
+    }
 }
 static float rawDev(VoyagerBlueIceProcessor& p, int i)
 {
@@ -104,7 +116,9 @@ static void setupClean(VoyagerBlueIceProcessor& p)
         p.prepareToPlay(kSr, kBlock);
     }
     for (int i = 0; i < 56; ++i)
+    {
         setDevRaw(p, i, 0.0f);
+    }
     setDevRaw(p, 2, 0.5f);   // gtune centre
     setDevRaw(p, 12, 2.0f);  // osc1 transpose x1
     setDevRaw(p, 13, 0.33f); // osc1 ramp
@@ -142,10 +156,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -168,10 +186,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -181,30 +203,38 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest < best * 0.9)
+        {
             break;
+        }
         bestLag = halfLag;
         best = halfBest;
     }
@@ -255,7 +285,9 @@ static VoyagerBlueIceProcessor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value);
+    }
 }
 // Device locations (brightonVoyager.c locations table, panel
 // rel coords). type 0=rotary 2=button 3=display 4=pic 5=touch.
@@ -368,8 +400,12 @@ int main(int argc, char** argv)
         VoyagerVoice::Params d;
         bool ok = true;
         for (int i = 0; i < 56; ++i)
+        {
             if (std::abs(rawDev(proc, i) - d.d[(size_t) i]) > 0.001f)
+            {
                 ok = false;
+            }
+        }
         std::snprintf(buf, sizeof(buf), "lfoSync=%.0f cutoff=%.3f vol=%.3f", rawDev(proc, 1), rawDev(proc, 34),
                       rawDev(proc, 49));
         audit("defaults = explorer0.mem", ok, buf);
@@ -401,8 +437,12 @@ int main(int argc, char** argv)
         const uint32_t* fb = bjFramebuffer(&w, &h);
         long nonzero = 0;
         for (int i = 0; i < w * h; ++i)
+        {
             if (fb[i] & 0x00ffffffu)
+            {
                 ++nonzero;
+            }
+        }
         std::snprintf(buf, sizeof(buf), "%dx%d nonzero=%ld", w, h, nonzero);
         audit("panel framebuffer painted", w == 817 && h == 472 && nonzero > 100000, buf);
         // Blue Ice identity (brightonVoyager.c): voyager blueprint /
@@ -411,6 +451,7 @@ int main(int argc, char** argv)
         // blue-dominant pixels overall and in the left SP1 strip.
         long blue = 0, sideBlue = 0, sideNonzero = 0;
         for (int y = 0; y < h; ++y)
+        {
             for (int x = 0; x < w; ++x)
             {
                 uint32_t px = fb[y * w + x] & 0x00ffffffu;
@@ -419,11 +460,16 @@ int main(int argc, char** argv)
                 {
                     ++blue;
                     if (x < 12)
+                    {
                         ++sideBlue;
+                    }
                 }
                 if (x < 12 && px)
+                {
                     ++sideNonzero;
+                }
             }
+        }
         std::snprintf(buf, sizeof(buf), "blue=%ld sideBlue=%ld sideNonzero=%ld", blue, sideBlue, sideNonzero);
         audit("blue ice panel bitmaps", blue > 1000 && sideNonzero > 1000, buf);
     }
@@ -432,8 +478,12 @@ int main(int argc, char** argv)
     const int stepped[] = {1, 4, 5, 6, 8, 9, 10, 12, 15, 18};
     auto isStepped = [&](int i) {
         for (int s : stepped)
+        {
             if (s == i)
+            {
                 return true;
+            }
+        }
         return false;
     };
     for (int i = 0; i <= 53; ++i)
@@ -442,9 +492,13 @@ int main(int argc, char** argv)
         setPanelDev(proc, i, kDevXY[i].type == 2 ? 0.0f : mid);
         const float before = rawDev(proc, i);
         if (kDevXY[i].type == 2)
+        {
             clickDev(i);
+        }
         else
+        {
             dragKnob(i, true);
+        }
         const float after = rawDev(proc, i);
         char name[64];
         std::snprintf(name, sizeof(name), "mouse device %d", i);
@@ -462,7 +516,9 @@ int main(int argc, char** argv)
         devXY(54, cx, cy);
         bjMouse(g_win, 0, cx, cy, 1);
         for (int i = 1; i <= 6; ++i)
+        {
             bjMouse(g_win, 2, cx + i * 8, cy - i * 8, 1);
+        }
         bjMouse(g_win, 1, cx + 48, cy - 48, 1);
         std::snprintf(buf, sizeof(buf), "touchY=%.3f touchX=%.3f d0=%.3f d34=%.3f", rawDev(proc, 54), rawDev(proc, 55),
                       rawDev(proc, 0), rawDev(proc, 34));
@@ -550,7 +606,9 @@ int main(int argc, char** argv)
         // Bend up while a note sounds (render after drag).
         bjMouse(g_win, 0, bx, by, 1);
         for (int i = 1; i <= 6; ++i)
+        {
             bjMouse(g_win, 2, bx, by - i * 6, 1);
+        }
         auto x = renderNote(proc, 69, 0.8);
         double f = measurePitch(x, 0.3, 0.75);
         std::snprintf(buf, sizeof(buf), "bend pitch=%.0f", f);
@@ -561,7 +619,9 @@ int main(int argc, char** argv)
         // pitch returns after bend release).
         bjMouse(g_win, 0, mx, my, 1);
         for (int i = 1; i <= 6; ++i)
+        {
             bjMouse(g_win, 2, mx, my - i * 6, 1);
+        }
         bjMouse(g_win, 1, mx, my - 36, 1);
         auto y = renderNote(proc, 69, 0.8);
         double f2 = measurePitch(y, 0.3, 0.75);
@@ -588,7 +648,9 @@ int main(int argc, char** argv)
         devXY(54, cx, cy);
         bjMouse(g_win, 0, cx, cy, 1);
         for (int i = 1; i <= 6; ++i)
+        {
             bjMouse(g_win, 2, cx - i * 8, cy + i * 8, 1);
+        }
         bjMouse(g_win, 1, cx - 48, cy + 48, 1);
         std::snprintf(buf, sizeof(buf), "touchY=%.3f touchX=%.3f", rawDev(proc, 54), rawDev(proc, 55));
         audit("touch selector reassign + drag", rawDev(proc, 54) < 0.45f && rawDev(proc, 55) < 0.45f, buf);
@@ -727,9 +789,13 @@ int main(int argc, char** argv)
         std::snprintf(name, sizeof(name), "mixer src%d knob+switch", src);
         std::snprintf(buf, sizeof(buf), "on=%.4f knob0=%.4f swoff=%.4f", rOn, rKnob0, rSwOff);
         if (src == 0) // ext: no audio input in plugin (documented)
+        {
             audit(name, rOn < 0.002 && rKnob0 < 0.002, buf);
+        }
         else
+        {
             audit(name, rOn > 0.005 && rKnob0 < rOn * 0.3 && rSwOff < rOn * 0.3, buf);
+        }
     }
 
     // --- Filter: cutoff / space / res / kbd / mode ---------------
@@ -783,7 +849,9 @@ int main(int argc, char** argv)
         auto& r = both.second;
         double diff = 0.0;
         for (size_t i = 0; i < std::min(l.size(), r.size()); ++i)
+        {
             diff = std::max(diff, (double) std::abs(l[i] - r[i]));
+        }
         std::snprintf(buf, sizeof(buf), "serial L-R maxdiff=%.5f rms=%.4f", diff, rms(l, 0.3, 0.9));
         audit("VCF mode serial mono", diff < 0.001 && rms(l, 0.3, 0.9) > 0.0005, buf);
         setDevRaw(proc, 38, 0);

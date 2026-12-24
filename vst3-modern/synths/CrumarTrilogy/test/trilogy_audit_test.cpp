@@ -24,7 +24,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-42s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -48,8 +50,12 @@ static std::vector<float> renderStereo(TrilogyProcessor& p, double seconds, std:
         juce::AudioBuffer<float> b(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(b, midi);
         out.insert(out.end(), b.getReadPointer(ch), b.getReadPointer(ch) + n);
         pos += n;
@@ -78,8 +84,12 @@ static void renderBoth(TrilogyProcessor& p, double seconds, std::vector<Event> e
         juce::AudioBuffer<float> b(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(b, midi);
         outL.insert(outL.end(), b.getReadPointer(0), b.getReadPointer(0) + n);
         outR.insert(outR.end(), b.getReadPointer(1), b.getReadPointer(1) + n);
@@ -91,7 +101,9 @@ static void setDevRaw(TrilogyProcessor& p, int i, float raw)
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", i);
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(raw));
+    }
 }
 static float rawDev(TrilogyProcessor& p, int i)
 {
@@ -110,7 +122,9 @@ static void setupClean(TrilogyProcessor& p)
         p.prepareToPlay(kSr, kBlock);
     }
     for (int i = 0; i < 70; ++i)
+    {
         setDevRaw(p, i, 0.0f);
+    }
     setDevRaw(p, 4, 0.5f);  // Filter-Env centre (env2filter 0)
     setDevRaw(p, 5, 0.9f);  // Filter-Cutoff open
     setDevRaw(p, 12, 0.5f); // Osc1-Tuning centre
@@ -149,10 +163,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -175,10 +193,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -188,30 +210,38 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest < best * 0.9)
+        {
             break;
+        }
         bestLag = halfLag;
         best = halfBest;
     }
@@ -274,7 +304,9 @@ static TrilogyProcessor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value);
+    }
 }
 // Device centres in Brighton window pixels (900x385) from
 // brightonTrilogy.c panel geometry (1000-scale):
@@ -316,7 +348,9 @@ static void dragXY(int cx, int cy, bool up)
 {
     bjMouse(g_win, 0, cx, cy, 1);
     for (int i = 1; i <= 6; ++i)
+    {
         bjMouse(g_win, 2, cx, cy + (up ? -4 * i : 4 * i), 1);
+    }
     bjMouse(g_win, 1, cx, cy + (up ? -24 : 24), 1);
 }
 static void dragKnobXY(int cx, int cy, bool up)
@@ -355,7 +389,9 @@ static void setPanelDev(TrilogyProcessor& p, int index, float value)
     p.syncingToGui = true;
     bjSetDevicePanel(g_win, panel, dev, value);
     if (index >= 66)
+    {
         bjSetDevicePanel(g_win, 0, index, value);
+    }
     p.syncingToGui = false;
     setDevRaw(p, index, value);
 }
@@ -365,7 +401,9 @@ static long fbChecksum()
     const uint32_t* fb = bjFramebuffer(&w, &h);
     long s = 0;
     for (int i = 0; i < w * h; ++i)
+    {
         s += (long) (fb[i] & 0x00ffffffu) & 0xff;
+    }
     return s;
 }
 static bool isSwitch(int i)
@@ -388,11 +426,13 @@ int main(int argc, char** argv)
         bool ok = true;
         int badDev = -1;
         for (int i = 0; i < 70; ++i)
+        {
             if (std::abs(rawDev(proc, i) - d.d[(size_t) i]) > 0.001f)
             {
                 ok = false;
                 badDev = i;
             }
+        }
         std::snprintf(buf, sizeof(buf), "badDev=%d mixSynth=%.3f master=%.3f", badDev, rawDev(proc, 21),
                       rawDev(proc, 47));
         audit("defaults = trilogy11.mem", ok, buf);
@@ -414,7 +454,9 @@ int main(int argc, char** argv)
             int size = 0;
             const char* data = BinaryData::getNamedResource(b.symbol, size);
             if (data != nullptr && size > 0)
+            {
                 ++okCount;
+            }
         }
         std::snprintf(buf, sizeof(buf), "extracted %d/%d", okCount, total);
         audit("bitmap manifest symbols in BinaryData", okCount == total, buf);
@@ -440,18 +482,26 @@ int main(int argc, char** argv)
         audit("panel framebuffer painted", before != 0, buf);
     }
     for (int i = 0; i < 70; ++i)
+    {
         setPanelDev(proc, i, rawDev(proc, i));
+    }
 
     auto probe = [&](const DevXY& dxy) {
         const float start = isSwitch(dxy.index) ? 0.0f : 0.2f;
         setPanelDev(proc, dxy.index, start);
         const float before = rawDev(proc, dxy.index);
         if (dxy.type == 2)
+        {
             clickXY(dxy.x, dxy.y);
+        }
         else if (dxy.type == 0)
+        {
             dragKnobXY(dxy.x, dxy.y, true);
+        }
         else
+        {
             dragXY(dxy.x, dxy.y, true);
+        }
         const float after = rawDev(proc, dxy.index);
         char name[64];
         std::snprintf(name, sizeof(name), "mouse probe d%d", dxy.index);
@@ -459,9 +509,13 @@ int main(int argc, char** argv)
         audit(name, std::abs(after - before) > 0.01f, buf);
     };
     for (const auto& dxy : kMainXY)
+    {
         probe(dxy);
+    }
     for (const auto& dxy : kModsXY)
+    {
         probe(dxy);
+    }
 
     {
         int w = 0, h = 0;
@@ -472,7 +526,9 @@ int main(int argc, char** argv)
         {
             auto* row = (uint32_t*) bd.getLinePointer(y);
             for (int x = 0; x < w; ++x)
+            {
                 row[x] = 0xff000000u | (fb[y * w + x] & 0x00ffffffu);
+            }
         }
         auto f = juce::File::getCurrentWorkingDirectory().getChildFile("panel-main.png");
         f.deleteFile();
@@ -496,7 +552,9 @@ int main(int argc, char** argv)
         {
             auto* row = (uint32_t*) bd.getLinePointer(y);
             for (int x = 0; x < w; ++x)
+            {
                 row[x] = 0xff000000u | (fb[y * w + x] & 0x00ffffffu);
+            }
         }
         auto f = juce::File::getCurrentWorkingDirectory().getChildFile("panel.png");
         f.deleteFile();
@@ -504,7 +562,9 @@ int main(int argc, char** argv)
         juce::PNGImageFormat().writeImageToStream(img, os);
     }
     for (const auto& dxy : kOptsXY)
+    {
         probe(dxy);
+    }
     {
         long before = fbChecksum();
         clickXY(56, 359); // shade back / main panel
@@ -545,7 +605,9 @@ int main(int argc, char** argv)
             {
                 auto* row = (uint32_t*) bd.getLinePointer(y);
                 for (int x = 0; x < w; ++x)
+                {
                     row[x] = 0xff000000u | (fb[y * w + x] & 0x00ffffffu);
+                }
             }
             auto f = juce::File::getCurrentWorkingDirectory().getChildFile("panel-memory.png");
             f.deleteFile();
@@ -584,7 +646,9 @@ int main(int argc, char** argv)
         {
             render(proc, 0.05, {{0, juce::MidiMessage::programChange(1, s)}});
             if (std::abs(rawDev(proc, 47) - 0.195f) > 0.02f && s != 18)
+            {
                 ok = false;
+            }
         }
         std::snprintf(buf, sizeof(buf), "master18=%.3f mixSynth18=%.3f", rawDev(proc, 47), rawDev(proc, 21));
         audit("memory factory slots 11,15-18 load", ok, buf);
@@ -614,7 +678,9 @@ int main(int argc, char** argv)
         bjMemoryExport(slots.data(), occ.data());
         int occupied = 0;
         for (auto o : occ)
+        {
             occupied += o ? 1 : 0;
+        }
         std::snprintf(buf, sizeof(buf), "occupied slots=%d", occupied);
         audit("memory slots seeded (5 factory)", occupied >= 5, buf);
     }
@@ -663,7 +729,9 @@ int main(int argc, char** argv)
         double d = diffNote([] {},
                             [&] {
                                 for (int i = 35; i < 47; ++i)
+                                {
                                     setDevRaw(proc, i, 0.9f);
+                                }
                             });
         std::snprintf(buf, sizeof(buf), "dummy diff=%.6f", d);
         audit("d35-46 withdrawn dummies inert", d < 0.005, buf);
@@ -682,7 +750,9 @@ int main(int argc, char** argv)
             auto x = renderNote(proc, 69, 1.0);
             vals[i] = goertzel(x, freqs[i], 0.1, 0.7);
             if (vals[i] < 0.002)
+            {
                 ok = false;
+            }
         }
         std::snprintf(buf, sizeof(buf), "2'=%.4f 4'=%.4f 8'=%.4f 15'=%.4f", vals[0], vals[1], vals[2], vals[3]);
         audit("d0-3 organ harmonics 8f/4f/2f/f", ok, buf);

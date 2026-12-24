@@ -22,7 +22,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-42s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -48,16 +50,24 @@ static std::vector<float> renderStereo(AksProcessor& p, double seconds, std::vec
         juce::AudioBuffer<float> buffer(2, n);
         buffer.clear();
         if (inputHz > 0.0)
+        {
             for (int c = 0; c < 2; ++c)
             {
                 float* w = buffer.getWritePointer(c);
                 for (int i = 0; i < n; ++i)
+                {
                     w[i] = 0.5f * (float) std::sin(2.0 * kPi * inputHz * (pos + i) / kSr);
+                }
             }
+        }
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buffer, midi);
         out.insert(out.end(), buffer.getReadPointer(ch), buffer.getReadPointer(ch) + n);
         pos += n;
@@ -73,7 +83,9 @@ static void setDevRaw(AksProcessor& p, int i, float raw)
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", i);
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(raw));
+    }
 }
 static float rawDev(AksProcessor& p, int i)
 {
@@ -137,7 +149,9 @@ static void setupClean(AksProcessor& p)
         p.prepareToPlay(kSr, kBlock);
     }
     for (int i = 0; i < AksVoice::kDevices; ++i)
+    {
         setDevRaw(p, i, 0.0f);
+    }
     setDevRaw(p, 4, 0.5f);  // osc1 coarse centre = x1
     setDevRaw(p, 6, 0.5f);  // osc1 waveform
     setDevRaw(p, 7, 1.0f);  // osc1 sine level
@@ -165,17 +179,23 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double peak(const std::vector<float>& x)
 {
     double m = 0.0;
     for (float v : x)
+    {
         m = std::max(m, (double) std::abs(v));
+    }
     return m;
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -198,10 +218,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 4000.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -211,14 +235,20 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     for (int lag = minLag + 1; lag < maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] > 0.9 * best && corrs[(size_t) lag] >= corrs[(size_t) lag - 1] &&
             corrs[(size_t) lag] >= corrs[(size_t) lag + 1])
+        {
             return kSr / lag;
+        }
+    }
     return 0.0;
 }
 static double brightness(const std::vector<float>& x, double a, double b)
@@ -226,7 +256,9 @@ static double brightness(const std::vector<float>& x, double a, double b)
     double lo = goertzel(x, 440.0, a, b) + goertzel(x, 880.0, a, b);
     double hi = 0.0;
     for (double f = 1760.0; f <= 7040.0; f += 440.0)
+    {
         hi += goertzel(x, f, a, b);
+    }
     return hi / std::max(1e-9, lo + hi);
 }
 
@@ -236,7 +268,9 @@ static AksProcessor* g_proc = nullptr;
 static void brightonCb(int c, int o, int v)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(c, o, v);
+    }
 }
 // Knob centres in window px from brightonSAks.c locations
 // (relx/1000*700, rely/1000*500, centre of device rect).
@@ -256,7 +290,9 @@ static void dragXY(int x, int y, int dx, int dy)
 {
     bjMouse(g_win, 0, x, y, 1);
     for (int i = 1; i <= 8; ++i)
+    {
         bjMouse(g_win, 2, x + dx * i / 8, y + dy * i / 8, 1);
+    }
     bjMouse(g_win, 1, x + dx, y + dy, 1);
 }
 static void setPanelDev(AksProcessor& p, int index, float value)
@@ -265,7 +301,9 @@ static void setPanelDev(AksProcessor& p, int index, float value)
     bjSetDevice(g_win, index, value);
     p.syncingToGui = false;
     if (index < AksVoice::kDevices)
+    {
         setDevRaw(p, index, value);
+    }
 }
 // Pin centre px: PATCHBUS PSPX 508, PS1 250/16.1, PSPY 500,
 // PS2 349/16.1 in 1000-scale.
@@ -293,9 +331,13 @@ int main(int argc, char** argv)
             int size = 0;
             const char* data = BinaryData::getNamedResource(b.symbol, size);
             if (data != nullptr && size > 0)
+            {
                 ++ok;
+            }
             else
+            {
                 std::printf("  missing bitmap symbol %s (%s)\n", b.symbol, b.relPath);
+            }
         }
         std::snprintf(buf, sizeof(buf), "%d/%d symbols in BinaryData", ok, total);
         audit("bitmap manifest == BinaryData", ok == total, buf);
@@ -305,11 +347,13 @@ int main(int argc, char** argv)
         AksVoice::Params d;
         bool ok = true;
         for (int i = 0; i < AksVoice::kDevices; ++i)
+        {
             if (std::abs(rawDev(proc, i) - d.d[(size_t) i]) > 0.001f)
             {
                 ok = false;
                 std::printf("default mismatch d%d param=%.4f params=%.4f\n", i, rawDev(proc, i), d.d[(size_t) i]);
             }
+        }
         std::snprintf(buf, sizeof(buf), "d0=%.3f d35=%.3f pinVcaCh2=%.0f", rawDev(proc, 0), rawDev(proc, 35),
                       rawDev(proc, pinDev(O_VCA, I_CH2)));
         audit("defaults = aks1.mem", ok, buf);
@@ -336,8 +380,12 @@ int main(int argc, char** argv)
         const uint32_t* fb = bjFramebuffer(&w, &h);
         long nonzero = 0;
         for (int i = 0; i < w * h; ++i)
+        {
             if (fb[i] & 0x00ffffffu)
+            {
                 ++nonzero;
+            }
+        }
         std::snprintf(buf, sizeof(buf), "%dx%d nonzero=%ld", w, h, nonzero);
         audit("panel framebuffer painted", w == 700 && h == 500 && nonzero > 100000, buf);
     }
@@ -349,7 +397,9 @@ int main(int argc, char** argv)
         int x = (int) kKnobXY[i][0], y = (int) kKnobXY[i][1];
         // Hollow outer knobs (5,16,23,39): grab the top of the ring.
         if (i == 5 || i == 16 || i == 23 || i == 39)
+        {
             y -= 20;
+        }
         // Pan knobs 36/37 are BRIGHTON_NOTCH: small drags snap to 0.5.
         dragXY(x, y, (i == 36 || i == 37) ? 70 : 0, (i == 36 || i == 37) ? -70 : -60);
         const float after = rawDev(proc, i);
@@ -671,7 +721,9 @@ int main(int argc, char** argv)
         auto xInv = render(proc, 1.0);
         double corr = 0.0;
         for (int i = (int) (0.3 * kSr); i < (int) (0.9 * kSr); ++i)
+        {
             corr += (double) xPos[(size_t) i] * xInv[(size_t) i];
+        }
         std::snprintf(buf, sizeof(buf), "corr=%.2f rmsInv=%.4f", corr, rms(xInv, 0.3, 0.9));
         audit("pin value 1 = invert", corr < 0.0 && rms(xInv, 0.3, 0.9) > 0.01, buf);
         double r4 = rms(xPos, 0.3, 0.9);
@@ -692,20 +744,28 @@ int main(int argc, char** argv)
         voice.setSampleRate(kSr);
         bool ok = true;
         for (int out = 0; out < 16 && ok; ++out)
+        {
             for (int in = 0; in < 16; ++in)
             {
                 AksVoice::Params vp;
                 for (auto& v : vp.d)
+                {
                     v = 0.0f;
+                }
                 vp.d[(size_t) pinDev(out, in)] = 4.0f;
                 voice.update(vp);
                 if (std::abs(voice.pinGain(out, in) - 0.9f) > 0.001f)
+                {
                     ok = false;
+                }
                 vp.d[(size_t) pinDev(out, in)] = 1.0f;
                 voice.update(vp);
                 if (voice.pinGain(out, in) != -1.0f)
+                {
                     ok = false;
+                }
             }
+        }
         audit("all 256 pins matrix gains", ok, "4->0.9, 1->-1 each");
     }
     // --- Every output source audible to Ch1 (where meaningful) ----
@@ -766,7 +826,9 @@ int main(int argc, char** argv)
         auto x1 = render(proc, 1.0);
         double diff = 0.0;
         for (size_t i = (size_t) (0.3 * kSr); i < (size_t) (0.9 * kSr); ++i)
+        {
             diff = std::max(diff, (double) std::abs(x0[i] - x1[i]));
+        }
         std::snprintf(buf, sizeof(buf), "max waveform diff=%.3f", diff);
         audit("pin osc2->osc1 FM", diff > 0.05, buf);
         setupClean(proc);
@@ -817,11 +879,15 @@ int main(int argc, char** argv)
         auto xf = render(proc, 0.5);
         double mean = 0.0;
         for (float v : xf)
+        {
             mean += v;
+        }
         mean /= (double) xf.size();
         double var = 0.0;
         for (float v : xf)
+        {
             var += (v - mean) * (v - mean);
+        }
         double ac = std::sqrt(var / (double) xf.size());
         std::snprintf(buf, sizeof(buf), "ac=%.5f dc=%.3f (Bristol tof coeff 0 freezes)", ac, mean);
         audit("output filter 1 closed", ac < 0.001, buf);

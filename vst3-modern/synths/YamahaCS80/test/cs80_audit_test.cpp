@@ -24,7 +24,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-44s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -49,8 +51,12 @@ static void renderBoth(Cs80Processor& p, double seconds, std::vector<Event> even
         juce::AudioBuffer<float> b(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(b, midi);
         outL.insert(outL.end(), b.getReadPointer(0), b.getReadPointer(0) + n);
         outR.insert(outR.end(), b.getReadPointer(1), b.getReadPointer(1) + n);
@@ -68,7 +74,9 @@ static void setDevRaw(Cs80Processor& p, int i, float raw)
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", i);
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(raw));
+    }
 }
 static float rawDev(Cs80Processor& p, int i)
 {
@@ -98,7 +106,9 @@ static void setup(Cs80Processor& p)
     clearAll(p);
     Cs80Voice::Params d;
     for (int i = 0; i < 147; ++i)
+    {
         setDevRaw(p, i, d.d[(size_t) i]);
+    }
     for (int ch = 0; ch < 2; ++ch)
     {
         const int b = ch * 26, o = ch == 0 ? 80 : 96;
@@ -148,10 +158,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double peak(const std::vector<float>& x, double a, double b)
@@ -160,7 +174,9 @@ static double peak(const std::vector<float>& x, double a, double b)
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     double m = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         m = std::max(m, (double) std::abs(x[(size_t) i]));
+    }
     return m;
 }
 static double diffRms(const std::vector<float>& a, const std::vector<float>& b, double t0, double t1)
@@ -168,7 +184,9 @@ static double diffRms(const std::vector<float>& a, const std::vector<float>& b, 
     const int i0 = (int) (t0 * kSr);
     const int i1 = std::min({(int) a.size(), (int) b.size(), (int) (t1 * kSr)});
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
     {
@@ -182,11 +200,17 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     int crossings = 0;
     for (int i = i0 + 1; i < i1; ++i)
+    {
         if ((x[(size_t) i - 1] < 0.0f) != (x[(size_t) i] < 0.0f))
+        {
             ++crossings;
+        }
+    }
     return crossings * kSr / (2.0 * (i1 - i0));
 }
 
@@ -196,7 +220,9 @@ static Cs80Processor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value);
+    }
 }
 // Panel geometry (brightonCS80.c cs80App, 1000-scale in
 // 940x435): Opts (28,58,235,382), CS80 (23,47,957,677),
@@ -220,7 +246,9 @@ static void dragXY(int cx, int cy, bool up)
 {
     bjMouse(g_win, 0, cx, cy, 1);
     for (int i = 1; i <= 8; ++i)
+    {
         bjMouse(g_win, 2, cx, cy + (up ? -4 * i : 4 * i), 1);
+    }
     bjMouse(g_win, 1, cx, cy + (up ? -32 : 32), 1);
     bjPump(g_win);
 }
@@ -250,7 +278,9 @@ static void setPanelDev(Cs80Processor& p, int index, float value)
     bjSetDevicePanel(g_win, panel, dev, value);
     p.syncingToGui = false;
     if (index < 147)
+    {
         setDevRaw(p, index, value);
+    }
 }
 static long fbRegionChecksum()
 {
@@ -258,8 +288,12 @@ static long fbRegionChecksum()
     const uint32_t* fb = bjFramebuffer(&w, &h);
     long s = 0;
     for (int y = 20; y < 200; ++y)
+    {
         for (int x = 20; x < 260; ++x)
+        {
             s += fb[y * 940 + x] & 0xffffff;
+        }
+    }
     return s;
 }
 static long fbChecksum()
@@ -268,7 +302,9 @@ static long fbChecksum()
     const uint32_t* fb = bjFramebuffer(&w, &h);
     long s = 0;
     for (int i = 0; i < w * h; ++i)
+    {
         s += (long) (fb[i] & 0x00ffffffu) & 0xff;
+    }
     return s;
 }
 static void dumpPpm(const char* path)
@@ -310,7 +346,9 @@ static void probeDrag(Cs80Processor& proc, int index, int x, int y, float start 
     const float before = rawDev(proc, index);
     dragXY(x, y, true);
     if (std::abs(rawDev(proc, index) - before) <= 0.01f)
+    {
         dragXY(x, y, false);
+    }
     const float after = rawDev(proc, index);
     char name[64];
     std::snprintf(name, sizeof(name), "mouse probe d%d", index);
@@ -345,7 +383,9 @@ int main(int argc, char** argv)
         {
             int size = 0;
             if (BinaryData::getNamedResource(b.symbol, size) != nullptr && size > 0)
+            {
                 ++okCount;
+            }
         }
         std::snprintf(buf, sizeof(buf), "extractable %d/%d named=%d", okCount, n, BinaryData::namedResourceListSize);
         audit("bitmap symbols in BinaryData", okCount == n, buf);
@@ -357,11 +397,13 @@ int main(int argc, char** argv)
         bool ok = true;
         int badDev = -1;
         for (int i = 0; i < 147; ++i)
+        {
             if (std::abs(rawDev(proc, i) - d.d[(size_t) i]) > 0.001f)
             {
                 ok = false;
                 badDev = i;
             }
+        }
         std::snprintf(buf, sizeof(buf), "badDev=%d vol=%.3f", badDev, rawDev(proc, 146));
         audit("defaults = completed startup patch", ok, buf);
         std::vector<float> l, r;
@@ -382,7 +424,9 @@ int main(int argc, char** argv)
         bjMemoryExport(slots.data(), occupied.data());
         int occ = 0;
         for (auto o : occupied)
+        {
             occ += o ? 1 : 0;
+        }
         std::snprintf(buf, sizeof(buf), "occupied=%d (0,1,11,12)", occ);
         audit("factory slots seeded", occ == 4 && occupied[0] && occupied[1] && occupied[11] && occupied[12], buf);
         // cs800 verbatim spot checks + NaN sanitised
@@ -393,7 +437,9 @@ int main(int argc, char** argv)
         {
             setup(proc);
             for (int d = 0; d < 145; ++d)
+            {
                 setDevRaw(proc, d, slots[(size_t) loc * BJ_MEMORY_ACTIVE + d]);
+            }
             setDevRaw(proc, 145, 0.5f);
             setDevRaw(proc, 146, 0.9f);
             auto x = render(proc, 0.8, {{0, juce::MidiMessage::noteOn(1, 60, 0.9f)}});
@@ -430,11 +476,17 @@ int main(int argc, char** argv)
             const float cur = rawDev(proc, dev);
             float alt;
             if (dev == 58 || dev == 63 || dev == 64)
+            {
                 alt = cur > 2.5f ? 0.0f : 3.0f;
+            }
             else if (cur > 0.5f)
+            {
                 alt = 0.05f;
+            }
             else
+            {
                 alt = 0.95f;
+            }
             // Glide devices need a second note.
             const bool glideDev = dev == 65 || dev == 89 || dev == 105 || dev == 140 || dev == 141;
             setDevRaw(proc, dev, alt);
@@ -541,9 +593,13 @@ int main(int argc, char** argv)
                 int x, y;
                 mainXY(cx[j] + 8, ry, x, y);
                 if (j == 3 || j == 4)
+                {
                     probeButton(proc, ch * 26 + j, x, y);
+                }
                 else
+                {
                     probeDrag(proc, ch * 26 + j, x, y);
+                }
             }
         }
         // Global levers 52..64 (CB2..CB14 x, y 663+60)
@@ -575,9 +631,13 @@ int main(int argc, char** argv)
                 int x, y;
                 modsXY(mx[j], my[j], x, y);
                 if (j == 0 || j >= 5)
+                {
                     probeButton(proc, 133 + j, x, y);
+                }
                 else
+                {
                     probeDrag(proc, 133 + j, x, y);
+                }
             }
         }
         // Panel switch to Opts (Mods2 button), then opts rows.
@@ -585,6 +645,7 @@ int main(int argc, char** argv)
             long before = fbRegionChecksum();
             int sx = -1, sy = -1;
             for (int yy = 300; yy <= 430 && sx < 0; yy += 3)
+            {
                 for (int xx = 888; xx <= 938; xx += 3)
                 {
                     clickXY(xx, yy);
@@ -596,6 +657,7 @@ int main(int argc, char** argv)
                         break;
                     }
                 }
+            }
             dumpPpm("panel-opts.ppm");
             std::snprintf(buf, sizeof(buf), "switch at (%d,%d) fb %ld -> %ld", sx, sy, before, fbRegionChecksum());
             audit("opts panel switch", sx >= 0, buf);
@@ -603,14 +665,18 @@ int main(int argc, char** argv)
             const double oy[3] = {235, 515, 795};
             const int obase[3] = {80, 96, 112};
             for (int row = 0; row < 3; ++row)
+            {
                 for (int j = 0; j < 12; ++j)
                 {
                     int px, py;
                     optsXY(ox[j] + 25, oy[row], px, py);
                     probeDrag(proc, obase[row] + j, px, py);
                 }
+            }
             if (sx >= 0)
+            {
                 clickXY(sx, sy); // back to main
+            }
             bjPump(g_win);
         }
         // Memory buttons: upper bank 1 + patch 1 + load.
@@ -679,7 +745,9 @@ int main(int argc, char** argv)
         bjMemoryExport(slots.data(), occupied.data());
         int occ = 0;
         for (auto o : occupied)
+        {
             occ += o ? 1 : 0;
+        }
         std::snprintf(buf, sizeof(buf), "occupied=%d", occ);
         audit("memory slots persist in state", occ >= 4, buf);
     }

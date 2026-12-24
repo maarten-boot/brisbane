@@ -20,7 +20,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-36s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -35,7 +37,9 @@ static std::vector<float> render(MonoPolyProcessor& p, double seconds, std::vect
 static void setParam(MonoPolyProcessor& p, const char* id, float norm)
 {
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, norm));
+    }
 }
 static void setRawInt(MonoPolyProcessor& p, const char* id, int v, int hi)
 {
@@ -56,10 +60,14 @@ static void setupClean(MonoPolyProcessor& p)
     }
     const char* floats0[] = {"glide", "detune", "resonance", "vcfEnv", "vcfKbd", "noise", "pwmDepth", "xmod"};
     for (auto* id : floats0)
+    {
         setParam(p, id, 0.0f);
+    }
     const char* off[] = {"hold", "modePoly", "modeShare", "fx", "damp"};
     for (auto* id : off)
+    {
         setParam(p, id, 0.0f);
+    }
     setParam(p, "modeMono", 1.0f);
     setParam(p, "multiTrigger", 1.0f);
     setRawInt(p, "osc1Wave", 1, 3);
@@ -121,8 +129,12 @@ static std::vector<float> render(MonoPolyProcessor& p, double seconds, std::vect
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         left.insert(left.end(), buf.getReadPointer(0), buf.getReadPointer(0) + n);
         pos += n;
@@ -138,10 +150,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -164,10 +180,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -177,30 +197,38 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest < best * 0.9)
+        {
             break;
+        }
         bestLag = halfLag;
         best = halfBest;
     }
@@ -259,7 +287,9 @@ static MonoPolyProcessor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value);
+    }
 }
 // Device centre in window pixels. Main panel (15,0) 970x620 in
 // 1000-scale over 750x400 px; rotary hit box shrinks to a
@@ -315,7 +345,9 @@ static void dragWheel(float relx, bool up)
     modsXY(relx, 170, 97, 620, cx, cy);
     bjMouse(g_win, 0, cx, cy, 1);
     for (int i = 1; i <= 6; ++i)
+    {
         bjMouse(g_win, 2, cx, cy + (up ? -1 : 1) * i * 3, 1);
+    }
     // No release: bend wheel is BRIGHTON_CENTER (springs back
     // to 0.5 on release, verbatim Brighton).
 }
@@ -384,11 +416,15 @@ int main(int argc, char** argv)
         std::vector<Event> chord;
         const int notes[4] = {57, 60, 64, 67};
         for (int n : notes)
+        {
             chord.push_back({0, juce::MidiMessage::noteOn(1, n, 0.9f)});
+        }
         auto cx = render(p, 0.8, chord);
         double weakest = 1e9;
         for (int n : notes)
+        {
             weakest = std::min(weakest, goertzel(cx, noteFreq(n), 0.3, 0.75));
+        }
         std::snprintf(detail, sizeof(detail), "4-note poly weakest fundamental %.3f rms %.3f", weakest,
                       rms(cx, 0.3, 0.75));
         audit("54 mode poly 4 osc", weakest > 0.008, detail);
@@ -431,17 +467,23 @@ int main(int argc, char** argv)
         {
             setupClean(p);
             for (int j = 0; j < 4; ++j)
+            {
                 setParam(p, gainIds[j], j == o ? 1.0f : 0.0f);
+            }
             setRawInt(p, waveIds[o], 0, 3); // triangle
             double triBr = brightness(renderNote(p, 69, 0.5), 0.2, 0.45);
             setupClean(p);
             for (int j = 0; j < 4; ++j)
+            {
                 setParam(p, gainIds[j], j == o ? 1.0f : 0.0f);
+            }
             setRawInt(p, waveIds[o], 1, 3); // ramp
             double rampBr = brightness(renderNote(p, 69, 0.5), 0.2, 0.45);
             setupClean(p);
             for (int j = 0; j < 4; ++j)
+            {
                 setParam(p, gainIds[j], j == o ? 1.0f : 0.0f);
+            }
             setRawInt(p, waveIds[o], 3, 3); // pulse no PWM
             auto px = renderNote(p, 69, 0.5);
             double pulseRms = rms(px, 0.2, 0.45);
@@ -466,7 +508,9 @@ int main(int argc, char** argv)
         {
             setupClean(p);
             for (int j = 0; j < 4; ++j)
+            {
                 setParam(p, gainIds[j], j == o + 1 ? 1.0f : 0.0f);
+            }
             setParam(p, tuneIds[o], 1.0f);
             double sharp = measurePitch(renderNote(p, 69, 0.5), 0.2, 0.45);
             std::snprintf(detail, sizeof(detail), "osc%d tune max pitch %.1f Hz", o + 2, sharp);
@@ -934,7 +978,9 @@ int main(int argc, char** argv)
         std::vector<Event> ev;
         const int notes[4] = {57, 60, 64, 67};
         for (int n : notes)
+        {
             ev.push_back({0, juce::MidiMessage::noteOn(1, n, 0.9f)});
+        }
         auto ax2 = render(p, 2.0, ev);
         // Each note should dominate at some point: max goertzel
         // over 0.25 s windows.
@@ -943,7 +989,9 @@ int main(int argc, char** argv)
         {
             double best = 0.0;
             for (double t = 0.1; t < 1.7; t += 0.12)
+            {
                 best = std::max(best, goertzel(ax2, noteFreq(n), t, t + 0.12));
+            }
             weakestMax = std::min(weakestMax, best);
         }
         std::snprintf(detail, sizeof(detail), "arp up weakest note peak %.3f rms %.3f", weakestMax, rms(ax2, 0.2, 1.9));
@@ -967,7 +1015,9 @@ int main(int argc, char** argv)
             {
                 double best = 0.0;
                 for (double t = 0.1; t < 1.7; t += 0.12)
+                {
                     best = std::max(best, goertzel(dx2, noteFreq(n), t, t + 0.12));
+                }
                 wMax = std::min(wMax, best);
             }
             std::snprintf(detail, sizeof(detail), "arp mode %d weakest peak %.3f", mode, wMax);
@@ -984,7 +1034,9 @@ int main(int argc, char** argv)
         setParam(p, "osc4Gain", 1.0f);
         std::vector<Event> cev;
         for (int n : notes)
+        {
             cev.push_back({0, juce::MidiMessage::noteOn(1, n, 0.9f)});
+        }
         cev.push_back({(int) (0.8 * kSr), juce::MidiMessage::noteOn(1, 69, 0.9f)});
         auto chx = render(p, 1.6, cev);
         double root = goertzel(chx, noteFreq(69), 1.0, 1.5);
@@ -1059,8 +1111,12 @@ int main(int argc, char** argv)
             const uint32_t* fb = bjFramebuffer(&w, &h);
             long nonBlack = 0;
             for (int i = 0; i < w * h; ++i)
+            {
                 if ((fb[i] & 0x00ffffffu) != 0)
+                {
                     ++nonBlack;
+                }
+            }
             std::snprintf(detail, sizeof(detail), "framebuffer %dx%d nonblack %ld", w, h, nonBlack);
             audit("brighton panel paint", w == BJ_WIDTH && h == BJ_HEIGHT && nonBlack > 50000, detail);
             {
@@ -1070,7 +1126,9 @@ int main(int argc, char** argv)
                 {
                     auto* row = (uint32_t*) bd.getLinePointer(y);
                     for (int x = 0; x < w; ++x)
+                    {
                         row[x] = 0xff000000u | (fb[y * w + x] & 0x00ffffffu);
+                    }
                 }
                 juce::File png = juce::File::getCurrentWorkingDirectory().getChildFile("panel.png");
                 juce::FileOutputStream out(png);
@@ -1183,7 +1241,9 @@ int main(int argc, char** argv)
                     ok = std::abs(after - before) > 0.01f;
                 }
                 if (ok)
+                {
                     ++probeOk;
+                }
                 std::snprintf(detail, sizeof(detail), "dev %d %s %.3f -> %.3f", i, ids[i], before, after);
                 audit((juce::String("probe ") + ids[i]).toRawUTF8(), ok, detail);
             }

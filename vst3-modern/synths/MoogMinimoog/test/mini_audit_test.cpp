@@ -19,7 +19,9 @@ static void audit(const char* what, bool ok, const char* detail)
 {
     std::printf("AUDIT %-28s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -28,13 +30,17 @@ static constexpr double kPi = 3.14159265358979;
 static void setParam(MiniProcessor& p, const char* id, float norm)
 {
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, norm));
+    }
 }
 static void setRaw(MiniProcessor& p, const char* id, float rawValue)
 {
     // For int params: convert raw (0..5) to normalized.
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(rawValue));
+    }
 }
 static float raw(MiniProcessor& p, const char* id)
 {
@@ -104,8 +110,12 @@ static std::vector<float> render(MiniProcessor& p, double seconds, std::vector<E
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         left.insert(left.end(), buf.getReadPointer(0), buf.getReadPointer(0) + n);
         pos += n;
@@ -121,10 +131,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -147,10 +161,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -160,30 +178,38 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest < best * 0.9)
+        {
             break;
+        }
         bestLag = halfLag;
         best = halfBest;
     }
@@ -210,7 +236,9 @@ static MiniProcessor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value);
+    }
 }
 // Device centre in window pixels: panel (15,25,970,570) in
 // 1000-scale, window 700x400; locations relx/rely + relw/relh/2.
@@ -258,10 +286,16 @@ int main(int argc, char** argv)
         {
             int size = 0;
             if (BinaryData::getNamedResource(kBjBitmaps[i].symbol, size) == nullptr || size <= 0)
+            {
                 ok = false;
+            }
             for (int j = i + 1; j < n; ++j)
+            {
                 if (std::strcmp(kBjBitmaps[i].symbol, kBjBitmaps[j].symbol) == 0)
+                {
                     ok = false;
+                }
+            }
         }
         std::snprintf(detail, sizeof(detail), "manifest %d entries, symbols unique+resolve", n);
         audit("bitmap manifest symbols", ok, detail);
@@ -628,8 +662,12 @@ int main(int argc, char** argv)
             const uint32_t* fb = bjFramebuffer(&w, &h);
             long nonBlack = 0;
             for (int i = 0; i < w * h; ++i)
+            {
                 if ((fb[i] & 0x00ffffffu) != 0)
+                {
                     ++nonBlack;
+                }
+            }
             std::snprintf(detail, sizeof(detail), "framebuffer %dx%d nonblack %ld", w, h, nonBlack);
             {
                 // Brisbane: $TMPDIR (JUCE tempDirectory), not a fixed /tmp name
@@ -714,7 +752,9 @@ int main(int argc, char** argv)
             bjMemoryExport(slots.data(), occ.data());
             int occupied = 0;
             for (auto o : occ)
+            {
                 occupied += o ? 1 : 0;
+            }
             std::snprintf(detail, sizeof(detail), "occupied slots %d (62 factory + user)", occupied);
             audit("memory persistence", occupied >= 62, detail);
 

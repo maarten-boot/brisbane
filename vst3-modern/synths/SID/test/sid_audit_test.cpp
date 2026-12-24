@@ -25,7 +25,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-46s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -50,8 +52,12 @@ static void renderBoth(SidProcessor& p, double seconds, std::vector<Event> event
         juce::AudioBuffer<float> b(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(b, midi);
         outL.insert(outL.end(), b.getReadPointer(0), b.getReadPointer(0) + n);
         outR.insert(outR.end(), b.getReadPointer(1), b.getReadPointer(1) + n);
@@ -73,7 +79,9 @@ static void setDevRaw(SidProcessor& p, int i, float raw)
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", i);
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(raw));
+    }
 }
 static float rawDev(SidProcessor& p, int i)
 {
@@ -102,7 +110,9 @@ static void setup(SidProcessor& p)
 {
     clearAll(p);
     for (int i = 0; i < 118; ++i)
+    {
         setDevRaw(p, i, 0.0f);
+    }
     for (int v = 0; v < 3; ++v)
     {
         const int b = v * 20;
@@ -128,17 +138,23 @@ static void setup(SidProcessor& p)
 static void setMode(SidProcessor& p, int mode)
 {
     for (int i = 0; i < 5; ++i)
+    {
         setDevRaw(p, 69 + i, i == mode ? 1.0f : 0.0f);
+    }
 }
 static double rms(const std::vector<float>& x, double a, double b)
 {
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double peak(const std::vector<float>& x, double a, double b)
@@ -147,7 +163,9 @@ static double peak(const std::vector<float>& x, double a, double b)
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     double m = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         m = std::max(m, (double) std::abs(x[(size_t) i]));
+    }
     return m;
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -197,7 +215,9 @@ static SidProcessor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value);
+    }
 }
 // Device centres in 1000x330 pixels: main panel (25,29,950,620)
 // in 1000-scale, locations table rel coords (brightonSID.c).
@@ -347,7 +367,9 @@ static void dragXY(int cx, int cy, bool up)
 {
     bjMouse(g_win, 0, cx, cy, 1);
     for (int i = 1; i <= 6; ++i)
+    {
         bjMouse(g_win, 2, cx, cy + (up ? -3 * i : 3 * i), 1);
+    }
     bjMouse(g_win, 1, cx, cy + (up ? -18 : 18), 1);
     bjPump(g_win);
 }
@@ -395,17 +417,29 @@ static bool isButton(int i)
         return m < 4 || (m >= 8 && m < 12);
     }
     if (i >= 60 && i <= 62)
+    {
         return true;
+    }
     if (i == 66 || i == 67)
+    {
         return true;
+    }
     if (i >= 69 && i <= 73)
+    {
         return true;
+    }
     if (i >= 76 && i <= 88)
+    {
         return true;
+    }
     if (i >= 95 && i <= 101)
+    {
         return true;
+    }
     if (i == 107 || i == 116 || i == 117)
+    {
         return true;
+    }
     return false;
 }
 static bool isDummy(int i)
@@ -422,10 +456,14 @@ static void probeDevice(SidProcessor& proc, int index)
     {
         const bool radio = (index >= 69 && index <= 73) || (index >= 76 && index <= 79);
         if (!radio)
+        {
             setPanelDev(proc, index, 0.0f);
+        }
         clickXY(x, y);
         if (rawDev(proc, index) <= 0.5f)
+        {
             clickXY(x, y); // was already lit: toggle back on
+        }
         std::snprintf(buf, sizeof(buf), "d%d=%.3f @(%d,%d)", index, rawDev(proc, index), x, y);
         audit(name, rawDev(proc, index) > 0.5f, buf);
     }
@@ -439,11 +477,17 @@ static void probeDevice(SidProcessor& proc, int index)
         const float before = rawDev(proc, index);
         dragXY(x, y, true);
         if (std::abs(rawDev(proc, index) - before) <= 0.01f * hi)
+        {
             dragXY(x, y, false);
+        }
         if (std::abs(rawDev(proc, index) - before) <= 0.01f * hi)
+        {
             dragKnobXY(x, y, true);
+        }
         if (std::abs(rawDev(proc, index) - before) <= 0.01f * hi)
+        {
             dragKnobXY(x, y, false);
+        }
         const float after = rawDev(proc, index);
         std::snprintf(buf, sizeof(buf), "%.3f -> %.3f @(%d,%d)", before, after, x, y);
         audit(name, std::abs(after - before) > 0.01f * hi, buf);
@@ -468,7 +512,9 @@ int main(int argc, char** argv)
         {
             int size = 0;
             if (BinaryData::getNamedResource(b.symbol, size) != nullptr && size > 0)
+            {
                 ++okCount;
+            }
         }
         std::snprintf(buf, sizeof(buf), "extractable %d/%d named=%d", okCount, n, BinaryData::namedResourceListSize);
         audit("bitmap symbols in BinaryData", okCount == n, buf);
@@ -480,11 +526,13 @@ int main(int argc, char** argv)
         bool ok = true;
         int badDev = -1;
         for (int i = 0; i < 118; ++i)
+        {
             if (std::abs(rawDev(proc, i) - d.d[(size_t) i]) > 0.001f)
             {
                 ok = false;
                 badDev = i;
             }
+        }
         std::snprintf(buf, sizeof(buf), "badDev=%d modeArpeg1=%.0f vol=%.0f", badDev, rawDev(proc, 72),
                       rawDev(proc, 68));
         audit("defaults = sidney11.mem startup", ok, buf);
@@ -845,7 +893,9 @@ int main(int argc, char** argv)
             setDevRaw(proc, 83, 1);
             auto xw = renderNote(proc, 69, 1.5);
             if (w > 0)
+            {
                 diffs[w - 1] = diffRms(xw, prev, 0.1, 1.4);
+            }
             prev = xw;
         }
         std::snprintf(buf, sizeof(buf), "wave diffs=%.4f/%.4f/%.4f", diffs[0], diffs[1], diffs[2]);
@@ -1033,21 +1083,31 @@ int main(int argc, char** argv)
             clearAll(proc);
             float before[118];
             for (int d = 0; d < 118; ++d)
+            {
                 before[d] = rawDev(proc, d);
+            }
             render(proc, 0.05, {{0, juce::MidiMessage::programChange(1, loc)}});
             // Expected params = slot + loadMemoryShim transform
             float v[118];
             for (int d = 0; d < 118; ++d)
+            {
                 v[d] = kSidProgrammes[i][d];
+            }
             if (v[109] == 0.0f)
             {
                 const int mode = v[70] ? 0 : v[71] ? 1 : v[72] ? 2 : v[73] ? 3 : 0;
                 for (int d = 69; d <= 73; ++d)
+                {
                     v[d] = d == 69 + mode ? 1.0f : 0.0f;
+                }
             }
             if (v[70] != 0.0f)
+            {
                 for (int d = 0; d < 20; ++d)
+                {
                     v[d + 20] = v[d + 40] = v[d];
+                }
+            }
             bool ok = true;
             int badD = -1;
             for (int d = 0; d < 118; ++d)
@@ -1061,7 +1121,9 @@ int main(int argc, char** argv)
                 {
                     ok = false;
                     if (badD < 0)
+                    {
                         badD = d;
+                    }
                 }
             }
             auto x = render(proc, 1.2,
@@ -1127,15 +1189,23 @@ int main(int argc, char** argv)
             const uint32_t* fb = bjFramebuffer(&w, &h);
             long nz = 0;
             for (int i = 0; i < w * h; ++i)
+            {
                 if ((fb[i] & 0x00ffffffu) != 0)
+                {
                     ++nz;
+                }
+            }
             std::snprintf(buf, sizeof(buf), "%dx%d nonzero=%ld", w, h, nz);
             audit("panel framebuffer painted", w == BJ_WIDTH && h == BJ_HEIGHT && nz > w * h / 2, buf);
 
             setup(proc);
             for (int i = 0; i < 118; ++i)
+            {
                 if (!isDummy(i))
+                {
                     probeDevice(proc, i);
+                }
+            }
             // Radio exclusivity after probing mode/wave in order
             std::snprintf(buf, sizeof(buf), "mode=%.0f%.0f%.0f%.0f%.0f wave=%.0f%.0f%.0f%.0f", rawDev(proc, 69),
                           rawDev(proc, 70), rawDev(proc, 71), rawDev(proc, 72), rawDev(proc, 73), rawDev(proc, 76),
@@ -1149,11 +1219,15 @@ int main(int argc, char** argv)
             setup(proc);
             clickXY(kDevXY[70][0], kDevXY[70][1]); // Poly1 on
             if (rawDev(proc, 70) <= 0.5f)
+            {
                 clickXY(kDevXY[70][0], kDevXY[70][1]);
+            }
             setPanelDev(proc, 4, 0.2f); // V1 PW
             dragKnobXY(kDevXY[4][0], kDevXY[4][1], true);
             if (std::abs(rawDev(proc, 4) - 0.2f) <= 0.01f)
+            {
                 dragKnobXY(kDevXY[4][0], kDevXY[4][1], false);
+            }
             std::snprintf(buf, sizeof(buf), "pw %.3f/%.3f/%.3f", rawDev(proc, 4), rawDev(proc, 24), rawDev(proc, 44));
             audit("Poly1 panel ganging V1->V2/V3",
                   std::abs(rawDev(proc, 4) - rawDev(proc, 24)) < 0.01f &&
@@ -1215,7 +1289,9 @@ int main(int argc, char** argv)
                 const float before = rawDev(proc, 111 + i);
                 clickXY(x, y);
                 if (rawDev(proc, 111 + i) == before)
+                {
                     clickXY(x, y);
+                }
                 char name[64];
                 std::snprintf(name, sizeof(name), "mods panel button %d", i + 1);
                 std::snprintf(buf, sizeof(buf), "d%d %.0f -> %.0f @(%d,%d)", 111 + i, before, rawDev(proc, 111 + i), x,

@@ -21,7 +21,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-42s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -45,8 +47,12 @@ static std::vector<float> renderStereo(Sonic6Processor& p, double seconds, std::
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         out.insert(out.end(), buf.getReadPointer(ch), buf.getReadPointer(ch) + n);
         pos += n;
@@ -73,8 +79,12 @@ static std::pair<std::vector<float>, std::vector<float>> renderBoth(Sonic6Proces
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         outL.insert(outL.end(), buf.getReadPointer(0), buf.getReadPointer(0) + n);
         outR.insert(outR.end(), buf.getReadPointer(1), buf.getReadPointer(1) + n);
@@ -87,7 +97,9 @@ static void setDevRaw(Sonic6Processor& p, int i, float raw)
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", i);
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(raw));
+    }
 }
 static float rawDev(Sonic6Processor& p, int i)
 {
@@ -100,7 +112,9 @@ static float rawDev(Sonic6Processor& p, int i)
 static void setNamed(Sonic6Processor& p, const char* id, float raw)
 {
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(raw));
+    }
 }
 static float rawNamed(Sonic6Processor& p, const char* id)
 {
@@ -114,7 +128,9 @@ static void setupClean(Sonic6Processor& p)
         p.prepareToPlay(kSr, kBlock);
     }
     for (int i = 0; i < 60; ++i)
+    {
         setDevRaw(p, i, 0.0f);
+    }
     setNamed(p, "glide", 0.0f);
     setNamed(p, "volume", 1.0f);
     setNamed(p, "global", 0.5f);
@@ -149,10 +165,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -175,10 +195,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -188,30 +212,38 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest < best * 0.9)
+        {
             break;
+        }
         bestLag = halfLag;
         best = halfBest;
     }
@@ -262,7 +294,9 @@ static Sonic6Processor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value);
+    }
 }
 // Device locations (brightonSonic6.c locations table, panel
 // rel coords). type 0=rotary 1=slider 2=button 3=display.
@@ -405,7 +439,9 @@ static void dragSlider(int index, bool up)
     devXY(index, cx, cy);
     bjMouse(g_win, 0, cx, cy, 1);
     for (int i = 1; i <= 6; ++i)
+    {
         bjMouse(g_win, 2, cx, cy + (up ? -8 * i : 8 * i), 1);
+    }
     bjMouse(g_win, 1, cx, cy + (up ? -48 : 48), 1);
 }
 static void setPanelDev(Sonic6Processor& p, int index, float value)
@@ -414,7 +450,9 @@ static void setPanelDev(Sonic6Processor& p, int index, float value)
     bjSetDevice(g_win, index, value);
     p.syncingToGui = false;
     if (index < 60)
+    {
         setDevRaw(p, index, value);
+    }
 }
 
 int main(int argc, char** argv)
@@ -432,15 +470,21 @@ int main(int argc, char** argv)
         bool ok = true;
         int badDev = -1;
         for (int i = 0; i < 60; ++i)
+        {
             if (std::abs(rawDev(proc, i) - d.d[(size_t) i]) > 0.001f)
             {
                 ok = false;
                 if (badDev < 0)
+                {
                     badDev = i;
+                }
             }
+        }
         if (badDev >= 0)
+        {
             std::printf("default mismatch d%d param=%.4f voice=%.4f\n", badDev, rawDev(proc, badDev),
                         d.d[(size_t) badDev]);
+        }
         ok = ok && std::abs(rawNamed(proc, "glide") - 0.1f) < 0.001f &&
              std::abs(rawNamed(proc, "volume") - 0.5f) < 0.001f && std::abs(rawNamed(proc, "global") - 0.5f) < 0.001f;
         std::snprintf(buf, sizeof(buf), "destX=%.0f cutoff=%.3f glide=%.2f vol=%.2f", rawDev(proc, 3), rawDev(proc, 41),
@@ -480,8 +524,12 @@ int main(int argc, char** argv)
         const uint32_t* fb = bjFramebuffer(&w, &h);
         long nonzero = 0;
         for (int i = 0; i < w * h; ++i)
+        {
             if (fb[i] & 0x00ffffffu)
+            {
                 ++nonzero;
+            }
+        }
         std::snprintf(buf, sizeof(buf), "%dx%d nonzero=%ld", w, h, nonzero);
         audit("panel framebuffer painted", w == 900 && h == 520 && nonzero > 100000, buf);
     }
@@ -491,18 +539,26 @@ int main(int argc, char** argv)
         const int stepped[] = {1, 3, 5, 6, 10, 11, 16, 19, 20, 39};
         auto isStepped = [&](int i) {
             for (int s : stepped)
+            {
                 if (s == i)
+                {
                     return true;
+                }
+            }
             return false;
         };
         auto isDummy = [](int i) { return i == 12 || i == 13 || i == 21 || i == 22 || i == 54 || i == 59; };
         for (int i = 0; i <= 60; ++i)
         {
             if (isDummy(i))
+            {
                 continue;
+            }
             const float mid = isStepped(i) ? 0.0f : 0.5f;
             if (i < 60)
+            {
                 setPanelDev(proc, i, kDevXY[i].type == 2 ? 0.0f : mid);
+            }
             else
             {
                 proc.syncingToGui = true;
@@ -512,18 +568,26 @@ int main(int argc, char** argv)
             }
             const float before = i < 60 ? rawDev(proc, i) : rawNamed(proc, "global");
             if (kDevXY[i].type == 2)
+            {
                 clickDev(i);
+            }
             else if (kDevXY[i].type == 1)
+            {
                 dragSlider(i, true);
+            }
             else
+            {
                 dragKnob(i, true);
+            }
             const float after = i < 60 ? rawDev(proc, i) : rawNamed(proc, "global");
             char name[64];
             std::snprintf(name, sizeof(name), "mouse device %d", i);
             std::snprintf(buf, sizeof(buf), "%.3f -> %.3f", before, after);
             audit(name, std::abs(after - before) > 0.01f, buf);
             if (i < 60)
+            {
                 setPanelDev(proc, i, mid);
+            }
         }
         // Mods panel glide/volume sliders (panel 2, rel coords
         // in sonicmods: glide 235,30,100,580; volume 690,30).
@@ -540,11 +604,15 @@ int main(int argc, char** argv)
         setNamed(proc, "volume", 0.5f);
         bjMouse(g_win, 0, gx, gy, 1);
         for (int i = 1; i <= 6; ++i)
+        {
             bjMouse(g_win, 2, gx, gy - 6 * i, 1);
+        }
         bjMouse(g_win, 1, gx, gy - 36, 1);
         bjMouse(g_win, 0, vx, vy, 1);
         for (int i = 1; i <= 6; ++i)
+        {
             bjMouse(g_win, 2, vx, vy - 6 * i, 1);
+        }
         bjMouse(g_win, 1, vx, vy - 36, 1);
         std::snprintf(buf, sizeof(buf), "glide=%.3f volume=%.3f", rawNamed(proc, "glide"), rawNamed(proc, "volume"));
         audit("mouse mods glide+volume sliders", rawNamed(proc, "glide") > 0.55f && rawNamed(proc, "volume") > 0.55f,
@@ -599,7 +667,9 @@ int main(int argc, char** argv)
         bjMemoryExport(slots.data(), occ.data());
         int occCount = 0;
         for (auto o : occ)
+        {
             occCount += o ? 1 : 0;
+        }
         std::snprintf(buf, sizeof(buf), "occupied=%d slot11=%d slot12=%d slot681=%d", occCount, occ[11], occ[12],
                       occ[681]);
         audit("memory slots seeded+saved", occCount >= 62 && occ[11] == 1 && occ[681] == 0, buf);
@@ -636,7 +706,9 @@ int main(int argc, char** argv)
         wheelXY(850, mx, my);
         bjMouse(g_win, 0, bx, by, 1);
         for (int i = 1; i <= 6; ++i)
+        {
             bjMouse(g_win, 2, bx + i * 3, by, 1);
+        }
         auto x = renderNote(proc, 69, 0.8);
         double f = measurePitch(x, 0.3, 0.75);
         std::snprintf(buf, sizeof(buf), "bend pitch=%.0f", f);
@@ -644,7 +716,9 @@ int main(int argc, char** argv)
         bjMouse(g_win, 1, bx + 18, by, 1);
         bjMouse(g_win, 0, mx, my, 1);
         for (int i = 1; i <= 6; ++i)
+        {
             bjMouse(g_win, 2, mx + i * 3, my, 1);
+        }
         bjMouse(g_win, 1, mx + 18, my, 1);
         auto y = renderNote(proc, 69, 0.8);
         double f2 = measurePitch(y, 0.3, 0.75);
@@ -837,7 +911,9 @@ int main(int argc, char** argv)
         setupClean(proc);
         double r0 = noteRms(69);
         for (int dmy : {12, 13, 21, 22, 54, 59})
+        {
             setDevRaw(proc, dmy, 1.0f);
+        }
         double r1 = noteRms(69);
         std::snprintf(buf, sizeof(buf), "rms %.4f -> %.4f", r0, r1);
         audit("dummy devices no effect", std::abs(r1 - r0) < r0 * 0.05, buf);

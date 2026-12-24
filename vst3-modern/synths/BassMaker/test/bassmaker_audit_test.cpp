@@ -22,7 +22,9 @@ static void audit(const char* what, bool ok, const char* detail)
 {
     std::printf("AUDIT %-34s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -46,8 +48,12 @@ static Rendered render(BassMakerProcessor& p, double seconds, std::vector<std::p
         buf.clear();
         juce::MidiBuffer midi;
         for (auto& e : ev)
+        {
             if (e.first >= pos && e.first < pos + n)
+            {
                 midi.addEvent(e.second, e.first - pos);
+            }
+        }
         p.processBlock(buf, midi);
         r.audio.insert(r.audio.end(), buf.getReadPointer(0), buf.getReadPointer(0) + n);
         for (auto meta : midi)
@@ -64,7 +70,9 @@ static void setDev(BassMakerProcessor& p, int dev, float raw)
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", dev);
     if (auto* par = p.apvts.getParameter(id))
+    {
         par->setValueNotifyingHost(par->convertTo0to1(raw));
+    }
 }
 static float rawDev(BassMakerProcessor& p, int dev)
 {
@@ -84,15 +92,21 @@ static void stopSeq(BassMakerProcessor& p)
 static void startSeq(BassMakerProcessor& p)
 {
     if (!p.sequencerRunning())
+    {
         p.handleBrightonMsg(0x1002, 556, 16383); // Start button
+    }
 }
 // Single-step pattern: page A step 0 only, fast tick.
 static void singleStep(BassMakerProcessor& p, int note = 0, int octave = 1, float vel = 0.9f, float cont = 0.5f,
                        int mode = 0)
 {
     for (int i = 0; i < 512; ++i)
+    {
         if (i % 8 == 2)
+        {
             setDev(p, i, 0.0f);
+        }
+    }
     setDev(p, 0, (float) note);
     setDev(p, 1, (float) octave);
     setDev(p, 2, vel);
@@ -118,10 +132,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -143,8 +161,12 @@ static std::vector<int> noteOns(const Rendered& r)
 {
     std::vector<int> notes;
     for (auto& m : r.midiOut)
+    {
         if (m.isNoteOn())
+        {
             notes.push_back(m.getNoteNumber());
+        }
+    }
     return notes;
 }
 
@@ -153,7 +175,9 @@ static void* g_win = nullptr;
 static void brightonCb(int c, int o, int v)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(c, o, v);
+    }
 }
 static void click(int x, int y)
 {
@@ -164,7 +188,9 @@ static void dragKnob(int cx, int cy, bool up)
 {
     bjMouse(g_win, 0, cx, cy, 1);
     for (int i = 1; i <= 6; ++i)
+    {
         bjMouse(g_win, 2, cx, cy + (up ? -8 * i : 8 * i), 1);
+    }
     bjMouse(g_win, 1, cx, cy + (up ? -48 : 48), 1);
 }
 
@@ -183,9 +209,13 @@ int main(int argc, char** argv)
             int size = 0;
             const char* data = BinaryData::getNamedResource(b.symbol, size);
             if (data != nullptr && size > 0)
+            {
                 ++ok;
+            }
             else
+            {
                 std::printf("  missing bitmap symbol %s (%s)\n", b.symbol, b.relPath);
+            }
         }
         std::snprintf(detail, sizeof(detail), "%d/%d symbols resolve", ok, total);
         audit("bitmap manifest symbols", ok == total, detail);
@@ -196,8 +226,12 @@ int main(int argc, char** argv)
         BassMakerProcessor p;
         bool ok = true;
         for (int i = 0; i < 532; ++i)
+        {
             if (std::abs(rawDev(p, i) - kBassMakerFactory[0][i]) > 0.01f)
+            {
                 ok = false;
+            }
+        }
         std::snprintf(detail, sizeof(detail), "speed %.3f duty %.3f transpose %.0f ctype %.0f", rawDev(p, 512),
                       rawDev(p, 513), rawDev(p, 526), rawDev(p, 527));
         audit("defaults bassmaker0.mem (532)", ok, detail);
@@ -269,8 +303,12 @@ int main(int argc, char** argv)
         double lTail = rms(longDuty.audio, 0.04, 0.065);
         int offs = 0;
         for (auto& m : shortDuty.midiOut)
+        {
             if (m.isNoteOff())
+            {
                 ++offs;
+            }
+        }
         std::snprintf(detail, sizeof(detail), "duty .15 tail %.4f duty .95 tail %.4f offs %d", sTail, lTail, offs);
         audit("duty cycle gate", lTail > sTail * 2.0, detail);
 
@@ -280,7 +318,9 @@ int main(int argc, char** argv)
             stopSeq(p);
             singleStep(p);
             for (int s = 0; s < 16; ++s)
+            {
                 setDev(p, s * 8 + 2, 0.9f);
+            }
             setDev(p, 512, speed);
             startSeq(p);
             return (int) noteOns(render(p, 1.0)).size();
@@ -382,8 +422,12 @@ int main(int argc, char** argv)
         auto ccRender = render(p, 0.25);
         bool sawCc = false;
         for (auto& m : ccRender.midiOut)
+        {
             if (m.isController() && m.getControllerNumber() == 7 && m.getControllerValue() > 100)
+            {
                 sawCc = true;
+            }
+        }
         std::snprintf(detail, sizeof(detail), "CC7 out %d rms %.3f", sawCc ? 1 : 0, rms(ccRender.audio, 0.01, 0.06));
         audit("cont CC ctype 11", sawCc, detail);
 
@@ -396,8 +440,12 @@ int main(int argc, char** argv)
         auto second = render(p, 0.25);
         bool sawSecond = false;
         for (auto& m : second.midiOut)
+        {
             if (m.isNoteOn() && m.getChannel() == 5 && m.getNoteNumber() == 36)
+            {
                 sawSecond = true;
+            }
+        }
         std::snprintf(detail, sizeof(detail), "second note ch5/36 %d", sawSecond ? 1 : 0);
         audit("cont note ctype -1", sawSecond, detail);
 
@@ -485,8 +533,12 @@ int main(int argc, char** argv)
             const uint32_t* fb = bjFramebuffer(&w, &h);
             long nonBlack = 0;
             for (int i = 0; i < w * h; ++i)
+            {
                 if ((fb[i] & 0x00ffffffu) != 0)
+                {
                     ++nonBlack;
+                }
+            }
             std::snprintf(detail, sizeof(detail), "framebuffer %dx%d nonblack %ld", w, h, nonBlack);
             audit("brighton panel paint", w == BJ_WIDTH && h == BJ_HEIGHT && nonBlack > 50000, detail);
 

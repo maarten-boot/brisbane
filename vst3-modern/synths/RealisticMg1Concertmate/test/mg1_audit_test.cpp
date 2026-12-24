@@ -21,7 +21,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-42s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -45,8 +47,12 @@ static std::vector<float> renderStereo(Mg1Processor& p, double seconds, std::vec
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         out.insert(out.end(), buf.getReadPointer(ch), buf.getReadPointer(ch) + n);
         pos += n;
@@ -66,7 +72,9 @@ static void setDevRaw(Mg1Processor& p, int i, float raw)
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", i);
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(raw));
+    }
 }
 static float rawDev(Mg1Processor& p, int i)
 {
@@ -84,7 +92,9 @@ static void setupClean(Mg1Processor& p)
         p.prepareToPlay(kSr, kBlock);
     }
     for (int i = 0; i < 28; ++i)
+    {
         setDevRaw(p, i, 0.0f);
+    }
     setDevRaw(p, 0, 0.5f);   // synth tuning centre
     setDevRaw(p, 1, 0.5f);   // poly tuning centre
     setDevRaw(p, 5, 0.5f);   // LFO rate
@@ -111,10 +121,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -137,10 +151,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -150,30 +168,38 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest < best * 0.9)
+        {
             break;
+        }
         bestLag = halfLag;
         best = halfBest;
     }
@@ -236,7 +262,9 @@ static Mg1Processor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value);
+    }
 }
 // Device locations (brightonRealistic.c locations table, panel
 // rel coords). type 0=rotary 1=slider 2=button.
@@ -325,7 +353,9 @@ static void dragSlider(int index, bool up)
     devXY(index, cx, cy);
     bjMouse(g_win, 0, cx, cy, 1);
     for (int i = 1; i <= 6; ++i)
+    {
         bjMouse(g_win, 2, cx, cy + (up ? -5 * i : 5 * i), 1);
+    }
     bjMouse(g_win, 1, cx, cy + (up ? -30 : 30), 1);
 }
 static void setPanelDev(Mg1Processor& p, int index, float value)
@@ -334,7 +364,9 @@ static void setPanelDev(Mg1Processor& p, int index, float value)
     bjSetDevice(g_win, index, value);
     p.syncingToGui = false;
     if (index < 28)
+    {
         setDevRaw(p, index, value);
+    }
 }
 
 int main(int argc, char** argv)
@@ -352,15 +384,21 @@ int main(int argc, char** argv)
         bool ok = true;
         int badDev = -1;
         for (int i = 0; i < 28; ++i)
+        {
             if (std::abs(rawDev(proc, i) - d.d[(size_t) i]) > 0.001f)
             {
                 ok = false;
                 if (badDev < 0)
+                {
                     badDev = i;
+                }
             }
+        }
         if (badDev >= 0)
+        {
             std::printf("default mismatch d%d param=%.4f voice=%.4f\n", badDev, rawDev(proc, badDev),
                         d.d[(size_t) badDev]);
+        }
         std::snprintf(buf, sizeof(buf), "cutoff=%.3f mixOsc2=%.3f master=%.3f", rawDev(proc, 19), rawDev(proc, 23),
                       rawDev(proc, 27));
         audit("defaults = realistic0.mem", ok, buf);
@@ -395,8 +433,12 @@ int main(int argc, char** argv)
         const uint32_t* fb = bjFramebuffer(&w, &h);
         long nonzero = 0;
         for (int i = 0; i < w * h; ++i)
+        {
             if (fb[i] & 0x00ffffffu)
+            {
                 ++nonzero;
+            }
+        }
         std::snprintf(buf, sizeof(buf), "%dx%d nonzero=%ld", w, h, nonzero);
         audit("panel framebuffer painted", w == 600 && h == 320 && nonzero > 50000, buf);
     }
@@ -408,11 +450,17 @@ int main(int argc, char** argv)
         setPanelDev(proc, i, mid);
         const float before = rawDev(proc, i);
         if (kDevXY[i].type == 2)
+        {
             clickDev(i);
+        }
         else if (kDevXY[i].type == 1)
+        {
             dragSlider(i, true);
+        }
         else
+        {
             dragKnob(i, true);
+        }
         const float after = rawDev(proc, i);
         char name[64];
         std::snprintf(name, sizeof(name), "mouse device %d", i);
@@ -450,7 +498,9 @@ int main(int argc, char** argv)
         bjMemoryExport(slots.data(), occ.data());
         int occCount = 0;
         for (auto o : occ)
+        {
             occCount += o ? 1 : 0;
+        }
         std::snprintf(buf, sizeof(buf), "occupied=%d slot0=%d slot5=%d slot6=%d", occCount, occ[0], occ[5], occ[6]);
         audit("memory slots seeded+saved", occCount == 2 && occ[0] == 1 && occ[5] == 1 && occ[6] == 0, buf);
     }

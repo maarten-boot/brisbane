@@ -67,8 +67,12 @@ main(int argc, char **argv)
 
 	fb = bjFramebuffer(&w, &h);
 	for (i = 0; i < w * h; i++)
+	{
 		if (fb[i] & 0x00ffffff)
+		{
 			nonzero++;
+		}
+	}
 	printf("framebuffer %dx%d nonzero=%d (%.1f%%)\n", w, h, nonzero, 100.0 * nonzero / (w * h));
 	writePPM("juno-brighton.ppm");
 	/* The panel fills the window: nearly every pixel is drawn. */

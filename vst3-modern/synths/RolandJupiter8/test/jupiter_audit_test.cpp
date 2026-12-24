@@ -23,7 +23,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-36s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -37,12 +39,16 @@ struct Event
 static void setParam(JupiterProcessor& p, const char* id, float norm)
 {
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, norm));
+    }
 }
 static void setRaw(JupiterProcessor& p, const char* id, float rawV)
 {
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(rawV));
+    }
 }
 static float raw(JupiterProcessor& p, const char* id)
 {
@@ -55,7 +61,9 @@ static std::vector<float> render(JupiterProcessor& p, double seconds, std::vecto
     std::vector<float> left;
     left.reserve((size_t) total);
     if (rightOut)
+    {
         rightOut->clear();
+    }
     int pos = 0;
     while (pos < total)
     {
@@ -63,12 +71,18 @@ static std::vector<float> render(JupiterProcessor& p, double seconds, std::vecto
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         left.insert(left.end(), buf.getReadPointer(0), buf.getReadPointer(0) + n);
         if (rightOut)
+        {
             rightOut->insert(rightOut->end(), buf.getReadPointer(1), buf.getReadPointer(1) + n);
+        }
         pos += n;
     }
     return left;
@@ -84,10 +98,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -110,10 +128,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -123,30 +145,38 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest < best * 0.9)
+        {
             break;
+        }
         bestLag = halfLag;
         best = halfBest;
     }
@@ -240,7 +270,9 @@ static void setupClean(JupiterProcessor& p)
                              "osc2Sub",  "osc2_2",    "osc2_4",  "osc2_8",    "osc2_16",   "osc2Tri",
                              "osc2Ramp", "osc2Pulse", "noise",   "vcfEnvSel", "envInv",    "xmodEnv"};
         for (auto* id : off)
+        {
             S(id, 0.0f);
+        }
         S("osc1_8", 1.0f);
         S("osc1Ramp", 1.0f);
         R("sync", 1);
@@ -298,7 +330,9 @@ static void setupClean(JupiterProcessor& p)
         p.handleBrightonMsg(64, 16, 0, sid);     // chord off
     }
     for (int oper : {23, 24, 25, 26, 27})
+    {
         p.handleBrightonMsg(126, oper, 0, BJ_SID_A);
+    }
     p.handleBrightonMsg(127, 0, 0x700, BJ_SID_A); // channel 0
     render(p, 0.3,
            {{0, juce::MidiMessage::controllerEvent(1, 123, 0)},
@@ -313,8 +347,12 @@ static JupiterProcessor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value, int chan)
 {
     if (g_proc)
+    {
         if (g_logDispatch)
+        {
             std::printf("  dispatch c=%d o=%d v=%d chan=%d\n", controller, oper, value, chan);
+        }
+    }
     g_proc->handleBrightonMsg(controller, oper, value, chan);
 }
 static void clickXY(int x, int y)
@@ -332,7 +370,9 @@ static void dragSlider(int dev, bool up)
     const int cx = kDevXY[dev].x, cy = kDevXY[dev].y;
     bjMouse(g_win, 0, cx, cy, 1);
     for (int i = 1; i <= 10; ++i)
+    {
         bjMouse(g_win, 2, cx, cy + (up ? -1 : 1) * i * 4, 1);
+    }
     bjMouse(g_win, 1, cx, cy + (up ? -40 : 40), 1);
     bjPump(g_win);
 }
@@ -341,7 +381,9 @@ static void dragModsSlider(int idx, bool up)
     const int cx = kModsXY[idx].x, cy = kModsXY[idx].y;
     bjMouse(g_win, 0, cx, cy, 1);
     for (int i = 1; i <= 10; ++i)
+    {
         bjMouse(g_win, 2, cx, cy + (up ? -1 : 1) * i * 3, 1);
+    }
     bjMouse(g_win, 1, cx, cy + (up ? -30 : 30), 1);
     bjPump(g_win);
 }
@@ -349,7 +391,9 @@ static void dragKnobXY(int cx, int cy, bool up)
 {
     bjMouse(g_win, 0, cx, cy, 1);
     for (int i = 1; i <= 10; ++i)
+    {
         bjMouse(g_win, 2, cx + (up ? i * 8 : -i * 8), cy + (up ? -1 : 1) * i * 2, 1);
+    }
     bjMouse(g_win, 1, cx + (up ? 80 : -80), cy + (up ? -20 : 20), 1);
     bjPump(g_win);
 }
@@ -704,7 +748,9 @@ int main(int argc, char** argv)
         // All mode: 8 notes lower, upper silent on base channel
         std::vector<Event> ev;
         for (int i = 0; i < 8; ++i)
+        {
             ev.push_back({0, noteOn(48 + i * 4)});
+        }
         auto x8 = render(p, 1.0, ev);
         double g48 = goertzel(x8, noteFreq(48), 0.4, 0.9);
         double g76 = goertzel(x8, noteFreq(76), 0.4, 0.9);
@@ -773,7 +819,9 @@ int main(int argc, char** argv)
         // Stealing: 9th note in All mode steals oldest
         std::vector<Event> ev9;
         for (int i = 0; i < 9; ++i)
+        {
             ev9.push_back({i * 2000, noteOn(40 + i * 3)});
+        }
         auto xst = render(p, 1.2, ev9);
         double stolen = goertzel(xst, noteFreq(40), 0.7, 1.1);
         double newest = goertzel(xst, noteFreq(64), 0.7, 1.1);
@@ -825,7 +873,9 @@ int main(int argc, char** argv)
         // Sequencer: fill pattern 0,4,7 via reseq/keys
         p.handleBrightonMsg(64, 38, 1, BJ_SID_A);
         for (int o : {0, 4, 7})
+        {
             p.handleBrightonMsg(64, 39, o, BJ_SID_A);
+        }
         p.handleBrightonMsg(64, 38, 0, BJ_SID_A);
         p.handleBrightonMsg(64, 32, 1, BJ_SID_A);
         auto xsq = render(p, 2.5, {{0, noteOn(60)}});
@@ -837,7 +887,9 @@ int main(int argc, char** argv)
         // Chord: fill 0,4,7, enable, one key -> chord
         p.handleBrightonMsg(64, 17, 1, BJ_SID_A);
         for (int o : {0, 4, 7})
+        {
             p.handleBrightonMsg(64, 18, o, BJ_SID_A);
+        }
         p.handleBrightonMsg(64, 17, 0, BJ_SID_A);
         p.handleBrightonMsg(64, 16, 1, BJ_SID_A);
         auto xch = renderNote(p, 60, 1.0);
@@ -986,8 +1038,12 @@ int main(int argc, char** argv)
             const uint32_t* fb = bjFramebuffer(&w, &h);
             long nonBlack = 0;
             for (int i = 0; i < w * h; ++i)
+            {
                 if ((fb[i] & 0x00ffffffu) != 0)
+                {
                     ++nonBlack;
+                }
+            }
             std::snprintf(detail, sizeof(detail), "framebuffer %dx%d nonblack %ld panelLayer %d", w, h, nonBlack,
                           bjPanelLayer());
             audit("brighton panel paint", w == BJ_WIDTH && h == BJ_HEIGHT && nonBlack > 50000, detail);
@@ -998,7 +1054,9 @@ int main(int argc, char** argv)
                 {
                     auto* row = (uint32_t*) bd.getLinePointer(y);
                     for (int x = 0; x < w; ++x)
+                    {
                         row[x] = 0xff000000u | (fb[y * w + x] & 0x00ffffffu);
+                    }
                 }
                 juce::File png = juce::File::getCurrentWorkingDirectory().getChildFile("panel.png");
                 juce::FileOutputStream out(png);
@@ -1032,26 +1090,42 @@ int main(int argc, char** argv)
                 bjSetDevicePanel(g_win, 0, i, types[i] == 0 ? 0.5f : 0.0f);
                 bp.syncingToGui = false;
                 if (stepped)
+                {
                     setRaw(bp, id.c_str(), 0);
+                }
                 else
+                {
                     setParam(bp, id.c_str(), types[i] == 0 ? 0.5f : 0.0f);
+                }
                 const float before = raw(bp, id.c_str());
                 if (i == 23 || i == 28)
+                {
                     g_logDispatch = false;
+                }
                 if (types[i] == 0)
+                {
                     dragSlider(i, true);
+                }
                 else if (types[i] == 2)
+                {
                     dragKnobXY(kDevXY[i].x, kDevXY[i].y, !(i == 23 || i == 28));
+                }
                 else
+                {
                     clickDev(i);
+                }
                 const float after = raw(bp, id.c_str());
                 g_logDispatch = false;
                 const bool ok = std::abs(after - before) > (stepped ? 0.5f : 0.01f);
                 if (ok)
+                {
                     ++probeOk;
+                }
                 else
+                {
                     std::printf("  probe dev %d %s before %.3f after %.3f mem %.3f layer %d\n", i, ids[i], before,
                                 after, bjMemParam(i), bjPanelLayer());
+                }
             }
             std::snprintf(detail, sizeof(detail), "layer devices probed %d/53", probeOk);
             audit("panel layer devices mouse", probeOk == 53, detail);
@@ -1140,14 +1214,18 @@ int main(int argc, char** argv)
                 const float before = bjMemParam(65 + i);
                 dragModsSlider(i, true);
                 if (bjMemParam(65 + i) > before + 0.01f)
+                {
                     ++modsOk;
+                }
             }
             for (int i = 4; i < 9; ++i)
             {
                 const float before = bjMemParam(65 + i);
                 clickXY(kModsXY[i].x, kModsXY[i].y);
                 if (std::abs(bjMemParam(65 + i) - before) > 0.5f)
+                {
                     ++modsOk;
+                }
             }
             for (int i = 9; i < 11; ++i)
             {
@@ -1157,14 +1235,18 @@ int main(int argc, char** argv)
                 const float before = bjMemParam(65 + i);
                 dragKnobXY(kModsXY[i].x, kModsXY[i].y, true);
                 if (bjMemParam(65 + i) > before + 0.01f)
+                {
                     ++modsOk;
+                }
             }
             for (int i = 11; i < 14; ++i)
             {
                 const float before = bjMemParam(65 + i);
                 clickXY(kModsXY[i].x, kModsXY[i].y);
                 if (std::abs(bjMemParam(65 + i) - before) > 0.5f)
+                {
                     ++modsOk;
+                }
             }
             float bendHeld = 0.5f;
             {
@@ -1173,7 +1255,9 @@ int main(int argc, char** argv)
                 const int cx = kModsXY[14].x, cy = kModsXY[14].y;
                 bjMouse(g_win, 0, cx, cy, 1);
                 for (int i = 1; i <= 8; ++i)
+                {
                     bjMouse(g_win, 2, cx + i * 4, cy, 1);
+                }
                 bjPump(g_win);
                 bendHeld = raw(bp, "bendSlider");
                 bjMouse(g_win, 1, cx + 32, cy, 1);
@@ -1181,7 +1265,9 @@ int main(int argc, char** argv)
                 g_logDispatch = false;
                 std::printf("  bend mem79 %.3f\n", bjMemParam(79));
                 if (bendHeld > 0.55f)
+                {
                     ++modsOk;
+                }
             }
             std::snprintf(detail, sizeof(detail), "mods devices probed %d/15 bend %.2f", modsOk, bendHeld);
             audit("panel mods devices mouse", modsOk == 15, detail);

@@ -18,7 +18,9 @@ static void audit(const char* what, bool ok, const char* detail)
 {
     std::printf("AUDIT %-30s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -33,7 +35,9 @@ static std::vector<float> render(AxxeProcessor& p, double seconds, std::vector<E
 static void setParam(AxxeProcessor& p, const char* id, float norm)
 {
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, norm));
+    }
 }
 static float raw(AxxeProcessor& p, const char* id)
 {
@@ -51,7 +55,9 @@ static void setupClean(AxxeProcessor& p)
                             "vcoPwmLfo", "vcoPwmAdsr", "mixNoise",     "mixPulse", "resonance",
                             "kbdTrack",  "vcfSine",    "vcfAdsr",      "vcaGain"};
     for (auto* id : floats)
+    {
         setParam(p, id, 0.0f);
+    }
     setParam(p, "vcoPw", 0.5f);
     setParam(p, "lfoFreq", 0.3f);
     setParam(p, "mixRamp", 1.0f);
@@ -63,7 +69,9 @@ static void setupClean(AxxeProcessor& p)
     setParam(p, "release", 0.1f);
     const char* off[] = {"noisePink", "multitrig", "lfoAutoRepeat", "pitchFlat", "pitchTrill", "pitchSharp"};
     for (auto* id : off)
+    {
         setParam(p, id, 0.0f);
+    }
     // Release any held note and let envelopes finish so the next
     // renderNote retriggers from rest (legato would not).
     render(p, 0.6, {{0, juce::MidiMessage::controllerEvent(1, 123, 0)}});
@@ -80,8 +88,12 @@ static std::vector<float> render(AxxeProcessor& p, double seconds, std::vector<E
         juce::AudioBuffer<float> buf(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(buf, midi);
         left.insert(left.end(), buf.getReadPointer(0), buf.getReadPointer(0) + n);
         pos += n;
@@ -97,10 +109,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -123,10 +139,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -136,30 +156,38 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest < best * 0.9)
+        {
             break;
+        }
         bestLag = halfLag;
         best = halfBest;
     }
@@ -202,7 +230,9 @@ static AxxeProcessor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value);
+    }
 }
 // Device centre in window pixels: panel 0 rect (15,0,970,700) in
 // 1000-scale, window 600x350; locations relx/rely + relw/relh/2.
@@ -229,7 +259,9 @@ static void dragSlider(float relx, float rely, float relw, float relh, bool up)
     devXY(relx, rely, relw, relh, cx, cy);
     bjMouse(g_win, 0, cx, cy, 1);
     for (int i = 1; i <= 6; ++i)
+    {
         bjMouse(g_win, 2, cx, cy + (up ? -8 * i : 8 * i), 1);
+    }
     bjMouse(g_win, 1, cx, cy + (up ? -48 : 48), 1);
 }
 
@@ -607,8 +639,12 @@ int main(int argc, char** argv)
             const uint32_t* fb = bjFramebuffer(&w, &h);
             long nonBlack = 0;
             for (int i = 0; i < w * h; ++i)
+            {
                 if ((fb[i] & 0x00ffffffu) != 0)
+                {
                     ++nonBlack;
+                }
+            }
             std::snprintf(detail, sizeof(detail), "framebuffer %dx%d nonblack %ld", w, h, nonBlack);
             audit("brighton panel paint", w == BJ_WIDTH && h == BJ_HEIGHT && nonBlack > 50000, detail);
 
@@ -656,25 +692,37 @@ int main(int argc, char** argv)
             for (int i = 0; i < 30; ++i)
             {
                 if (i == 1)
+                {
                     continue; // transpose: checked via panel keyboard
+                }
                 ++probeTotal;
                 const bool isSlider = devs[i][4] < 1.5f;
                 bp.syncingToGui = true;
                 bjSetDevice(g_win, i, isSlider ? 0.5f : 0.0f);
                 bp.syncingToGui = false;
                 if (isSlider)
+                {
                     setParam(bp, ids[i], 0.5f);
+                }
                 else
+                {
                     setParam(bp, ids[i], i == 26 ? 1.0f : 0.0f);
+                }
                 const float before = raw(bp, ids[i]);
                 if (isSlider)
+                {
                     dragSlider(devs[i][0], devs[i][1], devs[i][2], devs[i][3], true);
+                }
                 else
+                {
                     clickDev(devs[i][0], devs[i][1], devs[i][2], devs[i][3]);
+                }
                 const float after = raw(bp, ids[i]);
                 const bool ok = std::abs(after - before) > 0.01f;
                 if (ok)
+                {
                     ++probeOk;
+                }
                 std::snprintf(detail, sizeof(detail), "dev %d %s %.3f -> %.3f", i, ids[i], before, after);
                 audit((juce::String("probe ") + ids[i]).toRawUTF8(), ok, detail);
             }

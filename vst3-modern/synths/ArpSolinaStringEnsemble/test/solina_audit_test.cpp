@@ -20,7 +20,9 @@ static void audit(const char* what, bool ok, const char* detail)
     ++checks;
     std::printf("AUDIT %-42s %s %s\n", what, ok ? "WORKS" : "BROKEN", detail);
     if (!ok)
+    {
         ++failures;
+    }
 }
 static constexpr double kSr = 44100.0;
 static constexpr int kBlock = 512;
@@ -44,8 +46,12 @@ static std::vector<float> renderStereo(SolinaProcessor& p, double seconds, std::
         juce::AudioBuffer<float> b(2, n);
         juce::MidiBuffer midi;
         for (auto& e : events)
+        {
             if (e.at >= pos && e.at < pos + n)
+            {
                 midi.addEvent(e.msg, e.at - pos);
+            }
+        }
         p.processBlock(b, midi);
         out.insert(out.end(), b.getReadPointer(ch), b.getReadPointer(ch) + n);
         pos += n;
@@ -65,7 +71,9 @@ static void setDevRaw(SolinaProcessor& p, int i, float raw)
     char id[8];
     std::snprintf(id, sizeof(id), "d%d", i);
     if (auto* param = p.apvts.getParameter(id))
+    {
         param->setValueNotifyingHost(param->convertTo0to1(raw));
+    }
 }
 static float rawDev(SolinaProcessor& p, int i)
 {
@@ -83,7 +91,9 @@ static void setupClean(SolinaProcessor& p)
         p.prepareToPlay(kSr, kBlock);
     }
     for (int i = 0; i < 33; ++i)
+    {
         setDevRaw(p, i, 0.0f);
+    }
     setDevRaw(p, 2, 1.0f);  // BassGain
     setDevRaw(p, 3, 0.5f);  // Tuning centre
     setDevRaw(p, 4, 0.01f); // Crescendo (attack)
@@ -105,10 +115,14 @@ static double rms(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 <= i0)
+    {
         return 0.0;
+    }
     double s = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         s += (double) x[(size_t) i] * x[(size_t) i];
+    }
     return std::sqrt(s / (i1 - i0));
 }
 static double goertzel(const std::vector<float>& x, double freq, double a, double b)
@@ -131,10 +145,14 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     const int i0 = (int) (a * kSr);
     const int i1 = std::min((int) x.size(), (int) (b * kSr));
     if (i1 - i0 < 512)
+    {
         return 0.0;
+    }
     double mean = 0.0;
     for (int i = i0; i < i1; ++i)
+    {
         mean += x[(size_t) i];
+    }
     mean /= (i1 - i0);
     const int minLag = (int) (kSr / 2400.0);
     const int maxLag = (int) (kSr / 40.0);
@@ -144,30 +162,38 @@ static double measurePitch(const std::vector<float>& x, double a, double b)
     {
         double corr = 0.0;
         for (int i = i0; i + lag < i1; ++i)
+        {
             corr += (x[(size_t) i] - mean) * (x[(size_t) i + lag] - mean);
+        }
         corrs[(size_t) lag] = corr;
         best = std::max(best, corr);
     }
     int bestLag = minLag;
     for (int lag = minLag; lag <= maxLag; ++lag)
+    {
         if (corrs[(size_t) lag] >= best)
         {
             bestLag = lag;
             break;
         }
+    }
     while (bestLag / 2 >= minLag)
     {
         const int half = bestLag / 2;
         double halfBest = -1e30;
         int halfLag = half;
         for (int lag = std::max(minLag, half - 2); lag <= std::min(maxLag, half + 2); ++lag)
+        {
             if (corrs[(size_t) lag] > halfBest)
             {
                 halfBest = corrs[(size_t) lag];
                 halfLag = lag;
             }
+        }
         if (halfBest < best * 0.9)
+        {
             break;
+        }
         bestLag = halfLag;
         best = halfBest;
     }
@@ -230,7 +256,9 @@ static SolinaProcessor* g_proc = nullptr;
 static void brightonCb(int controller, int oper, int value)
 {
     if (g_proc)
+    {
         g_proc->handleBrightonMsg(controller, oper, value);
+    }
 }
 // Device centres in Brighton window pixels, from brightonSolina.c
 // panel geometry (1000-scale):
@@ -283,7 +311,9 @@ static void dragXY(int cx, int cy, bool up)
 {
     bjMouse(g_win, 0, cx, cy, 1);
     for (int i = 1; i <= 6; ++i)
+    {
         bjMouse(g_win, 2, cx, cy + (up ? -4 * i : 4 * i), 1);
+    }
     bjMouse(g_win, 1, cx, cy + (up ? -24 : 24), 1);
 }
 static void dragKnobXY(int cx, int cy, bool up)
@@ -331,7 +361,9 @@ static long fbChecksum()
     const uint32_t* fb = bjFramebuffer(&w, &h);
     long s = 0;
     for (int i = 0; i < w * h; ++i)
+    {
         s += (long) (fb[i] & 0x00ffffffu) & 0xff;
+    }
     return s;
 }
 
@@ -350,15 +382,21 @@ int main(int argc, char** argv)
         bool ok = true;
         int badDev = -1;
         for (int i = 0; i < 33; ++i)
+        {
             if (std::abs(rawDev(proc, i) - d.d[(size_t) i]) > 0.001f)
             {
                 ok = false;
                 if (badDev < 0)
+                {
                     badDev = i;
+                }
             }
+        }
         if (badDev >= 0)
+        {
             std::printf("default mismatch d%d param=%.4f voice=%.4f\n", badDev, rawDev(proc, badDev),
                         d.d[(size_t) badDev]);
+        }
         std::snprintf(buf, sizeof(buf), "master=%.3f fx=%.0f pwm=%.3f", rawDev(proc, 10), rawDev(proc, 16),
                       rawDev(proc, 26));
         audit("defaults = solina0.mem", ok, buf);
@@ -392,8 +430,12 @@ int main(int argc, char** argv)
         const uint32_t* fb = bjFramebuffer(&w, &h);
         long nonzero = 0;
         for (int i = 0; i < w * h; ++i)
+        {
             if (fb[i] & 0x00ffffffu)
+            {
                 ++nonzero;
+            }
+        }
         std::snprintf(buf, sizeof(buf), "%dx%d nonzero=%ld", w, h, nonzero);
         audit("panel framebuffer painted", w == 600 && h == 200 && nonzero > 30000, buf);
     }
@@ -402,16 +444,24 @@ int main(int argc, char** argv)
     for (const auto& dxy : kDevXY)
     {
         if (dxy.index >= 17)
+        {
             continue;
+        }
         const float mid = dxy.type == 2 ? 0.0f : 0.5f;
         setPanelDev(proc, dxy.index, mid);
         const float before = rawDev(proc, dxy.index);
         if (dxy.type == 2)
+        {
             clickXY(dxy.x, dxy.y);
+        }
         else if (dxy.type == 1)
+        {
             dragXY(dxy.x, dxy.y, true);
+        }
         else
+        {
             dragKnobXY(dxy.x, dxy.y, true);
+        }
         const float after = rawDev(proc, dxy.index);
         char name[64];
         std::snprintf(name, sizeof(name), "mouse device %d", dxy.index);
@@ -432,7 +482,9 @@ int main(int argc, char** argv)
     for (const auto& dxy : kDevXY)
     {
         if (dxy.index < 17)
+        {
             continue;
+        }
         setPanelDev(proc, dxy.index, 0.5f);
         const float before = rawDev(proc, dxy.index);
         dragXY(dxy.x, dxy.y, true);
@@ -515,7 +567,9 @@ int main(int argc, char** argv)
         bjMemoryExport(slots.data(), occ.data());
         int occCount = 0;
         for (auto o : occ)
+        {
             occCount += o ? 1 : 0;
+        }
         std::snprintf(buf, sizeof(buf), "occupied=%d slot0=%d slot9=%d slot50=%d", occCount, occ[0], occ[9], occ[50]);
         audit("memory slots seeded+saved", occCount == 10 && occ[0] == 1 && occ[9] == 1 && occ[50] == 0, buf);
     }
@@ -658,7 +712,9 @@ int main(int argc, char** argv)
         setupClean(proc);
         double a = noteRms(69);
         for (int i = 11; i < 16; ++i)
+        {
             setDevRaw(proc, i, 1.0f);
+        }
         double b = noteRms(69);
         std::snprintf(buf, sizeof(buf), "rms %.4f -> %.4f", a, b);
         audit("d11-15 withdrawn inert", std::abs(a - b) < a * 0.15 + 0.002, buf);
@@ -711,7 +767,9 @@ int main(int argc, char** argv)
                 juce::AudioBuffer<float> b(2, n);
                 juce::MidiBuffer midi;
                 if (pos == 0)
+                {
                     midi.addEvent(juce::MidiMessage::noteOn(1, 60, 0.9f), 0);
+                }
                 proc.processBlock(b, midi);
                 both.copyFrom(0, pos, b, 0, 0, n);
                 both.copyFrom(1, pos, b, 1, 0, n);
@@ -860,7 +918,9 @@ int main(int argc, char** argv)
         double single = noteRms(60);
         std::vector<Event> chord;
         for (int n : {48, 52, 55, 60, 64, 67, 72, 76})
+        {
             chord.push_back({0, juce::MidiMessage::noteOn(1, n, 0.9f)});
+        }
         auto x = render(proc, 1.0, chord);
         double chordRms = rms(x, 0.3, 0.9);
         double gC = goertzel(x, 261.6, 0.3, 0.9);
