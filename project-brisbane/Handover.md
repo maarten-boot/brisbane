@@ -1,27 +1,38 @@
-# Brisbane: session handover (updated 2026-12-24 evening, G30 + G32 done)
+# Brisbane: session handover (updated 2026-12-24, format round 1 done, regressions running)
 
 Read this first in a new session. Then read Plan.md ("After the P4.7 crosscheck", "Release preparation"), the last
 section of Crosscheck-2026-12-15.md ("after P4.7"), Spec.md S-V19..S-V21 (0.29), Tests.md T-V49..T-V54, and
 Conversation-2026-12-24.md.
 
-## Where the work stopped (2026-12-24, evening)
-- On `modernise`, push pending by user (`git push origin modernise`): 568a962 (G30), fc5a9ac (G32), 237321b (presets
-  script fix + results). Working tree clean.
-- G30 FIXED: Simple-view faders take keyboard focus; selftest checks focus (NOFOCUS) and Up key (NOKEY).
-- G32 FIXED (user: Bristol ranges): Bit One address parameters show the panel's entry display value (text functions in
-  `synths/CrumarBitOne/Source/PluginProcessor.cpp` displayOf/rawOfText); storage stays 0..1. T-V55
-  `tools/check-bitone-text.py` 400/400.
-- v3p3 fully rebuilt at 568a962 + Bit One at fc5a9ac. Regressions: T-V39..T-V45, T-V47, T-V49..T-V52 40/40; T-V46 38/39 +
-  Bit One flake (G33, 3 reruns PASS). Results kept in `tmp/g30/reg`.
-- Not rerun on this build: mini-daw 40 (T-V8..T-V11), standalone T-V29/T-V36, IDs/exports (no ID/export change expected).
-- Spec 0.30. Open: G31 (Windows build of S-V20/S-V21/G30/G32 code), G33 (watch), G12/G13/G25, G29.
+## Where the work stopped (2026-12-24, ~13:15, before a reboot)
+- On `modernise`, pushed through 2d9252f; this handover commit may be unpushed (`git push origin modernise`).
+- Release preparation **round 1 (clang-format) DONE and committed**: Bristol tree already clean; vst3-modern got
+  `.clang-format` (Cpp = common/ style, C = Bristol config; BreakStringLiterals false) + `.clang-format-ignore`
+  (BitmapManifest.h, blo_tables.h, hammond tables). 819 files whitespace-only (whitespace-stripped compare), commits
+  0f47de8 732141d 4f416dd f7bbfc2 (in .git-blame-ignore-revs), S-N4 notices 299b057 (502 files).
+- v3p3 fully rebuilt after round 1 (70.5 min, 0 errors). Regression chain running (output `tmp/fmt1/`):
+  simple-view 40/40 PASS, schematic-view 40/40 PASS, presets (39) / window-view / minidaw (40) / audit tests /
+  check-bitone-text still running or not yet run when this was written. A reboot kills the chain: rerun what is
+  missing (commands below). Check `tmp/fmt1/*.log` last lines first.
+- G30, G32 done earlier today (568a962, fc5a9ac). G33 = Bit One T-V46 flake (watch).
 
 ## Next
-1. User pushes.
-2. Release preparation: clang-format round + always {} (memory: pre-release formatting); full rebuild + regressions
-   after each round (full v3p3 build ~72 min at -j2).
-3. G31: rebuild v3w and v3c, T-V20, T-V32, new packages (pack-linux.sh, pack-win.sh).
-4. Crosscheck before release.
+1. Finish round 1 regressions (whatever is missing in tmp/fmt1):
+   ```
+   T=project-brisbane/tools; R=tmp/fmt1
+   $T/check-presets.sh tmp/v3p3 $R/presets > $R/presets.log 2>&1
+   $T/check-window-view.sh tmp/v3p3 $R/window-view > $R/window-view.log 2>&1
+   $T/minidaw-vst3.sh tmp/v3p3 $R/minidaw > $R/minidaw.log 2>&1
+   $T/run-audit-tests.sh tmp/v3p3 $R/audit > $R/audit.log 2>&1
+   python3 $T/check-bitone-text.py $R/minidaw/CrumarBitOne/run2.report.txt
+   ```
+2. User approved: **round 2 (braces) after round 1 tests pass**. Recipe: add `InsertBraces: true` after both
+   `Language:` lines in `vst3-modern/.clang-format` (the C line has a trailing comment), `clang-format -i` on
+   `git ls-files '*.c' '*.h' '*.cpp'` in vst3-modern (ignore file respected), repeat until stable. Measured: ~17.8k
+   lines in C++ + 4.4k in C (~468 files). Verify: `git diff --numstat` deletions 0 and every added line is only
+   `{` or `}` (P2b.7 rule). Commits per area (common+brighton+config, synths/*/Source, voice, test), add to
+   .git-blame-ignore-revs, modnotice.py --check, then full v3p3 rebuild + same regressions.
+3. G31: rebuild v3w and v3c, T-V20, T-V32, new packages (pack-linux.sh, pack-win.sh). Crosscheck before release.
 - Rule: never edit tracked files while a build compiles from the tree (stop it, or use a worktree).
 - tmp leftovers from earlier sessions, ask before deleting: check-schematic-b1, sch-static.sh, sch-syntax.sh,
   wire-sch.sh, t-p47c, logs (*-b1.log, *-sv.log, v3c-*.log, v3p3-off.log, mm-simple.log), __pycache__.

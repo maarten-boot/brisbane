@@ -71,3 +71,5 @@
 - BreakStringLiterals off (first try split long literals: only non-whitespace change). Second pass changed 24 files,
   third 0. 819 files, 75k+/51k-, whitespace-stripped identical. 4 commits + blame-ignore; S-N4 notices on 502 files.
 - Next: full v3p3 rebuild + regressions, then round 2 (braces).
+- v3p3 rebuilt after round 1: 70.5 min, 0 errors. simple-view 40/40, schematic-view 40/40; rest running.
+- User: handover before reboot; round 2 approved to start after round 1 tests pass.
