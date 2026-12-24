@@ -323,3 +323,7 @@ Scripts live in `project-brisbane/tools/`.
   Normal + a few (report). PASS 40/40 2026-12-24 (cut 0 both sizes).
 - T-V52 [S-V21] (P4.7) On/Off: `BRISBANE_SIMPLE` `toggles` counts bool + 0/1 parameters, faders fewer by the 0/1 count;
   selftest (T-V41) moves each button to both ends; contrast report covers the On/Off pairs. PASS 40/40 2026-12-24.
+- T-V53 [S-V19] (P4.7) Bit One names: `BitOneNames.h` has 200 non-null names (test build `tmp/bitnames.cpp` pattern: print
+  every name, 408 host names with globals + Bypass); `tmp/check-bjmodules <names>`: no module "VCO"/"MOD" stray, hidden 138
+  (Unused + Reserved, both layers); T-V47 (Bit One: every block opens its module, problems 0), T-V39..T-V45, T-V46,
+  T-V49..T-V52, mini-daw (state reopen by id) PASS. PASS 2026-12-24 (v3p3, Bit One only).

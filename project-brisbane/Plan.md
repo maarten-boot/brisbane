@@ -312,7 +312,10 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     - resize problems on XFCE (as LMW had: grey lines, freeze, keeps resizing after release): Linux standalone uses the
       window manager's own frame (setUsingNativeTitleBar), as LMW 2026-11-26
   - [ ] BassMaker / Synthi: global controls come after many step / pin modules (order = parameter order)
-  - [ ] CrumarBitOne: parameters are numbers only ("Lower 000".."199"), shown in pieces of 20; names from the BitOne table
+  - [x] CrumarBitOne: parameters are numbers only ("Lower 000".."199"), shown in pieces of 20; names from the BitOne table
+    (done 2026-12-24: `BitOneNames.h` from Bristol's README data-entry list, ids unchanged, "Reserved" hidden, schematic
+    sections remapped; T-V53). Follow-ups: value boxes show 0..1 (could show the address range 0..63 etc.); stepped
+    0/1 addresses stay faders (continuous in Bristol by design)
   - decided by default (user may change): Classic stays the default view; first step groups automatically
   - Mixer: Classic only (1533 parameters; user 2026-12-20: "reduce the mixer to 4 or 8 tracks or skip it for now", doubts a
     software mixer still helps) → decide in P7.5 (reduce, or drop)

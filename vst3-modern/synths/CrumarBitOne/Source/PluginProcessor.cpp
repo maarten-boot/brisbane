@@ -3,6 +3,7 @@
 #include "PluginEditor.h"
 #include "BjEditorHost.h" // P4.7 (S-V19): Classic | Simple views
 #include "BitOneRange.h"
+#include "BitOneNames.h"
 #include "FactoryMemories.h"
 #include "BristolArpeggiator.h"
 #include "BjLog.h"
@@ -76,7 +77,7 @@ BitOneProcessor::createLayout()
             def = clamp01(def);
             addFloat(addrId(layer, addr),
                      (layer == 0 ? "Lower " : "Upper ")
-                         + juce::String(addr).paddedLeft('0', 3),
+                         + juce::String(kBitOneName[addr]),
                      0.0f, 1.0f, def);
         }
     return layout;

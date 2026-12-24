@@ -21,3 +21,14 @@
 - Subsets (Solina, Stratus, Axxe, Rhodes Bass, Bit One, OB-Xa, Minimoog) PASS on window + simple; full rebuild + rerun.
 - Final (v3p3 full rebuild): T-V49..T-V52 40/40, T-V39..T-V45 40/40, T-V47 40/40, T-V36/T-V37 40/40, T-V31 40/40,
   T-V48 PASS. Spec 0.27, Tests, Plan (Window and view done) updated. Committed (see git log).
+
+## 2. Crumar Bit One parameter names (P4.7)
+- New session after /clear; handover read; branch already pushed.
+- `synths/CrumarBitOne/Source/BitOneNames.h`: 200 names from Bristol README "CRUMAR BIT-1, BIT-99, BIT-100" data-entry
+  list; host names "Lower …"/"Upper …"; ids a_pN/b_pN unchanged. B1_INACTIVE → "Unused nnn"; NO_LOAD/internal →
+  "Reserved …"; `BjModules.h` placeholder list + "reserved" (no other synth has the word).
+- Names tuned for the classifier: 65 "Split Upper Key Shift", 122 "MIDI Layer 2 Key Shift" (no stray VCO module),
+  109 "Debug Mode" (not VCA), 68 "MIDI Wheel Depth"; 34 "Noise Level" goes to NOISE.
+- Bit One schematic: 20 block + 40 edge section links "000 .. 019" etc. → module names (LFO 1, VCO 1, VCF, …).
+- v3p3 Bit One rebuilt; T-V47, T-V39..T-V45, T-V46, T-V49..T-V52, mini-daw PASS; T-V44, T-V48 PASS. New T-V53.
+- Note: `common/BjModules.h` changed → next full build recompiles every editor (no behaviour change elsewhere).

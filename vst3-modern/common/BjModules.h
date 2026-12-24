@@ -217,7 +217,7 @@ inline bool isStage(const std::string& w)
 inline bool isPlaceholder(const std::vector<Token>& ts)
 {
     for (auto& t : ts)
-        if (isIn(t.lower, {"spare", "dummy", "unused", "picture", "withdrawn"}) ||
+        if (isIn(t.lower, {"spare", "dummy", "unused", "picture", "withdrawn", "reserved"}) ||
             (t.lower.rfind("pad", 0) == 0 && t.lower.find_first_not_of("0123456789", 3) == std::string::npos))
             return true;
     return false;

@@ -8,7 +8,7 @@
 // title over the full width) and inside them into modules by type, VCO / NOISE / MIX / VCF / VCA / ENV / LFO / FX,
 // in signal-flow order, each with its title bar in the LMW unit tint (VCO red, NOISE orange, VCF yellow, VCA green,
 // ENV blue, LFO purple, MIX grey, FX light yellow); other names group by their first word as before. Modules wrap
-// into rows on a very light grey; the view scrolls. Placeholders (Spare, Dummy, Unused, Withdrawn, Picture, Pad)
+// into rows on a very light grey; the view scrolls. Placeholders (Spare, Dummy, Unused, Reserved, Withdrawn, Picture, Pad)
 // are left out (host and Classic view keep them).
 // Normal / Compact (S-V21): Compact has narrower columns, shorter faders and smaller boxes; names keep their sizes.
 // Drawn with the bj::Palette of BjContrast.h (white, black, one grey), so it is sharp at every size.
