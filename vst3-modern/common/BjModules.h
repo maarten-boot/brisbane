@@ -423,7 +423,7 @@ struct Grouping
 };
 
 // names: the host parameter names in host order. Layers keep the order of their first parameter, the global
-// layer first; modules in signal-flow order (unitOrder), then first parameter. OTHER names: by first word when
+// layer first; modules in signal-flow order (unitOrder), large OTHER families last, then first parameter. OTHER names: by first word when
 // two or more share it, else "General"; such a module above maxModule controls splits by one more word while it
 // can ("Page A Step 1 Note" -> "Page A Step 1"). A VCO 1 / LFO 2 ... with one control joins the plain VCO / LFO of
 // its layer, with its full name.
@@ -556,8 +556,22 @@ inline Grouping group(const std::vector<std::string>& names, size_t maxModule = 
         auto& v = modOrder[l];
         if (v.empty())
             continue;
+        // OTHER modules of a large family (8 or more titles with the same first word and word count: "Page A Step 1"
+        // .. "Page D Step 16", "Pin Ch1" .. "Pin Joy") come after the rest, so the few global controls are not buried
+        std::map<std::string, size_t> family;
+        auto familyOf = [&](const std::string& t) {
+            const size_t sp = t.find(' ');
+            return lowerOf(t.substr(0, sp)) + "#" + std::to_string(std::count(t.begin(), t.end(), ' '));
+        };
+        for (auto& [t, first] : v)
+            if (mods[l + "|" + t].unit == Unit::Other)
+                family[familyOf(t)]++;
+        auto rank = [&](const std::string& t) {
+            const Unit u = mods[l + "|" + t].unit;
+            return unitOrder(u) + (u == Unit::Other && family[familyOf(t)] >= 8 ? 1 : 0);
+        };
         std::stable_sort(v.begin(), v.end(), [&](auto& a, auto& b) {
-            const int ua = unitOrder(mods[l + "|" + a.first].unit), ub = unitOrder(mods[l + "|" + b.first].unit);
+            const int ua = rank(a.first), ub = rank(b.first);
             return ua != ub ? ua < ub : a.second < b.second;
         });
         Layer L;

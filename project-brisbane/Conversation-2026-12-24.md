@@ -32,3 +32,9 @@
 - Bit One schematic: 20 block + 40 edge section links "000 .. 019" etc. → module names (LFO 1, VCO 1, VCF, …).
 - v3p3 Bit One rebuilt; T-V47, T-V39..T-V45, T-V46, T-V49..T-V52, mini-daw PASS; T-V44, T-V48 PASS. New T-V53.
 - Note: `common/BjModules.h` changed → next full build recompiles every editor (no behaviour change elsewhere).
+
+## 3. BassMaker / Synthi module order (P4.7)
+- `BjModules.h` group(): OTHER modules of a family of 8+ (first word + word count by spaces; tokens split "Ch1" so
+  they were not used) sort after the rest. Only BassMaker and EmsSynthiAks change (diff of all name lists).
+- `check-bjmodules.cpp`: "family order" case (old classifier FAILs) and "Reserved" placeholder case. T-V54.
+- v3p3 BassMaker, EmsSynthiAks rebuilt: T-V39..T-V45, T-V47 PASS; screenshots show globals first.

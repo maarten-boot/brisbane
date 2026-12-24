@@ -78,10 +78,30 @@ int main(int argc, char** argv)
     expect("VCO1 FM 1", "", "VCO 1", "FM 1");
     expect("Opts Filter Tracking Amount", "", "VCF", "Filter Tracking Amount");
     if (!isPlaceholder(tokens("Withdrawn 11")) || !isPlaceholder(tokens("Page A Step 1 Pad2")) ||
-        isPlaceholder(tokens("Padding Note")) || !isPlaceholder(tokens("OP1 OP Picture")))
+        isPlaceholder(tokens("Padding Note")) || !isPlaceholder(tokens("OP1 OP Picture")) ||
+        !isPlaceholder(tokens("Lower Reserved MIDI Panic")))
     {
         std::printf("FAIL placeholders\n");
         failures++;
+    }
+    // a large OTHER family (45 pins split into 9 "Pin X" modules) comes after the other OTHER modules, whatever the host order
+    {
+        std::vector<std::string> n{"Cutoff"};
+        for (const char* src : {"Ch1", "Ch2", "Osc1", "Osc2", "Osc3", "Noise", "Input1", "Input2", "Joy"})
+            for (const char* dst : {"Out", "Meter", "Envelope", "Filter", "Reverb"})
+                n.push_back(std::string("Pin ") + src + " to " + dst);
+        n.push_back("Monitor Switch 1");
+        n.push_back("Monitor Switch 2");
+        const auto g = group(n);
+        const auto& m = g.layers.at(0).modules;
+        if (m.size() < 3 || m[0].title != "VCF" || m[1].title != "Monitor" || m[2].title != "Pin Ch1")
+        {
+            std::printf("FAIL family order:");
+            for (auto& x : m)
+                std::printf(" \"%s\"", x.title.c_str());
+            std::printf("\n");
+            failures++;
+        }
     }
     std::printf("%s (%d failures)\n", failures ? "FAIL" : "PASS", failures);
     return failures ? 1 : 0;

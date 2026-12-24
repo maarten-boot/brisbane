@@ -311,7 +311,8 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     - parameters with only values 0 and 1 shown as On/Off buttons, not faders
     - resize problems on XFCE (as LMW had: grey lines, freeze, keeps resizing after release): Linux standalone uses the
       window manager's own frame (setUsingNativeTitleBar), as LMW 2026-11-26
-  - [ ] BassMaker / Synthi: global controls come after many step / pin modules (order = parameter order)
+  - [x] BassMaker / Synthi: global controls come after many step / pin modules (order = parameter order)
+    (done 2026-12-24: large OTHER families last in `BjModules.h`; T-V54)
   - [x] CrumarBitOne: parameters are numbers only ("Lower 000".."199"), shown in pieces of 20; names from the BitOne table
     (done 2026-12-24: `BitOneNames.h` from Bristol's README data-entry list, ids unchanged, "Reserved" hidden, schematic
     sections remapped; T-V53). Follow-ups: value boxes show 0..1 (could show the address range 0..63 etc.); stepped
