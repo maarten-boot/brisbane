@@ -5,8 +5,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
 // temp directory once; Brighton finds them under bitmaps/ (root set
 // with brightonSetHome(), G24), exactly as in
@@ -26,8 +25,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-arp-2600-brighton");
+    root = bjCacheRoot().getChildFile("bristol-arp-2600-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -35,28 +33,24 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 Arp2600Processor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
@@ -74,95 +68,35 @@ void brightonCallback(int controller, int oper, int value)
 // comes from the params immediately. Device 62 (Manual
 // Start, momentary) is not synced either. Memory/MIDI
 // buttons (182..197) and displays (199/200) are internal.
-struct DeviceSync { const char* param; int panel; int device; float scale; };
+struct DeviceSync
+{
+    const char* param;
+    int panel;
+    int device;
+    float scale;
+};
 const DeviceSync kDeviceSync[] = {
-    {"d0", 0, 0, 1.0f},
-    {"d1", 0, 1, 1.0f},
-    {"d2", 0, 2, 1.0f},
-    {"d3", 0, 3, 1.0f},
-    {"d4", 0, 4, 1.0f},
-    {"d5", 0, 5, 1.0f},
-    {"d6", 0, 6, 1.0f},
-    {"d7", 0, 7, 1.0f},
-    {"d8", 0, 8, 1.0f},
-    {"d9", 0, 9, 1.0f},
-    {"d10", 0, 10, 1.0f},
-    {"d11", 0, 11, 1.0f},
-    {"d12", 0, 12, 1.0f},
-    {"d13", 0, 13, 1.0f},
-    {"d14", 0, 14, 1.0f},
-    {"d15", 0, 15, 1.0f},
-    {"d16", 0, 16, 1.0f},
-    {"d17", 0, 17, 1.0f},
-    {"d18", 0, 18, 1.0f},
-    {"d19", 0, 19, 1.0f},
-    {"d20", 0, 20, 1.0f},
-    {"d21", 0, 21, 1.0f},
-    {"d22", 0, 22, 1.0f},
-    {"d23", 0, 23, 1.0f},
-    {"d24", 0, 24, 1.0f},
-    {"d25", 0, 25, 1.0f},
-    {"d26", 0, 26, 1.0f},
-    {"d27", 0, 27, 1.0f},
-    {"d28", 0, 28, 1.0f},
-    {"d29", 0, 29, 1.0f},
-    {"d30", 0, 30, 1.0f},
-    {"d31", 0, 31, 1.0f},
-    {"d32", 0, 32, 1.0f},
-    {"d33", 0, 33, 1.0f},
-    {"d34", 0, 34, 1.0f},
-    {"d35", 0, 35, 1.0f},
-    {"d36", 0, 36, 1.0f},
-    {"d37", 0, 37, 1.0f},
-    {"d38", 0, 38, 1.0f},
-    {"d39", 0, 39, 1.0f},
-    {"d40", 0, 40, 1.0f},
-    {"d41", 0, 41, 1.0f},
-    {"d42", 0, 42, 1.0f},
-    {"d43", 0, 43, 1.0f},
-    {"d44", 0, 44, 1.0f},
-    {"d45", 0, 45, 1.0f},
-    {"d46", 0, 46, 1.0f},
-    {"d47", 0, 47, 1.0f},
-    {"d48", 0, 48, 1.0f},
-    {"d49", 0, 49, 1.0f},
-    {"d50", 0, 50, 1.0f},
-    {"d51", 0, 51, 1.0f},
-    {"d52", 0, 52, 1.0f},
-    {"d53", 0, 53, 1.0f},
-    {"d54", 0, 54, 1.0f},
-    {"d55", 0, 55, 1.0f},
-    {"d56", 0, 56, 1.0f},
-    {"d57", 0, 57, 1.0f},
-    {"d58", 0, 58, 1.0f},
-    {"d59", 0, 59, 1.0f},
-    {"d60", 0, 60, 1.0f},
-    {"d61", 0, 61, 1.0f},
-    {"d63", 0, 63, 1.0f},
-    {"d64", 0, 64, 1.0f},
-    {"d65", 0, 65, 1.0f},
-    {"d66", 0, 66, 1.0f},
-    {"d67", 0, 67, 1.0f},
-    {"d68", 0, 68, 1.0f},
-    {"d69", 0, 69, 1.0f},
-    {"d70", 0, 70, 1.0f},
-    {"d71", 0, 71, 1.0f},
-    {"d72", 0, 72, 1.0f},
-    {"d73", 0, 73, 1.0f},
-    {"d74", 0, 74, 1.0f},
-    {"d75", 0, 75, 1.0f},
-    {"d76", 0, 76, 1.0f},
-    {"d77", 0, 77, 1.0f},
-    {"d78", 0, 78, 1.0f},
-    {"d79", 0, 79, 1.0f},
-    {"d80", 0, 80, 1.0f},
-    {"d81", 0, 81, 1.0f},
-    {"d198", 0, 198, 1.0f},
+    {"d0", 0, 0, 1.0f},   {"d1", 0, 1, 1.0f},     {"d2", 0, 2, 1.0f},   {"d3", 0, 3, 1.0f},   {"d4", 0, 4, 1.0f},
+    {"d5", 0, 5, 1.0f},   {"d6", 0, 6, 1.0f},     {"d7", 0, 7, 1.0f},   {"d8", 0, 8, 1.0f},   {"d9", 0, 9, 1.0f},
+    {"d10", 0, 10, 1.0f}, {"d11", 0, 11, 1.0f},   {"d12", 0, 12, 1.0f}, {"d13", 0, 13, 1.0f}, {"d14", 0, 14, 1.0f},
+    {"d15", 0, 15, 1.0f}, {"d16", 0, 16, 1.0f},   {"d17", 0, 17, 1.0f}, {"d18", 0, 18, 1.0f}, {"d19", 0, 19, 1.0f},
+    {"d20", 0, 20, 1.0f}, {"d21", 0, 21, 1.0f},   {"d22", 0, 22, 1.0f}, {"d23", 0, 23, 1.0f}, {"d24", 0, 24, 1.0f},
+    {"d25", 0, 25, 1.0f}, {"d26", 0, 26, 1.0f},   {"d27", 0, 27, 1.0f}, {"d28", 0, 28, 1.0f}, {"d29", 0, 29, 1.0f},
+    {"d30", 0, 30, 1.0f}, {"d31", 0, 31, 1.0f},   {"d32", 0, 32, 1.0f}, {"d33", 0, 33, 1.0f}, {"d34", 0, 34, 1.0f},
+    {"d35", 0, 35, 1.0f}, {"d36", 0, 36, 1.0f},   {"d37", 0, 37, 1.0f}, {"d38", 0, 38, 1.0f}, {"d39", 0, 39, 1.0f},
+    {"d40", 0, 40, 1.0f}, {"d41", 0, 41, 1.0f},   {"d42", 0, 42, 1.0f}, {"d43", 0, 43, 1.0f}, {"d44", 0, 44, 1.0f},
+    {"d45", 0, 45, 1.0f}, {"d46", 0, 46, 1.0f},   {"d47", 0, 47, 1.0f}, {"d48", 0, 48, 1.0f}, {"d49", 0, 49, 1.0f},
+    {"d50", 0, 50, 1.0f}, {"d51", 0, 51, 1.0f},   {"d52", 0, 52, 1.0f}, {"d53", 0, 53, 1.0f}, {"d54", 0, 54, 1.0f},
+    {"d55", 0, 55, 1.0f}, {"d56", 0, 56, 1.0f},   {"d57", 0, 57, 1.0f}, {"d58", 0, 58, 1.0f}, {"d59", 0, 59, 1.0f},
+    {"d60", 0, 60, 1.0f}, {"d61", 0, 61, 1.0f},   {"d63", 0, 63, 1.0f}, {"d64", 0, 64, 1.0f}, {"d65", 0, 65, 1.0f},
+    {"d66", 0, 66, 1.0f}, {"d67", 0, 67, 1.0f},   {"d68", 0, 68, 1.0f}, {"d69", 0, 69, 1.0f}, {"d70", 0, 70, 1.0f},
+    {"d71", 0, 71, 1.0f}, {"d72", 0, 72, 1.0f},   {"d73", 0, 73, 1.0f}, {"d74", 0, 74, 1.0f}, {"d75", 0, 75, 1.0f},
+    {"d76", 0, 76, 1.0f}, {"d77", 0, 77, 1.0f},   {"d78", 0, 78, 1.0f}, {"d79", 0, 79, 1.0f}, {"d80", 0, 80, 1.0f},
+    {"d81", 0, 81, 1.0f}, {"d198", 0, 198, 1.0f},
 };
 } // namespace
 
-Arp2600Editor::Arp2600Editor(Arp2600Processor& p) : AudioProcessorEditor(&p),
-                                           processor_(p)
+Arp2600Editor::Arp2600Editor(Arp2600Processor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -183,8 +117,7 @@ Arp2600Editor::Arp2600Editor(Arp2600Processor& p) : AudioProcessorEditor(&p),
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -193,8 +126,7 @@ Arp2600Editor::Arp2600Editor(Arp2600Processor& p) : AudioProcessorEditor(&p),
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -211,7 +143,7 @@ Arp2600Editor::~Arp2600Editor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -219,17 +151,22 @@ Arp2600Editor::~Arp2600Editor()
 void Arp2600Editor::paint(juce::Graphics& g)
 {
     static bool firstPaint = true;
-    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (firstPaint)
+    {
+        firstPaint = false;
+        bjLog("editor: first paint");
+    }
     if (brightonWin_ == nullptr)
     {
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol - ARP 2600: Brighton bitmaps failed to extract.\n"
-                         "The synth still plays; see bristol-arp-2600-log.txt in " + bjCacheRoot().getFullPathName() + " "
-                         "(DiagLog build).",
-                         getLocalBounds().reduced(20),
-                         juce::Justification::centred, 3);
+                         "The synth still plays; see bristol-arp-2600-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
@@ -257,15 +194,14 @@ void Arp2600Editor::paint(juce::Graphics& g)
 
 juce::Point<int> Arp2600Editor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void Arp2600Editor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // No keyboard panel on the 2600. The Manual Start button
@@ -274,15 +210,15 @@ void Arp2600Editor::mouseDown(const juce::MouseEvent& e)
     // momentary like the panel keyboards of the other Bristol
     // plugins: mouse-up re-presses it to send KEYOFF.
     pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void Arp2600Editor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -300,7 +236,8 @@ void Arp2600Editor::mouseUp(const juce::MouseEvent& e)
 
 void Arp2600Editor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -308,7 +245,8 @@ void Arp2600Editor::mouseDrag(const juce::MouseEvent& e)
 
 void Arp2600Editor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -323,15 +261,11 @@ void Arp2600Editor::syncParamsToGui()
     for (const auto& s : kDeviceSync)
     {
         float v = processor_.apvts.getRawParameterValue(s.param)->load();
-        const juce::String key = juce::String(s.param) + "@"
-                                 + juce::String(s.panel);
+        const juce::String key = juce::String(s.param) + "@" + juce::String(s.panel);
         auto it = lastSynced_.find(key);
-        if (it == lastSynced_.end()
-            || std::abs(it->second - v) > 0.001f)
+        if (it == lastSynced_.end() || std::abs(it->second - v) > 0.001f)
         {
-            bjSetDevicePanel(brightonWin_, s.panel, s.device,
-                        s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f)
-                                       : v * s.scale);
+            bjSetDevicePanel(brightonWin_, s.panel, s.device, s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f) : v * s.scale);
             lastSynced_[key] = v;
         }
     }
@@ -340,7 +274,8 @@ void Arp2600Editor::syncParamsToGui()
 
 void Arp2600Editor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();
@@ -371,12 +306,18 @@ bj::schematic::Diagram brisbaneSchematic()
         block("envf", "ENV FOLLOW", U::Other, Shape::Box, 3.6f, 2.6f, {"in"}, {"out"}, "VCA"),
         block("adsr", "ADSR", U::Env, Shape::Env, 3.6f, 5.2f, {"gate"}, {"out"}, "ENV"),
         block("ar", "AR", U::Env, Shape::Env, 3.6f, 7.2f, {"gate", "ext gate"}, {"out"}, "ENV AR"),
-        block("vco1", "VCO 1", U::Vco, Shape::Triangle, 7.2f, 0.0f, {"kbd", "fm 1", "fm 2", "fm 3"}, {"saw", "sqr"}, "VCO 1"),
-        block("vco2", "VCO 2", U::Vco, Shape::Triangle, 7.2f, 3.4f, {"kbd", "fm 1", "fm 2", "fm 3", "pwm"}, {"tri", "sin", "saw", "sqr"}, "VCO 2"),
-        block("vco3", "VCO 3", U::Vco, Shape::Triangle, 7.2f, 7.4f, {"kbd", "fm 1", "fm 2", "fm 3", "pwm"}, {"tri", "sin", "saw", "sqr"}, "VCO 3"),
+        block("vco1", "VCO 1", U::Vco, Shape::Triangle, 7.2f, 0.0f, {"kbd", "fm 1", "fm 2", "fm 3"}, {"saw", "sqr"},
+              "VCO 1"),
+        block("vco2", "VCO 2", U::Vco, Shape::Triangle, 7.2f, 3.4f, {"kbd", "fm 1", "fm 2", "fm 3", "pwm"},
+              {"tri", "sin", "saw", "sqr"}, "VCO 2"),
+        block("vco3", "VCO 3", U::Vco, Shape::Triangle, 7.2f, 7.4f, {"kbd", "fm 1", "fm 2", "fm 3", "pwm"},
+              {"tri", "sin", "saw", "sqr"}, "VCO 3"),
         block("ring", "RING MOD", U::Mix, Shape::Triangle, 7.2f, 11.4f, {"in 1", "in 2"}, {"out"}, "VCA"),
-        block("vcf", "VCF", U::Vcf, Shape::Triangle, 10.8f, 0.0f, {"mix 1", "mix 2", "mix 3", "mix 4", "mix 5", "mod 1", "mod 2", "mod 3"}, {"out"}, "VCF"),
-        block("vproc", "VOLTAGE PROC", U::Mix, Shape::Triangle, 10.8f, 5.6f, {"mix1 1", "mix1 2", "mix1 3", "mix1 4", "mix2 1", "mix2 2", "lag"}, {"mix 1", "mix 2", "mix 2b", "lag"}, "MIX 1"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 10.8f, 0.0f,
+              {"mix 1", "mix 2", "mix 3", "mix 4", "mix 5", "mod 1", "mod 2", "mod 3"}, {"out"}, "VCF"),
+        block("vproc", "VOLTAGE PROC", U::Mix, Shape::Triangle, 10.8f, 5.6f,
+              {"mix1 1", "mix1 2", "mix1 3", "mix1 4", "mix2 1", "mix2 2", "lag"}, {"mix 1", "mix 2", "mix 2b", "lag"},
+              "MIX 1"),
         block("switch", "SWITCH", U::Other, Shape::Box, 10.8f, 10.6f, {"1", "2", "clock"}, {"out"}, ""),
         block("vca", "VCA", U::Vca, Shape::Triangle, 14.4f, 0.0f, {"vcf", "rm", "ar", "adsr"}, {"out"}, "VCA"),
         block("mixer", "MIXER", U::Mix, Shape::Triangle, 14.4f, 3.4f, {"vcf", "vca"}, {"out 1", "out 2", "sum"}, "MIX"),
@@ -389,12 +330,47 @@ bj::schematic::Diagram brisbaneSchematic()
     for (auto& b : d.blocks) // a little wider: room for the title next to the long input name "s&h in"
         if (b.id == "lfo")
             b.w = 2.8f;
-    struct Port { const char* block; const char* port; };
+    struct Port
+    {
+        const char* block;
+        const char* port;
+    };
     // engine outputs (ARP_O_*); nullptr = not drawn (jack IO, zero, pan)
-    static const Port outs[35] = {{"preamp", "out"}, {"ring", "out"}, {"envf", "out"}, {"vco1", "saw"}, {"vco1", "sqr"}, {"vco2", "tri"}, {"vco2", "sin"}, {"vco2", "saw"}, {"vco2", "sqr"}, {"vco3", "tri"}, {"vco3", "sin"}, {"vco3", "saw"}, {"vco3", "sqr"}, {"vcf", "out"}, {"adsr", "out"}, {"ar", "out"}, {"vca", "out"}, {"mixer", "sum"}, {"noise", "out"}, {"lfo", "clock"}, {"lfo", "s&h"}, {"switch", "out"}, {"mixer", "out 1"}, {"mixer", "out 2"}, {"vproc", "mix 1"}, {"vproc", "mix 2"}, {"vproc", "mix 2b"}, {"vproc", "lag"}, {nullptr, nullptr}, {nullptr, nullptr}, {nullptr, nullptr}, {nullptr, nullptr}, {nullptr, nullptr}, {"keys", "cv"}, {nullptr, nullptr}};
+    static const Port outs[35] = {
+        {"preamp", "out"},  {"ring", "out"},     {"envf", "out"},    {"vco1", "saw"},    {"vco1", "sqr"},
+        {"vco2", "tri"},    {"vco2", "sin"},     {"vco2", "saw"},    {"vco2", "sqr"},    {"vco3", "tri"},
+        {"vco3", "sin"},    {"vco3", "saw"},     {"vco3", "sqr"},    {"vcf", "out"},     {"adsr", "out"},
+        {"ar", "out"},      {"vca", "out"},      {"mixer", "sum"},   {"noise", "out"},   {"lfo", "clock"},
+        {"lfo", "s&h"},     {"switch", "out"},   {"mixer", "out 1"}, {"mixer", "out 2"}, {"vproc", "mix 1"},
+        {"vproc", "mix 2"}, {"vproc", "mix 2b"}, {"vproc", "lag"},   {nullptr, nullptr}, {nullptr, nullptr},
+        {nullptr, nullptr}, {nullptr, nullptr},  {nullptr, nullptr}, {"keys", "cv"},     {nullptr, nullptr}};
     // engine inputs (ARP_I_*): port, gain device (-1 none), normalled output; nullptr = unused by the engine
-    struct In { const char* block; const char* port; int gain; int normal; };
-    static const In ins[55] = {{"envf", "in", -1, 0}, {"ring", "in 1", -1, 3}, {"ring", "in 2", -1, 6}, {"vco1", "kbd", -1, 33}, {"vco1", "fm 1", 5, 20}, {"vco1", "fm 2", 6, 14}, {"vco1", "fm 3", 7, 6}, {"vco2", "kbd", -1, 33}, {"vco2", "fm 1", 13, 20}, {"vco2", "fm 2", 14, 14}, {"vco2", "fm 3", 15, 4}, {"vco2", "pwm", 16, 18}, {"vco3", "kbd", -1, 33}, {"vco3", "fm 1", 22, 18}, {"vco3", "fm 2", 23, 14}, {"vco3", "fm 3", 24, 6}, {"vco3", "pwm", 25, 5}, {"vcf", "mix 1", 29, 1}, {"vcf", "mix 2", 30, 4}, {"vcf", "mix 3", 31, 8}, {"vcf", "mix 4", 32, 11}, {"vcf", "mix 5", 33, 18}, {"vcf", "mod 1", 34, 33}, {"vcf", "mod 2", 35, 14}, {"vcf", "mod 3", 36, 6}, {nullptr, nullptr, -1, 34}, {"ar", "ext gate", -1, 19}, {nullptr, nullptr, -1, 34}, {nullptr, nullptr, -1, 34}, {"vca", "vcf", 46, 13}, {"vca", "rm", 47, 1}, {"vca", "ar", 48, 15}, {"vca", "adsr", 49, 14}, {"mixer", "vcf", 50, 13}, {"mixer", "vca", 51, 16}, {"output", "fx", -1, 17}, {"output", "left", -1, 34}, {"output", "right", -1, 34}, {"switch", "1", -1, 34}, {"switch", "2", -1, 34}, {"lfo", "s&h in", -1, 18}, {nullptr, nullptr, -1, 34}, {"switch", "clock", -1, 19}, {"output", "pan", -1, 17}, {"vproc", "mix1 1", 72, 34}, {"vproc", "mix1 2", 73, 34}, {"vproc", "mix2 1", 74, 34}, {"vproc", "lag", -1, 34}, {"vproc", "mix1 3", -1, 34}, {"vproc", "mix1 4", -1, 34}, {"vproc", "mix2 2", -1, 34}, {nullptr, nullptr, -1, 34}, {nullptr, nullptr, -1, 34}, {nullptr, nullptr, -1, 34}, {nullptr, nullptr, -1, 34}};
+    struct In
+    {
+        const char* block;
+        const char* port;
+        int gain;
+        int normal;
+    };
+    static const In ins[55] = {{"envf", "in", -1, 0},       {"ring", "in 1", -1, 3},     {"ring", "in 2", -1, 6},
+                               {"vco1", "kbd", -1, 33},     {"vco1", "fm 1", 5, 20},     {"vco1", "fm 2", 6, 14},
+                               {"vco1", "fm 3", 7, 6},      {"vco2", "kbd", -1, 33},     {"vco2", "fm 1", 13, 20},
+                               {"vco2", "fm 2", 14, 14},    {"vco2", "fm 3", 15, 4},     {"vco2", "pwm", 16, 18},
+                               {"vco3", "kbd", -1, 33},     {"vco3", "fm 1", 22, 18},    {"vco3", "fm 2", 23, 14},
+                               {"vco3", "fm 3", 24, 6},     {"vco3", "pwm", 25, 5},      {"vcf", "mix 1", 29, 1},
+                               {"vcf", "mix 2", 30, 4},     {"vcf", "mix 3", 31, 8},     {"vcf", "mix 4", 32, 11},
+                               {"vcf", "mix 5", 33, 18},    {"vcf", "mod 1", 34, 33},    {"vcf", "mod 2", 35, 14},
+                               {"vcf", "mod 3", 36, 6},     {nullptr, nullptr, -1, 34},  {"ar", "ext gate", -1, 19},
+                               {nullptr, nullptr, -1, 34},  {nullptr, nullptr, -1, 34},  {"vca", "vcf", 46, 13},
+                               {"vca", "rm", 47, 1},        {"vca", "ar", 48, 15},       {"vca", "adsr", 49, 14},
+                               {"mixer", "vcf", 50, 13},    {"mixer", "vca", 51, 16},    {"output", "fx", -1, 17},
+                               {"output", "left", -1, 34},  {"output", "right", -1, 34}, {"switch", "1", -1, 34},
+                               {"switch", "2", -1, 34},     {"lfo", "s&h in", -1, 18},   {nullptr, nullptr, -1, 34},
+                               {"switch", "clock", -1, 19}, {"output", "pan", -1, 17},   {"vproc", "mix1 1", 72, 34},
+                               {"vproc", "mix1 2", 73, 34}, {"vproc", "mix2 1", 74, 34}, {"vproc", "lag", -1, 34},
+                               {"vproc", "mix1 3", -1, 34}, {"vproc", "mix1 4", -1, 34}, {"vproc", "mix2 2", -1, 34},
+                               {nullptr, nullptr, -1, 34},  {nullptr, nullptr, -1, 34},  {nullptr, nullptr, -1, 34},
+                               {nullptr, nullptr, -1, 34}};
     auto dev = [](int i) { return "d" + std::to_string(i); };
     d.edges = {edge("keys", "gate", "adsr", "gate", {}, "the keyboard gate"),
                edge("keys", "gate", "ar", "gate", {}, "the keyboard gate (AR Gate: also needs the AR gate input)"),
@@ -420,7 +396,8 @@ bj::schematic::Diagram brisbaneSchematic()
             for (int o = 0; o < 35; ++o)
                 when.push_back({dev(82 + o), '!', (float) (i + 1)});
             d.edges.push_back(edge(n.block, n.port, in.block, in.port, when,
-                                   std::string("normalled") + level + "; a patch cord into this input replaces it", "Patch"));
+                                   std::string("normalled") + level + "; a patch cord into this input replaces it",
+                                   "Patch"));
         }
         for (int o = 0; o < 35; ++o)
         {

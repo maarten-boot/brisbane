@@ -6,24 +6,19 @@
 #include <algorithm>
 #include <cmath>
 
-namespace
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float def)
 {
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float def)
-{
-    return new juce::AudioParameterFloat(
-        juce::ParameterID{id, 1}, name,
-        juce::NormalisableRange<float>(0.0f, 1.0f), def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, juce::NormalisableRange<float>(0.0f, 1.0f),
+                                         def);
 }
 juce::AudioParameterBool* boolParam(const char* id, const char* name, bool def)
 {
     return new juce::AudioParameterBool(juce::ParameterID{id, 1}, name, def);
 }
-juce::AudioParameterInt* intParam(const char* id, const char* name,
-                                  int lo, int hi, int def)
+juce::AudioParameterInt* intParam(const char* id, const char* name, int lo, int hi, int def)
 {
-    return new juce::AudioParameterInt(
-        juce::ParameterID{id, 1}, name, lo, hi, def);
+    return new juce::AudioParameterInt(juce::ParameterID{id, 1}, name, lo, hi, def);
 }
 // Arpeggiator/sequencer step length (arpeggiator.c BRISTOL_ARPEG_RATE
 // / BRISTOL_SEQ_RATE): rate = 2000 + (1 - value) * samplerate.
@@ -34,74 +29,72 @@ int rateSamples(float rate01, double sampleRate)
 }
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-ProOneProcessor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout ProOneProcessor::createLayout()
 {
     // Defaults = ProOneVoice::Params defaults = pro111.mem devices
     // 0..51 + pro1Configure tune 0.5 / volume 0.9. Order = panel
     // device index (brightonProOne.c locations table).
     ProOneVoice::Params d;
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> p;
-    p.emplace_back(floatParam("modFiltEnv", "Mod Filt Env", d.modFiltEnv));       // 0
-    p.emplace_back(boolParam("filtEnvWheel", "Filt Env Wheel", d.filtEnvWheel));  // 1
-    p.emplace_back(floatParam("modOscB", "Mod Osc B", d.modOscB));                // 2
-    p.emplace_back(boolParam("oscBWheel", "Osc B Wheel", d.oscBWheel));          // 3
-    p.emplace_back(floatParam("modLfo", "Mod LFO", d.modLfo));                    // 4
-    p.emplace_back(boolParam("lfoWheel", "LFO Wheel", d.lfoWheel));              // 5
+    p.emplace_back(floatParam("modFiltEnv", "Mod Filt Env", d.modFiltEnv));         // 0
+    p.emplace_back(boolParam("filtEnvWheel", "Filt Env Wheel", d.filtEnvWheel));    // 1
+    p.emplace_back(floatParam("modOscB", "Mod Osc B", d.modOscB));                  // 2
+    p.emplace_back(boolParam("oscBWheel", "Osc B Wheel", d.oscBWheel));             // 3
+    p.emplace_back(floatParam("modLfo", "Mod LFO", d.modLfo));                      // 4
+    p.emplace_back(boolParam("lfoWheel", "LFO Wheel", d.lfoWheel));                 // 5
     p.emplace_back(intParam("modOscAFreq", "Mod Osc A Freq", 0, 2, d.modOscAFreq)); // 6
-    p.emplace_back(intParam("modOscAPW", "Mod Osc A PW", 0, 2, d.modOscAPW));     // 7
+    p.emplace_back(intParam("modOscAPW", "Mod Osc A PW", 0, 2, d.modOscAPW));       // 7
     p.emplace_back(intParam("modOscBFreq", "Mod Osc B Freq", 0, 2, d.modOscBFreq)); // 8
-    p.emplace_back(intParam("modOscBPW", "Mod Osc B PW", 0, 2, d.modOscBPW));     // 9
-    p.emplace_back(intParam("modFilter", "Mod Filter", 0, 2, d.modFilter));       // 10
-    p.emplace_back(floatParam("oscAFine", "Osc A Fine", d.oscAFine));             // 11
-    p.emplace_back(intParam("oscAOct", "Osc A Octave", 0, 3, d.oscAOct));         // 12
-    p.emplace_back(boolParam("oscASaw", "Osc A Saw", d.oscASaw));                 // 13
-    p.emplace_back(boolParam("oscAPulse", "Osc A Pulse", d.oscAPulse));           // 14
-    p.emplace_back(floatParam("oscAPW", "Osc A PW", d.oscAPW));                   // 15
-    p.emplace_back(boolParam("oscASync", "Osc A Sync", d.oscASync));              // 16
-    p.emplace_back(floatParam("oscBFine", "Osc B Fine", d.oscBFine));             // 17
-    p.emplace_back(intParam("oscBOct", "Osc B Octave", 0, 3, d.oscBOct));         // 18
-    p.emplace_back(boolParam("oscBSaw", "Osc B Saw", d.oscBSaw));                 // 19
-    p.emplace_back(boolParam("oscBTri", "Osc B Tri", d.oscBTri));                 // 20
-    p.emplace_back(boolParam("oscBPulse", "Osc B Pulse", d.oscBPulse));           // 21
-    p.emplace_back(floatParam("oscBPW", "Osc B PW", d.oscBPW));                   // 22
-    p.emplace_back(boolParam("oscBLfo", "Osc B LFO", d.oscBLfo));                 // 23
-    p.emplace_back(boolParam("oscBKey", "Osc B Keyboard", d.oscBKey));            // 24
-    p.emplace_back(floatParam("lfoRate", "LFO Rate", d.lfoRate));                 // 25
-    p.emplace_back(boolParam("lfoSaw", "LFO Saw", d.lfoSaw));                     // 26
-    p.emplace_back(boolParam("lfoTri", "LFO Tri", d.lfoTri));                     // 27
-    p.emplace_back(boolParam("lfoPulse", "LFO Pulse", d.lfoPulse));               // 28
-    p.emplace_back(boolParam("seqOn", "SEQ 1/2", false));                         // 29
-    p.emplace_back(boolParam("recPlay", "Rec/Play", false));                      // 30
-    p.emplace_back(intParam("upDown", "Arp Up/Down", 0, 2, 1));                   // 31
-    p.emplace_back(boolParam("metro", "Metro (Multitrig)", d.metro));             // 32
-    p.emplace_back(boolParam("repeat", "Repeat", d.repeat));                      // 33
-    p.emplace_back(boolParam("drone", "Drone", d.drone));                         // 34
-    p.emplace_back(floatParam("mixA", "Osc A Mix", d.mixA));                      // 35
-    p.emplace_back(floatParam("mixB", "Osc B Mix", d.mixB));                      // 36
-    p.emplace_back(floatParam("mixNoise", "Noise Mix", d.mixNoise));              // 37
-    p.emplace_back(floatParam("glide", "Glide", d.glide));                        // 38
-    p.emplace_back(boolParam("glideAuto", "Glide Auto", d.glideAuto));            // 39
-    p.emplace_back(floatParam("cutoff", "Cutoff", d.cutoff));                     // 40
-    p.emplace_back(floatParam("emphasis", "Emphasis", d.emphasis));               // 41
-    p.emplace_back(floatParam("envAmt", "Env Amt", d.envAmt));                    // 42
-    p.emplace_back(floatParam("keyAmt", "Key Amt", d.keyAmt));                    // 43
-    p.emplace_back(floatParam("filtAttack", "Filter Attack", d.filtAttack));      // 44
-    p.emplace_back(floatParam("filtDecay", "Filter Decay", d.filtDecay));         // 45
-    p.emplace_back(floatParam("filtSustain", "Filter Sustain", d.filtSustain));   // 46
-    p.emplace_back(floatParam("filtRelease", "Filter Release", d.filtRelease));   // 47
-    p.emplace_back(floatParam("attack", "Attack", d.attack));                     // 48
-    p.emplace_back(floatParam("decay", "Decay", d.decay));                        // 49
-    p.emplace_back(floatParam("sustain", "Sustain", d.sustain));                  // 50
-    p.emplace_back(floatParam("release", "Release", d.release));                  // 51
-    p.emplace_back(floatParam("tune", "Tune", d.tune));                           // 52
-    p.emplace_back(floatParam("masterVolume", "Master Volume", d.masterVolume));  // 53
+    p.emplace_back(intParam("modOscBPW", "Mod Osc B PW", 0, 2, d.modOscBPW));       // 9
+    p.emplace_back(intParam("modFilter", "Mod Filter", 0, 2, d.modFilter));         // 10
+    p.emplace_back(floatParam("oscAFine", "Osc A Fine", d.oscAFine));               // 11
+    p.emplace_back(intParam("oscAOct", "Osc A Octave", 0, 3, d.oscAOct));           // 12
+    p.emplace_back(boolParam("oscASaw", "Osc A Saw", d.oscASaw));                   // 13
+    p.emplace_back(boolParam("oscAPulse", "Osc A Pulse", d.oscAPulse));             // 14
+    p.emplace_back(floatParam("oscAPW", "Osc A PW", d.oscAPW));                     // 15
+    p.emplace_back(boolParam("oscASync", "Osc A Sync", d.oscASync));                // 16
+    p.emplace_back(floatParam("oscBFine", "Osc B Fine", d.oscBFine));               // 17
+    p.emplace_back(intParam("oscBOct", "Osc B Octave", 0, 3, d.oscBOct));           // 18
+    p.emplace_back(boolParam("oscBSaw", "Osc B Saw", d.oscBSaw));                   // 19
+    p.emplace_back(boolParam("oscBTri", "Osc B Tri", d.oscBTri));                   // 20
+    p.emplace_back(boolParam("oscBPulse", "Osc B Pulse", d.oscBPulse));             // 21
+    p.emplace_back(floatParam("oscBPW", "Osc B PW", d.oscBPW));                     // 22
+    p.emplace_back(boolParam("oscBLfo", "Osc B LFO", d.oscBLfo));                   // 23
+    p.emplace_back(boolParam("oscBKey", "Osc B Keyboard", d.oscBKey));              // 24
+    p.emplace_back(floatParam("lfoRate", "LFO Rate", d.lfoRate));                   // 25
+    p.emplace_back(boolParam("lfoSaw", "LFO Saw", d.lfoSaw));                       // 26
+    p.emplace_back(boolParam("lfoTri", "LFO Tri", d.lfoTri));                       // 27
+    p.emplace_back(boolParam("lfoPulse", "LFO Pulse", d.lfoPulse));                 // 28
+    p.emplace_back(boolParam("seqOn", "SEQ 1/2", false));                           // 29
+    p.emplace_back(boolParam("recPlay", "Rec/Play", false));                        // 30
+    p.emplace_back(intParam("upDown", "Arp Up/Down", 0, 2, 1));                     // 31
+    p.emplace_back(boolParam("metro", "Metro (Multitrig)", d.metro));               // 32
+    p.emplace_back(boolParam("repeat", "Repeat", d.repeat));                        // 33
+    p.emplace_back(boolParam("drone", "Drone", d.drone));                           // 34
+    p.emplace_back(floatParam("mixA", "Osc A Mix", d.mixA));                        // 35
+    p.emplace_back(floatParam("mixB", "Osc B Mix", d.mixB));                        // 36
+    p.emplace_back(floatParam("mixNoise", "Noise Mix", d.mixNoise));                // 37
+    p.emplace_back(floatParam("glide", "Glide", d.glide));                          // 38
+    p.emplace_back(boolParam("glideAuto", "Glide Auto", d.glideAuto));              // 39
+    p.emplace_back(floatParam("cutoff", "Cutoff", d.cutoff));                       // 40
+    p.emplace_back(floatParam("emphasis", "Emphasis", d.emphasis));                 // 41
+    p.emplace_back(floatParam("envAmt", "Env Amt", d.envAmt));                      // 42
+    p.emplace_back(floatParam("keyAmt", "Key Amt", d.keyAmt));                      // 43
+    p.emplace_back(floatParam("filtAttack", "Filter Attack", d.filtAttack));        // 44
+    p.emplace_back(floatParam("filtDecay", "Filter Decay", d.filtDecay));           // 45
+    p.emplace_back(floatParam("filtSustain", "Filter Sustain", d.filtSustain));     // 46
+    p.emplace_back(floatParam("filtRelease", "Filter Release", d.filtRelease));     // 47
+    p.emplace_back(floatParam("attack", "Attack", d.attack));                       // 48
+    p.emplace_back(floatParam("decay", "Decay", d.decay));                          // 49
+    p.emplace_back(floatParam("sustain", "Sustain", d.sustain));                    // 50
+    p.emplace_back(floatParam("release", "Release", d.release));                    // 51
+    p.emplace_back(floatParam("tune", "Tune", d.tune));                             // 52
+    p.emplace_back(floatParam("masterVolume", "Master Volume", d.masterVolume));    // 53
     return {p.begin(), p.end()};
 }
 
 ProOneProcessor::ProOneProcessor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjLog("processor ctor: end");
@@ -202,16 +195,14 @@ void ProOneProcessor::startNote(int note, float velocity, bool retrigger)
     // lvoices == 0), i.e. when the gate was not already open.
     glideStep_ = 0.0f;
     const float bend = pitchWheel_.load() * 2.0f; // midi_pitch default 2
-    const float targetPitch =
-        0.5f + ((float) currentNote_ + bend - 69.0f) / 120.0f;
+    const float targetPitch = 0.5f + ((float) currentNote_ + bend - 69.0f) / 120.0f;
     const bool autoSnap = rawParam("glideAuto") > 0.5f && !wasGated;
     if (hasLastKey_ && !autoSnap)
     {
         const float glide = rawParam("glide");
         const double glideSeconds = (double) glide * glide * 5.0;
         if (glideSeconds > 0.0)
-            glideStep_ = (float) (std::abs(targetPitch - currentPitch_)
-                                  / (glideSeconds * sampleRate_));
+            glideStep_ = (float) (std::abs(targetPitch - currentPitch_) / (glideSeconds * sampleRate_));
         else
             currentPitch_ = targetPitch;
     }
@@ -229,10 +220,7 @@ void ProOneProcessor::inputNoteOn(int note, float velocity)
     // recorded, as the Bristol engine records them in learn mode.
     if (seqLearn_ && sequence_.size() < 256)
         sequence_.push_back(note);
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                               [note](const HeldNote& h) {
-                                   return h.input == note;
-                               }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     const bool wasGated = gate_ && !held_.empty();
     held_.push_back({note, velocity, false});
@@ -258,10 +246,7 @@ void ProOneProcessor::inputNoteOff(int note)
         }
     if (!found)
         return;
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                               [note](const HeldNote& h) {
-                                   return h.input == note;
-                               }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     if (seqDriving() || (int) rawParam("upDown") != 1)
     {
@@ -283,9 +268,7 @@ void ProOneProcessor::inputNoteOff(int note)
 
 void ProOneProcessor::releaseHeldNotes()
 {
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                               [](const HeldNote& h) { return h.released; }),
-                held_.end());
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [](const HeldNote& h) { return h.released; }), held_.end());
     if (seqDriving() || (int) rawParam("upDown") != 1)
     {
         if (held_.empty() && !seqDriving() && !droneOn())
@@ -355,8 +338,7 @@ void ProOneProcessor::stepArpSeq()
     startNote(note, held_.back().velocity, true);
 }
 
-void ProOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                    int start, int num)
+void ProOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -383,13 +365,10 @@ void ProOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
         // gtune: +-1 semitone (pro1Controller case 2:
         // gtune = 1 + (note_diff - 1) * (value * 2 - 1)).
         const double noteDiff = std::pow(2.0, 1.0 / 12.0);
-        const double gtune = 1.0 + (noteDiff - 1.0)
-                                       * ((double) params.tune * 2.0 - 1.0);
+        const double gtune = 1.0 + (noteDiff - 1.0) * ((double) params.tune * 2.0 - 1.0);
         const float gtuneSemis = (float) (12.0 * std::log2(gtune));
         const float bendSemis = pitchWheel_.load() * 2.0f;
-        const float targetPitch = 0.5f + ((float) currentNote_
-                                          + bendSemis + gtuneSemis - 69.0f)
-                                             / 120.0f;
+        const float targetPitch = 0.5f + ((float) currentNote_ + bendSemis + gtuneSemis - 69.0f) / 120.0f;
         for (int i = 0; i < num; ++i)
         {
             gateBuf_[(size_t) i] = (gate_ && gatePulse_ <= 0) ? 1.0f : 0.0f;
@@ -416,8 +395,7 @@ void ProOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
             trigBuf_[0] = 1.0f;
             triggerPending_ = false;
         }
-        voice_.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(),
-                      num, monoBuf_.data());
+        voice_.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), num, monoBuf_.data());
         if (!gate_ && voice_.envelopeDone())
             active_ = false; // idle voice not rendered
     }
@@ -432,8 +410,7 @@ void ProOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void ProOneProcessor::processBlock(juce::AudioBuffer<float>& buffer,
-                                   juce::MidiBuffer& midi)
+void ProOneProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -498,12 +475,10 @@ void ProOneProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         const bool stepping = seqDriving() || arpDriving();
         if (stepping)
-            nextEvent = std::min(nextEvent,
-                                 pos + std::max(1, stepCountdown_));
+            nextEvent = std::min(nextEvent, pos + std::max(1, stepCountdown_));
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
@@ -512,8 +487,7 @@ void ProOneProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
@@ -523,8 +497,7 @@ void ProOneProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             else if (msg.isNoteOff())
                 inputNoteOff(msg.getNoteNumber());
             else if (msg.isPitchWheel())
-                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f)
-                                  / 8192.0f);
+                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
             else if (msg.isController() && msg.getControllerNumber() == 1)
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
             else if (msg.isController() && msg.getControllerNumber() == 64)
@@ -547,8 +520,7 @@ void ProOneProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             else if (msg.isAllSoundOff()) // CC120
                 allNotesOff(true);
         }
-        if ((seqDriving() || arpDriving()) && stepCountdown_ <= 0
-            && pos < numSamples)
+        if ((seqDriving() || arpDriving()) && stepCountdown_ <= 0 && pos < numSamples)
         {
             stepArpSeq();
             progressed = true;
@@ -580,8 +552,7 @@ void ProOneProcessor::handleBrightonMsg(int controller, int oper, int value)
     };
     auto setInt = [this](const char* id, int v, int hi) {
         if (auto* p = apvts.getParameter(id))
-            p->setValueNotifyingHost(
-                (float) juce::jlimit(0, hi, v) / (float) hi);
+            p->setValueNotifyingHost((float) juce::jlimit(0, hi, v) / (float) hi);
     };
     const float v = (float) value / 16383.0f;
 
@@ -623,11 +594,11 @@ void ProOneProcessor::handleBrightonMsg(int controller, int oper, int value)
     {
         switch (oper)
         {
-            case 0:  // ARPEG_ENABLE: derive slider from dir state
+            case 0: // ARPEG_ENABLE: derive slider from dir state
                 if (value == 0)
                     setInt("upDown", 1, 2);
                 break;
-            case 1:  // ARPEG_DIR: 2 = up, 1 = up/down
+            case 1: // ARPEG_DIR: 2 = up, 1 = up/down
                 setInt("upDown", value == 2 ? 2 : 0, 2);
                 break;
             case 32: // SEQ_ENABLE
@@ -664,72 +635,149 @@ void ProOneProcessor::handleBrightonMsg(int controller, int oper, int value)
     switch (controller)
     {
         case 0: // Osc A
-            if (oper == 0) setFloat("oscAPW", v);
-            else if (oper == 1) setInt("oscAOct", value, 3);
-            else if (oper == 2) setFloat("oscAFine", v);
-            else if (oper == 4) setBool("oscASaw", value > 0);
-            else if (oper == 6) setBool("oscAPulse", value > 0);
-            else if (oper == 7) setBool("oscASync", value > 0);
+            if (oper == 0)
+                setFloat("oscAPW", v);
+            else if (oper == 1)
+                setInt("oscAOct", value, 3);
+            else if (oper == 2)
+                setFloat("oscAFine", v);
+            else if (oper == 4)
+                setBool("oscASaw", value > 0);
+            else if (oper == 6)
+                setBool("oscAPulse", value > 0);
+            else if (oper == 7)
+                setBool("oscASync", value > 0);
             break;
         case 1: // Osc B
-            if (oper == 0) setFloat("oscBPW", v);
-            else if (oper == 1) setInt("oscBOct", value, 3);
-            else if (oper == 2) setFloat("oscBFine", v);
-            else if (oper == 4) setBool("oscBSaw", value > 0);
-            else if (oper == 5) setBool("oscBTri", value > 0);
-            else if (oper == 6) setBool("oscBPulse", value > 0);
+            if (oper == 0)
+                setFloat("oscBPW", v);
+            else if (oper == 1)
+                setInt("oscBOct", value, 3);
+            else if (oper == 2)
+                setFloat("oscBFine", v);
+            else if (oper == 4)
+                setBool("oscBSaw", value > 0);
+            else if (oper == 5)
+                setBool("oscBTri", value > 0);
+            else if (oper == 6)
+                setBool("oscBPulse", value > 0);
             break;
         case 2: // LFO (rate also sent as arp/seq rate, controller 64)
-            if (oper == 0) setFloat("lfoRate", v);
+            if (oper == 0)
+                setFloat("lfoRate", v);
             break;
         case 3: // Filter ADSR
-            if (oper == 0) setFloat("filtAttack", v);
-            else if (oper == 1) setFloat("filtDecay", v);
-            else if (oper == 2) setFloat("filtSustain", v);
-            else if (oper == 3) setFloat("filtRelease", v);
-            else if (oper == 4) setFloat("modFiltEnv", v);
+            if (oper == 0)
+                setFloat("filtAttack", v);
+            else if (oper == 1)
+                setFloat("filtDecay", v);
+            else if (oper == 2)
+                setFloat("filtSustain", v);
+            else if (oper == 3)
+                setFloat("filtRelease", v);
+            else if (oper == 4)
+                setFloat("modFiltEnv", v);
             break;
         case 4: // Filter
-            if (oper == 0) setFloat("cutoff", v);
-            else if (oper == 1) setFloat("emphasis", v);
-            else if (oper == 3) setFloat("keyAmt", v);
+            if (oper == 0)
+                setFloat("cutoff", v);
+            else if (oper == 1)
+                setFloat("emphasis", v);
+            else if (oper == 3)
+                setFloat("keyAmt", v);
             break;
         case 5: // Amp ADSR
-            if (oper == 0) setFloat("attack", v);
-            else if (oper == 1) setFloat("decay", v);
-            else if (oper == 2) setFloat("sustain", v);
-            else if (oper == 3) setFloat("release", v);
-            else if (oper == 4) setFloat("masterVolume", v);
+            if (oper == 0)
+                setFloat("attack", v);
+            else if (oper == 1)
+                setFloat("decay", v);
+            else if (oper == 2)
+                setFloat("sustain", v);
+            else if (oper == 3)
+                setFloat("release", v);
+            else if (oper == 4)
+                setFloat("masterVolume", v);
             break;
         case 126: // pro1Controller panel parameters
             switch (oper)
             {
-                case 0:  setFloat("glide", v); break;
-                case 2:  setFloat("tune", v); break;
-                case 3:  setBool("filtEnvWheel", value > 0); break;
-                case 4:  setFloat("modOscB", v); break;
-                case 5:  setBool("oscBWheel", value > 0); break;
-                case 6:  setFloat("modLfo", v); break;
-                case 7:  setBool("lfoWheel", value > 0); break;
-                case 8:  setBool("glideAuto", value > 0); break;
-                case 9:  setBool("repeat", value > 0); break;
-                case 10: setInt("modOscAFreq", value, 2); break;
-                case 11: setInt("modOscAPW", value, 2); break;
-                case 12: setInt("modOscBFreq", value, 2); break;
-                case 13: setInt("modOscBPW", value, 2); break;
-                case 14: setInt("modFilter", value, 2); break;
-                case 18: setBool("oscBLfo", value > 0); break;
-                case 19: setBool("oscBKey", value > 0); break;
-                case 20: setFloat("mixA", v); break;
-                case 21: setFloat("mixB", v); break;
-                case 22: setFloat("mixNoise", v); break;
-                case 23: setFloat("envAmt", v); break;
-                case 24: setBool("lfoSaw", value > 0); break;
-                case 25: setBool("lfoTri", value > 0); break;
-                case 26: setBool("lfoPulse", value > 0); break;
-                case 27: setBool("metro", value > 0); break;
-                case 28: setBool("drone", value > 0); break;
-                default: break;
+                case 0:
+                    setFloat("glide", v);
+                    break;
+                case 2:
+                    setFloat("tune", v);
+                    break;
+                case 3:
+                    setBool("filtEnvWheel", value > 0);
+                    break;
+                case 4:
+                    setFloat("modOscB", v);
+                    break;
+                case 5:
+                    setBool("oscBWheel", value > 0);
+                    break;
+                case 6:
+                    setFloat("modLfo", v);
+                    break;
+                case 7:
+                    setBool("lfoWheel", value > 0);
+                    break;
+                case 8:
+                    setBool("glideAuto", value > 0);
+                    break;
+                case 9:
+                    setBool("repeat", value > 0);
+                    break;
+                case 10:
+                    setInt("modOscAFreq", value, 2);
+                    break;
+                case 11:
+                    setInt("modOscAPW", value, 2);
+                    break;
+                case 12:
+                    setInt("modOscBFreq", value, 2);
+                    break;
+                case 13:
+                    setInt("modOscBPW", value, 2);
+                    break;
+                case 14:
+                    setInt("modFilter", value, 2);
+                    break;
+                case 18:
+                    setBool("oscBLfo", value > 0);
+                    break;
+                case 19:
+                    setBool("oscBKey", value > 0);
+                    break;
+                case 20:
+                    setFloat("mixA", v);
+                    break;
+                case 21:
+                    setFloat("mixB", v);
+                    break;
+                case 22:
+                    setFloat("mixNoise", v);
+                    break;
+                case 23:
+                    setFloat("envAmt", v);
+                    break;
+                case 24:
+                    setBool("lfoSaw", value > 0);
+                    break;
+                case 25:
+                    setBool("lfoTri", value > 0);
+                    break;
+                case 26:
+                    setBool("lfoPulse", value > 0);
+                    break;
+                case 27:
+                    setBool("metro", value > 0);
+                    break;
+                case 28:
+                    setBool("drone", value > 0);
+                    break;
+                default:
+                    break;
             }
             break;
         default:
@@ -744,7 +792,9 @@ juce::AudioProcessorEditor* ProOneProcessor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<ProOneEditor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<ProOneEditor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -769,11 +819,9 @@ void ProOneProcessor::getStateInformation(juce::MemoryBlock& dest)
         juce::StringArray notes;
         for (int n : kv.second)
             notes.add(juce::String(n));
-        slotParts.add(juce::String(kv.first) + ":"
-                      + notes.joinIntoString(","));
+        slotParts.add(juce::String(kv.first) + ":" + notes.joinIntoString(","));
     }
-    state.setProperty("proOneSeqSlots", slotParts.joinIntoString(";"),
-                      nullptr);
+    state.setProperty("proOneSeqSlots", slotParts.joinIntoString(";"), nullptr);
     std::unique_ptr<juce::XmlElement> xml(state.createXml());
     copyXmlToBinary(*xml, dest);
 }
@@ -792,32 +840,26 @@ void ProOneProcessor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }
         sequence_.clear();
-        for (auto& tok : juce::StringArray::fromTokens(
-                 state.getProperty("proOneSequence").toString(), ",", ""))
+        for (auto& tok : juce::StringArray::fromTokens(state.getProperty("proOneSequence").toString(), ",", ""))
             if (tok.isNotEmpty())
                 sequence_.push_back(juce::jlimit(0, 127, tok.getIntValue()));
         seqSlots_.clear();
-        for (auto& part : juce::StringArray::fromTokens(
-                 state.getProperty("proOneSeqSlots").toString(), ";", ""))
+        for (auto& part : juce::StringArray::fromTokens(state.getProperty("proOneSeqSlots").toString(), ";", ""))
         {
             auto colon = part.indexOfChar(':');
             if (colon <= 0)
                 continue;
             std::vector<int> notes;
-            for (auto& tok : juce::StringArray::fromTokens(
-                     part.substring(colon + 1), ",", ""))
+            for (auto& tok : juce::StringArray::fromTokens(part.substring(colon + 1), ",", ""))
                 if (tok.isNotEmpty())
                     notes.push_back(juce::jlimit(0, 127, tok.getIntValue()));
             seqSlots_[part.substring(0, colon).getIntValue()] = notes;

@@ -5,8 +5,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
 // temp directory once; Brighton finds them under bitmaps/ (root set
 // with brightonSetHome(), G24), exactly as in
@@ -26,8 +25,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-juno-brighton");
+    root = bjCacheRoot().getChildFile("bristol-juno-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -35,28 +33,24 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 JunoProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
@@ -67,31 +61,26 @@ void brightonCallback(int controller, int oper, int value)
 
 // APVTS param -> Brighton Juno panel device index (brightonJuno.c
 // locations table). Value scale: device value = param * scale.
-struct DeviceSync { const char* param; int device; float scale; };
+struct DeviceSync
+{
+    const char* param;
+    int device;
+    float scale;
+};
 const DeviceSync kDeviceSync[] = {
-    {"power", 0, 1.0f},       {"pitchBendRange", 1, 1.0f},
-    {"wheelVcf", 2, 1.0f},    {"tune", 3, 1.0f},
-    {"glide", 4, 1.0f},       {"lfoManual", 5, 1.0f},
-    {"keyTranspose", 6, 1.0f},{"hold", 7, 1.0f},
-    {"lfoRate", 8, 1.0f},     {"lfoDelay", 9, 1.0f},
-    {"lfoAuto", 10, 1.0f},    {"dcoLfoMod", 11, 1.0f},
-    {"pwmAmount", 12, 1.0f},  {"pwmSource", 13, 1.0f},
-    {"pulse", 14, 1.0f},      {"saw", 15, 1.0f},
-    {"noiseLevel", 18, 1.0f},
-    {"hpf", 19, 1.0f},        {"cutoff", 20, 1.0f},
-    {"resonance", 21, 1.0f},  {"envPolarity", 22, 1.0f},
-    {"envAmt", 23, 1.0f},     {"lfoAmt", 24, 1.0f},
-    {"keyTrack", 25, 1.0f},   {"ampGate", 26, 1.0f},
-    {"level", 27, 1.0f},      {"attack", 28, 1.0f},
-    {"decay", 29, 1.0f},      {"sustain", 30, 1.0f},
-    {"release", 31, 1.0f},    {"arpOn", 35, 1.0f},
-    {"arpDir", 36, 1.0f},     {"arpRange", 37, 1.0f},
-    {"arpRate", 38, 1.0f},
+    {"power", 0, 1.0f},        {"pitchBendRange", 1, 1.0f}, {"wheelVcf", 2, 1.0f},     {"tune", 3, 1.0f},
+    {"glide", 4, 1.0f},        {"lfoManual", 5, 1.0f},      {"keyTranspose", 6, 1.0f}, {"hold", 7, 1.0f},
+    {"lfoRate", 8, 1.0f},      {"lfoDelay", 9, 1.0f},       {"lfoAuto", 10, 1.0f},     {"dcoLfoMod", 11, 1.0f},
+    {"pwmAmount", 12, 1.0f},   {"pwmSource", 13, 1.0f},     {"pulse", 14, 1.0f},       {"saw", 15, 1.0f},
+    {"noiseLevel", 18, 1.0f},  {"hpf", 19, 1.0f},           {"cutoff", 20, 1.0f},      {"resonance", 21, 1.0f},
+    {"envPolarity", 22, 1.0f}, {"envAmt", 23, 1.0f},        {"lfoAmt", 24, 1.0f},      {"keyTrack", 25, 1.0f},
+    {"ampGate", 26, 1.0f},     {"level", 27, 1.0f},         {"attack", 28, 1.0f},      {"decay", 29, 1.0f},
+    {"sustain", 30, 1.0f},     {"release", 31, 1.0f},       {"arpOn", 35, 1.0f},       {"arpDir", 36, 1.0f},
+    {"arpRange", 37, 1.0f},    {"arpRate", 38, 1.0f},
 };
 } // namespace
 
-JunoEditor::JunoEditor(JunoProcessor& p) : AudioProcessorEditor(&p),
-                                           processor_(p)
+JunoEditor::JunoEditor(JunoProcessor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -112,8 +101,7 @@ JunoEditor::JunoEditor(JunoProcessor& p) : AudioProcessorEditor(&p),
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -122,8 +110,7 @@ JunoEditor::JunoEditor(JunoProcessor& p) : AudioProcessorEditor(&p),
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -140,7 +127,7 @@ JunoEditor::~JunoEditor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -148,17 +135,22 @@ JunoEditor::~JunoEditor()
 void JunoEditor::paint(juce::Graphics& g)
 {
     static bool firstPaint = true;
-    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (firstPaint)
+    {
+        firstPaint = false;
+        bjLog("editor: first paint");
+    }
     if (brightonWin_ == nullptr)
     {
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol Juno: Brighton bitmaps failed to extract.\n"
-                         "The synth still plays; see bristol-juno-log.txt in " + bjCacheRoot().getFullPathName() + " "
-                         "(DiagLog build).",
-                         getLocalBounds().reduced(20),
-                         juce::Justification::centred, 3);
+                         "The synth still plays; see bristol-juno-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
@@ -186,29 +178,28 @@ void JunoEditor::paint(juce::Graphics& g)
 
 juce::Point<int> JunoEditor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void JunoEditor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel occupies x>=93, y>=140 in Brighton pixels
     // (mods/wheels panel is x<94); see brightonJuno.c junoApp panels.
     pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void JunoEditor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -226,7 +217,8 @@ void JunoEditor::mouseUp(const juce::MouseEvent& e)
 
 void JunoEditor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -234,7 +226,8 @@ void JunoEditor::mouseDrag(const juce::MouseEvent& e)
 
 void JunoEditor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -250,16 +243,14 @@ void JunoEditor::syncParamsToGui()
     {
         float v = processor_.apvts.getRawParameterValue(s.param)->load();
         auto it = lastSynced_.find(s.param);
-        if (it == lastSynced_.end()
-            || std::abs(it->second - v) > 0.001f)
+        if (it == lastSynced_.end() || std::abs(it->second - v) > 0.001f)
         {
             bjSetDevice(brightonWin_, s.device, v * s.scale);
             lastSynced_[s.param] = v;
         }
     }
     // Chorus buttons I/II/III (devices 32/33/34).
-    int chorus = (int) processor_.apvts.getRawParameterValue("chorus")
-                     ->load();
+    int chorus = (int) processor_.apvts.getRawParameterValue("chorus")->load();
     float key = (float) chorus;
     auto it = lastSynced_.find("chorus");
     if (it == lastSynced_.end() || it->second != key)
@@ -289,7 +280,8 @@ void JunoEditor::syncParamsToGui()
 
 void JunoEditor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();
@@ -327,7 +319,8 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("keys", "pitch", "dco", "pitch"),
         edge("keys", "gate", "env", "gate"),
         edge("keys", "vel", "env", "vel", {}, "Velocity on the envelope"),
-        edge("keys", "gate", "lfo", "gate", {{"lfoAuto", '=', 1}}, "LFO Man/Auto on Auto: the key starts the LFO delay"),
+        edge("keys", "gate", "lfo", "gate", {{"lfoAuto", '=', 1}},
+             "LFO Man/Auto on Auto: the key starts the LFO delay"),
         edge("lfo", "out", "dco", "fm", {{"dcoLfoMod", '>', 0}}, "DCO-LFO Mod"),
         edge("lfo", "out", "dco", "pwm", {{"pwmSource", '=', 1}, {"pwmAmount", '>', 0}}, "PWM Source LFO, PWM Amount"),
         edge("env", "out", "dco", "pwm", {{"pwmSource", '=', 2}, {"pwmAmount", '>', 0}}, "PWM Source ENV, PWM Amount"),
@@ -342,7 +335,8 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("env", "out", "vca", "env", {{"ampGate", '=', 0}}, "Amp Env/Gate on Env"),
         edge("keys", "gate", "vca", "gate", {{"ampGate", '=', 1}}, "Amp Env/Gate on Gate", "VCA"),
         edge("vca", "out", "fx", "in", {{"chorus", '!', 0}, {"level", '>', 0}}, "Chorus on, Level"),
-        edge("vca", "out", "out", "in", {{"chorus", '=', 0}, {"level", '>', 0}, {"power", '=', 1}}, "Chorus off, Level, Power"),
+        edge("vca", "out", "out", "in", {{"chorus", '=', 0}, {"level", '>', 0}, {"power", '=', 1}},
+             "Chorus off, Level, Power"),
         edge("fx", "out", "out", "in", {{"power", '=', 1}}, "Power"),
     };
     d.notes = {"LFO Manual holds the LFO on without a key; the arpeggiator plays the keys"};

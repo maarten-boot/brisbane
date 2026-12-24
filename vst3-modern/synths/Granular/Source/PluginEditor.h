@@ -7,8 +7,7 @@
 // what libbrighton rendered (740x400, the granularApp window size) and
 // injects mouse events into Brighton. No JUCE widgets replace
 // Brighton devices.
-class GranularEditor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class GranularEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit GranularEditor(GranularProcessor& p);

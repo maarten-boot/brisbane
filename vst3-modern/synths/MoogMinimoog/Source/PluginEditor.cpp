@@ -4,8 +4,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
 // temp directory once; Brighton finds them under bitmaps/ (root set
 // with brightonSetHome(), G24), exactly as in
@@ -25,8 +24,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-moog-minimoog-brighton");
+    root = bjCacheRoot().getChildFile("bristol-moog-minimoog-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -34,28 +32,24 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 MiniProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
@@ -69,55 +63,31 @@ void brightonCallback(int controller, int oper, int value)
 // param * scale. osc3Lfo is inverted (scale -1 handled in
 // syncParamsToGui): Bristol device 36 value 0 = OSC3_TRACKING off
 // = LFO mode on.
-struct DeviceSync { const char* param; int device; float scale; };
+struct DeviceSync
+{
+    const char* param;
+    int device;
+    float scale;
+};
 const DeviceSync kDeviceSync[] = {
-    {"tune", 0, 1.0f},
-    {"glide", 1, 1.0f},
-    {"modMix", 2, 1.0f},
-    {"osc1Transpose", 3, 1.0f},
-    {"osc2Transpose", 4, 1.0f},
-    {"osc3Transpose", 5, 1.0f},
-    {"osc2Tune", 6, 1.0f},
-    {"osc3Tune", 7, 1.0f},
-    {"osc1Wave", 8, 1.0f},
-    {"osc2Wave", 9, 1.0f},
-    {"osc3Wave", 10, 1.0f},
-    {"osc1Mix", 11, 1.0f},
-    {"extMix", 12, 1.0f},
-    {"osc2Mix", 13, 1.0f},
-    {"noiseMix", 14, 1.0f},
-    {"osc3Mix", 15, 1.0f},
-    {"cutoff", 16, 1.0f},
-    {"emphasis", 17, 1.0f},
-    {"contour", 18, 1.0f},
-    {"filtAttack", 19, 1.0f},
-    {"filtDecay", 20, 1.0f},
-    {"filtSustain", 21, 1.0f},
-    {"attack", 22, 1.0f},
-    {"decay", 23, 1.0f},
-    {"sustain", 24, 1.0f},
-    {"masterVolume", 25, 1.0f},
-    {"power", 26, 1.0f},
-    {"a440", 27, 1.0f},
-    {"mixOsc1", 28, 1.0f},
-    {"mixExt", 29, 1.0f},
-    {"mixOsc2", 30, 1.0f},
-    {"mixNoise", 31, 1.0f},
-    {"mixOsc3", 32, 1.0f},
-    {"noisePink", 33, 1.0f},
-    {"oscMod1", 34, 1.0f},
-    {"oscMod2", 35, 1.0f},
-    {"osc3Lfo", 36, -1.0f},
-    {"releaseSwitch", 37, 1.0f},
-    {"multitrig", 38, 1.0f},
-    {"filterMod", 39, 1.0f},
-    {"filterVelocity", 40, 1.0f},
-    {"filterKbd", 41, 1.0f},
+    {"tune", 0, 1.0f},          {"glide", 1, 1.0f},           {"modMix", 2, 1.0f},
+    {"osc1Transpose", 3, 1.0f}, {"osc2Transpose", 4, 1.0f},   {"osc3Transpose", 5, 1.0f},
+    {"osc2Tune", 6, 1.0f},      {"osc3Tune", 7, 1.0f},        {"osc1Wave", 8, 1.0f},
+    {"osc2Wave", 9, 1.0f},      {"osc3Wave", 10, 1.0f},       {"osc1Mix", 11, 1.0f},
+    {"extMix", 12, 1.0f},       {"osc2Mix", 13, 1.0f},        {"noiseMix", 14, 1.0f},
+    {"osc3Mix", 15, 1.0f},      {"cutoff", 16, 1.0f},         {"emphasis", 17, 1.0f},
+    {"contour", 18, 1.0f},      {"filtAttack", 19, 1.0f},     {"filtDecay", 20, 1.0f},
+    {"filtSustain", 21, 1.0f},  {"attack", 22, 1.0f},         {"decay", 23, 1.0f},
+    {"sustain", 24, 1.0f},      {"masterVolume", 25, 1.0f},   {"power", 26, 1.0f},
+    {"a440", 27, 1.0f},         {"mixOsc1", 28, 1.0f},        {"mixExt", 29, 1.0f},
+    {"mixOsc2", 30, 1.0f},      {"mixNoise", 31, 1.0f},       {"mixOsc3", 32, 1.0f},
+    {"noisePink", 33, 1.0f},    {"oscMod1", 34, 1.0f},        {"oscMod2", 35, 1.0f},
+    {"osc3Lfo", 36, -1.0f},     {"releaseSwitch", 37, 1.0f},  {"multitrig", 38, 1.0f},
+    {"filterMod", 39, 1.0f},    {"filterVelocity", 40, 1.0f}, {"filterKbd", 41, 1.0f},
 };
 } // namespace
 
-MiniEditor::MiniEditor(MiniProcessor& p) : AudioProcessorEditor(&p),
-                                           processor_(p)
+MiniEditor::MiniEditor(MiniProcessor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -138,8 +108,7 @@ MiniEditor::MiniEditor(MiniProcessor& p) : AudioProcessorEditor(&p),
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -148,8 +117,7 @@ MiniEditor::MiniEditor(MiniProcessor& p) : AudioProcessorEditor(&p),
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -166,7 +134,7 @@ MiniEditor::~MiniEditor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -174,17 +142,22 @@ MiniEditor::~MiniEditor()
 void MiniEditor::paint(juce::Graphics& g)
 {
     static bool firstPaint = true;
-    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (firstPaint)
+    {
+        firstPaint = false;
+        bjLog("editor: first paint");
+    }
     if (brightonWin_ == nullptr)
     {
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol - Moog Minimoog: Brighton bitmaps failed to extract.\n"
-                         "The synth still plays; see bristol-mini-log.txt in " + bjCacheRoot().getFullPathName() + " "
-                         "(DiagLog build).",
-                         getLocalBounds().reduced(20),
-                         juce::Justification::centred, 3);
+                         "The synth still plays; see bristol-mini-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
@@ -212,27 +185,26 @@ void MiniEditor::paint(juce::Graphics& g)
 
 juce::Point<int> MiniEditor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void MiniEditor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     // P4.5: ask libbrighton (BRIGHTON_KEY_PANEL) instead of a fixed rectangle.
     pressWasKeyboard_ = bjKeyPanelAt(brightonWin_, pt.x, pt.y) != 0;
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void MiniEditor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -250,7 +222,8 @@ void MiniEditor::mouseUp(const juce::MouseEvent& e)
 
 void MiniEditor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -260,7 +233,8 @@ void MiniEditor::mouseDrag(const juce::MouseEvent& e)
 
 void MiniEditor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -276,12 +250,9 @@ void MiniEditor::syncParamsToGui()
     {
         float v = processor_.apvts.getRawParameterValue(s.param)->load();
         auto it = lastSynced_.find(s.param);
-        if (it == lastSynced_.end()
-            || std::abs(it->second - v) > 0.001f)
+        if (it == lastSynced_.end() || std::abs(it->second - v) > 0.001f)
         {
-            bjSetDevice(brightonWin_, s.device,
-                        s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f)
-                                       : v * s.scale);
+            bjSetDevice(brightonWin_, s.device, s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f) : v * s.scale);
             lastSynced_[s.param] = v;
         }
     }
@@ -290,7 +261,8 @@ void MiniEditor::syncParamsToGui()
 
 void MiniEditor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();
@@ -333,7 +305,8 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("keys", "pitch", "vco1", "pitch"),
         edge("keys", "pitch", "vco2", "pitch"),
         edge("keys", "pitch", "vco3", "pitch", {{"osc3Lfo", '=', 0}}, "Osc 3 LFO off: osc 3 follows the keys", "VCO 3"),
-        edge("keys", "wheel", "vco3", "rate", {{"osc3Lfo", '=', 1}}, "Osc 3 LFO on: the mod wheel sets osc 3's rate", "VCO 3"),
+        edge("keys", "wheel", "vco3", "rate", {{"osc3Lfo", '=', 1}}, "Osc 3 LFO on: the mod wheel sets osc 3's rate",
+             "VCO 3"),
         edge("keys", "wheel", "mod", "wheel", {}, "Mod wheel: amount of the mod bus"),
         edge("vco3", "out", "mod", "osc3", {{"modMix", '<', 1}, {"osc3Mix", '>', 0}}, "Mod knob towards osc 3"),
         edge("noise", "out", "mod", "s&h", {{"modMix", '>', 0}}, "Mod knob towards noise (sample and hold)"),
@@ -346,14 +319,17 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("noise", "out", "mix", "noise", {{"mixNoise", '=', 1}, {"noiseMix", '>', 0}}, "Mix Noise and Noise Mix"),
         edge("mix", "out", "vcf", "in"),
         edge("fenv", "out", "vcf", "cutoff", {{"contour", '>', 0}}, "Filter Contour (amount)"),
-        edge("keys", "pitch", "vcf", "key", {{"filterVelocity", '=', 1}}, "Filter key tracking (switch \"Filter Velocity\")"),
+        edge("keys", "pitch", "vcf", "key", {{"filterVelocity", '=', 1}},
+             "Filter key tracking (switch \"Filter Velocity\")"),
         edge("keys", "gate", "fenv", "gate"),
         edge("keys", "gate", "aenv", "gate"),
-        edge("keys", "vel", "aenv", "vel", {{"filterKbd", '=', 1}}, "Velocity on the loudness (switch \"Filter KBD\")", "VCF"),
+        edge("keys", "vel", "aenv", "vel", {{"filterKbd", '=', 1}}, "Velocity on the loudness (switch \"Filter KBD\")",
+             "VCF"),
         edge("vcf", "out", "vca", "in"),
         edge("aenv", "out", "vca", "cv"),
         edge("vca", "out", "out", "in", {{"power", '=', 1}, {"masterVolume", '>', 0}}, "On/Off and Master Volume"),
     };
-    d.notes = {"Mix Ext: no external input in the plugin", "the switch names \"Filter Velocity\" / \"Filter KBD\" are as in Bristol"};
+    d.notes = {"Mix Ext: no external input in the plugin",
+               "the switch names \"Filter Velocity\" / \"Filter KBD\" are as in Bristol"};
     return d;
 }

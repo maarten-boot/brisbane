@@ -30,10 +30,7 @@ public:
         cgDir_ = 0;
     }
 
-    void setMode(int mode)
-    {
-        mode_ = mode < 0 ? 0 : (mode > 7 ? 7 : mode);
-    }
+    void setMode(int mode) { mode_ = mode < 0 ? 0 : (mode > 7 ? 7 : mode); }
 
     int mode() const { return mode_; }
 
@@ -56,14 +53,9 @@ public:
 
         // bristoljuno.c operator 100: [speed, depth, scan, gain]
         static constexpr float kPresets[8][4] = {
-            {0.2f,   0.2f,    0.2f,   0.0f},
-            {0.005f, 0.0168f, 0.02f,  0.65f},
-            {0.008f, 0.016f,  0.070f, 0.65f},
-            {0.015f, 0.015f,  0.2f,   0.65f},
-            {0.030f, 0.014f,  0.3f,   0.65f},
-            {0.1f,   0.013f,  0.4f,   0.65f},
-            {0.02f,  0.012f,  0.5f,   0.75f},
-            {0.333f, 0.011f,  0.62f,  0.75f},
+            {0.2f, 0.2f, 0.2f, 0.0f},      {0.005f, 0.0168f, 0.02f, 0.65f}, {0.008f, 0.016f, 0.070f, 0.65f},
+            {0.015f, 0.015f, 0.2f, 0.65f}, {0.030f, 0.014f, 0.3f, 0.65f},   {0.1f, 0.013f, 0.4f, 0.65f},
+            {0.02f, 0.012f, 0.5f, 0.75f},  {0.333f, 0.011f, 0.62f, 0.75f},
         };
         const float speed = kPresets[mode_][0];
         const float depth = kPresets[mode_][1] * 1024.0f;
@@ -77,11 +69,8 @@ public:
 
             const int outIndex = (int) histOut_;
             const float frac = histOut_ - (float) outIndex;
-            const float next = (outIndex + 1 >= kHistorySize)
-                                   ? history_[0]
-                                   : history_[(size_t) (outIndex + 1)];
-            const float value = history_[(size_t) outIndex]
-                                + (next - history_[(size_t) outIndex]) * frac;
+            const float next = (outIndex + 1 >= kHistorySize) ? history_[0] : history_[(size_t) (outIndex + 1)];
+            const float value = history_[(size_t) outIndex] + (next - history_[(size_t) outIndex]) * frac;
 
             if (cgDir_ == 0)
             {
@@ -119,8 +108,7 @@ public:
             if ((scanRead_ += speed) >= 1024.0f)
                 scanRead_ -= 1024.0f;
             const int scanIndex = ((int) scanRead_) & 1023;
-            const float sine = std::sin((float) scanIndex * 6.28318530718f
-                                        / 1024.0f) + 1.0f;
+            const float sine = std::sin((float) scanIndex * 6.28318530718f / 1024.0f) + 1.0f;
             scanPos_ = sine * depth;
         }
     }

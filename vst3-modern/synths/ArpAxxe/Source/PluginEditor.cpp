@@ -5,8 +5,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
 // temp directory once; Brighton finds them under bitmaps/ (root set
 // with brightonSetHome(), G24), exactly as in
@@ -26,8 +25,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-arp-axxe-brighton");
+    root = bjCacheRoot().getChildFile("bristol-arp-axxe-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -35,28 +33,24 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 AxxeProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
@@ -72,42 +66,25 @@ void brightonCallback(int controller, int oper, int value)
 // (device 1) is Brighton-internal (axxeTranspose sends nothing
 // to the engine; it offsets the panel keyboard), so it is not
 // synced.
-struct DeviceSync { const char* param; int device; float scale; };
+struct DeviceSync
+{
+    const char* param;
+    int device;
+    float scale;
+};
 const DeviceSync kDeviceSync[] = {
-    {"glide", 0, 1.0f},
-    {"vcoSineMod", 2, 1.0f},
-    {"vcoSquareMod", 3, 1.0f},
-    {"vcoShMod", 4, 1.0f},
-    {"vcoAdsrMod", 5, 1.0f},
-    {"vcoPw", 6, 1.0f},
-    {"vcoPwmLfo", 7, 1.0f},
-    {"vcoPwmAdsr", 8, 1.0f},
-    {"lfoFreq", 9, 1.0f},
-    {"mixNoise", 10, 1.0f},
-    {"mixRamp", 11, 1.0f},
-    {"mixPulse", 12, 1.0f},
-    {"cutoff", 13, 1.0f},
-    {"resonance", 14, 1.0f},
-    {"kbdTrack", 15, 1.0f},
-    {"vcfSine", 16, 1.0f},
-    {"vcfAdsr", 17, 1.0f},
-    {"vcaGain", 18, 1.0f},
-    {"vcaAdsr", 19, 1.0f},
-    {"attack", 20, 1.0f},
-    {"decay", 21, 1.0f},
-    {"sustain", 22, 1.0f},
-    {"release", 23, 1.0f},
-    {"noisePink", 24, 1.0f},
-    {"multitrig", 25, 1.0f},
-    {"lfoAutoRepeat", 26, -1.0f},
-    {"pitchFlat", 27, 1.0f},
-    {"pitchTrill", 28, 1.0f},
+    {"glide", 0, 1.0f},       {"vcoSineMod", 2, 1.0f},      {"vcoSquareMod", 3, 1.0f}, {"vcoShMod", 4, 1.0f},
+    {"vcoAdsrMod", 5, 1.0f},  {"vcoPw", 6, 1.0f},           {"vcoPwmLfo", 7, 1.0f},    {"vcoPwmAdsr", 8, 1.0f},
+    {"lfoFreq", 9, 1.0f},     {"mixNoise", 10, 1.0f},       {"mixRamp", 11, 1.0f},     {"mixPulse", 12, 1.0f},
+    {"cutoff", 13, 1.0f},     {"resonance", 14, 1.0f},      {"kbdTrack", 15, 1.0f},    {"vcfSine", 16, 1.0f},
+    {"vcfAdsr", 17, 1.0f},    {"vcaGain", 18, 1.0f},        {"vcaAdsr", 19, 1.0f},     {"attack", 20, 1.0f},
+    {"decay", 21, 1.0f},      {"sustain", 22, 1.0f},        {"release", 23, 1.0f},     {"noisePink", 24, 1.0f},
+    {"multitrig", 25, 1.0f},  {"lfoAutoRepeat", 26, -1.0f}, {"pitchFlat", 27, 1.0f},   {"pitchTrill", 28, 1.0f},
     {"pitchSharp", 29, 1.0f},
 };
 } // namespace
 
-AxxeEditor::AxxeEditor(AxxeProcessor& p) : AudioProcessorEditor(&p),
-                                           processor_(p)
+AxxeEditor::AxxeEditor(AxxeProcessor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -128,8 +105,7 @@ AxxeEditor::AxxeEditor(AxxeProcessor& p) : AudioProcessorEditor(&p),
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -138,8 +114,7 @@ AxxeEditor::AxxeEditor(AxxeProcessor& p) : AudioProcessorEditor(&p),
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -156,7 +131,7 @@ AxxeEditor::~AxxeEditor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -164,17 +139,22 @@ AxxeEditor::~AxxeEditor()
 void AxxeEditor::paint(juce::Graphics& g)
 {
     static bool firstPaint = true;
-    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (firstPaint)
+    {
+        firstPaint = false;
+        bjLog("editor: first paint");
+    }
     if (brightonWin_ == nullptr)
     {
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol - ARP Axxe: Brighton bitmaps failed to extract.\n"
-                         "The synth still plays; see bristol-axxe-log.txt in " + bjCacheRoot().getFullPathName() + " "
-                         "(DiagLog build).",
-                         getLocalBounds().reduced(20),
-                         juce::Justification::centred, 3);
+                         "The synth still plays; see bristol-axxe-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
@@ -202,30 +182,29 @@ void AxxeEditor::paint(juce::Graphics& g)
 
 juce::Point<int> AxxeEditor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void AxxeEditor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel (120,700,800,300) in 1000-scale; in
     // 600x350 pixels: x>=72, y>=245 (memory strip above it,
     // inside the main panel).
     pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void AxxeEditor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -243,7 +222,8 @@ void AxxeEditor::mouseUp(const juce::MouseEvent& e)
 
 void AxxeEditor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -251,7 +231,8 @@ void AxxeEditor::mouseDrag(const juce::MouseEvent& e)
 
 void AxxeEditor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -267,12 +248,9 @@ void AxxeEditor::syncParamsToGui()
     {
         float v = processor_.apvts.getRawParameterValue(s.param)->load();
         auto it = lastSynced_.find(s.param);
-        if (it == lastSynced_.end()
-            || std::abs(it->second - v) > 0.001f)
+        if (it == lastSynced_.end() || std::abs(it->second - v) > 0.001f)
         {
-            bjSetDevice(brightonWin_, s.device,
-                        s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f)
-                                       : v * s.scale);
+            bjSetDevice(brightonWin_, s.device, s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f) : v * s.scale);
             lastSynced_[s.param] = v;
         }
     }
@@ -281,7 +259,8 @@ void AxxeEditor::syncParamsToGui()
 
 void AxxeEditor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();
@@ -309,7 +288,8 @@ bj::schematic::Diagram brisbaneSchematic()
         block("lfo", "LFO", U::Lfo, Shape::Triangle, 3.2f, 2.4f, {"s&h in"}, {"sine", "square", "s&h"}, "LFO"),
         block("env", "ADSR", U::Env, Shape::Env, 3.2f, 5.4f, {"gate"}, {"out"}, "ENV"),
         block("genv", "GATE ENV", U::Env, Shape::Env, 3.2f, 7.8f, {"gate"}, {"out"}, "VCA"),
-        block("vco", "VCO", U::Vco, Shape::Triangle, 6.6f, 1.6f, {"pitch", "fm", "trill", "pwm"}, {"ramp", "pulse"}, "VCO"),
+        block("vco", "VCO", U::Vco, Shape::Triangle, 6.6f, 1.6f, {"pitch", "fm", "trill", "pwm"}, {"ramp", "pulse"},
+              "VCO"),
         block("mix", "MIXER", U::Mix, Shape::Triangle, 9.8f, 0.6f, {"noise", "ramp", "pulse"}, {"out"}, "MIX"),
         block("vcf", "VCF", U::Vcf, Shape::Triangle, 13.0f, 0.8f, {"in", "mod", "key"}, {"out"}, "VCF"),
         block("vca", "VCA", U::Vca, Shape::Triangle, 16.2f, 1.0f, {"in", "gate env", "adsr"}, {"out"}, "VCA"),

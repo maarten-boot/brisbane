@@ -46,10 +46,7 @@ public:
     bool hasEditor() const override { return true; }
 #endif
 
-    const juce::String getName() const override
-    {
-        return "Bristol - EMS Synthi AKS";
-    }
+    const juce::String getName() const override { return "Bristol - EMS Synthi AKS"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -66,7 +63,9 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
-    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
+    bj::Presets presets{apvts,
+                        {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
+                         brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
 
     void handleBrightonMsg(int controller, int oper, int value);
     bool syncingToGui = false;
@@ -103,7 +102,11 @@ private:
     };
     std::vector<HeldNote> held_;
 
-    struct GuiNote { int note; bool on; }; // note -1 = trigger only
+    struct GuiNote
+    {
+        int note;
+        bool on;
+    }; // note -1 = trigger only
     std::mutex guiMutex_;
     std::vector<GuiNote> guiNotes_;
 

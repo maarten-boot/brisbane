@@ -54,7 +54,9 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
-    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
+    bj::Presets presets{apvts,
+                        {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
+                         brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
 
     // Called on the message thread from Brighton device callbacks
     // (bristolMidiSendMsg seam). Maps Bristol controller/operator/value
@@ -69,10 +71,7 @@ public:
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     JunoVoice::Params readParams() const;
-    float rawParam(const char* id) const
-    {
-        return apvts.getRawParameterValue(id)->load();
-    }
+    float rawParam(const char* id) const { return apvts.getRawParameterValue(id)->load(); }
     bool arpEnabled() const { return rawParam("arpOn") > 0.5f; }
     bool powerOn() const { return rawParam("power") > 0.5f; }
 
@@ -98,11 +97,11 @@ private:
     struct Voice
     {
         JunoVoice voice;
-        int note = -1;          // sounding/last note, kept in release
+        int note = -1; // sounding/last note, kept in release
         bool gate = false;
-        bool active = false;    // allocated (sounding or releasing)
+        bool active = false; // allocated (sounding or releasing)
         bool triggerPending = false;
-        int gatePulse = 0;      // samples of forced-low gate (arp retrigger)
+        int gatePulse = 0; // samples of forced-low gate (arp retrigger)
         float velocity = 1.0f;
         float currentPitch = 0.5f; // normalized, for glide
         float glideStep = 0.0f;    // normalized pitch units/sample
@@ -139,7 +138,11 @@ private:
 
     BristolChorus chorus_;
 
-    struct GuiNote { int note; bool on; };
+    struct GuiNote
+    {
+        int note;
+        bool on;
+    };
     std::mutex guiMutex_;
     std::vector<GuiNote> guiNotes_;
 

@@ -7,8 +7,7 @@
 // what libbrighton rendered (840x385, the stratusApp window size) and
 // injects mouse events into Brighton. No JUCE widgets replace
 // Brighton devices.
-class StratusEditor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class StratusEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit StratusEditor(StratusProcessor& p);

@@ -42,10 +42,7 @@ public:
     bool hasEditor() const override { return true; }
 #endif
 
-    const juce::String getName() const override
-    {
-        return "Bristol - Korg Polysix";
-    }
+    const juce::String getName() const override { return "Bristol - Korg Polysix"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -62,7 +59,16 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
-    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf, brisbanePresetExtra, {}}}; // P4.7 presets (Simple view)
+    bj::Presets presets{apvts,
+                        {bjMemoryEnsureSeeded,
+                         bjMemoryExport,
+                         bjMemoryLoadViaPanel,
+                         BJ_MEMORY_SLOTS,
+                         BJ_MEMORY_ACTIVE,
+                         brisbanePresetMap,
+                         bjMemoryDeviceOf,
+                         brisbanePresetExtra,
+                         {}}}; // P4.7 presets (Simple view)
 
     void handleBrightonMsg(int controller, int oper, int value);
     bool syncingToGui = false;
@@ -71,10 +77,7 @@ public:
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     PolysixVoice::Params readParams() const;
-    float rawParam(const char* id) const
-    {
-        return apvts.getRawParameterValue(id)->load();
-    }
+    float rawParam(const char* id) const { return apvts.getRawParameterValue(id)->load(); }
 
     void voiceNoteOn(int note, float velocity);
     void voiceNoteOff(int note);
@@ -102,8 +105,8 @@ private:
     int ageCounter_ = 0;
     double sampleRate_ = 44100.0;
 
-    std::atomic<float> pitchWheel_{0.0f}; // -1..1, depth = bendDepth knob
-    std::atomic<float> modWheel_{0.5f};   // CC1, Bristol default 0.5
+    std::atomic<float> pitchWheel_{0.0f};       // -1..1, depth = bendDepth knob
+    std::atomic<float> modWheel_{0.5f};         // CC1, Bristol default 0.5
     std::atomic<float> lfoEnvRelease_{0.1969f}; // (8,3) seam
     std::atomic<bool> panic_{false};
     bool sustainPedal_ = false;
@@ -117,7 +120,11 @@ private:
     };
     std::vector<HeldNote> held_;
 
-    struct GuiNote { int note; bool on; };
+    struct GuiNote
+    {
+        int note;
+        bool on;
+    };
     std::mutex guiMutex_;
     std::vector<GuiNote> guiNotes_;
 

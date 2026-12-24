@@ -30,54 +30,54 @@
 #include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 #define BJ_WIDTH 965
 #define BJ_HEIGHT 720
 
-typedef void (*BjMidiFn)(int controller, int oper, int value);
-void bjSetMidiCallback(BjMidiFn fn);
-void bjInitSynth(void);
-void bjSetSynthWindow(void *win);
+    typedef void (*BjMidiFn)(int controller, int oper, int value);
+    void bjSetMidiCallback(BjMidiFn fn);
+    void bjInitSynth(void);
+    void bjSetSynthWindow(void* win);
 
-/* Create the Brighton Mixer interface. bitmapRoot contains
+    /* Create the Brighton Mixer interface. bitmapRoot contains
  * bitmaps/ (real Brighton XPMs), given to libbrighton via
  * brightonSetHome() (Brisbane G24; was $BRIGHTON). One live Brighton
  * window at a time (Brighton globals). */
-void *bjCreate(const char *bitmapRoot);
-void bjDestroy(void *win);
-/* Brisbane P4.4: frees what the panel's init allocated (shim). */
-void bjFreeSynth(void);
+    void* bjCreate(const char* bitmapRoot);
+    void bjDestroy(void* win);
+    /* Brisbane P4.4: frees what the panel's init allocated (shim). */
+    void bjFreeSynth(void);
 
-/* Mouse injection. type: 0=press, 1=release, 2=motion.
+    /* Mouse injection. type: 0=press, 1=release, 2=motion.
  * Coordinates in Brighton window pixels (965x720). */
-void bjMouse(void *win, int type, int x, int y, int button);
-void bjPump(void *win);
+    void bjMouse(void* win, int type, int x, int y, int button);
+    void bjPump(void* win);
 
-/* Host -> GUI device set via brightonParamChange. */
-void bjSetDevice(void *win, int deviceIndex, float value);
-void bjSetDevicePanel(void *win, int panel, int deviceIndex,
-                      float value);
+    /* Host -> GUI device set via brightonParamChange. */
+    void bjSetDevice(void* win, int deviceIndex, float value);
+    void bjSetDevicePanel(void* win, int panel, int deviceIndex, float value);
 
-/* No-op for the Mixer (all changes use the dispatch seam);
+    /* No-op for the Mixer (all changes use the dispatch seam);
  * kept for the shared backend shape. */
-void bjPollMemParams(void);
+    void bjPollMemParams(void);
 
-/* Named mixer memories (Bristol's song/name .mem model, seeded
+    /* Named mixer memories (Bristol's song/name .mem model, seeded
  * from the factory files, user saves persisted through host
  * state). Export packs only slots that differ from factory:
  * int count, then per slot song[32] + name[32] + mixerMem. */
-int bjMixerMemExportSize(void);
-void bjMixerMemExport(unsigned char *dst);
-int bjMixerMemImport(const unsigned char *src, int size);
-void bjMemorySeedFromCurrent(void);
-int bjMixerSaveMemory(const char *name);
-int bjMixerLoadMemory(const char *name);
+    int bjMixerMemExportSize(void);
+    void bjMixerMemExport(unsigned char* dst);
+    int bjMixerMemImport(const unsigned char* src, int size);
+    void bjMemorySeedFromCurrent(void);
+    int bjMixerSaveMemory(const char* name);
+    int bjMixerLoadMemory(const char* name);
 
-const uint32_t *bjFramebuffer(int *width, int *height);
-int bjFramebufferDirty(void);
-void bjFramebufferClearDirty(void);
+    const uint32_t* bjFramebuffer(int* width, int* height);
+    int bjFramebufferDirty(void);
+    void bjFramebufferClearDirty(void);
 
 #ifdef __cplusplus
 }

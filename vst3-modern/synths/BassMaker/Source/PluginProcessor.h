@@ -49,10 +49,7 @@ public:
     bool hasEditor() const override { return true; }
 #endif
 
-    const juce::String getName() const override
-    {
-        return "Bristol - BassMaker";
-    }
+    const juce::String getName() const override { return "Bristol - BassMaker"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return true; }
     bool isMidiEffect() const override { return false; }
@@ -69,7 +66,9 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
-    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap}}; // P4.7 presets (Simple view)
+    bj::Presets presets{apvts,
+                        {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
+                         brisbanePresetMap}}; // P4.7 presets (Simple view)
 
     void handleBrightonMsg(int controller, int oper, int value);
     bool syncingToGui = false;
@@ -86,7 +85,11 @@ private:
         return apvts.getRawParameterValue(id)->load();
     }
 
-    struct Step { int page; int step; };
+    struct Step
+    {
+        int page;
+        int step;
+    };
     std::vector<Step> buildSequence() const;
     void triggerStep(const Step& s, juce::MidiBuffer& midiOut, int at);
     void gateOff(juce::MidiBuffer& midiOut, int at, bool soundOff);
@@ -121,7 +124,13 @@ private:
     std::atomic<int> curStep_{-1};
     std::atomic<int> guiAction_{0}; // 1 start-toggle 2 stop
 
-    struct GuiNote { int note; int velocity; bool on; int channel; };
+    struct GuiNote
+    {
+        int note;
+        int velocity;
+        bool on;
+        int channel;
+    };
     std::mutex guiMutex_;
     std::vector<GuiNote> guiNotes_;
 

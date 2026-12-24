@@ -35,14 +35,12 @@ public:
     // poly6Controller operator 100, verbatim formula.
     void setPolysix(int chorusMode, float chorusDepth)
     {
-        const float mode = chorusMode < 0 ? 0.0f
-                           : (chorusMode > 3 ? 3.0f : (float) chorusMode);
+        const float mode = chorusMode < 0 ? 0.0f : (chorusMode > 3 ? 3.0f : (float) chorusMode);
         const float v = 0.1f + mode / 3.0f * 0.9f;
         speed_ = (0.1f + v * v * 8.0f) * 1024.0f / (float) sampleRate_;
         depth_ = v * 0.2f;
         scan_ = v * 0.2f;
-        gain_ = chorusDepth < 0.0f ? 0.0f
-                : (chorusDepth > 1.0f ? 1.0f : chorusDepth);
+        gain_ = chorusDepth < 0.0f ? 0.0f : (chorusDepth > 1.0f ? 1.0f : chorusDepth);
     }
 
     // poly800Controller operator 100: effect param float_vals are
@@ -77,11 +75,8 @@ public:
 
             const int outIndex = (int) histOut_;
             const float frac = histOut_ - (float) outIndex;
-            const float next = (outIndex + 1 >= kHistorySize)
-                                   ? history_[0]
-                                   : history_[(size_t) (outIndex + 1)];
-            const float value = history_[(size_t) outIndex]
-                                + (next - history_[(size_t) outIndex]) * frac;
+            const float next = (outIndex + 1 >= kHistorySize) ? history_[0] : history_[(size_t) (outIndex + 1)];
+            const float value = history_[(size_t) outIndex] + (next - history_[(size_t) outIndex]) * frac;
 
             if (cgDir_ == 0)
             {
@@ -119,8 +114,7 @@ public:
             if ((scanRead_ += speed) >= 1024.0f)
                 scanRead_ -= 1024.0f;
             const int scanIndex = ((int) scanRead_) & 1023;
-            const float sine = std::sin((float) scanIndex * 6.28318530718f
-                                        / 1024.0f) + 1.0f;
+            const float sine = std::sin((float) scanIndex * 6.28318530718f / 1024.0f) + 1.0f;
             scanPos_ = sine * depth;
         }
     }

@@ -8,14 +8,11 @@
 #include <cmath>
 #include <cstring>
 
-namespace
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float def)
 {
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float def)
-{
-    return new juce::AudioParameterFloat(
-        juce::ParameterID{id, 1}, name,
-        juce::NormalisableRange<float>(0.0f, 1.0f), def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, juce::NormalisableRange<float>(0.0f, 1.0f),
+                                         def);
 }
 juce::AudioParameterBool* boolParam(const char* id, const char* name, bool def)
 {
@@ -23,8 +20,7 @@ juce::AudioParameterBool* boolParam(const char* id, const char* name, bool def)
 }
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-JunoProcessor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout JunoProcessor::createLayout()
 {
     // Defaults = JunoVoice::Params defaults.
     JunoVoice::Params d;
@@ -35,18 +31,16 @@ JunoProcessor::createLayout()
     p.emplace_back(floatParam("subLevel", "Sub Level", d.subLevel));
     p.emplace_back(floatParam("pwmAmount", "PWM Amount", d.pwmAmount));
     p.emplace_back(floatParam("pulseWidth", "Pulse Width", d.pulseWidth));
-    p.push_back(std::make_unique<juce::AudioParameterChoice>(
-        juce::ParameterID{"pwmSource", 1}, "PWM Source",
-        juce::StringArray{"MAN", "LFO", "ENV"}, d.pwmSource));
-    p.push_back(std::make_unique<juce::AudioParameterInt>(
-        juce::ParameterID{"transpose", 1}, "Transpose", 0, 5, d.transpose));
+    p.push_back(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{"pwmSource", 1}, "PWM Source",
+                                                             juce::StringArray{"MAN", "LFO", "ENV"}, d.pwmSource));
+    p.push_back(
+        std::make_unique<juce::AudioParameterInt>(juce::ParameterID{"transpose", 1}, "Transpose", 0, 5, d.transpose));
     p.emplace_back(floatParam("tune", "Tune", d.tune));
     p.emplace_back(floatParam("dcoGain", "DCO Gain", d.dcoGain));
     // Panel DCO Mod / VCF Mod / Glide (bristoljuno.c 126/9, 126/16, 126/0).
     // Bristol midi_pitch = value * 24 semitones; juno0.mem DCO Mod
     // slider = 0.471 (bend range ~11.3 semitones, fix round 3).
-    p.emplace_back(floatParam("pitchBendRange", "DCO Mod (Bend Range)",
-                              0.471f));
+    p.emplace_back(floatParam("pitchBendRange", "DCO Mod (Bend Range)", 0.471f));
     p.emplace_back(floatParam("wheelVcf", "VCF Mod (Wheel)", 0.0f));
     p.emplace_back(floatParam("glide", "Glide", 0.0f));
     p.emplace_back(floatParam("lfoRate", "LFO Rate", d.lfoRate));
@@ -70,28 +64,24 @@ JunoProcessor::createLayout()
     // Chorus value = Brighton button bits (I=1, II=2, III=4), matching
     // Bristol junoController operator 100 modes 0..7. Old states with
     // 1=I, 2=II, 3=I+II keep their meaning.
-    p.push_back(std::make_unique<juce::AudioParameterInt>(
-        juce::ParameterID{"chorus", 1}, "Chorus", 0, 7, d.chorus));
+    p.push_back(std::make_unique<juce::AudioParameterInt>(juce::ParameterID{"chorus", 1}, "Chorus", 0, 7, d.chorus));
     p.emplace_back(floatParam("level", "Level", d.level));
     // Arpeggiator (Bristol controller 64): direction 0 down / 1 up-down
     // / 2 up, range 0..2 = 1..3 octaves.
     p.emplace_back(boolParam("arpOn", "Arpeggiator On", false));
-    p.push_back(std::make_unique<juce::AudioParameterInt>(
-        juce::ParameterID{"arpDir", 1}, "Arp Direction", 0, 2, 2));
-    p.push_back(std::make_unique<juce::AudioParameterInt>(
-        juce::ParameterID{"arpRange", 1}, "Arp Range", 0, 2, 0));
+    p.push_back(std::make_unique<juce::AudioParameterInt>(juce::ParameterID{"arpDir", 1}, "Arp Direction", 0, 2, 2));
+    p.push_back(std::make_unique<juce::AudioParameterInt>(juce::ParameterID{"arpRange", 1}, "Arp Range", 0, 2, 0));
     p.emplace_back(floatParam("arpRate", "Arp Rate", 0.75f));
     // Panel Transpose / Hold, as host params so editor sync and state
     // restore cover them. keyTranspose: 0=-12, 1=0, 2=+12.
-    p.push_back(std::make_unique<juce::AudioParameterInt>(
-        juce::ParameterID{"keyTranspose", 1}, "Key Transpose", 0, 2, 1));
+    p.push_back(
+        std::make_unique<juce::AudioParameterInt>(juce::ParameterID{"keyTranspose", 1}, "Key Transpose", 0, 2, 1));
     p.emplace_back(boolParam("hold", "Hold", false));
     return {p.begin(), p.end()};
 }
 
 JunoProcessor::JunoProcessor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjLog("processor ctor: end");
@@ -201,13 +191,9 @@ void JunoProcessor::voiceNoteOn(int note, float velocity)
         const double glideSeconds = (double) glide * glide * 5.0;
         if (glideSeconds > 0.0)
         {
-            const float bend = pitchWheel_.load()
-                               * rawParam("pitchBendRange") * 24.0f;
-            const float targetPitch =
-                0.5f + ((float) note + bend - 69.0f) / 120.0f;
-            target->glideStep = (float) (std::abs(targetPitch
-                                                  - target->currentPitch)
-                                         / (glideSeconds * sampleRate_));
+            const float bend = pitchWheel_.load() * rawParam("pitchBendRange") * 24.0f;
+            const float targetPitch = 0.5f + ((float) note + bend - 69.0f) / 120.0f;
+            target->glideStep = (float) (std::abs(targetPitch - target->currentPitch) / (glideSeconds * sampleRate_));
         }
     }
     if (!hadLastKey)
@@ -240,8 +226,7 @@ void JunoProcessor::rebuildArpSequence()
     notes.reserve(held_.size());
     for (auto& h : held_)
         notes.push_back(h.sounding);
-    arpSequence_ = bristolarp::buildSequence(
-        notes, (int) rawParam("arpDir"), (int) rawParam("arpRange"));
+    arpSequence_ = bristolarp::buildSequence(notes, (int) rawParam("arpDir"), (int) rawParam("arpRange"));
     if (arpIndex_ >= arpSequence_.size())
         arpIndex_ = 0;
 }
@@ -341,10 +326,7 @@ void JunoProcessor::inputNoteOff(int note)
         }
     if (sounding < 0)
         return; // unknown note-off: nothing held under this input
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [note](const HeldNote& h) {
-                                    return h.input == note;
-                                }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     if (arpEnabled())
     {
@@ -364,11 +346,11 @@ void JunoProcessor::releaseHeldNotes()
     // actually up let go; still-pressed keys keep sounding.
     std::vector<HeldNote> gone;
     held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [&gone](const HeldNote& h) {
-                                    if (h.released)
-                                        gone.push_back(h);
-                                    return h.released;
-                                }),
+                               [&gone](const HeldNote& h) {
+                                   if (h.released)
+                                       gone.push_back(h);
+                                   return h.released;
+                               }),
                 held_.end());
     if (gone.empty())
         return;
@@ -399,8 +381,7 @@ void JunoProcessor::allNotesOff(bool soundOff)
     }
 }
 
-void JunoProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                  int start, int num)
+void JunoProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -418,8 +399,7 @@ void JunoProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
     if (powerOn())
     {
         auto params = readParams();
-        const float bendSemis =
-            pitchWheel_.load() * rawParam("pitchBendRange") * 24.0f;
+        const float bendSemis = pitchWheel_.load() * rawParam("pitchBendRange") * 24.0f;
 
         for (auto& v : voices_)
         {
@@ -448,8 +428,7 @@ void JunoProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
             // Pitch comes from the voice's own note, held constant
             // through attack/decay/sustain/release. Glide moves
             // currentPitch toward it; bend adds on top.
-            const float targetPitch =
-                0.5f + ((float) v.note + bendSemis - 69.0f) / 120.0f;
+            const float targetPitch = 0.5f + ((float) v.note + bendSemis - 69.0f) / 120.0f;
             for (int i = 0; i < num; ++i)
             {
                 if (v.glideStep > 0.0f)
@@ -461,8 +440,7 @@ void JunoProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
                         v.glideStep = 0.0f;
                     }
                     else
-                        v.currentPitch += diff > 0.0f ? v.glideStep
-                                                      : -v.glideStep;
+                        v.currentPitch += diff > 0.0f ? v.glideStep : -v.glideStep;
                 }
                 else
                     v.currentPitch = targetPitch;
@@ -470,8 +448,7 @@ void JunoProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
             }
 
             std::fill(monoBuf_.begin(), monoBuf_.begin() + num, 0.0f);
-            v.voice.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(),
-                           num, monoBuf_.data());
+            v.voice.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), num, monoBuf_.data());
             for (int i = 0; i < num; ++i)
                 mixBuf_[(size_t) i] += monoBuf_[(size_t) i];
 
@@ -483,9 +460,7 @@ void JunoProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
     // Global stereo chorus (Bristol effect[0]) after the voice mix.
     chorus_.setMode((int) rawParam("chorus"));
     float* outL = buffer.getWritePointer(0) + start;
-    float* outR = buffer.getNumChannels() > 1
-                      ? buffer.getWritePointer(1) + start
-                      : outL;
+    float* outR = buffer.getNumChannels() > 1 ? buffer.getWritePointer(1) + start : outL;
     if (outR == outL)
     {
         // Mono host bus: chorus to a scratch right channel, keep left.
@@ -502,8 +477,7 @@ void JunoProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void JunoProcessor::processBlock(juce::AudioBuffer<float>& buffer,
-                                 juce::MidiBuffer& midi)
+void JunoProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -595,8 +569,7 @@ void JunoProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         int segmentEnd = nextEvent;
         if (arpEnabled() && !arpSequence_.empty())
             segmentEnd = std::min(segmentEnd, pos + std::max(1, arpCountdown_));
@@ -610,8 +583,7 @@ void JunoProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         }
 
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
@@ -621,8 +593,7 @@ void JunoProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             else if (msg.isNoteOff())
                 inputNoteOff(msg.getNoteNumber());
             else if (msg.isPitchWheel())
-                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f)
-                                  / 8192.0f);
+                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
             else if (msg.isController() && msg.getControllerNumber() == 1)
             {
                 // Mod wheel = LFO rate (Bristol contcontroller[1]);
@@ -645,8 +616,7 @@ void JunoProcessor::processBlock(juce::AudioBuffer<float>& buffer,
                 allNotesOff(true);
         }
 
-        if (arpEnabled() && !arpSequence_.empty() && arpCountdown_ <= 0
-            && pos < numSamples)
+        if (arpEnabled() && !arpSequence_.empty() && arpCountdown_ <= 0 && pos < numSamples)
         {
             arpStep();
             progressed = true;
@@ -715,11 +685,20 @@ void JunoProcessor::handleBrightonMsg(int controller, int oper, int value)
     {
         switch (oper)
         {
-            case 0: setBool("arpOn", value > 0); break;
-            case 1: setNorm("arpDir", (float) juce::jlimit(0, 2, value) / 2.0f); break;
-            case 2: setNorm("arpRange", (float) juce::jlimit(0, 2, value) / 2.0f); break;
-            case 3: setFloat("arpRate", v); break;
-            default: break;
+            case 0:
+                setBool("arpOn", value > 0);
+                break;
+            case 1:
+                setNorm("arpDir", (float) juce::jlimit(0, 2, value) / 2.0f);
+                break;
+            case 2:
+                setNorm("arpRange", (float) juce::jlimit(0, 2, value) / 2.0f);
+                break;
+            case 3:
+                setFloat("arpRate", v);
+                break;
+            default:
+                break;
         }
         return;
     }
@@ -740,22 +719,53 @@ void JunoProcessor::handleBrightonMsg(int controller, int oper, int value)
     {
         switch (oper)
         {
-            case 17: setBool("power", value > 0); break;   // On/Off
-            case 9:  setFloat("pitchBendRange", v); break; // DCO Mod
-            case 16: setFloat("wheelVcf", v); break;       // VCF Mod
-            case 1:  setFloat("tune", v); break;           // Tuning
-            case 0:  setFloat("glide", v); break;          // Glide
-            case 3:  setBool("lfoManual", value > 0); break; // LFO Manual
-            case 4:  setBool("lfoAuto", value > 0); break;   // Man/Auto
-            case 5:  setFloat("dcoLfoMod", v); break;      // DCO-LFO Mod
-            case 7:  setFloat("pwmAmount", v); break;      // PWM Amount
-            case 6:  setNorm("pwmSource", (float) value / 2.0f); break;
-            case 11: setBool("envPolarity", value > 0); break; // Env +/-
-            case 12: setFloat("envAmt", v); break;         // FilterEnvMod
-            case 13: setFloat("lfoAmt", v); break;         // FilterLFOMod
-            case 8:  setBool("ampGate", value > 0); break; // Amp Env/Gate
-            case 15: setFloat("level", v); break;          // Amp Level
-            default: break;
+            case 17:
+                setBool("power", value > 0);
+                break; // On/Off
+            case 9:
+                setFloat("pitchBendRange", v);
+                break; // DCO Mod
+            case 16:
+                setFloat("wheelVcf", v);
+                break; // VCF Mod
+            case 1:
+                setFloat("tune", v);
+                break; // Tuning
+            case 0:
+                setFloat("glide", v);
+                break; // Glide
+            case 3:
+                setBool("lfoManual", value > 0);
+                break; // LFO Manual
+            case 4:
+                setBool("lfoAuto", value > 0);
+                break; // Man/Auto
+            case 5:
+                setFloat("dcoLfoMod", v);
+                break; // DCO-LFO Mod
+            case 7:
+                setFloat("pwmAmount", v);
+                break; // PWM Amount
+            case 6:
+                setNorm("pwmSource", (float) value / 2.0f);
+                break;
+            case 11:
+                setBool("envPolarity", value > 0);
+                break; // Env +/-
+            case 12:
+                setFloat("envAmt", v);
+                break; // FilterEnvMod
+            case 13:
+                setFloat("lfoAmt", v);
+                break; // FilterLFOMod
+            case 8:
+                setBool("ampGate", value > 0);
+                break; // Amp Env/Gate
+            case 15:
+                setFloat("level", v);
+                break; // Amp Level
+            default:
+                break;
         }
     }
     else if (controller == 0 && oper == 2)
@@ -777,17 +787,24 @@ void JunoProcessor::handleBrightonMsg(int controller, int oper, int value)
         setFloat("hpf", v);
     else if (controller == 3)
     {
-        if (oper == 0) setFloat("cutoff", v);
-        else if (oper == 1) setFloat("resonance", v);
-        else if (oper == 3) setFloat("keyTrack", v);
+        if (oper == 0)
+            setFloat("cutoff", v);
+        else if (oper == 1)
+            setFloat("resonance", v);
+        else if (oper == 3)
+            setFloat("keyTrack", v);
         // oper 4 = filter type init, ignored
     }
     else if (controller == 4)
     {
-        if (oper == 0) setFloat("attack", v);
-        else if (oper == 1) setFloat("decay", v);
-        else if (oper == 2) setFloat("sustain", v);
-        else if (oper == 3) setFloat("release", v);
+        if (oper == 0)
+            setFloat("attack", v);
+        else if (oper == 1)
+            setFloat("decay", v);
+        else if (oper == 2)
+            setFloat("sustain", v);
+        else if (oper == 3)
+            setFloat("release", v);
     }
     // Memory/MIDI management devices are handled inside Brighton
     // (loadMemory/saveMemory in BrightonShim.c); nothing to map here.
@@ -800,7 +817,9 @@ juce::AudioProcessorEditor* JunoProcessor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<JunoEditor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<JunoEditor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -833,14 +852,11 @@ void JunoProcessor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }

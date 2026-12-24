@@ -8,8 +8,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace
-{
+namespace {
 // Layer parameter table: devices 0..47 of brightonProphet10.c
 // locations, in memory order. Defaults are the startup manuals:
 // upper = prophet11.mem, lower = prophet12.mem (pro10Configure).
@@ -73,8 +72,7 @@ const LayerParam kLayerParams[] = {
 };
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-Prophet10Processor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout Prophet10Processor::createLayout()
 {
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> p;
     for (int layer = 0; layer < 2; ++layer)
@@ -87,41 +85,33 @@ Prophet10Processor::createLayout()
             const juce::String id = juce::String(prefix) + lp.id;
             const juce::String name = juce::String(layerName) + lp.name;
             if (lp.kind == 1)
-                p.push_back(std::make_unique<juce::AudioParameterBool>(
-                    juce::ParameterID{id, 1}, name, def > 0.5f));
+                p.push_back(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{id, 1}, name, def > 0.5f));
             else if (lp.kind == 2)
-                p.push_back(std::make_unique<juce::AudioParameterInt>(
-                    juce::ParameterID{id, 1}, name, 0, 5, (int) def));
+                p.push_back(std::make_unique<juce::AudioParameterInt>(juce::ParameterID{id, 1}, name, 0, 5, (int) def));
             else
                 p.push_back(std::make_unique<juce::AudioParameterFloat>(
-                    juce::ParameterID{id, 1}, name,
-                    juce::NormalisableRange<float>(0.0f, 1.0f), def));
+                    juce::ParameterID{id, 1}, name, juce::NormalisableRange<float>(0.0f, 1.0f), def));
         }
     }
     // Globals (devices 49-56, not in memory): pro10Configure sets
     // MasterVolume 0.8, MasterPan 0.5, MasterTune 0.5, Dual mode,
     // Upper manual selected.
-    p.push_back(std::make_unique<juce::AudioParameterInt>(
-        juce::ParameterID{"mode", 1}, "Mode (Dual/Layer/Poly)", 0, 2, 0));
-    p.push_back(std::make_unique<juce::AudioParameterFloat>(
-        juce::ParameterID{"masterVolume", 1}, "Master Volume",
-        juce::NormalisableRange<float>(0.0f, 1.0f), 0.8f));
-    p.push_back(std::make_unique<juce::AudioParameterFloat>(
-        juce::ParameterID{"masterBalance", 1}, "Master Balance",
-        juce::NormalisableRange<float>(0.0f, 1.0f), 0.5f));
-    p.push_back(std::make_unique<juce::AudioParameterFloat>(
-        juce::ParameterID{"masterTune", 1}, "Master Tune",
-        juce::NormalisableRange<float>(0.0f, 1.0f), 0.5f));
-    p.push_back(std::make_unique<juce::AudioParameterBool>(
-        juce::ParameterID{"a440", 1}, "A-440", false));
-    p.push_back(std::make_unique<juce::AudioParameterBool>(
-        juce::ParameterID{"panelUpper", 1}, "Panel Upper Manual", true));
+    p.push_back(
+        std::make_unique<juce::AudioParameterInt>(juce::ParameterID{"mode", 1}, "Mode (Dual/Layer/Poly)", 0, 2, 0));
+    p.push_back(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"masterVolume", 1}, "Master Volume",
+                                                            juce::NormalisableRange<float>(0.0f, 1.0f), 0.8f));
+    p.push_back(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"masterBalance", 1}, "Master Balance",
+                                                            juce::NormalisableRange<float>(0.0f, 1.0f), 0.5f));
+    p.push_back(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"masterTune", 1}, "Master Tune",
+                                                            juce::NormalisableRange<float>(0.0f, 1.0f), 0.5f));
+    p.push_back(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{"a440", 1}, "A-440", false));
+    p.push_back(
+        std::make_unique<juce::AudioParameterBool>(juce::ParameterID{"panelUpper", 1}, "Panel Upper Manual", true));
     return {p.begin(), p.end()};
 }
 
 Prophet10Processor::Prophet10Processor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjLog("processor ctor: end");
@@ -289,9 +279,7 @@ void Prophet10Processor::voiceNoteOn(int layer, int note, float velocity)
         target->age = ++ageCounter_;
         target->glideStep = 0.0f;
         if (hadLastKey && glideSeconds > 0.0)
-            target->glideStep = (float) (std::abs(targetPitch
-                                                  - target->currentPitch)
-                                         / (glideSeconds * sampleRate_));
+            target->glideStep = (float) (std::abs(targetPitch - target->currentPitch) / (glideSeconds * sampleRate_));
         if (!hadLastKey)
             target->currentPitch = targetPitch;
     }
@@ -306,8 +294,7 @@ void Prophet10Processor::voiceNoteOff(int layer, int note)
 
 int Prophet10Processor::rateSamples(int layer) const
 {
-    return bristolarp::rateSamples(layers_[(size_t) layer].arpRate,
-                                   sampleRate_);
+    return bristolarp::rateSamples(layers_[(size_t) layer].arpRate, sampleRate_);
 }
 
 void Prophet10Processor::stopStep(int layer)
@@ -361,8 +348,7 @@ void Prophet10Processor::stepArpSeq(int layer)
     const int note = seq[(size_t) L.stepIndex];
     L.stepIndex = (L.stepIndex + 1) % (int) seq.size();
 
-    if (L.currentStepNote >= 0 && L.currentStepNote != note
-        && !L.arpTrigger)
+    if (L.currentStepNote >= 0 && L.currentStepNote != note && !L.arpTrigger)
     {
         // Env trigger off: legato pitch change on the step voice,
         // envelopes keep running (BRISTOL_A_TRIGGER off).
@@ -455,10 +441,7 @@ void Prophet10Processor::layerNoteOff(int layer, int note)
         }
     if (!known)
         return;
-    L.held.erase(std::remove_if(L.held.begin(), L.held.end(),
-                                [note](const HeldNote& h) {
-                                    return h.input == note;
-                                }),
+    L.held.erase(std::remove_if(L.held.begin(), L.held.end(), [note](const HeldNote& h) { return h.input == note; }),
                  L.held.end());
     if (L.arpOn || L.seqOn)
     {
@@ -550,8 +533,7 @@ void Prophet10Processor::inputNoteOff(int note, int channel)
     }
 }
 
-void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                       int start, int num)
+void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -571,8 +553,7 @@ void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer,
     for (int layer = 0; layer < 2; ++layer)
     {
         auto& L = layers_[(size_t) layer];
-        if ((L.arpOn || L.seqOn) && !L.held.empty()
-            && L.currentStepNote != -1)
+        if ((L.arpOn || L.seqOn) && !L.held.empty() && L.currentStepNote != -1)
         {
             L.countdown -= num;
             int guard = 0;
@@ -603,10 +584,8 @@ void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer,
         // + masterTune - 0.5); gtune = 1 + (note_diff - 1)
         // * (value*2 - 1), note_diff = 2^(1/12) (prophetController
         // case 2).
-        const double tuneValue = juce::jlimit(
-            0.0, 1.0, (double) params.layerTuning + masterTune - 0.5);
-        const double gtune = 1.0 + (std::pow(2.0, 1.0 / 12.0) - 1.0)
-                                 * (tuneValue * 2.0 - 1.0);
+        const double tuneValue = juce::jlimit(0.0, 1.0, (double) params.layerTuning + masterTune - 0.5);
+        const double gtune = 1.0 + (std::pow(2.0, 1.0 / 12.0) - 1.0) * (tuneValue * 2.0 - 1.0);
         const float gtuneSemis = (float) (12.0 * std::log2(gtune));
         const float bendSemis = L.pitchWheel * 2.0f;
 
@@ -614,8 +593,7 @@ void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer,
         // vol*balance, lower gain = vol*(1-balance); left =
         // (1-pan)*gain, right = pan*gain. Overall x2 is the port
         // level normalization (see voice header).
-        const float gain = 2.0f * masterVol
-                           * (layer == 0 ? balance : 1.0f - balance);
+        const float gain = 2.0f * masterVol * (layer == 0 ? balance : 1.0f - balance);
         const float gainL = (1.0f - params.layerPanning) * gain;
         const float gainR = params.layerPanning * gain;
 
@@ -627,19 +605,15 @@ void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer,
             p.velocity = v.velocity;
             v.voice.update(p);
 
-            std::fill(gateBuf_.begin(), gateBuf_.begin() + num,
-                      v.gate ? 1.0f : 0.0f);
+            std::fill(gateBuf_.begin(), gateBuf_.begin() + num, v.gate ? 1.0f : 0.0f);
             std::fill(trigBuf_.begin(), trigBuf_.begin() + num, 0.0f);
             if (v.triggerPending)
             {
                 trigBuf_[0] = 1.0f;
                 v.triggerPending = false;
             }
-            const float targetPitch =
-                0.5f + ((float) v.note + bendSemis + gtuneSemis - 69.0f)
-                           / 120.0f;
-            const float glideTarget =
-                0.5f + ((float) v.note + bendSemis - 69.0f) / 120.0f;
+            const float targetPitch = 0.5f + ((float) v.note + bendSemis + gtuneSemis - 69.0f) / 120.0f;
+            const float glideTarget = 0.5f + ((float) v.note + bendSemis - 69.0f) / 120.0f;
             for (int i = 0; i < num; ++i)
             {
                 if (v.glideStep > 0.0f)
@@ -651,10 +625,8 @@ void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer,
                         v.glideStep = 0.0f;
                     }
                     else
-                        v.currentPitch += diff > 0.0f ? v.glideStep
-                                                      : -v.glideStep;
-                    pitchBuf_[(size_t) i] =
-                        v.currentPitch + gtuneSemis / 120.0f;
+                        v.currentPitch += diff > 0.0f ? v.glideStep : -v.glideStep;
+                    pitchBuf_[(size_t) i] = v.currentPitch + gtuneSemis / 120.0f;
                 }
                 else
                 {
@@ -664,9 +636,8 @@ void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer,
             }
 
             std::fill(monoBuf_.begin(), monoBuf_.begin() + num, 0.0f);
-            v.voice.render(gateBuf_.data(), trigBuf_.data(),
-                           pitchBuf_.data(), L.global.wmod(),
-                           L.global.noise(), num, monoBuf_.data());
+            v.voice.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), L.global.wmod(), L.global.noise(), num,
+                           monoBuf_.data());
             for (int i = 0; i < num; ++i)
             {
                 mixL_[(size_t) i] += monoBuf_[(size_t) i] * gainL;
@@ -682,8 +653,7 @@ void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer,
     // normalized to port scale).
     if (rawParam("a440") > 0.5f)
     {
-        const double step = 2.0 * juce::MathConstants<double>::pi * 440.0
-                            / sampleRate_;
+        const double step = 2.0 * juce::MathConstants<double>::pi * 440.0 / sampleRate_;
         for (int i = 0; i < num; ++i)
         {
             const float s = 0.25f * (float) std::sin(a440Phase_);
@@ -707,8 +677,7 @@ void Prophet10Processor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void Prophet10Processor::processBlock(juce::AudioBuffer<float>& buffer,
-                                      juce::MidiBuffer& midi)
+void Prophet10Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -753,38 +722,32 @@ void Prophet10Processor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
             progressed = true;
             const int channel = msg.getChannel() - 1;
             if (msg.isNoteOn())
-                inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity(),
-                            channel);
+                inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity(), channel);
             else if (msg.isNoteOff())
                 inputNoteOff(msg.getNoteNumber(), channel);
             else if (msg.isPitchWheel())
             {
                 for (int layer : layersForChannel(channel))
-                    layers_[(size_t) layer].pitchWheel =
-                        ((float) msg.getPitchWheelValue() - 8192.0f)
-                        / 8192.0f;
+                    layers_[(size_t) layer].pitchWheel = ((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f;
             }
             else if (msg.isController() && msg.getControllerNumber() == 1)
             {
                 for (int layer : layersForChannel(channel))
-                    layers_[(size_t) layer].modWheel =
-                        (float) msg.getControllerValue() / 127.0f;
+                    layers_[(size_t) layer].modWheel = (float) msg.getControllerValue() / 127.0f;
             }
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
@@ -825,8 +788,7 @@ void Prophet10Processor::processBlock(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void Prophet10Processor::handleBrightonMsg(int controller, int oper,
-                                           int value, int chan)
+void Prophet10Processor::handleBrightonMsg(int controller, int oper, int value, int chan)
 {
     if (syncingToGui)
         return;
@@ -840,12 +802,10 @@ void Prophet10Processor::handleBrightonMsg(int controller, int oper,
     };
     auto setInt = [this](const juce::String& id, int v, int hi) {
         if (auto* p = apvts.getParameter(id))
-            p->setValueNotifyingHost(
-                (float) juce::jlimit(0, hi, v) / (float) hi);
+            p->setValueNotifyingHost((float) juce::jlimit(0, hi, v) / (float) hi);
     };
     const float v = (float) value / 16383.0f;
-    const int layer = chan == BJ_SID_UPPER ? 0
-                      : chan == BJ_SID_LOWER ? 1 : -1;
+    const int layer = chan == BJ_SID_UPPER ? 0 : chan == BJ_SID_LOWER ? 1 : -1;
     const juce::String pre = layer == 0 ? "u_" : "l_";
 
     // Keyboard / pitch / mod wheel (lmCallback / ummodCallback):
@@ -865,15 +825,13 @@ void Prophet10Processor::handleBrightonMsg(int controller, int oper,
     if (controller == 0xf00) // BRISTOL_EVENT_PITCH
     {
         for (int l : layersForChannel(chan))
-            layers_[(size_t) l].pitchWheel =
-                ((float) value - 8192.0f) / 8192.0f;
+            layers_[(size_t) l].pitchWheel = ((float) value - 8192.0f) / 8192.0f;
         return;
     }
     if (controller == 0x1001) // mod wheel CC1 via bristolMidiControl
     {
         for (int l : layersForChannel(chan))
-            layers_[(size_t) l].modWheel =
-                juce::jlimit(0.0f, 1.0f, (float) value / 127.0f);
+            layers_[(size_t) l].modWheel = juce::jlimit(0.0f, 1.0f, (float) value / 127.0f);
         return;
     }
     if (controller == 127)
@@ -985,46 +943,74 @@ void Prophet10Processor::handleBrightonMsg(int controller, int oper,
     switch (controller)
     {
         case 0: // Osc A
-            if (oper == 0) setFloat(pre + "oscAPW", v);
-            else if (oper == 1) setInt(pre + "oscATranspose", value, 5);
-            else if (oper == 4) setBool(pre + "oscARamp", value > 0);
-            else if (oper == 6) setBool(pre + "oscAPulse", value > 0);
-            else if (oper == 7) setBool(pre + "oscASync", value > 0);
+            if (oper == 0)
+                setFloat(pre + "oscAPW", v);
+            else if (oper == 1)
+                setInt(pre + "oscATranspose", value, 5);
+            else if (oper == 4)
+                setBool(pre + "oscARamp", value > 0);
+            else if (oper == 6)
+                setBool(pre + "oscAPulse", value > 0);
+            else if (oper == 7)
+                setBool(pre + "oscASync", value > 0);
             break;
         case 1: // Osc B
-            if (oper == 0) setFloat(pre + "oscBPW", v);
-            else if (oper == 1) setInt(pre + "oscBTranspose", value, 5);
-            else if (oper == 2) setFloat(pre + "oscBTune", v);
-            else if (oper == 4) setBool(pre + "oscBRamp", value > 0);
-            else if (oper == 5) setBool(pre + "oscBTri", value > 0);
-            else if (oper == 6) setBool(pre + "oscBPulse", value > 0);
+            if (oper == 0)
+                setFloat(pre + "oscBPW", v);
+            else if (oper == 1)
+                setInt(pre + "oscBTranspose", value, 5);
+            else if (oper == 2)
+                setFloat(pre + "oscBTune", v);
+            else if (oper == 4)
+                setBool(pre + "oscBRamp", value > 0);
+            else if (oper == 5)
+                setBool(pre + "oscBTri", value > 0);
+            else if (oper == 6)
+                setBool(pre + "oscBPulse", value > 0);
             break;
         case 2: // LFO
-            if (oper == 0) setFloat(pre + "lfoFreq", v);
+            if (oper == 0)
+                setFloat(pre + "lfoFreq", v);
             break;
         case 3: // Filter ADSR
-            if (oper == 0) setFloat(pre + "vcfAttack", v);
-            else if (oper == 1) setFloat(pre + "vcfDecay", v);
-            else if (oper == 2) setFloat(pre + "vcfSustain", v);
-            else if (oper == 3) setFloat(pre + "vcfRelease", v);
+            if (oper == 0)
+                setFloat(pre + "vcfAttack", v);
+            else if (oper == 1)
+                setFloat(pre + "vcfDecay", v);
+            else if (oper == 2)
+                setFloat(pre + "vcfSustain", v);
+            else if (oper == 3)
+                setFloat(pre + "vcfRelease", v);
             break;
         case 4: // Filter
-            if (oper == 0) setFloat(pre + "cutoff", v);
-            else if (oper == 1) setFloat(pre + "resonance", v);
-            else if (oper == 3) setBool(pre + "vcfKbd", value > 0);
+            if (oper == 0)
+                setFloat(pre + "cutoff", v);
+            else if (oper == 1)
+                setFloat(pre + "resonance", v);
+            else if (oper == 3)
+                setBool(pre + "vcfKbd", value > 0);
             break;
         case 5: // Amp ADSR + layer volume
-            if (oper == 0) setFloat(pre + "vcaAttack", v);
-            else if (oper == 1) setFloat(pre + "vcaDecay", v);
-            else if (oper == 2) setFloat(pre + "vcaSustain", v);
-            else if (oper == 3) setFloat(pre + "vcaRelease", v);
-            else if (oper == 4) setFloat(pre + "layerVolume", v);
+            if (oper == 0)
+                setFloat(pre + "vcaAttack", v);
+            else if (oper == 1)
+                setFloat(pre + "vcaDecay", v);
+            else if (oper == 2)
+                setFloat(pre + "vcaSustain", v);
+            else if (oper == 3)
+                setFloat(pre + "vcaRelease", v);
+            else if (oper == 4)
+                setFloat(pre + "layerVolume", v);
             break;
         case 126: // prophetController panel parameters
             switch (oper)
             {
-                case 0:  setFloat(pre + "glide", v); break;
-                case 1:  setBool(pre + "unison", value > 0); break;
+                case 0:
+                    setFloat(pre + "glide", v);
+                    break;
+                case 1:
+                    setBool(pre + "unison", value > 0);
+                    break;
                 case 2:
                 {
                     // pro10Tune sends the combined layer+master
@@ -1043,37 +1029,79 @@ void Prophet10Processor::handleBrightonMsg(int controller, int oper,
                         setFloat(pre + "layerTuning", v);
                     break;
                 }
-                case 3:  setBool("a440", value > 0); break;
-                case 6:  setFloat(pre + "polyModFilt", v); break;
-                case 7:  setFloat(pre + "polyModOscB", v); break;
-                case 8:  setBool(pre + "pmFreqA", value > 0); break;
-                case 9:  setBool(pre + "pmPwA", value > 0); break;
-                case 10: setBool(pre + "pmFilter", value > 0); break;
-                case 11: setFloat(pre + "wheelMix", v); break;
-                case 12: setBool(pre + "wmFreqA", value > 0); break;
-                case 13: setBool(pre + "wmFreqB", value > 0); break;
-                case 14: setBool(pre + "wmPwA", value > 0); break;
-                case 15: setBool(pre + "wmPwB", value > 0); break;
-                case 16: setBool(pre + "wmFilter", value > 0); break;
-                case 18: setBool(pre + "oscBLfo", value > 0); break;
-                case 19: setBool(pre + "oscBKbd", value > 0); break;
-                case 20: setFloat(pre + "mixA", v); break;
-                case 21: setFloat(pre + "mixB", v); break;
-                case 22: setFloat(pre + "mixNoise", v); break;
-                case 23: setFloat(pre + "vcfEnv", v); break;
-                case 24: setBool(pre + "lfoRamp", value > 0); break;
-                case 25: setBool(pre + "lfoTri", value > 0); break;
-                case 26: setBool(pre + "lfoSquare", value > 0); break;
-                case 34: setFloat(pre + "layerPanning", v); break;
+                case 3:
+                    setBool("a440", value > 0);
+                    break;
+                case 6:
+                    setFloat(pre + "polyModFilt", v);
+                    break;
+                case 7:
+                    setFloat(pre + "polyModOscB", v);
+                    break;
+                case 8:
+                    setBool(pre + "pmFreqA", value > 0);
+                    break;
+                case 9:
+                    setBool(pre + "pmPwA", value > 0);
+                    break;
+                case 10:
+                    setBool(pre + "pmFilter", value > 0);
+                    break;
+                case 11:
+                    setFloat(pre + "wheelMix", v);
+                    break;
+                case 12:
+                    setBool(pre + "wmFreqA", value > 0);
+                    break;
+                case 13:
+                    setBool(pre + "wmFreqB", value > 0);
+                    break;
+                case 14:
+                    setBool(pre + "wmPwA", value > 0);
+                    break;
+                case 15:
+                    setBool(pre + "wmPwB", value > 0);
+                    break;
+                case 16:
+                    setBool(pre + "wmFilter", value > 0);
+                    break;
+                case 18:
+                    setBool(pre + "oscBLfo", value > 0);
+                    break;
+                case 19:
+                    setBool(pre + "oscBKbd", value > 0);
+                    break;
+                case 20:
+                    setFloat(pre + "mixA", v);
+                    break;
+                case 21:
+                    setFloat(pre + "mixB", v);
+                    break;
+                case 22:
+                    setFloat(pre + "mixNoise", v);
+                    break;
+                case 23:
+                    setFloat(pre + "vcfEnv", v);
+                    break;
+                case 24:
+                    setBool(pre + "lfoRamp", value > 0);
+                    break;
+                case 25:
+                    setBool(pre + "lfoTri", value > 0);
+                    break;
+                case 26:
+                    setBool(pre + "lfoSquare", value > 0);
+                    break;
+                case 34:
+                    setFloat(pre + "layerPanning", v);
+                    break;
                 case 35:
                 {
                     // pro10DLP voicecount halve/full, after the
                     // MIDICHANNEL message set lowerChannel_:
                     // full = Poly, halved + lower on base+1 =
                     // Dual, halved + same channel = Layer.
-                    const int m = value == 0 ? 2
-                                  : (lowerChannel_ == upperChannel_ + 1
-                                         ? 0 : 1);
+                    const int m = value == 0 ? 2 : (lowerChannel_ == upperChannel_ + 1 ? 0 : 1);
                     if (m != mode())
                     {
                         allNotesOff(-1, false);
@@ -1099,12 +1127,12 @@ void Prophet10Processor::handleBrightonMsg(int controller, int oper,
                         const float sum = lastGain_[0] + lastGain_[1];
                         setFloat("masterVolume", sum);
                         if (sum > 0.001f)
-                            setFloat("masterBalance",
-                                     lastGain_[0] / sum);
+                            setFloat("masterBalance", lastGain_[0] / sum);
                     }
                     break;
                 }
-                default: break;
+                default:
+                    break;
             }
             break;
         default:
@@ -1122,7 +1150,9 @@ juce::AudioProcessorEditor* Prophet10Processor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<Prophet10Editor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<Prophet10Editor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -1143,10 +1173,8 @@ void Prophet10Processor::getStateInformation(juce::MemoryBlock& dest)
     for (int layer = 0; layer < 2; ++layer)
     {
         const auto& L = layers_[(size_t) layer];
-        arp << ";" << (L.arpOn ? 1 : 0) << "," << (L.seqOn ? 1 : 0)
-            << "," << (L.chordOn ? 1 : 0) << "," << (L.arpTrigger ? 1 : 0)
-            << "," << L.arpDir << "," << L.arpRange << "," << L.arpRate
-            << ":";
+        arp << ";" << (L.arpOn ? 1 : 0) << "," << (L.seqOn ? 1 : 0) << "," << (L.chordOn ? 1 : 0) << ","
+            << (L.arpTrigger ? 1 : 0) << "," << L.arpDir << "," << L.arpRange << "," << L.arpRate << ":";
         for (size_t i = 0; i < L.seqOffsets.size(); ++i)
             arp << (i ? "," : "") << L.seqOffsets[i];
         arp << ":";
@@ -1172,14 +1200,11 @@ void Prophet10Processor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }
@@ -1193,12 +1218,10 @@ void Prophet10Processor::setStateInformation(const void* data, int size)
                 for (int layer = 0; layer < 2; ++layer)
                 {
                     auto& L = layers_[(size_t) layer];
-                    auto secs = juce::StringArray::fromTokens(
-                        parts[layer + 1], ":", "");
+                    auto secs = juce::StringArray::fromTokens(parts[layer + 1], ":", "");
                     if (secs.size() >= 1)
                     {
-                        auto f = juce::StringArray::fromTokens(secs[0],
-                                                               ",", "");
+                        auto f = juce::StringArray::fromTokens(secs[0], ",", "");
                         if (f.size() >= 7)
                         {
                             L.arpOn = f[0].getIntValue() != 0;
@@ -1206,17 +1229,14 @@ void Prophet10Processor::setStateInformation(const void* data, int size)
                             L.chordOn = f[2].getIntValue() != 0;
                             L.arpTrigger = f[3].getIntValue() != 0;
                             L.arpDir = juce::jlimit(0, 2, f[4].getIntValue());
-                            L.arpRange = juce::jlimit(0, 2,
-                                                      f[5].getIntValue());
-                            L.arpRate = juce::jlimit(0.0f, 1.0f,
-                                                     f[6].getFloatValue());
+                            L.arpRange = juce::jlimit(0, 2, f[5].getIntValue());
+                            L.arpRate = juce::jlimit(0.0f, 1.0f, f[6].getFloatValue());
                         }
                     }
                     auto parseOffsets = [](const juce::String& s) {
                         std::vector<int> out;
                         if (s.isNotEmpty())
-                            for (auto& tok : juce::StringArray::fromTokens(
-                                     s, ",", ""))
+                            for (auto& tok : juce::StringArray::fromTokens(s, ",", ""))
                                 out.push_back(tok.getIntValue());
                         return out;
                     };

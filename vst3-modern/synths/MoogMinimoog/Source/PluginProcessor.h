@@ -16,7 +16,7 @@
 // Monophonic, last-note priority, legato glide; Multitrig switch
 // retriggers envelopes on legato note changes (Bristol
 // BRISTOL_MULTITRIG / KEYREON semantics).
-bj::schematic::Diagram brisbaneSchematic(); // PluginEditor.cpp (P4.7 S-V20)
+bj::schematic::Diagram brisbaneSchematic();          // PluginEditor.cpp (P4.7 S-V20)
 std::vector<bj::PresetMapEntry> brisbanePresetMap(); // PluginEditor.cpp (P4.7)
 
 class MiniProcessor : public juce::AudioProcessor
@@ -36,10 +36,7 @@ public:
     bool hasEditor() const override { return true; }
 #endif
 
-    const juce::String getName() const override
-    {
-        return "Bristol - Moog Minimoog";
-    }
+    const juce::String getName() const override { return "Bristol - Moog Minimoog"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -56,7 +53,9 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
-    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
+    bj::Presets presets{apvts,
+                        {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
+                         brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
 
     void handleBrightonMsg(int controller, int oper, int value);
     bool syncingToGui = false;
@@ -65,10 +64,7 @@ public:
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     MiniVoice::Params readParams() const;
-    float rawParam(const char* id) const
-    {
-        return apvts.getRawParameterValue(id)->load();
-    }
+    float rawParam(const char* id) const { return apvts.getRawParameterValue(id)->load(); }
     bool powerOn() const { return rawParam("power") > 0.5f; }
 
     void inputNoteOn(int note, float velocity);
@@ -79,7 +75,7 @@ private:
     void renderSegment(juce::AudioBuffer<float>& buffer, int start, int num);
 
     MiniVoice voice_;
-    int currentNote_ = -1;   // sounding/last note, kept in release
+    int currentNote_ = -1; // sounding/last note, kept in release
     bool gate_ = false;
     bool active_ = false;
     bool triggerPending_ = false;
@@ -104,7 +100,11 @@ private:
     };
     std::vector<HeldNote> held_; // last = highest priority
 
-    struct GuiNote { int note; bool on; };
+    struct GuiNote
+    {
+        int note;
+        bool on;
+    };
     std::mutex guiMutex_;
     std::vector<GuiNote> guiNotes_;
 

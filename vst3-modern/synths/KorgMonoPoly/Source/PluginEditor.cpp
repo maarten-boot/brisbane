@@ -5,8 +5,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
 // temp directory once; Brighton finds them under bitmaps/ (root set
 // with brightonSetHome(), G24), exactly as in
@@ -26,8 +25,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-korg-mono-poly-brighton");
+    root = bjCacheRoot().getChildFile("bristol-korg-mono-poly-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -35,28 +33,24 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 MonoPolyProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
@@ -69,27 +63,46 @@ void brightonCallback(int controller, int oper, int value)
 // (brightonPoly.c locations table, devices 0..55; raw APVTS
 // values are in device units, stepped devices raw 0..3/0..2).
 // Memory/MIDI buttons (56..73) are Brighton-internal.
-struct DeviceSync { const char* param; int panel; int device; float scale; };
+struct DeviceSync
+{
+    const char* param;
+    int panel;
+    int device;
+    float scale;
+};
 const DeviceSync kDeviceSync[] = {
-    {"osc1Wave", 0, 0, 1.0f}, {"osc1Transpose", 0, 1, 1.0f}, {"osc1Gain", 0, 2, 1.0f}, {"osc2Tune", 0, 3, 1.0f},
-    {"osc2Wave", 0, 4, 1.0f}, {"osc2Transpose", 0, 5, 1.0f}, {"osc2Gain", 0, 6, 1.0f}, {"osc3Tune", 0, 7, 1.0f},
-    {"osc3Wave", 0, 8, 1.0f}, {"osc3Transpose", 0, 9, 1.0f}, {"osc3Gain", 0, 10, 1.0f}, {"osc4Tune", 0, 11, 1.0f},
-    {"osc4Wave", 0, 12, 1.0f}, {"osc4Transpose", 0, 13, 1.0f}, {"osc4Gain", 0, 14, 1.0f}, {"cutoff", 0, 15, 1.0f},
-    {"resonance", 0, 16, 1.0f}, {"vcfEnv", 0, 17, 1.0f}, {"vcfKbd", 0, 18, 1.0f}, {"vcfAttack", 0, 19, 1.0f},
-    {"vcfDecay", 0, 20, 1.0f}, {"vcfSustain", 0, 21, 1.0f}, {"vcfRelease", 0, 22, 1.0f}, {"vcaAttack", 0, 23, 1.0f},
-    {"vcaDecay", 0, 24, 1.0f}, {"vcaSustain", 0, 25, 1.0f}, {"vcaRelease", 0, 26, 1.0f}, {"volume", 0, 27, 1.0f},
-    {"arpegMode", 0, 28, 1.0f}, {"mg1Rate", 0, 29, 1.0f}, {"mg1Wave", 0, 30, 1.0f}, {"mg2Rate", 0, 31, 1.0f},
-    {"pwSource", 0, 32, 1.0f}, {"pwmDepth", 0, 33, 1.0f}, {"pw", 0, 34, 1.0f}, {"xmod", 0, 35, 1.0f},
-    {"modFreq", 0, 36, 1.0f}, {"modSource", 0, 37, 1.0f}, {"modMode", 0, 38, 1.0f}, {"modSingle", 0, 39, 1.0f},
-    {"glide", 0, 40, 1.0f}, {"detune", 0, 41, 1.0f}, {"transpose", 0, 42, 1.0f}, {"noise", 0, 43, 1.0f},
-    {"multiTrigger", 0, 44, 1.0f}, {"damp", 0, 45, 1.0f}, {"fx", 0, 46, 1.0f}, {"masterTuning", 0, 47, 1.0f},
-    {"bendDepth", 0, 48, 1.0f}, {"bendDest", 0, 49, 1.0f}, {"modDepth", 0, 50, 1.0f}, {"modDest", 0, 51, 1.0f},
-    {"hold", 0, 52, 1.0f}, {"modeMono", 0, 53, 1.0f}, {"modePoly", 0, 54, 1.0f}, {"modeShare", 0, 55, 1.0f},
+    {"osc1Wave", 0, 0, 1.0f},      {"osc1Transpose", 0, 1, 1.0f},
+    {"osc1Gain", 0, 2, 1.0f},      {"osc2Tune", 0, 3, 1.0f},
+    {"osc2Wave", 0, 4, 1.0f},      {"osc2Transpose", 0, 5, 1.0f},
+    {"osc2Gain", 0, 6, 1.0f},      {"osc3Tune", 0, 7, 1.0f},
+    {"osc3Wave", 0, 8, 1.0f},      {"osc3Transpose", 0, 9, 1.0f},
+    {"osc3Gain", 0, 10, 1.0f},     {"osc4Tune", 0, 11, 1.0f},
+    {"osc4Wave", 0, 12, 1.0f},     {"osc4Transpose", 0, 13, 1.0f},
+    {"osc4Gain", 0, 14, 1.0f},     {"cutoff", 0, 15, 1.0f},
+    {"resonance", 0, 16, 1.0f},    {"vcfEnv", 0, 17, 1.0f},
+    {"vcfKbd", 0, 18, 1.0f},       {"vcfAttack", 0, 19, 1.0f},
+    {"vcfDecay", 0, 20, 1.0f},     {"vcfSustain", 0, 21, 1.0f},
+    {"vcfRelease", 0, 22, 1.0f},   {"vcaAttack", 0, 23, 1.0f},
+    {"vcaDecay", 0, 24, 1.0f},     {"vcaSustain", 0, 25, 1.0f},
+    {"vcaRelease", 0, 26, 1.0f},   {"volume", 0, 27, 1.0f},
+    {"arpegMode", 0, 28, 1.0f},    {"mg1Rate", 0, 29, 1.0f},
+    {"mg1Wave", 0, 30, 1.0f},      {"mg2Rate", 0, 31, 1.0f},
+    {"pwSource", 0, 32, 1.0f},     {"pwmDepth", 0, 33, 1.0f},
+    {"pw", 0, 34, 1.0f},           {"xmod", 0, 35, 1.0f},
+    {"modFreq", 0, 36, 1.0f},      {"modSource", 0, 37, 1.0f},
+    {"modMode", 0, 38, 1.0f},      {"modSingle", 0, 39, 1.0f},
+    {"glide", 0, 40, 1.0f},        {"detune", 0, 41, 1.0f},
+    {"transpose", 0, 42, 1.0f},    {"noise", 0, 43, 1.0f},
+    {"multiTrigger", 0, 44, 1.0f}, {"damp", 0, 45, 1.0f},
+    {"fx", 0, 46, 1.0f},           {"masterTuning", 0, 47, 1.0f},
+    {"bendDepth", 0, 48, 1.0f},    {"bendDest", 0, 49, 1.0f},
+    {"modDepth", 0, 50, 1.0f},     {"modDest", 0, 51, 1.0f},
+    {"hold", 0, 52, 1.0f},         {"modeMono", 0, 53, 1.0f},
+    {"modePoly", 0, 54, 1.0f},     {"modeShare", 0, 55, 1.0f},
 };
 } // namespace
 
-MonoPolyEditor::MonoPolyEditor(MonoPolyProcessor& p) : AudioProcessorEditor(&p),
-                                           processor_(p)
+MonoPolyEditor::MonoPolyEditor(MonoPolyProcessor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -110,8 +123,7 @@ MonoPolyEditor::MonoPolyEditor(MonoPolyProcessor& p) : AudioProcessorEditor(&p),
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -120,8 +132,7 @@ MonoPolyEditor::MonoPolyEditor(MonoPolyProcessor& p) : AudioProcessorEditor(&p),
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -138,7 +149,7 @@ MonoPolyEditor::~MonoPolyEditor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -146,17 +157,22 @@ MonoPolyEditor::~MonoPolyEditor()
 void MonoPolyEditor::paint(juce::Graphics& g)
 {
     static bool firstPaint = true;
-    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (firstPaint)
+    {
+        firstPaint = false;
+        bjLog("editor: first paint");
+    }
     if (brightonWin_ == nullptr)
     {
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol - Korg Mono-Poly: Brighton bitmaps failed to extract.\n"
-                         "The synth still plays; see bristol-korg-mono-poly-log.txt in " + bjCacheRoot().getFullPathName() + " "
-                         "(DiagLog build).",
-                         getLocalBounds().reduced(20),
-                         juce::Justification::centred, 3);
+                         "The synth still plays; see bristol-korg-mono-poly-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
@@ -184,15 +200,14 @@ void MonoPolyEditor::paint(juce::Graphics& g)
 
 juce::Point<int> MonoPolyEditor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void MonoPolyEditor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel (150,620,845,350) in 1000-scale; in
@@ -200,15 +215,15 @@ void MonoPolyEditor::mouseDown(const juce::MouseEvent& e)
     // wheels, 15,620,135,350) is left of it at x<113 and must
     // stay free of the momentary re-press.
     pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void MonoPolyEditor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -226,7 +241,8 @@ void MonoPolyEditor::mouseUp(const juce::MouseEvent& e)
 
 void MonoPolyEditor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -234,7 +250,8 @@ void MonoPolyEditor::mouseDrag(const juce::MouseEvent& e)
 
 void MonoPolyEditor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -249,15 +266,11 @@ void MonoPolyEditor::syncParamsToGui()
     for (const auto& s : kDeviceSync)
     {
         float v = processor_.apvts.getRawParameterValue(s.param)->load();
-        const juce::String key = juce::String(s.param) + "@"
-                                 + juce::String(s.panel);
+        const juce::String key = juce::String(s.param) + "@" + juce::String(s.panel);
         auto it = lastSynced_.find(key);
-        if (it == lastSynced_.end()
-            || std::abs(it->second - v) > 0.001f)
+        if (it == lastSynced_.end() || std::abs(it->second - v) > 0.001f)
         {
-            bjSetDevicePanel(brightonWin_, s.panel, s.device,
-                        s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f)
-                                       : v * s.scale);
+            bjSetDevicePanel(brightonWin_, s.panel, s.device, s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f) : v * s.scale);
             lastSynced_[key] = v;
         }
     }
@@ -266,7 +279,8 @@ void MonoPolyEditor::syncParamsToGui()
 
 void MonoPolyEditor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();
@@ -289,19 +303,22 @@ bj::schematic::Diagram brisbaneSchematic()
     Diagram d;
     d.name = "Mono/Poly";
     d.blocks = {
-        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 5.0f, {}, {"pitch", "gate", "vel", "wheel", "bend"}, "General"),
+        block("keys", "KEYS", U::Other, Shape::Keys, 0.0f, 5.0f, {}, {"pitch", "gate", "vel", "wheel", "bend"},
+              "General"),
         block("mg1", "MG 1", U::Lfo, Shape::Triangle, 3.2f, 0.0f, {}, {"out"}, "LFO 1"),
         block("mg2", "MG 2", U::Lfo, Shape::Triangle, 3.2f, 2.4f, {}, {"out"}, "LFO"),
         block("fenv", "ENV VCF", U::Env, Shape::Env, 3.2f, 4.8f, {"gate"}, {"out"}, "ENV VCF"),
         block("noise", "NOISE", U::Noise, Shape::Noise, 3.2f, 10.6f, {}, {"out"}, "NOISE"),
         block("pwm", "PWM", U::Lfo, Shape::Triangle, 6.4f, 0.0f, {"mg 2", "mg 1", "env"}, {"out"}, "VCO"),
         block("mgw", "MG WHEEL", U::Lfo, Shape::Triangle, 6.4f, 3.0f, {"mg 1", "wheel"}, {"out"}, "MOD"),
-        block("fxb", "EFFECTS", U::Lfo, Shape::Triangle, 6.4f, 5.6f, {"vco 1", "vco 3", "env", "wheel"}, {"out"}, "MOD"),
+        block("fxb", "EFFECTS", U::Lfo, Shape::Triangle, 6.4f, 5.6f, {"vco 1", "vco 3", "env", "wheel"}, {"out"},
+              "MOD"),
         block("vco1", "VCO 1", U::Vco, Shape::Triangle, 9.6f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 1"),
         block("vco2", "VCO 2", U::Vco, Shape::Triangle, 9.6f, 2.6f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 2"),
         block("vco3", "VCO 3", U::Vco, Shape::Triangle, 9.6f, 5.2f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 3"),
         block("vco4", "VCO 4", U::Vco, Shape::Triangle, 9.6f, 7.8f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 4"),
-        block("vcf", "VCF", U::Vcf, Shape::Triangle, 12.8f, 0.6f, {"vco 1", "vco 2", "vco 3", "vco 4", "noise", "env", "mg", "bend", "key"}, {"out"}, "VCF"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 12.8f, 0.6f,
+              {"vco 1", "vco 2", "vco 3", "vco 4", "noise", "env", "mg", "bend", "key"}, {"out"}, "VCF"),
         block("aenv", "ENV VCA", U::Env, Shape::Env, 12.8f, 7.2f, {"gate", "vel"}, {"out"}, "ENV VCA"),
         block("vca", "VCA", U::Vca, Shape::Triangle, 16.0f, 2.6f, {"in", "cv"}, {"out"}, "OUT"),
         block("out", "OUT", U::Other, Shape::Out, 19.2f, 3.1f, {"in"}, {}, "OUT"),
@@ -318,10 +335,12 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("keys", "wheel", "mgw", "wheel", {{"modDepth", '>', 0}}, "Mod Wheel Depth"),
         edge("vco1", "out", "fxb", "vco 1", {}, "X-Mod / Sync source"),
         edge("vco3", "out", "fxb", "vco 3", {{"modSingle", '=', 1}}, "Mod Double: VCO 3 modulates VCO 4", "MOD"),
-        edge("fenv", "out", "fxb", "env", {{"modSource", '=', 0}, {"modFreq", '>', 0}}, "Mod Source Env, Mod Freq", "MOD"),
+        edge("fenv", "out", "fxb", "env", {{"modSource", '=', 0}, {"modFreq", '>', 0}}, "Mod Source Env, Mod Freq",
+             "MOD"),
         edge("mgw", "out", "fxb", "wheel", {{"modDest", '=', 2}}, "Mod Wheel Destination VCO (the effect targets)"),
         edge("mgw", "out", "vcf", "mg", {{"modDest", '=', 0}}, "Mod Wheel Destination VCF"),
-        edge("keys", "bend", "vcf", "bend", {{"bendDest", '=', 0}, {"bendDepth", '>', 0}}, "Bend Destination VCF, Bend Depth", "Bend"),
+        edge("keys", "bend", "vcf", "bend", {{"bendDest", '=', 0}, {"bendDepth", '>', 0}},
+             "Bend Destination VCF, Bend Depth", "Bend"),
         edge("fenv", "out", "vcf", "env", {{"vcfEnv", '>', 0}}, "VCF Env"),
         edge("keys", "pitch", "vcf", "key", {{"vcfKbd", '>', 0}}, "VCF Keyboard (key tracking)"),
         edge("noise", "out", "vcf", "noise", {{"noise", '>', 0}}, "Noise"),
@@ -342,7 +361,8 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("mgw", "out", "vco4", "fm", {{"modDest", '=', 1}}, "Mod Wheel Destination Pitch", "MOD"),
         edge("vco4", "out", "vcf", "vco 4", {{"osc4Gain", '>', 0}}, "Osc4 Gain"),
         edge("fxb", "out", "vco2", "fm", {{"fx", '=', 1}}, "Effects On: X-Mod / Sync (Mod Mode)"),
-        edge("fxb", "out", "vco3", "fm", {{"fx", '=', 1}, {"modSingle", '=', 0}}, "Effects On, Mod Single: X-Mod / Sync"),
+        edge("fxb", "out", "vco3", "fm", {{"fx", '=', 1}, {"modSingle", '=', 0}},
+             "Effects On, Mod Single: X-Mod / Sync"),
         edge("fxb", "out", "vco4", "fm", {{"fx", '=', 1}}, "Effects On: X-Mod / Sync (Mod Mode)"),
         edge("vcf", "out", "vca", "in"),
         edge("aenv", "out", "vca", "cv"),

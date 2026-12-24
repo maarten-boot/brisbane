@@ -18,7 +18,8 @@
 #include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 #define BJ_WIDTH 770
@@ -27,26 +28,26 @@ extern "C" {
 #define BJ_SID_A 5
 #define BJ_SID_B 10
 
-typedef void (*BjMidiFn)(int controller, int oper, int value, int chan);
-void bjSetMidiCallback(BjMidiFn fn);
-void bjInitSynth(void);
-void bjSetSynthWindow(void *win);
+    typedef void (*BjMidiFn)(int controller, int oper, int value, int chan);
+    void bjSetMidiCallback(BjMidiFn fn);
+    void bjInitSynth(void);
+    void bjSetSynthWindow(void* win);
 
-void *bjCreate(const char *bitmapRoot);
-void bjDestroy(void *win);
-/* Brisbane P4.4: frees what the panel's init allocated (shim). */
-void bjFreeSynth(void);
-void bjMouse(void *win, int type, int x, int y, int button);
-void bjPump(void *win);
-void bjSetDevice(void *win, int deviceIndex, float value);
-void bjSetDevicePanel(void *win, int panel, int deviceIndex, float value);
+    void* bjCreate(const char* bitmapRoot);
+    void bjDestroy(void* win);
+    /* Brisbane P4.4: frees what the panel's init allocated (shim). */
+    void bjFreeSynth(void);
+    void bjMouse(void* win, int type, int x, int y, int button);
+    void bjPump(void* win);
+    void bjSetDevice(void* win, int deviceIndex, float value);
+    void bjSetDevicePanel(void* win, int panel, int deviceIndex, float value);
 
-/* Which layer the panel edits (mem.param[LAYER_SWITCH=70]):
+    /* Which layer the panel edits (mem.param[LAYER_SWITCH=70]):
  * 0 = layer A, 1 = layer B. -1 before the panel exists. */
-int bjPanelLayer(void);
-/* Read a Brighton mem.param value (0..159; layer B devices at
+    int bjPanelLayer(void);
+    /* Read a Brighton mem.param value (0..159; layer B devices at
  * 80..124, Mods at 125..138, mode/PW/split spare 139..144). */
-float bjMemParam(int index);
+    float bjMemParam(int index);
 
 /* Memory slots: 1000 locations x 125 floats. The slot image is
  * exactly what Bristol's .mem file holds: layer A devices
@@ -58,19 +59,19 @@ float bjMemParam(int index);
  * before export. Empty slot = FRE (load returns -1). */
 #define BJ_MEMORY_SLOTS 1000
 #define BJ_MEMORY_ACTIVE 125
-void bjMemoryExport(float *slots, unsigned char *occupied);
-void bjMemoryImport(const float *slots, const unsigned char *occupied);
-void bjMemorySync(void);
-void bjMemorySeedFromCurrent(void);
-/* P4.7 presets (BjPresets.h): seed the factory memories without a panel; load a slot through Brighton's own
+    void bjMemoryExport(float* slots, unsigned char* occupied);
+    void bjMemoryImport(const float* slots, const unsigned char* occupied);
+    void bjMemorySync(void);
+    void bjMemorySeedFromCurrent(void);
+    /* P4.7 presets (BjPresets.h): seed the factory memories without a panel; load a slot through Brighton's own
  * loadMemory (the panel's callbacks fire, as its Load button does); -1 without a panel or for an empty slot. */
-void bjMemoryEnsureSeeded(void);
-int bjMemoryLoadViaPanel(int slot);
-int bjMemoryDeviceOf(int index, float value, int *panel, int *device);
+    void bjMemoryEnsureSeeded(void);
+    int bjMemoryLoadViaPanel(int slot);
+    int bjMemoryDeviceOf(int index, float value, int* panel, int* device);
 
-const uint32_t *bjFramebuffer(int *width, int *height);
-int bjFramebufferDirty(void);
-void bjFramebufferClearDirty(void);
+    const uint32_t* bjFramebuffer(int* width, int* height);
+    int bjFramebufferDirty(void);
+    void bjFramebufferClearDirty(void);
 
 #ifdef __cplusplus
 }

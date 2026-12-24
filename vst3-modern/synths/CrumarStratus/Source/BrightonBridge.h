@@ -30,39 +30,40 @@
 #include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 #define BJ_WIDTH 840
 #define BJ_HEIGHT 385
 
-typedef void (*BjMidiFn)(int controller, int oper, int value);
-void bjSetMidiCallback(BjMidiFn fn);
-void bjInitSynth(void);
-void bjSetSynthWindow(void *win);
+    typedef void (*BjMidiFn)(int controller, int oper, int value);
+    void bjSetMidiCallback(BjMidiFn fn);
+    void bjInitSynth(void);
+    void bjSetSynthWindow(void* win);
 
-/* Create the Brighton Crumar Stratus interface. bitmapRoot
+    /* Create the Brighton Crumar Stratus interface. bitmapRoot
  * contains bitmaps/ (real Brighton XPMs), given to libbrighton via
  * brightonSetHome() (Brisbane G24; was $BRIGHTON). One live Brighton
  * window at a time (Brighton globals). */
-void *bjCreate(const char *bitmapRoot);
-void bjDestroy(void *win);
-/* Brisbane P4.4: frees what the panel's init allocated (shim). */
-void bjFreeSynth(void);
+    void* bjCreate(const char* bitmapRoot);
+    void bjDestroy(void* win);
+    /* Brisbane P4.4: frees what the panel's init allocated (shim). */
+    void bjFreeSynth(void);
 
-/* Mouse injection. type: 0=press, 1=release, 2=motion.
+    /* Mouse injection. type: 0=press, 1=release, 2=motion.
  * Coordinates in Brighton window pixels (840x385). */
-void bjMouse(void *win, int type, int x, int y, int button);
-void bjPump(void *win);
+    void bjMouse(void* win, int type, int x, int y, int button);
+    void bjPump(void* win);
 
-/* Host -> GUI device set via brightonParamChange (panel 0). */
-void bjSetDevice(void *win, int deviceIndex, float value);
-void bjSetDevicePanel(void *win, int panel, int deviceIndex, float value);
+    /* Host -> GUI device set via brightonParamChange (panel 0). */
+    void bjSetDevice(void* win, int deviceIndex, float value);
+    void bjSetDevicePanel(void* win, int panel, int deviceIndex, float value);
 
-/* Forward any synth->mem.param changes (devices 0..69) since
+    /* Forward any synth->mem.param changes (devices 0..69) since
  * the last poll. Called by the backend after mouse/device/pump;
  * also callable directly. */
-void bjPollMemParams(void);
+    void bjPollMemParams(void);
 
 /* Memory slots (1000 x 70 active devices, Bristol layout),
  * persisted through host state. Empty slot = FRE. The memory
@@ -74,20 +75,20 @@ void bjPollMemParams(void);
  * (processor). */
 #define BJ_MEMORY_SLOTS 1000
 #define BJ_MEMORY_ACTIVE 70
-void bjMemoryExport(float *slots, unsigned char *occupied);
-void bjMemoryImport(const float *slots, const unsigned char *occupied);
-void bjMemorySeedFromCurrent(void);
-/* P4.7 presets (BjPresets.h): seed the factory memories without a panel; load a slot through Brighton's own
+    void bjMemoryExport(float* slots, unsigned char* occupied);
+    void bjMemoryImport(const float* slots, const unsigned char* occupied);
+    void bjMemorySeedFromCurrent(void);
+    /* P4.7 presets (BjPresets.h): seed the factory memories without a panel; load a slot through Brighton's own
  * loadMemory (the panel's callbacks fire, as its Load button does); -1 without a panel or for an empty slot. */
-void bjMemoryEnsureSeeded(void);
-int bjMemoryLoadViaPanel(int slot);
-int bjMemoryDeviceOf(int index, float value, int *panel, int *device);
-void bjMemorySeedFactory(void);
-void bjSetMemoryLocation(int location);
+    void bjMemoryEnsureSeeded(void);
+    int bjMemoryLoadViaPanel(int slot);
+    int bjMemoryDeviceOf(int index, float value, int* panel, int* device);
+    void bjMemorySeedFactory(void);
+    void bjSetMemoryLocation(int location);
 
-const uint32_t *bjFramebuffer(int *width, int *height);
-int bjFramebufferDirty(void);
-void bjFramebufferClearDirty(void);
+    const uint32_t* bjFramebuffer(int* width, int* height);
+    int bjFramebufferDirty(void);
+    void bjFramebufferClearDirty(void);
 
 #ifdef __cplusplus
 }

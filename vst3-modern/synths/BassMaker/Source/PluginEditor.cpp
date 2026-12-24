@@ -3,8 +3,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
 // temp directory once; Brighton finds them under bitmaps/ (root set
 // with brightonSetHome(), G24), exactly as in
@@ -24,8 +23,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-bassmaker-brighton");
+    root = bjCacheRoot().getChildFile("bristol-bassmaker-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -33,28 +31,24 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 BassMakerProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
@@ -72,8 +66,7 @@ void brightonCallback(int controller, int oper, int value)
 // would flip pages). Step LED (mode colour) is synced.
 } // namespace
 
-BassMakerEditor::BassMakerEditor(BassMakerProcessor& p) : AudioProcessorEditor(&p),
-                                           processor_(p)
+BassMakerEditor::BassMakerEditor(BassMakerProcessor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -94,8 +87,7 @@ BassMakerEditor::BassMakerEditor(BassMakerProcessor& p) : AudioProcessorEditor(&
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -104,8 +96,7 @@ BassMakerEditor::BassMakerEditor(BassMakerProcessor& p) : AudioProcessorEditor(&
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -131,17 +122,22 @@ BassMakerEditor::~BassMakerEditor()
 void BassMakerEditor::paint(juce::Graphics& g)
 {
     static bool firstPaint = true;
-    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (firstPaint)
+    {
+        firstPaint = false;
+        bjLog("editor: first paint");
+    }
     if (brightonWin_ == nullptr)
     {
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol - Korg BassMaker: Brighton bitmaps failed to extract.\n"
-                         "The synth still plays; see bristol-bassmaker-log.txt in " + bjCacheRoot().getFullPathName() + " "
-                         "(DiagLog build).",
-                         getLocalBounds().reduced(20),
-                         juce::Justification::centred, 3);
+                         "The synth still plays; see bristol-bassmaker-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
@@ -169,27 +165,26 @@ void BassMakerEditor::paint(juce::Graphics& g)
 
 juce::Point<int> BassMakerEditor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void BassMakerEditor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     pressWasKeyboard_ = false; // no keyboard panel
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void BassMakerEditor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -207,7 +202,8 @@ void BassMakerEditor::mouseUp(const juce::MouseEvent& e)
 
 void BassMakerEditor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -215,7 +211,8 @@ void BassMakerEditor::mouseDrag(const juce::MouseEvent& e)
 
 void BassMakerEditor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -250,7 +247,8 @@ void BassMakerEditor::syncParamsToGui()
 
 void BassMakerEditor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();
@@ -267,12 +265,9 @@ void BassMakerEditor::timerCallback()
             if (lastLedPage_ >= 0 && lastLedStep_ >= 0)
             {
                 char id[8];
-                std::snprintf(id, sizeof(id), "d%d",
-                              lastLedPage_ * 128 + lastLedStep_ * 8 + 4);
-                bjSetDevicePanel(brightonWin_, lastLedPage_,
-                                 lastLedStep_ * 8 + 4,
-                                 processor_.apvts
-                                     .getRawParameterValue(id)->load());
+                std::snprintf(id, sizeof(id), "d%d", lastLedPage_ * 128 + lastLedStep_ * 8 + 4);
+                bjSetDevicePanel(brightonWin_, lastLedPage_, lastLedStep_ * 8 + 4,
+                                 processor_.apvts.getRawParameterValue(id)->load());
             }
             if (pg >= 0 && st >= 0)
                 bjSetDevicePanel(brightonWin_, pg, st * 8 + 4, 4.0f);
@@ -308,7 +303,8 @@ bj::schematic::Diagram brisbaneSchematic()
         block("pageB", "PAGE B", U::Other, Shape::Box, 0.0f, 2.4f, {}, {"steps"}, "Page B"),
         block("pageC", "PAGE C", U::Other, Shape::Box, 0.0f, 4.8f, {}, {"steps"}, "Page C"),
         block("pageD", "PAGE D", U::Other, Shape::Box, 0.0f, 7.2f, {}, {"steps"}, "Page D"),
-        block("seq", "SEQUENCER", U::Other, Shape::Box, 3.6f, 3.2f, {"a", "b", "c", "d", "transpose"}, {"note", "gate", "vel", "cont"}, "General"),
+        block("seq", "SEQUENCER", U::Other, Shape::Box, 3.6f, 3.2f, {"a", "b", "c", "d", "transpose"},
+              {"note", "gate", "vel", "cont"}, "General"),
         block("midi", "MIDI OUT", U::Other, Shape::Box, 8.0f, 7.6f, {"note", "cont"}, {}, "Cont"),
         block("vco", "VCO", U::Vco, Shape::Triangle, 8.0f, 0.0f, {"note", "tune", "glide"}, {"out"}, "VCO"),
         block("env", "ENV", U::Env, Shape::Env, 8.0f, 3.4f, {"gate"}, {"out"}, ""),
@@ -335,15 +331,18 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("seq", "cont", "vco", "tune", {{"d527", '=', -2}}, "Cont Type Tune (+/-1 semitone)", "Cont"),
         edge("seq", "cont", "vco", "glide", {{"d527", '=', -3}}, "Cont Type Glide", "Cont"),
         edge("seq", "cont", "midi", "cont", {{"d527", '>', -0.5}}, "Cont Type CC: controller Cont CC/Channel", "Cont"),
-        edge("seq", "cont", "midi", "cont", {{"d527", '=', -4}}, "Cont Type Mod (mod wheel, also on the filter)", "Cont"),
-        edge("seq", "cont", "midi", "note", {{"d527", '=', -1}}, "Cont Type Note: second note on channel Cont CC/Channel", "Cont"),
+        edge("seq", "cont", "midi", "cont", {{"d527", '=', -4}}, "Cont Type Mod (mod wheel, also on the filter)",
+             "Cont"),
+        edge("seq", "cont", "midi", "note", {{"d527", '=', -1}},
+             "Cont Type Note: second note on channel Cont CC/Channel", "Cont"),
         edge("vco", "out", "vcf", "in"),
         edge("env", "out", "vcf", "env"),
         edge("env", "out", "vca", "env"),
         edge("vcf", "out", "vca", "in"),
         edge("vca", "out", "out", "in"),
     };
-    d.notes = {"4 pages x 16 steps; Direction sets the order of the active pages; Speed = step time",
-               "the bass voice is a fixed patch (saw + square + sub, lowpass, envelopes): the panel has no synth knobs"};
+    d.notes = {
+        "4 pages x 16 steps; Direction sets the order of the active pages; Speed = step time",
+        "the bass voice is a fixed patch (saw + square + sub, lowpass, envelopes): the panel has no synth knobs"};
     return d;
 }

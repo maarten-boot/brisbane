@@ -6,26 +6,20 @@
 #include <algorithm>
 #include <cmath>
 
-namespace
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float def, float hi = 1.0f)
 {
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float def, float hi = 1.0f)
-{
-    return new juce::AudioParameterFloat(
-        juce::ParameterID{id, 1}, name,
-        juce::NormalisableRange<float>(0.0f, hi), def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, juce::NormalisableRange<float>(0.0f, hi), def);
 }
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-Poly800Processor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout Poly800Processor::createLayout()
 {
     // Defaults = poly80011.mem (kDefaultParams), parameters
     // 11..88 in brightonPoly800.c index order, plus Mods devices.
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> p;
     for (const auto& d : poly800::kParamDefs)
-        p.emplace_back(floatParam(d.id, d.name,
-                                  poly800::kDefaultParams[d.index]));
+        p.emplace_back(floatParam(d.id, d.name, poly800::kDefaultParams[d.index]));
     p.emplace_back(floatParam("masterVolume", "Master Volume", 0.822646f));
     p.emplace_back(floatParam("masterTuning", "Master Tuning", 0.5f));
     p.emplace_back(floatParam("bendDepth", "Bend Depth (slider)", 2.0f, 11.0f));
@@ -33,8 +27,7 @@ Poly800Processor::createLayout()
 }
 
 Poly800Processor::Poly800Processor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjLog("processor ctor: end");
@@ -157,11 +150,11 @@ void Poly800Processor::inputNoteOff(int note)
         return;
     std::vector<int> expanded;
     held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [&](const HeldNote& h) {
-                                    if (h.input == note)
-                                        expanded = h.expanded;
-                                    return h.input == note;
-                                }),
+                               [&](const HeldNote& h) {
+                                   if (h.input == note)
+                                       expanded = h.expanded;
+                                   return h.input == note;
+                               }),
                 held_.end());
     for (int n : expanded)
         engine_.noteOff(n);
@@ -171,11 +164,11 @@ void Poly800Processor::releaseHeldNotes()
 {
     std::vector<HeldNote> gone;
     held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [&gone](const HeldNote& h) {
-                                    if (h.released)
-                                        gone.push_back(h);
-                                    return h.released;
-                                }),
+                               [&gone](const HeldNote& h) {
+                                   if (h.released)
+                                       gone.push_back(h);
+                                   return h.released;
+                               }),
                 held_.end());
     for (auto& h : gone)
         for (int n : h.expanded)
@@ -188,8 +181,7 @@ void Poly800Processor::allNotesOff(bool soundOff)
     engine_.allNotesOff(soundOff);
 }
 
-void Poly800Processor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                     int start, int num)
+void Poly800Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -201,14 +193,11 @@ void Poly800Processor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
     auto params = readParams();
     const float bendSemis = pitchWheel_.load() * (params.bendSteps + 1.0f);
-    engine_.render(params, bendSemis, modWheel_.load(),
-                   monoBuf_.data(), num);
+    engine_.render(params, bendSemis, modWheel_.load(), monoBuf_.data(), num);
     // Dimension chorus (effect[0]): gain = param 47 when Chorus
     // On/Off (48) is on, else 0 (p800chorus).
-    const float chorusGain = params.stepped(48, 0, 1) != 0
-                                 ? params.p[47] : 0.0f;
-    chorus_.setPoly800(params.p[58], params.p[68], params.p[78],
-                       chorusGain);
+    const float chorusGain = params.stepped(48, 0, 1) != 0 ? params.p[47] : 0.0f;
+    chorus_.setPoly800(params.p[58], params.p[68], params.p[78], chorusGain);
     chorus_.process(monoBuf_.data(), outLBuf_.data(), outRBuf_.data(), num);
     for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
     {
@@ -222,8 +211,7 @@ void Poly800Processor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void Poly800Processor::processBlock(juce::AudioBuffer<float>& buffer,
-                                    juce::MidiBuffer& midi)
+void Poly800Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -269,30 +257,26 @@ void Poly800Processor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
             progressed = true;
-            if (!omni && msg.getChannel() != midiChannel
-                && !msg.isAllNotesOff() && !msg.isAllSoundOff())
+            if (!omni && msg.getChannel() != midiChannel && !msg.isAllNotesOff() && !msg.isAllSoundOff())
                 continue;
             if (msg.isNoteOn())
                 inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity());
             else if (msg.isNoteOff())
                 inputNoteOff(msg.getNoteNumber());
             else if (msg.isPitchWheel())
-                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f)
-                                  / 8192.0f);
+                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
             else if (msg.isController() && msg.getControllerNumber() == 1)
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
             else if (msg.isController() && msg.getControllerNumber() == 64)
@@ -398,82 +382,153 @@ void Poly800Processor::handleBrightonMsg(int controller, int oper, int value)
     switch (controller)
     {
         case 0: // DCO1 NRO
-            if (oper == 2) setIdx(11, (float) value / 24.0f);
-            else if (oper == 3) setIdx(38, v);
-            else if (oper >= 4 && oper <= 7) setIdx(13 + oper - 4, v);
-            else if (oper == 10) setIdx(12, v);
-            else if (oper == 13) setIdx(34, v);
+            if (oper == 2)
+                setIdx(11, (float) value / 24.0f);
+            else if (oper == 3)
+                setIdx(38, v);
+            else if (oper >= 4 && oper <= 7)
+                setIdx(13 + oper - 4, v);
+            else if (oper == 10)
+                setIdx(12, v);
+            else if (oper == 13)
+                setIdx(34, v);
             break;
         case 1: // DCO2 NRO ((1,2) octave/interval via 0x1002)
-            if (oper == 0) setIdx(32, (float) (value - 8192) * 2.0f / 16383.0f);
-            else if (oper == 3) setIdx(38, v);
-            else if (oper >= 4 && oper <= 7) setIdx(23 + oper - 4, v);
-            else if (oper == 10) setIdx(22, v);
-            else if (oper == 13) setIdx(36, v);
+            if (oper == 0)
+                setIdx(32, (float) (value - 8192) * 2.0f / 16383.0f);
+            else if (oper == 3)
+                setIdx(38, v);
+            else if (oper >= 4 && oper <= 7)
+                setIdx(23 + oper - 4, v);
+            else if (oper == 10)
+                setIdx(22, v);
+            else if (oper == 13)
+                setIdx(36, v);
             break;
         case 2: // Filter
-            if (oper == 0) setIdx(41, v);
-            else if (oper == 1) setIdx(42, v);
-            else if (oper == 3) setIdx(43, v);
+            if (oper == 0)
+                setIdx(41, v);
+            else if (oper == 1)
+                setIdx(42, v);
+            else if (oper == 3)
+                setIdx(43, v);
             break;
         case 3: // Noise
-            if (oper == 0) setIdx(33, v);
+            if (oper == 0)
+                setIdx(33, v);
             break;
         case 4: // DEG1 ((4,10) velocity via 0x1002)
-            if (oper == 1) setIdx(51, v);
-            else if (oper == 3) setIdx(52, v);
-            else if (oper == 4) setIdx(53, v);
-            else if (oper == 5) setIdx(54, v);
-            else if (oper == 6) setIdx(55, v);
-            else if (oper == 7) setIdx(56, v);
-            else if (oper == 9) setIdx(17, v);
+            if (oper == 1)
+                setIdx(51, v);
+            else if (oper == 3)
+                setIdx(52, v);
+            else if (oper == 4)
+                setIdx(53, v);
+            else if (oper == 5)
+                setIdx(54, v);
+            else if (oper == 6)
+                setIdx(55, v);
+            else if (oper == 7)
+                setIdx(56, v);
+            else if (oper == 9)
+                setIdx(17, v);
             break;
         case 5: // DEG2
-            if (oper == 1) setIdx(61, v);
-            else if (oper == 3) setIdx(62, v);
-            else if (oper == 4) setIdx(63, v);
-            else if (oper == 5) setIdx(64, v);
-            else if (oper == 6) setIdx(65, v);
-            else if (oper == 7) setIdx(66, v);
-            else if (oper == 9) setIdx(27, v);
+            if (oper == 1)
+                setIdx(61, v);
+            else if (oper == 3)
+                setIdx(62, v);
+            else if (oper == 4)
+                setIdx(63, v);
+            else if (oper == 5)
+                setIdx(64, v);
+            else if (oper == 6)
+                setIdx(65, v);
+            else if (oper == 7)
+                setIdx(66, v);
+            else if (oper == 9)
+                setIdx(27, v);
             break;
         case 6: // DEG3
-            if (oper == 1) setIdx(71, v);
-            else if (oper == 3) setIdx(72, v);
-            else if (oper == 4) setIdx(73, v);
-            else if (oper == 5) setIdx(74, v);
-            else if (oper == 6) setIdx(75, v);
-            else if (oper == 7) setIdx(76, v);
-            else if (oper == 10) setIdx(77, value != 0 ? 1.0f : 0.0f);
+            if (oper == 1)
+                setIdx(71, v);
+            else if (oper == 3)
+                setIdx(72, v);
+            else if (oper == 4)
+                setIdx(73, v);
+            else if (oper == 5)
+                setIdx(74, v);
+            else if (oper == 6)
+                setIdx(75, v);
+            else if (oper == 7)
+                setIdx(76, v);
+            else if (oper == 10)
+                setIdx(77, value != 0 ? 1.0f : 0.0f);
             break;
         case 8: // LFO
-            if (oper == 0) setIdx(81, v);
-            else if (oper == 1) setIdx(85, value != 0 ? 1.0f : 0.0f);
+            if (oper == 0)
+                setIdx(81, v);
+            else if (oper == 1)
+                setIdx(85, value != 0 ? 1.0f : 0.0f);
             break;
         case 100: // Chorus ((100,3) amount/on-off via 0x1002)
-            if (oper == 0) setIdx(58, v);
-            else if (oper == 1) setIdx(68, v);
-            else if (oper == 2) setIdx(78, v);
+            if (oper == 0)
+                setIdx(58, v);
+            else if (oper == 1)
+                setIdx(68, v);
+            else if (oper == 2)
+                setIdx(78, v);
             break;
         case 126: // poly800Controller panel parameters
             switch (oper)
             {
-                case 0: setIdx(67, v); break;              // glide
-                case 1: setNamed("masterTuning", v); break;
-                case 2: setNamed("masterVolume", v); break;
-                case 4: setIdx(35, v); break;              // DCO1 PWM
-                case 5: setIdx(37, v); break;              // DCO2 PWM
-                case 6: setNamed("bendDepth", v * 12.0f / 11.0f); break;
-                case 10: setIdx(18, value != 0 ? 1.0f : 0.0f); break;
-                case 11: setIdx(85, value != 0 ? 1.0f : 0.0f); break;
-                case 12: setIdx(46, value != 0 ? 1.0f : 0.0f); break;
-                case 13: setIdx(28, value != 0 ? 1.0f : 0.0f); break;
-                case 20: setIdx(44, value != 0 ? 1.0f : 0.0f); break;
-                case 21: setIdx(45, v); break;
-                case 22: setIdx(83, v); break;
-                case 23: setIdx(84, v); break;
-                case 24: setIdx(82, v); break;
-                default: break;
+                case 0:
+                    setIdx(67, v);
+                    break; // glide
+                case 1:
+                    setNamed("masterTuning", v);
+                    break;
+                case 2:
+                    setNamed("masterVolume", v);
+                    break;
+                case 4:
+                    setIdx(35, v);
+                    break; // DCO1 PWM
+                case 5:
+                    setIdx(37, v);
+                    break; // DCO2 PWM
+                case 6:
+                    setNamed("bendDepth", v * 12.0f / 11.0f);
+                    break;
+                case 10:
+                    setIdx(18, value != 0 ? 1.0f : 0.0f);
+                    break;
+                case 11:
+                    setIdx(85, value != 0 ? 1.0f : 0.0f);
+                    break;
+                case 12:
+                    setIdx(46, value != 0 ? 1.0f : 0.0f);
+                    break;
+                case 13:
+                    setIdx(28, value != 0 ? 1.0f : 0.0f);
+                    break;
+                case 20:
+                    setIdx(44, value != 0 ? 1.0f : 0.0f);
+                    break;
+                case 21:
+                    setIdx(45, v);
+                    break;
+                case 22:
+                    setIdx(83, v);
+                    break;
+                case 23:
+                    setIdx(84, v);
+                    break;
+                case 24:
+                    setIdx(82, v);
+                    break;
+                default:
+                    break;
             }
             break;
         default:
@@ -488,7 +543,9 @@ juce::AudioProcessorEditor* Poly800Processor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<Poly800Editor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<Poly800Editor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -520,14 +577,11 @@ void Poly800Processor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }

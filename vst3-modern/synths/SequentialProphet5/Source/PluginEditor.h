@@ -6,8 +6,7 @@
 // The editor is a window onto the real Brighton framebuffer: it paints
 // what libbrighton rendered (745x310, the prophetApp window size) and injects mouse events into
 // Brighton. No JUCE widgets replace Brighton devices.
-class ProphetEditor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class ProphetEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit ProphetEditor(ProphetProcessor& p);

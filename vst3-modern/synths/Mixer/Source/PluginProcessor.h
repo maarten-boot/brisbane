@@ -35,10 +35,7 @@ public:
     bool hasEditor() const override { return true; }
 #endif
 
-    const juce::String getName() const override
-    {
-        return "Bristol - Mixer";
-    }
+    const juce::String getName() const override { return "Bristol - Mixer"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }

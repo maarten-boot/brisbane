@@ -13,51 +13,37 @@
 #include <algorithm>
 #include <cmath>
 
-namespace
-{
+namespace {
 // Layer device parameter ids, devices 0..52 (brightonJupiter.c
 // locations table order).
 const char* kDeviceIds[53] = {
-    "lfoRate", "lfoDelay", "lfoWave", "modLfoLvl", "modEnvLvl",
-    "modOscSel", "pwmLvl", "pwmSrc", "xmodLvl",
-    "osc1_2", "osc1_4", "osc1_8", "osc1_16",
-    "osc1Tri", "osc1Ramp", "osc1Pulse", "osc1Square", "sync",
-    "osc2Sub", "osc2_2", "osc2_4", "osc2_8", "osc2_16", "osc2Tune",
-    "osc2Tri", "osc2Ramp", "osc2Pulse", "noise", "mix", "hpf",
-    "cutoff", "resonance", "vcfMode", "vcfEnvLvl", "vcfEnvSel",
-    "vcfLfo", "vcfKbd", "vcaEnv", "vcaLfo",
-    "adsr1A", "adsr1D", "adsr1S", "adsr1R", "adsr1Kbd", "envInv",
-    "adsr2A", "adsr2D", "adsr2S", "adsr2R", "adsr2Kbd",
-    "pw", "xmodEnv", "layerPan",
+    "lfoRate", "lfoDelay", "lfoWave", "modLfoLvl", "modEnvLvl", "modOscSel", "pwmLvl",    "pwmSrc",     "xmodLvl",
+    "osc1_2",  "osc1_4",   "osc1_8",  "osc1_16",   "osc1Tri",   "osc1Ramp",  "osc1Pulse", "osc1Square", "sync",
+    "osc2Sub", "osc2_2",   "osc2_4",  "osc2_8",    "osc2_16",   "osc2Tune",  "osc2Tri",   "osc2Ramp",   "osc2Pulse",
+    "noise",   "mix",      "hpf",     "cutoff",    "resonance", "vcfMode",   "vcfEnvLvl", "vcfEnvSel",  "vcfLfo",
+    "vcfKbd",  "vcaEnv",   "vcaLfo",  "adsr1A",    "adsr1D",    "adsr1S",    "adsr1R",    "adsr1Kbd",   "envInv",
+    "adsr2A",  "adsr2D",   "adsr2S",  "adsr2R",    "adsr2Kbd",  "pw",        "xmodEnv",   "layerPan",
 };
 // Stepped device ranges (max value); 0 = continuous 0..1,
 // -1 = bool.
 const int kDeviceMax[53] = {
-    0, 0, 3, 0, 0, 2, 0, 2, 0,
-    -1, -1, -1, -1, -1, -1, -1, -1, 2,
-    -1, -1, -1, -1, -1, 0, -1, -1, -1, -1, 0, 0,
-    0, 0, 2, 0, -1, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, -1,
-    0, 0, 0, 0, 0, 0, -1, 0,
+    0,  0, 3, 0, 0, 2, 0, 2,  0, -1, -1, -1, -1, -1, -1, -1, -1, 2,  -1, -1, -1, -1, -1, 0, -1, -1, -1,
+    -1, 0, 0, 0, 0, 2, 0, -1, 0, 0,  0,  0,  0,  0,  0,  0,  0,  -1, 0,  0,  0,  0,  0,  0, -1, 0,
 };
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-JupiterProcessor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout JupiterProcessor::createLayout()
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
     auto addFloat = [&layout](const juce::String& id, float def) {
-        layout.add(std::make_unique<juce::AudioParameterFloat>(
-            juce::ParameterID{id, 1}, id,
-            juce::NormalisableRange<float>(0.0f, 1.0f), def));
+        layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{id, 1}, id,
+                                                               juce::NormalisableRange<float>(0.0f, 1.0f), def));
     };
     auto addInt = [&layout](const juce::String& id, int lo, int hi, int def) {
-        layout.add(std::make_unique<juce::AudioParameterInt>(
-            juce::ParameterID{id, 1}, id, lo, hi, def));
+        layout.add(std::make_unique<juce::AudioParameterInt>(juce::ParameterID{id, 1}, id, lo, hi, def));
     };
     auto addBool = [&layout](const juce::String& id, bool def) {
-        layout.add(std::make_unique<juce::AudioParameterBool>(
-            juce::ParameterID{id, 1}, id, def));
+        layout.add(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{id, 1}, id, def));
     };
     for (int layer = 0; layer < 2; ++layer)
     {
@@ -66,13 +52,11 @@ JupiterProcessor::createLayout()
         {
             const float def = kFactoryMem[layer][d];
             if (kDeviceMax[d] > 0)
-                addInt(pre + kDeviceIds[d], 0, kDeviceMax[d],
-                       juce::jlimit(0, kDeviceMax[d], (int) def));
+                addInt(pre + kDeviceIds[d], 0, kDeviceMax[d], juce::jlimit(0, kDeviceMax[d], (int) def));
             else if (kDeviceMax[d] < 0)
                 addBool(pre + kDeviceIds[d], def != 0.0f);
             else
-                addFloat(pre + kDeviceIds[d],
-                         juce::jlimit(0.0f, 1.0f, def));
+                addFloat(pre + kDeviceIds[d], juce::jlimit(0.0f, 1.0f, def));
         }
         // Arp range/mode + poly mode are cached per layer by
         // Brighton (devices 53..64); slot 11 range 3 oct, slot 12
@@ -114,15 +98,14 @@ JupiterProcessor::createLayout()
 }
 
 JupiterProcessor::JupiterProcessor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
-    layers_[0].modEnable = true;  // slot 11 device 94
+    layers_[0].modEnable = true; // slot 11 device 94
     layers_[0].arpRange = 2;
     layers_[1].arpRange = 3;
-    layers_[0].transpose = 0;     // transposeLower = 1
-    layers_[1].transpose = 12;    // transposeUpper = 2
+    layers_[0].transpose = 0;                   // transposeLower = 1
+    layers_[1].transpose = 12;                  // transposeUpper = 2
     layers_[0].glideValue = kFactoryMem[0][75]; // glideMode 0 = lower
     layers_[0].layerGain = 0.9f * 0.5f;
     layers_[1].layerGain = 0.9f * 0.5f;
@@ -161,36 +144,58 @@ JupiterVoice::Params JupiterProcessor::readParams(int layer) const
     JupiterVoice::Params p;
     auto f = [this, layer](const char* id) { return rawLayer(layer, id); };
     auto b = [&f](const char* id) { return f(id) > 0.5f; };
-    p.lfoRate = f("lfoRate"); p.lfoDelay = f("lfoDelay");
+    p.lfoRate = f("lfoRate");
+    p.lfoDelay = f("lfoDelay");
     p.lfoWave = (int) f("lfoWave");
-    p.modLfoLvl = f("modLfoLvl"); p.modEnvLvl = f("modEnvLvl");
+    p.modLfoLvl = f("modLfoLvl");
+    p.modEnvLvl = f("modEnvLvl");
     p.modOscSel = (int) f("modOscSel");
-    p.pwmLvl = f("pwmLvl"); p.pwmSrc = (int) f("pwmSrc");
+    p.pwmLvl = f("pwmLvl");
+    p.pwmSrc = (int) f("pwmSrc");
     p.xmodLvl = f("xmodLvl");
-    p.osc1_2 = b("osc1_2"); p.osc1_4 = b("osc1_4");
-    p.osc1_8 = b("osc1_8"); p.osc1_16 = b("osc1_16");
-    p.osc1Tri = b("osc1Tri"); p.osc1Ramp = b("osc1Ramp");
-    p.osc1Pulse = b("osc1Pulse"); p.osc1Square = b("osc1Square");
+    p.osc1_2 = b("osc1_2");
+    p.osc1_4 = b("osc1_4");
+    p.osc1_8 = b("osc1_8");
+    p.osc1_16 = b("osc1_16");
+    p.osc1Tri = b("osc1Tri");
+    p.osc1Ramp = b("osc1Ramp");
+    p.osc1Pulse = b("osc1Pulse");
+    p.osc1Square = b("osc1Square");
     p.sync = (int) f("sync");
     p.osc2Sub = b("osc2Sub");
-    p.osc2_2 = b("osc2_2"); p.osc2_4 = b("osc2_4");
-    p.osc2_8 = b("osc2_8"); p.osc2_16 = b("osc2_16");
+    p.osc2_2 = b("osc2_2");
+    p.osc2_4 = b("osc2_4");
+    p.osc2_8 = b("osc2_8");
+    p.osc2_16 = b("osc2_16");
     p.osc2Tune = f("osc2Tune");
-    p.osc2Tri = b("osc2Tri"); p.osc2Ramp = b("osc2Ramp");
+    p.osc2Tri = b("osc2Tri");
+    p.osc2Ramp = b("osc2Ramp");
     p.osc2Pulse = b("osc2Pulse");
-    p.noiseOn = b("noise"); p.mix = f("mix"); p.hpf = f("hpf");
-    p.cutoff = f("cutoff"); p.resonance = f("resonance");
+    p.noiseOn = b("noise");
+    p.mix = f("mix");
+    p.hpf = f("hpf");
+    p.cutoff = f("cutoff");
+    p.resonance = f("resonance");
     p.vcfMode = (int) f("vcfMode");
-    p.vcfEnvLvl = f("vcfEnvLvl"); p.vcfEnvSel = b("vcfEnvSel");
-    p.vcfLfo = f("vcfLfo"); p.vcfKbd = f("vcfKbd");
-    p.vcaEnv = f("vcaEnv"); p.vcaLfo = f("vcaLfo");
-    p.adsr1A = f("adsr1A"); p.adsr1D = f("adsr1D");
-    p.adsr1S = f("adsr1S"); p.adsr1R = f("adsr1R");
-    p.adsr1Kbd = f("adsr1Kbd"); p.envInv = b("envInv");
-    p.adsr2A = f("adsr2A"); p.adsr2D = f("adsr2D");
-    p.adsr2S = f("adsr2S"); p.adsr2R = f("adsr2R");
+    p.vcfEnvLvl = f("vcfEnvLvl");
+    p.vcfEnvSel = b("vcfEnvSel");
+    p.vcfLfo = f("vcfLfo");
+    p.vcfKbd = f("vcfKbd");
+    p.vcaEnv = f("vcaEnv");
+    p.vcaLfo = f("vcaLfo");
+    p.adsr1A = f("adsr1A");
+    p.adsr1D = f("adsr1D");
+    p.adsr1S = f("adsr1S");
+    p.adsr1R = f("adsr1R");
+    p.adsr1Kbd = f("adsr1Kbd");
+    p.envInv = b("envInv");
+    p.adsr2A = f("adsr2A");
+    p.adsr2D = f("adsr2D");
+    p.adsr2S = f("adsr2S");
+    p.adsr2R = f("adsr2R");
     p.adsr2Kbd = f("adsr2Kbd");
-    p.pw = f("pw"); p.xmodEnv = b("xmodEnv");
+    p.pw = f("pw");
+    p.xmodEnv = b("xmodEnv");
     p.layerPan = f("layerPan");
     // Mods depths are switch-gated by DSM dispatch; enables are
     // folded into the depth values, switches kept for the panel.
@@ -208,10 +213,13 @@ JupiterVoice::Params JupiterProcessor::readParams(int layer) const
     p.lfo2Delay = rawParam("lfo2Delay");
     p.modEnable = layers_[(size_t) layer].modEnable;
     p.bendWheel = rawParam("bendSlider");
-    p.lfoUni = lfoUni_; p.noiseUni = noiseUni_;
+    p.lfoUni = lfoUni_;
+    p.noiseUni = noiseUni_;
     p.pinkNoise = pinkNoise_;
-    p.env1Rezero = env1Rezero_; p.env1Cond = env1Cond_;
-    p.env2Rezero = env2Rezero_; p.env2Cond = env2Cond_;
+    p.env1Rezero = env1Rezero_;
+    p.env1Cond = env1Cond_;
+    p.env2Rezero = env2Rezero_;
+    p.env2Cond = env2Cond_;
     return p;
 }
 
@@ -222,8 +230,7 @@ void JupiterProcessor::setParam(const char* id, float v)
 }
 void JupiterProcessor::setLayerParam(int layer, const char* base, float v)
 {
-    setParam(((layer == 0 ? "a_" : "b_") + juce::String(base))
-                 .toRawUTF8(), v);
+    setParam(((layer == 0 ? "a_" : "b_") + juce::String(base)).toRawUTF8(), v);
 }
 
 void JupiterProcessor::applyGuiMode(int km, int split)
@@ -277,13 +284,10 @@ void JupiterProcessor::voiceNoteOn(int layer, int note, float velocity)
     }
     const float bend = L.pitchWheel * 2.0f;
     const float tune = (rawParam("masterTune") - 0.5f) * 2.0f;
-    const float targetPitch = 0.5f + ((float) note + bend + tune
-                                       + (float) L.transpose - 69.0f)
-                                          / 120.0f;
+    const float targetPitch = 0.5f + ((float) note + bend + tune + (float) L.transpose - 69.0f) / 120.0f;
     // Engine glide: glide = value^2 * glidemax (bristoljupiter.c
     // 126/0); glidemax default 5 s in the Bristol ports.
-    const double glideSeconds =
-        (double) L.glideValue * L.glideValue * 5.0;
+    const double glideSeconds = (double) L.glideValue * L.glideValue * 5.0;
     for (auto* target : targets)
     {
         const bool hadLastKey = target->note >= 0;
@@ -295,9 +299,7 @@ void JupiterProcessor::voiceNoteOn(int layer, int note, float velocity)
         target->age = ++ageCounter_;
         target->glideStep = 0.0f;
         if (hadLastKey && glideSeconds > 0.0)
-            target->glideStep = (float) (std::abs(targetPitch
-                                                  - target->currentPitch)
-                                         / (glideSeconds * sampleRate_));
+            target->glideStep = (float) (std::abs(targetPitch - target->currentPitch) / (glideSeconds * sampleRate_));
         if (!hadLastKey || glideSeconds == 0.0)
             target->currentPitch = targetPitch;
     }
@@ -312,8 +314,7 @@ void JupiterProcessor::voiceNoteOff(int layer, int note)
 
 int JupiterProcessor::rateSamples(int layer) const
 {
-    return bristolarp::rateSamples(layers_[(size_t) layer].arpRate,
-                                   sampleRate_);
+    return bristolarp::rateSamples(layers_[(size_t) layer].arpRate, sampleRate_);
 }
 
 void JupiterProcessor::stopStep(int layer)
@@ -441,10 +442,7 @@ void JupiterProcessor::layerNoteOff(int layer, int note)
         }
     if (!known)
         return;
-    L.held.erase(std::remove_if(L.held.begin(), L.held.end(),
-                                [note](const HeldNote& h) {
-                                    return h.input == note;
-                                }),
+    L.held.erase(std::remove_if(L.held.begin(), L.held.end(), [note](const HeldNote& h) { return h.input == note; }),
                  L.held.end());
     if (L.arpOn || L.seqOn)
     {
@@ -547,8 +545,7 @@ void JupiterProcessor::inputNoteOff(int note, int channel)
 }
 
 // ---------------------------------------------------------------- dispatch
-void JupiterProcessor::handleBrightonMsg(int controller, int oper,
-                                         int value, int chan)
+void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, int chan)
 {
     if (syncingToGui)
         return;
@@ -567,10 +564,9 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper,
     if (controller == 0x1003)
     {
         static const char* kMods[15] = {
-            "bendVcoDepth", "bendVcfDepth", "lfo2VcoDepth", "lfo2VcfDepth",
-            "bendVco1En", "bendVco2En", "bendVcfEn", "lfo2VcoEn",
-            "lfo2VcfEn", "lfo2Delay", "glide", "glideMode",
-            "transposeLower", "transposeUpper", "bendSlider",
+            "bendVcoDepth", "bendVcfDepth", "lfo2VcoDepth",   "lfo2VcfDepth",   "bendVco1En",
+            "bendVco2En",   "bendVcfEn",    "lfo2VcoEn",      "lfo2VcfEn",      "lfo2Delay",
+            "glide",        "glideMode",    "transposeLower", "transposeUpper", "bendSlider",
         };
         for (int i = 0; i < 15; ++i)
         {
@@ -630,8 +626,7 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper,
         {
             case 0: // ARP_ENABLE
                 L.arpOn = value != 0;
-                setLayerParam(layer, "arpDir",
-                              L.arpOn ? (float) L.arpDir : -1.0f);
+                setLayerParam(layer, "arpDir", L.arpOn ? (float) L.arpDir : -1.0f);
                 if (!L.arpOn && !L.seqOn)
                     stopStep(layer);
                 break;
@@ -651,7 +646,9 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper,
                 L.arpRate = v;
                 setParam("arpRate", v);
                 break;
-            case 5: L.arpTrigger = value != 0; break;
+            case 5:
+                L.arpTrigger = value != 0;
+                break;
             case 6: // POLY_2
                 L.poly2 = value != 0;
                 if (L.poly2)
@@ -659,8 +656,7 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper,
                 break;
             case 16: // CHORD_ENABLE (Hold; lower layer, Bristol bug)
                 L.chordOn = value != 0;
-                setParam(layer == 0 ? "holdLower" : "holdUpper",
-                         L.chordOn ? 1.0f : 0.0f);
+                setParam(layer == 0 ? "holdLower" : "holdUpper", L.chordOn ? 1.0f : 0.0f);
                 break;
             case 17: // CHORD_RESEQ
                 if (value != 0)
@@ -697,8 +693,10 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper,
             case 34: // SEQ_RANGE
                 L.arpRange = juce::jlimit(0, 3, value);
                 break;
-            case 35: L.arpRate = v; break; // SEQ_RATE
-            case 38: // SEQ_RESEQ
+            case 35:
+                L.arpRate = v;
+                break; // SEQ_RATE
+            case 38:   // SEQ_RESEQ
                 if (value != 0)
                 {
                     L.fillSeqActive = true;
@@ -721,7 +719,8 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper,
                 if (L.fillSeqActive)
                     L.fillBuf.push_back(value);
                 break;
-            default: break;
+            default:
+                break;
         }
         return;
     }
@@ -729,103 +728,201 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper,
     switch (controller)
     {
         case 0: // LFO1
-            if (oper == 0) setLayerParam(layer, "lfoRate", v);
-            else if (oper == 1) lfoUni_ = value != 0;
+            if (oper == 0)
+                setLayerParam(layer, "lfoRate", v);
+            else if (oper == 1)
+                lfoUni_ = value != 0;
             break;
         case 1: // LFO2 (function touch sense)
-            if (oper == 1 || oper == 2) lfo2Kbd_ = value != 0;
+            if (oper == 1 || oper == 2)
+                lfo2Kbd_ = value != 0;
             break;
         case 2: // LFO1 delay ADSR
-            if (oper == 0) setLayerParam(layer, "lfoDelay", v);
-            else if (oper == 5) lfoVelTrack_ = value != 0;
+            if (oper == 0)
+                setLayerParam(layer, "lfoDelay", v);
+            else if (oper == 5)
+                lfoVelTrack_ = value != 0;
             break;
         case 3: // LFO2 delay ADSR
-            if (oper == 0) setParam("lfo2Delay", v);
+            if (oper == 0)
+                setParam("lfo2Delay", v);
             break;
         case 4: // DCO1
             switch (oper)
             {
-                case 0: setLayerParam(layer, "osc1_16", value != 0); break;
-                case 1: setLayerParam(layer, "osc1_8", value != 0); break;
-                case 2: setLayerParam(layer, "osc1_4", value != 0); break;
-                case 3: setLayerParam(layer, "osc1_2", value != 0); break;
-                case 4: setLayerParam(layer, "osc1Tri", value != 0); break;
-                case 5: setLayerParam(layer, "osc1Ramp", value != 0); break;
-                case 6: setLayerParam(layer, "osc1Pulse", value != 0); break;
-                case 7: setLayerParam(layer, "pw", v); break;
-                case 11: setLayerParam(layer, "osc1Square", value != 0); break;
-                default: break;
+                case 0:
+                    setLayerParam(layer, "osc1_16", value != 0);
+                    break;
+                case 1:
+                    setLayerParam(layer, "osc1_8", value != 0);
+                    break;
+                case 2:
+                    setLayerParam(layer, "osc1_4", value != 0);
+                    break;
+                case 3:
+                    setLayerParam(layer, "osc1_2", value != 0);
+                    break;
+                case 4:
+                    setLayerParam(layer, "osc1Tri", value != 0);
+                    break;
+                case 5:
+                    setLayerParam(layer, "osc1Ramp", value != 0);
+                    break;
+                case 6:
+                    setLayerParam(layer, "osc1Pulse", value != 0);
+                    break;
+                case 7:
+                    setLayerParam(layer, "pw", v);
+                    break;
+                case 11:
+                    setLayerParam(layer, "osc1Square", value != 0);
+                    break;
+                default:
+                    break;
             }
             break;
         case 5: // DCO2
             switch (oper)
             {
-                case 0: setLayerParam(layer, "osc2_16", value != 0); break;
-                case 1: setLayerParam(layer, "osc2_8", value != 0); break;
-                case 2: setLayerParam(layer, "osc2_4", value != 0); break;
-                case 3: setLayerParam(layer, "osc2_2", value != 0); break;
-                case 4: setLayerParam(layer, "osc2Tri", value != 0); break;
-                case 5: setLayerParam(layer, "osc2Ramp", value != 0); break;
-                case 6: setLayerParam(layer, "osc2Pulse", value != 0); break;
-                case 7: setLayerParam(layer, "pw", v); break;
-                case 9: setLayerParam(layer, "osc2Tune", v); break;
-                case 12: setLayerParam(layer, "osc2Sub", value != 0); break;
-                default: break;
+                case 0:
+                    setLayerParam(layer, "osc2_16", value != 0);
+                    break;
+                case 1:
+                    setLayerParam(layer, "osc2_8", value != 0);
+                    break;
+                case 2:
+                    setLayerParam(layer, "osc2_4", value != 0);
+                    break;
+                case 3:
+                    setLayerParam(layer, "osc2_2", value != 0);
+                    break;
+                case 4:
+                    setLayerParam(layer, "osc2Tri", value != 0);
+                    break;
+                case 5:
+                    setLayerParam(layer, "osc2Ramp", value != 0);
+                    break;
+                case 6:
+                    setLayerParam(layer, "osc2Pulse", value != 0);
+                    break;
+                case 7:
+                    setLayerParam(layer, "pw", v);
+                    break;
+                case 9:
+                    setLayerParam(layer, "osc2Tune", v);
+                    break;
+                case 12:
+                    setLayerParam(layer, "osc2Sub", value != 0);
+                    break;
+                default:
+                    break;
             }
             break;
         case 6: // VCF
             switch (oper)
             {
-                case 0: setLayerParam(layer, "cutoff", v); break;
-                case 1: setLayerParam(layer, "resonance", v); break;
-                case 3: setLayerParam(layer, "vcfKbd", v); break;
-                case 4: if (value == 4) setLayerParam(layer, "vcfMode", 0.0f); break;
-                case 6:
-                    if (value == 1) setLayerParam(layer, "vcfMode", 1.0f);
-                    else if (value == 2) setLayerParam(layer, "vcfMode", 2.0f);
+                case 0:
+                    setLayerParam(layer, "cutoff", v);
                     break;
-                default: break;
+                case 1:
+                    setLayerParam(layer, "resonance", v);
+                    break;
+                case 3:
+                    setLayerParam(layer, "vcfKbd", v);
+                    break;
+                case 4:
+                    if (value == 4)
+                        setLayerParam(layer, "vcfMode", 0.0f);
+                    break;
+                case 6:
+                    if (value == 1)
+                        setLayerParam(layer, "vcfMode", 1.0f);
+                    else if (value == 2)
+                        setLayerParam(layer, "vcfMode", 2.0f);
+                    break;
+                default:
+                    break;
             }
             break;
         case 7: // ADSR1
             switch (oper)
             {
-                case 0: setLayerParam(layer, "adsr1A", v); break;
-                case 1: setLayerParam(layer, "adsr1D", v); break;
-                case 2: setLayerParam(layer, "adsr1S", v); break;
-                case 3: setLayerParam(layer, "adsr1R", v); break;
-                case 5: setLayerParam(layer, "adsr1Kbd", v); break;
-                case 6: env1Rezero_ = value != 0; break;
-                case 7: env1Cond_ = value != 0; break;
-                case 8: env1AtkTrack_ = value != 0; break;
-                default: break;
+                case 0:
+                    setLayerParam(layer, "adsr1A", v);
+                    break;
+                case 1:
+                    setLayerParam(layer, "adsr1D", v);
+                    break;
+                case 2:
+                    setLayerParam(layer, "adsr1S", v);
+                    break;
+                case 3:
+                    setLayerParam(layer, "adsr1R", v);
+                    break;
+                case 5:
+                    setLayerParam(layer, "adsr1Kbd", v);
+                    break;
+                case 6:
+                    env1Rezero_ = value != 0;
+                    break;
+                case 7:
+                    env1Cond_ = value != 0;
+                    break;
+                case 8:
+                    env1AtkTrack_ = value != 0;
+                    break;
+                default:
+                    break;
             }
             break;
         case 9: // ADSR2
             switch (oper)
             {
-                case 0: setLayerParam(layer, "adsr2A", v); break;
-                case 1: setLayerParam(layer, "adsr2D", v); break;
-                case 2: setLayerParam(layer, "adsr2S", v); break;
-                case 3: setLayerParam(layer, "adsr2R", v); break;
-                case 5: setLayerParam(layer, "adsr2Kbd", v); break;
-                case 6: env2Rezero_ = value != 0; break;
-                case 7: env2Cond_ = value != 0; break;
-                case 8: env2AtkTrack_ = value != 0; break;
-                default: break;
+                case 0:
+                    setLayerParam(layer, "adsr2A", v);
+                    break;
+                case 1:
+                    setLayerParam(layer, "adsr2D", v);
+                    break;
+                case 2:
+                    setLayerParam(layer, "adsr2S", v);
+                    break;
+                case 3:
+                    setLayerParam(layer, "adsr2R", v);
+                    break;
+                case 5:
+                    setLayerParam(layer, "adsr2Kbd", v);
+                    break;
+                case 6:
+                    env2Rezero_ = value != 0;
+                    break;
+                case 7:
+                    env2Cond_ = value != 0;
+                    break;
+                case 8:
+                    env2AtkTrack_ = value != 0;
+                    break;
+                default:
+                    break;
             }
             break;
         case 10: // noise
-            if (oper == 1) pinkNoise_ = value != 0;
+            if (oper == 1)
+                pinkNoise_ = value != 0;
             break;
         case 11: // HPF
-            if (oper == 0) setLayerParam(layer, "hpf", v);
+            if (oper == 0)
+                setLayerParam(layer, "hpf", v);
             break;
         case 126: // global
             switch (oper)
             {
-                case 0: L.glideValue = v; break;
-                case 1: setParam("masterTune", v); break;
+                case 0:
+                    L.glideValue = v;
+                    break;
+                case 1:
+                    setParam("masterTune", v);
+                    break;
                 case 2: // voice count mode
                     L.voiceCountMode = juce::jlimit(0, 2, value);
                     if (value == 2)
@@ -833,10 +930,18 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper,
                     else if (!L.unison && !L.poly2)
                         setLayerParam(layer, "polyMode", 2.0f);
                     break;
-                case 3: L.layerGain = v; break;
-                case 4: setLayerParam(layer, "layerPan", v); break;
-                case 5: setLayerParam(layer, "noise", value != 0); break;
-                case 6: setLayerParam(layer, "mix", v); break;
+                case 3:
+                    L.layerGain = v;
+                    break;
+                case 4:
+                    setLayerParam(layer, "layerPan", v);
+                    break;
+                case 5:
+                    setLayerParam(layer, "noise", value != 0);
+                    break;
+                case 6:
+                    setLayerParam(layer, "mix", v);
+                    break;
                 case 7:
                     L.unison = value != 0;
                     if (L.unison)
@@ -844,48 +949,90 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper,
                     else if (L.voiceCountMode != 2 && !L.poly2)
                         setLayerParam(layer, "polyMode", 2.0f);
                     break;
-                case 8: setLayerParam(layer, "xmodLvl", v); break;
-                case 9: setLayerParam(layer, "modLfoLvl", v); break;
-                case 10: setLayerParam(layer, "modEnvLvl", v); break;
-                case 11: setLayerParam(layer, "modOscSel",
-                                       (float) juce::jlimit(0, 2, value)); break;
-                case 12: case 13: case 14: case 15:
+                case 8:
+                    setLayerParam(layer, "xmodLvl", v);
+                    break;
+                case 9:
+                    setLayerParam(layer, "modLfoLvl", v);
+                    break;
+                case 10:
+                    setLayerParam(layer, "modEnvLvl", v);
+                    break;
+                case 11:
+                    setLayerParam(layer, "modOscSel", (float) juce::jlimit(0, 2, value));
+                    break;
+                case 12:
+                case 13:
+                case 14:
+                case 15:
                     setLayerParam(layer, "lfoWave", (float) (oper - 12));
                     break;
-                case 16: setLayerParam(layer, "pwmLvl", v); break;
-                case 17: setLayerParam(layer, "pwmSrc",
-                                       (float) juce::jlimit(0, 2, value)); break;
-                case 18: setLayerParam(layer, "vcfEnvLvl", v); break;
-                case 19: setLayerParam(layer, "vcfEnvSel", value != 0); break;
-                case 20: setLayerParam(layer, "vcfLfo", v); break;
-                case 21: setLayerParam(layer, "vcaEnv", v); break;
-                case 22: setLayerParam(layer, "vcaLfo", v); break;
-                case 23: bendVco1Depth_ = v; break;
-                case 24: bendVco2Depth_ = v; break;
-                case 25: bendVcfDepth_ = v; break;
-                case 26: lfo2VcoDepth_ = v; break;
-                case 27: lfo2VcfDepth_ = v; break;
-                case 29: lfoUni_ = value != 0; break;
-                case 30: setLayerParam(layer, "xmodEnv", value != 0); break;
-                case 31: noiseUni_ = value != 0; break;
-                case 38: setLayerParam(layer, "sync",
-                                       (float) juce::jlimit(0, 2, value)); break;
-                case 39: setLayerParam(layer, "envInv", value != 0); break;
+                case 16:
+                    setLayerParam(layer, "pwmLvl", v);
+                    break;
+                case 17:
+                    setLayerParam(layer, "pwmSrc", (float) juce::jlimit(0, 2, value));
+                    break;
+                case 18:
+                    setLayerParam(layer, "vcfEnvLvl", v);
+                    break;
+                case 19:
+                    setLayerParam(layer, "vcfEnvSel", value != 0);
+                    break;
+                case 20:
+                    setLayerParam(layer, "vcfLfo", v);
+                    break;
+                case 21:
+                    setLayerParam(layer, "vcaEnv", v);
+                    break;
+                case 22:
+                    setLayerParam(layer, "vcaLfo", v);
+                    break;
+                case 23:
+                    bendVco1Depth_ = v;
+                    break;
+                case 24:
+                    bendVco2Depth_ = v;
+                    break;
+                case 25:
+                    bendVcfDepth_ = v;
+                    break;
+                case 26:
+                    lfo2VcoDepth_ = v;
+                    break;
+                case 27:
+                    lfo2VcfDepth_ = v;
+                    break;
+                case 29:
+                    lfoUni_ = value != 0;
+                    break;
+                case 30:
+                    setLayerParam(layer, "xmodEnv", value != 0);
+                    break;
+                case 31:
+                    noiseUni_ = value != 0;
+                    break;
+                case 38:
+                    setLayerParam(layer, "sync", (float) juce::jlimit(0, 2, value));
+                    break;
+                case 39:
+                    setLayerParam(layer, "envInv", value != 0);
+                    break;
                 case 40:
                     L.modEnable = value != 0;
-                    setParam(layer == 0 ? "modEnLower" : "modEnUpper",
-                             L.modEnable ? 1.0f : 0.0f);
+                    setParam(layer == 0 ? "modEnLower" : "modEnUpper", L.modEnable ? 1.0f : 0.0f);
                     break;
-                default: break; // 101 dummy
+                default:
+                    break; // 101 dummy
             }
             break;
-        default: break;
+        default:
+            break;
     }
 }
 
 // ---------------------------------------------------------------- render
-void JupiterProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                     int start, int num)
+void JupiterProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -927,30 +1074,24 @@ void JupiterProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
             for (int i = 0; i < num; ++i)
             {
                 gateBuf_[(size_t) i] = v.gate ? 1.0f : 0.0f;
-                trigBuf_[(size_t) i] =
-                    (v.triggerPending && i == 0) ? 1.0f : 0.0f;
+                trigBuf_[(size_t) i] = (v.triggerPending && i == 0) ? 1.0f : 0.0f;
                 if (v.glideStep > 0.0f)
                 {
-                    const float target = 0.5f
-                        + ((float) v.note + L.pitchWheel * 2.0f
-                           + (rawParam("masterTune") - 0.5f) * 2.0f
-                           + (float) L.transpose - 69.0f) / 120.0f;
+                    const float target = 0.5f + ((float) v.note + L.pitchWheel * 2.0f +
+                                                 (rawParam("masterTune") - 0.5f) * 2.0f + (float) L.transpose - 69.0f) /
+                                                    120.0f;
                     if (v.currentPitch < target)
-                        v.currentPitch = juce::jmin(
-                            target, v.currentPitch + v.glideStep);
+                        v.currentPitch = juce::jmin(target, v.currentPitch + v.glideStep);
                     else
-                        v.currentPitch = juce::jmax(
-                            target, v.currentPitch - v.glideStep);
+                        v.currentPitch = juce::jmax(target, v.currentPitch - v.glideStep);
                     if (v.currentPitch == target)
                         v.glideStep = 0.0f;
                 }
                 pitchBuf_[(size_t) i] = v.currentPitch;
             }
             v.triggerPending = false;
-            v.voice.render(gateBuf_.data(), trigBuf_.data(),
-                           pitchBuf_.data(), L.global.lfo1(),
-                           L.global.noise(), L.global.lfo2(),
-                           num, monoBuf_.data());
+            v.voice.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), L.global.lfo1(), L.global.noise(),
+                           L.global.lfo2(), num, monoBuf_.data());
             for (int i = 0; i < num; ++i)
             {
                 mixL_[(size_t) i] += monoBuf_[(size_t) i] * gainL;
@@ -961,8 +1102,7 @@ void JupiterProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
         }
     }
     float* outL = buffer.getWritePointer(0, start);
-    float* outR = buffer.getNumChannels() > 1
-                      ? buffer.getWritePointer(1, start) : nullptr;
+    float* outR = buffer.getNumChannels() > 1 ? buffer.getWritePointer(1, start) : nullptr;
     for (int i = 0; i < num; ++i)
     {
         outL[i] += mixL_[(size_t) i];
@@ -971,8 +1111,7 @@ void JupiterProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer,
-                                    juce::MidiBuffer& midi)
+void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -1009,8 +1148,7 @@ void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         const auto msg = metadata.getMessage();
         const int channel = msg.getChannel() - 1;
         if (msg.isNoteOn())
-            inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity(),
-                        channel);
+            inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity(), channel);
         else if (msg.isNoteOff())
             inputNoteOff(msg.getNoteNumber(), channel);
         else if (msg.isPitchWheel())
@@ -1023,10 +1161,10 @@ void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer,
                 for (auto& L : layers_)
                     for (auto& v : L.voices)
                         if (v.active && v.gate)
-                            v.currentPitch = 0.5f
-                                + ((float) v.note + pw * 2.0f
-                                   + (rawParam("masterTune") - 0.5f) * 2.0f
-                                   + (float) L.transpose - 69.0f) / 120.0f;
+                            v.currentPitch =
+                                0.5f + ((float) v.note + pw * 2.0f + (rawParam("masterTune") - 0.5f) * 2.0f +
+                                        (float) L.transpose - 69.0f) /
+                                           120.0f;
             }
         }
         else if (msg.isController())
@@ -1039,8 +1177,7 @@ void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             {
                 for (int l = 0; l < 2; ++l)
                 {
-                    if (channel != baseChannel_ + l
-                        && channel != baseChannel_)
+                    if (channel != baseChannel_ + l && channel != baseChannel_)
                         continue;
                     auto& L = layers_[(size_t) l];
                     const bool down = val >= 64;
@@ -1063,8 +1200,7 @@ void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     for (int layer = 0; layer < 2; ++layer)
     {
         auto& L = layers_[(size_t) layer];
-        if ((L.arpOn || L.seqOn) && !L.held.empty()
-            && L.currentStepNote != -1)
+        if ((L.arpOn || L.seqOn) && !L.held.empty() && L.currentStepNote != -1)
         {
             L.countdown -= numSamples;
             if (L.countdown <= 0)
@@ -1079,7 +1215,9 @@ void JupiterProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
 juce::AudioProcessorEditor* JupiterProcessor::createEditor()
 {
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<JupiterEditor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<JupiterEditor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 }
 
 // ---------------------------------------------------------------- state
@@ -1095,18 +1233,12 @@ void JupiterProcessor::getStateInformation(juce::MemoryBlock& dest)
     for (int l = 0; l < 2; ++l)
     {
         const juce::String pre = l == 0 ? "lower" : "upper";
-        state.setProperty(pre + "Glide", layers_[(size_t) l].glideValue,
-                          nullptr);
-        state.setProperty(pre + "Gain", layers_[(size_t) l].layerGain,
-                          nullptr);
-        state.setProperty(pre + "Transpose",
-                          layers_[(size_t) l].transpose, nullptr);
-        state.setProperty(pre + "VoiceCount",
-                          layers_[(size_t) l].voiceCountMode, nullptr);
-        state.setProperty(pre + "Unison", layers_[(size_t) l].unison,
-                          nullptr);
-        state.setProperty(pre + "Poly2", layers_[(size_t) l].poly2,
-                          nullptr);
+        state.setProperty(pre + "Glide", layers_[(size_t) l].glideValue, nullptr);
+        state.setProperty(pre + "Gain", layers_[(size_t) l].layerGain, nullptr);
+        state.setProperty(pre + "Transpose", layers_[(size_t) l].transpose, nullptr);
+        state.setProperty(pre + "VoiceCount", layers_[(size_t) l].voiceCountMode, nullptr);
+        state.setProperty(pre + "Unison", layers_[(size_t) l].unison, nullptr);
+        state.setProperty(pre + "Poly2", layers_[(size_t) l].poly2, nullptr);
         juce::String seq, chord;
         for (int o : layers_[(size_t) l].seqOffsets)
             seq += juce::String(o) + ",";
@@ -1118,21 +1250,15 @@ void JupiterProcessor::getStateInformation(juce::MemoryBlock& dest)
     std::vector<float> slots((size_t) BJ_MEM_SLOTS * BJ_MEM_ACTIVE);
     std::vector<unsigned char> occupied(BJ_MEM_SLOTS);
     bjMemExport(slots.data(), occupied.data());
-    state.setProperty("memSlots",
-                      juce::MemoryBlock(slots.data(), slots.size() * sizeof(float)).toBase64Encoding(),
+    state.setProperty("memSlots", juce::MemoryBlock(slots.data(), slots.size() * sizeof(float)).toBase64Encoding(),
                       nullptr);
-    state.setProperty("memOccupied",
-                      juce::MemoryBlock(occupied.data(), occupied.size()).toBase64Encoding(),
-                      nullptr);
+    state.setProperty("memOccupied", juce::MemoryBlock(occupied.data(), occupied.size()).toBase64Encoding(), nullptr);
     std::vector<float> seqs((size_t) BJ_MEM_SLOTS * BJ_SEQ_FLOATS);
     std::vector<unsigned char> seqOcc(BJ_MEM_SLOTS);
     bjSeqExport(seqs.data(), seqOcc.data());
-    state.setProperty("seqSlots",
-                      juce::MemoryBlock(seqs.data(), seqs.size() * sizeof(float)).toBase64Encoding(),
+    state.setProperty("seqSlots", juce::MemoryBlock(seqs.data(), seqs.size() * sizeof(float)).toBase64Encoding(),
                       nullptr);
-    state.setProperty("seqOccupied",
-                      juce::MemoryBlock(seqOcc.data(), seqOcc.size()).toBase64Encoding(),
-                      nullptr);
+    state.setProperty("seqOccupied", juce::MemoryBlock(seqOcc.data(), seqOcc.size()).toBase64Encoding(), nullptr);
     if (auto xml = state.createXml())
         copyXmlToBinary(*xml, dest);
 }
@@ -1158,8 +1284,7 @@ void JupiterProcessor::setStateInformation(const void* data, int size)
         auto& L = layers_[(size_t) l];
         L.glideValue = (float) state.getProperty(pre + "Glide", 0.0);
         L.layerGain = (float) state.getProperty(pre + "Gain", 0.45);
-        L.transpose = (int) state.getProperty(pre + "Transpose",
-                                              l == 0 ? 0 : 12);
+        L.transpose = (int) state.getProperty(pre + "Transpose", l == 0 ? 0 : 12);
         L.voiceCountMode = (int) state.getProperty(pre + "VoiceCount", 0);
         L.unison = (bool) state.getProperty(pre + "Unison", false);
         L.poly2 = (bool) state.getProperty(pre + "Poly2", false);
@@ -1186,9 +1311,7 @@ void JupiterProcessor::setStateInformation(const void* data, int size)
     }
     auto decode = [&state](const char* name, void* out, size_t bytes) {
         juce::MemoryBlock block;
-        if (block.fromBase64Encoding(
-                state.getProperty(name, "").toString())
-            && block.getSize() >= bytes)
+        if (block.fromBase64Encoding(state.getProperty(name, "").toString()) && block.getSize() >= bytes)
             std::memcpy(out, block.getData(), bytes);
     };
     std::vector<float> slots((size_t) BJ_MEM_SLOTS * BJ_MEM_ACTIVE, 0.0f);

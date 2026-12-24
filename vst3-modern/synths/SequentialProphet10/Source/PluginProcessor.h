@@ -47,10 +47,7 @@ public:
     bool hasEditor() const override { return true; }
 #endif
 
-    const juce::String getName() const override
-    {
-        return "Bristol - Sequential Prophet-10";
-    }
+    const juce::String getName() const override { return "Bristol - Sequential Prophet-10"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -66,8 +63,19 @@ public:
     void setStateInformation(const void* data, int size) override;
 
     juce::AudioProcessorValueTreeState apvts;
-    bj::UiKeys uiKeys{{{"Upper", [this] { return upperChannel_ + 1; }}, {"Lower", [this] { return lowerChannel_ + 1; }}}}; // P4.7 on-screen keyboards (follow Dual/Layer)
-    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf, brisbanePresetExtra, {"mode"}}}; // P4.7 presets (Simple view): upper manual + Poly
+    bj::UiKeys uiKeys{
+        {{"Upper", [this] { return upperChannel_ + 1; }},
+         {"Lower", [this] { return lowerChannel_ + 1; }}}}; // P4.7 on-screen keyboards (follow Dual/Layer)
+    bj::Presets presets{apvts,
+                        {bjMemoryEnsureSeeded,
+                         bjMemoryExport,
+                         bjMemoryLoadViaPanel,
+                         BJ_MEMORY_SLOTS,
+                         BJ_MEMORY_ACTIVE,
+                         brisbanePresetMap,
+                         bjMemoryDeviceOf,
+                         brisbanePresetExtra,
+                         {"mode"}}}; // P4.7 presets (Simple view): upper manual + Poly
 
     // Brighton dispatch seam: chan is BJ_SID_UPPER/BJ_SID_LOWER for
     // panel devices, or the manual MIDI channel for keyboard/mod.
@@ -82,21 +90,14 @@ public:
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     ProphetVoice::Params readParams(int layer) const;
-    float rawParam(const char* id) const
-    {
-        return apvts.getRawParameterValue(id)->load();
-    }
+    float rawParam(const char* id) const { return apvts.getRawParameterValue(id)->load(); }
     float rawLayer(int layer, const char* base) const
     {
-        return rawParam(((layer == 0 ? "u_" : "l_")
-                         + juce::String(base)).toRawUTF8());
+        return rawParam(((layer == 0 ? "u_" : "l_") + juce::String(base)).toRawUTF8());
     }
     int mode() const { return (int) rawParam("mode"); }
     int appliedMode_ = -1; // P4.7: routing follows the mode parameter without the panel (processBlock)
-    int voiceLimit(int layer) const
-    {
-        return (layer == 0 && mode() == 2) ? 10 : 5;
-    }
+    int voiceLimit(int layer) const { return (layer == 0 && mode() == 2) ? 10 : 5; }
 
     struct Voice
     {
@@ -149,10 +150,10 @@ private:
     int ageCounter_ = 0;
     double sampleRate_ = 44100.0;
     double a440Phase_ = 0.0;
-    int baseChannel_ = 0;    // upper manual MIDI channel (0-based)
+    int baseChannel_ = 0; // upper manual MIDI channel (0-based)
     int upperChannel_ = 0;
-    int lowerChannel_ = 1;   // Dual default
-    int lowerLowkey_ = 0;    // 127 in Poly mode (pro10DLP)
+    int lowerChannel_ = 1;               // Dual default
+    int lowerLowkey_ = 0;                // 127 in Poly mode (pro10DLP)
     float lastGain_[2] = {-1.0f, -1.0f}; // pro10Balance pair
 
     std::atomic<bool> panic_{false};
@@ -171,7 +172,12 @@ private:
     int rateSamples(int layer) const;
     void renderSegment(juce::AudioBuffer<float>& buffer, int start, int num);
 
-    struct GuiNote { int note; bool on; int chan; };
+    struct GuiNote
+    {
+        int note;
+        bool on;
+        int chan;
+    };
     std::mutex guiMutex_;
     std::vector<GuiNote> guiNotes_;
 

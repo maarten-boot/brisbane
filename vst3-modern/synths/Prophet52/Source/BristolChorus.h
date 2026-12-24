@@ -50,11 +50,9 @@ public:
     }
 
     // Panel knob values 0..1 (devices 47..50).
-    void setParams(float speedKnob, float depthKnob, float phaseKnob,
-                   float gainKnob)
+    void setParams(float speedKnob, float depthKnob, float phaseKnob, float gainKnob)
     {
-        speed_ = (0.1f + phaseKnob * phaseKnob * 20.0f) * 1024.0f
-                 / (float) sampleRate_;
+        speed_ = (0.1f + phaseKnob * phaseKnob * 20.0f) * 1024.0f / (float) sampleRate_;
         depth_ = depthKnob * depthKnob * 1024.0f;
         scanParam_ = speedKnob * speedKnob;
         gain_ = gainKnob * gainKnob * 1.5f;
@@ -64,8 +62,7 @@ public:
     // only via separate buffers; caller uses distinct buffers).
     void process(const float* in, float* outL, float* outR, int frames)
     {
-        if (frames <= 0 || in == nullptr || outL == nullptr
-            || outR == nullptr)
+        if (frames <= 0 || in == nullptr || outL == nullptr || outR == nullptr)
             return;
 
         const float scan = scanParam_ * 0.0005f * gain_;
@@ -77,12 +74,8 @@ public:
 
             const int outIndex = (int) histOut_;
             const float frac = histOut_ - (float) outIndex;
-            const float next = (outIndex + 1 >= kHistorySize)
-                                   ? history_[0]
-                                   : history_[(size_t) (outIndex + 1)];
-            const float value = history_[(size_t) outIndex]
-                                + (next - history_[(size_t) outIndex])
-                                      * frac;
+            const float next = (outIndex + 1 >= kHistorySize) ? history_[0] : history_[(size_t) (outIndex + 1)];
+            const float value = history_[(size_t) outIndex] + (next - history_[(size_t) outIndex]) * frac;
 
             if (cgDir_ == 0)
             {
@@ -120,9 +113,7 @@ public:
             if ((scanRead_ += speed_) >= 1024.0f)
                 scanRead_ -= 1024.0f;
             const int scanIndex = ((int) scanRead_) & 1023;
-            const float sine = std::sin((float) scanIndex
-                                        * 6.28318530718f / 1024.0f)
-                               + 1.0f;
+            const float sine = std::sin((float) scanIndex * 6.28318530718f / 1024.0f) + 1.0f;
             scanPos_ = sine * depth_;
         }
     }

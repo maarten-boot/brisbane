@@ -5,8 +5,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
 // temp directory once; Brighton finds them under bitmaps/ (root set
 // with brightonSetHome(), G24), exactly as in
@@ -26,8 +25,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-oberheim-ob-x-brighton");
+    root = bjCacheRoot().getChildFile("bristol-oberheim-ob-x-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -35,28 +33,24 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 ObxProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
@@ -75,36 +69,33 @@ void brightonCallback(int controller, int oper, int value)
 // and Mods narrow/osc2/transpose buttons are Brighton-internal.
 // Mods panel (panel 2) device 1 is the mod slider, which
 // obxModCallback sends as (2,0) = LFO frequency, synced here.
-struct DeviceSync { const char* param; int panel; int device; float scale; };
+struct DeviceSync
+{
+    const char* param;
+    int panel;
+    int device;
+    float scale;
+};
 const DeviceSync kDeviceSync[] = {
-    {"glide", 0, 0, 1.0f}, {"unison", 0, 1, 1.0f},
-    {"osc2Detune", 0, 2, 1.0f}, {"lfoFreq", 0, 3, 1.0f},
-    {"lfoSine", 0, 4, 1.0f}, {"lfoSquare", 0, 5, 1.0f},
-    {"lfoSH", 0, 6, 1.0f}, {"fmDepth", 0, 7, 1.0f},
-    {"fmOsc1", 0, 8, 1.0f}, {"fmOsc2", 0, 9, 1.0f},
-    {"fmFilt", 0, 10, 1.0f}, {"pwmDepth", 0, 11, 1.0f},
-    {"pwmOsc1", 0, 12, 1.0f}, {"pwmOsc2", 0, 13, 1.0f},
-    {"osc1Transpose", 0, 14, 1.0f}, {"oscPWPanel", 0, 15, 1.0f},
-    {"osc2Tune", 0, 16, 1.0f}, {"osc1Saw", 0, 17, 1.0f},
-    {"osc1Pulse", 0, 18, 1.0f}, {"crossMod", 0, 19, 1.0f},
-    {"sync", 0, 20, 1.0f}, {"osc2Saw", 0, 21, 1.0f},
-    {"osc2Pulse", 0, 22, 1.0f}, {"cutoff", 0, 23, 1.0f},
-    {"resonance", 0, 24, 1.0f}, {"modLevel", 0, 25, 1.0f},
-    {"mixOsc1", 0, 26, 1.0f}, {"vcfKbd", 0, 27, 1.0f},
-    {"mixOsc2Half", 0, 28, 1.0f}, {"mixOsc2Full", 0, 29, 1.0f},
-    {"mixNoiseHalf", 0, 30, 1.0f}, {"mixNoiseFull", 0, 31, 1.0f},
-    {"vcfAttack", 0, 32, 1.0f}, {"vcfDecay", 0, 33, 1.0f},
-    {"vcfSustain", 0, 34, 1.0f}, {"vcfRelease", 0, 35, 1.0f},
-    {"vcaAttack", 0, 36, 1.0f}, {"vcaDecay", 0, 37, 1.0f},
-    {"vcaSustain", 0, 38, 1.0f}, {"vcaRelease", 0, 39, 1.0f},
-    {"masterVolume", 0, 40, 1.0f}, {"reset", 0, 41, 1.0f},
-    {"hold", 0, 43, 1.0f}, {"masterTuning", 0, 44, 1.0f},
-    {"lfoFreq", 2, 1, 1.0f},
+    {"glide", 0, 0, 1.0f},         {"unison", 0, 1, 1.0f},        {"osc2Detune", 0, 2, 1.0f},
+    {"lfoFreq", 0, 3, 1.0f},       {"lfoSine", 0, 4, 1.0f},       {"lfoSquare", 0, 5, 1.0f},
+    {"lfoSH", 0, 6, 1.0f},         {"fmDepth", 0, 7, 1.0f},       {"fmOsc1", 0, 8, 1.0f},
+    {"fmOsc2", 0, 9, 1.0f},        {"fmFilt", 0, 10, 1.0f},       {"pwmDepth", 0, 11, 1.0f},
+    {"pwmOsc1", 0, 12, 1.0f},      {"pwmOsc2", 0, 13, 1.0f},      {"osc1Transpose", 0, 14, 1.0f},
+    {"oscPWPanel", 0, 15, 1.0f},   {"osc2Tune", 0, 16, 1.0f},     {"osc1Saw", 0, 17, 1.0f},
+    {"osc1Pulse", 0, 18, 1.0f},    {"crossMod", 0, 19, 1.0f},     {"sync", 0, 20, 1.0f},
+    {"osc2Saw", 0, 21, 1.0f},      {"osc2Pulse", 0, 22, 1.0f},    {"cutoff", 0, 23, 1.0f},
+    {"resonance", 0, 24, 1.0f},    {"modLevel", 0, 25, 1.0f},     {"mixOsc1", 0, 26, 1.0f},
+    {"vcfKbd", 0, 27, 1.0f},       {"mixOsc2Half", 0, 28, 1.0f},  {"mixOsc2Full", 0, 29, 1.0f},
+    {"mixNoiseHalf", 0, 30, 1.0f}, {"mixNoiseFull", 0, 31, 1.0f}, {"vcfAttack", 0, 32, 1.0f},
+    {"vcfDecay", 0, 33, 1.0f},     {"vcfSustain", 0, 34, 1.0f},   {"vcfRelease", 0, 35, 1.0f},
+    {"vcaAttack", 0, 36, 1.0f},    {"vcaDecay", 0, 37, 1.0f},     {"vcaSustain", 0, 38, 1.0f},
+    {"vcaRelease", 0, 39, 1.0f},   {"masterVolume", 0, 40, 1.0f}, {"reset", 0, 41, 1.0f},
+    {"hold", 0, 43, 1.0f},         {"masterTuning", 0, 44, 1.0f}, {"lfoFreq", 2, 1, 1.0f},
 };
 } // namespace
 
-ObxEditor::ObxEditor(ObxProcessor& p) : AudioProcessorEditor(&p),
-                                           processor_(p)
+ObxEditor::ObxEditor(ObxProcessor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -125,8 +116,7 @@ ObxEditor::ObxEditor(ObxProcessor& p) : AudioProcessorEditor(&p),
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -135,8 +125,7 @@ ObxEditor::ObxEditor(ObxProcessor& p) : AudioProcessorEditor(&p),
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -153,7 +142,7 @@ ObxEditor::~ObxEditor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -161,17 +150,22 @@ ObxEditor::~ObxEditor()
 void ObxEditor::paint(juce::Graphics& g)
 {
     static bool firstPaint = true;
-    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (firstPaint)
+    {
+        firstPaint = false;
+        bjLog("editor: first paint");
+    }
     if (brightonWin_ == nullptr)
     {
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol - Oberheim OB-X: Brighton bitmaps failed to extract.\n"
-                         "The synth still plays; see bristol-oberheim-ob-x-log.txt in " + bjCacheRoot().getFullPathName() + " "
-                         "(DiagLog build).",
-                         getLocalBounds().reduced(20),
-                         juce::Justification::centred, 3);
+                         "The synth still plays; see bristol-oberheim-ob-x-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
@@ -199,15 +193,14 @@ void ObxEditor::paint(juce::Graphics& g)
 
 juce::Point<int> ObxEditor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void ObxEditor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel (155,690,854,290) in 1000-scale; in
@@ -215,15 +208,15 @@ void ObxEditor::mouseDown(const juce::MouseEvent& e)
     // sliders) is left of it at x<119 and must stay free of the
     // momentary re-press.
     pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void ObxEditor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -241,7 +234,8 @@ void ObxEditor::mouseUp(const juce::MouseEvent& e)
 
 void ObxEditor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -249,7 +243,8 @@ void ObxEditor::mouseDrag(const juce::MouseEvent& e)
 
 void ObxEditor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -264,15 +259,11 @@ void ObxEditor::syncParamsToGui()
     for (const auto& s : kDeviceSync)
     {
         float v = processor_.apvts.getRawParameterValue(s.param)->load();
-        const juce::String key = juce::String(s.param) + "@"
-                                 + juce::String(s.panel);
+        const juce::String key = juce::String(s.param) + "@" + juce::String(s.panel);
         auto it = lastSynced_.find(key);
-        if (it == lastSynced_.end()
-            || std::abs(it->second - v) > 0.001f)
+        if (it == lastSynced_.end() || std::abs(it->second - v) > 0.001f)
         {
-            bjSetDevicePanel(brightonWin_, s.panel, s.device,
-                        s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f)
-                                       : v * s.scale);
+            bjSetDevicePanel(brightonWin_, s.panel, s.device, s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f) : v * s.scale);
             lastSynced_[key] = v;
         }
     }
@@ -281,7 +272,8 @@ void ObxEditor::syncParamsToGui()
 
 void ObxEditor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();
@@ -319,8 +311,10 @@ bj::schematic::Diagram brisbaneSchematic()
         block("noise", "NOISE", U::Noise, Shape::Noise, 3.0f, 2.4f, {}, {"out"}, "MIX"),
         block("fenv", "ENV VCF", U::Env, Shape::Env, 3.0f, 4.8f, {"gate"}, {"out"}, "ENV VCF"),
         block("vco1", "VCO 1", U::Vco, Shape::Triangle, 6.0f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 1"),
-        block("vco2", "VCO 2", U::Vco, Shape::Triangle, 9.0f, 2.4f, {"pitch", "fm", "x-mod", "pwm", "sync"}, {"out"}, "VCO 2"),
-        block("vcf", "VCF", U::Vcf, Shape::Triangle, 12.0f, 0.0f, {"osc 1", "osc 2", "noise", "env", "lfo", "key"}, {"out"}, "VCF"),
+        block("vco2", "VCO 2", U::Vco, Shape::Triangle, 9.0f, 2.4f, {"pitch", "fm", "x-mod", "pwm", "sync"}, {"out"},
+              "VCO 2"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 12.0f, 0.0f, {"osc 1", "osc 2", "noise", "env", "lfo", "key"},
+              {"out"}, "VCF"),
         block("aenv", "ENV VCA", U::Env, Shape::Env, 12.0f, 5.0f, {"gate", "vel"}, {"out"}, "ENV VCA"),
         block("vca", "VCA", U::Vca, Shape::Triangle, 15.0f, 1.0f, {"in", "cv"}, {"out"}, "OUT"),
         block("out", "OUT", U::Other, Shape::Out, 18.0f, 1.5f, {"in"}, {}, "OUT"),
@@ -344,7 +338,8 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("noise", "out", "vcf", "noise", {{"mixNoiseHalf", '=', 1}}, "Mix Noise Half"),
         edge("noise", "out", "vcf", "noise", {{"mixNoiseFull", '=', 1}}, "Mix Noise Full"),
         edge("fenv", "out", "vcf", "env", {{"modLevel", '>', 0}}, "VCF Mod Level", "VCF"),
-        edge("lfo", "out", "vcf", "lfo", {{"fmFilt", '=', 1}, {"fmDepth", '>', 0}, {"modLevel", '>', 0}}, "LFO FM Filter, FM Depth, VCF Mod Level"),
+        edge("lfo", "out", "vcf", "lfo", {{"fmFilt", '=', 1}, {"fmDepth", '>', 0}, {"modLevel", '>', 0}},
+             "LFO FM Filter, FM Depth, VCF Mod Level"),
         edge("keys", "pitch", "vcf", "key", {{"vcfKbd", '=', 1}}, "VCF Keyboard (key tracking)"),
         edge("vcf", "out", "vca", "in"),
         edge("aenv", "out", "vca", "cv"),

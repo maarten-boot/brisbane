@@ -6,8 +6,7 @@
 // The editor is a window onto the real Brighton framebuffer: it paints
 // what libbrighton rendered (750x400, the polyApp window size) and injects mouse events into
 // Brighton. No JUCE widgets replace Brighton devices.
-class MonoPolyEditor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class MonoPolyEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit MonoPolyEditor(MonoPolyProcessor& p);

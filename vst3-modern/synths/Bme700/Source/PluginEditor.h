@@ -7,8 +7,7 @@
 // what libbrighton rendered (800x417, the bme700App window size) and
 // injects mouse events into Brighton. No JUCE widgets replace
 // Brighton devices.
-class Bme700Editor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class Bme700Editor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit Bme700Editor(Bme700Processor& p);

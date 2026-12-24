@@ -7,17 +7,13 @@
 #include <cmath>
 #include <cstring>
 
-namespace
-{
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float lo, float hi, float step,
-                                      float def)
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float lo, float hi, float step, float def)
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
         range.interval = step;
-    return new juce::AudioParameterFloat(juce::ParameterID{id, 1},
-                                         name, range, def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, def);
 }
 
 // Panel device names from brightonDX.c locations/algopanel
@@ -27,7 +23,12 @@ juce::AudioParameterFloat* floatParam(const char* id, const char* name,
 // (buttons to 1.01, transpose 0..5 stepped); spares (type -1)
 // carry junk floats up to 4.0 in factory memories, seeded
 // verbatim, so their range covers the shipped values.
-struct DevDef { const char* name; float hi; bool stepped; };
+struct DevDef
+{
+    const char* name;
+    float hi;
+    bool stepped;
+};
 const DevDef kDevs[149] = {
     {"OP1 In Gain", 1, false},
     {"OP1 Tune", 1, false},
@@ -181,8 +182,7 @@ const DevDef kDevs[149] = {
 };
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-DxProcessor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout DxProcessor::createLayout()
 {
     // Defaults = DxVoice::Params defaults =
     // dxConfigure startup programme dx0.mem, devices 0..148.
@@ -192,17 +192,14 @@ DxProcessor::createLayout()
     {
         char id[8];
         std::snprintf(id, sizeof(id), "d%d", i);
-        p.emplace_back(floatParam(id, kDevs[i].name, 0.0f,
-                                  kDevs[i].hi,
-                                  kDevs[i].stepped ? 1.0f : 0.0f,
-                                  d.d[(size_t) i]));
+        p.emplace_back(
+            floatParam(id, kDevs[i].name, 0.0f, kDevs[i].hi, kDevs[i].stepped ? 1.0f : 0.0f, d.d[(size_t) i]));
     }
     return {p.begin(), p.end()};
 }
 
 DxProcessor::DxProcessor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjMemorySeedFactory();
@@ -276,10 +273,7 @@ void DxProcessor::inputNoteOff(int note)
         }
     if (!known)
         return;
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [note](const HeldNote& h) {
-                                    return h.input == note;
-                                }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     voice_.noteOff(note); // pitch kept through release
 }
@@ -299,15 +293,13 @@ void DxProcessor::programChange(int program)
     std::vector<float> slots((size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE);
     std::vector<unsigned char> occupied((size_t) BJ_MEMORY_SLOTS);
     bjMemoryExport(slots.data(), occupied.data());
-    if (program < 0 || program >= BJ_MEMORY_SLOTS
-        || !occupied[(size_t) program])
+    if (program < 0 || program >= BJ_MEMORY_SLOTS || !occupied[(size_t) program])
         return;
     for (int i = 0; i < BJ_MEMORY_ACTIVE; ++i)
         setDevRaw(i, slots[(size_t) program * BJ_MEMORY_ACTIVE + i]);
 }
 
-void DxProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                 int start, int num)
+void DxProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -338,8 +330,7 @@ void DxProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void DxProcessor::processBlock(juce::AudioBuffer<float>& buffer,
-                                juce::MidiBuffer& midi)
+void DxProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -368,16 +359,14 @@ void DxProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
@@ -387,8 +376,7 @@ void DxProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             else if (msg.isNoteOff())
                 inputNoteOff(msg.getNoteNumber());
             else if (msg.isPitchWheel())
-                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f)
-                                  / 8192.0f);
+                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
             else if (msg.isProgramChange())
                 programChange(msg.getProgramChangeNumber());
             else if (msg.isController() && msg.getControllerNumber() == 1)
@@ -480,7 +468,9 @@ juce::AudioProcessorEditor* DxProcessor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<DxEditor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<DxEditor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -512,14 +502,11 @@ void DxProcessor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }

@@ -26,7 +26,7 @@ bj::schematic::Diagram brisbaneSchematic(); // PluginEditor.cpp (P4.7 S-V20)
 // transpose down/up, MULTI LFO, layer copy.
 std::vector<bj::PresetMapEntry> brisbanePresetMap(); // PluginEditor.cpp (P4.7)
 void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set); // PluginEditor.cpp
-std::vector<juce::String> brisbanePresetExtraParams(); // PluginEditor.cpp
+std::vector<juce::String> brisbanePresetExtraParams();                                           // PluginEditor.cpp
 
 class ObxaProcessor : public juce::AudioProcessor
 {
@@ -45,10 +45,7 @@ public:
     bool hasEditor() const override { return true; }
 #endif
 
-    const juce::String getName() const override
-    {
-        return "Bristol - Oberheim OB-Xa";
-    }
+    const juce::String getName() const override { return "Bristol - Oberheim OB-Xa"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -65,7 +62,10 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
-    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf, brisbanePresetExtra, brisbanePresetExtraParams()}}; // P4.7 presets (Simple view)
+    bj::Presets presets{apvts,
+                        {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
+                         brisbanePresetMap, bjMemoryDeviceOf, brisbanePresetExtra,
+                         brisbanePresetExtraParams()}}; // P4.7 presets (Simple view)
 
     void handleBrightonMsg(int controller, int oper, int value, int chan);
     bool syncingToGui = false;
@@ -76,20 +76,13 @@ public:
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     ObxaVoice::Params readParams(int layer) const;
-    float rawParam(const char* id) const
-    {
-        return apvts.getRawParameterValue(id)->load();
-    }
+    float rawParam(const char* id) const { return apvts.getRawParameterValue(id)->load(); }
     float rawLayer(int layer, const char* base) const
     {
-        return rawParam(((layer == 0 ? "a_" : "b_")
-                         + juce::String(base)).toRawUTF8());
+        return rawParam(((layer == 0 ? "a_" : "b_") + juce::String(base)).toRawUTF8());
     }
     int mode() const { return (int) rawParam("mode"); } // 0 poly 1 split 2 layer
-    int voiceLimit(int layer) const
-    {
-        return (layer == 0 && mode() == 0) ? 10 : 5;
-    }
+    int voiceLimit(int layer) const { return (layer == 0 && mode() == 0) ? 10 : 5; }
 
     struct Voice
     {
@@ -157,7 +150,12 @@ private:
     void renderSegment(juce::AudioBuffer<float>& buffer, int start, int num);
     void pollModsAndMode();
 
-    struct GuiNote { int note; bool on; int chan; };
+    struct GuiNote
+    {
+        int note;
+        bool on;
+        int chan;
+    };
     std::mutex guiMutex_;
     std::vector<GuiNote> guiNotes_;
 

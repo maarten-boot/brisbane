@@ -7,8 +7,7 @@
 // what libbrighton rendered (600x320, the realisticApp window size) and
 // injects mouse events into Brighton. No JUCE widgets replace
 // Brighton devices.
-class Mg1Editor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class Mg1Editor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit Mg1Editor(Mg1Processor& p);

@@ -10,10 +10,8 @@
 #if BJ_ENABLE_LOG
 inline void bjLog(const char* stage)
 {
-    auto file = bjCacheRoot()
-                    .getChildFile("bristol-crumar-trilogy-log.txt");
-    file.appendText(juce::Time::getCurrentTime().toString(true, true, true, true)
-                    + "  " + stage + "\n");
+    auto file = bjCacheRoot().getChildFile("bristol-crumar-trilogy-log.txt");
+    file.appendText(juce::Time::getCurrentTime().toString(true, true, true, true) + "  " + stage + "\n");
 }
 #else
 inline void bjLog(const char*) {}

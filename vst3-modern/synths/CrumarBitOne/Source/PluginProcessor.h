@@ -25,10 +25,10 @@ bj::schematic::Diagram brisbaneSchematic(); // PluginEditor.cpp (P4.7 S-V20)
 // automation is translated through the same bitoneRange table the
 // panel uses. Arpeggiator/sequencer/chord per layer via the
 // extended addresses 150..165.
-std::vector<bj::PresetMapEntry> brisbanePresetMap(); // PluginEditor.cpp (P4.7)
+std::vector<bj::PresetMapEntry> brisbanePresetMap();                         // PluginEditor.cpp (P4.7)
 int brisbanePresetDeviceOf(int index, float value, int* panel, int* device); // PluginEditor.cpp
 void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set); // PluginEditor.cpp
-std::vector<juce::String> brisbanePresetExtraParams(); // PluginEditor.cpp
+std::vector<juce::String> brisbanePresetExtraParams();                                           // PluginEditor.cpp
 
 class BitOneProcessor : public juce::AudioProcessor
 {
@@ -47,10 +47,7 @@ public:
     bool hasEditor() const override { return true; }
 #endif
 
-    const juce::String getName() const override
-    {
-        return "Bristol - Crumar Bit One";
-    }
+    const juce::String getName() const override { return "Bristol - Crumar Bit One"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -67,7 +64,10 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
-    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, brisbanePresetDeviceOf, brisbanePresetExtra, brisbanePresetExtraParams()}}; // P4.7 presets (Simple view)
+    bj::Presets presets{apvts,
+                        {bjMemoryEnsureSeeded, bjMemExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
+                         brisbanePresetMap, brisbanePresetDeviceOf, brisbanePresetExtra,
+                         brisbanePresetExtraParams()}}; // P4.7 presets (Simple view)
 
     void handleBrightonMsg(int controller, int oper, int value, int chan);
     bool syncingToGui = false;
@@ -82,36 +82,18 @@ public:
     int keyMode() const { return keyMode_; } // 0 single 1 split 2 layer
 
     // Audit/test access (native test target only uses these).
-    const bitonevoice::Params& layerParams(int layer) const
-    {
-        return layers_[(size_t) layer].params;
-    }
+    const bitonevoice::Params& layerParams(int layer) const { return layers_[(size_t) layer].params; }
     int activeVoiceCount(int layer) const;
-    int heldCount(int layer) const
-    {
-        return (int) layers_[(size_t) layer].held.size();
-    }
-    int layerTranspose(int layer) const
-    {
-        return layers_[(size_t) layer].transpose;
-    }
+    int heldCount(int layer) const { return (int) layers_[(size_t) layer].held.size(); }
+    int layerTranspose(int layer) const { return layers_[(size_t) layer].transpose; }
     int splitHigh() const { return highKey_; }
     int splitLow() const { return lowKey_; }
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
-    float rawParam(const char* id) const
-    {
-        return apvts.getRawParameterValue(id)->load();
-    }
-    float rawAddr(int layer, int addr) const
-    {
-        return apvts.getRawParameterValue(addrId(layer, addr))->load();
-    }
-    static juce::String addrId(int layer, int addr)
-    {
-        return (layer == 0 ? "a_p" : "b_p") + juce::String(addr);
-    }
+    float rawParam(const char* id) const { return apvts.getRawParameterValue(id)->load(); }
+    float rawAddr(int layer, int addr) const { return apvts.getRawParameterValue(addrId(layer, addr))->load(); }
+    static juce::String addrId(int layer, int addr) { return (layer == 0 ? "a_p" : "b_p") + juce::String(addr); }
     int voiceLimit(int layer) const;
 
     struct Voice
@@ -139,15 +121,15 @@ private:
         bitonevoice::Params params;
         std::vector<HeldNote> held;
         bool sustainPedal = false;
-        float pitchWheel = 0.0f;   // -1..1, +-2 semitones
-        float modWheel = 0.0f;     // contcontroller[1]
-        int transpose = 0;         // semitones (127/TRANSPOSE)
-        int channel = 0;           // MIDI channel (127/MIDICHANNEL)
-        float glideValue = 0.0f;   // addr 79 (126/0)
-        float glideMax = 5.0f;     // NRP glide (addr 138), default 5
-        float velPower = 1.0f;     // addr 69 velocity curve exponent
-        float emuGain = 0.0f;      // addr 139 NRP gain (unused in engine)
-        bool nrpEnable = false;    // addr 123
+        float pitchWheel = 0.0f; // -1..1, +-2 semitones
+        float modWheel = 0.0f;   // contcontroller[1]
+        int transpose = 0;       // semitones (127/TRANSPOSE)
+        int channel = 0;         // MIDI channel (127/MIDICHANNEL)
+        float glideValue = 0.0f; // addr 79 (126/0)
+        float glideMax = 5.0f;   // NRP glide (addr 138), default 5
+        float velPower = 1.0f;   // addr 69 velocity curve exponent
+        float emuGain = 0.0f;    // addr 139 NRP gain (unused in engine)
+        bool nrpEnable = false;  // addr 123
         // Arpeggiator/sequencer/chord (arpeggiator.c, addr 150..165)
         bool arpOn = false, seqOn = false, chordOn = false;
         bool arpTrigger = false;
@@ -166,7 +148,7 @@ private:
     int keyMode_ = 0;             // 0 single, 1 split, 2 layer
     int highKey_ = 127, lowKey_ = 126;
     int bank_ = 0;
-    float masterTune_ = 0.5f;     // device 203 (126/1), both layers
+    float masterTune_ = 0.5f; // device 203 (126/1), both layers
     int ageCounter_ = 0;
     double sampleRate_ = 44100.0;
     std::atomic<bool> panic_{false};
@@ -201,7 +183,12 @@ private:
     void renderSegment(juce::AudioBuffer<float>& buffer, int start, int num);
     void syncPatternToGui(int layer);
 
-    struct GuiNote { int note; bool on; int chan; };
+    struct GuiNote
+    {
+        int note;
+        bool on;
+        int chan;
+    };
     std::mutex guiMutex_;
     std::vector<GuiNote> guiNotes_;
 

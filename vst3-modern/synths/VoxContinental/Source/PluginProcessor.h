@@ -40,10 +40,7 @@ public:
 #else
     bool hasEditor() const override { return true; }
 #endif
-    const juce::String getName() const override
-    {
-        return "Bristol - Vox Continental";
-    }
+    const juce::String getName() const override { return "Bristol - Vox Continental"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -57,7 +54,9 @@ public:
     void setStateInformation(const void* data, int size) override;
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
-    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
+    bj::Presets presets{apvts,
+                        {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
+                         brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
     void handleBrightonMsg(int controller, int oper, int value);
     bool syncingToGui = false;
     void requestPanic() { panic_.store(true); }
@@ -65,10 +64,7 @@ public:
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     VoxVoice::Params readParams() const;
-    float rawParam(const char* id) const
-    {
-        return apvts.getRawParameterValue(id)->load();
-    }
+    float rawParam(const char* id) const { return apvts.getRawParameterValue(id)->load(); }
     float dev(int i) const
     {
         char id[8];
@@ -88,9 +84,18 @@ private:
     std::atomic<float> modWheel_{0.0f};
     std::atomic<bool> panic_{false};
     bool sustainPedal_ = false;
-    struct HeldNote { int input; float velocity; bool released = false; };
+    struct HeldNote
+    {
+        int input;
+        float velocity;
+        bool released = false;
+    };
     std::vector<HeldNote> held_;
-    struct GuiNote { int note; bool on; };
+    struct GuiNote
+    {
+        int note;
+        bool on;
+    };
     std::mutex guiMutex_;
     std::vector<GuiNote> guiNotes_;
     std::vector<float> outLBuf_, outRBuf_;

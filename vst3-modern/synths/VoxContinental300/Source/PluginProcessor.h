@@ -40,10 +40,7 @@ public:
 #else
     bool hasEditor() const override { return true; }
 #endif
-    const juce::String getName() const override
-    {
-        return "Bristol - Vox Continental 300";
-    }
+    const juce::String getName() const override { return "Bristol - Vox Continental 300"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -56,8 +53,11 @@ public:
     void getStateInformation(juce::MemoryBlock& dest) override;
     void setStateInformation(const void* data, int size) override;
     juce::AudioProcessorValueTreeState apvts;
-    bj::UiKeys uiKeys{{{"Upper", [] { return 2; }}, {"Lower", [] { return 1; }}}}; // P4.7 on-screen keyboards (ch 1 lower, ch 2 upper)
-    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
+    bj::UiKeys uiKeys{{{"Upper", [] { return 2; }},
+                       {"Lower", [] { return 1; }}}}; // P4.7 on-screen keyboards (ch 1 lower, ch 2 upper)
+    bj::Presets presets{apvts,
+                        {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
+                         brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
     void handleBrightonMsg(int controller, int oper, int value);
     bool syncingToGui = false;
     void requestPanic() { panic_.store(true); }
@@ -91,9 +91,20 @@ private:
     float lastVolume_ = 0.6629847288131714f;
     std::atomic<bool> panic_{false};
     bool sustainPedal_[2] = {false, false};
-    struct HeldNote { int manual; int input; float velocity; bool released = false; };
+    struct HeldNote
+    {
+        int manual;
+        int input;
+        float velocity;
+        bool released = false;
+    };
     std::vector<HeldNote> held_;
-    struct GuiNote { int manual; int note; bool on; };
+    struct GuiNote
+    {
+        int manual;
+        int note;
+        bool on;
+    };
     std::mutex guiMutex_;
     std::vector<GuiNote> guiNotes_;
     std::vector<float> outLBuf_, outRBuf_;

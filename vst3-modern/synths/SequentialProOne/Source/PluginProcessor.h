@@ -40,10 +40,7 @@ public:
     bool hasEditor() const override { return true; }
 #endif
 
-    const juce::String getName() const override
-    {
-        return "Bristol - Sequential Pro-One";
-    }
+    const juce::String getName() const override { return "Bristol - Sequential Pro-One"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -60,7 +57,9 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
-    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
+    bj::Presets presets{apvts,
+                        {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
+                         brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
 
     void handleBrightonMsg(int controller, int oper, int value);
     bool syncingToGui = false;
@@ -69,26 +68,15 @@ public:
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     ProOneVoice::Params readParams() const;
-    float rawParam(const char* id) const
-    {
-        return apvts.getRawParameterValue(id)->load();
-    }
+    float rawParam(const char* id) const { return apvts.getRawParameterValue(id)->load(); }
     bool droneOn() const
     {
         // pro1Controller case 27 (Metro) falls through to case 28
         // (Drone): Metro on also drones.
         return rawParam("drone") > 0.5f || rawParam("metro") > 0.5f;
     }
-    bool seqDriving() const
-    {
-        return rawParam("seqOn") > 0.5f && rawParam("recPlay") < 0.5f
-            && !sequence_.empty();
-    }
-    bool arpDriving() const
-    {
-        return (int) rawParam("upDown") != 1 && !held_.empty()
-            && !seqDriving();
-    }
+    bool seqDriving() const { return rawParam("seqOn") > 0.5f && rawParam("recPlay") < 0.5f && !sequence_.empty(); }
+    bool arpDriving() const { return (int) rawParam("upDown") != 1 && !held_.empty() && !seqDriving(); }
 
     void inputNoteOn(int note, float velocity);
     void inputNoteOff(int note);
@@ -99,7 +87,7 @@ private:
     void renderSegment(juce::AudioBuffer<float>& buffer, int start, int num);
 
     ProOneVoice voice_;
-    int currentNote_ = -1;   // sounding/last note, kept in release
+    int currentNote_ = -1; // sounding/last note, kept in release
     bool gate_ = false;
     bool active_ = false;
     bool triggerPending_ = false;
@@ -124,7 +112,7 @@ private:
     std::vector<HeldNote> held_; // last = highest priority
 
     // Sequencer / arpeggiator (arpeggiator.c semantics).
-    std::vector<int> sequence_;              // learned notes
+    std::vector<int> sequence_;                // learned notes
     std::map<int, std::vector<int>> seqSlots_; // per memory slot
     bool seqLearn_ = false;
     size_t seqIndex_ = 0;
@@ -132,10 +120,17 @@ private:
     int stepCountdown_ = 0;
     int lastMode_ = 0; // 0 direct, 1 arp, 2 seq
 
-    struct GuiNote { int note; bool on; };
+    struct GuiNote
+    {
+        int note;
+        bool on;
+    };
     std::mutex guiMutex_;
     std::vector<GuiNote> guiNotes_;
-    struct GuiMsg { int controller, oper, value; };
+    struct GuiMsg
+    {
+        int controller, oper, value;
+    };
     std::vector<GuiMsg> guiMsgs_; // seq slot save/load (0x1003/4)
 
     std::vector<float> gateBuf_, trigBuf_, pitchBuf_, monoBuf_;

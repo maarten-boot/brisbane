@@ -53,7 +53,7 @@ brightonmalloc(size_t size)
 	}
 	bzero(mem, size);
 
-	return(mem);
+	return (mem);
 }
 
 void
@@ -66,13 +66,13 @@ brightonfree(void *mem)
 FILE *
 brightonfopen(char *filename, char *permissions)
 {
-	return(fopen(filename, permissions));
+	return (fopen(filename, permissions));
 }
 
 char *
 brightonfgets(char *line, int size, FILE *fd)
 {
-	return(fgets(line, size, fd));
+	return (fgets(line, size, fd));
 }
 
 int
@@ -81,7 +81,7 @@ brightonfclose(FILE *fd)
 	/*
 	 * This may or may not cause a fault at some point.
 	 */
-	return(fclose(fd));
+	return (fclose(fd));
 }
 
 #ifdef nothing
@@ -94,7 +94,7 @@ brightonfopen(char *filename, char *permissions)
 	/*
 	 * We only use fopen for reading work, it was easy but gave problems
 	 */
-	return((FILE *) open(filename, O_RDONLY));
+	return ((FILE *) open(filename, O_RDONLY));
 }
 
 char *
@@ -106,26 +106,26 @@ brightonfgets(char *line, int size, FILE *FD)
 	 * This is not going to be the fastest code, we can work on buffer
 	 * optimisation later.
 	 */
-	while (count < size) {
+	while (count < size)
+	{
 		if (read(fd, &line[count], 1) < 0)
 		{
 			if (count == 0)
-				return(NULL);
+				return (NULL);
 			line[count] = '\0';
-			return(line);
+			return (line);
 		}
 
-		if ((line[count] == '\n')
-			|| (line[count] == '\r'))
+		if ((line[count] == '\n') || (line[count] == '\r'))
 		{
 			line[count] = '\0';
-			return(line);
+			return (line);
 		}
 
 		count++;
 	}
 
-	return(line);
+	return (line);
 }
 
 int
@@ -134,6 +134,6 @@ brightonfclose(FILE *fd)
 	/*
 	 * This may or may not cause a fault at some point.
 	 */
-	return(close((int) fd));
+	return (close((int) fd));
 }
 #endif

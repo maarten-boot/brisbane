@@ -30,11 +30,16 @@ guimain global;
 static guiSynth bj_synth;
 static BjMidiFn bj_midi_fn = 0;
 
-void bjSetMidiCallback(BjMidiFn fn) { bj_midi_fn = fn; }
+void
+bjSetMidiCallback(BjMidiFn fn)
+{
+	bj_midi_fn = fn;
+}
 
 /* Called by the editor before bjCreate(): set up the single guiSynth
  * brightonJuno.c's junoInit() expects to find. */
-void bjInitSynth(void)
+void
+bjInitSynth(void)
 {
 	/* Another editor of this synth is open: the guiSynth is in use
 	 * (bjCreate shares the window). bjFreeSynth() clears it. */
@@ -58,7 +63,8 @@ void bjInitSynth(void)
 	bj_synth.resources = &junoApp;
 }
 
-void bjSetSynthWindow(void *win)
+void
+bjSetSynthWindow(void *win)
 {
 	bj_synth.win = (brightonWindow *) win;
 }
@@ -68,7 +74,8 @@ void bjSetSynthWindow(void *win)
  * second manual's (mem, seq1, seq2, dispatch; the second manual shares
  * some of them: each block is freed once) and clear the guiSynth, so the
  * next bjInitSynth() starts clean. */
-void bjFreeSynth(void)
+void
+bjFreeSynth(void)
 {
 	guiSynth *second = (guiSynth *) bj_synth.second;
 	void *p[8];
@@ -97,7 +104,8 @@ void bjFreeSynth(void)
 	memset(&bj_synth, 0, sizeof(bj_synth));
 }
 
-guiSynth *findSynth(guiSynth *synth, brightonWindow *win)
+guiSynth *
+findSynth(guiSynth *synth, brightonWindow *win)
 {
 	if (synth == 0)
 		return 0;
@@ -108,29 +116,42 @@ guiSynth *findSynth(guiSynth *synth, brightonWindow *win)
 	return findSynth(synth->next, win);
 }
 
-int destroySynth(brightonWindow *win)
+int
+destroySynth(brightonWindow *win)
 {
 	(void) win;
 	return 0;
 }
 
-int initConnection(guimain *g, guiSynth *synth)
+int
+initConnection(guimain *g, guiSynth *synth)
 {
-	(void) g; (void) synth;
+	(void) g;
+	(void) synth;
 	return 0; /* sid 0: no socket, bristolMidiSendMsg is in-process */
 }
 
-int configureGlobals(guiSynth *synth)
+int
+configureGlobals(guiSynth *synth)
 {
 	(void) synth;
 	return 0;
 }
 
-void cleanout(brightonWindow *win) { (void) win; }
-void clearout(int result) { (void) result; }
+void
+cleanout(brightonWindow *win)
+{
+	(void) win;
+}
+void
+clearout(int result)
+{
+	(void) result;
+}
 
 /* Same implementation as brightonRoutines.c displayText(). */
-int displayText(guiSynth *synth, char *text, int value, int index)
+int
+displayText(guiSynth *synth, char *text, int value, int index)
 {
 	brightonEvent event;
 	char display[32];
@@ -167,29 +188,60 @@ static int bj_mem_autoseeded = 0;
  * state), so user memories from a DAW project are never overwritten.
  * brightonJuno.c memory up/down loops until loadMemory succeeds;
  * with factory slots present it always terminates, as in Bristol. */
-static const struct { int slot; float param[BJ_MEMORY_ACTIVE]; }
-bj_factory[] = {
-	{ 0, { 1.0f, 0.470588f, 0.0f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.615385f, 0.0f, 1.0f, 0.115385f, 1.0f, 2.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.961538f, 0.0f, 0.5f, 0.326923f, 0.25f, 1.0f, 1.0f, 0.192308f, 0.519231f, 0.0384616f, 0.0769231f, 1.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-	{ 1, { 1.0f, 0.269231f, 0.5f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.211538f, 0.307692f, 1.0f, 0.0961539f, 0.615385f, 0.0f, 1.0f, 0.0f, 1.0f, 0.576923f, 0.0f, 0.0f, 0.538462f, 0.846154f, 0.0f, 0.0961539f, 0.384615f, 0.0961539f, 0.0f, 0.980769f, 0.0192308f, 0.653846f, 0.75f, 0.153846f, 1.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-	{ 2, { 1.0f, 0.557692f, 0.0384616f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0192308f, 0.903846f, 0.0f, 0.307692f, 0.115385f, 0.0769231f, 1.0f, 1.0f, 0.173077f, 0.5f, 0.173077f, 0.0769231f, 0.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-	{ 3, { 1.0f, 0.557692f, 0.0384616f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.326923f, 0.423077f, 1.0f, 0.0576923f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0192308f, 0.903846f, 0.0f, 0.307692f, 0.211538f, 0.0769231f, 1.0f, 1.0f, 0.480769f, 0.75f, 0.173077f, 0.288462f, 0.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-	{ 4, { 1.0f, 1.0f, 0.153846f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.45098f, 0.392157f, 1.0f, 0.0f, 0.901961f, 2.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.211538f, 0.0192308f, 0.153846f, 0.365385f, 0.0f, 0.442308f, 0.173077f, 1.0f, 1.0f, 0.557692f, 0.0769231f, 0.346154f, 0.0961539f, 0.0f, 1.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-	{ 5, { 1.0f, 1.0f, 0.153846f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.45098f, 0.392157f, 1.0f, 0.0f, 0.901961f, 2.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0769231f, 0.730769f, 0.365385f, 0.0f, 0.0f, 0.557692f, 1.0f, 0.0f, 0.807692f, 0.0f, 0.653846f, 0.807692f, 0.153846f, 1.0f, 2.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-	{ 6, { 1.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.115385f, 1.0f, 0.0f, 0.923077f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.211538f, 0.384615f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.7f, 0.0192308f, 0.0576923f, 0.807692f, 0.0f, 1.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-	{ 7, { 1.0f, 0.0f, 0.0f, 0.5f, 0.0284979f, 0.0f, 1.0f, 0.0f, 0.0f, 0.538462f, 1.0f, 0.0f, 0.923077f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.211538f, 0.384615f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.74f, 0.0192308f, 0.0576923f, 0.807692f, 0.0f, 1.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-	{ 100, { 1.0f, 0.470588f, 0.352941f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.215686f, 1.0f, 0.0f, 0.588235f, 2.0f, 1.0f, 1.0f, 1.0f, 0.764706f, 0.0f, 0.0f, 0.28f, 0.66f, 0.0f, 0.36f, 0.0392157f, 0.46f, 0.0f, 0.42f, 0.0f, 0.45098f, 0.4f, 0.0f, 1.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+static const struct
+{
+	int slot;
+	float param[BJ_MEMORY_ACTIVE];
+} bj_factory[] = {
+	{0,
+		{1.0f, 0.470588f, 0.0f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.615385f, 0.0f, 1.0f, 0.115385f, 1.0f, 2.0f, 1.0f, 0.0f,
+			1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.961538f, 0.0f, 0.5f, 0.326923f, 0.25f, 1.0f, 1.0f, 0.192308f, 0.519231f,
+			0.0384616f, 0.0769231f, 1.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+	{1,
+		{1.0f, 0.269231f, 0.5f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.211538f, 0.307692f, 1.0f, 0.0961539f, 0.615385f, 0.0f,
+			1.0f, 0.0f, 1.0f, 0.576923f, 0.0f, 0.0f, 0.538462f, 0.846154f, 0.0f, 0.0961539f, 0.384615f, 0.0961539f,
+			0.0f, 0.980769f, 0.0192308f, 0.653846f, 0.75f, 0.153846f, 1.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+	{2,
+		{1.0f, 0.557692f, 0.0384616f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f,
+			1.0f, 1.0f, 0.0f, 0.0f, 0.0192308f, 0.903846f, 0.0f, 0.307692f, 0.115385f, 0.0769231f, 1.0f, 1.0f,
+			0.173077f, 0.5f, 0.173077f, 0.0769231f, 0.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+	{3,
+		{1.0f, 0.557692f, 0.0384616f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.326923f, 0.423077f, 1.0f, 0.0576923f, 1.0f, 1.0f,
+			1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0192308f, 0.903846f, 0.0f, 0.307692f, 0.211538f, 0.0769231f, 1.0f,
+			1.0f, 0.480769f, 0.75f, 0.173077f, 0.288462f, 0.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+	{4,
+		{1.0f, 1.0f, 0.153846f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.45098f, 0.392157f, 1.0f, 0.0f, 0.901961f, 2.0f, 1.0f,
+			0.0f, 1.0f, 1.0f, 0.211538f, 0.0192308f, 0.153846f, 0.365385f, 0.0f, 0.442308f, 0.173077f, 1.0f, 1.0f,
+			0.557692f, 0.0769231f, 0.346154f, 0.0961539f, 0.0f, 1.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+	{5,
+		{1.0f, 1.0f, 0.153846f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.45098f, 0.392157f, 1.0f, 0.0f, 0.901961f, 2.0f, 1.0f,
+			0.0f, 1.0f, 1.0f, 0.0f, 0.0769231f, 0.730769f, 0.365385f, 0.0f, 0.0f, 0.557692f, 1.0f, 0.0f, 0.807692f,
+			0.0f, 0.653846f, 0.807692f, 0.153846f, 1.0f, 2.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+	{6,
+		{1.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.115385f, 1.0f, 0.0f, 0.923077f, 1.0f, 1.0f, 1.0f, 1.0f,
+			1.0f, 0.0f, 0.0f, 0.211538f, 0.384615f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.7f, 0.0192308f, 0.0576923f,
+			0.807692f, 0.0f, 1.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+	{7,
+		{1.0f, 0.0f, 0.0f, 0.5f, 0.0284979f, 0.0f, 1.0f, 0.0f, 0.0f, 0.538462f, 1.0f, 0.0f, 0.923077f, 1.0f, 1.0f, 1.0f,
+			1.0f, 1.0f, 0.0f, 0.0f, 0.211538f, 0.384615f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.74f, 0.0192308f, 0.0576923f,
+			0.807692f, 0.0f, 1.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+	{100,
+		{1.0f, 0.470588f, 0.352941f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.215686f, 1.0f, 0.0f, 0.588235f, 2.0f, 1.0f,
+			1.0f, 1.0f, 0.764706f, 0.0f, 0.0f, 0.28f, 0.66f, 0.0f, 0.36f, 0.0392157f, 0.46f, 0.0f, 0.42f, 0.0f,
+			0.45098f, 0.4f, 0.0f, 1.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
 };
 
-static void bjMemorySeed(guiSynth *synth)
+static void
+bjMemorySeed(guiSynth *synth)
 {
 	int i;
 	(void) synth;
 	for (i = 0; i < BJ_MEMORY_SLOTS; i++)
 		if (bj_mem_occupied[i])
 			return;
-	for (i = 0; i < (int) (sizeof(bj_factory) / sizeof(bj_factory[0])); i++) {
-		memcpy(bj_mem_slots[bj_factory[i].slot], bj_factory[i].param,
-			BJ_MEMORY_ACTIVE * sizeof(float));
+	for (i = 0; i < (int) (sizeof(bj_factory) / sizeof(bj_factory[0])); i++)
+	{
+		memcpy(bj_mem_slots[bj_factory[i].slot], bj_factory[i].param, BJ_MEMORY_ACTIVE * sizeof(float));
 		bj_mem_occupied[bj_factory[i].slot] = 1;
 	}
 	bj_mem_autoseeded = 1;
@@ -198,12 +250,14 @@ static void bjMemorySeed(guiSynth *synth)
 /* Factory slot 0 (juno0.mem) is the default panel; the editor's
  * post-sync call must not overwrite it with host state. Kept as a
  * no-op for API compatibility. */
-void bjMemorySeedFromCurrent(void)
+void
+bjMemorySeedFromCurrent(void)
 {
 	bj_mem_autoseeded = 0;
 }
 
-void bjMemoryExport(float *slots, unsigned char *occupied)
+void
+bjMemoryExport(float *slots, unsigned char *occupied)
 {
 	if (slots)
 		memcpy(slots, bj_mem_slots, sizeof(bj_mem_slots));
@@ -211,7 +265,8 @@ void bjMemoryExport(float *slots, unsigned char *occupied)
 		memcpy(occupied, bj_mem_occupied, sizeof(bj_mem_occupied));
 }
 
-void bjMemoryImport(const float *slots, const unsigned char *occupied)
+void
+bjMemoryImport(const float *slots, const unsigned char *occupied)
 {
 	if (slots)
 		memcpy(bj_mem_slots, slots, sizeof(bj_mem_slots));
@@ -220,12 +275,14 @@ void bjMemoryImport(const float *slots, const unsigned char *occupied)
 	bj_mem_autoseeded = 0;
 }
 
-int loadMemory(guiSynth *synth, char *name, char *unused, int location,
-	int active, int firstDev, int flags)
+int
+loadMemory(guiSynth *synth, char *name, char *unused, int location, int active, int firstDev, int flags)
 {
 	brightonEvent event;
 	int i, count;
-	(void) name; (void) unused; (void) firstDev;
+	(void) name;
+	(void) unused;
+	(void) firstDev;
 	if (synth == 0 || synth->win == 0 || synth->mem.param == 0)
 		return -1;
 	if (active == 0)
@@ -241,13 +298,13 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 	if (flags & BRISTOL_STAT)
 		return 0;
 	count = active < BJ_MEMORY_ACTIVE ? active : BJ_MEMORY_ACTIVE;
-	memcpy(synth->mem.param, bj_mem_slots[location],
-		count * sizeof(float));
+	memcpy(synth->mem.param, bj_mem_slots[location], count * sizeof(float));
 	if (flags & BRISTOL_NOCALLS)
 		return 0;
 	synth->flags |= MEM_LOADING;
 	memset(&event, 0, sizeof(event));
-	for (i = 0; i < count; i++) {
+	for (i = 0; i < count; i++)
+	{
 		event.type = BRIGHTON_FLOAT;
 		event.value = synth->mem.param[i];
 		bjMemoryParamChange(synth->win, synth->resources, synth->panel, i, &event);
@@ -256,11 +313,13 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 	return 0;
 }
 
-int saveMemory(guiSynth *synth, char *name, char *unused, int location,
-	int firstDev)
+int
+saveMemory(guiSynth *synth, char *name, char *unused, int location, int firstDev)
 {
 	int count;
-	(void) name; (void) unused; (void) firstDev;
+	(void) name;
+	(void) unused;
+	(void) firstDev;
 	if (synth == 0 || synth->mem.param == 0 || location < 0)
 		return -1;
 	bjMemorySeed(synth);
@@ -270,8 +329,7 @@ int saveMemory(guiSynth *synth, char *name, char *unused, int location,
 	count = synth->mem.active;
 	if (count <= 0 || count > BJ_MEMORY_ACTIVE)
 		count = BJ_MEMORY_ACTIVE;
-	memcpy(bj_mem_slots[location], synth->mem.param,
-		count * sizeof(float));
+	memcpy(bj_mem_slots[location], synth->mem.param, count * sizeof(float));
 	bj_mem_occupied[location] = 1;
 	return 0;
 }
@@ -279,21 +337,24 @@ int saveMemory(guiSynth *synth, char *name, char *unused, int location,
 /* The engine seam: every panel/keyboard/mod change in brightonJuno.c
  * and brightonKeyboards.h arrives here as (controller, operator, value),
  * the same triple Bristol sends to its engine. Forward to JUCE. */
-int bristolMidiSendMsg(int fd, int chan, int controller, int oper,
-	int value)
+int
+bristolMidiSendMsg(int fd, int chan, int controller, int oper, int value)
 {
-	(void) fd; (void) chan;
+	(void) fd;
+	(void) chan;
 	if (bj_midi_fn)
 		bj_midi_fn(controller, oper, value);
 	return 0;
 }
 
-int bristolMidiControl(int fd, int chan, int controller, int oper,
-	int value)
+int
+bristolMidiControl(int fd, int chan, int controller, int oper, int value)
 {
 	/* Mod wheel: brightonKeyboards.h sends (fd, chan, 0, 1, cc1value).
 	 * Forward as controller 1 so the processor sees one convention. */
-	(void) fd; (void) chan; (void) controller;
+	(void) fd;
+	(void) chan;
+	(void) controller;
 	if (bj_midi_fn)
 		bj_midi_fn(1, oper, value);
 	return 0;
@@ -302,23 +363,62 @@ int bristolMidiControl(int fd, int chan, int controller, int oper,
 /* brightonControllers.c functions libbrighton references: ASCII-keyboard
  * playing and MIDI-CC learn registration. Not used by the mouse panel;
  * no-op in the plugin (host MIDI covers both). */
-int brightonKeyInput(brightonWindow *win, int key, int on)
-{ (void) win; (void) key; (void) on; return 0; }
-int brightonShiftKeyInput(brightonWindow *win, int key, int on, int flags)
-{ (void) win; (void) key; (void) on; (void) flags; return 0; }
-int brightonControlKeyInput(brightonWindow *win, int key, int on)
-{ (void) win; (void) key; (void) on; return 0; }
-int brightonControlShiftKeyInput(brightonWindow *win, int key, int on,
-	int flags)
-{ (void) win; (void) key; (void) on; (void) flags; return 0; }
-void brightonRegisterController(brightonDevice *dev) { (void) dev; }
+int
+brightonKeyInput(brightonWindow *win, int key, int on)
+{
+	(void) win;
+	(void) key;
+	(void) on;
+	return 0;
+}
+int
+brightonShiftKeyInput(brightonWindow *win, int key, int on, int flags)
+{
+	(void) win;
+	(void) key;
+	(void) on;
+	(void) flags;
+	return 0;
+}
+int
+brightonControlKeyInput(brightonWindow *win, int key, int on)
+{
+	(void) win;
+	(void) key;
+	(void) on;
+	return 0;
+}
+int
+brightonControlShiftKeyInput(brightonWindow *win, int key, int on, int flags)
+{
+	(void) win;
+	(void) key;
+	(void) on;
+	(void) flags;
+	return 0;
+}
+void
+brightonRegisterController(brightonDevice *dev)
+{
+	(void) dev;
+}
 
 #ifdef _WIN32
 /* brightonXpmRead.c forks gzip for .xpm.gz files; the plugin ships
  * plain .xpm, so these are never called. Stubs for the linker. */
-int fork(void) { return -1; }
-int waitpid(int pid, int *status, int options)
-{ (void) pid; (void) status; (void) options; return -1; }
+int
+fork(void)
+{
+	return -1;
+}
+int
+waitpid(int pid, int *status, int options)
+{
+	(void) pid;
+	(void) status;
+	(void) options;
+	return -1;
+}
 #endif
 
 /* Real Brighton keyboard/mod tables + keyCallback/modCallback,
@@ -327,12 +427,14 @@ int waitpid(int pid, int *status, int options)
 #include "brightonVImages.h"
 
 /* P4.7 presets (Brisbane, BjPresets.h) */
-void bjMemoryEnsureSeeded(void)
+void
+bjMemoryEnsureSeeded(void)
 {
 	bjMemorySeed(&bj_synth);
 }
 
-int bjMemoryLoadViaPanel(int slot)
+int
+bjMemoryLoadViaPanel(int slot)
 {
 	if (bj_synth.win == 0 || bj_synth.mem.param == 0)
 		return -1;
@@ -341,7 +443,8 @@ int bjMemoryLoadViaPanel(int slot)
 
 /* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, Bristol's loadMemory walk
  * (bj_memory.c); 0 when the value sets no device. */
-int bjMemoryDeviceOf(int index, float value, int *panel, int *device)
+int
+bjMemoryDeviceOf(int index, float value, int *panel, int *device)
 {
 	return bjMemoryTarget(&junoApp, bj_synth.panel, index, value, panel, device);
 }

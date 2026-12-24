@@ -7,8 +7,7 @@
 // what libbrighton rendered (290x200, the rhodesBassApp window size) and
 // injects mouse events into Brighton. No JUCE widgets replace
 // Brighton devices.
-class RhodesBassEditor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class RhodesBassEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit RhodesBassEditor(RhodesBassProcessor& p);

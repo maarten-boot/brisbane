@@ -7,8 +7,7 @@
 // what libbrighton rendered (900x385, the trilogyApp window size) and
 // injects mouse events into Brighton. No JUCE widgets replace
 // Brighton devices.
-class TrilogyEditor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class TrilogyEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit TrilogyEditor(TrilogyProcessor& p);

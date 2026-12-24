@@ -10,8 +10,7 @@
 // injected through the verbatim data-entry path (select layer,
 // select address, set entry pot) with dispatch suppressed, since
 // the processor already applied them to the engine.
-class BitOneEditor : public juce::AudioProcessorEditor,
-                     private juce::Timer
+class BitOneEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit BitOneEditor(BitOneProcessor& p);

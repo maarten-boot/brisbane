@@ -7,17 +7,13 @@
 #include <cmath>
 #include <cstring>
 
-namespace
-{
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float lo, float hi, float step,
-                                      float def)
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float lo, float hi, float step, float def)
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
         range.interval = step;
-    return new juce::AudioParameterFloat(juce::ParameterID{id, 1},
-                                         name, range, def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, def);
 }
 
 // Panel device names from brightonBME700.c locations
@@ -26,7 +22,12 @@ juce::AudioParameterFloat* floatParam(const char* id, const char* name,
 // names in Bristol; labelled by their dispatch target),
 // Tuning/Volume 75/76. Main buttons to=1.01, opts
 // buttons to=1, knobs to=1; switches stepped.
-struct DevDef { const char* name; float hi; bool stepped; };
+struct DevDef
+{
+    const char* name;
+    float hi;
+    bool stepped;
+};
 const DevDef kDevs[77] = {
     {"Mod1 Tri/Square", 1.01f, true},
     {"Mod1 Rate", 1, false},
@@ -108,8 +109,7 @@ const DevDef kDevs[77] = {
 };
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-Bme700Processor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout Bme700Processor::createLayout()
 {
     // Defaults = Bme700Voice::Params defaults =
     // BME7001.mem devices 0..74 + Tuning/Volume.
@@ -119,17 +119,14 @@ Bme700Processor::createLayout()
     {
         char id[8];
         std::snprintf(id, sizeof(id), "d%d", i);
-        p.emplace_back(floatParam(id, kDevs[i].name, 0.0f,
-                                  kDevs[i].hi,
-                                  kDevs[i].stepped ? kDevs[i].hi : 0.0f,
-                                  d.d[(size_t) i]));
+        p.emplace_back(
+            floatParam(id, kDevs[i].name, 0.0f, kDevs[i].hi, kDevs[i].stepped ? kDevs[i].hi : 0.0f, d.d[(size_t) i]));
     }
     return {p.begin(), p.end()};
 }
 
 Bme700Processor::Bme700Processor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjMemorySeedFactory();
@@ -200,10 +197,7 @@ void Bme700Processor::inputNoteOff(int note)
         }
     if (!known)
         return;
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [note](const HeldNote& h) {
-                                    return h.input == note;
-                                }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     voice_.noteOff(note); // pitch kept through release
 }
@@ -223,15 +217,13 @@ void Bme700Processor::programChange(int program)
     std::vector<float> slots((size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE);
     std::vector<unsigned char> occupied((size_t) BJ_MEMORY_SLOTS);
     bjMemoryExport(slots.data(), occupied.data());
-    if (program < 0 || program >= BJ_MEMORY_SLOTS
-        || !occupied[(size_t) program])
+    if (program < 0 || program >= BJ_MEMORY_SLOTS || !occupied[(size_t) program])
         return;
     for (int i = 0; i < BJ_MEMORY_ACTIVE; ++i)
         setDevRaw(i, slots[(size_t) program * BJ_MEMORY_ACTIVE + i]);
 }
 
-void Bme700Processor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                 int start, int num)
+void Bme700Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -262,8 +254,7 @@ void Bme700Processor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void Bme700Processor::processBlock(juce::AudioBuffer<float>& buffer,
-                                juce::MidiBuffer& midi)
+void Bme700Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -292,16 +283,14 @@ void Bme700Processor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
@@ -311,8 +300,7 @@ void Bme700Processor::processBlock(juce::AudioBuffer<float>& buffer,
             else if (msg.isNoteOff())
                 inputNoteOff(msg.getNoteNumber());
             else if (msg.isPitchWheel())
-                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f)
-                                  / 8192.0f);
+                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
             else if (msg.isProgramChange())
                 programChange(msg.getProgramChangeNumber());
             else if (msg.isController() && msg.getControllerNumber() == 64)
@@ -395,7 +383,9 @@ juce::AudioProcessorEditor* Bme700Processor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<Bme700Editor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<Bme700Editor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -427,14 +417,11 @@ void Bme700Processor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }

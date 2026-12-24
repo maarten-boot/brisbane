@@ -7,14 +7,11 @@
 #include <cmath>
 #include <cstring>
 
-namespace
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float def)
 {
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float def)
-{
-    return new juce::AudioParameterFloat(
-        juce::ParameterID{id, 1}, name,
-        juce::NormalisableRange<float>(0.0f, 1.0f), def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, juce::NormalisableRange<float>(0.0f, 1.0f),
+                                         def);
 }
 juce::AudioParameterBool* boolParam(const char* id, const char* name, bool def)
 {
@@ -22,8 +19,7 @@ juce::AudioParameterBool* boolParam(const char* id, const char* name, bool def)
 }
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-ProphetProcessor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout ProphetProcessor::createLayout()
 {
     // Defaults = ProphetVoice::Params defaults = prophet11.mem.
     ProphetVoice::Params d;
@@ -43,16 +39,14 @@ ProphetProcessor::createLayout()
     p.emplace_back(boolParam("wmPwA", "WheelMod PW A", d.wmPwA));
     p.emplace_back(boolParam("wmPwB", "WheelMod PW B", d.wmPwB));
     p.emplace_back(boolParam("wmFilter", "WheelMod Filter", d.wmFilter));
-    p.push_back(std::make_unique<juce::AudioParameterInt>(
-        juce::ParameterID{"oscATranspose", 1}, "Osc A Transpose", 0, 5,
-        d.oscATranspose));
+    p.push_back(std::make_unique<juce::AudioParameterInt>(juce::ParameterID{"oscATranspose", 1}, "Osc A Transpose", 0,
+                                                          5, d.oscATranspose));
     p.emplace_back(boolParam("oscARamp", "Osc A Sawtooth", d.oscARamp));
     p.emplace_back(boolParam("oscAPulse", "Osc A Pulse", d.oscAPulse));
     p.emplace_back(floatParam("oscAPW", "Osc A Pulse Width", d.oscAPW));
     p.emplace_back(boolParam("oscASync", "Osc A Sync", d.oscASync));
-    p.push_back(std::make_unique<juce::AudioParameterInt>(
-        juce::ParameterID{"oscBTranspose", 1}, "Osc B Transpose", 0, 5,
-        d.oscBTranspose));
+    p.push_back(std::make_unique<juce::AudioParameterInt>(juce::ParameterID{"oscBTranspose", 1}, "Osc B Transpose", 0,
+                                                          5, d.oscBTranspose));
     p.emplace_back(floatParam("oscBTune", "Osc B Tuning", d.oscBTune));
     p.emplace_back(boolParam("oscBRamp", "Osc B Sawtooth", d.oscBRamp));
     p.emplace_back(boolParam("oscBTri", "Osc B Triangle", d.oscBTri));
@@ -85,8 +79,7 @@ ProphetProcessor::createLayout()
 }
 
 ProphetProcessor::ProphetProcessor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjLog("processor ctor: end");
@@ -224,9 +217,7 @@ void ProphetProcessor::voiceNoteOn(int note, float velocity)
         // No last key => no glide, start on pitch (fillFreqBuf).
         target->glideStep = 0.0f;
         if (hadLastKey && glideSeconds > 0.0)
-            target->glideStep = (float) (std::abs(targetPitch
-                                                  - target->currentPitch)
-                                         / (glideSeconds * sampleRate_));
+            target->glideStep = (float) (std::abs(targetPitch - target->currentPitch) / (glideSeconds * sampleRate_));
         if (!hadLastKey)
             target->currentPitch = targetPitch;
     }
@@ -270,10 +261,7 @@ void ProphetProcessor::inputNoteOff(int note)
         }
     if (!known)
         return;
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [note](const HeldNote& h) {
-                                    return h.input == note;
-                                }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     voiceNoteOff(note);
 }
@@ -282,11 +270,11 @@ void ProphetProcessor::releaseHeldNotes()
 {
     std::vector<HeldNote> gone;
     held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [&gone](const HeldNote& h) {
-                                    if (h.released)
-                                        gone.push_back(h);
-                                    return h.released;
-                                }),
+                               [&gone](const HeldNote& h) {
+                                   if (h.released)
+                                       gone.push_back(h);
+                                   return h.released;
+                               }),
                 held_.end());
     for (auto& h : gone)
         voiceNoteOff(h.input);
@@ -303,8 +291,7 @@ void ProphetProcessor::allNotesOff(bool soundOff)
     }
 }
 
-void ProphetProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                     int start, int num)
+void ProphetProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -325,8 +312,7 @@ void ProphetProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
 
     // Master tuning gtune = 1 + (note_diff - 1) * (value*2 - 1),
     // note_diff = 2^(1/12) (prophetController case 2).
-    const double gtune = 1.0 + (std::pow(2.0, 1.0 / 12.0) - 1.0)
-                             * ((double) params.masterTuning * 2.0 - 1.0);
+    const double gtune = 1.0 + (std::pow(2.0, 1.0 / 12.0) - 1.0) * ((double) params.masterTuning * 2.0 - 1.0);
     const float gtuneSemis = (float) (12.0 * std::log2(gtune));
     const float bendSemis = pitchWheel_.load() * 2.0f;
 
@@ -338,8 +324,7 @@ void ProphetProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
         p.velocity = v.velocity;
         v.voice.update(p);
 
-        std::fill(gateBuf_.begin(), gateBuf_.begin() + num,
-                  v.gate ? 1.0f : 0.0f);
+        std::fill(gateBuf_.begin(), gateBuf_.begin() + num, v.gate ? 1.0f : 0.0f);
         std::fill(trigBuf_.begin(), trigBuf_.begin() + num, 0.0f);
         if (v.triggerPending)
         {
@@ -348,11 +333,8 @@ void ProphetProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
         }
         // Pitch from the voice's own note, held through release.
         // Glide moves currentPitch toward it; bend/gtune add on top.
-        const float targetPitch =
-            0.5f + ((float) v.note + bendSemis + gtuneSemis - 69.0f)
-                       / 120.0f;
-        const float glideTarget =
-            0.5f + ((float) v.note + bendSemis - 69.0f) / 120.0f;
+        const float targetPitch = 0.5f + ((float) v.note + bendSemis + gtuneSemis - 69.0f) / 120.0f;
+        const float glideTarget = 0.5f + ((float) v.note + bendSemis - 69.0f) / 120.0f;
         for (int i = 0; i < num; ++i)
         {
             if (v.glideStep > 0.0f)
@@ -364,10 +346,8 @@ void ProphetProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
                     v.glideStep = 0.0f;
                 }
                 else
-                    v.currentPitch += diff > 0.0f ? v.glideStep
-                                                  : -v.glideStep;
-                pitchBuf_[(size_t) i] =
-                    v.currentPitch + gtuneSemis / 120.0f;
+                    v.currentPitch += diff > 0.0f ? v.glideStep : -v.glideStep;
+                pitchBuf_[(size_t) i] = v.currentPitch + gtuneSemis / 120.0f;
             }
             else
             {
@@ -377,8 +357,7 @@ void ProphetProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
         }
 
         std::fill(monoBuf_.begin(), monoBuf_.begin() + num, 0.0f);
-        v.voice.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(),
-                       global_.wmod(), global_.noise(), num,
+        v.voice.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), global_.wmod(), global_.noise(), num,
                        monoBuf_.data());
         for (int i = 0; i < num; ++i)
             mixBuf_[(size_t) i] += monoBuf_[(size_t) i];
@@ -391,8 +370,7 @@ void ProphetProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
     // normalized to port scale).
     if (rawParam("a440") > 0.5f)
     {
-        const double step = 2.0 * juce::MathConstants<double>::pi * 440.0
-                            / sampleRate_;
+        const double step = 2.0 * juce::MathConstants<double>::pi * 440.0 / sampleRate_;
         for (int i = 0; i < num; ++i)
         {
             mixBuf_[(size_t) i] += 0.25f * (float) std::sin(a440Phase_);
@@ -413,8 +391,7 @@ void ProphetProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void ProphetProcessor::processBlock(juce::AudioBuffer<float>& buffer,
-                                    juce::MidiBuffer& midi)
+void ProphetProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -448,16 +425,14 @@ void ProphetProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
@@ -467,8 +442,7 @@ void ProphetProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             else if (msg.isNoteOff())
                 inputNoteOff(msg.getNoteNumber());
             else if (msg.isPitchWheel())
-                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f)
-                                  / 8192.0f);
+                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
             else if (msg.isController() && msg.getControllerNumber() == 1)
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
             else if (msg.isController() && msg.getControllerNumber() == 64)
@@ -513,8 +487,7 @@ void ProphetProcessor::handleBrightonMsg(int controller, int oper, int value)
     };
     auto setInt = [this](const char* id, int v, int hi) {
         if (auto* p = apvts.getParameter(id))
-            p->setValueNotifyingHost(
-                (float) juce::jlimit(0, hi, v) / (float) hi);
+            p->setValueNotifyingHost((float) juce::jlimit(0, hi, v) / (float) hi);
     };
     const float v = (float) value / 16383.0f;
 
@@ -563,69 +536,142 @@ void ProphetProcessor::handleBrightonMsg(int controller, int oper, int value)
     switch (controller)
     {
         case 0: // Osc A
-            if (oper == 0) setFloat("oscAPW", v);
-            else if (oper == 1) setInt("oscATranspose", value, 5);
-            else if (oper == 4) setBool("oscARamp", value > 0);
-            else if (oper == 6) setBool("oscAPulse", value > 0);
-            else if (oper == 7) setBool("oscASync", value > 0);
+            if (oper == 0)
+                setFloat("oscAPW", v);
+            else if (oper == 1)
+                setInt("oscATranspose", value, 5);
+            else if (oper == 4)
+                setBool("oscARamp", value > 0);
+            else if (oper == 6)
+                setBool("oscAPulse", value > 0);
+            else if (oper == 7)
+                setBool("oscASync", value > 0);
             break;
         case 1: // Osc B
-            if (oper == 0) setFloat("oscBPW", v);
-            else if (oper == 1) setInt("oscBTranspose", value, 5);
-            else if (oper == 2) setFloat("oscBTune", v);
-            else if (oper == 4) setBool("oscBRamp", value > 0);
-            else if (oper == 5) setBool("oscBTri", value > 0);
-            else if (oper == 6) setBool("oscBPulse", value > 0);
+            if (oper == 0)
+                setFloat("oscBPW", v);
+            else if (oper == 1)
+                setInt("oscBTranspose", value, 5);
+            else if (oper == 2)
+                setFloat("oscBTune", v);
+            else if (oper == 4)
+                setBool("oscBRamp", value > 0);
+            else if (oper == 5)
+                setBool("oscBTri", value > 0);
+            else if (oper == 6)
+                setBool("oscBPulse", value > 0);
             break;
         case 2: // LFO
-            if (oper == 0) setFloat("lfoFreq", v);
+            if (oper == 0)
+                setFloat("lfoFreq", v);
             break;
         case 3: // Filter ADSR
-            if (oper == 0) setFloat("vcfAttack", v);
-            else if (oper == 1) setFloat("vcfDecay", v);
-            else if (oper == 2) setFloat("vcfSustain", v);
-            else if (oper == 3) setFloat("vcfRelease", v);
+            if (oper == 0)
+                setFloat("vcfAttack", v);
+            else if (oper == 1)
+                setFloat("vcfDecay", v);
+            else if (oper == 2)
+                setFloat("vcfSustain", v);
+            else if (oper == 3)
+                setFloat("vcfRelease", v);
             break;
         case 4: // Filter
-            if (oper == 0) setFloat("cutoff", v);
-            else if (oper == 1) setFloat("resonance", v);
-            else if (oper == 3) setBool("vcfKbd", value > 0);
+            if (oper == 0)
+                setFloat("cutoff", v);
+            else if (oper == 1)
+                setFloat("resonance", v);
+            else if (oper == 3)
+                setBool("vcfKbd", value > 0);
             break;
         case 5: // Amp ADSR
-            if (oper == 0) setFloat("vcaAttack", v);
-            else if (oper == 1) setFloat("vcaDecay", v);
-            else if (oper == 2) setFloat("vcaSustain", v);
-            else if (oper == 3) setFloat("vcaRelease", v);
-            else if (oper == 4) setFloat("masterVolume", v);
+            if (oper == 0)
+                setFloat("vcaAttack", v);
+            else if (oper == 1)
+                setFloat("vcaDecay", v);
+            else if (oper == 2)
+                setFloat("vcaSustain", v);
+            else if (oper == 3)
+                setFloat("vcaRelease", v);
+            else if (oper == 4)
+                setFloat("masterVolume", v);
             break;
         case 126: // prophetController panel parameters
             switch (oper)
             {
-                case 0:  setFloat("glide", v); break;
-                case 1:  setBool("unison", value > 0); break;
-                case 2:  setFloat("masterTuning", v); break;
-                case 3:  setBool("a440", value > 0); break;
-                case 6:  setFloat("polyModFilt", v); break;
-                case 7:  setFloat("polyModOscB", v); break;
-                case 8:  setBool("pmFreqA", value > 0); break;
-                case 9:  setBool("pmPwA", value > 0); break;
-                case 10: setBool("pmFilter", value > 0); break;
-                case 11: setFloat("wheelMix", v); break;
-                case 12: setBool("wmFreqA", value > 0); break;
-                case 13: setBool("wmFreqB", value > 0); break;
-                case 14: setBool("wmPwA", value > 0); break;
-                case 15: setBool("wmPwB", value > 0); break;
-                case 16: setBool("wmFilter", value > 0); break;
-                case 18: setBool("oscBLfo", value > 0); break;
-                case 19: setBool("oscBKbd", value > 0); break;
-                case 20: setFloat("mixA", v); break;
-                case 21: setFloat("mixB", v); break;
-                case 22: setFloat("mixNoise", v); break;
-                case 23: setFloat("vcfEnv", v); break;
-                case 24: setBool("lfoRamp", value > 0); break;
-                case 25: setBool("lfoTri", value > 0); break;
-                case 26: setBool("lfoSquare", value > 0); break;
-                default: break;
+                case 0:
+                    setFloat("glide", v);
+                    break;
+                case 1:
+                    setBool("unison", value > 0);
+                    break;
+                case 2:
+                    setFloat("masterTuning", v);
+                    break;
+                case 3:
+                    setBool("a440", value > 0);
+                    break;
+                case 6:
+                    setFloat("polyModFilt", v);
+                    break;
+                case 7:
+                    setFloat("polyModOscB", v);
+                    break;
+                case 8:
+                    setBool("pmFreqA", value > 0);
+                    break;
+                case 9:
+                    setBool("pmPwA", value > 0);
+                    break;
+                case 10:
+                    setBool("pmFilter", value > 0);
+                    break;
+                case 11:
+                    setFloat("wheelMix", v);
+                    break;
+                case 12:
+                    setBool("wmFreqA", value > 0);
+                    break;
+                case 13:
+                    setBool("wmFreqB", value > 0);
+                    break;
+                case 14:
+                    setBool("wmPwA", value > 0);
+                    break;
+                case 15:
+                    setBool("wmPwB", value > 0);
+                    break;
+                case 16:
+                    setBool("wmFilter", value > 0);
+                    break;
+                case 18:
+                    setBool("oscBLfo", value > 0);
+                    break;
+                case 19:
+                    setBool("oscBKbd", value > 0);
+                    break;
+                case 20:
+                    setFloat("mixA", v);
+                    break;
+                case 21:
+                    setFloat("mixB", v);
+                    break;
+                case 22:
+                    setFloat("mixNoise", v);
+                    break;
+                case 23:
+                    setFloat("vcfEnv", v);
+                    break;
+                case 24:
+                    setBool("lfoRamp", value > 0);
+                    break;
+                case 25:
+                    setBool("lfoTri", value > 0);
+                    break;
+                case 26:
+                    setBool("lfoSquare", value > 0);
+                    break;
+                default:
+                    break;
             }
             break;
         default:
@@ -642,7 +688,9 @@ juce::AudioProcessorEditor* ProphetProcessor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<ProphetEditor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<ProphetEditor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -675,14 +723,11 @@ void ProphetProcessor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }

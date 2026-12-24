@@ -40,10 +40,7 @@ public:
     bool hasEditor() const override { return true; }
 #endif
 
-    const juce::String getName() const override
-    {
-        return "Bristol - ARP Odyssey";
-    }
+    const juce::String getName() const override { return "Bristol - ARP Odyssey"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -60,7 +57,9 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
-    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
+    bj::Presets presets{apvts,
+                        {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
+                         brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
 
     void handleBrightonMsg(int controller, int oper, int value);
     bool syncingToGui = false;
@@ -69,10 +68,7 @@ public:
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     OdysseyVoice::Params readParams() const;
-    float rawParam(const char* id) const
-    {
-        return apvts.getRawParameterValue(id)->load();
-    }
+    float rawParam(const char* id) const { return apvts.getRawParameterValue(id)->load(); }
 
     void inputNoteOn(int note, float velocity);
     void inputNoteOff(int note);
@@ -83,7 +79,7 @@ private:
     void renderSegment(juce::AudioBuffer<float>& buffer, int start, int num);
 
     OdysseyVoice voice_;
-    int currentNote_ = -1;   // sounding/last note, kept in release
+    int currentNote_ = -1; // sounding/last note, kept in release
     bool gate_ = false;
     bool active_ = false;
     bool triggerPending_ = false;
@@ -107,7 +103,11 @@ private:
     };
     std::vector<HeldNote> held_; // last = highest priority
 
-    struct GuiNote { int note; bool on; };
+    struct GuiNote
+    {
+        int note;
+        bool on;
+    };
     // odysseyFiltOpt: a KBD/SH toggle message (126,31) is followed by a (126,23) and a (3,3) message, one 0 and one
     // the slider value, routed the other way than the slider's own messages; the slider does not move: skip both.
     int filtToggleSkip_ = 0;

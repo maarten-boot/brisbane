@@ -7,8 +7,7 @@
 // what libbrighton rendered (900x520, the sonic6App window size) and
 // injects mouse events into Brighton. No JUCE widgets replace
 // Brighton devices.
-class Sonic6Editor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class Sonic6Editor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit Sonic6Editor(Sonic6Processor& p);

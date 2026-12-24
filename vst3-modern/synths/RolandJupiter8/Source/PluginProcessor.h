@@ -26,7 +26,7 @@ bj::schematic::Diagram brisbaneSchematic(); // PluginEditor.cpp (P4.7 S-V20)
 // per layer, Function-key env/noise/LFO options.
 std::vector<bj::PresetMapEntry> brisbanePresetMap(); // PluginEditor.cpp (P4.7)
 void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set); // PluginEditor.cpp
-std::vector<juce::String> brisbanePresetExtraParams(); // PluginEditor.cpp
+std::vector<juce::String> brisbanePresetExtraParams();                                           // PluginEditor.cpp
 
 class JupiterProcessor : public juce::AudioProcessor
 {
@@ -45,10 +45,7 @@ public:
     bool hasEditor() const override { return true; }
 #endif
 
-    const juce::String getName() const override
-    {
-        return "Bristol - Roland Jupiter-8";
-    }
+    const juce::String getName() const override { return "Bristol - Roland Jupiter-8"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -65,7 +62,10 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
-    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf, brisbanePresetExtra, brisbanePresetExtraParams()}}; // P4.7 presets (Simple view)
+    bj::Presets presets{apvts,
+                        {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
+                         brisbanePresetMap, bjMemoryDeviceOf, brisbanePresetExtra,
+                         brisbanePresetExtraParams()}}; // P4.7 presets (Simple view)
 
     void handleBrightonMsg(int controller, int oper, int value, int chan);
     bool syncingToGui = false;
@@ -77,14 +77,10 @@ public:
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     JupiterVoice::Params readParams(int layer) const;
-    float rawParam(const char* id) const
-    {
-        return apvts.getRawParameterValue(id)->load();
-    }
+    float rawParam(const char* id) const { return apvts.getRawParameterValue(id)->load(); }
     float rawLayer(int layer, const char* base) const
     {
-        return rawParam(((layer == 0 ? "a_" : "b_")
-                         + juce::String(base)).toRawUTF8());
+        return rawParam(((layer == 0 ? "a_" : "b_") + juce::String(base)).toRawUTF8());
     }
     int keyMode() const { return (int) rawParam("keyMode"); } // 0 dual 1 split 2 all
     int voiceLimit(int layer) const;
@@ -114,13 +110,13 @@ private:
         std::vector<HeldNote> held;
         bool sustainPedal = false;
         float pitchWheel = 0.0f;
-        int transpose = 0;          // semitones (Mods switches)
-        float glideValue = 0.0f;    // dispatch 126/0
-        float layerGain = 0.45f;    // dispatch 126/3
-        int voiceCountMode = 0;     // 126/2: 0 half 1 full 2 solo
-        bool unison = false;        // 126/7
-        bool poly2 = false;         // arp oper 6
-        bool modEnable = false;     // 126/40
+        int transpose = 0;       // semitones (Mods switches)
+        float glideValue = 0.0f; // dispatch 126/0
+        float layerGain = 0.45f; // dispatch 126/3
+        int voiceCountMode = 0;  // 126/2: 0 half 1 full 2 solo
+        bool unison = false;     // 126/7
+        bool poly2 = false;      // arp oper 6
+        bool modEnable = false;  // 126/40
         // Arpeggiator/sequencer/chord (arpeggiator.c)
         bool arpOn = false, seqOn = false, chordOn = false;
         bool arpTrigger = true;
@@ -166,7 +162,12 @@ private:
     void setParam(const char* id, float v);
     void setLayerParam(int layer, const char* base, float v);
 
-    struct GuiNote { int note; bool on; int chan; };
+    struct GuiNote
+    {
+        int note;
+        bool on;
+        int chan;
+    };
     std::mutex guiMutex_;
     std::vector<GuiNote> guiNotes_;
 

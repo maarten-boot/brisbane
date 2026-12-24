@@ -7,8 +7,7 @@
 // what libbrighton rendered (520x310, the voxM2App window size) and
 // injects mouse events into Brighton. No JUCE widgets replace
 // Brighton devices.
-class VoxM2Editor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class VoxM2Editor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit VoxM2Editor(VoxM2Processor& p);

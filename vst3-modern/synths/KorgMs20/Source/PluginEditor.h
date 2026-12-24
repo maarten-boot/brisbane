@@ -6,8 +6,7 @@
 // The editor is a window onto the real Brighton framebuffer: it paints
 // what libbrighton rendered (865x440, the ms20App window size) and injects mouse events into
 // Brighton. No JUCE widgets replace Brighton devices.
-class Ms20Editor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class Ms20Editor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit Ms20Editor(Ms20Processor& p);

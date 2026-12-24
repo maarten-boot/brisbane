@@ -6,8 +6,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
 // temp directory once; Brighton finds them under bitmaps/ (root set
 // with brightonSetHome(), G24), exactly as in
@@ -27,8 +26,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-oberheim-ob-xa-brighton");
+    root = bjCacheRoot().getChildFile("bristol-oberheim-ob-xa-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -36,35 +34,30 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 ObxaProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value, int chan)
 {
     if (g_processorForBrighton != nullptr)
-        g_processorForBrighton->handleBrightonMsg(controller, oper, value,
-                                                  chan);
+        g_processorForBrighton->handleBrightonMsg(controller, oper, value, chan);
 }
 
 // APVTS param -> Brighton OB-Xa panel device index
@@ -73,43 +66,37 @@ void brightonCallback(int controller, int oper, int value, int chan)
 // prefix of the panel layer; globals sync to the Mods panel
 // (panel 2) and the mode/arp/rate devices. Bend/mod sliders
 // and the Copy button are Brighton-internal (not synced).
-struct DeviceSync { const char* param; int panel; int device; bool layer; };
+struct DeviceSync
+{
+    const char* param;
+    int panel;
+    int device;
+    bool layer;
+};
 const DeviceSync kDeviceSync[] = {
-    {"glide", 0, 0, true}, {"unison", 0, 1, true},
-    {"osc2Detune", 0, 2, true}, {"lfoFreq", 0, 3, true},
-    {"lfoSine", 0, 4, true}, {"lfoSquare", 0, 5, true},
-    {"lfoSH", 0, 6, true}, {"fmDepth", 0, 7, true},
-    {"fmOsc1", 0, 8, true}, {"fmOsc2", 0, 9, true},
-    {"fmFilt", 0, 10, true}, {"pwmDepth", 0, 11, true},
-    {"pwmOsc1", 0, 12, true}, {"pwmOsc2", 0, 13, true},
-    {"osc1Transpose", 0, 14, true}, {"oscPWPanel", 0, 15, true},
-    {"osc2Tune", 0, 16, true}, {"osc1Saw", 0, 17, true},
-    {"osc1Pulse", 0, 18, true}, {"osc1Env", 0, 19, true},
-    {"sync", 0, 20, true}, {"osc2Saw", 0, 21, true},
-    {"osc2Pulse", 0, 22, true}, {"filter12_24", 0, 23, true},
-    {"cutoff", 0, 24, true}, {"resonance", 0, 25, true},
-    {"modLevel", 0, 26, true}, {"mixOsc1", 0, 27, true},
-    {"vcfKbd", 0, 28, true}, {"mixOsc2Half", 0, 29, true},
-    {"mixOsc2Full", 0, 30, true}, {"mixNoise", 0, 31, true},
-    {"vcfAttack", 0, 32, true}, {"vcfDecay", 0, 33, true},
-    {"vcfSustain", 0, 34, true}, {"vcfRelease", 0, 35, true},
-    {"vcaAttack", 0, 36, true}, {"vcaDecay", 0, 37, true},
-    {"vcaSustain", 0, 38, true}, {"vcaRelease", 0, 39, true},
-    {"masterVolume", 0, 40, true}, {"reset", 0, 41, true},
-    {"tremolo", 0, 42, true}, {"balance", 0, 43, true},
-    {"masterTuning", 0, 44, true},
-    {"seqRate", 0, 79, false},
-    {"modLfoRate", 2, 0, false}, {"modLower", 2, 1, false},
-    {"modUpper", 2, 2, false}, {"modLfoDepth", 2, 3, false},
-    {"modOsc1Btn", 2, 6, false}, {"modOsc2Btn", 2, 7, false},
-    {"modPwmBtn", 2, 8, false}, {"modNarrow", 2, 9, false},
-    {"transposeDown", 2, 10, false}, {"transposeUp", 2, 11, false},
-    {"multiLfo", 2, 12, false},
+    {"glide", 0, 0, true},           {"unison", 0, 1, true},        {"osc2Detune", 0, 2, true},
+    {"lfoFreq", 0, 3, true},         {"lfoSine", 0, 4, true},       {"lfoSquare", 0, 5, true},
+    {"lfoSH", 0, 6, true},           {"fmDepth", 0, 7, true},       {"fmOsc1", 0, 8, true},
+    {"fmOsc2", 0, 9, true},          {"fmFilt", 0, 10, true},       {"pwmDepth", 0, 11, true},
+    {"pwmOsc1", 0, 12, true},        {"pwmOsc2", 0, 13, true},      {"osc1Transpose", 0, 14, true},
+    {"oscPWPanel", 0, 15, true},     {"osc2Tune", 0, 16, true},     {"osc1Saw", 0, 17, true},
+    {"osc1Pulse", 0, 18, true},      {"osc1Env", 0, 19, true},      {"sync", 0, 20, true},
+    {"osc2Saw", 0, 21, true},        {"osc2Pulse", 0, 22, true},    {"filter12_24", 0, 23, true},
+    {"cutoff", 0, 24, true},         {"resonance", 0, 25, true},    {"modLevel", 0, 26, true},
+    {"mixOsc1", 0, 27, true},        {"vcfKbd", 0, 28, true},       {"mixOsc2Half", 0, 29, true},
+    {"mixOsc2Full", 0, 30, true},    {"mixNoise", 0, 31, true},     {"vcfAttack", 0, 32, true},
+    {"vcfDecay", 0, 33, true},       {"vcfSustain", 0, 34, true},   {"vcfRelease", 0, 35, true},
+    {"vcaAttack", 0, 36, true},      {"vcaDecay", 0, 37, true},     {"vcaSustain", 0, 38, true},
+    {"vcaRelease", 0, 39, true},     {"masterVolume", 0, 40, true}, {"reset", 0, 41, true},
+    {"tremolo", 0, 42, true},        {"balance", 0, 43, true},      {"masterTuning", 0, 44, true},
+    {"seqRate", 0, 79, false},       {"modLfoRate", 2, 0, false},   {"modLower", 2, 1, false},
+    {"modUpper", 2, 2, false},       {"modLfoDepth", 2, 3, false},  {"modOsc1Btn", 2, 6, false},
+    {"modOsc2Btn", 2, 7, false},     {"modPwmBtn", 2, 8, false},    {"modNarrow", 2, 9, false},
+    {"transposeDown", 2, 10, false}, {"transposeUp", 2, 11, false}, {"multiLfo", 2, 12, false},
 };
 } // namespace
 
-ObxaEditor::ObxaEditor(ObxaProcessor& p) : AudioProcessorEditor(&p),
-                                           processor_(p)
+ObxaEditor::ObxaEditor(ObxaProcessor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -130,8 +117,7 @@ ObxaEditor::ObxaEditor(ObxaProcessor& p) : AudioProcessorEditor(&p),
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -140,8 +126,7 @@ ObxaEditor::ObxaEditor(ObxaProcessor& p) : AudioProcessorEditor(&p),
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -158,7 +143,7 @@ ObxaEditor::~ObxaEditor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -166,17 +151,22 @@ ObxaEditor::~ObxaEditor()
 void ObxaEditor::paint(juce::Graphics& g)
 {
     static bool firstPaint = true;
-    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (firstPaint)
+    {
+        firstPaint = false;
+        bjLog("editor: first paint");
+    }
     if (brightonWin_ == nullptr)
     {
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol - Oberheim OB-Xa: Brighton bitmaps failed to extract.\n"
-                         "The synth still plays; see bristol-oberheim-ob-xa-log.txt in " + bjCacheRoot().getFullPathName() + " "
-                         "(DiagLog build).",
-                         getLocalBounds().reduced(20),
-                         juce::Justification::centred, 3);
+                         "The synth still plays; see bristol-oberheim-ob-xa-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
@@ -204,15 +194,14 @@ void ObxaEditor::paint(juce::Graphics& g)
 
 juce::Point<int> ObxaEditor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void ObxaEditor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel (155,690,854,290) in 1000-scale; in
@@ -220,15 +209,15 @@ void ObxaEditor::mouseDown(const juce::MouseEvent& e)
     // sliders) is left of it at x<119 and must stay free of the
     // momentary re-press.
     pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void ObxaEditor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -246,7 +235,8 @@ void ObxaEditor::mouseUp(const juce::MouseEvent& e)
 
 void ObxaEditor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -254,7 +244,8 @@ void ObxaEditor::mouseDrag(const juce::MouseEvent& e)
 
 void ObxaEditor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -269,18 +260,12 @@ void ObxaEditor::syncParamsToGui()
     // Panel layer reconciliation: a panel LayerSelect click
     // changes Brighton first (host param follows); a host
     // automation change clicks the Brighton button instead.
-    const int hostLayer =
-        processor_.apvts.getRawParameterValue("panelLayer")->load()
-                > 0.5f
-            ? 1
-            : 0;
+    const int hostLayer = processor_.apvts.getRawParameterValue("panelLayer")->load() > 0.5f ? 1 : 0;
     const int guiLayer = bjPanelLayer();
     if (guiLayer >= 0 && guiLayer != hostLayer)
     {
         auto it = lastSynced_.find("panelLayer");
-        const bool hostChanged =
-            it != lastSynced_.end()
-            && std::abs(it->second - (float) hostLayer) > 0.5f;
+        const bool hostChanged = it != lastSynced_.end() && std::abs(it->second - (float) hostLayer) > 0.5f;
         if (hostChanged)
             bjSetDevicePanel(brightonWin_, 0, 70, (float) hostLayer);
         else if (auto* p = processor_.apvts.getParameter("panelLayer"))
@@ -291,13 +276,10 @@ void ObxaEditor::syncParamsToGui()
     // a panel click changes Brighton mem first, host follows.
     {
         const float guiNarrow = bjMemParam(134);
-        const float hostNarrow =
-            processor_.apvts.getRawParameterValue("modNarrow")->load();
+        const float hostNarrow = processor_.apvts.getRawParameterValue("modNarrow")->load();
         auto it = lastSynced_.find("modNarrow@2");
-        if (guiNarrow >= 0.0f
-            && std::abs(guiNarrow - hostNarrow) > 0.5f
-            && it != lastSynced_.end()
-            && std::abs(it->second - hostNarrow) < 0.5f)
+        if (guiNarrow >= 0.0f && std::abs(guiNarrow - hostNarrow) > 0.5f && it != lastSynced_.end() &&
+            std::abs(it->second - hostNarrow) < 0.5f)
         {
             if (auto* p = processor_.apvts.getParameter("modNarrow"))
                 p->setValueNotifyingHost(guiNarrow != 0.0f ? 1.0f : 0.0f);
@@ -305,48 +287,35 @@ void ObxaEditor::syncParamsToGui()
         }
     }
     const int layer = bjPanelLayer() == 1 ? 1 : 0;
-    lastSynced_["panelLayer"] =
-        processor_.apvts.getRawParameterValue("panelLayer")->load();
+    lastSynced_["panelLayer"] = processor_.apvts.getRawParameterValue("panelLayer")->load();
     for (const auto& s : kDeviceSync)
     {
-        const juce::String id =
-            s.layer ? juce::String(layer == 0 ? "a_" : "b_") + s.param
-                    : juce::String(s.param);
+        const juce::String id = s.layer ? juce::String(layer == 0 ? "a_" : "b_") + s.param : juce::String(s.param);
         float v = processor_.apvts.getRawParameterValue(id)->load();
         const juce::String key = id + "@" + juce::String(s.panel);
         auto it = lastSynced_.find(key);
-        if (it == lastSynced_.end()
-            || std::abs(it->second - v) > 0.001f)
+        if (it == lastSynced_.end() || std::abs(it->second - v) > 0.001f)
         {
             bjSetDevicePanel(brightonWin_, s.panel, s.device, v);
             lastSynced_[key] = v;
         }
     }
     // Mode / arp direction / arp range radio buttons.
-    const int mode =
-        (int) processor_.apvts.getRawParameterValue("mode")->load();
-    if (lastSynced_.count("mode") == 0
-        || std::abs(lastSynced_["mode"] - (float) mode) > 0.5f)
+    const int mode = (int) processor_.apvts.getRawParameterValue("mode")->load();
+    if (lastSynced_.count("mode") == 0 || std::abs(lastSynced_["mode"] - (float) mode) > 0.5f)
     {
-        processor_.applyGuiMode(
-            mode,
-            (int) processor_.apvts.getRawParameterValue("splitPoint")
-                ->load());
+        processor_.applyGuiMode(mode, (int) processor_.apvts.getRawParameterValue("splitPoint")->load());
         bjSetDevicePanel(brightonWin_, 0, 45 + mode, 1.0f);
         lastSynced_["mode"] = (float) mode;
     }
-    const int arpDir =
-        (int) processor_.apvts.getRawParameterValue("arpDir")->load();
-    if (lastSynced_.count("arpDir") == 0
-        || std::abs(lastSynced_["arpDir"] - (float) arpDir) > 0.5f)
+    const int arpDir = (int) processor_.apvts.getRawParameterValue("arpDir")->load();
+    if (lastSynced_.count("arpDir") == 0 || std::abs(lastSynced_["arpDir"] - (float) arpDir) > 0.5f)
     {
         bjSetDevicePanel(brightonWin_, 0, 72 + arpDir, 1.0f);
         lastSynced_["arpDir"] = (float) arpDir;
     }
-    const int arpRange =
-        (int) processor_.apvts.getRawParameterValue("arpRange")->load();
-    if (lastSynced_.count("arpRange") == 0
-        || std::abs(lastSynced_["arpRange"] - (float) arpRange) > 0.5f)
+    const int arpRange = (int) processor_.apvts.getRawParameterValue("arpRange")->load();
+    if (lastSynced_.count("arpRange") == 0 || std::abs(lastSynced_["arpRange"] - (float) arpRange) > 0.5f)
     {
         bjSetDevicePanel(brightonWin_, 0, 76 + arpRange, 1.0f);
         lastSynced_["arpRange"] = (float) arpRange;
@@ -356,7 +325,8 @@ void ObxaEditor::syncParamsToGui()
 
 void ObxaEditor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();
@@ -365,12 +335,12 @@ void ObxaEditor::timerCallback()
 }
 
 // P4.7 presets: the memories' device values back to host parameters (BjPresets.h)
-namespace
-{
+namespace {
 // brightonOBXa.c device types: buttons (type 2) are on for any value other than 0 in a load
 bool obxaButton(int panel, int device)
 {
-    static const std::set<int> main{1, 4, 5, 6, 8, 9, 10, 12, 13, 17, 18, 19, 20, 21, 22, 23, 27, 28, 29, 30, 31, 41, 42};
+    static const std::set<int> main{1,  4,  5,  6,  8,  9,  10, 12, 13, 17, 18, 19,
+                                    20, 21, 22, 23, 27, 28, 29, 30, 31, 41, 42};
     static const std::set<int> mods{1, 2, 6, 7, 8, 9, 10, 11, 12, 13};
     return panel == 2 ? mods.count(device) != 0 : main.count(device) != 0;
 }
@@ -485,17 +455,23 @@ bj::schematic::Diagram brisbaneSchematic()
         block("a_lfo", "LFO", U::Lfo, Shape::Triangle, 3.0f, 0.0f, {}, {"out"}, "LFO", "Layer A"),
         block("a_noise", "NOISE", U::Noise, Shape::Noise, 3.0f, 2.4f, {}, {"out"}, "MIX", "Layer A"),
         block("a_fenv", "ENV VCF", U::Env, Shape::Env, 3.0f, 4.8f, {"gate"}, {"out"}, "ENV VCF", "Layer A"),
-        block("a_vco1", "VCO 1", U::Vco, Shape::Triangle, 6.0f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 1", "Layer A"),
-        block("a_vco2", "VCO 2", U::Vco, Shape::Triangle, 9.0f, 2.4f, {"pitch", "fm", "x-env", "pwm", "sync"}, {"out"}, "VCO 2", "Layer A"),
-        block("a_vcf", "VCF", U::Vcf, Shape::Triangle, 12.0f, 0.0f, {"osc 1", "osc 2", "noise", "env", "lfo", "key"}, {"out"}, "VCF", "Layer A"),
+        block("a_vco1", "VCO 1", U::Vco, Shape::Triangle, 6.0f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 1",
+              "Layer A"),
+        block("a_vco2", "VCO 2", U::Vco, Shape::Triangle, 9.0f, 2.4f, {"pitch", "fm", "x-env", "pwm", "sync"}, {"out"},
+              "VCO 2", "Layer A"),
+        block("a_vcf", "VCF", U::Vcf, Shape::Triangle, 12.0f, 0.0f, {"osc 1", "osc 2", "noise", "env", "lfo", "key"},
+              {"out"}, "VCF", "Layer A"),
         block("a_aenv", "ENV VCA", U::Env, Shape::Env, 12.0f, 5.0f, {"gate", "vel"}, {"out"}, "ENV VCA", "Layer A"),
         block("a_vca", "VCA", U::Vca, Shape::Triangle, 15.0f, 1.0f, {"in", "cv", "lfo"}, {"out"}, "OUT", "Layer A"),
         block("b_lfo", "LFO", U::Lfo, Shape::Triangle, 3.0f, 0.0f, {}, {"out"}, "LFO", "Layer B"),
         block("b_noise", "NOISE", U::Noise, Shape::Noise, 3.0f, 2.4f, {}, {"out"}, "MIX", "Layer B"),
         block("b_fenv", "ENV VCF", U::Env, Shape::Env, 3.0f, 4.8f, {"gate"}, {"out"}, "ENV VCF", "Layer B"),
-        block("b_vco1", "VCO 1", U::Vco, Shape::Triangle, 6.0f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 1", "Layer B"),
-        block("b_vco2", "VCO 2", U::Vco, Shape::Triangle, 9.0f, 2.4f, {"pitch", "fm", "x-env", "pwm", "sync"}, {"out"}, "VCO 2", "Layer B"),
-        block("b_vcf", "VCF", U::Vcf, Shape::Triangle, 12.0f, 0.0f, {"osc 1", "osc 2", "noise", "env", "lfo", "key"}, {"out"}, "VCF", "Layer B"),
+        block("b_vco1", "VCO 1", U::Vco, Shape::Triangle, 6.0f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 1",
+              "Layer B"),
+        block("b_vco2", "VCO 2", U::Vco, Shape::Triangle, 9.0f, 2.4f, {"pitch", "fm", "x-env", "pwm", "sync"}, {"out"},
+              "VCO 2", "Layer B"),
+        block("b_vcf", "VCF", U::Vcf, Shape::Triangle, 12.0f, 0.0f, {"osc 1", "osc 2", "noise", "env", "lfo", "key"},
+              {"out"}, "VCF", "Layer B"),
         block("b_aenv", "ENV VCA", U::Env, Shape::Env, 12.0f, 5.0f, {"gate", "vel"}, {"out"}, "ENV VCA", "Layer B"),
         block("b_vca", "VCA", U::Vca, Shape::Triangle, 15.0f, 1.0f, {"in", "cv", "lfo"}, {"out"}, "OUT", "Layer B"),
         block("out", "OUT", U::Other, Shape::Out, 18.0f, 1.5f, {"upper", "lower"}, {}, "General"),
@@ -510,24 +486,33 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("keys", "vel", "a_aenv", "vel", {}, "Velocity on the loudness"),
         edge("a_lfo", "out", "a_vco1", "fm", {{"a_fmOsc1", '=', 1}, {"a_fmDepth", '>', 0}}, "Mod FM Osc1, FM Gain"),
         edge("a_lfo", "out", "a_vco2", "fm", {{"a_fmOsc2", '=', 1}, {"a_fmDepth", '>', 0}}, "Mod FM Osc2, FM Gain"),
-        edge("a_fenv", "out", "a_vco2", "x-env", {{"a_osc1Env", '=', 1}, {"a_fmDepth", '>', 0}}, "Osc1 Env Mod (filter envelope on osc 2), FM Gain", "VCO 1"),
-        edge("a_lfo", "out", "a_vco1", "pwm", {{"a_pwmOsc1", '=', 1}, {"a_pwmDepth", '>', 0}}, "Mod PWM Osc1, PWM Gain"),
-        edge("a_lfo", "out", "a_vco2", "pwm", {{"a_pwmOsc2", '=', 1}, {"a_pwmDepth", '>', 0}}, "Mod PWM Osc2, PWM Gain"),
-        edge("mlfo", "out", "a_vco1", "fm", {{"modUpper", '=', 1}, {"modOsc1Btn", '=', 1}}, "Mod Upper, Mod Osc1", "MOD"),
-        edge("mlfo", "out", "a_vco2", "fm", {{"modUpper", '=', 1}, {"modOsc2Btn", '=', 1}}, "Mod Upper, Mod Osc2", "MOD"),
-        edge("mlfo", "out", "a_vco1", "pwm", {{"modUpper", '=', 1}, {"modPwmBtn", '=', 1}}, "Mod Upper, Mod PWM", "MOD"),
-        edge("mlfo", "out", "a_vco2", "pwm", {{"modUpper", '=', 1}, {"modPwmBtn", '=', 1}}, "Mod Upper, Mod PWM", "MOD"),
+        edge("a_fenv", "out", "a_vco2", "x-env", {{"a_osc1Env", '=', 1}, {"a_fmDepth", '>', 0}},
+             "Osc1 Env Mod (filter envelope on osc 2), FM Gain", "VCO 1"),
+        edge("a_lfo", "out", "a_vco1", "pwm", {{"a_pwmOsc1", '=', 1}, {"a_pwmDepth", '>', 0}},
+             "Mod PWM Osc1, PWM Gain"),
+        edge("a_lfo", "out", "a_vco2", "pwm", {{"a_pwmOsc2", '=', 1}, {"a_pwmDepth", '>', 0}},
+             "Mod PWM Osc2, PWM Gain"),
+        edge("mlfo", "out", "a_vco1", "fm", {{"modUpper", '=', 1}, {"modOsc1Btn", '=', 1}}, "Mod Upper, Mod Osc1",
+             "MOD"),
+        edge("mlfo", "out", "a_vco2", "fm", {{"modUpper", '=', 1}, {"modOsc2Btn", '=', 1}}, "Mod Upper, Mod Osc2",
+             "MOD"),
+        edge("mlfo", "out", "a_vco1", "pwm", {{"modUpper", '=', 1}, {"modPwmBtn", '=', 1}}, "Mod Upper, Mod PWM",
+             "MOD"),
+        edge("mlfo", "out", "a_vco2", "pwm", {{"modUpper", '=', 1}, {"modPwmBtn", '=', 1}}, "Mod Upper, Mod PWM",
+             "MOD"),
         edge("a_vco1", "out", "a_vco2", "sync", {{"a_sync", '=', 1}}, "Osc Sync", "VCO"),
         edge("a_vco1", "out", "a_vcf", "osc 1", {{"a_mixOsc1", '=', 1}}, "Mix Osc1"),
         edge("a_vco2", "out", "a_vcf", "osc 2", {{"a_mixOsc2Half", '=', 1}}, "Mix Osc2 Half", "MIX"),
         edge("a_vco2", "out", "a_vcf", "osc 2", {{"a_mixOsc2Full", '=', 1}}, "Mix Osc2 Full", "MIX"),
         edge("a_noise", "out", "a_vcf", "noise", {{"a_mixNoise", '=', 1}}, "Mix Noise"),
         edge("a_fenv", "out", "a_vcf", "env", {{"a_modLevel", '>', 0}}, "VCF Mod Level", "VCF"),
-        edge("a_lfo", "out", "a_vcf", "lfo", {{"a_fmFilt", '=', 1}, {"a_fmDepth", '>', 0}, {"a_modLevel", '>', 0}}, "Mod FM Filter, FM Gain, VCF Mod Level"),
+        edge("a_lfo", "out", "a_vcf", "lfo", {{"a_fmFilt", '=', 1}, {"a_fmDepth", '>', 0}, {"a_modLevel", '>', 0}},
+             "Mod FM Filter, FM Gain, VCF Mod Level"),
         edge("keys", "pitch", "a_vcf", "key", {{"a_vcfKbd", '=', 1}}, "VCF Keyboard (key tracking)"),
         edge("a_vcf", "out", "a_vca", "in"),
         edge("a_aenv", "out", "a_vca", "cv"),
-        edge("a_lfo", "out", "a_vca", "lfo", {{"a_tremolo", '=', 1}, {"a_pwmDepth", '>', 0}}, "LFO Mod VCA (tremolo), PWM Gain", "LFO"),
+        edge("a_lfo", "out", "a_vca", "lfo", {{"a_tremolo", '=', 1}, {"a_pwmDepth", '>', 0}},
+             "LFO Mod VCA (tremolo), PWM Gain", "LFO"),
         edge("a_vca", "out", "out", "upper", {{"a_masterVolume", '>', 0}}, "Master Volume (Balance: pan)"),
         edge("keys", "pitch", "b_vco1", "pitch", {{"mode", '!', 0}}, "Mode Split or Layer: layer B plays"),
         edge("keys", "pitch", "b_vco2", "pitch", {{"mode", '!', 0}}, "Mode Split or Layer: layer B plays"),
@@ -536,24 +521,33 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("keys", "vel", "b_aenv", "vel", {{"mode", '!', 0}}, "Velocity on the loudness"),
         edge("b_lfo", "out", "b_vco1", "fm", {{"b_fmOsc1", '=', 1}, {"b_fmDepth", '>', 0}}, "Mod FM Osc1, FM Gain"),
         edge("b_lfo", "out", "b_vco2", "fm", {{"b_fmOsc2", '=', 1}, {"b_fmDepth", '>', 0}}, "Mod FM Osc2, FM Gain"),
-        edge("b_fenv", "out", "b_vco2", "x-env", {{"b_osc1Env", '=', 1}, {"b_fmDepth", '>', 0}}, "Osc1 Env Mod (filter envelope on osc 2), FM Gain", "VCO 1"),
-        edge("b_lfo", "out", "b_vco1", "pwm", {{"b_pwmOsc1", '=', 1}, {"b_pwmDepth", '>', 0}}, "Mod PWM Osc1, PWM Gain"),
-        edge("b_lfo", "out", "b_vco2", "pwm", {{"b_pwmOsc2", '=', 1}, {"b_pwmDepth", '>', 0}}, "Mod PWM Osc2, PWM Gain"),
-        edge("mlfo", "out", "b_vco1", "fm", {{"modLower", '=', 1}, {"modOsc1Btn", '=', 1}}, "Mod Lower, Mod Osc1", "MOD"),
-        edge("mlfo", "out", "b_vco2", "fm", {{"modLower", '=', 1}, {"modOsc2Btn", '=', 1}}, "Mod Lower, Mod Osc2", "MOD"),
-        edge("mlfo", "out", "b_vco1", "pwm", {{"modLower", '=', 1}, {"modPwmBtn", '=', 1}}, "Mod Lower, Mod PWM", "MOD"),
-        edge("mlfo", "out", "b_vco2", "pwm", {{"modLower", '=', 1}, {"modPwmBtn", '=', 1}}, "Mod Lower, Mod PWM", "MOD"),
+        edge("b_fenv", "out", "b_vco2", "x-env", {{"b_osc1Env", '=', 1}, {"b_fmDepth", '>', 0}},
+             "Osc1 Env Mod (filter envelope on osc 2), FM Gain", "VCO 1"),
+        edge("b_lfo", "out", "b_vco1", "pwm", {{"b_pwmOsc1", '=', 1}, {"b_pwmDepth", '>', 0}},
+             "Mod PWM Osc1, PWM Gain"),
+        edge("b_lfo", "out", "b_vco2", "pwm", {{"b_pwmOsc2", '=', 1}, {"b_pwmDepth", '>', 0}},
+             "Mod PWM Osc2, PWM Gain"),
+        edge("mlfo", "out", "b_vco1", "fm", {{"modLower", '=', 1}, {"modOsc1Btn", '=', 1}}, "Mod Lower, Mod Osc1",
+             "MOD"),
+        edge("mlfo", "out", "b_vco2", "fm", {{"modLower", '=', 1}, {"modOsc2Btn", '=', 1}}, "Mod Lower, Mod Osc2",
+             "MOD"),
+        edge("mlfo", "out", "b_vco1", "pwm", {{"modLower", '=', 1}, {"modPwmBtn", '=', 1}}, "Mod Lower, Mod PWM",
+             "MOD"),
+        edge("mlfo", "out", "b_vco2", "pwm", {{"modLower", '=', 1}, {"modPwmBtn", '=', 1}}, "Mod Lower, Mod PWM",
+             "MOD"),
         edge("b_vco1", "out", "b_vco2", "sync", {{"b_sync", '=', 1}}, "Osc Sync", "VCO"),
         edge("b_vco1", "out", "b_vcf", "osc 1", {{"b_mixOsc1", '=', 1}}, "Mix Osc1"),
         edge("b_vco2", "out", "b_vcf", "osc 2", {{"b_mixOsc2Half", '=', 1}}, "Mix Osc2 Half", "MIX"),
         edge("b_vco2", "out", "b_vcf", "osc 2", {{"b_mixOsc2Full", '=', 1}}, "Mix Osc2 Full", "MIX"),
         edge("b_noise", "out", "b_vcf", "noise", {{"b_mixNoise", '=', 1}}, "Mix Noise"),
         edge("b_fenv", "out", "b_vcf", "env", {{"b_modLevel", '>', 0}}, "VCF Mod Level", "VCF"),
-        edge("b_lfo", "out", "b_vcf", "lfo", {{"b_fmFilt", '=', 1}, {"b_fmDepth", '>', 0}, {"b_modLevel", '>', 0}}, "Mod FM Filter, FM Gain, VCF Mod Level"),
+        edge("b_lfo", "out", "b_vcf", "lfo", {{"b_fmFilt", '=', 1}, {"b_fmDepth", '>', 0}, {"b_modLevel", '>', 0}},
+             "Mod FM Filter, FM Gain, VCF Mod Level"),
         edge("keys", "pitch", "b_vcf", "key", {{"mode", '!', 0}, {"b_vcfKbd", '=', 1}}, "VCF Keyboard (key tracking)"),
         edge("b_vcf", "out", "b_vca", "in"),
         edge("b_aenv", "out", "b_vca", "cv"),
-        edge("b_lfo", "out", "b_vca", "lfo", {{"b_tremolo", '=', 1}, {"b_pwmDepth", '>', 0}}, "LFO Mod VCA (tremolo), PWM Gain", "LFO"),
+        edge("b_lfo", "out", "b_vca", "lfo", {{"b_tremolo", '=', 1}, {"b_pwmDepth", '>', 0}},
+             "LFO Mod VCA (tremolo), PWM Gain", "LFO"),
         edge("b_vca", "out", "out", "lower", {{"b_masterVolume", '>', 0}}, "Master Volume (Balance: pan)"),
     };
     d.notes = {"the layer buttons show Layer A (upper) or Layer B (lower)",

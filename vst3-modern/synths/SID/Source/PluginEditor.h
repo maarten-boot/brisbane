@@ -7,8 +7,7 @@
 // what libbrighton rendered (1000x330, the sidApp window size) and
 // injects mouse events into Brighton. No JUCE widgets replace
 // Brighton devices.
-class SidEditor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class SidEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit SidEditor(SidProcessor& p);

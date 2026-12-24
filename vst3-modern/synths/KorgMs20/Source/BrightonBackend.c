@@ -26,21 +26,32 @@
 static uint32_t bj_fb[BJ_WIDTH * BJ_HEIGHT];
 static int bj_dirty = 1;
 
-const uint32_t *bjFramebuffer(int *width, int *height)
+const uint32_t *
+bjFramebuffer(int *width, int *height)
 {
-	if (width) *width = BJ_WIDTH;
-	if (height) *height = BJ_HEIGHT;
+	if (width)
+		*width = BJ_WIDTH;
+	if (height)
+		*height = BJ_HEIGHT;
 	return bj_fb;
 }
-int bjFramebufferDirty(void) { return bj_dirty; }
-void bjFramebufferClearDirty(void) { bj_dirty = 0; }
+int
+bjFramebufferDirty(void)
+{
+	return bj_dirty;
+}
+void
+bjFramebufferClearDirty(void)
+{
+	bj_dirty = 0;
+}
 
 #define BJ_QUEUE_SIZE 256
 static brightonEvent bj_queue[BJ_QUEUE_SIZE];
 static int bj_qhead = 0, bj_qtail = 0;
 
-static void bjQueueEvent(int type, int command, int x, int y, int w, int h,
-	int key)
+static void
+bjQueueEvent(int type, int command, int x, int y, int w, int h, int key)
 {
 	int next = (bj_qtail + 1) % BJ_QUEUE_SIZE;
 	brightonEvent *e;
@@ -51,22 +62,26 @@ static void bjQueueEvent(int type, int command, int x, int y, int w, int h,
 	e->type = type;
 	e->command = command;
 	e->wid = 1; /* matches bwin->win set in BOpenWindow */
-	e->x = x; e->y = y; e->w = w; e->h = h;
+	e->x = x;
+	e->y = y;
+	e->w = w;
+	e->h = h;
 	e->key = key;
 	bj_qtail = next;
 }
 
 /* X11 event type numbers, as libbrightonX11/bEvent.c reports them and
  * brightonInitDefHandlers() indexes callbacks by them. */
-#define BJ_X_KEYPRESS 2
-#define BJ_X_KEYRELEASE 3
-#define BJ_X_BUTTONPRESS 4
+#define BJ_X_KEYPRESS      2
+#define BJ_X_KEYRELEASE    3
+#define BJ_X_BUTTONPRESS   4
 #define BJ_X_BUTTONRELEASE 5
-#define BJ_X_MOTION 6
-#define BJ_X_EXPOSE 12
-#define BJ_X_CONFIGURE 22
+#define BJ_X_MOTION        6
+#define BJ_X_EXPOSE        12
+#define BJ_X_CONFIGURE     22
 
-void bjMouse(void *win, int type, int x, int y, int button)
+void
+bjMouse(void *win, int type, int x, int y, int button)
 {
 	(void) win;
 	/* Programmer displays (devices 96/97, x 301..394,
@@ -74,23 +89,23 @@ void bjMouse(void *win, int type, int x, int y, int button)
 	 * call back on clicks, so Bristol's memory up/down
 	 * dispatch (controllers 3/4) is unreachable. Finished
 	 * here: upper display press scans up, lower down. */
-	if (type == 0 && x >= 301 && x <= 394 && y >= 38 && y <= 64) {
+	if (type == 0 && x >= 301 && x <= 394 && y >= 38 && y <= 64)
+	{
 		bjMemoryScan(y <= 51 ? 1 : -1);
 		bjPollMemParams();
 		return;
 	}
 	if (type == 0)
-		bjQueueEvent(BJ_X_BUTTONPRESS, BRIGHTON_BUTTONPRESS, x, y, 0, 0,
-			button);
+		bjQueueEvent(BJ_X_BUTTONPRESS, BRIGHTON_BUTTONPRESS, x, y, 0, 0, button);
 	else if (type == 1)
-		bjQueueEvent(BJ_X_BUTTONRELEASE, BRIGHTON_BUTTONRELEASE, x, y,
-			0, 0, button);
+		bjQueueEvent(BJ_X_BUTTONRELEASE, BRIGHTON_BUTTONRELEASE, x, y, 0, 0, button);
 	else
 		bjQueueEvent(BJ_X_MOTION, BRIGHTON_MOTION, x, y, 0, 0, 0);
 	bjPump(win);
 }
 
-void bjPump(void *win)
+void
+bjPump(void *win)
 {
 	(void) win;
 	brightonEventMgr();
@@ -104,16 +119,27 @@ void bjPump(void *win)
 /* Display / window (libbrightonX11 bDisplay.c + bWindow.c equivalents) */
 /* ------------------------------------------------------------------ */
 
-typedef struct BjDisplay {
+typedef struct BjDisplay
+{
 	int width, height, depth;
 } BjDisplay;
 
 int xcolorcount = 0;
 
-void *brightonX11malloc(size_t size) { return brightonmalloc(size); }
-int brightonX11free(void *mem) { brightonfree(mem); return 0; }
+void *
+brightonX11malloc(size_t size)
+{
+	return brightonmalloc(size);
+}
+int
+brightonX11free(void *mem)
+{
+	brightonfree(mem);
+	return 0;
+}
 
-bdisplay *BOpenDisplay(brightonDisplay *display, char *displayname)
+bdisplay *
+BOpenDisplay(brightonDisplay *display, char *displayname)
 {
 	BjDisplay *bd = (BjDisplay *) brightonmalloc(sizeof(BjDisplay));
 	(void) displayname;
@@ -126,39 +152,48 @@ bdisplay *BOpenDisplay(brightonDisplay *display, char *displayname)
 	return (bdisplay *) bd;
 }
 
-int BCloseDisplay(bdisplay *display)
+int
+BCloseDisplay(bdisplay *display)
 {
 	brightonfree(display);
 	return 0;
 }
 
-int BOpenWindow(brightonDisplay *display, brightonWindow *bwin,
-	char *programme)
+int
+BOpenWindow(brightonDisplay *display, brightonWindow *bwin, char *programme)
 {
-	(void) display; (void) programme;
+	(void) display;
+	(void) programme;
 	/* libbrightonX11 CLI path uses 0xdeadbeef; any nonzero id works as
 	 * long as events carry the same wid. */
 	bwin->win = 1;
 	return bwin->win;
 }
 
-int BCloseWindow(brightonDisplay *display, brightonWindow *bwin)
+int
+BCloseWindow(brightonDisplay *display, brightonWindow *bwin)
 {
-	(void) display; (void) bwin;
+	(void) display;
+	(void) bwin;
 	return 0;
 }
 
-void BRaiseWindow(brightonDisplay *display, brightonWindow *bwin)
+void
+BRaiseWindow(brightonDisplay *display, brightonWindow *bwin)
 {
-	(void) display; (void) bwin;
+	(void) display;
+	(void) bwin;
 }
 
-void BLowerWindow(brightonDisplay *display, brightonWindow *bwin)
+void
+BLowerWindow(brightonDisplay *display, brightonWindow *bwin)
 {
-	(void) display; (void) bwin;
+	(void) display;
+	(void) bwin;
 }
 
-int BGetGeometry(brightonDisplay *display, brightonWindow *bwin)
+int
+BGetGeometry(brightonDisplay *display, brightonWindow *bwin)
 {
 	(void) display;
 	bwin->width = 1024;
@@ -167,23 +202,29 @@ int BGetGeometry(brightonDisplay *display, brightonWindow *bwin)
 	return 0;
 }
 
-int BResizeWindow(brightonDisplay *display, brightonWindow *bwin,
-	int width, int height)
+int
+BResizeWindow(brightonDisplay *display, brightonWindow *bwin, int width, int height)
 {
-	(void) display; (void) bwin; (void) width; (void) height;
+	(void) display;
+	(void) bwin;
+	(void) width;
+	(void) height;
 	return 0;
 }
 
-int BFlush(brightonDisplay *display)
+int
+BFlush(brightonDisplay *display)
 {
 	(void) display;
 	bj_dirty = 1;
 	return 0;
 }
 
-int BAutoRepeat(brightonDisplay *display, int onoff)
+int
+BAutoRepeat(brightonDisplay *display, int onoff)
 {
-	(void) display; (void) onoff;
+	(void) display;
+	(void) onoff;
 	return 0;
 }
 
@@ -192,32 +233,33 @@ int BAutoRepeat(brightonDisplay *display, int onoff)
 /* 16-bit RGB; the "pixel" is the packed ARGB we paint with.           */
 /* ------------------------------------------------------------------ */
 
-brightonPalette *BInitColorMap(brightonDisplay *display)
+brightonPalette *
+BInitColorMap(brightonDisplay *display)
 {
 	return display->palette;
 }
 
-int BAllocColor(brightonDisplay *display, brightonPalette *color,
-	unsigned short r, unsigned short g, unsigned short b)
+int
+BAllocColor(brightonDisplay *display, brightonPalette *color, unsigned short r, unsigned short g, unsigned short b)
 {
 	(void) display;
-	color->red = r; color->green = g; color->blue = b;
-	color->pixel = (long) (0xff000000u
-		| ((unsigned) (r >> 8) << 16)
-		| ((unsigned) (g >> 8) << 8)
-		| (unsigned) (b >> 8));
+	color->red = r;
+	color->green = g;
+	color->blue = b;
+	color->pixel
+		= (long) (0xff000000u | ((unsigned) (r >> 8) << 16) | ((unsigned) (g >> 8) << 8) | (unsigned) (b >> 8));
 	xcolorcount++;
 	return 0;
 }
 
-int BAllocGC(brightonDisplay *display, brightonPalette *color,
-	unsigned short r, unsigned short g, unsigned short b)
+int
+BAllocGC(brightonDisplay *display, brightonPalette *color, unsigned short r, unsigned short g, unsigned short b)
 {
 	return BAllocColor(display, color, r, g, b);
 }
 
-int BAllocColorByName(brightonDisplay *display, brightonPalette *color,
-	char *name)
+int
+BAllocColorByName(brightonDisplay *display, brightonPalette *color, char *name)
 {
 	/* XPM "Blue" is Brighton's transparency colour (see
 	 * brightonGetGCByName); other names are not used by the shipped
@@ -228,9 +270,11 @@ int BAllocColorByName(brightonDisplay *display, brightonPalette *color,
 	return BAllocColor(display, color, 0, 0, 0);
 }
 
-int BFreeColor(brightonDisplay *display, brightonPalette *color)
+int
+BFreeColor(brightonDisplay *display, brightonPalette *color)
 {
-	(void) display; (void) color;
+	(void) display;
+	(void) color;
 	return 0;
 }
 
@@ -238,21 +282,23 @@ int BFreeColor(brightonDisplay *display, brightonPalette *color)
 /* Drawing (libbrightonX11 bRender.c equivalents)                      */
 /* ------------------------------------------------------------------ */
 
-int BDrawArea(brightonDisplay *display, brightonBitmap *bitmap,
-	int sx, int sy, int sw, int sh, int destx, int desty)
+int
+BDrawArea(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int sw, int sh, int destx, int desty)
 {
 	brightonPalette *palette = display->palette;
 	int *pixels = bitmap->pixels;
 	int x, y;
 
-	for (y = 0; y < sh; y++) {
+	for (y = 0; y < sh; y++)
+	{
 		int by = sy + y;
 		int dy = desty + y;
 		if (by < 0 || by >= bitmap->height)
 			continue;
 		if (dy < 0 || dy >= BJ_HEIGHT)
 			continue;
-		for (x = 0; x < sw; x++) {
+		for (x = 0; x < sw; x++)
+		{
 			int bx = sx + x;
 			int dx = destx + x;
 			int pindex;
@@ -269,8 +315,7 @@ int BDrawArea(brightonDisplay *display, brightonBitmap *bitmap,
 			if (pal->red == 0 && pal->green == 0 && pal->blue == 65535)
 				continue;
 			if (pal->pixel < 0)
-				BAllocColor(display, pal, pal->red, pal->green,
-					pal->blue);
+				BAllocColor(display, pal, pal->red, pal->green, pal->blue);
 			bj_fb[dy * BJ_WIDTH + dx] = (uint32_t) pal->pixel;
 		}
 	}
@@ -278,8 +323,8 @@ int BDrawArea(brightonDisplay *display, brightonBitmap *bitmap,
 	return 0;
 }
 
-int BCopyArea(brightonDisplay *display, int x, int y, int w, int h,
-	int dx, int dy)
+int
+BCopyArea(brightonDisplay *display, int x, int y, int w, int h, int dx, int dy)
 {
 	/* The X11 backend copies its off-screen pixmap to the window; our
 	 * BDrawArea already wrote the framebuffer, and same-position
@@ -289,14 +334,14 @@ int BCopyArea(brightonDisplay *display, int x, int y, int w, int h,
 	(void) display;
 	if (x == dx && y == dy)
 		return 0;
-	for (row = 0; row < h; row++) {
+	for (row = 0; row < h; row++)
+	{
 		int sy = y + row, ty = dy + row;
 		if (sy < 0 || sy >= BJ_HEIGHT || ty < 0 || ty >= BJ_HEIGHT)
 			continue;
 		if (x < 0 || dx < 0 || x + w > BJ_WIDTH || dx + w > BJ_WIDTH)
 			continue;
-		memmove(&bj_fb[ty * BJ_WIDTH + dx], &bj_fb[sy * BJ_WIDTH + x],
-			(size_t) w * sizeof(uint32_t));
+		memmove(&bj_fb[ty * BJ_WIDTH + dx], &bj_fb[sy * BJ_WIDTH + x], (size_t) w * sizeof(uint32_t));
 	}
 	bj_dirty = 1;
 	return 0;
@@ -306,7 +351,8 @@ int BCopyArea(brightonDisplay *display, int x, int y, int w, int h,
 /* Events (libbrightonX11 bEvent.c equivalents)                        */
 /* ------------------------------------------------------------------ */
 
-int BNextEvent(brightonDisplay *display, brightonEvent *event)
+int
+BNextEvent(brightonDisplay *display, brightonEvent *event)
 {
 	(void) display;
 	if (bj_qhead == bj_qtail)
@@ -316,12 +362,14 @@ int BNextEvent(brightonDisplay *display, brightonEvent *event)
 	return 1;
 }
 
-int BSendEvent(brightonDisplay *display, brightonWindow *bwin,
-	brightonEvent *event)
+int
+BSendEvent(brightonDisplay *display, brightonWindow *bwin, brightonEvent *event)
 {
 	/* X11 version synthesises a KeyPress to wake the event loop; ours
 	 * is pumped by the editor, so just queue an expose. */
-	(void) display; (void) bwin; (void) event;
+	(void) display;
+	(void) bwin;
+	(void) event;
 	bjQueueEvent(BJ_X_EXPOSE, BRIGHTON_EXPOSE, 0, 0, BJ_WIDTH, BJ_HEIGHT, 0);
 	return 0;
 }
@@ -339,7 +387,8 @@ static brightonWindow *bj_window = 0;
  * Brighton window; it is torn down when the last one closes. */
 static int bj_refs = 0;
 
-void *bjCreate(const char *bitmapRoot)
+void *
+bjCreate(const char *bitmapRoot)
 {
 	brightonWindow *win;
 	if (bj_window)
@@ -367,17 +416,16 @@ void *bjCreate(const char *bitmapRoot)
 	bjSetSynthWindow(win);
 	/* brightonCreateWindow forces 10x10 and waits for the window
 	 * manager's ConfigureNotify; the editor is the window manager. */
-	bjQueueEvent(BJ_X_CONFIGURE, BRIGHTON_CONFIGURE, 0, 0,
-		BJ_WIDTH, BJ_HEIGHT, 0);
-	bjQueueEvent(BJ_X_EXPOSE, BRIGHTON_EXPOSE, 0, 0,
-		BJ_WIDTH, BJ_HEIGHT, 0);
+	bjQueueEvent(BJ_X_CONFIGURE, BRIGHTON_CONFIGURE, 0, 0, BJ_WIDTH, BJ_HEIGHT, 0);
+	bjQueueEvent(BJ_X_EXPOSE, BRIGHTON_EXPOSE, 0, 0, BJ_WIDTH, BJ_HEIGHT, 0);
 	bjPump(win);
 	bj_window = win;
 	bj_refs = 1;
 	return win;
 }
 
-void bjDestroy(void *win)
+void
+bjDestroy(void *win)
 {
 	/* Brisbane P4.4: real teardown when the last editor closes. The
 	 * porter kept the window because brightonRemoveInterface() crashed;
@@ -391,7 +439,8 @@ void bjDestroy(void *win)
 	bj_qhead = bj_qtail = 0;
 }
 
-void bjSetDevice(void *win, int deviceIndex, float value)
+void
+bjSetDevice(void *win, int deviceIndex, float value)
 {
 	brightonEvent event;
 	memset(&event, 0, sizeof(event));
@@ -401,7 +450,8 @@ void bjSetDevice(void *win, int deviceIndex, float value)
 	bjPump(win);
 }
 
-void bjSetDevicePanel(void *win, int panel, int deviceIndex, float value)
+void
+bjSetDevicePanel(void *win, int panel, int deviceIndex, float value)
 {
 	brightonEvent event;
 	memset(&event, 0, sizeof(event));

@@ -6,8 +6,7 @@
 // The editor is a window onto the real Brighton framebuffer: it paints
 // what libbrighton rendered (820x250) and injects mouse events into
 // Brighton. No JUCE widgets replace Brighton devices.
-class JunoEditor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class JunoEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit JunoEditor(JunoProcessor& p);

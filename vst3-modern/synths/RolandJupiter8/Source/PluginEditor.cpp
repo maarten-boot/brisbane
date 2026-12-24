@@ -4,8 +4,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData)
 // to a temp directory once; Brighton finds them under bitmaps/
 // (root set with brightonSetHome(), G24). Returns
@@ -24,8 +23,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-roland-jupiter-8-brighton");
+    root = bjCacheRoot().getChildFile("bristol-roland-jupiter-8-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -33,71 +31,62 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 JupiterProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value, int chan)
 {
     if (g_processorForBrighton != nullptr)
-        g_processorForBrighton->handleBrightonMsg(controller, oper,
-                                                  value, chan);
+        g_processorForBrighton->handleBrightonMsg(controller, oper, value, chan);
 }
 
 // Layer device param ids, devices 0..52 (brightonJupiter.c order).
 const char* kDeviceIds[53] = {
-    "lfoRate", "lfoDelay", "lfoWave", "modLfoLvl", "modEnvLvl",
-    "modOscSel", "pwmLvl", "pwmSrc", "xmodLvl",
-    "osc1_2", "osc1_4", "osc1_8", "osc1_16",
-    "osc1Tri", "osc1Ramp", "osc1Pulse", "osc1Square", "sync",
-    "osc2Sub", "osc2_2", "osc2_4", "osc2_8", "osc2_16", "osc2Tune",
-    "osc2Tri", "osc2Ramp", "osc2Pulse", "noise", "mix", "hpf",
-    "cutoff", "resonance", "vcfMode", "vcfEnvLvl", "vcfEnvSel",
-    "vcfLfo", "vcfKbd", "vcaEnv", "vcaLfo",
-    "adsr1A", "adsr1D", "adsr1S", "adsr1R", "adsr1Kbd", "envInv",
-    "adsr2A", "adsr2D", "adsr2S", "adsr2R", "adsr2Kbd",
-    "pw", "xmodEnv", "layerPan",
+    "lfoRate", "lfoDelay", "lfoWave", "modLfoLvl", "modEnvLvl", "modOscSel", "pwmLvl",    "pwmSrc",     "xmodLvl",
+    "osc1_2",  "osc1_4",   "osc1_8",  "osc1_16",   "osc1Tri",   "osc1Ramp",  "osc1Pulse", "osc1Square", "sync",
+    "osc2Sub", "osc2_2",   "osc2_4",  "osc2_8",    "osc2_16",   "osc2Tune",  "osc2Tri",   "osc2Ramp",   "osc2Pulse",
+    "noise",   "mix",      "hpf",     "cutoff",    "resonance", "vcfMode",   "vcfEnvLvl", "vcfEnvSel",  "vcfLfo",
+    "vcfKbd",  "vcaEnv",   "vcaLfo",  "adsr1A",    "adsr1D",    "adsr1S",    "adsr1R",    "adsr1Kbd",   "envInv",
+    "adsr2A",  "adsr2D",   "adsr2S",  "adsr2R",    "adsr2Kbd",  "pw",        "xmodEnv",   "layerPan",
 };
 // Mods panel (panel 2) devices 0..14 = memory 65..79.
 const char* kModsIds[15] = {
-    "bendVcoDepth", "bendVcfDepth", "lfo2VcoDepth", "lfo2VcfDepth",
-    "bendVco1En", "bendVco2En", "bendVcfEn", "lfo2VcoEn",
-    "lfo2VcfEn", "lfo2Delay", "glide", "glideMode",
-    "transposeLower", "transposeUpper", "bendSlider",
+    "bendVcoDepth", "bendVcfDepth", "lfo2VcoDepth",   "lfo2VcfDepth",   "bendVco1En",
+    "bendVco2En",   "bendVcfEn",    "lfo2VcoEn",      "lfo2VcfEn",      "lfo2Delay",
+    "glide",        "glideMode",    "transposeLower", "transposeUpper", "bendSlider",
 };
 // Global main-panel devices.
-struct GlobalSync { const char* param; int device; int mem; };
+struct GlobalSync
+{
+    const char* param;
+    int device;
+    int mem;
+};
 const GlobalSync kGlobals[] = {
-    {"holdLower", 92, 92}, {"holdUpper", 93, 93},
-    {"modEnLower", 94, 94}, {"modEnUpper", 95, 95},
-    {"arpRate", 99, 99}, {"arpIntExt", 100, 100},
-    {"volume", 101, 101}, {"balance", 102, 102},
-    {"masterTune", 103, 103},
+    {"holdLower", 92, 92},  {"holdUpper", 93, 93}, {"modEnLower", 94, 94},
+    {"modEnUpper", 95, 95}, {"arpRate", 99, 99},   {"arpIntExt", 100, 100},
+    {"volume", 101, 101},   {"balance", 102, 102}, {"masterTune", 103, 103},
 };
 } // namespace
 
-JupiterEditor::JupiterEditor(JupiterProcessor& p)
-    : AudioProcessorEditor(&p), processor_(p)
+JupiterEditor::JupiterEditor(JupiterProcessor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -118,8 +107,7 @@ JupiterEditor::JupiterEditor(JupiterProcessor& p)
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -127,8 +115,7 @@ JupiterEditor::JupiterEditor(JupiterProcessor& p)
     }
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -144,7 +131,7 @@ JupiterEditor::~JupiterEditor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -156,19 +143,18 @@ void JupiterEditor::paint(juce::Graphics& g)
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
-        g.drawFittedText(
-            "Bristol - Roland Jupiter-8: Brighton bitmaps failed to extract.\n"
-            "The synth still plays; see bristol-roland-jupiter-8-log.txt in " + bjCacheRoot().getFullPathName() + " "
-            "(DiagLog build).",
-            getLocalBounds().reduced(20),
-            juce::Justification::centred, 3);
+        g.drawFittedText("Bristol - Roland Jupiter-8: Brighton bitmaps failed to extract.\n"
+                         "The synth still plays; see bristol-roland-jupiter-8-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
     const uint32_t* fb = bjFramebuffer(&w, &h);
     {
-        juce::Image::BitmapData bd(frame_,
-                                   juce::Image::BitmapData::writeOnly);
+        juce::Image::BitmapData bd(frame_, juce::Image::BitmapData::writeOnly);
         for (int y = 0; y < h; ++y)
         {
             auto* row = (uint32_t*) bd.getLinePointer(y);
@@ -189,30 +175,29 @@ void JupiterEditor::paint(juce::Graphics& g)
 
 juce::Point<int> JupiterEditor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void JupiterEditor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel (180,695,810,300) in 1000-scale; in
     // 900x350 pixels: x>=162, y>=243. The Mods panel is left
     // of it and must stay free of the momentary re-press.
     pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void JupiterEditor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -230,7 +215,8 @@ void JupiterEditor::mouseUp(const juce::MouseEvent& e)
 
 void JupiterEditor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -238,7 +224,8 @@ void JupiterEditor::mouseDrag(const juce::MouseEvent& e)
 
 void JupiterEditor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -262,9 +249,7 @@ void JupiterEditor::pollMemToParams()
         const float host = raw->load();
         const juce::String key = juce::String("mem:") + id;
         auto it = lastSynced_.find(key);
-        if (it != lastSynced_.end()
-            && std::abs(it->second - host) < 0.001f
-            && std::abs(gui - host) > 0.001f)
+        if (it != lastSynced_.end() && std::abs(it->second - host) < 0.001f && std::abs(gui - host) > 0.001f)
         {
             if (auto* p = processor_.apvts.getParameter(id))
                 p->setValueNotifyingHost(p->convertTo0to1(gui));
@@ -284,16 +269,12 @@ void JupiterEditor::syncParamsToGui()
     pollMemToParams();
     processor_.syncingToGui = true;
     // Panel layer reconciliation (device 105).
-    const int hostLayer =
-        processor_.apvts.getRawParameterValue("panelLayer")->load() > 0.5f
-            ? 1 : 0;
+    const int hostLayer = processor_.apvts.getRawParameterValue("panelLayer")->load() > 0.5f ? 1 : 0;
     const int guiLayer = bjPanelLayer();
     if (guiLayer >= 0 && guiLayer != hostLayer)
     {
         auto it = lastSynced_.find("panelLayer");
-        const bool hostChanged =
-            it != lastSynced_.end()
-            && std::abs(it->second - (float) hostLayer) > 0.5f;
+        const bool hostChanged = it != lastSynced_.end() && std::abs(it->second - (float) hostLayer) > 0.5f;
         if (hostChanged)
             bjSetDevicePanel(brightonWin_, 0, 105, (float) hostLayer);
         else if (auto* p = processor_.apvts.getParameter("panelLayer"))
@@ -301,63 +282,47 @@ void JupiterEditor::syncParamsToGui()
         lastSynced_.clear();
     }
     const int layer = bjPanelLayer() == 1 ? 1 : 0;
-    lastSynced_["panelLayer"] =
-        processor_.apvts.getRawParameterValue("panelLayer")->load();
+    lastSynced_["panelLayer"] = processor_.apvts.getRawParameterValue("panelLayer")->load();
     auto syncOne = [this](const juce::String& id, int panel, int device) {
         float v = processor_.apvts.getRawParameterValue(id)->load();
         const juce::String key = id + "@" + juce::String(panel);
         auto it = lastSynced_.find(key);
-        if (it == lastSynced_.end()
-            || std::abs(it->second - v) > 0.001f)
+        if (it == lastSynced_.end() || std::abs(it->second - v) > 0.001f)
         {
             bjSetDevicePanel(brightonWin_, panel, device, v);
             lastSynced_[key] = v;
         }
     };
     for (int d = 0; d < 53; ++d)
-        syncOne(juce::String(layer == 0 ? "a_" : "b_") + kDeviceIds[d],
-                0, d);
+        syncOne(juce::String(layer == 0 ? "a_" : "b_") + kDeviceIds[d], 0, d);
     for (int i = 0; i < 15; ++i)
         syncOne(kModsIds[i], 2, i);
     for (const auto& g : kGlobals)
         syncOne(g.param, 0, g.device);
     // Radio groups for the selected layer + key mode.
     const juce::String pre = layer == 0 ? "a_" : "b_";
-    auto radio = [this](const juce::String& key, int value,
-                        int firstDevice, const int* order) {
+    auto radio = [this](const juce::String& key, int value, int firstDevice, const int* order) {
         auto it = lastSynced_.find(key);
-        if (it == lastSynced_.end()
-            || std::abs(it->second - (float) value) > 0.5f)
+        if (it == lastSynced_.end() || std::abs(it->second - (float) value) > 0.5f)
         {
             if (value >= 0)
-                bjSetDevicePanel(brightonWin_, 0,
-                                 firstDevice + order[value], 1.0f);
+                bjSetDevicePanel(brightonWin_, 0, firstDevice + order[value], 1.0f);
             lastSynced_[key] = (float) value;
         }
     };
     static const int kIdentity[4] = {0, 1, 2, 3};
     static const int kArpDirOrder[4] = {1, 2, 0, 3}; // dir->button
-    radio(pre + "arpRange",
-          (int) processor_.apvts.getRawParameterValue(pre + "arpRange")
-              ->load(),
-          53, kIdentity);
-    radio(pre + "arpDir",
-          (int) processor_.apvts.getRawParameterValue(pre + "arpDir")
-              ->load(),
-          57, kArpDirOrder);
-    radio(pre + "polyMode",
-          (int) processor_.apvts.getRawParameterValue(pre + "polyMode")
-              ->load(),
-          61, kIdentity);
-    radio("keyMode",
-          (int) processor_.apvts.getRawParameterValue("keyMode")->load(),
-          96, kIdentity);
+    radio(pre + "arpRange", (int) processor_.apvts.getRawParameterValue(pre + "arpRange")->load(), 53, kIdentity);
+    radio(pre + "arpDir", (int) processor_.apvts.getRawParameterValue(pre + "arpDir")->load(), 57, kArpDirOrder);
+    radio(pre + "polyMode", (int) processor_.apvts.getRawParameterValue(pre + "polyMode")->load(), 61, kIdentity);
+    radio("keyMode", (int) processor_.apvts.getRawParameterValue("keyMode")->load(), 96, kIdentity);
     processor_.syncingToGui = false;
 }
 
 void JupiterEditor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();
@@ -381,8 +346,7 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
     return m;
 }
 
-namespace
-{
+namespace {
 // a radio group in a load: its buttons are dispatched in order, the last one set wins; -1 when none is set
 int jupiterRadio(const float* v, int first, int count)
 {
@@ -428,7 +392,7 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
     const float* peer = link > 0 ? bjMemoryPeek(link) : nullptr;
     if (peer == nullptr)
     {
-        set("keyMode", 2.0f);   // All
+        set("keyMode", 2.0f);    // All
         set("a_polyMode", 2.0f); // Poly-1
         return;
     }
@@ -456,11 +420,15 @@ bj::schematic::Diagram brisbaneSchematic()
         block("a_noise", "NOISE", U::Noise, Shape::Noise, 3.2f, 7.2f, {}, {"out"}, "NOISE", "Layer A"),
         block("a_mod", "MOD", U::Lfo, Shape::Triangle, 6.4f, 0.0f, {"lfo", "env 1"}, {"out"}, "MOD", "Layer A"),
         block("a_pwm", "PWM", U::Lfo, Shape::Triangle, 6.4f, 2.6f, {"env 1", "lfo"}, {"out"}, "VCO", "Layer A"),
-        block("a_vco1", "VCO 1", U::Vco, Shape::Triangle, 9.6f, 0.0f, {"pitch", "fm", "pwm", "x-mod", "sync"}, {"out"}, "VCO 1", "Layer A"),
-        block("a_vco2", "VCO 2", U::Vco, Shape::Triangle, 9.6f, 3.8f, {"pitch", "fm", "pwm", "sync"}, {"out"}, "VCO 2", "Layer A"),
-        block("a_mix", "MIXER", U::Mix, Shape::Triangle, 12.8f, 1.0f, {"vco 1", "vco 2", "noise"}, {"out"}, "MIX", "Layer A"),
+        block("a_vco1", "VCO 1", U::Vco, Shape::Triangle, 9.6f, 0.0f, {"pitch", "fm", "pwm", "x-mod", "sync"}, {"out"},
+              "VCO 1", "Layer A"),
+        block("a_vco2", "VCO 2", U::Vco, Shape::Triangle, 9.6f, 3.8f, {"pitch", "fm", "pwm", "sync"}, {"out"}, "VCO 2",
+              "Layer A"),
+        block("a_mix", "MIXER", U::Mix, Shape::Triangle, 12.8f, 1.0f, {"vco 1", "vco 2", "noise"}, {"out"}, "MIX",
+              "Layer A"),
         block("a_hpf", "HPF", U::Vcf, Shape::Triangle, 16.0f, 1.2f, {"in"}, {"out"}, "VCF", "Layer A"),
-        block("a_vcf", "VCF", U::Vcf, Shape::Triangle, 19.2f, 0.6f, {"in", "env", "lfo", "lfo 2", "key"}, {"out"}, "VCF", "Layer A"),
+        block("a_vcf", "VCF", U::Vcf, Shape::Triangle, 19.2f, 0.6f, {"in", "env", "lfo", "lfo 2", "key"}, {"out"},
+              "VCF", "Layer A"),
         block("a_vca", "VCA", U::Vca, Shape::Triangle, 22.4f, 1.2f, {"in", "env", "lfo"}, {"out"}, "VCA", "Layer A"),
         block("b_lfo", "LFO", U::Lfo, Shape::Triangle, 3.2f, 0.0f, {"gate"}, {"out"}, "LFO", "Layer B"),
         block("b_env1", "ENV 1", U::Env, Shape::Env, 3.2f, 2.4f, {"gate"}, {"out"}, "ENV 1", "Layer B"),
@@ -468,11 +436,15 @@ bj::schematic::Diagram brisbaneSchematic()
         block("b_noise", "NOISE", U::Noise, Shape::Noise, 3.2f, 7.2f, {}, {"out"}, "NOISE", "Layer B"),
         block("b_mod", "MOD", U::Lfo, Shape::Triangle, 6.4f, 0.0f, {"lfo", "env 1"}, {"out"}, "MOD", "Layer B"),
         block("b_pwm", "PWM", U::Lfo, Shape::Triangle, 6.4f, 2.6f, {"env 1", "lfo"}, {"out"}, "VCO", "Layer B"),
-        block("b_vco1", "VCO 1", U::Vco, Shape::Triangle, 9.6f, 0.0f, {"pitch", "fm", "pwm", "x-mod", "sync"}, {"out"}, "VCO 1", "Layer B"),
-        block("b_vco2", "VCO 2", U::Vco, Shape::Triangle, 9.6f, 3.8f, {"pitch", "fm", "pwm", "sync"}, {"out"}, "VCO 2", "Layer B"),
-        block("b_mix", "MIXER", U::Mix, Shape::Triangle, 12.8f, 1.0f, {"vco 1", "vco 2", "noise"}, {"out"}, "MIX", "Layer B"),
+        block("b_vco1", "VCO 1", U::Vco, Shape::Triangle, 9.6f, 0.0f, {"pitch", "fm", "pwm", "x-mod", "sync"}, {"out"},
+              "VCO 1", "Layer B"),
+        block("b_vco2", "VCO 2", U::Vco, Shape::Triangle, 9.6f, 3.8f, {"pitch", "fm", "pwm", "sync"}, {"out"}, "VCO 2",
+              "Layer B"),
+        block("b_mix", "MIXER", U::Mix, Shape::Triangle, 12.8f, 1.0f, {"vco 1", "vco 2", "noise"}, {"out"}, "MIX",
+              "Layer B"),
         block("b_hpf", "HPF", U::Vcf, Shape::Triangle, 16.0f, 1.2f, {"in"}, {"out"}, "VCF", "Layer B"),
-        block("b_vcf", "VCF", U::Vcf, Shape::Triangle, 19.2f, 0.6f, {"in", "env", "lfo", "lfo 2", "key"}, {"out"}, "VCF", "Layer B"),
+        block("b_vcf", "VCF", U::Vcf, Shape::Triangle, 19.2f, 0.6f, {"in", "env", "lfo", "lfo 2", "key"}, {"out"},
+              "VCF", "Layer B"),
         block("b_vca", "VCA", U::Vca, Shape::Triangle, 22.4f, 1.2f, {"in", "env", "lfo"}, {"out"}, "VCA", "Layer B"),
         block("master", "MASTER", U::Vca, Shape::Triangle, 25.6f, 1.2f, {"lower", "upper"}, {"out"}, "OUT"),
         block("out", "OUT", U::Other, Shape::Out, 28.8f, 1.7f, {"in"}, {}, "OUT"),
@@ -493,29 +465,39 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("a_lfo", "out", "a_pwm", "lfo", {{"a_pwmSrc", '=', 1}}, "Pwm Src LFO (Manual: fixed width)"),
         edge("a_pwm", "out", "a_vco1", "pwm", {{"a_pwmLvl", '>', 0}}, "Pwm Lvl"),
         edge("a_pwm", "out", "a_vco2", "pwm", {{"a_pwmLvl", '>', 0}}, "Pwm Lvl"),
-        edge("a_vco2", "out", "a_vco1", "x-mod", {{"a_xmodLvl", '>', 0}}, "Xmod Lvl (Xmod Env: shaped by Env 1)", "General"),
+        edge("a_vco2", "out", "a_vco1", "x-mod", {{"a_xmodLvl", '>', 0}}, "Xmod Lvl (Xmod Env: shaped by Env 1)",
+             "General"),
         edge("a_vco2", "out", "a_vco1", "sync", {{"a_sync", '=', 0}}, "Sync: VCO 1 to VCO 2", "VCO"),
         edge("a_vco1", "out", "a_vco2", "sync", {{"a_sync", '=', 2}}, "Sync: VCO 2 to VCO 1", "VCO"),
         edge("a_vco1", "out", "a_mix", "vco 1", {{"a_mix", '<', 1}}, "Mix towards VCO 1"),
         edge("a_vco2", "out", "a_mix", "vco 2", {{"a_mix", '>', 0}}, "Mix towards VCO 2"),
-        edge("a_noise", "out", "a_mix", "noise", {{"a_noise", '=', 1}, {"a_mix", '>', 0}}, "Noise (added to VCO 2), Mix"),
+        edge("a_noise", "out", "a_mix", "noise", {{"a_noise", '=', 1}, {"a_mix", '>', 0}},
+             "Noise (added to VCO 2), Mix"),
         edge("a_mix", "out", "a_hpf", "in"),
         edge("a_hpf", "out", "a_vcf", "in"),
-        edge("a_env1", "out", "a_vcf", "env", {{"a_vcfEnvSel", '=', 0}, {"a_vcfEnvLvl", '>', 0}}, "Env Sel Env 1, Env Lvl"),
-        edge("a_env2", "out", "a_vcf", "env", {{"a_vcfEnvSel", '=', 1}, {"a_vcfEnvLvl", '>', 0}}, "Env Sel Env 2, Env Lvl"),
+        edge("a_env1", "out", "a_vcf", "env", {{"a_vcfEnvSel", '=', 0}, {"a_vcfEnvLvl", '>', 0}},
+             "Env Sel Env 1, Env Lvl"),
+        edge("a_env2", "out", "a_vcf", "env", {{"a_vcfEnvSel", '=', 1}, {"a_vcfEnvLvl", '>', 0}},
+             "Env Sel Env 2, Env Lvl"),
         edge("a_lfo", "out", "a_vcf", "lfo", {{"a_vcfLfo", '>', 0}}, "VCF Lfo"),
-        edge("lfo2", "out", "a_vcf", "lfo 2", {{"modEnLower", '=', 1}, {"lfo2VcfEn", '=', 1}, {"lfo2VcfDepth", '>', 0}}, "MOD En Lower, LFO 2 Vcf En, Vcf Depth", "LFO 2"),
-        edge("lfo2", "out", "a_vco1", "fm", {{"modEnLower", '=', 1}, {"lfo2VcoEn", '=', 1}, {"lfo2VcoDepth", '>', 0}}, "MOD En Lower, LFO 2 Vco En, Vco Depth", "LFO 2"),
-        edge("lfo2", "out", "a_vco2", "fm", {{"modEnLower", '=', 1}, {"lfo2VcoEn", '=', 1}, {"lfo2VcoDepth", '>', 0}}, "MOD En Lower, LFO 2 Vco En, Vco Depth", "LFO 2"),
+        edge("lfo2", "out", "a_vcf", "lfo 2", {{"modEnLower", '=', 1}, {"lfo2VcfEn", '=', 1}, {"lfo2VcfDepth", '>', 0}},
+             "MOD En Lower, LFO 2 Vcf En, Vcf Depth", "LFO 2"),
+        edge("lfo2", "out", "a_vco1", "fm", {{"modEnLower", '=', 1}, {"lfo2VcoEn", '=', 1}, {"lfo2VcoDepth", '>', 0}},
+             "MOD En Lower, LFO 2 Vco En, Vco Depth", "LFO 2"),
+        edge("lfo2", "out", "a_vco2", "fm", {{"modEnLower", '=', 1}, {"lfo2VcoEn", '=', 1}, {"lfo2VcoDepth", '>', 0}},
+             "MOD En Lower, LFO 2 Vco En, Vco Depth", "LFO 2"),
         edge("a_vcf", "out", "a_vca", "in"),
         edge("a_env2", "out", "a_vca", "env", {{"a_vcaEnv", '>', 0}}, "VCA Env (Env 2)"),
         edge("a_lfo", "out", "a_vca", "lfo", {{"a_vcaLfo", '>', 0}}, "VCA Lfo"),
         edge("a_vca", "out", "master", "lower", {}, "Layer Pan; lower layer into the master"),
-        edge("keys", "pitch", "b_vco1", "pitch", {{"keyMode", '!', 2}}, "Key Mode Dual or Split: the upper layer plays"),
-        edge("keys", "pitch", "b_vco2", "pitch", {{"keyMode", '!', 2}}, "Key Mode Dual or Split: the upper layer plays"),
+        edge("keys", "pitch", "b_vco1", "pitch", {{"keyMode", '!', 2}},
+             "Key Mode Dual or Split: the upper layer plays"),
+        edge("keys", "pitch", "b_vco2", "pitch", {{"keyMode", '!', 2}},
+             "Key Mode Dual or Split: the upper layer plays"),
         edge("keys", "gate", "b_env1", "gate", {{"keyMode", '!', 2}}, "Key Mode Dual or Split: the upper layer plays"),
         edge("keys", "gate", "b_env2", "gate", {{"keyMode", '!', 2}}, "Key Mode Dual or Split: the upper layer plays"),
-        edge("keys", "gate", "b_lfo", "gate", {{"keyMode", '!', 2}}, "Key Mode Dual or Split: the upper layer plays; the key starts the LFO delay"),
+        edge("keys", "gate", "b_lfo", "gate", {{"keyMode", '!', 2}},
+             "Key Mode Dual or Split: the upper layer plays; the key starts the LFO delay"),
         edge("keys", "pitch", "b_vcf", "key", {{"keyMode", '!', 2}, {"b_vcfKbd", '>', 0}}, "VCF Kbd (key tracking)"),
         edge("b_lfo", "out", "b_mod", "lfo", {{"b_modLfoLvl", '>', 0}}, "Mod Lfo Lvl"),
         edge("b_env1", "out", "b_mod", "env 1", {{"b_modEnvLvl", '>', 0}}, "Mod Env Lvl"),
@@ -525,27 +507,35 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("b_lfo", "out", "b_pwm", "lfo", {{"b_pwmSrc", '=', 1}}, "Pwm Src LFO (Manual: fixed width)"),
         edge("b_pwm", "out", "b_vco1", "pwm", {{"b_pwmLvl", '>', 0}}, "Pwm Lvl"),
         edge("b_pwm", "out", "b_vco2", "pwm", {{"b_pwmLvl", '>', 0}}, "Pwm Lvl"),
-        edge("b_vco2", "out", "b_vco1", "x-mod", {{"b_xmodLvl", '>', 0}}, "Xmod Lvl (Xmod Env: shaped by Env 1)", "General"),
+        edge("b_vco2", "out", "b_vco1", "x-mod", {{"b_xmodLvl", '>', 0}}, "Xmod Lvl (Xmod Env: shaped by Env 1)",
+             "General"),
         edge("b_vco2", "out", "b_vco1", "sync", {{"b_sync", '=', 0}}, "Sync: VCO 1 to VCO 2", "VCO"),
         edge("b_vco1", "out", "b_vco2", "sync", {{"b_sync", '=', 2}}, "Sync: VCO 2 to VCO 1", "VCO"),
         edge("b_vco1", "out", "b_mix", "vco 1", {{"b_mix", '<', 1}}, "Mix towards VCO 1"),
         edge("b_vco2", "out", "b_mix", "vco 2", {{"b_mix", '>', 0}}, "Mix towards VCO 2"),
-        edge("b_noise", "out", "b_mix", "noise", {{"b_noise", '=', 1}, {"b_mix", '>', 0}}, "Noise (added to VCO 2), Mix"),
+        edge("b_noise", "out", "b_mix", "noise", {{"b_noise", '=', 1}, {"b_mix", '>', 0}},
+             "Noise (added to VCO 2), Mix"),
         edge("b_mix", "out", "b_hpf", "in"),
         edge("b_hpf", "out", "b_vcf", "in"),
-        edge("b_env1", "out", "b_vcf", "env", {{"b_vcfEnvSel", '=', 0}, {"b_vcfEnvLvl", '>', 0}}, "Env Sel Env 1, Env Lvl"),
-        edge("b_env2", "out", "b_vcf", "env", {{"b_vcfEnvSel", '=', 1}, {"b_vcfEnvLvl", '>', 0}}, "Env Sel Env 2, Env Lvl"),
+        edge("b_env1", "out", "b_vcf", "env", {{"b_vcfEnvSel", '=', 0}, {"b_vcfEnvLvl", '>', 0}},
+             "Env Sel Env 1, Env Lvl"),
+        edge("b_env2", "out", "b_vcf", "env", {{"b_vcfEnvSel", '=', 1}, {"b_vcfEnvLvl", '>', 0}},
+             "Env Sel Env 2, Env Lvl"),
         edge("b_lfo", "out", "b_vcf", "lfo", {{"b_vcfLfo", '>', 0}}, "VCF Lfo"),
-        edge("lfo2", "out", "b_vcf", "lfo 2", {{"modEnUpper", '=', 1}, {"lfo2VcfEn", '=', 1}, {"lfo2VcfDepth", '>', 0}}, "MOD En Upper, LFO 2 Vcf En, Vcf Depth", "LFO 2"),
-        edge("lfo2", "out", "b_vco1", "fm", {{"modEnUpper", '=', 1}, {"lfo2VcoEn", '=', 1}, {"lfo2VcoDepth", '>', 0}}, "MOD En Upper, LFO 2 Vco En, Vco Depth", "LFO 2"),
-        edge("lfo2", "out", "b_vco2", "fm", {{"modEnUpper", '=', 1}, {"lfo2VcoEn", '=', 1}, {"lfo2VcoDepth", '>', 0}}, "MOD En Upper, LFO 2 Vco En, Vco Depth", "LFO 2"),
+        edge("lfo2", "out", "b_vcf", "lfo 2", {{"modEnUpper", '=', 1}, {"lfo2VcfEn", '=', 1}, {"lfo2VcfDepth", '>', 0}},
+             "MOD En Upper, LFO 2 Vcf En, Vcf Depth", "LFO 2"),
+        edge("lfo2", "out", "b_vco1", "fm", {{"modEnUpper", '=', 1}, {"lfo2VcoEn", '=', 1}, {"lfo2VcoDepth", '>', 0}},
+             "MOD En Upper, LFO 2 Vco En, Vco Depth", "LFO 2"),
+        edge("lfo2", "out", "b_vco2", "fm", {{"modEnUpper", '=', 1}, {"lfo2VcoEn", '=', 1}, {"lfo2VcoDepth", '>', 0}},
+             "MOD En Upper, LFO 2 Vco En, Vco Depth", "LFO 2"),
         edge("b_vcf", "out", "b_vca", "in"),
         edge("b_env2", "out", "b_vca", "env", {{"b_vcaEnv", '>', 0}}, "VCA Env (Env 2)"),
         edge("b_lfo", "out", "b_vca", "lfo", {{"b_vcaLfo", '>', 0}}, "VCA Lfo"),
         edge("b_vca", "out", "master", "upper", {}, "Layer Pan; upper layer into the master"),
         edge("master", "out", "out", "in", {{"volume", '>', 0}}, "Volume"),
     };
-    d.notes = {"the layer buttons show Layer A (lower) or Layer B (upper); bend (wheel) reaches the VCOs and VCF as LFO 2 does",
-               "Key Mode: Dual plays both layers, Split divides the keyboard at the Split Point, All plays layer A"};
+    d.notes = {
+        "the layer buttons show Layer A (lower) or Layer B (upper); bend (wheel) reaches the VCOs and VCF as LFO 2 does",
+        "Key Mode: Dual plays both layers, Split divides the keyboard at the Split Point, All plays layer A"};
     return d;
 }

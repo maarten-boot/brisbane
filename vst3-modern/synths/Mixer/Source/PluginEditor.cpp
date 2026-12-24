@@ -6,8 +6,7 @@
 #include <cmath>
 #include <vector>
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
 // temp directory once; Brighton finds them under bitmaps/ (root set
 // with brightonSetHome(), G24), exactly as in
@@ -27,8 +26,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-mixer-brighton");
+    root = bjCacheRoot().getChildFile("bristol-mixer-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -36,28 +34,24 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 MixerProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
@@ -68,8 +62,7 @@ void brightonCallback(int controller, int oper, int value)
 
 } // namespace
 
-MixerEditor::MixerEditor(MixerProcessor& p) : AudioProcessorEditor(&p),
-                                           processor_(p)
+MixerEditor::MixerEditor(MixerProcessor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -90,8 +83,7 @@ MixerEditor::MixerEditor(MixerProcessor& p) : AudioProcessorEditor(&p),
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -100,8 +92,7 @@ MixerEditor::MixerEditor(MixerProcessor& p) : AudioProcessorEditor(&p),
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -118,7 +109,7 @@ MixerEditor::~MixerEditor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -126,17 +117,22 @@ MixerEditor::~MixerEditor()
 void MixerEditor::paint(juce::Graphics& g)
 {
     static bool firstPaint = true;
-    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (firstPaint)
+    {
+        firstPaint = false;
+        bjLog("editor: first paint");
+    }
     if (brightonWin_ == nullptr)
     {
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol - Mixer: Brighton bitmaps failed to extract.\n"
-                         "The mixer still processes audio; see bristol-mixer-log.txt in " + bjCacheRoot().getFullPathName() + " "
-                         "(DiagLog build).",
-                         getLocalBounds().reduced(20),
-                         juce::Justification::centred, 3);
+                         "The mixer still processes audio; see bristol-mixer-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
@@ -164,25 +160,24 @@ void MixerEditor::paint(juce::Graphics& g)
 
 juce::Point<int> MixerEditor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void MixerEditor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void MixerEditor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     repaint();
@@ -190,7 +185,8 @@ void MixerEditor::mouseUp(const juce::MouseEvent& e)
 
 void MixerEditor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -198,20 +194,30 @@ void MixerEditor::mouseDrag(const juce::MouseEvent& e)
 
 void MixerEditor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
         repaint();
 }
 
-namespace
-{
+namespace {
 // Plugin device index -> Brighton (panel, device).
 void devicePanel(int i, int& panel, int& dev)
 {
-    if (i == 0) { panel = 2; dev = 0; return; }        // master
-    if (i < 253) { panel = 3; dev = i - 1; return; }   // bussing
+    if (i == 0)
+    {
+        panel = 2;
+        dev = 0;
+        return;
+    } // master
+    if (i < 253)
+    {
+        panel = 3;
+        dev = i - 1;
+        return;
+    } // bussing
     panel = 4 + (i - 253) / 80;
     dev = (i - 253) % 80;
 }
@@ -219,7 +225,11 @@ void devicePanel(int i, int& panel, int& dev)
 // busOp ignore the value and toggle selection by operator, so
 // sync must send only the selected button (doLoadMixerMemory
 // style), never every button in the group.
-struct RadioGroup { int base; int count; };
+struct RadioGroup
+{
+    int base;
+    int count;
+};
 std::vector<RadioGroup> radioGroups()
 {
     std::vector<RadioGroup> g;
@@ -248,7 +258,7 @@ void MixerEditor::syncParamsToGui()
         return processor_.apvts.getRawParameterValue(id)->load();
     };
     static const std::vector<RadioGroup> groups = radioGroups();
-    std::array<bool, MixerVoice::kDevices> inGroup {};
+    std::array<bool, MixerVoice::kDevices> inGroup{};
     for (const auto& g : groups)
     {
         int selected = -1;
@@ -290,8 +300,7 @@ void MixerEditor::syncParamsToGui()
         if (i >= 253 && (i - 253) % 80 == 79)
             continue; // track-name display, not a device value
         float v = value(i);
-        if (!syncedOnce_
-            || std::abs(lastSynced_[(size_t) i] - v) > 0.001f)
+        if (!syncedOnce_ || std::abs(lastSynced_[(size_t) i] - v) > 0.001f)
         {
             int panel, dev;
             devicePanel(i, panel, dev);
@@ -305,7 +314,8 @@ void MixerEditor::syncParamsToGui()
 
 void MixerEditor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();

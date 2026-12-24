@@ -7,8 +7,7 @@
 // what libbrighton rendered (600x200, the solinaApp window size) and
 // injects mouse events into Brighton. No JUCE widgets replace
 // Brighton devices.
-class SolinaEditor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class SolinaEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit SolinaEditor(SolinaProcessor& p);

@@ -7,17 +7,13 @@
 #include <cmath>
 #include <cstring>
 
-namespace
-{
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float lo, float hi, float step,
-                                      float def)
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float lo, float hi, float step, float def)
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
         range.interval = step;
-    return new juce::AudioParameterFloat(juce::ParameterID{id, 1},
-                                         name, range, def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, def);
 }
 
 // Panel device names from brightonHammondB3.c locations/opts
@@ -26,90 +22,92 @@ juce::AudioParameterFloat* floatParam(const char* id, const char* name,
 // stepped/button devices, raw integers (drawbars 0..8).
 // Devices 28..34 and 67..74 are Bristol's withdrawn dummies
 // (passthrough dispatch, NaN in factory .mem files).
-struct DevDef { const char* name; float hi; bool stepped; };
-const DevDef kDevs[77] = {
-    {"Lower Drawbar 16", 8, true},
-    {"Lower Drawbar 5 1/3", 8, true},
-    {"Lower Drawbar 8", 8, true},
-    {"Lower Drawbar 4", 8, true},
-    {"Lower Drawbar 2 2/3", 8, true},
-    {"Lower Drawbar 2", 8, true},
-    {"Lower Drawbar 1 3/5", 8, true},
-    {"Lower Drawbar 1 1/3", 8, true},
-    {"Lower Drawbar 1", 8, true},
-    {"Upper Drawbar 16", 8, true},
-    {"Upper Drawbar 5 1/3", 8, true},
-    {"Upper Drawbar 8", 8, true},
-    {"Upper Drawbar 4", 8, true},
-    {"Upper Drawbar 2 2/3", 8, true},
-    {"Upper Drawbar 2", 8, true},
-    {"Upper Drawbar 1 3/5", 8, true},
-    {"Upper Drawbar 1 1/3", 8, true},
-    {"Upper Drawbar 1", 8, true},
-    {"Leslie", 1, true},
-    {"Reverb", 1, true},
-    {"VibraChorus", 6, true},
-    {"Bright", 1, true},
-    {"Perc 4", 1, true},
-    {"Perc 2 2/3", 1, true},
-    {"Perc Slow", 1, true},
-    {"Perc Soft", 1, true},
-    {"Bass Drawbar 16", 8, true},
-    {"Bass Drawbar 8", 8, true},
-    {"Dummy 28", 8, true},
-    {"Dummy 29", 8, true},
-    {"Dummy 30", 8, true},
-    {"Dummy 31", 8, true},
-    {"Dummy 32", 8, true},
-    {"Dummy 33", 8, true},
-    {"Dummy 34", 8, true},
-    {"Leslie Separate", 1, true},
-    {"Leslie Sync", 1, true},
-    {"Leslie NoBass", 1, true},
-    {"Leslie Break", 1, true},
-    {"Leslie X-Over", 1, false},
-    {"Leslie Inertia", 1, false},
-    {"Leslie HighFreq", 1, false},
-    {"Leslie HighDepth", 1, false},
-    {"Leslie HighPhase", 1, false},
-    {"Leslie Overdrive", 1, false},
-    {"Leslie LowFreq", 1, false},
-    {"Leslie LowDepth", 1, false},
-    {"Leslie LowPhase", 1, false},
-    {"VibraChorus Phase", 1, false},
-    {"VibraChorus LC", 1, false},
-    {"VibraChorus Depth", 1, false},
-    {"Perc Fast Decay", 1, false},
-    {"Perc Slow Decay", 1, false},
-    {"Perc Fast Attack", 1, false},
-    {"Perc Slow Attack", 1, false},
-    {"Preacher", 1, true},
-    {"Compression", 1, true},
-    {"Bright Form", 7, true},
-    {"Click", 1, false},
-    {"Leslie T Phase", 1, false},
-    {"Damping", 1, false},
-    {"VibraChorus PD", 1, false},
-    {"Reverb Decay", 1, false},
-    {"Reverb Drive", 1, false},
-    {"Reverb Crossover", 1, false},
-    {"Reverb Feedback", 1, false},
-    {"Reverb Wet", 1, false},
-    {"Dummy 67", 1, false},
-    {"Dummy 68", 1, false},
-    {"Dummy 69", 1, false},
-    {"Dummy 70", 1, false},
-    {"Dummy 71", 1, false},
-    {"Dummy 72", 1, false},
-    {"Dummy 73", 1, false},
-    {"Dummy 74", 1, false},
-    {"MasterVolume", 1, false},
-    {"Leslie Fast/Slow", 1, true}
+struct DevDef
+{
+    const char* name;
+    float hi;
+    bool stepped;
 };
+const DevDef kDevs[77] = {{"Lower Drawbar 16", 8, true},
+                          {"Lower Drawbar 5 1/3", 8, true},
+                          {"Lower Drawbar 8", 8, true},
+                          {"Lower Drawbar 4", 8, true},
+                          {"Lower Drawbar 2 2/3", 8, true},
+                          {"Lower Drawbar 2", 8, true},
+                          {"Lower Drawbar 1 3/5", 8, true},
+                          {"Lower Drawbar 1 1/3", 8, true},
+                          {"Lower Drawbar 1", 8, true},
+                          {"Upper Drawbar 16", 8, true},
+                          {"Upper Drawbar 5 1/3", 8, true},
+                          {"Upper Drawbar 8", 8, true},
+                          {"Upper Drawbar 4", 8, true},
+                          {"Upper Drawbar 2 2/3", 8, true},
+                          {"Upper Drawbar 2", 8, true},
+                          {"Upper Drawbar 1 3/5", 8, true},
+                          {"Upper Drawbar 1 1/3", 8, true},
+                          {"Upper Drawbar 1", 8, true},
+                          {"Leslie", 1, true},
+                          {"Reverb", 1, true},
+                          {"VibraChorus", 6, true},
+                          {"Bright", 1, true},
+                          {"Perc 4", 1, true},
+                          {"Perc 2 2/3", 1, true},
+                          {"Perc Slow", 1, true},
+                          {"Perc Soft", 1, true},
+                          {"Bass Drawbar 16", 8, true},
+                          {"Bass Drawbar 8", 8, true},
+                          {"Dummy 28", 8, true},
+                          {"Dummy 29", 8, true},
+                          {"Dummy 30", 8, true},
+                          {"Dummy 31", 8, true},
+                          {"Dummy 32", 8, true},
+                          {"Dummy 33", 8, true},
+                          {"Dummy 34", 8, true},
+                          {"Leslie Separate", 1, true},
+                          {"Leslie Sync", 1, true},
+                          {"Leslie NoBass", 1, true},
+                          {"Leslie Break", 1, true},
+                          {"Leslie X-Over", 1, false},
+                          {"Leslie Inertia", 1, false},
+                          {"Leslie HighFreq", 1, false},
+                          {"Leslie HighDepth", 1, false},
+                          {"Leslie HighPhase", 1, false},
+                          {"Leslie Overdrive", 1, false},
+                          {"Leslie LowFreq", 1, false},
+                          {"Leslie LowDepth", 1, false},
+                          {"Leslie LowPhase", 1, false},
+                          {"VibraChorus Phase", 1, false},
+                          {"VibraChorus LC", 1, false},
+                          {"VibraChorus Depth", 1, false},
+                          {"Perc Fast Decay", 1, false},
+                          {"Perc Slow Decay", 1, false},
+                          {"Perc Fast Attack", 1, false},
+                          {"Perc Slow Attack", 1, false},
+                          {"Preacher", 1, true},
+                          {"Compression", 1, true},
+                          {"Bright Form", 7, true},
+                          {"Click", 1, false},
+                          {"Leslie T Phase", 1, false},
+                          {"Damping", 1, false},
+                          {"VibraChorus PD", 1, false},
+                          {"Reverb Decay", 1, false},
+                          {"Reverb Drive", 1, false},
+                          {"Reverb Crossover", 1, false},
+                          {"Reverb Feedback", 1, false},
+                          {"Reverb Wet", 1, false},
+                          {"Dummy 67", 1, false},
+                          {"Dummy 68", 1, false},
+                          {"Dummy 69", 1, false},
+                          {"Dummy 70", 1, false},
+                          {"Dummy 71", 1, false},
+                          {"Dummy 72", 1, false},
+                          {"Dummy 73", 1, false},
+                          {"Dummy 74", 1, false},
+                          {"MasterVolume", 1, false},
+                          {"Leslie Fast/Slow", 1, true}};
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-HammondB3Processor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout HammondB3Processor::createLayout()
 {
     // Defaults = HammondB3Voice::Params defaults =
     // hammondB30.mem, devices 0..76 in memory order.
@@ -119,17 +117,14 @@ HammondB3Processor::createLayout()
     {
         char id[8];
         std::snprintf(id, sizeof(id), "d%d", i);
-        p.emplace_back(floatParam(id, kDevs[i].name, 0.0f,
-                                  kDevs[i].hi,
-                                  kDevs[i].stepped ? 1.0f : 0.0f,
-                                  d.d[(size_t) i]));
+        p.emplace_back(
+            floatParam(id, kDevs[i].name, 0.0f, kDevs[i].hi, kDevs[i].stepped ? 1.0f : 0.0f, d.d[(size_t) i]));
     }
     return {p.begin(), p.end()};
 }
 
 HammondB3Processor::HammondB3Processor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjMemorySeedFactory();
@@ -172,8 +167,7 @@ void HammondB3Processor::setDevRaw(int device, float raw)
 
 // ------------------------------------------------------------------ notes
 
-void HammondB3Processor::inputNoteOn(int manual, int note,
-                                     float velocity)
+void HammondB3Processor::inputNoteOn(int manual, int note, float velocity)
 {
     manual = manual ? 1 : 0;
     note = juce::jlimit(0, 127, note);
@@ -208,10 +202,7 @@ void HammondB3Processor::inputNoteOff(int manual, int note)
     if (!known)
         return;
     held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [manual, note](const HeldNote& h) {
-                                    return h.manual == manual
-                                           && h.input == note;
-                                }),
+                               [manual, note](const HeldNote& h) { return h.manual == manual && h.input == note; }),
                 held_.end());
     voice_.noteOff(manual, note); // pitch kept through release
 }
@@ -231,15 +222,13 @@ void HammondB3Processor::programChange(int program)
     std::vector<float> slots((size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE);
     std::vector<unsigned char> occupied((size_t) BJ_MEMORY_SLOTS);
     bjMemoryExport(slots.data(), occupied.data());
-    if (program < 0 || program >= BJ_MEMORY_SLOTS
-        || !occupied[(size_t) program])
+    if (program < 0 || program >= BJ_MEMORY_SLOTS || !occupied[(size_t) program])
         return;
     for (int i = 0; i < BJ_MEMORY_ACTIVE; ++i)
         setDevRaw(i, slots[(size_t) program * BJ_MEMORY_ACTIVE + i]);
 }
 
-void HammondB3Processor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                 int start, int num)
+void HammondB3Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -270,8 +259,7 @@ void HammondB3Processor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void HammondB3Processor::processBlock(juce::AudioBuffer<float>& buffer,
-                                juce::MidiBuffer& midi)
+void HammondB3Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -300,30 +288,24 @@ void HammondB3Processor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
             progressed = true;
             if (msg.isNoteOn())
-                inputNoteOn(msg.getChannel() == 2 ? 1 : 0,
-                            msg.getNoteNumber(),
-                            msg.getFloatVelocity());
+                inputNoteOn(msg.getChannel() == 2 ? 1 : 0, msg.getNoteNumber(), msg.getFloatVelocity());
             else if (msg.isNoteOff())
-                inputNoteOff(msg.getChannel() == 2 ? 1 : 0,
-                             msg.getNoteNumber());
+                inputNoteOff(msg.getChannel() == 2 ? 1 : 0, msg.getNoteNumber());
             else if (msg.isPitchWheel())
-                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f)
-                                  / 8192.0f);
+                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
             else if (msg.isProgramChange())
                 programChange(msg.getProgramChangeNumber());
             else if (msg.isController() && msg.getControllerNumber() == 1)
@@ -358,11 +340,9 @@ void HammondB3Processor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         auto msg = (*midiIt).getMessage();
         if (msg.isNoteOn())
-            inputNoteOn(msg.getChannel() == 2 ? 1 : 0,
-                        msg.getNoteNumber(), msg.getFloatVelocity());
+            inputNoteOn(msg.getChannel() == 2 ? 1 : 0, msg.getNoteNumber(), msg.getFloatVelocity());
         else if (msg.isNoteOff())
-            inputNoteOff(msg.getChannel() == 2 ? 1 : 0,
-                         msg.getNoteNumber());
+            inputNoteOff(msg.getChannel() == 2 ? 1 : 0, msg.getNoteNumber());
         else if (msg.isProgramChange())
             programChange(msg.getProgramChangeNumber());
     }
@@ -414,7 +394,9 @@ juce::AudioProcessorEditor* HammondB3Processor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<HammondB3Editor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<HammondB3Editor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -446,14 +428,11 @@ void HammondB3Processor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }

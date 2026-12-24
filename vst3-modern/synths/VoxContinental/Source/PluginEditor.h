@@ -7,8 +7,7 @@
 // what libbrighton rendered (550x250, the voxApp window size) and
 // injects mouse events into Brighton. No JUCE widgets replace
 // Brighton devices.
-class VoxEditor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class VoxEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit VoxEditor(VoxProcessor& p);

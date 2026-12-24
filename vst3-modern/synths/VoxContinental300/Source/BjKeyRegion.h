@@ -9,7 +9,8 @@
 
 static inline int bjKeyboardArea(int x, int y)
 {
-    return (x >= 116 && y >= 120 && y < 186) || (x >= 28 && x < 399 && y >= 190 && y < 256) || (x >= 130 && x < 391 && y >= 264);
+    return (x >= 116 && y >= 120 && y < 186) || (x >= 28 && x < 399 && y >= 190 && y < 256) ||
+           (x >= 130 && x < 391 && y >= 264);
 }
 
 #endif

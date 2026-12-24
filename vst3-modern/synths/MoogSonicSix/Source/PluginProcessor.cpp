@@ -7,89 +7,44 @@
 #include <cmath>
 #include <cstring>
 
-namespace
-{
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float lo, float hi, float step,
-                                      float def)
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float lo, float hi, float step, float def)
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
         range.interval = step;
-    return new juce::AudioParameterFloat(juce::ParameterID{id, 1},
-                                         name, range, def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, def);
 }
 
 // Panel device names / ranges from brightonSonic6.c locations
 // table (to = range max; stepped devices have to > 1).
-struct DevDef { const char* name; float hi; bool stepped; };
+struct DevDef
+{
+    const char* name;
+    float hi;
+    bool stepped;
+};
 const DevDef kDevs[60] = {
-    {"LFO-MasterF", 1, false},
-    {"LFO-X-Wave", 3, true},
-    {"LFO-X-Rate", 1, false},
-    {"LFO-X-Dest", 2, true},
-    {"LFO-Y-Rate", 1, false},
-    {"LFO-Y-Wave", 3, true},
-    {"LFO-Y-Dest", 2, true},
-    {"LFO-MIX", 1, false},
-    {"OscA-Tuning", 1, false},
-    {"OscA-PW", 1, false},
-    {"OscA-Transpose", 2, true},
-    {"OscA-Waveform", 2, true},
-    {"dummy12", 1, false},
-    {"dummy13", 1, false},
-    {"OscA-FM-XY", 1, false},
-    {"OscA-FM-ADSR", 1, false},
-    {"OscA-Mode", 2, true},
-    {"OscB-Tuning", 1, false},
-    {"OscB-PW", 1, false},
-    {"OscB-Transpose", 2, true},
-    {"OscB-Waveform", 2, true},
-    {"dummy21", 1, false},
-    {"dummy22", 1, false},
-    {"OscB-FM-XY", 1, false},
-    {"OscB-FM-OscA", 1, false},
-    {"OscB-PWM", 1, false},
-    {"Osc-A/B-Mix", 1, false},
-    {"RM-Src1", 1, false},
-    {"RM-Src2", 1, false},
-    {"WhitePink", 1, false},
-    {"Mix-OscA/B", 1, false},
-    {"Mix-RM", 1, false},
-    {"Mix-Ext", 1, false},
-    {"Mix-Noise", 1, false},
-    {"Bypass", 1, false},
-    {"Attack", 1, false},
-    {"Decay", 1, false},
-    {"Sustain", 1, false},
-    {"Release", 1, false},
-    {"EnvType", 3, true},
-    {"Velocity", 1, false},
-    {"VCF-Cutoff", 1, false},
-    {"VCF-Res", 1, false},
-    {"Direct-OscA", 1, false},
-    {"Direct-OscB", 1, false},
-    {"Direct-Ringmod", 1, false},
-    {"TriggerKBD", 1, false},
-    {"TriggerLFO-X", 1, false},
-    {"TriggerLFO-Y", 1, false},
-    {"Filter-FM-ADSR", 1, false},
-    {"Filter-FM-KBD", 1, false},
-    {"Filter-FM-X/Y", 1, false},
-    {"LFO-X-Multi", 1, false},
-    {"LFO-Y-Multi", 1, false},
-    {"dummy54", 1, false},
-    {"FX-1", 1, false},
-    {"FX-2", 1, false},
-    {"FX-3", 1, false},
-    {"FX-4", 1, false},
-    {"dummy59", 1, false},
+    {"LFO-MasterF", 1, false},  {"LFO-X-Wave", 3, true},      {"LFO-X-Rate", 1, false},    {"LFO-X-Dest", 2, true},
+    {"LFO-Y-Rate", 1, false},   {"LFO-Y-Wave", 3, true},      {"LFO-Y-Dest", 2, true},     {"LFO-MIX", 1, false},
+    {"OscA-Tuning", 1, false},  {"OscA-PW", 1, false},        {"OscA-Transpose", 2, true}, {"OscA-Waveform", 2, true},
+    {"dummy12", 1, false},      {"dummy13", 1, false},        {"OscA-FM-XY", 1, false},    {"OscA-FM-ADSR", 1, false},
+    {"OscA-Mode", 2, true},     {"OscB-Tuning", 1, false},    {"OscB-PW", 1, false},       {"OscB-Transpose", 2, true},
+    {"OscB-Waveform", 2, true}, {"dummy21", 1, false},        {"dummy22", 1, false},       {"OscB-FM-XY", 1, false},
+    {"OscB-FM-OscA", 1, false}, {"OscB-PWM", 1, false},       {"Osc-A/B-Mix", 1, false},   {"RM-Src1", 1, false},
+    {"RM-Src2", 1, false},      {"WhitePink", 1, false},      {"Mix-OscA/B", 1, false},    {"Mix-RM", 1, false},
+    {"Mix-Ext", 1, false},      {"Mix-Noise", 1, false},      {"Bypass", 1, false},        {"Attack", 1, false},
+    {"Decay", 1, false},        {"Sustain", 1, false},        {"Release", 1, false},       {"EnvType", 3, true},
+    {"Velocity", 1, false},     {"VCF-Cutoff", 1, false},     {"VCF-Res", 1, false},       {"Direct-OscA", 1, false},
+    {"Direct-OscB", 1, false},  {"Direct-Ringmod", 1, false}, {"TriggerKBD", 1, false},    {"TriggerLFO-X", 1, false},
+    {"TriggerLFO-Y", 1, false}, {"Filter-FM-ADSR", 1, false}, {"Filter-FM-KBD", 1, false}, {"Filter-FM-X/Y", 1, false},
+    {"LFO-X-Multi", 1, false},  {"LFO-Y-Multi", 1, false},    {"dummy54", 1, false},       {"FX-1", 1, false},
+    {"FX-2", 1, false},         {"FX-3", 1, false},           {"FX-4", 1, false},          {"dummy59", 1, false},
 };
 
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-Sonic6Processor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout Sonic6Processor::createLayout()
 {
     // Defaults = Sonic6Voice::Params defaults = sonic616.mem
     // clamped (startup slot 16; Bristol's slot 11 is silent,
@@ -101,10 +56,8 @@ Sonic6Processor::createLayout()
     {
         char id[8];
         std::snprintf(id, sizeof(id), "d%d", i);
-        p.emplace_back(floatParam(id, kDevs[i].name, 0.0f,
-                                  kDevs[i].hi,
-                                  kDevs[i].stepped ? 1.0f : 0.0f,
-                                  d.d[(size_t) i]));
+        p.emplace_back(
+            floatParam(id, kDevs[i].name, 0.0f, kDevs[i].hi, kDevs[i].stepped ? 1.0f : 0.0f, d.d[(size_t) i]));
     }
     p.emplace_back(floatParam("glide", "Glide", 0.0f, 1.0f, 0.0f, d.glide));
     p.emplace_back(floatParam("volume", "Volume", 0.0f, 1.0f, 0.0f, d.volume));
@@ -113,8 +66,7 @@ Sonic6Processor::createLayout()
 }
 
 Sonic6Processor::Sonic6Processor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjLog("processor ctor: end");
@@ -193,8 +145,7 @@ void Sonic6Processor::inputNoteOn(int note, float velocity)
     velocity_ = velocity;
     glideStep_ = 0.0f;
     if (hadLastKey && glideSeconds > 0.0)
-        glideStep_ = (float) (std::abs(targetPitch - currentPitch_)
-                              / (glideSeconds * sampleRate_));
+        glideStep_ = (float) (std::abs(targetPitch - currentPitch_) / (glideSeconds * sampleRate_));
     if (!hadLastKey)
         currentPitch_ = targetPitch;
 }
@@ -214,10 +165,7 @@ void Sonic6Processor::inputNoteOff(int note)
         }
     if (!known)
         return;
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [note](const HeldNote& h) {
-                                    return h.input == note;
-                                }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     if (!held_.empty())
     {
@@ -245,8 +193,7 @@ void Sonic6Processor::allNotesOff(bool soundOff)
     }
 }
 
-void Sonic6Processor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                     int start, int num)
+void Sonic6Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -273,8 +220,7 @@ void Sonic6Processor::renderSegment(juce::AudioBuffer<float>& buffer,
         auto params = readParams();
         params.velocity = velocity_;
         voice_.update(params);
-        std::fill(gateBuf_.begin(), gateBuf_.begin() + num,
-                  gate_ ? 1.0f : 0.0f);
+        std::fill(gateBuf_.begin(), gateBuf_.begin() + num, gate_ ? 1.0f : 0.0f);
         std::fill(trigBuf_.begin(), trigBuf_.begin() + num, 0.0f);
         if (triggerPending_)
         {
@@ -288,16 +234,11 @@ void Sonic6Processor::renderSegment(juce::AudioBuffer<float>& buffer,
         // gtune (sonic6GlobalController 126,2): factor
         // 1 + (note_diff - 1) * (value*2 - 1), +-1 semitone.
         const double noteDiff = std::pow(2.0, 1.0 / 12.0);
-        const double gtuneFactor =
-            1.0 + (noteDiff - 1.0) * ((double) rawParam("global") * 2.0 - 1.0);
-        const float gtuneSemis =
-            (float) (12.0 * std::log2(gtuneFactor));
+        const double gtuneFactor = 1.0 + (noteDiff - 1.0) * ((double) rawParam("global") * 2.0 - 1.0);
+        const float gtuneSemis = (float) (12.0 * std::log2(gtuneFactor));
         const float bendSemis = pitchWheel_.load() * 2.0f;
-        const float targetPitch =
-            0.5f + ((float) note_ + bendSemis + gtuneSemis - 69.0f)
-                       / 120.0f;
-        const float glideTarget =
-            0.5f + ((float) note_ - 69.0f) / 120.0f;
+        const float targetPitch = 0.5f + ((float) note_ + bendSemis + gtuneSemis - 69.0f) / 120.0f;
+        const float glideTarget = 0.5f + ((float) note_ - 69.0f) / 120.0f;
         for (int i = 0; i < num; ++i)
         {
             // OscA pitch: target (no glide). OscB pitch:
@@ -312,17 +253,13 @@ void Sonic6Processor::renderSegment(juce::AudioBuffer<float>& buffer,
                     glideStep_ = 0.0f;
                 }
                 else
-                    currentPitch_ += diff > 0.0f ? glideStep_
-                                                 : -glideStep_;
+                    currentPitch_ += diff > 0.0f ? glideStep_ : -glideStep_;
             }
             else
                 currentPitch_ = glideTarget;
-            glideBuf_[(size_t) i] =
-                currentPitch_ + (bendSemis + gtuneSemis) / 120.0f;
+            glideBuf_[(size_t) i] = currentPitch_ + (bendSemis + gtuneSemis) / 120.0f;
         }
-        voice_.render(gateBuf_.data(), trigBuf_.data(),
-                      pitchBuf_.data(), glideBuf_.data(),
-                      nullptr, num,
+        voice_.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), glideBuf_.data(), nullptr, num,
                       outLBuf_.data(), outRBuf_.data());
         if (!gate_ && voice_.envelopeDone())
             active_ = false;
@@ -333,8 +270,7 @@ void Sonic6Processor::renderSegment(juce::AudioBuffer<float>& buffer,
     // reverb operate() halves the dry signal (dest*0.5).
     {
         auto params = readParams();
-        reverb_.setParams(params.d[55], params.d[56],
-                          params.d[57], params.d[58], 1.0f, 1.0f);
+        reverb_.setParams(params.d[55], params.d[56], params.d[57], params.d[58], 1.0f, 1.0f);
         reverb_.process(outLBuf_.data(), outRBuf_.data(), num);
     }
 
@@ -350,8 +286,7 @@ void Sonic6Processor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void Sonic6Processor::processBlock(juce::AudioBuffer<float>& buffer,
-                                    juce::MidiBuffer& midi)
+void Sonic6Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -380,16 +315,14 @@ void Sonic6Processor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
@@ -399,8 +332,7 @@ void Sonic6Processor::processBlock(juce::AudioBuffer<float>& buffer,
             else if (msg.isNoteOff())
                 inputNoteOff(msg.getNoteNumber());
             else if (msg.isPitchWheel())
-                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f)
-                                  / 8192.0f);
+                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
             else if (msg.isController() && msg.getControllerNumber() == 1)
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
             else if (msg.isController() && msg.getControllerNumber() == 64)
@@ -410,13 +342,12 @@ void Sonic6Processor::processBlock(juce::AudioBuffer<float>& buffer,
                 {
                     sustainPedal_ = false;
                     std::vector<int> gone;
-                    held_.erase(std::remove_if(
-                                    held_.begin(), held_.end(),
-                                    [&gone](const HeldNote& h) {
-                                        if (h.released)
-                                            gone.push_back(h.input);
-                                        return h.released;
-                                    }),
+                    held_.erase(std::remove_if(held_.begin(), held_.end(),
+                                               [&gone](const HeldNote& h) {
+                                                   if (h.released)
+                                                       gone.push_back(h.input);
+                                                   return h.released;
+                                               }),
                                 held_.end());
                     for (int n : gone)
                         if (held_.empty() && note_ == n)
@@ -503,7 +434,9 @@ juce::AudioProcessorEditor* Sonic6Processor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<Sonic6Editor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<Sonic6Editor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -535,14 +468,11 @@ void Sonic6Processor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }

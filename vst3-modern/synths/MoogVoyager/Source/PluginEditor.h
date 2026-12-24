@@ -7,8 +7,7 @@
 // what libbrighton rendered (817x472, the explorerApp window size) and
 // injects mouse events into Brighton. No JUCE widgets replace
 // Brighton devices.
-class VoyagerEditor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class VoyagerEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit VoyagerEditor(VoyagerProcessor& p);

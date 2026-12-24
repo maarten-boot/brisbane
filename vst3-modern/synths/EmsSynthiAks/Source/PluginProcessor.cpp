@@ -7,56 +7,41 @@
 #include <cmath>
 #include <cstring>
 
-namespace
-{
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float lo, float hi, float step,
-                                      float def)
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float lo, float hi, float step, float def)
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
         range.interval = step;
-    return new juce::AudioParameterFloat(juce::ParameterID{id, 1},
-                                         name, range, def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, def);
 }
 
 // Panel knob names from the brightonSAks.c dispatch table /
 // bristolaks.c aksController() (devices 0..39).
 const char* const kKnobNames[40] = {
-    "Filter Cutoff", "Filter Resonance", "Filter Gain",
-    "Ring Mod Gain",
-    "Osc1 Coarse", "Osc1 Fine", "Osc1 Waveform",
-    "Osc1 Sine Level", "Osc1 Tri Level",
-    "Env Attack", "Env On", "Env Decay", "Env Off",
-    "Trapezoid Level", "Signal Level",
-    "Osc2 Coarse", "Osc2 Fine", "Osc2 Waveform",
-    "Osc2 Pulse Level", "Osc2 Tri Level",
-    "Reverb", "Reverb Level",
-    "Osc3 Coarse", "Osc3 Fine", "Osc3 Waveform",
-    "Osc3 Square Level", "Osc3 Tri Level",
-    "Input 1 Gain", "Input 2 Gain",
-    "Noise Filter", "Noise Level",
-    "Output Filter 1", "Output Filter 2",
-    "Joystick H Range", "Joystick V Range",
-    "Channel 1 Level", "Channel 1 Pan",
-    "Channel 2 Pan", "Channel 2 Level",
-    "Filter Fine",
+    "Filter Cutoff",   "Filter Resonance",  "Filter Gain",      "Ring Mod Gain",
+    "Osc1 Coarse",     "Osc1 Fine",         "Osc1 Waveform",    "Osc1 Sine Level",
+    "Osc1 Tri Level",  "Env Attack",        "Env On",           "Env Decay",
+    "Env Off",         "Trapezoid Level",   "Signal Level",     "Osc2 Coarse",
+    "Osc2 Fine",       "Osc2 Waveform",     "Osc2 Pulse Level", "Osc2 Tri Level",
+    "Reverb",          "Reverb Level",      "Osc3 Coarse",      "Osc3 Fine",
+    "Osc3 Waveform",   "Osc3 Square Level", "Osc3 Tri Level",   "Input 1 Gain",
+    "Input 2 Gain",    "Noise Filter",      "Noise Level",      "Output Filter 1",
+    "Output Filter 2", "Joystick H Range",  "Joystick V Range", "Channel 1 Level",
+    "Channel 1 Pan",   "Channel 2 Pan",     "Channel 2 Level",  "Filter Fine",
 };
 // Matrix output / input names (bristolaks.h AKS_O_* / AKS_I_*).
 const char* const kOutNames[16] = {
-    "Ch1", "Ch2", "Osc1", "Osc2", "Osc3 Sqr", "Osc3 Tri",
-    "Noise", "Input1", "Input2", "Filter", "Trapezoid",
-    "Envelope", "RingMod", "Reverb", "Joy H", "Joy V",
+    "Ch1",    "Ch2",    "Osc1",      "Osc2",     "Osc3 Sqr", "Osc3 Tri", "Noise", "Input1",
+    "Input2", "Filter", "Trapezoid", "Envelope", "RingMod",  "Reverb",   "Joy H", "Joy V",
 };
 const char* const kInNames[16] = {
-    "Ch1", "Meter", "Ch2", "Envelope", "RingMod1", "RingMod2",
-    "Reverb", "Filter", "Osc1", "Osc2", "Osc3", "Decay",
-    "ReverbMix", "Filter CV", "Ch1 Level", "Ch2 Level",
+    "Ch1",  "Meter", "Ch2",  "Envelope", "RingMod1",  "RingMod2",  "Reverb",    "Filter",
+    "Osc1", "Osc2",  "Osc3", "Decay",    "ReverbMix", "Filter CV", "Ch1 Level", "Ch2 Level",
 };
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-AksProcessor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout AksProcessor::createLayout()
 {
     // Defaults = AksVoice::Params defaults = aks1.mem for
     // devices 0..314 (aks0.mem has no pin to either output
@@ -84,8 +69,7 @@ AksProcessor::createLayout()
         else if (i < 315)
         {
             const int pin = i - 59;
-            name = "Pin " + juce::String(kOutNames[pin / 16])
-                 + " to " + juce::String(kInNames[pin % 16]);
+            name = "Pin " + juce::String(kOutNames[pin / 16]) + " to " + juce::String(kInNames[pin % 16]);
             hi = 4.0f;
             step = 1.0f;
         }
@@ -99,18 +83,15 @@ AksProcessor::createLayout()
             hi = 2.0f;
             step = 1.0f;
         }
-        p.emplace_back(floatParam(id, name.toRawUTF8(), 0.0f, hi, step,
-                                  d.d[(size_t) i]));
+        p.emplace_back(floatParam(id, name.toRawUTF8(), 0.0f, hi, step, d.d[(size_t) i]));
     }
     return {p.begin(), p.end()};
 }
 
 AksProcessor::AksProcessor()
     : AudioProcessor(BusesProperties()
-                         .withInput("Input", juce::AudioChannelSet::stereo(),
-                                    false)
-                         .withOutput("Output",
-                                     juce::AudioChannelSet::stereo(), true)),
+                         .withInput("Input", juce::AudioChannelSet::stereo(), false)
+                         .withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjLog("processor ctor: end");
@@ -119,12 +100,10 @@ AksProcessor::AksProcessor()
 bool AksProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
 {
     const auto out = layouts.getMainOutputChannelSet();
-    if (out != juce::AudioChannelSet::mono()
-        && out != juce::AudioChannelSet::stereo())
+    if (out != juce::AudioChannelSet::mono() && out != juce::AudioChannelSet::stereo())
         return false;
     const auto in = layouts.getMainInputChannelSet();
-    return in.isDisabled() || in == juce::AudioChannelSet::mono()
-        || in == juce::AudioChannelSet::stereo();
+    return in.isDisabled() || in == juce::AudioChannelSet::mono() || in == juce::AudioChannelSet::stereo();
 }
 
 void AksProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
@@ -188,10 +167,7 @@ void AksProcessor::inputNoteOff(int note)
         }
     if (!known)
         return;
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [note](const HeldNote& h) {
-                                    return h.input == note;
-                                }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     if (!held_.empty())
         note_ = held_.back().input; // pitch fallback, no retrigger
@@ -207,8 +183,7 @@ void AksProcessor::allNotesOff(bool soundOff)
                                  // trapezoid auto-resumes
 }
 
-void AksProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                 int start, int num)
+void AksProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -228,16 +203,13 @@ void AksProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
         triggerPending_ = false;
     }
     const float bendSemis = pitchWheel_.load() * 2.0f;
-    const float pitchHz = 440.0f * std::pow(
-        2.0f, ((float) note_ + bendSemis - 69.0f) / 12.0f);
+    const float pitchHz = 440.0f * std::pow(2.0f, ((float) note_ + bendSemis - 69.0f) / 12.0f);
     const float* inL = nullptr;
     const float* inR = nullptr;
     if (getTotalNumInputChannels() > 0)
     {
         inL = buffer.getReadPointer(0) + start;
-        inR = getTotalNumInputChannels() > 1
-                  ? buffer.getReadPointer(1) + start
-                  : inL;
+        inR = getTotalNumInputChannels() > 1 ? buffer.getReadPointer(1) + start : inL;
     }
     voice_.render(pitchHz, inL, inR, outLBuf_.data(), outRBuf_.data(), num);
     for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
@@ -252,8 +224,7 @@ void AksProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void AksProcessor::processBlock(juce::AudioBuffer<float>& buffer,
-                                juce::MidiBuffer& midi)
+void AksProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     const int numSamples = buffer.getNumSamples();
@@ -284,16 +255,14 @@ void AksProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
@@ -303,20 +272,16 @@ void AksProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             else if (msg.isNoteOff())
                 inputNoteOff(msg.getNoteNumber());
             else if (msg.isPitchWheel())
-                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f)
-                                  / 8192.0f);
+                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
             else if (msg.isController() && msg.getControllerNumber() == 64)
             {
                 const bool pedal = msg.getControllerValue() >= 64;
                 if (sustainPedal_ && !pedal)
                 {
                     sustainPedal_ = false;
-                    held_.erase(std::remove_if(
-                                    held_.begin(), held_.end(),
-                                    [](const HeldNote& h) {
-                                        return h.released;
-                                    }),
-                                held_.end());
+                    held_.erase(
+                        std::remove_if(held_.begin(), held_.end(), [](const HeldNote& h) { return h.released; }),
+                        held_.end());
                     if (!held_.empty())
                         note_ = held_.back().input;
                 }
@@ -360,8 +325,7 @@ void AksProcessor::handleBrightonMsg(int controller, int oper, int value)
         char id[8];
         std::snprintf(id, sizeof(id), "d%d", oper);
         if (auto* par = apvts.getParameter(id))
-            par->setValueNotifyingHost(
-                par->convertTo0to1((float) value * 4.0f / 16383.0f));
+            par->setValueNotifyingHost(par->convertTo0to1((float) value * 4.0f / 16383.0f));
         return;
     }
     // All other seam triples (dispatch table values incl. pin
@@ -377,7 +341,9 @@ juce::AudioProcessorEditor* AksProcessor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<AksEditor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<AksEditor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -409,14 +375,11 @@ void AksProcessor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }

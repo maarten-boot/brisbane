@@ -6,8 +6,7 @@
 // The editor is a window onto the real Brighton framebuffer: it paints
 // what libbrighton rendered (820x410, the bassmakerApp window size) and injects mouse events into
 // Brighton. No JUCE widgets replace Brighton devices.
-class BassMakerEditor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class BassMakerEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit BassMakerEditor(BassMakerProcessor& p);

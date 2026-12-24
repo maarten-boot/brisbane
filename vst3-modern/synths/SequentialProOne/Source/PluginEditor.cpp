@@ -5,8 +5,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
 // temp directory once; Brighton finds them under bitmaps/ (root set
 // with brightonSetHome(), G24), exactly as in
@@ -26,8 +25,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-sequential-pro-one-brighton");
+    root = bjCacheRoot().getChildFile("bristol-sequential-pro-one-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -35,28 +33,24 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 ProOneProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
@@ -69,67 +63,31 @@ void brightonCallback(int controller, int oper, int value)
 // (brightonProOne.c locations table, devices 0..53). Raw APVTS
 // values are already in device units: knobs 0..1, buttons 0/1,
 // mod/arp sliders 0..2, octave 0..3.
-struct DeviceSync { const char* param; int device; float scale; };
+struct DeviceSync
+{
+    const char* param;
+    int device;
+    float scale;
+};
 const DeviceSync kDeviceSync[] = {
-    {"modFiltEnv", 0, 1.0f},
-    {"filtEnvWheel", 1, 1.0f},
-    {"modOscB", 2, 1.0f},
-    {"oscBWheel", 3, 1.0f},
-    {"modLfo", 4, 1.0f},
-    {"lfoWheel", 5, 1.0f},
-    {"modOscAFreq", 6, 1.0f},
-    {"modOscAPW", 7, 1.0f},
-    {"modOscBFreq", 8, 1.0f},
-    {"modOscBPW", 9, 1.0f},
-    {"modFilter", 10, 1.0f},
-    {"oscAFine", 11, 1.0f},
-    {"oscAOct", 12, 1.0f},
-    {"oscASaw", 13, 1.0f},
-    {"oscAPulse", 14, 1.0f},
-    {"oscAPW", 15, 1.0f},
-    {"oscASync", 16, 1.0f},
-    {"oscBFine", 17, 1.0f},
-    {"oscBOct", 18, 1.0f},
-    {"oscBSaw", 19, 1.0f},
-    {"oscBTri", 20, 1.0f},
-    {"oscBPulse", 21, 1.0f},
-    {"oscBPW", 22, 1.0f},
-    {"oscBLfo", 23, 1.0f},
-    {"oscBKey", 24, 1.0f},
-    {"lfoRate", 25, 1.0f},
-    {"lfoSaw", 26, 1.0f},
-    {"lfoTri", 27, 1.0f},
-    {"lfoPulse", 28, 1.0f},
-    {"seqOn", 29, 1.0f},
-    {"recPlay", 30, 1.0f},
-    {"upDown", 31, 1.0f},
-    {"metro", 32, 1.0f},
-    {"repeat", 33, 1.0f},
-    {"drone", 34, 1.0f},
-    {"mixA", 35, 1.0f},
-    {"mixB", 36, 1.0f},
-    {"mixNoise", 37, 1.0f},
-    {"glide", 38, 1.0f},
-    {"glideAuto", 39, 1.0f},
-    {"cutoff", 40, 1.0f},
-    {"emphasis", 41, 1.0f},
-    {"envAmt", 42, 1.0f},
-    {"keyAmt", 43, 1.0f},
-    {"filtAttack", 44, 1.0f},
-    {"filtDecay", 45, 1.0f},
-    {"filtSustain", 46, 1.0f},
-    {"filtRelease", 47, 1.0f},
-    {"attack", 48, 1.0f},
-    {"decay", 49, 1.0f},
-    {"sustain", 50, 1.0f},
-    {"release", 51, 1.0f},
-    {"tune", 52, 1.0f},
-    {"masterVolume", 53, 1.0f},
+    {"modFiltEnv", 0, 1.0f},  {"filtEnvWheel", 1, 1.0f},  {"modOscB", 2, 1.0f},      {"oscBWheel", 3, 1.0f},
+    {"modLfo", 4, 1.0f},      {"lfoWheel", 5, 1.0f},      {"modOscAFreq", 6, 1.0f},  {"modOscAPW", 7, 1.0f},
+    {"modOscBFreq", 8, 1.0f}, {"modOscBPW", 9, 1.0f},     {"modFilter", 10, 1.0f},   {"oscAFine", 11, 1.0f},
+    {"oscAOct", 12, 1.0f},    {"oscASaw", 13, 1.0f},      {"oscAPulse", 14, 1.0f},   {"oscAPW", 15, 1.0f},
+    {"oscASync", 16, 1.0f},   {"oscBFine", 17, 1.0f},     {"oscBOct", 18, 1.0f},     {"oscBSaw", 19, 1.0f},
+    {"oscBTri", 20, 1.0f},    {"oscBPulse", 21, 1.0f},    {"oscBPW", 22, 1.0f},      {"oscBLfo", 23, 1.0f},
+    {"oscBKey", 24, 1.0f},    {"lfoRate", 25, 1.0f},      {"lfoSaw", 26, 1.0f},      {"lfoTri", 27, 1.0f},
+    {"lfoPulse", 28, 1.0f},   {"seqOn", 29, 1.0f},        {"recPlay", 30, 1.0f},     {"upDown", 31, 1.0f},
+    {"metro", 32, 1.0f},      {"repeat", 33, 1.0f},       {"drone", 34, 1.0f},       {"mixA", 35, 1.0f},
+    {"mixB", 36, 1.0f},       {"mixNoise", 37, 1.0f},     {"glide", 38, 1.0f},       {"glideAuto", 39, 1.0f},
+    {"cutoff", 40, 1.0f},     {"emphasis", 41, 1.0f},     {"envAmt", 42, 1.0f},      {"keyAmt", 43, 1.0f},
+    {"filtAttack", 44, 1.0f}, {"filtDecay", 45, 1.0f},    {"filtSustain", 46, 1.0f}, {"filtRelease", 47, 1.0f},
+    {"attack", 48, 1.0f},     {"decay", 49, 1.0f},        {"sustain", 50, 1.0f},     {"release", 51, 1.0f},
+    {"tune", 52, 1.0f},       {"masterVolume", 53, 1.0f},
 };
 } // namespace
 
-ProOneEditor::ProOneEditor(ProOneProcessor& p) : AudioProcessorEditor(&p),
-                                           processor_(p)
+ProOneEditor::ProOneEditor(ProOneProcessor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -150,8 +108,7 @@ ProOneEditor::ProOneEditor(ProOneProcessor& p) : AudioProcessorEditor(&p),
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -160,8 +117,7 @@ ProOneEditor::ProOneEditor(ProOneProcessor& p) : AudioProcessorEditor(&p),
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -178,7 +134,7 @@ ProOneEditor::~ProOneEditor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -186,17 +142,22 @@ ProOneEditor::~ProOneEditor()
 void ProOneEditor::paint(juce::Graphics& g)
 {
     static bool firstPaint = true;
-    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (firstPaint)
+    {
+        firstPaint = false;
+        bjLog("editor: first paint");
+    }
     if (brightonWin_ == nullptr)
     {
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol - Sequential Pro-One: Brighton bitmaps failed to extract.\n"
-                         "The synth still plays; see bristol-pro-one-log.txt in " + bjCacheRoot().getFullPathName() + " "
-                         "(DiagLog build).",
-                         getLocalBounds().reduced(20),
-                         juce::Justification::centred, 3);
+                         "The synth still plays; see bristol-pro-one-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
@@ -224,30 +185,29 @@ void ProOneEditor::paint(juce::Graphics& g)
 
 juce::Point<int> ProOneEditor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void ProOneEditor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel: brightonProOne.c pro1App panels in 1000-scale:
     // Keyboard at (140,680) size 845x300, Mods at (25,680) 110x320.
     // In 895x500 pixels: keyboard x>=125, y>=340.
     pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void ProOneEditor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -265,7 +225,8 @@ void ProOneEditor::mouseUp(const juce::MouseEvent& e)
 
 void ProOneEditor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -273,7 +234,8 @@ void ProOneEditor::mouseDrag(const juce::MouseEvent& e)
 
 void ProOneEditor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -289,12 +251,9 @@ void ProOneEditor::syncParamsToGui()
     {
         float v = processor_.apvts.getRawParameterValue(s.param)->load();
         auto it = lastSynced_.find(s.param);
-        if (it == lastSynced_.end()
-            || std::abs(it->second - v) > 0.001f)
+        if (it == lastSynced_.end() || std::abs(it->second - v) > 0.001f)
         {
-            bjSetDevice(brightonWin_, s.device,
-                        s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f)
-                                       : v * s.scale);
+            bjSetDevice(brightonWin_, s.device, s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f) : v * s.scale);
             lastSynced_[s.param] = v;
         }
     }
@@ -303,7 +262,8 @@ void ProOneEditor::syncParamsToGui()
 
 void ProOneEditor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();
@@ -332,9 +292,11 @@ bj::schematic::Diagram brisbaneSchematic()
         block("fenv", "ENV VCF", U::Env, Shape::Env, 3.4f, 5.2f, {"gate"}, {"out"}, "ENV VCF"),
         block("noise", "NOISE", U::Noise, Shape::Noise, 3.4f, 7.6f, {}, {"out"}, "NOISE"),
         block("direct", "MOD DIRECT", U::Lfo, Shape::Triangle, 6.8f, 2.6f, {"f.env", "lfo", "osc b"}, {"out"}, "MOD"),
-        block("wheel", "MOD WHEEL", U::Lfo, Shape::Triangle, 6.8f, 5.4f, {"f.env", "lfo", "osc b", "wheel"}, {"out"}, "MOD"),
+        block("wheel", "MOD WHEEL", U::Lfo, Shape::Triangle, 6.8f, 5.4f, {"f.env", "lfo", "osc b", "wheel"}, {"out"},
+              "MOD"),
         block("vcoa", "VCO A", U::Vco, Shape::Triangle, 10.2f, 0.0f, {"pitch", "fm", "pw", "sync"}, {"out"}, "VCO A"),
-        block("vcf", "VCF", U::Vcf, Shape::Triangle, 13.6f, 0.6f, {"osc a", "osc b", "noise", "mod", "key"}, {"out"}, "VCF"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 13.6f, 0.6f, {"osc a", "osc b", "noise", "mod", "key"}, {"out"},
+              "VCF"),
         block("aenv", "ENV", U::Env, Shape::Env, 13.6f, 4.8f, {"gate", "vel"}, {"out"}, "ENV"),
         block("vca", "VCA", U::Vca, Shape::Triangle, 17.0f, 1.4f, {"in", "cv"}, {"out"}, "OUT"),
         block("out", "OUT", U::Other, Shape::Out, 20.0f, 1.9f, {"in"}, {}, "OUT"),
@@ -342,18 +304,22 @@ bj::schematic::Diagram brisbaneSchematic()
     d.blocks.back().output = true;
     d.edges = {
         edge("keys", "pitch", "vcoa", "pitch"),
-        edge("keys", "pitch", "vcob", "pitch", {{"oscBKey", '=', 1}}, "Osc B Keyboard: osc B follows the keys", "VCO B"),
+        edge("keys", "pitch", "vcob", "pitch", {{"oscBKey", '=', 1}}, "Osc B Keyboard: osc B follows the keys",
+             "VCO B"),
         edge("keys", "pitch", "vcf", "key", {{"keyAmt", '>', 0}}, "Key Amt (filter key tracking)", "VCF"),
         edge("keys", "gate", "fenv", "gate"),
         edge("keys", "gate", "aenv", "gate"),
         edge("keys", "vel", "aenv", "vel", {}, "Velocity on the loudness"),
         edge("keys", "wheel", "wheel", "wheel", {}, "Mod wheel: amount of the wheel bus"),
         edge("vcob", "out", "vcoa", "sync", {{"oscASync", '=', 1}}, "Osc A Sync (to osc B)", "VCO A"),
-        edge("fenv", "out", "direct", "f.env", {{"filtEnvWheel", '=', 0}, {"modFiltEnv", '>', 0}}, "Filt Env direct (Mod Filt Env)"),
-        edge("fenv", "out", "wheel", "f.env", {{"filtEnvWheel", '=', 1}, {"modFiltEnv", '>', 0}}, "Filt Env Wheel (Mod Filt Env)"),
+        edge("fenv", "out", "direct", "f.env", {{"filtEnvWheel", '=', 0}, {"modFiltEnv", '>', 0}},
+             "Filt Env direct (Mod Filt Env)"),
+        edge("fenv", "out", "wheel", "f.env", {{"filtEnvWheel", '=', 1}, {"modFiltEnv", '>', 0}},
+             "Filt Env Wheel (Mod Filt Env)"),
         edge("lfo", "out", "direct", "lfo", {{"lfoWheel", '=', 0}, {"modLfo", '>', 0}}, "LFO direct (Mod LFO)"),
         edge("lfo", "out", "wheel", "lfo", {{"lfoWheel", '=', 1}, {"modLfo", '>', 0}}, "LFO Wheel (Mod LFO)"),
-        edge("vcob", "out", "direct", "osc b", {{"oscBWheel", '=', 0}, {"modOscB", '>', 0}}, "Osc B direct (Mod Osc B)"),
+        edge("vcob", "out", "direct", "osc b", {{"oscBWheel", '=', 0}, {"modOscB", '>', 0}},
+             "Osc B direct (Mod Osc B)"),
         edge("vcob", "out", "wheel", "osc b", {{"oscBWheel", '=', 1}, {"modOscB", '>', 0}}, "Osc B Wheel (Mod Osc B)"),
         edge("direct", "out", "vcoa", "fm", {{"modOscAFreq", '=', 0}}, "Mod Osc A Freq: direct"),
         edge("wheel", "out", "vcoa", "fm", {{"modOscAFreq", '=', 2}}, "Mod Osc A Freq: wheel"),
@@ -363,7 +329,8 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("wheel", "out", "vcob", "fm", {{"modOscBFreq", '=', 2}}, "Mod Osc B Freq: wheel"),
         edge("direct", "out", "vcob", "pw", {{"modOscBPW", '=', 0}}, "Mod Osc B PW: direct"),
         edge("wheel", "out", "vcob", "pw", {{"modOscBPW", '=', 2}}, "Mod Osc B PW: wheel"),
-        edge("direct", "out", "vcf", "mod", {{"modFilter", '=', 0}, {"envAmt", '>', 0}}, "Mod Filter: direct (Env Amt)"),
+        edge("direct", "out", "vcf", "mod", {{"modFilter", '=', 0}, {"envAmt", '>', 0}},
+             "Mod Filter: direct (Env Amt)"),
         edge("wheel", "out", "vcf", "mod", {{"modFilter", '=', 2}, {"envAmt", '>', 0}}, "Mod Filter: wheel (Env Amt)"),
         edge("vcoa", "out", "vcf", "osc a", {{"mixA", '>', 0}}, "Osc A Mix"),
         edge("vcob", "out", "vcf", "osc b", {{"mixB", '>', 0}}, "Osc B Mix"),

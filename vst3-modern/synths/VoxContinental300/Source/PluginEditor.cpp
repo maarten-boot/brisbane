@@ -5,8 +5,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
 // temp directory once; Brighton finds them under bitmaps/ (root set
 // with brightonSetHome(), G24), exactly as in
@@ -26,8 +25,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-vox-continental-300-brighton");
+    root = bjCacheRoot().getChildFile("bristol-vox-continental-300-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -35,28 +33,24 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 VoxM2Processor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
@@ -71,26 +65,26 @@ void brightonCallback(int controller, int oper, int value)
 //  Mods panel 1 devices 0..2 = d19..21 (device 3 is the
 //  panel-switch rocker, GUI only, not synced);
 //  Variables panel 4 devices 0..10 = d23..33.
-struct DeviceSync { const char* param; int panel; int device; float scale; };
+struct DeviceSync
+{
+    const char* param;
+    int panel;
+    int device;
+    float scale;
+};
 const DeviceSync kDeviceSync[] = {
-    {"d0", 0, 0, 1.0f}, {"d1", 0, 1, 1.0f}, {"d2", 0, 2, 1.0f},
-    {"d3", 0, 3, 1.0f}, {"d4", 0, 4, 1.0f}, {"d5", 0, 5, 1.0f},
-    {"d6", 0, 6, 1.0f}, {"d7", 0, 7, 1.0f}, {"d8", 0, 8, 1.0f},
-    {"d9", 0, 9, 1.0f}, {"d10", 0, 10, 1.0f}, {"d11", 0, 11, 1.0f},
-    {"d12", 0, 12, 1.0f}, {"d13", 0, 13, 1.0f}, {"d14", 0, 14, 1.0f},
-    {"d15", 0, 15, 1.0f}, {"d16", 0, 16, 1.0f}, {"d17", 0, 17, 1.0f},
-    {"d18", 0, 18, 1.0f},
-    {"d34", 0, 34, 1.0f}, {"d35", 0, 35, 1.0f}, {"d36", 0, 36, 1.0f},
-    {"d19", 1, 0, 1.0f}, {"d20", 1, 1, 1.0f}, {"d21", 1, 2, 1.0f},
-    {"d23", 4, 0, 1.0f}, {"d24", 4, 1, 1.0f}, {"d25", 4, 2, 1.0f},
-    {"d26", 4, 3, 1.0f}, {"d27", 4, 4, 1.0f}, {"d28", 4, 5, 1.0f},
-    {"d29", 4, 6, 1.0f}, {"d30", 4, 7, 1.0f}, {"d31", 4, 8, 1.0f},
-    {"d32", 4, 9, 1.0f}, {"d33", 4, 10, 1.0f},
+    {"d0", 0, 0, 1.0f},   {"d1", 0, 1, 1.0f},   {"d2", 0, 2, 1.0f},   {"d3", 0, 3, 1.0f},   {"d4", 0, 4, 1.0f},
+    {"d5", 0, 5, 1.0f},   {"d6", 0, 6, 1.0f},   {"d7", 0, 7, 1.0f},   {"d8", 0, 8, 1.0f},   {"d9", 0, 9, 1.0f},
+    {"d10", 0, 10, 1.0f}, {"d11", 0, 11, 1.0f}, {"d12", 0, 12, 1.0f}, {"d13", 0, 13, 1.0f}, {"d14", 0, 14, 1.0f},
+    {"d15", 0, 15, 1.0f}, {"d16", 0, 16, 1.0f}, {"d17", 0, 17, 1.0f}, {"d18", 0, 18, 1.0f}, {"d34", 0, 34, 1.0f},
+    {"d35", 0, 35, 1.0f}, {"d36", 0, 36, 1.0f}, {"d19", 1, 0, 1.0f},  {"d20", 1, 1, 1.0f},  {"d21", 1, 2, 1.0f},
+    {"d23", 4, 0, 1.0f},  {"d24", 4, 1, 1.0f},  {"d25", 4, 2, 1.0f},  {"d26", 4, 3, 1.0f},  {"d27", 4, 4, 1.0f},
+    {"d28", 4, 5, 1.0f},  {"d29", 4, 6, 1.0f},  {"d30", 4, 7, 1.0f},  {"d31", 4, 8, 1.0f},  {"d32", 4, 9, 1.0f},
+    {"d33", 4, 10, 1.0f},
 };
 } // namespace
 
-VoxM2Editor::VoxM2Editor(VoxM2Processor& p) : AudioProcessorEditor(&p),
-                                           processor_(p)
+VoxM2Editor::VoxM2Editor(VoxM2Processor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -111,8 +105,7 @@ VoxM2Editor::VoxM2Editor(VoxM2Processor& p) : AudioProcessorEditor(&p),
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -121,8 +114,7 @@ VoxM2Editor::VoxM2Editor(VoxM2Processor& p) : AudioProcessorEditor(&p),
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -139,7 +131,7 @@ VoxM2Editor::~VoxM2Editor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -147,17 +139,22 @@ VoxM2Editor::~VoxM2Editor()
 void VoxM2Editor::paint(juce::Graphics& g)
 {
     static bool firstPaint = true;
-    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (firstPaint)
+    {
+        firstPaint = false;
+        bjLog("editor: first paint");
+    }
     if (brightonWin_ == nullptr)
     {
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol - Vox Continental 300: Brighton bitmaps failed to extract.\n"
-                         "The synth still plays; see bristol-vox-continental-300-log.txt in " + bjCacheRoot().getFullPathName() + " "
-                         "(DiagLog build).",
-                         getLocalBounds().reduced(20),
-                         juce::Justification::centred, 3);
+                         "The synth still plays; see bristol-vox-continental-300-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
@@ -185,15 +182,14 @@ void VoxM2Editor::paint(juce::Graphics& g)
 
 juce::Point<int> VoxM2Editor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void VoxM2Editor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard/pedal panels in 520x310 pixels (1000-scale
@@ -202,15 +198,15 @@ void VoxM2Editor::mouseDown(const juce::MouseEvent& e)
     // (55,612,710,210) -> x 28..398, y 190..255; pedalboard
     // (250,850,500,150) -> x 130..390, y 264..310.
     pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void VoxM2Editor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -228,7 +224,8 @@ void VoxM2Editor::mouseUp(const juce::MouseEvent& e)
 
 void VoxM2Editor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -236,7 +233,8 @@ void VoxM2Editor::mouseDrag(const juce::MouseEvent& e)
 
 void VoxM2Editor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -251,15 +249,11 @@ void VoxM2Editor::syncParamsToGui()
     for (const auto& s : kDeviceSync)
     {
         float v = processor_.apvts.getRawParameterValue(s.param)->load();
-        const juce::String key = juce::String(s.param) + "@"
-                                 + juce::String(s.panel);
+        const juce::String key = juce::String(s.param) + "@" + juce::String(s.panel);
         auto it = lastSynced_.find(key);
-        if (it == lastSynced_.end()
-            || std::abs(it->second - v) > 0.001f)
+        if (it == lastSynced_.end() || std::abs(it->second - v) > 0.001f)
         {
-            bjSetDevicePanel(brightonWin_, s.panel, s.device,
-                        s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f)
-                                       : v * s.scale);
+            bjSetDevicePanel(brightonWin_, s.panel, s.device, s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f) : v * s.scale);
             lastSynced_[key] = v;
         }
     }
@@ -268,7 +262,8 @@ void VoxM2Editor::syncParamsToGui()
 
 void VoxM2Editor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();
@@ -292,8 +287,10 @@ bj::schematic::Diagram brisbaneSchematic()
     d.name = "Vox Continental 300";
     d.blocks = {
         block("l_keys", "LOWER KEYS", U::Other, Shape::Keys, 0.0f, 2.0f, {}, {"note", "bass", "gate"}, "", "Lower"),
-        block("l_gen", "TONE GEN", U::Vco, Shape::Triangle, 3.2f, 0.0f, {"note"}, {"8'", "4'", "2'", "IV"}, "General", "Lower"),
-        block("l_bars", "DRAWBARS", U::Mix, Shape::Triangle, 6.4f, 0.0f, {"8'", "4'", "2'", "IV"}, {"out"}, "General", "Lower"),
+        block("l_gen", "TONE GEN", U::Vco, Shape::Triangle, 3.2f, 0.0f, {"note"}, {"8'", "4'", "2'", "IV"}, "General",
+              "Lower"),
+        block("l_bars", "DRAWBARS", U::Mix, Shape::Triangle, 6.4f, 0.0f, {"8'", "4'", "2'", "IV"}, {"out"}, "General",
+              "Lower"),
         block("l_flute", "FLUTE", U::Vcf, Shape::Triangle, 9.6f, 0.0f, {"in"}, {"out"}, "General", "Lower"),
         block("l_reed", "REED", U::Vcf, Shape::Triangle, 9.6f, 2.0f, {"in"}, {"out"}, "General", "Lower"),
         block("l_tone", "TONE", U::Mix, Shape::Triangle, 12.8f, 0.6f, {"flute", "reed"}, {"out"}, "General", "Lower"),
@@ -301,15 +298,19 @@ bj::schematic::Diagram brisbaneSchematic()
         block("bflute", "BASS FLUTE", U::Vcf, Shape::Triangle, 6.4f, 3.6f, {"in"}, {"out"}, "Bass", "Lower"),
         block("breed", "BASS REED", U::Vcf, Shape::Triangle, 6.4f, 5.6f, {"in"}, {"out"}, "Bass", "Lower"),
         block("benv", "BASS ENV", U::Env, Shape::Env, 9.6f, 6.4f, {"gate"}, {"out"}, "Bass", "Lower"),
-        block("bvca", "BASS VCA", U::Vca, Shape::Triangle, 12.8f, 4.4f, {"flute", "reed", "env"}, {"out"}, "Bass", "Lower"),
+        block("bvca", "BASS VCA", U::Vca, Shape::Triangle, 12.8f, 4.4f, {"flute", "reed", "env"}, {"out"}, "Bass",
+              "Lower"),
         block("u_keys", "UPPER KEYS", U::Other, Shape::Keys, 0.0f, 2.0f, {}, {"note", "gate"}, "", "Upper"),
-        block("u_gen", "TONE GEN", U::Vco, Shape::Triangle, 3.2f, 0.0f, {"note"}, {"16'", "8'", "4'", "II", "III"}, "General", "Upper"),
-        block("u_bars", "DRAWBARS", U::Mix, Shape::Triangle, 6.4f, 0.0f, {"16'", "8'", "4'", "II", "III"}, {"out"}, "General", "Upper"),
+        block("u_gen", "TONE GEN", U::Vco, Shape::Triangle, 3.2f, 0.0f, {"note"}, {"16'", "8'", "4'", "II", "III"},
+              "General", "Upper"),
+        block("u_bars", "DRAWBARS", U::Mix, Shape::Triangle, 6.4f, 0.0f, {"16'", "8'", "4'", "II", "III"}, {"out"},
+              "General", "Upper"),
         block("u_flute", "FLUTE", U::Vcf, Shape::Triangle, 9.6f, 0.0f, {"in"}, {"out"}, "General", "Upper"),
         block("u_reed", "REED", U::Vcf, Shape::Triangle, 9.6f, 2.0f, {"in"}, {"out"}, "General", "Upper"),
         block("penv", "PERC ENV", U::Env, Shape::Env, 3.2f, 5.0f, {"gate"}, {"out"}, "Perc", "Upper"),
         block("perc", "PERC", U::Vca, Shape::Triangle, 9.6f, 4.4f, {"4'", "II", "env"}, {"out"}, "VCA", "Upper"),
-        block("u_tone", "TONE", U::Mix, Shape::Triangle, 12.8f, 0.6f, {"flute", "reed", "perc"}, {"out"}, "General", "Upper"),
+        block("u_tone", "TONE", U::Mix, Shape::Triangle, 12.8f, 0.6f, {"flute", "reed", "perc"}, {"out"}, "General",
+              "Upper"),
         block("vol", "VOLUME", U::Vca, Shape::Triangle, 16.0f, 0.6f, {"lower", "upper"}, {"out"}, "OUT"),
         block("vib", "VIBRATO", U::Effect, Shape::Triangle, 19.2f, 0.0f, {"in", "bass"}, {"out"}, "FX"),
         block("out", "OUT", U::Other, Shape::Out, 22.4f, 2.2f, {"in", "dry", "bass"}, {}, "OUT"),

@@ -7,17 +7,13 @@
 #include <cmath>
 #include <cstring>
 
-namespace
-{
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float lo, float hi, float step,
-                                      float def)
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float lo, float hi, float step, float def)
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
         range.interval = step;
-    return new juce::AudioParameterFloat(juce::ParameterID{id, 1},
-                                         name, range, def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, def);
 }
 
 // Panel device names from brightonGranular.c locations table
@@ -26,142 +22,144 @@ juce::AudioParameterFloat* floatParam(const char* id, const char* name,
 // their encoded "to" values (1.01/4/7/2/5/8/3/6/9) as raw
 // on-values, exactly as mem.param stores them. Devices
 // 82..128 are Bristol's withdrawn dummies, kept inert.
-struct DevDef { const char* name; float hi; bool stepped; };
-const DevDef kDevs[129] = {
-    {"Env1 Attack", 1, false},
-    {"Env1 Decay", 1, false},
-    {"Env1 Sustain", 1, false},
-    {"Env1 Release", 1, false},
-    {"Env1 Gain", 1, false},
-    {"Env2 Attack", 1, false},
-    {"Env2 Decay", 1, false},
-    {"Env2 Sustain", 1, false},
-    {"Env2 Release", 1, false},
-    {"Env2 Gain", 1, false},
-    {"Env3 Attack", 1, false},
-    {"Env3 Decay", 1, false},
-    {"Env3 Sustain", 1, false},
-    {"Env3 Release", 1, false},
-    {"Env3 Gain", 1, false},
-    {"Grain Gain", 1, false},
-    {"Grain Tune", 1, false},
-    {"Grain Delay", 1, false},
-    {"Grain Duration", 1, false},
-    {"Gain Scatter", 1, false},
-    {"Frequency Scatter", 1, false},
-    {"Delay Scatter", 1, false},
-    {"Duration Scatter", 1, false},
-    {"Transpose", 9, true},
-    {"Grain Threads", 8, true},
-    {"Glide", 1, false},
-    {"Env1 to Gain", 1.01, false},
-    {"Env1 to Gain Scatter", 4, false},
-    {"Env1 to Frequency", 7, false},
-    {"Env1 to Frequency Scatter", 2, false},
-    {"Env1 to Delay", 5, false},
-    {"Env1 to Delay Scatter", 8, false},
-    {"Env1 to Duration", 3, false},
-    {"Env1 to Duration Scatter", 6, false},
-    {"Env1 to Output Gain", 9, false},
-    {"Env2 to Gain", 1.01, false},
-    {"Env2 to Gain Scatter", 4, false},
-    {"Env2 to Frequency", 7, false},
-    {"Env2 to Frequency Scatter", 2, false},
-    {"Env2 to Delay", 5, false},
-    {"Env2 to Delay Scatter", 8, false},
-    {"Env2 to Duration", 3, false},
-    {"Env2 to Duration Scatter", 6, false},
-    {"Env2 to Output Gain", 9, false},
-    {"Env3 to Gain", 1.01, false},
-    {"Env3 to Gain Scatter", 4, false},
-    {"Env3 to Frequency", 7, false},
-    {"Env3 to Frequency Scatter", 2, false},
-    {"Env3 to Delay", 5, false},
-    {"Env3 to Delay Scatter", 8, false},
-    {"Env3 to Duration", 3, false},
-    {"Env3 to Duration Scatter", 6, false},
-    {"Env3 to Output Gain", 9, false},
-    {"Wave 1", 1.01, false},
-    {"Wave 2", 4, false},
-    {"Wave 3", 7, false},
-    {"Wave 4", 2, false},
-    {"Wave 5", 5, false},
-    {"Wave 6", 8, false},
-    {"Wave 7", 3, false},
-    {"Wave 8", 6, false},
-    {"Wave Random", 9, false},
-    {"LFO Rate", 1, false},
-    {"LFO to Gain", 1.01, false},
-    {"LFO to Gain Scatter", 4, false},
-    {"LFO to Frequency", 7, false},
-    {"LFO to Frequency Scatter", 2, false},
-    {"LFO to Delay", 5, false},
-    {"LFO to Delay Scatter", 8, false},
-    {"LFO to Duration", 3, false},
-    {"LFO to Duration Scatter", 6, false},
-    {"LFO to Output Gain", 9, false},
-    {"Noise Gain", 1, false},
-    {"Noise to Gain", 1.01, false},
-    {"Noise to Gain Scatter", 4, false},
-    {"Noise to Frequency", 7, false},
-    {"Noise to Frequency Scatter", 2, false},
-    {"Noise to Delay", 5, false},
-    {"Noise to Delay Scatter", 8, false},
-    {"Noise to Duration", 3, false},
-    {"Noise to Duration Scatter", 6, false},
-    {"Noise to Output Gain", 9, false},
-    {"Withdrawn 82", 1, false},
-    {"Withdrawn 83", 1, false},
-    {"Withdrawn 84", 1, false},
-    {"Withdrawn 85", 1, false},
-    {"Withdrawn 86", 1, false},
-    {"Withdrawn 87", 1, false},
-    {"Withdrawn 88", 1, false},
-    {"Withdrawn 89", 1, false},
-    {"Withdrawn 90", 1, false},
-    {"Withdrawn 91", 1, false},
-    {"Withdrawn 92", 1, false},
-    {"Withdrawn 93", 1, false},
-    {"Withdrawn 94", 1, false},
-    {"Withdrawn 95", 1, false},
-    {"Withdrawn 96", 1, false},
-    {"Withdrawn 97", 1, false},
-    {"Withdrawn 98", 1, false},
-    {"Withdrawn 99", 1, false},
-    {"Withdrawn 100", 1, false},
-    {"Withdrawn 101", 1, false},
-    {"Withdrawn 102", 1, false},
-    {"Withdrawn 103", 1, false},
-    {"Withdrawn 104", 1, false},
-    {"Withdrawn 105", 1, false},
-    {"Withdrawn 106", 1, false},
-    {"Withdrawn 107", 1, false},
-    {"Withdrawn 108", 1, false},
-    {"Withdrawn 109", 1, false},
-    {"Withdrawn 110", 1, false},
-    {"Withdrawn 111", 1, false},
-    {"Withdrawn 112", 1, false},
-    {"Withdrawn 113", 1, false},
-    {"Withdrawn 114", 1, false},
-    {"Withdrawn 115", 1, false},
-    {"Withdrawn 116", 1, false},
-    {"Withdrawn 117", 1, false},
-    {"Withdrawn 118", 1, false},
-    {"Withdrawn 119", 1, false},
-    {"Withdrawn 120", 1, false},
-    {"Withdrawn 121", 1, false},
-    {"Withdrawn 122", 1, false},
-    {"Withdrawn 123", 1, false},
-    {"Withdrawn 124", 1, false},
-    {"Withdrawn 125", 1, false},
-    {"Withdrawn 126", 1, false},
-    {"Withdrawn 127", 1, false},
-    {"Withdrawn 128", 1, false}
+struct DevDef
+{
+    const char* name;
+    float hi;
+    bool stepped;
 };
+const DevDef kDevs[129] = {{"Env1 Attack", 1, false},
+                           {"Env1 Decay", 1, false},
+                           {"Env1 Sustain", 1, false},
+                           {"Env1 Release", 1, false},
+                           {"Env1 Gain", 1, false},
+                           {"Env2 Attack", 1, false},
+                           {"Env2 Decay", 1, false},
+                           {"Env2 Sustain", 1, false},
+                           {"Env2 Release", 1, false},
+                           {"Env2 Gain", 1, false},
+                           {"Env3 Attack", 1, false},
+                           {"Env3 Decay", 1, false},
+                           {"Env3 Sustain", 1, false},
+                           {"Env3 Release", 1, false},
+                           {"Env3 Gain", 1, false},
+                           {"Grain Gain", 1, false},
+                           {"Grain Tune", 1, false},
+                           {"Grain Delay", 1, false},
+                           {"Grain Duration", 1, false},
+                           {"Gain Scatter", 1, false},
+                           {"Frequency Scatter", 1, false},
+                           {"Delay Scatter", 1, false},
+                           {"Duration Scatter", 1, false},
+                           {"Transpose", 9, true},
+                           {"Grain Threads", 8, true},
+                           {"Glide", 1, false},
+                           {"Env1 to Gain", 1.01, false},
+                           {"Env1 to Gain Scatter", 4, false},
+                           {"Env1 to Frequency", 7, false},
+                           {"Env1 to Frequency Scatter", 2, false},
+                           {"Env1 to Delay", 5, false},
+                           {"Env1 to Delay Scatter", 8, false},
+                           {"Env1 to Duration", 3, false},
+                           {"Env1 to Duration Scatter", 6, false},
+                           {"Env1 to Output Gain", 9, false},
+                           {"Env2 to Gain", 1.01, false},
+                           {"Env2 to Gain Scatter", 4, false},
+                           {"Env2 to Frequency", 7, false},
+                           {"Env2 to Frequency Scatter", 2, false},
+                           {"Env2 to Delay", 5, false},
+                           {"Env2 to Delay Scatter", 8, false},
+                           {"Env2 to Duration", 3, false},
+                           {"Env2 to Duration Scatter", 6, false},
+                           {"Env2 to Output Gain", 9, false},
+                           {"Env3 to Gain", 1.01, false},
+                           {"Env3 to Gain Scatter", 4, false},
+                           {"Env3 to Frequency", 7, false},
+                           {"Env3 to Frequency Scatter", 2, false},
+                           {"Env3 to Delay", 5, false},
+                           {"Env3 to Delay Scatter", 8, false},
+                           {"Env3 to Duration", 3, false},
+                           {"Env3 to Duration Scatter", 6, false},
+                           {"Env3 to Output Gain", 9, false},
+                           {"Wave 1", 1.01, false},
+                           {"Wave 2", 4, false},
+                           {"Wave 3", 7, false},
+                           {"Wave 4", 2, false},
+                           {"Wave 5", 5, false},
+                           {"Wave 6", 8, false},
+                           {"Wave 7", 3, false},
+                           {"Wave 8", 6, false},
+                           {"Wave Random", 9, false},
+                           {"LFO Rate", 1, false},
+                           {"LFO to Gain", 1.01, false},
+                           {"LFO to Gain Scatter", 4, false},
+                           {"LFO to Frequency", 7, false},
+                           {"LFO to Frequency Scatter", 2, false},
+                           {"LFO to Delay", 5, false},
+                           {"LFO to Delay Scatter", 8, false},
+                           {"LFO to Duration", 3, false},
+                           {"LFO to Duration Scatter", 6, false},
+                           {"LFO to Output Gain", 9, false},
+                           {"Noise Gain", 1, false},
+                           {"Noise to Gain", 1.01, false},
+                           {"Noise to Gain Scatter", 4, false},
+                           {"Noise to Frequency", 7, false},
+                           {"Noise to Frequency Scatter", 2, false},
+                           {"Noise to Delay", 5, false},
+                           {"Noise to Delay Scatter", 8, false},
+                           {"Noise to Duration", 3, false},
+                           {"Noise to Duration Scatter", 6, false},
+                           {"Noise to Output Gain", 9, false},
+                           {"Withdrawn 82", 1, false},
+                           {"Withdrawn 83", 1, false},
+                           {"Withdrawn 84", 1, false},
+                           {"Withdrawn 85", 1, false},
+                           {"Withdrawn 86", 1, false},
+                           {"Withdrawn 87", 1, false},
+                           {"Withdrawn 88", 1, false},
+                           {"Withdrawn 89", 1, false},
+                           {"Withdrawn 90", 1, false},
+                           {"Withdrawn 91", 1, false},
+                           {"Withdrawn 92", 1, false},
+                           {"Withdrawn 93", 1, false},
+                           {"Withdrawn 94", 1, false},
+                           {"Withdrawn 95", 1, false},
+                           {"Withdrawn 96", 1, false},
+                           {"Withdrawn 97", 1, false},
+                           {"Withdrawn 98", 1, false},
+                           {"Withdrawn 99", 1, false},
+                           {"Withdrawn 100", 1, false},
+                           {"Withdrawn 101", 1, false},
+                           {"Withdrawn 102", 1, false},
+                           {"Withdrawn 103", 1, false},
+                           {"Withdrawn 104", 1, false},
+                           {"Withdrawn 105", 1, false},
+                           {"Withdrawn 106", 1, false},
+                           {"Withdrawn 107", 1, false},
+                           {"Withdrawn 108", 1, false},
+                           {"Withdrawn 109", 1, false},
+                           {"Withdrawn 110", 1, false},
+                           {"Withdrawn 111", 1, false},
+                           {"Withdrawn 112", 1, false},
+                           {"Withdrawn 113", 1, false},
+                           {"Withdrawn 114", 1, false},
+                           {"Withdrawn 115", 1, false},
+                           {"Withdrawn 116", 1, false},
+                           {"Withdrawn 117", 1, false},
+                           {"Withdrawn 118", 1, false},
+                           {"Withdrawn 119", 1, false},
+                           {"Withdrawn 120", 1, false},
+                           {"Withdrawn 121", 1, false},
+                           {"Withdrawn 122", 1, false},
+                           {"Withdrawn 123", 1, false},
+                           {"Withdrawn 124", 1, false},
+                           {"Withdrawn 125", 1, false},
+                           {"Withdrawn 126", 1, false},
+                           {"Withdrawn 127", 1, false},
+                           {"Withdrawn 128", 1, false}};
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-GranularProcessor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout GranularProcessor::createLayout()
 {
     // Defaults = GranularVoice::Params defaults = completed
     // factory slot 0, devices 0..128 in panel order.
@@ -171,17 +169,14 @@ GranularProcessor::createLayout()
     {
         char id[8];
         std::snprintf(id, sizeof(id), "d%d", i);
-        p.emplace_back(floatParam(id, kDevs[i].name, 0.0f,
-                                  kDevs[i].hi,
-                                  kDevs[i].stepped ? 1.0f : 0.0f,
-                                  d.d[(size_t) i]));
+        p.emplace_back(
+            floatParam(id, kDevs[i].name, 0.0f, kDevs[i].hi, kDevs[i].stepped ? 1.0f : 0.0f, d.d[(size_t) i]));
     }
     return {p.begin(), p.end()};
 }
 
 GranularProcessor::GranularProcessor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjMemorySeedFactory();
@@ -253,10 +248,7 @@ void GranularProcessor::inputNoteOff(int note)
         }
     if (!known)
         return;
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [note](const HeldNote& h) {
-                                    return h.input == note;
-                                }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     voice_.noteOff(note); // pitch kept through release
 }
@@ -276,15 +268,13 @@ void GranularProcessor::programChange(int program)
     std::vector<float> slots((size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE);
     std::vector<unsigned char> occupied((size_t) BJ_MEMORY_SLOTS);
     bjMemoryExport(slots.data(), occupied.data());
-    if (program < 0 || program >= BJ_MEMORY_SLOTS
-        || !occupied[(size_t) program])
+    if (program < 0 || program >= BJ_MEMORY_SLOTS || !occupied[(size_t) program])
         return;
     for (int i = 0; i < BJ_MEMORY_ACTIVE; ++i)
         setDevRaw(i, slots[(size_t) program * BJ_MEMORY_ACTIVE + i]);
 }
 
-void GranularProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                 int start, int num)
+void GranularProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -315,8 +305,7 @@ void GranularProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void GranularProcessor::processBlock(juce::AudioBuffer<float>& buffer,
-                                juce::MidiBuffer& midi)
+void GranularProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -345,16 +334,14 @@ void GranularProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
@@ -366,8 +353,7 @@ void GranularProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             else if (msg.isController() && msg.getControllerNumber() == 1)
                 modWheel_.store(msg.getControllerValue() / 127.0f);
             else if (msg.isPitchWheel())
-                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f)
-                                  / 8192.0f);
+                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
             else if (msg.isProgramChange())
                 programChange(msg.getProgramChangeNumber());
             else if (msg.isController() && msg.getControllerNumber() == 64)
@@ -440,7 +426,9 @@ juce::AudioProcessorEditor* GranularProcessor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<GranularEditor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<GranularEditor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -472,14 +460,11 @@ void GranularProcessor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }

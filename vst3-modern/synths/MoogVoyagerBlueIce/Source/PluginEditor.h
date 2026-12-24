@@ -7,8 +7,7 @@
 // what libbrighton rendered (817x472, the voyagerApp window size) and
 // injects mouse events into Brighton. No JUCE widgets replace
 // Brighton devices.
-class VoyagerBlueIceEditor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class VoyagerBlueIceEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit VoyagerBlueIceEditor(VoyagerBlueIceProcessor& p);

@@ -5,8 +5,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
 // temp directory once; Brighton finds them under bitmaps/ (root set
 // with brightonSetHome(), G24), exactly as in
@@ -26,8 +25,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-korg-polysix-brighton");
+    root = bjCacheRoot().getChildFile("bristol-korg-polysix-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -35,28 +33,24 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 PolysixProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
@@ -69,22 +63,29 @@ void brightonCallback(int controller, int oper, int value)
 // (brightonPoly6.c locations table, devices 0..32; raw APVTS
 // values are in device units, stepped devices raw 0..3/0..2).
 // Memory/MIDI buttons (33..52) are Brighton-internal.
-struct DeviceSync { const char* param; int panel; int device; float scale; };
+struct DeviceSync
+{
+    const char* param;
+    int panel;
+    int device;
+    float scale;
+};
 const DeviceSync kDeviceSync[] = {
-    {"masterVolume", 0, 0, 1.0f}, {"masterTuning", 0, 1, 1.0f}, {"bendDepth", 0, 2, 1.0f}, {"transpose", 0, 3, 1.0f},
-    {"wave", 0, 4, 1.0f}, {"pwm", 0, 5, 1.0f}, {"oscTuning", 0, 6, 1.0f}, {"subwave", 0, 7, 1.0f},
-    {"noise", 0, 8, 1.0f}, {"lfoFreq", 0, 9, 1.0f}, {"lfoDelay", 0, 10, 1.0f}, {"lfoLevel", 0, 11, 1.0f},
-    {"lfoDest", 0, 12, 1.0f}, {"cutoff", 0, 13, 1.0f}, {"resonance", 0, 14, 1.0f}, {"vcfEnv", 0, 15, 1.0f},
-    {"vcfKbd", 0, 16, 1.0f}, {"hold", 0, 17, 1.0f}, {"modeMono", 0, 18, 1.0f}, {"modePoly", 0, 19, 1.0f},
-    {"vcfAttack", 0, 20, 1.0f}, {"vcfDecay", 0, 21, 1.0f}, {"vcfSustain", 0, 22, 1.0f}, {"vcfRelease", 0, 23, 1.0f},
-    {"vcaAttack", 0, 24, 1.0f}, {"vcaDecay", 0, 25, 1.0f}, {"vcaSustain", 0, 26, 1.0f}, {"vcaRelease", 0, 27, 1.0f},
-    {"ampGate", 0, 28, 1.0f}, {"ampGain", 0, 29, 1.0f}, {"chorusMode", 0, 30, 1.0f}, {"chorusDepth", 0, 31, 1.0f},
-    {"glide", 0, 32, 1.0f},
+    {"masterVolume", 0, 0, 1.0f}, {"masterTuning", 0, 1, 1.0f}, {"bendDepth", 0, 2, 1.0f},
+    {"transpose", 0, 3, 1.0f},    {"wave", 0, 4, 1.0f},         {"pwm", 0, 5, 1.0f},
+    {"oscTuning", 0, 6, 1.0f},    {"subwave", 0, 7, 1.0f},      {"noise", 0, 8, 1.0f},
+    {"lfoFreq", 0, 9, 1.0f},      {"lfoDelay", 0, 10, 1.0f},    {"lfoLevel", 0, 11, 1.0f},
+    {"lfoDest", 0, 12, 1.0f},     {"cutoff", 0, 13, 1.0f},      {"resonance", 0, 14, 1.0f},
+    {"vcfEnv", 0, 15, 1.0f},      {"vcfKbd", 0, 16, 1.0f},      {"hold", 0, 17, 1.0f},
+    {"modeMono", 0, 18, 1.0f},    {"modePoly", 0, 19, 1.0f},    {"vcfAttack", 0, 20, 1.0f},
+    {"vcfDecay", 0, 21, 1.0f},    {"vcfSustain", 0, 22, 1.0f},  {"vcfRelease", 0, 23, 1.0f},
+    {"vcaAttack", 0, 24, 1.0f},   {"vcaDecay", 0, 25, 1.0f},    {"vcaSustain", 0, 26, 1.0f},
+    {"vcaRelease", 0, 27, 1.0f},  {"ampGate", 0, 28, 1.0f},     {"ampGain", 0, 29, 1.0f},
+    {"chorusMode", 0, 30, 1.0f},  {"chorusDepth", 0, 31, 1.0f}, {"glide", 0, 32, 1.0f},
 };
 } // namespace
 
-PolysixEditor::PolysixEditor(PolysixProcessor& p) : AudioProcessorEditor(&p),
-                                           processor_(p)
+PolysixEditor::PolysixEditor(PolysixProcessor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -105,8 +106,7 @@ PolysixEditor::PolysixEditor(PolysixProcessor& p) : AudioProcessorEditor(&p),
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -115,8 +115,7 @@ PolysixEditor::PolysixEditor(PolysixProcessor& p) : AudioProcessorEditor(&p),
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -133,7 +132,7 @@ PolysixEditor::~PolysixEditor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -141,17 +140,22 @@ PolysixEditor::~PolysixEditor()
 void PolysixEditor::paint(juce::Graphics& g)
 {
     static bool firstPaint = true;
-    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (firstPaint)
+    {
+        firstPaint = false;
+        bjLog("editor: first paint");
+    }
     if (brightonWin_ == nullptr)
     {
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol - Korg Polysix: Brighton bitmaps failed to extract.\n"
-                         "The synth still plays; see bristol-korg-polysix-log.txt in " + bjCacheRoot().getFullPathName() + " "
-                         "(DiagLog build).",
-                         getLocalBounds().reduced(20),
-                         juce::Justification::centred, 3);
+                         "The synth still plays; see bristol-korg-polysix-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
@@ -179,15 +183,14 @@ void PolysixEditor::paint(juce::Graphics& g)
 
 juce::Point<int> PolysixEditor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void PolysixEditor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel (105,550,908,435) in 1000-scale; in
@@ -195,15 +198,15 @@ void PolysixEditor::mouseDown(const juce::MouseEvent& e)
     // wheels, 15,550,90,435) is left of it at x<84 and must
     // stay free of the momentary re-press.
     pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void PolysixEditor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -221,7 +224,8 @@ void PolysixEditor::mouseUp(const juce::MouseEvent& e)
 
 void PolysixEditor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -229,7 +233,8 @@ void PolysixEditor::mouseDrag(const juce::MouseEvent& e)
 
 void PolysixEditor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -244,15 +249,11 @@ void PolysixEditor::syncParamsToGui()
     for (const auto& s : kDeviceSync)
     {
         float v = processor_.apvts.getRawParameterValue(s.param)->load();
-        const juce::String key = juce::String(s.param) + "@"
-                                 + juce::String(s.panel);
+        const juce::String key = juce::String(s.param) + "@" + juce::String(s.panel);
         auto it = lastSynced_.find(key);
-        if (it == lastSynced_.end()
-            || std::abs(it->second - v) > 0.001f)
+        if (it == lastSynced_.end() || std::abs(it->second - v) > 0.001f)
         {
-            bjSetDevicePanel(brightonWin_, s.panel, s.device,
-                        s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f)
-                                       : v * s.scale);
+            bjSetDevicePanel(brightonWin_, s.panel, s.device, s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f) : v * s.scale);
             lastSynced_[key] = v;
         }
     }
@@ -261,7 +262,8 @@ void PolysixEditor::syncParamsToGui()
 
 void PolysixEditor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();
@@ -299,7 +301,8 @@ bj::schematic::Diagram brisbaneSchematic()
         block("fenv", "ENV VCF", U::Env, Shape::Env, 3.2f, 4.8f, {"gate"}, {"out"}, "ENV VCF"),
         block("noise", "NOISE", U::Noise, Shape::Noise, 3.2f, 7.2f, {}, {"out"}, "NOISE"),
         block("vco", "VCO", U::Vco, Shape::Triangle, 6.4f, 0.4f, {"pitch", "fm", "pwm"}, {"osc", "sub"}, "VCO"),
-        block("vcf", "VCF", U::Vcf, Shape::Triangle, 9.6f, 0.4f, {"osc", "sub", "noise", "env", "mg", "key"}, {"out"}, "VCF"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 9.6f, 0.4f, {"osc", "sub", "noise", "env", "mg", "key"}, {"out"},
+              "VCF"),
         block("aenv", "ENV", U::Env, Shape::Env, 9.6f, 5.2f, {"gate", "vel"}, {"out"}, "ENV"),
         block("vca", "VCA", U::Vca, Shape::Triangle, 12.8f, 1.0f, {"in", "env", "mg"}, {"out"}, "VCA"),
         block("fx", "CHORUS", U::Effect, Shape::Triangle, 16.0f, 1.4f, {"in"}, {"out"}, "FX"),
@@ -316,7 +319,8 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("mg", "out", "vco", "fm", {{"lfoDest", '=', 2}, {"lfoLevel", '>', 0}}, "MG Destination VCO, MG Level"),
         edge("mg", "out", "vcf", "mg", {{"lfoDest", '=', 1}, {"lfoLevel", '>', 0}}, "MG Destination VCF, MG Level"),
         edge("mg", "out", "vca", "mg", {{"lfoDest", '=', 0}, {"lfoLevel", '>', 0}}, "MG Destination VCA, MG Level"),
-        edge("pwml", "out", "vco", "pwm", {{"wave", '=', 3}, {"pwm", '>', 0}}, "OSC Waveform PWM, OSC PWM (rate: Osc Tuning)"),
+        edge("pwml", "out", "vco", "pwm", {{"wave", '=', 3}, {"pwm", '>', 0}},
+             "OSC Waveform PWM, OSC PWM (rate: Osc Tuning)"),
         edge("vco", "osc", "vcf", "osc"),
         edge("vco", "sub", "vcf", "sub", {{"subwave", '!', 2}}, "Sub Oscillator (1 or 2 octaves down; off)"),
         edge("noise", "out", "vcf", "noise", {{"noise", '>', 0}}, "Noise"),

@@ -7,17 +7,13 @@
 #include <cmath>
 #include <cstring>
 
-namespace
-{
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float lo, float hi, float step,
-                                      float def)
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float lo, float hi, float step, float def)
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
         range.interval = step;
-    return new juce::AudioParameterFloat(juce::ParameterID{id, 1},
-                                         name, range, def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, def);
 }
 
 // Panel device names from brightonVox.c locations/options
@@ -30,24 +26,20 @@ juce::AudioParameterFloat* floatParam(const char* id, const char* name,
 // only, no param). Location names in brightonVox.c are
 // swapped versus the blueprint labels; dispatch verbatim.
 // Stepped = Brighton stepped/button devices, raw integers.
-struct DevDef { const char* name; float hi; bool stepped; };
+struct DevDef
+{
+    const char* name;
+    float hi;
+    bool stepped;
+};
 const DevDef kDevs[11] = {
-    {"Volume", 1, false},
-    {"Vibrato Speed", 1, false},
-    {"Vibrato Depth", 1, false},
-    {"Waveform", 1, true},
-    {"Drawbar 16", 8, true},
-    {"Drawbar 8", 8, true},
-    {"Drawbar 4", 8, true},
-    {"Drawbar IV", 8, true},
-    {"Drawbar Sine", 8, true},
-    {"Drawbar Ramp", 8, true},
-    {"Vibrato", 1, true},
+    {"Volume", 1, false},      {"Vibrato Speed", 1, false}, {"Vibrato Depth", 1, false}, {"Waveform", 1, true},
+    {"Drawbar 16", 8, true},   {"Drawbar 8", 8, true},      {"Drawbar 4", 8, true},      {"Drawbar IV", 8, true},
+    {"Drawbar Sine", 8, true}, {"Drawbar Ramp", 8, true},   {"Vibrato", 1, true},
 };
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-VoxProcessor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout VoxProcessor::createLayout()
 {
     // Defaults = VoxVoice::Params defaults =
     // vox0.mem, devices 0..10 in memory order.
@@ -57,17 +49,14 @@ VoxProcessor::createLayout()
     {
         char id[8];
         std::snprintf(id, sizeof(id), "d%d", i);
-        p.emplace_back(floatParam(id, kDevs[i].name, 0.0f,
-                                  kDevs[i].hi,
-                                  kDevs[i].stepped ? 1.0f : 0.0f,
-                                  d.d[(size_t) i]));
+        p.emplace_back(
+            floatParam(id, kDevs[i].name, 0.0f, kDevs[i].hi, kDevs[i].stepped ? 1.0f : 0.0f, d.d[(size_t) i]));
     }
     return {p.begin(), p.end()};
 }
 
 VoxProcessor::VoxProcessor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjMemorySeedFactory();
@@ -140,10 +129,7 @@ void VoxProcessor::inputNoteOff(int note)
         }
     if (!known)
         return;
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [note](const HeldNote& h) {
-                                    return h.input == note;
-                                }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     voice_.noteOff(note); // pitch kept through release
 }
@@ -163,15 +149,13 @@ void VoxProcessor::programChange(int program)
     std::vector<float> slots((size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE);
     std::vector<unsigned char> occupied((size_t) BJ_MEMORY_SLOTS);
     bjMemoryExport(slots.data(), occupied.data());
-    if (program < 0 || program >= BJ_MEMORY_SLOTS
-        || !occupied[(size_t) program])
+    if (program < 0 || program >= BJ_MEMORY_SLOTS || !occupied[(size_t) program])
         return;
     for (int i = 0; i < BJ_MEMORY_ACTIVE; ++i)
         setDevRaw(i, slots[(size_t) program * BJ_MEMORY_ACTIVE + i]);
 }
 
-void VoxProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                 int start, int num)
+void VoxProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -202,8 +186,7 @@ void VoxProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void VoxProcessor::processBlock(juce::AudioBuffer<float>& buffer,
-                                juce::MidiBuffer& midi)
+void VoxProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -232,16 +215,14 @@ void VoxProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
@@ -251,8 +232,7 @@ void VoxProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             else if (msg.isNoteOff())
                 inputNoteOff(msg.getNoteNumber());
             else if (msg.isPitchWheel())
-                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f)
-                                  / 8192.0f);
+                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
             else if (msg.isProgramChange())
                 programChange(msg.getProgramChangeNumber());
             else if (msg.isController() && msg.getControllerNumber() == 1)
@@ -338,7 +318,9 @@ juce::AudioProcessorEditor* VoxProcessor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<VoxEditor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<VoxEditor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -370,14 +352,11 @@ void VoxProcessor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }

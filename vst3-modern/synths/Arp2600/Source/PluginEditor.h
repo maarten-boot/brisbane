@@ -6,8 +6,7 @@
 // The editor is a window onto the real Brighton framebuffer: it paints
 // what libbrighton rendered (886x500, the arp2600App window size) and injects mouse events into
 // Brighton. No JUCE widgets replace Brighton devices.
-class Arp2600Editor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class Arp2600Editor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit Arp2600Editor(Arp2600Processor& p);

@@ -9,14 +9,11 @@
 // Range panel value 0..2 means span = value + 1 octaves
 // (arpeggiator.c: span = tval + 1).
 // Rate panel value 0..1: rateSamples = 2000 + (1-value)*samplerate.
-namespace bristolarp
-{
-inline std::vector<int> buildSequence(std::vector<int> heldNotes,
-                                      int direction, int range)
+namespace bristolarp {
+inline std::vector<int> buildSequence(std::vector<int> heldNotes, int direction, int range)
 {
     std::sort(heldNotes.begin(), heldNotes.end());
-    heldNotes.erase(std::unique(heldNotes.begin(), heldNotes.end()),
-                    heldNotes.end());
+    heldNotes.erase(std::unique(heldNotes.begin(), heldNotes.end()), heldNotes.end());
     if (heldNotes.empty())
         return {};
 

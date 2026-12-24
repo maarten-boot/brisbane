@@ -5,8 +5,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData)
 // to a temp directory once; Brighton finds them under bitmaps/
 // (root set with brightonSetHome(), G24). Returns
@@ -25,8 +24,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-crumar-bit-one-brighton");
+    root = bjCacheRoot().getChildFile("bristol-crumar-bit-one-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -34,40 +32,34 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 BitOneProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value, int chan)
 {
     if (g_processorForBrighton != nullptr)
-        g_processorForBrighton->handleBrightonMsg(controller, oper,
-                                                  value, chan);
+        g_processorForBrighton->handleBrightonMsg(controller, oper, value, chan);
 }
 } // namespace
 
-BitOneEditor::BitOneEditor(BitOneProcessor& p)
-    : AudioProcessorEditor(&p), processor_(p)
+BitOneEditor::BitOneEditor(BitOneProcessor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -88,8 +80,7 @@ BitOneEditor::BitOneEditor(BitOneProcessor& p)
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -97,8 +88,7 @@ BitOneEditor::BitOneEditor(BitOneProcessor& p)
     }
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -114,7 +104,7 @@ BitOneEditor::~BitOneEditor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -126,19 +116,16 @@ void BitOneEditor::paint(juce::Graphics& g)
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
-        g.drawFittedText(
-            "Bristol - Crumar Bit One: Brighton bitmaps failed to extract.\n"
-            "The synth still plays; see bristol-crumar-bit-one-log.txt in "
-            + bjCacheRoot().getFullPathName() + " (DiagLog build).",
-            getLocalBounds().reduced(20),
-            juce::Justification::centred, 3);
+        g.drawFittedText("Bristol - Crumar Bit One: Brighton bitmaps failed to extract.\n"
+                         "The synth still plays; see bristol-crumar-bit-one-log.txt in " +
+                             bjCacheRoot().getFullPathName() + " (DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
     const uint32_t* fb = bjFramebuffer(&w, &h);
     {
-        juce::Image::BitmapData bd(frame_,
-                                   juce::Image::BitmapData::writeOnly);
+        juce::Image::BitmapData bd(frame_, juce::Image::BitmapData::writeOnly);
         for (int y = 0; y < h; ++y)
         {
             auto* row = (uint32_t*) bd.getLinePointer(y);
@@ -159,28 +146,27 @@ void BitOneEditor::paint(juce::Graphics& g)
 
 juce::Point<int> BitOneEditor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void BitOneEditor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel: x>=11, y>=238 in 788x350 pixels.
     pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void BitOneEditor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -198,7 +184,8 @@ void BitOneEditor::mouseUp(const juce::MouseEvent& e)
 
 void BitOneEditor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -206,7 +193,8 @@ void BitOneEditor::mouseDrag(const juce::MouseEvent& e)
 
 void BitOneEditor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -222,8 +210,7 @@ void BitOneEditor::pollMemToParams()
         return;
     auto setHost = [this](const juce::String& id, float v) {
         if (auto* p = processor_.apvts.getParameter(id))
-            p->setValueNotifyingHost(p->convertTo0to1(
-                juce::jlimit(0.0f, 1.0f, v)));
+            p->setValueNotifyingHost(p->convertTo0to1(juce::jlimit(0.0f, 1.0f, v)));
     };
     // Mode buttons 200 (split) / 201 (layer).
     const float split = bjMemParam(200);
@@ -232,36 +219,31 @@ void BitOneEditor::pollMemToParams()
     {
         const float mode = split > 0.5f ? 1.0f : layer > 0.5f ? 2.0f : 0.0f;
         auto it = lastSynced_.find("mem:keyMode");
-        const float host =
-            processor_.apvts.getRawParameterValue("keyMode")->load();
-        if (it != lastSynced_.end()
-            && std::abs(it->second - host) < 0.01f
-            && std::abs(mode - host) > 0.01f)
+        const float host = processor_.apvts.getRawParameterValue("keyMode")->load();
+        if (it != lastSynced_.end() && std::abs(it->second - host) < 0.01f && std::abs(mode - host) > 0.01f)
             setHost("keyMode", mode);
-        lastSynced_["mem:keyMode"] =
-            processor_.apvts.getRawParameterValue("keyMode")->load();
+        lastSynced_["mem:keyMode"] = processor_.apvts.getRawParameterValue("keyMode")->load();
     }
-    struct Poll { const char* id; int mem; };
+    struct Poll
+    {
+        const char* id;
+        int mem;
+    };
     static const Poll kPolls[] = {
-        {"stereo", 202}, {"masterTune", 203},
-        {"volumeL", 206}, {"volumeR", 207},
-        {"modSlider", 226}, {"bendSlider", 227},
+        {"stereo", 202},  {"masterTune", 203}, {"volumeL", 206},
+        {"volumeR", 207}, {"modSlider", 226},  {"bendSlider", 227},
     };
     for (const auto& poll : kPolls)
     {
         const float gui = bjMemParam(poll.mem);
         if (gui < 0.0f)
             continue;
-        const float host =
-            processor_.apvts.getRawParameterValue(poll.id)->load();
+        const float host = processor_.apvts.getRawParameterValue(poll.id)->load();
         const juce::String key = juce::String("mem:") + poll.id;
         auto it = lastSynced_.find(key);
-        if (it != lastSynced_.end()
-            && std::abs(it->second - host) < 0.001f
-            && std::abs(gui - host) > 0.001f)
+        if (it != lastSynced_.end() && std::abs(it->second - host) < 0.001f && std::abs(gui - host) > 0.001f)
             setHost(poll.id, gui);
-        lastSynced_[key] =
-            processor_.apvts.getRawParameterValue(poll.id)->load();
+        lastSynced_[key] = processor_.apvts.getRawParameterValue(poll.id)->load();
     }
     // Extended addresses in lower synth mem (100..199): memory
     // loads and extended entry write them there; mirror to host
@@ -297,8 +279,7 @@ void BitOneEditor::syncParamsToGui()
     processor_.syncingToGui = true;
     // Panel globals.
     auto syncGlobal = [this](const char* id, int device) {
-        const float v =
-            processor_.apvts.getRawParameterValue(id)->load();
+        const float v = processor_.apvts.getRawParameterValue(id)->load();
         auto it = lastSynced_.find(id);
         if (it == lastSynced_.end() || std::abs(it->second - v) > 0.001f)
         {
@@ -306,11 +287,9 @@ void BitOneEditor::syncParamsToGui()
             lastSynced_[id] = v;
         }
     };
-    const float mode =
-        processor_.apvts.getRawParameterValue("keyMode")->load();
+    const float mode = processor_.apvts.getRawParameterValue("keyMode")->load();
     auto itMode = lastSynced_.find("keyMode");
-    if (itMode == lastSynced_.end()
-        || std::abs(itMode->second - mode) > 0.01f)
+    if (itMode == lastSynced_.end() || std::abs(itMode->second - mode) > 0.01f)
     {
         if ((int) mode == 1)
             bjSetDevice(brightonWin_, 200, 1.0f);
@@ -357,7 +336,8 @@ void BitOneEditor::syncParamsToGui()
 
 void BitOneEditor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();
@@ -368,10 +348,9 @@ void BitOneEditor::timerCallback()
 // P4.7 presets (user 2026-12-22): a memory into the lower layer (a_p, as a Load click with Lower selected); a memory
 // saved as split/double with a peer: that mode and the peer into the upper layer (b_p, as the Load double click);
 // otherwise mode Single. Shim bjMemoryLoadViaPanel does the same through the panel.
-namespace
-{
-constexpr int kB1Inactive = 0x001, kB1InheritPri = 0x002, kB1InactivePeer = 0x004, kB1UsePri = 0x008,
-              kB1NoLoad = 0x040, kB1Inherit120 = 0x080, kB1Inherit121 = 0x100, kB1Inherit122 = 0x200;
+namespace {
+constexpr int kB1Inactive = 0x001, kB1InheritPri = 0x002, kB1InactivePeer = 0x004, kB1UsePri = 0x008, kB1NoLoad = 0x040,
+              kB1Inherit120 = 0x080, kB1Inherit121 = 0x100, kB1Inherit122 = 0x200;
 }
 
 std::vector<bj::PresetMapEntry> brisbanePresetMap()
@@ -418,7 +397,10 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
         if ((f & (kB1Inactive | kB1NoLoad | kB1InactivePeer)) != 0)
             continue;
         float v = (f & (kB1InheritPri | kB1UsePri)) != 0 ? slot[a] : peer[a];
-        const int de = (f & kB1Inherit120) != 0 ? 120 : (f & kB1Inherit121) != 0 ? 121 : (f & kB1Inherit122) != 0 ? 122 : 0;
+        const int de = (f & kB1Inherit120) != 0   ? 120
+                       : (f & kB1Inherit121) != 0 ? 121
+                       : (f & kB1Inherit122) != 0 ? 122
+                                                  : 0;
         if (de != 0 ? slot[de] == 0.0f : (f & kB1InheritPri) != 0)
             v = slot[a];
         set(("b_p" + juce::String(a)).toRawUTF8(), juce::jlimit(0.0f, 1.0f, v));
@@ -440,22 +422,32 @@ bj::schematic::Diagram brisbaneSchematic()
         block("l_lfo2", "LFO 2", U::Lfo, Shape::Triangle, 3.2f, 2.4f, {"gate"}, {"out"}, "LFO 2", "Lower"),
         block("l_fenv", "ENV VCF", U::Env, Shape::Env, 3.2f, 4.8f, {"gate"}, {"out"}, "ENV VCF", "Lower"),
         block("l_noise", "NOISE", U::Noise, Shape::Noise, 3.2f, 7.2f, {}, {"out"}, "NOISE", "Lower"),
-        block("l_dco1", "DCO 1", U::Vco, Shape::Triangle, 6.8f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 1", "Lower"),
-        block("l_dco2", "DCO 2", U::Vco, Shape::Triangle, 6.8f, 3.4f, {"pitch", "fm", "pwm", "x-fm", "sync"}, {"out"}, "VCO 2", "Lower"),
-        block("l_mix", "MIXER", U::Mix, Shape::Triangle, 10.4f, 1.4f, {"dco 1", "dco 2", "noise"}, {"out"}, "VCO 1", "Lower"),
-        block("l_vcf", "VCF", U::Vcf, Shape::Triangle, 13.6f, 1.0f, {"in", "env", "lfo 1", "lfo 2", "key"}, {"out"}, "VCF", "Lower"),
+        block("l_dco1", "DCO 1", U::Vco, Shape::Triangle, 6.8f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 1",
+              "Lower"),
+        block("l_dco2", "DCO 2", U::Vco, Shape::Triangle, 6.8f, 3.4f, {"pitch", "fm", "pwm", "x-fm", "sync"}, {"out"},
+              "VCO 2", "Lower"),
+        block("l_mix", "MIXER", U::Mix, Shape::Triangle, 10.4f, 1.4f, {"dco 1", "dco 2", "noise"}, {"out"}, "VCO 1",
+              "Lower"),
+        block("l_vcf", "VCF", U::Vcf, Shape::Triangle, 13.6f, 1.0f, {"in", "env", "lfo 1", "lfo 2", "key"}, {"out"},
+              "VCF", "Lower"),
         block("l_aenv", "ENV VCA", U::Env, Shape::Env, 13.6f, 5.0f, {"gate"}, {"out"}, "ENV VCA", "Lower"),
-        block("l_vca", "VCA", U::Vca, Shape::Triangle, 16.8f, 1.4f, {"in", "env", "lfo 1", "lfo 2"}, {"out"}, "VCA", "Lower"),
+        block("l_vca", "VCA", U::Vca, Shape::Triangle, 16.8f, 1.4f, {"in", "env", "lfo 1", "lfo 2"}, {"out"}, "VCA",
+              "Lower"),
         block("u_lfo1", "LFO 1", U::Lfo, Shape::Triangle, 3.2f, 0.0f, {"gate"}, {"out"}, "LFO 1", "Upper"),
         block("u_lfo2", "LFO 2", U::Lfo, Shape::Triangle, 3.2f, 2.4f, {"gate"}, {"out"}, "LFO 2", "Upper"),
         block("u_fenv", "ENV VCF", U::Env, Shape::Env, 3.2f, 4.8f, {"gate"}, {"out"}, "ENV VCF", "Upper"),
         block("u_noise", "NOISE", U::Noise, Shape::Noise, 3.2f, 7.2f, {}, {"out"}, "NOISE", "Upper"),
-        block("u_dco1", "DCO 1", U::Vco, Shape::Triangle, 6.8f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 1", "Upper"),
-        block("u_dco2", "DCO 2", U::Vco, Shape::Triangle, 6.8f, 3.4f, {"pitch", "fm", "pwm", "x-fm", "sync"}, {"out"}, "VCO 2", "Upper"),
-        block("u_mix", "MIXER", U::Mix, Shape::Triangle, 10.4f, 1.4f, {"dco 1", "dco 2", "noise"}, {"out"}, "VCO 1", "Upper"),
-        block("u_vcf", "VCF", U::Vcf, Shape::Triangle, 13.6f, 1.0f, {"in", "env", "lfo 1", "lfo 2", "key"}, {"out"}, "VCF", "Upper"),
+        block("u_dco1", "DCO 1", U::Vco, Shape::Triangle, 6.8f, 0.0f, {"pitch", "fm", "pwm"}, {"out"}, "VCO 1",
+              "Upper"),
+        block("u_dco2", "DCO 2", U::Vco, Shape::Triangle, 6.8f, 3.4f, {"pitch", "fm", "pwm", "x-fm", "sync"}, {"out"},
+              "VCO 2", "Upper"),
+        block("u_mix", "MIXER", U::Mix, Shape::Triangle, 10.4f, 1.4f, {"dco 1", "dco 2", "noise"}, {"out"}, "VCO 1",
+              "Upper"),
+        block("u_vcf", "VCF", U::Vcf, Shape::Triangle, 13.6f, 1.0f, {"in", "env", "lfo 1", "lfo 2", "key"}, {"out"},
+              "VCF", "Upper"),
         block("u_aenv", "ENV VCA", U::Env, Shape::Env, 13.6f, 5.0f, {"gate"}, {"out"}, "ENV VCA", "Upper"),
-        block("u_vca", "VCA", U::Vca, Shape::Triangle, 16.8f, 1.4f, {"in", "env", "lfo 1", "lfo 2"}, {"out"}, "VCA", "Upper"),
+        block("u_vca", "VCA", U::Vca, Shape::Triangle, 16.8f, 1.4f, {"in", "env", "lfo 1", "lfo 2"}, {"out"}, "VCA",
+              "Upper"),
         block("out", "OUT", U::Other, Shape::Out, 20.0f, 1.9f, {"lower", "upper"}, {}, "OUT"),
     };
     d.blocks.back().output = true;
@@ -491,12 +483,18 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("l_vcf", "out", "l_vca", "in"),
         edge("l_aenv", "out", "l_vca", "env"),
         edge("l_vca", "out", "out", "lower", {}, "Volume L / R, Stereo"),
-        edge("keys", "pitch", "u_dco1", "pitch", {{"keyMode", '!', 0}}, "Key Mode Split or Double: the upper layer plays"),
-        edge("keys", "pitch", "u_dco2", "pitch", {{"keyMode", '!', 0}}, "Key Mode Split or Double: the upper layer plays"),
-        edge("keys", "gate", "u_fenv", "gate", {{"keyMode", '!', 0}}, "Key Mode Split or Double: the upper layer plays"),
-        edge("keys", "gate", "u_aenv", "gate", {{"keyMode", '!', 0}}, "Key Mode Split or Double: the upper layer plays"),
-        edge("keys", "gate", "u_lfo1", "gate", {{"keyMode", '!', 0}}, "Key Mode Split or Double: the upper layer plays"),
-        edge("keys", "gate", "u_lfo2", "gate", {{"keyMode", '!', 0}}, "Key Mode Split or Double: the upper layer plays"),
+        edge("keys", "pitch", "u_dco1", "pitch", {{"keyMode", '!', 0}},
+             "Key Mode Split or Double: the upper layer plays"),
+        edge("keys", "pitch", "u_dco2", "pitch", {{"keyMode", '!', 0}},
+             "Key Mode Split or Double: the upper layer plays"),
+        edge("keys", "gate", "u_fenv", "gate", {{"keyMode", '!', 0}},
+             "Key Mode Split or Double: the upper layer plays"),
+        edge("keys", "gate", "u_aenv", "gate", {{"keyMode", '!', 0}},
+             "Key Mode Split or Double: the upper layer plays"),
+        edge("keys", "gate", "u_lfo1", "gate", {{"keyMode", '!', 0}},
+             "Key Mode Split or Double: the upper layer plays"),
+        edge("keys", "gate", "u_lfo2", "gate", {{"keyMode", '!', 0}},
+             "Key Mode Split or Double: the upper layer plays"),
         edge("u_lfo1", "out", "u_dco1", "fm", {{"b_p4", '>', 0}}, "LFO 1 to DCO 1 (004)", "LFO 1"),
         edge("u_lfo1", "out", "u_dco2", "fm", {{"b_p5", '>', 0}}, "LFO 1 to DCO 2 (005)", "LFO 1"),
         edge("u_lfo1", "out", "u_vcf", "lfo 1", {{"b_p6", '>', 0}}, "LFO 1 to VCF (006)", "LFO 1"),

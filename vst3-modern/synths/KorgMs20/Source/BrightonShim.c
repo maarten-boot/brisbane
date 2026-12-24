@@ -30,11 +30,16 @@ guimain global;
 static guiSynth bj_synth;
 static BjMidiFn bj_midi_fn = 0;
 
-void bjSetMidiCallback(BjMidiFn fn) { bj_midi_fn = fn; }
+void
+bjSetMidiCallback(BjMidiFn fn)
+{
+	bj_midi_fn = fn;
+}
 
 /* Called by the editor before bjCreate(): set up the single guiSynth
  * brightonMS20.c's ms20Init() expects to find. */
-void bjInitSynth(void)
+void
+bjInitSynth(void)
 {
 	/* Another editor of this synth is open: the guiSynth is in use
 	 * (bjCreate shares the window). bjFreeSynth() clears it. */
@@ -57,7 +62,8 @@ void bjInitSynth(void)
 	bj_synth.resources = &ms20App;
 }
 
-void bjSetSynthWindow(void *win)
+void
+bjSetSynthWindow(void *win)
 {
 	bj_synth.win = (brightonWindow *) win;
 }
@@ -67,7 +73,8 @@ void bjSetSynthWindow(void *win)
  * second manual's (mem, seq1, seq2, dispatch; the second manual shares
  * some of them: each block is freed once) and clear the guiSynth, so the
  * next bjInitSynth() starts clean. */
-void bjFreeSynth(void)
+void
+bjFreeSynth(void)
 {
 	guiSynth *second = (guiSynth *) bj_synth.second;
 	void *p[8];
@@ -96,7 +103,8 @@ void bjFreeSynth(void)
 	memset(&bj_synth, 0, sizeof(bj_synth));
 }
 
-guiSynth *findSynth(guiSynth *synth, brightonWindow *win)
+guiSynth *
+findSynth(guiSynth *synth, brightonWindow *win)
 {
 	if (synth == 0)
 		return 0;
@@ -107,32 +115,45 @@ guiSynth *findSynth(guiSynth *synth, brightonWindow *win)
 	return findSynth(synth->next, win);
 }
 
-int destroySynth(brightonWindow *win)
+int
+destroySynth(brightonWindow *win)
 {
 	(void) win;
 	return 0;
 }
 
-int initConnection(guimain *g, guiSynth *synth)
+int
+initConnection(guimain *g, guiSynth *synth)
 {
-	(void) g; (void) synth;
+	(void) g;
+	(void) synth;
 	return 0; /* sid 0: no socket, bristolMidiSendMsg is in-process */
 }
 
 /* brightonMS20.c calls configureGlobals() (defined in
  * brighton.c in Bristol, sends NRP/RP option messages); no-op in
  * the plugin, host MIDI / panel cover these. */
-int configureGlobals(guiSynth *synth)
+int
+configureGlobals(guiSynth *synth)
 {
 	(void) synth;
 	return 0;
 }
 
-void cleanout(brightonWindow *win) { (void) win; }
-void clearout(int result) { (void) result; }
+void
+cleanout(brightonWindow *win)
+{
+	(void) win;
+}
+void
+clearout(int result)
+{
+	(void) result;
+}
 
 /* Same implementation as brightonRoutines.c displayText(). */
-int displayText(guiSynth *synth, char *text, int value, int index)
+int
+displayText(guiSynth *synth, char *text, int value, int index)
 {
 	brightonEvent event;
 	char display[32];
@@ -164,25 +185,54 @@ static int bj_mem_autoseeded = 0;
  * overwritten. Empty slot = FRE (load returns -1), as Bristol.
  * Stored output-device value = linked input operator, 0 =
  * unpatched (ms20IOSelect). */
-static const struct { int slot; float param[BJ_MEMORY_ACTIVE]; }
-bj_factory[] = {
-	{ 0, { 1.0f, 0.5f, 2.0f, 0.0f, 1.0f, 0.5f, 2.0f, 0.5f, 0.8f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.75f, 0.3f, 0.0f, 0.0f, 0.0f, 0.35f, 0.0f, 0.0f, 0.4f, 0.0f, 0.0f, 0.4f, 0.7f, 0.3f, 0.5f, 0.0f, 1.0f, 0.5f, 0.5f, 0.8f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } }, /* finished preset 0: startup default (sounding) */
-	{ 1, { 1.0f, 0.5f, 1.0f, 0.0f, 1.0f, 0.5f, 1.0f, 0.5f, 0.9f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.45f, 0.5f, 0.0f, 0.0f, 0.0f, 0.35f, 0.0f, 0.0f, 0.4f, 0.0f, 0.0f, 0.25f, 0.2f, 0.2f, 0.5f, 0.0f, 1.0f, 0.5f, 0.5f, 0.8f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } }, /* finished preset 1: bass */
-	{ 2, { 3.0f, 0.3f, 2.0f, 0.0f, 2.0f, 0.52f, 2.0f, 0.5f, 0.8f, 0.4f, 0.15f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.85f, 0.4f, 0.0f, 0.0f, 0.0f, 0.4f, 0.0f, 0.0f, 0.4f, 0.0f, 0.0f, 0.4f, 0.7f, 0.3f, 0.5f, 0.0f, 1.0f, 0.5f, 0.5f, 0.8f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } }, /* finished preset 2: PWM lead, MG vibrato */
-	{ 3, { 1.0f, 0.5f, 2.0f, 0.0f, 1.0f, 0.5f, 2.0f, 0.5f, 0.8f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.7f, 0.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0.4f, 0.0f, 0.0f, 0.4f, 0.8f, 0.3f, 0.5f, 0.0f, 1.0f, 0.5f, 0.5f, 0.8f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } }, /* finished preset 3: S&H -> LPF cutoff patch */
-	{ 4, { 1.0f, 0.5f, 2.0f, 0.0f, 1.0f, 0.5f, 2.0f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.6f, 0.3f, 0.0f, 0.0f, 0.0f, 0.35f, 0.0f, 0.0f, 0.4f, 0.0f, 0.0f, 0.4f, 0.7f, 0.3f, 0.8f, 0.0f, 1.0f, 0.5f, 0.5f, 0.8f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 3.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } }, /* finished preset 4: white noise -> EXT IN patch */
+static const struct
+{
+	int slot;
+	float param[BJ_MEMORY_ACTIVE];
+} bj_factory[] = {
+	{0,
+		{1.0f, 0.5f, 2.0f, 0.0f, 1.0f, 0.5f, 2.0f, 0.5f, 0.8f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.75f, 0.3f,
+			0.0f, 0.0f, 0.0f, 0.35f, 0.0f, 0.0f, 0.4f, 0.0f, 0.0f, 0.4f, 0.7f, 0.3f, 0.5f, 0.0f, 1.0f, 0.5f, 0.5f, 0.8f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}}, /* finished preset 0: startup default (sounding) */
+	{1,
+		{1.0f, 0.5f, 1.0f, 0.0f, 1.0f, 0.5f, 1.0f, 0.5f, 0.9f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.45f, 0.5f,
+			0.0f, 0.0f, 0.0f, 0.35f, 0.0f, 0.0f, 0.4f, 0.0f, 0.0f, 0.25f, 0.2f, 0.2f, 0.5f, 0.0f, 1.0f, 0.5f, 0.5f,
+			0.8f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}}, /* finished preset 1: bass */
+	{2,
+		{3.0f, 0.3f, 2.0f, 0.0f, 2.0f, 0.52f, 2.0f, 0.5f, 0.8f, 0.4f, 0.15f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.85f, 0.4f,
+			0.0f, 0.0f, 0.0f, 0.4f, 0.0f, 0.0f, 0.4f, 0.0f, 0.0f, 0.4f, 0.7f, 0.3f, 0.5f, 0.0f, 1.0f, 0.5f, 0.5f, 0.8f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}}, /* finished preset 2: PWM lead, MG vibrato */
+	{3,
+		{1.0f, 0.5f, 2.0f, 0.0f, 1.0f, 0.5f, 2.0f, 0.5f, 0.8f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.7f,
+			0.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0.4f, 0.0f, 0.0f, 0.4f, 0.8f, 0.3f, 0.5f, 0.0f, 1.0f, 0.5f, 0.5f, 0.8f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}}, /* finished preset 3: S&H -> LPF cutoff patch */
+	{4,
+		{1.0f, 0.5f, 2.0f, 0.0f, 1.0f, 0.5f, 2.0f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.6f, 0.3f,
+			0.0f, 0.0f, 0.0f, 0.35f, 0.0f, 0.0f, 0.4f, 0.0f, 0.0f, 0.4f, 0.7f, 0.3f, 0.8f, 0.0f, 1.0f, 0.5f, 0.5f, 0.8f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 3.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}}, /* finished preset 4: white noise -> EXT IN patch */
 };
 
-static void bjMemorySeed(guiSynth *synth)
+static void
+bjMemorySeed(guiSynth *synth)
 {
 	int i;
 	(void) synth;
 	for (i = 0; i < BJ_MEMORY_SLOTS; i++)
 		if (bj_mem_occupied[i])
 			return;
-	for (i = 0; i < (int) (sizeof(bj_factory) / sizeof(bj_factory[0])); i++) {
-		memcpy(bj_mem_slots[bj_factory[i].slot], bj_factory[i].param,
-			BJ_MEMORY_ACTIVE * sizeof(float));
+	for (i = 0; i < (int) (sizeof(bj_factory) / sizeof(bj_factory[0])); i++)
+	{
+		memcpy(bj_mem_slots[bj_factory[i].slot], bj_factory[i].param, BJ_MEMORY_ACTIVE * sizeof(float));
 		bj_mem_occupied[bj_factory[i].slot] = 1;
 	}
 	bj_mem_autoseeded = 1;
@@ -191,12 +241,14 @@ static void bjMemorySeed(guiSynth *synth)
 /* Factory slot 0 (finished preset) is the default panel; the
  * editor's post-sync call must not overwrite it with host state.
  * Kept as a no-op for API compatibility. */
-void bjMemorySeedFromCurrent(void)
+void
+bjMemorySeedFromCurrent(void)
 {
 	bj_mem_autoseeded = 0;
 }
 
-void bjMemoryExport(float *slots, unsigned char *occupied)
+void
+bjMemoryExport(float *slots, unsigned char *occupied)
 {
 	if (slots)
 		memcpy(slots, bj_mem_slots, sizeof(bj_mem_slots));
@@ -204,7 +256,8 @@ void bjMemoryExport(float *slots, unsigned char *occupied)
 		memcpy(occupied, bj_mem_occupied, sizeof(bj_mem_occupied));
 }
 
-void bjMemoryImport(const float *slots, const unsigned char *occupied)
+void
+bjMemoryImport(const float *slots, const unsigned char *occupied)
 {
 	if (slots)
 		memcpy(bj_mem_slots, slots, sizeof(bj_mem_slots));
@@ -214,8 +267,8 @@ void bjMemoryImport(const float *slots, const unsigned char *occupied)
 }
 
 /* Same implementation as brightonRoutines.c displayPanel(). */
-void displayPanel(guiSynth *synth, char *text, int value, int panel,
-	int index)
+void
+displayPanel(guiSynth *synth, char *text, int value, int panel, int index)
 {
 	brightonEvent event;
 	char display[32];
@@ -231,8 +284,8 @@ void displayPanel(guiSynth *synth, char *text, int value, int panel,
 
 /* Same implementation as brightonRoutines.c displayPanelText():
  * "PRG: 12" / "FRE: 12" on the alpha display device. */
-int displayPanelText(guiSynth *synth, char *text, int value, int panel,
-	int index)
+int
+displayPanelText(guiSynth *synth, char *text, int value, int panel, int index)
 {
 	brightonEvent event;
 	char display[32];
@@ -248,31 +301,44 @@ int displayPanelText(guiSynth *synth, char *text, int value, int panel,
 
 /* Sequencer seam: libbrighton references these; the MS-20 has
  * no sequencer, so they are inert stubs. */
-int loadSequence(memory *seq, char *algo, int location, int flags)
+int
+loadSequence(memory *seq, char *algo, int location, int flags)
 {
-	(void) seq; (void) algo; (void) location; (void) flags;
+	(void) seq;
+	(void) algo;
+	(void) location;
+	(void) flags;
 	return -1;
 }
 
-int saveSequence(guiSynth *synth, char *algo, int location, int flags)
+int
+saveSequence(guiSynth *synth, char *algo, int location, int flags)
 {
-	(void) synth; (void) algo; (void) location; (void) flags;
+	(void) synth;
+	(void) algo;
+	(void) location;
+	(void) flags;
 	return 0;
 }
 
-int fillSequencer(guiSynth *synth, arpeggiatorMemory *mem, int flags)
+int
+fillSequencer(guiSynth *synth, arpeggiatorMemory *mem, int flags)
 {
-	(void) synth; (void) mem; (void) flags;
+	(void) synth;
+	(void) mem;
+	(void) flags;
 	return 0;
 }
 
 
-int loadMemory(guiSynth *synth, char *name, char *unused, int location,
-	int active, int firstDev, int flags)
+int
+loadMemory(guiSynth *synth, char *name, char *unused, int location, int active, int firstDev, int flags)
 {
 	brightonEvent event;
 	int i, count;
-	(void) name; (void) unused; (void) firstDev;
+	(void) name;
+	(void) unused;
+	(void) firstDev;
 	if (synth == 0 || synth->win == 0 || synth->mem.param == 0)
 		return -1;
 	if (active == 0)
@@ -287,13 +353,14 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 	 * (ms20Configure loads slot 0 at startup). */
 	{
 		static int bj_dispatch_init = 0;
-		if (!bj_dispatch_init && synth->dispatch) {
+		if (!bj_dispatch_init && synth->dispatch)
+		{
 			bj_dispatch_init = 1;
 			synth->dispatch[80].other1 = -1; /* MEM_START */
 			synth->dispatch[80].other2 = 0;
 			synth->dispatch[94].other1 = -1; /* MEM_START+14 */
 			synth->dispatch[94].other2 = 0;
-			synth->dispatch[95].other1 = 0;  /* MEM_START+15 */
+			synth->dispatch[95].other1 = 0; /* MEM_START+15 */
 			synth->dispatch[95].other2 = 0;
 		}
 	}
@@ -307,8 +374,7 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 	if (flags & BRISTOL_STAT)
 		return 0;
 	count = active < BJ_MEMORY_ACTIVE ? active : BJ_MEMORY_ACTIVE;
-	memcpy(synth->mem.param, bj_mem_slots[location],
-		count * sizeof(float));
+	memcpy(synth->mem.param, bj_mem_slots[location], count * sizeof(float));
 	if (flags & BRISTOL_NOCALLS)
 		return 0;
 	synth->flags |= MEM_LOADING;
@@ -322,7 +388,8 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 	 * output, then output-click + input-click per stored
 	 * link), which also redraws the cables and sends the
 	 * 100/101 seam messages to the processor. */
-	for (i = 0; i < 40 && i < count; i++) {
+	for (i = 0; i < 40 && i < count; i++)
+	{
 		event.type = BRIGHTON_FLOAT;
 		event.value = synth->mem.param[i];
 		brightonParamChange(synth->win, synth->panel, i, &event);
@@ -332,20 +399,20 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 		int o;
 		for (o = 0; o < 16; o++)
 			links[o] = (40 + o < count) ? synth->mem.param[40 + o] : 0;
-		for (o = 0; o < 16; o++) {
+		for (o = 0; o < 16; o++)
+		{
 			event.type = BRIGHTON_FLOAT;
 			event.value = 0;
-			brightonParamChange(synth->win, synth->panel,
-				40 + o, &event);
+			brightonParamChange(synth->win, synth->panel, 40 + o, &event);
 		}
-		for (o = 0; o < 16; o++) {
+		for (o = 0; o < 16; o++)
+		{
 			int in = (int) links[o];
 			if (in < 1 || in > 17)
 				continue;
 			event.type = BRIGHTON_FLOAT;
 			event.value = 1;
-			brightonParamChange(synth->win, synth->panel,
-				40 + o, &event);
+			brightonParamChange(synth->win, synth->panel, 40 + o, &event);
 			/* Patch inputs are BRIGHTON_CHECKBUTTONs:
 			 * brightonButton.c ignores PARAMCHANGE
 			 * callbacks for them (only a mouse release
@@ -354,9 +421,7 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 			 * runs the verbatim ms20IOSelect connect
 			 * path and redraws the cable. */
 			{
-				brightonDevice *dev = (brightonDevice *)
-					synth->win->app->resources[synth->panel]
-						.devlocn[60 + in].dev;
+				brightonDevice *dev = (brightonDevice *) synth->win->app->resources[synth->panel].devlocn[60 + in].dev;
 				brightonEvent rel;
 				memset(&rel, 0, sizeof(rel));
 				rel.command = BRIGHTON_BUTTONRELEASE;
@@ -384,30 +449,33 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
  * the upper display scans up, the lower scans down
  * (BrightonBackend.c bjMouse), running the same scan loop
  * as ms20Memory cases 3/4. */
-void bjMemoryScan(int dir)
+void
+bjMemoryScan(int dir)
 {
 	guiSynth *synth = &bj_synth;
 	int tries;
 	if (synth->win == 0 || synth->mem.param == 0)
 		return;
-	for (tries = 0; tries < BJ_MEMORY_SLOTS; tries++) {
+	for (tries = 0; tries < BJ_MEMORY_SLOTS; tries++)
+	{
 		synth->location += (dir >= 0) ? 1 : -1;
 		if (synth->location > 999)
 			synth->location = 0;
 		if (synth->location < 0)
 			synth->location = 999;
-		if (loadMemory(synth, "ms20", 0, synth->location,
-				synth->mem.active, 0, 0) == 0)
+		if (loadMemory(synth, "ms20", 0, synth->location, synth->mem.active, 0, 0) == 0)
 			break;
 	}
 	displayText(synth, "PRG", synth->location, 97);
 }
 
-int saveMemory(guiSynth *synth, char *name, char *unused, int location,
-	int firstDev)
+int
+saveMemory(guiSynth *synth, char *name, char *unused, int location, int firstDev)
 {
 	int count;
-	(void) name; (void) unused; (void) firstDev;
+	(void) name;
+	(void) unused;
+	(void) firstDev;
 	if (synth == 0 || synth->mem.param == 0 || location < 0)
 		return -1;
 	bjMemorySeed(synth);
@@ -417,8 +485,7 @@ int saveMemory(guiSynth *synth, char *name, char *unused, int location,
 	count = synth->mem.active;
 	if (count <= 0 || count > BJ_MEMORY_ACTIVE)
 		count = BJ_MEMORY_ACTIVE;
-	memcpy(bj_mem_slots[location], synth->mem.param,
-		count * sizeof(float));
+	memcpy(bj_mem_slots[location], synth->mem.param, count * sizeof(float));
 	bj_mem_occupied[location] = 1;
 	return 0;
 }
@@ -427,19 +494,19 @@ int saveMemory(guiSynth *synth, char *name, char *unused, int location,
  * brightonMS20.c arrives here as
  * (controller, operator, value), the same triple Bristol sends
  * to its engine. Forward to JUCE. */
-int bristolMidiSendMsg(int fd, int chan, int controller, int oper,
-	int value)
+int
+bristolMidiSendMsg(int fd, int chan, int controller, int oper, int value)
 {
-	(void) fd; (void) chan;
+	(void) fd;
+	(void) chan;
 	/* brightonMS20.c knob dispatch controller/operator are
 	 * uninitialized (malloc, never assigned -- no engine);
 	 * forward only the known seam messages: 100/101 patch
 	 * link/unlink (ms20IOSelect), 127 MIDI channel, keyboard
 	 * KEYON/KEYOFF/PITCH. Knob values arrive via the
 	 * 0x1002 mem.param diff above. */
-	if (controller == 100 || controller == 101
-		|| controller == 127 || controller == 0xd00
-		|| controller == 0xe00 || controller == 0xf00)
+	if (controller == 100 || controller == 101 || controller == 127 || controller == 0xd00 || controller == 0xe00
+		|| controller == 0xf00)
 	{
 		if (bj_midi_fn)
 			bj_midi_fn(controller, oper, value);
@@ -465,39 +532,47 @@ int bristolMidiSendMsg(int fd, int chan, int controller, int oper,
 static float bj_mem_snapshot[98];
 static int bj_mem_snapshot_valid = 0;
 
-void bjPollMemParams(void)
+void
+bjPollMemParams(void)
 {
 	int i;
 	if (bj_synth.mem.param == 0)
 		return;
-	if (!bj_mem_snapshot_valid) {
-		memcpy(bj_mem_snapshot, bj_synth.mem.param,
-			sizeof(bj_mem_snapshot));
+	if (!bj_mem_snapshot_valid)
+	{
+		memcpy(bj_mem_snapshot, bj_synth.mem.param, sizeof(bj_mem_snapshot));
 		bj_mem_snapshot_valid = 1;
 		return;
 	}
-	for (i = 0; i < 40; i++) {
+	for (i = 0; i < 40; i++)
+	{
 		float v;
 		v = bj_synth.mem.param[i];
-		if (v != bj_mem_snapshot[i]) {
+		if (v != bj_mem_snapshot[i])
+		{
 			bj_mem_snapshot[i] = v;
-			if (bj_midi_fn) {
+			if (bj_midi_fn)
+			{
 				int iv = (int) (v * 16383.0f / 4.0f);
-				if (iv < 0) iv = 0;
-				if (iv > 16383) iv = 16383;
+				if (iv < 0)
+					iv = 0;
+				if (iv > 16383)
+					iv = 16383;
 				bj_midi_fn(0x1002, i, iv);
 			}
 		}
 	}
 }
 
-int bristolMidiControl(int fd, int chan, int controller, int oper,
-	int value)
+int
+bristolMidiControl(int fd, int chan, int controller, int oper, int value)
 {
 	/* Mod wheel (modCallback index 1) uses bristolMidiControl;
 	 * forward as controller 0x1001 with the operator preserved
 	 * for completeness (distinct id). */
-	(void) fd; (void) chan; (void) controller;
+	(void) fd;
+	(void) chan;
+	(void) controller;
 	if (bj_midi_fn)
 		bj_midi_fn(0x1001, oper, value);
 	return 0;
@@ -506,33 +581,92 @@ int bristolMidiControl(int fd, int chan, int controller, int oper,
 /* brightonControllers.c functions libbrighton references: ASCII-keyboard
  * playing and MIDI-CC learn registration. Not used by the mouse panel;
  * no-op in the plugin (host MIDI covers both). */
-int brightonKeyInput(brightonWindow *win, int key, int on)
-{ (void) win; (void) key; (void) on; return 0; }
-int brightonShiftKeyInput(brightonWindow *win, int key, int on, int flags)
-{ (void) win; (void) key; (void) on; (void) flags; return 0; }
-int brightonControlKeyInput(brightonWindow *win, int key, int on)
-{ (void) win; (void) key; (void) on; return 0; }
-int brightonControlShiftKeyInput(brightonWindow *win, int key, int on,
-	int flags)
-{ (void) win; (void) key; (void) on; (void) flags; return 0; }
-void brightonRegisterController(brightonDevice *dev) { (void) dev; }
+int
+brightonKeyInput(brightonWindow *win, int key, int on)
+{
+	(void) win;
+	(void) key;
+	(void) on;
+	return 0;
+}
+int
+brightonShiftKeyInput(brightonWindow *win, int key, int on, int flags)
+{
+	(void) win;
+	(void) key;
+	(void) on;
+	(void) flags;
+	return 0;
+}
+int
+brightonControlKeyInput(brightonWindow *win, int key, int on)
+{
+	(void) win;
+	(void) key;
+	(void) on;
+	return 0;
+}
+int
+brightonControlShiftKeyInput(brightonWindow *win, int key, int on, int flags)
+{
+	(void) win;
+	(void) key;
+	(void) on;
+	(void) flags;
+	return 0;
+}
+void
+brightonRegisterController(brightonDevice *dev)
+{
+	(void) dev;
+}
 
 #ifdef _WIN32
 /* brightonXpmRead.c forks gzip for .xpm.gz files; the plugin ships
  * plain .xpm, so these are never called. Stubs for the linker. */
-int fork(void) { return -1; }
-int waitpid(int pid, int *status, int options)
-{ (void) pid; (void) status; (void) options; return -1; }
+int
+fork(void)
+{
+	return -1;
+}
+int
+waitpid(int pid, int *status, int options)
+{
+	(void) pid;
+	(void) status;
+	(void) options;
+	return -1;
+}
 #endif
 
 /* NRP/RP option messages: no-ops in the plugin (host MIDI / panel
  * cover glide, gain, channel, etc.). */
-int bristolMidiSendNRP(int fd, int chan, int controller, int value)
-{ (void) fd; (void) chan; (void) controller; (void) value; return 0; }
-int bristolMidiSendRP(int fd, int chan, int controller, int value)
-{ (void) fd; (void) chan; (void) controller; (void) value; return 0; }
-int bristolMidiOption(int fd, int controller, int value)
-{ (void) fd; (void) controller; (void) value; return 0; }
+int
+bristolMidiSendNRP(int fd, int chan, int controller, int value)
+{
+	(void) fd;
+	(void) chan;
+	(void) controller;
+	(void) value;
+	return 0;
+}
+int
+bristolMidiSendRP(int fd, int chan, int controller, int value)
+{
+	(void) fd;
+	(void) chan;
+	(void) controller;
+	(void) value;
+	return 0;
+}
+int
+bristolMidiOption(int fd, int controller, int value)
+{
+	(void) fd;
+	(void) controller;
+	(void) value;
+	return 0;
+}
 
 /* Real Brighton keyboard/mod tables + keyCallback/modCallback,
  * included the same way brighton.c includes them. */
@@ -540,12 +674,14 @@ int bristolMidiOption(int fd, int controller, int value)
 #include "brightonVImages.h"
 
 /* P4.7 presets (Brisbane, BjPresets.h) */
-void bjMemoryEnsureSeeded(void)
+void
+bjMemoryEnsureSeeded(void)
 {
 	bjMemorySeed(&bj_synth);
 }
 
-int bjMemoryLoadViaPanel(int slot)
+int
+bjMemoryLoadViaPanel(int slot)
 {
 	if (bj_synth.win == 0 || bj_synth.mem.param == 0)
 		return -1;
@@ -559,7 +695,8 @@ int bjMemoryLoadViaPanel(int slot)
 
 /* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, Bristol's loadMemory walk
  * (bj_memory.c); 0 when the value sets no device. */
-int bjMemoryDeviceOf(int index, float value, int *panel, int *device)
+int
+bjMemoryDeviceOf(int index, float value, int *panel, int *device)
 {
 	return bjMemoryTarget(&ms20App, bj_synth.panel, index, value, panel, device);
 }

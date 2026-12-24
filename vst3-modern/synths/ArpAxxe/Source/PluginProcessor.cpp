@@ -6,29 +6,23 @@
 #include <algorithm>
 #include <cmath>
 
-namespace
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float def)
 {
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float def)
-{
-    return new juce::AudioParameterFloat(
-        juce::ParameterID{id, 1}, name,
-        juce::NormalisableRange<float>(0.0f, 1.0f), def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, juce::NormalisableRange<float>(0.0f, 1.0f),
+                                         def);
 }
 juce::AudioParameterBool* boolParam(const char* id, const char* name, bool def)
 {
     return new juce::AudioParameterBool(juce::ParameterID{id, 1}, name, def);
 }
-juce::AudioParameterInt* intParam(const char* id, const char* name,
-                                  int lo, int hi, int def)
+juce::AudioParameterInt* intParam(const char* id, const char* name, int lo, int hi, int def)
 {
-    return new juce::AudioParameterInt(
-        juce::ParameterID{id, 1}, name, lo, hi, def);
+    return new juce::AudioParameterInt(juce::ParameterID{id, 1}, name, lo, hi, def);
 }
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-AxxeProcessor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout AxxeProcessor::createLayout()
 {
     // Defaults = AxxeVoice::Params defaults = axxe11.mem devices
     // 0..29. Order = panel device index (brightonAxxe.c locations
@@ -36,42 +30,41 @@ AxxeProcessor::createLayout()
     // value 0 = repeat on); the editor inverts at the panel seam.
     AxxeVoice::Params d;
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> p;
-    p.emplace_back(floatParam("glide", "Glide", d.glide)); // 0
-    p.emplace_back(intParam("transpose", "Transpose", 0, 2, d.transpose)); // 1
-    p.emplace_back(floatParam("vcoSineMod", "VCO LFO Sine Mod", d.vcoSineMod)); // 2
-    p.emplace_back(floatParam("vcoSquareMod", "VCO LFO Square Mod", d.vcoSquareMod)); // 3
-    p.emplace_back(floatParam("vcoShMod", "VCO S/H Mod", d.vcoShMod)); // 4
-    p.emplace_back(floatParam("vcoAdsrMod", "VCO ADSR Mod", d.vcoAdsrMod)); // 5
-    p.emplace_back(floatParam("vcoPw", "VCO PW", d.vcoPw)); // 6
-    p.emplace_back(floatParam("vcoPwmLfo", "VCO PWM LFO", d.vcoPwmLfo)); // 7
-    p.emplace_back(floatParam("vcoPwmAdsr", "VCO PWM ADSR", d.vcoPwmAdsr)); // 8
-    p.emplace_back(floatParam("lfoFreq", "LFO Freq", d.lfoFreq)); // 9
-    p.emplace_back(floatParam("mixNoise", "Mix Noise", d.mixNoise)); // 10
-    p.emplace_back(floatParam("mixRamp", "Mix VCO Ramp", d.mixRamp)); // 11
-    p.emplace_back(floatParam("mixPulse", "Mix VCO Pulse", d.mixPulse)); // 12
-    p.emplace_back(floatParam("cutoff", "VCF Cutoff", d.cutoff)); // 13
-    p.emplace_back(floatParam("resonance", "VCF Resonance", d.resonance)); // 14
-    p.emplace_back(floatParam("kbdTrack", "VCF KBD", d.kbdTrack)); // 15
-    p.emplace_back(floatParam("vcfSine", "VCF LFO Sine", d.vcfSine)); // 16
-    p.emplace_back(floatParam("vcfAdsr", "VCF ADSR", d.vcfAdsr)); // 17
-    p.emplace_back(floatParam("vcaGain", "VCA Gain", d.vcaGain)); // 18
-    p.emplace_back(floatParam("vcaAdsr", "VCA ADSR", d.vcaAdsr)); // 19
-    p.emplace_back(floatParam("attack", "Attack", d.attack)); // 20
-    p.emplace_back(floatParam("decay", "Decay", d.decay)); // 21
-    p.emplace_back(floatParam("sustain", "Sustain", d.sustain)); // 22
-    p.emplace_back(floatParam("release", "Release", d.release)); // 23
-    p.emplace_back(boolParam("noisePink", "Pink/White", d.noisePink)); // 24
-    p.emplace_back(boolParam("multitrig", "LFO S/M (Multitrig)", d.multitrig)); // 25
+    p.emplace_back(floatParam("glide", "Glide", d.glide));                                 // 0
+    p.emplace_back(intParam("transpose", "Transpose", 0, 2, d.transpose));                 // 1
+    p.emplace_back(floatParam("vcoSineMod", "VCO LFO Sine Mod", d.vcoSineMod));            // 2
+    p.emplace_back(floatParam("vcoSquareMod", "VCO LFO Square Mod", d.vcoSquareMod));      // 3
+    p.emplace_back(floatParam("vcoShMod", "VCO S/H Mod", d.vcoShMod));                     // 4
+    p.emplace_back(floatParam("vcoAdsrMod", "VCO ADSR Mod", d.vcoAdsrMod));                // 5
+    p.emplace_back(floatParam("vcoPw", "VCO PW", d.vcoPw));                                // 6
+    p.emplace_back(floatParam("vcoPwmLfo", "VCO PWM LFO", d.vcoPwmLfo));                   // 7
+    p.emplace_back(floatParam("vcoPwmAdsr", "VCO PWM ADSR", d.vcoPwmAdsr));                // 8
+    p.emplace_back(floatParam("lfoFreq", "LFO Freq", d.lfoFreq));                          // 9
+    p.emplace_back(floatParam("mixNoise", "Mix Noise", d.mixNoise));                       // 10
+    p.emplace_back(floatParam("mixRamp", "Mix VCO Ramp", d.mixRamp));                      // 11
+    p.emplace_back(floatParam("mixPulse", "Mix VCO Pulse", d.mixPulse));                   // 12
+    p.emplace_back(floatParam("cutoff", "VCF Cutoff", d.cutoff));                          // 13
+    p.emplace_back(floatParam("resonance", "VCF Resonance", d.resonance));                 // 14
+    p.emplace_back(floatParam("kbdTrack", "VCF KBD", d.kbdTrack));                         // 15
+    p.emplace_back(floatParam("vcfSine", "VCF LFO Sine", d.vcfSine));                      // 16
+    p.emplace_back(floatParam("vcfAdsr", "VCF ADSR", d.vcfAdsr));                          // 17
+    p.emplace_back(floatParam("vcaGain", "VCA Gain", d.vcaGain));                          // 18
+    p.emplace_back(floatParam("vcaAdsr", "VCA ADSR", d.vcaAdsr));                          // 19
+    p.emplace_back(floatParam("attack", "Attack", d.attack));                              // 20
+    p.emplace_back(floatParam("decay", "Decay", d.decay));                                 // 21
+    p.emplace_back(floatParam("sustain", "Sustain", d.sustain));                           // 22
+    p.emplace_back(floatParam("release", "Release", d.release));                           // 23
+    p.emplace_back(boolParam("noisePink", "Pink/White", d.noisePink));                     // 24
+    p.emplace_back(boolParam("multitrig", "LFO S/M (Multitrig)", d.multitrig));            // 25
     p.emplace_back(boolParam("lfoAutoRepeat", "LFO Trig (Auto Repeat)", d.lfoAutoRepeat)); // 26
-    p.emplace_back(boolParam("pitchFlat", "Pitch Flat", d.pitchFlat)); // 27
-    p.emplace_back(boolParam("pitchTrill", "Pitch Trill", d.pitchTrill)); // 28
-    p.emplace_back(boolParam("pitchSharp", "Pitch Sharp", d.pitchSharp)); // 29
+    p.emplace_back(boolParam("pitchFlat", "Pitch Flat", d.pitchFlat));                     // 27
+    p.emplace_back(boolParam("pitchTrill", "Pitch Trill", d.pitchTrill));                  // 28
+    p.emplace_back(boolParam("pitchSharp", "Pitch Sharp", d.pitchSharp));                  // 29
     return {p.begin(), p.end()};
 }
 
 AxxeProcessor::AxxeProcessor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjLog("processor ctor: end");
@@ -149,15 +142,13 @@ void AxxeProcessor::startNote(int note, float velocity, bool retrigger)
     // glide-auto switch on the Axxe: glide from the last pitch.
     glideStep_ = 0.0f;
     const float bend = pitchWheel_.load() * 2.0f;
-    const float targetPitch =
-        0.5f + ((float) currentNote_ + bend - 69.0f) / 120.0f;
+    const float targetPitch = 0.5f + ((float) currentNote_ + bend - 69.0f) / 120.0f;
     if (hasLastKey_)
     {
         const float glide = rawParam("glide");
         const double glideSeconds = (double) glide * glide * 5.0;
         if (glideSeconds > 0.0)
-            glideStep_ = (float) (std::abs(targetPitch - currentPitch_)
-                                  / (glideSeconds * sampleRate_));
+            glideStep_ = (float) (std::abs(targetPitch - currentPitch_) / (glideSeconds * sampleRate_));
         else
             currentPitch_ = targetPitch;
     }
@@ -171,10 +162,7 @@ void AxxeProcessor::startNote(int note, float velocity, bool retrigger)
 void AxxeProcessor::inputNoteOn(int note, float velocity)
 {
     note = juce::jlimit(0, 127, note);
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                               [note](const HeldNote& h) {
-                                   return h.input == note;
-                               }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     const bool wasGated = gate_ && !held_.empty();
     held_.push_back({note, velocity, false});
@@ -198,10 +186,7 @@ void AxxeProcessor::inputNoteOff(int note)
         }
     if (!found)
         return;
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                               [note](const HeldNote& h) {
-                                   return h.input == note;
-                               }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     if (!held_.empty())
     {
@@ -217,9 +202,7 @@ void AxxeProcessor::inputNoteOff(int note)
 
 void AxxeProcessor::releaseHeldNotes()
 {
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                               [](const HeldNote& h) { return h.released; }),
-                held_.end());
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [](const HeldNote& h) { return h.released; }), held_.end());
     if (held_.empty())
         gate_ = false;
     else
@@ -237,8 +220,7 @@ void AxxeProcessor::allNotesOff(bool soundOff)
         active_ = false;
 }
 
-void AxxeProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                     int start, int num)
+void AxxeProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -259,12 +241,9 @@ void AxxeProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
         // cases 16/18, gtune = 1 + (note_diff - 1) * (-2/+2)).
         // Flat wins if both are on (Bristol: last dispatch wins;
         // params cannot express order).
-        const float ppcSemis = params.pitchFlat ? -2.0f
-                               : params.pitchSharp ? 2.0f : 0.0f;
+        const float ppcSemis = params.pitchFlat ? -2.0f : params.pitchSharp ? 2.0f : 0.0f;
         const float bendSemis = pitchWheel_.load() * 2.0f;
-        const float targetPitch = 0.5f + ((float) currentNote_
-                                          + bendSemis + ppcSemis - 69.0f)
-                                             / 120.0f;
+        const float targetPitch = 0.5f + ((float) currentNote_ + bendSemis + ppcSemis - 69.0f) / 120.0f;
         for (int i = 0; i < num; ++i)
         {
             gateBuf_[(size_t) i] = (gate_ && gatePulse_ <= 0) ? 1.0f : 0.0f;
@@ -291,8 +270,7 @@ void AxxeProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
             trigBuf_[0] = 1.0f;
             triggerPending_ = false;
         }
-        voice_.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(),
-                      num, monoBuf_.data());
+        voice_.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), num, monoBuf_.data());
         if (!gate_ && voice_.envelopeDone())
             active_ = false; // idle voice not rendered
     }
@@ -307,8 +285,7 @@ void AxxeProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void AxxeProcessor::processBlock(juce::AudioBuffer<float>& buffer,
-                                    juce::MidiBuffer& midi)
+void AxxeProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -337,16 +314,14 @@ void AxxeProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
@@ -356,8 +331,7 @@ void AxxeProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             else if (msg.isNoteOff())
                 inputNoteOff(msg.getNoteNumber());
             else if (msg.isPitchWheel())
-                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f)
-                                  / 8192.0f);
+                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
             else if (msg.isController() && msg.getControllerNumber() == 1)
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
             else if (msg.isController() && msg.getControllerNumber() == 64)
@@ -438,48 +412,97 @@ void AxxeProcessor::handleBrightonMsg(int controller, int oper, int value)
     switch (controller)
     {
         case 1: // DCO1 (pulse) PW; oper 6 = axxeInit PWM flag
-            if (oper == 0) setFloat("vcoPw", v);
+            if (oper == 0)
+                setFloat("vcoPw", v);
             break;
         case 2: // LFO; oper 1 = axxeInit sync constant
-            if (oper == 0) setFloat("lfoFreq", v);
+            if (oper == 0)
+                setFloat("lfoFreq", v);
             break;
         case 3: // Filter; oper 2/4 = axxeInit mod amount / type
-            if (oper == 0) setFloat("cutoff", v);
-            else if (oper == 1) setFloat("resonance", v);
-            else if (oper == 3) setFloat("kbdTrack", v);
+            if (oper == 0)
+                setFloat("cutoff", v);
+            else if (oper == 1)
+                setFloat("resonance", v);
+            else if (oper == 3)
+                setFloat("kbdTrack", v);
             break;
         case 4: // ADSR; oper 4 = axxeInit gain constant
-            if (oper == 0) setFloat("attack", v);
-            else if (oper == 1) setFloat("decay", v);
-            else if (oper == 2) setFloat("sustain", v);
-            else if (oper == 3) setFloat("release", v);
+            if (oper == 0)
+                setFloat("attack", v);
+            else if (oper == 1)
+                setFloat("decay", v);
+            else if (oper == 2)
+                setFloat("sustain", v);
+            else if (oper == 3)
+                setFloat("release", v);
             break;
         case 6: // Noise
-            if (oper == 1) setBool("noisePink", value > 0);
+            if (oper == 1)
+                setBool("noisePink", value > 0);
             break;
         case 126: // axxeController panel parameters
             switch (oper)
             {
-                case 0:  setFloat("glide", v); break;
-                case 2:  setFloat("vcoSineMod", v); break;
-                case 3:  setFloat("vcoSquareMod", v); break;
-                case 4:  setFloat("vcoShMod", v); break;
-                case 5:  setFloat("vcoAdsrMod", v); break;
-                case 6:  setFloat("vcoPwmLfo", v); break;
-                case 7:  setFloat("vcoPwmAdsr", v); break;
-                case 8:  setFloat("mixNoise", v); break;
-                case 9:  setFloat("mixRamp", v); break;
-                case 10: setFloat("mixPulse", v); break;
-                case 11: setFloat("vcfSine", v); break;
-                case 12: setFloat("vcfAdsr", v); break;
-                case 13: setFloat("vcaGain", v); break;
-                case 14: setFloat("vcaAdsr", v); break;
-                case 15: setBool("multitrig", value > 0); break;
-                case 16: setBool("pitchFlat", value > 0); break;
-                case 17: setBool("pitchTrill", value > 0); break;
-                case 18: setBool("pitchSharp", value > 0); break;
-                case 19: setBool("lfoAutoRepeat", value > 0); break;
-                default: break;
+                case 0:
+                    setFloat("glide", v);
+                    break;
+                case 2:
+                    setFloat("vcoSineMod", v);
+                    break;
+                case 3:
+                    setFloat("vcoSquareMod", v);
+                    break;
+                case 4:
+                    setFloat("vcoShMod", v);
+                    break;
+                case 5:
+                    setFloat("vcoAdsrMod", v);
+                    break;
+                case 6:
+                    setFloat("vcoPwmLfo", v);
+                    break;
+                case 7:
+                    setFloat("vcoPwmAdsr", v);
+                    break;
+                case 8:
+                    setFloat("mixNoise", v);
+                    break;
+                case 9:
+                    setFloat("mixRamp", v);
+                    break;
+                case 10:
+                    setFloat("mixPulse", v);
+                    break;
+                case 11:
+                    setFloat("vcfSine", v);
+                    break;
+                case 12:
+                    setFloat("vcfAdsr", v);
+                    break;
+                case 13:
+                    setFloat("vcaGain", v);
+                    break;
+                case 14:
+                    setFloat("vcaAdsr", v);
+                    break;
+                case 15:
+                    setBool("multitrig", value > 0);
+                    break;
+                case 16:
+                    setBool("pitchFlat", value > 0);
+                    break;
+                case 17:
+                    setBool("pitchTrill", value > 0);
+                    break;
+                case 18:
+                    setBool("pitchSharp", value > 0);
+                    break;
+                case 19:
+                    setBool("lfoAutoRepeat", value > 0);
+                    break;
+                default:
+                    break;
             }
             break;
         default:
@@ -494,7 +517,9 @@ juce::AudioProcessorEditor* AxxeProcessor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<AxxeEditor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<AxxeEditor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -526,14 +551,11 @@ void AxxeProcessor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }

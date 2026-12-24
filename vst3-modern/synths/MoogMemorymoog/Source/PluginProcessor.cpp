@@ -7,19 +7,15 @@
 #include <cmath>
 #include <cstring>
 
-namespace
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float def)
 {
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float def)
-{
-    return new juce::AudioParameterFloat(
-        juce::ParameterID{id, 1}, name,
-        juce::NormalisableRange<float>(0.0f, 1.0f), def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, juce::NormalisableRange<float>(0.0f, 1.0f),
+                                         def);
 }
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-MemorymoogProcessor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout MemorymoogProcessor::createLayout()
 {
     // Defaults = MemorymoogVoice::Params defaults =
     // memoryMoog0.mem + memMoogConfigure forcing, in
@@ -27,7 +23,7 @@ MemorymoogProcessor::createLayout()
     // 0..92 + 94; 93 autotune is momentary, no param).
     MemorymoogVoice::Params d;
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> p;
-    auto F=[&](const char* id,const char* n,float v){p.emplace_back(floatParam(id,n,v));};
+    auto F = [&](const char* id, const char* n, float v) { p.emplace_back(floatParam(id, n, v)); };
     F("d0", "Osc1 16", d.d[0]);
     F("d1", "Osc1 8", d.d[1]);
     F("d2", "Osc1 4", d.d[2]);
@@ -126,8 +122,7 @@ MemorymoogProcessor::createLayout()
 }
 
 MemorymoogProcessor::MemorymoogProcessor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjLog("processor ctor: end");
@@ -222,9 +217,7 @@ void MemorymoogProcessor::voiceNoteOn(int note, float velocity)
         target->age = ++ageCounter_;
         target->glideStep = 0.0f;
         if (hadLastKey && glideSeconds > 0.0)
-            target->glideStep = (float) (std::abs(targetPitch
-                                                  - target->currentPitch)
-                                         / (glideSeconds * sampleRate_));
+            target->glideStep = (float) (std::abs(targetPitch - target->currentPitch) / (glideSeconds * sampleRate_));
         if (!hadLastKey)
             target->currentPitch = targetPitch;
     }
@@ -273,10 +266,7 @@ void MemorymoogProcessor::inputNoteOff(int note)
         }
     if (!known)
         return;
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [note](const HeldNote& h) {
-                                    return h.input == note;
-                                }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     voiceNoteOff(note);
 }
@@ -285,11 +275,11 @@ void MemorymoogProcessor::releaseHeldNotes()
 {
     std::vector<HeldNote> gone;
     held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [&gone](const HeldNote& h) {
-                                    if (h.released)
-                                        gone.push_back(h);
-                                    return h.released;
-                                }),
+                               [&gone](const HeldNote& h) {
+                                   if (h.released)
+                                       gone.push_back(h);
+                                   return h.released;
+                               }),
                 held_.end());
     for (auto& h : gone)
         voiceNoteOff(h.input);
@@ -309,8 +299,7 @@ void MemorymoogProcessor::allNotesOff(bool soundOff)
     }
 }
 
-void MemorymoogProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                     int start, int num)
+void MemorymoogProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -333,12 +322,10 @@ void MemorymoogProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
 
     // Fine tune gtune = 1 + (note_diff - 1) * (value*2 - 1),
     // note_diff = 2^(1/12) (memorymoogController case 1, device 94).
-    const double gtune = 1.0 + (std::pow(2.0, 1.0 / 12.0) - 1.0)
-                             * ((double) params.d[94] * 2.0 - 1.0);
+    const double gtune = 1.0 + (std::pow(2.0, 1.0 / 12.0) - 1.0) * ((double) params.d[94] * 2.0 - 1.0);
     const float gtuneSemis = (float) (12.0 * std::log2(gtune));
     // Tuning knob (89) = midi_pitch = value * 12 semitones.
-    const float bendSemis =
-        pitchWheel_.load() * params.d[89] * 12.0f;
+    const float bendSemis = pitchWheel_.load() * params.d[89] * 12.0f;
 
     for (auto& v : voices_)
     {
@@ -348,19 +335,15 @@ void MemorymoogProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
         p.velocity = v.velocity;
         v.voice.update(p);
 
-        std::fill(gateBuf_.begin(), gateBuf_.begin() + num,
-                  v.gate ? 1.0f : 0.0f);
+        std::fill(gateBuf_.begin(), gateBuf_.begin() + num, v.gate ? 1.0f : 0.0f);
         std::fill(trigBuf_.begin(), trigBuf_.begin() + num, 0.0f);
         if (v.triggerPending)
         {
             trigBuf_[0] = 1.0f;
             v.triggerPending = false;
         }
-        const float targetPitch =
-            0.5f + ((float) v.note + bendSemis + gtuneSemis - 69.0f)
-                       / 120.0f;
-        const float glideTarget =
-            0.5f + ((float) v.note + bendSemis - 69.0f) / 120.0f;
+        const float targetPitch = 0.5f + ((float) v.note + bendSemis + gtuneSemis - 69.0f) / 120.0f;
+        const float glideTarget = 0.5f + ((float) v.note + bendSemis - 69.0f) / 120.0f;
         for (int i = 0; i < num; ++i)
         {
             if (v.glideStep > 0.0f)
@@ -372,10 +355,8 @@ void MemorymoogProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
                     v.glideStep = 0.0f;
                 }
                 else
-                    v.currentPitch += diff > 0.0f ? v.glideStep
-                                                  : -v.glideStep;
-                pitchBuf_[(size_t) i] =
-                    v.currentPitch + gtuneSemis / 120.0f;
+                    v.currentPitch += diff > 0.0f ? v.glideStep : -v.glideStep;
+                pitchBuf_[(size_t) i] = v.currentPitch + gtuneSemis / 120.0f;
             }
             else
             {
@@ -385,8 +366,7 @@ void MemorymoogProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
         }
 
         std::fill(monoBuf_.begin(), monoBuf_.begin() + num, 0.0f);
-        v.voice.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(),
-                       global_.lfo(), global_.noise(), num,
+        v.voice.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), global_.lfo(), global_.noise(), num,
                        monoBuf_.data());
         for (int i = 0; i < num; ++i)
             mixBuf_[(size_t) i] += monoBuf_[(size_t) i];
@@ -418,8 +398,7 @@ void MemorymoogProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void MemorymoogProcessor::processBlock(juce::AudioBuffer<float>& buffer,
-                                    juce::MidiBuffer& midi)
+void MemorymoogProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -461,16 +440,14 @@ void MemorymoogProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
@@ -480,8 +457,7 @@ void MemorymoogProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             else if (msg.isNoteOff())
                 inputNoteOff(msg.getNoteNumber());
             else if (msg.isPitchWheel())
-                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f)
-                                  / 8192.0f);
+                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
             else if (msg.isController() && msg.getControllerNumber() == 1)
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
             else if (msg.isController() && msg.getControllerNumber() == 7)
@@ -576,106 +552,205 @@ void MemorymoogProcessor::handleBrightonMsg(int controller, int oper, int value)
     switch (controller)
     {
         case 0: // Osc1: (0,0) PW, (0,1) transpose step,
-                // (0,4/5/6) ramp/tri/square; (0,2) tune init
-            if (oper == 0) setDev(5, v);
+            // (0,4/5/6) ramp/tri/square; (0,2) tune init
+            if (oper == 0)
+                setDev(5, v);
             else if (oper == 1 && value >= 0 && value <= 3)
                 for (int i = 0; i < 4; ++i)
                     setDev(i, i == value ? 1.0f : 0.0f);
-            else if (oper == 6) setDev(6, v);
-            else if (oper == 4) setDev(7, v);
-            else if (oper == 5) setDev(8, v);
+            else if (oper == 6)
+                setDev(6, v);
+            else if (oper == 4)
+                setDev(7, v);
+            else if (oper == 5)
+                setDev(8, v);
             break;
         case 1: // Osc2 + Osc1-Sync (1,7)
-            if (oper == 7) setDev(4, v);
+            if (oper == 7)
+                setDev(4, v);
             else if (oper == 1 && value >= 0 && value <= 3)
                 for (int i = 0; i < 4; ++i)
                     setDev(9 + i, i == value ? 1.0f : 0.0f);
-            else if (oper == 2) setDev(13, v);
-            else if (oper == 0) setDev(14, v);
-            else if (oper == 6) setDev(15, v);
-            else if (oper == 4) setDev(16, v);
-            else if (oper == 5) setDev(17, v);
+            else if (oper == 2)
+                setDev(13, v);
+            else if (oper == 0)
+                setDev(14, v);
+            else if (oper == 6)
+                setDev(15, v);
+            else if (oper == 4)
+                setDev(16, v);
+            else if (oper == 5)
+                setDev(17, v);
             break;
         case 2: // Osc3; (2,1,10) = Osc3-LFO, diff forward covers it
             if (oper == 1 && value >= 0 && value <= 3)
                 for (int i = 0; i < 4; ++i)
                     setDev(18 + i, i == value ? 1.0f : 0.0f);
-            else if (oper == 2) setDev(22, v);
-            else if (oper == 0) setDev(23, v);
-            else if (oper == 6) setDev(24, v);
-            else if (oper == 4) setDev(25, v);
-            else if (oper == 5) setDev(26, v);
+            else if (oper == 2)
+                setDev(22, v);
+            else if (oper == 0)
+                setDev(23, v);
+            else if (oper == 6)
+                setDev(24, v);
+            else if (oper == 4)
+                setDev(25, v);
+            else if (oper == 5)
+                setDev(26, v);
             break;
         case 3: // Filter (3,0/1); (3,2) mod amount + (3,4) type
-                // init constants ignored; (3,3) filterTrack result
-            if (oper == 0) setDev(33, v);
-            else if (oper == 1) setDev(34, v);
+            // init constants ignored; (3,3) filterTrack result
+            if (oper == 0)
+                setDev(33, v);
+            else if (oper == 1)
+                setDev(34, v);
             break;
         case 4: // Filter ADSR; (4,4) gain/(4,5) velocity init
-            if (oper >= 0 && oper <= 3) setDev(36 + oper, v);
+            if (oper >= 0 && oper <= 3)
+                setDev(36 + oper, v);
             break;
         case 6: // Amp ADSR (6,0..2,4,6,7,8); (6,3) joint release
-            if (oper == 0) setDev(42, v);
-            else if (oper == 1) setDev(43, v);
-            else if (oper == 2) setDev(44, v);
-            else if (oper == 4) setDev(50, v);
-            else if (oper == 6) setDev(46, v);
-            else if (oper == 7) setDev(47, v);
-            else if (oper == 8) setDev(48, v);
+            if (oper == 0)
+                setDev(42, v);
+            else if (oper == 1)
+                setDev(43, v);
+            else if (oper == 2)
+                setDev(44, v);
+            else if (oper == 4)
+                setDev(50, v);
+            else if (oper == 6)
+                setDev(46, v);
+            else if (oper == 7)
+                setDev(47, v);
+            else if (oper == 8)
+                setDev(48, v);
             break;
         case 7: // Noise gain init constant, no panel device
             break;
         case 8: // LFO rate
-            if (oper == 0) setDev(52, v);
+            if (oper == 0)
+                setDev(52, v);
             break;
         case 100: // Chorus: (100,0) depth, (100,1) gain
-            if (oper == 0) setDev(51, v);
-            else if (oper == 1) setDev(91, v);
+            if (oper == 0)
+                setDev(51, v);
+            else if (oper == 1)
+                setDev(91, v);
             break;
         case 126: // memorymoogController panel parameters
             switch (oper)
             {
-                case 1: setDev(94, v); break;  // fine tune gtune
-                case 2: setDev(81, v); break;  // G-Mono unison
-                case 3: setDev(90, v); break;  // ModDepth lfogain
-                case 4: // LFO waveform radio, raw 0..4
+                case 1:
+                    setDev(94, v);
+                    break; // fine tune gtune
+                case 2:
+                    setDev(81, v);
+                    break; // G-Mono unison
+                case 3:
+                    setDev(90, v);
+                    break; // ModDepth lfogain
+                case 4:    // LFO waveform radio, raw 0..4
                     if (value >= 0 && value <= 4)
                         for (int i = 0; i < 5; ++i)
                             setDev(53 + i, i == value ? 1.0f : 0.0f);
                     break;
-                case 6: setDev(83, v); break;  // G-Multi
-                case 7: setDev(28, v); break;  // Osc3-KBD
-                case 8: setDev(58, v); break;
-                case 9: setDev(59, v); break;
-                case 10: setDev(60, v); break;
-                case 11: setDev(61, v); break;
-                case 12: setDev(62, v); break;
-                case 13: setDev(63, v); break;
-                case 14: setDev(64, v); break;
-                case 16: setDev(92, v); break; // master gain
-                case 17: setDev(35, v); break; // VCF env amount
-                case 20: setDev(65, v); break;
-                case 21: setDev(66, v); break;
-                case 22: setDev(69, v); break;
-                case 23: setDev(70, v); break;
-                case 24: setDev(71, v); break;
-                case 25: setDev(72, v); break;
-                case 26: setDev(73, v); break;
-                case 27: setDev(67, v); break;
-                case 28: setDev(68, v); break;
-                case 30: setDev(29, v); break;
-                case 31: setDev(30, v); break;
-                case 32: setDev(31, v); break;
-                case 33: setDev(32, v); break;
-                case 40: setDev(74, v); break;
-                case 41: setDev(75, v); break;
-                case 42: setDev(76, v); break;
-                case 43: setDev(77, v); break;
-                case 44: setDev(78, v); break;
-                case 45: setDev(79, v); break;
-                case 46: setDev(80, v); break;
-                case 47: setDev(89, v); break; // Tuning/bend range
-                default: break; // (126,0) glide result, diff covers
+                case 6:
+                    setDev(83, v);
+                    break; // G-Multi
+                case 7:
+                    setDev(28, v);
+                    break; // Osc3-KBD
+                case 8:
+                    setDev(58, v);
+                    break;
+                case 9:
+                    setDev(59, v);
+                    break;
+                case 10:
+                    setDev(60, v);
+                    break;
+                case 11:
+                    setDev(61, v);
+                    break;
+                case 12:
+                    setDev(62, v);
+                    break;
+                case 13:
+                    setDev(63, v);
+                    break;
+                case 14:
+                    setDev(64, v);
+                    break;
+                case 16:
+                    setDev(92, v);
+                    break; // master gain
+                case 17:
+                    setDev(35, v);
+                    break; // VCF env amount
+                case 20:
+                    setDev(65, v);
+                    break;
+                case 21:
+                    setDev(66, v);
+                    break;
+                case 22:
+                    setDev(69, v);
+                    break;
+                case 23:
+                    setDev(70, v);
+                    break;
+                case 24:
+                    setDev(71, v);
+                    break;
+                case 25:
+                    setDev(72, v);
+                    break;
+                case 26:
+                    setDev(73, v);
+                    break;
+                case 27:
+                    setDev(67, v);
+                    break;
+                case 28:
+                    setDev(68, v);
+                    break;
+                case 30:
+                    setDev(29, v);
+                    break;
+                case 31:
+                    setDev(30, v);
+                    break;
+                case 32:
+                    setDev(31, v);
+                    break;
+                case 33:
+                    setDev(32, v);
+                    break;
+                case 40:
+                    setDev(74, v);
+                    break;
+                case 41:
+                    setDev(75, v);
+                    break;
+                case 42:
+                    setDev(76, v);
+                    break;
+                case 43:
+                    setDev(77, v);
+                    break;
+                case 44:
+                    setDev(78, v);
+                    break;
+                case 45:
+                    setDev(79, v);
+                    break;
+                case 46:
+                    setDev(80, v);
+                    break;
+                case 47:
+                    setDev(89, v);
+                    break; // Tuning/bend range
+                default:
+                    break; // (126,0) glide result, diff covers
             }
             break;
         default:
@@ -694,7 +769,9 @@ juce::AudioProcessorEditor* MemorymoogProcessor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<MemorymoogEditor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<MemorymoogEditor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -726,14 +803,11 @@ void MemorymoogProcessor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }

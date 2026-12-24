@@ -5,8 +5,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
 // temp directory once; Brighton finds them under bitmaps/ (root set
 // with brightonSetHome(), G24), exactly as in
@@ -26,8 +25,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-korg-poly-800-brighton");
+    root = bjCacheRoot().getChildFile("bristol-korg-poly-800-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -35,28 +33,24 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 Poly800Processor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
@@ -69,7 +63,13 @@ void brightonCallback(int controller, int oper, int value)
 // synth->mem.param[index] (buttons only select; DataEntry edits),
 // so they sync via bjSyncMemParam. Mods volume/tune/bend slider
 // are real devices on panel 2 (10/11/12).
-struct DeviceSync { const char* param; int panel; int device; float scale; };
+struct DeviceSync
+{
+    const char* param;
+    int panel;
+    int device;
+    float scale;
+};
 const DeviceSync kDeviceSync[] = {
     {"masterVolume", 2, 10, 1.0f},
     {"masterTuning", 2, 11, 1.0f},
@@ -77,8 +77,7 @@ const DeviceSync kDeviceSync[] = {
 };
 } // namespace
 
-Poly800Editor::Poly800Editor(Poly800Processor& p) : AudioProcessorEditor(&p),
-                                           processor_(p)
+Poly800Editor::Poly800Editor(Poly800Processor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -99,8 +98,7 @@ Poly800Editor::Poly800Editor(Poly800Processor& p) : AudioProcessorEditor(&p),
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -109,8 +107,7 @@ Poly800Editor::Poly800Editor(Poly800Processor& p) : AudioProcessorEditor(&p),
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -127,7 +124,7 @@ Poly800Editor::~Poly800Editor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -135,17 +132,22 @@ Poly800Editor::~Poly800Editor()
 void Poly800Editor::paint(juce::Graphics& g)
 {
     static bool firstPaint = true;
-    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (firstPaint)
+    {
+        firstPaint = false;
+        bjLog("editor: first paint");
+    }
     if (brightonWin_ == nullptr)
     {
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol - Korg Poly-800: Brighton bitmaps failed to extract.\n"
-                         "The synth still plays; see bristol-korg-poly-800-log.txt in " + bjCacheRoot().getFullPathName() + " "
-                         "(DiagLog build).",
-                         getLocalBounds().reduced(20),
-                         juce::Justification::centred, 3);
+                         "The synth still plays; see bristol-korg-poly-800-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
@@ -173,29 +175,28 @@ void Poly800Editor::paint(juce::Graphics& g)
 
 juce::Point<int> Poly800Editor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void Poly800Editor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel (32,550,952,430) in 1000-scale; in
     // 1016x370 pixels: x>=33, y>=204.
     pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void Poly800Editor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -213,7 +214,8 @@ void Poly800Editor::mouseUp(const juce::MouseEvent& e)
 
 void Poly800Editor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -221,7 +223,8 @@ void Poly800Editor::mouseDrag(const juce::MouseEvent& e)
 
 void Poly800Editor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -247,15 +250,11 @@ void Poly800Editor::syncParamsToGui()
     for (const auto& s : kDeviceSync)
     {
         float v = processor_.apvts.getRawParameterValue(s.param)->load();
-        const juce::String key = juce::String(s.param) + "@"
-                                 + juce::String(s.panel);
+        const juce::String key = juce::String(s.param) + "@" + juce::String(s.panel);
         auto it = lastSynced_.find(key);
-        if (it == lastSynced_.end()
-            || std::abs(it->second - v) > 0.001f)
+        if (it == lastSynced_.end() || std::abs(it->second - v) > 0.001f)
         {
-            bjSetDevicePanel(brightonWin_, s.panel, s.device,
-                        s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f)
-                                       : v * s.scale);
+            bjSetDevicePanel(brightonWin_, s.panel, s.device, s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f) : v * s.scale);
             lastSynced_[key] = v;
         }
     }
@@ -264,7 +263,8 @@ void Poly800Editor::syncParamsToGui()
 
 void Poly800Editor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();
@@ -298,20 +298,24 @@ bj::schematic::Diagram brisbaneSchematic()
         block("vca1", "VCA 1", U::Vca, Shape::Triangle, 9.6f, 0.0f, {"in", "env"}, {"out"}, "VCO 1"),
         block("vca2", "VCA 2", U::Vca, Shape::Triangle, 9.6f, 2.6f, {"in", "env"}, {"out"}, "VCO 2"),
         block("vca3", "VCA N", U::Vca, Shape::Triangle, 9.6f, 5.2f, {"in", "env"}, {"out"}, "NOISE"),
-        block("vcf", "VCF", U::Vcf, Shape::Triangle, 12.8f, 0.6f, {"dco 1", "dco 2", "noise", "env", "lfo", "key"}, {"out"}, "VCF"),
+        block("vcf", "VCF", U::Vcf, Shape::Triangle, 12.8f, 0.6f, {"dco 1", "dco 2", "noise", "env", "lfo", "key"},
+              {"out"}, "VCF"),
         block("fx", "CHORUS", U::Effect, Shape::Triangle, 16.0f, 1.4f, {"in"}, {"out"}, "FX"),
         block("out", "OUT", U::Other, Shape::Out, 19.2f, 1.9f, {"in"}, {}, "OUT"),
     };
     d.blocks.back().output = true;
     d.edges = {
         edge("keys", "pitch", "dco1", "pitch"),
-        edge("keys", "pitch", "dco2", "pitch", {{"dcoMode", '>', 0.49f}}, "DCO Mode Double: DCO 2 sounds (4 voices)", "VCO"),
+        edge("keys", "pitch", "dco2", "pitch", {{"dcoMode", '>', 0.49f}}, "DCO Mode Double: DCO 2 sounds (4 voices)",
+             "VCO"),
         edge("keys", "gate", "deg1", "gate"),
         edge("keys", "gate", "deg2", "gate"),
         edge("keys", "gate", "deg3", "gate"),
         edge("keys", "vel", "deg3", "vel", {{"deg3Velocity", '>', 0.49f}}, "DEG3 Velocity"),
-        edge("lfo", "out", "dco1", "fm", {{"lfoDco", '>', 0}, {"dco2Sync", '<', 0.5f}}, "LFO DCO (sync off: DCO 1)", "LFO"),
-        edge("lfo", "out", "dco2", "fm", {{"lfoDco", '>', 0}, {"dco2Sync", '>', 0.49f}}, "LFO DCO (sync on: DCO 2)", "LFO"),
+        edge("lfo", "out", "dco1", "fm", {{"lfoDco", '>', 0}, {"dco2Sync", '<', 0.5f}}, "LFO DCO (sync off: DCO 1)",
+             "LFO"),
+        edge("lfo", "out", "dco2", "fm", {{"lfoDco", '>', 0}, {"dco2Sync", '>', 0.49f}}, "LFO DCO (sync on: DCO 2)",
+             "LFO"),
         edge("lfo", "out", "dco1", "pwm", {{"dco1Pwm", '>', 0}}, "DCO1 PWM"),
         edge("lfo", "out", "dco2", "pwm", {{"dco1Pwm", '>', 0}}, "DCO1 PWM (Bristol applies it to both DCOs)", "VCO 1"),
         edge("dco1", "out", "dco2", "sync", {{"dco2Sync", '>', 0.49f}}, "DCO2 Sync"),
@@ -322,7 +326,8 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("deg2", "out", "vca2", "env"),
         edge("deg3", "out", "vca3", "env"),
         edge("vca1", "out", "vcf", "dco 1", {{"dco1Level", '>', 0}}, "DCO1 Level"),
-        edge("vca2", "out", "vcf", "dco 2", {{"dcoMode", '>', 0.49f}, {"dco2Level", '>', 0}}, "DCO Mode Double, DCO2 Level"),
+        edge("vca2", "out", "vcf", "dco 2", {{"dcoMode", '>', 0.49f}, {"dco2Level", '>', 0}},
+             "DCO Mode Double, DCO2 Level"),
         edge("vca3", "out", "vcf", "noise"),
         edge("deg3", "out", "vcf", "env", {{"vcfEnvAmount", '>', 0}}, "VCF Env Amount (Env Polarity sets the sign)"),
         edge("lfo", "out", "vcf", "lfo", {{"lfoVcf", '>', 0}}, "LFO VCF"),

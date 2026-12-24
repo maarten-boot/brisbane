@@ -36,11 +36,8 @@ public:
     // / samplerate, depth/scan/gain stored raw.
     void setDimension(float speed, float depth, float scan, float gain)
     {
-        auto c01 = [](float v) {
-            return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
-        };
-        speed_ = (0.1f + c01(speed) * 20.0f) * 1024.0f
-                 / (float) sampleRate_;
+        auto c01 = [](float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); };
+        speed_ = (0.1f + c01(speed) * 20.0f) * 1024.0f / (float) sampleRate_;
         depth_ = c01(depth);
         scan_ = c01(scan);
         gain_ = c01(gain);
@@ -66,11 +63,8 @@ public:
 
             const int outIndex = (int) histOut_;
             const float frac = histOut_ - (float) outIndex;
-            const float next = (outIndex + 1 >= kHistorySize)
-                                   ? history_[0]
-                                   : history_[(size_t) (outIndex + 1)];
-            const float value = history_[(size_t) outIndex]
-                                + (next - history_[(size_t) outIndex]) * frac;
+            const float next = (outIndex + 1 >= kHistorySize) ? history_[0] : history_[(size_t) (outIndex + 1)];
+            const float value = history_[(size_t) outIndex] + (next - history_[(size_t) outIndex]) * frac;
 
             if (cgDir_ == 0)
             {
@@ -108,8 +102,7 @@ public:
             if ((scanRead_ += speed) >= 1024.0f)
                 scanRead_ -= 1024.0f;
             const int scanIndex = ((int) scanRead_) & 1023;
-            const float sine = std::sin((float) scanIndex * 6.28318530718f
-                                        / 1024.0f) + 1.0f;
+            const float sine = std::sin((float) scanIndex * 6.28318530718f / 1024.0f) + 1.0f;
             scanPos_ = sine * depth;
         }
     }

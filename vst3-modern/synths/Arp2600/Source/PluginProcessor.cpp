@@ -7,22 +7,17 @@
 #include <cmath>
 #include <cstring>
 
-namespace
-{
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float lo, float hi, float step,
-                                      float def)
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float lo, float hi, float step, float def)
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
         range.interval = step;
-    return new juce::AudioParameterFloat(juce::ParameterID{id, 1},
-                                         name, range, def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, def);
 }
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-Arp2600Processor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout Arp2600Processor::createLayout()
 {
     // Defaults = Arp2600Voice::Params defaults = arp26000.mem
     // (arp2600Configure loads slot 0), devices 0..121 in
@@ -32,12 +27,10 @@ Arp2600Processor::createLayout()
     // outputs 0..60 (stored connect value).
     Arp2600Voice::Params d;
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> p;
-    auto F = [&](const char* id, const char* n, float lo, float hi,
-                 float v) {
+    auto F = [&](const char* id, const char* n, float lo, float hi, float v) {
         p.emplace_back(floatParam(id, n, lo, hi, 0.0f, v));
     };
-    auto S = [&](const char* id, const char* n, float lo, float hi,
-                 float step, float v) {
+    auto S = [&](const char* id, const char* n, float lo, float hi, float step, float v) {
         p.emplace_back(floatParam(id, n, lo, hi, step, v));
     };
     F("d0", "EnvFollow Gain", 0.0f, 1.0f, d.d[0]);
@@ -167,8 +160,7 @@ Arp2600Processor::createLayout()
 }
 
 Arp2600Processor::Arp2600Processor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjLog("processor ctor: end");
@@ -232,8 +224,7 @@ void Arp2600Processor::inputNoteOn(int note, float velocity)
     velocity_ = velocity;
     glideStep_ = 0.0f;
     if (hadLastKey && glideSeconds > 0.0)
-        glideStep_ = (float) (std::abs(targetPitch - currentPitch_)
-                              / (glideSeconds * sampleRate_));
+        glideStep_ = (float) (std::abs(targetPitch - currentPitch_) / (glideSeconds * sampleRate_));
     if (!hadLastKey)
         currentPitch_ = targetPitch;
 }
@@ -253,10 +244,7 @@ void Arp2600Processor::inputNoteOff(int note)
         }
     if (!known)
         return;
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [note](const HeldNote& h) {
-                                    return h.input == note;
-                                }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     if (!held_.empty())
     {
@@ -285,8 +273,7 @@ void Arp2600Processor::allNotesOff(bool soundOff)
     }
 }
 
-void Arp2600Processor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                     int start, int num)
+void Arp2600Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -321,8 +308,7 @@ void Arp2600Processor::renderSegment(juce::AudioBuffer<float>& buffer,
             currentPitch_ = 0.5f;
         }
         voice_.update(params);
-        std::fill(gateBuf_.begin(), gateBuf_.begin() + num,
-                  gate_ ? 1.0f : 0.0f);
+        std::fill(gateBuf_.begin(), gateBuf_.begin() + num, gate_ ? 1.0f : 0.0f);
         std::fill(trigBuf_.begin(), trigBuf_.begin() + num, 0.0f);
         if (triggerPending_)
         {
@@ -334,10 +320,8 @@ void Arp2600Processor::renderSegment(juce::AudioBuffer<float>& buffer,
             triggerPending_ = false;
         }
         const float bendSemis = pitchWheel_.load() * 2.0f;
-        const float targetPitch =
-            0.5f + ((float) note_ + bendSemis - 69.0f) / 120.0f;
-        const float glideTarget =
-            0.5f + ((float) note_ - 69.0f) / 120.0f;
+        const float targetPitch = 0.5f + ((float) note_ + bendSemis - 69.0f) / 120.0f;
+        const float glideTarget = 0.5f + ((float) note_ - 69.0f) / 120.0f;
         for (int i = 0; i < num; ++i)
         {
             if (glideStep_ > 0.0f)
@@ -349,10 +333,8 @@ void Arp2600Processor::renderSegment(juce::AudioBuffer<float>& buffer,
                     glideStep_ = 0.0f;
                 }
                 else
-                    currentPitch_ += diff > 0.0f ? glideStep_
-                                                 : -glideStep_;
-                pitchBuf_[(size_t) i] =
-                    currentPitch_ + bendSemis / 120.0f;
+                    currentPitch_ += diff > 0.0f ? glideStep_ : -glideStep_;
+                pitchBuf_[(size_t) i] = currentPitch_ + bendSemis / 120.0f;
             }
             else
             {
@@ -360,9 +342,7 @@ void Arp2600Processor::renderSegment(juce::AudioBuffer<float>& buffer,
                 pitchBuf_[(size_t) i] = targetPitch;
             }
         }
-        voice_.render(gateBuf_.data(), trigBuf_.data(),
-                      pitchBuf_.data(), nullptr, num,
-                      fxBuf_.data(), panBuf_.data(),
+        voice_.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), nullptr, num, fxBuf_.data(), panBuf_.data(),
                       leftInBuf_.data(), rightInBuf_.data());
         if (!gate_ && voice_.envelopeDone() && !drone)
             active_ = false;
@@ -372,29 +352,22 @@ void Arp2600Processor::renderSegment(juce::AudioBuffer<float>& buffer,
         // scaled by (1-pan)/pan * volume * 2, pan buffer added,
         // LEFT_IN/RIGHT_IN added. Volume = device 68 * device
         // 198 (arp2600Volume), normalized from Bristol's x256.
-        chorus_.setDimension(params.d[54], params.d[55],
-                             params.d[56], params.d[57]);
-        chorus_.process(fxBuf_.data(), outLBuf_.data(),
-                        outRBuf_.data(), num);
+        chorus_.setDimension(params.d[54], params.d[55], params.d[56], params.d[57]);
+        chorus_.process(fxBuf_.data(), outLBuf_.data(), outRBuf_.data(), num);
         const float volume = params.d[68] * params.globalVolume;
         const float pan = juce::jlimit(0.0f, 1.0f, params.d[69]);
         const float gainL = (1.0f - pan) * volume * 2.0f;
         const float gainR = pan * volume * 2.0f;
         for (int i = 0; i < num; ++i)
         {
-            outLBuf_[(size_t) i] =
-                (outLBuf_[(size_t) i] + panBuf_[(size_t) i]) * gainL
-                + leftInBuf_[(size_t) i];
-            outRBuf_[(size_t) i] =
-                (outRBuf_[(size_t) i] + panBuf_[(size_t) i]) * gainR
-                + rightInBuf_[(size_t) i];
+            outLBuf_[(size_t) i] = (outLBuf_[(size_t) i] + panBuf_[(size_t) i]) * gainL + leftInBuf_[(size_t) i];
+            outRBuf_[(size_t) i] = (outRBuf_[(size_t) i] + panBuf_[(size_t) i]) * gainR + rightInBuf_[(size_t) i];
         }
     }
 
     // Reverb effect[0] (controller 99): always runs so tails
     // decay after the voice stops.
-    reverb_.setParams(params.d[58], params.d[59], params.d[60],
-                      params.d[61], params.d[52], params.d[53]);
+    reverb_.setParams(params.d[58], params.d[59], params.d[60], params.d[61], params.d[52], params.d[53]);
     reverb_.process(outLBuf_.data(), outRBuf_.data(), num);
 
     for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
@@ -409,8 +382,7 @@ void Arp2600Processor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void Arp2600Processor::processBlock(juce::AudioBuffer<float>& buffer,
-                                    juce::MidiBuffer& midi)
+void Arp2600Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -439,16 +411,14 @@ void Arp2600Processor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
@@ -458,8 +428,7 @@ void Arp2600Processor::processBlock(juce::AudioBuffer<float>& buffer,
             else if (msg.isNoteOff())
                 inputNoteOff(msg.getNoteNumber());
             else if (msg.isPitchWheel())
-                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f)
-                                  / 8192.0f);
+                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
             else if (msg.isController() && msg.getControllerNumber() == 1)
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
             else if (msg.isController() && msg.getControllerNumber() == 64)
@@ -469,13 +438,12 @@ void Arp2600Processor::processBlock(juce::AudioBuffer<float>& buffer,
                 {
                     sustainPedal_ = false;
                     std::vector<int> gone;
-                    held_.erase(std::remove_if(
-                                    held_.begin(), held_.end(),
-                                    [&gone](const HeldNote& h) {
-                                        if (h.released)
-                                            gone.push_back(h.input);
-                                        return h.released;
-                                    }),
+                    held_.erase(std::remove_if(held_.begin(), held_.end(),
+                                               [&gone](const HeldNote& h) {
+                                                   if (h.released)
+                                                       gone.push_back(h.input);
+                                                   return h.released;
+                                               }),
                                 held_.end());
                     for (int n : gone)
                         if (held_.empty() && note_ == n)
@@ -544,8 +512,7 @@ void Arp2600Processor::handleBrightonMsg(int controller, int oper, int value)
     }
     if (controller == 101)
     {
-        if (oper >= 0 && oper < 40
-            && (int) std::lround(dev(82 + oper)) == value + 1)
+        if (oper >= 0 && oper < 40 && (int) std::lround(dev(82 + oper)) == value + 1)
             setDevRaw(82 + oper, 0.0f);
         return;
     }
@@ -567,7 +534,9 @@ juce::AudioProcessorEditor* Arp2600Processor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<Arp2600Editor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<Arp2600Editor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -599,14 +568,11 @@ void Arp2600Processor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }

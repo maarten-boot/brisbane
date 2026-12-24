@@ -19,7 +19,8 @@
 #include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 #define BJ_WIDTH 900
@@ -28,27 +29,27 @@ extern "C" {
 #define BJ_SID_A 5
 #define BJ_SID_B 10
 
-typedef void (*BjMidiFn)(int controller, int oper, int value, int chan);
-void bjSetMidiCallback(BjMidiFn fn);
-void bjInitSynth(void);
-void bjSetSynthWindow(void *win);
+    typedef void (*BjMidiFn)(int controller, int oper, int value, int chan);
+    void bjSetMidiCallback(BjMidiFn fn);
+    void bjInitSynth(void);
+    void bjSetSynthWindow(void* win);
 
-void *bjCreate(const char *bitmapRoot);
-void bjDestroy(void *win);
-/* Brisbane P4.4: frees what the panel's init allocated (shim). */
-void bjFreeSynth(void);
-void bjMouse(void *win, int type, int x, int y, int button);
-void bjPump(void *win);
-void bjSetDevice(void *win, int deviceIndex, float value);
-void bjSetDevicePanel(void *win, int panel, int deviceIndex, float value);
+    void* bjCreate(const char* bitmapRoot);
+    void bjDestroy(void* win);
+    /* Brisbane P4.4: frees what the panel's init allocated (shim). */
+    void bjFreeSynth(void);
+    void bjMouse(void* win, int type, int x, int y, int button);
+    void bjPump(void* win);
+    void bjSetDevice(void* win, int deviceIndex, float value);
+    void bjSetDevicePanel(void* win, int panel, int deviceIndex, float value);
 
-/* Which layer the panel edits (mem.param[PANEL_SELECT=105]):
+    /* Which layer the panel edits (mem.param[PANEL_SELECT=105]):
  * 0 = lower, 1 = upper. -1 before the panel exists. */
-int bjPanelLayer(void);
-/* Read a Brighton mem.param value (0..133 device table). */
-float bjMemParam(int index);
-/* Set a mem.param value without dispatching (editor sync mirror). */
-void bjSetMemParam(int index, float value);
+    int bjPanelLayer(void);
+    /* Read a Brighton mem.param value (0..133 device table). */
+    float bjMemParam(int index);
+    /* Set a mem.param value without dispatching (editor sync mirror). */
+    void bjSetMemParam(int index, float value);
 
 /* Memory store: 1000 slots x 101 floats + occupied flags +
  * per-slot sequencer/chord store (270 floats), persisted in host
@@ -57,29 +58,29 @@ void bjSetMemParam(int index, float value);
 #define BJ_MEM_SLOTS 1000
 #define BJ_MEM_ACTIVE 101
 #define BJ_SEQ_FLOATS 270
-void bjMemExport(float *slots, unsigned char *occupied);
-void bjMemImport(const float *slots, const unsigned char *occupied);
-void bjSeqExport(float *seqs, unsigned char *seqOccupied);
-void bjSeqImport(const float *seqs, const unsigned char *seqOccupied);
-/* Push a processor-learned sequence/chord pattern (270 floats)
+    void bjMemExport(float* slots, unsigned char* occupied);
+    void bjMemImport(const float* slots, const unsigned char* occupied);
+    void bjSeqExport(float* seqs, unsigned char* seqOccupied);
+    void bjSeqImport(const float* seqs, const unsigned char* seqOccupied);
+    /* Push a processor-learned sequence/chord pattern (270 floats)
  * into the shim sequencer for the next Save. */
-void bjSeqSetPattern(int layer, const float *pattern);
-int bjSeqGetPattern(int layer, float *pattern);
-const uint32_t *bjFramebuffer(int *width, int *height);
-int bjFramebufferDirty(void);
-void bjFramebufferClearDirty(void);
-void bjSetSuppressDispatch(int suppress);
-int bjDispatchSuppressed(void);
+    void bjSeqSetPattern(int layer, const float* pattern);
+    int bjSeqGetPattern(int layer, float* pattern);
+    const uint32_t* bjFramebuffer(int* width, int* height);
+    int bjFramebufferDirty(void);
+    void bjFramebufferClearDirty(void);
+    void bjSetSuppressDispatch(int suppress);
+    int bjDispatchSuppressed(void);
 
 /* P4.7 presets (BjPresets.h) */
 #define BJ_MEMORY_SLOTS BJ_MEM_SLOTS
 #define BJ_MEMORY_ACTIVE BJ_MEM_ACTIVE
-void bjMemoryEnsureSeeded(void);
-void bjMemoryExport(float *slots, unsigned char *occupied);
-const float *bjMemoryPeek(int memory);
-int bjMemoryLoadViaPanel(int slot);
-void bjModsPoll(void);
-int bjMemoryDeviceOf(int index, float value, int *panel, int *device);
+    void bjMemoryEnsureSeeded(void);
+    void bjMemoryExport(float* slots, unsigned char* occupied);
+    const float* bjMemoryPeek(int memory);
+    int bjMemoryLoadViaPanel(int slot);
+    void bjModsPoll(void);
+    int bjMemoryDeviceOf(int index, float value, int* panel, int* device);
 
 #ifdef __cplusplus
 }

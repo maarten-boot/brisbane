@@ -7,8 +7,7 @@
 // what libbrighton rendered (940x435, the cs80App window size) and
 // injects mouse events into Brighton. No JUCE widgets replace
 // Brighton devices.
-class Cs80Editor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class Cs80Editor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit Cs80Editor(Cs80Processor& p);

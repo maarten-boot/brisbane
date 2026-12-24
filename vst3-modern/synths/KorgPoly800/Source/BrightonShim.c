@@ -29,9 +29,14 @@ guimain global;
 static guiSynth bj_synth;
 static BjMidiFn bj_midi_fn = 0;
 
-void bjSetMidiCallback(BjMidiFn fn) { bj_midi_fn = fn; }
+void
+bjSetMidiCallback(BjMidiFn fn)
+{
+	bj_midi_fn = fn;
+}
 
-void bjInitSynth(void)
+void
+bjInitSynth(void)
 {
 	/* Another editor of this synth is open: the guiSynth is in use
 	 * (bjCreate shares the window). bjFreeSynth() clears it. */
@@ -55,7 +60,8 @@ void bjInitSynth(void)
 	bj_synth.resources = &poly800App;
 }
 
-void bjSetSynthWindow(void *win)
+void
+bjSetSynthWindow(void *win)
 {
 	bj_synth.win = (brightonWindow *) win;
 }
@@ -65,7 +71,8 @@ void bjSetSynthWindow(void *win)
  * second manual's (mem, seq1, seq2, dispatch; the second manual shares
  * some of them: each block is freed once) and clear the guiSynth, so the
  * next bjInitSynth() starts clean. */
-void bjFreeSynth(void)
+void
+bjFreeSynth(void)
 {
 	guiSynth *second = (guiSynth *) bj_synth.second;
 	void *p[8];
@@ -94,7 +101,8 @@ void bjFreeSynth(void)
 	memset(&bj_synth, 0, sizeof(bj_synth));
 }
 
-guiSynth *findSynth(guiSynth *synth, brightonWindow *win)
+guiSynth *
+findSynth(guiSynth *synth, brightonWindow *win)
 {
 	if (synth == 0)
 		return 0;
@@ -105,23 +113,44 @@ guiSynth *findSynth(guiSynth *synth, brightonWindow *win)
 	return findSynth(synth->next, win);
 }
 
-int destroySynth(brightonWindow *win) { (void) win; return 0; }
-
-int initConnection(guimain *g, guiSynth *synth)
+int
+destroySynth(brightonWindow *win)
 {
-	(void) g; (void) synth;
+	(void) win;
+	return 0;
+}
+
+int
+initConnection(guimain *g, guiSynth *synth)
+{
+	(void) g;
+	(void) synth;
 	return 0; /* sid 0: no socket, bristolMidiSendMsg is in-process */
 }
 
 /* brightonPoly800.c calls configureGlobals() (brighton.c in
  * Bristol, NRP/RP option messages); no-op in the plugin. */
-int configureGlobals(guiSynth *synth) { (void) synth; return 0; }
+int
+configureGlobals(guiSynth *synth)
+{
+	(void) synth;
+	return 0;
+}
 
-void cleanout(brightonWindow *win) { (void) win; }
-void clearout(int result) { (void) result; }
+void
+cleanout(brightonWindow *win)
+{
+	(void) win;
+}
+void
+clearout(int result)
+{
+	(void) result;
+}
 
 /* Same implementation as brightonRoutines.c displayText(). */
-int displayText(guiSynth *synth, char *text, int value, int index)
+int
+displayText(guiSynth *synth, char *text, int value, int index)
 {
 	brightonEvent event;
 	char display[32];
@@ -135,8 +164,8 @@ int displayText(guiSynth *synth, char *text, int value, int index)
 	return 0;
 }
 
-void displayPanel(guiSynth *synth, char *text, int value, int panel,
-	int index)
+void
+displayPanel(guiSynth *synth, char *text, int value, int panel, int index)
 {
 	brightonEvent event;
 	char display[32];
@@ -151,13 +180,15 @@ void displayPanel(guiSynth *synth, char *text, int value, int panel,
 }
 
 /* Host -> panel memory cell (see BrightonBridge.h). */
-void bjSyncMemParam(int index, float value)
+void
+bjSyncMemParam(int index, float value)
 {
 	if (bj_synth.mem.param && index >= 0 && index < bj_synth.mem.count)
 		bj_synth.mem.param[index] = value;
 }
 
-float bjMemParam(int index)
+float
+bjMemParam(int index)
 {
 	if (bj_synth.mem.param && index >= 0 && index < bj_synth.mem.count)
 		return bj_synth.mem.param[index];
@@ -178,32 +209,84 @@ static int bj_mem_autoseeded = 0;
  * seeded at their filename slots 11, 12, 13, 15 (15 is all
  * zero, seeded as-is). poly800Configure loads slot 11 at startup
  * (bank 1, location 1). Seeded only when no slot is occupied. */
-static const struct { int slot; float param[BJ_MEMORY_ACTIVE]; }
-bj_factory[] = {
-	{ 11, { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.1916666179895401f, 0.2233727127313614f, 0.635585367679596f, 0.4032839834690094f, 0.8363345861434937f, 0.6277344822883606f, 1.0f, 0.0f, 0.0f, 0.5f, 0.6069526076316833f, 0.9475574493408203f, 0.36002978682518005f, 0.6349537968635559f, 1.0f, 0.2563191056251526f, 0.0f, 0.0f, 0.0f, 0.0f, 0.09315165877342224f, 0.0f, 0.5118457078933716f, 0.0f, 0.4955644905567169f, 0.5393040180206299f, 0.13668586313724518f, 0.0f, 0.0f, 0.16748075187206268f, 0.10982462763786316f, 0.0f, 1.0f, 0.47291821241378784f, 1.0f, 0.4296306371688843f, 0.5964416861534119f, 0.0f, 0.0f, 0.0f, 0.2142857164144516f, 0.5520302653312683f, 0.5258098244667053f, 0.25405970215797424f, 0.2142857164144516f, 0.0f, 0.10414236783981323f, 0.0f, 0.0f, 0.0f, 0.09919416904449463f, 0.24009555578231812f, 0.2142857164144516f, 0.5423769354820251f, 0.12995222210884094f, 0.0f, 0.7134889364242554f, 0.0f, 0.0f, 0.4347427189350128f, 0.5201275944709778f, 0.44147634506225586f, 0.6713416576385498f, 0.10146769136190414f, 0.20293226838111877f, 0.0f, 0.15955092012882233f, 0.0f, 0.0f, 0.8787027597427368f, 0.11598807573318481f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } }, /* poly80011.mem algo "poly800" 89 floats */
-	{ 12, { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.1916666179895401f, 0.2233727127313614f, 0.635585367679596f, 0.0f, 0.8363345861434937f, 0.6277344822883606f, 1.0f, 0.0f, 0.0f, 0.5f, 1.0f, 0.9475574493408203f, 0.0f, 0.6349537968635559f, 1.0f, 0.2563191056251526f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0865512415766716f, 0.0f, 0.5118457078933716f, 0.0f, 0.4955644905567169f, 0.5393040180206299f, 0.0f, 0.0f, 0.0f, 0.16748075187206268f, 0.10982462763786316f, 0.0f, 1.0f, 0.2685800790786743f, 1.0f, 0.4296306371688843f, 0.5964416861534119f, 0.0f, 0.0f, 0.0f, 0.2142857164144516f, 0.5520302653312683f, 0.5258098244667053f, 0.25405970215797424f, 0.2142857164144516f, 0.0f, 0.10414236783981323f, 0.0f, 0.0f, 0.0f, 0.09919416904449463f, 0.24009555578231812f, 0.2142857164144516f, 0.5423769354820251f, 0.12995222210884094f, 0.0f, 0.7134889364242554f, 0.0f, 0.0f, 0.18157191574573517f, 0.5201275944709778f, 0.44147634506225586f, 0.6713416576385498f, 0.10146769136190414f, 0.20293226838111877f, 0.0f, 0.15955092012882233f, 0.0f, 0.0f, 0.8787027597427368f, 0.11598807573318481f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } }, /* poly80012.mem algo "poly800" 89 floats */
-	{ 13, { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.1916666179895401f, 0.2233727127313614f, 0.635585367679596f, 0.0f, 0.8363345861434937f, 0.6277344822883606f, 1.0f, 0.0f, 0.0f, 0.5f, 1.0f, 0.9475574493408203f, 0.0f, 0.6349537968635559f, 1.0f, 0.2563191056251526f, 1.0f, 0.0f, 0.0f, 0.0f, 0.09807277470827103f, 0.0f, 0.5118457078933716f, 0.0f, 0.4955644905567169f, 0.5393040180206299f, 0.0584583580493927f, 0.0f, 0.0f, 0.16748075187206268f, 0.10982462763786316f, 0.0f, 1.0f, 0.9828658103942871f, 1.0f, 0.4296306371688843f, 0.5964416861534119f, 0.0f, 0.0f, 0.0f, 0.2142857164144516f, 0.5520302653312683f, 0.5258098244667053f, 0.25405970215797424f, 0.2142857164144516f, 0.0f, 0.10414236783981323f, 0.0f, 0.0f, 0.0f, 0.09919416904449463f, 0.24009555578231812f, 0.2142857164144516f, 0.5423769354820251f, 0.12995222210884094f, 0.0f, 0.7134889364242554f, 0.0f, 0.0f, 0.4347427189350128f, 0.5201275944709778f, 0.44147634506225586f, 0.6713416576385498f, 0.10146769136190414f, 0.20293226838111877f, 0.0f, 0.15955092012882233f, 0.0f, 0.0f, 0.8787027597427368f, 0.11598807573318481f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } }, /* poly80013.mem algo "poly800" 89 floats */
-	{ 15, { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } }, /* poly80015.mem algo "poly800" 89 floats */
+static const struct
+{
+	int slot;
+	float param[BJ_MEMORY_ACTIVE];
+} bj_factory[] = {
+	{11,
+		{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.1916666179895401f,
+			0.2233727127313614f, 0.635585367679596f, 0.4032839834690094f, 0.8363345861434937f, 0.6277344822883606f,
+			1.0f, 0.0f, 0.0f, 0.5f, 0.6069526076316833f, 0.9475574493408203f, 0.36002978682518005f, 0.6349537968635559f,
+			1.0f, 0.2563191056251526f, 0.0f, 0.0f, 0.0f, 0.0f, 0.09315165877342224f, 0.0f, 0.5118457078933716f, 0.0f,
+			0.4955644905567169f, 0.5393040180206299f, 0.13668586313724518f, 0.0f, 0.0f, 0.16748075187206268f,
+			0.10982462763786316f, 0.0f, 1.0f, 0.47291821241378784f, 1.0f, 0.4296306371688843f, 0.5964416861534119f,
+			0.0f, 0.0f, 0.0f, 0.2142857164144516f, 0.5520302653312683f, 0.5258098244667053f, 0.25405970215797424f,
+			0.2142857164144516f, 0.0f, 0.10414236783981323f, 0.0f, 0.0f, 0.0f, 0.09919416904449463f,
+			0.24009555578231812f, 0.2142857164144516f, 0.5423769354820251f, 0.12995222210884094f, 0.0f,
+			0.7134889364242554f, 0.0f, 0.0f, 0.4347427189350128f, 0.5201275944709778f, 0.44147634506225586f,
+			0.6713416576385498f, 0.10146769136190414f, 0.20293226838111877f, 0.0f, 0.15955092012882233f, 0.0f, 0.0f,
+			0.8787027597427368f, 0.11598807573318481f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f}}, /* poly80011.mem algo "poly800" 89 floats */
+	{12,
+		{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.1916666179895401f,
+			0.2233727127313614f, 0.635585367679596f, 0.0f, 0.8363345861434937f, 0.6277344822883606f, 1.0f, 0.0f, 0.0f,
+			0.5f, 1.0f, 0.9475574493408203f, 0.0f, 0.6349537968635559f, 1.0f, 0.2563191056251526f, 1.0f, 0.0f, 0.0f,
+			0.0f, 0.0865512415766716f, 0.0f, 0.5118457078933716f, 0.0f, 0.4955644905567169f, 0.5393040180206299f, 0.0f,
+			0.0f, 0.0f, 0.16748075187206268f, 0.10982462763786316f, 0.0f, 1.0f, 0.2685800790786743f, 1.0f,
+			0.4296306371688843f, 0.5964416861534119f, 0.0f, 0.0f, 0.0f, 0.2142857164144516f, 0.5520302653312683f,
+			0.5258098244667053f, 0.25405970215797424f, 0.2142857164144516f, 0.0f, 0.10414236783981323f, 0.0f, 0.0f,
+			0.0f, 0.09919416904449463f, 0.24009555578231812f, 0.2142857164144516f, 0.5423769354820251f,
+			0.12995222210884094f, 0.0f, 0.7134889364242554f, 0.0f, 0.0f, 0.18157191574573517f, 0.5201275944709778f,
+			0.44147634506225586f, 0.6713416576385498f, 0.10146769136190414f, 0.20293226838111877f, 0.0f,
+			0.15955092012882233f, 0.0f, 0.0f, 0.8787027597427368f, 0.11598807573318481f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f}}, /* poly80012.mem algo "poly800" 89 floats */
+	{13,
+		{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.1916666179895401f,
+			0.2233727127313614f, 0.635585367679596f, 0.0f, 0.8363345861434937f, 0.6277344822883606f, 1.0f, 0.0f, 0.0f,
+			0.5f, 1.0f, 0.9475574493408203f, 0.0f, 0.6349537968635559f, 1.0f, 0.2563191056251526f, 1.0f, 0.0f, 0.0f,
+			0.0f, 0.09807277470827103f, 0.0f, 0.5118457078933716f, 0.0f, 0.4955644905567169f, 0.5393040180206299f,
+			0.0584583580493927f, 0.0f, 0.0f, 0.16748075187206268f, 0.10982462763786316f, 0.0f, 1.0f,
+			0.9828658103942871f, 1.0f, 0.4296306371688843f, 0.5964416861534119f, 0.0f, 0.0f, 0.0f, 0.2142857164144516f,
+			0.5520302653312683f, 0.5258098244667053f, 0.25405970215797424f, 0.2142857164144516f, 0.0f,
+			0.10414236783981323f, 0.0f, 0.0f, 0.0f, 0.09919416904449463f, 0.24009555578231812f, 0.2142857164144516f,
+			0.5423769354820251f, 0.12995222210884094f, 0.0f, 0.7134889364242554f, 0.0f, 0.0f, 0.4347427189350128f,
+			0.5201275944709778f, 0.44147634506225586f, 0.6713416576385498f, 0.10146769136190414f, 0.20293226838111877f,
+			0.0f, 0.15955092012882233f, 0.0f, 0.0f, 0.8787027597427368f, 0.11598807573318481f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 0.0f}}, /* poly80013.mem algo "poly800" 89 floats */
+	{15,
+		{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			0.0f}}, /* poly80015.mem algo "poly800" 89 floats */
 };
 
-static void bjMemorySeed(guiSynth *synth)
+static void
+bjMemorySeed(guiSynth *synth)
 {
 	int i;
 	(void) synth;
 	for (i = 0; i < BJ_MEMORY_SLOTS; i++)
 		if (bj_mem_occupied[i])
 			return;
-	for (i = 0; i < (int) (sizeof(bj_factory) / sizeof(bj_factory[0])); i++) {
-		memcpy(bj_mem_slots[bj_factory[i].slot], bj_factory[i].param,
-			BJ_MEMORY_ACTIVE * sizeof(float));
+	for (i = 0; i < (int) (sizeof(bj_factory) / sizeof(bj_factory[0])); i++)
+	{
+		memcpy(bj_mem_slots[bj_factory[i].slot], bj_factory[i].param, BJ_MEMORY_ACTIVE * sizeof(float));
 		bj_mem_occupied[bj_factory[i].slot] = 1;
 	}
 	bj_mem_autoseeded = 1;
 }
 
-void bjMemorySeedFromCurrent(void) { bj_mem_autoseeded = 0; }
+void
+bjMemorySeedFromCurrent(void)
+{
+	bj_mem_autoseeded = 0;
+}
 
-void bjMemoryExport(float *slots, unsigned char *occupied)
+void
+bjMemoryExport(float *slots, unsigned char *occupied)
 {
 	if (slots)
 		memcpy(slots, bj_mem_slots, sizeof(bj_mem_slots));
@@ -211,7 +294,8 @@ void bjMemoryExport(float *slots, unsigned char *occupied)
 		memcpy(occupied, bj_mem_occupied, sizeof(bj_mem_occupied));
 }
 
-void bjMemoryImport(const float *slots, const unsigned char *occupied)
+void
+bjMemoryImport(const float *slots, const unsigned char *occupied)
 {
 	if (slots)
 		memcpy(bj_mem_slots, slots, sizeof(bj_mem_slots));
@@ -225,32 +309,44 @@ void bjMemoryImport(const float *slots, const unsigned char *occupied)
  * first load, as brightonRoutines.c loadSequence does when no
  * sequencer file exists. The Poly-800 sequencer code itself is
  * commented out in brightonPoly800.c; chord learn is live. */
-int loadSequence(memory *seq, char *algo, int location, int flags)
+int
+loadSequence(memory *seq, char *algo, int location, int flags)
 {
-	(void) algo; (void) location; (void) flags;
+	(void) algo;
+	(void) location;
+	(void) flags;
 	if (seq->param == NULL)
 		seq->param = (float *) calloc(1, sizeof(arpeggiatorMemory));
 	return seq->param ? 0 : -1;
 }
 
-int saveSequence(guiSynth *synth, char *algo, int location, int flags)
+int
+saveSequence(guiSynth *synth, char *algo, int location, int flags)
 {
-	(void) synth; (void) algo; (void) location; (void) flags;
+	(void) synth;
+	(void) algo;
+	(void) location;
+	(void) flags;
 	return 0;
 }
 
-int fillSequencer(guiSynth *synth, arpeggiatorMemory *mem, int flags)
+int
+fillSequencer(guiSynth *synth, arpeggiatorMemory *mem, int flags)
 {
-	(void) synth; (void) mem; (void) flags;
+	(void) synth;
+	(void) mem;
+	(void) flags;
 	return 0;
 }
 
-int loadMemory(guiSynth *synth, char *name, char *unused, int location,
-	int active, int firstDev, int flags)
+int
+loadMemory(guiSynth *synth, char *name, char *unused, int location, int active, int firstDev, int flags)
 {
 	brightonEvent event;
 	int i, count;
-	(void) name; (void) unused; (void) firstDev;
+	(void) name;
+	(void) unused;
+	(void) firstDev;
 	if (synth == 0 || synth->win == 0 || synth->mem.param == 0)
 		return -1;
 	if (active == 0)
@@ -266,13 +362,13 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 	if (flags & BRISTOL_STAT)
 		return 0;
 	count = active < BJ_MEMORY_ACTIVE ? active : BJ_MEMORY_ACTIVE;
-	memcpy(synth->mem.param, bj_mem_slots[location],
-		count * sizeof(float));
+	memcpy(synth->mem.param, bj_mem_slots[location], count * sizeof(float));
 	if (flags & BRISTOL_NOCALLS)
 		return 0;
 	synth->flags |= MEM_LOADING;
 	memset(&event, 0, sizeof(event));
-	for (i = 0; i < count; i++) {
+	for (i = 0; i < count; i++)
+	{
 		event.type = BRIGHTON_FLOAT;
 		event.value = synth->mem.param[i];
 		bjMemoryParamChange(synth->win, synth->resources, synth->panel, i, &event);
@@ -281,11 +377,13 @@ int loadMemory(guiSynth *synth, char *name, char *unused, int location,
 	return 0;
 }
 
-int saveMemory(guiSynth *synth, char *name, char *unused, int location,
-	int firstDev)
+int
+saveMemory(guiSynth *synth, char *name, char *unused, int location, int firstDev)
 {
 	int count;
-	(void) name; (void) unused; (void) firstDev;
+	(void) name;
+	(void) unused;
+	(void) firstDev;
 	if (synth == 0 || synth->mem.param == 0 || location < 0)
 		return -1;
 	bjMemorySeed(synth);
@@ -295,8 +393,7 @@ int saveMemory(guiSynth *synth, char *name, char *unused, int location,
 	count = synth->mem.active;
 	if (count <= 0 || count > BJ_MEMORY_ACTIVE)
 		count = BJ_MEMORY_ACTIVE;
-	memcpy(bj_mem_slots[location], synth->mem.param,
-		count * sizeof(float));
+	memcpy(bj_mem_slots[location], synth->mem.param, count * sizeof(float));
 	bj_mem_occupied[location] = 1;
 	return 0;
 }
@@ -314,97 +411,170 @@ int saveMemory(guiSynth *synth, char *name, char *unused, int location,
  *           forwarded as-is for the processor)
  *   (126,126) prog enable / dummy entries -> param 87
  * Platform-layer seam only; panel code is verbatim. */
-static void bjForwardMem(int index)
+static void
+bjForwardMem(int index)
 {
 	if (bj_midi_fn && bj_synth.mem.param)
-		bj_midi_fn(0x1002, index,
-			(int) (bj_synth.mem.param[index] * 16383.0f));
+		bj_midi_fn(0x1002, index, (int) (bj_synth.mem.param[index] * 16383.0f));
 }
 
-int bristolMidiSendMsg(int fd, int chan, int controller, int oper,
-	int value)
+int
+bristolMidiSendMsg(int fd, int chan, int controller, int oper, int value)
 {
-	(void) fd; (void) chan;
+	(void) fd;
+	(void) chan;
 	if (bj_midi_fn)
 		bj_midi_fn(controller, oper, value);
-	if (controller == 1 && oper == 2) {
+	if (controller == 1 && oper == 2)
+	{
 		bjForwardMem(21);
 		bjForwardMem(31);
-	} else if (controller == 100 && oper == 3) {
+	}
+	else if (controller == 100 && oper == 3)
+	{
 		bjForwardMem(47);
 		bjForwardMem(48);
-	} else if (controller == 4 && oper == 10) {
+	}
+	else if (controller == 4 && oper == 10)
+	{
 		bjForwardMem(57);
-	} else if (controller == 127 && oper == 0
-			&& (value & 0x0c00) != 0x0c00) {
+	}
+	else if (controller == 127 && oper == 0 && (value & 0x0c00) != 0x0c00)
+	{
 		bjForwardMem(86);
 		bjForwardMem(88);
-	} else if (controller == 126 && oper == 126) {
+	}
+	else if (controller == 126 && oper == 126)
+	{
 		bjForwardMem(87);
 	}
 	return 0;
 }
 
-int bristolMidiControl(int fd, int chan, int controller, int oper,
-	int value)
+int
+bristolMidiControl(int fd, int chan, int controller, int oper, int value)
 {
 	/* Joystick Y: poly800ModCallback sends CC1 via
 	 * bristolMidiControl(fd, chan, 1, 1, value>>7). Forward as
 	 * 0x1001/1 (panel dispatch uses controller 1 for DCO2). */
-	(void) fd; (void) chan; (void) controller;
+	(void) fd;
+	(void) chan;
+	(void) controller;
 	if (bj_midi_fn)
 		bj_midi_fn(0x1001, oper, value);
 	return 0;
 }
 
-int bristolMidiSendControlMsg(int fd, int chan, int controller,
-	int value)
+int
+bristolMidiSendControlMsg(int fd, int chan, int controller, int value)
 {
 	/* Joystick Y (poly800Callback case 22): CC1, 7-bit value.
 	 * Same forward as bristolMidiControl. */
-	(void) fd; (void) chan;
+	(void) fd;
+	(void) chan;
 	if (bj_midi_fn)
 		bj_midi_fn(0x1001, controller, value);
 	return 0;
 }
 
-int brightonKeyInput(brightonWindow *win, int key, int on)
-{ (void) win; (void) key; (void) on; return 0; }
-int brightonShiftKeyInput(brightonWindow *win, int key, int on, int flags)
-{ (void) win; (void) key; (void) on; (void) flags; return 0; }
-int brightonControlKeyInput(brightonWindow *win, int key, int on)
-{ (void) win; (void) key; (void) on; return 0; }
-int brightonControlShiftKeyInput(brightonWindow *win, int key, int on,
-	int flags)
-{ (void) win; (void) key; (void) on; (void) flags; return 0; }
-void brightonRegisterController(brightonDevice *dev) { (void) dev; }
+int
+brightonKeyInput(brightonWindow *win, int key, int on)
+{
+	(void) win;
+	(void) key;
+	(void) on;
+	return 0;
+}
+int
+brightonShiftKeyInput(brightonWindow *win, int key, int on, int flags)
+{
+	(void) win;
+	(void) key;
+	(void) on;
+	(void) flags;
+	return 0;
+}
+int
+brightonControlKeyInput(brightonWindow *win, int key, int on)
+{
+	(void) win;
+	(void) key;
+	(void) on;
+	return 0;
+}
+int
+brightonControlShiftKeyInput(brightonWindow *win, int key, int on, int flags)
+{
+	(void) win;
+	(void) key;
+	(void) on;
+	(void) flags;
+	return 0;
+}
+void
+brightonRegisterController(brightonDevice *dev)
+{
+	(void) dev;
+}
 
 #ifdef _WIN32
-int fork(void) { return -1; }
-int waitpid(int pid, int *status, int options)
-{ (void) pid; (void) status; (void) options; return -1; }
+int
+fork(void)
+{
+	return -1;
+}
+int
+waitpid(int pid, int *status, int options)
+{
+	(void) pid;
+	(void) status;
+	(void) options;
+	return -1;
+}
 #endif
 
 /* NRP/RP: the bend slider's RP pitch range is tracked by the
  * processor from the (126,6) message; global detune NRP is
  * documented in poly800_voice.h. No-ops here. */
-int bristolMidiSendNRP(int fd, int chan, int controller, int value)
-{ (void) fd; (void) chan; (void) controller; (void) value; return 0; }
-int bristolMidiSendRP(int fd, int chan, int controller, int value)
-{ (void) fd; (void) chan; (void) controller; (void) value; return 0; }
-int bristolMidiOption(int fd, int controller, int value)
-{ (void) fd; (void) controller; (void) value; return 0; }
+int
+bristolMidiSendNRP(int fd, int chan, int controller, int value)
+{
+	(void) fd;
+	(void) chan;
+	(void) controller;
+	(void) value;
+	return 0;
+}
+int
+bristolMidiSendRP(int fd, int chan, int controller, int value)
+{
+	(void) fd;
+	(void) chan;
+	(void) controller;
+	(void) value;
+	return 0;
+}
+int
+bristolMidiOption(int fd, int controller, int value)
+{
+	(void) fd;
+	(void) controller;
+	(void) value;
+	return 0;
+}
 
 #include "brightonKeyboards.h"
 #include "brightonVImages.h"
 
 /* P4.7 presets (Brisbane, BjPresets.h) */
-void bjMemoryEnsureSeeded(void)
+void
+bjMemoryEnsureSeeded(void)
 {
 	bjMemorySeed(&bj_synth);
 }
 
-int bjMemoryLoadViaPanel(int slot)
+int
+bjMemoryLoadViaPanel(int slot)
 {
 	if (bj_synth.win == 0 || bj_synth.mem.param == 0)
 		return -1;
@@ -413,7 +583,8 @@ int bjMemoryLoadViaPanel(int slot)
 
 /* Brisbane P4.7 presets (BjPresets.h): memory index -> panel device, Bristol's loadMemory walk
  * (bj_memory.c); 0 when the value sets no device. */
-int bjMemoryDeviceOf(int index, float value, int *panel, int *device)
+int
+bjMemoryDeviceOf(int index, float value, int *panel, int *device)
 {
 	return bjMemoryTarget(&poly800App, bj_synth.panel, index, value, panel, device);
 }

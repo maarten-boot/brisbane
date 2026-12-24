@@ -11,8 +11,7 @@
 // (radio groups via the selected button only, as Bristol's
 // doLoadMixerMemory does); the function-panel VU device is fed
 // from the processor peak level.
-class MixerEditor : public juce::AudioProcessorEditor,
-                    private juce::Timer
+class MixerEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit MixerEditor(MixerProcessor& p);

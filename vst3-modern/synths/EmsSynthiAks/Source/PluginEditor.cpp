@@ -4,8 +4,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
 // temp directory once; Brighton finds them under bitmaps/ (root set
 // with brightonSetHome(), G24), exactly as in
@@ -25,8 +24,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-ems-synthi-aks-brighton");
+    root = bjCacheRoot().getChildFile("bristol-ems-synthi-aks-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -34,28 +32,24 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 AksProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
@@ -70,8 +64,7 @@ void brightonCallback(int controller, int oper, int value)
 // (336) are Brighton-internal and not synced.
 } // namespace
 
-AksEditor::AksEditor(AksProcessor& p) : AudioProcessorEditor(&p),
-                                           processor_(p)
+AksEditor::AksEditor(AksProcessor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -92,8 +85,7 @@ AksEditor::AksEditor(AksProcessor& p) : AudioProcessorEditor(&p),
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -102,8 +94,7 @@ AksEditor::AksEditor(AksProcessor& p) : AudioProcessorEditor(&p),
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -120,7 +111,7 @@ AksEditor::~AksEditor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -128,17 +119,22 @@ AksEditor::~AksEditor()
 void AksEditor::paint(juce::Graphics& g)
 {
     static bool firstPaint = true;
-    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (firstPaint)
+    {
+        firstPaint = false;
+        bjLog("editor: first paint");
+    }
     if (brightonWin_ == nullptr)
     {
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol - EMS Synthi AKS: Brighton bitmaps failed to extract.\n"
-                         "The synth still plays; see bristol-ems-synthi-aks-log.txt in " + bjCacheRoot().getFullPathName() + " "
-                         "(DiagLog build).",
-                         getLocalBounds().reduced(20),
-                         juce::Justification::centred, 3);
+                         "The synth still plays; see bristol-ems-synthi-aks-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
@@ -166,15 +162,14 @@ void AksEditor::paint(juce::Graphics& g)
 
 juce::Point<int> AksEditor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void AksEditor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // No keyboard panel on the AKS. The trigger button
@@ -182,15 +177,15 @@ void AksEditor::mouseDown(const juce::MouseEvent& e)
     // x 650..664, y 425..440 px) latches in Brighton; make it
     // momentary: mouse-up re-presses it to send KEYOFF.
     pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void AksEditor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -207,7 +202,8 @@ void AksEditor::mouseUp(const juce::MouseEvent& e)
 
 void AksEditor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -215,7 +211,8 @@ void AksEditor::mouseDrag(const juce::MouseEvent& e)
 
 void AksEditor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -244,7 +241,8 @@ void AksEditor::syncParamsToGui()
 
 void AksEditor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();
@@ -280,7 +278,8 @@ bj::schematic::Diagram brisbaneSchematic()
         block("osc3", "OSC 3", U::Vco, Shape::Triangle, 3.8f, 6.0f, {"pitch", "freq"}, {"sqr", "tri"}, "VCO 3"),
         block("ring", "RING MOD", U::Mix, Shape::Triangle, 8.0f, 0.0f, {"in 1", "in 2"}, {"out"}, "MOD"),
         block("filter", "FILTER", U::Vcf, Shape::Triangle, 8.0f, 3.0f, {"in", "cv"}, {"out"}, "VCF"),
-        block("env", "TRAPEZOID", U::Env, Shape::Env, 8.0f, 6.2f, {"trigger", "in", "decay"}, {"trap", "signal"}, "ENV"),
+        block("env", "TRAPEZOID", U::Env, Shape::Env, 8.0f, 6.2f, {"trigger", "in", "decay"}, {"trap", "signal"},
+              "ENV"),
         block("rev", "REVERB", U::Effect, Shape::Triangle, 12.2f, 0.6f, {"in", "mix"}, {"out"}, "FX"),
         block("ch1", "CH 1", U::Vca, Shape::Triangle, 16.4f, 0.0f, {"in", "level"}, {"out"}, "VCA"),
         block("ch2", "CH 2", U::Vca, Shape::Triangle, 16.4f, 3.0f, {"in", "level"}, {"out"}, "VCA"),
@@ -457,34 +456,46 @@ bj::schematic::Diagram brisbaneSchematic()
         onlyWhenOn(edge("env", "trap", "meter", "in", {{"d220", '>', 0}}, "Pin Trapezoid to Meter", "Pin Trapezoid")),
         onlyWhenOn(edge("env", "trap", "ch2", "in", {{"d221", '>', 0}}, "Pin Trapezoid to Ch2", "Pin Trapezoid")),
         onlyWhenOn(edge("env", "trap", "env", "in", {{"d222", '>', 0}}, "Pin Trapezoid to Envelope", "Pin Trapezoid")),
-        onlyWhenOn(edge("env", "trap", "ring", "in 1", {{"d223", '>', 0}}, "Pin Trapezoid to RingMod1", "Pin Trapezoid")),
-        onlyWhenOn(edge("env", "trap", "ring", "in 2", {{"d224", '>', 0}}, "Pin Trapezoid to RingMod2", "Pin Trapezoid")),
+        onlyWhenOn(
+            edge("env", "trap", "ring", "in 1", {{"d223", '>', 0}}, "Pin Trapezoid to RingMod1", "Pin Trapezoid")),
+        onlyWhenOn(
+            edge("env", "trap", "ring", "in 2", {{"d224", '>', 0}}, "Pin Trapezoid to RingMod2", "Pin Trapezoid")),
         onlyWhenOn(edge("env", "trap", "rev", "in", {{"d225", '>', 0}}, "Pin Trapezoid to Reverb", "Pin Trapezoid")),
         onlyWhenOn(edge("env", "trap", "filter", "in", {{"d226", '>', 0}}, "Pin Trapezoid to Filter", "Pin Trapezoid")),
         onlyWhenOn(edge("env", "trap", "osc1", "freq", {{"d227", '>', 0}}, "Pin Trapezoid to Osc1", "Pin Trapezoid")),
         onlyWhenOn(edge("env", "trap", "osc2", "freq", {{"d228", '>', 0}}, "Pin Trapezoid to Osc2", "Pin Trapezoid")),
         onlyWhenOn(edge("env", "trap", "osc3", "freq", {{"d229", '>', 0}}, "Pin Trapezoid to Osc3", "Pin Trapezoid")),
         onlyWhenOn(edge("env", "trap", "env", "decay", {{"d230", '>', 0}}, "Pin Trapezoid to Decay", "Pin Trapezoid")),
-        onlyWhenOn(edge("env", "trap", "rev", "mix", {{"d231", '>', 0}}, "Pin Trapezoid to ReverbMix", "Pin Trapezoid")),
-        onlyWhenOn(edge("env", "trap", "filter", "cv", {{"d232", '>', 0}}, "Pin Trapezoid to Filter CV", "Pin Trapezoid")),
-        onlyWhenOn(edge("env", "trap", "ch1", "level", {{"d233", '>', 0}}, "Pin Trapezoid to Ch1 Level", "Pin Trapezoid")),
-        onlyWhenOn(edge("env", "trap", "ch2", "level", {{"d234", '>', 0}}, "Pin Trapezoid to Ch2 Level", "Pin Trapezoid")),
+        onlyWhenOn(
+            edge("env", "trap", "rev", "mix", {{"d231", '>', 0}}, "Pin Trapezoid to ReverbMix", "Pin Trapezoid")),
+        onlyWhenOn(
+            edge("env", "trap", "filter", "cv", {{"d232", '>', 0}}, "Pin Trapezoid to Filter CV", "Pin Trapezoid")),
+        onlyWhenOn(
+            edge("env", "trap", "ch1", "level", {{"d233", '>', 0}}, "Pin Trapezoid to Ch1 Level", "Pin Trapezoid")),
+        onlyWhenOn(
+            edge("env", "trap", "ch2", "level", {{"d234", '>', 0}}, "Pin Trapezoid to Ch2 Level", "Pin Trapezoid")),
         onlyWhenOn(edge("env", "signal", "ch1", "in", {{"d235", '>', 0}}, "Pin Envelope to Ch1", "Pin Envelope")),
         onlyWhenOn(edge("env", "signal", "meter", "in", {{"d236", '>', 0}}, "Pin Envelope to Meter", "Pin Envelope")),
         onlyWhenOn(edge("env", "signal", "ch2", "in", {{"d237", '>', 0}}, "Pin Envelope to Ch2", "Pin Envelope")),
         onlyWhenOn(edge("env", "signal", "env", "in", {{"d238", '>', 0}}, "Pin Envelope to Envelope", "Pin Envelope")),
-        onlyWhenOn(edge("env", "signal", "ring", "in 1", {{"d239", '>', 0}}, "Pin Envelope to RingMod1", "Pin Envelope")),
-        onlyWhenOn(edge("env", "signal", "ring", "in 2", {{"d240", '>', 0}}, "Pin Envelope to RingMod2", "Pin Envelope")),
+        onlyWhenOn(
+            edge("env", "signal", "ring", "in 1", {{"d239", '>', 0}}, "Pin Envelope to RingMod1", "Pin Envelope")),
+        onlyWhenOn(
+            edge("env", "signal", "ring", "in 2", {{"d240", '>', 0}}, "Pin Envelope to RingMod2", "Pin Envelope")),
         onlyWhenOn(edge("env", "signal", "rev", "in", {{"d241", '>', 0}}, "Pin Envelope to Reverb", "Pin Envelope")),
         onlyWhenOn(edge("env", "signal", "filter", "in", {{"d242", '>', 0}}, "Pin Envelope to Filter", "Pin Envelope")),
         onlyWhenOn(edge("env", "signal", "osc1", "freq", {{"d243", '>', 0}}, "Pin Envelope to Osc1", "Pin Envelope")),
         onlyWhenOn(edge("env", "signal", "osc2", "freq", {{"d244", '>', 0}}, "Pin Envelope to Osc2", "Pin Envelope")),
         onlyWhenOn(edge("env", "signal", "osc3", "freq", {{"d245", '>', 0}}, "Pin Envelope to Osc3", "Pin Envelope")),
         onlyWhenOn(edge("env", "signal", "env", "decay", {{"d246", '>', 0}}, "Pin Envelope to Decay", "Pin Envelope")),
-        onlyWhenOn(edge("env", "signal", "rev", "mix", {{"d247", '>', 0}}, "Pin Envelope to ReverbMix", "Pin Envelope")),
-        onlyWhenOn(edge("env", "signal", "filter", "cv", {{"d248", '>', 0}}, "Pin Envelope to Filter CV", "Pin Envelope")),
-        onlyWhenOn(edge("env", "signal", "ch1", "level", {{"d249", '>', 0}}, "Pin Envelope to Ch1 Level", "Pin Envelope")),
-        onlyWhenOn(edge("env", "signal", "ch2", "level", {{"d250", '>', 0}}, "Pin Envelope to Ch2 Level", "Pin Envelope")),
+        onlyWhenOn(
+            edge("env", "signal", "rev", "mix", {{"d247", '>', 0}}, "Pin Envelope to ReverbMix", "Pin Envelope")),
+        onlyWhenOn(
+            edge("env", "signal", "filter", "cv", {{"d248", '>', 0}}, "Pin Envelope to Filter CV", "Pin Envelope")),
+        onlyWhenOn(
+            edge("env", "signal", "ch1", "level", {{"d249", '>', 0}}, "Pin Envelope to Ch1 Level", "Pin Envelope")),
+        onlyWhenOn(
+            edge("env", "signal", "ch2", "level", {{"d250", '>', 0}}, "Pin Envelope to Ch2 Level", "Pin Envelope")),
         onlyWhenOn(edge("ring", "out", "ch1", "in", {{"d251", '>', 0}}, "Pin RingMod to Ch1", "Pin RingMod")),
         onlyWhenOn(edge("ring", "out", "meter", "in", {{"d252", '>', 0}}, "Pin RingMod to Meter", "Pin RingMod")),
         onlyWhenOn(edge("ring", "out", "ch2", "in", {{"d253", '>', 0}}, "Pin RingMod to Ch2", "Pin RingMod")),
@@ -552,7 +563,8 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("ch1", "out", "out", "ch 1", {{"d35", '>', 0}}, "Channel 1 Level (Pan, Output Filter 1)"),
         edge("ch2", "out", "out", "ch 2", {{"d38", '>', 0}}, "Channel 2 Level (Pan, Output Filter 2)"),
     };
-    d.notes = {"only the pins that are in are drawn: the pin matrix (rows = sources, columns = destinations) is the patch",
-               "a click on a line opens that source's pin row"};
+    d.notes = {
+        "only the pins that are in are drawn: the pin matrix (rows = sources, columns = destinations) is the patch",
+        "a click on a line opens that source's pin row"};
     return d;
 }

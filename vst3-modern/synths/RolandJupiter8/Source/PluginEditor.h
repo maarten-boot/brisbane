@@ -7,8 +7,7 @@
 // paints what libbrighton rendered (900x350, the jupiterApp
 // window size) and injects mouse events into Brighton. No JUCE
 // widgets replace Brighton devices.
-class JupiterEditor : public juce::AudioProcessorEditor,
-                      private juce::Timer
+class JupiterEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit JupiterEditor(JupiterProcessor& p);

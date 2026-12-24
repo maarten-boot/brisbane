@@ -7,57 +7,36 @@
 #include <cmath>
 #include <cstring>
 
-namespace
-{
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float lo, float hi, float step,
-                                      float def)
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float lo, float hi, float step, float def)
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
         range.interval = step;
-    return new juce::AudioParameterFloat(juce::ParameterID{id, 1},
-                                         name, range, def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, def);
 }
 
 // Panel device names / ranges from brightonRealistic.c
 // locations table (to = range max; stepped devices to > 1,
 // plus the to=1 switches d7/d8/d10/d13).
-struct DevDef { const char* name; float hi; bool stepped; };
+struct DevDef
+{
+    const char* name;
+    float hi;
+    bool stepped;
+};
 const DevDef kDevs[28] = {
-    {"SynthTuning", 1, false},
-    {"PolyTuning", 1, false},
-    {"Mod-Tone", 1, false},
-    {"Mod-Filter", 1, false},
-    {"Mod-Glide", 1, false},
-    {"Mod-LFO-Rate", 1, false},
-    {"Mod-Shape", 2, true},
-    {"Mod-EnvTrig", 1, true},
-    {"Osc1-Sync", 1, true},
-    {"Osc1-Transpose", 2, true},
-    {"Osc1-Waveform", 1, true},
-    {"Osc2-Detune", 1, false},
-    {"Osc2-Transpose", 2, true},
-    {"Osc2-Waveform", 1, true},
-    {"Env-AR/ASR", 2, true},
-    {"Env-Trigger", 2, true},
-    {"Env-Attack", 1, false},
-    {"Env-Release", 1, false},
-    {"VCF-KeyTrack", 2, true},
-    {"VCF-Cutoff", 1, false},
-    {"VCF-Emphasis", 1, false},
-    {"VCF-Env", 1, false},
-    {"Mix-Osc1", 1, false},
-    {"Mix-Osc2", 1, false},
-    {"Mix-Noise", 1, false},
-    {"Mix-Bell", 1, false},
-    {"Mix-Poly", 1, false},
-    {"MasterVolume", 1, false},
+    {"SynthTuning", 1, false},   {"PolyTuning", 1, false},    {"Mod-Tone", 1, false},     {"Mod-Filter", 1, false},
+    {"Mod-Glide", 1, false},     {"Mod-LFO-Rate", 1, false},  {"Mod-Shape", 2, true},     {"Mod-EnvTrig", 1, true},
+    {"Osc1-Sync", 1, true},      {"Osc1-Transpose", 2, true}, {"Osc1-Waveform", 1, true}, {"Osc2-Detune", 1, false},
+    {"Osc2-Transpose", 2, true}, {"Osc2-Waveform", 1, true},  {"Env-AR/ASR", 2, true},    {"Env-Trigger", 2, true},
+    {"Env-Attack", 1, false},    {"Env-Release", 1, false},   {"VCF-KeyTrack", 2, true},  {"VCF-Cutoff", 1, false},
+    {"VCF-Emphasis", 1, false},  {"VCF-Env", 1, false},       {"Mix-Osc1", 1, false},     {"Mix-Osc2", 1, false},
+    {"Mix-Noise", 1, false},     {"Mix-Bell", 1, false},      {"Mix-Poly", 1, false},     {"MasterVolume", 1, false},
 };
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-Mg1Processor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout Mg1Processor::createLayout()
 {
     // Defaults = Mg1Voice::Params defaults = realistic0.mem,
     // devices 0..27 in brightonRealistic.c locations order.
@@ -67,17 +46,14 @@ Mg1Processor::createLayout()
     {
         char id[8];
         std::snprintf(id, sizeof(id), "d%d", i);
-        p.emplace_back(floatParam(id, kDevs[i].name, 0.0f,
-                                  kDevs[i].hi,
-                                  kDevs[i].stepped ? 1.0f : 0.0f,
-                                  d.d[(size_t) i]));
+        p.emplace_back(
+            floatParam(id, kDevs[i].name, 0.0f, kDevs[i].hi, kDevs[i].stepped ? 1.0f : 0.0f, d.d[(size_t) i]));
     }
     return {p.begin(), p.end()};
 }
 
 Mg1Processor::Mg1Processor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjMemorySeedFactory();
@@ -149,10 +125,7 @@ void Mg1Processor::inputNoteOff(int note)
         }
     if (!known)
         return;
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [note](const HeldNote& h) {
-                                    return h.input == note;
-                                }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     voice_.noteOff(note); // poly gate off
     if (!held_.empty())
@@ -182,15 +155,13 @@ void Mg1Processor::programChange(int program)
     std::vector<float> slots((size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE);
     std::vector<unsigned char> occupied((size_t) BJ_MEMORY_SLOTS);
     bjMemoryExport(slots.data(), occupied.data());
-    if (program < 0 || program >= BJ_MEMORY_SLOTS
-        || !occupied[(size_t) program])
+    if (program < 0 || program >= BJ_MEMORY_SLOTS || !occupied[(size_t) program])
         return;
     for (int i = 0; i < BJ_MEMORY_ACTIVE; ++i)
         setDevRaw(i, slots[(size_t) program * BJ_MEMORY_ACTIVE + i]);
 }
 
-void Mg1Processor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                 int start, int num)
+void Mg1Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -221,8 +192,7 @@ void Mg1Processor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void Mg1Processor::processBlock(juce::AudioBuffer<float>& buffer,
-                                juce::MidiBuffer& midi)
+void Mg1Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -251,16 +221,14 @@ void Mg1Processor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
@@ -270,8 +238,7 @@ void Mg1Processor::processBlock(juce::AudioBuffer<float>& buffer,
             else if (msg.isNoteOff())
                 inputNoteOff(msg.getNoteNumber());
             else if (msg.isPitchWheel())
-                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f)
-                                  / 8192.0f);
+                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
             else if (msg.isProgramChange())
                 programChange(msg.getProgramChangeNumber());
             else if (msg.isController() && msg.getControllerNumber() == 64)
@@ -344,7 +311,9 @@ juce::AudioProcessorEditor* Mg1Processor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<Mg1Editor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<Mg1Editor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -376,14 +345,11 @@ void Mg1Processor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }

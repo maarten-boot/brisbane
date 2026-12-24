@@ -5,8 +5,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
 // temp directory once; Brighton finds them under bitmaps/ (root set
 // with brightonSetHome(), G24), exactly as in
@@ -26,8 +25,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-crumar-roadrunner-brighton");
+    root = bjCacheRoot().getChildFile("bristol-crumar-roadrunner-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -35,28 +33,24 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 RoadrunnerProcessor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
@@ -69,41 +63,24 @@ void brightonCallback(int controller, int oper, int value)
 // (brightonRoadRunner.c: Front Panel Mods panel 4 devices
 // 0..3 = memory 0..3, Options panel 0 devices 0..21 =
 // memory 4..25, Memory Panel 3 devices 0..1 = memory 26..27).
-struct DeviceSync { const char* param; int panel; int device; float scale; };
+struct DeviceSync
+{
+    const char* param;
+    int panel;
+    int device;
+    float scale;
+};
 const DeviceSync kDeviceSync[] = {
-    {"d0", 4, 0, 1.0f},
-    {"d1", 4, 1, 1.0f},
-    {"d2", 4, 2, 1.0f},
-    {"d3", 4, 3, 1.0f},
-    {"d4", 0, 0, 1.0f},
-    {"d5", 0, 1, 1.0f},
-    {"d6", 0, 2, 1.0f},
-    {"d7", 0, 3, 1.0f},
-    {"d8", 0, 4, 1.0f},
-    {"d9", 0, 5, 1.0f},
-    {"d10", 0, 6, 1.0f},
-    {"d11", 0, 7, 1.0f},
-    {"d12", 0, 8, 1.0f},
-    {"d13", 0, 9, 1.0f},
-    {"d14", 0, 10, 1.0f},
-    {"d15", 0, 11, 1.0f},
-    {"d16", 0, 12, 1.0f},
-    {"d17", 0, 13, 1.0f},
-    {"d18", 0, 14, 1.0f},
-    {"d19", 0, 15, 1.0f},
-    {"d20", 0, 16, 1.0f},
-    {"d21", 0, 17, 1.0f},
-    {"d22", 0, 18, 1.0f},
-    {"d23", 0, 19, 1.0f},
-    {"d24", 0, 20, 1.0f},
-    {"d25", 0, 21, 1.0f},
-    {"d26", 3, 0, 1.0f},
-    {"d27", 3, 1, 1.0f},
+    {"d0", 4, 0, 1.0f},   {"d1", 4, 1, 1.0f},   {"d2", 4, 2, 1.0f},   {"d3", 4, 3, 1.0f},   {"d4", 0, 0, 1.0f},
+    {"d5", 0, 1, 1.0f},   {"d6", 0, 2, 1.0f},   {"d7", 0, 3, 1.0f},   {"d8", 0, 4, 1.0f},   {"d9", 0, 5, 1.0f},
+    {"d10", 0, 6, 1.0f},  {"d11", 0, 7, 1.0f},  {"d12", 0, 8, 1.0f},  {"d13", 0, 9, 1.0f},  {"d14", 0, 10, 1.0f},
+    {"d15", 0, 11, 1.0f}, {"d16", 0, 12, 1.0f}, {"d17", 0, 13, 1.0f}, {"d18", 0, 14, 1.0f}, {"d19", 0, 15, 1.0f},
+    {"d20", 0, 16, 1.0f}, {"d21", 0, 17, 1.0f}, {"d22", 0, 18, 1.0f}, {"d23", 0, 19, 1.0f}, {"d24", 0, 20, 1.0f},
+    {"d25", 0, 21, 1.0f}, {"d26", 3, 0, 1.0f},  {"d27", 3, 1, 1.0f},
 };
 } // namespace
 
-RoadrunnerEditor::RoadrunnerEditor(RoadrunnerProcessor& p) : AudioProcessorEditor(&p),
-                                           processor_(p)
+RoadrunnerEditor::RoadrunnerEditor(RoadrunnerProcessor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -124,8 +101,7 @@ RoadrunnerEditor::RoadrunnerEditor(RoadrunnerProcessor& p) : AudioProcessorEdito
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -134,8 +110,7 @@ RoadrunnerEditor::RoadrunnerEditor(RoadrunnerProcessor& p) : AudioProcessorEdito
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -152,7 +127,7 @@ RoadrunnerEditor::~RoadrunnerEditor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -160,17 +135,22 @@ RoadrunnerEditor::~RoadrunnerEditor()
 void RoadrunnerEditor::paint(juce::Graphics& g)
 {
     static bool firstPaint = true;
-    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (firstPaint)
+    {
+        firstPaint = false;
+        bjLog("editor: first paint");
+    }
     if (brightonWin_ == nullptr)
     {
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol - Crumar Roadrunner: Brighton bitmaps failed to extract.\n"
-                         "The synth still plays; see bristol-crumar-roadrunner-log.txt in " + bjCacheRoot().getFullPathName() + " "
-                         "(DiagLog build).",
-                         getLocalBounds().reduced(20),
-                         juce::Justification::centred, 3);
+                         "The synth still plays; see bristol-crumar-roadrunner-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
@@ -198,15 +178,14 @@ void RoadrunnerEditor::paint(juce::Graphics& g)
 
 juce::Point<int> RoadrunnerEditor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void RoadrunnerEditor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel (204,305,790,555) in 1000-scale; in
@@ -214,15 +193,15 @@ void RoadrunnerEditor::mouseDown(const juce::MouseEvent& e)
     // (x 10..135) sits beside it and Front Panel Mods below
     // (y 119..138), outside this rect.
     pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void RoadrunnerEditor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -240,7 +219,8 @@ void RoadrunnerEditor::mouseUp(const juce::MouseEvent& e)
 
 void RoadrunnerEditor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -248,7 +228,8 @@ void RoadrunnerEditor::mouseDrag(const juce::MouseEvent& e)
 
 void RoadrunnerEditor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -263,15 +244,11 @@ void RoadrunnerEditor::syncParamsToGui()
     for (const auto& s : kDeviceSync)
     {
         float v = processor_.apvts.getRawParameterValue(s.param)->load();
-        const juce::String key = juce::String(s.param) + "@"
-                                 + juce::String(s.panel);
+        const juce::String key = juce::String(s.param) + "@" + juce::String(s.panel);
         auto it = lastSynced_.find(key);
-        if (it == lastSynced_.end()
-            || std::abs(it->second - v) > 0.001f)
+        if (it == lastSynced_.end() || std::abs(it->second - v) > 0.001f)
         {
-            bjSetDevicePanel(brightonWin_, s.panel, s.device,
-                        s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f)
-                                       : v * s.scale);
+            bjSetDevicePanel(brightonWin_, s.panel, s.device, s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f) : v * s.scale);
             lastSynced_[key] = v;
         }
     }
@@ -280,7 +257,8 @@ void RoadrunnerEditor::syncParamsToGui()
 
 void RoadrunnerEditor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();

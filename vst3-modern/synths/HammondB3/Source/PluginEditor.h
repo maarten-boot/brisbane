@@ -7,8 +7,7 @@
 // what libbrighton rendered (765x400, the hammondB3App window size) and
 // injects mouse events into Brighton. No JUCE widgets replace
 // Brighton devices.
-class HammondB3Editor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class HammondB3Editor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit HammondB3Editor(HammondB3Processor& p);

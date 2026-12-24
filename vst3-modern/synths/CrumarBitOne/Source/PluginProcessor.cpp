@@ -11,15 +11,11 @@
 #include <cmath>
 #include <cstring>
 
-namespace
-{
+namespace {
 // Velocity curve exponents for address 69 stepped 0..25
 // (audiothread.c mapVelocityCurve V_COUNT+0..25).
-const float kVelPower[26] = {
-    0.05f, 0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f,
-    1.0f, 1.1f, 1.2f, 1.3f, 1.4f, 1.5f, 1.6f, 1.7f, 1.8f, 1.9f,
-    2.0f, 2.2f, 2.4f, 2.6f, 2.8f, 3.0f
-};
+const float kVelPower[26] = {0.05f, 0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f, 1.1f, 1.2f,
+                             1.3f,  1.4f, 1.5f, 1.6f, 1.7f, 1.8f, 1.9f, 2.0f, 2.2f, 2.4f, 2.6f, 2.8f, 3.0f};
 // NRP ids (bristolmidiapi.h)
 constexpr int kNrpGain = 16382;
 constexpr int kNrpDetune = 16381;
@@ -28,7 +24,10 @@ constexpr int kNrpDebug = 16379;
 constexpr int kNrpGlide = 16378;
 constexpr int kNrpEnable = 16377;
 
-float clamp01(float v) { return juce::jlimit(0.0f, 1.0f, v); }
+float clamp01(float v)
+{
+    return juce::jlimit(0.0f, 1.0f, v);
+}
 
 // Decimal value the panel entry pot computes for a raw 0..1
 // scratch value (bitoneEntryPot: min + v*(max-min+1)/range).
@@ -41,8 +40,10 @@ int steppedOf(int addr, float raw)
 {
     const auto& r = kBitOneRange[addr];
     int v = (int) decimalOf(addr, raw);
-    if (v > (int) r.maxV) v = (int) r.maxV;
-    if (v < (int) r.minV) v = (int) r.minV;
+    if (v > (int) r.maxV)
+        v = (int) r.maxV;
+    if (v < (int) r.minV)
+        v = (int) r.minV;
     return v;
 }
 // G32: host/Simple-view text of an address = the panel's two-digit entry display
@@ -62,16 +63,12 @@ float rawOfText(int addr, const juce::String& t)
 }
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-BitOneProcessor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout BitOneProcessor::createLayout()
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
-    auto addFloat = [&layout](const juce::String& id,
-                              const juce::String& name,
-                              float lo, float hi, float def) {
-        layout.add(std::make_unique<juce::AudioParameterFloat>(
-            juce::ParameterID{id, 1}, name,
-            juce::NormalisableRange<float>(lo, hi), def));
+    auto addFloat = [&layout](const juce::String& id, const juce::String& name, float lo, float hi, float def) {
+        layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{id, 1}, name,
+                                                               juce::NormalisableRange<float>(lo, hi), def));
     };
     // Panel globals (devices 200/201 mode, 202 stereo, 203 tune,
     // 206/207 volumes, 226 mod, 227 bend).
@@ -102,9 +99,7 @@ BitOneProcessor::createLayout()
 }
 
 BitOneProcessor::BitOneProcessor()
-    : AudioProcessor(BusesProperties()
-                         .withOutput("Output",
-                                     juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjLog("processor ctor");
@@ -119,8 +114,10 @@ BitOneProcessor::BitOneProcessor()
     for (int addr = 189; addr >= 0; --addr)
     {
         const auto& r = kBitOneRange[addr];
-        if (r.flags & 1) continue;   // B1_INACTIVE
-        if (r.flags & 64) continue;  // B1_NO_LOAD
+        if (r.flags & 1)
+            continue; // B1_INACTIVE
+        if (r.flags & 64)
+            continue; // B1_NO_LOAD
         applyAddress(0, addr, clamp01(kFactoryMem[0].param[addr]), false);
     }
     layers_[0].params.lGain = layers_[0].params.rGain = 0.8f;
@@ -155,7 +152,8 @@ int BitOneProcessor::voiceLimit(int layer) const
 {
     // bitoneInit: lower 6, upper 3; 126/2 halves the lower in
     // split/layer (upper configured count is already 3).
-    if (layer == 1) return 3;
+    if (layer == 1)
+        return 3;
     return keyMode_ == 0 ? 6 : 3;
 }
 
@@ -163,14 +161,16 @@ int BitOneProcessor::activeVoiceCount(int layer) const
 {
     int n = 0;
     for (auto& v : layers_[(size_t) layer].voices)
-        if (v.active && v.gate) ++n;
+        if (v.active && v.gate)
+            ++n;
     return n;
 }
 
 float BitOneProcessor::mapVelocity(int layer, float vel01) const
 {
     const float p = layers_[(size_t) layer].velPower;
-    if (p == 1.0f) return clamp01(vel01);
+    if (p == 1.0f)
+        return clamp01(vel01);
     return std::pow(clamp01(vel01), p);
 }
 
@@ -195,8 +195,7 @@ void BitOneProcessor::setGlobalParam(const char* id, float v)
 // routine). Used for host automation, startup slot-0 shim and
 // host program-change loads. Panel-originated edits arrive as
 // engine messages directly (handleBrightonMsg).
-void BitOneProcessor::applyAddress(int layer, int addr, float raw,
-                                   bool /*fromPanel*/)
+void BitOneProcessor::applyAddress(int layer, int addr, float raw, bool /*fromPanel*/)
 {
     auto& L = layers_[(size_t) layer];
     const auto& r = kBitOneRange[addr];
@@ -216,19 +215,36 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw,
     {
         case 0: // extended-entry toggle, dispatch is null
             return;
-        case 1: case 2: case 3: case 53: case 54: case 55:
-        case 81: case 87: // bitoneLFO: always sends to lower sid
+        case 1:
+        case 2:
+        case 3:
+        case 53:
+        case 54:
+        case 55:
+        case 81:
+        case 87: // bitoneLFO: always sends to lower sid
         {
-            if (v == 0) return;
-            const int cont = addr == 1 ? 13 : addr == 2 ? 14
-                           : addr == 3 ? 15 : addr == 53 ? 21
-                           : addr == 54 ? 22 : addr == 55 ? 23
-                           : addr == 81 ? 16 : 24;
+            if (v == 0)
+                return;
+            const int cont = addr == 1    ? 13
+                             : addr == 2  ? 14
+                             : addr == 3  ? 15
+                             : addr == 53 ? 21
+                             : addr == 54 ? 22
+                             : addr == 55 ? 23
+                             : addr == 81 ? 16
+                                          : 24;
             applyEngineMsg(0, 126, cont, 16383);
             return;
         }
-        case 24: case 25: case 26: case 27:
-        case 35: case 36: case 37: case 38: // bitoneHarmonics
+        case 24:
+        case 25:
+        case 26:
+        case 27:
+        case 35:
+        case 36:
+        case 37:
+        case 38: // bitoneHarmonics
         {
             const int osc = addr >= 35 ? 5 : 4;
             const int parm = addr - (addr >= 35 ? 35 : 24);
@@ -238,7 +254,8 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw,
                 bool any = false;
                 for (int i = 0; i < 4; ++i)
                     any = any || rawAddr(layer, base + i) > 0.0f;
-                if (!any) return; // last harmonic stays (Bristol)
+                if (!any)
+                    return; // last harmonic stays (Bristol)
                 applyEngineMsg(layer, osc, parm, 0);
                 return;
             }
@@ -246,8 +263,7 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw,
             const int exclAddr = addr >= 35 ? 96 : 95;
             if (rawAddr(layer, exclAddr) > 0.0f)
                 for (int i = 0; i < 4; ++i)
-                    if (base + i != addr
-                        && rawAddr(layer, base + i) > 0.0f)
+                    if (base + i != addr && rawAddr(layer, base + i) > 0.0f)
                     {
                         applyEngineMsg(layer, osc, i, 0);
                         setAddrParam(layer, base + i, 0.0f);
@@ -256,15 +272,13 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw,
         }
         case 64: // b1SetSplit
         {
-            if (keyMode_ == 0) return;
-            auto dec = [this](int l) {
-                return steppedOf(64, rawAddr(l, 64));
-            };
+            if (keyMode_ == 0)
+                return;
+            auto dec = [this](int l) { return steppedOf(64, rawAddr(l, 64)); };
             if (keyMode_ == 1)
             {
                 highKey_ = dec(0) + 36;
-                lowKey_ = (rawAddr(0, 121) > 0.0f ? dec(1) : dec(0))
-                          + 1 + 36;
+                lowKey_ = (rawAddr(0, 121) > 0.0f ? dec(1) : dec(0)) + 1 + 36;
             }
             else if (rawAddr(0, 121) > 0.0f)
             {
@@ -285,43 +299,57 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw,
                 lt = v;
             else if (rawAddr(0, 122) > 0.0f)
             {
-                if (layer == 1) ut = v; else lt = v;
+                if (layer == 1)
+                    ut = v;
+                else
+                    lt = v;
             }
             else
                 ut = steppedOf(65, rawAddr(0, 65));
-            if (lt != -1) layers_[0].transpose = lt - 12;
-            else layers_[1].transpose = ut - 12;
+            if (lt != -1)
+                layers_[0].transpose = lt - 12;
+            else
+                layers_[1].transpose = ut - 12;
             return;
         }
-        case 66: case 67: case 110: case 111: case 112: case 113:
-        case 114: case 115: case 116: case 117: case 118:
+        case 66:
+        case 67:
+        case 110:
+        case 111:
+        case 112:
+        case 113:
+        case 114:
+        case 115:
+        case 116:
+        case 117:
+        case 118:
             // bitoneStereo: recompute layer pans from volumes,
             // channel gains, stereo button and Bit100 flag.
-        {
-            const bool stereo = rawParam("stereo") > 0.5f;
-            const bool bit100 = rawAddr(0, 118) > 0.0f;
-            const float lvol = rawAddr(0, 66);
-            const float uvol = bit100 ? rawAddr(1, 66) : rawAddr(0, 67);
-            auto& lo = layers_[0].params;
-            auto& up = layers_[1].params;
-            if (stereo)
             {
-                lo.lPan = lvol * rawAddr(0, 112);
-                lo.rPan = lvol * rawAddr(0, 113);
-                up.lPan = uvol * rawAddr(0, 116);
-                up.rPan = uvol * rawAddr(0, 117);
+                const bool stereo = rawParam("stereo") > 0.5f;
+                const bool bit100 = rawAddr(0, 118) > 0.0f;
+                const float lvol = rawAddr(0, 66);
+                const float uvol = bit100 ? rawAddr(1, 66) : rawAddr(0, 67);
+                auto& lo = layers_[0].params;
+                auto& up = layers_[1].params;
+                if (stereo)
+                {
+                    lo.lPan = lvol * rawAddr(0, 112);
+                    lo.rPan = lvol * rawAddr(0, 113);
+                    up.lPan = uvol * rawAddr(0, 116);
+                    up.rPan = uvol * rawAddr(0, 117);
+                }
+                else
+                {
+                    lo.lPan = lvol * rawAddr(0, 110);
+                    lo.rPan = lvol * rawAddr(0, 111);
+                    up.lPan = uvol * rawAddr(0, 114);
+                    up.rPan = uvol * rawAddr(0, 115);
+                }
+                if (keyMode_ == 0)
+                    up.lPan = up.rPan = 0.0f;
+                return;
             }
-            else
-            {
-                lo.lPan = lvol * rawAddr(0, 110);
-                lo.rPan = lvol * rawAddr(0, 111);
-                up.lPan = uvol * rawAddr(0, 114);
-                up.rPan = uvol * rawAddr(0, 115);
-            }
-            if (keyMode_ == 0)
-                up.lPan = up.rPan = 0.0f;
-            return;
-        }
         case 69: // bitoneVelocity NRP
         {
             const int idx = juce::jlimit(0, 25, v);
@@ -335,15 +363,13 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw,
             return;
         }
         case 72: // bitoneOmni: sends chord reseq 0 (Bristol bug)
-            applyEngineMsg(rawAddr(layer, 120) == 0.0f ? 1 : 0,
-                           64, 17, 0);
+            applyEngineMsg(rawAddr(layer, 120) == 0.0f ? 1 : 0, 64, 17, 0);
             return;
         case 73: // bitoneMidi channel
         {
             int newchan = juce::jlimit(0, 15, v - 1);
             if (layer == 1 && rawAddr(0, 120) == 0.0f)
-                newchan = juce::jlimit(
-                    0, 15, steppedOf(73, rawAddr(0, 73)) - 1);
+                newchan = juce::jlimit(0, 15, steppedOf(73, rawAddr(0, 73)) - 1);
             if (rawAddr(layer, 72) > 0.0f)
             {
                 L.channel = newchan; // omni: not sent to engine
@@ -360,32 +386,40 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw,
                 layers_[0].channel = newchan;
             return;
         }
-        case 74: case 75: case 130: case 131:
-        case 193: case 194: case 195:
+        case 74:
+        case 75:
+        case 130:
+        case 131:
+        case 193:
+        case 194:
+        case 195:
             // Memory search / save-other: panel-only actions, no
             // engine message. Host automation of these is inert;
             // the panel path performs them verbatim.
             return;
         case 76: // bitoneRelease panic (lower sid only in panel)
-            if (v != 0) allNotesOff(-1, false);
+            if (v != 0)
+                allNotesOff(-1, false);
             return;
         case 80: // unison via range 126/7 (panel button does both)
             applyEngineMsg(layer, 126, 7, v);
             return;
-        case 95: case 96: // harmonic exclusivity enable
+        case 95:
+        case 96: // harmonic exclusivity enable
         {
-            if (v == 0) return;
+            if (v == 0)
+                return;
             const int osc = addr == 95 ? 4 : 5;
             const int base = addr == 95 ? 24 : 35;
             float value = 1.0f;
             for (int i = 0; i < 4; ++i)
                 if (rawAddr(layer, base + i) > 0.0f)
                 {
-                    applyEngineMsg(layer, osc, i,
-                                   (int) (value * 16383.0f));
+                    applyEngineMsg(layer, osc, i, (int) (value * 16383.0f));
                     if (value == 0.0f)
                         setAddrParam(layer, base + i, 0.0f);
-                    if ((value -= 1.0f) < 0.0f) value = 0.0f;
+                    if ((value -= 1.0f) < 0.0f)
+                        value = 0.0f;
                 }
             return;
         }
@@ -426,8 +460,7 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw,
 // One Bristol engine message (controller/operator/value, value
 // 0..16383 continuous or small stepped integer), as sent by the
 // panel dispatch or translated from a host address above.
-void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper,
-                                     int value)
+void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper, int value)
 {
     auto& L = layers_[(size_t) layer];
     auto& P = L.params;
@@ -449,15 +482,26 @@ void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper,
         {
             case 0: // ARP_ENABLE
                 L.arpOn = on;
-                if (!on && !L.seqOn) stopStep(layer);
+                if (!on && !L.seqOn)
+                    stopStep(layer);
                 break;
-            case 1: L.arpDir = juce::jlimit(0, 3, stepped(151)); break;
-            case 2: L.arpRange = juce::jlimit(0, 3, stepped(152)); break;
-            case 3: L.arpRate = v; break;
-            case 4: break; // ARP_CLOCK (external clock, unused)
-            case 5: L.arpTrigger = on; break;
-            case 6: break; // POLY_2 (Jupiter only)
-            case 16: // CHORD_ENABLE
+            case 1:
+                L.arpDir = juce::jlimit(0, 3, stepped(151));
+                break;
+            case 2:
+                L.arpRange = juce::jlimit(0, 3, stepped(152));
+                break;
+            case 3:
+                L.arpRate = v;
+                break;
+            case 4:
+                break; // ARP_CLOCK (external clock, unused)
+            case 5:
+                L.arpTrigger = on;
+                break;
+            case 6:
+                break; // POLY_2 (Jupiter only)
+            case 16:   // CHORD_ENABLE
                 L.chordOn = on;
                 break;
             case 17: // CHORD_RESEQ
@@ -480,17 +524,28 @@ void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper,
                 }
                 break;
             case 18: // CHORD_KEY
-                if (L.fillChordActive) L.fillBuf.push_back(value);
+                if (L.fillChordActive)
+                    L.fillBuf.push_back(value);
                 break;
             case 32: // SEQ_ENABLE
                 L.seqOn = on;
-                if (!on && !L.arpOn) stopStep(layer);
+                if (!on && !L.arpOn)
+                    stopStep(layer);
                 break;
-            case 33: L.arpDir = juce::jlimit(0, 3, stepped(160)); break;
-            case 34: L.arpRange = juce::jlimit(0, 3, stepped(161)); break;
-            case 35: L.arpRate = v; break;
-            case 36: break; // SEQ_CLOCK
-            case 37: L.arpTrigger = on; break;
+            case 33:
+                L.arpDir = juce::jlimit(0, 3, stepped(160));
+                break;
+            case 34:
+                L.arpRange = juce::jlimit(0, 3, stepped(161));
+                break;
+            case 35:
+                L.arpRate = v;
+                break;
+            case 36:
+                break; // SEQ_CLOCK
+            case 37:
+                L.arpTrigger = on;
+                break;
             case 38: // SEQ_RESEQ
                 if (on)
                 {
@@ -511,9 +566,11 @@ void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper,
                 }
                 break;
             case 39: // SEQ_KEY
-                if (L.fillSeqActive) L.fillBuf.push_back(value);
+                if (L.fillSeqActive)
+                    L.fillBuf.push_back(value);
                 break;
-            default: break;
+            default:
+                break;
         }
         return;
     }
@@ -522,50 +579,138 @@ void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper,
     {
         switch (oper)
         {
-            case 0: L.glideValue = v; break;
-            case 1: masterTune_ = v; break;
-            case 2: break; // voicecount: mode from 127 high/low
-            case 3: P.lGain = v; break;
-            case 4: P.rGain = v; break;
-            case 5: P.lPan = v; break;
-            case 6: P.rPan = v; break;
-            case 7: P.unison = on; break;
-            case 8: P.noiseMix = v; break;
-            case 12: P.wheelGain = v; break;
-            case 13: if (on) P.lfo1Wave = 0; break;
-            case 14: if (on) P.lfo1Wave = 1; break;
-            case 15: if (on) P.lfo1Wave = 2; break;
-            case 16: if (on) P.lfo1Wave = 4; break;
-            case 17: P.lfo1Dco1 = v; break;
-            case 18: P.lfo1Dco2 = v; break;
-            case 19: P.lfo1Vcf = v; break;
-            case 20: P.lfo1Vca = v; break;
-            case 21: if (on) P.lfo2Wave = 0; break;
-            case 22: if (on) P.lfo2Wave = 1; break;
-            case 23: if (on) P.lfo2Wave = 2; break;
-            case 24: if (on) P.lfo2Wave = 4; break;
-            case 25: P.lfo2Dco1 = v; break;
-            case 26: P.lfo2Dco2 = v; break;
-            case 27: P.lfo2Vcf = v; break;
-            case 28: P.lfo2Vca = v; break;
-            case 29: P.lfo1Uni = on; break;
-            case 30: P.lfo2Uni = on; break;
-            case 31: P.noiseUni = on; break;
-            case 32: P.envPwm1 = v; break;
-            case 33: P.envPwm2 = v; break;
-            case 34: P.lfo1Pwm1 = v; break;
-            case 35: P.lfo1Pwm2 = v; break;
-            case 36: P.lfo2Pwm1 = v; break;
-            case 37: P.lfo2Pwm2 = v; break;
-            case 38: P.sync = on; break;
-            case 39: P.envInv = on; break;
-            case 40: P.fm = v; break;
-            case 41: P.dco1Mix = v; break;
+            case 0:
+                L.glideValue = v;
+                break;
+            case 1:
+                masterTune_ = v;
+                break;
+            case 2:
+                break; // voicecount: mode from 127 high/low
+            case 3:
+                P.lGain = v;
+                break;
+            case 4:
+                P.rGain = v;
+                break;
+            case 5:
+                P.lPan = v;
+                break;
+            case 6:
+                P.rPan = v;
+                break;
+            case 7:
+                P.unison = on;
+                break;
+            case 8:
+                P.noiseMix = v;
+                break;
+            case 12:
+                P.wheelGain = v;
+                break;
+            case 13:
+                if (on)
+                    P.lfo1Wave = 0;
+                break;
+            case 14:
+                if (on)
+                    P.lfo1Wave = 1;
+                break;
+            case 15:
+                if (on)
+                    P.lfo1Wave = 2;
+                break;
+            case 16:
+                if (on)
+                    P.lfo1Wave = 4;
+                break;
+            case 17:
+                P.lfo1Dco1 = v;
+                break;
+            case 18:
+                P.lfo1Dco2 = v;
+                break;
+            case 19:
+                P.lfo1Vcf = v;
+                break;
+            case 20:
+                P.lfo1Vca = v;
+                break;
+            case 21:
+                if (on)
+                    P.lfo2Wave = 0;
+                break;
+            case 22:
+                if (on)
+                    P.lfo2Wave = 1;
+                break;
+            case 23:
+                if (on)
+                    P.lfo2Wave = 2;
+                break;
+            case 24:
+                if (on)
+                    P.lfo2Wave = 4;
+                break;
+            case 25:
+                P.lfo2Dco1 = v;
+                break;
+            case 26:
+                P.lfo2Dco2 = v;
+                break;
+            case 27:
+                P.lfo2Vcf = v;
+                break;
+            case 28:
+                P.lfo2Vca = v;
+                break;
+            case 29:
+                P.lfo1Uni = on;
+                break;
+            case 30:
+                P.lfo2Uni = on;
+                break;
+            case 31:
+                P.noiseUni = on;
+                break;
+            case 32:
+                P.envPwm1 = v;
+                break;
+            case 33:
+                P.envPwm2 = v;
+                break;
+            case 34:
+                P.lfo1Pwm1 = v;
+                break;
+            case 35:
+                P.lfo1Pwm2 = v;
+                break;
+            case 36:
+                P.lfo2Pwm1 = v;
+                break;
+            case 37:
+                P.lfo2Pwm2 = v;
+                break;
+            case 38:
+                P.sync = on;
+                break;
+            case 39:
+                P.envInv = on;
+                break;
+            case 40:
+                P.fm = v;
+                break;
+            case 41:
+                P.dco1Mix = v;
+                break;
             case 42: // velocity curve (also via NRP)
                 L.velPower = kVelPower[juce::jlimit(0, 25, value)];
                 break;
-            case 43: P.mwd = v; break;
-            default: break; // 101/126 dummy
+            case 43:
+                P.mwd = v;
+                break;
+            default:
+                break; // 101/126 dummy
         }
         return;
     }
@@ -573,93 +718,162 @@ void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper,
     switch (controller)
     {
         case 0: // LFO1
-            if (oper == 0) P.lfo1Rate = v;
-            else if (oper == 1) P.lfo1Sync = on;
-            else if (oper == 2) P.lfo1VelSens = v;
-            else if (oper == 3) P.lfo1WheelSens = v;
+            if (oper == 0)
+                P.lfo1Rate = v;
+            else if (oper == 1)
+                P.lfo1Sync = on;
+            else if (oper == 2)
+                P.lfo1VelSens = v;
+            else if (oper == 3)
+                P.lfo1WheelSens = v;
             break;
         case 1: // LFO2
-            if (oper == 0) P.lfo2Rate = v;
-            else if (oper == 1) P.lfo2Sync = on;
-            else if (oper == 2) P.lfo2VelSens = v;
-            else if (oper == 3) P.lfo2WheelSens = v;
+            if (oper == 0)
+                P.lfo2Rate = v;
+            else if (oper == 1)
+                P.lfo2Sync = on;
+            else if (oper == 2)
+                P.lfo2VelSens = v;
+            else if (oper == 3)
+                P.lfo2WheelSens = v;
             break;
         case 2: // LFO1 env
-            if (oper == 0) P.lfo1EnvA = v;
-            else if (oper == 1) P.lfoEnvD = v;
-            else if (oper == 2) P.lfoEnvS = v;
-            else if (oper == 3) P.lfoEnvR = v;
-            else if (oper == 4) P.lfo1EnvGain = v;
-            else if (oper == 5) P.lfo1EnvVel = v;
-            else if (oper == 6) P.lfo1EnvRezero = on;
-            else if (oper == 7) P.lfo1EnvCond = on;
+            if (oper == 0)
+                P.lfo1EnvA = v;
+            else if (oper == 1)
+                P.lfoEnvD = v;
+            else if (oper == 2)
+                P.lfoEnvS = v;
+            else if (oper == 3)
+                P.lfoEnvR = v;
+            else if (oper == 4)
+                P.lfo1EnvGain = v;
+            else if (oper == 5)
+                P.lfo1EnvVel = v;
+            else if (oper == 6)
+                P.lfo1EnvRezero = on;
+            else if (oper == 7)
+                P.lfo1EnvCond = on;
             break;
         case 3: // LFO2 env
-            if (oper == 0) P.lfo2EnvA = v;
-            else if (oper == 1) P.lfoEnvD = v;
-            else if (oper == 2) P.lfoEnvS = v;
-            else if (oper == 3) P.lfoEnvR = v;
-            else if (oper == 4) P.lfo2EnvGain = v;
-            else if (oper == 5) P.lfo2EnvVel = v;
-            else if (oper == 6) P.lfo2EnvRezero = on;
-            else if (oper == 7) P.lfo2EnvCond = on;
+            if (oper == 0)
+                P.lfo2EnvA = v;
+            else if (oper == 1)
+                P.lfoEnvD = v;
+            else if (oper == 2)
+                P.lfoEnvS = v;
+            else if (oper == 3)
+                P.lfoEnvR = v;
+            else if (oper == 4)
+                P.lfo2EnvGain = v;
+            else if (oper == 5)
+                P.lfo2EnvVel = v;
+            else if (oper == 6)
+                P.lfo2EnvRezero = on;
+            else if (oper == 7)
+                P.lfo2EnvCond = on;
             break;
         case 4: // DCO1
-            if (oper >= 0 && oper <= 3) P.dco1Harm[oper] = v;
-            else if (oper == 4) P.dco1Tri = v;
-            else if (oper == 5) P.dco1Ramp = v;
-            else if (oper == 6) P.dco1Pulse = v;
-            else if (oper == 7) P.dco1Pw = v;
-            else if (oper == 8) P.dco1Semi = value;
-            else if (oper == 10) P.dco1VelPwm = v;
-            else if (oper == 11) P.dco1Square = v;
-            else if (oper == 12) P.dco1Sub = v;
+            if (oper >= 0 && oper <= 3)
+                P.dco1Harm[oper] = v;
+            else if (oper == 4)
+                P.dco1Tri = v;
+            else if (oper == 5)
+                P.dco1Ramp = v;
+            else if (oper == 6)
+                P.dco1Pulse = v;
+            else if (oper == 7)
+                P.dco1Pw = v;
+            else if (oper == 8)
+                P.dco1Semi = value;
+            else if (oper == 10)
+                P.dco1VelPwm = v;
+            else if (oper == 11)
+                P.dco1Square = v;
+            else if (oper == 12)
+                P.dco1Sub = v;
             break;
         case 5: // DCO2
-            if (oper >= 0 && oper <= 3) P.dco2Harm[oper] = v;
-            else if (oper == 4) P.dco2Tri = v;
-            else if (oper == 5) P.dco2Ramp = v;
-            else if (oper == 6) P.dco2Pulse = v;
-            else if (oper == 7) P.dco2Pw = v;
-            else if (oper == 8) P.dco2Semi = value;
-            else if (oper == 9) P.dco2Tune = v;
-            else if (oper == 10) P.dco2VelPwm = v;
-            else if (oper == 11) P.dco2Square = v;
-            else if (oper == 12) P.dco2Sub = v;
+            if (oper >= 0 && oper <= 3)
+                P.dco2Harm[oper] = v;
+            else if (oper == 4)
+                P.dco2Tri = v;
+            else if (oper == 5)
+                P.dco2Ramp = v;
+            else if (oper == 6)
+                P.dco2Pulse = v;
+            else if (oper == 7)
+                P.dco2Pw = v;
+            else if (oper == 8)
+                P.dco2Semi = value;
+            else if (oper == 9)
+                P.dco2Tune = v;
+            else if (oper == 10)
+                P.dco2VelPwm = v;
+            else if (oper == 11)
+                P.dco2Square = v;
+            else if (oper == 12)
+                P.dco2Sub = v;
             break;
         case 6: // filter
-            if (oper == 0) P.cutoff = v;
-            else if (oper == 1) P.resonance = v;
-            else if (oper == 2) P.filterMod = v;
-            else if (oper == 3) P.keyTrack = v;
-            else if (oper == 4) P.filterType = value;
+            if (oper == 0)
+                P.cutoff = v;
+            else if (oper == 1)
+                P.resonance = v;
+            else if (oper == 2)
+                P.filterMod = v;
+            else if (oper == 3)
+                P.keyTrack = v;
+            else if (oper == 4)
+                P.filterType = value;
             break;
         case 7: // filter env
-            if (oper == 0) P.fEnvA = v;
-            else if (oper == 1) P.fEnvD = v;
-            else if (oper == 2) P.fEnvS = v;
-            else if (oper == 3) P.fEnvR = v;
-            else if (oper == 4) P.fEnvGain = v;
-            else if (oper == 5) P.fEnvVel = v;
-            else if (oper == 6) P.fEnvRezero = on;
-            else if (oper == 7) P.fEnvCond = on;
-            else if (oper == 8) P.fEnvVelAdr = v;
+            if (oper == 0)
+                P.fEnvA = v;
+            else if (oper == 1)
+                P.fEnvD = v;
+            else if (oper == 2)
+                P.fEnvS = v;
+            else if (oper == 3)
+                P.fEnvR = v;
+            else if (oper == 4)
+                P.fEnvGain = v;
+            else if (oper == 5)
+                P.fEnvVel = v;
+            else if (oper == 6)
+                P.fEnvRezero = on;
+            else if (oper == 7)
+                P.fEnvCond = on;
+            else if (oper == 8)
+                P.fEnvVelAdr = v;
             break;
         case 9: // amp env
-            if (oper == 0) P.aEnvA = v;
-            else if (oper == 1) P.aEnvD = v;
-            else if (oper == 2) P.aEnvS = v;
-            else if (oper == 3) P.aEnvR = v;
-            else if (oper == 4) P.aEnvGain = v;
-            else if (oper == 5) P.aEnvVel = v;
-            else if (oper == 6) P.aEnvRezero = on;
-            else if (oper == 7) P.aEnvCond = on;
-            else if (oper == 8) P.aEnvVelAdr = v;
+            if (oper == 0)
+                P.aEnvA = v;
+            else if (oper == 1)
+                P.aEnvD = v;
+            else if (oper == 2)
+                P.aEnvS = v;
+            else if (oper == 3)
+                P.aEnvR = v;
+            else if (oper == 4)
+                P.aEnvGain = v;
+            else if (oper == 5)
+                P.aEnvVel = v;
+            else if (oper == 6)
+                P.aEnvRezero = on;
+            else if (oper == 7)
+                P.aEnvCond = on;
+            else if (oper == 8)
+                P.aEnvVelAdr = v;
             break;
         case 10: // noise
-            if (oper == 0) P.noiseGainOp = v;
-            else if (oper == 1) P.noisePink = on;
-            else if (oper == 2) P.noisePinkAmt = v;
+            if (oper == 0)
+                P.noiseGainOp = v;
+            else if (oper == 1)
+                P.noisePink = on;
+            else if (oper == 2)
+                P.noisePinkAmt = v;
             break;
         default:
             break;
@@ -668,8 +882,7 @@ void BitOneProcessor::applyEngineMsg(int layer, int controller, int oper,
 
 // Reverse-map a panel engine message to its data-entry address
 // host parameter (mirror only; engine state already applied).
-void BitOneProcessor::reverseMap(int layer, int controller, int oper,
-                                 int value)
+void BitOneProcessor::reverseMap(int layer, int controller, int oper, int value)
 {
     // Globals first.
     if (controller == 126 && oper == 1)
@@ -680,8 +893,7 @@ void BitOneProcessor::reverseMap(int layer, int controller, int oper,
     }
     if (controller == 126 && (oper == 3 || oper == 4))
     {
-        setGlobalParam(oper == 3 ? "volumeL" : "volumeR",
-                       clamp01(value / 16383.0f));
+        setGlobalParam(oper == 3 ? "volumeL" : "volumeR", clamp01(value / 16383.0f));
         globalSnapshot_[oper == 3 ? 3 : 4] = clamp01(value / 16383.0f);
         return;
     }
@@ -730,8 +942,7 @@ void BitOneProcessor::reverseMap(int layer, int controller, int oper,
     }
 }
 
-void BitOneProcessor::handleBrightonMsg(int controller, int oper,
-                                        int value, int chan)
+void BitOneProcessor::handleBrightonMsg(int controller, int oper, int value, int chan)
 {
     if (syncingToGui)
         return;
@@ -745,8 +956,7 @@ void BitOneProcessor::handleBrightonMsg(int controller, int oper,
         if (a < 0 || a >= 200 || l < 0 || l > 1)
             return;
         const int f = kBitOneRange[a].flags;
-        if ((f & (0x001 | 0x040)) != 0 || a >= (l == 0 ? 190 : 100)
-            || (l == 1 && (f & 0x004) != 0))
+        if ((f & (0x001 | 0x040)) != 0 || a >= (l == 0 ? 190 : 100) || (l == 1 && (f & 0x004) != 0))
             return;
         const float m = l == 0 ? bjMemParam(a) : bjSecondMemParam(a);
         if (m >= 0.0f)
@@ -766,9 +976,7 @@ void BitOneProcessor::handleBrightonMsg(int controller, int oper,
     // again); recover the slider position in the platform layer.
     if (controller == 0xf00)
     {
-        const float raw = value > 0
-            ? clamp01((float) std::sqrt((double) value) / 16383.0f)
-            : 0.0f;
+        const float raw = value > 0 ? clamp01((float) std::sqrt((double) value) / 16383.0f) : 0.0f;
         const float pw = raw * 2.0f - 1.0f;
         layers_[0].pitchWheel = pw;
         layers_[1].pitchWheel = pw;
@@ -780,9 +988,7 @@ void BitOneProcessor::handleBrightonMsg(int controller, int oper,
     // double-scale: value = (raw*16383*16383) >> 7.
     if (controller == 0x1001)
     {
-        const float raw = value > 0
-            ? clamp01((float) std::sqrt((double) value * 128.0) / 16383.0f)
-            : 0.0f;
+        const float raw = value > 0 ? clamp01((float) std::sqrt((double) value * 128.0) / 16383.0f) : 0.0f;
         layers_[0].modWheel = raw;
         layers_[1].modWheel = raw;
         setGlobalParam("modSlider", raw);
@@ -804,9 +1010,7 @@ void BitOneProcessor::handleBrightonMsg(int controller, int oper,
                 break;
             case kNrpVelocity:
                 L.velPower = kVelPower[juce::jlimit(0, 25, value - 500)];
-                setAddrParam(layer, 69,
-                             (float) juce::jlimit(0, 25, value - 500)
-                                 / 26.0f);
+                setAddrParam(layer, 69, (float) juce::jlimit(0, 25, value - 500) / 26.0f);
                 break;
             case kNrpGain:
                 L.emuGain = clamp01(value / 16383.0f) * 64.0f;
@@ -827,16 +1031,14 @@ void BitOneProcessor::handleBrightonMsg(int controller, int oper,
         else if ((value & 0xffffff00) == 0x900) // LOWKEY
         {
             lowKey_ = value & 0xff;
-            keyMode_ = (highKey_ >= 127 && lowKey_ >= 126) ? 0
-                     : (highKey_ >= 127 && lowKey_ == 0) ? 2 : 1;
+            keyMode_ = (highKey_ >= 127 && lowKey_ >= 126) ? 0 : (highKey_ >= 127 && lowKey_ == 0) ? 2 : 1;
             setGlobalParam("keyMode", (float) keyMode_);
             globalSnapshot_[0] = (float) keyMode_;
         }
         else if ((value & 0xffffff00) == 0xa00) // HIGHKEY
         {
             highKey_ = value & 0xff;
-            keyMode_ = (highKey_ >= 127 && lowKey_ >= 126) ? 0
-                     : (highKey_ >= 127 && lowKey_ == 0) ? 2 : 1;
+            keyMode_ = (highKey_ >= 127 && lowKey_ >= 126) ? 0 : (highKey_ >= 127 && lowKey_ == 0) ? 2 : 1;
             setGlobalParam("keyMode", (float) keyMode_);
             globalSnapshot_[0] = (float) keyMode_;
         }
@@ -870,9 +1072,16 @@ void BitOneProcessor::pollHostParams()
     {
         globalSnapshot_[0] = km;
         keyMode_ = juce::jlimit(0, 2, (int) km);
-        if (keyMode_ == 0) { highKey_ = 127; lowKey_ = 126; }
+        if (keyMode_ == 0)
+        {
+            highKey_ = 127;
+            lowKey_ = 126;
+        }
         else if (keyMode_ == 2 && rawAddr(0, 121) == 0.0f)
-        { highKey_ = 127; lowKey_ = 0; }
+        {
+            highKey_ = 127;
+            lowKey_ = 0;
+        }
         else
             applyAddress(0, 64, rawAddr(0, 64), false);
         applyAddress(0, 66, rawAddr(0, 66), false); // stereo pans
@@ -915,8 +1124,7 @@ void BitOneProcessor::pollHostParams()
     }
 }
 
-int BitOneProcessor::pendingPanelSync(int* layers, int* addrs,
-                                      float* values) const
+int BitOneProcessor::pendingPanelSync(int* layers, int* addrs, float* values) const
 {
     int n = 0;
     for (int l = 0; l < 2; ++l)
@@ -983,13 +1191,12 @@ void BitOneProcessor::voiceNoteOn(int layer, int note, float velocity)
         }
         targets.push_back(target);
     }
-    const float targetPitch = 0.5f
-        + ((float) note + (float) L.transpose + L.pitchWheel * 2.0f
-           + (masterTune_ - 0.5f) * 2.0f - 69.0f) / 120.0f;
+    const float targetPitch =
+        0.5f +
+        ((float) note + (float) L.transpose + L.pitchWheel * 2.0f + (masterTune_ - 0.5f) * 2.0f - 69.0f) / 120.0f;
     // Engine glide: glide = value^2 * glidemax (bristolbitone.c
     // 126/0, NRP glide sets glidemax, default 5).
-    const double glideSeconds =
-        (double) L.glideValue * L.glideValue * L.glideMax;
+    const double glideSeconds = (double) L.glideValue * L.glideValue * L.glideMax;
     for (auto* target : targets)
     {
         const bool hadLastKey = target->note >= 0;
@@ -1000,9 +1207,7 @@ void BitOneProcessor::voiceNoteOn(int layer, int note, float velocity)
         target->age = ++ageCounter_;
         target->glideStep = 0.0f;
         if (hadLastKey && glideSeconds > 0.0)
-            target->glideStep = (float) (std::abs(targetPitch
-                                                  - target->currentPitch)
-                                         / (glideSeconds * sampleRate_));
+            target->glideStep = (float) (std::abs(targetPitch - target->currentPitch) / (glideSeconds * sampleRate_));
         if (!hadLastKey || glideSeconds == 0.0)
             target->currentPitch = targetPitch;
     }
@@ -1017,8 +1222,7 @@ void BitOneProcessor::voiceNoteOff(int layer, int note)
 
 int BitOneProcessor::rateSamples(int layer) const
 {
-    return bristolarp::rateSamples(layers_[(size_t) layer].arpRate,
-                                   sampleRate_);
+    return bristolarp::rateSamples(layers_[(size_t) layer].arpRate, sampleRate_);
 }
 
 void BitOneProcessor::stopStep(int layer)
@@ -1147,10 +1351,7 @@ void BitOneProcessor::layerNoteOff(int layer, int note)
         }
     if (!known)
         return;
-    L.held.erase(std::remove_if(L.held.begin(), L.held.end(),
-                                [note](const HeldNote& h) {
-                                    return h.input == note;
-                                }),
+    L.held.erase(std::remove_if(L.held.begin(), L.held.end(), [note](const HeldNote& h) { return h.input == note; }),
                  L.held.end());
     if (L.arpOn || L.seqOn)
     {
@@ -1212,13 +1413,11 @@ void BitOneProcessor::allNotesOff(int layer, bool soundOff)
     }
 }
 
-void BitOneProcessor::inputNoteOn(int note, float velocity, int channel,
-                                  bool gui)
+void BitOneProcessor::inputNoteOn(int note, float velocity, int channel, bool gui)
 {
     const bool omni = rawAddr(0, 72) > 0.0f;
     const bool separate = rawAddr(0, 120) > 0.0f;
-    if (!gui && separate && channel == layers_[1].channel
-        && channel != layers_[0].channel)
+    if (!gui && separate && channel == layers_[1].channel && channel != layers_[0].channel)
     {
         layerNoteOn(1, note, velocity);
         return;
@@ -1255,8 +1454,10 @@ void BitOneProcessor::applySlotToLayer(int layer, int slot, int fromAddr)
     for (int addr = fromAddr - 1; addr >= 0; --addr)
     {
         const auto& r = kBitOneRange[addr];
-        if (r.flags & 1) continue;
-        if (r.flags & 64) continue;
+        if (r.flags & 1)
+            continue;
+        if (r.flags & 64)
+            continue;
         const float raw = clamp01(mem[addr]);
         if (auto* p = apvts.getParameter(addrId(layer, addr)))
             p->setValueNotifyingHost(p->convertTo0to1(raw));
@@ -1290,8 +1491,7 @@ void BitOneProcessor::applySlotToLayer(int layer, int slot, int fromAddr)
 }
 
 // ------------------------------------------------------------ render
-void BitOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                    int start, int num)
+void BitOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -1321,14 +1521,10 @@ void BitOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
         for (int i = 0; i < num; ++i)
             gateBuf_[(size_t) i] = anyGate ? 1.0f : 0.0f;
         L.globals.velocity = maxVel > 0.0f ? maxVel : 1.0f;
-        L.globals.render(L.params, gateBuf_.data(), L.modWheel, num,
-                         sampleRate_);
-        const float* gLfo1 = L.params.lfo1Uni
-            ? L.globals.lfo1Buf.buf.data() : nullptr;
-        const float* gLfo2 = L.params.lfo2Uni
-            ? L.globals.lfo2Buf.buf.data() : nullptr;
-        const float* gNoise = L.params.noiseUni
-            ? L.globals.noiseBuf.buf.data() : nullptr;
+        L.globals.render(L.params, gateBuf_.data(), L.modWheel, num, sampleRate_);
+        const float* gLfo1 = L.params.lfo1Uni ? L.globals.lfo1Buf.buf.data() : nullptr;
+        const float* gLfo2 = L.params.lfo2Uni ? L.globals.lfo2Buf.buf.data() : nullptr;
+        const float* gNoise = L.params.noiseUni ? L.globals.noiseBuf.buf.data() : nullptr;
         for (auto& v : L.voices)
         {
             if (!v.active)
@@ -1336,18 +1532,15 @@ void BitOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
             for (int i = 0; i < num; ++i)
             {
                 gateBuf_[(size_t) i] = v.gate ? 1.0f : 0.0f;
-                const float target = 0.5f
-                    + ((float) v.note + (float) L.transpose
-                       + L.pitchWheel * 2.0f
-                       + (masterTune_ - 0.5f) * 2.0f - 69.0f) / 120.0f;
+                const float target = 0.5f + ((float) v.note + (float) L.transpose + L.pitchWheel * 2.0f +
+                                             (masterTune_ - 0.5f) * 2.0f - 69.0f) /
+                                                120.0f;
                 if (v.glideStep > 0.0f)
                 {
                     if (v.currentPitch < target)
-                        v.currentPitch = juce::jmin(
-                            target, v.currentPitch + v.glideStep);
+                        v.currentPitch = juce::jmin(target, v.currentPitch + v.glideStep);
                     else
-                        v.currentPitch = juce::jmax(
-                            target, v.currentPitch - v.glideStep);
+                        v.currentPitch = juce::jmax(target, v.currentPitch - v.glideStep);
                     if (v.currentPitch == target)
                         v.glideStep = 0.0f;
                 }
@@ -1361,17 +1554,14 @@ void BitOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
             // (operateOneBitone panning).
             if (keyMode_ == 0 && layer == 0 && (v.index & 1) == 0)
                 std::swap(lg, rg);
-            v.voice.render(L.params, pitchBuf_.data(), gateBuf_.data(),
-                           v.velocity, L.modWheel, gLfo1, gLfo2, gNoise,
-                           lg * 0.45f, rg * 0.45f,
-                           mixL_.data(), mixR_.data(), num);
+            v.voice.render(L.params, pitchBuf_.data(), gateBuf_.data(), v.velocity, L.modWheel, gLfo1, gLfo2, gNoise,
+                           lg * 0.45f, rg * 0.45f, mixL_.data(), mixR_.data(), num);
             if (!v.gate && v.voice.envelopeDone())
                 v.active = false;
         }
     }
     float* outL = buffer.getWritePointer(0, start);
-    float* outR = buffer.getNumChannels() > 1
-                      ? buffer.getWritePointer(1, start) : nullptr;
+    float* outR = buffer.getNumChannels() > 1 ? buffer.getWritePointer(1, start) : nullptr;
     for (int i = 0; i < num; ++i)
     {
         outL[i] += mixL_[(size_t) i];
@@ -1380,8 +1570,7 @@ void BitOneProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void BitOneProcessor::processBlock(juce::AudioBuffer<float>& buffer,
-                                   juce::MidiBuffer& midi)
+void BitOneProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -1419,8 +1608,7 @@ void BitOneProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         const auto msg = metadata.getMessage();
         const int channel = msg.getChannel() - 1;
         if (msg.isNoteOn())
-            inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity(),
-                        channel, false);
+            inputNoteOn(msg.getNoteNumber(), msg.getFloatVelocity(), channel, false);
         else if (msg.isNoteOff())
             inputNoteOff(msg.getNoteNumber(), channel, false);
         else if (msg.isPitchWheel())
@@ -1437,9 +1625,7 @@ void BitOneProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             // (accept program change) is 0; loads lower layer,
             // shims addresses 0..99 only.
             if (rawAddr(0, 71) == 0.0f)
-                applySlotToLayer(0, bank_ * 100
-                                        + msg.getProgramChangeNumber(),
-                                 100);
+                applySlotToLayer(0, bank_ * 100 + msg.getProgramChangeNumber(), 100);
         }
         else if (msg.isController())
         {
@@ -1481,8 +1667,7 @@ void BitOneProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     for (int layer = 0; layer < 2; ++layer)
     {
         auto& L = layers_[(size_t) layer];
-        if ((L.arpOn || L.seqOn) && !L.held.empty()
-            && L.currentStepNote != -1)
+        if ((L.arpOn || L.seqOn) && !L.held.empty() && L.currentStepNote != -1)
         {
             L.countdown -= numSamples;
             if (L.countdown <= 0)
@@ -1497,12 +1682,13 @@ void BitOneProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
 juce::AudioProcessorEditor* BitOneProcessor::createEditor()
 {
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<BitOneEditor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<BitOneEditor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 }
 
 // ------------------------------------------------------------ state
-namespace
-{
+namespace {
 struct EngineBlob
 {
     bitonevoice::Params params[2];
@@ -1558,51 +1744,28 @@ void BitOneProcessor::getStateInformation(juce::MemoryBlock& dest)
     blob.lowKey = lowKey_;
     blob.bank = bank_;
     blob.masterTune = masterTune_;
-    state.setProperty(
-        "engineBlob",
-        juce::MemoryBlock(&blob, sizeof(blob)).toBase64Encoding(),
-        nullptr);
+    state.setProperty("engineBlob", juce::MemoryBlock(&blob, sizeof(blob)).toBase64Encoding(), nullptr);
     // Brisbane P4.4 (G19): the parameter values the engine last applied.
     // A host can change parameters while no block runs (offline render
     // setup, stopped transport): the APVTS values saved above are then
     // newer than the engine (engineBlob). Restoring these snapshots lets
     // the first pollHostParams() after a load apply exactly those changes.
-    state.setProperty(
-        "engineSnap",
-        juce::MemoryBlock(engineSnapshot_.data(), sizeof(engineSnapshot_))
-            .toBase64Encoding(),
-        nullptr);
-    state.setProperty(
-        "globalSnap",
-        juce::MemoryBlock(globalSnapshot_.data(), sizeof(globalSnapshot_))
-            .toBase64Encoding(),
-        nullptr);
+    state.setProperty("engineSnap",
+                      juce::MemoryBlock(engineSnapshot_.data(), sizeof(engineSnapshot_)).toBase64Encoding(), nullptr);
+    state.setProperty("globalSnap",
+                      juce::MemoryBlock(globalSnapshot_.data(), sizeof(globalSnapshot_)).toBase64Encoding(), nullptr);
     std::vector<float> slots((size_t) BJ_MEM_SLOTS * BJ_MEM_ACTIVE);
     std::vector<unsigned char> occupied(BJ_MEM_SLOTS);
     bjMemExport(slots.data(), occupied.data());
-    state.setProperty(
-        "memSlots",
-        juce::MemoryBlock(slots.data(), slots.size() * sizeof(float))
-            .toBase64Encoding(),
-        nullptr);
-    state.setProperty(
-        "memOccupied",
-        juce::MemoryBlock(occupied.data(), occupied.size())
-            .toBase64Encoding(),
-        nullptr);
+    state.setProperty("memSlots", juce::MemoryBlock(slots.data(), slots.size() * sizeof(float)).toBase64Encoding(),
+                      nullptr);
+    state.setProperty("memOccupied", juce::MemoryBlock(occupied.data(), occupied.size()).toBase64Encoding(), nullptr);
     std::vector<float> seqs((size_t) BJ_MEM_SLOTS * BJ_SEQ_FLOATS);
     std::vector<unsigned char> seqOcc(BJ_MEM_SLOTS);
     bjSeqExport(seqs.data(), seqOcc.data());
-    state.setProperty(
-        "seqSlots",
-        juce::MemoryBlock(seqs.data(), seqs.size() * sizeof(float))
-            .toBase64Encoding(),
-        nullptr);
-    state.setProperty(
-        "seqOccupied",
-        juce::MemoryBlock(seqOcc.data(), seqOcc.size())
-            .toBase64Encoding(),
-        nullptr);
+    state.setProperty("seqSlots", juce::MemoryBlock(seqs.data(), seqs.size() * sizeof(float)).toBase64Encoding(),
+                      nullptr);
+    state.setProperty("seqOccupied", juce::MemoryBlock(seqOcc.data(), seqOcc.size()).toBase64Encoding(), nullptr);
     if (auto xml = state.createXml())
         copyXmlToBinary(*xml, dest);
 }
@@ -1618,9 +1781,7 @@ void BitOneProcessor::setStateInformation(const void* data, int size)
     apvts.replaceState(state);
     auto decode = [&state](const char* name, void* out, size_t bytes) {
         juce::MemoryBlock block;
-        if (block.fromBase64Encoding(
-                state.getProperty(name, "").toString())
-            && block.getSize() >= bytes)
+        if (block.fromBase64Encoding(state.getProperty(name, "").toString()) && block.getSize() >= bytes)
             std::memcpy(out, block.getData(), bytes);
     };
     if (state.hasProperty("engineBlob"))
@@ -1653,8 +1814,7 @@ void BitOneProcessor::setStateInformation(const void* data, int size)
             auto seq = parse(state.getProperty(pre + "Seq", "").toString());
             if (!seq.empty())
                 L.seqOffsets = seq;
-            auto chord =
-                parse(state.getProperty(pre + "Chord", "").toString());
+            auto chord = parse(state.getProperty(pre + "Chord", "").toString());
             if (!chord.empty())
                 L.chordOffsets = chord;
         }
@@ -1673,10 +1833,8 @@ void BitOneProcessor::setStateInformation(const void* data, int size)
             engineSnapshot_[(size_t) l][(size_t) addr] = rawAddr(l, addr);
             panelMirror_[(size_t) l][(size_t) addr] = -1.0f;
         }
-    globalSnapshot_ = {(float) keyMode_, rawParam("stereo"),
-                       rawParam("masterTune"), rawParam("volumeL"),
-                       rawParam("volumeR"), rawParam("modSlider"),
-                       rawParam("bendSlider"), 0.0f};
+    globalSnapshot_ = {(float) keyMode_,    rawParam("stereo"),    rawParam("masterTune"), rawParam("volumeL"),
+                       rawParam("volumeR"), rawParam("modSlider"), rawParam("bendSlider"), 0.0f};
     // Brisbane P4.4 (G19): states saved since then carry the snapshots the
     // engine had applied; host changes not yet applied then reach the
     // engine on the next block. Older states: as above.

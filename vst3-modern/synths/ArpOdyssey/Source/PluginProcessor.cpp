@@ -6,29 +6,23 @@
 #include <algorithm>
 #include <cmath>
 
-namespace
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float def)
 {
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float def)
-{
-    return new juce::AudioParameterFloat(
-        juce::ParameterID{id, 1}, name,
-        juce::NormalisableRange<float>(0.0f, 1.0f), def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, juce::NormalisableRange<float>(0.0f, 1.0f),
+                                         def);
 }
 juce::AudioParameterBool* boolParam(const char* id, const char* name, bool def)
 {
     return new juce::AudioParameterBool(juce::ParameterID{id, 1}, name, def);
 }
-juce::AudioParameterInt* intParam(const char* id, const char* name,
-                                  int lo, int hi, int def)
+juce::AudioParameterInt* intParam(const char* id, const char* name, int lo, int hi, int def)
 {
-    return new juce::AudioParameterInt(
-        juce::ParameterID{id, 1}, name, lo, hi, def);
+    return new juce::AudioParameterInt(juce::ParameterID{id, 1}, name, lo, hi, def);
 }
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-OdysseyProcessor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout OdysseyProcessor::createLayout()
 {
     // Defaults = OdysseyVoice::Params defaults = odyssey11.mem
     // devices 0..59 + device 60 dual off. Order = panel device
@@ -36,73 +30,73 @@ OdysseyProcessor::createLayout()
     // panel-switch filter type (4 alt / 0 main), not a device.
     OdysseyVoice::Params d;
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> p;
-    p.emplace_back(floatParam("glide", "Glide", d.glide)); // 0
-    p.emplace_back(intParam("transpose", "Transpose", 0, 2, d.transpose)); // 1
-    p.emplace_back(floatParam("vco1Fm1", "VCO1 FM 1", d.vco1Fm1)); // 2
-    p.emplace_back(floatParam("vco1Fm2", "VCO1 FM 2", d.vco1Fm2)); // 3
-    p.emplace_back(floatParam("vco1Pw", "VCO1 PW", d.vco1Pw)); // 4
-    p.emplace_back(floatParam("vco1Pwm", "VCO1 PWM", d.vco1Pwm)); // 5
-    p.emplace_back(floatParam("vco1Coarse", "VCO1 Coarse", d.vco1Coarse)); // 6
-    p.emplace_back(floatParam("vco1Fine", "VCO1 Fine", d.vco1Fine)); // 7
-    p.emplace_back(boolParam("vco1Mod1Sin", "VCO1 Mod1 Sin/Sqr", d.vco1Mod1Sin)); // 8
-    p.emplace_back(boolParam("vco1Mod2Sh", "VCO1 Mod2 SH/Env", d.vco1Mod2Sh)); // 9
-    p.emplace_back(boolParam("vco1PwmSine", "VCO1 PWM Sine/Env", d.vco1PwmSine)); // 10
-    p.emplace_back(boolParam("vco1Kbd", "VCO1 KBD/LFO", d.vco1Kbd)); // 11
-    p.emplace_back(floatParam("vco2Fm1", "VCO2 FM 1", d.vco2Fm1)); // 12
-    p.emplace_back(floatParam("vco2Fm2", "VCO2 FM 2", d.vco2Fm2)); // 13
-    p.emplace_back(floatParam("vco2Pw", "VCO2 PW", d.vco2Pw)); // 14
-    p.emplace_back(floatParam("vco2Pwm", "VCO2 PWM", d.vco2Pwm)); // 15
-    p.emplace_back(floatParam("vco2Coarse", "VCO2 Coarse", d.vco2Coarse)); // 16
-    p.emplace_back(floatParam("vco2Fine", "VCO2 Fine", d.vco2Fine)); // 17
-    p.emplace_back(boolParam("vco2Mod1Sin", "VCO2 Mod1 Sin/SH", d.vco2Mod1Sin)); // 18
-    p.emplace_back(boolParam("vco2Mod2Sh", "VCO2 Mod2 SH/Env", d.vco2Mod2Sh)); // 19
-    p.emplace_back(boolParam("vco2PwmSine", "VCO2 PWM Sine/Env", d.vco2PwmSine)); // 20
-    p.emplace_back(boolParam("vco2Sync", "VCO2 Sync", d.vco2Sync)); // 21
-    p.emplace_back(floatParam("shMix1", "S/H Mix 1", d.shMix1)); // 22
-    p.emplace_back(floatParam("shMix2", "S/H Mix 2", d.shMix2)); // 23
-    p.emplace_back(floatParam("shGain", "S/H Gain", d.shGain)); // 24
-    p.emplace_back(floatParam("lfoFreq", "LFO Freq", d.lfoFreq)); // 25
-    p.emplace_back(boolParam("shMix1Ramp", "S/H Mix1 Ramp/Sqr", d.shMix1Ramp)); // 26
+    p.emplace_back(floatParam("glide", "Glide", d.glide));                          // 0
+    p.emplace_back(intParam("transpose", "Transpose", 0, 2, d.transpose));          // 1
+    p.emplace_back(floatParam("vco1Fm1", "VCO1 FM 1", d.vco1Fm1));                  // 2
+    p.emplace_back(floatParam("vco1Fm2", "VCO1 FM 2", d.vco1Fm2));                  // 3
+    p.emplace_back(floatParam("vco1Pw", "VCO1 PW", d.vco1Pw));                      // 4
+    p.emplace_back(floatParam("vco1Pwm", "VCO1 PWM", d.vco1Pwm));                   // 5
+    p.emplace_back(floatParam("vco1Coarse", "VCO1 Coarse", d.vco1Coarse));          // 6
+    p.emplace_back(floatParam("vco1Fine", "VCO1 Fine", d.vco1Fine));                // 7
+    p.emplace_back(boolParam("vco1Mod1Sin", "VCO1 Mod1 Sin/Sqr", d.vco1Mod1Sin));   // 8
+    p.emplace_back(boolParam("vco1Mod2Sh", "VCO1 Mod2 SH/Env", d.vco1Mod2Sh));      // 9
+    p.emplace_back(boolParam("vco1PwmSine", "VCO1 PWM Sine/Env", d.vco1PwmSine));   // 10
+    p.emplace_back(boolParam("vco1Kbd", "VCO1 KBD/LFO", d.vco1Kbd));                // 11
+    p.emplace_back(floatParam("vco2Fm1", "VCO2 FM 1", d.vco2Fm1));                  // 12
+    p.emplace_back(floatParam("vco2Fm2", "VCO2 FM 2", d.vco2Fm2));                  // 13
+    p.emplace_back(floatParam("vco2Pw", "VCO2 PW", d.vco2Pw));                      // 14
+    p.emplace_back(floatParam("vco2Pwm", "VCO2 PWM", d.vco2Pwm));                   // 15
+    p.emplace_back(floatParam("vco2Coarse", "VCO2 Coarse", d.vco2Coarse));          // 16
+    p.emplace_back(floatParam("vco2Fine", "VCO2 Fine", d.vco2Fine));                // 17
+    p.emplace_back(boolParam("vco2Mod1Sin", "VCO2 Mod1 Sin/SH", d.vco2Mod1Sin));    // 18
+    p.emplace_back(boolParam("vco2Mod2Sh", "VCO2 Mod2 SH/Env", d.vco2Mod2Sh));      // 19
+    p.emplace_back(boolParam("vco2PwmSine", "VCO2 PWM Sine/Env", d.vco2PwmSine));   // 20
+    p.emplace_back(boolParam("vco2Sync", "VCO2 Sync", d.vco2Sync));                 // 21
+    p.emplace_back(floatParam("shMix1", "S/H Mix 1", d.shMix1));                    // 22
+    p.emplace_back(floatParam("shMix2", "S/H Mix 2", d.shMix2));                    // 23
+    p.emplace_back(floatParam("shGain", "S/H Gain", d.shGain));                     // 24
+    p.emplace_back(floatParam("lfoFreq", "LFO Freq", d.lfoFreq));                   // 25
+    p.emplace_back(boolParam("shMix1Ramp", "S/H Mix1 Ramp/Sqr", d.shMix1Ramp));     // 26
     p.emplace_back(boolParam("shMix2Noise", "S/H Mix2 Noise/VCO2", d.shMix2Noise)); // 27
-    p.emplace_back(boolParam("shTrigKbd", "S/H Trig KBD/LFO", d.shTrigKbd)); // 28
-    p.emplace_back(floatParam("mix1", "Mix 1 Level", d.mix1)); // 29
-    p.emplace_back(floatParam("mix2", "Mix 2 Level", d.mix2)); // 30
-    p.emplace_back(floatParam("mix3", "Mix 3 Level", d.mix3)); // 31
-    p.emplace_back(floatParam("vcfMod1", "VCF Mod 1", d.vcfMod1)); // 32
-    p.emplace_back(floatParam("vcfMod2", "VCF Mod 2", d.vcfMod2)); // 33
-    p.emplace_back(floatParam("vcfMod3", "VCF Mod 3", d.vcfMod3)); // 34
-    p.emplace_back(floatParam("vcaEnvLvl", "VCA Env Level", d.vcaEnvLvl)); // 35
-    p.emplace_back(floatParam("cutoff", "VCF Cutoff", d.cutoff)); // 36
-    p.emplace_back(floatParam("resonance", "VCF Resonance", d.resonance)); // 37
-    p.emplace_back(floatParam("hpfCutoff", "HPF Cutoff", d.hpfCutoff)); // 38
-    p.emplace_back(floatParam("vcaGain", "VCA Gain", d.vcaGain)); // 39
-    p.emplace_back(boolParam("mixNoise", "Mix Noise/RM", d.mixNoise)); // 40
-    p.emplace_back(boolParam("mixVco1Ramp", "Mix VCO1 Ramp/Sqr", d.mixVco1Ramp)); // 41
-    p.emplace_back(boolParam("mixVco2Ramp", "Mix VCO2 Ramp/Sqr", d.mixVco2Ramp)); // 42
-    p.emplace_back(boolParam("vcfMod1Sh", "VCF Mod1 KBD/SH", d.vcfMod1Sh)); // 43
-    p.emplace_back(boolParam("vcfMod2Sh", "VCF Mod2 SH/LFO", d.vcfMod2Sh)); // 44
-    p.emplace_back(boolParam("vcfMod3Adsr", "VCF Mod3 ADSR/AR", d.vcfMod3Adsr)); // 45
-    p.emplace_back(boolParam("vcaAr", "VCA ADSR/AR", d.vcaAr)); // 46
-    p.emplace_back(floatParam("attack", "ADSR Attack", d.attack)); // 47
-    p.emplace_back(floatParam("decay", "ADSR Decay", d.decay)); // 48
-    p.emplace_back(floatParam("sustain", "ADSR Sustain", d.sustain)); // 49
-    p.emplace_back(floatParam("release", "ADSR Release", d.release)); // 50
-    p.emplace_back(floatParam("arAttack", "AR Attack", d.arAttack)); // 51
-    p.emplace_back(floatParam("arRelease", "AR Release", d.arRelease)); // 52
-    p.emplace_back(boolParam("adsrRepeat", "ADSR Repeat", d.adsrRepeat)); // 53
-    p.emplace_back(boolParam("multitrig", "Multitrig", d.multitrig)); // 54
-    p.emplace_back(boolParam("arRepeat", "AR Repeat", d.arRepeat)); // 55
-    p.emplace_back(boolParam("noisePink", "Noise White/Pink", d.noisePink)); // 56
-    p.emplace_back(boolParam("pitchFlat", "Pitch Flat", d.pitchFlat)); // 57
-    p.emplace_back(boolParam("pitchTrill", "Pitch Trill", d.pitchTrill)); // 58
-    p.emplace_back(boolParam("pitchSharp", "Pitch Sharp", d.pitchSharp)); // 59
-    p.emplace_back(boolParam("vco2Dual", "VCO2 Dual", d.vco2Dual)); // 60
-    p.emplace_back(boolParam("altPanel", "Alt Panel (Filter Type)", true));    return {p.begin(), p.end()};
+    p.emplace_back(boolParam("shTrigKbd", "S/H Trig KBD/LFO", d.shTrigKbd));        // 28
+    p.emplace_back(floatParam("mix1", "Mix 1 Level", d.mix1));                      // 29
+    p.emplace_back(floatParam("mix2", "Mix 2 Level", d.mix2));                      // 30
+    p.emplace_back(floatParam("mix3", "Mix 3 Level", d.mix3));                      // 31
+    p.emplace_back(floatParam("vcfMod1", "VCF Mod 1", d.vcfMod1));                  // 32
+    p.emplace_back(floatParam("vcfMod2", "VCF Mod 2", d.vcfMod2));                  // 33
+    p.emplace_back(floatParam("vcfMod3", "VCF Mod 3", d.vcfMod3));                  // 34
+    p.emplace_back(floatParam("vcaEnvLvl", "VCA Env Level", d.vcaEnvLvl));          // 35
+    p.emplace_back(floatParam("cutoff", "VCF Cutoff", d.cutoff));                   // 36
+    p.emplace_back(floatParam("resonance", "VCF Resonance", d.resonance));          // 37
+    p.emplace_back(floatParam("hpfCutoff", "HPF Cutoff", d.hpfCutoff));             // 38
+    p.emplace_back(floatParam("vcaGain", "VCA Gain", d.vcaGain));                   // 39
+    p.emplace_back(boolParam("mixNoise", "Mix Noise/RM", d.mixNoise));              // 40
+    p.emplace_back(boolParam("mixVco1Ramp", "Mix VCO1 Ramp/Sqr", d.mixVco1Ramp));   // 41
+    p.emplace_back(boolParam("mixVco2Ramp", "Mix VCO2 Ramp/Sqr", d.mixVco2Ramp));   // 42
+    p.emplace_back(boolParam("vcfMod1Sh", "VCF Mod1 KBD/SH", d.vcfMod1Sh));         // 43
+    p.emplace_back(boolParam("vcfMod2Sh", "VCF Mod2 SH/LFO", d.vcfMod2Sh));         // 44
+    p.emplace_back(boolParam("vcfMod3Adsr", "VCF Mod3 ADSR/AR", d.vcfMod3Adsr));    // 45
+    p.emplace_back(boolParam("vcaAr", "VCA ADSR/AR", d.vcaAr));                     // 46
+    p.emplace_back(floatParam("attack", "ADSR Attack", d.attack));                  // 47
+    p.emplace_back(floatParam("decay", "ADSR Decay", d.decay));                     // 48
+    p.emplace_back(floatParam("sustain", "ADSR Sustain", d.sustain));               // 49
+    p.emplace_back(floatParam("release", "ADSR Release", d.release));               // 50
+    p.emplace_back(floatParam("arAttack", "AR Attack", d.arAttack));                // 51
+    p.emplace_back(floatParam("arRelease", "AR Release", d.arRelease));             // 52
+    p.emplace_back(boolParam("adsrRepeat", "ADSR Repeat", d.adsrRepeat));           // 53
+    p.emplace_back(boolParam("multitrig", "Multitrig", d.multitrig));               // 54
+    p.emplace_back(boolParam("arRepeat", "AR Repeat", d.arRepeat));                 // 55
+    p.emplace_back(boolParam("noisePink", "Noise White/Pink", d.noisePink));        // 56
+    p.emplace_back(boolParam("pitchFlat", "Pitch Flat", d.pitchFlat));              // 57
+    p.emplace_back(boolParam("pitchTrill", "Pitch Trill", d.pitchTrill));           // 58
+    p.emplace_back(boolParam("pitchSharp", "Pitch Sharp", d.pitchSharp));           // 59
+    p.emplace_back(boolParam("vco2Dual", "VCO2 Dual", d.vco2Dual));                 // 60
+    p.emplace_back(boolParam("altPanel", "Alt Panel (Filter Type)", true));
+    return {p.begin(), p.end()};
 }
 
 OdysseyProcessor::OdysseyProcessor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjLog("processor ctor: end");
@@ -187,7 +181,8 @@ OdysseyVoice::Params OdysseyProcessor::readParams() const
     p.pitchFlat = getB("pitchFlat");
     p.pitchTrill = getB("pitchTrill");
     p.pitchSharp = getB("pitchSharp");
-    p.vco2Dual = getB("vco2Dual");    p.filterType = getB("altPanel") ? 4 : 0;
+    p.vco2Dual = getB("vco2Dual");
+    p.filterType = getB("altPanel") ? 4 : 0;
     p.velocity = velocity_;
     return p;
 }
@@ -230,15 +225,13 @@ void OdysseyProcessor::startNote(int note, float velocity, bool retrigger)
     // glide-auto switch on the Odyssey: glide from the last pitch.
     glideStep_ = 0.0f;
     const float bend = pitchWheel_.load() * 2.0f;
-    const float targetPitch =
-        0.5f + ((float) currentNote_ + bend - 69.0f) / 120.0f;
+    const float targetPitch = 0.5f + ((float) currentNote_ + bend - 69.0f) / 120.0f;
     if (hasLastKey_)
     {
         const float glide = rawParam("glide");
         const double glideSeconds = (double) glide * glide * 5.0;
         if (glideSeconds > 0.0)
-            glideStep_ = (float) (std::abs(targetPitch - currentPitch_)
-                                  / (glideSeconds * sampleRate_));
+            glideStep_ = (float) (std::abs(targetPitch - currentPitch_) / (glideSeconds * sampleRate_));
         else
             currentPitch_ = targetPitch;
     }
@@ -252,10 +245,7 @@ void OdysseyProcessor::startNote(int note, float velocity, bool retrigger)
 void OdysseyProcessor::inputNoteOn(int note, float velocity)
 {
     note = juce::jlimit(0, 127, note);
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                               [note](const HeldNote& h) {
-                                   return h.input == note;
-                               }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     const bool wasGated = gate_ && !held_.empty();
     held_.push_back({note, velocity, false});
@@ -279,10 +269,7 @@ void OdysseyProcessor::inputNoteOff(int note)
         }
     if (!found)
         return;
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                               [note](const HeldNote& h) {
-                                   return h.input == note;
-                               }),
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [note](const HeldNote& h) { return h.input == note; }),
                 held_.end());
     if (!held_.empty())
     {
@@ -298,9 +285,7 @@ void OdysseyProcessor::inputNoteOff(int note)
 
 void OdysseyProcessor::releaseHeldNotes()
 {
-    held_.erase(std::remove_if(held_.begin(), held_.end(),
-                               [](const HeldNote& h) { return h.released; }),
-                held_.end());
+    held_.erase(std::remove_if(held_.begin(), held_.end(), [](const HeldNote& h) { return h.released; }), held_.end());
     if (held_.empty())
         gate_ = false;
     else
@@ -318,8 +303,7 @@ void OdysseyProcessor::allNotesOff(bool soundOff)
         active_ = false;
 }
 
-void OdysseyProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                     int start, int num)
+void OdysseyProcessor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -341,15 +325,10 @@ void OdysseyProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
         // cases 57/59, gtune = 1 + (note_diff - 1) * (v * 2 - 1)
         // with v = -1/+1). Flat wins if both are on (Bristol:
         // last dispatch wins; params cannot express order).
-        const float ppcSemis = params.pitchFlat ? -1.0f
-                               : params.pitchSharp ? 1.0f : 0.0f;
+        const float ppcSemis = params.pitchFlat ? -1.0f : params.pitchSharp ? 1.0f : 0.0f;
         const float bendSemis = pitchWheel_.load() * 2.0f;
-        const float targetPitch = 0.5f + ((float) currentNote_
-                                          + bendSemis + ppcSemis - 69.0f)
-                                             / 120.0f;
-        const float dualPitch = 0.5f + ((float) dualNote()
-                                        + bendSemis + ppcSemis - 69.0f)
-                                           / 120.0f;
+        const float targetPitch = 0.5f + ((float) currentNote_ + bendSemis + ppcSemis - 69.0f) / 120.0f;
+        const float dualPitch = 0.5f + ((float) dualNote() + bendSemis + ppcSemis - 69.0f) / 120.0f;
         for (int i = 0; i < num; ++i)
         {
             gateBuf_[(size_t) i] = (gate_ && gatePulse_ <= 0) ? 1.0f : 0.0f;
@@ -371,8 +350,7 @@ void OdysseyProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
             pitchBuf_[(size_t) i] = currentPitch_;
             // Dual VCO2 pitch is not glided in Bristol (dFreq is
             // set directly in odysseyPreops).
-            pitch2Buf_[(size_t) i] =
-                rawParam("vco2Dual") > 0.5f ? dualPitch : currentPitch_;
+            pitch2Buf_[(size_t) i] = rawParam("vco2Dual") > 0.5f ? dualPitch : currentPitch_;
         }
         std::fill(trigBuf_.begin(), trigBuf_.begin() + num, 0.0f);
         if (triggerPending_)
@@ -380,8 +358,7 @@ void OdysseyProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
             trigBuf_[0] = 1.0f;
             triggerPending_ = false;
         }
-        voice_.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(),
-                      pitch2Buf_.data(), num, monoBuf_.data());
+        voice_.render(gateBuf_.data(), trigBuf_.data(), pitchBuf_.data(), pitch2Buf_.data(), num, monoBuf_.data());
         if (!gate_ && voice_.envelopeDone())
             active_ = false; // idle voice not rendered
     }
@@ -396,8 +373,7 @@ void OdysseyProcessor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void OdysseyProcessor::processBlock(juce::AudioBuffer<float>& buffer,
-                                    juce::MidiBuffer& midi)
+void OdysseyProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -426,16 +402,14 @@ void OdysseyProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             auto msg = (*midiIt).getMessage();
             ++midiIt;
@@ -445,8 +419,7 @@ void OdysseyProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             else if (msg.isNoteOff())
                 inputNoteOff(msg.getNoteNumber());
             else if (msg.isPitchWheel())
-                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f)
-                                  / 8192.0f);
+                pitchWheel_.store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
             else if (msg.isController() && msg.getControllerNumber() == 1)
                 modWheel_.store((float) msg.getControllerValue() / 127.0f);
             else if (msg.isController() && msg.getControllerNumber() == 64)
@@ -524,23 +497,34 @@ void OdysseyProcessor::handleBrightonMsg(int controller, int oper, int value)
     switch (controller)
     {
         case 0: // VCO1
-            if (oper == 0) setFloat("vco1Pw", v);
-            else if (oper == 1) setBool("vco1Kbd", value == 2);
-            else if (oper == 2) setFloat("vco1Coarse", v);
-            else if (oper == 10) setFloat("vco1Fine", v);
+            if (oper == 0)
+                setFloat("vco1Pw", v);
+            else if (oper == 1)
+                setBool("vco1Kbd", value == 2);
+            else if (oper == 2)
+                setFloat("vco1Coarse", v);
+            else if (oper == 10)
+                setFloat("vco1Fine", v);
             break;
         case 1: // VCO2
-            if (oper == 0) setFloat("vco2Pw", v);
-            else if (oper == 2) setFloat("vco2Coarse", v);
-            else if (oper == 7) setBool("vco2Sync", value > 0);
-            else if (oper == 10) setFloat("vco2Fine", v);
+            if (oper == 0)
+                setFloat("vco2Pw", v);
+            else if (oper == 2)
+                setFloat("vco2Coarse", v);
+            else if (oper == 7)
+                setBool("vco2Sync", value > 0);
+            else if (oper == 10)
+                setFloat("vco2Fine", v);
             break;
         case 2: // LFO
-            if (oper == 0) setFloat("lfoFreq", v);
+            if (oper == 0)
+                setFloat("lfoFreq", v);
             break;
         case 3: // Filter
-            if (oper == 0) setFloat("cutoff", v);
-            else if (oper == 1) setFloat("resonance", v);
+            if (oper == 0)
+                setFloat("cutoff", v);
+            else if (oper == 1)
+                setFloat("resonance", v);
             else if (oper == 3)
             {
                 // odysseyFiltOpt: the VCF Mod 1 slider sends (3,3) or
@@ -556,46 +540,98 @@ void OdysseyProcessor::handleBrightonMsg(int controller, int oper, int value)
                 setBool("altPanel", value == 4);
             break;
         case 4: // ADSR
-            if (oper == 0) setFloat("attack", v);
-            else if (oper == 1) setFloat("decay", v);
-            else if (oper == 2) setFloat("sustain", v);
-            else if (oper == 3) setFloat("release", v);
+            if (oper == 0)
+                setFloat("attack", v);
+            else if (oper == 1)
+                setFloat("decay", v);
+            else if (oper == 2)
+                setFloat("sustain", v);
+            else if (oper == 3)
+                setFloat("release", v);
             break;
         case 6: // Noise
-            if (oper == 1) setBool("noisePink", value > 0);
+            if (oper == 1)
+                setBool("noisePink", value > 0);
             break;
         case 7: // AR envelope (decay/sustain derived, see voice)
-            if (oper == 0) setFloat("arAttack", v);
-            else if (oper == 3) setFloat("arRelease", v);
+            if (oper == 0)
+                setFloat("arAttack", v);
+            else if (oper == 3)
+                setFloat("arRelease", v);
             break;
         case 9: // HPF
-            if (oper == 0) setFloat("hpfCutoff", v);
+            if (oper == 0)
+                setFloat("hpfCutoff", v);
             break;
         case 126: // odysseyController panel parameters
             switch (oper)
             {
-                case 0:  setFloat("glide", v); break;
-                case 2:  setFloat("vco1Fm1", v); break;
-                case 3:  setFloat("vco1Fm2", v); break;
-                case 4:  setFloat("vco1Pwm", v); break;
-                case 5:  setBool("vco1Mod1Sin", value > 0); break;
-                case 6:  setBool("vco1Mod2Sh", value > 0); break;
-                case 7:  setBool("vco1PwmSine", value > 0); break;
-                case 8:  setFloat("vco2Fm1", v); break;
-                case 9:  setFloat("vco2Fm2", v); break;
-                case 10: setFloat("vco2Pwm", v); break;
-                case 11: setBool("vco2Mod1Sin", value > 0); break;
-                case 12: setBool("vco2Mod2Sh", value > 0); break;
-                case 13: setBool("vco2PwmSine", value > 0); break;
-                case 14: setFloat("shMix1", v); break;
-                case 15: setFloat("shMix2", v); break;
-                case 16: setFloat("shGain", v); break;
-                case 17: setBool("shMix1Ramp", value > 0); break;
-                case 18: setBool("shMix2Noise", value > 0); break;
-                case 19: setBool("shTrigKbd", value > 0); break;
-                case 20: setFloat("mix1", v); break;
-                case 21: setFloat("mix2", v); break;
-                case 22: setFloat("mix3", v); break;
+                case 0:
+                    setFloat("glide", v);
+                    break;
+                case 2:
+                    setFloat("vco1Fm1", v);
+                    break;
+                case 3:
+                    setFloat("vco1Fm2", v);
+                    break;
+                case 4:
+                    setFloat("vco1Pwm", v);
+                    break;
+                case 5:
+                    setBool("vco1Mod1Sin", value > 0);
+                    break;
+                case 6:
+                    setBool("vco1Mod2Sh", value > 0);
+                    break;
+                case 7:
+                    setBool("vco1PwmSine", value > 0);
+                    break;
+                case 8:
+                    setFloat("vco2Fm1", v);
+                    break;
+                case 9:
+                    setFloat("vco2Fm2", v);
+                    break;
+                case 10:
+                    setFloat("vco2Pwm", v);
+                    break;
+                case 11:
+                    setBool("vco2Mod1Sin", value > 0);
+                    break;
+                case 12:
+                    setBool("vco2Mod2Sh", value > 0);
+                    break;
+                case 13:
+                    setBool("vco2PwmSine", value > 0);
+                    break;
+                case 14:
+                    setFloat("shMix1", v);
+                    break;
+                case 15:
+                    setFloat("shMix2", v);
+                    break;
+                case 16:
+                    setFloat("shGain", v);
+                    break;
+                case 17:
+                    setBool("shMix1Ramp", value > 0);
+                    break;
+                case 18:
+                    setBool("shMix2Noise", value > 0);
+                    break;
+                case 19:
+                    setBool("shTrigKbd", value > 0);
+                    break;
+                case 20:
+                    setFloat("mix1", v);
+                    break;
+                case 21:
+                    setFloat("mix2", v);
+                    break;
+                case 22:
+                    setFloat("mix3", v);
+                    break;
                 case 23:
                     // VCF Mod 1 slider (other route, see (3,3) above)
                     if (filtToggleSkip_ > 0)
@@ -603,28 +639,63 @@ void OdysseyProcessor::handleBrightonMsg(int controller, int oper, int value)
                     else
                         setFloat("vcfMod1", v);
                     break;
-                case 24: setFloat("vcfMod2", v); break;
-                case 25: setFloat("vcfMod3", v); break;
-                case 26: setFloat("vcaEnvLvl", v); break;
-                case 27: setFloat("vcaGain", v); break;
-                case 28: setBool("mixNoise", value > 0); break;
-                case 29: setBool("mixVco1Ramp", value > 0); break;
-                case 30: setBool("mixVco2Ramp", value > 0); break;
+                case 24:
+                    setFloat("vcfMod2", v);
+                    break;
+                case 25:
+                    setFloat("vcfMod3", v);
+                    break;
+                case 26:
+                    setFloat("vcaEnvLvl", v);
+                    break;
+                case 27:
+                    setFloat("vcaGain", v);
+                    break;
+                case 28:
+                    setBool("mixNoise", value > 0);
+                    break;
+                case 29:
+                    setBool("mixVco1Ramp", value > 0);
+                    break;
+                case 30:
+                    setBool("mixVco2Ramp", value > 0);
+                    break;
                 case 31: // panel 1=KBD
                     setBool("vcfMod1Sh", value == 0);
                     filtToggleSkip_ = 2;
                     break;
-                case 32: setBool("vcfMod2Sh", value > 0); break;
-                case 33: setBool("vcfMod3Adsr", value > 0); break;
-                case 34: setBool("vcaAr", value > 0); break;
-                case 49: setBool("multitrig", value == 0); break;
-                case 53: setBool("adsrRepeat", value == 0); break;
-                case 55: setBool("arRepeat", value != 0); break;
-                case 57: setBool("pitchFlat", value > 0); break;
-                case 58: setBool("pitchTrill", value > 0); break;
-                case 59: setBool("pitchSharp", value > 0); break;
-                case 60: setBool("vco2Dual", value == 0); break;
-                default: break;
+                case 32:
+                    setBool("vcfMod2Sh", value > 0);
+                    break;
+                case 33:
+                    setBool("vcfMod3Adsr", value > 0);
+                    break;
+                case 34:
+                    setBool("vcaAr", value > 0);
+                    break;
+                case 49:
+                    setBool("multitrig", value == 0);
+                    break;
+                case 53:
+                    setBool("adsrRepeat", value == 0);
+                    break;
+                case 55:
+                    setBool("arRepeat", value != 0);
+                    break;
+                case 57:
+                    setBool("pitchFlat", value > 0);
+                    break;
+                case 58:
+                    setBool("pitchTrill", value > 0);
+                    break;
+                case 59:
+                    setBool("pitchSharp", value > 0);
+                    break;
+                case 60:
+                    setBool("vco2Dual", value == 0);
+                    break;
+                default:
+                    break;
             }
             break;
         default:
@@ -639,7 +710,9 @@ juce::AudioProcessorEditor* OdysseyProcessor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<OdysseyEditor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<OdysseyEditor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -671,14 +744,11 @@ void OdysseyProcessor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
                 {
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
                 }
             }
         }

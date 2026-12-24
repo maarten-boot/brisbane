@@ -7,8 +7,7 @@
 // what libbrighton rendered (660x138, the roadrunnerApp window size) and
 // injects mouse events into Brighton. No JUCE widgets replace
 // Brighton devices.
-class RoadrunnerEditor : public juce::AudioProcessorEditor,
-                   private juce::Timer
+class RoadrunnerEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit RoadrunnerEditor(RoadrunnerProcessor& p);

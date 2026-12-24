@@ -5,8 +5,7 @@
 #include "BitmapManifest.h"
 #include "BjLog.h"
 
-namespace
-{
+namespace {
 // Extract the real Brighton XPM bitmaps (embedded via BinaryData) to a
 // temp directory once; Brighton finds them under bitmaps/ (root set
 // with brightonSetHome(), G24), exactly as in
@@ -26,8 +25,7 @@ int extractBitmaps(juce::File& rootOut)
         rootOut = root;
         return extractedCount;
     }
-    root = bjCacheRoot()
-               .getChildFile("bristol-yamaha-cs-80-brighton");
+    root = bjCacheRoot().getChildFile("bristol-yamaha-cs-80-brighton");
     int ok = 0;
     for (const auto& b : kBjBitmaps)
     {
@@ -35,28 +33,24 @@ int extractBitmaps(juce::File& rootOut)
         const char* data = BinaryData::getNamedResource(b.symbol, size);
         if (data == nullptr || size <= 0)
         {
-            bjLog((juce::String("extractBitmaps: resource missing: ")
-                   + b.symbol).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: resource missing: ") + b.symbol).toRawUTF8());
             continue;
         }
         auto file = root.getChildFile(b.relPath);
         file.getParentDirectory().createDirectory();
-        if (file.replaceWithData(data, (size_t) size)
-            && file.existsAsFile() && file.getSize() == size)
+        if (file.replaceWithData(data, (size_t) size) && file.existsAsFile() && file.getSize() == size)
             ++ok;
         else
-            bjLog((juce::String("extractBitmaps: write failed: ")
-                   + file.getFullPathName()).toRawUTF8());
+            bjLog((juce::String("extractBitmaps: write failed: ") + file.getFullPathName()).toRawUTF8());
     }
     extractedCount = ok;
     rootOut = root;
-    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/"
-           + juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0])))
-           + " bitmaps in " + root.getFullPathName()).toRawUTF8());
+    bjLog((juce::String("extractBitmaps: ") + juce::String(ok) + "/" +
+           juce::String((int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]))) + " bitmaps in " + root.getFullPathName())
+              .toRawUTF8());
     return ok;
 }
-constexpr int kNumBitmaps =
-    (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
+constexpr int kNumBitmaps = (int) (sizeof(kBjBitmaps) / sizeof(kBjBitmaps[0]));
 
 Cs80Processor* g_processorForBrighton = nullptr;
 void brightonCallback(int controller, int oper, int value)
@@ -69,160 +63,54 @@ void brightonCallback(int controller, int oper, int value)
 // (brightonCS80.c: main panel 1 devices 0..79 + 128..146,
 // opts panel 0 devices 80..127 as 0..47, mods panel 3
 // devices 133..144 as 0..11).
-struct DeviceSync { const char* param; int panel; int device; float scale; };
-const DeviceSync kDeviceSync[] = {
-    {"d0", 1, 0, 1.0f},
-    {"d1", 1, 1, 1.0f},
-    {"d2", 1, 2, 1.0f},
-    {"d3", 1, 3, 1.0f},
-    {"d4", 1, 4, 1.0f},
-    {"d5", 1, 5, 1.0f},
-    {"d6", 1, 6, 1.0f},
-    {"d7", 1, 7, 1.0f},
-    {"d8", 1, 8, 1.0f},
-    {"d9", 1, 9, 1.0f},
-    {"d10", 1, 10, 1.0f},
-    {"d11", 1, 11, 1.0f},
-    {"d12", 1, 12, 1.0f},
-    {"d13", 1, 13, 1.0f},
-    {"d14", 1, 14, 1.0f},
-    {"d15", 1, 15, 1.0f},
-    {"d16", 1, 16, 1.0f},
-    {"d17", 1, 17, 1.0f},
-    {"d18", 1, 18, 1.0f},
-    {"d19", 1, 19, 1.0f},
-    {"d20", 1, 20, 1.0f},
-    {"d21", 1, 21, 1.0f},
-    {"d22", 1, 22, 1.0f},
-    {"d23", 1, 23, 1.0f},
-    {"d24", 1, 24, 1.0f},
-    {"d25", 1, 25, 1.0f},
-    {"d26", 1, 26, 1.0f},
-    {"d27", 1, 27, 1.0f},
-    {"d28", 1, 28, 1.0f},
-    {"d29", 1, 29, 1.0f},
-    {"d30", 1, 30, 1.0f},
-    {"d31", 1, 31, 1.0f},
-    {"d32", 1, 32, 1.0f},
-    {"d33", 1, 33, 1.0f},
-    {"d34", 1, 34, 1.0f},
-    {"d35", 1, 35, 1.0f},
-    {"d36", 1, 36, 1.0f},
-    {"d37", 1, 37, 1.0f},
-    {"d38", 1, 38, 1.0f},
-    {"d39", 1, 39, 1.0f},
-    {"d40", 1, 40, 1.0f},
-    {"d41", 1, 41, 1.0f},
-    {"d42", 1, 42, 1.0f},
-    {"d43", 1, 43, 1.0f},
-    {"d44", 1, 44, 1.0f},
-    {"d45", 1, 45, 1.0f},
-    {"d46", 1, 46, 1.0f},
-    {"d47", 1, 47, 1.0f},
-    {"d48", 1, 48, 1.0f},
-    {"d49", 1, 49, 1.0f},
-    {"d50", 1, 50, 1.0f},
-    {"d51", 1, 51, 1.0f},
-    {"d52", 1, 52, 1.0f},
-    {"d53", 1, 53, 1.0f},
-    {"d54", 1, 54, 1.0f},
-    {"d55", 1, 55, 1.0f},
-    {"d56", 1, 56, 1.0f},
-    {"d57", 1, 57, 1.0f},
-    {"d58", 1, 58, 1.0f},
-    {"d59", 1, 59, 1.0f},
-    {"d60", 1, 60, 1.0f},
-    {"d61", 1, 61, 1.0f},
-    {"d62", 1, 62, 1.0f},
-    {"d63", 1, 63, 1.0f},
-    {"d64", 1, 64, 1.0f},
-    {"d65", 1, 65, 1.0f},
-    {"d66", 1, 66, 1.0f},
-    {"d67", 1, 67, 1.0f},
-    {"d68", 1, 68, 1.0f},
-    {"d69", 1, 69, 1.0f},
-    {"d70", 1, 70, 1.0f},
-    {"d71", 1, 71, 1.0f},
-    {"d72", 1, 72, 1.0f},
-    {"d73", 1, 73, 1.0f},
-    {"d74", 1, 74, 1.0f},
-    {"d75", 1, 75, 1.0f},
-    {"d76", 1, 76, 1.0f},
-    {"d77", 1, 77, 1.0f},
-    {"d78", 1, 78, 1.0f},
-    {"d79", 1, 79, 1.0f},
-    {"d80", 0, 0, 1.0f},
-    {"d81", 0, 1, 1.0f},
-    {"d82", 0, 2, 1.0f},
-    {"d83", 0, 3, 1.0f},
-    {"d84", 0, 4, 1.0f},
-    {"d85", 0, 5, 1.0f},
-    {"d86", 0, 6, 1.0f},
-    {"d87", 0, 7, 1.0f},
-    {"d88", 0, 8, 1.0f},
-    {"d89", 0, 9, 1.0f},
-    {"d90", 0, 10, 1.0f},
-    {"d91", 0, 11, 1.0f},
-    {"d92", 0, 12, 1.0f},
-    {"d93", 0, 13, 1.0f},
-    {"d94", 0, 14, 1.0f},
-    {"d95", 0, 15, 1.0f},
-    {"d96", 0, 16, 1.0f},
-    {"d97", 0, 17, 1.0f},
-    {"d98", 0, 18, 1.0f},
-    {"d99", 0, 19, 1.0f},
-    {"d100", 0, 20, 1.0f},
-    {"d101", 0, 21, 1.0f},
-    {"d102", 0, 22, 1.0f},
-    {"d103", 0, 23, 1.0f},
-    {"d104", 0, 24, 1.0f},
-    {"d105", 0, 25, 1.0f},
-    {"d106", 0, 26, 1.0f},
-    {"d107", 0, 27, 1.0f},
-    {"d108", 0, 28, 1.0f},
-    {"d109", 0, 29, 1.0f},
-    {"d110", 0, 30, 1.0f},
-    {"d111", 0, 31, 1.0f},
-    {"d112", 0, 32, 1.0f},
-    {"d113", 0, 33, 1.0f},
-    {"d114", 0, 34, 1.0f},
-    {"d115", 0, 35, 1.0f},
-    {"d116", 0, 36, 1.0f},
-    {"d117", 0, 37, 1.0f},
-    {"d118", 0, 38, 1.0f},
-    {"d119", 0, 39, 1.0f},
-    {"d120", 0, 40, 1.0f},
-    {"d121", 0, 41, 1.0f},
-    {"d122", 0, 42, 1.0f},
-    {"d123", 0, 43, 1.0f},
-    {"d124", 0, 44, 1.0f},
-    {"d125", 0, 45, 1.0f},
-    {"d126", 0, 46, 1.0f},
-    {"d127", 0, 47, 1.0f},
-    {"d128", 1, 128, 1.0f},
-    {"d129", 1, 129, 1.0f},
-    {"d130", 1, 130, 1.0f},
-    {"d131", 1, 131, 1.0f},
-    {"d132", 1, 132, 1.0f},
-    {"d133", 3, 0, 1.0f},
-    {"d134", 3, 1, 1.0f},
-    {"d135", 3, 2, 1.0f},
-    {"d136", 3, 3, 1.0f},
-    {"d137", 3, 4, 1.0f},
-    {"d138", 3, 5, 1.0f},
-    {"d139", 3, 6, 1.0f},
-    {"d140", 3, 7, 1.0f},
-    {"d141", 3, 8, 1.0f},
-    {"d142", 3, 9, 1.0f},
-    {"d143", 3, 10, 1.0f},
-    {"d144", 3, 11, 1.0f},
-    {"d145", 1, 145, 1.0f},
-    {"d146", 1, 146, 1.0f}
+struct DeviceSync
+{
+    const char* param;
+    int panel;
+    int device;
+    float scale;
 };
+const DeviceSync kDeviceSync[] = {
+    {"d0", 1, 0, 1.0f},     {"d1", 1, 1, 1.0f},     {"d2", 1, 2, 1.0f},     {"d3", 1, 3, 1.0f},
+    {"d4", 1, 4, 1.0f},     {"d5", 1, 5, 1.0f},     {"d6", 1, 6, 1.0f},     {"d7", 1, 7, 1.0f},
+    {"d8", 1, 8, 1.0f},     {"d9", 1, 9, 1.0f},     {"d10", 1, 10, 1.0f},   {"d11", 1, 11, 1.0f},
+    {"d12", 1, 12, 1.0f},   {"d13", 1, 13, 1.0f},   {"d14", 1, 14, 1.0f},   {"d15", 1, 15, 1.0f},
+    {"d16", 1, 16, 1.0f},   {"d17", 1, 17, 1.0f},   {"d18", 1, 18, 1.0f},   {"d19", 1, 19, 1.0f},
+    {"d20", 1, 20, 1.0f},   {"d21", 1, 21, 1.0f},   {"d22", 1, 22, 1.0f},   {"d23", 1, 23, 1.0f},
+    {"d24", 1, 24, 1.0f},   {"d25", 1, 25, 1.0f},   {"d26", 1, 26, 1.0f},   {"d27", 1, 27, 1.0f},
+    {"d28", 1, 28, 1.0f},   {"d29", 1, 29, 1.0f},   {"d30", 1, 30, 1.0f},   {"d31", 1, 31, 1.0f},
+    {"d32", 1, 32, 1.0f},   {"d33", 1, 33, 1.0f},   {"d34", 1, 34, 1.0f},   {"d35", 1, 35, 1.0f},
+    {"d36", 1, 36, 1.0f},   {"d37", 1, 37, 1.0f},   {"d38", 1, 38, 1.0f},   {"d39", 1, 39, 1.0f},
+    {"d40", 1, 40, 1.0f},   {"d41", 1, 41, 1.0f},   {"d42", 1, 42, 1.0f},   {"d43", 1, 43, 1.0f},
+    {"d44", 1, 44, 1.0f},   {"d45", 1, 45, 1.0f},   {"d46", 1, 46, 1.0f},   {"d47", 1, 47, 1.0f},
+    {"d48", 1, 48, 1.0f},   {"d49", 1, 49, 1.0f},   {"d50", 1, 50, 1.0f},   {"d51", 1, 51, 1.0f},
+    {"d52", 1, 52, 1.0f},   {"d53", 1, 53, 1.0f},   {"d54", 1, 54, 1.0f},   {"d55", 1, 55, 1.0f},
+    {"d56", 1, 56, 1.0f},   {"d57", 1, 57, 1.0f},   {"d58", 1, 58, 1.0f},   {"d59", 1, 59, 1.0f},
+    {"d60", 1, 60, 1.0f},   {"d61", 1, 61, 1.0f},   {"d62", 1, 62, 1.0f},   {"d63", 1, 63, 1.0f},
+    {"d64", 1, 64, 1.0f},   {"d65", 1, 65, 1.0f},   {"d66", 1, 66, 1.0f},   {"d67", 1, 67, 1.0f},
+    {"d68", 1, 68, 1.0f},   {"d69", 1, 69, 1.0f},   {"d70", 1, 70, 1.0f},   {"d71", 1, 71, 1.0f},
+    {"d72", 1, 72, 1.0f},   {"d73", 1, 73, 1.0f},   {"d74", 1, 74, 1.0f},   {"d75", 1, 75, 1.0f},
+    {"d76", 1, 76, 1.0f},   {"d77", 1, 77, 1.0f},   {"d78", 1, 78, 1.0f},   {"d79", 1, 79, 1.0f},
+    {"d80", 0, 0, 1.0f},    {"d81", 0, 1, 1.0f},    {"d82", 0, 2, 1.0f},    {"d83", 0, 3, 1.0f},
+    {"d84", 0, 4, 1.0f},    {"d85", 0, 5, 1.0f},    {"d86", 0, 6, 1.0f},    {"d87", 0, 7, 1.0f},
+    {"d88", 0, 8, 1.0f},    {"d89", 0, 9, 1.0f},    {"d90", 0, 10, 1.0f},   {"d91", 0, 11, 1.0f},
+    {"d92", 0, 12, 1.0f},   {"d93", 0, 13, 1.0f},   {"d94", 0, 14, 1.0f},   {"d95", 0, 15, 1.0f},
+    {"d96", 0, 16, 1.0f},   {"d97", 0, 17, 1.0f},   {"d98", 0, 18, 1.0f},   {"d99", 0, 19, 1.0f},
+    {"d100", 0, 20, 1.0f},  {"d101", 0, 21, 1.0f},  {"d102", 0, 22, 1.0f},  {"d103", 0, 23, 1.0f},
+    {"d104", 0, 24, 1.0f},  {"d105", 0, 25, 1.0f},  {"d106", 0, 26, 1.0f},  {"d107", 0, 27, 1.0f},
+    {"d108", 0, 28, 1.0f},  {"d109", 0, 29, 1.0f},  {"d110", 0, 30, 1.0f},  {"d111", 0, 31, 1.0f},
+    {"d112", 0, 32, 1.0f},  {"d113", 0, 33, 1.0f},  {"d114", 0, 34, 1.0f},  {"d115", 0, 35, 1.0f},
+    {"d116", 0, 36, 1.0f},  {"d117", 0, 37, 1.0f},  {"d118", 0, 38, 1.0f},  {"d119", 0, 39, 1.0f},
+    {"d120", 0, 40, 1.0f},  {"d121", 0, 41, 1.0f},  {"d122", 0, 42, 1.0f},  {"d123", 0, 43, 1.0f},
+    {"d124", 0, 44, 1.0f},  {"d125", 0, 45, 1.0f},  {"d126", 0, 46, 1.0f},  {"d127", 0, 47, 1.0f},
+    {"d128", 1, 128, 1.0f}, {"d129", 1, 129, 1.0f}, {"d130", 1, 130, 1.0f}, {"d131", 1, 131, 1.0f},
+    {"d132", 1, 132, 1.0f}, {"d133", 3, 0, 1.0f},   {"d134", 3, 1, 1.0f},   {"d135", 3, 2, 1.0f},
+    {"d136", 3, 3, 1.0f},   {"d137", 3, 4, 1.0f},   {"d138", 3, 5, 1.0f},   {"d139", 3, 6, 1.0f},
+    {"d140", 3, 7, 1.0f},   {"d141", 3, 8, 1.0f},   {"d142", 3, 9, 1.0f},   {"d143", 3, 10, 1.0f},
+    {"d144", 3, 11, 1.0f},  {"d145", 1, 145, 1.0f}, {"d146", 1, 146, 1.0f}};
 } // namespace
 
-Cs80Editor::Cs80Editor(Cs80Processor& p) : AudioProcessorEditor(&p),
-                                           processor_(p)
+Cs80Editor::Cs80Editor(Cs80Processor& p) : AudioProcessorEditor(&p), processor_(p)
 {
     bjLog("editor ctor: start");
     juce::File root;
@@ -243,8 +131,7 @@ Cs80Editor::Cs80Editor(Cs80Processor& p) : AudioProcessorEditor(&p),
         processor_.syncingToGui = true;
         brightonWin_ = bjCreate(root.getFullPathName().toRawUTF8());
         processor_.syncingToGui = false;
-        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok"
-                                      : "editor ctor: bjCreate FAILED");
+        bjLog(brightonWin_ != nullptr ? "editor ctor: bjCreate ok" : "editor ctor: bjCreate FAILED");
     }
     else
     {
@@ -253,8 +140,7 @@ Cs80Editor::Cs80Editor(Cs80Processor& p) : AudioProcessorEditor(&p),
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2,
-                    BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
     setSize(BJ_WIDTH, BJ_HEIGHT);
@@ -271,7 +157,7 @@ Cs80Editor::~Cs80Editor()
 {
     stopTimer();
     processor_.requestPanic(); // no stuck notes after editor close
-    bjDestroy(brightonWin_); // P4.4: torn down when the last editor closes
+    bjDestroy(brightonWin_);   // P4.4: torn down when the last editor closes
     if (g_processorForBrighton == &processor_)
         g_processorForBrighton = nullptr;
 }
@@ -279,17 +165,22 @@ Cs80Editor::~Cs80Editor()
 void Cs80Editor::paint(juce::Graphics& g)
 {
     static bool firstPaint = true;
-    if (firstPaint) { firstPaint = false; bjLog("editor: first paint"); }
+    if (firstPaint)
+    {
+        firstPaint = false;
+        bjLog("editor: first paint");
+    }
     if (brightonWin_ == nullptr)
     {
         g.fillAll(juce::Colours::darkgrey);
         g.setColour(juce::Colours::white);
         g.setFont(16.0f);
         g.drawFittedText("Bristol - Yamaha CS-80: Brighton bitmaps failed to extract.\n"
-                         "The synth still plays; see bristol-yamaha-cs-80-log.txt in " + bjCacheRoot().getFullPathName() + " "
-                         "(DiagLog build).",
-                         getLocalBounds().reduced(20),
-                         juce::Justification::centred, 3);
+                         "The synth still plays; see bristol-yamaha-cs-80-log.txt in " +
+                             bjCacheRoot().getFullPathName() +
+                             " "
+                             "(DiagLog build).",
+                         getLocalBounds().reduced(20), juce::Justification::centred, 3);
         return;
     }
     int w = 0, h = 0;
@@ -317,15 +208,14 @@ void Cs80Editor::paint(juce::Graphics& g)
 
 juce::Point<int> Cs80Editor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1,
-                         (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1,
-                         (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
+            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
 }
 
 void Cs80Editor::mouseDown(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panel (208,724,758,248) in 1000-scale; in
@@ -333,15 +223,15 @@ void Cs80Editor::mouseDown(const juce::MouseEvent& e)
     // (23,724,186,248) sits left of it, outside. The ribbon
     // (main panel device 179) is above the keys, also outside.
     pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
-    int button = e.mods.isRightButtonDown() ? 3
-                 : e.mods.isMiddleButtonDown() ? 2 : 1;
+    int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
 }
 
 void Cs80Editor::mouseUp(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 1, pt.x, pt.y, 1);
     if (pressWasKeyboard_)
@@ -359,7 +249,8 @@ void Cs80Editor::mouseUp(const juce::MouseEvent& e)
 
 void Cs80Editor::mouseDrag(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 1);
     repaint();
@@ -367,7 +258,8 @@ void Cs80Editor::mouseDrag(const juce::MouseEvent& e)
 
 void Cs80Editor::mouseMove(const juce::MouseEvent& e)
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     auto pt = toBrighton(e.position);
     bjMouse(brightonWin_, 2, pt.x, pt.y, 0);
     if (bjFramebufferDirty())
@@ -382,15 +274,11 @@ void Cs80Editor::syncParamsToGui()
     for (const auto& s : kDeviceSync)
     {
         float v = processor_.apvts.getRawParameterValue(s.param)->load();
-        const juce::String key = juce::String(s.param) + "@"
-                                 + juce::String(s.panel);
+        const juce::String key = juce::String(s.param) + "@" + juce::String(s.panel);
         auto it = lastSynced_.find(key);
-        if (it == lastSynced_.end()
-            || std::abs(it->second - v) > 0.001f)
+        if (it == lastSynced_.end() || std::abs(it->second - v) > 0.001f)
         {
-            bjSetDevicePanel(brightonWin_, s.panel, s.device,
-                        s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f)
-                                       : v * s.scale);
+            bjSetDevicePanel(brightonWin_, s.panel, s.device, s.scale < 0.0f ? (v > 0.5f ? 0.0f : 1.0f) : v * s.scale);
             lastSynced_[key] = v;
         }
     }
@@ -399,7 +287,8 @@ void Cs80Editor::syncParamsToGui()
 
 void Cs80Editor::timerCallback()
 {
-    if (brightonWin_ == nullptr) return;
+    if (brightonWin_ == nullptr)
+        return;
     bjPump(brightonWin_);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
         syncParamsToGui();
@@ -429,17 +318,23 @@ bj::schematic::Diagram brisbaneSchematic()
         block("c1_pwml", "PWM LFO", U::Lfo, Shape::Triangle, 3.2f, 0.0f, {}, {"out"}, "LFO", "CH-I"),
         block("c1_aenv", "ENV VCA", U::Env, Shape::Env, 3.2f, 2.4f, {"gate"}, {"out"}, "ENV VCA", "CH-I"),
         block("c1_fenv", "ENV VCF", U::Env, Shape::Env, 3.2f, 4.8f, {"gate"}, {"out"}, "ENV VCF", "CH-I"),
-        block("c1_vco", "VCO", U::Vco, Shape::Triangle, 6.4f, 0.0f, {"pitch", "pwm", "env", "sub"}, {"sq/ramp", "sine"}, "VCO", "CH-I"),
+        block("c1_vco", "VCO", U::Vco, Shape::Triangle, 6.4f, 0.0f, {"pitch", "pwm", "env", "sub"}, {"sq/ramp", "sine"},
+              "VCO", "CH-I"),
         block("c1_hpf", "HPF", U::Vcf, Shape::Triangle, 9.6f, 0.4f, {"osc", "noise", "key"}, {"out"}, "VCF", "CH-I"),
-        block("c1_lpf", "LPF", U::Vcf, Shape::Triangle, 12.8f, 0.2f, {"in", "env", "env 2", "sub", "key"}, {"out"}, "VCF", "CH-I"),
-        block("c1_vca", "VCA", U::Vca, Shape::Triangle, 16.0f, 0.6f, {"in", "sine", "env", "sub"}, {"out"}, "VCA", "CH-I"),
+        block("c1_lpf", "LPF", U::Vcf, Shape::Triangle, 12.8f, 0.2f, {"in", "env", "env 2", "sub", "key"}, {"out"},
+              "VCF", "CH-I"),
+        block("c1_vca", "VCA", U::Vca, Shape::Triangle, 16.0f, 0.6f, {"in", "sine", "env", "sub"}, {"out"}, "VCA",
+              "CH-I"),
         block("c2_pwml", "PWM LFO", U::Lfo, Shape::Triangle, 3.2f, 0.0f, {}, {"out"}, "LFO", "CH-II"),
         block("c2_aenv", "ENV VCA", U::Env, Shape::Env, 3.2f, 2.4f, {"gate"}, {"out"}, "ENV VCA", "CH-II"),
         block("c2_fenv", "ENV VCF", U::Env, Shape::Env, 3.2f, 4.8f, {"gate"}, {"out"}, "ENV VCF", "CH-II"),
-        block("c2_vco", "VCO", U::Vco, Shape::Triangle, 6.4f, 0.0f, {"pitch", "pwm", "env", "sub"}, {"sq/ramp", "sine"}, "VCO", "CH-II"),
+        block("c2_vco", "VCO", U::Vco, Shape::Triangle, 6.4f, 0.0f, {"pitch", "pwm", "env", "sub"}, {"sq/ramp", "sine"},
+              "VCO", "CH-II"),
         block("c2_hpf", "HPF", U::Vcf, Shape::Triangle, 9.6f, 0.4f, {"osc", "noise", "key"}, {"out"}, "VCF", "CH-II"),
-        block("c2_lpf", "LPF", U::Vcf, Shape::Triangle, 12.8f, 0.2f, {"in", "env", "env 2", "sub", "key"}, {"out"}, "VCF", "CH-II"),
-        block("c2_vca", "VCA", U::Vca, Shape::Triangle, 16.0f, 0.6f, {"in", "sine", "env", "sub"}, {"out"}, "VCA", "CH-II"),
+        block("c2_lpf", "LPF", U::Vcf, Shape::Triangle, 12.8f, 0.2f, {"in", "env", "env 2", "sub", "key"}, {"out"},
+              "VCF", "CH-II"),
+        block("c2_vca", "VCA", U::Vca, Shape::Triangle, 16.0f, 0.6f, {"in", "sine", "env", "sub"}, {"out"}, "VCA",
+              "CH-II"),
         block("mix", "CH MIX", U::Mix, Shape::Triangle, 19.2f, 0.6f, {"ch-i", "ch-ii"}, {"out"}, "MIX"),
         block("ring", "RING MOD", U::Mix, Shape::Triangle, 22.4f, 0.8f, {"in"}, {"out"}, "Ring"),
         block("fx", "TREM/CHORUS", U::Effect, Shape::Triangle, 25.6f, 0.8f, {"in"}, {"out"}, "FX"),
@@ -465,7 +360,8 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("c1_vco", "sine", "c1_vca", "sine", {{"d16", '>', 0}}, "Sine Level (bypasses the filters)", "VCO"),
         edge("c1_aenv", "out", "c1_vca", "env"),
         edge("sub", "out", "c1_vca", "sub", {{"d121", '>', 0.5}, {"d62", '>', 0}}, "Sub Osc On, Sub to VCA"),
-        edge("c1_vca", "out", "mix", "ch-i", {{"d118", '>', 0.5}, {"d139", '<', 0.5}, {"d69", '>', 0}}, "Layer I On (Layer Select off), Channel Mix", "Layer"),
+        edge("c1_vca", "out", "mix", "ch-i", {{"d118", '>', 0.5}, {"d139", '<', 0.5}, {"d69", '>', 0}},
+             "Layer I On (Layer Select off), Channel Mix", "Layer"),
         edge("keys", "pitch", "c2_vco", "pitch"),
         edge("keys", "gate", "c2_aenv", "gate"),
         edge("keys", "gate", "c2_fenv", "gate"),
@@ -484,7 +380,8 @@ bj::schematic::Diagram brisbaneSchematic()
         edge("c2_vco", "sine", "c2_vca", "sine", {{"d42", '>', 0}}, "Sine Level (bypasses the filters)", "VCO"),
         edge("c2_aenv", "out", "c2_vca", "env"),
         edge("sub", "out", "c2_vca", "sub", {{"d121", '>', 0.5}, {"d62", '>', 0}}, "Sub Osc On, Sub to VCA"),
-        edge("c2_vca", "out", "mix", "ch-ii", {{"d119", '>', 0.5}, {"d69", '<', 1}}, "Layer II On, Channel Mix", "Layer"),
+        edge("c2_vca", "out", "mix", "ch-ii", {{"d119", '>', 0.5}, {"d69", '<', 1}}, "Layer II On, Channel Mix",
+             "Layer"),
         edge("mix", "out", "ring", "in", {}, "Ring On, Ring Depth, Ring Mod (off: dry)"),
         edge("ring", "out", "fx", "in", {}, "Tremolo On / Chorus On, Trem Chorus Master (off: dry)"),
         edge("fx", "out", "out", "in", {{"d146", '>', 0}, {"d123", '>', 0}}, "Volume, Master Trim"),

@@ -9,10 +9,8 @@
 // Range panel value 0..2 means span = value + 1 octaves
 // (arpeggiator.c: span = tval + 1).
 // Rate panel value 0..1: rateSamples = 2000 + (1-value)*samplerate.
-namespace bristolarp
-{
-inline std::vector<int> buildSequence(std::vector<int> heldNotes,
-                                      int direction, int range)
+namespace bristolarp {
+inline std::vector<int> buildSequence(std::vector<int> heldNotes, int direction, int range)
 {
     // Bristol keeps the arp list in press order, not key order
     // (arpeggiator.c: "ordered by time not by key id"); direction

@@ -50,7 +50,9 @@ public:
     void setStateInformation(const void* data, int size) override;
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
-    bj::Presets presets{apvts, {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE, brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
+    bj::Presets presets{apvts,
+                        {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
+                         brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
     void handleBrightonMsg(int controller, int oper, int value);
     bool syncingToGui = false;
     void requestPanic() { panic_.store(true); }
@@ -86,9 +88,18 @@ private:
     std::atomic<float> modWheel_{12.0f / 127.0f}; // configure mod 0.1 -> CC 12
     std::atomic<bool> panic_{false};
     bool sustainPedal_ = false;
-    struct HeldNote { int input; float velocity; bool released = false; };
+    struct HeldNote
+    {
+        int input;
+        float velocity;
+        bool released = false;
+    };
     std::vector<HeldNote> held_;
-    struct GuiNote { int note; bool on; };
+    struct GuiNote
+    {
+        int note;
+        bool on;
+    };
     std::mutex guiMutex_;
     std::vector<GuiNote> guiNotes_;
     std::vector<float> gateBuf_, trigBuf_, pitchBuf_, glideBuf_;

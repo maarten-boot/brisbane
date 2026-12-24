@@ -7,48 +7,48 @@
 #include <cmath>
 #include <cstring>
 
-namespace
-{
-juce::AudioParameterFloat* floatParam(const char* id, const char* name,
-                                      float lo, float hi, float step,
-                                      float def)
+namespace {
+juce::AudioParameterFloat* floatParam(const char* id, const char* name, float lo, float hi, float step, float def)
 {
     juce::NormalisableRange<float> range(lo, hi);
     if (step > 0.0f)
         range.interval = step;
-    return new juce::AudioParameterFloat(juce::ParameterID{id, 1},
-                                         name, range, def);
+    return new juce::AudioParameterFloat(juce::ParameterID{id, 1}, name, range, def);
 }
 
 // Panel devices in memory order (brightonVoxM2.c). d22 is
 // the panel-switch rocker (GUI only, no parameter). Stepped
 // = Brighton drawbar/button devices, raw integers.
-struct DevDef { const char* name; float hi; bool stepped; };
+struct DevDef
+{
+    const char* name;
+    float hi;
+    bool stepped;
+};
 const DevDef kDevs[37] = {
-    {"Lower 8", 8, true}, {"Lower 4", 8, true},
-    {"Lower 2", 8, true}, {"Lower IV", 8, true},
-    {"Lower Flute", 8, true}, {"Lower Reed", 8, true},
-    {"Upper 16", 8, true}, {"Upper 8", 8, true},
-    {"Upper 4", 8, true}, {"Upper II", 8, true},
-    {"Upper III", 8, true}, {"Upper Flute", 8, true},
-    {"Upper Reed", 8, true},
-    {"Bass Flute", 8, true}, {"Bass Reed", 8, true},
-    {"Perc I", 1, true}, {"Perc II", 1, true},
-    {"Perc Long", 1, true}, {"Perc Soft", 1, true},
-    {"Bass Harmonics", 1, true}, {"Bass Sustain", 1, false},
-    {"Vibrato", 1, true}, {"Panel Switch", 1, true},
-    {"Volume", 1, false}, {"Vibrato Speed", 1, false},
-    {"Vibrato Depth", 1, false}, {"Vibra Chorus", 1, true},
-    {"Perc Decay Short", 1, false}, {"Perc Decay Long", 1, false},
-    {"Perc Gain Soft", 1, false}, {"Perc Gain Loud", 1, false},
-    {"Reverb Dummy 31", 1, false}, {"Reverb Dummy 32", 1, false},
-    {"Reverb Dummy 33", 1, false}, {"Dummy 34", 1, true},
-    {"Dummy 35", 1, true}, {"Dummy 36", 1, true},
+    {"Lower 8", 8, true},          {"Lower 4", 8, true},
+    {"Lower 2", 8, true},          {"Lower IV", 8, true},
+    {"Lower Flute", 8, true},      {"Lower Reed", 8, true},
+    {"Upper 16", 8, true},         {"Upper 8", 8, true},
+    {"Upper 4", 8, true},          {"Upper II", 8, true},
+    {"Upper III", 8, true},        {"Upper Flute", 8, true},
+    {"Upper Reed", 8, true},       {"Bass Flute", 8, true},
+    {"Bass Reed", 8, true},        {"Perc I", 1, true},
+    {"Perc II", 1, true},          {"Perc Long", 1, true},
+    {"Perc Soft", 1, true},        {"Bass Harmonics", 1, true},
+    {"Bass Sustain", 1, false},    {"Vibrato", 1, true},
+    {"Panel Switch", 1, true},     {"Volume", 1, false},
+    {"Vibrato Speed", 1, false},   {"Vibrato Depth", 1, false},
+    {"Vibra Chorus", 1, true},     {"Perc Decay Short", 1, false},
+    {"Perc Decay Long", 1, false}, {"Perc Gain Soft", 1, false},
+    {"Perc Gain Loud", 1, false},  {"Reverb Dummy 31", 1, false},
+    {"Reverb Dummy 32", 1, false}, {"Reverb Dummy 33", 1, false},
+    {"Dummy 34", 1, true},         {"Dummy 35", 1, true},
+    {"Dummy 36", 1, true},
 };
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout
-VoxM2Processor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout VoxM2Processor::createLayout()
 {
     VoxM2Voice::Params d;
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> p;
@@ -58,17 +58,14 @@ VoxM2Processor::createLayout()
             continue; // panel switch: GUI only
         char id[8];
         std::snprintf(id, sizeof(id), "d%d", i);
-        p.emplace_back(floatParam(id, kDevs[i].name, 0.0f,
-                                  kDevs[i].hi,
-                                  kDevs[i].stepped ? 1.0f : 0.0f,
-                                  d.d[(size_t) i]));
+        p.emplace_back(
+            floatParam(id, kDevs[i].name, 0.0f, kDevs[i].hi, kDevs[i].stepped ? 1.0f : 0.0f, d.d[(size_t) i]));
     }
     return {p.begin(), p.end()};
 }
 
 VoxM2Processor::VoxM2Processor()
-    : AudioProcessor(BusesProperties().withOutput(
-          "Output", juce::AudioChannelSet::stereo(), true)),
+    : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjMemorySeedFactory();
@@ -164,10 +161,7 @@ void VoxM2Processor::inputNoteOff(int manual, int note)
     if (!known)
         return;
     held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                [&](const HeldNote& h) {
-                                    return h.manual == manual
-                                           && h.input == note;
-                                }),
+                               [&](const HeldNote& h) { return h.manual == manual && h.input == note; }),
                 held_.end());
     voice_.noteOff(manual, note);
 }
@@ -177,10 +171,7 @@ void VoxM2Processor::allNotesOff(int manual, bool soundOff)
     if (manual < 0)
         held_.clear();
     else
-        held_.erase(std::remove_if(held_.begin(), held_.end(),
-                                    [&](const HeldNote& h) {
-                                        return h.manual == manual;
-                                    }),
+        held_.erase(std::remove_if(held_.begin(), held_.end(), [&](const HeldNote& h) { return h.manual == manual; }),
                     held_.end());
     voice_.allNotesOff(manual, soundOff);
 }
@@ -191,15 +182,13 @@ void VoxM2Processor::programChange(int program)
     std::vector<float> slots((size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE);
     std::vector<unsigned char> occupied((size_t) BJ_MEMORY_SLOTS);
     bjMemoryExport(slots.data(), occupied.data());
-    if (program < 0 || program >= BJ_MEMORY_SLOTS
-        || !occupied[(size_t) program])
+    if (program < 0 || program >= BJ_MEMORY_SLOTS || !occupied[(size_t) program])
         return; // FRE: nothing changes
     for (int i = 0; i < BJ_MEMORY_ACTIVE; ++i)
         setDevRaw(i, slots[(size_t) program * BJ_MEMORY_ACTIVE + i]);
 }
 
-void VoxM2Processor::renderSegment(juce::AudioBuffer<float>& buffer,
-                                   int start, int num)
+void VoxM2Processor::renderSegment(juce::AudioBuffer<float>& buffer, int start, int num)
 {
     if (num <= 0)
         return;
@@ -227,8 +216,7 @@ void VoxM2Processor::renderSegment(juce::AudioBuffer<float>& buffer,
     }
 }
 
-void VoxM2Processor::processBlock(juce::AudioBuffer<float>& buffer,
-                                  juce::MidiBuffer& midi)
+void VoxM2Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
@@ -257,8 +245,7 @@ void VoxM2Processor::processBlock(juce::AudioBuffer<float>& buffer,
         if (msg.isNoteOn())
         {
             if (ch == 1 || ch == 2)
-                inputNoteOn(manual, msg.getNoteNumber(),
-                            msg.getFloatVelocity());
+                inputNoteOn(manual, msg.getNoteNumber(), msg.getFloatVelocity());
         }
         else if (msg.isNoteOff())
         {
@@ -266,12 +253,10 @@ void VoxM2Processor::processBlock(juce::AudioBuffer<float>& buffer,
                 inputNoteOff(manual, msg.getNoteNumber());
         }
         else if (msg.isPitchWheel() && (ch == 1 || ch == 2))
-            pitchWheel_[manual].store(
-                ((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
+            pitchWheel_[manual].store(((float) msg.getPitchWheelValue() - 8192.0f) / 8192.0f);
         else if (msg.isProgramChange())
             programChange(msg.getProgramChangeNumber());
-        else if (msg.isController() && msg.getControllerNumber() == 64
-                 && (ch == 1 || ch == 2))
+        else if (msg.isController() && msg.getControllerNumber() == 64 && (ch == 1 || ch == 2))
         {
             const bool pedal = msg.getControllerValue() >= 64;
             if (sustainPedal_[manual] && !pedal)
@@ -297,16 +282,14 @@ void VoxM2Processor::processBlock(juce::AudioBuffer<float>& buffer,
     {
         int nextEvent = numSamples;
         if (midiIt != midi.end())
-            nextEvent = juce::jlimit(pos, numSamples,
-                                     (*midiIt).samplePosition);
+            nextEvent = juce::jlimit(pos, numSamples, (*midiIt).samplePosition);
         if (nextEvent > pos)
         {
             renderSegment(buffer, pos, nextEvent - pos);
             pos = nextEvent;
         }
         bool progressed = false;
-        while (midiIt != midi.end()
-               && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
+        while (midiIt != midi.end() && juce::jlimit(0, numSamples, (*midiIt).samplePosition) <= pos)
         {
             handle((*midiIt).getMessage());
             ++midiIt;
@@ -355,7 +338,9 @@ juce::AudioProcessorEditor* VoxM2Processor::createEditor()
     return nullptr;
 #else
     bjLog("createEditor: creating Brighton editor");
-    return new bj::EditorHost(*this, apvts, [this] { return std::make_unique<VoxM2Editor>(*this); }, true, &uiKeys, &presets, brisbaneSchematic); // P4.7: Classic | Simple | Schematic
+    return new bj::EditorHost(
+        *this, apvts, [this] { return std::make_unique<VoxM2Editor>(*this); }, true, &uiKeys, &presets,
+        brisbaneSchematic); // P4.7: Classic | Simple | Schematic
 #endif
 }
 
@@ -387,13 +372,10 @@ void VoxM2Processor::setStateInformation(const void* data, int size)
             if (memBlock.fromBase64Encoding(encoded))
             {
                 const size_t occSize = (size_t) BJ_MEMORY_SLOTS;
-                const size_t slotBytes =
-                    (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
+                const size_t slotBytes = (size_t) BJ_MEMORY_SLOTS * BJ_MEMORY_ACTIVE * sizeof(float);
                 if (memBlock.getSize() >= occSize + slotBytes)
-                    bjMemoryImport(
-                        (const float*) ((const char*) memBlock.getData()
-                                        + occSize),
-                        (const unsigned char*) memBlock.getData());
+                    bjMemoryImport((const float*) ((const char*) memBlock.getData() + occSize),
+                                   (const unsigned char*) memBlock.getData());
             }
         }
     }

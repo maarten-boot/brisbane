@@ -35,14 +35,12 @@ public:
     // memorymoogController operator 100, verbatim formula.
     void setMemoryMoog(float chorusDepth, float chorusGain)
     {
-        const float value = chorusDepth < 0.0f ? 0.0f
-                            : (chorusDepth > 1.0f ? 1.0f : chorusDepth);
+        const float value = chorusDepth < 0.0f ? 0.0f : (chorusDepth > 1.0f ? 1.0f : chorusDepth);
         const float v = value * 0.2f;
         speed_ = (0.1f + v * 20.0f) * 1024.0f / (float) sampleRate_;
         depth_ = v;
         scan_ = v;
-        gain_ = chorusGain < 0.0f ? 0.0f
-                : (chorusGain > 1.0f ? 1.0f : chorusGain);
+        gain_ = chorusGain < 0.0f ? 0.0f : (chorusGain > 1.0f ? 1.0f : chorusGain);
     }
 
     // in: mono dry sum. outL/outR: stereo result.
@@ -65,11 +63,8 @@ public:
 
             const int outIndex = (int) histOut_;
             const float frac = histOut_ - (float) outIndex;
-            const float next = (outIndex + 1 >= kHistorySize)
-                                   ? history_[0]
-                                   : history_[(size_t) (outIndex + 1)];
-            const float value = history_[(size_t) outIndex]
-                                + (next - history_[(size_t) outIndex]) * frac;
+            const float next = (outIndex + 1 >= kHistorySize) ? history_[0] : history_[(size_t) (outIndex + 1)];
+            const float value = history_[(size_t) outIndex] + (next - history_[(size_t) outIndex]) * frac;
 
             if (cgDir_ == 0)
             {
@@ -107,8 +102,7 @@ public:
             if ((scanRead_ += speed) >= 1024.0f)
                 scanRead_ -= 1024.0f;
             const int scanIndex = ((int) scanRead_) & 1023;
-            const float sine = std::sin((float) scanIndex * 6.28318530718f
-                                        / 1024.0f) + 1.0f;
+            const float sine = std::sin((float) scanIndex * 6.28318530718f / 1024.0f) + 1.0f;
             scanPos_ = sine * depth;
         }
     }

@@ -46,9 +46,14 @@ guimain global;
 static guiSynth bj_synth;
 static BjMidiFn bj_midi_fn = 0;
 
-void bjSetMidiCallback(BjMidiFn fn) { bj_midi_fn = fn; }
+void
+bjSetMidiCallback(BjMidiFn fn)
+{
+	bj_midi_fn = fn;
+}
 
-void bjInitSynth(void)
+void
+bjInitSynth(void)
 {
 	/* Another editor of this synth is open: the guiSynth is in use
 	 * (bjCreate shares the window). bjFreeSynth() clears it. */
@@ -67,7 +72,8 @@ void bjInitSynth(void)
 	strcpy(bj_synth.name, "mixer");
 }
 
-void bjSetSynthWindow(void *win)
+void
+bjSetSynthWindow(void *win)
 {
 	bj_synth.win = (brightonWindow *) win;
 }
@@ -77,7 +83,8 @@ void bjSetSynthWindow(void *win)
  * second manual's (mem, seq1, seq2, dispatch; the second manual shares
  * some of them: each block is freed once) and clear the guiSynth, so the
  * next bjInitSynth() starts clean. */
-void bjFreeSynth(void)
+void
+bjFreeSynth(void)
 {
 	guiSynth *second = (guiSynth *) bj_synth.second;
 	void *p[8];
@@ -106,7 +113,8 @@ void bjFreeSynth(void)
 	memset(&bj_synth, 0, sizeof(bj_synth));
 }
 
-guiSynth *findSynth(guiSynth *synth, brightonWindow *win)
+guiSynth *
+findSynth(guiSynth *synth, brightonWindow *win)
 {
 	if (synth == 0)
 		return 0;
@@ -117,29 +125,42 @@ guiSynth *findSynth(guiSynth *synth, brightonWindow *win)
 	return findSynth(synth->next, win);
 }
 
-int destroySynth(brightonWindow *win)
+int
+destroySynth(brightonWindow *win)
 {
 	(void) win;
 	return 0;
 }
 
-int initConnection(guimain *g, guiSynth *synth)
+int
+initConnection(guimain *g, guiSynth *synth)
 {
-	(void) g; (void) synth;
+	(void) g;
+	(void) synth;
 	return 0; /* sid 0: no socket, bristolMidiSendMsg in-process */
 }
 
-int configureGlobals(guiSynth *synth)
+int
+configureGlobals(guiSynth *synth)
 {
 	(void) synth;
 	return 0;
 }
 
-void cleanout(brightonWindow *win) { (void) win; }
-void clearout(int result) { (void) result; }
+void
+cleanout(brightonWindow *win)
+{
+	(void) win;
+}
+void
+clearout(int result)
+{
+	(void) result;
+}
 
 /* Same implementation as brightonRoutines.c displayText(). */
-int displayText(guiSynth *synth, char *text, int value, int index)
+int
+displayText(guiSynth *synth, char *text, int value, int index)
 {
 	brightonEvent event;
 	char display[32];
@@ -155,8 +176,8 @@ int displayText(guiSynth *synth, char *text, int value, int index)
 }
 
 /* Same implementation as brightonRoutines.c displayPanel(). */
-void displayPanel(guiSynth *synth, char *text, int value, int panel,
-	int index)
+void
+displayPanel(guiSynth *synth, char *text, int value, int panel, int index)
 {
 	brightonEvent event;
 	char display[64];
@@ -171,8 +192,8 @@ void displayPanel(guiSynth *synth, char *text, int value, int panel,
 }
 
 /* Same implementation as brightonRoutines.c displayPanelText(). */
-int displayPanelText(guiSynth *synth, char *text, int value, int panel,
-	int index)
+int
+displayPanelText(guiSynth *synth, char *text, int value, int panel, int index)
 {
 	brightonEvent event;
 	char display[32];
@@ -188,36 +209,55 @@ int displayPanelText(guiSynth *synth, char *text, int value, int panel,
 
 /* Sequencer / generic memory seams libbrighton references; the
  * Mixer uses its own named memories below. */
-int loadSequence(memory *seq, char *algo, int location, int flags)
+int
+loadSequence(memory *seq, char *algo, int location, int flags)
 {
-	(void) seq; (void) algo; (void) location; (void) flags;
+	(void) seq;
+	(void) algo;
+	(void) location;
+	(void) flags;
 	return -1;
 }
 
-int saveSequence(guiSynth *synth, char *algo, int location, int flags)
+int
+saveSequence(guiSynth *synth, char *algo, int location, int flags)
 {
-	(void) synth; (void) algo; (void) location; (void) flags;
+	(void) synth;
+	(void) algo;
+	(void) location;
+	(void) flags;
 	return 0;
 }
 
-int fillSequencer(guiSynth *synth, arpeggiatorMemory *mem, int flags)
+int
+fillSequencer(guiSynth *synth, arpeggiatorMemory *mem, int flags)
 {
-	(void) synth; (void) mem; (void) flags;
+	(void) synth;
+	(void) mem;
+	(void) flags;
 	return 0;
 }
 
-int loadMemory(guiSynth *synth, char *name, char *unused, int location,
-	int active, int firstDev, int flags)
+int
+loadMemory(guiSynth *synth, char *name, char *unused, int location, int active, int firstDev, int flags)
 {
-	(void) synth; (void) name; (void) unused; (void) location;
-	(void) active; (void) firstDev; (void) flags;
+	(void) synth;
+	(void) name;
+	(void) unused;
+	(void) location;
+	(void) active;
+	(void) firstDev;
+	(void) flags;
 	return -1;
 }
 
-int saveMemory(guiSynth *synth, char *name, char *unused, int location,
-	int firstDev)
+int
+saveMemory(guiSynth *synth, char *name, char *unused, int location, int firstDev)
 {
-	(void) synth; (void) name; (void) unused; (void) location;
+	(void) synth;
+	(void) name;
+	(void) unused;
+	(void) location;
 	(void) firstDev;
 	return 0;
 }
@@ -225,60 +265,132 @@ int saveMemory(guiSynth *synth, char *name, char *unused, int location,
 /* The engine seam: mixCallback() sends (controller, operator,
  * value) exactly as Bristol sends it to bristolmixer.c's
  * mixerController. Forward to JUCE. */
-int bristolMidiSendMsg(int fd, int chan, int controller, int oper,
-	int value)
+int
+bristolMidiSendMsg(int fd, int chan, int controller, int oper, int value)
 {
-	(void) fd; (void) chan;
+	(void) fd;
+	(void) chan;
 	if (bj_midi_fn)
 		bj_midi_fn(controller, oper, value);
 	return 0;
 }
 
-void bjPollMemParams(void)
+void
+bjPollMemParams(void)
 {
 	/* All Mixer changes use the dispatch seam (see header). */
 }
 
-int bristolMidiControl(int fd, int chan, int controller, int oper,
-	int value)
+int
+bristolMidiControl(int fd, int chan, int controller, int oper, int value)
 {
-	(void) fd; (void) chan; (void) controller;
+	(void) fd;
+	(void) chan;
+	(void) controller;
 	if (bj_midi_fn)
 		bj_midi_fn(0x1001, oper, value);
 	return 0;
 }
 
 /* brightonControllers.c functions libbrighton references. */
-int brightonKeyInput(brightonWindow *win, int key, int on)
-{ (void) win; (void) key; (void) on; return 0; }
-int brightonShiftKeyInput(brightonWindow *win, int key, int on, int flags)
-{ (void) win; (void) key; (void) on; (void) flags; return 0; }
-int brightonControlKeyInput(brightonWindow *win, int key, int on)
-{ (void) win; (void) key; (void) on; return 0; }
-int brightonControlShiftKeyInput(brightonWindow *win, int key, int on,
-	int flags)
-{ (void) win; (void) key; (void) on; (void) flags; return 0; }
-void brightonRegisterController(brightonDevice *dev) { (void) dev; }
+int
+brightonKeyInput(brightonWindow *win, int key, int on)
+{
+	(void) win;
+	(void) key;
+	(void) on;
+	return 0;
+}
+int
+brightonShiftKeyInput(brightonWindow *win, int key, int on, int flags)
+{
+	(void) win;
+	(void) key;
+	(void) on;
+	(void) flags;
+	return 0;
+}
+int
+brightonControlKeyInput(brightonWindow *win, int key, int on)
+{
+	(void) win;
+	(void) key;
+	(void) on;
+	return 0;
+}
+int
+brightonControlShiftKeyInput(brightonWindow *win, int key, int on, int flags)
+{
+	(void) win;
+	(void) key;
+	(void) on;
+	(void) flags;
+	return 0;
+}
+void
+brightonRegisterController(brightonDevice *dev)
+{
+	(void) dev;
+}
 
 #ifdef _WIN32
-int fork(void) { return -1; }
-int waitpid(int pid, int *status, int options)
-{ (void) pid; (void) status; (void) options; return -1; }
+int
+fork(void)
+{
+	return -1;
+}
+int
+waitpid(int pid, int *status, int options)
+{
+	(void) pid;
+	(void) status;
+	(void) options;
+	return -1;
+}
 #endif
 
-int bristolMidiSendNRP(int fd, int chan, int controller, int value)
-{ (void) fd; (void) chan; (void) controller; (void) value; return 0; }
-int bristolMidiSendRP(int fd, int chan, int controller, int value)
-{ (void) fd; (void) chan; (void) controller; (void) value; return 0; }
-int bristolMidiOption(int fd, int controller, int value)
-{ (void) fd; (void) controller; (void) value; return 0; }
+int
+bristolMidiSendNRP(int fd, int chan, int controller, int value)
+{
+	(void) fd;
+	(void) chan;
+	(void) controller;
+	(void) value;
+	return 0;
+}
+int
+bristolMidiSendRP(int fd, int chan, int controller, int value)
+{
+	(void) fd;
+	(void) chan;
+	(void) controller;
+	(void) value;
+	return 0;
+}
+int
+bristolMidiOption(int fd, int controller, int value)
+{
+	(void) fd;
+	(void) controller;
+	(void) value;
+	return 0;
+}
 
 /* Menu Quit/Print: inert in a plugin (host owns the window;
  * no /tmp/mixer.xpm dump). */
-int bjRemoveInterfaceStub(brightonWindow *win)
-{ (void) win; return 0; }
-int bjXpmWriteStub(brightonWindow *win, char *file)
-{ (void) win; (void) file; return 0; }
+int
+bjRemoveInterfaceStub(brightonWindow *win)
+{
+	(void) win;
+	return 0;
+}
+int
+bjXpmWriteStub(brightonWindow *win, char *file)
+{
+	(void) win;
+	(void) file;
+	return 0;
+}
 
 /* ------------------------------------------------------------------ */
 /* Mixer memories: brightonMixerMemory.c logic, in-process slots      */
@@ -288,7 +400,8 @@ static mixerMem *bj_new = NULL, *bj_prev = NULL;
 static char bj_songDir[32] = "default";
 
 #define BJ_MAX_MEMS 128
-typedef struct {
+typedef struct
+{
 	char song[32];
 	char name[32];
 	mixerMem *mem;
@@ -298,7 +411,8 @@ static BjMemSlot bj_slots[BJ_MAX_MEMS];
 static int bj_slotCount = 0;
 static int bj_slotsSeeded = 0;
 
-static void bjMemDefaults(mixerMem *m, int count)
+static void
+bjMemDefaults(mixerMem *m, int count)
 {
 	int i;
 	memset(m, 0, sizeof(mixerMem));
@@ -312,8 +426,7 @@ static void bjMemDefaults(mixerMem *m, int count)
 		m->chan[i].filter = -1;
 		m->chan[i].fxAlgo = -1;
 		m->chan[i].stereoBus = -1;
-		snprintf(m->chan[i].scratch,
-			sizeof(m->chan[i].scratch), "Trk: %i", i + 1);
+		snprintf(m->chan[i].scratch, sizeof(m->chan[i].scratch), "Trk: %i", i + 1);
 	}
 	for (i = 0; i < MAX_VBUS_COUNT; i++)
 		m->bus[i].b.clear.algorithm = -1;
@@ -321,7 +434,8 @@ static void bjMemDefaults(mixerMem *m, int count)
 
 /* Apply one plugin device value (MixerFactory.h order) to a
  * mixerMem, inverse of doLoadMixerMemory's device mapping. */
-static void bjApplyDevice(mixerMem *m, int index, float value)
+static void
+bjApplyDevice(mixerMem *m, int index, float value)
 {
 	if (index <= 0)
 		return; /* master gain is not saved in Bristol */
@@ -330,8 +444,7 @@ static void bjApplyDevice(mixerMem *m, int index, float value)
 		int dev = index - 1;
 		if (dev >= 240)
 		{
-			m->vbus[(dev - 240) / 3].opaque[(dev - 240) % 3]
-				= value;
+			m->vbus[(dev - 240) / 3].opaque[(dev - 240) % 3] = value;
 			return;
 		}
 		{
@@ -341,12 +454,10 @@ static void bjApplyDevice(mixerMem *m, int index, float value)
 			else if (off < 14)
 			{
 				if (value > 0.5f)
-					m->bus[bus].b.clear.algorithm
-						= off - 6;
+					m->bus[bus].b.clear.algorithm = off - 6;
 			}
 			else
-				m->bus[bus].b.clear.outputSelect[off - 14]
-					= value;
+				m->bus[bus].b.clear.outputSelect[off - 14] = value;
 		}
 		return;
 	}
@@ -359,23 +470,27 @@ static void bjApplyDevice(mixerMem *m, int index, float value)
 		c = &m->chan[chan];
 		if (off < 16)
 		{
-			if (value > 0.5f) c->inputSelect = off;
+			if (value > 0.5f)
+				c->inputSelect = off;
 		}
 		else if (off < 20)
 			c->preSend[off - 16] = (int) value;
 		else if (off < 23)
 		{
-			if (value > 0.5f) c->dynamics = off - 20;
+			if (value > 0.5f)
+				c->dynamics = off - 20;
 		}
 		else if (off < 27)
 		{
-			if (value > 0.5f) c->filter = off - 23;
+			if (value > 0.5f)
+				c->filter = off - 23;
 		}
 		else if (off < 31)
 			c->postSend[off - 27] = (int) value;
 		else if (off < 38)
 		{
-			if (value > 0.5f) c->fxAlgo = off - 31;
+			if (value > 0.5f)
+				c->fxAlgo = off - 31;
 		}
 		else if (off < 55)
 			c->p.opaque[off - 38] = value;
@@ -389,20 +504,20 @@ static void bjApplyDevice(mixerMem *m, int index, float value)
 			c->outputSelect[off - 58] = (int) value;
 		else if (off < 78)
 		{
-			if (value > 0.5f) c->stereoBus = off - 74;
+			if (value > 0.5f)
+				c->stereoBus = off - 74;
 		}
 		else if (off == 78)
 			c->p.clear.vol = value;
 	}
 }
 
-static BjMemSlot *bjFindSlot(const char *song, const char *name,
-	int create)
+static BjMemSlot *
+bjFindSlot(const char *song, const char *name, int create)
 {
 	int i;
 	for (i = 0; i < bj_slotCount; i++)
-		if (strcmp(bj_slots[i].song, song) == 0
-			&& strcmp(bj_slots[i].name, name) == 0)
+		if (strcmp(bj_slots[i].song, song) == 0 && strcmp(bj_slots[i].name, name) == 0)
 			return &bj_slots[i];
 	if (!create || bj_slotCount >= BJ_MAX_MEMS)
 		return NULL;
@@ -418,7 +533,8 @@ static BjMemSlot *bjFindSlot(const char *song, const char *name,
 	}
 }
 
-static void bjSeedSlots(void)
+static void
+bjSeedSlots(void)
 {
 	int i, j;
 	if (bj_slotsSeeded)
@@ -426,25 +542,21 @@ static void bjSeedSlots(void)
 	bj_slotsSeeded = 1;
 	for (i = 0; i < BJ_FACTORY_COUNT; i++)
 	{
-		BjMemSlot *s = bjFindSlot(bj_factory[i].song,
-			bj_factory[i].name, 1);
+		BjMemSlot *s = bjFindSlot(bj_factory[i].song, bj_factory[i].name, 1);
 		if (s == NULL)
 			continue;
 		bjMemDefaults(s->mem, CHAN_COUNT);
 		for (j = 0; j < bj_factory[i].count; j++)
-			bjApplyDevice(s->mem, bj_factory[i].index[j],
-				bj_factory[i].value[j]);
+			bjApplyDevice(s->mem, bj_factory[i].index[j], bj_factory[i].value[j]);
 		for (j = 0; j < 16; j++)
-			snprintf(s->mem->chan[j].scratch,
-				sizeof(s->mem->chan[j].scratch), "%s",
-				bj_factory[i].scratch[j]);
-		snprintf(s->mem->name, sizeof(s->mem->name), "%s",
-			bj_factory[i].name);
+			snprintf(s->mem->chan[j].scratch, sizeof(s->mem->chan[j].scratch), "%s", bj_factory[i].scratch[j]);
+		snprintf(s->mem->name, sizeof(s->mem->name), "%s", bj_factory[i].name);
 		s->dirty = 0;
 	}
 }
 
-void *initMixerMemory(int count)
+void *
+initMixerMemory(int count)
 {
 	mixerMem *m;
 	bjSeedSlots();
@@ -465,40 +577,39 @@ void *initMixerMemory(int count)
 /* Verbatim logic from brightonMixerMemory.c setMixerMemory(),
  * with bounds guards (the menu's setTrackText passes
  * 79 + track*80, which the original silently drops). */
-int setMixerMemory(mixerMem *m, int op, int param, float *value,
-	char *text)
+int
+setMixerMemory(mixerMem *m, int op, int param, float *value, char *text)
 {
 	int channel = 0, offset = 0;
 
 	if (m == NULL)
 		return -1;
-	switch (op) {
+	switch (op)
+	{
 		case VBUS_PANEL:
 			channel = param / 3;
 			offset = param % 3;
-			if (channel < 0 || channel >= MAX_VBUS_COUNT
-				|| value == NULL)
+			if (channel < 0 || channel >= MAX_VBUS_COUNT || value == NULL)
 				return -1;
 			m->vbus[channel].opaque[offset] = *value;
 			break;
 		case BUS_PANEL:
 			channel = param / 30;
 			offset = param % 30;
-			if (channel < 0 || channel >= MAX_BUS_COUNT
-				|| value == NULL)
+			if (channel < 0 || channel >= MAX_BUS_COUNT || value == NULL)
 				return -1;
 			if (offset < 6)
 				m->bus[channel].b.opaque[offset] = *value;
-			else if (offset < 14) {
+			else if (offset < 14)
+			{
 				if (*value == 0)
-					m->bus[channel].b.clear.algorithm
-						= -1;
+					m->bus[channel].b.clear.algorithm = -1;
 				else
-					m->bus[channel].b.clear.algorithm
-						= offset - 6;
-			} else if (offset < 30) {
-				m->bus[channel].b.clear
-					.outputSelect[offset - 14] = *value;
+					m->bus[channel].b.clear.algorithm = offset - 6;
+			}
+			else if (offset < 30)
+			{
+				m->bus[channel].b.clear.outputSelect[offset - 14] = *value;
 			}
 			break;
 		default:
@@ -506,86 +617,119 @@ int setMixerMemory(mixerMem *m, int op, int param, float *value,
 			offset = param;
 			if (channel < 0 || channel >= MAX_CHAN_COUNT)
 				return -1;
-			if (offset < 16) {
-				if (value == NULL) return -1;
+			if (offset < 16)
+			{
+				if (value == NULL)
+					return -1;
 				if (*value == 0)
 					m->chan[channel].inputSelect = -1;
 				else
 					m->chan[channel].inputSelect = offset;
-			} else if (offset < 20) {
-				if (value == NULL) return -1;
-				m->chan[channel].preSend[offset - 16]
-					= *value;
-			} else if (offset < 23) {
-				if (value == NULL) return -1;
+			}
+			else if (offset < 20)
+			{
+				if (value == NULL)
+					return -1;
+				m->chan[channel].preSend[offset - 16] = *value;
+			}
+			else if (offset < 23)
+			{
+				if (value == NULL)
+					return -1;
 				if (*value == 0)
 					m->chan[channel].dynamics = -1;
 				else
-					m->chan[channel].dynamics
-						= offset - 20;
-			} else if (offset < 27) {
-				if (value == NULL) return -1;
+					m->chan[channel].dynamics = offset - 20;
+			}
+			else if (offset < 27)
+			{
+				if (value == NULL)
+					return -1;
 				if (*value == 0)
 					m->chan[channel].filter = -1;
 				else
 					m->chan[channel].filter = offset - 23;
-			} else if (offset < 31) {
-				if (value == NULL) return -1;
-				m->chan[channel].postSend[offset - 27]
-					= *value;
-			} else if (offset < 38) {
-				if (value == NULL) return -1;
+			}
+			else if (offset < 31)
+			{
+				if (value == NULL)
+					return -1;
+				m->chan[channel].postSend[offset - 27] = *value;
+			}
+			else if (offset < 38)
+			{
+				if (value == NULL)
+					return -1;
 				if (*value == 0)
 					m->chan[channel].fxAlgo = -1;
 				else
 					m->chan[channel].fxAlgo = offset - 31;
-			} else if (offset < 55) {
-				if (value == NULL) return -1;
-				m->chan[channel].p.opaque[offset - 38]
-					= *value;
-			} else if (offset == 55) {
-				if (value == NULL) return -1;
+			}
+			else if (offset < 55)
+			{
+				if (value == NULL)
+					return -1;
+				m->chan[channel].p.opaque[offset - 38] = *value;
+			}
+			else if (offset == 55)
+			{
+				if (value == NULL)
+					return -1;
 				m->chan[channel].mute = *value;
-			} else if (offset == 56) {
-				if (value == NULL) return -1;
+			}
+			else if (offset == 56)
+			{
+				if (value == NULL)
+					return -1;
 				m->chan[channel].solo = *value;
-			} else if (offset == 57) {
-				if (value == NULL) return -1;
+			}
+			else if (offset == 57)
+			{
+				if (value == NULL)
+					return -1;
 				m->chan[channel].boost = *value;
-			} else if (offset < 74) {
-				if (value == NULL) return -1;
-				m->chan[channel].outputSelect[offset - 58]
-					= *value;
-			} else if (offset < 78) {
-				if (value == NULL) return -1;
+			}
+			else if (offset < 74)
+			{
+				if (value == NULL)
+					return -1;
+				m->chan[channel].outputSelect[offset - 58] = *value;
+			}
+			else if (offset < 78)
+			{
+				if (value == NULL)
+					return -1;
 				if (*value == 0)
 					m->chan[channel].stereoBus = -1;
 				else
-					m->chan[channel].stereoBus
-						= offset - 74;
-			} else if (offset == 78) {
-				if (value == NULL) return -1;
+					m->chan[channel].stereoBus = offset - 74;
+			}
+			else if (offset == 78)
+			{
+				if (value == NULL)
+					return -1;
 				m->chan[channel].p.clear.vol = *value;
-			} else if (offset == 79) {
+			}
+			else if (offset == 79)
+			{
 				if (text != NULL)
-					snprintf(m->chan[channel].scratch,
-						sizeof(m->chan[channel]
-							.scratch),
-						"%s", text);
+					snprintf(m->chan[channel].scratch, sizeof(m->chan[channel].scratch), "%s", text);
 			}
 			break;
 	}
 	return 0;
 }
 
-char *getMixerMemory(mixerMem *m, int op, int param)
+char *
+getMixerMemory(mixerMem *m, int op, int param)
 {
 	static int listIndex = 0;
 	static int listSong = 0; /* 0 = memories, 1 = songs */
 	static char listName[32];
 
 	bjSeedSlots();
-	switch (op) {
+	switch (op)
+	{
 		case MM_GETLIST:
 		{
 			int i, seen = 0;
@@ -602,9 +746,7 @@ char *getMixerMemory(mixerMem *m, int op, int param)
 					/* Song list: unique song names. */
 					int j, dup = 0;
 					for (j = 0; j < i; j++)
-						if (strcmp(bj_slots[j].song,
-							bj_slots[i].song)
-							== 0)
+						if (strcmp(bj_slots[j].song, bj_slots[i].song) == 0)
 							dup = 1;
 					if (dup)
 						continue;
@@ -612,17 +754,14 @@ char *getMixerMemory(mixerMem *m, int op, int param)
 				}
 				else
 				{
-					if (strcmp(bj_slots[i].song,
-						bj_songDir) != 0)
+					if (strcmp(bj_slots[i].song, bj_songDir) != 0)
 						continue;
 					entry = bj_slots[i].name;
 				}
 				if (seen++ == listIndex)
 				{
 					listIndex++;
-					snprintf(listName,
-						sizeof(listName), "%s",
-						entry);
+					snprintf(listName, sizeof(listName), "%s", entry);
 					return listName;
 				}
 			}
@@ -630,8 +769,7 @@ char *getMixerMemory(mixerMem *m, int op, int param)
 			return 0;
 		}
 		default:
-			if (param == 79 && m != NULL
-				&& op - 4 >= 0 && op - 4 < MAX_CHAN_COUNT)
+			if (param == 79 && m != NULL && op - 4 >= 0 && op - 4 < MAX_CHAN_COUNT)
 				return &m->chan[op - 4].scratch[0];
 	}
 	return 0;
@@ -640,7 +778,8 @@ char *getMixerMemory(mixerMem *m, int op, int param)
 /* doLoadMixerMemory() from brightonMixerMemory.c: push the
  * loaded memory into the GUI device by device (callbacks update
  * the engine/processor and synth->mem.param). */
-static int bjDoLoadMixerMemory(guiSynth *synth)
+static int
+bjDoLoadMixerMemory(guiSynth *synth)
 {
 	brightonEvent event;
 	int channel, param;
@@ -651,150 +790,116 @@ static int bjDoLoadMixerMemory(guiSynth *synth)
 	for (channel = 0; channel < 4; channel++)
 	{
 		event.value = bj_new->vbus[channel].clear.vol;
-		brightonParamChange(synth->win, BUS_PANEL,
-			240 + channel * 3, &event);
+		brightonParamChange(synth->win, BUS_PANEL, 240 + channel * 3, &event);
 		event.value = bj_new->vbus[channel].clear.left;
-		brightonParamChange(synth->win, BUS_PANEL,
-			240 + channel * 3 + 1, &event);
+		brightonParamChange(synth->win, BUS_PANEL, 240 + channel * 3 + 1, &event);
 		event.value = bj_new->vbus[channel].clear.right;
-		brightonParamChange(synth->win, BUS_PANEL,
-			240 + channel * 3 + 2, &event);
+		brightonParamChange(synth->win, BUS_PANEL, 240 + channel * 3 + 2, &event);
 	}
 
 	for (channel = 0; channel < 8; channel++)
 	{
 		for (param = 0; param < 6; param++)
 		{
-			event.value
-				= bj_new->bus[channel].b.opaque[param];
-			brightonParamChange(synth->win, BUS_PANEL,
-				channel * 30 + param, &event);
+			event.value = bj_new->bus[channel].b.opaque[param];
+			brightonParamChange(synth->win, BUS_PANEL, channel * 30 + param, &event);
 		}
 		event.value = 1.01f;
 		if (bj_new->bus[channel].b.clear.algorithm < 0)
 		{
-			brightonParamChange(synth->win, BUS_PANEL,
-				channel * 30 + 6, &event);
+			brightonParamChange(synth->win, BUS_PANEL, channel * 30 + 6, &event);
 			event.value = 0.0f;
-			brightonParamChange(synth->win, BUS_PANEL,
-				channel * 30 + 6, &event);
-		} else {
-			if (bj_new->bus[channel].b.clear.algorithm
-				!= bj_prev->bus[channel].b.clear.algorithm)
-				brightonParamChange(synth->win, BUS_PANEL,
-					channel * 30 + 6
-					+ bj_new->bus[channel].b.clear
-						.algorithm,
-					&event);
+			brightonParamChange(synth->win, BUS_PANEL, channel * 30 + 6, &event);
+		}
+		else
+		{
+			if (bj_new->bus[channel].b.clear.algorithm != bj_prev->bus[channel].b.clear.algorithm)
+				brightonParamChange(
+					synth->win, BUS_PANEL, channel * 30 + 6 + bj_new->bus[channel].b.clear.algorithm, &event);
 		}
 		for (param = 0; param < 16; param++)
 		{
-			event.value = bj_new->bus[channel].b.clear
-				.outputSelect[param];
-			brightonParamChange(synth->win, BUS_PANEL,
-				channel * 30 + 14 + param, &event);
+			event.value = bj_new->bus[channel].b.clear.outputSelect[param];
+			brightonParamChange(synth->win, BUS_PANEL, channel * 30 + 14 + param, &event);
 		}
 	}
 
-	for (channel = 0; channel < bj_new->chancount
-		&& channel < CHAN_COUNT; channel++)
+	for (channel = 0; channel < bj_new->chancount && channel < CHAN_COUNT; channel++)
 	{
 		if (bj_new->chan[channel].inputSelect >= 0)
 		{
-			if (bj_new->chan[channel].inputSelect
-				!= bj_prev->chan[channel].inputSelect)
+			if (bj_new->chan[channel].inputSelect != bj_prev->chan[channel].inputSelect)
 			{
 				event.value = 1.0f;
-				brightonParamChange(synth->win,
-					channel + 4,
-					bj_new->chan[channel].inputSelect,
-					&event);
+				brightonParamChange(synth->win, channel + 4, bj_new->chan[channel].inputSelect, &event);
 			}
-		} else {
+		}
+		else
+		{
 			event.value = 1.0f;
-			brightonParamChange(synth->win, channel + 4, 0,
-				&event);
+			brightonParamChange(synth->win, channel + 4, 0, &event);
 			event.value = 0.0f;
-			brightonParamChange(synth->win, channel + 4, 0,
-				&event);
+			brightonParamChange(synth->win, channel + 4, 0, &event);
 		}
 		for (param = 0; param < 4; param++)
 		{
-			event.value
-				= bj_new->chan[channel].preSend[param];
-			brightonParamChange(synth->win, channel + 4,
-				16 + param, &event);
+			event.value = bj_new->chan[channel].preSend[param];
+			brightonParamChange(synth->win, channel + 4, 16 + param, &event);
 		}
 		if (bj_new->chan[channel].dynamics >= 0)
 		{
-			if (bj_new->chan[channel].dynamics
-				!= bj_prev->chan[channel].dynamics)
+			if (bj_new->chan[channel].dynamics != bj_prev->chan[channel].dynamics)
 			{
 				event.value = 1.01f;
-				brightonParamChange(synth->win,
-					channel + 4,
-					20 + bj_new->chan[channel].dynamics,
-					&event);
+				brightonParamChange(synth->win, channel + 4, 20 + bj_new->chan[channel].dynamics, &event);
 			}
-		} else {
+		}
+		else
+		{
 			event.value = 1.01f;
-			brightonParamChange(synth->win, channel + 4, 20,
-				&event);
+			brightonParamChange(synth->win, channel + 4, 20, &event);
 			event.value = 0.0f;
-			brightonParamChange(synth->win, channel + 4, 20,
-				&event);
+			brightonParamChange(synth->win, channel + 4, 20, &event);
 		}
 		if (bj_new->chan[channel].filter >= 0)
 		{
-			if (bj_new->chan[channel].filter
-				!= bj_prev->chan[channel].filter)
+			if (bj_new->chan[channel].filter != bj_prev->chan[channel].filter)
 			{
 				event.value = 1.01f;
-				brightonParamChange(synth->win,
-					channel + 4,
-					23 + bj_new->chan[channel].filter,
-					&event);
+				brightonParamChange(synth->win, channel + 4, 23 + bj_new->chan[channel].filter, &event);
 			}
-		} else {
+		}
+		else
+		{
 			event.value = 1.01f;
-			brightonParamChange(synth->win, channel + 4, 23,
-				&event);
+			brightonParamChange(synth->win, channel + 4, 23, &event);
 			event.value = 0.0f;
-			brightonParamChange(synth->win, channel + 4, 23,
-				&event);
+			brightonParamChange(synth->win, channel + 4, 23, &event);
 		}
 		for (param = 0; param < 4; param++)
 		{
-			event.value
-				= bj_new->chan[channel].postSend[param];
-			brightonParamChange(synth->win, channel + 4,
-				27 + param, &event);
+			event.value = bj_new->chan[channel].postSend[param];
+			brightonParamChange(synth->win, channel + 4, 27 + param, &event);
 		}
 		if (bj_new->chan[channel].fxAlgo >= 0)
 		{
-			if (bj_new->chan[channel].fxAlgo
-				!= bj_prev->chan[channel].fxAlgo)
+			if (bj_new->chan[channel].fxAlgo != bj_prev->chan[channel].fxAlgo)
 			{
 				event.value = 1.01f;
-				brightonParamChange(synth->win,
-					channel + 4,
-					31 + bj_new->chan[channel].fxAlgo,
-					&event);
+				brightonParamChange(synth->win, channel + 4, 31 + bj_new->chan[channel].fxAlgo, &event);
 			}
-		} else {
+		}
+		else
+		{
 			event.value = 1.01f;
-			brightonParamChange(synth->win, channel + 4, 31,
-				&event);
+			brightonParamChange(synth->win, channel + 4, 31, &event);
 			event.value = 0.0f;
-			brightonParamChange(synth->win, channel + 4, 31,
-				&event);
+			brightonParamChange(synth->win, channel + 4, 31, &event);
 		}
 		for (param = 0; param < 17; param++)
 		{
-			event.value
-				= bj_new->chan[channel].p.opaque[param];
-			brightonParamChange(synth->win, channel + 4,
-				38 + param, &event);
+			event.value = bj_new->chan[channel].p.opaque[param];
+			brightonParamChange(synth->win, channel + 4, 38 + param, &event);
 		}
 		event.value = bj_new->chan[channel].mute;
 		brightonParamChange(synth->win, channel + 4, 55, &event);
@@ -804,46 +909,36 @@ static int bjDoLoadMixerMemory(guiSynth *synth)
 		brightonParamChange(synth->win, channel + 4, 57, &event);
 		for (param = 0; param < 16; param++)
 		{
-			event.value = bj_new->chan[channel]
-				.outputSelect[param];
-			brightonParamChange(synth->win, channel + 4,
-				58 + param, &event);
+			event.value = bj_new->chan[channel].outputSelect[param];
+			brightonParamChange(synth->win, channel + 4, 58 + param, &event);
 		}
 		if (bj_new->chan[channel].stereoBus >= 0)
 		{
-			if (bj_new->chan[channel].stereoBus
-				!= bj_prev->chan[channel].stereoBus)
+			if (bj_new->chan[channel].stereoBus != bj_prev->chan[channel].stereoBus)
 			{
 				event.value = 1.01f;
-				brightonParamChange(synth->win,
-					channel + 4,
-					74 + bj_new->chan[channel]
-						.stereoBus,
-					&event);
+				brightonParamChange(synth->win, channel + 4, 74 + bj_new->chan[channel].stereoBus, &event);
 			}
-		} else {
+		}
+		else
+		{
 			event.value = 1.01f;
-			brightonParamChange(synth->win, channel + 4, 74,
-				&event);
+			brightonParamChange(synth->win, channel + 4, 74, &event);
 			event.value = 0.0f;
-			brightonParamChange(synth->win, channel + 4, 74,
-				&event);
+			brightonParamChange(synth->win, channel + 4, 74, &event);
 		}
 		event.value = bj_new->chan[channel].p.clear.vol;
 		brightonParamChange(synth->win, channel + 4, 78, &event);
 
-		displayPanel(synth, bj_new->chan[channel].scratch, 0,
-			channel + 4, 79);
-		snprintf(((mixerMem *) synth->mem.param)
-			->chan[channel].scratch,
-			sizeof(((mixerMem *) synth->mem.param)
-				->chan[channel].scratch),
-			"%s", bj_new->chan[channel].scratch);
+		displayPanel(synth, bj_new->chan[channel].scratch, 0, channel + 4, 79);
+		snprintf(((mixerMem *) synth->mem.param)->chan[channel].scratch,
+			sizeof(((mixerMem *) synth->mem.param)->chan[channel].scratch), "%s", bj_new->chan[channel].scratch);
 	}
 	return 0;
 }
 
-int loadMixerMemory(guiSynth *synth, char *name, int param)
+int
+loadMixerMemory(guiSynth *synth, char *name, int param)
 {
 	BjMemSlot *slot;
 
@@ -860,12 +955,10 @@ int loadMixerMemory(guiSynth *synth, char *name, int param)
 		/* Create song: register it by switching to it; the
 		 * first save creates the slot (no directories). */
 		if (strlen(name) != 0)
-			snprintf(bj_songDir, sizeof(bj_songDir), "%s",
-				name);
+			snprintf(bj_songDir, sizeof(bj_songDir), "%s", name);
 		return 0;
 	}
-	if (synth == NULL || synth->win == NULL
-		|| synth->mem.param == NULL || bj_new == NULL)
+	if (synth == NULL || synth->win == NULL || synth->mem.param == NULL || bj_new == NULL)
 		return -1;
 	if (strcmp(name, "revert") == 0)
 	{
@@ -886,7 +979,8 @@ int loadMixerMemory(guiSynth *synth, char *name, int param)
 	return 0;
 }
 
-int saveMixerMemory(guiSynth *synth, char *name)
+int
+saveMixerMemory(guiSynth *synth, char *name)
 {
 	BjMemSlot *slot;
 
@@ -906,10 +1000,11 @@ int saveMixerMemory(guiSynth *synth, char *name)
 	return 0;
 }
 
-int mixerMemory(guiSynth *synth, int op, int subop, int param,
-	void *value)
+int
+mixerMemory(guiSynth *synth, int op, int subop, int param, void *value)
 {
-	switch (op) {
+	switch (op)
+	{
 		case MM_SAVE:
 			return saveMixerMemory(synth, value);
 		case MM_LOAD:
@@ -917,36 +1012,33 @@ int mixerMemory(guiSynth *synth, int op, int subop, int param,
 		case MM_INIT:
 			return 0;
 		case MM_SET:
-			return setMixerMemory(
-				(mixerMem *) synth->mem.param,
-				subop, param, value, NULL);
+			return setMixerMemory((mixerMem *) synth->mem.param, subop, param, value, NULL);
 		case MM_GET:
 			/* Finished: mixCallback() calls MM_GET for
 			 * bus/stereo-bus devices meaning "store
 			 * this value"; Bristol has no MM_GET case
 			 * (commented out) so bus values were never
 			 * saved. Implement the intended set. */
-			return setMixerMemory(
-				(mixerMem *) synth->mem.param,
-				subop, param, value, NULL);
+			return setMixerMemory((mixerMem *) synth->mem.param, subop, param, value, NULL);
 	}
 	return 0;
 }
 
 /* Host-state persistence of user memories (dirty slots only;
  * factory slots re-seed from MixerFactory.h). */
-int bjMixerMemExportSize(void)
+int
+bjMixerMemExportSize(void)
 {
 	int i, count = 0;
 	bjSeedSlots();
 	for (i = 0; i < bj_slotCount; i++)
 		if (bj_slots[i].dirty)
 			count++;
-	return (int) sizeof(int)
-		+ count * (32 + 32 + (int) sizeof(mixerMem));
+	return (int) sizeof(int) + count * (32 + 32 + (int) sizeof(mixerMem));
 }
 
-void bjMixerMemExport(unsigned char *dst)
+void
+bjMixerMemExport(unsigned char *dst)
 {
 	int i, count = 0;
 	unsigned char *p = dst + sizeof(int);
@@ -955,8 +1047,10 @@ void bjMixerMemExport(unsigned char *dst)
 	{
 		if (!bj_slots[i].dirty)
 			continue;
-		memcpy(p, bj_slots[i].song, 32); p += 32;
-		memcpy(p, bj_slots[i].name, 32); p += 32;
+		memcpy(p, bj_slots[i].song, 32);
+		p += 32;
+		memcpy(p, bj_slots[i].name, 32);
+		p += 32;
 		memcpy(p, bj_slots[i].mem, sizeof(mixerMem));
 		p += sizeof(mixerMem);
 		count++;
@@ -964,7 +1058,8 @@ void bjMixerMemExport(unsigned char *dst)
 	memcpy(dst, &count, sizeof(int));
 }
 
-int bjMixerMemImport(const unsigned char *src, int size)
+int
+bjMixerMemImport(const unsigned char *src, int size)
 {
 	int i, count;
 	const unsigned char *p = src + sizeof(int);
@@ -974,15 +1069,18 @@ int bjMixerMemImport(const unsigned char *src, int size)
 	memcpy(&count, src, sizeof(int));
 	if (count < 0 || count > BJ_MAX_MEMS)
 		return -1;
-	if (size < (int) sizeof(int)
-		+ count * (32 + 32 + (int) sizeof(mixerMem)))
+	if (size < (int) sizeof(int) + count * (32 + 32 + (int) sizeof(mixerMem)))
 		return -1;
 	for (i = 0; i < count; i++)
 	{
 		char song[33], name[33];
 		BjMemSlot *slot;
-		memcpy(song, p, 32); song[32] = 0; p += 32;
-		memcpy(name, p, 32); name[32] = 0; p += 32;
+		memcpy(song, p, 32);
+		song[32] = 0;
+		p += 32;
+		memcpy(name, p, 32);
+		name[32] = 0;
+		p += 32;
 		slot = bjFindSlot(song, name, 1);
 		if (slot != NULL)
 		{
@@ -994,7 +1092,8 @@ int bjMixerMemImport(const unsigned char *src, int size)
 	return 0;
 }
 
-void bjMemorySeedFromCurrent(void)
+void
+bjMemorySeedFromCurrent(void)
 {
 	/* Factory memories are seeded by bjSeedSlots(); the
 	 * editor's post-sync call must not overwrite them. */
@@ -1005,16 +1104,18 @@ void bjMemorySeedFromCurrent(void)
  * the menu code's operator switch in Bristol; forward it to
  * the processor, pass everything else to the verbatim menu. */
 extern int mixMenuFunctionOp(guiSynth *, int, int, int, float);
-int functionOp(guiSynth *synth, int panel, int index, int operator_,
-	float value)
+int
+functionOp(guiSynth *synth, int panel, int index, int operator_, float value)
 {
 	if (index == 0)
 	{
 		if (bj_midi_fn)
 		{
 			int iv = (int) (value * 16383.0f);
-			if (iv < 0) iv = 0;
-			if (iv > 16383) iv = 16383;
+			if (iv < 0)
+				iv = 0;
+			if (iv > 16383)
+				iv = 16383;
 			bj_midi_fn(0x1003, 0, iv);
 		}
 		return 0;
@@ -1028,11 +1129,13 @@ int functionOp(guiSynth *synth, int panel, int index, int operator_,
 #include "brightonVImages.h"
 
 /* Direct save/load for tests/host: same paths the menu uses. */
-int bjMixerSaveMemory(const char *name)
+int
+bjMixerSaveMemory(const char *name)
 {
 	return saveMixerMemory(&bj_synth, (char *) name);
 }
-int bjMixerLoadMemory(const char *name)
+int
+bjMixerLoadMemory(const char *name)
 {
 	return loadMixerMemory(&bj_synth, (char *) name, 0);
 }
