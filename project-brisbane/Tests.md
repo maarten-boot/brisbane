@@ -199,7 +199,9 @@ Scripts live in `project-brisbane/tools/`.
   it; settings naming "Brisbane test output" → that device opens (saved wins); settings naming a missing device → P again.
   Tool: `tools/check-standalone-settings.sh <builddir> <outdir> [synth...]` (with T-V37). Control: the P4.6 app (JUCE's
   fallback, ALSA `default`) FAILs the missing-device step. Result: see T-V37
-- T-V37 [S-V18] (G28) contrast from the Options menu (xdotool keys: Down ×5 = Contrast, Right, …, Return): AAA, Max, Custom
+- T-V37 [S-V18] (G28) contrast from the Options menu (since S-V21 on Linux: the header's Contrast button, its centre from
+  the BRISBANE_EDITOR line, keys Down = AA …, Return; highlight strip 30x6 right of the first row's text; was JUCE's
+  Options: Down ×5 = Contrast, Right, …, Return): AAA, Max, Custom
   10 (click into the dialog's field, type, Return). Each: stderr `contrast <name>`, `standalone.conf` `contrast = <name>`,
   the reopened menu's highlighted Contrast row (50×10 strip) entirely in that preset's grey from `--contrast-report`
   (AAA #595959, Max #000000, 10 #424242); restart reads 10.00. Result: MoogMinimoog PASS 2026-12-19 (`tmp/mm`, G28 fix);
@@ -293,3 +295,31 @@ Scripts live in `project-brisbane/tools/`.
   the window moved, rerun PASS: test timing, not the view); T-V39..T-V45 40/40 PASS; T-V48 28/28 PASS.
 - Result 2026-12-23 (SID, Granular, BassMaker: 39 diagrams, same build): T-V47 SID 14/14, Granular 10/10, BassMaker 8/8
   opened, Mixer no-diagram PASS (opens Classic).
+- T-V49..T-V52 [S-V21] (P4.7) tool: `tools/check-window-view.sh <builddir> <outdir> [synth...]` (Xvfb + xfwm4 + a dock
+  window `tools/strutwin.c` reserving STRUT=40 px at the bottom, like an XFCE panel; work area 0 0 1920 1160). Per synth
+  with `view = simple`: T-V49 maximised (`_NET_WM_STATE_MAXIMIZED_*`), reparented (native frame), client area = work-area
+  width, from under the frame title to the work area's bottom; Classic not maximised and narrower; Simple again
+  maximised. T-V50 Options → Down, Return → "Audio/MIDI Settings" window. T-V51 `size=compact` default, size button →
+  `size=normal` with a larger `width`, restart keeps normal. T-V52 `onoff`, toggles + faders + choices = params.
+  Mixer: Classic not maximised, Options works. Screenshots simple-compact.png, simple-normal.png, options.png.
+  First run 2026-12-23 (Minimoog only, v3p3 partial build): PASS (fill [0 37 1920 1123], Classic 700x430, compact
+  width 2588 / normal 3070, reopen normal). T-V37 via the header: PASS (Minimoog).
+  Result 2026-12-24 (v3p3 full rebuild): 40/40 PASS (fill [0 37 1920 1123] for all 39 with a Simple view, Classic
+  not maximised and narrower, Options dialog 40/40, reopen normal 39/39; onoff 136 of 448 toggles; names cut 0 in
+  Compact and Normal). Earlier runs the same day: 15/40, then 29/40 → fixes: _NET_WM_STATE remove/add sent directly,
+  maximise asked again while the window does not cover the work area, announce waits for that (WindowHooks::windowBusy),
+  Classic at least header width (Rhodes Bass Piano 290 px panel overlapped the buttons). Same build: T-V39..T-V45 40/40
+  (after short forms Amount/Tracking/Duration/Scatter/Bandpass: 3 names cut in Compact before), T-V47 40/40, T-V36/T-V37
+  40/40, T-V31 contrast report 40/40 (On button pair 21:1), T-V48 PASS.
+- T-V49 [S-V21] (P4.7) work area and frame: standalone on Xvfb + xfwm4 (with a fake panel reserving a strut, or the
+  `_NET_WORKAREA` xfwm4 sets): Simple / Schematic open maximised to the work area (window geometry = work area,
+  `_NET_WM_STATE_MAXIMIZED_*` set), Classic opens at panel size + header; switch Simple → Classic → Simple follows;
+  native frame (window has a WM frame parent). PASS 40/40 2026-12-24 (tool above).
+- T-V50 [S-V21] (P4.7) header Options (Linux): `BRISBANE_EDITOR` line gives the Options and Contrast button centres;
+  check-standalone-settings.sh T-V37 drives Contrast through the header (was JUCE's Options); Options opens the
+  Audio/MIDI Settings dialog (window name). PASS 40/40 2026-12-24.
+- T-V51 [S-V21] (P4.7) Normal / Compact: `BRISBANE_SIMPLE ... size=compact|normal width=` (preferred width); compact
+  default; Compact narrower than Normal for every synth; switch saved (reopen keeps it); names-cut no worse than
+  Normal + a few (report). PASS 40/40 2026-12-24 (cut 0 both sizes).
+- T-V52 [S-V21] (P4.7) On/Off: `BRISBANE_SIMPLE` `toggles` counts bool + 0/1 parameters, faders fewer by the 0/1 count;
+  selftest (T-V41) moves each button to both ends; contrast report covers the On/Off pairs. PASS 40/40 2026-12-24.

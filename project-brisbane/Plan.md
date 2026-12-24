@@ -303,7 +303,8 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     titles cut ("LOWER KE") → squeezed/smaller. Then (2026-12-23) names below the wire in a triangle's lower half,
     titles broken only between words, box titles above the ports; T-V47 40/40. SID, Granular, BassMaker done (T-V47 SID 14/14, Granular 10/10,
     BassMaker 8/8 opened): 39 diagrams. Mixer: no diagram (user 2026-12-23, no Simple view).
-  - [ ] Window and view (user 2026-12-22, "for later"; reading confirmed, standalone only; LMW S6.16 / 2026-11-24..26 as model):
+  - [x] Window and view (done 2026-12-24, T-V49..T-V52 40/40; user 2026-12-22, "for later"; reading confirmed, standalone only; LMW S6.16 / 2026-11-24..26 as model;
+    Spec S-V21 confirmed 2026-12-23, all recommended; tests T-V49..T-V52):
     - standalone opens filling the screen's work area (maximised, task bars stay visible), when Simple view
     - maximise button in the window manager's title bar: fill the screen, or back to the size before
     - Normal / Compact view in the header (like LMW), Compact the default

@@ -105,3 +105,24 @@
 - v3p3 full rebuild (incl. SID, Granular, BassMaker): T-V47 40/40 (one earlier run: Memorymoog flaky, the switch back to
   Schematic missed after the window moved; rerun 15/15 PASS), T-V39..T-V45 40/40, T-V48 28/28.
 - Committed ef25999 (organs, DX7/matrix, placement), then SID/Granular/BassMaker (39 diagrams, Mixer none).
+
+## 10. Window and view (user: "read the handover document and continue")
+- Pushed already (origin/modernise = 2eaf3b6). Next item: Plan P4.7 "Window and view". Model: LMW StandaloneApp.cpp
+  (workArea via _NET_WORKAREA, native frame on Linux, maximise = fill / back, Options items into the editor's menu).
+- Choices asked; user took all recommended: fill the work area in Simple + Schematic (Classic keeps panel size);
+  Compact = Simple view sizes (Schematic scales anyway: smaller start size in a DAW); Options button in the header
+  (Linux native frame); On/Off push buttons for 0/1 parameters, bools in the same look. Spec S-V21 (0.26), Tests
+  T-V49..T-V52 planned.
+- Code: `common/BjWindowHooks.h` (new: hooks between window and editor); `BjStandaloneApp.cpp` (workArea via
+  _NET_WORKAREA, Linux native frame, JUCE Options hidden, maximise = work area then WM maximise, Classic = leave the
+  maximised state then the panel's size, Windows maximise button, wiring again after Reset); `BjEditorHost.h` (Compact /
+  Normal button, Options button, natural size, hooks; announce waits for the window to hold still); `BjSimpleView.h`
+  (Metrics normal/compact, OnOffButton for bools and 0/1 parameters, names above every control); `BjContrast.h` (On
+  button pair in the contrast report).
+- Found: JUCE does not track the window manager's maximised state (its flag drops on any setBounds, the frame's own
+  button never sets it) → to leave it, a window covering the work area is maximised through JUCE and let go.
+- Found: xdotool getwindowgeometry is off by the frame's title under a reparenting WM: screenshots now use xwininfo
+  (check-simple-view.sh, check-schematic-view.sh). First EDITOR line came before the maximise settled → announce waits
+  until the window's bounds hold still.
+- T-V37 moved to the header Contrast menu (JUCE's Options button is gone on Linux). New tool check-window-view.sh +
+  strutwin.c (T-V49..T-V52). Minimoog: T-V39..T-V45, T-V47, T-V37, T-V49..T-V52 PASS. Full v3p3 build started.

@@ -47,11 +47,16 @@ click() { # click <log> <classic|simple>
 	set -- $xy
 	xdotool mousemove "$1" "$2" click 1
 }
+# geom <window>: X Y WIDTH HEIGHT of the client area on screen (xwininfo absolute position)
+geom() {
+	xwininfo -id "$1" 2>/dev/null | awk '/Absolute upper-left X/{x=$NF} /Absolute upper-left Y/{y=$NF}
+		/^ *Width:/{w=$NF} /^ *Height:/{h=$NF} END{printf "X=%s\nY=%s\nWIDTH=%s\nHEIGHT=%s\n", x, y, w, h}'
+}
 shot() { # shot <pid> <png>: the app's window
 	local win
 	win=$(xdotool search --pid "$1" 2>/dev/null | tail -1)
 	[ -n "$win" ] || return 1
-	eval "$(xdotool getwindowgeometry --shell "$win")"
+	eval "$(geom "$win")" # S-V21: xwininfo, xdotool is off by the frame title under a native frame
 	import -window root -crop "${WIDTH}x${HEIGHT}+$X+$Y" +repage "$2" 2>/dev/null
 }
 colours() { convert "$1" -format '%k' info: 2>/dev/null || echo 0; }

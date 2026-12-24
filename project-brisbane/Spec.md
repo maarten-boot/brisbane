@@ -1,6 +1,6 @@
 # Bristol modernisation — Specification
 
-Version 0.25 (2026-12-23: S-V20 title and output-name placement; SID, Granular, BassMaker: 39 diagrams). Version 0.24 (2026-12-23: S-V20 organs, DX7 and matrix synths; lines drawn only while on; titles never cut). Version 0.23 (2026-12-23: S-V20 batch 1, layered diagrams). Version 0.22 (2026-12-23: S-V20 Schematic view; S-V19 presets on all 39 synths with memories). Version 0.21 (2026-12-21: S-V19 layers and modules with LMW tints, placeholders hidden, on-screen keyboard, presets). Version 0.20 (2026-12-20: S-V19 long names readable). Version 0.19 (2026-12-20: S-V19 Simple view, shared editor). Version 0.18 (2026-12-19: S-V17 a saved device that does not open → the sound server again, G28). Version 0.17 (2026-12-18: S-V13 case-only twins extracted case-unique, G15). Version 0.16 (2026-12-18 crosscheck: S-V12 apps, S-V15 drag wording, S-V16 apps, S-V17 output choice and install dirs). Version 0.15 (2026-12-18: S-V17, S-V18 standalone apps). Version 0.14 (2026-12-18: S-V15 momentary mouse keyboard, S-V16 build ID). Version 0.13 (2026-12-17: S-V10 real teardown on editor close). Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9 offline render vs real-time playback). Version 0.10 (2026-12-16: S-V8 validator version, platforms, extensive mode). Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
+Version 0.27 (2026-12-24: S-V21 maximised state asked of the window manager directly; Classic at least header width). Version 0.26 (2026-12-23: S-V21 window and view: work area, native frame, Normal/Compact, On/Off buttons). Version 0.25 (2026-12-23: S-V20 title and output-name placement; SID, Granular, BassMaker: 39 diagrams). Version 0.24 (2026-12-23: S-V20 organs, DX7 and matrix synths; lines drawn only while on; titles never cut). Version 0.23 (2026-12-23: S-V20 batch 1, layered diagrams). Version 0.22 (2026-12-23: S-V20 Schematic view; S-V19 presets on all 39 synths with memories). Version 0.21 (2026-12-21: S-V19 layers and modules with LMW tints, placeholders hidden, on-screen keyboard, presets). Version 0.20 (2026-12-20: S-V19 long names readable). Version 0.19 (2026-12-20: S-V19 Simple view, shared editor). Version 0.18 (2026-12-19: S-V17 a saved device that does not open → the sound server again, G28). Version 0.17 (2026-12-18: S-V13 case-only twins extracted case-unique, G15). Version 0.16 (2026-12-18 crosscheck: S-V12 apps, S-V15 drag wording, S-V16 apps, S-V17 output choice and install dirs). Version 0.15 (2026-12-18: S-V17, S-V18 standalone apps). Version 0.14 (2026-12-18: S-V15 momentary mouse keyboard, S-V16 build ID). Version 0.13 (2026-12-17: S-V10 real teardown on editor close). Version 0.12 (2026-12-17: S-V14 host automation). Version 0.11 (2026-12-17: S-V9 offline render vs real-time playback). Version 0.10 (2026-12-16: S-V8 validator version, platforms, extensive mode). Version 0.9 (2026-12-16: S-V13 Windows/macOS limit noted, order). Version 0.8 (2026-12-16: S-V11 detail, S-V13 editor shows the panel). Version 0.7 (2026-12-16: S-V7 made testable). Version 0.6 (2026-12-15: S-V12 supported Linux systems). Version 0.5 (2026-12-15: S-V6 install dir and staging). Version 0.4 (2026-12-15: S-V5 paths named). Version 0.3 (2026-12-15: C4 VST3 tree, S-N4 scope, S-V note). Version 0.2 (2026-12-15: S-C added). Version 0.1 (2026-12-14). Source of findings: `Findings.md`.
 
 ## Context and constraints
 - C1 Licence: GPLv3 (Bristol "v3 or later"; VST3 port GPLv3). No commercial use planned.
@@ -167,6 +167,32 @@ Version 0.25 (2026-12-23: S-V20 title and output-name placement; SID, Granular, 
   line is drawn while no patch cord replaces it. Titles and names are squeezed (to 70 %) or set smaller (to 9 pt),
   never cut, and break only between words; a triangle with several outputs names them outside its slanted edge (above
   the wire in the upper half, below it in the lower half); a box with port names has its title above the ports.
+- S-V21 Window and view (P4.7, user 2026-12-22: "start simple view always in full screen, add an expand/collapse button
+  in the window manager, like LMW add a Normal/compact view (compact default), items with only 0 or 1 still shown as
+  fader → on/off button, fix the resize on xfce"; choices confirmed 2026-12-23, all recommended; LMW S6.4/S6.16 model):
+  - Work area: the standalone window fills the work area of its screen (task bars / panels stay visible; Linux reads
+    `_NET_WORKAREA`, JUCE has no Linux user area) in the Simple and Schematic views; Classic keeps the panel's own size
+    (bitmap panel). Switching views follows: to Classic the window leaves the maximised state and fits the panel. Never
+    below the editor's minimum. In a DAW the host owns the window: no change there. Linux: the maximised state is asked
+    of the window manager directly (EWMH `_NET_WM_STATE` message; JUCE's own flag misses the frame's button), and asked
+    again (every 700 ms, at most 8 times) while a fill view's window does not cover the work area (a window manager
+    ignores the request before the window is mapped). Classic is at least as wide as the header's buttons (panel
+    centred on white, e.g. 798 px with Preset, Schematic and Options).
+  - Frame: Linux standalone uses the window manager's own frame (`setUsingNativeTitleBar`): its maximise button fills
+    the work area or goes back, resizing stops on release (XFCE grey lines / freeze / resize after release came from
+    JUCE's own title bar). JUCE's Options button lives in that title bar, so on Linux its items (Audio/MIDI Settings,
+    Save / Load state, Reset to default state) move to an "Options" button in the editor header; Contrast stays its own
+    header button and also sets the app's dialogs and menus. Windows keeps JUCE's title bar with its Options menu and
+    gets a maximise button (fill the work area / back). Reset to default state makes a new editor: the window is wired
+    to it again and follows its view.
+  - Normal / Compact: a header button switches the Simple view between Normal (the S-V19 sizes) and Compact (narrower
+    columns, shorter faders, smaller value boxes; names keep 12..10 pt, S-V19 fitting). Compact is the default. Saved
+    in the processor state (`bjSize = compact|normal`), default from `standalone.conf` `size = compact|normal`. The
+    Schematic view scales its drawing to the window, so Compact only gives it a smaller start size in a DAW. Hidden in
+    Classic.
+  - On/Off buttons: in the Simple view every parameter with only the values 0 and 1 (bool, or int/stepped 0..1) is a
+    button reading "On" (filled in the text colour, background-colour text) or "Off" (background, text-colour outline),
+    its name above it like a fader's. Bool switches use the same look (all switches alike). Contrast as S-V19.
 - Note: S-B1/S-B2 (no gnu17) apply to the VST3 C code once P3.2 builds it from the modernised tree; until then the pristine brighton copies need gnu17.
 
 ## S-L: Later (phase 5, separate decisions)

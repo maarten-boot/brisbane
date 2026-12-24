@@ -7,6 +7,9 @@
 // The view is saved in the processor state (apvts.state property "bjView"); a new instance takes the
 // default from <config>/standalone.conf "view = classic|simple|schematic" (default classic). Leaving Classic
 // deletes the Brighton editor, which tears the panel down like an editor close (S-V10).
+// S-V21: a Normal / Compact button for the Simple view (saved as "bjSize", config "size = compact|normal", default
+// compact); in the standalone app (BjWindowHooks.h) an Options button with JUCE's window items (Linux, native frame)
+// and the window filling the work area in the Simple and Schematic views.
 // Env: BRISBANE_SIMPLE_REPORT=1 prints the Simple view's control counts to stderr (T-V39);
 // BRISBANE_SIMPLE_SELFTEST=1 also moves every control and checks its parameter (T-V41).
 // Part of Brisbane (GPLv3); see ../../CREDITS.
@@ -22,11 +25,12 @@
 #include "BjPresets.h"
 #include "BjSchematicView.h"
 #include "BjSimpleView.h"
+#include "BjWindowHooks.h"
 
 namespace bj
 {
 
-class EditorHost : public juce::AudioProcessorEditor
+class EditorHost : public juce::AudioProcessorEditor, public WindowHooksTarget
 {
 public:
     using ClassicFactory = std::function<std::unique_ptr<juce::AudioProcessorEditor>()>;
@@ -75,6 +79,19 @@ public:
         contrastBtn_.setTooltip("Contrast: AA 4.5:1, AAA 7:1, Max 21:1 or a custom minimum ratio");
         contrastBtn_.onClick = [this] { showContrastMenu(); };
         addAndMakeVisible(contrastBtn_);
+        compactBtn_.setClickingTogglesState(false);
+        compactBtn_.setTooltip("Compact: narrower columns and shorter faders in the Simple view; click for Normal");
+        compactBtn_.onClick = [this] { setCompact(!compact_); };
+        addChildComponent(compactBtn_);
+        optionsBtn_.setTooltip("Audio/MIDI settings, save or load the state, reset");
+        optionsBtn_.onClick = [this] { showOptionsMenu(); };
+        addChildComponent(optionsBtn_);
+        {
+            auto sz = state_.state.getProperty("bjSize").toString();
+            if (sz.isEmpty())
+                sz = loadConfigValue("size");
+            compact_ = !sz.equalsIgnoreCase("normal");
+        }
 
         setResizable(true, true);
         auto v = state_.state.getProperty("bjView").toString();
@@ -102,16 +119,57 @@ public:
         g.drawHorizontalLine(kHeaderH - 1, 0.0f, (float) getWidth());
     }
 
+    // S-V21: the standalone app's hooks (none in a DAW)
+    // S-V21: Classic is at least as wide as its header's buttons (the panel stays centred on white)
+    juce::Point<int> naturalSize() const override
+    {
+        return {view() == View::Classic ? juce::jmax(natural_.x, headerMinWidth()) : natural_.x, natural_.y};
+    }
+
+    // the width the header needs for its visible buttons (resized() lays them out), plus a little title
+    int headerMinWidth() const
+    {
+        int w = 12 + 122 + 72 + 72 + 40;
+        if (optionsBtn_.isVisible())
+            w += 82;
+        if (schematicBtn_.isVisible())
+            w += 92;
+        if (compactBtn_.isVisible())
+            w += 88;
+        if (presetBox_.isVisible())
+            w += 218;
+        return w;
+    }
+
+    void setWindowHooks(WindowHooks hooks) override
+    {
+        hooks_ = std::move(hooks);
+        optionsBtn_.setVisible(hooks_.addWindowItems != nullptr);
+        resized();
+        if (hooks_.viewWantsFill)
+            hooks_.viewWantsFill(view() != View::Classic);
+    }
+
     void resized() override
     {
         auto r = getLocalBounds();
         auto h = r.removeFromTop(kHeaderH - 1).reduced(6, 3);
+        if (optionsBtn_.isVisible())
+        {
+            optionsBtn_.setBounds(h.removeFromRight(76));
+            h.removeFromRight(6);
+        }
         contrastBtn_.setBounds(h.removeFromRight(110));
         h.removeFromRight(12);
         if (schematicBtn_.isVisible())
             schematicBtn_.setBounds(h.removeFromRight(92));
         simpleBtn_.setBounds(h.removeFromRight(72));
         classicBtn_.setBounds(h.removeFromRight(72));
+        if (compactBtn_.isVisible())
+        {
+            h.removeFromRight(8);
+            compactBtn_.setBounds(h.removeFromRight(80));
+        }
         if (presetBox_.isVisible())
         {
             h.removeFromRight(12);
@@ -149,11 +207,18 @@ private:
         return v == View::Simple ? "simple" : v == View::Schematic ? "schematic" : "classic";
     }
 
-    void setView(View v, bool remember)
+    void setCompact(bool c)
+    {
+        compact_ = c;
+        state_.state.setProperty("bjSize", c ? "compact" : "normal", nullptr);
+        setView(view(), false, true);
+    }
+
+    void setView(View v, bool remember, bool force = false)
     {
         if (remember)
             state_.state.setProperty("bjView", viewName(v), nullptr);
-        if (v == view() && (simple_ || classic_ || schematic_))
+        if (!force && v == view() && (simple_ || classic_ || schematic_))
             return;
         const bool simple = v == View::Simple;
         classic_.reset();
@@ -173,12 +238,13 @@ private:
                 makeKeyboard();
             const int kh = keyboard_ ? keyboard_->preferredHeight() : 0;
             setResizeLimits(420, 260, 4000, 3000);
-            setSize(1200, 620 + kHeaderH + kh);
+            // S-V21: the drawing scales to the window; Compact only starts smaller (in a DAW)
+            sizeTo(compact_ ? 900 : 1200, (compact_ ? 470 : 620) + kHeaderH + kh);
             schematicReport();
         }
         else if (simple)
         {
-            simple_ = std::make_unique<SimpleView>(processor);
+            simple_ = std::make_unique<SimpleView>(processor, compact_);
             simple_->setPalette(palette_);
             addAndMakeVisible(*simple_);
             if (keys_ != nullptr)
@@ -187,7 +253,7 @@ private:
             const int w = juce::jlimit(600, 1500, simple_->preferredWidth());
             const int h = juce::jlimit(300 + kh, 900 + kh, simple_->heightForWidth(w) + kHeaderH + kh);
             setResizeLimits(420, 260, 4000, 3000);
-            setSize(w, h);
+            sizeTo(w, h);
             report();
         }
         else
@@ -197,8 +263,10 @@ private:
             classicH_ = classic_->getHeight();
             classic_->setResizable(false, false); // the host window resizes, not the child
             addAndMakeVisible(*classic_);
-            setResizeLimits(classicW_ / 2, classicH_ / 2 + kHeaderH, classicW_ * 3, classicH_ * 3 + kHeaderH);
-            setSize(classicW_, classicH_ + kHeaderH);
+            const int minW = juce::jmin(headerMinWidth(), classicW_ * 3);
+            setResizeLimits(juce::jmax(classicW_ / 2, minW), classicH_ / 2 + kHeaderH,
+                            juce::jmax(classicW_ * 3, minW), classicH_ * 3 + kHeaderH);
+            sizeTo(juce::jmax(classicW_, minW), classicH_ + kHeaderH);
             if (presets_ != nullptr &&
                 juce::SystemStats::getEnvironmentVariable("BRISBANE_PRESET_SELFTEST", {}) == "1")
                 presetSelftest();
@@ -207,12 +275,40 @@ private:
         setResizable(false, false);
         setResizable(true, true);
         fillPresets(v != View::Classic);
+        compactBtn_.setVisible(v != View::Classic);
+        compactBtn_.setButtonText(compact_ ? "Compact" : "Normal");
+        compactBtn_.setToggleState(compact_, juce::dontSendNotification);
         classicBtn_.setToggleState(v == View::Classic, juce::dontSendNotification);
         simpleBtn_.setToggleState(simple, juce::dontSendNotification);
         schematicBtn_.setToggleState(v == View::Schematic, juce::dontSendNotification);
         resized();
         repaint();
+        if (hooks_.viewWantsFill)
+            hooks_.viewWantsFill(v != View::Classic);
         announce();
+    }
+
+    // The view's own size. In the standalone the app sizes the window (viewWantsFill): a filling view keeps the
+    // maximised window, Classic gets its natural size once the window manager has let go of the maximised state.
+    void sizeTo(int w, int h)
+    {
+        natural_ = {w, h};
+        if (!hooks_.viewWantsFill)
+            setSize(w, h);
+    }
+
+    // S-V21: JUCE's window items (Linux standalone, native frame)
+    void showOptionsMenu()
+    {
+        if (!hooks_.addWindowItems)
+            return;
+        juce::PopupMenu m;
+        hooks_.addWindowItems(m);
+        juce::Component::SafePointer<EditorHost> self(this);
+        m.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&optionsBtn_), [self](int id) {
+            if (self != nullptr && id > 0 && self->hooks_.windowItemChosen)
+                self->hooks_.windowItemChosen(id); // may delete this editor (Reset)
+        });
     }
 
     // Schematic click: the Simple view, scrolled to the module
@@ -401,19 +497,55 @@ private:
     }
 
     // T-V40: once on screen, print the view and the screen centres of the two view buttons
+    // S-V21: the window may still be maximising (the app asks 300 ms after a view change, then the window
+    // manager): print once the window's bounds held still for 300 ms and the window has no step left (at most ~10 s)
     void announce()
     {
         if (!testEnv())
             return;
+        const int gen = ++announceGen_;
         juce::Component::SafePointer<EditorHost> self(this);
-        juce::Timer::callAfterDelay(700, [self] {
+        juce::Timer::callAfterDelay(700, [self, gen] {
+            if (self != nullptr)
+                self->announceWhenSettled(gen, {}, 0);
+        });
+    }
+
+    void announceWhenSettled(int gen, juce::Rectangle<int> before, int tries)
+    {
+        if (gen != announceGen_) // a newer view change announces itself
+            return;
+        const auto now = getTopLevelComponent()->getScreenBounds();
+        const bool busy = hooks_.windowBusy && hooks_.windowBusy();
+        if ((now != before || !isShowing() || busy) && tries < 30)
+        {
+            juce::Component::SafePointer<EditorHost> self(this);
+            juce::Timer::callAfterDelay(300, [self, gen, now, tries] {
+                if (self != nullptr)
+                    self->announceWhenSettled(gen, now, tries + 1);
+            });
+            return;
+        }
+        printAnnounce();
+    }
+
+    void printAnnounce()
+    {
+        juce::Component::SafePointer<EditorHost> self(this);
+        {
             if (self == nullptr || !self->isShowing())
                 return;
-            auto c = self->classicBtn_.getScreenBounds().getCentre(), s = self->simpleBtn_.getScreenBounds().getCentre();
-            auto m = self->schematicBtn_.isVisible() ? self->schematicBtn_.getScreenBounds().getCentre()
-                                                     : juce::Point<int>(-1, -1);
-            std::fprintf(stderr, "BRISBANE_EDITOR view=%s classic=%d,%d simple=%d,%d schematic=%d,%d\n",
-                         viewName(self->view()), c.x, c.y, s.x, s.y, m.x, m.y);
+            auto centreOf = [](juce::Component& b) {
+                return b.isVisible() ? b.getScreenBounds().getCentre() : juce::Point<int>(-1, -1);
+            };
+            auto c = centreOf(self->classicBtn_), s = centreOf(self->simpleBtn_), m = centreOf(self->schematicBtn_);
+            auto o = centreOf(self->optionsBtn_), kc = centreOf(self->contrastBtn_), z = centreOf(self->compactBtn_);
+            const auto w = self->getTopLevelComponent()->getScreenBounds();
+            std::fprintf(stderr,
+                         "BRISBANE_EDITOR view=%s classic=%d,%d simple=%d,%d schematic=%d,%d options=%d,%d contrast=%d,%d "
+                         "size=%d,%d %s window=%d,%d,%d,%d\n",
+                         viewName(self->view()), c.x, c.y, s.x, s.y, m.x, m.y, o.x, o.y, kc.x, kc.y, z.x, z.y,
+                         self->compact_ ? "compact" : "normal", w.getX(), w.getY(), w.getWidth(), w.getHeight());
             if (self->schematic_) // T-V47: screen centres of the layer buttons and of the shown blocks that open a module
             {
                 juce::String at;
@@ -439,7 +571,7 @@ private:
                     }
                 std::fprintf(stderr, "BRISBANE_SCHEMATIC_AT%s\n", at.toRawUTF8());
             }
-        });
+        }
     }
 
     void report()
@@ -450,9 +582,10 @@ private:
         const auto r = simple_->report();
         std::fprintf(stderr,
                      "BRISBANE_SIMPLE %s params=%d faders=%d toggles=%d choices=%d sections=%d names-2line=%d "
-                     "names-small=%d names-cut=%d hidden=%d largest=%d layers=%d keyboards=%d\n",
+                     "names-small=%d names-cut=%d hidden=%d largest=%d layers=%d keyboards=%d onoff=%d size=%s width=%d\n",
                      processor.getName().toRawUTF8(), r.params, r.faders, r.toggles, r.choices, r.sections, r.twoLine,
-                     r.smaller, r.cut, r.hidden, r.largest, r.layers, keyboard_ ? keyboard_->manuals() : 0);
+                     r.smaller, r.cut, r.hidden, r.largest, r.layers, keyboard_ ? keyboard_->manuals() : 0, r.onoff,
+                     simple_->compact() ? "compact" : "normal", simple_->preferredWidth());
         for (auto& n : r.cutNames)
             std::fprintf(stderr, "BRISBANE_SIMPLE_CUT %s \"%s\"\n", processor.getName().toRawUTF8(), n.toRawUTF8());
         if (st && keyboard_ && keys_)
@@ -523,6 +656,8 @@ private:
     {
         saveContrast(s);
         applyContrast(s);
+        if (hooks_.contrastChanged)
+            hooks_.contrastChanged(s);
     }
 
     juce::AudioProcessorValueTreeState& state_;
@@ -536,6 +671,11 @@ private:
     ContrastSetting contrast_;
     juce::Label title_;
     juce::TextButton classicBtn_{"Classic"}, simpleBtn_{"Simple"}, schematicBtn_{"Schematic"}, contrastBtn_{"Contrast"};
+    juce::TextButton compactBtn_{"Compact"}, optionsBtn_{"Options"};
+    WindowHooks hooks_;
+    bool compact_ = true;
+    juce::Point<int> natural_{700, 430};
+    int announceGen_ = 0;
     juce::ComboBox presetBox_;
     juce::Label presetLabel_;
     juce::TooltipWindow tooltips_{this, 1500};

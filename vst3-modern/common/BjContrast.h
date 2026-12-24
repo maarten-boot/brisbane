@@ -182,7 +182,8 @@ struct Palette
         // titles: text on bg; selected switch: accentText on accent).
         std::vector<ColourPair> r{{"text on background", text, bg},
                 {"outline/fill on background", accent, bg},
-                {"highlighted text on highlight", accentText, accent}};
+                {"highlighted text on highlight", accentText, accent},
+                {"On button: background on text fill (S-V21)", bg, text}};
         static const char* const names[8] = {"text on module title VCO", "text on module title NOISE",
                                              "text on module title VCF", "text on module title VCA",
                                              "text on module title ENV", "text on module title LFO",

@@ -12,16 +12,28 @@
 //   - stderr: the audio device opened and each MIDI input switched on/off
 //     (one line each, for the tests T-V29, T-V30)
 //   - SIGTERM/SIGINT quit like the window's close button (state saved)
+//   - S-V21 (P4.7): the window fills the screen's work area in the Simple and Schematic views (Classic: the
+//     panel's size); Linux uses the window manager's frame (its maximise button; XFCE resize problems with
+//     JUCE's own title bar), JUCE's Options items then sit in the editor header (BjWindowHooks.h); Windows keeps
+//     JUCE's title bar and gets a maximise button (fill the work area / back). LMW StandaloneApp.cpp as model.
 // Part of Brisbane (GPLv3); see ../../CREDITS.
 #include <JuceHeader.h>
 #include <juce_audio_plugin_client/Standalone/juce_StandaloneFilterWindow.h>
 
 #include "BjContrast.h"
+#include "BjWindowHooks.h"
 
 #include <atomic>
 #include <csignal>
 #include <cstdio>
+#include <cstdint>
 #include <map>
+#include <optional>
+#include <vector>
+
+#if JUCE_LINUX || JUCE_BSD
+#include <dlfcn.h>
+#endif
 
 namespace
 {
@@ -35,6 +47,126 @@ void bjSay(const juce::String& s)
     std::fflush(stderr);
 }
 
+#if JUCE_LINUX || JUCE_BSD
+// JUCE takes the whole monitor as the user area on Linux; the desktop's work area (without panels / task bars) is
+// the root window's _NET_WORKAREA for the current desktop (XFCE, GNOME, KDE ...). libX11 opened at run time as
+// JUCE does; its types spelled out (no Xlib.h macros). As LMW StandaloneApp.cpp linuxWorkArea().
+std::optional<juce::Rectangle<int>> linuxWorkArea()
+{
+    using XDisplay = void;
+    using XAtom = unsigned long;
+    using XWindow = unsigned long;
+    static void* const lib = dlopen("libX11.so.6", RTLD_LAZY | RTLD_LOCAL);
+    if (lib == nullptr)
+        return std::nullopt;
+    const auto open = reinterpret_cast<XDisplay* (*) (const char*)>(dlsym(lib, "XOpenDisplay"));
+    const auto close = reinterpret_cast<int (*)(XDisplay*)>(dlsym(lib, "XCloseDisplay"));
+    const auto intern = reinterpret_cast<XAtom (*)(XDisplay*, const char*, int)>(dlsym(lib, "XInternAtom"));
+    const auto root = reinterpret_cast<XWindow (*)(XDisplay*)>(dlsym(lib, "XDefaultRootWindow"));
+    const auto getProp = reinterpret_cast<int (*)(XDisplay*, XWindow, XAtom, long, long, int, XAtom, XAtom*, int*,
+                                                  unsigned long*, unsigned long*, unsigned char**)>(
+        dlsym(lib, "XGetWindowProperty"));
+    const auto xfree = reinterpret_cast<int (*)(void*)>(dlsym(lib, "XFree"));
+    if (open == nullptr || close == nullptr || intern == nullptr || root == nullptr || getProp == nullptr ||
+        xfree == nullptr)
+        return std::nullopt;
+    XDisplay* d = open(nullptr);
+    if (d == nullptr)
+        return std::nullopt;
+    constexpr XAtom cardinal = 6; // XA_CARDINAL
+    const auto readLongs = [&](const char* name, long offset, long count, std::vector<long>& out) {
+        const XAtom atom = intern(d, name, 1); // only if it exists
+        if (atom == 0)
+            return false;
+        XAtom type = 0;
+        int format = 0;
+        unsigned long n = 0, after = 0;
+        unsigned char* data = nullptr;
+        if (getProp(d, root(d), atom, offset, count, 0, cardinal, &type, &format, &n, &after, &data) != 0 ||
+            data == nullptr)
+            return false;
+        if (format == 32)
+            out.assign(reinterpret_cast<long*>(data), reinterpret_cast<long*>(data) + n); // 32-bit items as longs
+        xfree(data);
+        return format == 32 && static_cast<long>(n) == count;
+    };
+    std::vector<long> desktop, area;
+    const long current = readLongs("_NET_CURRENT_DESKTOP", 0, 1, desktop) ? desktop[0] : 0;
+    std::optional<juce::Rectangle<int>> result;
+    if ((readLongs("_NET_WORKAREA", current * 4, 4, area) || readLongs("_NET_WORKAREA", 0, 4, area)) && area[2] > 0 &&
+        area[3] > 0)
+        result = juce::Rectangle<int>((int) area[0], (int) area[1], (int) area[2], (int) area[3]);
+    close(d);
+    return result;
+}
+
+// Ask the window manager to add or remove _NET_WM_STATE_MAXIMIZED_HORZ/VERT on a top-level window (EWMH client
+// message to the root), whatever JUCE's own full-screen flag says: that flag drops on any setBounds and never sees
+// the frame's maximise button, so a window can be maximised while JUCE thinks it is not. False without libX11.
+bool linuxSetMaximised(void* nativeHandle, bool on)
+{
+    using XDisplay = void;
+    using XAtom = unsigned long;
+    using XWindow = unsigned long;
+    struct ClientMessage // XClientMessageEvent, padded to sizeof(XEvent)
+    {
+        int type;
+        unsigned long serial;
+        int sendEvent;
+        XDisplay* display;
+        XWindow window;
+        XAtom messageType;
+        int format;
+        long l[5];
+        long pad[24 - 12];
+    };
+    static void* const lib = dlopen("libX11.so.6", RTLD_LAZY | RTLD_LOCAL);
+    if (lib == nullptr || nativeHandle == nullptr)
+        return false;
+    const auto open = reinterpret_cast<XDisplay* (*) (const char*)>(dlsym(lib, "XOpenDisplay"));
+    const auto close = reinterpret_cast<int (*)(XDisplay*)>(dlsym(lib, "XCloseDisplay"));
+    const auto intern = reinterpret_cast<XAtom (*)(XDisplay*, const char*, int)>(dlsym(lib, "XInternAtom"));
+    const auto root = reinterpret_cast<XWindow (*)(XDisplay*)>(dlsym(lib, "XDefaultRootWindow"));
+    const auto send = reinterpret_cast<int (*)(XDisplay*, XWindow, int, long, void*)>(dlsym(lib, "XSendEvent"));
+    const auto flush = reinterpret_cast<int (*)(XDisplay*)>(dlsym(lib, "XFlush"));
+    if (open == nullptr || close == nullptr || intern == nullptr || root == nullptr || send == nullptr ||
+        flush == nullptr)
+        return false;
+    XDisplay* d = open(nullptr);
+    if (d == nullptr)
+        return false;
+    ClientMessage ev{};
+    ev.type = 33; // ClientMessage
+    ev.window = static_cast<XWindow>(reinterpret_cast<std::uintptr_t>(nativeHandle));
+    ev.messageType = intern(d, "_NET_WM_STATE", 0);
+    ev.format = 32;
+    ev.l[0] = on ? 1 : 0; // _NET_WM_STATE_ADD / _REMOVE
+    ev.l[1] = static_cast<long>(intern(d, "_NET_WM_STATE_MAXIMIZED_HORZ", 0));
+    ev.l[2] = static_cast<long>(intern(d, "_NET_WM_STATE_MAXIMIZED_VERT", 0));
+    ev.l[3] = 1; // normal application
+    constexpr long substructureMasks = (1L << 19) | (1L << 20); // SubstructureNotify | SubstructureRedirect
+    send(d, root(d), 0, substructureMasks, &ev);
+    flush(d);
+    close(d);
+    return true;
+}
+#endif
+
+// The work area of a display: JUCE's user area, on Linux narrowed to the desktop's work area.
+juce::Rectangle<int> workArea(const juce::Displays::Display& display)
+{
+    auto area = display.userArea;
+#if JUCE_LINUX || JUCE_BSD
+    if (const auto wa = linuxWorkArea())
+    {
+        const auto scaled = (wa->toFloat() / (float) display.scale).toNearestInt(); // physical -> logical
+        if (const auto inside = area.getIntersection(scaled); !inside.isEmpty())
+            area = inside;
+    }
+#endif
+    return area;
+}
+
 class BjWindow final : public juce::StandaloneFilterWindow
 {
 public:
@@ -45,6 +177,155 @@ public:
         : juce::StandaloneFilterWindow(title, juce::Colours::white, settings, false, setup->outputDeviceName, setup, {}, true),
           onContrast_(std::move(onContrast))
     {
+        // S-V21: minimise, maximise (fill the work area / back) and close
+        setTitleBarButtonsRequired(juce::DocumentWindow::allButtons, false);
+#if JUCE_LINUX || JUCE_BSD
+        // the window manager's frame: it resizes, maximises and stops on release (JUCE's own title bar resized
+        // once per mouse move on XFCE: grey lines, freeze, went on after release)
+        setUsingNativeTitleBar(true);
+#endif
+        wireEditor();
+    }
+
+    // S-V21: JUCE's title bar (Windows): fill the work area, or back to the size before
+    void maximiseButtonPressed() override
+    {
+        const auto* display = juce::Desktop::getInstance().getDisplays().getDisplayForRect(getScreenBounds());
+        if (display != nullptr && getBounds() == workArea(*display) && !restoreBounds_.isEmpty())
+        {
+            setBounds(restoreBounds_);
+            return;
+        }
+        restoreBounds_ = getBounds();
+        fillScreen();
+    }
+
+    void resized() override
+    {
+        juce::StandaloneFilterWindow::resized();
+        if (isUsingNativeTitleBar()) // JUCE's Options button belongs to its own title bar: the header has it
+            for (auto* c : getChildren())
+                if (c->getName() == "Options" && dynamic_cast<juce::TextButton*>(c) != nullptr)
+                    c->setVisible(false);
+    }
+
+    // S-V21: the editor's view wants the work area (Simple, Schematic) or its own size (Classic)
+    void viewWantsFill(bool fill)
+    {
+        wantFill_ = fill;
+        if (fill)
+        {
+            maximise();
+            return;
+        }
+        if (isFullScreen())
+            setFullScreen(false);
+#if JUCE_LINUX || JUCE_BSD
+        // JUCE's flag misses the window manager's maximised state (it drops on any setBounds, and the frame's own
+        // maximise button never sets it): ask the window manager directly
+        if (isUsingNativeTitleBar())
+            askMaximised(false);
+#endif
+        juce::Component::SafePointer<BjWindow> safe(this);
+        ++pending_;
+        juce::Timer::callAfterDelay(isUsingNativeTitleBar() ? 300 : 0, [safe] {
+            if (safe == nullptr)
+                return;
+            --safe->pending_;
+            if (auto* t = safe->hooksTarget())
+                if (auto* ed = safe->editor())
+                {
+                    const auto n = t->naturalSize();
+                    if (ed->getWidth() != n.x || ed->getHeight() != n.y)
+                        ed->setSize(n.x, n.y);
+                    else if (auto* c = safe->getContentComponent()) // window larger than the content: shrink to it
+                        safe->setContentComponentSize(c->getWidth(), c->getHeight());
+                }
+        });
+    }
+
+    // the window manager ignores a request for a window not yet mapped (start-up) and a busy one may drop it: ask
+    // again every 700 ms while the window does not cover the work area, at most <tries> times
+    void retryMaximise(int tries)
+    {
+        ++pending_;
+        juce::Timer::callAfterDelay(700, [safe = juce::Component::SafePointer<BjWindow>(this), tries] {
+            if (safe == nullptr)
+                return;
+            --safe->pending_;
+            if (!safe->wantFill_ || !safe->busy())
+                return;
+            safe->askMaximised();
+            if (tries > 1)
+                safe->retryMaximise(tries - 1);
+        });
+    }
+
+    void askMaximised(bool on = true)
+    {
+#if JUCE_LINUX || JUCE_BSD
+        if (auto* peer = getPeer())
+            linuxSetMaximised(peer->getNativeHandle(), on);
+#else
+        juce::ignoreUnused(on);
+#endif
+    }
+
+    // a maximise / restore step still to run, or a view that wants the work area while the window manager has not
+    // yet maximised the window
+    bool busy()
+    {
+        if (pending_ > 0)
+            return true;
+        if (!wantFill_)
+            return false;
+        const auto* display = juce::Desktop::getInstance().getDisplays().getDisplayForRect(getScreenBounds());
+        if (display == nullptr)
+            return false;
+        const auto wa = workArea(*display);
+        return getScreenBounds().getWidth() < wa.getWidth() - 40 || getScreenBounds().getHeight() < wa.getHeight() - 80;
+    }
+
+    void fillScreen()
+    {
+        const auto* display = juce::Desktop::getInstance().getDisplays().getDisplayForRect(getScreenBounds());
+        if (display == nullptr)
+            return;
+        auto area = workArea(*display);
+        if (auto* ed = editor(); ed != nullptr && ed->getConstrainer() != nullptr)
+        {
+            const int extraW = getWidth() - ed->getWidth(), extraH = getHeight() - ed->getHeight();
+            area.setSize(juce::jmax(area.getWidth(), ed->getConstrainer()->getMinimumWidth() + extraW),
+                         juce::jmax(area.getHeight(), ed->getConstrainer()->getMinimumHeight() + extraH));
+        }
+        setBounds(area);
+    }
+
+    // The work area first; with the window manager's frame ask it to maximise (its restore button then goes back to
+    // a size 5 % smaller on each side, so the frame fits). Without a window manager (_NET_WORKAREA unset) the work
+    // area stays. As LMW.
+    void maximise()
+    {
+        fillScreen();
+#if JUCE_LINUX || JUCE_BSD
+        if (!isUsingNativeTitleBar() || !linuxWorkArea())
+            return;
+        if (isFullScreen())
+            return;
+        const auto r = getBounds();
+        setBoundsConstrained(r.reduced(r.getWidth() / 20, r.getHeight() / 20));
+        ++pending_;
+        juce::Timer::callAfterDelay(300, [safe = juce::Component::SafePointer<BjWindow>(this)] {
+            if (safe == nullptr)
+                return;
+            --safe->pending_;
+            if (!safe->isUsingNativeTitleBar() || !safe->wantFill_)
+                return;
+            safe->askMaximised();
+            safe->setFullScreen(true);
+            safe->retryMaximise(8);
+        });
+#endif
     }
 
     // Options menu: JUCE's items (ids 1..4) plus Contrast (ids 100..)
@@ -59,12 +340,7 @@ public:
         contrast.addItem(104, custom ? "Custom (" + cur.name + ":1)..." : juce::String("Custom minimum ratio..."), true, custom);
 
         juce::PopupMenu m;
-        m.addItem(1, TRANS("Audio/MIDI Settings..."));
-        m.addSeparator();
-        m.addItem(2, TRANS("Save current state..."));
-        m.addItem(3, TRANS("Load a saved state..."));
-        m.addSeparator();
-        m.addItem(4, TRANS("Reset to default state"));
+        addWindowItems(m);
         m.addSeparator();
         m.addSubMenu("Contrast", contrast);
 
@@ -77,10 +353,59 @@ public:
     }
 
 private:
+    static void addWindowItems(juce::PopupMenu& m)
+    {
+        m.addItem(1, TRANS("Audio/MIDI Settings..."));
+        m.addSeparator();
+        m.addItem(2, TRANS("Save current state..."));
+        m.addItem(3, TRANS("Load a saved state..."));
+        m.addSeparator();
+        m.addItem(4, TRANS("Reset to default state"));
+    }
+
+    juce::AudioProcessorEditor* editor()
+    {
+        auto* holder = getPluginHolder();
+        return holder != nullptr && holder->processor != nullptr ? holder->processor->getActiveEditor() : nullptr;
+    }
+    bj::WindowHooksTarget* hooksTarget() { return dynamic_cast<bj::WindowHooksTarget*>(editor()); }
+
+    // hand the (new) editor the window's hooks
+    void wireEditor()
+    {
+        auto* t = hooksTarget();
+        if (t == nullptr)
+            return;
+        juce::Component::SafePointer<BjWindow> safe(this);
+        bj::WindowHooks h;
+        if (isUsingNativeTitleBar())
+        {
+            h.addWindowItems = &BjWindow::addWindowItems;
+            h.windowItemChosen = [safe](int r) {
+                if (safe != nullptr)
+                    safe->menuResult(r);
+            };
+        }
+        h.viewWantsFill = [safe](bool fill) {
+            if (safe != nullptr)
+                safe->viewWantsFill(fill);
+        };
+        h.windowBusy = [safe] { return safe != nullptr && safe->busy(); };
+        h.contrastChanged = [safe](const bj::ContrastSetting& c) {
+            if (safe != nullptr)
+                safe->onContrast_(c);
+        };
+        t->setWindowHooks(std::move(h));
+    }
+
     void menuResult(int r)
     {
         if (r >= 1 && r <= 4)
+        {
             handleMenuResult(r);
+            if (r == 4) // Reset makes a new editor: wire it, follow its view
+                wireEditor();
+        }
         else if (r >= 101 && r <= 103)
             onContrast_(bj::parseContrast(r == 101 ? "AA" : r == 102 ? "AAA" : "Max"));
         else if (r == 104)
@@ -104,6 +429,9 @@ private:
     }
 
     std::function<void(const bj::ContrastSetting&)> onContrast_;
+    juce::Rectangle<int> restoreBounds_;
+    bool wantFill_ = false;
+    int pending_ = 0; // S-V21: maximise / restore steps still to run (BRISBANE_EDITOR waits for them)
 };
 
 class BjStandaloneApp final : public juce::JUCEApplication, private juce::Timer

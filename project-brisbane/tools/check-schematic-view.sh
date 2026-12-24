@@ -33,11 +33,16 @@ wait_count() { # wait_count <file> <pattern> <n> [tenths]
 }
 last_editor() { grep '^BRISBANE_EDITOR' "$1" | tail -1; }
 xy_of() { sed -n "s/.* $2=\(-\{0,1\}[0-9]*\),\(-\{0,1\}[0-9]*\).*/\1 \2/p" <<< "$1"; }
+# geom <window>: X Y WIDTH HEIGHT of the client area on screen (xwininfo absolute position)
+geom() {
+	xwininfo -id "$1" 2>/dev/null | awk '/Absolute upper-left X/{x=$NF} /Absolute upper-left Y/{y=$NF}
+		/^ *Width:/{w=$NF} /^ *Height:/{h=$NF} END{printf "X=%s\nY=%s\nWIDTH=%s\nHEIGHT=%s\n", x, y, w, h}'
+}
 shot() {
 	local win
 	win=$(xdotool search --pid "$1" 2>/dev/null | tail -1)
 	[ -n "$win" ] || return 1
-	eval "$(xdotool getwindowgeometry --shell "$win")"
+	eval "$(geom "$win")" # S-V21: xwininfo, xdotool is off by the frame title under a native frame
 	import -window root -crop "${WIDTH}x${HEIGHT}+$X+$Y" +repage "$2" 2>/dev/null
 }
 start() {
