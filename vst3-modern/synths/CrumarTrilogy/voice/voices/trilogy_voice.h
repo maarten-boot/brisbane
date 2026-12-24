@@ -55,42 +55,67 @@ namespace trilogyvoice {
 // Operate: 4 harmonics to alternating outputs, then the same 4
 // detuned (voice detune * param5) with PWM-buffer phase mod
 // (inv coefficients), then subharmonic to both. Output /24.
-class TrilogyOsc {
+class TrilogyOsc
+{
 public:
-    TrilogyOsc() { buildTables(); rebuild(); }
-    void setSampleRate(double sr) { if (sr > 0) sampleRate_ = sr; }
+    TrilogyOsc()
+    {
+        buildTables();
+        rebuild();
+    }
+    void setSampleRate(double sr)
+    {
+        if (sr > 0)
+            sampleRate_ = sr;
+    }
     void setHarmonic(int i, float v) { p_[i] = v; }
-    void setWaveBuild(float v) { if (v != p_[4]) { p_[4] = v; rebuild(); } }
+    void setWaveBuild(float v)
+    {
+        if (v != p_[4])
+        {
+            p_[4] = v;
+            rebuild();
+        }
+    }
     void setPhaseSep(float v) { p_[5] = v * v * v * 3.0f; }
     void setModDepth(float v) { p_[6] = v * v * v * 3.0f; }
     void setWaveSel(float v) { p_[7] = (v == 0.0f ? 0.0f : 1.0f); }
-    void setSemitone(int steps) {
-        p_[8] = (float) std::pow(std::pow(2.0, 1.0 / 12.0), (double) steps);
-    }
-    void setTune(float v) {
+    void setSemitone(int steps) { p_[8] = (float) std::pow(std::pow(2.0, 1.0 / 12.0), (double) steps); }
+    void setTune(float v)
+    {
         const double nd = std::pow(2.0, 1.0 / 12.0);
         const double tune = (v - 0.5) * 2.0;
         const double notes = tune > 0 ? nd : 1.0 / nd;
-        p_[9] = (float) (tune > 0 ? 1.0 + (notes - 1) * tune
-                                  : 1.0 - (1 - notes) * -tune);
+        p_[9] = (float) (tune > 0 ? 1.0 + (notes - 1) * tune : 1.0 - (1 - notes) * -tune);
     }
-    void setSquareGain(float v) { if (v != p_[11]) { p_[11] = v; rebuild(); } }
+    void setSquareGain(float v)
+    {
+        if (v != p_[11])
+        {
+            p_[11] = v;
+            rebuild();
+        }
+    }
     void setSub(float v) { p_[12] = v; }
-    void noteOn() { for (auto& w : wtp_) w = 0; }
+    void noteOn()
+    {
+        for (auto& w : wtp_)
+            w = 0;
+    }
 
     // pitch normalized (0.5=A440); mod = lfobuf (Bristol PWM buf);
     // detune = voice detune (Bristol voice->detune, ~1 default
     // per-voice spread; here fixed 1.0, see README).
-    void render(const float* pitch, const float* mod, float detune,
-                float* out1, float* out2, int frames)
+    void render(const float* pitch, const float* mod, float detune, float* out1, float* out2, int frames)
     {
-        if ((int) ib_.size() < frames) ib_.assign((size_t) frames, 0.0f);
-        for (int i = 0; i < frames; ++i) {
+        if ((int) ib_.size() < frames)
+            ib_.assign((size_t) frames, 0.0f);
+        for (int i = 0; i < frames; ++i)
+        {
             const double note = (pitch[i] - 0.5) * 120.0 + 69.0;
-            ib_[i] = (float) (1024.0 * 440.0
-                              * std::pow(2.0, (note - 69.0) / 12.0)
-                              / sampleRate_);
-            out1[i] = 0.0f; out2[i] = 0.0f;
+            ib_[i] = (float) (1024.0 * 440.0 * std::pow(2.0, (note - 69.0) / 12.0) / sampleRate_);
+            out1[i] = 0.0f;
+            out2[i] = 0.0f;
         }
         const float* wave = p_[7] != 0.0f ? ramp_ : wave0_;
         const float transp = p_[8] * p_[9];
@@ -98,38 +123,37 @@ public:
         // plain harmonics: out1,out2,out2,out1
         float* outs[4] = {out1, out2, out2, out1};
         for (int h = 0; h < 4; ++h)
-            wtp_[h] = genWave(outs[h], nullptr, wave, p_[h],
-                              sweeps[h] * transp, wtp_[h], frames, 0.0f);
+            wtp_[h] = genWave(outs[h], nullptr, wave, p_[h], sweeps[h] * transp, wtp_[h], frames, 0.0f);
         // detuned/modulated harmonics: out2,out1,out1,out2
         float* outs2[4] = {out2, out1, out1, out2};
         static const float detC[4] = {-0.11f, 0.13f, -0.5f, 0.7f};
         static const float invC[4] = {0.195f, -0.19f, 0.18f, -0.21f};
         for (int h = 0; h < 4; ++h)
-            wtp_[4 + h] = genWave(outs2[h], mod, wave, p_[h],
-                                  sweeps[h] * transp
-                                      + detC[h] * detune * p_[5],
-                                  wtp_[4 + h], frames,
-                                  invC[h] * p_[6]);
-        wtp_[8] = genWave(out1, nullptr, ramp_, p_[12],
-                          sweeps[4] * transp, wtp_[8], frames, 0.0f);
-        wtp_[9] = genWave(out2, nullptr, ramp_, p_[12],
-                          sweeps[4] * transp, wtp_[9], frames, 0.0f);
-        for (int i = 0; i < frames; ++i) { out1[i] /= 24.0f; out2[i] /= 24.0f; }
+            wtp_[4 + h] = genWave(outs2[h], mod, wave, p_[h], sweeps[h] * transp + detC[h] * detune * p_[5],
+                                  wtp_[4 + h], frames, invC[h] * p_[6]);
+        wtp_[8] = genWave(out1, nullptr, ramp_, p_[12], sweeps[4] * transp, wtp_[8], frames, 0.0f);
+        wtp_[9] = genWave(out2, nullptr, ramp_, p_[12], sweeps[4] * transp, wtp_[9], frames, 0.0f);
+        for (int i = 0; i < frames; ++i)
+        {
+            out1[i] /= 24.0f;
+            out2[i] /= 24.0f;
+        }
     }
 
 private:
-    float genWave(float* ob, const float* modbuf, const float* wt,
-                  float gain, float tune, float wtp, int count, float inv)
+    float genWave(float* ob, const float* modbuf, const float* wt, float gain, float tune, float wtp, int count,
+                  float inv)
     {
-        if (gain == 0.0f) return wtp;
+        if (gain == 0.0f)
+            return wtp;
         wtp = bjWrap(wtp, 1024.0f); // G18: bounded
-        for (int i = 0; i < count; ++i) {
+        for (int i = 0; i < count; ++i)
+        {
             const int idx = (int) wtp;
             const float frac = wtp - (float) idx;
             const int nxt = idx >= 1023 ? 0 : idx + 1;
             ob[i] += (wt[nxt] * frac + wt[idx] * (1.0f - frac)) * gain;
-            wtp += ib_[i] * 0.5f * tune
-                   + (modbuf ? modbuf[i] * inv : 0.0f);
+            wtp += ib_[i] * 0.5f * tune + (modbuf ? modbuf[i] * inv : 0.0f);
             wtp = bjWrap(wtp, 1024.0f); // G18: bounded
         }
         return wtp;
@@ -142,27 +166,34 @@ private:
     // buildTrilogySound: wave[0] from param[4]
     void rebuild()
     {
-        if (p_[4] > 0.5f) { // fillPDcos, compress = 1-(v-0.5)*2
+        if (p_[4] > 0.5f)
+        { // fillPDcos, compress = 1-(v-0.5)*2
             float compress = 1.0f - (p_[4] - 0.5f) * 2.0f;
             int comp = (int) (compress * 1024 / 4);
-            if (comp < 1) comp = 1;
+            if (comp < 1)
+                comp = 1;
             const float inc1 = (float) M_PI / (2.0f * comp);
             const float inc2 = (float) M_PI / (float) (1024 - 2 * comp);
             float j = 0;
-            for (int i = 0; i < 1024; ++i) {
+            for (int i = 0; i < 1024; ++i)
+            {
                 wave0_[i] = std::cos(j) * 12.0f;
                 j += (i < comp * 2) ? inc1 : inc2;
             }
-        } else { // fillsquarewave, reach = v*2
+        }
+        else
+        { // fillsquarewave, reach = v*2
             float reach = p_[4] * 2.0f;
-            if (reach < 0.025f) reach = 0.025f;
+            if (reach < 0.025f)
+                reach = 0.025f;
             const int newcount = (int) (reach * 1024);
             const float r = 2.0f / (float) newcount;
             float increment = 0.0f;
             int i = 0;
             for (; i < newcount && i < 1024; ++i)
                 wave0_[i] = std::cos((float) M_PI * (increment += r)) * 12.0f;
-            for (; i < 1024; ++i) wave0_[i] = 12.0f;
+            for (; i < 1024; ++i)
+                wave0_[i] = 12.0f;
         }
     }
     float ramp_[1024] = {}, wave0_[1024] = {};
@@ -172,17 +203,88 @@ private:
     std::vector<float> ib_;
 };
 
-struct Params {
+struct Params
+{
     static constexpr int kDevices = 70;
     // trilogy11.mem verbatim (72-byte header algo "trilogy",
     // count 87, active 70, then 70 floats).
-    float d[kDevices] = { 1.0f, 0.09259259700775146f, 0.5185185074806213f, 1.0f, 0.7857142686843872f, 0.08853749930858612f, 0.8765411376953125f, 0.0f, 0.2692365050315857f, 0.10733311623334885f, 1.0f, 1.0f, 0.5f, 0.0f, 0.0f, 0.0f, 12.0f, 0.42589253187179565f, 0.5f, 1.0f, 0.0f, 0.7736061215400696f, 0.0f, 0.0f, 0.825488269329071f, 0.5843334794044495f, 0.046875f, 0.12444204837083817f, 0.8241103291511536f, 1.0f, 0.0f, 0.5258098244667053f, 0.13486699759960175f, 0.1697262078523636f, 0.7857142686843872f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.1950748860836029f, 0.5f, 0.30098456144332886f, 0.6332927346229553f, 0.4347427189350128f, 0.29861921072006226f, 1.0f, 0.5f, 0.5f, 0.5f, 0.0f, 1.0f, 4.0f, 0.2142857164144516f, 0.44937968254089355f, 0.05551392585039139f, 0.3146269917488098f, 0.348487913608551f, 0.3692510426044464f, 0.0f, 0.2142857313156128f, 0.2378774881362915f, 0.05977994203567505f };
+    float d[kDevices] = {1.0f,
+                         0.09259259700775146f,
+                         0.5185185074806213f,
+                         1.0f,
+                         0.7857142686843872f,
+                         0.08853749930858612f,
+                         0.8765411376953125f,
+                         0.0f,
+                         0.2692365050315857f,
+                         0.10733311623334885f,
+                         1.0f,
+                         1.0f,
+                         0.5f,
+                         0.0f,
+                         0.0f,
+                         0.0f,
+                         12.0f,
+                         0.42589253187179565f,
+                         0.5f,
+                         1.0f,
+                         0.0f,
+                         0.7736061215400696f,
+                         0.0f,
+                         0.0f,
+                         0.825488269329071f,
+                         0.5843334794044495f,
+                         0.046875f,
+                         0.12444204837083817f,
+                         0.8241103291511536f,
+                         1.0f,
+                         0.0f,
+                         0.5258098244667053f,
+                         0.13486699759960175f,
+                         0.1697262078523636f,
+                         0.7857142686843872f,
+                         0.0f,
+                         0.0f,
+                         0.0f,
+                         0.0f,
+                         0.0f,
+                         0.0f,
+                         0.0f,
+                         0.0f,
+                         0.0f,
+                         0.0f,
+                         0.0f,
+                         0.0f,
+                         0.1950748860836029f,
+                         0.5f,
+                         0.30098456144332886f,
+                         0.6332927346229553f,
+                         0.4347427189350128f,
+                         0.29861921072006226f,
+                         1.0f,
+                         0.5f,
+                         0.5f,
+                         0.5f,
+                         0.0f,
+                         1.0f,
+                         4.0f,
+                         0.2142857164144516f,
+                         0.44937968254089355f,
+                         0.05551392585039139f,
+                         0.3146269917488098f,
+                         0.348487913608551f,
+                         0.3692510426044464f,
+                         0.0f,
+                         0.2142857313156128f,
+                         0.2378774881362915f,
+                         0.05977994203567505f};
     float bendSemis = 0.0f;
-    float modWheel = 0.0f;    // CC1 / joystick Y (contcontroller[1])
-    float expression = 0.0f;  // CC11 filter pedal (contcontroller[11])
+    float modWheel = 0.0f;   // CC1 / joystick Y (contcontroller[1])
+    float expression = 0.0f; // CC11 filter pedal (contcontroller[11])
 };
 
-class TrilogyVoice {
+class TrilogyVoice
+{
 public:
     void setSampleRate(double sr);
     void update(const Params& p) { params_ = p; }
@@ -194,7 +296,8 @@ public:
     void render(int frames, float* outL, float* outR);
 
 private:
-    struct SynthVoice {
+    struct SynthVoice
+    {
         bool active = false, gate = false;
         int note = -1, index = 0;
         float velocity = 0.9f;
@@ -204,10 +307,12 @@ private:
         adsr::AdsrEnvelope env;
         bristolfilter::Filter filter;
         lfo::Lfo lfo; // multi-LFO mode
-        float lfoGain = 0; double lfoDelayLeft = 0;
+        float lfoGain = 0;
+        double lfoDelayLeft = 0;
         bool keyOnPending = false;
     };
-    struct OdcVoice {
+    struct OdcVoice
+    {
         bool active = false, gate = false;
         int note = -1;
         float velocity = 0.9f;
@@ -215,14 +320,11 @@ private:
         adsr::AdsrEnvelope organEnv, stringEnv;
         bool keyOnPending = false;
     };
-    void renderSynthVoice(SynthVoice& v, const float* lfoBuf,
-                          int frames, float* outL, float* outR);
-    void renderOdcVoice(OdcVoice& v, const float* lfoBuf,
-                        int frames, float* outL, float* outR);
+    void renderSynthVoice(SynthVoice& v, const float* lfoBuf, int frames, float* outL, float* outR);
+    void renderOdcVoice(OdcVoice& v, const float* lfoBuf, int frames, float* outL, float* outR);
     // Global (single) LFOs: synth preops + ODC preops (sine).
     void renderGlobalLfos(int frames);
-    float lfoWaveValue(int waveSel, float tri, float sqr, float ramp,
-                       float saw) const;
+    float lfoWaveValue(int waveSel, float tri, float sqr, float ramp, float saw) const;
 
     Params params_;
     double sampleRate_ = 44100.0;
@@ -232,11 +334,11 @@ private:
     bool alternateA_ = true; // ALTERNATE_A/B flip state
     // global LFO state (operateTrilogyPreops / ODCPreops)
     lfo::Lfo gLfo_, gOdcLfo_;
-    float gLfoGain_ = 0; double gLfoDelayLeft_ = 0;
+    float gLfoGain_ = 0;
+    double gLfoDelayLeft_ = 0;
     bool gKeyOnPending_ = false;
-    bristolvoice::Scratch lfoBuf_, odcLfoBuf_, scratch_, pitchBuf_,
-        gateBuf_, oscA_, oscB_, syncBuf_, envBuf_, modBuf_, filtBuf_,
-        out1_, out2_;
+    bristolvoice::Scratch lfoBuf_, odcLfoBuf_, scratch_, pitchBuf_, gateBuf_, oscA_, oscB_, syncBuf_, envBuf_, modBuf_,
+        filtBuf_, out1_, out2_;
 };
 
 } // namespace trilogyvoice

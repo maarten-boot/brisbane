@@ -100,22 +100,44 @@
 #include "../engines/amplifier_engine.h"
 #include "../engines/noise_engine.h"
 
-class Mg1Voice {
+class Mg1Voice
+{
 public:
-    static constexpr int kDevices = 28; // ACTIVE_DEVS
+    static constexpr int kDevices = 28;    // ACTIVE_DEVS
     static constexpr int kPolyVoices = 32; // realisticApp voices
 
-    struct Params {
+    struct Params
+    {
         // Panel devices 0..27 in locations-table order.
         // Defaults = realistic0.mem verbatim.
-        std::array<float, kDevices> d = {
-            0.5f, 0.4510815739631653f, 0.06060606241226196f,
-            0.06060606241226196f, 0.0f, 0.7575757503509521f,
-            2.0f, 1.0f, 0.0f, 2.0f, 0.0f, 0.596969723701477f,
-            2.0f, 0.0f, 2.0f, 0.0f, 0.030303001403808594f,
-            0.15151512622833252f, 1.0f, 0.0f, 0.939393937587738f,
-            0.42424243688583374f, 0.42424243688583374f, 1.0f,
-            0.0f, 0.0f, 0.0f, 0.7978224754333496f };
+        std::array<float, kDevices> d = {0.5f,
+                                         0.4510815739631653f,
+                                         0.06060606241226196f,
+                                         0.06060606241226196f,
+                                         0.0f,
+                                         0.7575757503509521f,
+                                         2.0f,
+                                         1.0f,
+                                         0.0f,
+                                         2.0f,
+                                         0.0f,
+                                         0.596969723701477f,
+                                         2.0f,
+                                         0.0f,
+                                         2.0f,
+                                         0.0f,
+                                         0.030303001403808594f,
+                                         0.15151512622833252f,
+                                         1.0f,
+                                         0.0f,
+                                         0.939393937587738f,
+                                         0.42424243688583374f,
+                                         0.42424243688583374f,
+                                         1.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.7978224754333496f};
         float velocity = 1.0f;  // mono contour gain (Bristol env
                                 // velocity tracking, param 5 = 1)
         float bendSemis = 0.0f; // host pitch wheel, +-2 st
@@ -128,10 +150,10 @@ public:
     // stack / pedal and calls these; monoNoteOn also starts a
     // poly voice for the same note.
     void noteOn(int note, float velocity, bool monoRetrigger);
-    void noteOff(int note);          // poly gate off only
-    void monoGateOff();              // mono contour release
+    void noteOff(int note);                      // poly gate off only
+    void monoGateOff();                          // mono contour release
     void monoFallback(int note, float velocity); // legato return
-    void allNotesOff(bool soundOff); // CC123 / CC120+panic
+    void allNotesOff(bool soundOff);             // CC123 / CC120+panic
     bool isActive() const;
     bool monoGateHeld() const { return monoGate_; }
 
@@ -140,7 +162,8 @@ public:
     void render(int frames, float* outL, float* outR);
 
 private:
-    struct PolyVoice {
+    struct PolyVoice
+    {
         prophetdco::ProphetDco osc;
         adsr::AdsrEnvelope env;
         int note = -1;
@@ -172,7 +195,7 @@ private:
     float glideTarget_ = 0.5f;
     float glideStep_ = 0.0f;
     bool havePitch_ = false;
-    float prevSquare_ = 0.0f;   // arAutoTransit
+    float prevSquare_ = 0.0f; // arAutoTransit
 
     bristolvoice::Scratch noiseBuf_, triBuf_, squareBuf_, shBuf_;
     bristolvoice::Scratch modBuf_, scratchBuf_, osc1Buf_, osc2Buf_;

@@ -50,8 +50,7 @@ void MiniVoice::update(const Params& p)
     filtEnv_.setAttack(p.filtAttack);
     filtEnv_.setDecay(p.filtDecay);
     filtEnv_.setSustain(p.filtSustain);
-    filtEnv_.setRelease(p.releaseSwitch ? p.filtDecay
-                                         : 1024.0f / 16383.0f);
+    filtEnv_.setRelease(p.releaseSwitch ? p.filtDecay : 1024.0f / 16383.0f);
     filtEnv_.setGain(1.0f);
 
     // Filter (sound[4]): contour = mod amount (param 2), type 4
@@ -73,8 +72,7 @@ void MiniVoice::update(const Params& p)
     ampEnv_.setDecay(p.decay);
     ampEnv_.setSustain(p.sustain);
     ampEnv_.setRelease(p.releaseSwitch ? p.decay : 1024.0f / 16383.0f);
-    ampEnv_.setGain(p.masterVolume
-                    * (p.filterKbd ? p.velocity : 1.0f));
+    ampEnv_.setGain(p.masterVolume * (p.filterKbd ? p.velocity : 1.0f));
 
     amp_.setGain(1.0f);
 }
@@ -84,8 +82,7 @@ bool MiniVoice::envelopeDone() const
     return ampEnv_.isDone();
 }
 
-void MiniVoice::render(const float* gate, const float* trigger,
-                       const float* pitch, int frames, float* out)
+void MiniVoice::render(const float* gate, const float* trigger, const float* pitch, int frames, float* out)
 {
     if (frames <= 0 || !out || !pitch)
         return;
@@ -135,9 +132,7 @@ void MiniVoice::render(const float* gate, const float* trigger,
         if (shLastOsc3_ < 0.0f && osc3Buf[i] >= 0.0f)
             shSample_ = noiseBuf[i];
         shLastOsc3_ = osc3Buf[i];
-        modBuf[i] = p.modWheel
-                    * (shSample_ * p.modMix
-                       + osc3Buf[i] * (1.0f - p.modMix));
+        modBuf[i] = p.modWheel * (shSample_ * p.modMix + osc3Buf[i] * (1.0f - p.modMix));
     }
 
     // --- Osc1 / Osc2, optional mod bus into frequency --------------
@@ -154,13 +149,10 @@ void MiniVoice::render(const float* gate, const float* trigger,
             for (int i = 0; i < frames; ++i)
             {
                 const float note = (pitch[i] - 0.5f) * 120.0f + 69.0f;
-                const float freq =
-                    440.0f * std::pow(2.0f, (note - 69.0f) / 12.0f);
+                const float freq = 440.0f * std::pow(2.0f, (note - 69.0f) / 12.0f);
                 const float step = 1024.0f * freq / (float) sampleRate_;
-                const float ratio =
-                    1.0f + modBuf[i] * 24.0f * 0.5f / step;
-                pitchBuf[i] = pitch[i]
-                    + std::log2(std::max(0.01f, ratio)) / 10.0f;
+                const float ratio = 1.0f + modBuf[i] * 24.0f * 0.5f / step;
+                pitchBuf[i] = pitch[i] + std::log2(std::max(0.01f, ratio)) / 10.0f;
             }
             osc.render(pitchBuf, trigger, oscBuf, frames);
         }

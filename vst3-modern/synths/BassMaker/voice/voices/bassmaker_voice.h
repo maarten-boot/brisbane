@@ -31,24 +31,30 @@
 
 #include "voice_common.h"
 
-class BassMakerVoice {
+class BassMakerVoice
+{
 public:
-    struct Params {
-        float velocity = 0.9f; // step velocity 0..1 (accent)
-        float cont = 0.5f;     // step CONT knob 0..1
+    struct Params
+    {
+        float velocity = 0.9f;   // step velocity 0..1 (accent)
+        float cont = 0.5f;       // step CONT knob 0..1
         float contCutoff = 0.0f; // CONT -> cutoff amount 0..1
         float modWheel = 0.0f;
     };
 
     void setSampleRate(double sr) { sampleRate_ = sr > 0 ? sr : 44100.0; }
     void update(const Params& p) { params_ = p; }
-    void resetEnvelopes() { ampStage_ = filtStage_ = 0; ampLevel_ = filtLevel_ = 0.0f; gate_ = false; }
+    void resetEnvelopes()
+    {
+        ampStage_ = filtStage_ = 0;
+        ampLevel_ = filtLevel_ = 0.0f;
+        gate_ = false;
+    }
     bool envelopeDone() const { return ampStage_ == 0 && ampLevel_ <= 0.001f; }
 
     // gate/trigger/pitch per sample; pitch normalized
     // (0.5 = A440, bend+glide already applied by processor).
-    void render(const float* gate, const float* trigger,
-                const float* pitch, int frames, float* out);
+    void render(const float* gate, const float* trigger, const float* pitch, int frames, float* out);
 
 private:
     double sampleRate_ = 44100.0;

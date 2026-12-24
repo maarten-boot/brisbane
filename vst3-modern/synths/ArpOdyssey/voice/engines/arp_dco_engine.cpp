@@ -45,15 +45,17 @@ float interpRead(const float* wt, float wtp)
 
 ArpDco::ArpDco() = default;
 
-void ArpDco::setTune(float value) { tune_ = tuneFactor(clamp01(value), 7); }
+void ArpDco::setTune(float value)
+{
+    tune_ = tuneFactor(clamp01(value), 7);
+}
 void ArpDco::setFineSemitone(float value)
 {
     fineSemi_ = fineSemiFactor(clamp01(value));
 }
 
-void ArpDco::render(const float* pitch, const float* pwmMod,
-                    const float* syncIn, bool syncOn,
-                    float* rampOut, float* squareOut, int frames)
+void ArpDco::render(const float* pitch, const float* pwmMod, const float* syncIn, bool syncOn, float* rampOut,
+                    float* squareOut, int frames)
 {
     if (frames <= 0 || !pitch)
         return;
@@ -64,8 +66,7 @@ void ArpDco::render(const float* pitch, const float* pwmMod,
     // notes (arpdco.c operate() bristolBLOcheck branch; step uses
     // the block's first pitch, voice->dFreq * transp).
     const double freq0 = pitchToFreq(pitch[0]);
-    const float step0 = static_cast<float>(
-        kWaveSize * freq0 / sampleRate_ * transp);
+    const float step0 = static_cast<float>(kWaveSize * freq0 / sampleRate_ * transp);
     const float* ramp = blo_.ramp();
     if (bristolblo::BloTables::check(step0))
     {
@@ -83,9 +84,7 @@ void ArpDco::render(const float* pitch, const float* pwmMod,
         for (int i = 0; i < n; ++i)
         {
             const float cur = syncIn[i];
-            syncBuf_[i] = (lsv < 0.0f && cur >= 0.0f)
-                              ? lsv / (lsv - cur)
-                              : 0.0f;
+            syncBuf_[i] = (lsv < 0.0f && cur >= 0.0f) ? lsv / (lsv - cur) : 0.0f;
             lsv = cur;
         }
         lsv_ = lsv;
@@ -103,14 +102,14 @@ void ArpDco::render(const float* pitch, const float* pwmMod,
         if (squareOut)
         {
             float off = width_ + (pwmMod ? pwmMod[n] : 0.0f);
-            if (off < kPwMin) off = kPwMin;
-            else if (off > kPwMax) off = kPwMax;
+            if (off < kPwMin)
+                off = kPwMin;
+            else if (off > kPwMax)
+                off = kPwMax;
             float wtpSqr = wtp + off;
             if (wtpSqr > kWaveMask)
                 wtpSqr -= kWaveSize;
-            squareOut[n] = (interpRead(ramp, wtp)
-                            - interpRead(ramp, wtpSqr))
-                           * ssg * kOutScale;
+            squareOut[n] = (interpRead(ramp, wtp) - interpRead(ramp, wtpSqr)) * ssg * kOutScale;
         }
 
         if (sb && n < 8192 && sb[n] != 0.0f)
@@ -123,8 +122,7 @@ void ArpDco::render(const float* pitch, const float* pwmMod,
         }
 
         const double freq = pitchToFreq(pitch[n]);
-        const float step = static_cast<float>(
-            kWaveSize * freq / sampleRate_ * transp);
+        const float step = static_cast<float>(kWaveSize * freq / sampleRate_ * transp);
         wtp = std::fmod(wtp + step, (float) kWaveSize);
         if (wtp < 0.0f)
             wtp += kWaveSize;

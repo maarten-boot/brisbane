@@ -36,7 +36,10 @@ namespace bristolhpf {
 
 // Clamp helper (field fix 2026-12-11): SynthEdit panel knobs default to
 // 0..10, so every 0..1 pin is clamped here, in the setter, before use.
-inline float clamp01(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
+inline float clamp01(float v)
+{
+    return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+}
 
 class HighPassFilter
 {
@@ -49,17 +52,22 @@ public:
 
     // KEYON: reset the lowpass state (hpf.c operate() KEYON branch).
     void noteOn() { bout_ = 0.0f; }
-    void reset() { bout_ = 0.0f; lastTrigger_ = 0.0f; }
+    void reset()
+    {
+        bout_ = 0.0f;
+        lastTrigger_ = 0.0f;
+    }
 
     // Render one block. trigger may be nullptr = no reset.
-    void render(const float* in, const float* trigger,
-                float* out, int frames)
+    void render(const float* in, const float* trigger, float* out, int frames)
     {
         if (frames <= 0 || !in || !out)
             return;
         const float blim = cutoff_ * 0.5f; // hpf.c param() case 0
-        for (int i = 0; i < frames; ++i) {
-            if (trigger) {
+        for (int i = 0; i < frames; ++i)
+        {
+            if (trigger)
+            {
                 const float t = trigger[i];
                 if (t > 0.5f && lastTrigger_ <= 0.5f)
                     noteOn();

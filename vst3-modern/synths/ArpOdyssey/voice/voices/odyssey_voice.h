@@ -103,77 +103,79 @@
 #include "../engines/amplifier_engine.h"
 #include "../engines/noise_engine.h"
 
-class OdysseyVoice {
+class OdysseyVoice
+{
 public:
-    struct Params {
+    struct Params
+    {
         // Defaults = odyssey11.mem devices 0..59 + device 60 = 1
         // (dual off). Device index in comments. Switch params
         // store the panel value (1 = first-named source in
         // oSwitchMod) except the inverted repeat/dual switches,
         // which store the musical meaning (see header).
-        float glide = 0.0714286f;    // 0  value^2 * glidemax (proc)
-        int transpose = 0;           // 1  0/1/2 -> panel kbd 36/48/60
-        float vco1Fm1 = 0.0714286f;  // 2
-        float vco1Fm2 = 0.0f;        // 3
-        float vco1Pw = 1.0f;         // 4
-        float vco1Pwm = 0.8214285f;  // 5
+        float glide = 0.0714286f;      // 0  value^2 * glidemax (proc)
+        int transpose = 0;             // 1  0/1/2 -> panel kbd 36/48/60
+        float vco1Fm1 = 0.0714286f;    // 2
+        float vco1Fm2 = 0.0f;          // 3
+        float vco1Pw = 1.0f;           // 4
+        float vco1Pwm = 0.8214285f;    // 5
         float vco1Coarse = 0.4928572f; // 6  tune +-7 st
         float vco1Fine = 0.4928572f;   // 7  fine +-0.5 st approx
-        bool vco1Mod1Sin = true;     // 8  1 sine / 0 square
-        bool vco1Mod2Sh = true;      // 9  1 S&H / 0 ADSR
-        bool vco1PwmSine = true;     // 10 1 sine / 0 ADSR
-        bool vco1Kbd = true;         // 11 1 KBD (x1) / 0 LFO (x0.125)
-        float vco2Fm1 = 0.0f;        // 12
-        float vco2Fm2 = 0.0f;        // 13
-        float vco2Pw = 0.75f;        // 14
-        float vco2Pwm = 0.3571429f;  // 15
-        float vco2Coarse = 0.5f;     // 16
-        float vco2Fine = 0.5607142f; // 17
-        bool vco2Mod1Sin = true;     // 18 1 sine / 0 S/H mix
-        bool vco2Mod2Sh = true;      // 19 1 S&H / 0 ADSR
-        bool vco2PwmSine = false;    // 20 1 sine / 0 ADSR
-        bool vco2Sync = false;       // 21
-        float shMix1 = 0.6785715f;   // 22
-        float shMix2 = 0.0f;         // 23
-        float shGain = 0.0f;         // 24 S/H output gain (mod 8)
-        float lfoFreq = 0.6428571f;  // 25
-        bool shMix1Ramp = true;      // 26 1 VCO1 ramp / 0 square
-        bool shMix2Noise = false;    // 27 1 noise / 0 VCO2 square
-        bool shTrigKbd = false;      // 28 1 KBD / 0 LFO
-        float mix1 = 0.0f;           // 29 noise/ringmod level
-        float mix2 = 0.75f;          // 30 VCO1 level
-        float mix3 = 0.8571429f;     // 31 VCO2 level
-        float vcfMod1 = 0.0f;        // 32 key-track or S/H amount
-        float vcfMod2 = 0.0f;        // 33
-        float vcfMod3 = 0.2142857f;  // 34
-        float vcaEnvLvl = 1.0f;      // 35
-        float cutoff = 0.0714286f;   // 36
-        float resonance = 0.6964285f; // 37
-        float hpfCutoff = 0.0f;      // 38
-        float vcaGain = 0.0f;        // 39
-        bool mixNoise = false;       // 40 1 noise / 0 ringmod
-        bool mixVco1Ramp = false;    // 41 1 ramp / 0 square
-        bool mixVco2Ramp = false;    // 42 1 ramp / 0 square
-        bool vcfMod1Sh = false;      // 43 panel 1 = KBD, 0 = S/H (filtOpt)
-        bool vcfMod2Sh = true;       // 44 1 S&H / 0 LFO sine
-        bool vcfMod3Adsr = false;    // 45 1 ADSR / 0 AR
-        bool vcaAr = false;          // 46 1 AR / 0 ADSR
-        float attack = 0.0357143f;   // 47
-        float decay = 0.6535433f;    // 48
-        float sustain = 0.25f;       // 49
-        float release = 0.1259843f;  // 50
-        float arAttack = 0.0714286f; // 51
-        float arRelease = 0.0892857f; // 52 decay = release
-        bool adsrRepeat = false;     // 53 device 0 = repeat
-        bool multitrig = false;      // 54 device 0 = multitrig
-        bool arRepeat = false;       // 55 device 0 = repeat
-        bool noisePink = true;       // 56 1 pink / 0 white
-        bool pitchFlat = false;      // 57 PPC flat -1 st
-        bool pitchTrill = false;     // 58 PPC trill
-        bool pitchSharp = true;      // 59 PPC sharp +1 st (factory 1)
-        bool vco2Dual = false;       // 60 device 0 = dual on
+        bool vco1Mod1Sin = true;       // 8  1 sine / 0 square
+        bool vco1Mod2Sh = true;        // 9  1 S&H / 0 ADSR
+        bool vco1PwmSine = true;       // 10 1 sine / 0 ADSR
+        bool vco1Kbd = true;           // 11 1 KBD (x1) / 0 LFO (x0.125)
+        float vco2Fm1 = 0.0f;          // 12
+        float vco2Fm2 = 0.0f;          // 13
+        float vco2Pw = 0.75f;          // 14
+        float vco2Pwm = 0.3571429f;    // 15
+        float vco2Coarse = 0.5f;       // 16
+        float vco2Fine = 0.5607142f;   // 17
+        bool vco2Mod1Sin = true;       // 18 1 sine / 0 S/H mix
+        bool vco2Mod2Sh = true;        // 19 1 S&H / 0 ADSR
+        bool vco2PwmSine = false;      // 20 1 sine / 0 ADSR
+        bool vco2Sync = false;         // 21
+        float shMix1 = 0.6785715f;     // 22
+        float shMix2 = 0.0f;           // 23
+        float shGain = 0.0f;           // 24 S/H output gain (mod 8)
+        float lfoFreq = 0.6428571f;    // 25
+        bool shMix1Ramp = true;        // 26 1 VCO1 ramp / 0 square
+        bool shMix2Noise = false;      // 27 1 noise / 0 VCO2 square
+        bool shTrigKbd = false;        // 28 1 KBD / 0 LFO
+        float mix1 = 0.0f;             // 29 noise/ringmod level
+        float mix2 = 0.75f;            // 30 VCO1 level
+        float mix3 = 0.8571429f;       // 31 VCO2 level
+        float vcfMod1 = 0.0f;          // 32 key-track or S/H amount
+        float vcfMod2 = 0.0f;          // 33
+        float vcfMod3 = 0.2142857f;    // 34
+        float vcaEnvLvl = 1.0f;        // 35
+        float cutoff = 0.0714286f;     // 36
+        float resonance = 0.6964285f;  // 37
+        float hpfCutoff = 0.0f;        // 38
+        float vcaGain = 0.0f;          // 39
+        bool mixNoise = false;         // 40 1 noise / 0 ringmod
+        bool mixVco1Ramp = false;      // 41 1 ramp / 0 square
+        bool mixVco2Ramp = false;      // 42 1 ramp / 0 square
+        bool vcfMod1Sh = false;        // 43 panel 1 = KBD, 0 = S/H (filtOpt)
+        bool vcfMod2Sh = true;         // 44 1 S&H / 0 LFO sine
+        bool vcfMod3Adsr = false;      // 45 1 ADSR / 0 AR
+        bool vcaAr = false;            // 46 1 AR / 0 ADSR
+        float attack = 0.0357143f;     // 47
+        float decay = 0.6535433f;      // 48
+        float sustain = 0.25f;         // 49
+        float release = 0.1259843f;    // 50
+        float arAttack = 0.0714286f;   // 51
+        float arRelease = 0.0892857f;  // 52 decay = release
+        bool adsrRepeat = false;       // 53 device 0 = repeat
+        bool multitrig = false;        // 54 device 0 = multitrig
+        bool arRepeat = false;         // 55 device 0 = repeat
+        bool noisePink = true;         // 56 1 pink / 0 white
+        bool pitchFlat = false;        // 57 PPC flat -1 st
+        bool pitchTrill = false;       // 58 PPC trill
+        bool pitchSharp = true;        // 59 PPC sharp +1 st (factory 1)
+        bool vco2Dual = false;         // 60 device 0 = dual on
         // Runtime (not panel):
-        int filterType = 4;          // panel switch: 4 alt / 0 main
+        int filterType = 4; // panel switch: 4 alt / 0 main
         float velocity = 1.0f;
     };
 
@@ -183,9 +185,8 @@ public:
     // already includes bend, PPC gtune and glide (processor).
     // pitch2 is the duophonic VCO2 pitch (same as pitch when dual
     // is off or one note is held).
-    void render(const float* gate, const float* trigger,
-                const float* pitch, const float* pitch2,
-                int frames, float* out);
+    void render(const float* gate, const float* trigger, const float* pitch, const float* pitch2, int frames,
+                float* out);
     bool envelopeDone() const;
 
 private:

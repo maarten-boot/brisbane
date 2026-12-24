@@ -47,8 +47,8 @@
 
 namespace adsr {
 
-inline constexpr float kVpo = 12.0f;        // BRISTOL_VPO (bristol.h:273)
-inline constexpr float kRampRate = 10.0f;   // BRISTOL_RAMP_RATE default (configure.ac:161)
+inline constexpr float kVpo = 12.0f;           // BRISTOL_VPO (bristol.h:273)
+inline constexpr float kRampRate = 10.0f;      // BRISTOL_RAMP_RATE default (configure.ac:161)
 inline constexpr int kControllerRange = 16384; // CONTROLLER_RANGE (bristolmidiapi.h:46)
 
 class AdsrEnvelope
@@ -59,14 +59,21 @@ public:
 
     // Parameters (envelope.c param() cases 0-4, 10, 6, 7). All 0..1
     // except the int flags.
-    void setAttack(float value);   // param 0
-    void setDecay(float value);    // param 1
-    void setSustain(float value);  // param 2
-    void setRelease(float value);  // param 3
-    void setGain(float value) { gain_ = value < 0.0f ? 0.0f : (value > 1.0f ? 1.0f : value); } // param 4 (field fix 2026-12-11: clamped [0,1])
-    void setLinearAttack(bool on) { linear_ = on; recomputeAttack(); } // param 10
-    void setRezero(bool on) { rezero_ = on; }                 // param 6
-    void setConditional(bool on) { conditional_ = on; }       // param 7
+    void setAttack(float value);  // param 0
+    void setDecay(float value);   // param 1
+    void setSustain(float value); // param 2
+    void setRelease(float value); // param 3
+    void setGain(float value)
+    {
+        gain_ = value < 0.0f ? 0.0f : (value > 1.0f ? 1.0f : value);
+    } // param 4 (field fix 2026-12-11: clamped [0,1])
+    void setLinearAttack(bool on)
+    {
+        linear_ = on;
+        recomputeAttack();
+    } // param 10
+    void setRezero(bool on) { rezero_ = on; }           // param 6
+    void setConditional(bool on) { conditional_ = on; } // param 7
 
     void reset();
 
@@ -77,7 +84,14 @@ public:
     bool isDone() const { return state_ == State::Done; }
 
 private:
-    enum class State { Done, Attack, Decay, Sustain, Release };
+    enum class State
+    {
+        Done,
+        Attack,
+        Decay,
+        Sustain,
+        Release
+    };
     void recomputeAttack();
 
     double sampleRate_ = 44100.0;

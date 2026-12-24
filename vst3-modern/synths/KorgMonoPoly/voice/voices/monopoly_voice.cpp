@@ -11,12 +11,26 @@ using namespace bristolvoice;
 
 namespace {
 // Bristol mixflags derived from panel params (polyController).
-bool isUnison(const MonoPolyVoice::Params& p) { return p.modeMono; }
+bool isUnison(const MonoPolyVoice::Params& p)
+{
+    return p.modeMono;
+}
 bool isShare(const MonoPolyVoice::Params& p)
-{ return p.modeShare && !p.modeMono; }
-bool modEnv(const MonoPolyVoice::Params& p) { return p.modSource == 0; }
-bool modSingle(const MonoPolyVoice::Params& p) { return p.modSingle == 0; }
-bool dampActive(const MonoPolyVoice::Params& p) { return !p.damp; }
+{
+    return p.modeShare && !p.modeMono;
+}
+bool modEnv(const MonoPolyVoice::Params& p)
+{
+    return p.modSource == 0;
+}
+bool modSingle(const MonoPolyVoice::Params& p)
+{
+    return p.modSingle == 0;
+}
+bool dampActive(const MonoPolyVoice::Params& p)
+{
+    return !p.damp;
+}
 } // namespace
 
 void MonoPolyVoice::setSampleRate(double sr)
@@ -108,8 +122,7 @@ void MonoPolyVoice::update(const Params& p)
     // free-running (no sync send), lfo.c reset min/max Hz.
     // MG1 waveform from mixflags bits (126,3): 0 tri, 1 ramp,
     // 2 dramp, 3 square (preops io selection). MG2 is tri (io1).
-    static const int kMg1Wave[4] = {lfo::kTri, lfo::kRamp,
-                                    lfo::kDownRamp, lfo::kSquare};
+    static const int kMg1Wave[4] = {lfo::kTri, lfo::kRamp, lfo::kDownRamp, lfo::kSquare};
     mg1_.setRate(p.mg1Rate);
     mg1_.setWaveform(kMg1Wave[std::clamp(p.mg1Wave, 0, 3)]);
     mg1_.setSync(false);
@@ -148,12 +161,9 @@ void MonoPolyVoice::assignOsc(int osc, int note, float detuneStep)
     }
     // Bristol cFreqmult: constant log-frequency rate reaching
     // the target in glide seconds (set at note-on).
-    const double glideSeconds =
-        (double) params_.glide * params_.glide * 5.0;
-    k.glideStep = glideSeconds > 0.0
-        ? (float) (std::abs((float) note - k.curNote)
-                   / (glideSeconds * sampleRate_))
-        : 0.0f;
+    const double glideSeconds = (double) params_.glide * params_.glide * 5.0;
+    k.glideStep =
+        glideSeconds > 0.0 ? (float) (std::abs((float) note - k.curNote) / (glideSeconds * sampleRate_)) : 0.0f;
 }
 
 void MonoPolyVoice::retrigger()
@@ -289,9 +299,12 @@ void MonoPolyVoice::noteOn(int note, float velocity)
         else
         {
             int osc = 3;
-            if (keydata_[0].key == -1) osc = 0;
-            else if (keydata_[1].key == -1) osc = 1;
-            else if (keydata_[2].key == -1) osc = 2;
+            if (keydata_[0].key == -1)
+                osc = 0;
+            else if (keydata_[1].key == -1)
+                osc = 1;
+            else if (keydata_[2].key == -1)
+                osc = 2;
             assignOsc(osc, note, (float) (osc - 2) * detune);
         }
         maybeTrigger(false);
@@ -303,8 +316,7 @@ void MonoPolyVoice::noteOn(int note, float velocity)
     // every level; the free-osc search here is the intent.)
     int osc = -1;
     for (int i = 0; i < 4; ++i)
-        if (keydata_[(size_t) i].key == -1
-            || keydata_[(size_t) i].key == note)
+        if (keydata_[(size_t) i].key == -1 || keydata_[(size_t) i].key == note)
         {
             osc = i;
             break;
@@ -425,8 +437,7 @@ void MonoPolyVoice::noteOff(int note)
     if (i != 1)
     {
         for (int o = 0; o < 4; ++o)
-            if (keydata_[(size_t) o].key == note
-                && !dampActive(p))
+            if (keydata_[(size_t) o].key == note && !dampActive(p))
                 keydata_[(size_t) o].key = -1;
         if (keysOn() == 0)
             gate_ = false;
@@ -498,10 +509,12 @@ void MonoPolyVoice::render(int frames, float* out)
                 switch (arpegdir_)
                 {
                     case 2: // P_ARPEG_UP
-                        if (++arpegstep_ > 3) arpegstep_ = 0;
+                        if (++arpegstep_ > 3)
+                            arpegstep_ = 0;
                         break;
                     case 0: // P_ARPEG_DOWN
-                        if (--arpegstep_ < 0) arpegstep_ = 3;
+                        if (--arpegstep_ < 0)
+                            arpegstep_ = 3;
                         break;
                     case 1: // P_ARPEG_UPDOWN
                         if (++arpegstep_ > 3)
@@ -558,20 +571,17 @@ void MonoPolyVoice::render(int frames, float* out)
         fenv[i] *= 12.0f;
 
     // --- PWM scratch -------------------------------------------
-    const float* pwmSrc = p.pwSource == 1 ? mg1
-                        : p.pwSource == 2 ? fenv : mg2;
+    const float* pwmSrc = p.pwSource == 1 ? mg1 : p.pwSource == 2 ? fenv : mg2;
     for (int i = 0; i < frames; ++i)
         pwm[i] = pwmSrc[i] * p.pwmDepth * 128.0f;
 
     // --- Oscillators -------------------------------------------
-    const double gtune = 1.0 + (std::pow(2.0, 1.0 / 12.0) - 1.0)
-                             * ((double) p.masterTuning * 2.0 - 1.0);
+    const double gtune = 1.0 + (std::pow(2.0, 1.0 / 12.0) - 1.0) * ((double) p.masterTuning * 2.0 - 1.0);
     const float gtuneSemis = (float) (12.0 * std::log2(gtune));
     const double glideSeconds = (double) p.glide * p.glide * 5.0;
     // Bend step offset (operateOnePoly): a = (cont-0.5) *
     // note_diff * 12 * bendintensity, cont = (wheel+1)/2.
-    const float bendStep = p.pitchWheel * 0.5f
-        * (float) std::pow(2.0, 1.0 / 12.0) * 12.0f * p.bendDepth;
+    const float bendStep = p.pitchWheel * 0.5f * (float) std::pow(2.0, 1.0 / 12.0) * 12.0f * p.bendDepth;
 
     for (int o = 0; o < 4; ++o)
     {
@@ -581,8 +591,7 @@ void MonoPolyVoice::render(int frames, float* out)
         const float target = (float) kd.key + gtuneSemis;
 
         // Mod routing selection for this osc (verbatim logic).
-        const bool fxTarget = p.fx && (modSingle(p) ? o != 0
-                                                    : (o == 1 || o == 3));
+        const bool fxTarget = p.fx && (modSingle(p) ? o != 0 : (o == 1 || o == 3));
         const int fxSrc = modSingle(p) ? 0 : (o == 3 ? 2 : 0);
         const bool syncOn = fxTarget && (p.modMode == 1 || p.modMode == 2);
         const bool xmodOn = fxTarget && (p.modMode == 0 || p.modMode == 1);
@@ -631,14 +640,12 @@ void MonoPolyVoice::render(int frames, float* out)
                 if (std::abs(diff) <= kd.glideStep)
                     kd.curNote = target;
                 else
-                    kd.curNote += diff > 0.0f ? kd.glideStep
-                                              : -kd.glideStep;
+                    kd.curNote += diff > 0.0f ? kd.glideStep : -kd.glideStep;
             }
             else
                 kd.curNote = target;
 
-            const double freq = 440.0
-                * std::pow(2.0, ((double) kd.curNote - 69.0) / 12.0);
+            const double freq = 440.0 * std::pow(2.0, ((double) kd.curNote - 69.0) / 12.0);
             const double stepUnits = 1024.0 * freq / sampleRate_;
             double stepMod = kd.detuneStep;
             if (mgWheel)
@@ -650,8 +657,7 @@ void MonoPolyVoice::render(int frames, float* out)
             if (fxTarget && modEnv(p))
                 stepMod += (double) fenv[i] * p.modFreq * 2.0;
             const double ratio = 1.0 + stepMod / stepUnits;
-            pitch[i] = (float) (0.5 + ((double) kd.curNote - 69.0) / 120.0
-                + std::log2(std::max(0.01, ratio)) / 10.0);
+            pitch[i] = (float) (0.5 + ((double) kd.curNote - 69.0) / 120.0 + std::log2(std::max(0.01, ratio)) / 10.0);
         }
 
         // PWM applied only when waveform knob = 2 (126,22..25).
@@ -665,9 +671,7 @@ void MonoPolyVoice::render(int frames, float* out)
             fillZero(filtMod, frames);
             pwmIn = filtMod;
         }
-        osc_[(size_t) o].render(pitch, trig, pwmIn,
-                                syncOn ? oscBuf[fxSrc] : nullptr,
-                                syncOn, oscBuf[o], frames);
+        osc_[(size_t) o].render(pitch, trig, pwmIn, syncOn ? oscBuf[fxSrc] : nullptr, syncOn, oscBuf[o], frames);
     }
 
     // --- Mixer (arpeggiated in chord mode) + noise -------------

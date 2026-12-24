@@ -89,40 +89,42 @@
 #include <array>
 #include <memory>
 
-class MemorymoogVoice {
+class MemorymoogVoice
+{
 public:
-    struct Params {
+    struct Params
+    {
         // Panel devices 0..94 (93 autotune unused), defaults =
         // memoryMoog0.mem + memMoogConfigure forcing (see header).
         std::array<float, 95> d = {
-            0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.973130941f, 1.0f, 0.0f, 0.0f,          // 0-8 Osc1
-            1.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.588122368f, 0.0f, 0.0f, 1.0f,          // 9-17 Osc2
-            1.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.844237924f, 0.0f, 0.0f, 1.0f,          // 18-26 Osc3
-            0.0f, 0.0f,                                                     // 27-28 Osc3 LFO/KBD
-            0.817485631f, 0.252027482f, 0.990285814f, 0.0f,                 // 29-32 mixer
-            0.0f, 0.838727772f, 1.0f,                                       // 33-35 VCF
-            0.000610352f, 0.687416673f, 0.122048877f, 0.32123831f,          // 36-39 VCF env
-            1.0f, 0.0f,                                                     // 40-41 VCF KBD
-            0.0f, 0.973130941f, 0.03017582f, 0.229408384f,                  // 42-45 VCA env
-            0.0f, 0.0f, 0.0f, 0.0f,                                         // 46-49 env options
-            0.887318671f, 0.474897891f,                                     // 50-51 prog vol, chorus depth
-            0.078700349f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,                     // 52-57 LFO
-            0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,                       // 58-64 mod routing
-            0.5f, 0.20032157f, 1.0f, 0.0f,                                  // 65-68 polymod
-            0.0f, 0.0f, 1.0f, 0.0f, 1.0f,                                   // 69-73 polymod routing
-            1.0f, 1.0f, 0.0f, 1.0f,                                         // 74-77 pedal1 (amt forced 1)
-            1.0f, 0.0f, 1.0f,                                               // 78-80 pedal2 (amt forced 1)
-            0.0f, 0.0f, 0.002624512f,                                       // 81-83 mono/hold/multi
-            1.0f, 0.0f,                                                     // 84-85 glide
-            0.0f, 0.0f, 1.0f,                                               // 86-88 transpose
-            0.228249863f, 0.337015271f,                                     // 89-90 tuning/mod depth
-            0.0f, 1.0f, 0.5f, 0.5f,                                        // 91-94 chorus gain/master/autotune/fine
+            0.0f,         1.0f,         0.0f,         0.0f,         0.0f, 0.973130941f, 1.0f, 0.0f, 0.0f, // 0-8 Osc1
+            1.0f,         0.0f,         0.0f,         0.0f,         0.5f, 0.588122368f, 0.0f, 0.0f, 1.0f, // 9-17 Osc2
+            1.0f,         0.0f,         0.0f,         0.0f,         0.5f, 0.844237924f, 0.0f, 0.0f, 1.0f, // 18-26 Osc3
+            0.0f,         0.0f,                                                 // 27-28 Osc3 LFO/KBD
+            0.817485631f, 0.252027482f, 0.990285814f, 0.0f,                     // 29-32 mixer
+            0.0f,         0.838727772f, 1.0f,                                   // 33-35 VCF
+            0.000610352f, 0.687416673f, 0.122048877f, 0.32123831f,              // 36-39 VCF env
+            1.0f,         0.0f,                                                 // 40-41 VCF KBD
+            0.0f,         0.973130941f, 0.03017582f,  0.229408384f,             // 42-45 VCA env
+            0.0f,         0.0f,         0.0f,         0.0f,                     // 46-49 env options
+            0.887318671f, 0.474897891f,                                         // 50-51 prog vol, chorus depth
+            0.078700349f, 1.0f,         0.0f,         0.0f,         0.0f, 0.0f, // 52-57 LFO
+            0.0f,         1.0f,         0.0f,         1.0f,         0.0f, 1.0f,         0.0f, // 58-64 mod routing
+            0.5f,         0.20032157f,  1.0f,         0.0f,                                   // 65-68 polymod
+            0.0f,         0.0f,         1.0f,         0.0f,         1.0f,                     // 69-73 polymod routing
+            1.0f,         1.0f,         0.0f,         1.0f, // 74-77 pedal1 (amt forced 1)
+            1.0f,         0.0f,         1.0f,               // 78-80 pedal2 (amt forced 1)
+            0.0f,         0.0f,         0.002624512f,       // 81-83 mono/hold/multi
+            1.0f,         0.0f,                             // 84-85 glide
+            0.0f,         0.0f,         1.0f,               // 86-88 transpose
+            0.228249863f, 0.337015271f,                     // 89-90 tuning/mod depth
+            0.0f,         1.0f,         0.5f,         0.5f, // 91-94 chorus gain/master/autotune/fine
         };
         // Runtime (not panel):
         float velocity = 1.0f;
-        float modWheel = 0.5f;   // contcontroller[1] default
-        float pedal1 = 0.0f;     // CC7
-        float pedal2 = 0.0f;     // CC11
+        float modWheel = 0.5f; // contcontroller[1] default
+        float pedal1 = 0.0f;   // CC7
+        float pedal2 = 0.0f;   // CC11
         bool on(int i) const { return d[(size_t) i] > 0.0001f; }
     };
 
@@ -131,11 +133,14 @@ public:
     // gate/trigger/pitch per-sample; lfo/noise from
     // MemorymoogGlobal preops (lfo ignored when G-Multi, the
     // voice runs its own). out overwritten, mono.
-    void render(const float* gate, const float* trigger,
-                const float* pitch, const float* lfo,
-                const float* noise, int frames, float* out);
+    void render(const float* gate, const float* trigger, const float* pitch, const float* lfo, const float* noise,
+                int frames, float* out);
     bool envelopeDone() const;
-    void resetEnvelopes() { filtEnv_.reset(); ampEnv_.reset(); }
+    void resetEnvelopes()
+    {
+        filtEnv_.reset();
+        ampEnv_.reset();
+    }
 
 private:
     double sampleRate_ = 44100.0;
@@ -155,7 +160,8 @@ private:
 
 // Global preops (memorymoogPreops): noise + LFO (unless G-Multi).
 // Runs every block (LFO free-runs, as in Bristol).
-class MemorymoogGlobal {
+class MemorymoogGlobal
+{
 public:
     void setSampleRate(double sr);
     void update(const MemorymoogVoice::Params& p);

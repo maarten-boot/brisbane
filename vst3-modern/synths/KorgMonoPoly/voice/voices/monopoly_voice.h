@@ -92,59 +92,61 @@
 #include "../engines/noise_engine.h"
 #include <array>
 
-class MonoPolyVoice {
+class MonoPolyVoice
+{
 public:
-    struct Params {
+    struct Params
+    {
         // Defaults = monopoly11.mem devices 0..55.
-        int oscWave[4] = {2, 2, 2, 2};        // 0,4,8,12 0 tri 1 ramp 2/3 pulse
-        int oscTranspose[4] = {1, 1, 3, 2};   // 1,5,9,13 DCO transpose 0..3
+        int oscWave[4] = {2, 2, 2, 2};                           // 0,4,8,12 0 tri 1 ramp 2/3 pulse
+        int oscTranspose[4] = {1, 1, 3, 2};                      // 1,5,9,13 DCO transpose 0..3
         float oscGain[4] = {0.4587f, 0.5530f, 0.6366f, 0.5425f}; // 2,6,10,14
         float oscTune[4] = {0.5f, 0.5207f, 0.5040f, 0.5098f};    // -,3,7,11 fine
-        float cutoff = 0.1490f;               // 15
-        float resonance = 0.8363f;            // 16
-        float vcfEnv = 0.5f;                  // 17 filter Mod amount
-        float vcfKbd = 0.2225f;               // 18 key track amount
-        float vcfAttack = 0.0f;               // 19
-        float vcfDecay = 0.07915f;            // 20
-        float vcfSustain = 0.1508f;           // 21
-        float vcfRelease = 0.0f;              // 22
-        float vcaAttack = 0.0f;               // 23
-        float vcaDecay = 0.2532f;             // 24
-        float vcaSustain = 0.4554f;           // 25
-        float vcaRelease = 0.0f;              // 26
-        float volume = 0.8247f;               // 27 amp env gain
-        int arpegMode = 1;                    // 28 0 down 1 up-down 2 up
-        float mg1Rate = 0.1718f;              // 29 MG1 LFO rate
-        int mg1Wave = 0;                      // 30 0 tri 1 sqr 2 ramp 3 dramp*
-        float mg2Rate = 0.09084f;             // 31 MG2 rate + arp rate
-        int pwSource = 0;                     // 32 0 MG2 1 MG1 2 env
-        float pwmDepth = 0.1508f;             // 33
-        float pw = 0.7412f;                   // 34 all osc pulse width
-        float xmod = 0.7165f;                 // 35
-        float modFreq = 0.8888f;              // 36
-        int modSource = 1;                    // 37 0 env 1 MG1 (P_MOD_ENV inv)
-        int modMode = 0;                      // 38 0 XMod 1 XMod+Sync 2 Sync
-        int modSingle = 1;                    // 39 0 single 1 double (inv)
-        float glide = 0.1650f;                // 40
-        float detune = 0.01857f;              // 41
-        int transpose = 1;                    // 42 panel kbd octave
-        float noise = 0.0f;                   // 43
-        bool multiTrigger = true;             // 44 Trigger switch
-        bool damp = false;                    // 45 Damp switch (inv in Bristol)
-        bool fx = true;                       // 46 Effects on/off
-        float masterTuning = 0.5091f;         // 47
-        float bendDepth = 0.2143f;            // 48
-        int bendDest = 1;                     // 49 0 Flt 1 Pitch 2 VCO
-        float modDepth = 0.07143f;            // 50
-        int modDest = 2;                      // 51 0 Flt 1 Pitch 2 VCO
-        bool hold = false;                    // 52 chord/hold
-        bool modeMono = true;                 // 53
-        bool modePoly = false;                // 54
-        bool modeShare = false;               // 55
+        float cutoff = 0.1490f;                                  // 15
+        float resonance = 0.8363f;                               // 16
+        float vcfEnv = 0.5f;                                     // 17 filter Mod amount
+        float vcfKbd = 0.2225f;                                  // 18 key track amount
+        float vcfAttack = 0.0f;                                  // 19
+        float vcfDecay = 0.07915f;                               // 20
+        float vcfSustain = 0.1508f;                              // 21
+        float vcfRelease = 0.0f;                                 // 22
+        float vcaAttack = 0.0f;                                  // 23
+        float vcaDecay = 0.2532f;                                // 24
+        float vcaSustain = 0.4554f;                              // 25
+        float vcaRelease = 0.0f;                                 // 26
+        float volume = 0.8247f;                                  // 27 amp env gain
+        int arpegMode = 1;                                       // 28 0 down 1 up-down 2 up
+        float mg1Rate = 0.1718f;                                 // 29 MG1 LFO rate
+        int mg1Wave = 0;                                         // 30 0 tri 1 sqr 2 ramp 3 dramp*
+        float mg2Rate = 0.09084f;                                // 31 MG2 rate + arp rate
+        int pwSource = 0;                                        // 32 0 MG2 1 MG1 2 env
+        float pwmDepth = 0.1508f;                                // 33
+        float pw = 0.7412f;                                      // 34 all osc pulse width
+        float xmod = 0.7165f;                                    // 35
+        float modFreq = 0.8888f;                                 // 36
+        int modSource = 1;                                       // 37 0 env 1 MG1 (P_MOD_ENV inv)
+        int modMode = 0;                                         // 38 0 XMod 1 XMod+Sync 2 Sync
+        int modSingle = 1;                                       // 39 0 single 1 double (inv)
+        float glide = 0.1650f;                                   // 40
+        float detune = 0.01857f;                                 // 41
+        int transpose = 1;                                       // 42 panel kbd octave
+        float noise = 0.0f;                                      // 43
+        bool multiTrigger = true;                                // 44 Trigger switch
+        bool damp = false;                                       // 45 Damp switch (inv in Bristol)
+        bool fx = true;                                          // 46 Effects on/off
+        float masterTuning = 0.5091f;                            // 47
+        float bendDepth = 0.2143f;                               // 48
+        int bendDest = 1;                                        // 49 0 Flt 1 Pitch 2 VCO
+        float modDepth = 0.07143f;                               // 50
+        int modDest = 2;                                         // 51 0 Flt 1 Pitch 2 VCO
+        bool hold = false;                                       // 52 chord/hold
+        bool modeMono = true;                                    // 53
+        bool modePoly = false;                                   // 54
+        bool modeShare = false;                                  // 55
         // Runtime (not panel):
         float velocity = 1.0f;
-        float pitchWheel = 0.0f;              // -1..1
-        float modWheel = 0.0f;                // 0..1 (CC1)
+        float pitchWheel = 0.0f; // -1..1
+        float modWheel = 0.0f;   // 0..1 (CC1)
     };
     // * MG1 wave dispatch (126,3) sets mixflags bits 0..1; preops
     //   selects LFO io: 0 tri, 1 ramp, 2 dramp, 3 square.
@@ -162,9 +164,10 @@ public:
     int oscKey(int i) const { return keydata_[i].key; }
 
 private:
-    struct KeyData {
+    struct KeyData
+    {
         int key = -1;
-        float curNote = 69.0f;   // gliding pitch (semitones)
+        float curNote = 69.0f; // gliding pitch (semitones)
         bool hasCur = false;
         float detuneStep = 0.0f; // step-unit detune offset
         float glideStep = 0.0f;  // semitones/sample (cFreqmult)
@@ -186,16 +189,16 @@ private:
     std::array<KeyData, 4> keydata_;
     int nextosc_ = 0;
     bool gate_ = false;
-    bool triggerPending_ = false;  // env (re)trigger at next render
+    bool triggerPending_ = false; // env (re)trigger at next render
     bool oscTriggerPending_ = false;
     float velocity_ = 1.0f;
     int firstchord_ = -1;
     int lastchord_ = -1;
-    bool reon_ = false;            // P_REON
+    bool reon_ = false; // P_REON
     int arpegcount_ = 0;
     int arpegstep_ = 0;
-    int arpegdir_ = 1;             // P_ARPEG_* (mutated by up-down)
-    int segmentPos_ = 0;           // 512-sample segment counter
+    int arpegdir_ = 1;   // P_ARPEG_* (mutated by up-down)
+    int segmentPos_ = 0; // 512-sample segment counter
 
     bristolvoice::Scratch gateBuf_, trigBuf_, fenvBuf_, mg1Buf_, mg2Buf_;
     bristolvoice::Scratch oscBuf_[4];

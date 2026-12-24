@@ -51,12 +51,15 @@
 
 namespace arpdco {
 
-inline float clamp01(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
+inline float clamp01(float v)
+{
+    return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+}
 
-inline constexpr int kWaveSize = 1024;    // ARPDCO_WAVE_SZE
-inline constexpr int kWaveMask = 1023;    // ARPDCO_WAVE_SZE_M
-inline constexpr float kPwMin = 50.0f;    // ARPDCO_WAVE_PWMIN
-inline constexpr float kPwMax = 975.0f;   // ARPDCO_WAVE_PWMAX
+inline constexpr int kWaveSize = 1024;  // ARPDCO_WAVE_SZE
+inline constexpr int kWaveMask = 1023;  // ARPDCO_WAVE_SZE_M
+inline constexpr float kPwMin = 50.0f;  // ARPDCO_WAVE_PWMIN
+inline constexpr float kPwMax = 975.0f; // ARPDCO_WAVE_PWMAX
 inline constexpr float kOutScale = 1.0f / 24.0f;
 
 class ArpDco
@@ -68,18 +71,22 @@ public:
     void setPulseWidth(float value) { width_ = clamp01(value) * (kWaveSize / 2.0f); }
     // Transpose factor directly (param 1: 0.125 LFO mode / 1.0 KBD).
     void setTransposeFactor(float factor) { transpose_ = factor; }
-    void setTune(float value);       // param 2, +-7 semitones
+    void setTune(float value);         // param 2, +-7 semitones
     void setFineSemitone(float value); // param 10
     void setSync(bool on) { sync_ = on; }
     void setGain(float value) { gain_ = clamp01(value); }
-    void reset() { phase_ = 0.0f; ssg_ = 1.0f; lsv_ = 0.0f; }
+    void reset()
+    {
+        phase_ = 0.0f;
+        ssg_ = 1.0f;
+        lsv_ = 0.0f;
+    }
 
     // pitch[]: normalized (0.5 = A440). pwmMod[]: wavetable samples
     // (may be nullptr). syncIn[]: sync source (may be nullptr).
     // rampOut/squareOut: separate outputs, either may be nullptr.
-    void render(const float* pitch, const float* pwmMod,
-                const float* syncIn, bool syncOn,
-                float* rampOut, float* squareOut, int frames);
+    void render(const float* pitch, const float* pwmMod, const float* syncIn, bool syncOn, float* rampOut,
+                float* squareOut, int frames);
 
     static double pitchToFreq(double pitch)
     {

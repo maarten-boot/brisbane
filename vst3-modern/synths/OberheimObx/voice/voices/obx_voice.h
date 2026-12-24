@@ -79,62 +79,64 @@
 #include "../engines/amplifier_engine.h"
 #include "../engines/noise_engine.h"
 
-class ObxVoice {
+class ObxVoice
+{
 public:
-    struct Params {
+    struct Params
+    {
         // Defaults = obx11.mem devices 0..42 (+ 44 master tune
         // 0.5 from multiTune at configure). Device index in
         // comments (brightonOBX.c locations table).
-        float glide = 0.0f;           // 0  value^2 * 5 s (processor)
-        bool unison = false;          // 1  allocation (processor)
-        float osc2Detune = 0.5488f;   // 2  DCO param 10
-        float lfoFreq = 0.0129f;      // 3
-        bool lfoSine = true;          // 4
-        bool lfoSquare = false;       // 5
-        bool lfoSH = false;           // 6
-        float fmDepth = 0.9458f;      // 7  d_mod1
-        bool fmOsc1 = false;          // 8
-        bool fmOsc2 = false;          // 9
-        bool fmFilt = true;           // 10
-        float pwmDepth = 0.8442f;     // 11 d_mod2
-        bool pwmOsc1 = true;          // 12
-        bool pwmOsc2 = true;          // 13
-        int osc1Transpose = 1;        // 14 step (1 = 0.5x)
-        float osc1PW = 0.7514f;       // 15 raw 12311/16383
-        float osc2PW = 0.6934f;       // 42 raw 11361/16383
-        float oscPWPanel = 0.7514f;   // 15 knob position
-        int osc2Tune = 24;            // 16 semitones 0..47
-        bool osc1Saw = true;          // 17
-        bool osc1Pulse = true;        // 18
-        bool osc1Tri = false;         // obxWaveform tri fallback
-        bool crossMod = false;        // 19
-        bool sync = false;            // 20 Osc2 sync to Osc1
-        bool osc2Saw = false;         // 21
-        bool osc2Pulse = true;        // 22
-        bool osc2Tri = false;         // obxWaveform tri fallback
-        float cutoff = 0.1481f;       // 23
-        float resonance = 0.7736f;    // 24
-        float modLevel = 0.1902f;     // 25 filter Mod amount
-        bool mixOsc1 = true;          // 26
-        bool vcfKbd = true;           // 27 key track (4,3,1)
-        bool mixOsc2Half = false;     // 28
-        bool mixOsc2Full = true;      // 29
-        bool mixNoiseHalf = false;    // 30
-        bool mixNoiseFull = false;    // 31
-        float vcfAttack = 0.0916f;    // 32
-        float vcfDecay = 0.2143f;     // 33
-        float vcfSustain = 0.0787f;   // 34
-        float vcfRelease = 0.1730f;   // 35
-        float vcaAttack = 0.0f;       // 36
-        float vcaDecay = 0.2022f;     // 37
-        float vcaSustain = 0.2461f;   // 38
-        float vcaRelease = 0.2143f;   // 39
-        float masterVolume = 1.0f;    // 40 amp ADSR gain
-        bool reset = false;           // 41 release override
-        bool hold = false;            // 43 (processor)
-        float masterTuning = 0.5f;    // 44 gtune ~+-1 st (processor)
-        float bendOsc1 = 0.5f;        // Mods slider -> (0,11)
-        float bendOsc2 = 0.5f;        // Mods slider -> (1,11)
+        float glide = 0.0f;         // 0  value^2 * 5 s (processor)
+        bool unison = false;        // 1  allocation (processor)
+        float osc2Detune = 0.5488f; // 2  DCO param 10
+        float lfoFreq = 0.0129f;    // 3
+        bool lfoSine = true;        // 4
+        bool lfoSquare = false;     // 5
+        bool lfoSH = false;         // 6
+        float fmDepth = 0.9458f;    // 7  d_mod1
+        bool fmOsc1 = false;        // 8
+        bool fmOsc2 = false;        // 9
+        bool fmFilt = true;         // 10
+        float pwmDepth = 0.8442f;   // 11 d_mod2
+        bool pwmOsc1 = true;        // 12
+        bool pwmOsc2 = true;        // 13
+        int osc1Transpose = 1;      // 14 step (1 = 0.5x)
+        float osc1PW = 0.7514f;     // 15 raw 12311/16383
+        float osc2PW = 0.6934f;     // 42 raw 11361/16383
+        float oscPWPanel = 0.7514f; // 15 knob position
+        int osc2Tune = 24;          // 16 semitones 0..47
+        bool osc1Saw = true;        // 17
+        bool osc1Pulse = true;      // 18
+        bool osc1Tri = false;       // obxWaveform tri fallback
+        bool crossMod = false;      // 19
+        bool sync = false;          // 20 Osc2 sync to Osc1
+        bool osc2Saw = false;       // 21
+        bool osc2Pulse = true;      // 22
+        bool osc2Tri = false;       // obxWaveform tri fallback
+        float cutoff = 0.1481f;     // 23
+        float resonance = 0.7736f;  // 24
+        float modLevel = 0.1902f;   // 25 filter Mod amount
+        bool mixOsc1 = true;        // 26
+        bool vcfKbd = true;         // 27 key track (4,3,1)
+        bool mixOsc2Half = false;   // 28
+        bool mixOsc2Full = true;    // 29
+        bool mixNoiseHalf = false;  // 30
+        bool mixNoiseFull = false;  // 31
+        float vcfAttack = 0.0916f;  // 32
+        float vcfDecay = 0.2143f;   // 33
+        float vcfSustain = 0.0787f; // 34
+        float vcfRelease = 0.1730f; // 35
+        float vcaAttack = 0.0f;     // 36
+        float vcaDecay = 0.2022f;   // 37
+        float vcaSustain = 0.2461f; // 38
+        float vcaRelease = 0.2143f; // 39
+        float masterVolume = 1.0f;  // 40 amp ADSR gain
+        bool reset = false;         // 41 release override
+        bool hold = false;          // 43 (processor)
+        float masterTuning = 0.5f;  // 44 gtune ~+-1 st (processor)
+        float bendOsc1 = 0.5f;      // Mods slider -> (0,11)
+        float bendOsc2 = 0.5f;      // Mods slider -> (1,11)
         // Runtime (not panel):
         float velocity = 1.0f;
     };
@@ -145,9 +147,8 @@ public:
     // already includes gtune, host bend and glide (processor).
     // lfo/noise are the global preops buffers (LFO unit scale,
     // noise unit white; Bristol internal scalings applied here).
-    void render(const float* gate, const float* trigger,
-                const float* pitch, const float* lfo,
-                const float* noise, int frames, float* out);
+    void render(const float* gate, const float* trigger, const float* pitch, const float* lfo, const float* noise,
+                int frames, float* out);
     bool envelopeDone() const;
 
 private:
@@ -167,7 +168,8 @@ private:
 
 // Global preops stage (operateOBXPreops): noise + LFO merge,
 // rendered once per block and shared by every voice.
-class ObxGlobal {
+class ObxGlobal
+{
 public:
     void setSampleRate(double sr);
     void update(const ObxVoice::Params& p);

@@ -63,16 +63,34 @@ public:
     {
         // Defaults = memory/roadrunner/roadrunner0.mem 0..27:
         // Mods 0..3, Opts 4..25, Bass/Treble 26..27.
-        float d[kDevices] = {
-            0.5f, 0.0833333358168602f, 0.0833333358168602f,
-            0.7916666865348816f, 0.5025634765625f, 1.0f,
-            0.7639911770820618f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
-            1.0f, 0.6180467009544373f, 0.042673371732234955f,
-            0.0f, 0.0210612453520298f, 0.9285714030265808f,
-            0.0963597223162651f, 0.8115241527557373f,
-            0.30785995721817017f, 0.5f, 0.8442379236221313f,
-            0.7766273021697998f, 0.5201275944709778f, 1.0f,
-            0.9968299269676208f, 1.0f };
+        float d[kDevices] = {0.5f,
+                             0.0833333358168602f,
+                             0.0833333358168602f,
+                             0.7916666865348816f,
+                             0.5025634765625f,
+                             1.0f,
+                             0.7639911770820618f,
+                             1.0f,
+                             0.0f,
+                             0.0f,
+                             1.0f,
+                             1.0f,
+                             1.0f,
+                             0.6180467009544373f,
+                             0.042673371732234955f,
+                             0.0f,
+                             0.0210612453520298f,
+                             0.9285714030265808f,
+                             0.0963597223162651f,
+                             0.8115241527557373f,
+                             0.30785995721817017f,
+                             0.5f,
+                             0.8442379236221313f,
+                             0.7766273021697998f,
+                             0.5201275944709778f,
+                             1.0f,
+                             0.9968299269676208f,
+                             1.0f};
         float bendSemis = 0.0f;
     };
 
@@ -94,7 +112,7 @@ private:
         uint64_t age = 0;
         float phase[3] = {0, 0, 0};
         float lfoPhase = 0.0f; // per-voice (MULTI_LFO)
-        int envState = 0; // 0 done 1 attack 2 decay 3 sustain 4 release
+        int envState = 0;      // 0 done 1 attack 2 decay 3 sustain 4 release
         float cgain = 1.0f;
         float egain = 0.0f;
     };
@@ -112,9 +130,9 @@ private:
     std::vector<float> monoBuf_;
     static constexpr int kDMax = 32768;
     std::vector<float> revHist_;
-    int revStart_[6] = {0,0,0,0,0,0};
-    int revEnd_[6] = {0,0,0,0,0,0};
-    int revPtr_[6] = {0,0,0,0,0,0};
+    int revStart_[6] = {0, 0, 0, 0, 0, 0};
+    int revEnd_[6] = {0, 0, 0, 0, 0, 0};
+    int revPtr_[6] = {0, 0, 0, 0, 0, 0};
     float revDelaySeen_ = -1.0f;
     bool revInit_ = false;
     static constexpr int kHistSize = 4096;

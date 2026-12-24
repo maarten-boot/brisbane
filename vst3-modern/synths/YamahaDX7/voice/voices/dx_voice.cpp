@@ -79,8 +79,7 @@ void DxVoice::noteOn(int note, float velocity)
     if (lastNote_ >= 0 && glideSeconds > 0.0 && lastNote_ != note)
     {
         slot->pitchSemis = (float) lastNote_;
-        slot->glideStep = (float) (std::abs((float) note - slot->pitchSemis)
-                                   / (glideSeconds * sampleRate_));
+        slot->glideStep = (float) (std::abs((float) note - slot->pitchSemis) / (glideSeconds * sampleRate_));
     }
     lastNote_ = note;
     applyParams(*slot);
@@ -145,9 +144,7 @@ void DxVoice::renderVoice(Voice& v, int frames, float* left, float* right)
     for (int b = 0; b < 5; ++b)
         std::fill(buf_[b].begin(), buf_[b].begin() + frames, 0.0f);
 
-    auto zero = [&](int b) {
-        std::fill(buf_[b].begin(), buf_[b].begin() + frames, 0.0f);
-    };
+    auto zero = [&](int b) { std::fill(buf_[b].begin(), buf_[b].begin() + frames, 0.0f); };
     auto op = [&](int ind, int in, int out) {
         float igain = params_.d[ind * 20 + 0] * 4.0f;
         if (params_.d[ind * 20 + 11] != 0.0f) // DX_IGC
@@ -157,8 +154,7 @@ void DxVoice::renderVoice(Voice& v, int frames, float* left, float* right)
         v.op[ind].setVelocity(v.velocity);
         for (int i = 0; i < frames; ++i)
             modBuf_[(size_t) i] = buf_[in][(size_t) i] * 1152.0f * igain;
-        v.op[ind].render(pitchBuf_.data(), nullptr, nullptr,
-                         modBuf_.data(), tmpBuf_.data(), frames);
+        v.op[ind].render(pitchBuf_.data(), nullptr, nullptr, modBuf_.data(), tmpBuf_.data(), frames);
         for (int i = 0; i < frames; ++i)
             buf_[out][(size_t) i] += tmpBuf_[(size_t) i];
     };
@@ -183,136 +179,273 @@ void DxVoice::renderVoice(Voice& v, int frames, float* left, float* right)
     switch (algo_)
     {
         case 0:
-            op(0, 0, 1); op(3, 1, 2); merge(2, 3);
-            zero(1); zero(2);
-            op(1, 0, 1); op(4, 1, 2); merge(2, 4);
-            zero(1); zero(2);
-            op(2, 0, 1); op(5, 1, 2); merge(2, 5);
+            op(0, 0, 1);
+            op(3, 1, 2);
+            merge(2, 3);
+            zero(1);
+            zero(2);
+            op(1, 0, 1);
+            op(4, 1, 2);
+            merge(2, 4);
+            zero(1);
+            zero(2);
+            op(2, 0, 1);
+            op(5, 1, 2);
+            merge(2, 5);
             break;
         case 1:
-            op(0, 0, 1); op(1, 1, 2); op(2, 2, 0); merge(0, 2);
-            zero(0); zero(1); zero(2);
-            op(3, 0, 1); op(4, 1, 2); op(5, 2, 0); merge(0, 5);
+            op(0, 0, 1);
+            op(1, 1, 2);
+            op(2, 2, 0);
+            merge(0, 2);
+            zero(0);
+            zero(1);
+            zero(2);
+            op(3, 0, 1);
+            op(4, 1, 2);
+            op(5, 2, 0);
+            merge(0, 5);
             break;
         case 2:
         case 19:
         case 20:
-            op(0, 0, 1); op(1, 1, 2); op(2, 1, 0);
-            merge(2, 1); merge(0, 2);
-            zero(0); zero(1); zero(2);
-            op(3, 0, 1); op(4, 1, 2); op(5, 1, 0);
-            merge(2, 4); merge(0, 5);
+            op(0, 0, 1);
+            op(1, 1, 2);
+            op(2, 1, 0);
+            merge(2, 1);
+            merge(0, 2);
+            zero(0);
+            zero(1);
+            zero(2);
+            op(3, 0, 1);
+            op(4, 1, 2);
+            op(5, 1, 0);
+            merge(2, 4);
+            merge(0, 5);
             break;
         case 3:
-            zero(3); zero(4);
-            op(0, 0, 1); op(1, 0, 1); op(2, 1, 3);
+            zero(3);
+            zero(4);
+            op(0, 0, 1);
+            op(1, 0, 1);
+            op(2, 1, 3);
             zero(0);
-            op(3, 0, 2); op(4, 0, 2); op(5, 2, 4);
-            merge(3, 2); merge(4, 5);
+            op(3, 0, 2);
+            op(4, 0, 2);
+            op(5, 2, 4);
+            merge(3, 2);
+            merge(4, 5);
             break;
         case 4:
         case 11:
             zero(3);
-            op(0, 0, 1); op(1, 1, 2); op(2, 2, 3); merge(3, 2);
-            zero(2); zero(3);
-            op(3, 1, 2); op(4, 1, 2); op(5, 2, 3); merge(3, 5);
+            op(0, 0, 1);
+            op(1, 1, 2);
+            op(2, 2, 3);
+            merge(3, 2);
+            zero(2);
+            zero(3);
+            op(3, 1, 2);
+            op(4, 1, 2);
+            op(5, 2, 3);
+            merge(3, 5);
             break;
         case 5:
             zero(3);
-            op(0, 0, 1); op(1, 1, 2); op(2, 2, 3); merge(3, 2);
-            zero(2); zero(3);
-            op(3, 1, 0); op(4, 0, 2); op(5, 0, 3);
-            merge(2, 4); merge(3, 5);
+            op(0, 0, 1);
+            op(1, 1, 2);
+            op(2, 2, 3);
+            merge(3, 2);
+            zero(2);
+            zero(3);
+            op(3, 1, 0);
+            op(4, 0, 2);
+            op(5, 0, 3);
+            merge(2, 4);
+            merge(3, 5);
             break;
         case 6:
-            op(0, 0, 1); op(3, 1, 2);
-            zero(3); op(1, 2, 3); merge(3, 1);
-            zero(3); op(2, 2, 3); merge(3, 2);
-            zero(3); op(4, 2, 3); merge(3, 4);
-            zero(3); op(5, 2, 3); merge(3, 5);
+            op(0, 0, 1);
+            op(3, 1, 2);
+            zero(3);
+            op(1, 2, 3);
+            merge(3, 1);
+            zero(3);
+            op(2, 2, 3);
+            merge(3, 2);
+            zero(3);
+            op(4, 2, 3);
+            merge(3, 4);
+            zero(3);
+            op(5, 2, 3);
+            merge(3, 5);
             break;
         case 7:
         case 18:
-            op(0, 0, 1); op(1, 0, 1); op(2, 1, 2); merge(2, 2);
-            zero(2); zero(3);
-            op(3, 0, 2); op(4, 2, 3); merge(3, 4);
+            op(0, 0, 1);
+            op(1, 0, 1);
+            op(2, 1, 2);
+            merge(2, 2);
+            zero(2);
             zero(3);
-            op(5, 2, 3); merge(3, 5);
+            op(3, 0, 2);
+            op(4, 2, 3);
+            merge(3, 4);
+            zero(3);
+            op(5, 2, 3);
+            merge(3, 5);
             break;
         case 8:
-            op(0, 0, 1); op(1, 1, 0); merge(0, 1);
-            zero(0); zero(1); zero(3); zero(4);
-            op(2, 0, 1); op(3, 1, 2); op(4, 2, 3); op(5, 3, 4);
+            op(0, 0, 1);
+            op(1, 1, 0);
+            merge(0, 1);
+            zero(0);
+            zero(1);
+            zero(3);
+            zero(4);
+            op(2, 0, 1);
+            op(3, 1, 2);
+            op(4, 2, 3);
+            op(5, 3, 4);
             merge(4, 5);
             break;
         case 9:
             zero(3);
-            op(0, 0, 1); op(1, 0, 1);
-            op(2, 0, 2); op(3, 2, 3); op(4, 3, 1);
-            op(5, 1, 0); merge(0, 5);
+            op(0, 0, 1);
+            op(1, 0, 1);
+            op(2, 0, 2);
+            op(3, 2, 3);
+            op(4, 3, 1);
+            op(5, 1, 0);
+            merge(0, 5);
             break;
         case 10:
-            op(0, 1, 0); op(1, 0, 1); merge(1, 1);
-            zero(3); zero(4);
-            op(2, 3, 4); op(3, 2, 3); op(4, 3, 4);
-            op(5, 4, 2); merge(2, 5);
+            op(0, 1, 0);
+            op(1, 0, 1);
+            merge(1, 1);
+            zero(3);
+            zero(4);
+            op(2, 3, 4);
+            op(3, 2, 3);
+            op(4, 3, 4);
+            op(5, 4, 2);
+            merge(2, 5);
             break;
         case 12:
-            op(0, 0, 1); op(1, 1, 0); merge(0, 1);
-            zero(3); zero(4);
-            op(2, 3, 2); op(3, 3, 2); op(4, 2, 3); op(5, 3, 4);
+            op(0, 0, 1);
+            op(1, 1, 0);
+            merge(0, 1);
+            zero(3);
+            zero(4);
+            op(2, 3, 2);
+            op(3, 3, 2);
+            op(4, 2, 3);
+            op(5, 3, 4);
             merge(4, 5);
             break;
         case 13:
             // Bristol merges op4buf, never written here: silent
             // from a fresh start (see header).
             zero(3);
-            op(0, 3, 0); op(1, 3, 1); op(2, 1, 0);
-            op(3, 3, 2); op(4, 2, 0); op(5, 0, 3);
+            op(0, 3, 0);
+            op(1, 3, 1);
+            op(2, 1, 0);
+            op(3, 3, 2);
+            op(4, 2, 0);
+            op(5, 0, 3);
             merge(4, 5);
             break;
         case 14:
-            op(0, 0, 1); op(1, 1, 2); op(2, 2, 0); merge14(2);
-            zero(0); zero(1);
-            op(3, 0, 1); op(4, 1, 0); merge14(4);
-            zero(0); zero(1);
-            op(5, 1, 0); merge14(5);
+            op(0, 0, 1);
+            op(1, 1, 2);
+            op(2, 2, 0);
+            merge14(2);
+            zero(0);
+            zero(1);
+            op(3, 0, 1);
+            op(4, 1, 0);
+            merge14(4);
+            zero(0);
+            zero(1);
+            op(5, 1, 0);
+            merge14(5);
             break;
         case 15:
-            op(0, 0, 1); op(1, 1, 0);
-            zero(2); op(2, 0, 2); merge(2, 2);
-            zero(2); op(3, 0, 2); merge(2, 3);
-            zero(2); op(4, 0, 2); merge(2, 4);
-            zero(2); op(5, 0, 2); merge(2, 5);
+            op(0, 0, 1);
+            op(1, 1, 0);
+            zero(2);
+            op(2, 0, 2);
+            merge(2, 2);
+            zero(2);
+            op(3, 0, 2);
+            merge(2, 3);
+            zero(2);
+            op(4, 0, 2);
+            merge(2, 4);
+            zero(2);
+            op(5, 0, 2);
+            merge(2, 5);
             break;
         case 16:
-            op(0, 0, 1); op(1, 1, 0); merge(0, 1);
+            op(0, 0, 1);
+            op(1, 1, 0);
+            merge(0, 1);
             zero(3);
-            op(2, 3, 2); op(3, 3, 2); op(4, 3, 2);
-            op(5, 2, 3); merge(3, 5);
+            op(2, 3, 2);
+            op(3, 3, 2);
+            op(4, 3, 2);
+            op(5, 2, 3);
+            merge(3, 5);
             break;
         case 17:
-            op(0, 0, 1); op(1, 1, 0); merge(0, 1);
+            op(0, 0, 1);
+            op(1, 1, 0);
+            merge(0, 1);
             zero(3);
-            op(2, 3, 2); op(3, 2, 3); merge(3, 3);
-            zero(3); op(4, 2, 3); merge(3, 4);
-            zero(3); op(5, 2, 3); merge(3, 5);
+            op(2, 3, 2);
+            op(3, 2, 3);
+            merge(3, 3);
+            zero(3);
+            op(4, 2, 3);
+            merge(3, 4);
+            zero(3);
+            op(5, 2, 3);
+            merge(3, 5);
             break;
         case 21:
         case 22:
-            op(0, 1, 0); op(1, 0, 1); merge(1, 1);
-            op(2, 0, 2); merge(2, 2);
-            zero(2); op(3, 0, 2); merge(2, 3);
-            zero(2); op(4, 0, 2); merge(2, 4);
-            zero(2); op(5, 0, 2); merge(2, 5);
+            op(0, 1, 0);
+            op(1, 0, 1);
+            merge(1, 1);
+            op(2, 0, 2);
+            merge(2, 2);
+            zero(2);
+            op(3, 0, 2);
+            merge(2, 3);
+            zero(2);
+            op(4, 0, 2);
+            merge(2, 4);
+            zero(2);
+            op(5, 0, 2);
+            merge(2, 5);
             break;
         case 23:
-            op(0, 0, 1); merge(1, 0);
-            op(1, 0, 2); merge(2, 1);
-            zero(2); op(2, 0, 2); merge(2, 2);
-            zero(2); op(3, 0, 2); merge(2, 3);
-            zero(2); op(4, 0, 2); merge(2, 4);
-            zero(2); op(5, 0, 2); merge(2, 5);
+            op(0, 0, 1);
+            merge(1, 0);
+            op(1, 0, 2);
+            merge(2, 1);
+            zero(2);
+            op(2, 0, 2);
+            merge(2, 2);
+            zero(2);
+            op(3, 0, 2);
+            merge(2, 3);
+            zero(2);
+            op(4, 0, 2);
+            merge(2, 4);
+            zero(2);
+            op(5, 0, 2);
+            merge(2, 5);
             break;
         default:
             break;
@@ -327,14 +460,15 @@ void DxVoice::render(int frames, float* outL, float* outR)
         if ((int) b.size() < frames)
             b.assign((size_t) frames, 0.0f);
     };
-    ensure(pitchBuf_); ensure(tmpBuf_); ensure(modBuf_);
+    ensure(pitchBuf_);
+    ensure(tmpBuf_);
+    ensure(modBuf_);
     for (auto& b : buf_)
         ensure(b);
 
     // Re-apply operator params to sounding voices on change
     // (panel edits / memory load dispatch to the engine).
-    if (!appliedValid_
-        || std::memcmp(applied_, params_.d, sizeof(applied_)) != 0)
+    if (!appliedValid_ || std::memcmp(applied_, params_.d, sizeof(applied_)) != 0)
     {
         for (auto& v : voices_)
             if (v.active)
@@ -343,8 +477,7 @@ void DxVoice::render(int frames, float* outL, float* outR)
         appliedValid_ = true;
     }
 
-    std::vector<float> mixL((size_t) frames, 0.0f),
-        mixR((size_t) frames, 0.0f);
+    std::vector<float> mixL((size_t) frames, 0.0f), mixR((size_t) frames, 0.0f);
     for (auto& v : voices_)
     {
         if (!v.active)
@@ -361,13 +494,11 @@ void DxVoice::render(int frames, float* outL, float* outR)
                     v.glideStep = 0.0f;
                 }
                 else
-                    v.pitchSemis += diff > 0.0f ? v.glideStep
-                                                : -v.glideStep;
+                    v.pitchSemis += diff > 0.0f ? v.glideStep : -v.glideStep;
             }
             else
                 v.pitchSemis = target;
-            pitchBuf_[(size_t) i] =
-                0.5f + (v.pitchSemis - 69.0f) / 120.0f;
+            pitchBuf_[(size_t) i] = 0.5f + (v.pitchSemis - 69.0f) / 120.0f;
         }
         renderVoice(v, frames, mixL.data(), mixR.data());
         bool done = true;

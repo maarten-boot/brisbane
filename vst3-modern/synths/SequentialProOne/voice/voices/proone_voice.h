@@ -63,65 +63,67 @@
 #include "../engines/amplifier_engine.h"
 #include "../engines/noise_engine.h"
 
-class ProOneVoice {
+class ProOneVoice
+{
 public:
-    struct Params {
+    struct Params
+    {
         // Defaults = pro111.mem devices 0..51 + pro1Configure
         // tune/volume. Device index in comments.
-        float modFiltEnv = 0.8303f;   // 0  filter ADSR gain
-        bool filtEnvWheel = true;     // 1
-        float modOscB = 0.0f;         // 2
-        bool oscBWheel = false;       // 3
-        float modLfo = 0.9121f;       // 4
-        bool lfoWheel = false;        // 5
-        int modOscAFreq = 1;          // 6  0 direct 1 off 2 wheel
-        int modOscAPW = 0;            // 7
-        int modOscBFreq = 1;          // 8
-        int modOscBPW = 0;            // 9
-        int modFilter = 2;            // 10
-        float oscAFine = 0.5f;        // 11 +-7 st
-        int oscAOct = 1;              // 12 transpose step (1 = 0.5x)
-        bool oscASaw = true;          // 13
-        bool oscAPulse = true;        // 14
-        float oscAPW = 0.2052f;       // 15
-        bool oscASync = false;        // 16
-        float oscBFine = 0.5f;        // 17
-        int oscBOct = 2;              // 18 (2 = 1x)
-        bool oscBSaw = true;          // 19
-        bool oscBTri = false;         // 20
-        bool oscBPulse = true;        // 21
-        float oscBPW = 0.6366f;       // 22
-        bool oscBLfo = false;         // 23 freqbuf *= 0.25
-        bool oscBKey = true;          // 24 keyboard tracking
-        float lfoRate = 0.2728f;      // 25 (also arp/seq rate)
-        bool lfoSaw = false;          // 26 ramp table
-        bool lfoTri = true;           // 27
-        bool lfoPulse = false;        // 28 square table
+        float modFiltEnv = 0.8303f; // 0  filter ADSR gain
+        bool filtEnvWheel = true;   // 1
+        float modOscB = 0.0f;       // 2
+        bool oscBWheel = false;     // 3
+        float modLfo = 0.9121f;     // 4
+        bool lfoWheel = false;      // 5
+        int modOscAFreq = 1;        // 6  0 direct 1 off 2 wheel
+        int modOscAPW = 0;          // 7
+        int modOscBFreq = 1;        // 8
+        int modOscBPW = 0;          // 9
+        int modFilter = 2;          // 10
+        float oscAFine = 0.5f;      // 11 +-7 st
+        int oscAOct = 1;            // 12 transpose step (1 = 0.5x)
+        bool oscASaw = true;        // 13
+        bool oscAPulse = true;      // 14
+        float oscAPW = 0.2052f;     // 15
+        bool oscASync = false;      // 16
+        float oscBFine = 0.5f;      // 17
+        int oscBOct = 2;            // 18 (2 = 1x)
+        bool oscBSaw = true;        // 19
+        bool oscBTri = false;       // 20
+        bool oscBPulse = true;      // 21
+        float oscBPW = 0.6366f;     // 22
+        bool oscBLfo = false;       // 23 freqbuf *= 0.25
+        bool oscBKey = true;        // 24 keyboard tracking
+        float lfoRate = 0.2728f;    // 25 (also arp/seq rate)
+        bool lfoSaw = false;        // 26 ramp table
+        bool lfoTri = true;         // 27
+        bool lfoPulse = false;      // 28 square table
         // 29 SEQ 1/2, 30 Rec/Play, 31 Up/Down: processor sequencer
-        bool metro = false;           // 32 multitrig (+ drone quirk)
-        bool repeat = false;          // 33 LFO env retrigger
-        bool drone = false;           // 34 gate forced open
-        float mixA = 0.7272f;         // 35
-        float mixB = 0.9764f;         // 36
-        float mixNoise = 0.0f;        // 37
-        float glide = 0.0469f;        // 38 value^2 * 5 s (processor)
-        bool glideAuto = false;       // 39 no glide on first note
-        float cutoff = 0.0269f;       // 40
-        float emphasis = 0.6558f;     // 41
-        float envAmt = 0.4879f;       // 42 f_envlevel
-        float keyAmt = 0.0182f;       // 43 filter key tracking 0..1
-        float filtAttack = 0.1349f;   // 44
-        float filtDecay = 0.2047f;    // 45
-        float filtSustain = 0.1917f;  // 46
-        float filtRelease = 0.0950f;  // 47
-        float attack = 0.0178f;       // 48
-        float decay = 0.3313f;        // 49
-        float sustain = 0.7520f;      // 50
-        float release = 0.0896f;      // 51
-        float tune = 0.5f;            // 52 gtune +-1 st (processor)
-        float masterVolume = 0.9f;    // 53 amp ADSR gain
+        bool metro = false;          // 32 multitrig (+ drone quirk)
+        bool repeat = false;         // 33 LFO env retrigger
+        bool drone = false;          // 34 gate forced open
+        float mixA = 0.7272f;        // 35
+        float mixB = 0.9764f;        // 36
+        float mixNoise = 0.0f;       // 37
+        float glide = 0.0469f;       // 38 value^2 * 5 s (processor)
+        bool glideAuto = false;      // 39 no glide on first note
+        float cutoff = 0.0269f;      // 40
+        float emphasis = 0.6558f;    // 41
+        float envAmt = 0.4879f;      // 42 f_envlevel
+        float keyAmt = 0.0182f;      // 43 filter key tracking 0..1
+        float filtAttack = 0.1349f;  // 44
+        float filtDecay = 0.2047f;   // 45
+        float filtSustain = 0.1917f; // 46
+        float filtRelease = 0.0950f; // 47
+        float attack = 0.0178f;      // 48
+        float decay = 0.3313f;       // 49
+        float sustain = 0.7520f;     // 50
+        float release = 0.0896f;     // 51
+        float tune = 0.5f;           // 52 gtune +-1 st (processor)
+        float masterVolume = 0.9f;   // 53 amp ADSR gain
         // Runtime (not panel):
-        float modWheel = 0.2f;  // CC1; pro1Configure sets wheel 0.2
+        float modWheel = 0.2f; // CC1; pro1Configure sets wheel 0.2
         float velocity = 1.0f;
     };
 
@@ -129,8 +131,7 @@ public:
     void update(const Params& p);
     // gate/trigger/pitch per sample; pitch normalized (0.5 = A440),
     // already includes gtune, bend and glide (processor).
-    void render(const float* gate, const float* trigger,
-                const float* pitch, int frames, float* out);
+    void render(const float* gate, const float* trigger, const float* pitch, int frames, float* out);
     bool envelopeDone() const;
 
 private:

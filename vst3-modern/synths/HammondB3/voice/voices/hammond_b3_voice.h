@@ -62,7 +62,83 @@ public:
     struct Params
     {
         // Defaults = hammondB30.mem devices 0..76.
-        float d[kDevices] = { 8.0f, 4.0f, 8.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 4.0f, 8.0f, 8.0f, 8.0f, 0.0f, 8.0f, 0.0f, 0.0f, 0.0f, 4.0f, 1.0f, 1.0f, 6.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 5.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.3262616693973541f, 6.103515625e-05f, 0.977854311466217f, 0.41566649079322815f, 0.30785995721817017f, 0.014446339569985867f, 0.3678300380706787f, 0.3479020893573761f, 0.6428571343421936f, 0.37469059228897095f, 0.9425355792045593f, 0.38490843772888184f, 0.0625f, 0.6841098666191101f, 0.015625f, 0.015625f, 1.0f, 0.0f, 1.0f, 0.0f, 0.8131826519966125f, 0.6629847288131714f, 0.20359854400157928f, 0.598297655582428f, 0.8241103291511536f, 0.8491527438163757f, 0.11182335019111633f, 0.8481073975563049f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.48864656686782837f, 0.0f };
+        float d[kDevices] = {8.0f,
+                             4.0f,
+                             8.0f,
+                             0.0f,
+                             4.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             4.0f,
+                             8.0f,
+                             8.0f,
+                             8.0f,
+                             0.0f,
+                             8.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             4.0f,
+                             1.0f,
+                             1.0f,
+                             6.0f,
+                             0.0f,
+                             1.0f,
+                             1.0f,
+                             0.0f,
+                             0.0f,
+                             5.0f,
+                             8.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             1.0f,
+                             0.0f,
+                             1.0f,
+                             1.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.3262616693973541f,
+                             6.103515625e-05f,
+                             0.977854311466217f,
+                             0.41566649079322815f,
+                             0.30785995721817017f,
+                             0.014446339569985867f,
+                             0.3678300380706787f,
+                             0.3479020893573761f,
+                             0.6428571343421936f,
+                             0.37469059228897095f,
+                             0.9425355792045593f,
+                             0.38490843772888184f,
+                             0.0625f,
+                             0.6841098666191101f,
+                             0.015625f,
+                             0.015625f,
+                             1.0f,
+                             0.0f,
+                             1.0f,
+                             0.0f,
+                             0.8131826519966125f,
+                             0.6629847288131714f,
+                             0.20359854400157928f,
+                             0.598297655582428f,
+                             0.8241103291511536f,
+                             0.8491527438163757f,
+                             0.11182335019111633f,
+                             0.8481073975563049f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.48864656686782837f,
+                             0.0f};
         float bendSemis = 0.0f;
         float modwheel = 0.5f;
         float footPedal = 1.0f;
@@ -114,11 +190,11 @@ private:
         float percDecay = 0.0f;
         bool vibraOn = false;
         bool chorusVC = false;
-        int chorusMode = 0; // 0 off/unchanged, 1..3 depth
-        float chorusPhase = 0.0f; // 6,0 knob
+        int chorusMode = 0;        // 0 off/unchanged, 1..3 depth
+        float chorusPhase = 0.0f;  // 6,0 knob
         float chorusFilter = 0.0f; // 6,1 knob
-        float chorusGain = 0.8f; // 6,3, reset default
-        float chorusRate = 0.0f; // 6,5 knob
+        float chorusGain = 0.8f;   // 6,3, reset default
+        float chorusRate = 0.0f;   // 6,5 knob
         int leslieFlag = 0;
         int leslieBrake = 0;
         int leslieSpeedInt = 515;
@@ -138,26 +214,20 @@ private:
     void rebuildOscTables(const Derived& d);
     void initSermon(bool compress);
     void sermonChunk(int count, bool bright);
-    void preach(float* buf, float* pbuf, int note,
-                const ManualDerived& md, bool bright,
-                float oscGain, int count, bool keyOn,
-                float velocity);
-    void envRender(Env& e, float attack, float decay,
-                   float sustain, float release, float gain,
-                   bool keyOn, bool keyOff, float* out,
-                   int count);
+    void preach(float* buf, float* pbuf, int note, const ManualDerived& md, bool bright, float oscGain, int count,
+                bool keyOn, float velocity);
+    void envRender(Env& e, float attack, float decay, float sustain, float release, float gain, bool keyOn, bool keyOff,
+                   float* out, int count);
     void chorusOperate(float* buf, int count);
     void reverbOperate(float* left, float* right, int count);
-    void leslieOperate(float* left, float* right, int count,
-                       const Derived& d);
+    void leslieOperate(float* left, float* right, int count, const Derived& d);
     void renderChunk(int count, float* outL, float* outR);
-    void renderManual(int manual, const ManualDerived& md,
-                      float* mainBuf, float* percBuf, int count);
+    void renderManual(int manual, const ManualDerived& md, float* mainBuf, float* percBuf, int count);
 
     Params params_;
     Derived derived_;
     bool paramsInit_ = false;
-    int leslieType_ = 1; // hammondOption other1 default
+    int leslieType_ = 1;  // hammondOption other1 default
     float revWet_ = 0.5f; // reverb reset default
     double sampleRate_ = 44100.0;
     std::array<Voice, kVoices> voices_[2];
@@ -174,9 +244,13 @@ private:
     // [2] lower main, [3] pedal main.
     float waveTab_[4][1024] = {};
     bool wavesBuilt_ = false;
-    int cachedLevel_[3][9] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1},{-1,-1,-1,-1,-1,-1,-1,-1,-1},{-1,-1,-1,-1,-1,-1,-1,-1,-1}};
-    int cachedPerc_[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
-    int cachedSine_[3][9] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1},{-1,-1,-1,-1,-1,-1,-1,-1,-1},{-1,-1,-1,-1,-1,-1,-1,-1,-1}};
+    int cachedLevel_[3][9] = {{-1, -1, -1, -1, -1, -1, -1, -1, -1},
+                              {-1, -1, -1, -1, -1, -1, -1, -1, -1},
+                              {-1, -1, -1, -1, -1, -1, -1, -1, -1}};
+    int cachedPerc_[9] = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
+    int cachedSine_[3][9] = {{-1, -1, -1, -1, -1, -1, -1, -1, -1},
+                             {-1, -1, -1, -1, -1, -1, -1, -1, -1},
+                             {-1, -1, -1, -1, -1, -1, -1, -1, -1}};
 
     static constexpr int kWheels = 91;
     static constexpr int kChunk = 256;
@@ -202,8 +276,7 @@ private:
     int chorusMcur_[10] = {};
     int chorusMstart_[10] = {};
     int chorusMend_[10] = {};
-    float tapfilt_[10] = {0.99f,0.98f,0.97f,0.96f,0.95f,
-                          0.94f,0.93f,0.92f,0.91f,0.90f};
+    float tapfilt_[10] = {0.99f, 0.98f, 0.97f, 0.96f, 0.95f, 0.94f, 0.93f, 0.92f, 0.91f, 0.90f};
     int chorusTap_ = 0;
     int chorusTcount_ = 0;
     float chorusG_[6] = {};
@@ -248,6 +321,5 @@ private:
     bool leslieStopped_ = false;
     float valvifyLpf_ = 0.0f;
 
-    std::vector<float> bufL_, bufR_, bufMain_, bufPerc_,
-        bufEnv_, bufLower_;
+    std::vector<float> bufL_, bufR_, bufMain_, bufPerc_, bufEnv_, bufLower_;
 };

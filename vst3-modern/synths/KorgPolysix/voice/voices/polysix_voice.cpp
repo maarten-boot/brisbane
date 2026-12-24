@@ -17,7 +17,7 @@ void PolysixGlobal::update(const PolysixVoice::Params& p)
 {
     params_ = p;
     mgLfo_.setRate(p.lfoFreq);
-    mgLfo_.setWaveform(0); // tri, io[1]
+    mgLfo_.setWaveform(0);        // tri, io[1]
     pwmLfo_.setRate(p.oscTuning); // (10,0) verbatim, see header
     pwmLfo_.setWaveform(0);       // tri, io[1]
     // LFO delay ADSR (sound[8]): attack = LFO-Delay, decay
@@ -124,8 +124,7 @@ void PolysixVoice::update(const Params& p)
         ampEnv_.setSustain(p.vcaSustain);
         ampEnv_.setRelease(p.vcaRelease);
     }
-    ampEnv_.setGain(std::min(1.0f, p.masterVolume * p.ampGain)
-                    * p.velocity);
+    ampEnv_.setGain(std::min(1.0f, p.masterVolume * p.ampGain) * p.velocity);
     amp_.setGain(1.0f);
 }
 
@@ -134,10 +133,8 @@ bool PolysixVoice::envelopeDone() const
     return ampEnv_.isDone();
 }
 
-void PolysixVoice::render(const float* gate, const float* trigger,
-                          const float* pitch, const float* mg,
-                          const float* noise, const float* pmod,
-                          int frames, float* out)
+void PolysixVoice::render(const float* gate, const float* trigger, const float* pitch, const float* mg,
+                          const float* noise, const float* pmod, int frames, float* out)
 {
     const Params& p = params_;
     float* osc = oscBuf_.get(frames);
@@ -163,8 +160,7 @@ void PolysixVoice::render(const float* gate, const float* trigger,
     }
     osc_.render(oscPitch, trigger, pmod, nullptr, false, osc, frames);
     // SUBOSC shares freqbuf in Bristol (same pitch, no PWM mod).
-    sub_.render(oscPitch, trigger, nullptr, nullptr, false, sub,
-                frames);
+    sub_.render(oscPitch, trigger, nullptr, nullptr, false, sub, frames);
     // Noise merge bufmerge(noisebuf, 48, oscabuf, 96): noise at
     // 0.5 relative; osc+sub at 0.5 each for port-scale headroom.
     for (int i = 0; i < frames; ++i)
@@ -174,9 +170,7 @@ void PolysixVoice::render(const float* gate, const float* trigger,
     // bufmerge(mgbuf, cc1, adsrbuf, 1.0), internal scale x12.
     filtEnv_.render(gate, fenv, frames);
     for (int i = 0; i < frames; ++i)
-        filtMod[i] = fenv[i] * 12.0f
-                     + (p.lfoDest == 1 ? mg[i] * 12.0f * p.modWheel
-                                       : 0.0f);
+        filtMod[i] = fenv[i] * 12.0f + (p.lfoDest == 1 ? mg[i] * 12.0f * p.modWheel : 0.0f);
     filter_.render(mix, filtMod, pitch, trigger, filt, frames);
 
     // Amp ADSR + amplifier; adsrbuf = adsrbuf * 0.5 plus MG when
@@ -185,8 +179,7 @@ void PolysixVoice::render(const float* gate, const float* trigger,
     ampEnv_.render(gate, aenv, frames);
     for (int i = 0; i < frames; ++i)
     {
-        float m = aenv[i] * 0.5f
-                  + (p.lfoDest == 0 ? mg[i] * p.modWheel * 0.2f : 0.0f);
+        float m = aenv[i] * 0.5f + (p.lfoDest == 0 ? mg[i] * p.modWheel * 0.2f : 0.0f);
         ampMod[i] = m < 0.0f ? 0.0f : m;
     }
     amp_.render(filt, ampMod, out, frames);

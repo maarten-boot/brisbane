@@ -70,9 +70,11 @@
 #include "../engines/amplifier_engine.h"
 #include "../engines/noise_engine.h"
 
-class ProphetVoice {
+class ProphetVoice
+{
 public:
-    struct Params {
+    struct Params
+    {
         // Defaults = prophet11.mem devices 0..46. Device index in
         // comments (brightonProphet.c locations table).
         float polyModFilt = 0.9938f;  // 0  pm_filtenv = knob * 64
@@ -123,7 +125,7 @@ public:
         float masterTuning = 0.5f;    // 45 gtune ~+-1 st (processor)
         float masterVolume = 0.9922f; // 46 amp ADSR gain
         // Runtime (not panel):
-        float modWheel = 0.5f;  // CC1; Bristol contcontroller[1] = 0.5
+        float modWheel = 0.5f; // CC1; Bristol contcontroller[1] = 0.5
         float velocity = 1.0f;
     };
 
@@ -136,9 +138,8 @@ public:
     // header: P_UNISON is always set, so Osc B glides too and the
     // processor passes the same buffer). wmod/noise are the global
     // preops buffers (Bristol units / port scale, see ProphetGlobal).
-    void render(const float* gate, const float* trigger,
-                const float* pitch, const float* wmod,
-                const float* noise, int frames, float* out);
+    void render(const float* gate, const float* trigger, const float* pitch, const float* wmod, const float* noise,
+                int frames, float* out);
     bool envelopeDone() const;
 
 private:
@@ -158,7 +159,8 @@ private:
 
 // Global preops stage (operateProphetPreops): LFO + noise + wheel
 // mod bus, rendered once per block and shared by every voice.
-class ProphetGlobal {
+class ProphetGlobal
+{
 public:
     void setSampleRate(double sr);
     void update(const ProphetVoice::Params& p);

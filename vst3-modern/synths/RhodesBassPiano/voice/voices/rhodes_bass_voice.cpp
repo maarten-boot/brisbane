@@ -119,16 +119,14 @@ bool RhodesBassVoice::isActive() const
 // dxOpOne: ib = baseStep + modulatorSum * igain (Bristol units);
 // ported operator output is Bristol/1152, so the step-unit mod
 // input is modulatorSum * 1152 * igain.
-void RhodesBassVoice::renderVoice(Voice& v, int frames, float* left,
-                              float* right)
+void RhodesBassVoice::renderVoice(Voice& v, int frames, float* left, float* right)
 {
     const float* mem = kRhodesProgrammes[programme()];
     const float vol = params_.engineVolume;
     const float cc1 = params_.cc1;
     const float lfoStep = 0.001f + cc1 / 2.0f;
 
-    auto runOp = [&](int o, const float* modSum, float* out,
-                     bool accumulate) {
+    auto runOp = [&](int o, const float* modSum, float* out, bool accumulate) {
         float igain = mem[o * 20 + 0] * 4.0f;
         if (mem[o * 20 + 11] != 0.0f) // DX_IGC
             igain *= cc1;
@@ -138,13 +136,11 @@ void RhodesBassVoice::renderVoice(Voice& v, int frames, float* left,
         {
             for (int i = 0; i < frames; ++i)
                 modBuf_[(size_t) i] = modSum[i] * 1152.0f * igain;
-            v.op[o].render(pitchBuf_.data(), nullptr, nullptr,
-                           modBuf_.data(), bufA_.data(), frames);
+            v.op[o].render(pitchBuf_.data(), nullptr, nullptr, modBuf_.data(), bufA_.data(), frames);
         }
         else
         {
-            v.op[o].render(pitchBuf_.data(), nullptr, nullptr,
-                           nullptr, bufA_.data(), frames);
+            v.op[o].render(pitchBuf_.data(), nullptr, nullptr, nullptr, bufA_.data(), frames);
         }
         if (accumulate)
             for (int i = 0; i < frames; ++i)
@@ -183,9 +179,16 @@ void RhodesBassVoice::render(int frames, float* outL, float* outR)
         if ((int) b.size() < frames)
             b.assign((size_t) frames, 0.0f);
     };
-    ensure(pitchBuf_); ensure(trigBuf_); ensure(gateBuf_);
-    ensure(bufA_); ensure(bufB_); ensure(bufC_); ensure(bufD_);
-    ensure(modBuf_); ensure(mixL_); ensure(mixR_);
+    ensure(pitchBuf_);
+    ensure(trigBuf_);
+    ensure(gateBuf_);
+    ensure(bufA_);
+    ensure(bufB_);
+    ensure(bufC_);
+    ensure(bufD_);
+    ensure(modBuf_);
+    ensure(mixL_);
+    ensure(mixR_);
     std::fill(mixL_.begin(), mixL_.begin() + frames, 0.0f);
     std::fill(mixR_.begin(), mixR_.begin() + frames, 0.0f);
 
@@ -204,8 +207,7 @@ void RhodesBassVoice::render(int frames, float* outL, float* outR)
     {
         if (!v.active)
             continue;
-        const float pitch = 0.5f + ((float) v.note - 69.0f
-                                    + params_.bendSemis) / 120.0f;
+        const float pitch = 0.5f + ((float) v.note - 69.0f + params_.bendSemis) / 120.0f;
         std::fill(pitchBuf_.begin(), pitchBuf_.begin() + frames, pitch);
         renderVoice(v, frames, mixL_.data(), mixR_.data());
         bool done = true;

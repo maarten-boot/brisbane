@@ -70,60 +70,62 @@
 #include "../engines/amplifier_engine.h"
 #include "../engines/noise_engine.h"
 
-class ProphetVoice {
+class ProphetVoice
+{
 public:
-    struct Params {
+    struct Params
+    {
         // Defaults = prophet5211.mem devices 0..46. Device index
         // in comments (brightonProphet52.c locations table).
-        float polyModFilt = 1.0f;  // 0  pm_filtenv = knob * 64
-        float polyModOscB = 0.0f;  // 1  pm_oscb = knob * 64
-        bool pmFreqA = false;         // 2
-        bool pmPwA = true;            // 3
-        bool pmFilter = true;         // 4
+        float polyModFilt = 1.0f;        // 0  pm_filtenv = knob * 64
+        float polyModOscB = 0.0f;        // 1  pm_oscb = knob * 64
+        bool pmFreqA = false;            // 2
+        bool pmPwA = true;               // 3
+        bool pmFilter = true;            // 4
         float lfoFreq = 0.2204724f;      // 5
-        bool lfoRamp = false;         // 6
-        bool lfoTri = true;           // 7
-        bool lfoSquare = false;       // 8
-        float wheelMix = 0.01092792f;     // 9  noise vs LFO in wmodbuf
-        bool wmFreqA = false;         // 10
-        bool wmFreqB = true;         // 11
-        bool wmPwA = false;            // 12
-        bool wmPwB = true;           // 13
-        bool wmFilter = true;         // 14
-        int oscATranspose = 1;        // 15 step (1 = 0.5x)
-        bool oscARamp = false;        // 16
-        bool oscAPulse = true;        // 17
+        bool lfoRamp = false;            // 6
+        bool lfoTri = true;              // 7
+        bool lfoSquare = false;          // 8
+        float wheelMix = 0.01092792f;    // 9  noise vs LFO in wmodbuf
+        bool wmFreqA = false;            // 10
+        bool wmFreqB = true;             // 11
+        bool wmPwA = false;              // 12
+        bool wmPwB = true;               // 13
+        bool wmFilter = true;            // 14
+        int oscATranspose = 1;           // 15 step (1 = 0.5x)
+        bool oscARamp = false;           // 16
+        bool oscAPulse = true;           // 17
         float oscAPW = 0.3140621f;       // 18
-        bool oscASync = false;        // 19
-        int oscBTranspose = 1;        // 20 step (2 = 1x)
+        bool oscASync = false;           // 19
+        int oscBTranspose = 1;           // 20 step (2 = 1x)
         float oscBTune = 0.9930176f;     // 21 +-7 st
-        bool oscBRamp = false;         // 22
-        bool oscBTri = true;         // 23
-        bool oscBPulse = true;        // 24
+        bool oscBRamp = false;           // 22
+        bool oscBTri = true;             // 23
+        bool oscBPulse = true;           // 24
         float oscBPW = 0.6629847f;       // 25
-        bool oscBLfo = false;         // 26 freqbuf *= 0.25
-        bool oscBKbd = true;          // 27 keyboard tracking
-        float glide = 0.0f;           // 28 value^2 * 5 s (processor)
-        bool unison = false;          // 29 allocation (processor)
-        float mixA = 1.0f;         // 30
+        bool oscBLfo = false;            // 26 freqbuf *= 0.25
+        bool oscBKbd = true;             // 27 keyboard tracking
+        float glide = 0.0f;              // 28 value^2 * 5 s (processor)
+        bool unison = false;             // 29 allocation (processor)
+        float mixA = 1.0f;               // 30
         float mixB = 0.7705916f;         // 31
-        float mixNoise = 0.0f;        // 32
-        float cutoff = 0.0f;          // 33
+        float mixNoise = 0.0f;           // 32
+        float cutoff = 0.0f;             // 33
         float resonance = 0.9448819f;    // 34
-        float vcfEnv = 1.0f;       // 35 f_envlevel
-        bool vcfKbd = true;           // 36 key track 0.5 when on
-        float vcfAttack = 0.0f;    // 37
+        float vcfEnv = 1.0f;             // 35 f_envlevel
+        bool vcfKbd = true;              // 36 key track 0.5 when on
+        float vcfAttack = 0.0f;          // 37
         float vcfDecay = 0.8141988f;     // 38
-        float vcfSustain = 0.0f;      // 39
+        float vcfSustain = 0.0f;         // 39
         float vcfRelease = 0.1021866f;   // 40
-        float vcaAttack = 0.0006103516f;       // 41
-        float vcaDecay = 1.0f;     // 42
+        float vcaAttack = 0.0006103516f; // 41
+        float vcaDecay = 1.0f;           // 42
         float vcaSustain = 0.4893128f;   // 43
         float vcaRelease = 0.1073331f;   // 44
-        float masterTuning = 0.5f;    // 45 gtune ~+-1 st (processor)
+        float masterTuning = 0.5f;       // 45 gtune ~+-1 st (processor)
         float masterVolume = 0.9543813f; // 46 amp ADSR gain
         // Runtime (not panel):
-        float modWheel = 0.5f;  // CC1; Bristol contcontroller[1] = 0.5
+        float modWheel = 0.5f; // CC1; Bristol contcontroller[1] = 0.5
         float velocity = 1.0f;
     };
 
@@ -136,9 +138,8 @@ public:
     // header: P_UNISON is always set, so Osc B glides too and the
     // processor passes the same buffer). wmod/noise are the global
     // preops buffers (Bristol units / port scale, see ProphetGlobal).
-    void render(const float* gate, const float* trigger,
-                const float* pitch, const float* wmod,
-                const float* noise, int frames, float* out);
+    void render(const float* gate, const float* trigger, const float* pitch, const float* wmod, const float* noise,
+                int frames, float* out);
     bool envelopeDone() const;
 
 private:
@@ -158,7 +159,8 @@ private:
 
 // Global preops stage (operateProphetPreops): LFO + noise + wheel
 // mod bus, rendered once per block and shared by every voice.
-class ProphetGlobal {
+class ProphetGlobal
+{
 public:
     void setSampleRate(double sr);
     void update(const ProphetVoice::Params& p);

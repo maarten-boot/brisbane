@@ -109,9 +109,8 @@ bool OdysseyVoice::envelopeDone() const
     return adsrEnv_.isDone() && arEnv_.isDone() && groomEnv_.isDone();
 }
 
-void OdysseyVoice::render(const float* gate, const float* trigger,
-                          const float* pitch, const float* pitch2,
-                          int frames, float* out)
+void OdysseyVoice::render(const float* gate, const float* trigger, const float* pitch, const float* pitch2, int frames,
+                          float* out)
 {
     if (frames <= 0 || !out || !pitch)
         return;
@@ -195,8 +194,7 @@ void OdysseyVoice::render(const float* gate, const float* trigger,
         int cross = -1;
         for (int i = 0; i < frames; ++i)
         {
-            if (cross < 0 && arAutoTransit_ < 0.0f && squareBuf[i] > 0.0f
-                && gate[i] > 0.5f)
+            if (cross < 0 && arAutoTransit_ < 0.0f && squareBuf[i] > 0.0f && gate[i] > 0.5f)
                 cross = i;
             arAutoTransit_ = squareBuf[i];
             dst[i] = gate[i];
@@ -228,17 +226,22 @@ void OdysseyVoice::render(const float* gate, const float* trigger,
         // 0 sine, 1 square, 2 lfosh, 3 adsr, 4 ar, 5 shmix
         switch (which)
         {
-            case 0: return sineBuf[i];
-            case 1: return squareBuf[i];
-            case 2: return shBuf[i];
-            case 3: return adsrBuf[i] * 12.0f;
-            case 4: return arBuf[i] * 12.0f;
-            default: return shmixBuf[i];
+            case 0:
+                return sineBuf[i];
+            case 1:
+                return squareBuf[i];
+            case 2:
+                return shBuf[i];
+            case 3:
+                return adsrBuf[i] * 12.0f;
+            case 4:
+                return arBuf[i] * 12.0f;
+            default:
+                return shmixBuf[i];
         }
     };
     // FM: add mod step-units to the pitch (bufmerge into freqbuf).
-    auto applyFm = [&](const float* basePitch, int srcA, float amtA,
-                       int srcB, float amtB, float* outPitch) {
+    auto applyFm = [&](const float* basePitch, int srcA, float amtA, int srcB, float amtB, float* outPitch) {
         for (int i = 0; i < frames; ++i)
         {
             float stepMod = 0.0f;
@@ -254,26 +257,21 @@ void OdysseyVoice::render(const float* gate, const float* trigger,
             const double freq = pitchToFreq(basePitch[i]);
             const double step = 1024.0 * freq / sampleRate_;
             const double ratio = 1.0 + (double) stepMod / step;
-            outPitch[i] = basePitch[i]
-                + (float) (std::log2(std::max(0.01, ratio)) / 10.0);
+            outPitch[i] = basePitch[i] + (float) (std::log2(std::max(0.01, ratio)) / 10.0);
         }
     };
 
     // --- VCO1 ------------------------------------------------------
-    applyFm(pitch, p.vco1Mod1Sin ? 0 : 1, p.vco1Fm1,
-            p.vco1Mod2Sh ? 2 : 3, p.vco1Fm2, pitchModBuf);
+    applyFm(pitch, p.vco1Mod1Sin ? 0 : 1, p.vco1Fm1, p.vco1Mod2Sh ? 2 : 3, p.vco1Fm2, pitchModBuf);
     for (int i = 0; i < frames; ++i)
         pwmBuf[i] = srcAt(p.vco1PwmSine ? 0 : 3, i) * sq(p.vco1Pwm) * 512.0f;
-    vco1_.render(pitchModBuf, pwmBuf, nullptr, false,
-                 osc1Ramp, osc1Puls, frames);
+    vco1_.render(pitchModBuf, pwmBuf, nullptr, false, osc1Ramp, osc1Puls, frames);
 
     // --- VCO2 (sync from VCO1 ramp, io[3] = osc1ramp) -------------
-    applyFm(pitch2 ? pitch2 : pitch, p.vco2Mod1Sin ? 0 : 5, p.vco2Fm1,
-            p.vco2Mod2Sh ? 2 : 3, p.vco2Fm2, pitchModBuf);
+    applyFm(pitch2 ? pitch2 : pitch, p.vco2Mod1Sin ? 0 : 5, p.vco2Fm1, p.vco2Mod2Sh ? 2 : 3, p.vco2Fm2, pitchModBuf);
     for (int i = 0; i < frames; ++i)
         pwmBuf[i] = srcAt(p.vco2PwmSine ? 0 : 3, i) * sq(p.vco2Pwm) * 512.0f;
-    vco2_.render(pitchModBuf, pwmBuf, osc1Ramp, p.vco2Sync,
-                 osc2Ramp, osc2Puls, frames);
+    vco2_.render(pitchModBuf, pwmBuf, osc1Ramp, p.vco2Sync, osc2Ramp, osc2Puls, frames);
 
     copyBuf(prevOsc1Ramp_.get(frames), osc1Ramp, frames);
     copyBuf(prevOsc1Puls_.get(frames), osc1Puls, frames);

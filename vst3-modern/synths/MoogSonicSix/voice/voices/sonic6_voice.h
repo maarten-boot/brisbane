@@ -105,28 +105,79 @@
 #include "../engines/amplifier_engine.h"
 #include "../engines/noise_engine.h"
 
-class Sonic6Voice {
+class Sonic6Voice
+{
 public:
     static constexpr int kDevices = 60; // ACTIVE_DEVS
 
-    struct Params {
+    struct Params
+    {
         // Panel devices 0..59 in locations-table order.
         // Defaults = sonic616.mem clamped (see header).
         // Stepped devices rounded (d6 raw 0.5000, d11 0.9731,
         // d16 0.3904, d20 0.0739 in sonic616.mem).
-        std::array<float, kDevices> d = {
-            0.5127116441726685f, 0.0f, 0.0f, 1.0f, 1.0f, 3.0f,
-            1.0f, 0.49957966804504395f, 1.0f, 1.0f, 2.0f, 1.0f,
-            0.0f, 0.9851393103599548f, 0.0f, 0.9216674566268921f, 0.0f, 0.41566649079322815f,
-            0.48864656686782837f, 0.0f, 0.0f, 0.793976366519928f, 0.0f, 0.0492023266851902f,
-            0.90443354845047f, 0.9126567840576172f, 1.0f, 0.0f, 1.0f, 0.0f,
-            1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f,
-            1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f,
-            0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-            0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-            0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-        float glide = 0.1f;   // Mods panel (sonic6Configure)
-        float volume = 0.5f;  // Mods panel (sonic6Configure)
+        std::array<float, kDevices> d = {0.5127116441726685f,
+                                         0.0f,
+                                         0.0f,
+                                         1.0f,
+                                         1.0f,
+                                         3.0f,
+                                         1.0f,
+                                         0.49957966804504395f,
+                                         1.0f,
+                                         1.0f,
+                                         2.0f,
+                                         1.0f,
+                                         0.0f,
+                                         0.9851393103599548f,
+                                         0.0f,
+                                         0.9216674566268921f,
+                                         0.0f,
+                                         0.41566649079322815f,
+                                         0.48864656686782837f,
+                                         0.0f,
+                                         0.0f,
+                                         0.793976366519928f,
+                                         0.0f,
+                                         0.0492023266851902f,
+                                         0.90443354845047f,
+                                         0.9126567840576172f,
+                                         1.0f,
+                                         0.0f,
+                                         1.0f,
+                                         0.0f,
+                                         1.0f,
+                                         0.0f,
+                                         1.0f,
+                                         1.0f,
+                                         0.0f,
+                                         0.0f,
+                                         1.0f,
+                                         1.0f,
+                                         1.0f,
+                                         1.0f,
+                                         0.0f,
+                                         1.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f};
+        float glide = 0.1f;  // Mods panel (sonic6Configure)
+        float volume = 0.5f; // Mods panel (sonic6Configure)
         float velocity = 1.0f;
         float modWheel = 12.0f / 127.0f; // configure mod 0.1
         float dev(int i) const { return d[(size_t) i]; }
@@ -142,10 +193,8 @@ public:
     // gliding pitch (OscB). extIn may be nullptr (silence).
     // Mono output duplicated to outL/outR by the caller via
     // render() writing both (reverb stereo in processor).
-    void render(const float* gate, const float* trigger,
-                const float* pitch, const float* pitchGlide,
-                const float* extIn, int frames,
-                float* outL, float* outR);
+    void render(const float* gate, const float* trigger, const float* pitch, const float* pitchGlide,
+                const float* extIn, int frames, float* outL, float* outR);
 
 private:
     double sampleRate_ = 44100.0;

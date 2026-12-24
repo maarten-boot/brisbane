@@ -96,8 +96,7 @@ public:
     // Render num samples. pitchHz = keyboard base frequency
     // (freqbuf step = 1024*freq/sr, Bristol initFrequencyTable).
     // inL/inR may be nullptr (no host input connected).
-    void render(float pitchHz, const float* inL, const float* inR,
-                float* outL, float* outR, int num);
+    void render(float pitchHz, const float* inL, const float* inR, float* outL, float* outR, int num);
 
     // For audit: current matrix gain for pin (out,in).
     float pinGain(int out, int in) const { return matrix_[in][out]; }
@@ -126,7 +125,13 @@ private:
     float filtBout_ = 0.0f, filtEout_ = 0.0f, filtRoc_ = 0.0f;
     float filtCutoff_ = 0.5f, filtEmphasis_ = 0.0f, filtGain_ = 1.0f;
     // aksenv locals
-    enum EnvState { kAttack, kOn, kDecay, kOff };
+    enum EnvState
+    {
+        kAttack,
+        kOn,
+        kDecay,
+        kOff
+    };
     EnvState envState_ = kAttack; // startup: trapezoid running
     float envGain_ = 0.0f;
     float envOnCount_ = 0.0f;

@@ -70,24 +70,59 @@ public:
     struct Params
     {
         // Defaults = hammond1.mem devices 0..50.
-        float d[kDevices] = {
-            0.0f, 0.0f, 0.0f, 0.0f, 0.16644924879074097f,
-            0.0006103515625f, 0.9828658103942871f,
-            0.6143726110458374f, 0.8748332858085632f,
-            0.598297655582428f, 0.5634384155273438f,
-            0.6361234784126282f, 0.9156011939048767f,
-            0.7296821475028992f, 0.8896356225013733f,
-            0.9684203863143921f, 0.48422303795814514f,
-            0.09553854912519455f, 0.006539424881339073f,
-            0.0f, 0.0f, 0.0f, 7.0f, 0.5f,
-            0.28953221440315247f, 0.532713770866394f,
-            0.7756195664405823f,
-            7.0f, 4.0f, 3.0f, 7.0f, 7.0f, 0.0f, 0.0f, 0.0f, 7.0f,
-            1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f,
-            1.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f,
-            0.0791095495223999f };
+        float d[kDevices] = {0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.16644924879074097f,
+                             0.0006103515625f,
+                             0.9828658103942871f,
+                             0.6143726110458374f,
+                             0.8748332858085632f,
+                             0.598297655582428f,
+                             0.5634384155273438f,
+                             0.6361234784126282f,
+                             0.9156011939048767f,
+                             0.7296821475028992f,
+                             0.8896356225013733f,
+                             0.9684203863143921f,
+                             0.48422303795814514f,
+                             0.09553854912519455f,
+                             0.006539424881339073f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             7.0f,
+                             0.5f,
+                             0.28953221440315247f,
+                             0.532713770866394f,
+                             0.7756195664405823f,
+                             7.0f,
+                             4.0f,
+                             3.0f,
+                             7.0f,
+                             7.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             7.0f,
+                             1.0f,
+                             1.0f,
+                             0.0f,
+                             1.0f,
+                             1.0f,
+                             1.0f,
+                             1.0f,
+                             0.0f,
+                             1.0f,
+                             1.0f,
+                             0.0f,
+                             1.0f,
+                             0.0f,
+                             0.0f,
+                             0.0791095495223999f};
         float bendSemis = 0.0f;
-        float modwheel = 0.5f; // contcontroller[1] default
+        float modwheel = 0.5f;  // contcontroller[1] default
         float footPedal = 1.0f; // contcontroller[4], see above
     };
 
@@ -149,17 +184,12 @@ private:
     void rebuildOscTables(const Derived& d);
     void initSermon(bool compress);
     void sermonChunk(int count, bool bright);
-    void preach(float* buf, float* pbuf, int note,
-                const Derived& d, int count, bool keyOn,
-                float velocity);
-    void envRender(Env& e, float attack, float decay,
-                   float sustain, float release, float gain,
-                   bool keyOn, bool keyOff, float* out,
-                   int count);
+    void preach(float* buf, float* pbuf, int note, const Derived& d, int count, bool keyOn, float velocity);
+    void envRender(Env& e, float attack, float decay, float sustain, float release, float gain, bool keyOn, bool keyOff,
+                   float* out, int count);
     void chorusOperate(float* buf, int count);
     void reverbOperate(float* left, float* right, int count);
-    void leslieOperate(float* left, float* right, int count,
-                       const Derived& d);
+    void leslieOperate(float* left, float* right, int count, const Derived& d);
     void renderChunk(int count, float* outL, float* outR);
 
     Params params_;
@@ -179,9 +209,9 @@ private:
     float wave1_[1024] = {};
     float wave2_[1024] = {};
     bool wavesBuilt_ = false;
-    int cachedLevel_[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
-    int cachedPerc_[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
-    int cachedSine_[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
+    int cachedLevel_[9] = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
+    int cachedPerc_[9] = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
+    int cachedSine_[9] = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
 
     // thesermon.c state.
     static constexpr int kWheels = 91;
@@ -209,8 +239,7 @@ private:
     int chorusMcur_[10] = {};
     int chorusMstart_[10] = {};
     int chorusMend_[10] = {};
-    float tapfilt_[10] = {0.99f,0.98f,0.97f,0.96f,0.95f,
-                          0.94f,0.93f,0.92f,0.91f,0.90f};
+    float tapfilt_[10] = {0.99f, 0.98f, 0.97f, 0.96f, 0.95f, 0.94f, 0.93f, 0.92f, 0.91f, 0.90f};
     int chorusTap_ = 0;
     int chorusTcount_ = 0;
     float chorusG_[6] = {};

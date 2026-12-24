@@ -74,15 +74,43 @@ public:
     static constexpr int kVoices = 32;
     struct Params
     {
-        float d[kDevices] = {
-            8.0f, 0.0f, 2.0f, 7.0f, 4.0f, 8.0f,
-            8.0f, 4.0f, 0.0f, 0.0f, 1.0f, 8.0f, 5.0f,
-            8.0f, 4.0f, 1.0f, 0.0f, 1.0f, 0.0f,
-            0.0f, 0.0f, 1.0f, 0.0f,
-            0.6629847288131714f, 0.03125f, 0.0558035746216774f,
-            0.0f, 0.23336192965507507f, 0.7936176061630249f,
-            0.2142857164144516f, 0.7743608355522156f,
-            0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+        float d[kDevices] = {8.0f,
+                             0.0f,
+                             2.0f,
+                             7.0f,
+                             4.0f,
+                             8.0f,
+                             8.0f,
+                             4.0f,
+                             0.0f,
+                             0.0f,
+                             1.0f,
+                             8.0f,
+                             5.0f,
+                             8.0f,
+                             4.0f,
+                             1.0f,
+                             0.0f,
+                             1.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             1.0f,
+                             0.0f,
+                             0.6629847288131714f,
+                             0.03125f,
+                             0.0558035746216774f,
+                             0.0f,
+                             0.23336192965507507f,
+                             0.7936176061630249f,
+                             0.2142857164144516f,
+                             0.7743608355522156f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f};
         float bendSemis[2] = {0.0f, 0.0f};
         // Stateful perc env registers (see above): startup
         // memFix ends with decay = slot0 volume, gain = loud
@@ -97,16 +125,24 @@ public:
     void allNotesOff(int manual, bool soundOff);
     bool isActive() const;
     void render(int frames, float* outL, float* outR);
+
 private:
     struct Env
     {
         float cgain = 1.0f;
         float egain = 0.0f;
         int state = 0; // 0 done 1 attack 2 decay 3 sustain 4 release
-        void trigger() { cgain = 1.0f; state = 1; }
-        void release() { if (state != 0) state = 4; }
-        float step(float attackVal, float decayVal, float sustainVal,
-                   float releaseVal, float gainTarget, double sr);
+        void trigger()
+        {
+            cgain = 1.0f;
+            state = 1;
+        }
+        void release()
+        {
+            if (state != 0)
+                state = 4;
+        }
+        float step(float attackVal, float decayVal, float sustainVal, float releaseVal, float gainTarget, double sr);
     };
     struct Voice
     {

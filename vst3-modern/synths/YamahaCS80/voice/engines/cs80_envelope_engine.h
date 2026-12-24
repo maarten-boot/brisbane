@@ -72,10 +72,17 @@ public:
     bool isDone() const { return state_ == State::Done; }
 
 private:
-    enum class State { Done, Attack, Decay, Sustain, Release };
+    enum class State
+    {
+        Done,
+        Attack,
+        Decay,
+        Sustain,
+        Release
+    };
 
     double sampleRate_ = 44100.0;
-    float il_ = 0.5f, al_ = 1.0f;   // reset() defaults
+    float il_ = 0.5f, al_ = 1.0f; // reset() defaults
     float attackRaw_ = 0.1f, decayRaw_ = 0.1f, releaseRaw_ = 0.1f;
     float attackRate_ = 1.0f; // gainTable multiplier / sample
     float decayStep_ = 0.0f;  // linear step / sample

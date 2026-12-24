@@ -93,20 +93,143 @@
 #include "../engines/amplifier_engine.h"
 #include "../engines/noise_engine.h"
 
-class Arp2600Voice {
+class Arp2600Voice
+{
 public:
-    static constexpr int kDevices = 122;  // ACTIVE_DEVS
-    static constexpr int kOutputs = 35;   // ARP_OUTCNT
-    static constexpr int kInputs = 55;    // ARP_INCOUNT
+    static constexpr int kDevices = 122; // ACTIVE_DEVS
+    static constexpr int kOutputs = 35;  // ARP_OUTCNT
+    static constexpr int kInputs = 55;   // ARP_INCOUNT
 
-    struct Params {
+    struct Params
+    {
         // Panel devices 0..121 in locations-table order.
         // Defaults = arp26000.mem (see header). Devices 82..121
         // are patch outputs: value = engine input + 1, 0 = none.
-        std::array<float, kDevices> d = { 0.0f, 1.0f, 0.3500000238418579f, 1.0f, 0.0f, 0.0f, 0.0023193359375f, 0.0f, 0.0f, 0.5f, 0.47681158781051636f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.7405796647071838f, 0.7681159377098083f, 3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.7840579748153687f, 0.47826087474823f, 0.7833333015441895f, 0.4833333492279053f, 0.0f, 0.0f, 0.25f, 0.3999999761581421f, 1.0f, 0.0f, 0.028985507786273956f, 0.8840579986572266f, 0.07818603515625f, 0.9333333373069763f, 0.0f, 0.550000011920929f, 0.00030517578125f, 0.18333333730697632f, 1.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.8166666626930237f, 0.8666666746139526f, 0.25f, 0.18333333730697632f, 0.3500000238418579f, 0.8166666626930237f, 0.23333334922790527f, 1.0f, 0.7166666984558105f, 0.7666666507720947f, 0.0f, 0.8166666626930237f, 0.6333333253860474f, 0.625f, 0.0625f, 1.0f, 0.4637681245803833f, 0.5f, 0.0f, 0.03125f, 0.15942029654979706f, 1.0f, 1.0f, 0.03125f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 14.0f, 0.0f, 0.0f, 19.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 18.0f, 0.0f, 0.0f, 0.0f, 46.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 47.0f, 3.0f, 24.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+        std::array<float, kDevices> d = {0.0f,
+                                         1.0f,
+                                         0.3500000238418579f,
+                                         1.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0023193359375f,
+                                         0.0f,
+                                         0.0f,
+                                         0.5f,
+                                         0.47681158781051636f,
+                                         2.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.5f,
+                                         0.7405796647071838f,
+                                         0.7681159377098083f,
+                                         3.0f,
+                                         0.0f,
+                                         1.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.5f,
+                                         0.7840579748153687f,
+                                         0.47826087474823f,
+                                         0.7833333015441895f,
+                                         0.4833333492279053f,
+                                         0.0f,
+                                         0.0f,
+                                         0.25f,
+                                         0.3999999761581421f,
+                                         1.0f,
+                                         0.0f,
+                                         0.028985507786273956f,
+                                         0.8840579986572266f,
+                                         0.07818603515625f,
+                                         0.9333333373069763f,
+                                         0.0f,
+                                         0.550000011920929f,
+                                         0.00030517578125f,
+                                         0.18333333730697632f,
+                                         1.0f,
+                                         1.0f,
+                                         0.0f,
+                                         1.0f,
+                                         0.0f,
+                                         0.0f,
+                                         1.0f,
+                                         0.8166666626930237f,
+                                         0.8666666746139526f,
+                                         0.25f,
+                                         0.18333333730697632f,
+                                         0.3500000238418579f,
+                                         0.8166666626930237f,
+                                         0.23333334922790527f,
+                                         1.0f,
+                                         0.7166666984558105f,
+                                         0.7666666507720947f,
+                                         0.0f,
+                                         0.8166666626930237f,
+                                         0.6333333253860474f,
+                                         0.625f,
+                                         0.0625f,
+                                         1.0f,
+                                         0.4637681245803833f,
+                                         0.5f,
+                                         0.0f,
+                                         0.03125f,
+                                         0.15942029654979706f,
+                                         1.0f,
+                                         1.0f,
+                                         0.03125f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         14.0f,
+                                         0.0f,
+                                         0.0f,
+                                         19.0f,
+                                         0.0f,
+                                         0.0f,
+                                         2.0f,
+                                         0.0f,
+                                         0.0f,
+                                         18.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         46.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         47.0f,
+                                         3.0f,
+                                         24.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f,
+                                         0.0f};
         float globalVolume = 0.8f; // device 198 (arp2600Configure)
         float velocity = 1.0f;
-        float modWheel = 0.5f;     // contcontroller[1] default
+        float modWheel = 0.5f; // contcontroller[1] default
         float dev(int i) const { return d[(size_t) i]; }
     };
 
@@ -121,22 +244,15 @@ public:
     // silence). Outputs (each frames long, may be nullptr):
     // fxIn = MIX_FX input buffer (chorus feed), pan = PAN
     // input buffer, leftIn/rightIn = LEFT_IN/RIGHT_IN buffers.
-    void render(const float* gate, const float* trigger,
-                const float* pitch, const float* extIn,
-                int frames, float* fxIn, float* pan,
-                float* leftIn, float* rightIn);
+    void render(const float* gate, const float* trigger, const float* pitch, const float* extIn, int frames,
+                float* fxIn, float* pan, float* leftIn, float* rightIn);
 
     // Test/audit access to the last rendered patch buffers.
     const float* outputBuffer(int output) const
     {
-        return (output >= 0 && output < kOutputs)
-                   ? outBuf_[(size_t) output].buf.data() : nullptr;
+        return (output >= 0 && output < kOutputs) ? outBuf_[(size_t) output].buf.data() : nullptr;
     }
-    int inputSource(int input) const
-    {
-        return (input >= 0 && input < kInputs)
-                   ? inSource_[(size_t) input] : -1;
-    }
+    int inputSource(int input) const { return (input >= 0 && input < kInputs) ? inSource_[(size_t) input] : -1; }
 
 private:
     double sampleRate_ = 44100.0;

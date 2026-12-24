@@ -59,8 +59,7 @@ void JunoVoice::update(const Params& p)
     {
         const double noteDiff = std::pow(2.0, 1.0 / 12.0);
         const double v = p.tune < 0.0f ? 0.0 : p.tune > 1.0f ? 1.0 : p.tune;
-        junoDco_.setTuneFactor(
-            (float) (1.0 + (noteDiff - 1.0) * (v * 2.0 - 1.0)));
+        junoDco_.setTuneFactor((float) (1.0 + (noteDiff - 1.0) * (v * 2.0 - 1.0)));
     }
     junoDco_.setGain(p.dcoGain);
 
@@ -86,8 +85,7 @@ void JunoVoice::update(const Params& p)
     // effect after the voice mix. See Source/BristolChorus.h.
 }
 
-void JunoVoice::render(const float* gate, const float* trigger,
-                       const float* pitch, int frames, float* out)
+void JunoVoice::render(const float* gate, const float* trigger, const float* pitch, int frames, float* out)
 {
     if (frames <= 0 || !out || !pitch)
         return;
@@ -112,35 +110,39 @@ void JunoVoice::render(const float* gate, const float* trigger,
     // (mod wheel, default 0.5), Hz = step * sr / 1024, multiplied by
     // the sound[0] DCO tune factor from the panel LFO Rate slider
     // (dispatch 0/2 = DCO param 2 tune, junodco/dco tuneFactor).
-    const float tune01 = p.lfoRate < 0.0f ? 0.0f
-                         : p.lfoRate > 1.0f ? 1.0f : p.lfoRate;
+    const float tune01 = p.lfoRate < 0.0f ? 0.0f : p.lfoRate > 1.0f ? 1.0f : p.lfoRate;
     const double noteDiff = std::pow(2.0, 1.0 / 12.0);
     double notes = 1.0;
     const double tuneAmt = ((double) tune01 - 0.5) * 2.0;
     for (int i = 0; i < 7; ++i)
         notes = tuneAmt > 0 ? notes * noteDiff : notes / noteDiff;
-    const double tuneFactor = tuneAmt > 0
-        ? 1.0 + (notes - 1.0) * tuneAmt
-        : 1.0 - (1.0 - notes) * -tuneAmt;
-    const double modWheel = p.modWheel < 0.0f ? 0.0
-                            : p.modWheel > 1.0f ? 1.0 : p.modWheel;
-    const float lfoHz = (float) ((0.0025 + modWheel * 0.5)
-                                 * sampleRate_ / 1024.0 * tuneFactor);
-    if (lfoHz < 0.01f) {
+    const double tuneFactor = tuneAmt > 0 ? 1.0 + (notes - 1.0) * tuneAmt : 1.0 - (1.0 - notes) * -tuneAmt;
+    const double modWheel = p.modWheel < 0.0f ? 0.0 : p.modWheel > 1.0f ? 1.0 : p.modWheel;
+    const float lfoHz = (float) ((0.0025 + modWheel * 0.5) * sampleRate_ / 1024.0 * tuneFactor);
+    if (lfoHz < 0.01f)
+    {
         fillZero(lfoBuf, frames);
-    } else {
+    }
+    else
+    {
         fillConst(lfoPitchBuf, freqToPitch(lfoHz), frames);
         lfoDco_.render(lfoPitchBuf, trigger, lfoBuf, frames);
     }
     // Bristol junoPreops LFO gating: AUTO starts the delay envelope
     // with the key; MANUAL forces it on; neither means LFO gate off.
-    if (p.lfoAuto) {
+    if (p.lfoAuto)
+    {
         lfoDelayEnv_.render(gate, delayEnvBuf, frames);
-    } else if (p.lfoManual) {
+    }
+    else if (p.lfoManual)
+    {
         // Constant gate into the same delay envelope.
-        for (int i = 0; i < frames; ++i) pitchModBuf[i] = 1.0f;
+        for (int i = 0; i < frames; ++i)
+            pitchModBuf[i] = 1.0f;
         lfoDelayEnv_.render(pitchModBuf, delayEnvBuf, frames);
-    } else {
+    }
+    else
+    {
         fillZero(delayEnvBuf, frames);
     }
     mulBuf(lfoBuf, lfoBuf, delayEnvBuf, frames); // gated LFO (oscbbuf)
@@ -155,13 +157,16 @@ void JunoVoice::render(const float* gate, const float* trigger,
     // restore Bristol pmodbuf levels (fix round 3; previously the
     // LFO destinations were far too weak/strong vs the original).
     const float* pwmMod = nullptr;
-    if (p.pwmSource == 1) {
+    if (p.pwmSource == 1)
+    {
         // LFO: Bristol bufmerge(oscbbuf, pwmodval*3, pmodbuf).
         // Engine applies mod*amount*3, so feed oscbbuf equivalent.
         for (int i = 0; i < frames; ++i)
             modBuf[i] = lfoBuf[i] * 300.0f;
         pwmMod = modBuf;
-    } else if (p.pwmSource == 2) {
+    }
+    else if (p.pwmSource == 2)
+    {
         // ENV: Bristol bufmerge(adsrbuf, pwmodval*40, pmodbuf).
         for (int i = 0; i < frames; ++i)
             modBuf[i] = envBuf[i] * 160.0f;
@@ -171,8 +176,10 @@ void JunoVoice::render(const float* gate, const float* trigger,
     // freqbuf) adds an absolute wavetable-step offset (peak
     // 144/128 = 1.125 steps at full slider), independent of note.
     const float* dcoPitch = pitch;
-    if (p.dcoLfoMod > 0.0f) {
-        for (int i = 0; i < frames; ++i) {
+    if (p.dcoLfoMod > 0.0f)
+    {
+        for (int i = 0; i < frames; ++i)
+        {
             const double freq = 440.0 * std::pow(2.0, ((double) pitch[i] - 0.5) * 10.0);
             const double step = 1024.0 * freq / sampleRate_;
             const double deltaStep = (double) lfoBuf[i] * 2.4 * p.dcoLfoMod;
@@ -194,32 +201,34 @@ void JunoVoice::render(const float* gate, const float* trigger,
     hpf_.render(mixBuf, trigger, hpfBuf, frames);
 
     // --- Filter (mod = ADSR + LFO, Bristol pmodbuf levels) ----------------
-    for (int i = 0; i < frames; ++i) {
+    for (int i = 0; i < frames; ++i)
+    {
         // Bristol: env2vcf = value/4, pmod += adsrbuf * env2vcf * 12
         // (adsrbuf peak 11 = our envBuf * 12) => envBuf * 36 * value.
         // Env +/- (negenv): pmodbuf = 1 - adsrbuf*env2vcf*12.
-        const float envMod = p.envPolarity
-            ? (1.0f - envBuf[i] * 36.0f * p.envAmt)
-            : (envBuf[i] * 36.0f * p.envAmt);
+        const float envMod = p.envPolarity ? (1.0f - envBuf[i] * 36.0f * p.envAmt) : (envBuf[i] * 36.0f * p.envAmt);
         // Bristol: pmod += oscbbuf * lfo2vcf (value * 0.01), oscbbuf
         // peak ~144 => peak 1.44*value; our lfoBuf peak ~0.46.
         // Wheel: pmod += pitchwheel * 8 * wheel2vcf (exact).
-        modBuf[i] = envMod + lfoBuf[i] * 3.0f * p.lfoAmt
-                    + p.wheelVcfMod * 8.0f;
+        modBuf[i] = envMod + lfoBuf[i] * 3.0f * p.lfoAmt + p.wheelVcfMod * 8.0f;
     }
     filter_.render(hpfBuf, modBuf, pitch, trigger, filtBuf, frames);
 
     // --- Amplifier ---------------------------------------------------------
-    if (p.ampGate) {
+    if (p.ampGate)
+    {
         // Amp Env/Gate (envtype=1): constant velocity*level while the
         // key is down, short fade on release (Bristol keydone ramp).
         const float coeff = 1.0f - std::exp(-1.0f / (0.001f * (float) sampleRate_));
-        for (int i = 0; i < frames; ++i) {
+        for (int i = 0; i < frames; ++i)
+        {
             const float target = (gate && gate[i] > 0.5f) ? p.velocity : 0.0f;
             ampGateLevel_ += (target - ampGateLevel_) * coeff;
             ampModBuf[i] = ampGateLevel_;
         }
-    } else {
+    }
+    else
+    {
         // Bristol: bufmerge(oscbbuf, 0.0, adsrbuf, level*velocity) —
         // the LFO does NOT modulate the amplifier (fix round 3:
         // env+lfo tremolo was invented and made everything wobble).

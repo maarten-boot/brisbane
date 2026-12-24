@@ -72,7 +72,15 @@ public:
     struct Params
     {
         // Defaults = completed factory slot 0 (startup sounding).
-        float d[kDevices] = { 0.05f, 0.4f, 0.8f, 0.35f, 1.0f, 0.3f, 0.5f, 0.4f, 0.5f, 0.5f, 0.6f, 0.6f, 0.5f, 0.6f, 0.5f, 0.55f, 0.5f, 0.05f, 0.75f, 0.25f, 0.3f, 0.4f, 0.4f, 6.0f, 3.0f, 0.0f, 1.01f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 6.0f, 0.0f, 1.01f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.35f, 0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.3f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+        float d[kDevices] = {
+            0.05f, 0.4f,  0.8f,  0.35f, 1.0f, 0.3f, 0.5f, 0.4f, 0.5f, 0.5f,  0.6f, 0.6f,  0.5f, 0.6f, 0.5f, 0.55f, 0.5f,
+            0.05f, 0.75f, 0.25f, 0.3f,  0.4f, 0.4f, 6.0f, 3.0f, 0.0f, 1.01f, 0.0f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f,  0.0f,
+            0.0f,  0.0f,  0.0f,  0.0f,  2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,  0.0f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f,  0.0f,
+            6.0f,  0.0f,  1.01f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,  0.0f, 0.35f, 0.0f, 0.0f, 0.0f, 2.0f,  0.0f,
+            0.0f,  0.0f,  0.0f,  0.0f,  0.3f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,  8.0f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f,  0.0f,
+            0.0f,  0.0f,  0.0f,  0.0f,  0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,  0.0f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f,  0.0f,
+            0.0f,  0.0f,  0.0f,  0.0f,  0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,  0.0f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f,  0.0f,
+            0.0f,  0.0f,  0.0f,  0.0f,  0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
         float bendSemis = 0.0f;
         float modWheel = 0.0f; // LFO depth (contcontroller[1])
     };
@@ -86,7 +94,12 @@ public:
     void render(int frames, float* outL, float* outR);
 
 private:
-    struct Env { float cgain = 1.0f; float egain = 0.0f; int state = 0; };
+    struct Env
+    {
+        float cgain = 1.0f;
+        float egain = 0.0f;
+        int state = 0;
+    };
     struct Grain
     {
         float gtp = 1024.0f; // gain-table pointer
@@ -95,7 +108,7 @@ private:
         float wtr = 1.0f;    // wave rate scatter factor
         float cdt = 0.0f;    // delay countdown
         float gain = 1.0f;
-        int cri = 0;         // quantumrand index
+        int cri = 0; // quantumrand index
         int wave = 0;
     };
     struct Voice
@@ -114,8 +127,7 @@ private:
     };
 
     void regrain(Voice& v, int channel, const float* bus);
-    float envStep(Voice& v, int e, float a, float dec, float sus,
-                  float rel, float gainKnob, bool velTrack);
+    float envStep(Voice& v, int e, float a, float dec, float sus, float rel, float gainKnob, bool velTrack);
 
     Params params_;
     double sampleRate_ = 44100.0;

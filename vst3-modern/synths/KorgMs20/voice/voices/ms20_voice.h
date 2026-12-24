@@ -70,34 +70,36 @@
 #include <cstdint>
 #include "voice_common.h"
 
-class Ms20Voice {
+class Ms20Voice
+{
 public:
-    static constexpr int kDevices = 79;   // ACTIVE_DEVS
-    static constexpr int kOutputs = 16;   // devices 40..55
-    static constexpr int kInputs = 17;    // devices 61..77 (op 1..17)
+    static constexpr int kDevices = 79; // ACTIVE_DEVS
+    static constexpr int kOutputs = 16; // devices 40..55
+    static constexpr int kInputs = 17;  // devices 61..77 (op 1..17)
 
-    struct Params {
+    struct Params
+    {
         // Panel devices 0..78 in locations-table order.
         // Defaults = finished preset slot 0 (see header).
         std::array<float, kDevices> d = {
-            1.0f, 0.5f, 2.0f, 0.0f,   // VCO1 wave/PW/scale, port
-            1.0f, 0.5f, 2.0f, 0.5f,   // VCO2 wave/pitch/scale, tune
-            0.8f, 0.5f, 0.0f, 0.0f,   // mix1, mix2, FM MG, FM EG1
-            0.0f, 0.0f, 0.0f, 0.0f,   // HPF FC/peak/FcM MG/FcM EG2
-            0.75f, 0.3f, 0.0f, 0.0f,  // LPF FC/peak/FcM MG/FcM EG2
-            0.0f, 0.35f,              // MG waveform/freq
-            0.0f, 0.0f, 0.4f,         // EG1 delay/attack/decay
-            0.0f, 0.0f, 0.4f, 0.7f, 0.3f, // EG2 H/A/D/S/R
-            0.5f, 0.0f, 1.0f, 0.5f, 0.5f, // ESP level/low/high/CV/thr
-            0.8f,                     // volume (device 35)
-            0.0f, 0.0f, 0.0f, 0.0f,   // dummies 36..39
-            0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, // out 40..47
-            0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, // out 48..55
-            0.0f, 0.0f, 0.0f, 0.0f,   // dummy out 56..59
-            0.0f,                     // dummy in 60
-            0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, // in 61..68
-            0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, // in 69..76
-            0.0f, 0.0f                // in 77, dummy 78
+            1.0f,  0.5f,  2.0f, 0.0f,                         // VCO1 wave/PW/scale, port
+            1.0f,  0.5f,  2.0f, 0.5f,                         // VCO2 wave/pitch/scale, tune
+            0.8f,  0.5f,  0.0f, 0.0f,                         // mix1, mix2, FM MG, FM EG1
+            0.0f,  0.0f,  0.0f, 0.0f,                         // HPF FC/peak/FcM MG/FcM EG2
+            0.75f, 0.3f,  0.0f, 0.0f,                         // LPF FC/peak/FcM MG/FcM EG2
+            0.0f,  0.35f,                                     // MG waveform/freq
+            0.0f,  0.0f,  0.4f,                               // EG1 delay/attack/decay
+            0.0f,  0.0f,  0.4f, 0.7f, 0.3f,                   // EG2 H/A/D/S/R
+            0.5f,  0.0f,  1.0f, 0.5f, 0.5f,                   // ESP level/low/high/CV/thr
+            0.8f,                                             // volume (device 35)
+            0.0f,  0.0f,  0.0f, 0.0f,                         // dummies 36..39
+            0.0f,  0.0f,  0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, // out 40..47
+            0.0f,  0.0f,  0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, // out 48..55
+            0.0f,  0.0f,  0.0f, 0.0f,                         // dummy out 56..59
+            0.0f,                                             // dummy in 60
+            0.0f,  0.0f,  0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, // in 61..68
+            0.0f,  0.0f,  0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, // in 69..76
+            0.0f,  0.0f                                       // in 77, dummy 78
         };
         float velocity = 1.0f;
         float modWheel = 0.0f;
@@ -113,31 +115,29 @@ public:
     // (0.5 = A440, bend+glide already applied). extIn: host
     // audio input mono (may be nullptr = silence), normalled
     // to ESP SIG IN. out: mono audio.
-    void render(const float* gate, const float* trigger,
-                const float* pitch, const float* extIn,
-                int frames, float* out);
+    void render(const float* gate, const float* trigger, const float* pitch, const float* extIn, int frames,
+                float* out);
 
     // Audit access: last value of each patch output / the
     // input each output is linked to (0 = unpatched).
     float outputValue(int output) const
     {
-        return (output >= 0 && output < kOutputs)
-                   ? lastOut_[(size_t) output] : 0.0f;
+        return (output >= 0 && output < kOutputs) ? lastOut_[(size_t) output] : 0.0f;
     }
-    int linkOf(int output) const
-    {
-        return (output >= 0 && output < kOutputs)
-                   ? link_[(size_t) output] : 0;
-    }
+    int linkOf(int output) const { return (output >= 0 && output < kOutputs) ? link_[(size_t) output] : 0; }
 
 private:
-    struct Env {
+    struct Env
+    {
         int stage = 0; // 0 idle,1 delay/hold,2 attack,3 hold2,4 decay,5 sustain,6 release
         float level = 0.0f;
         double timer = 0.0;
         bool gate = false;
     };
-    struct Svf { float low = 0.0f, band = 0.0f; };
+    struct Svf
+    {
+        float low = 0.0f, band = 0.0f;
+    };
 
     double sampleRate_ = 44100.0;
     Params params_;

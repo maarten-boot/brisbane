@@ -14,14 +14,22 @@ namespace {
 // Transpose table, expdco.c param() case 1: 0..5 -> 0.25..8.0.
 float transposeFactor(int steps)
 {
-    switch (steps) {
-        case 0: return 0.25f;
-        case 1: return 0.50f;
-        case 2: return 1.0f;
-        case 3: return 2.0f;
-        case 4: return 4.0f;
-        case 5: return 8.0f;
-        default: return 1.0f;
+    switch (steps)
+    {
+        case 0:
+            return 0.25f;
+        case 1:
+            return 0.50f;
+        case 2:
+            return 1.0f;
+        case 3:
+            return 2.0f;
+        case 4:
+            return 4.0f;
+        case 5:
+            return 8.0f;
+        default:
+            return 1.0f;
     }
 }
 
@@ -58,22 +66,28 @@ ExplorerDco::ExplorerDco()
 
 void ExplorerDco::setWaveform(float value)
 {
-    if (value < 0.0f) value = 0.0f;
-    if (value > 1.0f) value = 1.0f;
+    if (value < 0.0f)
+        value = 0.0f;
+    if (value > 1.0f)
+        value = 1.0f;
     waveform_ = value;
 }
 
 void ExplorerDco::setTranspose(int steps)
 {
-    if (steps < 0) steps = 0;
-    if (steps > 5) steps = 5;
+    if (steps < 0)
+        steps = 0;
+    if (steps > 5)
+        steps = 5;
     transpose_ = transposeFactor(steps);
 }
 
 void ExplorerDco::setTune(float value)
 {
-    if (value < 0.0f) value = 0.0f;
-    if (value > 1.0f) value = 1.0f;
+    if (value < 0.0f)
+        value = 0.0f;
+    if (value > 1.0f)
+        value = 1.0f;
     tune_ = tuneFactor(value);
 }
 
@@ -85,14 +99,17 @@ void ExplorerDco::setTune(float value)
 // the runtime BLO names are swapped).
 void ExplorerDco::buildWaves(float step)
 {
-    if (bristolblo::BloTables::check(step)) {
+    if (bristolblo::BloTables::check(step))
+    {
         std::memset(square_, 0, sizeof(square_));
         std::memset(ramp_, 0, sizeof(ramp_));
         std::memset(tri_, 0, sizeof(tri_));
         blo_.generate(step, square_, bristolblo::kSquare);
         blo_.generate(step, ramp_, bristolblo::kSaw); // BLO_SAW = ramp
         blo_.generate(step, tri_, bristolblo::kTri);
-    } else {
+    }
+    else
+    {
         std::memcpy(square_, blo_.square(), sizeof(square_));
         std::memcpy(ramp_, blo_.ramp(), sizeof(ramp_));
         std::memcpy(tri_, blo_.tri(), sizeof(tri_));
@@ -111,8 +128,7 @@ float genSyncPoints(float* sbuf, const float* sb, float lsv, int count)
 
 // operate() — expdco.c, the per-sample loop, ported line by line.
 // Bristol variable names kept in comments (wtp, ib, ob, mb, sb, ssg).
-void ExplorerDco::render(const float* pitch, const float* trigger,
-                         const float* waveMod, const float* syncIn,
+void ExplorerDco::render(const float* pitch, const float* trigger, const float* waveMod, const float* syncIn,
                          float* out, int frames, float* syncOut)
 {
     const float transp = transpose_ * tune_; // param1 * param2
@@ -129,7 +145,8 @@ void ExplorerDco::render(const float* pitch, const float* trigger,
     // cabled. sbuf is a per-render scratch buffer sized to the block.
     std::vector<float> sbuf;
     const float* sb = nullptr;
-    if (syncIn) {
+    if (syncIn)
+    {
         sbuf.assign(frames, 0.0f);
         lsv_ = genSyncPoints(sbuf.data(), syncIn, lsv_, frames);
         sb = sbuf.data();
@@ -140,10 +157,12 @@ void ExplorerDco::render(const float* pitch, const float* trigger,
     float ssg = ssg_;   // +1 / -1; ssg in Bristol is +/-gain
     float prevTrigger = 0.0f;
 
-    for (int n = 0; n < frames; ++n) {
+    for (int n = 0; n < frames; ++n)
+    {
         // Trigger: rising edge resets the phase (SynthEdit convention;
         // Bristol's expdco.c has no KEYON handling — see header).
-        if (trigger) {
+        if (trigger)
+        {
             const float t = trigger[n];
             if (t > 0.5f && prevTrigger <= 0.5f)
                 wtp = 0.0f;
@@ -160,28 +179,33 @@ void ExplorerDco::render(const float* pitch, const float* trigger,
             wform = 0.0f;
 
         float sample = 0.0f;
-        if (wform <= 0.33f) {
+        if (wform <= 0.33f)
+        {
             // Crossfade triangle into ramp.
             const float gain2 = wform * 3.0f;
             const float gain1 = (1.0f - gain2) * gain;
-            sample = interpRead(tri_, wtp) * gain1
-                + interpRead(ramp_, wtp) * (gain2 * gain);
-        } else if (wform <= 0.66f) {
+            sample = interpRead(tri_, wtp) * gain1 + interpRead(ramp_, wtp) * (gain2 * gain);
+        }
+        else if (wform <= 0.66f)
+        {
             // Crossfade ramp into square (square via ssg sign).
             const float gain2 = (wform - 0.33f) * 3.0f;
             const float gain1 = (1.0f - gain2) * gain;
-            sample = interpRead(ramp_, wtp) * gain1
-                + interpRead(square_, wtp) * (gain2 * ssg * gain);
-        } else {
+            sample = interpRead(ramp_, wtp) * gain1 + interpRead(square_, wtp) * (gain2 * ssg * gain);
+        }
+        else
+        {
             // Variable pulse width (comparator on the phase).
             // gain1 is reused as the width threshold (expdco.c).
-            const float threshold =
-                (kWaveSize / 2.0f) - (wform - 0.66f) * 1380.0f;
-            if (wtp >= threshold) {
+            const float threshold = (kWaveSize / 2.0f) - (wform - 0.66f) * 1380.0f;
+            if (wtp >= threshold)
+            {
                 if (cpwm > 0)
                     cpwm = -static_cast<int>(kSqr);
                 sample = cpwm * ssg * gain;
-            } else {
+            }
+            else
+            {
                 if (cpwm <= 0)
                     cpwm = static_cast<int>(kSqr);
                 sample = cpwm * ssg * gain;
@@ -193,24 +217,22 @@ void ExplorerDco::render(const float* pitch, const float* trigger,
         // Sync-out (expdco.c sob[]): wave[7] is a +-BRISTOL_SQR
         // square, +8 for phase < 512, -8 after, linearly
         // interpolated at the phase exactly as expdco.c does.
-        if (syncOut) {
-            const auto sqrAt = [](float p) {
-                return p < kWaveSize / 2.0f ? kSqr : -kSqr;
-            };
+        if (syncOut)
+        {
+            const auto sqrAt = [](float p) { return p < kWaveSize / 2.0f ? kSqr : -kSqr; };
             const int wi = static_cast<int>(wtp);
             const float gdelta = wtp - static_cast<float>(wi);
             if (wtp >= kWaveMask)
-                syncOut[n] = sqrAt(static_cast<float>(wi))
-                    + (sqrAt(0.0f) - sqrAt(static_cast<float>(wi))) * gdelta;
+                syncOut[n] = sqrAt(static_cast<float>(wi)) + (sqrAt(0.0f) - sqrAt(static_cast<float>(wi))) * gdelta;
             else
-                syncOut[n] = sqrAt(static_cast<float>(wi))
-                    + (sqrAt(static_cast<float>(wi + 1))
-                       - sqrAt(static_cast<float>(wi))) * gdelta;
+                syncOut[n] = sqrAt(static_cast<float>(wi)) +
+                             (sqrAt(static_cast<float>(wi + 1)) - sqrAt(static_cast<float>(wi))) * gdelta;
         }
 
         // Sync point: flip the square sign, reset the phase to the
         // interpolated crossing point, skip the phase advance.
-        if (sb && sb[n] != 0.0f) {
+        if (sb && sb[n] != 0.0f)
+        {
             ssg = -ssg;
             wtp = sb[n];
             continue;
@@ -223,7 +245,8 @@ void ExplorerDco::render(const float* pitch, const float* trigger,
         // v4 anti-stall guard: fmod wrap terminates for any finite
         // input (while-loop spun forever on huge pitch steps).
         wtp = std::fmod(wtp, kWaveSize);
-        if (wtp < 0.0f) wtp += kWaveSize;
+        if (wtp < 0.0f)
+            wtp += kWaveSize;
     }
 
     phase_ = wtp;

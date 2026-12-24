@@ -9,18 +9,24 @@
 #include <cstdlib>
 #include <cstring>
 
-extern "C" {
+extern "C"
+{
 #include "../chip/bristolsid.h"
-// bristolmalloc/bristolfree: Bristol's allocator seam used by
-// the verbatim chip code; plain malloc/free in the plugin.
-// Brisbane P3.2: int, as Bristol's own bristolmalloc() and the prototype in
-// the modernised sid.c (was size_t: mismatched C linkage signature).
-void* bristolmalloc(int size) { return std::malloc(static_cast<size_t>(size)); }
-void bristolfree(void* p) { std::free(p); }
+    // bristolmalloc/bristolfree: Bristol's allocator seam used by
+    // the verbatim chip code; plain malloc/free in the plugin.
+    // Brisbane P3.2: int, as Bristol's own bristolmalloc() and the prototype in
+    // the modernised sid.c (was size_t: mismatched C linkage signature).
+    void* bristolmalloc(int size)
+    {
+        return std::malloc(static_cast<size_t>(size));
+    }
+    void bristolfree(void* p)
+    {
+        std::free(p);
+    }
 }
 
-namespace
-{
+namespace {
 constexpr int AUD_SID = 0;
 constexpr int MOD_SID = 1;
 constexpr int kAttack = 0, kDecay = 1, kSustain = 2, kRelease = 3;
@@ -63,27 +69,48 @@ const double kNoteDiff = std::pow(2.0, 1.0 / 12.0); // baudio->note_diff
 // update() (sidMode/sidLFOWave send derived values).
 int deviceOperator(int dev)
 {
-    if (dev >= 0 && dev < 16) return 10 + dev;
-    if (dev >= 20 && dev < 36) return 30 + (dev - 20);
-    if (dev >= 40 && dev < 56) return 50 + (dev - 40);
-    if (dev >= 60 && dev < 67) return 70 + (dev - 60);
-    if (dev == 67) return 2;  // VCF-Multi
-    if (dev == 68) return 3;  // MasterVolume
-    if (dev == 74) return 77; // LFO-Rate
-    if (dev == 75) return 78; // LFO-Depth
-    if (dev >= 80 && dev < 87) return 79 + (dev - 80);
-    if (dev == 87) return 101;
-    if (dev == 88) return 102;
-    if (dev >= 95 && dev < 99) return 89 + (dev - 95);
-    if (dev >= 99 && dev < 102) return 86 + (dev - 99);
-    if (dev >= 102 && dev < 107) return 93 + (dev - 102);
-    if (dev == 107) return 103;
-    if (dev == 111) return 100; // mods pitch select
-    if (dev == 112) return 98;  // mods LFO select
-    if (dev == 113) return 99;  // mods ENV select
-    if (dev == 115) return 6;   // Arpeg-Rate
-    if (dev == 116) return 7;   // Arpeg-Trig
-    if (dev == 117) return 8;   // Arpeg-Scan
+    if (dev >= 0 && dev < 16)
+        return 10 + dev;
+    if (dev >= 20 && dev < 36)
+        return 30 + (dev - 20);
+    if (dev >= 40 && dev < 56)
+        return 50 + (dev - 40);
+    if (dev >= 60 && dev < 67)
+        return 70 + (dev - 60);
+    if (dev == 67)
+        return 2; // VCF-Multi
+    if (dev == 68)
+        return 3; // MasterVolume
+    if (dev == 74)
+        return 77; // LFO-Rate
+    if (dev == 75)
+        return 78; // LFO-Depth
+    if (dev >= 80 && dev < 87)
+        return 79 + (dev - 80);
+    if (dev == 87)
+        return 101;
+    if (dev == 88)
+        return 102;
+    if (dev >= 95 && dev < 99)
+        return 89 + (dev - 95);
+    if (dev >= 99 && dev < 102)
+        return 86 + (dev - 99);
+    if (dev >= 102 && dev < 107)
+        return 93 + (dev - 102);
+    if (dev == 107)
+        return 103;
+    if (dev == 111)
+        return 100; // mods pitch select
+    if (dev == 112)
+        return 98; // mods LFO select
+    if (dev == 113)
+        return 99; // mods ENV select
+    if (dev == 115)
+        return 6; // Arpeg-Rate
+    if (dev == 116)
+        return 7; // Arpeg-Trig
+    if (dev == 117)
+        return 8; // Arpeg-Scan
     return -1;
 }
 // Brighton locations to=1 devices send value*16383; stepped
@@ -92,9 +119,12 @@ int deviceOperator(int dev)
 bool deviceStepped(int dev)
 {
     const int m = dev % 20;
-    if (dev < 60 && (m == 6 || m >= 12)) return true; // transpose, ADSR
-    if (dev == 64 || dev == 68) return true;          // res, volume
-    if (dev >= 102 && dev < 106) return true;         // mod env ADSR
+    if (dev < 60 && (m == 6 || m >= 12))
+        return true; // transpose, ADSR
+    if (dev == 64 || dev == 68)
+        return true; // res, volume
+    if (dev >= 102 && dev < 106)
+        return true; // mod env ADSR
     return false;
 }
 } // namespace
@@ -104,31 +134,135 @@ SidVoice::Params::Params()
     // sidney11.mem verbatim (new-format memory, device
     // 109 = 1: mode button 72 = Arpeg1, as shipped).
     d = {
-        0.0f, 1.0f, 0.0f, 1.0f, 0.26356860995292664f, 0.5f,
-        0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-        0.0f, 10.0f, 12.0f, 10.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-        0.26356860995292664f, 0.5f, 12.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 1.0f, 1.0f, 10.0f, 12.0f, 2.0f,
-        0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 1.0f, 0.26356860995292664f, 0.5f, 0.0f, 0.0f,
-        0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 10.0f,
-        12.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-        1.0f, 0.0f, 1.0f, 0.09155616164207458f, 1.0f, 0.5786512494087219f,
-        1.0f, 1.0f, 9.0f, 0.0f, 0.0f, 0.0f,
-        1.0f, 0.0f, 0.46409544348716736f, 0.20419101417064667f, 0.0f, 1.0f,
-        0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-        10.0f, 3.0f, 2.0f, 2.0f, 1.0f, 0.0f,
-        0.0f, 1.0f, 0.5049999952316284f, 0.0f, 1.0f, 0.0f,
-        0.0f, 0.5f, 1.0f, 0.0f,
+        0.0f,
+        1.0f,
+        0.0f,
+        1.0f,
+        0.26356860995292664f,
+        0.5f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        1.0f,
+        0.0f,
+        10.0f,
+        12.0f,
+        10.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        1.0f,
+        0.0f,
+        0.26356860995292664f,
+        0.5f,
+        12.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        1.0f,
+        1.0f,
+        10.0f,
+        12.0f,
+        2.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        1.0f,
+        0.26356860995292664f,
+        0.5f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        1.0f,
+        0.0f,
+        10.0f,
+        12.0f,
+        10.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        1.0f,
+        0.0f,
+        1.0f,
+        0.09155616164207458f,
+        1.0f,
+        0.5786512494087219f,
+        1.0f,
+        1.0f,
+        9.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        1.0f,
+        0.0f,
+        0.46409544348716736f,
+        0.20419101417064667f,
+        0.0f,
+        1.0f,
+        0.0f,
+        0.0f,
+        1.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        1.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        10.0f,
+        3.0f,
+        2.0f,
+        2.0f,
+        1.0f,
+        0.0f,
+        0.0f,
+        1.0f,
+        0.5049999952316284f,
+        0.0f,
+        1.0f,
+        0.0f,
+        0.0f,
+        0.5f,
+        1.0f,
+        0.0f,
     };
 }
 
-SidVoice::SidVoice() { initChips(); }
-SidVoice::~SidVoice() { destroyChips(); }
+SidVoice::SidVoice()
+{
+    initChips();
+}
+SidVoice::~SidVoice()
+{
+    destroyChips();
+}
 
 void SidVoice::destroyChips()
 {
@@ -149,16 +283,13 @@ void SidVoice::initChips()
     sidreg_[AUD_SID][B_SID_FILT_M_VOL] = 0x0f;
 
     sid_register(sidid_[MOD_SID], B_SID_V2_CONTROL, B_SID_V_TEST);
-    sid_register(sidid_[MOD_SID], B_SID_V3_CONTROL,
-                 B_SID_V_GATE | B_SID_V_SQUARE);
+    sid_register(sidid_[MOD_SID], B_SID_V3_CONTROL, B_SID_V_GATE | B_SID_V_SQUARE);
     sid_register(sidid_[MOD_SID], B_SID_V1_ATT_DEC, 0x07);
     sid_register(sidid_[MOD_SID], B_SID_V1_SUS_REL, 0xff);
-    sid_register(sidid_[MOD_SID], B_SID_V1_CONTROL,
-                 B_SID_V_GATE | B_SID_V_NOISE);
+    sid_register(sidid_[MOD_SID], B_SID_V1_CONTROL, B_SID_V_GATE | B_SID_V_NOISE);
     sid_register(sidid_[MOD_SID], B_SID_FILT_RES_F, 0);
     sidreg_[MOD_SID][B_SID_FILT_M_VOL] = B_SID_F_3_OFF | 0x0f;
-    sid_register(sidid_[MOD_SID], B_SID_FILT_M_VOL,
-                 B_SID_F_3_OFF | 0x0e);
+    sid_register(sidid_[MOD_SID], B_SID_FILT_M_VOL, B_SID_F_3_OFF | 0x0e);
 
     sid_IO(sidid_[AUD_SID], B_SID_SN_LEAKAGE, 0.1f);
     sid_IO(sidid_[AUD_SID], B_SID_SN_RATIO, 0.06f);
@@ -191,8 +322,7 @@ void SidVoice::setSampleRate(double sr)
 
 // ---- sidController helpers (sidadsr/sidcutoff/sidres/
 // sidvolume/sidpw/sidflag), transcribed ----
-namespace
-{
+namespace {
 struct Chip
 {
     int* sidid;
@@ -203,32 +333,20 @@ struct Chip
         switch (reg)
         {
             case kAttack:
-                sidreg[id][off + B_SID_V1_ATT_DEC] =
-                    (sidreg[id][off + B_SID_V1_ATT_DEC] & 0x0f)
-                    | ((v << 4) & 0x0f0);
-                sid_register(sidid[id], off + B_SID_V1_ATT_DEC,
-                             sidreg[id][off + B_SID_V1_ATT_DEC]);
+                sidreg[id][off + B_SID_V1_ATT_DEC] = (sidreg[id][off + B_SID_V1_ATT_DEC] & 0x0f) | ((v << 4) & 0x0f0);
+                sid_register(sidid[id], off + B_SID_V1_ATT_DEC, sidreg[id][off + B_SID_V1_ATT_DEC]);
                 break;
             case kDecay:
-                sidreg[id][off + B_SID_V1_ATT_DEC] =
-                    (sidreg[id][off + B_SID_V1_ATT_DEC] & 0xf0)
-                    | (v & 0x0f);
-                sid_register(sidid[id], off + B_SID_V1_ATT_DEC,
-                             sidreg[id][off + B_SID_V1_ATT_DEC]);
+                sidreg[id][off + B_SID_V1_ATT_DEC] = (sidreg[id][off + B_SID_V1_ATT_DEC] & 0xf0) | (v & 0x0f);
+                sid_register(sidid[id], off + B_SID_V1_ATT_DEC, sidreg[id][off + B_SID_V1_ATT_DEC]);
                 break;
             case kSustain:
-                sidreg[id][off + B_SID_V1_SUS_REL] =
-                    (sidreg[id][off + B_SID_V1_SUS_REL] & 0x0f)
-                    | ((v << 4) & 0x0f0);
-                sid_register(sidid[id], off + B_SID_V1_SUS_REL,
-                             sidreg[id][off + B_SID_V1_SUS_REL]);
+                sidreg[id][off + B_SID_V1_SUS_REL] = (sidreg[id][off + B_SID_V1_SUS_REL] & 0x0f) | ((v << 4) & 0x0f0);
+                sid_register(sidid[id], off + B_SID_V1_SUS_REL, sidreg[id][off + B_SID_V1_SUS_REL]);
                 break;
             case kRelease:
-                sidreg[id][off + B_SID_V1_SUS_REL] =
-                    (sidreg[id][off + B_SID_V1_SUS_REL] & 0xf0)
-                    | (v & 0x0f);
-                sid_register(sidid[id], off + B_SID_V1_SUS_REL,
-                             sidreg[id][off + B_SID_V1_SUS_REL]);
+                sidreg[id][off + B_SID_V1_SUS_REL] = (sidreg[id][off + B_SID_V1_SUS_REL] & 0xf0) | (v & 0x0f);
+                sid_register(sidid[id], off + B_SID_V1_SUS_REL, sidreg[id][off + B_SID_V1_SUS_REL]);
                 break;
         }
     }
@@ -241,25 +359,20 @@ struct Chip
     }
     void res(int id, int v)
     {
-        sidreg[id][B_SID_FILT_RES_F] = ((v << 4) & 0x0f0)
-            | (sidreg[id][B_SID_FILT_RES_F] & 0x0f);
-        sid_register(sidid[id], B_SID_FILT_RES_F,
-                     sidreg[id][B_SID_FILT_RES_F]);
+        sidreg[id][B_SID_FILT_RES_F] = ((v << 4) & 0x0f0) | (sidreg[id][B_SID_FILT_RES_F] & 0x0f);
+        sid_register(sidid[id], B_SID_FILT_RES_F, sidreg[id][B_SID_FILT_RES_F]);
     }
     void volume(int id, int v)
     {
-        sidreg[id][B_SID_FILT_M_VOL] = (v & 0x0f)
-            | (sidreg[id][B_SID_FILT_M_VOL] & 0xf0);
-        sid_register(sidid[id], B_SID_FILT_M_VOL,
-                     sidreg[id][B_SID_FILT_M_VOL]);
+        sidreg[id][B_SID_FILT_M_VOL] = (v & 0x0f) | (sidreg[id][B_SID_FILT_M_VOL] & 0xf0);
+        sid_register(sidid[id], B_SID_FILT_M_VOL, sidreg[id][B_SID_FILT_M_VOL]);
     }
     void pwReg(int id, int reg, int v)
     {
         sidreg[id][reg] = v & 0xff;
         sidreg[id][reg + 1] = (v >> 8) & 0x0f;
         sid_register(sidid[id], (unsigned char) reg, sidreg[id][reg]);
-        sid_register(sidid[id], (unsigned char) (reg + 1),
-                     sidreg[id][reg + 1]);
+        sid_register(sidid[id], (unsigned char) (reg + 1), sidreg[id][reg + 1]);
         pw[id] = v & 0x0fff; // Bristol indexes pw by chip id
     }
     void flag(int id, int reg, int bit, int v)
@@ -294,7 +407,9 @@ void SidVoice::controller(int oper, float value, int ivalue)
         case 2:
             c.flag(AUD_SID, B_SID_CONTROL, B_SID_C_MULTI_V, ivalue);
             break;
-        case 3: c.volume(AUD_SID, ivalue); break;
+        case 3:
+            c.volume(AUD_SID, ivalue);
+            break;
         case 5: // key assignment mode
             keymode_ = ivalue;
             clearVoices();
@@ -303,12 +418,16 @@ void SidVoice::controller(int oper, float value, int ivalue)
             arpegspeed_ = 800 + (int) (value * value * sampleRate_ / 4);
             break;
         case 7:
-            if (ivalue == 0) flags_ &= ~B_SID_ARPEG_TRIG;
-            else flags_ |= B_SID_ARPEG_TRIG;
+            if (ivalue == 0)
+                flags_ &= ~B_SID_ARPEG_TRIG;
+            else
+                flags_ |= B_SID_ARPEG_TRIG;
             break;
         case 8:
-            if (ivalue == 0) flags_ &= ~B_SID_ARPEG_WAVE;
-            else flags_ |= B_SID_ARPEG_WAVE;
+            if (ivalue == 0)
+                flags_ &= ~B_SID_ARPEG_WAVE;
+            else
+                flags_ |= B_SID_ARPEG_WAVE;
             break;
         default:
             break;
@@ -323,25 +442,40 @@ void SidVoice::controller(int oper, float value, int ivalue)
         const int ctrl = off + B_SID_V1_CONTROL;
         switch (oper - base)
         {
-            case 0: c.flag(AUD_SID, ctrl, B_SID_V_NOISE, ivalue); break;
-            case 1: c.flag(AUD_SID, ctrl, B_SID_V_TRI, ivalue); break;
-            case 2: c.flag(AUD_SID, ctrl, B_SID_V_RAMP, ivalue); break;
-            case 3: c.flag(AUD_SID, ctrl, B_SID_V_SQUARE, ivalue); break;
-            case 4: c.pwReg(AUD_SID, off + B_SID_V1_PW_LO, ivalue >> 2); break;
+            case 0:
+                c.flag(AUD_SID, ctrl, B_SID_V_NOISE, ivalue);
+                break;
+            case 1:
+                c.flag(AUD_SID, ctrl, B_SID_V_TRI, ivalue);
+                break;
+            case 2:
+                c.flag(AUD_SID, ctrl, B_SID_V_RAMP, ivalue);
+                break;
+            case 3:
+                c.flag(AUD_SID, ctrl, B_SID_V_SQUARE, ivalue);
+                break;
+            case 4:
+                c.pwReg(AUD_SID, off + B_SID_V1_PW_LO, ivalue >> 2);
+                break;
             case 5: // tune, +-1 semitone
                 tune_[v] = 1.0f + (float) (kNoteDiff - 1) * (value * 2 - 1);
-                if (ckey_[v] != 0) assignVoice(v, 0);
+                if (ckey_[v] != 0)
+                    assignVoice(v, 0);
                 break;
             case 6: // transpose, semitones
                 transpose_[v] = std::pow((float) kNoteDiff, (float) ivalue);
-                if (ckey_[v] != 0) assignVoice(v, 0);
+                if (ckey_[v] != 0)
+                    assignVoice(v, 0);
                 break;
             case 7: // glide
-                glide_[v] = (int) (value * value * value * 5
-                                   * sampleRate_ / 16);
+                glide_[v] = (int) (value * value * value * 5 * sampleRate_ / 16);
                 break;
-            case 8: c.flag(AUD_SID, ctrl, B_SID_V_RINGMOD, ivalue); break;
-            case 9: c.flag(AUD_SID, ctrl, B_SID_V_SYNC, ivalue); break;
+            case 8:
+                c.flag(AUD_SID, ctrl, B_SID_V_RINGMOD, ivalue);
+                break;
+            case 9:
+                c.flag(AUD_SID, ctrl, B_SID_V_SYNC, ivalue);
+                break;
             case 10: // mute: TEST for V1/V2, 3-OFF for V3
                 if (v < 2)
                     c.flag(AUD_SID, ctrl, B_SID_V_TEST, ivalue);
@@ -350,14 +484,23 @@ void SidVoice::controller(int oper, float value, int ivalue)
                 break;
             case 11:
                 c.flag(AUD_SID, B_SID_FILT_RES_F,
-                       v == 0 ? B_SID_F_MIX_V_1
-                              : v == 1 ? B_SID_F_MIX_V_2 : B_SID_F_MIX_V_3,
+                       v == 0   ? B_SID_F_MIX_V_1
+                       : v == 1 ? B_SID_F_MIX_V_2
+                                : B_SID_F_MIX_V_3,
                        ivalue);
                 break;
-            case 12: c.adsr(AUD_SID, kAttack, off, ivalue); break;
-            case 13: c.adsr(AUD_SID, kDecay, off, ivalue); break;
-            case 14: c.adsr(AUD_SID, kSustain, off, ivalue); break;
-            case 15: c.adsr(AUD_SID, kRelease, off, ivalue); break;
+            case 12:
+                c.adsr(AUD_SID, kAttack, off, ivalue);
+                break;
+            case 13:
+                c.adsr(AUD_SID, kDecay, off, ivalue);
+                break;
+            case 14:
+                c.adsr(AUD_SID, kSustain, off, ivalue);
+                break;
+            case 15:
+                c.adsr(AUD_SID, kRelease, off, ivalue);
+                break;
         }
         return;
     }
@@ -366,57 +509,81 @@ void SidVoice::controller(int oper, float value, int ivalue)
         // Mod waveform (mod SID voice 3)
         case 66:
             c.flag(MOD_SID, B_SID_V3_CONTROL, B_SID_V_SQUARE, ivalue);
-            if (value == 0) modrouting_ &= ~S_MOD_NOISE;
-            else modrouting_ |= S_MOD_NOISE;
+            if (value == 0)
+                modrouting_ &= ~S_MOD_NOISE;
+            else
+                modrouting_ |= S_MOD_NOISE;
             break;
         case 67:
             c.flag(MOD_SID, B_SID_V3_CONTROL, B_SID_V_TRI, ivalue);
-            if (value != 0) modrouting_ &= ~S_MOD_NOISE;
+            if (value != 0)
+                modrouting_ &= ~S_MOD_NOISE;
             break;
         case 68:
             c.flag(MOD_SID, B_SID_V3_CONTROL, B_SID_V_RAMP, ivalue);
-            if (value != 0) modrouting_ &= ~S_MOD_NOISE;
+            if (value != 0)
+                modrouting_ &= ~S_MOD_NOISE;
             break;
         case 69:
             c.flag(MOD_SID, B_SID_V3_CONTROL, B_SID_V_SQUARE, ivalue);
-            if (value != 0) modrouting_ &= ~S_MOD_NOISE;
+            if (value != 0)
+                modrouting_ &= ~S_MOD_NOISE;
             break;
         // Filter
-        case 70: c.flag(AUD_SID, B_SID_FILT_M_VOL, B_SID_F_HP, ivalue); break;
-        case 71: c.flag(AUD_SID, B_SID_FILT_M_VOL, B_SID_F_BP, ivalue); break;
-        case 72: c.flag(AUD_SID, B_SID_FILT_M_VOL, B_SID_F_LP, ivalue); break;
+        case 70:
+            c.flag(AUD_SID, B_SID_FILT_M_VOL, B_SID_F_HP, ivalue);
+            break;
+        case 71:
+            c.flag(AUD_SID, B_SID_FILT_M_VOL, B_SID_F_BP, ivalue);
+            break;
+        case 72:
+            c.flag(AUD_SID, B_SID_FILT_M_VOL, B_SID_F_LP, ivalue);
+            break;
         case 73:
             c.cutoff(AUD_SID, (ivalue >> 3) > 2047 ? 2047 : ivalue >> 3);
             break;
-        case 74: c.res(AUD_SID, ivalue > 15 ? 15 : ivalue); break;
+        case 74:
+            c.res(AUD_SID, ivalue > 15 ? 15 : ivalue);
+            break;
         case 75: // VCF-Mix: Oberheim feedforward
             sid_IO(sidid_[AUD_SID], B_SID_OBERHEIM, value);
             break;
-        case 76: c.flag(AUD_SID, B_SID_CONTROL, B_SID_C_LPF, ivalue); break;
+        case 76:
+            c.flag(AUD_SID, B_SID_CONTROL, B_SID_C_LPF, ivalue);
+            break;
         // LFO rate/depth
         case 77:
         {
             const int f = (int) (1.6777216 + value * value * 167.77216);
             sidreg_[MOD_SID][B_SID_V3_FREQ_HI] = f >> 8;
             sidreg_[MOD_SID][B_SID_V3_FREQ_LO] = f & 0xff;
-            sid_register(sidid_[MOD_SID], B_SID_V3_FREQ_HI,
-                         sidreg_[MOD_SID][B_SID_V3_FREQ_HI]);
-            sid_register(sidid_[MOD_SID], B_SID_V3_FREQ_LO,
-                         sidreg_[MOD_SID][B_SID_V3_FREQ_LO]);
+            sid_register(sidid_[MOD_SID], B_SID_V3_FREQ_HI, sidreg_[MOD_SID][B_SID_V3_FREQ_HI]);
+            sid_register(sidid_[MOD_SID], B_SID_V3_FREQ_LO, sidreg_[MOD_SID][B_SID_V3_FREQ_LO]);
             break;
         }
-        case 78: lfogain_ = value; break;
+        case 78:
+            lfogain_ = value;
+            break;
         // Mod routing
-        case 79: case 80: case 81: case 82: case 83: case 84: case 85:
-        case 86: case 87: case 88: case 89: case 90: case 91: case 92:
+        case 79:
+        case 80:
+        case 81:
+        case 82:
+        case 83:
+        case 84:
+        case 85:
+        case 86:
+        case 87:
+        case 88:
+        case 89:
+        case 90:
+        case 91:
+        case 92:
         {
             static const unsigned int kRoute[14] = {
-                S_MOD_LFO_V1_PW, S_MOD_LFO_V2_PW, S_MOD_LFO_V3_PW,
-                S_MOD_LFO_V1_FREQ, S_MOD_LFO_V2_FREQ, S_MOD_LFO_V3_FREQ,
-                S_MOD_LFO_FILTER,
-                S_MOD_ENV_V1_PW, S_MOD_ENV_V2_PW, S_MOD_ENV_V3_PW,
-                S_MOD_ENV_V1_FREQ, S_MOD_ENV_V2_FREQ, S_MOD_ENV_V3_FREQ,
-                S_MOD_ENV_FILTER};
+                S_MOD_LFO_V1_PW,   S_MOD_LFO_V2_PW,   S_MOD_LFO_V3_PW,   S_MOD_LFO_V1_FREQ, S_MOD_LFO_V2_FREQ,
+                S_MOD_LFO_V3_FREQ, S_MOD_LFO_FILTER,  S_MOD_ENV_V1_PW,   S_MOD_ENV_V2_PW,   S_MOD_ENV_V3_PW,
+                S_MOD_ENV_V1_FREQ, S_MOD_ENV_V2_FREQ, S_MOD_ENV_V3_FREQ, S_MOD_ENV_FILTER};
             if (value == 0)
             {
                 modrouting_ &= ~kRoute[oper - 79];
@@ -426,40 +593,28 @@ void SidVoice::controller(int oper, float value, int ivalue)
                 // voice is not stuck at the last modulated
                 // value (platform seam; Bristol only recovers
                 // when the knob is touched again).
-                static const unsigned int kPw[3] = {
-                    S_MOD_LFO_V1_PW | S_MOD_ENV_V1_PW,
-                    S_MOD_LFO_V2_PW | S_MOD_ENV_V2_PW,
-                    S_MOD_LFO_V3_PW | S_MOD_ENV_V3_PW};
-                static const unsigned int kFr[3] = {
-                    S_MOD_LFO_V1_FREQ | S_MOD_ENV_V1_FREQ,
-                    S_MOD_LFO_V2_FREQ | S_MOD_ENV_V2_FREQ,
-                    S_MOD_LFO_V3_FREQ | S_MOD_ENV_V3_FREQ};
+                static const unsigned int kPw[3] = {S_MOD_LFO_V1_PW | S_MOD_ENV_V1_PW,
+                                                    S_MOD_LFO_V2_PW | S_MOD_ENV_V2_PW,
+                                                    S_MOD_LFO_V3_PW | S_MOD_ENV_V3_PW};
+                static const unsigned int kFr[3] = {S_MOD_LFO_V1_FREQ | S_MOD_ENV_V1_FREQ,
+                                                    S_MOD_LFO_V2_FREQ | S_MOD_ENV_V2_FREQ,
+                                                    S_MOD_LFO_V3_FREQ | S_MOD_ENV_V3_FREQ};
                 for (int v = 0; v < 3; ++v)
                 {
                     const int off = kVoiceOffset[v];
-                    if ((kRoute[oper - 79] & kPw[v])
-                        && !(modrouting_ & kPw[v]))
+                    if ((kRoute[oper - 79] & kPw[v]) && !(modrouting_ & kPw[v]))
                     {
-                        sid_register(sidid_[AUD_SID],
-                                     off + B_SID_V1_PW_LO,
-                                     sidreg_[AUD_SID][off + B_SID_V1_PW_LO]);
-                        sid_register(sidid_[AUD_SID],
-                                     off + B_SID_V1_PW_HI,
-                                     sidreg_[AUD_SID][off + B_SID_V1_PW_HI]);
+                        sid_register(sidid_[AUD_SID], off + B_SID_V1_PW_LO, sidreg_[AUD_SID][off + B_SID_V1_PW_LO]);
+                        sid_register(sidid_[AUD_SID], off + B_SID_V1_PW_HI, sidreg_[AUD_SID][off + B_SID_V1_PW_HI]);
                     }
-                    if ((kRoute[oper - 79] & kFr[v])
-                        && !(modrouting_ & kFr[v]) && ckey_[v] != 0)
+                    if ((kRoute[oper - 79] & kFr[v]) && !(modrouting_ & kFr[v]) && ckey_[v] != 0)
                         assignVoice(v, 0);
                 }
-                if ((kRoute[oper - 79]
-                     & (S_MOD_LFO_FILTER | S_MOD_ENV_FILTER))
-                    && !(modrouting_
-                         & (S_MOD_LFO_FILTER | S_MOD_ENV_FILTER)))
+                if ((kRoute[oper - 79] & (S_MOD_LFO_FILTER | S_MOD_ENV_FILTER)) &&
+                    !(modrouting_ & (S_MOD_LFO_FILTER | S_MOD_ENV_FILTER)))
                 {
-                    sid_register(sidid_[AUD_SID], B_SID_FILT_LO,
-                                 sidreg_[AUD_SID][B_SID_FILT_LO]);
-                    sid_register(sidid_[AUD_SID], B_SID_FILT_HI,
-                                 sidreg_[AUD_SID][B_SID_FILT_HI]);
+                    sid_register(sidid_[AUD_SID], B_SID_FILT_LO, sidreg_[AUD_SID][B_SID_FILT_LO]);
+                    sid_register(sidid_[AUD_SID], B_SID_FILT_HI, sidreg_[AUD_SID][B_SID_FILT_HI]);
                 }
             }
             else
@@ -470,36 +625,59 @@ void SidVoice::controller(int oper, float value, int ivalue)
         // Attack/Sustain/Decay/Release (devices 102..105 ->
         // operators 93..96), controller order A/D/S/R: the
         // Sustain and Decay sliders are swapped, as in Bristol.
-        case 93: c.adsr(MOD_SID, kAttack, kVoiceOffset[2], ivalue); break;
-        case 94: c.adsr(MOD_SID, kDecay, kVoiceOffset[2], ivalue); break;
-        case 95: c.adsr(MOD_SID, kSustain, kVoiceOffset[2], ivalue); break;
-        case 96: c.adsr(MOD_SID, kRelease, kVoiceOffset[2], ivalue); break;
-        case 97: envgain_ = value; break;
+        case 93:
+            c.adsr(MOD_SID, kAttack, kVoiceOffset[2], ivalue);
+            break;
+        case 94:
+            c.adsr(MOD_SID, kDecay, kVoiceOffset[2], ivalue);
+            break;
+        case 95:
+            c.adsr(MOD_SID, kSustain, kVoiceOffset[2], ivalue);
+            break;
+        case 96:
+            c.adsr(MOD_SID, kRelease, kVoiceOffset[2], ivalue);
+            break;
+        case 97:
+            envgain_ = value;
+            break;
         case 98:
-            if (value == 0) modrouting_ &= ~S_MOD_LFO_DEPTH;
-            else modrouting_ |= S_MOD_LFO_DEPTH;
+            if (value == 0)
+                modrouting_ &= ~S_MOD_LFO_DEPTH;
+            else
+                modrouting_ |= S_MOD_LFO_DEPTH;
             break;
         case 99:
-            if (value == 0) modrouting_ &= ~S_MOD_ENV_DEPTH;
-            else modrouting_ |= S_MOD_ENV_DEPTH;
+            if (value == 0)
+                modrouting_ &= ~S_MOD_ENV_DEPTH;
+            else
+                modrouting_ |= S_MOD_ENV_DEPTH;
             break;
         case 100:
-            if (value == 0) modrouting_ &= ~S_MOD_PITCH;
-            else modrouting_ |= S_MOD_PITCH;
+            if (value == 0)
+                modrouting_ &= ~S_MOD_PITCH;
+            else
+                modrouting_ |= S_MOD_PITCH;
             break;
         case 101:
-            if (value == 0) modrouting_ &= ~S_MOD_T_LFO_RATE;
-            else modrouting_ |= S_MOD_T_LFO_RATE;
+            if (value == 0)
+                modrouting_ &= ~S_MOD_T_LFO_RATE;
+            else
+                modrouting_ |= S_MOD_T_LFO_RATE;
             break;
         case 102:
-            if (value == 0) modrouting_ &= ~S_MOD_T_LFO_DEPTH;
-            else modrouting_ |= S_MOD_T_LFO_DEPTH;
+            if (value == 0)
+                modrouting_ &= ~S_MOD_T_LFO_DEPTH;
+            else
+                modrouting_ |= S_MOD_T_LFO_DEPTH;
             break;
         case 103:
-            if (value == 0) modrouting_ &= ~S_MOD_T_ENV_DEPTH;
-            else modrouting_ |= S_MOD_T_ENV_DEPTH;
+            if (value == 0)
+                modrouting_ &= ~S_MOD_T_ENV_DEPTH;
+            else
+                modrouting_ |= S_MOD_T_ENV_DEPTH;
             break;
-        default: break;
+        default:
+            break;
     }
 }
 
@@ -512,7 +690,11 @@ void SidVoice::update(const Params& p)
     // mode does not retrigger clearVoices every block.
     int mode = 0;
     for (int i = 0; i < 5; ++i)
-        if (p.d[69 + i] > 0.5f) { mode = i; break; }
+        if (p.d[69 + i] > 0.5f)
+        {
+            mode = i;
+            break;
+        }
     if (full || mode != keymode_)
         controller(5, mode / 16384.0f, mode);
     for (int dev = 0; dev < kDevices; ++dev)
@@ -526,8 +708,7 @@ void SidVoice::update(const Params& p)
         {
             // sidLFOWave: exclusive; dispatch on/off per button
             // (loadMemoryShim sends all four, then forces noise).
-            controller(66 + (dev - 76), raw > 0.5f ? 1.0f / 16384 : 0.0f,
-                       raw > 0.5f ? 1 : 0);
+            controller(66 + (dev - 76), raw > 0.5f ? 1.0f / 16384 : 0.0f, raw > 0.5f ? 1 : 0);
             continue;
         }
         const int oper = deviceOperator(dev);
@@ -536,8 +717,7 @@ void SidVoice::update(const Params& p)
         if (deviceStepped(dev))
             controller(oper, raw / 16384.0f, (int) raw);
         else
-            controller(oper, raw * 16383.0f / 16384.0f,
-                       (int) (raw * 16383.0f));
+            controller(oper, raw * 16383.0f / 16384.0f, (int) (raw * 16383.0f));
     }
     if (full && p.d[76] > 0.5f)
         controller(66, 1.0f / 16384, 1); // loadMemoryShim force
@@ -552,9 +732,7 @@ void SidVoice::assignVoice(int voice, int flags)
     Chip c{sidid_, sidreg_, pw_};
     const int offset = kVoiceOffset[voice];
     if (flags & B_SID_TRIG)
-        flags_ |= (voice == 0 ? B_SID_E_GATE_V1
-                              : voice == 1 ? B_SID_E_GATE_V2
-                                           : B_SID_E_GATE_V3);
+        flags_ |= (voice == 0 ? B_SID_E_GATE_V1 : voice == 1 ? B_SID_E_GATE_V2 : B_SID_E_GATE_V3);
     if (flags & B_SID_REL)
     {
         c.flag(AUD_SID, offset + B_SID_V1_CONTROL, B_SID_V_GATE, 0);
@@ -562,16 +740,13 @@ void SidVoice::assignVoice(int voice, int flags)
     }
     c.flag(AUD_SID, offset + B_SID_V1_CONTROL, B_SID_V_GATE, 1);
     const unsigned int nf = freqmap[ckey_[voice] & 127];
-    unsigned int modf = (unsigned int) (nf * (tune_[voice]
-                                              * transpose_[voice]));
+    unsigned int modf = (unsigned int) (nf * (tune_[voice] * transpose_[voice]));
     while (modf > 65535)
         modf >>= 1;
     if (glide_[voice] == 0 || (flags & B_SID_RENEW))
     {
-        sid_register(sidid_[AUD_SID], offset + B_SID_V1_FREQ_LO,
-                     modf & 0x0ff);
-        sid_register(sidid_[AUD_SID], offset + B_SID_V1_FREQ_HI,
-                     modf >> 8);
+        sid_register(sidid_[AUD_SID], offset + B_SID_V1_FREQ_LO, modf & 0x0ff);
+        sid_register(sidid_[AUD_SID], offset + B_SID_V1_FREQ_HI, modf >> 8);
         sidreg_[AUD_SID][offset + B_SID_V1_FREQ_LO] = modf & 0x0ff;
         sidreg_[AUD_SID][offset + B_SID_V1_FREQ_HI] = (modf >> 8) & 0x0ff;
         dfreq_[voice] = cfreq_[voice] = (float) modf;
@@ -582,21 +757,24 @@ void SidVoice::assignVoice(int voice, int flags)
         dfreq_[voice] = (float) modf;
         if (cfreq_[voice] == 0)
             cfreq_[voice] = dfreq_[voice];
-        gliderate_[voice] = std::pow(
-            (float) M_E,
-            std::log(dfreq_[voice] / cfreq_[voice]) / glide_[voice]);
+        gliderate_[voice] = std::pow((float) M_E, std::log(dfreq_[voice] / cfreq_[voice]) / glide_[voice]);
     }
 }
 
 void SidVoice::poly1NoteLogic()
 {
     int low = 0, middle = 1, high = 2, i;
-    if (ckey_[low] > ckey_[middle]) std::swap(low, middle);
-    if (ckey_[middle] > ckey_[high]) std::swap(middle, high);
-    if (ckey_[low] > ckey_[middle]) std::swap(low, middle);
+    if (ckey_[low] > ckey_[middle])
+        std::swap(low, middle);
+    if (ckey_[middle] > ckey_[high])
+        std::swap(middle, high);
+    if (ckey_[low] > ckey_[middle])
+        std::swap(low, middle);
     if (ckey_[low] == 0)
     {
-        i = middle; middle = low; low = i; // Bristol: low=middle(old)
+        i = middle;
+        middle = low;
+        low = i; // Bristol: low=middle(old)
     }
     for (i = 1; i < 128; ++i)
     {
@@ -635,11 +813,11 @@ void SidVoice::poly1NoteLogic()
                     break;
                 }
             localmap_[i] = 0;
-            if (ccount_ < 0) ccount_ = 0;
+            if (ccount_ < 0)
+                ccount_ = 0;
             if (fv >= 0)
                 for (int j = 127; j > 0; --j)
-                    if (localmap_[j] > 0 && ckey_[0] != j
-                        && ckey_[1] != j && ckey_[2] != j)
+                    if (localmap_[j] > 0 && ckey_[0] != j && ckey_[1] != j && ckey_[2] != j)
                     {
                         ckey_[fv] = j;
                         velocity_[middle] = keyVel_[j];
@@ -670,8 +848,7 @@ void SidVoice::poly3NoteLogic()
             if (localmap_[i] != i)
             {
                 int voice = 2;
-                if (ckey_[0] == 0
-                    || (ckey_[2] != 0 && ckey_[0] > ckey_[2]))
+                if (ckey_[0] == 0 || (ckey_[2] != 0 && ckey_[0] > ckey_[2]))
                     voice = 0;
                 ckey_[voice] = i;
                 lvel_ = velocity_[voice] = keyVel_[i];
@@ -685,14 +862,19 @@ void SidVoice::poly3NoteLogic()
         {
             if (ckey_[0] == i)
             {
-                assignVoice(0, B_SID_REL); ckey_[0] = 0; --ccount_;
+                assignVoice(0, B_SID_REL);
+                ckey_[0] = 0;
+                --ccount_;
             }
             else if (ckey_[2] == i)
             {
-                assignVoice(2, B_SID_REL); ckey_[2] = 0; --ccount_;
+                assignVoice(2, B_SID_REL);
+                ckey_[2] = 0;
+                --ccount_;
             }
             localmap_[i] = 0;
-            if (ccount_ < 0) ccount_ = 0;
+            if (ccount_ < 0)
+                ccount_ = 0;
         }
     }
 }
@@ -714,8 +896,7 @@ void SidVoice::poly4NoteLogic()
             if (localmap_[i] != i)
             {
                 int voice = 2;
-                if (ckey_[0] == 0
-                    || (ckey_[2] != 0 && ckey_[0] < ckey_[2]))
+                if (ckey_[0] == 0 || (ckey_[2] != 0 && ckey_[0] < ckey_[2]))
                     voice = 0;
                 ckey_[voice] = i;
                 lvel_ = velocity_[voice] = keyVel_[i];
@@ -729,29 +910,31 @@ void SidVoice::poly4NoteLogic()
         {
             if (ckey_[0] == i)
             {
-                assignVoice(0, B_SID_REL); ckey_[0] = 0; --ccount_;
+                assignVoice(0, B_SID_REL);
+                ckey_[0] = 0;
+                --ccount_;
             }
             else if (ckey_[2] == i)
             {
-                assignVoice(2, B_SID_REL); ckey_[2] = 0; --ccount_;
+                assignVoice(2, B_SID_REL);
+                ckey_[2] = 0;
+                --ccount_;
             }
             localmap_[i] = 0;
-            if (ccount_ < 0) ccount_ = 0;
+            if (ccount_ < 0)
+                ccount_ = 0;
         }
     }
 }
 
 int SidVoice::checkModTrigger() const
 {
-    if ((flags_ & (B_SID_E_GATE_V1 | B_SID_E_GATE_V2
-                   | B_SID_E_GATE_V3)) == 0)
+    if ((flags_ & (B_SID_E_GATE_V1 | B_SID_E_GATE_V2 | B_SID_E_GATE_V3)) == 0)
         return 0;
-    auto voiceHit = [&](int v, unsigned int gate, int mixBit,
-                        unsigned int envPw, unsigned int envFreq) {
-        return (flags_ & gate)
-            && (((sidreg_[AUD_SID][B_SID_FILT_RES_F] & mixBit)
-                 && (modrouting_ & S_MOD_ENV_FILTER))
-                || (modrouting_ & (envPw | envFreq)));
+    auto voiceHit = [&](int v, unsigned int gate, int mixBit, unsigned int envPw, unsigned int envFreq) {
+        return (flags_ & gate) &&
+               (((sidreg_[AUD_SID][B_SID_FILT_RES_F] & mixBit) && (modrouting_ & S_MOD_ENV_FILTER)) ||
+                (modrouting_ & (envPw | envFreq)));
     };
     switch (keymode_)
     {
@@ -760,19 +943,19 @@ int SidVoice::checkModTrigger() const
         case kKeyPoly1:
             return 1;
         case kKeyPoly2:
-            if (voiceHit(0, B_SID_E_GATE_V1, B_SID_F_MIX_V_1,
-                         S_MOD_ENV_V1_PW, S_MOD_ENV_V1_FREQ)) return 1;
-            if (voiceHit(1, B_SID_E_GATE_V2, B_SID_F_MIX_V_2,
-                         S_MOD_ENV_V2_PW, S_MOD_ENV_V2_FREQ)) return 1;
-            if (voiceHit(2, B_SID_E_GATE_V3, B_SID_F_MIX_V_3,
-                         S_MOD_ENV_V3_PW, S_MOD_ENV_V3_FREQ)) return 1;
+            if (voiceHit(0, B_SID_E_GATE_V1, B_SID_F_MIX_V_1, S_MOD_ENV_V1_PW, S_MOD_ENV_V1_FREQ))
+                return 1;
+            if (voiceHit(1, B_SID_E_GATE_V2, B_SID_F_MIX_V_2, S_MOD_ENV_V2_PW, S_MOD_ENV_V2_FREQ))
+                return 1;
+            if (voiceHit(2, B_SID_E_GATE_V3, B_SID_F_MIX_V_3, S_MOD_ENV_V3_PW, S_MOD_ENV_V3_FREQ))
+                return 1;
             break;
         case kKeyPoly3:
         case kKeyPoly4:
-            if (voiceHit(0, B_SID_E_GATE_V1, B_SID_F_MIX_V_1,
-                         S_MOD_ENV_V1_PW, S_MOD_ENV_V1_FREQ)) return 1;
-            if (voiceHit(2, B_SID_E_GATE_V3, B_SID_F_MIX_V_3,
-                         S_MOD_ENV_V3_PW, S_MOD_ENV_V3_FREQ)) return 1;
+            if (voiceHit(0, B_SID_E_GATE_V1, B_SID_F_MIX_V_1, S_MOD_ENV_V1_PW, S_MOD_ENV_V1_FREQ))
+                return 1;
+            if (voiceHit(2, B_SID_E_GATE_V3, B_SID_F_MIX_V_3, S_MOD_ENV_V3_PW, S_MOD_ENV_V3_FREQ))
+                return 1;
             break;
     }
     return 0;
@@ -786,7 +969,8 @@ void SidVoice::operate(int numSamples, float* out)
     Chip c{sidid_, sidreg_, pw_};
     int vcount = 0;
     for (int i = 0; i < 127; ++i)
-        if (key_[i]) ++vcount;
+        if (key_[i])
+            ++vcount;
 
     if (keymode_ == kKeyMono)
     {
@@ -800,8 +984,7 @@ void SidVoice::operate(int numSamples, float* out)
                 c.flag(MOD_SID, B_SID_V3_CONTROL, B_SID_V_GATE, 0);
             }
             ckey_[0] = ckey_[1] = ckey_[2] = 0;
-            lvel_ = velocity_[0] = velocity_[1] = velocity_[2]
-                = keyVel_[lastKey_ & 127];
+            lvel_ = velocity_[0] = velocity_[1] = velocity_[2] = keyVel_[lastKey_ & 127];
         }
         else if (lastKey_ != ckey_[0])
         {
@@ -810,8 +993,7 @@ void SidVoice::operate(int numSamples, float* out)
             assignVoice(0, B_SID_NEW | B_SID_TRIG);
             assignVoice(1, B_SID_NEW | B_SID_TRIG);
             assignVoice(2, B_SID_NEW | B_SID_TRIG);
-            lvel_ = velocity_[0] = velocity_[1] = velocity_[2]
-                = keyVel_[lastKey_ & 127];
+            lvel_ = velocity_[0] = velocity_[1] = velocity_[2] = keyVel_[lastKey_ & 127];
         }
     }
     else if (keymode_ == kKeyPoly1 || keymode_ == kKeyPoly2)
@@ -823,9 +1005,8 @@ void SidVoice::operate(int numSamples, float* out)
 
     if (modrouting_ & S_MOD_T_LFO_RATE)
     {
-        const int tmp3 = (int) (((sidreg_[MOD_SID][B_SID_V3_FREQ_HI] << 8)
-                                 + sidreg_[MOD_SID][B_SID_V3_FREQ_LO])
-                                * lvel_);
+        const int tmp3 =
+            (int) (((sidreg_[MOD_SID][B_SID_V3_FREQ_HI] << 8) + sidreg_[MOD_SID][B_SID_V3_FREQ_LO]) * lvel_);
         sid_register(sidid_[MOD_SID], B_SID_V3_FREQ_HI, tmp3 >> 8);
         sid_register(sidid_[MOD_SID], B_SID_V3_FREQ_LO, tmp3 & 0x0ff);
     }
@@ -843,17 +1024,14 @@ void SidVoice::operate(int numSamples, float* out)
         else
             modout_ = sid_IO(sidid_[MOD_SID], B_SID_ANALOGUE_IO, 0.0f);
 
-        float osc3 = sidreg_[MOD_SID][B_SID_OSC_3_OUT]
-            = (unsigned char) sid_register(sidid_[MOD_SID],
-                                           B_SID_OSC_3_OUT, 0);
-        const float env3 = sidreg_[MOD_SID][B_SID_ENV_3_OUT]
-            = (unsigned char) sid_register(sidid_[MOD_SID],
-                                           B_SID_ENV_3_OUT, 0);
+        float osc3 = sidreg_[MOD_SID][B_SID_OSC_3_OUT] =
+            (unsigned char) sid_register(sidid_[MOD_SID], B_SID_OSC_3_OUT, 0);
+        const float env3 = sidreg_[MOD_SID][B_SID_ENV_3_OUT] =
+            (unsigned char) sid_register(sidid_[MOD_SID], B_SID_ENV_3_OUT, 0);
 
         if (modrouting_ & S_MOD_NOISE)
         {
-            if (((noisegate_ == 0) && (osc3 > 0))
-                || ((noisegate_ != 0) && (osc3 == 0)))
+            if (((noisegate_ == 0) && (osc3 > 0)) || ((noisegate_ != 0) && (osc3 == 0)))
             {
                 if ((noisesample_ = modout_ * 255) > 255)
                     noisesample_ = 255;
@@ -863,36 +1041,27 @@ void SidVoice::operate(int numSamples, float* out)
         }
 
         // PW mods
-        static const unsigned int kLfoPw[3] = {S_MOD_LFO_V1_PW,
-            S_MOD_LFO_V2_PW, S_MOD_LFO_V3_PW};
-        static const unsigned int kEnvPw[3] = {S_MOD_ENV_V1_PW,
-            S_MOD_ENV_V2_PW, S_MOD_ENV_V3_PW};
-        static const unsigned int kLfoFreq[3] = {S_MOD_LFO_V1_FREQ,
-            S_MOD_LFO_V2_FREQ, S_MOD_LFO_V3_FREQ};
-        static const unsigned int kEnvFreq[3] = {S_MOD_ENV_V1_FREQ,
-            S_MOD_ENV_V2_FREQ, S_MOD_ENV_V3_FREQ};
+        static const unsigned int kLfoPw[3] = {S_MOD_LFO_V1_PW, S_MOD_LFO_V2_PW, S_MOD_LFO_V3_PW};
+        static const unsigned int kEnvPw[3] = {S_MOD_ENV_V1_PW, S_MOD_ENV_V2_PW, S_MOD_ENV_V3_PW};
+        static const unsigned int kLfoFreq[3] = {S_MOD_LFO_V1_FREQ, S_MOD_LFO_V2_FREQ, S_MOD_LFO_V3_FREQ};
+        static const unsigned int kEnvFreq[3] = {S_MOD_ENV_V1_FREQ, S_MOD_ENV_V2_FREQ, S_MOD_ENV_V3_FREQ};
         for (int v = 0; v < 3; ++v)
         {
             const int off = kVoiceOffset[v];
             if (modrouting_ & (kLfoPw[v] | kEnvPw[v]))
             {
-                int tmp3 = sidreg_[AUD_SID][off + B_SID_V1_PW_LO]
-                    + ((sidreg_[AUD_SID][off + B_SID_V1_PW_HI] & 0x0f) << 8);
+                int tmp3 =
+                    sidreg_[AUD_SID][off + B_SID_V1_PW_LO] + ((sidreg_[AUD_SID][off + B_SID_V1_PW_HI] & 0x0f) << 8);
                 if (modrouting_ & kLfoPw[v])
-                    tmp3 += (int) (osc3 * lfogain_ * 15.0f
-                        * (modrouting_ & S_MOD_LFO_DEPTH ? cc1 : 1)
-                        * (modrouting_ & S_MOD_T_LFO_DEPTH
-                               ? velocity_[v] : 1));
+                    tmp3 += (int) (osc3 * lfogain_ * 15.0f * (modrouting_ & S_MOD_LFO_DEPTH ? cc1 : 1) *
+                                   (modrouting_ & S_MOD_T_LFO_DEPTH ? velocity_[v] : 1));
                 if (modrouting_ & kEnvPw[v])
-                    tmp3 += (int) (env3 * envgain_ * 15.0f
-                        * (modrouting_ & S_MOD_ENV_DEPTH ? cc1 : 1)
-                        * (modrouting_ & S_MOD_T_ENV_DEPTH
-                               ? velocity_[v] : 1));
-                if (tmp3 > 4095) tmp3 = 4095;
-                sid_register(sidid_[AUD_SID], off + B_SID_V1_PW_LO,
-                             tmp3 & 0x0ff);
-                sid_register(sidid_[AUD_SID], off + B_SID_V1_PW_HI,
-                             (tmp3 >> 8) & 0x0f);
+                    tmp3 += (int) (env3 * envgain_ * 15.0f * (modrouting_ & S_MOD_ENV_DEPTH ? cc1 : 1) *
+                                   (modrouting_ & S_MOD_T_ENV_DEPTH ? velocity_[v] : 1));
+                if (tmp3 > 4095)
+                    tmp3 = 4095;
+                sid_register(sidid_[AUD_SID], off + B_SID_V1_PW_LO, tmp3 & 0x0ff);
+                sid_register(sidid_[AUD_SID], off + B_SID_V1_PW_HI, (tmp3 >> 8) & 0x0f);
             }
         }
 
@@ -911,11 +1080,9 @@ void SidVoice::operate(int numSamples, float* out)
                     if ((tmp3 = (int) (tmp3 * pitch)) > 65535)
                         tmp3 = 65535;
                     sid_register(sidid_[AUD_SID], off + B_SID_V1_FREQ_LO,
-                        sidreg_[AUD_SID][off + B_SID_V1_FREQ_LO]
-                            = tmp3 & 0x0ff);
+                                 sidreg_[AUD_SID][off + B_SID_V1_FREQ_LO] = tmp3 & 0x0ff);
                     sid_register(sidid_[AUD_SID], off + B_SID_V1_FREQ_HI,
-                        sidreg_[AUD_SID][off + B_SID_V1_FREQ_HI]
-                            = tmp3 >> 8);
+                                 sidreg_[AUD_SID][off + B_SID_V1_FREQ_HI] = tmp3 >> 8);
                 }
             }
         }
@@ -926,45 +1093,36 @@ void SidVoice::operate(int numSamples, float* out)
             const int off = kVoiceOffset[v];
             if (modrouting_ & (kLfoFreq[v] | kEnvFreq[v]))
             {
-                int tmp3 = sidreg_[AUD_SID][off + B_SID_V1_FREQ_LO]
-                    + (sidreg_[AUD_SID][off + B_SID_V1_FREQ_HI] << 8);
+                int tmp3 = sidreg_[AUD_SID][off + B_SID_V1_FREQ_LO] + (sidreg_[AUD_SID][off + B_SID_V1_FREQ_HI] << 8);
                 if (modrouting_ & kLfoFreq[v])
-                    tmp3 = (int) (tmp3 * (1.0f + osc3 * lfogain_
-                        * lfogain_ * 0.015625f
-                        * (modrouting_ & S_MOD_LFO_DEPTH ? cc1 : 1)
-                        * (modrouting_ & S_MOD_T_LFO_DEPTH
-                               ? velocity_[v] : 1)));
+                    tmp3 = (int) (tmp3 * (1.0f + osc3 * lfogain_ * lfogain_ * 0.015625f *
+                                                     (modrouting_ & S_MOD_LFO_DEPTH ? cc1 : 1) *
+                                                     (modrouting_ & S_MOD_T_LFO_DEPTH ? velocity_[v] : 1)));
                 if (modrouting_ & kEnvFreq[v])
-                    tmp3 = (int) (tmp3 * (1.0f + env3 * envgain_
-                        * envgain_ * 0.015625f
-                        * (modrouting_ & S_MOD_ENV_DEPTH ? cc1 : 1)
-                        * (modrouting_ & S_MOD_T_ENV_DEPTH
-                               ? velocity_[v] : 1)));
-                if (tmp3 > 65535) tmp3 = 65535;
-                sid_register(sidid_[AUD_SID], off + B_SID_V1_FREQ_LO,
-                             tmp3 & 0x0ff);
-                sid_register(sidid_[AUD_SID], off + B_SID_V1_FREQ_HI,
-                             (tmp3 >> 8) & 0x0ff);
+                    tmp3 = (int) (tmp3 * (1.0f + env3 * envgain_ * envgain_ * 0.015625f *
+                                                     (modrouting_ & S_MOD_ENV_DEPTH ? cc1 : 1) *
+                                                     (modrouting_ & S_MOD_T_ENV_DEPTH ? velocity_[v] : 1)));
+                if (tmp3 > 65535)
+                    tmp3 = 65535;
+                sid_register(sidid_[AUD_SID], off + B_SID_V1_FREQ_LO, tmp3 & 0x0ff);
+                sid_register(sidid_[AUD_SID], off + B_SID_V1_FREQ_HI, (tmp3 >> 8) & 0x0ff);
             }
         }
 
         // Filter mods
         if (modrouting_ & (S_MOD_LFO_FILTER | S_MOD_ENV_FILTER))
         {
-            int tmp3 = (sidreg_[AUD_SID][B_SID_FILT_LO] & 0x07)
-                + (sidreg_[AUD_SID][B_SID_FILT_HI] << 3);
+            int tmp3 = (sidreg_[AUD_SID][B_SID_FILT_LO] & 0x07) + (sidreg_[AUD_SID][B_SID_FILT_HI] << 3);
             if (modrouting_ & S_MOD_LFO_FILTER)
-                tmp3 += (int) (osc3 * lfogain_ * lfogain_ * 8.0f
-                    * (modrouting_ & S_MOD_LFO_DEPTH ? cc1 : 1)
-                    * (modrouting_ & S_MOD_T_LFO_DEPTH ? lvel_ : 1));
+                tmp3 += (int) (osc3 * lfogain_ * lfogain_ * 8.0f * (modrouting_ & S_MOD_LFO_DEPTH ? cc1 : 1) *
+                               (modrouting_ & S_MOD_T_LFO_DEPTH ? lvel_ : 1));
             if (modrouting_ & S_MOD_ENV_FILTER)
-                tmp3 += (int) (env3 * envgain_ * envgain_ * 8.0f
-                    * (modrouting_ & S_MOD_ENV_DEPTH ? cc1 : 1)
-                    * (modrouting_ & S_MOD_T_ENV_DEPTH ? lvel_ : 1));
-            if (tmp3 > 2047) tmp3 = 2047;
+                tmp3 += (int) (env3 * envgain_ * envgain_ * 8.0f * (modrouting_ & S_MOD_ENV_DEPTH ? cc1 : 1) *
+                               (modrouting_ & S_MOD_T_ENV_DEPTH ? lvel_ : 1));
+            if (tmp3 > 2047)
+                tmp3 = 2047;
             sid_register(sidid_[AUD_SID], B_SID_FILT_LO, tmp3 & 0x07);
-            sid_register(sidid_[AUD_SID], B_SID_FILT_HI,
-                         (tmp3 >> 3) & 0xff);
+            sid_register(sidid_[AUD_SID], B_SID_FILT_HI, (tmp3 >> 3) & 0xff);
         }
 
         // Gate flap for retrigger, then generate the chunk.
@@ -990,8 +1148,7 @@ void SidVoice::operate(int numSamples, float* out)
             flags_ &= ~B_SID_E_GATE_V3;
         }
         else
-            flags_ &= ~(B_SID_E_GATE_V1 | B_SID_E_GATE_V2
-                        | B_SID_E_GATE_V3);
+            flags_ &= ~(B_SID_E_GATE_V1 | B_SID_E_GATE_V2 | B_SID_E_GATE_V3);
 
         for (int s = 1; s < chunk; ++s)
             out[i + s] = sid_IO(sidid_[AUD_SID], B_SID_ANALOGUE_IO, 0.0f);
@@ -1007,17 +1164,13 @@ void SidVoice::operate(int numSamples, float* out)
             const int off = kVoiceOffset[v];
             if (gliderate_[v] == 0)
                 cfreq_[v] = dfreq_[v];
-            else if ((gliderate_[v] > 1.0f)
-                     && ((cfreq_[v] *= gliderate_[v]) > dfreq_[v]))
+            else if ((gliderate_[v] > 1.0f) && ((cfreq_[v] *= gliderate_[v]) > dfreq_[v]))
                 cfreq_[v] = dfreq_[v];
-            else if ((gliderate_[v] < 1.0f)
-                     && ((cfreq_[v] *= gliderate_[v]) < dfreq_[v]))
+            else if ((gliderate_[v] < 1.0f) && ((cfreq_[v] *= gliderate_[v]) < dfreq_[v]))
                 cfreq_[v] = dfreq_[v];
             const int ifreq = (int) cfreq_[v];
-            sid_register(sidid_[AUD_SID], off + B_SID_V1_FREQ_LO,
-                         ifreq & 0x0ff);
-            sid_register(sidid_[AUD_SID], off + B_SID_V1_FREQ_HI,
-                         ifreq >> 8);
+            sid_register(sidid_[AUD_SID], off + B_SID_V1_FREQ_LO, ifreq & 0x0ff);
+            sid_register(sidid_[AUD_SID], off + B_SID_V1_FREQ_HI, ifreq >> 8);
             sidreg_[AUD_SID][off + B_SID_V1_FREQ_LO] = ifreq & 0x0ff;
             sidreg_[AUD_SID][off + B_SID_V1_FREQ_HI] = (ifreq >> 8) & 0x0ff;
         }
@@ -1028,8 +1181,7 @@ void SidVoice::operate(int numSamples, float* out)
         if ((arpegcount_ -= 16) < 0)
         {
             arpegcount_ = arpegspeed_;
-            if ((++arpegcurrent_ >= 16)
-                || (arpegtable_[arpegcurrent_] == 0))
+            if ((++arpegcurrent_ >= 16) || (arpegtable_[arpegcurrent_] == 0))
             {
                 if (arpegtable_[arpegcurrent_ = 0] == 0)
                 {
@@ -1076,7 +1228,11 @@ void SidVoice::noteOff(int note)
         // Mono preference falls back to a still-held key
         // (Bristol voice->key.key from its note logic).
         for (int i = 127; i >= 0; --i)
-            if (key_[i]) { lastKey_ = i; break; }
+            if (key_[i])
+            {
+                lastKey_ = i;
+                break;
+            }
     }
     tailSamples_ = (int) (sampleRate_ * 10.0);
 }
@@ -1119,8 +1275,7 @@ void SidVoice::render(int numSamples, float* outL, float* outR)
     // offset that would thump and eat headroom. One-pole
     // DC blocker at ~10 Hz (platform normalisation only;
     // chip behaviour untouched).
-    const float k = (float) (2.0 * 3.14159265358979 * 10.0
-                             / sampleRate_);
+    const float k = (float) (2.0 * 3.14159265358979 * 10.0 / sampleRate_);
     for (int i = 0; i < numSamples; ++i)
     {
         const float x = outL[i] - dc;

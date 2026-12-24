@@ -75,13 +75,16 @@ namespace prophetdco {
 
 // Clamp helper (field fix 2026-12-11): SynthEdit panel knobs default to
 // 0..10, so every 0..1 pin is clamped here, in the setter, before use.
-inline float clamp01(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
+inline float clamp01(float v)
+{
+    return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+}
 
-inline constexpr int kWaveSize = 1024;   // PROPHETDCO_WAVE_SZE
-inline constexpr int kWaveMask = 1023;   // PROPHETDCO_WAVE_SZE - 1
-inline constexpr float kPwMin = 50.0f;   // PROPHETDCO_PW_MIN (5% duty)
-inline constexpr float kPwMax = 975.0f;  // PROPHETDCO_PW_MAX (95% duty)
-inline constexpr float kVpo = 12.0f;     // BRISTOL_VPO (bristol.h:273)
+inline constexpr int kWaveSize = 1024;  // PROPHETDCO_WAVE_SZE
+inline constexpr int kWaveMask = 1023;  // PROPHETDCO_WAVE_SZE - 1
+inline constexpr float kPwMin = 50.0f;  // PROPHETDCO_PW_MIN (5% duty)
+inline constexpr float kPwMax = 975.0f; // PROPHETDCO_PW_MAX (95% duty)
+inline constexpr float kVpo = 12.0f;    // BRISTOL_VPO (bristol.h:273)
 // Output normalisation: Bristol internal levels are +-12 (VPO), the BLO
 // ramp peaks near +-20, so divide by 24 for roughly +-1.0 audio.
 inline constexpr float kOutScale = 1.0f / 24.0f;
@@ -94,11 +97,27 @@ public:
 
     // --- Parameters (prophetdco.c pdcoparam(), cases 0-11) ---
     // Pulse width 0..1 -> width = value * 512. Default 0.5 (= 256).
-    void setPulseWidth(float value) { width_ = clamp01(value) * (kWaveSize / 2.0f); dirty_ = true; }
+    void setPulseWidth(float value)
+    {
+        width_ = clamp01(value) * (kWaveSize / 2.0f);
+        dirty_ = true;
+    }
     // Ramp / triangle / sine mix on/off (params 4/5/8). Default ramp on.
-    void setRamp(bool on) { ramp_ = on; dirty_ = true; }
-    void setTriangle(bool on) { tri_ = on; dirty_ = true; }
-    void setSine(bool on) { sine_ = on; dirty_ = true; }
+    void setRamp(bool on)
+    {
+        ramp_ = on;
+        dirty_ = true;
+    }
+    void setTriangle(bool on)
+    {
+        tri_ = on;
+        dirty_ = true;
+    }
+    void setSine(bool on)
+    {
+        sine_ = on;
+        dirty_ = true;
+    }
     // PWM square on/off (param 6). Default off.
     void setPwm(bool on) { pwm_ = on; }
     // Sync on/off (param 7). Default off.
@@ -119,8 +138,18 @@ public:
     void setGain(float value) { gain_ = clamp01(value); }
 
     // KEYON: reset the wavetable phase to 0 and rebuild the mixed wave.
-    void noteOn() { phase_ = 0.0f; dirty_ = true; }
-    void reset() { phase_ = 0.0f; ssg_ = 1.0f; lsv_ = 0.0f; dirty_ = true; }
+    void noteOn()
+    {
+        phase_ = 0.0f;
+        dirty_ = true;
+    }
+    void reset()
+    {
+        phase_ = 0.0f;
+        ssg_ = 1.0f;
+        lsv_ = 0.0f;
+        dirty_ = true;
+    }
 
     // Render one block.
     //   pitch[]   : normalized 1 V/oct per sample (0.5 = A440:
@@ -134,8 +163,7 @@ public:
     //               which case no sync happens (also needs Sync On).
     //   syncOn    : sync enabled (param 7).
     //   out[]     : mono output, frames samples.
-    void render(const float* pitch, const float* trigger,
-                const float* pwmMod, const float* syncIn, bool syncOn,
+    void render(const float* pitch, const float* trigger, const float* pwmMod, const float* syncIn, bool syncOn,
                 float* out, int frames);
 
     // Helpers exposed for the test harness (same formulas as the engine).
@@ -153,18 +181,18 @@ private:
     double sampleRate_ = 44100.0;
 
     // Parameters (pdcoparam() state).
-    float width_ = 256.0f;    // param 0, in wavetable samples
-    bool ramp_ = true;        // param 4
-    bool tri_ = false;        // param 5
-    bool sine_ = false;       // param 8
-    bool pwm_ = false;        // param 6
-    bool sync_ = false;       // param 7
-    float transpose_ = 1.0f;  // param 1 factor
-    float tune_ = 1.0f;       // param 2 factor
-    float semitone_ = 1.0f;   // param 9 factor
-    float fineSemi_ = 1.0f;   // param 10 factor
-    float bend_ = 1.0f;       // param 11 factor
-    float gain_ = 1.0f;       // param 3
+    float width_ = 256.0f;   // param 0, in wavetable samples
+    bool ramp_ = true;       // param 4
+    bool tri_ = false;       // param 5
+    bool sine_ = false;      // param 8
+    bool pwm_ = false;       // param 6
+    bool sync_ = false;      // param 7
+    float transpose_ = 1.0f; // param 1 factor
+    float tune_ = 1.0f;      // param 2 factor
+    float semitone_ = 1.0f;  // param 9 factor
+    float fineSemi_ = 1.0f;  // param 10 factor
+    float bend_ = 1.0f;      // param 11 factor
+    float gain_ = 1.0f;      // param 3
 
     // Per-voice state (bristolPROPHETDCOlocal, prophetdco.h).
     float phase_ = 0.0f; // wtp

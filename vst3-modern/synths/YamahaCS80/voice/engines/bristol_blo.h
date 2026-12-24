@@ -24,7 +24,8 @@ inline constexpr int kBloSize = 1024;
 inline constexpr int kBloHarmonics = 31;
 inline constexpr float kVpo = 12.0f;
 
-struct BloTables {
+struct BloTables
+{
     float sine[kBloSize] = {};
     float cosine[kBloSize] = {};
     float square[kBloSize] = {};
@@ -35,28 +36,37 @@ struct BloTables {
 
     void build()
     {
-        for (int i = 0; i < kBloSize; ++i) {
+        for (int i = 0; i < kBloSize; ++i)
+        {
             sine[i] = std::sin(2.0f * static_cast<float>(M_PI) * i / kBloSize) * kVpo;
             cosine[i] = std::cos(2.0f * static_cast<float>(M_PI) * i / kBloSize) * kVpo;
         }
         // Square (blo.c:101-110).
-        for (int j = 1; j <= kBloHarmonics; j += 2) {
+        for (int j = 1; j <= kBloHarmonics; j += 2)
+        {
             int k = 0;
             const float gain = 1.0f / static_cast<float>(j);
-            for (int i = 0; i < kBloSize; ++i) {
+            for (int i = 0; i < kBloSize; ++i)
+            {
                 square[i] += sine[k] * gain;
-                if ((k += j) >= kBloSize) k -= kBloSize;
+                if ((k += j) >= kBloSize)
+                    k -= kBloSize;
             }
         }
         // Saw (blo.c:134-155), then ramp = -saw (blo.c:158-159).
         float saw[kBloSize] = {};
-        for (int j = 1; j <= kBloHarmonics; ++j) {
+        for (int j = 1; j <= kBloHarmonics; ++j)
+        {
             int k = 0;
             const float gain = 1.0f / static_cast<float>(j);
-            for (int i = 0; i < kBloSize; ++i) {
-                if (j & 1) saw[i] += sine[k] * gain;
-                else saw[i] -= sine[k] * gain;
-                if ((k += j) >= kBloSize) k -= kBloSize;
+            for (int i = 0; i < kBloSize; ++i)
+            {
+                if (j & 1)
+                    saw[i] += sine[k] * gain;
+                else
+                    saw[i] -= sine[k] * gain;
+                if ((k += j) >= kBloSize)
+                    k -= kBloSize;
             }
         }
         for (int i = 0; i < kBloSize; ++i)
@@ -64,12 +74,15 @@ struct BloTables {
         // Triangle (blo.c:162-185).
         for (int i = 0; i < kBloSize; ++i)
             triangle[i] = sine[i];
-        for (int j = 3; j <= kBloHarmonics; j += 2) {
+        for (int j = 3; j <= kBloHarmonics; j += 2)
+        {
             int k = 0;
             const float gain = 1.0f / static_cast<float>(j * j);
-            for (int i = 0; i < kBloSize; ++i) {
+            for (int i = 0; i < kBloSize; ++i)
+            {
                 triangle[i] += cosine[k] * gain;
-                if ((k += j) >= kBloSize) k -= kBloSize;
+                if ((k += j) >= kBloSize)
+                    k -= kBloSize;
             }
         }
     }

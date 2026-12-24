@@ -15,75 +15,130 @@ using namespace bristolvoice;
 
 namespace {
 // Engine output indices (bristolarp2600.h ARP_O_*).
-enum {
-    O_PREAMP = 0, O_RINGMOD = 1, O_ENVFOLLOW = 2,
-    O_VCO1_SAW = 3, O_VCO1_SQR = 4,
-    O_VCO2_TRI = 5, O_VCO2_SIN = 6, O_VCO2_SAW = 7, O_VCO2_SQR = 8,
-    O_VCO3_TRI = 9, O_VCO3_SIN = 10, O_VCO3_SAW = 11, O_VCO3_SQR = 12,
-    O_VCF = 13, O_ADSR = 14, O_AR = 15, O_VCA = 16, O_MIXER = 17,
-    O_NOISE = 18, O_CLOCK = 19, O_SH = 20, O_SWITCH = 21,
-    O_MIX_OUT1 = 22, O_MIX_OUT2 = 23, O_MIX_1 = 24, O_MIX_2 = 25,
-    O_MIX_2_2 = 26, O_LAG = 27, O_PAN = 28,
-    O_IN_1 = 29, O_IN_2 = 30, O_IN_3 = 31, O_IN_4 = 32,
-    O_KBD_CV = 33, O_ZERO = 34
+enum
+{
+    O_PREAMP = 0,
+    O_RINGMOD = 1,
+    O_ENVFOLLOW = 2,
+    O_VCO1_SAW = 3,
+    O_VCO1_SQR = 4,
+    O_VCO2_TRI = 5,
+    O_VCO2_SIN = 6,
+    O_VCO2_SAW = 7,
+    O_VCO2_SQR = 8,
+    O_VCO3_TRI = 9,
+    O_VCO3_SIN = 10,
+    O_VCO3_SAW = 11,
+    O_VCO3_SQR = 12,
+    O_VCF = 13,
+    O_ADSR = 14,
+    O_AR = 15,
+    O_VCA = 16,
+    O_MIXER = 17,
+    O_NOISE = 18,
+    O_CLOCK = 19,
+    O_SH = 20,
+    O_SWITCH = 21,
+    O_MIX_OUT1 = 22,
+    O_MIX_OUT2 = 23,
+    O_MIX_1 = 24,
+    O_MIX_2 = 25,
+    O_MIX_2_2 = 26,
+    O_LAG = 27,
+    O_PAN = 28,
+    O_IN_1 = 29,
+    O_IN_2 = 30,
+    O_IN_3 = 31,
+    O_IN_4 = 32,
+    O_KBD_CV = 33,
+    O_ZERO = 34
 };
 // Engine input indices (ARP_I_*).
-enum {
-    I_ENVFOLLOW = 0, I_RM1 = 1, I_RM2 = 2,
-    I_VCO1_KBD = 3, I_VCO1_SH = 4, I_VCO1_ADSR = 5, I_VCO1_VCO2 = 6,
-    I_VCO2_KBD = 7, I_VCO2_SH = 8, I_VCO2_ADSR = 9, I_VCO2_VCO1 = 10,
+enum
+{
+    I_ENVFOLLOW = 0,
+    I_RM1 = 1,
+    I_RM2 = 2,
+    I_VCO1_KBD = 3,
+    I_VCO1_SH = 4,
+    I_VCO1_ADSR = 5,
+    I_VCO1_VCO2 = 6,
+    I_VCO2_KBD = 7,
+    I_VCO2_SH = 8,
+    I_VCO2_ADSR = 9,
+    I_VCO2_VCO1 = 10,
     I_VCO2_NSE = 11,
-    I_VCO3_KBD = 12, I_VCO3_NSE = 13, I_VCO3_ADSR = 14,
-    I_VCO3_SIN = 15, I_VCO3_TRI = 16,
-    I_FILT_RM = 17, I_FILT_1SQR = 18, I_FILT_2SQR = 19,
-    I_FILT_3TRI = 20, I_FILT_NSE = 21, I_FILT_KBD = 22,
-    I_FILT_ADSR = 23, I_FILT_2SIN = 24,
-    I_ADSR_GATE = 25, I_AR_GATE = 26, I_VCA_GATE = 27,
-    I_VCA_TRIG = 28, I_VCA_VCF = 29, I_VCA_RM = 30,
-    I_VCA_AR = 31, I_VCA_ADSR = 32,
-    I_MIX_VCF = 33, I_MIX_VCA = 34, I_MIX_FX = 35,
-    I_LEFT_IN = 36, I_RIGHT_IN = 37,
-    I_SWITCH_1 = 38, I_SWITCH_2 = 39, I_SH_IN = 40,
-    I_CLOCK_IN = 41, I_SWITCHCLK = 42, I_PAN = 43,
-    I_MIX_1_1 = 44, I_MIX_1_2 = 45, I_MIX_2_1 = 46, I_LAG = 47,
-    I_MIX_1_3 = 48, I_MIX_1_4 = 49, I_MIX_2_2 = 50,
-    I_OUT_1 = 51, I_OUT_2 = 52, I_OUT_3 = 53, I_OUT_4 = 54
+    I_VCO3_KBD = 12,
+    I_VCO3_NSE = 13,
+    I_VCO3_ADSR = 14,
+    I_VCO3_SIN = 15,
+    I_VCO3_TRI = 16,
+    I_FILT_RM = 17,
+    I_FILT_1SQR = 18,
+    I_FILT_2SQR = 19,
+    I_FILT_3TRI = 20,
+    I_FILT_NSE = 21,
+    I_FILT_KBD = 22,
+    I_FILT_ADSR = 23,
+    I_FILT_2SIN = 24,
+    I_ADSR_GATE = 25,
+    I_AR_GATE = 26,
+    I_VCA_GATE = 27,
+    I_VCA_TRIG = 28,
+    I_VCA_VCF = 29,
+    I_VCA_RM = 30,
+    I_VCA_AR = 31,
+    I_VCA_ADSR = 32,
+    I_MIX_VCF = 33,
+    I_MIX_VCA = 34,
+    I_MIX_FX = 35,
+    I_LEFT_IN = 36,
+    I_RIGHT_IN = 37,
+    I_SWITCH_1 = 38,
+    I_SWITCH_2 = 39,
+    I_SH_IN = 40,
+    I_CLOCK_IN = 41,
+    I_SWITCHCLK = 42,
+    I_PAN = 43,
+    I_MIX_1_1 = 44,
+    I_MIX_1_2 = 45,
+    I_MIX_2_1 = 46,
+    I_LAG = 47,
+    I_MIX_1_3 = 48,
+    I_MIX_1_4 = 49,
+    I_MIX_2_2 = 50,
+    I_OUT_1 = 51,
+    I_OUT_2 = 52,
+    I_OUT_3 = 53,
+    I_OUT_4 = 54
 };
 // Normalled defaults (abufs.defaults, bristolArp2600Init).
 const int kDefaults[Arp2600Voice::kInputs] = {
-    O_PREAMP, O_VCO1_SAW, O_VCO2_SIN,
-    O_KBD_CV, O_SH, O_ADSR, O_VCO2_SIN,
-    O_KBD_CV, O_SH, O_ADSR, O_VCO1_SQR, O_NOISE,
-    O_KBD_CV, O_NOISE, O_ADSR, O_VCO2_SIN, O_VCO2_TRI,
-    O_RINGMOD, O_VCO1_SQR, O_VCO2_SQR, O_VCO3_SAW, O_NOISE,
-    O_KBD_CV, O_ADSR, O_VCO2_SIN,
-    O_VCF, O_CLOCK, O_ZERO, O_ZERO,
-    O_VCF, O_RINGMOD, O_AR, O_ADSR,
-    O_VCF, O_VCA, O_MIXER, O_ZERO, O_ZERO,
-    O_ZERO, O_ZERO, O_NOISE, O_CLOCK, O_CLOCK, O_MIXER,
-    O_ZERO, O_ZERO, O_ZERO, O_ZERO, O_ZERO, O_ZERO, O_ZERO,
-    O_ZERO, O_ZERO, O_ZERO, O_ZERO
-};
+    O_PREAMP,   O_VCO1_SAW, O_VCO2_SIN, O_KBD_CV, O_SH,       O_ADSR,     O_VCO2_SIN, O_KBD_CV,  O_SH,       O_ADSR,
+    O_VCO1_SQR, O_NOISE,    O_KBD_CV,   O_NOISE,  O_ADSR,     O_VCO2_SIN, O_VCO2_TRI, O_RINGMOD, O_VCO1_SQR, O_VCO2_SQR,
+    O_VCO3_SAW, O_NOISE,    O_KBD_CV,   O_ADSR,   O_VCO2_SIN, O_VCF,      O_CLOCK,    O_ZERO,    O_ZERO,     O_VCF,
+    O_RINGMOD,  O_AR,       O_ADSR,     O_VCF,    O_VCA,      O_MIXER,    O_ZERO,     O_ZERO,    O_ZERO,     O_ZERO,
+    O_NOISE,    O_CLOCK,    O_CLOCK,    O_MIXER,  O_ZERO,     O_ZERO,     O_ZERO,     O_ZERO,    O_ZERO,     O_ZERO,
+    O_ZERO,     O_ZERO,     O_ZERO,     O_ZERO,   O_ZERO};
 // Controller-103 gain per engine input: panel device index, or
 // -1 for fixed gain 1 (inputs with no gain slider).
 const int kGainDevice[Arp2600Voice::kInputs] = {
-    -1, -1, -1,                 // envfollow, ringmod (own gains)
-    -1, 5, 6, 7,                // VCO1 kbd/sh/adsr/vco2
-    -1, 13, 14, 15, 16,         // VCO2 kbd/sh/adsr/vco1/pwm
-    -1, 22, 23, 24, 25,         // VCO3 kbd/nse/adsr/sin/pwm
+    -1, -1, -1,                     // envfollow, ringmod (own gains)
+    -1, 5,  6,  7,                  // VCO1 kbd/sh/adsr/vco2
+    -1, 13, 14, 15, 16,             // VCO2 kbd/sh/adsr/vco1/pwm
+    -1, 22, 23, 24, 25,             // VCO3 kbd/nse/adsr/sin/pwm
     29, 30, 31, 32, 33, 34, 35, 36, // filter mix + mods
-    -1, -1, -1, -1,             // gates
-    46, 47, 48, 49,             // VCA mix + mods
-    50, 51, -1, -1, -1,         // mixer, fx, L/R
-    -1, -1, -1, -1, -1, -1,     // switch, sh, clock, pan
-    72, 73, 74, -1, -1, -1, -1, // voltage processors
-    -1, -1, -1, -1              // CV/audio outs
+    -1, -1, -1, -1,                 // gates
+    46, 47, 48, 49,                 // VCA mix + mods
+    50, 51, -1, -1, -1,             // mixer, fx, L/R
+    -1, -1, -1, -1, -1, -1,         // switch, sh, clock, pan
+    72, 73, 74, -1, -1, -1, -1,     // voltage processors
+    -1, -1, -1, -1                  // CV/audio outs
 };
 // Port buffer -> Bristol internal level factor.
 float internalScale(int output)
 {
-    return (output == O_CLOCK || output == O_KBD_CV
-            || output == O_ZERO) ? 1.0f : 12.0f;
+    return (output == O_CLOCK || output == O_KBD_CV || output == O_ZERO) ? 1.0f : 12.0f;
 }
 float clamp01(float v)
 {
@@ -128,8 +183,7 @@ void Arp2600Voice::update(const Params& p)
     // param 2 (+-7 st), fine param 10. VCO1 PW forced 1.0 by
     // arp2600LoadMemory; VCO2 sync flag is device 8 (1,7).
     const float transp[5] = {0.25f, 0.5f, 1.0f, 2.0f, 4.0f};
-    auto setupOsc = [&](int osc, int transposeDev, int coarseDev,
-                        int fineDev, float pw) {
+    auto setupOsc = [&](int osc, int transposeDev, int coarseDev, int fineDev, float pw) {
         int step = (int) std::lround(d(transposeDev));
         step = std::max(0, std::min(4, step));
         vco_[osc].setTransposeFactor(transp[step]);
@@ -202,10 +256,8 @@ bool Arp2600Voice::envelopeDone() const
     return adsrEnv_.isDone() && arEnv_.isDone();
 }
 
-void Arp2600Voice::render(const float* gate, const float* trigger,
-                          const float* pitch, const float* extIn,
-                          int frames, float* fxIn, float* pan,
-                          float* leftIn, float* rightIn)
+void Arp2600Voice::render(const float* gate, const float* trigger, const float* pitch, const float* extIn, int frames,
+                          float* fxIn, float* pan, float* leftIn, float* rightIn)
 {
     if (frames <= 0 || !pitch)
         return;
@@ -221,9 +273,7 @@ void Arp2600Voice::render(const float* gate, const float* trigger,
     // written buffers are zeroed.
     for (int o : {O_IN_1, O_IN_2, O_IN_3, O_IN_4, O_ZERO, O_PAN})
         fillZero(out[o], frames);
-    auto in = [&](int input) -> const float* {
-        return out[inSource_[(size_t) input]];
-    };
+    auto in = [&](int input) -> const float* { return out[inSource_[(size_t) input]]; };
     auto gain = [&](int input) -> float {
         const int dev = kGainDevice[input];
         return dev >= 0 ? d(dev) : 1.0f;
@@ -240,9 +290,7 @@ void Arp2600Voice::render(const float* gate, const float* trigger,
     {
         const float* src = in(I_ENVFOLLOW);
         const int offset = (int) (clamp01(d(0)) * 16383.0f) + 1;
-        const float rate = std::pow(
-            12.0f, 1.0f / ((float) offset * 10.0f
-                           * (float) sampleRate_ / 16383.0f));
+        const float rate = std::pow(12.0f, 1.0f / ((float) offset * 10.0f * (float) sampleRate_ / 16383.0f));
         const float attack = rate;
         const float decay = 1.0f / (rate * 4.0f);
         float env = followerEnv_;
@@ -265,8 +313,7 @@ void Arp2600Voice::render(const float* gate, const float* trigger,
     // S&H input is read from the previous block's buffer for
     // patched sources rendered later in the chain (Bristol's
     // global buffers do the same); normalled noise is fresh.
-    lfo_.renderClockSH(in(I_SH_IN), trigger, out[O_CLOCK],
-                       out[O_SH], frames);
+    lfo_.renderClockSH(in(I_SH_IN), trigger, out[O_CLOCK], out[O_SH], frames);
     for (int i = 0; i < frames; ++i)
         out[O_CLOCK][i] *= 4.0f * clamp01(d(65)); // LFO Level
 
@@ -279,8 +326,7 @@ void Arp2600Voice::render(const float* gate, const float* trigger,
             float* g = gateArBuf_.get(frames);
             const float* src = in(I_AR_GATE);
             for (int i = 0; i < frames; ++i)
-                g[i] = (gate && gate[i] > 0.5f && src[i] > 0.0f)
-                           ? 1.0f : 0.0f;
+                g[i] = (gate && gate[i] > 0.5f && src[i] > 0.0f) ? 1.0f : 0.0f;
             arGate = g;
         }
         arEnv_.render(arGate, out[O_AR], frames);
@@ -289,26 +335,23 @@ void Arp2600Voice::render(const float* gate, const float* trigger,
 
     // --- KBD CV (fillFreqTable step units) --------------------
     for (int i = 0; i < frames; ++i)
-        out[O_KBD_CV][i] = (float) (1024.0 * pitchToFreq(pitch[i])
-                                    / sampleRate_);
+        out[O_KBD_CV][i] = (float) (1024.0 * pitchToFreq(pitch[i]) / sampleRate_);
 
     // --- Oscillators ------------------------------------------
     float* pitchMod = pitchModBuf_.get(frames);
     float* pwm = pwmBuf_.get(frames);
-    struct OscCfg {
+    struct OscCfg
+    {
         int trackingDev;
         int kbdIn, fm1In, fm2In, fm3In; // fm3In -1 = direct buf
         int sawOut, sqrOut, sinOut, triOut;
         int pwmIn; // -1 = none
     };
     const OscCfg cfg[3] = {
-        {4, I_VCO1_KBD, I_VCO1_SH, I_VCO1_ADSR, -1,
-         O_VCO1_SAW, O_VCO1_SQR, -1, -1, -1},
-        {12, I_VCO2_KBD, I_VCO2_SH, I_VCO2_ADSR, I_VCO2_VCO1,
-         O_VCO2_SAW, O_VCO2_SQR, O_VCO2_SIN, O_VCO2_TRI,
+        {4, I_VCO1_KBD, I_VCO1_SH, I_VCO1_ADSR, -1, O_VCO1_SAW, O_VCO1_SQR, -1, -1, -1},
+        {12, I_VCO2_KBD, I_VCO2_SH, I_VCO2_ADSR, I_VCO2_VCO1, O_VCO2_SAW, O_VCO2_SQR, O_VCO2_SIN, O_VCO2_TRI,
          I_VCO2_NSE},
-        {21, I_VCO3_KBD, I_VCO3_NSE, I_VCO3_ADSR, I_VCO3_SIN,
-         O_VCO3_SAW, O_VCO3_SQR, O_VCO3_SIN, O_VCO3_TRI,
+        {21, I_VCO3_KBD, I_VCO3_NSE, I_VCO3_ADSR, I_VCO3_SIN, O_VCO3_SAW, O_VCO3_SQR, O_VCO3_SIN, O_VCO3_TRI,
          I_VCO3_TRI},
     };
     for (int osc = 0; osc < 3; ++osc)
@@ -316,28 +359,18 @@ void Arp2600Voice::render(const float* gate, const float* trigger,
         const OscCfg& c = cfg[osc];
         const int tracking = (int) std::lround(d(c.trackingDev));
         const float* kbd = in(c.kbdIn);
-        const bool kbdNormalled =
-            inSource_[(size_t) c.kbdIn] == O_KBD_CV;
-        const float* fmSrc[3] = {in(c.fm1In), in(c.fm2In),
-                                 c.fm3In >= 0 ? in(c.fm3In)
-                                              : out[O_VCO2_SIN]};
-        const int fmIn[3] = {c.fm1In, c.fm2In,
-                             c.fm3In >= 0 ? c.fm3In : I_VCO1_VCO2};
-        const int fmOut[3] = {inSource_[(size_t) c.fm1In],
-                              inSource_[(size_t) c.fm2In],
-                              c.fm3In >= 0
-                                  ? inSource_[(size_t) c.fm3In]
-                                  : O_VCO2_SIN};
+        const bool kbdNormalled = inSource_[(size_t) c.kbdIn] == O_KBD_CV;
+        const float* fmSrc[3] = {in(c.fm1In), in(c.fm2In), c.fm3In >= 0 ? in(c.fm3In) : out[O_VCO2_SIN]};
+        const int fmIn[3] = {c.fm1In, c.fm2In, c.fm3In >= 0 ? c.fm3In : I_VCO1_VCO2};
+        const int fmOut[3] = {inSource_[(size_t) c.fm1In], inSource_[(size_t) c.fm2In],
+                              c.fm3In >= 0 ? inSource_[(size_t) c.fm3In] : O_VCO2_SIN};
         for (int i = 0; i < frames; ++i)
         {
             float step;
             if (tracking == 0)
             {
                 // Keyboard tracking: fmbuf = KBD input buffer.
-                step = kbdNormalled
-                           ? kbd[i]
-                           : kbd[i] * internalScale(
-                                 inSource_[(size_t) c.kbdIn]);
+                step = kbdNormalled ? kbd[i] : kbd[i] * internalScale(inSource_[(size_t) c.kbdIn]);
             }
             else
             {
@@ -371,11 +404,8 @@ void Arp2600Voice::render(const float* gate, const float* trigger,
             pwmPtr = pwm;
         }
         const float* syncIn = osc == 1 ? out[O_VCO1_SQR] : nullptr;
-        vco_[osc].renderAll(
-            pitchMod, pwmPtr, syncIn, osc == 1 && d(8) > 0.5f,
-            out[c.sawOut], out[c.sqrOut],
-            c.sinOut >= 0 ? out[c.sinOut] : nullptr,
-            c.triOut >= 0 ? out[c.triOut] : nullptr, frames);
+        vco_[osc].renderAll(pitchMod, pwmPtr, syncIn, osc == 1 && d(8) > 0.5f, out[c.sawOut], out[c.sqrOut],
+                            c.sinOut >= 0 ? out[c.sinOut] : nullptr, c.triOut >= 0 ? out[c.triOut] : nullptr, frames);
     }
 
     // --- Ring modulator (sound 8) -----------------------------
@@ -384,48 +414,38 @@ void Arp2600Voice::render(const float* gate, const float* trigger,
         const float* in2 = in(I_RM2);
         const float g1 = clamp01(d(1)), g2 = clamp01(d(2));
         for (int i = 0; i < frames; ++i)
-            out[O_RINGMOD][i] = g2 > 0.0f
-                ? in1[i] * in2[i] * g1 * g2
-                : (in2[i] >= 0.0f ? in1[i] * g1 : 0.0f);
+            out[O_RINGMOD][i] = g2 > 0.0f ? in1[i] * in2[i] * g1 * g2 : (in2[i] >= 0.0f ? in1[i] * g1 : 0.0f);
     }
 
     // --- Voltage processors + lag -----------------------------
     for (int i = 0; i < frames; ++i)
     {
-        out[O_MIX_1][i] = -(in(I_MIX_1_1)[i] * gain(I_MIX_1_1) * 2.0f
-                            + in(I_MIX_1_2)[i] * gain(I_MIX_1_2) * 2.0f
-                            + in(I_MIX_1_3)[i]
-                            + in(I_MIX_1_4)[i]);
-        out[O_MIX_2][i] = -(in(I_MIX_2_1)[i] * gain(I_MIX_2_1) * 2.0f
-                            + in(I_MIX_2_2)[i]);
+        out[O_MIX_1][i] = -(in(I_MIX_1_1)[i] * gain(I_MIX_1_1) * 2.0f + in(I_MIX_1_2)[i] * gain(I_MIX_1_2) * 2.0f +
+                            in(I_MIX_1_3)[i] + in(I_MIX_1_4)[i]);
+        out[O_MIX_2][i] = -(in(I_MIX_2_1)[i] * gain(I_MIX_2_1) * 2.0f + in(I_MIX_2_2)[i]);
         out[O_MIX_2_2][i] = out[O_MIX_2][i];
     }
     lag_.render(in(I_LAG), zero, pitch, nullptr, out[O_LAG], frames);
 
     // --- Electronic switch (sound 10) -------------------------
     for (int i = 0; i < frames; ++i)
-        out[O_SWITCH][i] = in(I_SWITCHCLK)[i] >= 0.0f
-                               ? in(I_SWITCH_1)[i]
-                               : in(I_SWITCH_2)[i];
+        out[O_SWITCH][i] = in(I_SWITCHCLK)[i] >= 0.0f ? in(I_SWITCH_1)[i] : in(I_SWITCH_2)[i];
 
     // --- Filter mixer + VCF (sound 3) -------------------------
     float* mix = mixBuf_.get(frames);
     float* mod = modBuf_.get(frames);
     for (int i = 0; i < frames; ++i)
     {
-        mix[i] = in(I_FILT_RM)[i] * gain(I_FILT_RM)
-                 + in(I_FILT_1SQR)[i] * gain(I_FILT_1SQR)
-                 + in(I_FILT_2SQR)[i] * gain(I_FILT_2SQR)
-                 + in(I_FILT_3TRI)[i] * gain(I_FILT_3TRI)
-                 + in(I_FILT_NSE)[i] * gain(I_FILT_NSE) * 0.5f;
+        mix[i] = in(I_FILT_RM)[i] * gain(I_FILT_RM) + in(I_FILT_1SQR)[i] * gain(I_FILT_1SQR) +
+                 in(I_FILT_2SQR)[i] * gain(I_FILT_2SQR) + in(I_FILT_3TRI)[i] * gain(I_FILT_3TRI) +
+                 in(I_FILT_NSE)[i] * gain(I_FILT_NSE) * 0.5f;
     }
     // KBD CV buffer is overwritten with the filter key-track
     // constant before the mod sum (verbatim order): if the
     // filter KBD input is normalled it reads this constant.
     {
         const float cfreq = (float) pitchToFreq(pitch[0]);
-        const float g = gain(I_FILT_KBD) * cfreq * 1024.0f
-                        / (float) sampleRate_;
+        const float g = gain(I_FILT_KBD) * cfreq * 1024.0f / (float) sampleRate_;
         // Only overwrite after oscillators used it (above).
         for (int i = 0; i < frames; ++i)
             out[O_KBD_CV][i] = g;
@@ -438,8 +458,7 @@ void Arp2600Voice::render(const float* gate, const float* trigger,
         for (int k = 0; k < 3; ++k)
         {
             const int srcOut = inSource_[(size_t) modIns[k]];
-            m += in(modIns[k])[i] * internalScale(srcOut)
-                 * gain(modIns[k]) * modScale[k];
+            m += in(modIns[k])[i] * internalScale(srcOut) * gain(modIns[k]) * modScale[k];
         }
         mod[i] = m;
     }
@@ -448,11 +467,9 @@ void Arp2600Voice::render(const float* gate, const float* trigger,
     // --- VCA (sound 5) ----------------------------------------
     for (int i = 0; i < frames; ++i)
     {
-        mix[i] = in(I_VCA_VCF)[i] * gain(I_VCA_VCF)
-                 + in(I_VCA_RM)[i] * gain(I_VCA_RM);
-        mod[i] = in(I_VCA_AR)[i] * gain(I_VCA_AR)
-                 + in(I_VCA_ADSR)[i] * gain(I_VCA_ADSR)
-                 + clamp01(d(76)); // VCA Initial Vol
+        mix[i] = in(I_VCA_VCF)[i] * gain(I_VCA_VCF) + in(I_VCA_RM)[i] * gain(I_VCA_RM);
+        mod[i] =
+            in(I_VCA_AR)[i] * gain(I_VCA_AR) + in(I_VCA_ADSR)[i] * gain(I_VCA_ADSR) + clamp01(d(76)); // VCA Initial Vol
     }
     amp_.render(mix, mod, out[O_VCA], frames);
 

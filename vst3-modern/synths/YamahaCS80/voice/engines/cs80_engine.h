@@ -81,11 +81,13 @@ inline constexpr float kWaveGain = 12.0f; // CS80_WAVE_GAIN
 inline constexpr float kOutScale = 1.0f / 24.0f;
 
 // sweeps (cs80osc.c:67, active list).
-inline constexpr float kSweeps[16] = {2.0f, 4.0f, 6.0f, 8.0f, 12.0f, 16.0f,
-                                      8.0f, 8.0f, 8.0f, 8.0f,
-                                      4.0f, 4.0f, 4.0f, 4.0f, 4.0f, 8.0f};
+inline constexpr float kSweeps[16] = {2.0f, 4.0f, 6.0f, 8.0f, 12.0f, 16.0f, 8.0f, 8.0f,
+                                      8.0f, 8.0f, 4.0f, 4.0f, 4.0f,  4.0f,  4.0f, 8.0f};
 
-inline float clamp01f(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
+inline float clamp01f(float v)
+{
+    return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+}
 class Cs80Osc
 {
 public:
@@ -98,13 +100,18 @@ public:
     void setSineLevel(float value) { sine_ = clamp01f(value); }     // param 2 -- CLAMPED [0,1].
     void setBrill1(float value) { brill1_ = clamp01f(value); }      // param 3 -- CLAMPED [0,1].
     void setBrill2(float value) { brill2_ = clamp01f(value); }      // param 4 -- CLAMPED [0,1].
-    void setPulseWidth(float value) // param 5: (1-value)*512
-    { pulseWidth_ = static_cast<int>((1.0f - clamp01f(value)) * 512.0f); }  // CLAMPED [0,1].
-    void setTune(float value);            // param 6: +/-1 semitone.
-    void setTransposeIndex(int index);    // param 7: sweeps[index].
-    void setBrilliance(float value) { brilliance_ = value < 0.0f ? 0.0f : (value > 3.0f ? 3.0f : value); } // keybrill (bristolcs80.c:436) can exceed 1; clamped [0,3] in this copy.
+    void setPulseWidth(float value)                                 // param 5: (1-value)*512
+    {
+        pulseWidth_ = static_cast<int>((1.0f - clamp01f(value)) * 512.0f);
+    } // CLAMPED [0,1].
+    void setTune(float value);         // param 6: +/-1 semitone.
+    void setTransposeIndex(int index); // param 7: sweeps[index].
+    void setBrilliance(float value)
+    {
+        brilliance_ = value < 0.0f ? 0.0f : (value > 3.0f ? 3.0f : value);
+    } // keybrill (bristolcs80.c:436) can exceed 1; clamped [0,3] in this copy.
     void setDetune(float value) { detune_ = clamp01f(value); } // voice->detune -- CLAMPED [0,1].
-    void setGain(float value) { gain_ = clamp01f(value); }  // CLAMPED [0,1].
+    void setGain(float value) { gain_ = clamp01f(value); }     // CLAMPED [0,1].
 
     void noteOn(); // KEYON: resets wtp0..wtp5 only (as in Bristol).
     void reset() { noteOn(); }
@@ -114,8 +121,7 @@ public:
     //   trigger[] : rising edge past 0.5 = KEYON. May be nullptr.
     //   pwmMod[]  : PWM mod, wavetable-step units. May be nullptr (= 0).
     //   out[]     : mono output, frames samples.
-    void render(const float* pitch, const float* trigger,
-                const float* pwmMod, float* out, int frames,
+    void render(const float* pitch, const float* trigger, const float* pwmMod, float* out, int frames,
                 float* sineOut = nullptr);
 
     static double pitchToFreq(double pitch)
@@ -126,23 +132,21 @@ public:
 
 private:
     // genWave (cs80osc.c:302-357) and genPWM (cs80osc.c:230-300).
-    float genWave(float* out, const float* stepBase, const float* wt,
-                  float gain, float tune, float wtp, int frames);
-    float genPWM(float* out, const float* stepBase, const float* pwmMod,
-                 const float* ramp, float gain, float tune, float wtp,
-                 int frames, int width);
+    float genWave(float* out, const float* stepBase, const float* wt, float gain, float tune, float wtp, int frames);
+    float genPWM(float* out, const float* stepBase, const float* pwmMod, const float* ramp, float gain, float tune,
+                 float wtp, int frames, int width);
 
     double sampleRate_ = 44100.0;
-    float square_ = 1.0f;  // param 0
-    float ramp_ = 0.2f;    // param 1
-    float sine_ = 0.2f;    // param 2
-    float brill1_ = 1.0f;  // param 3
-    float brill2_ = 1.0f;  // param 4
-    int pulseWidth_ = 256; // param 5: (1-0.5)*512
-    float tune_ = 1.0f;    // param 6 factor
-    float transpose_ = 2.0f; // param 7: sweeps[0]
+    float square_ = 1.0f;     // param 0
+    float ramp_ = 0.2f;       // param 1
+    float sine_ = 0.2f;       // param 2
+    float brill1_ = 1.0f;     // param 3
+    float brill2_ = 1.0f;     // param 4
+    int pulseWidth_ = 256;    // param 5: (1-0.5)*512
+    float tune_ = 1.0f;       // param 6 factor
+    float transpose_ = 2.0f;  // param 7: sweeps[0]
     float brilliance_ = 1.0f; // keybrill replacement
-    float detune_ = 0.0f;  // voice->detune
+    float detune_ = 0.0f;     // voice->detune
     float gain_ = 1.0f;
 
     // 9 phases (bristolCS80local wtp0..wtp8).

@@ -100,8 +100,7 @@ bool AxxeVoice::envelopeDone() const
     return adsrEnv_.isDone() && groomEnv_.isDone();
 }
 
-void AxxeVoice::render(const float* gate, const float* trigger,
-                       const float* pitch, int frames, float* out)
+void AxxeVoice::render(const float* gate, const float* trigger, const float* pitch, int frames, float* out)
 {
     if (frames <= 0 || !out || !pitch)
         return;
@@ -128,8 +127,7 @@ void AxxeVoice::render(const float* gate, const float* trigger,
     noise_.render(noiseBuf, frames);
     for (int i = 0; i < frames; ++i)
         noiseIntBuf[i] = noiseBuf[i] * 24.0f;
-    lfo_.renderSH(noiseIntBuf, trigger, sineBuf, squareBuf, shBuf,
-                  frames);
+    lfo_.renderSH(noiseIntBuf, trigger, sineBuf, squareBuf, shBuf, frames);
 
     // --- Auto envelope repeat (lfoAuto) ---------------------------
     // Bristol counts 256-sample buffers in axxePreops and sets
@@ -141,8 +139,7 @@ void AxxeVoice::render(const float* gate, const float* trigger,
     const float* envGate = gate;
     if (p.lfoAutoRepeat && gate)
     {
-        const double period = sampleRate_ * 0.1
-            * (1.0 + 100.0 * std::pow(16384.0, -(double) p.lfoFreq));
+        const double period = sampleRate_ * 0.1 * (1.0 + 100.0 * std::pow(16384.0, -(double) p.lfoFreq));
         bool pulsed = false;
         for (int i = 0; i < frames; ++i)
         {
@@ -189,34 +186,26 @@ void AxxeVoice::render(const float* gate, const float* trigger,
         const double freq = pitchToFreq(pitch[i]);
         const double step = 1024.0 * freq / sampleRate_;
         const double ratio = 1.0 + (double) stepMod / step;
-        pitchModBuf[i] = pitch[i]
-            + (float) (std::log2(std::max(0.01, ratio)) / 10.0);
+        pitchModBuf[i] = pitch[i] + (float) (std::log2(std::max(0.01, ratio)) / 10.0);
     }
 
     // --- DCO0 ramp (io[1] = 0: no PWM mod) --------------------------
-    dcoRamp_.render(pitchModBuf, trigger, nullptr, nullptr, false,
-                    rampBuf, frames);
+    dcoRamp_.render(pitchModBuf, trigger, nullptr, nullptr, false, rampBuf, frames);
 
     // --- DCO1 PWM square --------------------------------------------
     // scratch = sine * (pwmLfo*512) + adsrInternal * (pwmAdsr*100)
     for (int i = 0; i < frames; ++i)
-        pwmBuf[i] = sineBuf[i] * (p.vcoPwmLfo * 512.0f)
-            + (adsrBuf[i] * 12.0f) * (p.vcoPwmAdsr * 100.0f);
-    dcoPulse_.render(pitchModBuf, trigger, pwmBuf, nullptr, false,
-                     pulseBuf, frames);
+        pwmBuf[i] = sineBuf[i] * (p.vcoPwmLfo * 512.0f) + (adsrBuf[i] * 12.0f) * (p.vcoPwmAdsr * 100.0f);
+    dcoPulse_.render(pitchModBuf, trigger, pwmBuf, nullptr, false, pulseBuf, frames);
 
     // --- Mixer (linear; Bristol x96 common factor absorbed) --------
     for (int i = 0; i < frames; ++i)
-        mixBuf[i] = noiseBuf[i] * p.mixNoise
-            + rampBuf[i] * p.mixRamp
-            + pulseBuf[i] * p.mixPulse;
+        mixBuf[i] = noiseBuf[i] * p.mixNoise + rampBuf[i] * p.mixRamp + pulseBuf[i] * p.mixPulse;
 
     // --- Filter + mods ----------------------------------------------
     for (int i = 0; i < frames; ++i)
-        filtModBuf[i] = sineBuf[i] * p.vcfSine
-            + (adsrBuf[i] * 12.0f) * p.vcfAdsr;
-    filter_.render(mixBuf, filtModBuf, pitch, trigger, filtBuf,
-                   frames);
+        filtModBuf[i] = sineBuf[i] * p.vcfSine + (adsrBuf[i] * 12.0f) * p.vcfAdsr;
+    filter_.render(mixBuf, filtModBuf, pitch, trigger, filtBuf, frames);
 
     // --- Amplifier ----------------------------------------------------
     // control = groomingEnv * a_gain + ADSR * a_adsr (linear)

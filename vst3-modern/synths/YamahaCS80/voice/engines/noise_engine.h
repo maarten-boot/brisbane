@@ -49,14 +49,17 @@
 
 namespace noise {
 
-inline float clamp01f(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
+inline float clamp01f(float v)
+{
+    return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+}
 class Noise
 {
 public:
     Noise();
     void setGain(float value) { gain_ = clamp01f(value); } // param 0, 0..1 -- CLAMPED [0,1].
-    void setPink(bool on) { pink_ = on; }        // param 1
-    void setPinkAmount(float value);             // param 2, lowpass coeff 0..1
+    void setPink(bool on) { pink_ = on; }                  // param 1
+    void setPinkAmount(float value);                       // param 2, lowpass coeff 0..1
     void reset();
 
     // Render one block. out[]: mono white/pink noise, -gain..+gain.

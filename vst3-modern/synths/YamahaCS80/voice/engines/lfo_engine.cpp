@@ -14,7 +14,8 @@ Lfo::Lfo()
 
 void Lfo::setSampleRate(double sampleRate)
 {
-    if (sampleRate > 0.0) {
+    if (sampleRate > 0.0)
+    {
         sampleRate_ = sampleRate;
         recomputeStep();
     }
@@ -22,29 +23,35 @@ void Lfo::setSampleRate(double sampleRate)
 
 void Lfo::setRate(float value)
 {
-    if (value < 0.0f) value = 0.0f;
-    if (value > 1.0f) value = 1.0f;
+    if (value < 0.0f)
+        value = 0.0f;
+    if (value > 1.0f)
+        value = 1.0f;
     rate_ = value;
     recomputeStep();
 }
 
 void Lfo::setWaveform(int wave)
 {
-    if (wave < 0) wave = 0;
-    if (wave > 5) wave = 5;
+    if (wave < 0)
+        wave = 0;
+    if (wave > 5)
+        wave = 5;
     waveform_ = wave;
 }
 
 void Lfo::setMinHz(float hz)
 {
-    if (hz < 0.0f) hz = 0.0f;
+    if (hz < 0.0f)
+        hz = 0.0f;
     minHz_ = hz;
     recomputeStep();
 }
 
 void Lfo::setMaxHz(float hz)
 {
-    if (hz < 0.0f) hz = 0.0f;
+    if (hz < 0.0f)
+        hz = 0.0f;
     maxHz_ = hz;
     recomputeStep();
 }
@@ -60,8 +67,7 @@ void Lfo::reset()
 //   step = (minHz + rate^3 * maxHz) * LFO_WAVE_SZE / samplerate.
 void Lfo::recomputeStep()
 {
-    step_ = (minHz_ + rate_ * rate_ * rate_ * maxHz_)
-        * static_cast<float>(kWaveSize) / static_cast<float>(sampleRate_);
+    step_ = (minHz_ + rate_ * rate_ * rate_ * maxHz_) * static_cast<float>(kWaveSize) / static_cast<float>(sampleRate_);
 }
 
 // fillWave (lfo.c), BRISTOL_LFO = 1. Only the tables Bristol actually
@@ -71,7 +77,8 @@ void Lfo::recomputeStep()
 void Lfo::buildTables()
 {
     const int count = kWaveSize;
-    for (int i = 0; i < count; ++i) {
+    for (int i = 0; i < count; ++i)
+    {
         // case 0: sine.
         sine_[i] = static_cast<float>(std::sin(2.0 * M_PI * i / count));
         // case 1: square, +-2/3.
@@ -93,7 +100,8 @@ void Lfo::buildTables()
 // S&H input is read per-sample at the wrap, same as Bristol's ib[obp]).
 void Lfo::render(const float* shIn, const float* trigger, float* out, int frames)
 {
-    for (int n = 0; n < frames; ++n) {
+    for (int n = 0; n < frames; ++n)
+    {
         // Sync (lfo.c): KEYON/REON + sync flag resets the phase to 0.
         const bool tr = trigger && trigger[n] > 0.5f;
         if (sync_ && tr && !prevTrigger_)
@@ -101,23 +109,41 @@ void Lfo::render(const float* shIn, const float* trigger, float* out, int frames
         prevTrigger_ = tr;
 
         int idx = static_cast<int>(phase_);
-        if (idx < 0) idx = 0;
-        if (idx >= kWaveSize) idx = kWaveSize - 1;
+        if (idx < 0)
+            idx = 0;
+        if (idx >= kWaveSize)
+            idx = kWaveSize - 1;
 
-        switch (waveform_) {
-            case kTri: out[n] = tri_[idx]; break;
-            case kSquare: out[n] = square_[idx]; break;
-            case kSandH: out[n] = sandh_; break;
-            case kSine: out[n] = sine_[idx]; break;
-            case kRamp: out[n] = ramp_[idx]; break;
-            case kDownRamp: out[n] = dramp_[idx]; break;
-            default: out[n] = tri_[idx]; break;
+        switch (waveform_)
+        {
+            case kTri:
+                out[n] = tri_[idx];
+                break;
+            case kSquare:
+                out[n] = square_[idx];
+                break;
+            case kSandH:
+                out[n] = sandh_;
+                break;
+            case kSine:
+                out[n] = sine_[idx];
+                break;
+            case kRamp:
+                out[n] = ramp_[idx];
+                break;
+            case kDownRamp:
+                out[n] = dramp_[idx];
+                break;
+            default:
+                out[n] = tri_[idx];
+                break;
         }
 
         // Advance the phase (lfo.c): wtp += freq, wrap at LFO_WAVE_SZE.
         // On wrap, sample & hold takes the input value at this sample.
         phase_ += step_;
-        if (phase_ >= kWaveSize) {
+        if (phase_ >= kWaveSize)
+        {
             phase_ -= kWaveSize;
             if (shIn)
                 sandh_ = shIn[n];

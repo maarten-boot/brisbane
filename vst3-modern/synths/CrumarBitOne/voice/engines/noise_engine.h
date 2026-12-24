@@ -51,15 +51,18 @@ namespace noise {
 
 // Clamp helper (field fix 2026-12-11): SynthEdit panel knobs default to
 // 0..10, so every 0..1 pin is clamped here, in the setter, before use.
-inline float clamp01(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
+inline float clamp01(float v)
+{
+    return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+}
 
 class Noise
 {
 public:
     Noise();
     void setGain(float value) { gain_ = clamp01(value); } // param 0, 0..1
-    void setPink(bool on) { pink_ = on; }        // param 1
-    void setPinkAmount(float value);             // param 2, lowpass coeff 0..1
+    void setPink(bool on) { pink_ = on; }                 // param 1
+    void setPinkAmount(float value);                      // param 2, lowpass coeff 0..1
     void reset();
 
     // Render one block. out[]: mono white/pink noise, -gain..+gain.

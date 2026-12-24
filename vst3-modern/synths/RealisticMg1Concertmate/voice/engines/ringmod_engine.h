@@ -40,7 +40,10 @@
 
 namespace ringmod {
 
-inline float clamp01f(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
+inline float clamp01f(float v)
+{
+    return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+}
 
 class RingMod
 {
@@ -50,22 +53,26 @@ public:
     // --- Parameters (ringmod.c param(), cases 0-2) ---
     // Gain 1, 0..1 -> internal param0 = value * 2. Default 0.5 (= 1.0,
     // the value ringmod.c reset() writes directly).
-    void setGain1(float value) { gain1_ = clamp01f(value) * 2.0f; }  // CLAMPED [0,1] before scaling.
+    void setGain1(float value) { gain1_ = clamp01f(value) * 2.0f; } // CLAMPED [0,1] before scaling.
     // Gain 2, 0..1 -> internal param1 = value * 2. Default 0.5 (= 1.0).
     // At 0 the operator switches to gate mode (see render()).
-    void setGain2(float value) { gain2_ = clamp01f(value) * 2.0f; }  // CLAMPED [0,1] before scaling.
+    void setGain2(float value) { gain2_ = clamp01f(value) * 2.0f; } // CLAMPED [0,1] before scaling.
     // Output gain, 0..1 -> internal param2 = value * 4. Default 0.5.
-    void setGain(float value) { gain_ = clamp01f(value) * 4.0f; }  // CLAMPED [0,1] before scaling.
+    void setGain(float value) { gain_ = clamp01f(value) * 4.0f; } // CLAMPED [0,1] before scaling.
     // ringmod.c reset(): all three internal params to 1.0.
-    void reset() { gain1_ = 1.0f; gain2_ = 1.0f; gain_ = 1.0f; }
+    void reset()
+    {
+        gain1_ = 1.0f;
+        gain2_ = 1.0f;
+        gain_ = 1.0f;
+    }
 
     // Render one block (ringmod.c operate()).
     //   in1[], in2[] : the two audio inputs, frames samples each.
     //   out[]        : mono output, frames samples.
     // Multiply mode (gain2 > 0): out = in1 * in2 * 0.0833*g1*g2*g.
     // Gate mode (gain2 <= 0):    out = in2 >= 0 ? in1 * g1 : 0.
-    void render(const float* in1, const float* in2,
-                float* out, int frames);
+    void render(const float* in1, const float* in2, float* out, int frames);
 
     // Helpers exposed for the test harness.
     float gain1() const { return gain1_; }

@@ -58,10 +58,9 @@ public:
         // Bass 0.5 = initial contcontroller[1], Volume 1 =
         // programme load sends full volume, panel switch 0,
         // Chorus knob 0 (never set at startup in Bristol).
-        float d[kDevices] = {
-            1, 0, 0, 0, 0, 0, 0, 0,       // programme 1..8 buttons
-            0.1f, 0.1f, 0.1f, 0.5f,       // chorus speed/depth/scan/gain
-            0.5f, 1.0f, 0.0f, 0.0f };    // Bass, Volume, switch, Chorus
+        float d[kDevices] = {1,    0,    0,    0,    0, 0, 0, 0, // programme 1..8 buttons
+                             0.1f, 0.1f, 0.1f, 0.5f,             // chorus speed/depth/scan/gain
+                             0.5f, 1.0f, 0.0f, 0.0f};            // Bass, Volume, switch, Chorus
         float bendSemis = 0.0f;
         // Stateful engine programme/volume: programme load
         // sends volume full without moving the Volume knob;

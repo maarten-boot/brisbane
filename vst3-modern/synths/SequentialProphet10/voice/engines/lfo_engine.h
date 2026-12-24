@@ -60,7 +60,8 @@ namespace lfo {
 inline constexpr int kWaveSize = 16384; // LFO_WAVE_SZE (lfo.h)
 
 // Waveform selector values (fillWave type numbers in lfo.c).
-enum Waveform {
+enum Waveform
+{
     kTri = 0,     // fillWave 4 (Bristol tri output)
     kSquare = 1,  // fillWave 1
     kSandH = 2,   // sample & hold output
@@ -75,11 +76,11 @@ public:
     Lfo();
     void setSampleRate(double sampleRate);
 
-    void setRate(float value);      // param 0, 0..1
-    void setWaveform(int wave);     // 0 Tri, 1 Square, 2 S&H, 3 Sine, 4 Ramp, 5 DownRamp
+    void setRate(float value);            // param 0, 0..1
+    void setWaveform(int wave);           // 0 Tri, 1 Square, 2 S&H, 3 Sine, 4 Ramp, 5 DownRamp
     void setSync(bool on) { sync_ = on; } // param 1
-    void setMinHz(float hz);        // param 4, lower limit (Hz)
-    void setMaxHz(float hz);        // param 5, upper limit (Hz)
+    void setMinHz(float hz);              // param 4, lower limit (Hz)
+    void setMaxHz(float hz);              // param 5, upper limit (Hz)
 
     void reset();
 
@@ -93,8 +94,7 @@ public:
     // Bristol lfo.c outputs tri/square/sine/ramp simultaneously on
     // separate IOs from one phase (the Pro-One merges them). Same
     // phase advance/sync as render(); any output may be nullptr.
-    void renderMulti(const float* trigger, float* tri, float* square,
-                     float* sine, float* ramp, int frames);
+    void renderMulti(const float* trigger, float* tri, float* square, float* sine, float* ramp, int frames);
 
     double frequencyHz() const { return step_ * sampleRate_ / kWaveSize; }
 

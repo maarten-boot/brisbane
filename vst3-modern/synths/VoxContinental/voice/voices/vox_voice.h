@@ -63,13 +63,17 @@ public:
     {
         // Defaults = memory/vox/vox0.mem devices 0..10
         // (brightonVox.c voxConfigure loads location 0).
-        float d[kDevices] = {
-            0.4707586467266083f,  // volume
-            0.03649669513106346f, // vibrato speed
-            0.1126813217997551f,  // vibrato depth
-            0.0f,                 // waveform form rocker
-            8.0f, 0.0f, 0.0f, 8.0f, 8.0f, 1.0f, // drawbars
-            0.0f };               // vibrato on/off rocker
+        float d[kDevices] = {0.4707586467266083f,  // volume
+                             0.03649669513106346f, // vibrato speed
+                             0.1126813217997551f,  // vibrato depth
+                             0.0f,                 // waveform form rocker
+                             8.0f,
+                             0.0f,
+                             0.0f,
+                             8.0f,
+                             8.0f,
+                             1.0f,  // drawbars
+                             0.0f}; // vibrato on/off rocker
         float bendSemis = 0.0f;
         float modwheel = 0.0f; // no vox panel/engine use
     };

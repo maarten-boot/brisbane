@@ -44,24 +44,26 @@
 #include "../engines/hpf_engine.h"
 #include "../engines/filter_engine.h"
 
-class JunoVoice {
+class JunoVoice
+{
 public:
-    struct Params {
+    struct Params
+    {
         // Defaults = Bristol factory memory juno0.mem (memory/juno/
         // juno0.mem, loaded by brightonJuno.c junoConfigure at
         // startup), decoded device-by-device. Fix round 3 aligned
         // these to the Bristol files; earlier defaults were invented.
         // Juno DCO (sound[1]).
-        int saw = 0;            // Ramp button
-        int pulse = 1;          // Pulse button (PWM square on/off)
-        float subLevel = 1.0f;  // SubOsc slider (Square button on)
-        float pwmAmount = 1.0f; // PWM slider (pwmodval)
+        int saw = 0;             // Ramp button
+        int pulse = 1;           // Pulse button (PWM square on/off)
+        float subLevel = 1.0f;   // SubOsc slider (Square button on)
+        float pwmAmount = 1.0f;  // PWM slider (pwmodval)
         float pulseWidth = 1.0f; // DCO width (panel has no knob; default 1.0)
-        int pwmSource = 2;      // 0 MAN, 1 LFO, 2 ENV (panel PWM Source)
-        int transpose = 2;      // DCO transpose steps 0..5 (default 2 = 1x)
-        float tune = 0.5f;      // panel Tuning = Bristol gtune, +-1 st
-        float dcoGain = 0.5f;   // DCO gain (Bristol param3=1.0, gain*2;
-                                // halved here for output normalization)
+        int pwmSource = 2;       // 0 MAN, 1 LFO, 2 ENV (panel PWM Source)
+        int transpose = 2;       // DCO transpose steps 0..5 (default 2 = 1x)
+        float tune = 0.5f;       // panel Tuning = Bristol gtune, +-1 st
+        float dcoGain = 0.5f;    // DCO gain (Bristol param3=1.0, gain*2;
+                                 // halved here for output normalization)
         // LFO (sound[0] DCO + sound[7] ADSR + sound[8] Amplifier).
         // Bristol: panel LFO Rate slider dispatches to sound[0]
         // param 2 (DCO tune factor); the actual rate comes from the
@@ -73,26 +75,25 @@ public:
         // Noise (sound[6]).
         float noiseLevel = 0.0f; // default 0: silent unless turned up
         // HPF (sound[2]) + Filter (sound[3]).
-        float hpf = 0.0f;       // default 0 = fully open
+        float hpf = 0.0f; // default 0 = fully open
         float cutoff = 0.0f;
         float resonance = 0.962f; // clamped to 0.95 in the engine
-        float envAmt = 0.5f;    // FilterEnvMod
-        float lfoAmt = 0.327f;  // FilterLFOMod
-        float keyTrack = 0.25f; // Filter KBD
+        float envAmt = 0.5f;      // FilterEnvMod
+        float lfoAmt = 0.327f;    // FilterLFOMod
+        float keyTrack = 0.25f;   // Filter KBD
         // Main ADSR (sound[4]).
-        float attack = 0.192f, decay = 0.519f, sustain = 0.038f,
-              release = 0.077f;
+        float attack = 0.192f, decay = 0.519f, sustain = 0.038f, release = 0.077f;
         // Chorus is global/stereo in the processor (Bristol effect[0]);
         // kept here only for source compatibility, ignored by the voice.
-        int chorus = 5; // I+III bits, as in juno0.mem
-        float level = 1.0f;     // Amp Level (Bristol: out *= level * 2)
-        float velocity = 1.0f;  // scales the main ADSR gain (Bristol: gain*vel)
+        int chorus = 5;        // I+III bits, as in juno0.mem
+        float level = 1.0f;    // Amp Level (Bristol: out *= level * 2)
+        float velocity = 1.0f; // scales the main ADSR gain (Bristol: gain*vel)
         // Fix round 2 panel wiring (bristoljuno.c):
         float dcoLfoMod = 0.115f; // DCO-LFO Mod slider (lfo_fgain)
-        bool lfoManual = false; // LFO Manual button (J_LFO_MAN)
-        bool lfoAuto = true;    // Man/Auto button (J_LFO_AUTO)
+        bool lfoManual = false;   // LFO Manual button (J_LFO_MAN)
+        bool lfoAuto = true;      // Man/Auto button (J_LFO_AUTO)
         bool envPolarity = false; // Env +/- button (negenv)
-        bool ampGate = true;    // Amp Env/Gate button (envtype)
+        bool ampGate = true;      // Amp Env/Gate button (envtype)
         float wheelVcfMod = 0.0f; // pitch wheel * VCF Mod amount
     };
 
@@ -100,8 +101,7 @@ public:
     void update(const Params& p);
     // gate/trigger/pitch: per-sample buffers (nullptr gate = held low,
     // nullptr trigger = no phase reset). out: mono, frames samples.
-    void render(const float* gate, const float* trigger, const float* pitch,
-                int frames, float* out);
+    void render(const float* gate, const float* trigger, const float* pitch, int frames, float* out);
     bool envelopeDone() const;
 
 private:

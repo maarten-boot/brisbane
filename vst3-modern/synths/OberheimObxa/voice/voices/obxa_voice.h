@@ -43,37 +43,39 @@
 #include "../engines/amplifier_engine.h"
 #include "../engines/noise_engine.h"
 
-class ObxaVoice {
+class ObxaVoice
+{
 public:
-    struct Params {
+    struct Params
+    {
         // Defaults = obxa11.mem layer A (device index in
         // comments); layer B defaults in the processor table.
-        float glide = 0.4157f;        // 0
-        bool unison = false;          // 1
-        float osc2Detune = 0.5371f;   // 2
-        float lfoFreq = 0.3271f;      // 3
-        bool lfoSine = true;          // 4
-        bool lfoSquare = false;       // 5
-        bool lfoSH = false;           // 6
-        float fmDepth = 0.1300f;      // 7 d_mod1
-        bool fmOsc1 = true;           // 8
-        bool fmOsc2 = false;          // 9
-        bool fmFilt = false;          // 10
-        float pwmDepth = 0.3984f;     // 11 d_mod2
-        bool pwmOsc1 = true;          // 12
-        bool pwmOsc2 = true;          // 13
-        int osc1Transpose = 1;        // 14
-        float osc1PW = 1.0f;          // 15 raw damaged -> clamp
-        float osc2PW = 0.2369f;       // param[142] 3881/16383
-        float oscPWPanel = 1.0f;      // 15 knob
-        int osc2Tune = 8;             // 16
-        bool osc1Saw = false;         // 17
-        bool osc1Pulse = true;        // 18
+        float glide = 0.4157f;      // 0
+        bool unison = false;        // 1
+        float osc2Detune = 0.5371f; // 2
+        float lfoFreq = 0.3271f;    // 3
+        bool lfoSine = true;        // 4
+        bool lfoSquare = false;     // 5
+        bool lfoSH = false;         // 6
+        float fmDepth = 0.1300f;    // 7 d_mod1
+        bool fmOsc1 = true;         // 8
+        bool fmOsc2 = false;        // 9
+        bool fmFilt = false;        // 10
+        float pwmDepth = 0.3984f;   // 11 d_mod2
+        bool pwmOsc1 = true;        // 12
+        bool pwmOsc2 = true;        // 13
+        int osc1Transpose = 1;      // 14
+        float osc1PW = 1.0f;        // 15 raw damaged -> clamp
+        float osc2PW = 0.2369f;     // param[142] 3881/16383
+        float oscPWPanel = 1.0f;    // 15 knob
+        int osc2Tune = 8;           // 16
+        bool osc1Saw = false;       // 17
+        bool osc1Pulse = true;      // 18
         bool osc1Tri = false;
-        bool osc1Env = false;         // 19
-        bool sync = false;            // 20
-        bool osc2Saw = true;          // 21
-        bool osc2Pulse = true;        // 22
+        bool osc1Env = false;  // 19
+        bool sync = false;     // 20
+        bool osc2Saw = true;   // 21
+        bool osc2Pulse = true; // 22
         bool osc2Tri = false;
         bool filter12_24 = false;     // 23
         float cutoff = 0.2853f;       // 24
@@ -109,10 +111,8 @@ public:
 
     void setSampleRate(double sr);
     void update(const Params& p);
-    void render(const float* gate, const float* trigger,
-                const float* pitch, const float* lfo,
-                const float* noise, const float* modSine,
-                int frames, float* out);
+    void render(const float* gate, const float* trigger, const float* pitch, const float* lfo, const float* noise,
+                const float* modSine, int frames, float* out);
     bool envelopeDone() const;
 
 private:
@@ -131,7 +131,8 @@ private:
     bristolvoice::Scratch voiceLfoBuf_;
 };
 
-class ObxaGlobal {
+class ObxaGlobal
+{
 public:
     void setSampleRate(double sr);
     void update(const ObxaVoice::Params& p);

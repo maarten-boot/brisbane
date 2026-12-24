@@ -19,7 +19,10 @@ int stepped(float v, int hi)
 {
     return std::clamp((int) v, 0, hi);
 }
-float clamp01(float v) { return std::clamp(v, 0.0f, 1.0f); }
+float clamp01(float v)
+{
+    return std::clamp(v, 0.0f, 1.0f);
+}
 
 // LFO waveform flag -> lfo engine waveform (io selection in
 // operateSonic6Preops): X 0 tri(io1) 1 ramp(io5) 2 saw(io6,
@@ -27,20 +30,30 @@ float clamp01(float v) { return std::clamp(v, 0.0f, 1.0f); }
 // (io3, S&H sampled from noise).
 int lfoWaveX(int v)
 {
-    switch (v) {
-        case 1: return lfo::kRamp;
-        case 2: return lfo::kDownRamp;
-        case 3: return lfo::kSquare;
-        default: return lfo::kTri;
+    switch (v)
+    {
+        case 1:
+            return lfo::kRamp;
+        case 2:
+            return lfo::kDownRamp;
+        case 3:
+            return lfo::kSquare;
+        default:
+            return lfo::kTri;
     }
 }
 int lfoWaveY(int v)
 {
-    switch (v) {
-        case 1: return lfo::kRamp;
-        case 2: return lfo::kDownRamp;
-        case 3: return lfo::kSandH;
-        default: return lfo::kTri;
+    switch (v)
+    {
+        case 1:
+            return lfo::kRamp;
+        case 2:
+            return lfo::kDownRamp;
+        case 3:
+            return lfo::kSandH;
+        default:
+            return lfo::kTri;
     }
 }
 
@@ -113,7 +126,8 @@ void Sonic6Voice::update(const Params& p)
     // ADSR (sound[3]) with EnvType mapping (sonic6Envelope).
     const int envType = stepped(d[39], 3);
     env_.setAttack(d[35]);
-    switch (envType) {
+    switch (envType)
+    {
         case 0: // AR
             env_.setDecay(d[36]);
             env_.setSustain(0.0f);
@@ -164,10 +178,8 @@ bool Sonic6Voice::envelopeDone() const
     return env_.isDone();
 }
 
-void Sonic6Voice::render(const float* gate, const float* trigger,
-                         const float* pitch, const float* pitchGlide,
-                         const float* extIn, int frames,
-                         float* outL, float* outR)
+void Sonic6Voice::render(const float* gate, const float* trigger, const float* pitch, const float* pitchGlide,
+                         const float* extIn, int frames, float* outL, float* outR)
 {
     if (frames <= 0 || !outL || !outR || !pitch || !pitchGlide)
         return;
@@ -203,7 +215,8 @@ void Sonic6Voice::render(const float* gate, const float* trigger,
     noise_.render(noiseBuf, frames);
     lfoX_.render(noiseBuf, trigger, lfoxBuf, frames);
     lfoY_.render(noiseBuf, trigger, lfoyBuf, frames);
-    for (int i = 0; i < frames; ++i) {
+    for (int i = 0; i < frames; ++i)
+    {
         lfoxBuf[i] += 1.0f;
         lfoyBuf[i] += 1.0f;
     }
@@ -214,19 +227,22 @@ void Sonic6Voice::render(const float* gate, const float* trigger,
     if (keyOn)
         xtrigState_ = ytrigState_ = 0.0f;
     bool retrig = false;
-    if (d[47] != 0.0f) {
+    if (d[47] != 0.0f)
+    {
         if (xtrigState_ < 0.5f && lfoxBuf[0] > 0.5f)
             retrig = true;
         xtrigState_ = lfoxBuf[0];
     }
-    if (d[48] != 0.0f) {
+    if (d[48] != 0.0f)
+    {
         if (ytrigState_ < 0.5f && lfoyBuf[0] > 0.5f)
             retrig = true;
         ytrigState_ = lfoyBuf[0];
     }
     for (int i = 0; i < frames; ++i)
         envGate[i] = gate ? gate[i] : 0.0f;
-    if (retrig && envGate[0] > 0.5f && !keyOn) {
+    if (retrig && envGate[0] > 0.5f && !keyOn)
+    {
         // KEYREON restrike: brief forced-low gate pulse so the
         // envelope sees a new KEYON edge (program recipe).
         for (int i = 0; i < std::min(frames, 32); ++i)
@@ -240,7 +256,8 @@ void Sonic6Voice::render(const float* gate, const float* trigger,
     // LFO tempering by dest (0 ADSR, 1 wheel, 2 master).
     const int destX = stepped(d[3], 2);
     const int destY = stepped(d[6], 2);
-    for (int i = 0; i < frames; ++i) {
+    for (int i = 0; i < frames; ++i)
+    {
         const float envB = envBuf[i] * 12.0f;
         if (destX == 0)
             lfoxBuf[i] = lfoxBuf[i] * 0.1f * envB;
@@ -254,12 +271,10 @@ void Sonic6Voice::render(const float* gate, const float* trigger,
     }
     const float genXY = clamp01(d[7]);
     for (int i = 0; i < frames; ++i)
-        lfoxyBuf[i] = lfoxBuf[i] * (1.0f - genXY)
-                    + lfoyBuf[i] * genXY;
+        lfoxyBuf[i] = lfoxBuf[i] * (1.0f - genXY) + lfoyBuf[i] * genXY;
 
     auto pitchWithStep = [&](float basePitch, float stepAdd) {
-        double f = pitchToFreq(basePitch)
-                   + (double) stepAdd * sampleRate_ / 1024.0;
+        double f = pitchToFreq(basePitch) + (double) stepAdd * sampleRate_ / 1024.0;
         if (f < 0.1)
             f = 0.1;
         return freqToPitch(f);
@@ -270,19 +285,19 @@ void Sonic6Voice::render(const float* gate, const float* trigger,
     const float* lfoForA = genXY == 1.0f ? lfoxBuf : lfoxyBuf;
     const float modaXy = d[14] * d[14] * 50.0f;
     const float modaAdsr = d[15] * 4.0f;
-    for (int i = 0; i < frames; ++i) {
+    for (int i = 0; i < frames; ++i)
+    {
         float base = pitch[i];
-        if (modeA != 1) {
+        if (modeA != 1)
+        {
             const float step = modeA == 2 ? 1.0f : 10.0f;
             base = freqToPitch((double) step * sampleRate_ / 1024.0);
         }
-        const float add = lfoForA[i] * modaXy
-                        + envBuf[i] * 12.0f * modaAdsr;
+        const float add = lfoForA[i] * modaXy + envBuf[i] * 12.0f * modaAdsr;
         pitchBuf[i] = pitchWithStep(base, add);
     }
     fillZero(pwmBuf, frames); // OscA PWM mod = zerobuf
-    oscA_.render(pitchBuf, trigger, pwmBuf, nullptr, false,
-                 oscABuf, frames);
+    oscA_.render(pitchBuf, trigger, pwmBuf, nullptr, false, oscABuf, frames);
     // Direct A: oscA * directA (value*128, normalized).
     addScaledInto(directBuf, oscABuf, clamp01(d[43]) * 0.5f, frames);
 
@@ -293,14 +308,13 @@ void Sonic6Voice::render(const float* gate, const float* trigger,
     const float modbA = d[23] * d[23] * d[23];
     const float modbXy = d[24] * d[24] * 50.0f;
     const float modbPwm = d[25] * 512.0f;
-    for (int i = 0; i < frames; ++i) {
-        const float add = lfoForB[i] * modbXy
-                        + oscABuf[i] * 24.0f * modbA;
+    for (int i = 0; i < frames; ++i)
+    {
+        const float add = lfoForB[i] * modbXy + oscABuf[i] * 24.0f * modbA;
         pitchBuf[i] = pitchWithStep(pitchGlide[i], add);
         pwmBuf[i] = lfoxyBuf[i] * modbPwm;
     }
-    oscB_.render(pitchBuf, trigger, pwmBuf, nullptr, false,
-                 oscBBuf, frames);
+    oscB_.render(pitchBuf, trigger, pwmBuf, nullptr, false, oscBBuf, frames);
     addScaledInto(directBuf, oscBBuf, clamp01(d[44]) * 0.5f, frames);
 
     // --- Ring modulator ---------------------------------------
@@ -315,36 +329,32 @@ void Sonic6Voice::render(const float* gate, const float* trigger,
 
     // --- Mixer --------------------------------------------------
     const float genAB = clamp01(d[26]);
-    for (int i = 0; i < frames; ++i) {
-        const float oscAB = oscABuf[i] * (1.0f - genAB)
-                          + oscBBuf[i] * genAB;
-        mixBuf[i] = oscAB * clamp01(d[30]) * 4.0f * 0.25f
-                  + rmBuf[i] * clamp01(d[31]) * 0.5f
-                  + noiseBuf[i] * clamp01(d[33])
-                  + extBuf[i] * clamp01(d[32]);
+    for (int i = 0; i < frames; ++i)
+    {
+        const float oscAB = oscABuf[i] * (1.0f - genAB) + oscBBuf[i] * genAB;
+        mixBuf[i] = oscAB * clamp01(d[30]) * 4.0f * 0.25f + rmBuf[i] * clamp01(d[31]) * 0.5f +
+                    noiseBuf[i] * clamp01(d[33]) + extBuf[i] * clamp01(d[32]);
     }
 
     // --- Filter -------------------------------------------------
     const float fmodAdsr = d[49] * 2.0f;
     const float fmodXy = d[51] * d[51] * 24.0f;
     for (int i = 0; i < frames; ++i)
-        modBuf[i] = envBuf[i] * 12.0f * fmodAdsr
-                  + lfoxyBuf[i] * fmodXy;
+        modBuf[i] = envBuf[i] * 12.0f * fmodAdsr + lfoxyBuf[i] * fmodXy;
     // Filter engine pitch pin is Bristol normalized pitch
     // (0.5 = note 69), not Hz.
     float* pitchNormBuf = pitchNormBuf_.get(frames);
     const double hz0 = pitch && pitch[0] > 1.0f ? pitch[0] : 440.0;
-    const float pitchNorm = static_cast<float>(
-        0.5 + std::log2(hz0 / 440.0) / 10.0);
+    const float pitchNorm = static_cast<float>(0.5 + std::log2(hz0 / 440.0) / 10.0);
     for (int i = 0; i < frames; ++i)
         pitchNormBuf[i] = pitchNorm;
     filt_.render(mixBuf, modBuf, pitchNormBuf, trigger, filtBuf, frames);
 
     // --- Amplifier / Bypass + direct + master volume ----------
     const bool bypass = d[34] != 0.0f;
-    for (int i = 0; i < frames; ++i) {
-        const float ampOut = bypass ? filtBuf[i] * 1.0f
-                                    : filtBuf[i] * envBuf[i];
+    for (int i = 0; i < frames; ++i)
+    {
+        const float ampOut = bypass ? filtBuf[i] * 1.0f : filtBuf[i] * envBuf[i];
         const float out = (ampOut + directBuf[i]) * clamp01(p.volume);
         outL[i] = out;
         outR[i] = out;

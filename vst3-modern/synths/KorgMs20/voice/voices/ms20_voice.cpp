@@ -12,16 +12,21 @@ float clampf(float v, float lo, float hi)
 {
     return v < lo ? lo : (v > hi ? hi : v);
 }
-float clamp01(float v) { return clampf(v, 0.0f, 1.0f); }
+float clamp01(float v)
+{
+    return clampf(v, 0.0f, 1.0f);
+}
 
 // polyBLEP correction for saw/square/pulse edges.
 double blep(double phase, double dt)
 {
-    if (phase < dt) {
+    if (phase < dt)
+    {
         double t = phase / dt;
         return t + t - t * t - 1.0;
     }
-    if (phase > 1.0 - dt) {
+    if (phase > 1.0 - dt)
+    {
         double t = (phase - 1.0) / dt;
         return t * t + t + t + 1.0;
     }
@@ -36,7 +41,8 @@ float pulseWave(double ph, double dt, double width)
     double v = ph < width ? 1.0 : -1.0;
     v += blep(ph, dt);
     double ph2 = ph - width;
-    if (ph2 < 0.0) ph2 += 1.0;
+    if (ph2 < 0.0)
+        ph2 += 1.0;
     v -= blep(ph2, dt);
     return (float) v;
 }
@@ -68,11 +74,14 @@ void Ms20Voice::update(const Params& p)
 {
     params_ = p;
     inSource_.fill(-1);
-    for (int o = 0; o < kOutputs; ++o) {
+    for (int o = 0; o < kOutputs; ++o)
+    {
         int in = (int) std::lround(p.d[(size_t) (40 + o)]);
-        if (in < 1 || in > kInputs) in = 0;
+        if (in < 1 || in > kInputs)
+            in = 0;
         link_[(size_t) o] = in;
-        if (in > 0) inSource_[(size_t) in] = o;
+        if (in > 0)
+            inSource_[(size_t) in] = o;
     }
 }
 
@@ -89,9 +98,8 @@ bool Ms20Voice::envelopeDone() const
     return eg2_.stage == 0 && eg1_.stage == 0;
 }
 
-void Ms20Voice::render(const float* gate, const float* trigger,
-                       const float* pitch, const float* extIn,
-                       int frames, float* out)
+void Ms20Voice::render(const float* gate, const float* trigger, const float* pitch, const float* extIn, int frames,
+                       float* out)
 {
     const auto& d = params_.d;
     auto dev = [&](int i) { return d[(size_t) i]; };
@@ -99,16 +107,15 @@ void Ms20Voice::render(const float* gate, const float* trigger,
 
     // Patch input accessor (previous sample's output values).
     auto inSig = [&](int inputOp, bool& patched) -> float {
-        int src = (inputOp >= 1 && inputOp <= kInputs)
-                      ? inSource_[(size_t) inputOp] : -1;
+        int src = (inputOp >= 1 && inputOp <= kInputs) ? inSource_[(size_t) inputOp] : -1;
         patched = src >= 0;
         return patched ? prevOut_[(size_t) src] : 0.0f;
     };
 
-    for (int i = 0; i < frames; ++i) {
-        bool pTotal, pFreq2, pExt, pHpfCv, pLpfCv, pVcaGain, pEg1Ctl,
-            pEg2Trig, pKbdCv, pKbdTrig, pVcoCv, pShClock, pShIn,
-            pVcaIn, pAuxTrig, pAuxCv, pEspIn;
+    for (int i = 0; i < frames; ++i)
+    {
+        bool pTotal, pFreq2, pExt, pHpfCv, pLpfCv, pVcaGain, pEg1Ctl, pEg2Trig, pKbdCv, pKbdTrig, pVcoCv, pShClock,
+            pShIn, pVcaIn, pAuxTrig, pAuxCv, pEspIn;
         float sTotal = inSig(1, pTotal);      // 61 TOTAL
         float sFreq2 = inSig(2, pFreq2);      // 62 VCO2 FREQ
         float sExt = inSig(3, pExt);          // 63 EXT IN
@@ -131,7 +138,8 @@ void Ms20Voice::render(const float* gate, const float* trigger,
         float mgRate = clamp01(dev(21));
         double mgHz = 0.1 + (double) mgRate * mgRate * mgRate * 20.0;
         mgPhase_ += mgHz / sr;
-        if (mgPhase_ >= 1.0) mgPhase_ -= 1.0;
+        if (mgPhase_ >= 1.0)
+            mgPhase_ -= 1.0;
         float mgShapeKnob = clamp01(dev(20));
         float mgTri = triWave(mgPhase_);
         float mgPulse = mgPhase_ < (0.5 - 0.45 * mgShapeKnob) ? 1.0f : -1.0f;
@@ -142,53 +150,74 @@ void Ms20Voice::render(const float* gate, const float* trigger,
         bool keyGate = gate[i] > 0.5f;
         bool trig = trigger[i] > 0.5f;
         bool baseGate = pKbdTrig ? (sKbdTrig > 0.5f) : keyGate;
-        if (pAuxTrig && sAuxTrig > 0.5f) baseGate = true;
+        if (pAuxTrig && sAuxTrig > 0.5f)
+            baseGate = true;
         bool eg1Gate = pEg1Ctl ? (sEg1Ctl > 0.5f) : baseGate;
         bool eg2Gate = pEg2Trig ? (sEg2Trig > 0.5f) : baseGate;
 
         auto runEg1 = [&]() {
             Env& e = eg1_;
-            if (eg1Gate && !e.gate) {
+            if (eg1Gate && !e.gate)
+            {
                 e.stage = 1;
                 e.timer = dev(22) * dev(22) * 2.0; // delay, s
-                if (e.timer <= 0.0) e.stage = 2;
+                if (e.timer <= 0.0)
+                    e.stage = 2;
             }
             if (!eg1Gate && e.gate && e.stage != 0 && e.stage != 6)
                 e.stage = 6;
             e.gate = eg1Gate;
-            switch (e.stage) {
+            switch (e.stage)
+            {
                 case 1:
                     e.timer -= 1.0 / sr;
-                    if (e.timer <= 0.0) e.stage = 2;
+                    if (e.timer <= 0.0)
+                        e.stage = 2;
                     break;
                 case 2:
                     e.level += (1.0f - e.level) * attackCoeff(dev(23), sr);
-                    if (e.level > 0.999f) { e.level = 1.0f; e.stage = 4; }
+                    if (e.level > 0.999f)
+                    {
+                        e.level = 1.0f;
+                        e.stage = 4;
+                    }
                     break;
                 case 4: // decay to zero even while held (EG1 = DAD)
                     e.level += (0.0f - e.level) * decayCoeff(dev(24), sr);
-                    if (e.level < 0.0005f) { e.level = 0.0f; e.stage = 0; }
+                    if (e.level < 0.0005f)
+                    {
+                        e.level = 0.0f;
+                        e.stage = 0;
+                    }
                     break;
                 case 6: // release = decay time knob
                     e.level += (0.0f - e.level) * decayCoeff(dev(24), sr);
-                    if (e.level < 0.0005f) { e.level = 0.0f; e.stage = 0; }
+                    if (e.level < 0.0005f)
+                    {
+                        e.level = 0.0f;
+                        e.stage = 0;
+                    }
                     break;
-                default: break;
+                default:
+                    break;
             }
             return e.level;
         };
         auto runEg2 = [&]() {
             Env& e = eg2_;
-            if (eg2Gate && !e.gate) {
+            if (eg2Gate && !e.gate)
+            {
                 e.stage = 2;
             }
             if (!eg2Gate && e.gate && e.stage != 0 && e.stage != 6)
                 e.stage = 6;
             e.gate = eg2Gate;
-            switch (e.stage) {
+            switch (e.stage)
+            {
                 case 2:
                     e.level += (1.0f - e.level) * attackCoeff(dev(26), sr);
-                    if (e.level > 0.999f) {
+                    if (e.level > 0.999f)
+                    {
                         e.level = 1.0f;
                         e.stage = 3;
                         e.timer = dev(25) * dev(25) * 2.0; // hold, s
@@ -196,11 +225,11 @@ void Ms20Voice::render(const float* gate, const float* trigger,
                     break;
                 case 3:
                     e.timer -= 1.0 / sr;
-                    if (e.timer <= 0.0) e.stage = 4;
+                    if (e.timer <= 0.0)
+                        e.stage = 4;
                     break;
                 case 4:
-                    e.level += (clamp01(dev(28)) - e.level)
-                               * decayCoeff(dev(27), sr);
+                    e.level += (clamp01(dev(28)) - e.level) * decayCoeff(dev(27), sr);
                     if (std::abs(e.level - clamp01(dev(28))) < 0.001f)
                         e.stage = 5;
                     break;
@@ -209,9 +238,14 @@ void Ms20Voice::render(const float* gate, const float* trigger,
                     break;
                 case 6:
                     e.level += (0.0f - e.level) * decayCoeff(dev(29), sr);
-                    if (e.level < 0.0005f) { e.level = 0.0f; e.stage = 0; }
+                    if (e.level < 0.0005f)
+                    {
+                        e.level = 0.0f;
+                        e.stage = 0;
+                    }
                     break;
-                default: break;
+                default:
+                    break;
             }
             return e.level;
         };
@@ -221,51 +255,66 @@ void Ms20Voice::render(const float* gate, const float* trigger,
 
         // ---- Pitch ----
         double note = (pitch[i] - 0.5) * 120.0 + 69.0;
-        if (pKbdCv) note = 69.0 + 12.0 * clampf(sKbdCv, -4.0f, 4.0f);
+        if (pKbdCv)
+            note = 69.0 + 12.0 * clampf(sKbdCv, -4.0f, 4.0f);
         float fmSrc = pTotal ? sTotal : mg;
-        double fmOct = 0.5 * (clamp01(dev(10)) * fmSrc
-                              + clamp01(dev(11)) * eg1)
-                       + 0.1 * params_.modWheel * mg;
+        double fmOct = 0.5 * (clamp01(dev(10)) * fmSrc + clamp01(dev(11)) * eg1) + 0.1 * params_.modWheel * mg;
         double tuneSt = (clamp01(dev(7)) - 0.5) * 2.0;
-        double cvOct = (pVcoCv ? clampf(sVcoCv, -4.0f, 4.0f) : 0.0)
-                       + (pAuxCv ? clampf(sAuxCv, -4.0f, 4.0f) : 0.0);
-        auto noteToHz = [&](double n) {
-            return 440.0 * std::pow(2.0, (n - 69.0) / 12.0);
-        };
+        double cvOct = (pVcoCv ? clampf(sVcoCv, -4.0f, 4.0f) : 0.0) + (pAuxCv ? clampf(sAuxCv, -4.0f, 4.0f) : 0.0);
+        auto noteToHz = [&](double n) { return 440.0 * std::pow(2.0, (n - 69.0) / 12.0); };
         int scale1 = (int) std::lround(clampf(dev(2), 0.0f, 3.0f));
         int scale2 = (int) std::lround(clampf(dev(6), 0.0f, 3.0f));
-        double hz1 = noteToHz(note + tuneSt + (scale1 - 2) * 12.0)
-                     * std::pow(2.0, fmOct + cvOct);
+        double hz1 = noteToHz(note + tuneSt + (scale1 - 2) * 12.0) * std::pow(2.0, fmOct + cvOct);
         double pitch2St = (clamp01(dev(5)) - 0.5) * 24.0;
-        double hz2 = noteToHz(note + tuneSt + pitch2St + (scale2 - 2) * 12.0)
-                     * std::pow(2.0, fmOct + cvOct
-                                + (pFreq2 ? clampf(sFreq2, -4.0f, 4.0f) : 0.0));
+        double hz2 = noteToHz(note + tuneSt + pitch2St + (scale2 - 2) * 12.0) *
+                     std::pow(2.0, fmOct + cvOct + (pFreq2 ? clampf(sFreq2, -4.0f, 4.0f) : 0.0));
         hz1 = clampf((float) hz1, 0.01f, 20000.0f);
         hz2 = clampf((float) hz2, 0.01f, 20000.0f);
         double dt1 = hz1 / sr, dt2 = hz2 / sr;
-        phase1_ += dt1; if (phase1_ >= 1.0) phase1_ -= std::floor(phase1_);
-        phase2_ += dt2; if (phase2_ >= 1.0) phase2_ -= std::floor(phase2_);
+        phase1_ += dt1;
+        if (phase1_ >= 1.0)
+            phase1_ -= std::floor(phase1_);
+        phase2_ += dt2;
+        if (phase2_ >= 1.0)
+            phase2_ -= std::floor(phase2_);
 
         float pw = 0.05f + 0.9f * clamp01(dev(1));
         float vco1 = 0.0f, vco2 = 0.0f;
         int wave1 = (int) std::lround(clampf(dev(0), 0.0f, 3.0f));
         int wave2 = (int) std::lround(clampf(dev(4), 0.0f, 3.0f));
-        switch (wave1) {
-            case 0: vco1 = triWave(phase1_); break;
-            case 1: vco1 = sawWave(phase1_, dt1); break;
-            case 2: vco1 = pulseWave(phase1_, dt1, pw); break;
-            default: { // PWM: width swept by MG
+        switch (wave1)
+        {
+            case 0:
+                vco1 = triWave(phase1_);
+                break;
+            case 1:
+                vco1 = sawWave(phase1_, dt1);
+                break;
+            case 2:
+                vco1 = pulseWave(phase1_, dt1, pw);
+                break;
+            default:
+            { // PWM: width swept by MG
                 double w = clampf(pw + 0.4f * mg, 0.05f, 0.95f);
                 vco1 = pulseWave(phase1_, dt1, w);
                 break;
             }
         }
         float vco2Saw = sawWave(phase2_, dt2);
-        switch (wave2) {
-            case 0: vco2 = vco1 * vco2Saw; break; // ring mod
-            case 1: vco2 = vco2Saw; break;
-            case 2: vco2 = pulseWave(phase2_, dt2, 0.5); break;
-            default: vco2 = pulseWave(phase2_, dt2, 0.15); break;
+        switch (wave2)
+        {
+            case 0:
+                vco2 = vco1 * vco2Saw;
+                break; // ring mod
+            case 1:
+                vco2 = vco2Saw;
+                break;
+            case 2:
+                vco2 = pulseWave(phase2_, dt2, 0.5);
+                break;
+            default:
+                vco2 = pulseWave(phase2_, dt2, 0.15);
+                break;
         }
 
         // ---- Noise (Bristol noise.c generator) ----
@@ -300,12 +349,12 @@ void Ms20Voice::render(const float* gate, const float* trigger,
         espEnv_ += (target - espEnv_) * envCoeff;
         // F-V converter: zero crossings of the bandpass output.
         espSinceCross_ += 1.0;
-        if ((espPrev_ <= 0.0f && espBp > 0.0f)
-            || (espPrev_ >= 0.0f && espBp < 0.0f)) {
-            if (espSinceCross_ > 4.0 && espEnv_ > 0.02f) {
+        if ((espPrev_ <= 0.0f && espBp > 0.0f) || (espPrev_ >= 0.0f && espBp < 0.0f))
+        {
+            if (espSinceCross_ > 4.0 && espEnv_ > 0.02f)
+            {
                 double f = sr / (2.0 * espSinceCross_);
-                double cv = std::log2(clampf((float) f, 20.0f, 8000.0f) / 440.0)
-                            + (clamp01(dev(33)) - 0.5) * 2.0;
+                double cv = std::log2(clampf((float) f, 20.0f, 8000.0f) / 440.0) + (clamp01(dev(33)) - 0.5) * 2.0;
                 espCv_ += (clampf((float) cv, -4.0f, 4.0f) - espCv_) * 0.3f;
             }
             espSinceCross_ = 0.0;
@@ -314,8 +363,7 @@ void Ms20Voice::render(const float* gate, const float* trigger,
         float espTrig = espEnv_ > clamp01(dev(34)) * 2.5f ? 1.0f : 0.0f;
 
         // ---- Mixer -> HPF -> LPF -> VCA ----
-        float mix = vco1 * clamp01(dev(8)) + vco2 * clamp01(dev(9))
-                    + (pExt ? sExt : 0.0f);
+        float mix = vco1 * clamp01(dev(8)) + vco2 * clamp01(dev(9)) + (pExt ? sExt : 0.0f);
         mix *= 0.7f;
 
         // Bristol filter.c Chamberlain SVF operator in its
@@ -323,8 +371,7 @@ void Ms20Voice::render(const float* gate, const float* trigger,
         // recurrence explodes above ~6 kHz cutoff, the TPT
         // form is the same 2-pole SVF and stays stable to
         // Nyquist with Peak resonance (documented completion).
-        auto svf = [&](Svf& s, float in, float fcKnob, float peak,
-                       float modOct, bool highpass) {
+        auto svf = [&](Svf& s, float in, float fcKnob, float peak, float modOct, bool highpass) {
             double fc = 30.0 * std::pow(2.0, 9.0 * clamp01(fcKnob) + modOct);
             fc = clampf((float) fc, 10.0f, 18000.0f);
             double g = std::tan(3.14159265 * fc / sr);
@@ -339,10 +386,10 @@ void Ms20Voice::render(const float* gate, const float* trigger,
             float high = (float) (drive - k * v1 - v2);
             return highpass ? high : (float) v2;
         };
-        float hpfMod = 3.0f * (clamp01(dev(14)) * mg + clamp01(dev(15)) * eg2)
-                       + (pHpfCv ? 3.0f * clampf(sHpfCv, -2.0f, 2.0f) : 0.0f);
-        float lpfMod = 3.0f * (clamp01(dev(18)) * mg + clamp01(dev(19)) * eg2)
-                       + (pLpfCv ? 3.0f * clampf(sLpfCv, -2.0f, 2.0f) : 0.0f);
+        float hpfMod = 3.0f * (clamp01(dev(14)) * mg + clamp01(dev(15)) * eg2) +
+                       (pHpfCv ? 3.0f * clampf(sHpfCv, -2.0f, 2.0f) : 0.0f);
+        float lpfMod = 3.0f * (clamp01(dev(18)) * mg + clamp01(dev(19)) * eg2) +
+                       (pLpfCv ? 3.0f * clampf(sLpfCv, -2.0f, 2.0f) : 0.0f);
         float hpOut = svf(hpf_, mix, dev(12), dev(13), hpfMod, true);
         float lpOut = svf(lpf_, hpOut, dev(16), dev(17), lpfMod, false);
 
@@ -354,22 +401,22 @@ void Ms20Voice::render(const float* gate, const float* trigger,
         out[i] = audio;
 
         // ---- Patch outputs (for next sample / audit) ----
-        lastOut_[0] = mg;                    // 40 MG OUT shaped
-        lastOut_[1] = mgPulse;               // 41 MG OUT pulse
-        lastOut_[2] = eg1;                   // 42 ENV1 OUT
-        lastOut_[3] = 1.0f - eg1;            // 43 ENV1 REV OUT
-        lastOut_[4] = 1.0f - eg2;            // 44 ENV2 REV OUT
+        lastOut_[0] = mg;                             // 40 MG OUT shaped
+        lastOut_[1] = mgPulse;                        // 41 MG OUT pulse
+        lastOut_[2] = eg1;                            // 42 ENV1 OUT
+        lastOut_[3] = 1.0f - eg1;                     // 43 ENV1 REV OUT
+        lastOut_[4] = 1.0f - eg2;                     // 44 ENV2 REV OUT
         lastOut_[5] = (float) ((note - 69.0) / 12.0); // 45 KBD CV OUT
         lastOut_[6] = baseGate ? 1.0f : 0.0f;         // 46 KBD TRIG OUT
-        lastOut_[7] = shValue_;              // 47 S&H OUT
-        lastOut_[8] = vcaOut;                // 48 VCA OUT
-        lastOut_[9] = pink;                  // 49 PINK
-        lastOut_[10] = white;                // 50 WHITE
+        lastOut_[7] = shValue_;                       // 47 S&H OUT
+        lastOut_[8] = vcaOut;                         // 48 VCA OUT
+        lastOut_[9] = pink;                           // 49 PINK
+        lastOut_[10] = white;                         // 50 WHITE
         lastOut_[11] = clampf(espAmp, -2.0f, 2.0f);   // 51 ESP OUT
         lastOut_[12] = clampf(espBp, -2.0f, 2.0f);    // 52 BANDPASS OUT
-        lastOut_[13] = espCv_;               // 53 ESP CV OUT
+        lastOut_[13] = espCv_;                        // 53 ESP CV OUT
         lastOut_[14] = clampf(espEnv_, 0.0f, 2.0f);   // 54 ENV OUT
-        lastOut_[15] = espTrig;              // 55 ESP TRIG OUT
+        lastOut_[15] = espTrig;                       // 55 ESP TRIG OUT
         prevOut_ = lastOut_;
     }
 }

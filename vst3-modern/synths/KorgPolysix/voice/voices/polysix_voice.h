@@ -78,48 +78,50 @@
 #include "../engines/amplifier_engine.h"
 #include "../engines/noise_engine.h"
 
-class PolysixVoice {
+class PolysixVoice
+{
 public:
-    struct Params {
+    struct Params
+    {
         // Defaults = poly11.mem devices 0..32.
-        float masterVolume = 0.9922f;  // 0
-        float masterTuning = 0.5f;     // 1
-        float bendDepth = 0.5039f;     // 2
-        int transpose = 2;             // 3 DCO steps 0..3
-        int wave = 2;                  // 4 0 tri 1 ramp 2 pulse 3 pulse+PWM
-        float pwm = 0.9571f;           // 5 pulse width + PWM depth
-        float oscTuning = 0.3476f;     // 6 -> PWM LFO rate (10,0)
-        int subwave = 0;               // 7 0 -2oct 1 -1oct 2 off
-        float noise = 0.0f;            // 8
-        float lfoFreq = 0.7498f;       // 9 MG rate
-        float lfoDelay = 0.0607f;      // 10 MG env attack
-        float lfoLevel = 0.1842f;      // 11 MG env gain
-        int lfoDest = 1;               // 12 0 VCA 1 VCF 2 VCO
-        float cutoff = 0.4759f;        // 13
-        float resonance = 0.4332f;     // 14
-        float vcfEnv = 0.6264f;        // 15
-        float vcfKbd = 0.1451f;        // 16
-        bool hold = false;             // 17
-        bool modeMono = false;         // 18 unison
-        bool modePoly = true;          // 19
-        float vcfAttack = 0.0f;        // 20
-        float vcfDecay = 0.0607f;      // 21
-        float vcfSustain = 0.13f;      // 22
-        float vcfRelease = 0.1969f;    // 23
-        float vcaAttack = 0.0f;        // 24
-        float vcaDecay = 0.5906f;      // 25
-        float vcaSustain = 0.3345f;    // 26
-        float vcaRelease = 0.1969f;    // 27 (also LFO env release)
-        bool ampGate = false;          // 28 env/gate
-        float ampGain = 0.8184f;       // 29
-        int chorusMode = 1;            // 30 stepped 0..3 (speed)
-        float chorusDepth = 0.0648f;   // 31 dimensionD gain
-        float glide = 0.0f;            // 32
+        float masterVolume = 0.9922f; // 0
+        float masterTuning = 0.5f;    // 1
+        float bendDepth = 0.5039f;    // 2
+        int transpose = 2;            // 3 DCO steps 0..3
+        int wave = 2;                 // 4 0 tri 1 ramp 2 pulse 3 pulse+PWM
+        float pwm = 0.9571f;          // 5 pulse width + PWM depth
+        float oscTuning = 0.3476f;    // 6 -> PWM LFO rate (10,0)
+        int subwave = 0;              // 7 0 -2oct 1 -1oct 2 off
+        float noise = 0.0f;           // 8
+        float lfoFreq = 0.7498f;      // 9 MG rate
+        float lfoDelay = 0.0607f;     // 10 MG env attack
+        float lfoLevel = 0.1842f;     // 11 MG env gain
+        int lfoDest = 1;              // 12 0 VCA 1 VCF 2 VCO
+        float cutoff = 0.4759f;       // 13
+        float resonance = 0.4332f;    // 14
+        float vcfEnv = 0.6264f;       // 15
+        float vcfKbd = 0.1451f;       // 16
+        bool hold = false;            // 17
+        bool modeMono = false;        // 18 unison
+        bool modePoly = true;         // 19
+        float vcfAttack = 0.0f;       // 20
+        float vcfDecay = 0.0607f;     // 21
+        float vcfSustain = 0.13f;     // 22
+        float vcfRelease = 0.1969f;   // 23
+        float vcaAttack = 0.0f;       // 24
+        float vcaDecay = 0.5906f;     // 25
+        float vcaSustain = 0.3345f;   // 26
+        float vcaRelease = 0.1969f;   // 27 (also LFO env release)
+        bool ampGate = false;         // 28 env/gate
+        float ampGain = 0.8184f;      // 29
+        int chorusMode = 1;           // 30 stepped 0..3 (speed)
+        float chorusDepth = 0.0648f;  // 31 dimensionD gain
+        float glide = 0.0f;           // 32
         // Runtime (not panel):
         float velocity = 1.0f;
         float lfoEnvRelease = 0.1969f; // (8,3): amp env knobs
-                                        // send their value here
-                                        // (poly6Gain case 99)
+                                       // send their value here
+                                       // (poly6Gain case 99)
         float modWheel = 0.5f;         // contcontroller[1] default
     };
 
@@ -127,10 +129,8 @@ public:
     void update(const Params& p);
     // gate/trigger/pitch per-sample; mg/noise/pmod from
     // PolysixGlobal preops. out overwritten, mono.
-    void render(const float* gate, const float* trigger,
-                const float* pitch, const float* mg,
-                const float* noise, const float* pmod,
-                int frames, float* out);
+    void render(const float* gate, const float* trigger, const float* pitch, const float* mg, const float* noise,
+                const float* pmod, int frames, float* out);
     bool envelopeDone() const;
 
 private:
@@ -147,7 +147,8 @@ private:
 
 // Global preops (poly6Preops): MG LFO + delay env + amplifier,
 // noise, PWM LFO. Runs every block (LFOs free-run, as in Bristol).
-class PolysixGlobal {
+class PolysixGlobal
+{
 public:
     void setSampleRate(double sr);
     void update(const PolysixVoice::Params& p);

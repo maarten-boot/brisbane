@@ -61,9 +61,8 @@ public:
         // programme load sends full volume. No chorus, no
         // panel-switch device on this panel (rocker commented
         // out in brightonRhodesBass.c; Opts/Mem stay withdrawn).
-        float d[kDevices] = {
-            1, 0, 0, 0, 0, 0, 0, 0,       // programme 1..8 buttons
-            0.5f, 1.0f };                 // Bass, Volume
+        float d[kDevices] = {1,    0,   0, 0, 0, 0, 0, 0, // programme 1..8 buttons
+                             0.5f, 1.0f};                 // Bass, Volume
         float bendSemis = 0.0f;
         // Stateful engine programme/volume: programme load
         // sends volume full without moving the Volume knob;

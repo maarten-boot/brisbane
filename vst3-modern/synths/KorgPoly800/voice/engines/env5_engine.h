@@ -12,14 +12,19 @@
 
 namespace env5 {
 
-class Env5 {
+class Env5
+{
 public:
     void setSampleRate(double sr) { sampleRate_ = sr > 0 ? sr : 44100.0; }
-    void reset() { state_ = 5; current_ = 0; cgain_ = 0; }
+    void reset()
+    {
+        state_ = 5;
+        current_ = 0;
+        cgain_ = 0;
+    }
     // Panel values 0..1: attack/decay/slope/release are rates,
     // break/sustain are levels.
-    void setDeg(float attack, float decay, float breakLevel,
-                float slope, float sustain, float release);
+    void setDeg(float attack, float decay, float breakLevel, float slope, float sustain, float release);
     void setGain(float g) { gain_ = g; }
     void setVelocityOn(bool on) { velocityOn_ = on; }
     void setRezero(bool on) { rezero_ = on; }
@@ -27,11 +32,11 @@ public:
     // gate/trigger per block flags (Bristol voice flags at block
     // start): keyOn = fresh note, reOn = retrigger same voice,
     // keyOff = gate released this block. velocity 0..1.
-    void render(bool keyOn, bool reOn, bool keyOff, float velocity,
-                float* out, int frames);
+    void render(bool keyOn, bool reOn, bool keyOff, float velocity, float* out, int frames);
     bool done() const { return state_ >= 5; }
     int state() const { return state_; }
     float current() const { return current_; }
+
 private:
     float rate(float v) const;
     double sampleRate_ = 44100.0;

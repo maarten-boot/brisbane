@@ -8,13 +8,11 @@
 // (fillVoxWave / fillVoxM2Wave / operate) + envelope.c +
 // dca.c + vibrachorus.c. See vox_voice.h.
 
-namespace
-{
+namespace {
 constexpr double kPi = 3.14159265358979323846;
 constexpr int kWaveSize = 1024;
 constexpr float kWaveGain = 256.0f;
-constexpr float kSweeps[16] = {2, 4, 8, 6, 12, 16, 20, 24, 32,
-                               0, 0, 0, 0, 0, 0, 0};
+constexpr float kSweeps[16] = {2, 4, 8, 6, 12, 16, 20, 24, 32, 0, 0, 0, 0, 0, 0, 0};
 
 void fillPdWave(float* mem, int count, double reach)
 {
@@ -36,8 +34,14 @@ void fillPdWave(float* mem, int count, double reach)
         j += inc;
     }
 }
-int lvl(float v) { return std::clamp((int) std::lround(v), 0, 8); }
-float clamp01(float v) { return std::clamp(v, 0.0f, 1.0f); }
+int lvl(float v)
+{
+    return std::clamp((int) std::lround(v), 0, 8);
+}
+float clamp01(float v)
+{
+    return std::clamp(v, 0.0f, 1.0f);
+}
 } // namespace
 
 // envelope.c operate(), per sample. Output (cgain-1)*egain,
@@ -48,21 +52,19 @@ float clamp01(float v) { return std::clamp(v, 0.0f, 1.0f); }
 // BRISTOL_RAMP_RATE 10). Decay/release multiplier
 // 1/13^(1/(2+v^3*sr*10)) (param cases 1/3, duration 10).
 // Sustain level 1 + s*12 (param case 2).
-float VoxM2Voice::Env::step(float attackVal, float decayVal,
-                            float sustainVal, float releaseVal,
-                            float gainTarget, double sr)
+float VoxM2Voice::Env::step(float attackVal, float decayVal, float sustainVal, float releaseVal, float gainTarget,
+                            double sr)
 {
     if (state == 0)
         return 0.0f;
     const float a = clamp01(attackVal);
     int idx = (int) (16383.0f * a * a);
-    if (idx < 1) idx = 1;
-    const float attackRate =
-        std::pow(12.0f, (float) (16383.0 / (idx * 10.0 * sr)));
+    if (idx < 1)
+        idx = 1;
+    const float attackRate = std::pow(12.0f, (float) (16383.0 / (idx * 10.0 * sr)));
     auto drRate = [sr](float v) {
         v = clamp01(v);
-        return 1.0f / std::pow(13.0f, 1.0f / (2.0f + v * v * v
-                                              * (float) sr * 10.0f));
+        return 1.0f / std::pow(13.0f, 1.0f / (2.0f + v * v * v * (float) sr * 10.0f));
     };
     const float sustain = 1.0f + clamp01(sustainVal) * 12.0f;
     float out = 0.0f;
@@ -131,32 +133,26 @@ void VoxM2Voice::buildLowerTable(const int level[6], float* dest)
     };
     for (int i = 0; i < 3; i++)
     {
-        addGroup(wave0_, (float) (level[i] * level[4]) / 64.0f,
-                 kSweeps[i] * 2);
-        addGroup(wave7_, (float) (level[i] * level[5]) / 64.0f,
-                 kSweeps[i] * 4);
+        addGroup(wave0_, (float) (level[i] * level[4]) / 64.0f, kSweeps[i] * 2);
+        addGroup(wave7_, (float) (level[i] * level[5]) / 64.0f, kSweeps[i] * 4);
     }
     for (int i = 3; i < 9; i++)
     {
         if (i == 6 || i == 7)
             continue;
-        addGroup(wave0_, (float) (level[3] * level[4]) / 64.0f,
-                 kSweeps[i]);
-        addGroup(wave7_, (float) (level[3] * level[5]) / 64.0f,
-                 kSweeps[i] * 2);
+        addGroup(wave0_, (float) (level[3] * level[4]) / 64.0f, kSweeps[i]);
+        addGroup(wave7_, (float) (level[3] * level[5]) / 64.0f, kSweeps[i] * 2);
     }
 }
 
-void VoxM2Voice::buildUpperTables(const int level[8], int percI,
-                                  int percII)
+void VoxM2Voice::buildUpperTables(const int level[8], int percI, int percII)
 {
     // vox.c fillVoxM2Wave verbatim: wave1 = main, wave2 =
     // percussive. level[3] unused here (II is level[6],
     // III is level[7]).
     std::memset(upperTable_, 0, sizeof(upperTable_));
     std::memset(percTable_, 0, sizeof(percTable_));
-    auto addGroup = [](float* dest, const float* source, float gain,
-                       float sweep) {
+    auto addGroup = [](float* dest, const float* source, float gain, float sweep) {
         if (gain == 0)
             return;
         float oscindex = 0;
@@ -170,10 +166,8 @@ void VoxM2Voice::buildUpperTables(const int level[8], int percI,
     for (int i = 0; i < 3; i++)
     {
         float* dest = (i == 2 && percI) ? percTable_ : upperTable_;
-        addGroup(dest, wave0_, (float) (level[i] * level[4]) / 64.0f,
-                 kSweeps[i] * 2);
-        addGroup(dest, wave7_, (float) (level[i] * level[5]) / 64.0f,
-                 kSweeps[i] * 4);
+        addGroup(dest, wave0_, (float) (level[i] * level[4]) / 64.0f, kSweeps[i] * 2);
+        addGroup(dest, wave7_, (float) (level[i] * level[5]) / 64.0f, kSweeps[i] * 4);
     }
     // Draw-II: sweeps[3] and sweeps[7], flute then reed
     // (reed sweeps doubled, verbatim).
@@ -214,12 +208,30 @@ void VoxM2Voice::rebuildTablesIfNeeded()
     // voxM2Waves / voxM2Drawbar: with Perc-I on, the upper
     // 4' group is forced to level 8 in the engine; with
     // Perc-II on, II is forced to 8. Off restores drawbar.
-    int key[24] = {
-        lvl(d[0]), lvl(d[1]), lvl(d[2]), lvl(d[3]), lvl(d[4]), lvl(d[5]),
-        lvl(d[6]), lvl(d[7]), percI ? 8 : lvl(d[8]),
-        percII ? 8 : lvl(d[9]), lvl(d[10]), lvl(d[11]), lvl(d[12]),
-        lvl(d[13]), lvl(d[14]), percI, percII,
-        d[19] > 0.5f ? 8 : 0, 0, 0, 0, 0, 0, 0 };
+    int key[24] = {lvl(d[0]),
+                   lvl(d[1]),
+                   lvl(d[2]),
+                   lvl(d[3]),
+                   lvl(d[4]),
+                   lvl(d[5]),
+                   lvl(d[6]),
+                   lvl(d[7]),
+                   percI ? 8 : lvl(d[8]),
+                   percII ? 8 : lvl(d[9]),
+                   lvl(d[10]),
+                   lvl(d[11]),
+                   lvl(d[12]),
+                   lvl(d[13]),
+                   lvl(d[14]),
+                   percI,
+                   percII,
+                   d[19] > 0.5f ? 8 : 0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0};
     if (cacheValid_ && std::memcmp(key, cachedKey_, sizeof(key)) == 0)
         return;
     std::memcpy(cachedKey_, key, sizeof(key));
@@ -228,8 +240,7 @@ void VoxM2Voice::rebuildTablesIfNeeded()
     buildLowerTable(lower, lowerTable_);
     const int bass[6] = {0, key[17], 8, 0, key[13], key[14]};
     buildLowerTable(bass, bassTable_);
-    const int upper[8] = {key[6], key[7], key[8], 0,
-                          key[11], key[12], key[9], key[10]};
+    const int upper[8] = {key[6], key[7], key[8], 0, key[11], key[12], key[9], key[10]};
     buildUpperTables(upper, percI, percII);
 }
 
@@ -359,9 +370,7 @@ void VoxM2Voice::render(int frames, float* outL, float* outR)
         const float decayVal = params_.percDecay;
         const float gainVal = params_.percGain * percVelocity_;
         for (int i = 0; i < frames; i++)
-            percEnvBuf[(size_t) i] = percEnv_.step(
-                5.0f / 16383.0f, decayVal, 0.0f, 0.0f, gainVal,
-                sampleRate_);
+            percEnvBuf[(size_t) i] = percEnv_.step(5.0f / 16383.0f, decayVal, 0.0f, 0.0f, gainVal, sampleRate_);
     }
 
     for (int manual = 0; manual < 2; manual++)
@@ -371,12 +380,9 @@ void VoxM2Voice::render(int frames, float* outL, float* outR)
             if (!v.active)
                 continue;
             const bool bass = manual == 0 && v.note < 36;
-            const float* table = manual == 1 ? upperTable_
-                                 : bass      ? bassTable_
-                                             : lowerTable_;
+            const float* table = manual == 1 ? upperTable_ : bass ? bassTable_ : lowerTable_;
             const float gain = bass ? 1.0f : volume;
-            const double freq = 440.0 * std::pow(
-                2.0, (v.note + params_.bendSemis[manual] - 69.0) / 12.0);
+            const double freq = 440.0 * std::pow(2.0, (v.note + params_.bendSemis[manual] - 69.0) / 12.0);
             const double inc = 256.0 * freq / sampleRate_;
             double wtp = v.phase;
             for (int i = 0; i < frames; i++)
@@ -384,19 +390,15 @@ void VoxM2Voice::render(int frames, float* outL, float* outR)
                 const int idx = (int) wtp;
                 const float frac = (float) (wtp - idx);
                 auto interp = [&](const float* t) {
-                    return wtp >= kWaveSize - 1
-                        ? t[0] * frac + t[idx] * (1.0f - frac)
-                        : t[idx + 1] * frac + t[idx] * (1.0f - frac);
+                    return wtp >= kWaveSize - 1 ? t[0] * frac + t[idx] * (1.0f - frac)
+                                                : t[idx + 1] * frac + t[idx] * (1.0f - frac);
                 };
                 float s = interp(table) * gain;
                 if (manual == 1)
-                    s += interp(percTable_) * gain
-                         * percEnvBuf[(size_t) i];
+                    s += interp(percTable_) * gain * percEnvBuf[(size_t) i];
                 if (bass)
-                    s *= v.bassEnv.step(100.0f / 16383.0f,
-                                        100.0f / 16383.0f, 1.0f, d[20],
-                                        v.velocity * (12000.0f / 16383.0f),
-                                        sampleRate_);
+                    s *= v.bassEnv.step(100.0f / 16383.0f, 100.0f / 16383.0f, 1.0f, d[20],
+                                        v.velocity * (12000.0f / 16383.0f), sampleRate_);
                 outbuf[(size_t) i] += s;
                 if ((wtp += inc) >= kWaveSize)
                     wtp -= kWaveSize;
@@ -423,14 +425,15 @@ void VoxM2Voice::render(int frames, float* outL, float* outR)
         if (!vibraTableBuilt_)
         {
             for (int i = 260; i < (kTabSize + 260); i++)
-                vibraTable_[i - 260] =
-                    (float) std::sin(2 * kPi * ((double) i) / kTabSize);
+                vibraTable_[i - 260] = (float) std::sin(2 * kPi * ((double) i) / kTabSize);
             vibraTableBuilt_ = true;
         }
         int speed = (int) (d[24] * 256.0f);
-        if (speed <= 0) speed = 1;
+        if (speed <= 0)
+            speed = 1;
         int depth = (int) (d[25] * 256.0f);
-        if (depth <= 0) depth = 1;
+        if (depth <= 0)
+            depth = 1;
         const int chorus = d[26] > 0.5f ? 1 : 0;
         float freq1 = freq1_;
         int histin = histin_;
@@ -441,14 +444,11 @@ void VoxM2Voice::render(int frames, float* outL, float* outR)
             history_[histin] = (int) source;
             float value;
             if ((histout + 1) >= kHistSize)
-                value = history_[0] * (histout - (float) (int) histout)
-                        + history_[(int) histout]
-                              * (1.0f - (histout - (float) (int) histout));
+                value = history_[0] * (histout - (float) (int) histout) +
+                        history_[(int) histout] * (1.0f - (histout - (float) (int) histout));
             else
-                value = history_[(int) histout + 1]
-                            * (histout - (float) (int) histout)
-                        + history_[(int) histout]
-                              * (1.0f - (histout - (float) (int) histout));
+                value = history_[(int) histout + 1] * (histout - (float) (int) histout) +
+                        history_[(int) histout] * (1.0f - (histout - (float) (int) histout));
             dest[(size_t) i] = chorus ? source + value : value;
             if (++histin >= kHistSize)
                 histin = 0;
@@ -459,21 +459,20 @@ void VoxM2Voice::render(int frames, float* outL, float* outR)
             if ((scanr -= 1) <= 0)
             {
                 scanr = (float) speed;
-                freq1 = depth
-                        - vibraTable_[(int) ((scanp + 100) >= kTabSize
-                                                 ? scanp + 100 - kTabSize
-                                                 : scanp + 100)]
-                              * depth;
-                const float delay = histin + speed - histout < 0
-                    ? (float) histin + speed - histout + kHistSize
-                    : (float) histin + speed - histout;
+                freq1 = depth -
+                        vibraTable_[(int) ((scanp + 100) >= kTabSize ? scanp + 100 - kTabSize : scanp + 100)] * depth;
+                const float delay = histin + speed - histout < 0 ? (float) histin + speed - histout + kHistSize
+                                                                 : (float) histin + speed - histout;
                 freq1 = (delay - freq1) / speed;
                 if (++scanp >= kTabSize)
                     scanp = 0;
             }
         }
-        freq1_ = freq1; histin_ = histin; histout_ = histout;
-        scanp_ = scanp; scanr_ = scanr;
+        freq1_ = freq1;
+        histin_ = histin;
+        histout_ = histout;
+        scanp_ = scanp;
+        scanr_ = scanr;
     }
     else
     {

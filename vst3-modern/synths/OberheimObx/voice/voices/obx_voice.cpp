@@ -167,9 +167,8 @@ bool ObxVoice::envelopeDone() const
     return ampEnv_.isDone();
 }
 
-void ObxVoice::render(const float* gate, const float* trigger,
-                      const float* pitch, const float* lfo,
-                      const float* noise, int frames, float* out)
+void ObxVoice::render(const float* gate, const float* trigger, const float* pitch, const float* lfo, const float* noise,
+                      int frames, float* out)
 {
     if (frames <= 0 || !out || !pitch)
         return;
@@ -193,8 +192,7 @@ void ObxVoice::render(const float* gate, const float* trigger,
 
     // Apply a step-domain freq mod to a pitch buffer (Bristol
     // bufmerge into freqbuf, step = 1024 * freq / sr).
-    auto applyStepMod = [&](const float* basePitch, const float* stepMod,
-                            float* outPitch) {
+    auto applyStepMod = [&](const float* basePitch, const float* stepMod, float* outPitch) {
         for (int i = 0; i < frames; ++i)
         {
             if (stepMod[i] == 0.0f)
@@ -205,8 +203,7 @@ void ObxVoice::render(const float* gate, const float* trigger,
             const double freq = pitchToFreq(basePitch[i]);
             const double step = 1024.0 * freq / sampleRate_;
             const double ratio = 1.0 + (double) stepMod[i] / step;
-            outPitch[i] = basePitch[i]
-                + (float) (std::log2(std::max(0.01, ratio)) / 10.0);
+            outPitch[i] = basePitch[i] + (float) (std::log2(std::max(0.01, ratio)) / 10.0);
         }
     };
 
@@ -219,8 +216,7 @@ void ObxVoice::render(const float* gate, const float* trigger,
             step = lfo[i] * p.fmDepth * 0.4f;
         stepModBuf[i] = step;
         freqMod1 = freqMod1 || step != 0.0f;
-        pwmModBuf[i] = (p.pwmOsc1 && lfo) ? lfo[i] * p.pwmDepth * 128.0f
-                                          : 0.0f;
+        pwmModBuf[i] = (p.pwmOsc1 && lfo) ? lfo[i] * p.pwmDepth * 128.0f : 0.0f;
     }
     const float* pitch1 = pitch;
     if (freqMod1)
@@ -228,8 +224,7 @@ void ObxVoice::render(const float* gate, const float* trigger,
         applyStepMod(pitch, stepModBuf, pitchModBuf);
         pitch1 = pitchModBuf;
     }
-    osc1_.render(pitch1, trigger, pwmModBuf, nullptr, false,
-                 osc1Buf, frames);
+    osc1_.render(pitch1, trigger, pwmModBuf, nullptr, false, osc1Buf, frames);
 
     // --- Osc2 (sync source Osc1, crossmod from Osc1 audio) ----------
     bool freqMod2 = false;
@@ -242,8 +237,7 @@ void ObxVoice::render(const float* gate, const float* trigger,
             step += osc1Buf[i] * 24.0f * 0.4f; // internal osc1 * 0.4
         stepModBuf[i] = step;
         freqMod2 = freqMod2 || step != 0.0f;
-        pwmModBuf[i] = (p.pwmOsc2 && lfo) ? lfo[i] * p.pwmDepth * 128.0f
-                                          : 0.0f;
+        pwmModBuf[i] = (p.pwmOsc2 && lfo) ? lfo[i] * p.pwmDepth * 128.0f : 0.0f;
     }
     const float* pitch2 = pitch;
     if (freqMod2)
@@ -251,8 +245,7 @@ void ObxVoice::render(const float* gate, const float* trigger,
         applyStepMod(pitch, stepModBuf, pitchModBuf);
         pitch2 = pitchModBuf;
     }
-    osc2_.render(pitch2, trigger, pwmModBuf, osc1Buf, p.sync,
-                 osc2Buf, frames);
+    osc2_.render(pitch2, trigger, pwmModBuf, osc1Buf, p.sync, osc2Buf, frames);
 
     // --- Mixer switches -> filter -------------------------------------
     // Osc2 half/full/both gains 0.25/0.5/1.0; noise 0.2/0.4/0.8 of
@@ -274,9 +267,7 @@ void ObxVoice::render(const float* gate, const float* trigger,
     noiseGain *= 0.21f / 24.0f;
 
     for (int i = 0; i < frames; ++i)
-        filtInBuf[i] = (p.mixOsc1 ? osc1Buf[i] : 0.0f)
-                     + osc2Buf[i] * osc2Gain
-                     + (noise ? noise[i] * noiseGain : 0.0f);
+        filtInBuf[i] = (p.mixOsc1 ? osc1Buf[i] : 0.0f) + osc2Buf[i] * osc2Gain + (noise ? noise[i] * noiseGain : 0.0f);
 
     // Filter mod scratch: env * 1.5 + LFO FM-Filt * d_mod1 * 1.5.
     for (int i = 0; i < frames; ++i)
@@ -286,8 +277,7 @@ void ObxVoice::render(const float* gate, const float* trigger,
             scratch += lfo[i] * p.fmDepth * 1.5f;
         filtModBuf[i] = scratch;
     }
-    filter_.render(filtInBuf, filtModBuf, pitch, trigger, filtBuf,
-                   frames);
+    filter_.render(filtInBuf, filtModBuf, pitch, trigger, filtBuf, frames);
 
     // --- Amp envelope -> amplifier -------------------------------------
     ampEnv_.render(gate, aenvBuf, frames);

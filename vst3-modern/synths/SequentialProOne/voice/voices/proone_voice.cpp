@@ -107,8 +107,7 @@ bool ProOneVoice::envelopeDone() const
     return ampEnv_.isDone();
 }
 
-void ProOneVoice::render(const float* gate, const float* trigger,
-                         const float* pitch, int frames, float* out)
+void ProOneVoice::render(const float* gate, const float* trigger, const float* pitch, int frames, float* out)
 {
     if (frames <= 0 || !out || !pitch)
         return;
@@ -135,16 +134,14 @@ void ProOneVoice::render(const float* gate, const float* trigger,
     // when no wave switch is on. Rendered into scratch reuse:
     // tri -> pitchModBuf, square -> pwmModBuf, sine -> filtModBuf,
     // ramp -> filtInBuf (all overwritten later).
-    lfo_.renderMulti(trigger, pitchModBuf, pwmModBuf, filtModBuf,
-                     filtInBuf, frames);
+    lfo_.renderMulti(trigger, pitchModBuf, pwmModBuf, filtModBuf, filtInBuf, frames);
     const bool anyWave = p.lfoTri || p.lfoPulse || p.lfoSaw;
     for (int i = 0; i < frames; ++i)
     {
         float v;
         if (anyWave)
-            v = (p.lfoTri ? pitchModBuf[i] : 0.0f)
-              + (p.lfoPulse ? pwmModBuf[i] : 0.0f)
-              + (p.lfoSaw ? filtInBuf[i] : 0.0f);
+            v = (p.lfoTri ? pitchModBuf[i] : 0.0f) + (p.lfoPulse ? pwmModBuf[i] : 0.0f) +
+                (p.lfoSaw ? filtInBuf[i] : 0.0f);
         else
             v = filtModBuf[i]; // sine
         lfoBuf[i] = v * 12.0f;
@@ -186,8 +183,7 @@ void ProOneVoice::render(const float* gate, const float* trigger,
     };
     // Apply a freq-dest bus to a pitch buffer: Bristol adds the bus
     // to the wavetable step (step = 1024 * freq / sr).
-    auto applyFreqMod = [&](const float* basePitch, int dest,
-                            float* outPitch) {
+    auto applyFreqMod = [&](const float* basePitch, int dest, float* outPitch) {
         for (int i = 0; i < frames; ++i)
         {
             const float bus = destBus(dest, i);
@@ -199,8 +195,7 @@ void ProOneVoice::render(const float* gate, const float* trigger,
             const double freq = pitchToFreq(basePitch[i]);
             const double step = 1024.0 * freq / sampleRate_;
             const double ratio = 1.0 + (double) bus / step;
-            outPitch[i] = basePitch[i]
-                + (float) (std::log2(std::max(0.01, ratio)) / 10.0);
+            outPitch[i] = basePitch[i] + (float) (std::log2(std::max(0.01, ratio)) / 10.0);
         }
     };
 
@@ -230,22 +225,19 @@ void ProOneVoice::render(const float* gate, const float* trigger,
     applyFreqMod(pitchB, p.modOscBFreq, filtInBuf);
     for (int i = 0; i < frames; ++i)
         pwmModBuf[i] = destBus(p.modOscBPW, i) * 24.0f;
-    oscB_.render(filtInBuf, trigger, pwmModBuf, nullptr, false,
-                 oscbBuf, frames);
+    oscB_.render(filtInBuf, trigger, pwmModBuf, nullptr, false, oscbBuf, frames);
 
     // --- Osc A (fresh osc B in its mod bus; sync from osc B) -----
     buildBuses(oscbBuf);
     applyFreqMod(pitch, p.modOscAFreq, pitchModBuf);
     for (int i = 0; i < frames; ++i)
         pwmModBuf[i] = destBus(p.modOscAPW, i) * 24.0f;
-    oscA_.render(pitchModBuf, trigger, pwmModBuf, oscbBuf,
-                 p.oscASync, oscaBuf, frames);
+    oscA_.render(pitchModBuf, trigger, pwmModBuf, oscbBuf, p.oscASync, oscaBuf, frames);
     copyBuf(prevOscbBuf, oscbBuf, frames);
 
     // --- Mixer -> filter ------------------------------------------
     for (int i = 0; i < frames; ++i)
-        filtInBuf[i] = oscaBuf[i] * p.mixA + oscbBuf[i] * p.mixB
-                     + noiseBuf[i];
+        filtInBuf[i] = oscaBuf[i] * p.mixA + oscbBuf[i] * p.mixB + noiseBuf[i];
     for (int i = 0; i < frames; ++i)
     {
         // Wheel destination is halved in Bristol:
@@ -257,8 +249,7 @@ void ProOneVoice::render(const float* gate, const float* trigger,
         else
             filtModBuf[i] = 0.0f;
     }
-    filter_.render(filtInBuf, filtModBuf, pitch, trigger, filtBuf,
-                   frames);
+    filter_.render(filtInBuf, filtModBuf, pitch, trigger, filtBuf, frames);
 
     // --- Amp envelope (+ Repeat retrigger) -> amplifier ----------
     // Repeat: KEYREON on LFO falling zero crossing. The ported

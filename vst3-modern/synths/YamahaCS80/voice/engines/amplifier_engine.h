@@ -32,11 +32,14 @@
 
 namespace amplifier {
 
-inline float clamp01f(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
+inline float clamp01f(float v)
+{
+    return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+}
 class Amplifier
 {
 public:
-    void setGain(float value) { gain_ = clamp01f(value); }  // CLAMPED [0,1].
+    void setGain(float value) { gain_ = clamp01f(value); } // CLAMPED [0,1].
     void reset() {}
 
     // Render one block. in[]: audio in (nullptr = silence).

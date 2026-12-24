@@ -63,7 +63,10 @@ namespace junodco {
 
 // Clamp helper (field fix 2026-12-11): SynthEdit panel knobs default to
 // 0..10, so every 0..1 pin is clamped here, in the setter, before use.
-inline float clamp01(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
+inline float clamp01(float v)
+{
+    return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+}
 
 // --- Constants, all from the Bristol source (file:line in comments) ---
 inline constexpr int kWaveSize = 1024;   // JUNODCO_WAVE_SZE (junodco.h:25)
@@ -76,7 +79,14 @@ inline constexpr int kBloHarmonics = 31; // harmonics default (bristol.c:173)
 // blo.c:62)
 inline constexpr float kBloFraction = 0.8f * 1024.0f;
 // BLO wave ids (bristolblo.h:34-40)
-enum BloWave { kBloRamp = 1, kBloSaw = 2, kBloTri = 3, kBloSquare = 4, kBloPulse = 7 };
+enum BloWave
+{
+    kBloRamp = 1,
+    kBloSaw = 2,
+    kBloTri = 3,
+    kBloSquare = 4,
+    kBloPulse = 7
+};
 
 // Output normalisation: Bristol internal levels are +-12 (VPO), the mixed
 // wave peaks near +-24 at full ramp mix, so divide by 24 for +-1.0 audio.
@@ -115,7 +125,12 @@ public:
 
     // KEYON: reset the wavetable phase to 0 (junodco operate()).
     void noteOn() { phase_ = 0.0f; }
-    void reset() { phase_ = 0.0f; subw_ = 0.0f; cpwm_ = 0.0f; }
+    void reset()
+    {
+        phase_ = 0.0f;
+        subw_ = 0.0f;
+        cpwm_ = 0.0f;
+    }
 
     // Render one block.
     //   pitch[]    : normalized 1 V/oct per sample (0.5 = A440, same
@@ -129,9 +144,7 @@ public:
     //                With pwmMod: mod = pwmMod * amount * 3 (LFO mode).
     //                Both match bristoljuno.c operateOneJuno() PWM cases.
     //   out[]      : mono output, frames samples.
-    void render(const float* pitch, const float* trigger,
-                const float* pwmMod, float pwmAmount,
-                float* out, int frames);
+    void render(const float* pitch, const float* trigger, const float* pwmMod, float pwmAmount, float* out, int frames);
 
     // Helpers exposed for the test harness (same formulas as the engine).
     static double pitchToFreq(double pitch) // normalized pitch -> Hz
@@ -149,22 +162,19 @@ private:
     // Runtime BLO regeneration (blo.c generateBLOwaveformF).
     void generateBlo(float step, float* dst, int wave);
     // bristolBLOcheck (blo.c:191): (step * harmonics) > fraction.
-    static bool bloCheck(float step)
-    {
-        return (step * kBloHarmonics) > kBloFraction;
-    }
+    static bool bloCheck(float step) { return (step * kBloHarmonics) > kBloFraction; }
 
     double sampleRate_ = 44100.0;
 
     // Parameters (junodco param() state).
-    float width_ = 256.0f;    // param 0, in wavetable samples (min 25)
-    float transpose_ = 1.0f;  // param 1 factor
-    float tune_ = 1.0f;       // param 2 factor
-    float gain_ = 1.0f;       // param 3 * 2 (operate(): gain = param3 * 2)
-    float rampMix_ = 2.0f;    // param 4 (Saw on: 2.0, off: 0.0)
-    float triMix_ = 0.0f;     // param 5 — never driven by the Juno panel
-    float subGain_ = 0.0f;    // param 6 (sub level * 4)
-    bool pwmOn_ = false;      // param 7
+    float width_ = 256.0f;   // param 0, in wavetable samples (min 25)
+    float transpose_ = 1.0f; // param 1 factor
+    float tune_ = 1.0f;      // param 2 factor
+    float gain_ = 1.0f;      // param 3 * 2 (operate(): gain = param3 * 2)
+    float rampMix_ = 2.0f;   // param 4 (Saw on: 2.0, off: 0.0)
+    float triMix_ = 0.0f;    // param 5 — never driven by the Juno panel
+    float subGain_ = 0.0f;   // param 6 (sub level * 4)
+    bool pwmOn_ = false;     // param 7
 
     // Per-voice state (bristolJUNODCOlocal, junodco.h).
     float phase_ = 0.0f; // wtp
@@ -174,10 +184,10 @@ private:
     // Tables.
     float bloSine_[kBloSize] = {};
     float bloCosine_[kBloSize] = {};
-    float bloRamp_[kBloSize] = {};     // bloramp (startup BLO table)
-    float bloTriangle_[kBloSize] = {}; // blotriangle (startup BLO table)
-    float waveRamp_[kWaveSize] = {};   // specs->wave[3]
-    float waveTri_[kWaveSize] = {};    // specs->wave[4]
+    float bloRamp_[kBloSize] = {};      // bloramp (startup BLO table)
+    float bloTriangle_[kBloSize] = {};  // blotriangle (startup BLO table)
+    float waveRamp_[kWaveSize] = {};    // specs->wave[3]
+    float waveTri_[kWaveSize] = {};     // specs->wave[4]
     float mixedStatic_[kWaveSize] = {}; // param[0].mem: static mixed wave
     float mixedBlo_[kWaveSize] = {};    // param[1].mem: BLO mixed wave
     float bloRampBuf_[kWaveSize] = {};  // param[2].mem

@@ -74,17 +74,27 @@
 
 namespace dxop {
 
-inline constexpr int kWaveSize = 1024;   // DXOP_WAVE_SZE (dxop.h)
+inline constexpr int kWaveSize = 1024; // DXOP_WAVE_SZE (dxop.h)
 inline constexpr int kWaveMask = 1023;
-inline constexpr int kTableSize = 16384; // CONTROLLER_RANGE
-inline constexpr float kVpo = 12.0f;     // BRISTOL_VPO (bristol.h:273)
-inline constexpr float kDpo = 96.0f;     // BRISTOL_DPO = 8 * VPO (dxop.c:1160)
+inline constexpr int kTableSize = 16384;  // CONTROLLER_RANGE
+inline constexpr float kVpo = 12.0f;      // BRISTOL_VPO (bristol.h:273)
+inline constexpr float kDpo = 96.0f;      // BRISTOL_DPO = 8 * VPO (dxop.c:1160)
 inline constexpr float kRampRate = 10.0f; // BRISTOL_RAMP_RATE default
 
-enum EnvState { kDone = 4, kRelease = 2, kAttack = 11, kAttack2 = 14,
-                kDecay = 12, kSustain = 13 };
+enum EnvState
+{
+    kDone = 4,
+    kRelease = 2,
+    kAttack = 11,
+    kAttack2 = 14,
+    kDecay = 12,
+    kSustain = 13
+};
 
-inline float clamp01f(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
+inline float clamp01f(float v)
+{
+    return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+}
 class DxOperator
 {
 public:
@@ -92,27 +102,37 @@ public:
     void setSampleRate(double sampleRate);
 
     // --- Parameters (dxop.c param()) ---
-    void setTranspose(int steps); // 0..5 -> 0.25..8. Default 2 (1.0x).
-    void setTune(float value);    // 0..1, 0.5 = in tune, +/-7 semitones.
-    void setAttack(float value);  // 0..1, rate from gainTable.
-    void setDecay(float value);   // 0..1, rate from gainTable.
-    void setSustain(float value); // 0..1, level = value * 12.
-    void setRelease(float value); // 0..1, rate = 1/gainTable.
-    void setGain(float value);    // 0..1, gain = gainTable.gain.
-    void setVelocityTracking(float value) { velTrack_ = clamp01f(value); }  // CLAMPED [0,1].
-    void setVelocity(float value) { velocity_ = clamp01f(value); }  // CLAMPED [0,1].
-    void setL1(float value);      // 0..1, level = value * 12 (0 = ADSR mode).
-    void setAttack2(float value); // 0..1, rate from gainTable.
-    void setL2(float value);      // 0..1, level = value * 12.
+    void setTranspose(int steps);                                          // 0..5 -> 0.25..8. Default 2 (1.0x).
+    void setTune(float value);                                             // 0..1, 0.5 = in tune, +/-7 semitones.
+    void setAttack(float value);                                           // 0..1, rate from gainTable.
+    void setDecay(float value);                                            // 0..1, rate from gainTable.
+    void setSustain(float value);                                          // 0..1, level = value * 12.
+    void setRelease(float value);                                          // 0..1, rate = 1/gainTable.
+    void setGain(float value);                                             // 0..1, gain = gainTable.gain.
+    void setVelocityTracking(float value) { velTrack_ = clamp01f(value); } // CLAMPED [0,1].
+    void setVelocity(float value) { velocity_ = clamp01f(value); }         // CLAMPED [0,1].
+    void setL1(float value);                                               // 0..1, level = value * 12 (0 = ADSR mode).
+    void setAttack2(float value);                                          // 0..1, rate from gainTable.
+    void setL2(float value);                                               // 0..1, level = value * 12.
     // Bristol DX_KEY flag (bristoldx.c dxOpOne): key-tracking ops take
     // the note step buffer as base; non-key ops take lfobuf
     // (0.001 + contcontroller[1]/2 step units) instead.
     void setKeyTracking(bool k) { keyTracking_ = k; }
     void setLfoStep(float s) { lfoStep_ = s; }
 
-    void noteOn();  // KEYON: cgain=1, egain=1, wtp=0, state=ATTACK.
-    void noteOff() { if (state_ != kDone) state_ = kRelease; }
-    void reset() { phase_ = 0.0f; cgain_ = 1.0f; egain_ = 1.0f; state_ = kDone; }
+    void noteOn(); // KEYON: cgain=1, egain=1, wtp=0, state=ATTACK.
+    void noteOff()
+    {
+        if (state_ != kDone)
+            state_ = kRelease;
+    }
+    void reset()
+    {
+        phase_ = 0.0f;
+        cgain_ = 1.0f;
+        egain_ = 1.0f;
+        state_ = kDone;
+    }
 
     // Render one block.
     //   pitch[]   : normalized 1 V/oct per sample (0.5 = A440)
@@ -123,9 +143,8 @@ public:
     //               ib buffer: step + summed modulator outputs, clamped
     //               to +-4096). May be nullptr (no FM).
     //   out[]     : mono output, frames samples.
-    void render(const float* pitch, const float* trigger,
-                const float* gate, const float* modIn,
-                float* out, int frames);
+    void render(const float* pitch, const float* trigger, const float* gate, const float* modIn, float* out,
+                int frames);
 
     static double pitchToFreq(double pitch)
     {
@@ -141,14 +160,18 @@ private:
     void buildGainTable();
     float tableRate(int offset) const
     {
-        if (offset < 1) offset = 1;
-        if (offset >= kTableSize) offset = kTableSize - 1;
+        if (offset < 1)
+            offset = 1;
+        if (offset >= kTableSize)
+            offset = kTableSize - 1;
         return rateTable_[offset];
     }
     float tableGain(int offset) const
     {
-        if (offset < 0) offset = 0;
-        if (offset >= kTableSize) offset = kTableSize - 1;
+        if (offset < 0)
+            offset = 0;
+        if (offset >= kTableSize)
+            offset = kTableSize - 1;
         return gainTable_[offset];
     }
     void stepEnvelope(float targetGain);
@@ -171,10 +194,10 @@ private:
     bool keyTracking_ = true;
     float lfoStep_ = 0.251f; // 0.001 + 0.5/2 (cc1 init 0.5)
 
-    float phase_ = 0.0f; // wtp
-    float cgain_ = 1.0f; // envelope variable (1.0 = silent)
-    float egain_ = 1.0f; // velocity-gain smoother
-    int state_ = kDone;  // cstate
+    float phase_ = 0.0f;         // wtp
+    float cgain_ = 1.0f;         // envelope variable (1.0 = silent)
+    float egain_ = 1.0f;         // velocity-gain smoother
+    int state_ = kDone;          // cstate
     float wave_[kWaveSize] = {}; // wave[0]: sine * 96
 };
 

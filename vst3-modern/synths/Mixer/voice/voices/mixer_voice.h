@@ -59,32 +59,38 @@ public:
     static constexpr int kVbuses = 4;
 
     static constexpr int masterIndex() { return 0; }
-    static constexpr int busIndex(int bus, int dev)
-    {
-        return 1 + bus * 30 + dev;
-    }
-    static constexpr int vbusIndex(int vbus, int dev)
-    {
-        return 1 + 240 + vbus * 3 + dev;
-    }
-    static constexpr int chanIndex(int chan, int dev)
-    {
-        return 253 + chan * 80 + dev;
-    }
+    static constexpr int busIndex(int bus, int dev) { return 1 + bus * 30 + dev; }
+    static constexpr int vbusIndex(int vbus, int dev) { return 1 + 240 + vbus * 3 + dev; }
+    static constexpr int chanIndex(int chan, int dev) { return 253 + chan * 80 + dev; }
     // Channel device offsets (brightonMixer.c locations / cClear).
     enum ChanDev
     {
-        kInSelect = 0,   // 0..15 radio
-        kPreSelect = 16, // 16..19 buttons
-        kDynSelect = 20, // 20..22 radio
-        kFiltSelect = 23,// 23..26 radio
-        kPostSelect = 27,// 27..30 buttons
-        kFxSelect = 31,  // 31..37 radio
-        kGain = 38, kPreSend = 39, kDynSens = 40, kDynAtt = 41,
-        kDynDec = 42, kDynSus = 43, kDynRel = 44, kTreble = 45,
-        kTFreq = 46, kMid = 47, kBass = 48, kBFreq = 49,
-        kPostSend = 50, kFxVol = 51, kFxSpd = 52, kFxDpt = 53,
-        kPan = 54, kMute = 55, kSolo = 56, kBoost = 57,
+        kInSelect = 0,    // 0..15 radio
+        kPreSelect = 16,  // 16..19 buttons
+        kDynSelect = 20,  // 20..22 radio
+        kFiltSelect = 23, // 23..26 radio
+        kPostSelect = 27, // 27..30 buttons
+        kFxSelect = 31,   // 31..37 radio
+        kGain = 38,
+        kPreSend = 39,
+        kDynSens = 40,
+        kDynAtt = 41,
+        kDynDec = 42,
+        kDynSus = 43,
+        kDynRel = 44,
+        kTreble = 45,
+        kTFreq = 46,
+        kMid = 47,
+        kBass = 48,
+        kBFreq = 49,
+        kPostSend = 50,
+        kFxVol = 51,
+        kFxSpd = 52,
+        kFxDpt = 53,
+        kPan = 54,
+        kMute = 55,
+        kSolo = 56,
+        kBoost = 57,
         kOutSelect = 58, // 58..73 buttons
         kStereoBus = 74, // 74..77 radio
         kVol = 78
@@ -92,10 +98,14 @@ public:
     // Bus device offsets (FXBUS macro / bClear).
     enum BusDev
     {
-        kBusIGain = 0, kBusSpd = 1, kBusDpt = 2, kBusM = 3,
-        kBusPan = 4, kBusGain = 5,
-        kBusAlgo = 6,    // 6..13 radio: 0=off, 1..7 algorithms
-        kBusOut = 14     // 14..29 buttons
+        kBusIGain = 0,
+        kBusSpd = 1,
+        kBusDpt = 2,
+        kBusM = 3,
+        kBusPan = 4,
+        kBusGain = 5,
+        kBusAlgo = 6, // 6..13 radio: 0=off, 1..7 algorithms
+        kBusOut = 14  // 14..29 buttons
     };
 
     // Finished startup preset (Bristol's factory memories are
@@ -107,7 +117,7 @@ public:
 
     struct Params
     {
-        std::array<float, kDevices> d {};
+        std::array<float, kDevices> d{};
         Params()
         {
             for (int i = 0; i < kDevices; ++i)
@@ -131,11 +141,15 @@ public:
         float tick(float x)
         {
             float y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
-            x2 = x1; x1 = x; y2 = y1; y1 = y;
+            x2 = x1;
+            x1 = x;
+            y2 = y1;
+            y1 = y;
             return y;
         }
         void clear() { x1 = x2 = y1 = y2 = 0; }
     };
+
 private:
     struct FxUnit
     {
@@ -144,17 +158,24 @@ private:
         int write = 0;
         float lfoPhase = 0.0f;
         float lpL = 0, lpR = 0; // feedback damping
-        struct Comb { std::vector<float> b; int i = 0; float lp = 0; };
+        struct Comb
+        {
+            std::vector<float> b;
+            int i = 0;
+            float lp = 0;
+        };
         Comb combs[2][4];
-        struct Allpass { std::vector<float> b; int i = 0; };
+        struct Allpass
+        {
+            std::vector<float> b;
+            int i = 0;
+        };
         Allpass aps[2][2];
         void prepare(double sr);
         void clear();
         // algo 0..6 (reverb echo chorus flanger tremolo vibrato
         // delay); returns wet/dry mix by mix amount.
-        void tick(float inL, float inR, int algo, float spd,
-                  float dpt, float mix, double sr,
-                  float& outL, float& outR);
+        void tick(float inL, float inR, int algo, float spd, float dpt, float mix, double sr, float& outL, float& outR);
     };
     struct Strip
     {

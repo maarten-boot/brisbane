@@ -60,7 +60,8 @@ namespace lfo {
 inline constexpr int kWaveSize = 16384; // LFO_WAVE_SZE (lfo.h)
 
 // Waveform selector values (fillWave type numbers in lfo.c).
-enum Waveform {
+enum Waveform
+{
     kTri = 0,     // fillWave 4 (Bristol tri output)
     kSquare = 1,  // fillWave 1
     kSandH = 2,   // sample & hold output
@@ -75,11 +76,11 @@ public:
     Lfo();
     void setSampleRate(double sampleRate);
 
-    void setRate(float value);      // param 0, 0..1
-    void setWaveform(int wave);     // 0 Tri, 1 Square, 2 S&H, 3 Sine, 4 Ramp, 5 DownRamp
+    void setRate(float value);            // param 0, 0..1
+    void setWaveform(int wave);           // 0 Tri, 1 Square, 2 S&H, 3 Sine, 4 Ramp, 5 DownRamp
     void setSync(bool on) { sync_ = on; } // param 1
-    void setMinHz(float hz);        // param 4, lower limit (Hz)
-    void setMaxHz(float hz);        // param 5, upper limit (Hz)
+    void setMinHz(float hz);              // param 4, lower limit (Hz)
+    void setMaxHz(float hz);              // param 5, upper limit (Hz)
 
     void reset();
 
@@ -93,27 +94,22 @@ public:
     // Bristol lfo.c outputs tri/square/sine/ramp simultaneously on
     // separate IOs from one phase (the Pro-One merges them). Same
     // phase advance/sync as render(); any output may be nullptr.
-    void renderMulti(const float* trigger, float* tri, float* square,
-                     float* sine, float* ramp, int frames);
+    void renderMulti(const float* trigger, float* tri, float* square, float* sine, float* ramp, int frames);
 
     // OB-X preops: sine/square/S&H from one phase; S&H samples
     // shIn at the wavetable wrap (lfo.c io[3]).
-    void renderMultiSH(const float* shIn, float* sine, float* square,
-                       float* sh, int frames);
+    void renderMultiSH(const float* shIn, float* sine, float* square, float* sh, int frames);
 
     // Explorer/Voyager: lfo.c io[1] tri, io[6] down-ramp (the
     // "lforamp" buffer in bristolexplorer.c is io[6] = dramp,
     // LFO_DRAMP_IND) and io[3] S&H (sampled from io[0] noise at
     // wrap) from one phase; sync param 1 resets on trigger edge.
-    void renderTriDrampSH(const float* shIn, const float* trigger,
-                          float* tri, float* dramp, float* sh,
-                          int frames);
+    void renderTriDrampSH(const float* shIn, const float* trigger, float* tri, float* dramp, float* sh, int frames);
 
     // ARP 2600: lfo.c io[1] triangle is the CLOCK output and
     // io[3] is S&H (sampled from io[0] at wrap); sync param 1
     // resets phase on KEYON (trigger rising edge).
-    void renderClockSH(const float* shIn, const float* trigger,
-                       float* clock, float* sh, int frames);
+    void renderClockSH(const float* shIn, const float* trigger, float* clock, float* sh, int frames);
 
     double frequencyHz() const { return step_ * sampleRate_ / kWaveSize; }
 

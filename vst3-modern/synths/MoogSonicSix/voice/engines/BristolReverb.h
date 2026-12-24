@@ -19,7 +19,8 @@
 #include <cmath>
 #include <vector>
 
-class BristolReverb {
+class BristolReverb
+{
 public:
     void prepare(double /*sampleRate*/)
     {
@@ -34,12 +35,9 @@ public:
     }
 
     // Panel values 0..1 (devices 52/53 are the return gains).
-    void setParams(float delay, float feedback, float crossover,
-                   float wet, float returnLeft, float returnRight)
+    void setParams(float delay, float feedback, float crossover, float wet, float returnLeft, float returnRight)
     {
-        auto c01 = [](float v) {
-            return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
-        };
+        auto c01 = [](float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); };
         delay = c01(delay);
         if (std::abs(delay - delay_) > 1.0e-6f)
             needInit_ = true;
@@ -60,8 +58,7 @@ public:
         if (needInit_)
         {
             needInit_ = false;
-            static const int primes[kLines] =
-                {2999, 2331, 1893, 1097, 1051, 337};
+            static const int primes[kLines] = {2999, 2331, 1893, 1097, 1051, 337};
             static const int k[kLines] = {11, 13, 7, 19, 23, 29};
             for (int j = 0; j < kLines; ++j)
             {
@@ -77,29 +74,20 @@ public:
         {
             const float source = left[i];
             float linedata = 0.0f;
-            const float wet = (history_[(size_t) lptr_[4]]
-                               + history_[(size_t) lptr_[5]]) * 0.5f;
+            const float wet = (history_[(size_t) lptr_[4]] + history_[(size_t) lptr_[5]]) * 0.5f;
             for (int j = 0; j < 4; ++j)
             {
                 linedata += history_[(size_t) lptr_[j]];
-                history_[(size_t) lptr_[j]] =
-                    source * wet_
-                    + (wet + history_[(size_t) lptr_[j]]) * feedback;
+                history_[(size_t) lptr_[j]] = source * wet_ + (wet + history_[(size_t) lptr_[j]]) * feedback;
                 if (++lptr_[j] >= end_[j])
                     lptr_[j] = start_[j];
             }
-            right[i] = right[i] * 0.5f
-                       + (history_[(size_t) lptr_[5]]
-                          - linedata * 0.25f) * lgain_;
-            left[i] = left[i] * 0.5f
-                      + (history_[(size_t) lptr_[4]]
-                         - linedata * 0.25f) * rgain_;
-            history_[(size_t) lptr_[5]] = linedata * 0.25f
-                                          - wet * crossover;
+            right[i] = right[i] * 0.5f + (history_[(size_t) lptr_[5]] - linedata * 0.25f) * lgain_;
+            left[i] = left[i] * 0.5f + (history_[(size_t) lptr_[4]] - linedata * 0.25f) * rgain_;
+            history_[(size_t) lptr_[5]] = linedata * 0.25f - wet * crossover;
             if (++lptr_[5] >= end_[5])
                 lptr_[5] = start_[5];
-            history_[(size_t) lptr_[4]] = linedata * 0.25f
-                                          - wet * crossover;
+            history_[(size_t) lptr_[4]] = linedata * 0.25f - wet * crossover;
             if (++lptr_[4] >= end_[4])
                 lptr_[4] = start_[4];
         }

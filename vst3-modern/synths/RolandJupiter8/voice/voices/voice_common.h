@@ -42,7 +42,8 @@ inline float freqToPitch(double freqHz)
 }
 
 // Grow-only scratch buffer: reused across blocks, never shrinks.
-struct Scratch {
+struct Scratch
+{
     std::vector<float> buf;
     float* get(int frames)
     {
@@ -94,11 +95,11 @@ inline void mulBuf(float* out, const float* a, const float* b, int frames)
 // wavetable step (step = 1024 * freq / samplerate), i.e. the frequency
 // shifts by mod * samplerate / 1024 Hz. stepMod is in wavetable-step
 // units (Bristol scale, e.g. the LFO mix * 4 or an envelope * 12).
-inline void modPitch(const float* pitch, const float* stepMod, float* out,
-                     int frames, double sampleRate)
+inline void modPitch(const float* pitch, const float* stepMod, float* out, int frames, double sampleRate)
 {
     const double scale = sampleRate / 1024.0;
-    for (int i = 0; i < frames; ++i) {
+    for (int i = 0; i < frames; ++i)
+    {
         double f = pitchToFreq(pitch[i]) + static_cast<double>(stepMod[i]) * scale;
         if (f < 1.0)
             f = 1.0;

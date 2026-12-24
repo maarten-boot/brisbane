@@ -85,27 +85,71 @@
 #include "../engines/amplifier_engine.h"
 #include "../engines/noise_engine.h"
 
-class VoyagerVoice {
+class VoyagerVoice
+{
 public:
     static constexpr int kDevices = 56; // ACTIVE_DEVS
 
-    struct Params {
+    struct Params
+    {
         // Panel devices 0..55 in locations-table order.
         // Defaults = explorer0.mem (see header).
-        std::array<float, kDevices> d = {
-            0.19779546558856964f, 3.0f, 0.4904356002807617f,
-            0.8442379236221313f, 0.0f, 0.0f, 1.0f, 0.03131103515625f,
-            0.0f, 0.0f, 3.0f, 0.0f, 3.0f, 0.6361234784126282f, 0.5f,
-            3.0f, 0.2063823789358139f, 0.4923190176486969f, 2.0f,
-            0.3610123097896576f, 0.0f, 0.0f, 1.0f, 0.0f,
-            0.8381090760231018f, 0.9828658103942871f, 0.9206680655479431f,
-            0.7479724884033203f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f,
-            0.035524025559425354f, 0.3983955979347229f, 0.8022045493125916f,
-            0.051300980150699615f, 0.0f, 0.046875f, 0.024357914924621582f,
-            0.07580909132957458f, 0.08353674411773682f, 0.9698241949081421f,
-            0.0f, 0.24432483315467834f, 0.5692108273506165f,
-            0.08099297434091568f, 1.0f, 0.7561589479446411f, 1.0f, 0.0f,
-            1.0f, 1.0f, 0.04615384340286255f, 0.0f };
+        std::array<float, kDevices> d = {0.19779546558856964f,
+                                         3.0f,
+                                         0.4904356002807617f,
+                                         0.8442379236221313f,
+                                         0.0f,
+                                         0.0f,
+                                         1.0f,
+                                         0.03131103515625f,
+                                         0.0f,
+                                         0.0f,
+                                         3.0f,
+                                         0.0f,
+                                         3.0f,
+                                         0.6361234784126282f,
+                                         0.5f,
+                                         3.0f,
+                                         0.2063823789358139f,
+                                         0.4923190176486969f,
+                                         2.0f,
+                                         0.3610123097896576f,
+                                         0.0f,
+                                         0.0f,
+                                         1.0f,
+                                         0.0f,
+                                         0.8381090760231018f,
+                                         0.9828658103942871f,
+                                         0.9206680655479431f,
+                                         0.7479724884033203f,
+                                         1.0f,
+                                         0.0f,
+                                         1.0f,
+                                         1.0f,
+                                         1.0f,
+                                         0.0f,
+                                         0.035524025559425354f,
+                                         0.3983955979347229f,
+                                         0.8022045493125916f,
+                                         0.051300980150699615f,
+                                         0.0f,
+                                         0.046875f,
+                                         0.024357914924621582f,
+                                         0.07580909132957458f,
+                                         0.08353674411773682f,
+                                         0.9698241949081421f,
+                                         0.0f,
+                                         0.24432483315467834f,
+                                         0.5692108273506165f,
+                                         0.08099297434091568f,
+                                         1.0f,
+                                         0.7561589479446411f,
+                                         1.0f,
+                                         0.0f,
+                                         1.0f,
+                                         1.0f,
+                                         0.04615384340286255f,
+                                         0.0f};
         float velocity = 1.0f;
         float modWheel = 0.5f; // contcontroller[1] default
         float dev(int i) const { return d[(size_t) i]; }
@@ -120,9 +164,8 @@ public:
     // (0.5 = A440), already includes gtune, bend and glide
     // (processor). extIn: external input (may be nullptr =
     // silence). Stereo outputs outL/outR, frames long.
-    void render(const float* gate, const float* trigger,
-                const float* pitch, const float* extIn,
-                int frames, float* outL, float* outR);
+    void render(const float* gate, const float* trigger, const float* pitch, const float* extIn, int frames,
+                float* outL, float* outR);
 
 private:
     double sampleRate_ = 44100.0;

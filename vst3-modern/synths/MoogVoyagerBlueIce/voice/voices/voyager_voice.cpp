@@ -20,7 +20,11 @@ constexpr int kOsc1Mod = 0x00010000, kOsc2Mod = 0x00020000;
 constexpr int kOsc3Mod = 0x00040000, kFilterMod = 0x00080000;
 constexpr int kFSpaceMod = 0x00100000, kWaveMod = 0x00200000;
 
-struct Bus { int flags; float gain; };
+struct Bus
+{
+    int flags;
+    float gain;
+};
 
 // expGlobalController controllers 15/16: source/shape/dest are
 // stepped panel values; flag = base << ivalue, dest 0 = all osc.
@@ -133,9 +137,8 @@ bool VoyagerVoice::envelopeDone() const
     return ampEnv_.isDone();
 }
 
-void VoyagerVoice::render(const float* gate, const float* trigger,
-                          const float* pitch, const float* extIn,
-                          int frames, float* outL, float* outR)
+void VoyagerVoice::render(const float* gate, const float* trigger, const float* pitch, const float* extIn, int frames,
+                          float* outL, float* outR)
 {
     if (frames <= 0 || !outL || !outR || !pitch)
         return;
@@ -174,8 +177,7 @@ void VoyagerVoice::render(const float* gate, const float* trigger,
 
     // Preops: noise, then LFO tri/dramp/S&H (S&H samples noise).
     noise_.render(noiseBuf, frames);
-    lfo_.renderTriDrampSH(noiseBuf, trigger, triBuf, drampBuf,
-                          shBuf, frames);
+    lfo_.renderTriDrampSH(noiseBuf, trigger, triBuf, drampBuf, shBuf, frames);
 
     // Filter ADSR first (mod-bus shaping may read it). Bristol
     // adsrbuf scale: our envelope peaks 11/12, Bristol ~11.
@@ -183,8 +185,7 @@ void VoyagerVoice::render(const float* gate, const float* trigger,
     for (int i = 0; i < frames; ++i)
         fenvBuf[i] *= 12.0f;
 
-    const Bus bus[2] = { makeBus(d[4], d[5], d[6], d[7]),
-                         makeBus(d[8], d[9], d[10], d[11]) };
+    const Bus bus[2] = {makeBus(d[4], d[5], d[6], d[7]), makeBus(d[8], d[9], d[10], d[11])};
 
     // explorerMods: dest = source * shape * gain * c1, Bristol
     // scale. Shape off zeroes the bus. ext source reads the
@@ -192,7 +193,8 @@ void VoyagerVoice::render(const float* gate, const float* trigger,
     auto explorerMods = [&](const Bus& b, float* dest, float c1) {
         float gain = b.gain * c1;
         const float* mod = nullptr;
-        switch (b.flags & 0xff00) {
+        switch (b.flags & 0xff00)
+        {
             case kShapeOff:
                 fillZero(dest, frames);
                 return;
@@ -210,23 +212,36 @@ void VoyagerVoice::render(const float* gate, const float* trigger,
                 return;
         }
         const float* source = triBuf;
-        switch (b.flags & 0xff) {
-            case kModTri: source = triBuf; break;
-            case kModDramp: source = drampBuf; break;
-            case kModSH: source = shBuf; gain /= 64.0f; break;
-            case kModOsc3: source = osc3Buf; gain /= 12.0f; break;
-            case kModExt: source = mixBuf; break;
-            default: source = triBuf; break;
+        switch (b.flags & 0xff)
+        {
+            case kModTri:
+                source = triBuf;
+                break;
+            case kModDramp:
+                source = drampBuf;
+                break;
+            case kModSH:
+                source = shBuf;
+                gain /= 64.0f;
+                break;
+            case kModOsc3:
+                source = osc3Buf;
+                gain /= 12.0f;
+                break;
+            case kModExt:
+                source = mixBuf;
+                break;
+            default:
+                source = triBuf;
+                break;
         }
         // osc3/ext sources are port-scale audio; Bristol buffers
         // are 24x that (DCO /24 normalization), hence the extra
         // factor so mbuf stays Bristol-scale. S&H sampled the
         // port-scale noise buffer the same way.
-        const float srcScale =
-            (b.flags & (kModOsc3 | kModExt | kModSH)) ? 24.0f : 1.0f;
+        const float srcScale = (b.flags & (kModOsc3 | kModExt | kModSH)) ? 24.0f : 1.0f;
         for (int i = 0; i < frames; ++i)
-            dest[i] = source[i] * srcScale
-                      * (mod ? mod[i] : 12.0f) * gain;
+            dest[i] = source[i] * srcScale * (mod ? mod[i] : 12.0f) * gain;
     };
 
     fillZero(mbuf1, frames); // bristolbzero(mbuf1/mbuf2)
@@ -239,16 +254,17 @@ void VoyagerVoice::render(const float* gate, const float* trigger,
 
     // Wave-mod buffer: bus2 wins over bus1 (io[2] selection).
     auto waveModFor = [&]() -> const float* {
-        if (bus[1].flags & kWaveMod) return mbuf2;
-        if (bus[0].flags & kWaveMod) return mbuf1;
+        if (bus[1].flags & kWaveMod)
+            return mbuf2;
+        if (bus[0].flags & kWaveMod)
+            return mbuf1;
         return nullptr;
     };
 
     // Pitch with a step-domain addition (Bristol freqbuf):
     // step = 1024*freq/sr, freq += stepAdd*sr/1024.
     auto pitchWithStep = [&](float basePitch, float stepAdd) {
-        double f = pitchToFreq(basePitch)
-                   + (double) stepAdd * sampleRate_ / 1024.0;
+        double f = pitchToFreq(basePitch) + (double) stepAdd * sampleRate_ / 1024.0;
         if (f < 0.1)
             f = 0.1;
         return freqToPitch(f);
@@ -256,8 +272,10 @@ void VoyagerVoice::render(const float* gate, const float* trigger,
     // Osc pitch-mod step addition from both buses (dest flag).
     auto oscStepAdd = [&](int destFlag, int i) {
         float add = 0.0f;
-        if (bus[1].flags & destFlag) add += mbuf2[i] * 12.0f;
-        if (bus[0].flags & destFlag) add += mbuf1[i] * 12.0f;
+        if (bus[1].flags & destFlag)
+            add += mbuf2[i] * 12.0f;
+        if (bus[0].flags & destFlag)
+            add += mbuf1[i] * 12.0f;
         return add;
     };
 
@@ -265,22 +283,21 @@ void VoyagerVoice::render(const float* gate, const float* trigger,
     // Wave-mod for osc3 reads mbuf as computed so far; if a bus
     // source is osc3 its buffer is still zero here, exactly as
     // Bristol's zeroed mbuf before the osc3-source recompute.
-    if (d[22] == 0.0f) {
+    if (d[22] == 0.0f)
+    {
         // No keyboard tracking: step = 0.001 + CC1/div.
         const float div = d[23] != 0.0f ? 4.0f : 1.0f;
         const float step = 0.001f + p.modWheel / div;
-        const float basePitch =
-            freqToPitch((double) step * sampleRate_ / 1024.0);
+        const float basePitch = freqToPitch((double) step * sampleRate_ / 1024.0);
         for (int i = 0; i < frames; ++i)
-            pitchBuf[i] = pitchWithStep(
-                basePitch, oscStepAdd(kOsc3Mod, i));
-    } else {
-        for (int i = 0; i < frames; ++i)
-            pitchBuf[i] = pitchWithStep(pitch[i],
-                                        oscStepAdd(kOsc3Mod, i));
+            pitchBuf[i] = pitchWithStep(basePitch, oscStepAdd(kOsc3Mod, i));
     }
-    osc3_.render(pitchBuf, nullptr, waveModFor(), nullptr,
-                 osc3Buf, frames);
+    else
+    {
+        for (int i = 0; i < frames; ++i)
+            pitchBuf[i] = pitchWithStep(pitch[i], oscStepAdd(kOsc3Mod, i));
+    }
+    osc3_.render(pitchBuf, nullptr, waveModFor(), nullptr, osc3Buf, frames);
     if (d[32] != 0.0f) // MIX_OSC3
         addInto(mixBuf, osc3Buf, frames);
 
@@ -298,49 +315,52 @@ void VoyagerVoice::render(const float* gate, const float* trigger,
         addScaledInto(mixBuf, noiseBuf, d[28], frames);
 
     // --- Osc1 (sync-out for osc2) ----------------------------
-    for (int i = 0; i < frames; ++i) {
+    for (int i = 0; i < frames; ++i)
+    {
         float add = oscStepAdd(kOsc1Mod, i);
         if (d[21] != 0.0f) // FM-1/3: freqbuf += osc3buf
             add += osc3Buf[i] * 24.0f;
         pitchBuf[i] = pitchWithStep(pitch[i], add);
     }
-    osc1_.render(pitchBuf, nullptr, waveModFor(), nullptr,
-                 oscBuf, frames, syncBuf);
+    osc1_.render(pitchBuf, nullptr, waveModFor(), nullptr, oscBuf, frames, syncBuf);
     if (d[30] != 0.0f) // MIX_OSC1
         addInto(mixBuf, oscBuf, frames);
 
     // --- Osc2 (only operated if mixed, as Bristol) -----------
-    if (d[31] != 0.0f) { // MIX_OSC2
+    if (d[31] != 0.0f)
+    { // MIX_OSC2
         for (int i = 0; i < frames; ++i)
-            pitchBuf[i] = pitchWithStep(
-                pitch[i], oscStepAdd(kOsc2Mod, i));
+            pitchBuf[i] = pitchWithStep(pitch[i], oscStepAdd(kOsc2Mod, i));
         // Osc2 output accumulates into the mix in Bristol
         // (io[1] = startbuf); render to oscBuf and add.
-        osc2_.render(pitchBuf, nullptr, waveModFor(),
-                     d[20] != 0.0f ? syncBuf : nullptr,
-                     oscBuf, frames);
+        osc2_.render(pitchBuf, nullptr, waveModFor(), d[20] != 0.0f ? syncBuf : nullptr, oscBuf, frames);
         addInto(mixBuf, oscBuf, frames);
     }
 
     // --- Filters ---------------------------------------------
     // adsrbuf *= fenvgain, then filter-mod buses merge in.
     const float fenvgain = (d[43] - 0.5f) * 2.0f;
-    for (int i = 0; i < frames; ++i) {
+    for (int i = 0; i < frames; ++i)
+    {
         float m = fenvBuf[i] * fenvgain;
-        if (bus[1].flags & kFilterMod) m += mbuf2[i] * 4.0f;
-        if (bus[0].flags & kFilterMod) m += mbuf1[i] * 4.0f;
+        if (bus[1].flags & kFilterMod)
+            m += mbuf2[i] * 4.0f;
+        if (bus[0].flags & kFilterMod)
+            m += mbuf1[i] * 4.0f;
         fenvBuf[i] = m;
     }
     filt1_.render(mixBuf, fenvBuf, pitch, trigger, filtBuf, frames);
 
     // Filter-space buses merge after filter1: filter2 only.
-    for (int i = 0; i < frames; ++i) {
-        if (bus[1].flags & kFSpaceMod) fenvBuf[i] += mbuf2[i] * 4.0f;
-        if (bus[0].flags & kFSpaceMod) fenvBuf[i] += mbuf1[i] * 4.0f;
+    for (int i = 0; i < frames; ++i)
+    {
+        if (bus[1].flags & kFSpaceMod)
+            fenvBuf[i] += mbuf2[i] * 4.0f;
+        if (bus[0].flags & kFSpaceMod)
+            fenvBuf[i] += mbuf1[i] * 4.0f;
     }
     const bool serial = d[38] != 0.0f;
-    filt2_.render(serial ? filtBuf : mixBuf, fenvBuf, pitch,
-                  trigger, filt2Buf, frames);
+    filt2_.render(serial ? filtBuf : mixBuf, fenvBuf, pitch, trigger, filt2Buf, frames);
 
     // --- Amp envelope -> amplifier L/R, postops * 0.2 --------
     ampEnv_.render(gate, aenvBuf, frames);
@@ -348,7 +368,8 @@ void VoyagerVoice::render(const float* gate, const float* trigger,
     // in-place on filtbuf, so both channels take its output.
     amp_.render(serial ? filt2Buf : filtBuf, aenvBuf, outL, frames);
     amp_.render(filt2Buf, aenvBuf, outR, frames);
-    for (int i = 0; i < frames; ++i) {
+    for (int i = 0; i < frames; ++i)
+    {
         outL[i] *= 0.2f;
         outR[i] *= 0.2f;
     }

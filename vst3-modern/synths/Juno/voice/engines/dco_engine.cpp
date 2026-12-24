@@ -12,14 +12,22 @@ namespace {
 // Transpose table, dco.c param() case 1: 0..5 -> 0.25..8.0.
 float transposeFactor(int steps)
 {
-    switch (steps) {
-        case 0: return 0.25f;
-        case 1: return 0.50f;
-        case 2: return 1.0f;
-        case 3: return 2.0f;
-        case 4: return 4.0f;
-        case 5: return 8.0f;
-        default: return 1.0f;
+    switch (steps)
+    {
+        case 0:
+            return 0.25f;
+        case 1:
+            return 0.50f;
+        case 2:
+            return 1.0f;
+        case 3:
+            return 2.0f;
+        case 4:
+            return 4.0f;
+        case 5:
+            return 8.0f;
+        default:
+            return 1.0f;
     }
 }
 
@@ -58,22 +66,28 @@ Dco::Dco()
 
 void Dco::setWaveform(int wave)
 {
-    if (wave < 0) wave = 0;
-    if (wave > 6) wave = 6;
+    if (wave < 0)
+        wave = 0;
+    if (wave > 6)
+        wave = 6;
     waveform_ = wave;
 }
 
 void Dco::setTranspose(int steps)
 {
-    if (steps < 0) steps = 0;
-    if (steps > 5) steps = 5;
+    if (steps < 0)
+        steps = 0;
+    if (steps > 5)
+        steps = 5;
     transpose_ = transposeFactor(steps);
 }
 
 void Dco::setTune(float value)
 {
-    if (value < 0.0f) value = 0.0f;
-    if (value > 1.0f) value = 1.0f;
+    if (value < 0.0f)
+        value = 0.0f;
+    if (value > 1.0f)
+        value = 1.0f;
     tune_ = tuneFactor(value);
 }
 
@@ -89,19 +103,20 @@ void Dco::buildTables()
         return;
     tablesBuilt_ = true;
 
-    for (int i = 0; i < kWaveSize; ++i) {
-        staticWave_[kSine][i] =
-            std::sin(2.0 * M_PI * i / kWaveSize) * kVpo;
+    for (int i = 0; i < kWaveSize; ++i)
+    {
+        staticWave_[kSine][i] = std::sin(2.0 * M_PI * i / kWaveSize) * kVpo;
         staticWave_[kSquare][i] = blo_.square()[i];
         staticWave_[kPulse][i] = blo_.pulse()[i];
         staticWave_[kRamp][i] = blo_.ramp()[i];
         staticWave_[kTriangle][i] = blo_.tri()[i];
-        staticWave_[kSaw2nd][i] =
-            (blo_.saw()[i] + blo_.saw()[(i * 2) & 1023]) * 0.5f;
+        staticWave_[kSaw2nd][i] = (blo_.saw()[i] + blo_.saw()[(i * 2) & 1023]) * 0.5f;
         // Tangent (dco.c fillWave case 6), clamped as written.
         float tanv = std::tan(M_PI * i / kWaveSize) * kVpo / 16.0f;
-        if (tanv > kVpo * 8.0f) tanv = kVpo * 6.0f;
-        if (tanv < -kVpo * 6.0f) tanv = -kVpo * 6.0f;
+        if (tanv > kVpo * 8.0f)
+            tanv = kVpo * 6.0f;
+        if (tanv < -kVpo * 6.0f)
+            tanv = -kVpo * 6.0f;
         staticWave_[kTan][i] = tanv;
     }
 }
@@ -110,7 +125,8 @@ void Dco::buildTables()
 void Dco::buildBloWave(float step)
 {
     std::memset(bloBuf_, 0, sizeof(bloBuf_));
-    switch (waveform_) {
+    switch (waveform_)
+    {
         case kSine:
             // Sine cannot be band-limited: use the static table.
             std::memcpy(bloBuf_, staticWave_[kSine], sizeof(bloBuf_));
@@ -128,7 +144,8 @@ void Dco::buildBloWave(float step)
         case kTriangle:
             blo_.generate(step, bloBuf_, bristolblo::kTri);
             return;
-        case kSaw2nd: {
+        case kSaw2nd:
+        {
             std::memset(bloTmp_, 0, sizeof(bloTmp_));
             blo_.generate(step, bloTmp_, bristolblo::kSaw);
             for (int i = 0; i < kWaveSize; ++i)
@@ -148,8 +165,7 @@ void Dco::buildBloWave(float step)
 
 // operate() — dco.c, the per-sample loop, ported line by line.
 // Bristol variable names kept in comments (wtp, ib, ob, gain, transp).
-void Dco::render(const float* pitch, const float* trigger,
-                 float* out, int frames)
+void Dco::render(const float* pitch, const float* trigger, float* out, int frames)
 {
     const float transp = transpose_ * tune_; // param1 * param2
     const float gain = gain_;                // param3
@@ -161,20 +177,25 @@ void Dco::render(const float* pitch, const float* trigger,
     const float step0 = static_cast<float>(kWaveSize * freq0 / sampleRate_ * transp);
 
     const float* wt = nullptr;
-    if (bristolblo::BloTables::check(step0)) {
+    if (bristolblo::BloTables::check(step0))
+    {
         buildBloWave(step0);
         wt = bloBuf_;
-    } else {
+    }
+    else
+    {
         wt = staticWave_[waveform_];
     }
 
     float wtp = phase_; // local->wtp
     float prevTrigger = 0.0f;
 
-    for (int n = 0; n < frames; ++n) {
+    for (int n = 0; n < frames; ++n)
+    {
         // Trigger: rising edge resets the phase (SynthEdit convention;
         // Bristol's dco.c has no KEYON handling — see header).
-        if (trigger) {
+        if (trigger)
+        {
             const float t = trigger[n];
             if (t > 0.5f && prevTrigger <= 0.5f)
                 wtp = 0.0f;
@@ -197,7 +218,8 @@ void Dco::render(const float* pitch, const float* trigger,
         // v4 anti-stall guard: fmod wrap terminates for any finite
         // input (while-loop spun forever on huge pitch steps).
         wtp = std::fmod(wtp, kWaveSize);
-        if (wtp < 0.0f) wtp += kWaveSize;
+        if (wtp < 0.0f)
+            wtp += kWaveSize;
     }
 
     phase_ = wtp;

@@ -84,7 +84,10 @@ namespace bristolfilter {
 
 // Clamp helper (field fix 2026-12-11): SynthEdit panel knobs default to
 // 0..10, so every 0..1 pin is clamped here, in the setter, before use.
-inline float clamp01(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
+inline float clamp01(float v)
+{
+    return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+}
 // RESONANCE CLAMP (field fix 2026-12-11, measured): the Huovilainen
 // filter (default type 4) self-oscillates unbounded at Resonance 1.0:
 // 440 Hz saw in, cutoff 0.5, 44.1 kHz -> res 0.5 rms 0.095 (clean),
@@ -94,20 +97,24 @@ inline float clamp01(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); 
 // below (0.95 max, measured clean) is what stops the runaway.
 
 // --- Constants from the Bristol source (file:line in comments) ---
-inline constexpr float kVcfFreqMax = 0.825f; // VCF_FREQ_MAX (filter.h:25)
-inline constexpr float kV2 = 40000.0f;       // V2 (filter.c:335-ish)
-inline constexpr float kOv2 = 0.000025f;     // OV2 = 1/V2 (filter.c)
-inline constexpr float kFResample = 88000.0f;// F_RESAMPLE (filter.c)
+inline constexpr float kVcfFreqMax = 0.825f;          // VCF_FREQ_MAX (filter.h:25)
+inline constexpr float kV2 = 40000.0f;                // V2 (filter.c:335-ish)
+inline constexpr float kOv2 = 0.000025f;              // OV2 = 1/V2 (filter.c)
+inline constexpr float kFResample = 88000.0f;         // F_RESAMPLE (filter.c)
 inline constexpr float kDenormScale = 0.00000000001f; // scale (filter.c:335)
 
 // gainTable gain for index i in [0, 16383] (midihandlers.c:703-716).
 // gainTable[0] = gainTable[1]; gainTable[16383] = gainTable[16382].
 inline float gainTableGain(int i)
 {
-    if (i < 0) i = 0;
-    if (i > 16383) i = 16383;
-    if (i == 0) i = 1;
-    if (i == 16383) i = 16382;
+    if (i < 0)
+        i = 0;
+    if (i > 16383)
+        i = 16383;
+    if (i == 0)
+        i = 1;
+    if (i == 16383)
+        i = 16382;
     const double g1 = std::pow(16384.0, 1.0 / 16384.0);
     const double gi = std::pow(16384.0, static_cast<double>(i) / 16384.0);
     return static_cast<float>((gi - g1) / 16384.0);
@@ -127,19 +134,19 @@ public:
     void setSampleRate(double sampleRate) { sampleRate_ = sampleRate; }
 
     // --- Parameters (filter.c param() cases 0-6) ---
-    void setCutoff(float value)    { cutoffRaw_ = clamp01(value); }
+    void setCutoff(float value) { cutoffRaw_ = clamp01(value); }
     void setResonance(float value) { resonanceRaw_ = value < 0.0f ? 0.0f : (value > 0.95f ? 0.95f : value); }
     void setModAmount(float value) { mod_ = clamp01(value); }
-    void setKeyTrack(float value)  { keyTrack_ = clamp01(value); }
+    void setKeyTrack(float value) { keyTrack_ = clamp01(value); }
     // 0 Chamberlain, 1 Rooney, 2 Moog, 3 Simplified Rooney, 4 Huovilainen.
     // Default 4 = what Bristol actually runs (see header notes).
-    void setType(int type)         { type_ = type < 0 ? 0 : (type > 4 ? 4 : type); }
-    void setGain(float value)      { gain_ = clamp01(value); }
+    void setType(int type) { type_ = type < 0 ? 0 : (type > 4 ? 4 : type); }
+    void setGain(float value) { gain_ = clamp01(value); }
     // Chamberlain output select: 0 LP, 1 BP, 2 HP.
-    void setMode(int mode)         { mode_ = mode < 0 ? 0 : (mode > 2 ? 2 : mode); }
+    void setMode(int mode) { mode_ = mode < 0 ? 0 : (mode > 2 ? 2 : mode); }
     // btanhf/btanhfeed mode (bfiltertype): 0 identity/sqrt, 1 lightweight,
     // 2 sqrt, 3 real tanhf. Default 0 = Bristol default (mixflags 0).
-    void setTanhMode(int mode)     { tanhMode_ = mode < 0 ? 0 : (mode > 3 ? 3 : mode); }
+    void setTanhMode(int mode) { tanhMode_ = mode < 0 ? 0 : (mode > 3 ? 3 : mode); }
 
     // KEYON: reset all filter state (filter.c operate() KEYON branches).
     void noteOn();
@@ -149,8 +156,7 @@ public:
     // (trigger may be nullptr = no reset). out is mono, frames samples.
     // Pitch is the normalized 1 V/oct CV (0.5 = A440); key tracking is
     // taken from pitch[0] (Bristol: per-note voice constants).
-    void render(const float* in, const float* mod, const float* pitch,
-                const float* trigger, float* out, int frames);
+    void render(const float* in, const float* mod, const float* pitch, const float* trigger, float* out, int frames);
 
     // Effective (param-mapped) cutoff/resonance for the current type —
     // exposed for the test harness.
@@ -175,9 +181,9 @@ private:
     int tanhMode_ = 0;
 
     // State (bristolFILTERlocal, filter.h).
-    float bout_ = 0.0f;      // Bout
-    float output_ = 0.0f;    // Rooney output
-    float velocity_ = 0.0f;  // Rooney velocity
+    float bout_ = 0.0f;     // Bout
+    float output_ = 0.0f;   // Rooney output
+    float velocity_ = 0.0f; // Rooney velocity
     float delay1_ = 0.0f, delay2_ = 0.0f, delay3_ = 0.0f, delay4_ = 0.0f;
     float out1_ = 0.0f, out2_ = 0.0f, out3_ = 0.0f, out4_ = 0.0f; // Moog
     float az1_ = 0.0f, az2_ = 0.0f, az3_ = 0.0f, az4_ = 0.0f, az5_ = 0.0f;

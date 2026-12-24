@@ -35,7 +35,7 @@ public:
         // Defaults = sidney11.mem startup programme verbatim
         // (bank 1 loc 1, Arpeg1), so the plugin sounds on
         // startup.
-        std::array<float, kDevices> d {};
+        std::array<float, kDevices> d{};
         float pitchWheel = 0.0f; // baudio->pitchwheel, -1..1
         float cc1 = 0.5f;        // contcontroller[1] init
         Params();

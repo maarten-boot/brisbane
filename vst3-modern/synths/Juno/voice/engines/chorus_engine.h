@@ -51,7 +51,8 @@ namespace dimension {
 
 inline constexpr int kHistSize = 4096; // HISTSIZE (vibrachorus.h)
 
-class Chorus {
+class Chorus
+{
 public:
     Chorus();
     void setSampleRate(double sr) { sampleRate_ = sr; }
@@ -78,7 +79,7 @@ private:
     float history_[kHistSize] = {};
     int histin_ = 0;
     float histout_ = 0.0f;
-    float cg_ = 0.0f; // pan ramp 0..gain
+    float cg_ = 0.0f;  // pan ramp 0..gain
     float dir_ = 0.0f; // 0 = rising, 1 = falling
 };
 

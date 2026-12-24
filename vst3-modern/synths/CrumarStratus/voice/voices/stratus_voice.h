@@ -63,24 +63,76 @@ public:
     {
         // Defaults = memory/stratus/stratus11.mem devices 0..69
         // (brightonStratus.c configure loads location 11).
-        float d[kDevices] = {
-            1.0f, 0.09259258955717087f, 0.5185185074806213f, 1.0f,
-            0.8700478076934814f, 0.10146769136190414f,
-            0.23558677732944489f, 0.0f, 0.36579781770706177f,
-            0.14063939452171326f, 1.0f, 2.0f, 0.5f, 0.0f, 12.0f,
-            0.0f, 12.0f, 0.5460521578788757f, 0.5f, 1.0f, 0.0f,
-            0.17451171576976776f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-            0.0f, 0.0f, 1.0f, 0.0f, 0.5258098244667053f,
-            0.13486699759960175f, 0.1697262078523636f, 0.0f, 0.0f,
-            0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-            0.0f, 0.0f, 0.1950748860836029f, 0.5f,
-            0.30098456144332886f, 0.6332927346229553f,
-            0.4347427189350128f, 0.29861921072006226f, 1.0f, 0.5f,
-            0.5f, 0.5f, 0.0f, 0.0f, 4.0f, 0.25019025802612305f,
-            0.5391716957092285f, 0.2795430123806f,
-            0.2324145883321762f, 0.2142857164144516f,
-            0.2142857164144516f, 0.0f, 0.2142857313156128f,
-            0.2784916162490845f, 0.05977994203567505f };
+        float d[kDevices] = {1.0f,
+                             0.09259258955717087f,
+                             0.5185185074806213f,
+                             1.0f,
+                             0.8700478076934814f,
+                             0.10146769136190414f,
+                             0.23558677732944489f,
+                             0.0f,
+                             0.36579781770706177f,
+                             0.14063939452171326f,
+                             1.0f,
+                             2.0f,
+                             0.5f,
+                             0.0f,
+                             12.0f,
+                             0.0f,
+                             12.0f,
+                             0.5460521578788757f,
+                             0.5f,
+                             1.0f,
+                             0.0f,
+                             0.17451171576976776f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             1.0f,
+                             0.0f,
+                             0.5258098244667053f,
+                             0.13486699759960175f,
+                             0.1697262078523636f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.0f,
+                             0.1950748860836029f,
+                             0.5f,
+                             0.30098456144332886f,
+                             0.6332927346229553f,
+                             0.4347427189350128f,
+                             0.29861921072006226f,
+                             1.0f,
+                             0.5f,
+                             0.5f,
+                             0.5f,
+                             0.0f,
+                             0.0f,
+                             4.0f,
+                             0.25019025802612305f,
+                             0.5391716957092285f,
+                             0.2795430123806f,
+                             0.2324145883321762f,
+                             0.2142857164144516f,
+                             0.2142857164144516f,
+                             0.0f,
+                             0.2142857313156128f,
+                             0.2784916162490845f,
+                             0.05977994203567505f};
         float bendSemis = 0.0f;
         float modwheel = 0.0f;   // contcontroller[1] (joystick Y / CC1)
         float expression = 0.0f; // contcontroller[11] (inert, see above)
@@ -107,9 +159,9 @@ private:
         adsr::AdsrEnvelope env;
         bristolfilter::Filter filter;
         amplifier::Amplifier amp;
-        lfo::Lfo lfo; // MULTI_LFO per-voice
-        double lfoDelay = 0;   // samples remaining
-        float lfoGainCur = 0;  // fillLFOgainTable state
+        lfo::Lfo lfo;         // MULTI_LFO per-voice
+        double lfoDelay = 0;  // samples remaining
+        float lfoGainCur = 0; // fillLFOgainTable state
         float glideCur[2] = {0, 0};
     };
     struct OdcVoice
@@ -129,31 +181,29 @@ private:
     // panel dispatch routines), recomputed each render block.
     struct Derived
     {
-        float master = 0;       // d47 (value*128/128)
+        float master = 0; // d47 (value*128/128)
         float mixSynth = 0, mixOrgan = 0, mixString = 0;
         float panSynth = 0.5f, panOrgan = 0.5f, panString = 0.5f;
         float spaceOrgan = 0.5f, spaceString = 0.5f;
         float env2filter = 0;
         float routeO = 0, routeF = 0, routeA = 0;
         float lfoGain = 0, lfoSlope = 0;
-        double lfoDelay = 0;    // samples
+        double lfoDelay = 0; // samples
         float glideDepth = 1;
-        double glideRate = 0;   // samples
+        double glideRate = 0; // samples
         bool glideLegato = false;
-        int glideDir = 0;       // 0 A 1 B 2 C 3 D
+        int glideDir = 0; // 0 A 1 B 2 C 3 D
         bool sync = false, trill = false;
         bool alternate = false, legato = false;
         bool multiLfo = false;
-        int lfoShape = 0;       // 0 tri 1 ramp 2 saw(dramp) 3 square
+        int lfoShape = 0; // 0 tri 1 ramp 2 saw(dramp) 3 square
         bool filterPedal = false;
         bool touchSense = false; // TOUCH_SENSE flag (amp velocity)
         float gtuneSynth = 1, gtuneOdc = 1;
     };
     Derived derive() const;
-    void renderSynthLfo(const Derived& g, int frames,
-                        float* scratch, float* lfobuf,
-                        double& delay, float& gainCur, lfo::Lfo& lfo,
-                        bool resetEnv);
+    void renderSynthLfo(const Derived& g, int frames, float* scratch, float* lfobuf, double& delay, float& gainCur,
+                        lfo::Lfo& lfo, bool resetEnv);
     float stepForNote(int note, float gtune) const;
 
     Params params_;
@@ -169,8 +219,6 @@ private:
     double globalLfoDelay_ = 0;
     float globalLfoGainCur_ = 0;
     bool globalLfoResetPending_ = false;
-    bristolvoice::Scratch scratch_, lfobuf_, gScratch_, gLfobuf_,
-        odcLfobuf_, gateBuf_,
-        trigBuf_, freqBuf_, pitchBuf_, oscA_, oscB_, syncBuf_,
-        envBuf_, modBuf_, filtBuf_, ampBuf_, out1_, out2_;
+    bristolvoice::Scratch scratch_, lfobuf_, gScratch_, gLfobuf_, odcLfobuf_, gateBuf_, trigBuf_, freqBuf_, pitchBuf_,
+        oscA_, oscB_, syncBuf_, envBuf_, modBuf_, filtBuf_, ampBuf_, out1_, out2_;
 };

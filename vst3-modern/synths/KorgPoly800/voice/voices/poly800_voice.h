@@ -39,64 +39,106 @@
 
 namespace poly800 {
 
-struct ParamDef { int index; const char* id; const char* name; };
+struct ParamDef
+{
+    int index;
+    const char* id;
+    const char* name;
+};
 // The 64 real parameters (brightonPoly800.c locations + DE
 // entries from the file header comment), in index order.
 inline constexpr ParamDef kParamDefs[] = {
-    {11,"dco1Octave","DCO1 Octave"},{12,"dco1Wave","DCO1 Wave"},
-    {13,"dco1_16","DCO1 16'"},{14,"dco1_8","DCO1 8'"},
-    {15,"dco1_4","DCO1 4'"},{16,"dco1_2","DCO1 2'"},
-    {17,"dco1Level","DCO1 Level"},{18,"dcoMode","DCO Mode (Double)"},
-    {21,"dco2Octave","DCO2 Octave"},{22,"dco2Wave","DCO2 Wave"},
-    {23,"dco2_16","DCO2 16'"},{24,"dco2_8","DCO2 8'"},
-    {25,"dco2_4","DCO2 4'"},{26,"dco2_2","DCO2 2'"},
-    {27,"dco2Level","DCO2 Level"},{28,"dco2Sync","DCO2 Sync"},
-    {31,"dco2Interval","DCO2 Interval"},{32,"dco2Detune","DCO2 Detune"},
-    {33,"noise","Noise"},{34,"dco1Pw","DCO1 PW"},
-    {35,"dco1Pwm","DCO1 PWM"},{36,"dco2Pw","DCO2 PW"},
-    {37,"dco2Pwm","DCO2 PWM"},{38,"globalDetune","Global Detune"},
-    {41,"vcfCutoff","VCF Cutoff"},{42,"vcfResonance","VCF Resonance"},
-    {43,"vcfKbd","VCF KBD Track"},{44,"vcfEnvPolarity","VCF Env Polarity"},
-    {45,"vcfEnvAmount","VCF Env Amount"},{46,"vcfEnvTrigger","VCF Env Trigger (Multi)"},
-    {47,"chorusAmount","Chorus Amount"},{48,"chorusOnOff","Chorus On/Off"},
-    {51,"deg1Attack","DEG1 Attack"},{52,"deg1Decay","DEG1 Decay"},
-    {53,"deg1Break","DEG1 Break"},{54,"deg1Slope","DEG1 Slope"},
-    {55,"deg1Sustain","DEG1 Sustain"},{56,"deg1Release","DEG1 Release"},
-    {57,"envVelocity","Env Velocity"},{58,"chorusSpeed","Chorus Speed"},
-    {61,"deg2Attack","DEG2 Attack"},{62,"deg2Decay","DEG2 Decay"},
-    {63,"deg2Break","DEG2 Break"},{64,"deg2Slope","DEG2 Slope"},
-    {65,"deg2Sustain","DEG2 Sustain"},{66,"deg2Release","DEG2 Release"},
-    {67,"glide","Glide"},{68,"chorusDepth","Chorus Depth"},
-    {71,"deg3Attack","DEG3 Attack"},{72,"deg3Decay","DEG3 Decay"},
-    {73,"deg3Break","DEG3 Break"},{74,"deg3Slope","DEG3 Slope"},
-    {75,"deg3Sustain","DEG3 Sustain"},{76,"deg3Release","DEG3 Release"},
-    {77,"deg3Velocity","DEG3 Velocity"},{78,"chorusScan","Chorus Scan"},
-    {81,"lfoFreq","LFO Freq"},{82,"lfoDelay","LFO Delay"},
-    {83,"lfoDco","LFO DCO"},{84,"lfoVcf","LFO VCF"},
-    {85,"lfoMulti","LFO Multi"},{86,"midiChannel","MIDI Channel"},
-    {87,"progEnable","Prog Enable"},{88,"omni","Omni On/Off"},
+    {11, "dco1Octave", "DCO1 Octave"},
+    {12, "dco1Wave", "DCO1 Wave"},
+    {13, "dco1_16", "DCO1 16'"},
+    {14, "dco1_8", "DCO1 8'"},
+    {15, "dco1_4", "DCO1 4'"},
+    {16, "dco1_2", "DCO1 2'"},
+    {17, "dco1Level", "DCO1 Level"},
+    {18, "dcoMode", "DCO Mode (Double)"},
+    {21, "dco2Octave", "DCO2 Octave"},
+    {22, "dco2Wave", "DCO2 Wave"},
+    {23, "dco2_16", "DCO2 16'"},
+    {24, "dco2_8", "DCO2 8'"},
+    {25, "dco2_4", "DCO2 4'"},
+    {26, "dco2_2", "DCO2 2'"},
+    {27, "dco2Level", "DCO2 Level"},
+    {28, "dco2Sync", "DCO2 Sync"},
+    {31, "dco2Interval", "DCO2 Interval"},
+    {32, "dco2Detune", "DCO2 Detune"},
+    {33, "noise", "Noise"},
+    {34, "dco1Pw", "DCO1 PW"},
+    {35, "dco1Pwm", "DCO1 PWM"},
+    {36, "dco2Pw", "DCO2 PW"},
+    {37, "dco2Pwm", "DCO2 PWM"},
+    {38, "globalDetune", "Global Detune"},
+    {41, "vcfCutoff", "VCF Cutoff"},
+    {42, "vcfResonance", "VCF Resonance"},
+    {43, "vcfKbd", "VCF KBD Track"},
+    {44, "vcfEnvPolarity", "VCF Env Polarity"},
+    {45, "vcfEnvAmount", "VCF Env Amount"},
+    {46, "vcfEnvTrigger", "VCF Env Trigger (Multi)"},
+    {47, "chorusAmount", "Chorus Amount"},
+    {48, "chorusOnOff", "Chorus On/Off"},
+    {51, "deg1Attack", "DEG1 Attack"},
+    {52, "deg1Decay", "DEG1 Decay"},
+    {53, "deg1Break", "DEG1 Break"},
+    {54, "deg1Slope", "DEG1 Slope"},
+    {55, "deg1Sustain", "DEG1 Sustain"},
+    {56, "deg1Release", "DEG1 Release"},
+    {57, "envVelocity", "Env Velocity"},
+    {58, "chorusSpeed", "Chorus Speed"},
+    {61, "deg2Attack", "DEG2 Attack"},
+    {62, "deg2Decay", "DEG2 Decay"},
+    {63, "deg2Break", "DEG2 Break"},
+    {64, "deg2Slope", "DEG2 Slope"},
+    {65, "deg2Sustain", "DEG2 Sustain"},
+    {66, "deg2Release", "DEG2 Release"},
+    {67, "glide", "Glide"},
+    {68, "chorusDepth", "Chorus Depth"},
+    {71, "deg3Attack", "DEG3 Attack"},
+    {72, "deg3Decay", "DEG3 Decay"},
+    {73, "deg3Break", "DEG3 Break"},
+    {74, "deg3Slope", "DEG3 Slope"},
+    {75, "deg3Sustain", "DEG3 Sustain"},
+    {76, "deg3Release", "DEG3 Release"},
+    {77, "deg3Velocity", "DEG3 Velocity"},
+    {78, "chorusScan", "Chorus Scan"},
+    {81, "lfoFreq", "LFO Freq"},
+    {82, "lfoDelay", "LFO Delay"},
+    {83, "lfoDco", "LFO DCO"},
+    {84, "lfoVcf", "LFO VCF"},
+    {85, "lfoMulti", "LFO Multi"},
+    {86, "midiChannel", "MIDI Channel"},
+    {87, "progEnable", "Prog Enable"},
+    {88, "omni", "Omni On/Off"},
 };
 inline constexpr int kNumParamDefs = (int) (sizeof(kParamDefs) / sizeof(kParamDefs[0]));
 
 // poly80011.mem devices 0..88, decoded verbatim.
 inline constexpr float kDefaultParams[89] = {
-    0,0,0,0,0,0,0,0,0,0,0,
-    0.5f,0.19166662f,0.22337271f,0.63558537f,0.40328398f,0.83633459f,0.62773448f,1.0f,0,0,
-    0.5f,0.60695261f,0.94755745f,0.36002979f,0.63495380f,1.0f,0.25631911f,0,0,0,
-    0.0f,0.09315166f,0.0f,0.51184571f,0.0f,0.49556449f,0.53930402f,0.13668586f,0,0,
-    0.16748075f,0.10982463f,0.0f,1.0f,0.47291821f,1.0f,0.42963064f,0.59644169f,0,0,
-    0.0f,0.21428572f,0.55203027f,0.52580982f,0.25405970f,0.21428572f,0.0f,0.10414237f,0,0,
-    0.0f,0.09919417f,0.24009556f,0.21428572f,0.54237694f,0.12995222f,0.0f,0.71348894f,0,0,
-    0.43474272f,0.52012759f,0.44147635f,0.67134166f,0.10146769f,0.20293227f,0.0f,0.15955092f,0,0,
-    0.87870276f,0.11598808f,0.0f,0.0f,0.0f,0.0f,0.0f,0.0f,
+    0, 0,           0,           0,           0,           0,           0,           0,           0,           0,
+    0, 0.5f,        0.19166662f, 0.22337271f, 0.63558537f, 0.40328398f, 0.83633459f, 0.62773448f, 1.0f,        0,
+    0, 0.5f,        0.60695261f, 0.94755745f, 0.36002979f, 0.63495380f, 1.0f,        0.25631911f, 0,           0,
+    0, 0.0f,        0.09315166f, 0.0f,        0.51184571f, 0.0f,        0.49556449f, 0.53930402f, 0.13668586f, 0,
+    0, 0.16748075f, 0.10982463f, 0.0f,        1.0f,        0.47291821f, 1.0f,        0.42963064f, 0.59644169f, 0,
+    0, 0.0f,        0.21428572f, 0.55203027f, 0.52580982f, 0.25405970f, 0.21428572f, 0.0f,        0.10414237f, 0,
+    0, 0.0f,        0.09919417f, 0.24009556f, 0.21428572f, 0.54237694f, 0.12995222f, 0.0f,        0.71348894f, 0,
+    0, 0.43474272f, 0.52012759f, 0.44147635f, 0.67134166f, 0.10146769f, 0.20293227f, 0.0f,        0.15955092f, 0,
+    0, 0.87870276f, 0.11598808f, 0.0f,        0.0f,        0.0f,        0.0f,        0.0f,        0.0f,
 };
 
-struct Params {
+struct Params
+{
     float p[89];
     float volume = 0.822646f; // Mods MasterVolume (poly800Configure)
     float tune = 0.5f;        // Mods Tune
     float bendSteps = 2.0f;   // Mods bend slider 0..11 (configure 2)
-    Params() { for (int i = 0; i < 89; ++i) p[i] = kDefaultParams[i]; }
+    Params()
+    {
+        for (int i = 0; i < 89; ++i)
+            p[i] = kDefaultParams[i];
+    }
     // Stepped value as poly800EntryPot computes it (decimal, rezeroed).
     int stepped(int index, float mn, float mx) const
     {
@@ -109,7 +151,8 @@ struct Params {
     bool lfoMulti() const { return stepped(85, 0, 1) != 0; }
 };
 
-class Engine {
+class Engine
+{
 public:
     void setSampleRate(double sr);
     void noteOn(int note, float velocity, bool doubleMode);
@@ -117,15 +160,15 @@ public:
     void allNotesOff(bool soundOff);
     // Mono out overwritten. bendSemis from pitch wheel/joystick,
     // modWheel = contcontroller[1] (0.5 centre default).
-    void render(const Params& params, float bendSemis, float modWheel,
-                float* out, int frames);
+    void render(const Params& params, float bendSemis, float modWheel, float* out, int frames);
     int activeCount() const;
     int gatedCount() const;
     bool voiceActive(int i) const { return voices_[i].active; }
     int voiceNote(int i) const { return voices_[i].note; }
 
 private:
-    struct Voice {
+    struct Voice
+    {
         nro::Nro dco1, dco2;
         env5::Env5 deg1, deg2, deg3;
         bristolfilter::Filter filter;

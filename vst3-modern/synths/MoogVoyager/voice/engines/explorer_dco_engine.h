@@ -74,14 +74,17 @@
 
 namespace expdco {
 
-inline constexpr int kWaveSize = 1024;   // EXPDCO_WAVE_SZE
-inline constexpr int kWaveMask = 1023;   // EXPDCO_WAVE_SZE - 1
-inline constexpr float kSqr = 8.0f;      // BRISTOL_SQR (expdco.h:30)
+inline constexpr int kWaveSize = 1024; // EXPDCO_WAVE_SZE
+inline constexpr int kWaveMask = 1023; // EXPDCO_WAVE_SZE - 1
+inline constexpr float kSqr = 8.0f;    // BRISTOL_SQR (expdco.h:30)
 // Output normalisation: Bristol internal levels are +-12 (VPO), the BLO
 // ramp peaks near +-20, so divide by 24 for roughly +-1.0 audio.
 inline constexpr float kOutScale = 1.0f / 24.0f;
 
-inline float clamp01f(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
+inline float clamp01f(float v)
+{
+    return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+}
 
 class ExplorerDco
 {
@@ -97,12 +100,18 @@ public:
     // Fine tune 0..1 (0.5 = in tune), +-7 semitones. Default 0.5.
     void setTune(float value);
     // Gain 0..1. Default 1.0 (Bristol reset).
-    void setGain(float value) { gain_ = clamp01f(value); }  // CLAMPED [0,1].
+    void setGain(float value) { gain_ = clamp01f(value); } // CLAMPED [0,1].
 
     // Trigger: reset the wavetable phase to 0 (SynthEdit convention;
     // Bristol's expdco.c has no KEYON handling — see header note).
     void noteOn() { phase_ = 0.0f; }
-    void reset() { phase_ = 0.0f; ssg_ = 1.0f; cpwm_ = 0; lsv_ = 0.0f; }
+    void reset()
+    {
+        phase_ = 0.0f;
+        ssg_ = 1.0f;
+        cpwm_ = 0;
+        lsv_ = 0.0f;
+    }
 
     // Render one block.
     //   pitch[]   : normalized 1 V/oct per sample (0.5 = A440:
@@ -114,9 +123,8 @@ public:
     //   syncIn[]  : per-sample sync source signal. May be nullptr, in
     //               which case no sync happens.
     //   out[]     : mono output, frames samples.
-    void render(const float* pitch, const float* trigger,
-                const float* waveMod, const float* syncIn,
-                float* out, int frames, float* syncOut = nullptr);
+    void render(const float* pitch, const float* trigger, const float* waveMod, const float* syncIn, float* out,
+                int frames, float* syncOut = nullptr);
 
     // Helpers exposed for the test harness (same formulas as the engine).
     static double pitchToFreq(double pitch) // normalized pitch -> Hz
@@ -133,10 +141,10 @@ private:
     double sampleRate_ = 44100.0;
 
     // Parameters (expdco.c param() state).
-    float waveform_ = 0.0f;   // param 0
-    float transpose_ = 1.0f;  // param 1 factor
-    float tune_ = 1.0f;       // param 2 factor
-    float gain_ = 1.0f;       // param 3
+    float waveform_ = 0.0f;  // param 0
+    float transpose_ = 1.0f; // param 1 factor
+    float tune_ = 1.0f;      // param 2 factor
+    float gain_ = 1.0f;      // param 3
 
     // Per-voice state (bristolEXPDCOlocal, expdco.h).
     float phase_ = 0.0f; // wtp

@@ -14,8 +14,10 @@ Noise::Noise()
 
 void Noise::setPinkAmount(float value)
 {
-    if (value < 0.0f) value = 0.0f;
-    if (value > 1.0f) value = 1.0f;
+    if (value < 0.0f)
+        value = 0.0f;
+    if (value > 1.0f)
+        value = 1.0f;
     lpCoeff_ = value;
 }
 
@@ -31,7 +33,8 @@ void Noise::reset()
 // pass; per-sample sequential filtering is the same math).
 void Noise::render(float* out, int frames)
 {
-    for (int n = 0; n < frames; ++n) {
+    for (int n = 0; n < frames; ++n)
+    {
         x1_ ^= x2_;
         // Bristol: *ob += x2 * level, level = gain * 0.0001 with
         // gain = value * 0.00025. Normalised by 2^31 (see header):
@@ -40,7 +43,8 @@ void Noise::render(float* out, int frames)
         float s = static_cast<float>(v) / 2147483648.0f * gain_;
         x2_ += x1_;
 
-        if (pink_) {
+        if (pink_)
+        {
             lpState_ += (s - lpState_) * lpCoeff_;
             s = lpState_;
         }

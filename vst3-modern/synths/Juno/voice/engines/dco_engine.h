@@ -63,21 +63,25 @@ namespace dco {
 
 // Clamp helper (field fix 2026-12-11): SynthEdit panel knobs default to
 // 0..10, so every 0..1 pin is clamped here, in the setter, before use.
-inline float clamp01(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
+inline float clamp01(float v)
+{
+    return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+}
 
-inline constexpr int kWaveSize = 1024;   // DCO_WAVE_SZE (dco.h:22)
-inline constexpr int kWaveMask = 1023;   // DCO_WAVE_SZE - 1
-inline constexpr float kVpo = 12.0f;     // BRISTOL_VPO (bristol.h:273)
+inline constexpr int kWaveSize = 1024; // DCO_WAVE_SZE (dco.h:22)
+inline constexpr int kWaveMask = 1023; // DCO_WAVE_SZE - 1
+inline constexpr float kVpo = 12.0f;   // BRISTOL_VPO (bristol.h:273)
 // Output normalisation: Bristol internal levels are +-12 (VPO), the BLO
 // saw peaks near +-20, so divide by 24 for roughly +-1.0 audio.
 inline constexpr float kOutScale = 1.0f / 24.0f;
 
 // Waveform select (dco.c param 0 / fillWave types).
-enum Waveform {
+enum Waveform
+{
     kSine = 0,
     kSquare = 1,
     kPulse = 2,
-    kRamp = 3,   // ramp = saw in Bristol's naming here
+    kRamp = 3, // ramp = saw in Bristol's naming here
     kTriangle = 4,
     kSaw2nd = 5, // saw layered with its 2nd harmonic
     kTan = 6
@@ -111,8 +115,7 @@ public:
     //   trigger[] : per-sample trigger pulse; a rising edge past 0.5
     //               resets the phase. May be nullptr (free-running).
     //   out[]     : mono output, frames samples.
-    void render(const float* pitch, const float* trigger,
-                float* out, int frames);
+    void render(const float* pitch, const float* trigger, float* out, int frames);
 
     // Helpers exposed for the test harness (same formulas as the engine).
     static double pitchToFreq(double pitch) // normalized pitch -> Hz
@@ -130,10 +133,10 @@ private:
     double sampleRate_ = 44100.0;
 
     // Parameters (dco.c param() state).
-    int waveform_ = 0;        // param 0
-    float transpose_ = 1.0f;  // param 1 factor
-    float tune_ = 1.0f;       // param 2 factor
-    float gain_ = 1.0f;       // param 3
+    int waveform_ = 0;       // param 0
+    float transpose_ = 1.0f; // param 1 factor
+    float tune_ = 1.0f;      // param 2 factor
+    float gain_ = 1.0f;      // param 3
 
     // Per-voice state (bristolDCOlocal, dco.h).
     float phase_ = 0.0f; // wtp

@@ -52,15 +52,17 @@
 #include "../engines/amplifier_engine.h"
 #include "../engines/noise_engine.h"
 
-class MiniVoice {
+class MiniVoice
+{
 public:
-    struct Params {
+    struct Params
+    {
         // Defaults = mini0.mem device values (see header note).
-        float tune = 0.504f;   // gtune, +-1 semitone (controller 10,0)
-        float glide = 0.102f;  // value^2 * 5 s (processor applies)
-        float modMix = 0.0f;   // Mod knob = mixmod (controller 11)
+        float tune = 0.504f;  // gtune, +-1 semitone (controller 10,0)
+        float glide = 0.102f; // value^2 * 5 s (processor applies)
+        float modMix = 0.0f;  // Mod knob = mixmod (controller 11)
         int osc1Transpose = 2, osc2Transpose = 2, osc3Transpose = 4;
-        float osc2Tune = 0.482f, osc3Tune = 0.526f; // +-7 st (dco param2)
+        float osc2Tune = 0.482f, osc3Tune = 0.526f;   // +-7 st (dco param2)
         int osc1Wave = 3, osc2Wave = 3, osc3Wave = 0; // 0..5 panel
         float osc1Mix = 0.673f, extMix = 0.0f, osc2Mix = 0.813f;
         float noiseMix = 0.0f, osc3Mix = 0.569f;
@@ -68,22 +70,22 @@ public:
         float filtAttack = 0.0f, filtDecay = 0.099f;
         float filtSustain = 0.0f; // "Filter Release" knob
         float attack = 0.013f, decay = 0.391f;
-        float sustain = 0.122f;   // amp "Release" knob
+        float sustain = 0.122f; // amp "Release" knob
         float masterVolume = 0.507f;
-        bool power = true;        // MASTER_ONOFF
+        bool power = true; // MASTER_ONOFF
         bool a440 = false;
         bool mixOsc1 = true, mixExt = false, mixOsc2 = true;
         bool mixNoise = false, mixOsc3 = false;
-        bool noisePink = false;   // White/Pink
+        bool noisePink = false; // White/Pink
         bool oscMod1 = false, oscMod2 = false;
-        bool osc3Lfo = true;      // mini0 device 36 = 0: tracking OFF, LFO rate
+        bool osc3Lfo = true; // mini0 device 36 = 0: tracking OFF, LFO rate
         bool releaseSwitch = false;
         bool multitrig = false;
         bool filterMod = true;
         bool filterVelocity = true; // filter key tracking (param 3)
         bool filterKbd = false;     // amp env velocity tracking
         // Runtime (not panel):
-        float modWheel = 0.5f;    // CC1, Bristol contcontroller[1]
+        float modWheel = 0.5f; // CC1, Bristol contcontroller[1]
         float velocity = 1.0f;
     };
 
@@ -91,14 +93,13 @@ public:
     void update(const Params& p);
     // gate/trigger/pitch per sample; pitch normalized (0.5 = A440),
     // already includes gtune, bend and glide (processor).
-    void render(const float* gate, const float* trigger,
-                const float* pitch, int frames, float* out);
+    void render(const float* gate, const float* trigger, const float* pitch, int frames, float* out);
     bool envelopeDone() const;
 
 private:
     double sampleRate_ = 44100.0;
     Params params_;
-    float shSample_ = 0.0f;  // S&H held noise value (mMods csample)
+    float shSample_ = 0.0f;   // S&H held noise value (mMods csample)
     float shLastOsc3_ = 0.0f; // mMods lsample
 
     dco::Dco osc1_, osc2_, osc3_;

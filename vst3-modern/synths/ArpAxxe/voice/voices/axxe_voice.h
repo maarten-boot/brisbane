@@ -81,42 +81,44 @@
 #include "../engines/amplifier_engine.h"
 #include "../engines/noise_engine.h"
 
-class AxxeVoice {
+class AxxeVoice
+{
 public:
-    struct Params {
+    struct Params
+    {
         // Defaults = axxe11.mem devices 0..29. Device index in
         // comments. lfoAutoRepeat stores the musical meaning
         // (device 26 value 0 = repeat on; axxe11 has 1 = off).
-        float glide = 0.0f;          // 0  value^2 * glidemax (proc)
-        int transpose = 0;           // 1  0/1/2 -> panel kbd 36/48/60
-        float vcoSineMod = 0.0727273f;   // 2  FM sine, linear
-        float vcoSquareMod = 0.0f;       // 3  FM square, linear
-        float vcoShMod = 0.0f;           // 4  FM S&H, value/16
-        float vcoAdsrMod = 0.0f;         // 5  FM ADSR, linear
-        float vcoPw = 0.4015748f;        // 6  DCO1 pulse width
-        float vcoPwmLfo = 0.9133858f;    // 7  PWM sine *512
-        float vcoPwmAdsr = 0.1090909f;   // 8  PWM ADSR *100
-        float lfoFreq = 0.0787402f;      // 9  also auto-repeat rate
-        float mixNoise = 0.0f;           // 10 linear
-        float mixRamp = 0.2909091f;      // 11 linear
-        float mixPulse = 0.8363637f;     // 12 linear (x96 absorbed)
-        float cutoff = 0.0f;             // 13 factory value as shipped
-        float resonance = 0.8582677f;    // 14
-        float kbdTrack = 0.0727273f;     // 15 filter key tracking
-        float vcfSine = 0.1818182f;      // 16 filter mod sine
-        float vcfAdsr = 1.0f;            // 17 filter mod ADSR
-        float vcaGain = 0.7187938f;      // 18 grooming env level
-        float vcaAdsr = 0.4181818f;      // 19 ADSR level
-        float attack = 0.1102362f;       // 20
-        float decay = 0.527559f;         // 21
-        float sustain = 0.2181818f;      // 22
-        float release = 0.031496f;       // 23
-        bool noisePink = false;          // 24 1 pink (silent) / 0 white
-        bool multitrig = true;           // 25 device 1 = multitrig on
-        bool lfoAutoRepeat = false;      // 26 device 0 = repeat on
-        bool pitchFlat = false;          // 27 PPC flat -2 st
-        bool pitchTrill = false;         // 28 PPC trill
-        bool pitchSharp = false;         // 29 PPC sharp +2 st
+        float glide = 0.0f;            // 0  value^2 * glidemax (proc)
+        int transpose = 0;             // 1  0/1/2 -> panel kbd 36/48/60
+        float vcoSineMod = 0.0727273f; // 2  FM sine, linear
+        float vcoSquareMod = 0.0f;     // 3  FM square, linear
+        float vcoShMod = 0.0f;         // 4  FM S&H, value/16
+        float vcoAdsrMod = 0.0f;       // 5  FM ADSR, linear
+        float vcoPw = 0.4015748f;      // 6  DCO1 pulse width
+        float vcoPwmLfo = 0.9133858f;  // 7  PWM sine *512
+        float vcoPwmAdsr = 0.1090909f; // 8  PWM ADSR *100
+        float lfoFreq = 0.0787402f;    // 9  also auto-repeat rate
+        float mixNoise = 0.0f;         // 10 linear
+        float mixRamp = 0.2909091f;    // 11 linear
+        float mixPulse = 0.8363637f;   // 12 linear (x96 absorbed)
+        float cutoff = 0.0f;           // 13 factory value as shipped
+        float resonance = 0.8582677f;  // 14
+        float kbdTrack = 0.0727273f;   // 15 filter key tracking
+        float vcfSine = 0.1818182f;    // 16 filter mod sine
+        float vcfAdsr = 1.0f;          // 17 filter mod ADSR
+        float vcaGain = 0.7187938f;    // 18 grooming env level
+        float vcaAdsr = 0.4181818f;    // 19 ADSR level
+        float attack = 0.1102362f;     // 20
+        float decay = 0.527559f;       // 21
+        float sustain = 0.2181818f;    // 22
+        float release = 0.031496f;     // 23
+        bool noisePink = false;        // 24 1 pink (silent) / 0 white
+        bool multitrig = true;         // 25 device 1 = multitrig on
+        bool lfoAutoRepeat = false;    // 26 device 0 = repeat on
+        bool pitchFlat = false;        // 27 PPC flat -2 st
+        bool pitchTrill = false;       // 28 PPC trill
+        bool pitchSharp = false;       // 29 PPC sharp +2 st
         // Runtime (not panel):
         float velocity = 1.0f;
     };
@@ -125,8 +127,7 @@ public:
     void update(const Params& p);
     // gate/trigger/pitch per sample; pitch normalized (0.5 = A440),
     // already includes bend, PPC gtune and glide (processor).
-    void render(const float* gate, const float* trigger,
-                const float* pitch, int frames, float* out);
+    void render(const float* gate, const float* trigger, const float* pitch, int frames, float* out);
     bool envelopeDone() const;
 
 private:

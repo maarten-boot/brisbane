@@ -106,56 +106,113 @@ public:
     static constexpr int kDevices = 147; // d0..d146
     static constexpr int kVoices = 8;    // CS-80: 8 voices x 2 layers
 
-    struct Params {
+    struct Params
+    {
         // Completed sounding startup patch (see header note).
         // Layer template applied to CH-I (0..25) and CH-II
         // (26..51, detune via device 52); opts rows likewise.
         std::array<float, kDevices> d = [] {
             std::array<float, kDevices> a{};
             const float layer[26] = {
-                0.20f, 0.30f, 0.50f, 1.0f, 1.0f, 0.0f,   // pwm spd/depth, pw, sqr, ramp, noise
-                0.15f, 0.20f, 0.65f, 0.25f,               // hpf c/r, lpf c/r
-                0.30f, 0.80f, 0.20f, 0.40f, 0.30f,        // filt env IL AL A D R
-                0.80f, 0.50f,                             // filter level, sine
-                0.05f, 0.30f, 0.80f, 0.30f, 1.0f,         // amp ADSR + gain
-                0.50f, 0.50f, 0.50f, 0.50f                // brill/level init/after
+                0.20f, 0.30f, 0.50f, 1.0f,  1.0f,  0.0f, // pwm spd/depth, pw, sqr, ramp, noise
+                0.15f, 0.20f, 0.65f, 0.25f,              // hpf c/r, lpf c/r
+                0.30f, 0.80f, 0.20f, 0.40f, 0.30f,       // filt env IL AL A D R
+                0.80f, 0.50f,                            // filter level, sine
+                0.05f, 0.30f, 0.80f, 0.30f, 1.0f,        // amp ADSR + gain
+                0.50f, 0.50f, 0.50f, 0.50f               // brill/level init/after
             };
             const float opts[12] = {
                 0.80f, 0.80f, 0.50f, 0.30f, 0.60f, 0.50f, // sqr, ramp, brill', brill'', filt brill, pan
-                0.70f, 0.50f, 0.0f, 0.0f, 0.30f, 0.0f     // env gain, nudge, env2lpf, glide, vel->filt, env->vco
+                0.70f, 0.50f, 0.0f,  0.0f,  0.30f, 0.0f   // env gain, nudge, env2lpf, glide, vel->filt, env->vco
             };
-            for (int i = 0; i < 26; ++i) { a[i] = layer[i]; a[26 + i] = layer[i]; }
-            for (int i = 0; i < 12; ++i) { a[80 + i] = opts[i]; a[96 + i] = opts[i]; }
-            a[85] = 0.35f; a[101] = 0.65f; // pans I/II
+            for (int i = 0; i < 26; ++i)
+            {
+                a[i] = layer[i];
+                a[26 + i] = layer[i];
+            }
+            for (int i = 0; i < 12; ++i)
+            {
+                a[80 + i] = opts[i];
+                a[96 + i] = opts[i];
+            }
+            a[85] = 0.35f;
+            a[101] = 0.65f; // pans I/II
             // Globals 52..79
-            a[52] = 0.55f;                 // CH-II detune
-            a[53] = 0.20f; a[54] = 0.40f; a[55] = 0.0f; a[56] = 0.30f; a[57] = 0.0f; // ring att/dec/depth/speed/mod
-            a[58] = 0.0f; a[59] = 0.30f;   // sub wave tri, speed
-            a[60] = 0.15f; a[61] = 0.0f; a[62] = 0.0f; // sub depths
-            a[63] = 0.0f; a[64] = 0.0f;    // transpose
-            a[65] = 0.0f; a[66] = 0.50f; a[67] = 0.50f; a[68] = 0.50f;
-            a[69] = 0.50f; a[70] = 0.70f; a[71] = 0.70f; // mix, brill, res scale
-            a[72] = 0.0f; a[73] = 0.0f; a[74] = 0.0f; a[75] = 0.0f; // touch response
-            a[76] = 0.50f; a[77] = 0.50f; a[78] = 0.50f; a[79] = 0.50f; // key scaling
+            a[52] = 0.55f; // CH-II detune
+            a[53] = 0.20f;
+            a[54] = 0.40f;
+            a[55] = 0.0f;
+            a[56] = 0.30f;
+            a[57] = 0.0f; // ring att/dec/depth/speed/mod
+            a[58] = 0.0f;
+            a[59] = 0.30f; // sub wave tri, speed
+            a[60] = 0.15f;
+            a[61] = 0.0f;
+            a[62] = 0.0f; // sub depths
+            a[63] = 0.0f;
+            a[64] = 0.0f; // transpose
+            a[65] = 0.0f;
+            a[66] = 0.50f;
+            a[67] = 0.50f;
+            a[68] = 0.50f;
+            a[69] = 0.50f;
+            a[70] = 0.70f;
+            a[71] = 0.70f; // mix, brill, res scale
+            a[72] = 0.0f;
+            a[73] = 0.0f;
+            a[74] = 0.0f;
+            a[75] = 0.0f; // touch response
+            a[76] = 0.50f;
+            a[77] = 0.50f;
+            a[78] = 0.50f;
+            a[79] = 0.50f; // key scaling
             // Withdrawn opts extras 92..95 / 108..111
-            for (int b : {92, 108}) { a[b] = 0.30f; a[b+1] = 1.0f; a[b+2] = 0.0f; a[b+3] = 0.80f; }
+            for (int b : {92, 108})
+            {
+                a[b] = 0.30f;
+                a[b + 1] = 1.0f;
+                a[b + 2] = 0.0f;
+                a[b + 3] = 0.80f;
+            }
             // Global opts 112..123
-            a[112] = 0.50f; a[113] = 0.0f; a[114] = 0.0f; a[115] = 0.0f;
-            a[116] = 0.50f; a[117] = 0.0f; a[118] = 1.0f; a[119] = 1.0f;
-            a[120] = 1.0f; a[121] = 1.0f; a[122] = 1.0f; a[123] = 0.80f;
-            for (int i = 124; i <= 132; ++i) a[i] = 0.50f;
-            a[129] = 0.0f; a[130] = 1.0f; a[131] = 0.0f; a[132] = 0.0f;
+            a[112] = 0.50f;
+            a[113] = 0.0f;
+            a[114] = 0.0f;
+            a[115] = 0.0f;
+            a[116] = 0.50f;
+            a[117] = 0.0f;
+            a[118] = 1.0f;
+            a[119] = 1.0f;
+            a[120] = 1.0f;
+            a[121] = 1.0f;
+            a[122] = 1.0f;
+            a[123] = 0.80f;
+            for (int i = 124; i <= 132; ++i)
+                a[i] = 0.50f;
+            a[129] = 0.0f;
+            a[130] = 1.0f;
+            a[131] = 0.0f;
+            a[132] = 0.0f;
             // Mods 133..144
-            a[133] = 0.0f; a[134] = 1.0f; a[135] = 1.0f;
-            a[136] = 0.40f; a[137] = 0.0f; // trem/chorus speed/depth
-            a[138] = 0.0f; a[139] = 0.0f; a[140] = 1.0f; a[141] = 0.0f;
-            a[142] = 1.0f; a[143] = 1.0f; a[144] = 1.0f;
-            a[145] = 0.50f; a[146] = 0.90f; // tune, volume (cs80Configure)
+            a[133] = 0.0f;
+            a[134] = 1.0f;
+            a[135] = 1.0f;
+            a[136] = 0.40f;
+            a[137] = 0.0f; // trem/chorus speed/depth
+            a[138] = 0.0f;
+            a[139] = 0.0f;
+            a[140] = 1.0f;
+            a[141] = 0.0f;
+            a[142] = 1.0f;
+            a[143] = 1.0f;
+            a[144] = 1.0f;
+            a[145] = 0.50f;
+            a[146] = 0.90f; // tune, volume (cs80Configure)
             return a;
         }();
-        float bendSemis = 0.0f;  // pitch wheel / ribbon, scaled by d66 in processor
-        float modWheel = 0.0f;   // CC1, depth d67
-        float pressure = 0.0f;   // channel aftertouch, amount d68
+        float bendSemis = 0.0f; // pitch wheel / ribbon, scaled by d66 in processor
+        float modWheel = 0.0f;  // CC1, depth d67
+        float pressure = 0.0f;  // channel aftertouch, amount d68
     };
 
     void setSampleRate(double sr);
@@ -167,14 +224,16 @@ public:
     void render(int frames, float* outL, float* outR);
 
 private:
-    struct Layer {
+    struct Layer
+    {
         cs80::Cs80Osc osc;
         lfo::Lfo pwmLfo;
         bristolfilter::Filter hpf, lpf;
         cs80::Cs80Envelope filtEnv;
         adsr::AdsrEnvelope ampEnv;
     };
-    struct Voice {
+    struct Voice
+    {
         Layer layer[2];
         adsr::AdsrEnvelope ringEnv;
         bool active = false, gate = false, trigPending = false;
@@ -185,11 +244,8 @@ private:
     };
 
     float dev(int i) const { return params_.d[(size_t) i]; }
-    void renderLayer(Voice& v, int ch, int frames,
-                     const float* pitch, const float* gate,
-                     const float* trig, float* out, float keybrill,
-                     float keylevel, const float* subLfo,
-                     const float* noiseBuf);
+    void renderLayer(Voice& v, int ch, int frames, const float* pitch, const float* gate, const float* trig, float* out,
+                     float keybrill, float keylevel, const float* subLfo, const float* noiseBuf);
     void ensure(int frames);
 
     Params params_;
@@ -204,9 +260,7 @@ private:
     BristolChorus chorus_;
     bool chorusPrepared_ = false;
     bool subTrigPending_ = false;
-    std::vector<float> bufNoise_, bufSub_, bufRing_, bufTrem_,
-        bufPitch_, bufGate_, bufTrig_, bufOsc_, bufSine_, bufFilt_,
-        bufEnv_, bufAmp_, bufMod_, bufPwm_, bufLayer_, bufMix_,
-        bufChorusIn_, bufChorusL_, bufChorusR_, bufSubV_, bufNoiseV_,
-        bufPitchL_;
+    std::vector<float> bufNoise_, bufSub_, bufRing_, bufTrem_, bufPitch_, bufGate_, bufTrig_, bufOsc_, bufSine_,
+        bufFilt_, bufEnv_, bufAmp_, bufMod_, bufPwm_, bufLayer_, bufMix_, bufChorusIn_, bufChorusL_, bufChorusR_,
+        bufSubV_, bufNoiseV_, bufPitchL_;
 };
