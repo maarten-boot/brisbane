@@ -26,7 +26,9 @@ public:
         toggle_.onClick = [this] {
             setOpen(!open_);
             if (onToggle)
+            {
                 onToggle(open_);
+            }
         };
         addAndMakeVisible(toggle_);
         for (auto& m : keys_.manuals)
@@ -56,7 +58,9 @@ public:
         open_ = o;
         toggle_.setButtonText(o ? "Hide keyboard" : "Show keyboard");
         for (auto& s : strips_)
+        {
             s->kb.setVisible(o);
+        }
         resized();
         repaint();
     }
@@ -86,7 +90,9 @@ public:
         g.setColour(palette_.text);
         g.drawHorizontalLine(0, 0.0f, (float) getWidth());
         if (!open_)
+        {
             return;
+        }
         g.setFont(juce::Font(13.0f, juce::Font::bold));
         for (auto& s : strips_)
         {
@@ -132,7 +138,9 @@ private:
             auto& s = *strips_[i];
             const int ch = juce::jlimit(1, 16, keys_.manuals[i].channel ? keys_.manuals[i].channel() : 1);
             if (ch == s.channel)
+            {
                 continue;
+            }
             s.channel = ch;
             s.kb.setMidiChannel(ch);
             s.kb.setMidiChannelsToDisplay(1 << (ch - 1));

@@ -39,7 +39,9 @@ bjTemplateSave(brightonApp *app)
 	int i;
 
 	if (bj_tpl.app != NULL || app->nresources < 0 || app->nresources > RESOURCE_COUNT)
+	{
 		return;
+	}
 	bj_tpl.app = app;
 	bj_tpl.saved = *app;
 	for (i = 0; i < app->nresources; i++)
@@ -50,7 +52,9 @@ bjTemplateSave(brightonApp *app)
 		{
 			bj_tpl.devlocn[i] = malloc(r->ndevices * sizeof(brightonLocations));
 			if (bj_tpl.devlocn[i] != NULL)
+			{
 				memcpy(bj_tpl.devlocn[i], r->devlocn, r->ndevices * sizeof(brightonLocations));
+			}
 		}
 	}
 }
@@ -62,8 +66,12 @@ bjTemplateOwns(const brightonLocations *p)
 	int i;
 
 	for (i = 0; i < bj_tpl.saved.nresources; i++)
+	{
 		if (bj_tpl.saved.resources[i].devlocn == p)
+		{
 			return 1;
+		}
+	}
 	return 0;
 }
 
@@ -78,13 +86,17 @@ bjTemplateRestore(brightonApp *app)
 	roll = 0;
 	rinc = 0.04;
 	if (bj_tpl.app != app)
+	{
 		return;
+	}
 	for (i = 0; i < bj_tpl.saved.nresources; i++)
 	{
 		brightonLocations *cur = app->resources[i].devlocn;
 
 		if (cur != bj_tpl.saved.resources[i].devlocn && !bjTemplateOwns(cur))
+		{
 			brightonfree(cur);
+		}
 	}
 	*app = bj_tpl.saved;
 	for (i = 0; i < app->nresources; i++)
@@ -92,6 +104,8 @@ bjTemplateRestore(brightonApp *app)
 		brightonResource *r = &app->resources[i];
 
 		if (bj_tpl.devlocn[i] != NULL)
+		{
 			memcpy(r->devlocn, bj_tpl.devlocn[i], r->ndevices * sizeof(brightonLocations));
+		}
 	}
 }

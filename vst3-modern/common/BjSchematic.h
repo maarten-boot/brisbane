@@ -52,7 +52,9 @@ struct Block
     float height() const
     {
         if (h > 0)
+        {
             return h;
+        }
         const float ports = (float) std::max(ins.size(), outs.size());
         const float base = shape == Shape::Out ? 1.2f : shape == Shape::Noise || shape == Shape::Env ? 1.4f : 2.0f;
         return std::max(base, 0.55f * ports + 0.6f);
@@ -156,8 +158,12 @@ struct State
 inline int blockIndex(const Diagram& d, const std::string& id)
 {
     for (size_t i = 0; i < d.blocks.size(); ++i)
+    {
         if (d.blocks[i].id == id)
+        {
             return (int) i;
+        }
+    }
     return -1;
 }
 
@@ -167,7 +173,9 @@ inline bool edgeOn(const Edge& e, const Lookup& value)
     {
         float v = 0;
         if (!value(c.param, v) || !c.holds(v))
+        {
             return false;
+        }
     }
     return true;
 }
@@ -179,9 +187,13 @@ inline State evaluate(const Diagram& d, const Lookup& value)
     s.edgeSolid.resize(d.edges.size());
     s.blockUsed.assign(d.blocks.size(), false);
     for (size_t i = 0; i < d.edges.size(); ++i)
+    {
         s.edgeOn[i] = edgeOn(d.edges[i], value);
+    }
     for (size_t b = 0; b < d.blocks.size(); ++b)
+    {
         s.blockUsed[b] = d.blocks[b].output;
+    }
     for (bool changed = true; changed;)
     {
         changed = false;
@@ -213,24 +225,36 @@ inline std::vector<std::string> check(const Diagram& d, const std::set<std::stri
     for (auto& b : d.blocks)
     {
         if (!ids.insert(b.id).second)
+        {
             p.push_back("duplicate block " + b.id);
+        }
         anyOutput = anyOutput || b.output;
         // a layer's block may name a shared module (no layer): the click falls back to it
         if (!b.section.empty() && !sections.count({b.opens(), b.section}) && !sections.count({"", b.section}))
+        {
             p.push_back("block " + b.id + ": no Simple view module \"" + b.section + "\"");
+        }
     }
     if (!anyOutput)
+    {
         p.push_back("no output block");
+    }
     for (size_t i = 0; i < d.blocks.size(); ++i)
+    {
         for (size_t j = i + 1; j < d.blocks.size(); ++j)
         {
             auto& a = d.blocks[i];
             auto& b = d.blocks[j];
             if (a.layer != b.layer && !a.layer.empty() && !b.layer.empty())
+            {
                 continue; // different layers are never drawn together
+            }
             if (a.x < b.x + b.width() && b.x < a.x + a.width() && a.y < b.y + b.height() && b.y < a.y + a.height())
+            {
                 p.push_back("blocks overlap: " + a.id + " " + b.id);
+            }
         }
+    }
     auto hasPort = [](const std::vector<std::string>& ports, const std::string& n) {
         return std::find(ports.begin(), ports.end(), n) != ports.end();
     };
@@ -239,21 +263,33 @@ inline std::vector<std::string> check(const Diagram& d, const std::set<std::stri
         const std::string name = e.from + "." + e.fromPort + "->" + e.to + "." + e.toPort;
         const int f = blockIndex(d, e.from), t = blockIndex(d, e.to);
         if (f < 0 || t < 0)
+        {
             p.push_back("edge " + name + ": unknown block");
+        }
         else
         {
             if (!hasPort(d.blocks[(size_t) f].outs, e.fromPort))
+            {
                 p.push_back("edge " + name + ": unknown output port");
+            }
             if (!hasPort(d.blocks[(size_t) t].ins, e.toPort))
+            {
                 p.push_back("edge " + name + ": unknown input port");
+            }
         }
         for (auto& c : e.when)
+        {
             if (!paramIds.count(c.param))
+            {
                 p.push_back("edge " + name + ": no parameter " + c.param);
+            }
+        }
         // an edge into a layer block may name a shared module (no layer): the click falls back to it
         if (!e.section.empty() && !sections.count({t >= 0 ? d.blocks[(size_t) t].opens() : "", e.section}) &&
             !sections.count({"", e.section}))
+        {
             p.push_back("edge " + name + ": no Simple view module \"" + e.section + "\"");
+        }
     }
     return p;
 }

@@ -29,9 +29,13 @@ struct UiKeys
         state.processNextMidiBuffer(midi, 0, numSamples, true);
         int n = 0;
         for (const auto m : midi)
+        {
             n += m.getMessage().isNoteOn() ? 1 : 0;
+        }
         if (n)
+        {
             noteOns.fetch_add(n, std::memory_order_relaxed);
+        }
     }
 
     juce::MidiKeyboardState state;

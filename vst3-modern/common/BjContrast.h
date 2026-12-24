@@ -43,7 +43,9 @@ inline juce::Colour accentGrey(double ratio)
     {
         const auto g = juce::Colour::fromRGB((juce::uint8) v, (juce::uint8) v, (juce::uint8) v);
         if (contrastRatio(g, juce::Colours::white) >= ratio)
+        {
             return g;
+        }
     }
     return juce::Colours::black;
 }
@@ -58,9 +60,13 @@ inline ContrastSetting parseContrast(const juce::String& text)
 {
     const auto t = text.trim();
     if (t.equalsIgnoreCase("AAA"))
+    {
         return {"AAA", 7.0};
+    }
     if (t.equalsIgnoreCase("Max"))
+    {
         return {"Max", 21.0};
+    }
     const double r = t.getDoubleValue();
     if (!t.equalsIgnoreCase("AA") && r >= 1.0)
     {
@@ -80,7 +86,9 @@ inline juce::File configRoot()
     auto base = juce::File("~/.config");
     auto xdg = juce::SystemStats::getEnvironmentVariable("XDG_CONFIG_HOME", {});
     if (juce::File::isAbsolutePath(xdg))
+    {
         base = juce::File(xdg);
+    }
 #endif
     return base.getChildFile("brisbane");
 }
@@ -100,7 +108,9 @@ inline juce::String loadConfigValue(const juce::String& key)
     {
         const auto line = l.upToFirstOccurrenceOf("#", false, false);
         if (line.upToFirstOccurrenceOf("=", false, false).trim().equalsIgnoreCase(key))
+        {
             return line.fromFirstOccurrenceOf("=", false, false).trim();
+        }
     }
     return {};
 }
@@ -110,12 +120,16 @@ inline bool saveConfigValue(const juce::String& key, const juce::String& value)
     juce::StringArray lines;
     lines.addLines(contrastFile().loadFileAsString());
     if (lines.size() == 1 && lines[0].isEmpty())
+    {
         lines.clear();
+    }
     if (lines.isEmpty())
+    {
         lines.addArray(
             {"# Brisbane apps and editors (P4.6, P4.7). Unknown keys are kept.",
              "# contrast = AA (4.5:1) | AAA (7:1) | Max (21:1) | <minimum ratio, 4.5 .. 21>",
              "# view = classic | simple | schematic   (editor view for new instances; a saved project keeps its own)"});
+    }
     bool found = false;
     for (auto& l : lines)
     {
@@ -127,7 +141,9 @@ inline bool saveConfigValue(const juce::String& key, const juce::String& value)
         }
     }
     if (!found)
+    {
         lines.add(key + " = " + value);
+    }
     configRoot().createDirectory();
     return contrastFile().replaceWithText(lines.joinIntoString("\n") + "\n", false, false,
                                           "\n"); // G28: plain LF (JUCE's default is CRLF)
@@ -166,7 +182,9 @@ struct Palette
         {
             const auto t = design.interpolatedWith(bg, (float) k / 20.0f);
             if (contrastRatio(text, t) >= ratio)
+            {
                 return t;
+            }
         }
         return bg;
     }
@@ -194,7 +212,9 @@ struct Palette
                                              "text on module title ENV", "text on module title LFO",
                                              "text on module title MIX", "text on module title FX"};
         for (size_t i = 0; i < 8; ++i)
+        {
             r.push_back({names[i], text, tint(unitDesign()[i])});
+        }
         r.push_back({"text on module gap", text, gap()});
         return r;
     }
@@ -312,7 +332,9 @@ public:
             {juce::CaretComponent::caretColourId, p.text},
         };
         for (auto& [id, c] : ids)
+        {
             setColour(id, c);
+        }
     }
 
 private:

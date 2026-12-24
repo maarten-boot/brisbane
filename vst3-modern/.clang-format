@@ -4,8 +4,10 @@
 # C (.c: BrightonShim.c, BrightonBackend.c, BrightonC.c, brighton/*.c): the Bristol tree's style
 # (bristol-0.60.11-modern/.clang-format), user decision 2026-12-24.
 # Generated files and hand-laid data tables: .clang-format-ignore.
+# Round 2 (2026-12-24): InsertBraces on every if/else/for/while/do body.
 ---
 Language: Cpp
+InsertBraces: true
 BasedOnStyle: LLVM
 IndentWidth: 4
 TabWidth: 4
@@ -55,6 +57,7 @@ MaxEmptyLinesToKeep: 3
 ---
 BasedOnStyle: LLVM
 Language: C   # not Cpp: C++ mode mangles identifiers operator, new, template
+InsertBraces: true
 IndentWidth: 4
 TabWidth: 4
 UseTab: ForContinuationAndIndentation

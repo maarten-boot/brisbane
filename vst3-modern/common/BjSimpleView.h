@@ -43,11 +43,15 @@ struct NameFit
 inline juce::String ellipsize(const juce::Font& f, const juce::String& t, float w)
 {
     if (f.getStringWidthFloat(t) <= w)
+    {
         return t;
+    }
     const juce::String dots = juce::String::fromUTF8("\xe2\x80\xa6");
     auto r = t;
     while (r.isNotEmpty() && f.getStringWidthFloat(r.trimEnd() + dots) > w)
+    {
         r = r.dropLastCharacters(1);
+    }
     return r.trimEnd() + dots;
 }
 
@@ -59,11 +63,17 @@ inline std::vector<std::pair<juce::String, juce::String>> nameSplits(const juce:
     {
         const auto ch = t[i];
         if (ch == ' ')
+        {
             r.push_back({t.substring(0, i).trimEnd(), t.substring(i + 1).trimStart()});
+        }
         else if ((ch == '-' || ch == '/') && t[i - 1] != ' ' && t[i + 1] != ' ')
+        {
             r.push_back({t.substring(0, i + 1), t.substring(i + 1)});
+        }
         else if (juce::CharacterFunctions::isLowerCase(t[i - 1]) && juce::CharacterFunctions::isUpperCase(ch))
+        {
             r.push_back({t.substring(0, i), t.substring(i)}); // camelCase: "PulseWidth|Mod"
+        }
     }
     return r;
 }
@@ -79,7 +89,9 @@ inline juce::String shortName(juce::String t)
         {"Bandpass", "BP"},
     };
     for (auto& f : forms)
+    {
         t = t.replace(f[0], f[1]);
+    }
     return t;
 }
 
@@ -91,9 +103,13 @@ inline NameFit fitName(const juce::String& rawText, float w, int maxLines = 2, b
     {
         const juce::Font f(size);
         if (f.getStringWidthFloat(text) <= w)
+        {
             return {text, {}, size, false};
+        }
         if (maxLines < 2)
+        {
             continue;
+        }
         float best = 1.0e9f;
         NameFit fit;
         for (auto& [a, b] : splits)
@@ -106,7 +122,9 @@ inline NameFit fitName(const juce::String& rawText, float w, int maxLines = 2, b
             }
         }
         if (best <= w)
+        {
             return fit;
+        }
     }
     // does not fit at 10 pt: try the short forms, else the first line takes the longest start that fits and
     // the rest is cut
@@ -114,8 +132,12 @@ inline NameFit fitName(const juce::String& rawText, float w, int maxLines = 2, b
     {
         const auto shorter = shortName(text);
         if (shorter != text)
+        {
             if (auto sf = fitName(shorter, w, maxLines, false); !sf.cut)
+            {
                 return sf;
+            }
+        }
     }
     const juce::Font f(10.0f);
     NameFit fit{{}, {}, 10.0f, true};
@@ -125,11 +147,13 @@ inline NameFit fitName(const juce::String& rawText, float w, int maxLines = 2, b
         return fit;
     }
     for (auto& [a, b] : splits) // in order: later splits give longer first lines
+    {
         if (f.getStringWidthFloat(a) <= w)
         {
             fit.line1 = a;
             fit.line2 = ellipsize(f, b, w);
         }
+    }
     if (fit.line1.isEmpty()) // the first word alone is too wide
     {
         fit.line1 = ellipsize(f, text, w);
@@ -147,11 +171,15 @@ inline void drawName(juce::Graphics& g, const juce::String& text, juce::Rectangl
     const int lh = (int) std::ceil(f.getHeight());
     auto block = r.withHeight(lh * fit.lines());
     if (vertical == juce::Justification::verticallyCentred)
+    {
         block = block.withY(r.getY() + (r.getHeight() - block.getHeight()) / 2);
+    }
     g.setFont(f);
     g.drawText(fit.line1, block.removeFromTop(lh), juce::Justification::centred, false);
     if (fit.lines() == 2)
+    {
         g.drawText(fit.line2, block, juce::Justification::centred, false);
+    }
 }
 
 // The name above a fader or choice box.
@@ -199,7 +227,9 @@ public:
                           juce::Slider::SliderStyle style, juce::Slider& s) override
     {
         if (style != juce::Slider::LinearVertical)
+        {
             return ContrastLookAndFeel::drawLinearSlider(g, x, y, w, h, pos, 0, 0, style, s);
+        }
         const auto track = s.findColour(juce::Slider::trackColourId);
         const auto cap = s.findColour(juce::Slider::thumbColourId);
         const float tw = 8.0f, cx = (float) x + (float) w * 0.5f;
@@ -230,7 +260,9 @@ public:
         g.setColour(text);
         g.drawRect(box, highlighted || b.hasKeyboardFocus(false) ? 2.0f : 1.0f);
         if (b.getToggleState())
+        {
             g.fillRect(box.reduced(4.0f));
+        }
         drawName(g, b.getButtonText(), r.reduced(1, 0), juce::Justification::top);
     }
 };
@@ -283,7 +315,9 @@ public:
         {
             int w = m_.gap;
             for (auto* s : l.sections)
+            {
                 w += sectionWidth(*s) + m_.gap;
+            }
             best = juce::jmax(best, w + (l.title.isEmpty() ? 0 : 2 * m_.pad));
         }
         return best + m_.gap;
@@ -305,8 +339,11 @@ public:
         for (auto& l : layers_)
         {
             if (l.title != layer)
+            {
                 continue;
+            }
             for (auto* sec : l.sections)
+            {
                 if (sec->title == title)
                 {
                     resized();
@@ -323,6 +360,7 @@ public:
                     });
                     return true;
                 }
+            }
         }
         return false;
     }
@@ -352,14 +390,22 @@ public:
             for (float target : {0.0f, 1.0f})
             {
                 if (c->slider)
+                {
                     c->slider->setValue(c->slider->proportionOfLengthToValue(target), juce::sendNotificationSync);
+                }
                 else if (c->toggle)
+                {
                     c->toggle->setToggleState(target > 0.5f, juce::sendNotificationSync);
+                }
                 else if (c->choice)
+                {
                     c->choice->setSelectedItemIndex(target > 0.5f ? c->choice->getNumItems() - 1 : 0,
                                                     juce::sendNotificationSync);
+                }
                 if (std::abs(prm->getValue() - target) > 0.02f)
+                {
                     ok = false;
+                }
             }
             // G30: every control takes keyboard focus; Up on a fader at its bottom raises the parameter
             if (!c->widget()->getWantsKeyboardFocus())
@@ -440,11 +486,15 @@ private:
         {
             g.fillAll(palette.gap());
             if (sections == nullptr || layers == nullptr || m == nullptr)
+            {
                 return;
+            }
             for (auto& l : *layers)
             {
                 if (l.title.isEmpty())
+                {
                     continue;
+                }
                 g.setColour(palette.text);
                 g.drawRect(l.bounds, 2);
                 g.setFont(juce::Font(m->layerFont, juce::Font::bold));
@@ -485,22 +535,32 @@ private:
         std::vector<juce::RangedAudioParameter*> all;
         std::vector<std::string> allNames;
         for (auto* ap : proc.getParameters())
+        {
             if (auto* rp = dynamic_cast<juce::RangedAudioParameter*>(ap))
             {
                 all.push_back(rp);
                 allNames.push_back(rp->getName(64).toStdString());
             }
+        }
         const auto grouping = modules::group(allNames, (size_t) kMaxSectionControls);
         report_.hidden = (int) grouping.hidden.size();
         report_.largest = (int) grouping.largest;
         // named layers first, the global modules after them
         std::vector<const modules::Layer*> order;
         for (auto& l : grouping.layers)
+        {
             if (!l.title.empty())
+            {
                 order.push_back(&l);
+            }
+        }
         for (auto& l : grouping.layers)
+        {
             if (l.title.empty())
+            {
                 order.push_back(&l);
+            }
+        }
         report_.layers =
             (int) order.size() - (grouping.layers.empty() || !grouping.layers.front().title.empty() ? 0 : 1);
         for (auto* lp : order)
@@ -514,7 +574,9 @@ private:
                 sec->unit = m.unit;
                 layers_.back().sections.push_back(sec);
                 for (size_t mi = 0; mi < m.params.size(); ++mi)
+                {
                     addControl(*sec, all[m.params[mi]], juce::String(m.labels[mi]));
+                }
             }
         }
         report_.params = (int) controls_.size();
@@ -594,7 +656,9 @@ private:
     static bool isOnOff(const juce::RangedAudioParameter* rp)
     {
         if (dynamic_cast<const juce::AudioParameterChoice*>(rp) != nullptr)
+        {
             return false;
+        }
         const auto& r = rp->getNormalisableRange();
         return std::abs(r.start) < 1e-6f && std::abs(r.end - 1.0f) < 1e-6f && r.interval >= 1.0f;
     }
@@ -633,7 +697,9 @@ private:
                 rowH = 0;
             }
             if (place)
+            {
                 placeSection(s, {x, y, sw, sh});
+            }
             x += sw + m_.gap;
             rowH = juce::jmax(rowH, sh);
         }
@@ -649,7 +715,9 @@ private:
         for (auto& l : layers_)
         {
             if (l.sections.empty())
+            {
                 continue;
+            }
             if (l.title.isEmpty())
             {
                 y = flow(l.sections, gap, y, w - 2 * gap, place) + gap;
@@ -658,7 +726,9 @@ private:
             const int inner = juce::jmax(m_.colW + 2 * pad, w - 2 * gap - 2 * pad);
             const int bottom = flow(l.sections, gap + pad, y + m_.layerTitleH, inner, place) + pad;
             if (place)
+            {
                 l.bounds = {gap, y, w - 2 * gap, bottom - y};
+            }
             y = bottom + gap;
         }
         return y - gap;
@@ -675,7 +745,9 @@ private:
             const int col = (int) (i % (size_t) cols);
             juce::Rectangle<int> cell(r.getX() + m_.pad + col * m_.colW, y, m_.colW, cellH(c));
             if (c.name)
+            {
                 c.name->setBounds(cell.removeFromTop(m_.nameH).reduced(1, 0));
+            }
             c.widget()->setBounds(c.choice   ? cell.reduced(2, m_.choiceInset)
                                   : c.toggle ? cell.reduced(juce::jmax(2, (m_.colW - 48) / 2), 0)
                                              : cell.reduced(2, 0));

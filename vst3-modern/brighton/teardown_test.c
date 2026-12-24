@@ -53,7 +53,9 @@ fbDump(const char *dir, int cycle)
 	if (f == NULL || fb == NULL)
 	{
 		if (f)
+		{
 			fclose(f);
+		}
 		return;
 	}
 	fprintf(f, "P6\n%d %d\n255\n", w, h);
@@ -90,14 +92,22 @@ main(int argc, char **argv)
 		}
 		/* the editor's timer keeps pumping; let pending renders finish */
 		for (int i = 0; i < 20; i++)
+		{
 			bjPump(win);
+		}
 		uint64_t hsh = fbHash();
 		if (getenv("BJ_FBDUMP") != NULL)
+		{
 			fbDump(getenv("BJ_FBDUMP"), c);
+		}
 		if (c == 0)
+		{
 			first = hsh;
+		}
 		else if (hsh != first)
+		{
 			differ++;
+		}
 		bjDestroy(win);
 		fprintf(stderr, "teardown: cycle %d ok fb %016llx%s\n", c, (unsigned long long) hsh,
 			c > 0 && hsh != first ? " DIFFERS from cycle 0" : "");

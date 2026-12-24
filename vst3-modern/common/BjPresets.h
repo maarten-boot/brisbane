@@ -38,7 +38,9 @@ template <class T, size_t N> std::vector<PresetMapEntry> presetMap(const T (&tab
     {
         PresetMapEntry m;
         if constexpr (requires { e.panel; })
+        {
             m.panel = e.panel;
+        }
         m.param = e.param;
         m.device = e.device;
         if constexpr (requires { e.scale; })
@@ -78,13 +80,21 @@ public:
     {
         std::vector<int> r;
         if (!available())
+        {
             return r;
+        }
         if (b_.seed)
+        {
             b_.seed();
+        }
         refresh();
         for (int i = 0; i < b_.slots; ++i)
+        {
             if (occ_[(size_t) i])
+            {
                 r.push_back(i);
+            }
+        }
         return r;
     }
 
@@ -94,31 +104,47 @@ public:
     bool load(int slot)
     {
         if (!available() || slot < 0 || slot >= b_.slots)
+        {
             return false;
+        }
         refresh();
         if (!occ_[(size_t) slot])
+        {
             return false;
+        }
         const float* v = &slots_[(size_t) slot * (size_t) b_.active];
         if (map_.empty())
+        {
             map_ = b_.map();
+        }
         for (int i = 0; i < b_.active; ++i)
         {
             const float d = v[i];
             if (!std::isfinite(d)) // withdrawn devices in factory files (HammondB3 shim skips them too)
+            {
                 continue;
+            }
             int panel = 0, device = i;
             if (b_.deviceOf != nullptr && b_.deviceOf(i, d, &panel, &device) == 0)
+            {
                 continue; // Bristol sets no device for this value
+            }
             for (auto& m : map_)
+            {
                 if (m.panel == panel && m.device == device)
+                {
                     apply(m, d);
+                }
+            }
         }
         if (b_.extra)
+        {
             b_.extra(v, [this](const char* id, float x) {
                 PresetMapEntry m;
                 m.param = id;
                 apply(m, x);
             });
+        }
         state_.state.setProperty("bjPreset", slot, nullptr);
         return true;
     }
@@ -128,7 +154,9 @@ private:
     {
         auto* p = state_.getParameter(m.param);
         if (p == nullptr)
+        {
             return;
+        }
         // stepped panel controls keep their position (0..5) in the memory: the parameter's own range converts
         const float x =
             m.invert
@@ -149,27 +177,39 @@ public:
     int selftest(juce::String& log, int maxSlots = 64, float tol = 0.011f)
     {
         if (map_.empty() && b_.map)
+        {
             map_ = b_.map();
+        }
         std::vector<juce::String> ids;
         for (auto& m : map_)
+        {
             ids.push_back(m.param);
+        }
         for (auto& id : b_.extraParams)
+        {
             ids.push_back(id);
+        }
         std::vector<float> before;
         for (auto& id : ids)
+        {
             before.push_back(value(id));
+        }
         int bad = 0, n = 0;
         // a mapped id that is no parameter would compare 0 with 0 (an empty pass)
         for (auto& id : ids)
+        {
             if (state_.getParameter(id) == nullptr)
             {
                 log << "BRISBANE_PRESET_MISSING " << id << "\n";
                 bad = 1;
             }
+        }
         for (int slot : list())
         {
             if (n++ >= maxSlots)
+            {
                 break;
+            }
             if (!loadViaPanel(slot))
             {
                 log << "slot " << slot << ": panel load failed\n";
@@ -178,14 +218,18 @@ public:
             }
             std::vector<float> a;
             for (auto& id : ids)
+            {
                 a.push_back(value(id));
+            }
             load(slot);
             juce::String diffs;
             for (size_t i = 0; i < ids.size(); ++i)
             {
                 const float b = value(ids[i]);
                 if (std::abs(a[i] - b) > tol)
+                {
                     diffs << " " << ids[i] << "=" << juce::String(a[i], 3) << "/" << juce::String(b, 3);
+                }
             }
             if (diffs.isNotEmpty())
             {
@@ -194,8 +238,12 @@ public:
             }
         }
         for (size_t i = 0; i < ids.size(); ++i)
+        {
             if (auto* p = state_.getParameter(ids[i]))
+            {
                 p->setValueNotifyingHost(before[i]);
+            }
+        }
         state_.state.removeProperty("bjPreset", nullptr);
         log << "checked " << juce::jmin(n, maxSlots) << " memories, " << (int) ids.size() << " mapped parameters\n";
         return bad;

@@ -60,7 +60,9 @@ std::optional<juce::Rectangle<int>> linuxWorkArea()
     using XWindow = unsigned long;
     static void* const lib = dlopen("libX11.so.6", RTLD_LAZY | RTLD_LOCAL);
     if (lib == nullptr)
+    {
         return std::nullopt;
+    }
     const auto open = reinterpret_cast<XDisplay* (*) (const char*)>(dlsym(lib, "XOpenDisplay"));
     const auto close = reinterpret_cast<int (*)(XDisplay*)>(dlsym(lib, "XCloseDisplay"));
     const auto intern = reinterpret_cast<XAtom (*)(XDisplay*, const char*, int)>(dlsym(lib, "XInternAtom"));
@@ -71,24 +73,34 @@ std::optional<juce::Rectangle<int>> linuxWorkArea()
     const auto xfree = reinterpret_cast<int (*)(void*)>(dlsym(lib, "XFree"));
     if (open == nullptr || close == nullptr || intern == nullptr || root == nullptr || getProp == nullptr ||
         xfree == nullptr)
+    {
         return std::nullopt;
+    }
     XDisplay* d = open(nullptr);
     if (d == nullptr)
+    {
         return std::nullopt;
+    }
     constexpr XAtom cardinal = 6; // XA_CARDINAL
     const auto readLongs = [&](const char* name, long offset, long count, std::vector<long>& out) {
         const XAtom atom = intern(d, name, 1); // only if it exists
         if (atom == 0)
+        {
             return false;
+        }
         XAtom type = 0;
         int format = 0;
         unsigned long n = 0, after = 0;
         unsigned char* data = nullptr;
         if (getProp(d, root(d), atom, offset, count, 0, cardinal, &type, &format, &n, &after, &data) != 0 ||
             data == nullptr)
+        {
             return false;
+        }
         if (format == 32)
+        {
             out.assign(reinterpret_cast<long*>(data), reinterpret_cast<long*>(data) + n); // 32-bit items as longs
+        }
         xfree(data);
         return format == 32 && static_cast<long>(n) == count;
     };
@@ -97,7 +109,9 @@ std::optional<juce::Rectangle<int>> linuxWorkArea()
     std::optional<juce::Rectangle<int>> result;
     if ((readLongs("_NET_WORKAREA", current * 4, 4, area) || readLongs("_NET_WORKAREA", 0, 4, area)) && area[2] > 0 &&
         area[3] > 0)
+    {
         result = juce::Rectangle<int>((int) area[0], (int) area[1], (int) area[2], (int) area[3]);
+    }
     close(d);
     return result;
 }
@@ -124,7 +138,9 @@ bool linuxSetMaximised(void* nativeHandle, bool on)
     };
     static void* const lib = dlopen("libX11.so.6", RTLD_LAZY | RTLD_LOCAL);
     if (lib == nullptr || nativeHandle == nullptr)
+    {
         return false;
+    }
     const auto open = reinterpret_cast<XDisplay* (*) (const char*)>(dlsym(lib, "XOpenDisplay"));
     const auto close = reinterpret_cast<int (*)(XDisplay*)>(dlsym(lib, "XCloseDisplay"));
     const auto intern = reinterpret_cast<XAtom (*)(XDisplay*, const char*, int)>(dlsym(lib, "XInternAtom"));
@@ -133,10 +149,14 @@ bool linuxSetMaximised(void* nativeHandle, bool on)
     const auto flush = reinterpret_cast<int (*)(XDisplay*)>(dlsym(lib, "XFlush"));
     if (open == nullptr || close == nullptr || intern == nullptr || root == nullptr || send == nullptr ||
         flush == nullptr)
+    {
         return false;
+    }
     XDisplay* d = open(nullptr);
     if (d == nullptr)
+    {
         return false;
+    }
     ClientMessage ev{};
     ev.type = 33; // ClientMessage
     ev.window = static_cast<XWindow>(reinterpret_cast<std::uintptr_t>(nativeHandle));
@@ -163,7 +183,9 @@ juce::Rectangle<int> workArea(const juce::Displays::Display& display)
     {
         const auto scaled = (wa->toFloat() / (float) display.scale).toNearestInt(); // physical -> logical
         if (const auto inside = area.getIntersection(scaled); !inside.isEmpty())
+        {
             area = inside;
+        }
     }
 #endif
     return area;
@@ -208,9 +230,15 @@ public:
     {
         juce::StandaloneFilterWindow::resized();
         if (isUsingNativeTitleBar()) // JUCE's Options button belongs to its own title bar: the header has it
+        {
             for (auto* c : getChildren())
+            {
                 if (c->getName() == "Options" && dynamic_cast<juce::TextButton*>(c) != nullptr)
+                {
                     c->setVisible(false);
+                }
+            }
+        }
     }
 
     // S-V21: the editor's view wants the work area (Simple, Schematic) or its own size (Classic)
@@ -223,28 +251,40 @@ public:
             return;
         }
         if (isFullScreen())
+        {
             setFullScreen(false);
+        }
 #if JUCE_LINUX || JUCE_BSD
         // JUCE's flag misses the window manager's maximised state (it drops on any setBounds, and the frame's own
         // maximise button never sets it): ask the window manager directly
         if (isUsingNativeTitleBar())
+        {
             askMaximised(false);
+        }
 #endif
         juce::Component::SafePointer<BjWindow> safe(this);
         ++pending_;
         juce::Timer::callAfterDelay(isUsingNativeTitleBar() ? 300 : 0, [safe] {
             if (safe == nullptr)
+            {
                 return;
+            }
             --safe->pending_;
             if (auto* t = safe->hooksTarget())
+            {
                 if (auto* ed = safe->editor())
                 {
                     const auto n = t->naturalSize();
                     if (ed->getWidth() != n.x || ed->getHeight() != n.y)
+                    {
                         ed->setSize(n.x, n.y);
+                    }
                     else if (auto* c = safe->getContentComponent()) // window larger than the content: shrink to it
+                    {
                         safe->setContentComponentSize(c->getWidth(), c->getHeight());
+                    }
                 }
+            }
         });
     }
 
@@ -255,13 +295,19 @@ public:
         ++pending_;
         juce::Timer::callAfterDelay(700, [safe = juce::Component::SafePointer<BjWindow>(this), tries] {
             if (safe == nullptr)
+            {
                 return;
+            }
             --safe->pending_;
             if (!safe->wantFill_ || !safe->busy())
+            {
                 return;
+            }
             safe->askMaximised();
             if (tries > 1)
+            {
                 safe->retryMaximise(tries - 1);
+            }
         });
     }
 
@@ -269,7 +315,9 @@ public:
     {
 #if JUCE_LINUX || JUCE_BSD
         if (auto* peer = getPeer())
+        {
             linuxSetMaximised(peer->getNativeHandle(), on);
+        }
 #else
         juce::ignoreUnused(on);
 #endif
@@ -280,12 +328,18 @@ public:
     bool busy()
     {
         if (pending_ > 0)
+        {
             return true;
+        }
         if (!wantFill_)
+        {
             return false;
+        }
         const auto* display = juce::Desktop::getInstance().getDisplays().getDisplayForRect(getScreenBounds());
         if (display == nullptr)
+        {
             return false;
+        }
         const auto wa = workArea(*display);
         return getScreenBounds().getWidth() < wa.getWidth() - 40 || getScreenBounds().getHeight() < wa.getHeight() - 80;
     }
@@ -294,7 +348,9 @@ public:
     {
         const auto* display = juce::Desktop::getInstance().getDisplays().getDisplayForRect(getScreenBounds());
         if (display == nullptr)
+        {
             return;
+        }
         auto area = workArea(*display);
         if (auto* ed = editor(); ed != nullptr && ed->getConstrainer() != nullptr)
         {
@@ -313,18 +369,26 @@ public:
         fillScreen();
 #if JUCE_LINUX || JUCE_BSD
         if (!isUsingNativeTitleBar() || !linuxWorkArea())
+        {
             return;
+        }
         if (isFullScreen())
+        {
             return;
+        }
         const auto r = getBounds();
         setBoundsConstrained(r.reduced(r.getWidth() / 20, r.getHeight() / 20));
         ++pending_;
         juce::Timer::callAfterDelay(300, [safe = juce::Component::SafePointer<BjWindow>(this)] {
             if (safe == nullptr)
+            {
                 return;
+            }
             --safe->pending_;
             if (!safe->isUsingNativeTitleBar() || !safe->wantFill_)
+            {
                 return;
+            }
             safe->askMaximised();
             safe->setFullScreen(true);
             safe->retryMaximise(8);
@@ -352,7 +416,9 @@ public:
         m.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(button),
                         [safe = juce::Component::SafePointer<BjWindow>(this)](int r) {
                             if (safe != nullptr)
+                            {
                                 safe->menuResult(r);
+                            }
                         });
     }
 
@@ -379,7 +445,9 @@ private:
     {
         auto* t = hooksTarget();
         if (t == nullptr)
+        {
             return;
+        }
         juce::Component::SafePointer<BjWindow> safe(this);
         bj::WindowHooks h;
         if (isUsingNativeTitleBar())
@@ -387,17 +455,23 @@ private:
             h.addWindowItems = &BjWindow::addWindowItems;
             h.windowItemChosen = [safe](int r) {
                 if (safe != nullptr)
+                {
                     safe->menuResult(r);
+                }
             };
         }
         h.viewWantsFill = [safe](bool fill) {
             if (safe != nullptr)
+            {
                 safe->viewWantsFill(fill);
+            }
         };
         h.windowBusy = [safe] { return safe != nullptr && safe->busy(); };
         h.contrastChanged = [safe](const bj::ContrastSetting& c) {
             if (safe != nullptr)
+            {
                 safe->onContrast_(c);
+            }
         };
         t->setWindowHooks(std::move(h));
     }
@@ -408,12 +482,18 @@ private:
         {
             handleMenuResult(r);
             if (r == 4) // Reset makes a new editor: wire it, follow its view
+            {
                 wireEditor();
+            }
         }
         else if (r >= 101 && r <= 103)
+        {
             onContrast_(bj::parseContrast(r == 101 ? "AA" : r == 102 ? "AAA" : "Max"));
+        }
         else if (r == 104)
+        {
             askCustom();
+        }
     }
 
     void askCustom()
@@ -425,7 +505,9 @@ private:
         w->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
         w->enterModalState(true, juce::ModalCallbackFunction::create([w, cb = onContrast_](int r) {
                                if (r == 1)
+                               {
                                    cb(bj::parseContrast(w->getTextEditorContents("ratio")));
+                               }
                            }),
                            true);
     }
@@ -493,14 +575,22 @@ public:
     void systemRequestedQuit() override
     {
         if (window_ != nullptr)
+        {
             window_->pluginHolder->savePluginState();
+        }
         if (juce::ModalComponentManager::getInstance()->cancelAllModalComponents())
+        {
             juce::Timer::callAfterDelay(100, [] {
                 if (auto app = juce::JUCEApplicationBase::getInstance())
+                {
                     app->systemRequestedQuit();
+                }
             });
+        }
         else
+        {
             quit();
+        }
     }
 
 private:
@@ -530,7 +620,9 @@ private:
     {
         lookAndFeel_.apply(s.ratio);
         if (save && !bj::saveContrast(s))
+        {
             bjSay("cannot write " + bj::contrastFile().getFullPathName());
+        }
         bjSay("contrast " + s.name + " (" + juce::String(s.ratio, 2) + ":1)");
         if (window_ != nullptr)
         {
@@ -548,16 +640,22 @@ private:
 #if JUCE_LINUX || JUCE_BSD
         std::unique_ptr<juce::AudioIODeviceType> alsa(juce::AudioIODeviceType::createAudioIODeviceType_ALSA());
         if (alsa == nullptr)
+        {
             return {};
+        }
         alsa->scanForDevices();
         const auto names = alsa->getDeviceNames(false);
         for (auto want : {"PipeWire", "PulseAudio", "Default ALSA Output"})
+        {
             for (auto& n : names)
+            {
                 if (n.containsIgnoreCase(want))
                 {
                     bjSay("preferred output \"" + n + "\"");
                     return n;
                 }
+            }
+        }
 #endif
         return {};
     }
@@ -571,7 +669,9 @@ private:
     {
         auto* dm = devices();
         if (dm == nullptr)
+        {
             return;
+        }
         if (auto* d = dm->getCurrentAudioDevice())
         {
             bjSay("audio " + dm->getCurrentAudioDeviceType() + " \"" + d->getName() + "\" " +
@@ -597,13 +697,21 @@ private:
         }
         auto* dm = devices();
         if (dm == nullptr)
+        {
             return;
+        }
         std::map<juce::String, bool> now;
         for (auto& in : juce::MidiInput::getAvailableDevices())
+        {
             now[in.identifier + "|" + in.name] = dm->isMidiInputDeviceEnabled(in.identifier);
+        }
         for (auto& [k, on] : now)
+        {
             if (auto it = midi_.find(k); it == midi_.end() || it->second != on)
+            {
                 bjSay(juce::String("midi ") + (on ? "on " : "off ") + k.fromFirstOccurrenceOf("|", false, false));
+            }
+        }
         midi_ = std::move(now);
     }
 

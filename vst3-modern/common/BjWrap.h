@@ -20,15 +20,25 @@
 inline float bjWrap(float x, float n)
 {
     if (x >= 0.0f && x < n)
+    {
         return x;
+    }
     if (x >= n && x < n + n)
+    {
         x -= n;
+    }
     else if (x < 0.0f && x >= -n)
+    {
         x += n;
+    }
     else if (std::isfinite(x))
+    {
         x -= n * std::floor(x / n);
+    }
     else
+    {
         return 0.0f;
+    }
     // rounding (x just below 0 plus n, or the floor() path) can land on n
     return (x >= 0.0f && x < n) ? x : 0.0f;
 }

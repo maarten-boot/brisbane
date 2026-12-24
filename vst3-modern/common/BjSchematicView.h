@@ -31,13 +31,19 @@ public:
         setWantsKeyboardFocus(true);
         setTitle("Schematic");
         for (auto& b : d_.blocks)
+        {
             if (!b.layer.empty() && std::find(layers_.begin(), layers_.end(), b.layer) == layers_.end())
+            {
                 layers_.push_back(b.layer);
+            }
+        }
         const auto saved = state_.state.getProperty("bjSchLayer").toString().toStdString();
         for (size_t k = 0; k < layers_.size(); ++k)
         {
             if (layers_[k] == saved)
+            {
                 layer_ = (int) k;
+            }
             auto* btn = layerBtns_.add(new juce::TextButton(layers_[k]));
             btn->setClickingTogglesState(false);
             btn->setTooltip("Show the " + juce::String(layers_[k]) + " layer");
@@ -68,7 +74,9 @@ public:
     void setLayer(int k)
     {
         if (k < 0 || k >= (int) layers_.size())
+        {
             return;
+        }
         layer_ = k;
         state_.state.setProperty("bjSchLayer", juce::String(layers_[(size_t) k]), nullptr);
         hoverBlock_ = hoverEdge_ = focus_ = -1;
@@ -76,7 +84,9 @@ public:
         updateLayerButtons();
         repaint();
         if (onLayer)
+        {
             onLayer();
+        }
     }
     // a block is drawn: no layers, a shared block, or one of the shown layer
     bool blockShown(size_t i) const
@@ -97,7 +107,9 @@ public:
         return [this](const std::string& id, float& v) {
             auto* raw = state_.getRawParameterValue(juce::String(id));
             if (raw == nullptr)
+            {
                 return false;
+            }
             v = raw->load();
             return true;
         };
@@ -108,7 +120,9 @@ public:
     {
         auto n = schematic::evaluate(d_, lookup());
         if (n.edgeOn == s_.edgeOn && n.edgeSolid == s_.edgeSolid && n.blockUsed == s_.blockUsed)
+        {
             return false;
+        }
         s_ = std::move(n);
         repaint();
         return true;
@@ -120,12 +134,22 @@ public:
         computeTransform();
         // dashed (switched off) first, so a solid edge on the same path (other switch position) stays on top
         for (int pass = 0; pass < 2; ++pass)
+        {
             for (size_t i = 0; i < d_.edges.size(); ++i)
+            {
                 if (edgeShown(i) && (i < s_.edgeSolid.size() && s_.edgeSolid[i]) == (pass == 1))
+                {
                     drawEdge(g, i);
+                }
+            }
+        }
         for (size_t i = 0; i < d_.blocks.size(); ++i)
+        {
             if (blockShown(i))
+            {
                 drawBlock(g, i);
+            }
+        }
         drawLegend(g);
     }
 
@@ -146,19 +170,27 @@ public:
     void mouseUp(const juce::MouseEvent& e) override
     {
         if (!e.mouseWasClicked())
+        {
             return;
+        }
         setHover(e.position);
         if (hoverBlock_ >= 0)
+        {
             open((size_t) hoverBlock_);
+        }
         else if (hoverEdge_ >= 0)
+        {
             openEdge((size_t) hoverEdge_);
+        }
     }
 
     bool keyPressed(const juce::KeyPress& k) override
     {
         const int n = (int) d_.blocks.size();
         if (n == 0)
+        {
             return false;
+        }
         const bool back = k.getModifiers().isShiftDown() || k.getKeyCode() == juce::KeyPress::leftKey ||
                           k.getKeyCode() == juce::KeyPress::upKey;
         if (k.getKeyCode() == juce::KeyPress::tabKey || k.getKeyCode() == juce::KeyPress::leftKey ||
@@ -170,7 +202,9 @@ public:
             {
                 f = f < 0 ? (back ? n - 1 : 0) : (f + (back ? n - 1 : 1)) % n;
                 if (blockShown((size_t) f))
+                {
                     break;
+                }
             }
             focus_ = f;
             setTooltip(blockText((size_t) focus_));
@@ -199,7 +233,9 @@ private:
     void updateLayerButtons()
     {
         for (int k = 0; k < layerBtns_.size(); ++k)
+        {
             layerBtns_[k]->setToggleState(k == layer_, juce::dontSendNotification);
+        }
     }
 
     void timerCallback() override { refresh(); }
@@ -214,12 +250,14 @@ private:
     {
         float maxX = 1, maxY = 1;
         for (size_t i = 0; i < d_.blocks.size(); ++i)
+        {
             if (blockShown(i))
             {
                 auto& b = d_.blocks[i];
                 maxX = std::max(maxX, b.x + b.width());
                 maxY = std::max(maxY, b.y + b.height());
             }
+        }
         const float margin = 0.6f;
         const float top = layers_.empty() ? 0.0f : (float) kLayerH;
         const float aw = (float) getWidth(),
@@ -245,7 +283,9 @@ private:
         const int k = it == list.end() ? 0 : (int) (it - list.begin());
         const int n = std::max<int>(1, (int) list.size());
         if (out && b.shape == schematic::Shape::Triangle && n == 1)
+        {
             return {r.getRight(), r.getCentreY()};
+        }
         // boxes: below the title line; triangles: the middle 60 %
         const bool tri = b.shape == schematic::Shape::Triangle;
         const float top =
@@ -253,10 +293,14 @@ private:
         const float span = tri ? r.getHeight() * 0.6f : std::max(0.0f, r.getBottom() - r.getHeight() * 0.12f - top);
         const float y = n == 1 ? r.getCentreY() : top + span * (float) k / (float) (n - 1);
         if (!out)
+        {
             return {r.getX(), y};
+        }
         float x = r.getRight();
         if (b.shape == schematic::Shape::Triangle) // on the slanted edge
+        {
             x = r.getX() + r.getWidth() * (1.0f - std::abs(y - r.getCentreY()) / (r.getHeight() * 0.5f));
+        }
         return {x, y};
     }
 
@@ -266,7 +310,9 @@ private:
         auto& e = d_.edges[i];
         const int f = schematic::blockIndex(d_, e.from), t = schematic::blockIndex(d_, e.to);
         if (f < 0 || t < 0)
+        {
             return p;
+        }
         const auto a = portPos((size_t) f, e.fromPort, true), b = portPos((size_t) t, e.toPort, false);
         const float dx = std::max(1.2f * scale_, std::abs(b.x - a.x) * 0.45f);
         p.startNewSubPath(a);
@@ -281,7 +327,9 @@ private:
         const float w = (int) i == hoverEdge_ ? 3.0f : 1.6f;
         g.setColour(palette_.text);
         if (solid)
+        {
             g.strokePath(p, juce::PathStrokeType(w));
+        }
         else
         {
             juce::Path dashed;
@@ -317,7 +365,9 @@ private:
         g.setColour(palette_.text);
         const float w = ((int) i == hoverBlock_ || (int) i == focus_) ? 3.0f : 1.6f;
         if (used)
+        {
             g.strokePath(outline, juce::PathStrokeType(w));
+        }
         else
         {
             juce::Path dashed;
@@ -338,7 +388,9 @@ private:
         // a triangle's output names sit between two wires: no taller than that gap
         float tfs = fs;
         if (b.shape == schematic::Shape::Triangle && b.outs.size() > 2)
+        {
             tfs = juce::jlimit(8.0f, fs, r.getHeight() * 0.6f / (float) (b.outs.size() - 1) * 0.85f);
+        }
         g.setFont(juce::Font(fs));
         for (int side = 0; side < 2; ++side)
         {
@@ -352,7 +404,9 @@ private:
                 g.drawEllipse(pp.x - pr, pp.y - pr, 2 * pr, 2 * pr, 1.4f);
                 if (b.shape == schematic::Shape::Out ||
                     (out && b.outs.size() == 1 && b.shape != schematic::Shape::Keys))
+                {
                     continue;
+                }
                 const float tw = scale_ * 1.1f;
                 if (out && b.shape == schematic::Shape::Triangle)
                 {
@@ -394,7 +448,9 @@ private:
             const float w = std::max(f.getStringWidthFloat(title.substring(0, k).trim()),
                                      f.getStringWidthFloat(title.substring(k + 1).trim()));
             if (w < bestW)
+            {
                 bestW = w, best = k;
+            }
         }
         out.add(title.substring(0, best).trim());
         out.add(title.substring(best + 1).trim());
@@ -419,18 +475,24 @@ private:
             for (int n = 1; n <= maxLines && !fitted; ++n)
             {
                 if (n > 1 && !title.containsChar(' '))
+                {
                     break;
+                }
                 lines = titleLines(title, n, f);
                 area = areaFor(n, size);
                 float w = 0;
                 for (auto& l : lines)
+                {
                     w = std::max(w, f.getStringWidthFloat(l));
+                }
                 fitted = (float) n * size * 1.15f <= area.getHeight() + 0.5f && w * minScale <= area.getWidth();
             }
         }
         if (fitted)
+        {
             size += 0.5f; // undo the loop's last step
-        else              // floor: 9 pt, squeezed further, in as many lines as allowed
+        }
+        else // floor: 9 pt, squeezed further, in as many lines as allowed
         {
             size = 9.0f;
             const int n = title.containsChar(' ') ? maxLines : 1;
@@ -470,7 +532,9 @@ private:
                 float lw = 0;
                 const juce::Font pf(portFontSize());
                 for (auto& in : b.ins)
+                {
                     lw = std::max(lw, pf.getStringWidthFloat(juce::String(in)));
+                }
                 const float left = r.getX() + std::max(r.getWidth() * 0.18f, lw + 12.0f);
                 // right edge: where the triangle is still as tall as the text lines plus a margin
                 auto areaFor = [r, left](int n, float size) {
@@ -512,7 +576,9 @@ private:
                 juce::Random rnd(7);
                 n.startNewSubPath(a.getX(), a.getCentreY());
                 for (int k = 1; k <= 24; ++k)
+                {
                     n.lineTo(a.getX() + a.getWidth() * (float) k / 24.0f, a.getY() + a.getHeight() * rnd.nextFloat());
+                }
                 g.strokePath(n, juce::PathStrokeType(1.0f));
                 break;
             }
@@ -525,15 +591,21 @@ private:
                              .withWidth(r.getWidth() * 0.4f);
                 g.drawRect(a, 1.2f);
                 for (int k = 1; k < 5; ++k)
+                {
                     g.drawVerticalLine((int) (a.getX() + a.getWidth() * (float) k / 5.0f), a.getY(), a.getBottom());
+                }
                 for (int k : {1, 2, 4})
+                {
                     g.fillRect(a.getX() + a.getWidth() * ((float) k / 5.0f - 0.07f), a.getY(), a.getWidth() * 0.14f,
                                a.getHeight() * 0.6f);
+                }
                 break;
             }
             case schematic::Shape::Box:
                 if (b.ins.empty() && b.outs.size() <= 1) // no port names: the whole box
+                {
                     drawTitle(g, title, r.reduced(4), juce::Justification::centred, 2);
+                }
                 else // above the ports (portPos starts them below this band)
                 {
                     const float band = std::max(r.getHeight() * 0.15f, ts * 2.1f) - ts * 0.55f;
@@ -557,7 +629,9 @@ private:
             p.startNewSubPath(line.getX(), line.getCentreY());
             p.lineTo(line.getRight(), line.getCentreY());
             if (solid)
+            {
                 g.strokePath(p, juce::PathStrokeType(1.6f));
+            }
             else
             {
                 juce::Path dashed;
@@ -574,7 +648,9 @@ private:
         {
             juce::StringArray notes;
             for (auto& n : d_.notes)
+            {
                 notes.add(juce::String(n));
+            }
             g.drawText(notes.joinIntoString("  |  "),
                        juce::Rectangle<float>(10, y + kLegendH, (float) getWidth() - 20, 20),
                        juce::Justification::centredLeft, true);
@@ -586,9 +662,13 @@ private:
         auto& b = d_.blocks[i];
         juce::String t(b.title);
         if (!s_.blockUsed.empty() && !s_.blockUsed[i])
+        {
             t << " (not used: nothing after it is on)";
+        }
         if (!b.section.empty())
+        {
             t << "\nClick: its controls (" << juce::String(b.section) << ")";
+        }
         return t;
     }
 
@@ -597,22 +677,30 @@ private:
         auto& e = d_.edges[i];
         juce::String t = juce::String(e.from) + " " + e.fromPort + " -> " + e.to + " " + e.toPort;
         if (!e.label.empty())
+        {
             t << "\n" << juce::String(e.label);
+        }
         auto look = lookup();
         for (auto& c : e.when)
         {
             float v = 0;
             juce::String now = "?";
             if (auto* p = state_.getParameter(juce::String(c.param)))
+            {
                 now = p->getName(64) + " = " + p->getCurrentValueAsText();
+            }
             look(c.param, v);
             t << "\n" << now << (c.holds(v) ? "" : "  (path off)");
         }
         if (!s_.edgeSolid.empty() && s_.edgeOn[i] && !s_.edgeSolid[i])
+        {
             t << "\nThe block it feeds is not used";
+        }
         const auto& sec = e.section.empty() ? sectionOfBlock(e.to) : e.section;
         if (!sec.empty())
+        {
             t << "\nClick: its controls (" << juce::String(sec) << ")";
+        }
         return t;
     }
 
@@ -626,18 +714,22 @@ private:
     {
         int hb = -1, he = -1;
         for (size_t i = d_.blocks.size(); i-- > 0;)
+        {
             if (blockShown(i) && blockRect(i).contains(pos))
             {
                 hb = (int) i;
                 break;
             }
+        }
         if (hb < 0)
         {
             float best = 6.0f;
             for (size_t i = 0; i < d_.edges.size(); ++i)
             {
                 if (!edgeShown(i))
+                {
                     continue;
+                }
                 juce::Point<float> np;
                 edgePath(i).getNearestPoint(pos, np);
                 const float dist = np.getDistanceFrom(pos);
@@ -664,7 +756,9 @@ private:
     {
         auto& b = d_.blocks[i];
         if (!b.section.empty() && onOpen)
+        {
             onOpen(b.opens(), b.section);
+        }
     }
 
     void openEdge(size_t i)
@@ -674,7 +768,9 @@ private:
         const std::string layer = t < 0 ? std::string() : d_.blocks[(size_t) t].opens();
         const auto sec = e.section.empty() ? sectionOfBlock(e.to) : e.section;
         if (!sec.empty() && onOpen)
+        {
             onOpen(layer, sec);
+        }
     }
 
     juce::AudioProcessorValueTreeState& state_;

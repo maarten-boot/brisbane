@@ -18,7 +18,9 @@ inline juce::File bjCacheRoot()
     auto base = juce::File("~/.cache");
     auto xdg = juce::SystemStats::getEnvironmentVariable("XDG_CACHE_HOME", {});
     if (juce::File::isAbsolutePath(xdg))
+    {
         base = juce::File(xdg);
+    }
 #endif
     auto root = base.getChildFile("brisbane");
     root.createDirectory();
