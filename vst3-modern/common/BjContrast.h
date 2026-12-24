@@ -18,14 +18,12 @@
 #include <cmath>
 #include <vector>
 
-namespace bj
-{
+namespace bj {
 
 // WCAG 2 relative luminance of an sRGB colour
 inline double luminance(juce::Colour c)
 {
-    auto lin = [](juce::uint8 v)
-    {
+    auto lin = [](juce::uint8 v) {
         const double s = v / 255.0;
         return s <= 0.04045 ? s / 12.92 : std::pow((s + 0.055) / 1.055, 2.4);
     };
@@ -87,7 +85,10 @@ inline juce::File configRoot()
     return base.getChildFile("brisbane");
 }
 
-inline juce::File contrastFile() { return configRoot().getChildFile("standalone.conf"); }
+inline juce::File contrastFile()
+{
+    return configRoot().getChildFile("standalone.conf");
+}
 
 // P4.7: one "key = value" per line, '#' comments; shared by the apps (contrast) and the
 // editors (contrast, view). Unknown keys and comments are kept when a value is written.
@@ -111,9 +112,10 @@ inline bool saveConfigValue(const juce::String& key, const juce::String& value)
     if (lines.size() == 1 && lines[0].isEmpty())
         lines.clear();
     if (lines.isEmpty())
-        lines.addArray({"# Brisbane apps and editors (P4.6, P4.7). Unknown keys are kept.",
-                        "# contrast = AA (4.5:1) | AAA (7:1) | Max (21:1) | <minimum ratio, 4.5 .. 21>",
-                        "# view = classic | simple | schematic   (editor view for new instances; a saved project keeps its own)"});
+        lines.addArray(
+            {"# Brisbane apps and editors (P4.6, P4.7). Unknown keys are kept.",
+             "# contrast = AA (4.5:1) | AAA (7:1) | Max (21:1) | <minimum ratio, 4.5 .. 21>",
+             "# view = classic | simple | schematic   (editor view for new instances; a saved project keeps its own)"});
     bool found = false;
     for (auto& l : lines)
     {
@@ -137,7 +139,10 @@ inline ContrastSetting loadContrast()
     return parseContrast(v.isEmpty() ? juce::String("AA") : v);
 }
 
-inline bool saveContrast(const ContrastSetting& s) { return saveConfigValue("contrast", s.name); }
+inline bool saveContrast(const ContrastSetting& s)
+{
+    return saveConfigValue("contrast", s.name);
+}
 
 struct ColourPair
 {
@@ -181,9 +186,9 @@ struct Palette
         // P4.7: the Simple view draws only these too (faders: track = accent, thumb = text; section
         // titles: text on bg; selected switch: accentText on accent).
         std::vector<ColourPair> r{{"text on background", text, bg},
-                {"outline/fill on background", accent, bg},
-                {"highlighted text on highlight", accentText, accent},
-                {"On button: background on text fill (S-V21)", bg, text}};
+                                  {"outline/fill on background", accent, bg},
+                                  {"highlighted text on highlight", accentText, accent},
+                                  {"On button: background on text fill (S-V21)", bg, text}};
         static const char* const names[8] = {"text on module title VCO", "text on module title NOISE",
                                              "text on module title VCF", "text on module title VCA",
                                              "text on module title ENV", "text on module title LFO",
@@ -208,7 +213,9 @@ struct Palette
 class TitleButton : public juce::Button
 {
 public:
-    TitleButton(const juce::String& name, juce::Path shape, const Palette& p) : juce::Button(name), shape_(std::move(shape)), p_(p) {}
+    TitleButton(const juce::String& name, juce::Path shape, const Palette& p)
+        : juce::Button(name), shape_(std::move(shape)), p_(p)
+    {}
 
     void paintButton(juce::Graphics& g, bool highlighted, bool down) override
     {

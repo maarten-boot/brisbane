@@ -12,8 +12,7 @@
 #include "BjContrast.h"
 #include "BjUiKeys.h"
 
-namespace bj
-{
+namespace bj {
 
 class KeyboardPanel : public juce::Component, private juce::Timer
 {

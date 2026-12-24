@@ -33,7 +33,8 @@ static struct
 	brightonLocations *devlocn[RESOURCE_COUNT];
 } bj_tpl;
 
-void bjTemplateSave(brightonApp *app)
+void
+bjTemplateSave(brightonApp *app)
 {
 	int i;
 
@@ -55,7 +56,8 @@ void bjTemplateSave(brightonApp *app)
 }
 
 /* is p one of the template's own (static) devlocn arrays? */
-static int bjTemplateOwns(const brightonLocations *p)
+static int
+bjTemplateOwns(const brightonLocations *p)
 {
 	int i;
 
@@ -68,7 +70,8 @@ static int bjTemplateOwns(const brightonLocations *p)
 /* brightonRender.c */
 extern double roll, rinc;
 
-void bjTemplateRestore(brightonApp *app)
+void
+bjTemplateRestore(brightonApp *app)
 {
 	int i;
 

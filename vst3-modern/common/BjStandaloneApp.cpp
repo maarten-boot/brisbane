@@ -35,11 +35,13 @@
 #include <dlfcn.h>
 #endif
 
-namespace
-{
+namespace {
 
 std::atomic<bool> quitSignalled{false};
-extern "C" void bjOnSignal(int) { quitSignalled.store(true); }
+extern "C" void bjOnSignal(int)
+{
+    quitSignalled.store(true);
+}
 
 void bjSay(const juce::String& s)
 {
@@ -63,9 +65,9 @@ std::optional<juce::Rectangle<int>> linuxWorkArea()
     const auto close = reinterpret_cast<int (*)(XDisplay*)>(dlsym(lib, "XCloseDisplay"));
     const auto intern = reinterpret_cast<XAtom (*)(XDisplay*, const char*, int)>(dlsym(lib, "XInternAtom"));
     const auto root = reinterpret_cast<XWindow (*)(XDisplay*)>(dlsym(lib, "XDefaultRootWindow"));
-    const auto getProp = reinterpret_cast<int (*)(XDisplay*, XWindow, XAtom, long, long, int, XAtom, XAtom*, int*,
-                                                  unsigned long*, unsigned long*, unsigned char**)>(
-        dlsym(lib, "XGetWindowProperty"));
+    const auto getProp =
+        reinterpret_cast<int (*)(XDisplay*, XWindow, XAtom, long, long, int, XAtom, XAtom*, int*, unsigned long*,
+                                 unsigned long*, unsigned char**)>(dlsym(lib, "XGetWindowProperty"));
     const auto xfree = reinterpret_cast<int (*)(void*)>(dlsym(lib, "XFree"));
     if (open == nullptr || close == nullptr || intern == nullptr || root == nullptr || getProp == nullptr ||
         xfree == nullptr)
@@ -143,7 +145,7 @@ bool linuxSetMaximised(void* nativeHandle, bool on)
     ev.l[0] = on ? 1 : 0; // _NET_WM_STATE_ADD / _REMOVE
     ev.l[1] = static_cast<long>(intern(d, "_NET_WM_STATE_MAXIMIZED_HORZ", 0));
     ev.l[2] = static_cast<long>(intern(d, "_NET_WM_STATE_MAXIMIZED_VERT", 0));
-    ev.l[3] = 1; // normal application
+    ev.l[3] = 1;                                                // normal application
     constexpr long substructureMasks = (1L << 19) | (1L << 20); // SubstructureNotify | SubstructureRedirect
     send(d, root(d), 0, substructureMasks, &ev);
     flush(d);
@@ -170,11 +172,13 @@ juce::Rectangle<int> workArea(const juce::Displays::Display& display)
 class BjWindow final : public juce::StandaloneFilterWindow
 {
 public:
-    BjWindow(const juce::String& title, juce::PropertySet* settings, const juce::AudioDeviceManager::AudioDeviceSetup* setup,
+    BjWindow(const juce::String& title, juce::PropertySet* settings,
+             const juce::AudioDeviceManager::AudioDeviceSetup* setup,
              std::function<void(const bj::ContrastSetting&)> onContrast)
         // G28: the preferred output is also the fallback name: when the saved device does not open, JUCE's
         // initialiseFromXML() ignores the setup and opens this name (empty = ALSA "default")
-        : juce::StandaloneFilterWindow(title, juce::Colours::white, settings, false, setup->outputDeviceName, setup, {}, true),
+        : juce::StandaloneFilterWindow(title, juce::Colours::white, settings, false, setup->outputDeviceName, setup, {},
+                                       true),
           onContrast_(std::move(onContrast))
     {
         // S-V21: minimise, maximise (fill the work area / back) and close
@@ -337,7 +341,8 @@ public:
         contrast.addItem(102, "AAA (7:1)", true, cur.name == "AAA");
         contrast.addItem(103, "Max (21:1, black and white)", true, cur.name == "Max");
         const bool custom = cur.name != "AA" && cur.name != "AAA" && cur.name != "Max";
-        contrast.addItem(104, custom ? "Custom (" + cur.name + ":1)..." : juce::String("Custom minimum ratio..."), true, custom);
+        contrast.addItem(104, custom ? "Custom (" + cur.name + ":1)..." : juce::String("Custom minimum ratio..."), true,
+                         custom);
 
         juce::PopupMenu m;
         addWindowItems(m);
@@ -345,8 +350,7 @@ public:
         m.addSubMenu("Contrast", contrast);
 
         m.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(button),
-                        [safe = juce::Component::SafePointer<BjWindow>(this)](int r)
-                        {
+                        [safe = juce::Component::SafePointer<BjWindow>(this)](int r) {
                             if (safe != nullptr)
                                 safe->menuResult(r);
                         });
@@ -414,17 +418,15 @@ private:
 
     void askCustom()
     {
-        auto* w = new juce::AlertWindow("Contrast", "Minimum contrast ratio, 4.5 to 21:", juce::MessageBoxIconType::NoIcon);
+        auto* w =
+            new juce::AlertWindow("Contrast", "Minimum contrast ratio, 4.5 to 21:", juce::MessageBoxIconType::NoIcon);
         w->addTextEditor("ratio", juce::String(bj::loadContrast().ratio, 2));
         w->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));
         w->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
-        w->enterModalState(true,
-                           juce::ModalCallbackFunction::create(
-                               [w, cb = onContrast_](int r)
-                               {
-                                   if (r == 1)
-                                       cb(bj::parseContrast(w->getTextEditorContents("ratio")));
-                               }),
+        w->enterModalState(true, juce::ModalCallbackFunction::create([w, cb = onContrast_](int r) {
+                               if (r == 1)
+                                   cb(bj::parseContrast(w->getTextEditorContents("ratio")));
+                           }),
                            true);
     }
 
@@ -493,12 +495,10 @@ public:
         if (window_ != nullptr)
             window_->pluginHolder->savePluginState();
         if (juce::ModalComponentManager::getInstance()->cancelAllModalComponents())
-            juce::Timer::callAfterDelay(100,
-                                        []
-                                        {
-                                            if (auto app = juce::JUCEApplicationBase::getInstance())
-                                                app->systemRequestedQuit();
-                                        });
+            juce::Timer::callAfterDelay(100, [] {
+                if (auto app = juce::JUCEApplicationBase::getInstance())
+                    app->systemRequestedQuit();
+            });
         else
             quit();
     }
@@ -517,9 +517,9 @@ private:
                 const double r = bj::contrastRatio(pr.fg, pr.bg);
                 const bool good = r + 1e-9 >= s.ratio;
                 ok = ok && good;
-                bjSay(juce::String("contrast-report ") + s.name + " " + pr.what + " " + pr.fg.toDisplayString(false) + " on " +
-                      pr.bg.toDisplayString(false) + " " + juce::String(r, 2) + ":1 (min " + juce::String(s.ratio, 2) + ") " +
-                      (good ? "ok" : "FAIL"));
+                bjSay(juce::String("contrast-report ") + s.name + " " + pr.what + " " + pr.fg.toDisplayString(false) +
+                      " on " + pr.bg.toDisplayString(false) + " " + juce::String(r, 2) + ":1 (min " +
+                      juce::String(s.ratio, 2) + ") " + (good ? "ok" : "FAIL"));
             }
         }
         bjSay(juce::String("contrast-report ") + (ok ? "PASS" : "FAIL"));
@@ -575,8 +575,8 @@ private:
         if (auto* d = dm->getCurrentAudioDevice())
         {
             bjSay("audio " + dm->getCurrentAudioDeviceType() + " \"" + d->getName() + "\" " +
-                  juce::String(d->getCurrentSampleRate(), 0) + " Hz, " + juce::String(d->getCurrentBufferSizeSamples()) +
-                  " samples");
+                  juce::String(d->getCurrentSampleRate(), 0) + " Hz, " +
+                  juce::String(d->getCurrentBufferSizeSamples()) + " samples");
             return;
         }
         bjSay("audio: no output device opened");
@@ -617,4 +617,7 @@ private:
 } // namespace
 
 juce::JUCEApplicationBase* juce_CreateApplication();
-juce::JUCEApplicationBase* juce_CreateApplication() { return new BjStandaloneApp(); }
+juce::JUCEApplicationBase* juce_CreateApplication()
+{
+    return new BjStandaloneApp();
+}

@@ -33,6 +33,6 @@ typedef uint32_t u_int32_t;
 typedef uint16_t u_int16_t;
 typedef uint8_t u_int8_t;
 int fork(void);
-int waitpid(int pid, int *status, int options);
+int waitpid(int pid, int* status, int options);
 #endif
 #endif

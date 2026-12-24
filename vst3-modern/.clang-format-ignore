@@ -1,0 +1,5 @@
+# Generated files and hand-laid data tables: formatting would only scramble the layout.
+synths/*/Source/BitmapManifest.h
+synths/*/voice/engines/blo_tables.h
+synths/*/voice/voices/hammond_sermon_data.h
+synths/*/voice/voices/hammond_click.h

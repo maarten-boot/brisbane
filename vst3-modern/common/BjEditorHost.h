@@ -27,15 +27,19 @@
 #include "BjSimpleView.h"
 #include "BjWindowHooks.h"
 
-namespace bj
-{
+namespace bj {
 
 class EditorHost : public juce::AudioProcessorEditor, public WindowHooksTarget
 {
 public:
     using ClassicFactory = std::function<std::unique_ptr<juce::AudioProcessorEditor>()>;
     using SchematicFactory = schematic::Diagram (*)();
-    enum class View { Classic, Simple, Schematic };
+    enum class View
+    {
+        Classic,
+        Simple,
+        Schematic
+    };
     static constexpr int kHeaderH = 30;
 
     // simpleAvailable = false: Classic only, no view buttons (Mixer: 1533 parameters, user 2026-12-20)
@@ -45,8 +49,9 @@ public:
     EditorHost(juce::AudioProcessor& p, juce::AudioProcessorValueTreeState& state, ClassicFactory classic,
                bool simpleAvailable = true, UiKeys* keys = nullptr, Presets* presets = nullptr,
                SchematicFactory schematic = nullptr)
-        : juce::AudioProcessorEditor(p), state_(state), makeClassic_(std::move(classic)), simpleAvailable_(simpleAvailable),
-          keys_(keys), presets_(presets), makeSchematic_(simpleAvailable ? schematic : nullptr)
+        : juce::AudioProcessorEditor(p), state_(state), makeClassic_(std::move(classic)),
+          simpleAvailable_(simpleAvailable), keys_(keys), presets_(presets),
+          makeSchematic_(simpleAvailable ? schematic : nullptr)
     {
         presetBox_.setTooltip("Bristol memories (the panel's program switchers): choose one to load it");
         presetBox_.setTitle("Preset");
@@ -97,10 +102,10 @@ public:
         auto v = state_.state.getProperty("bjView").toString();
         if (v.isEmpty())
             v = loadConfigValue("view");
-        setView(!simpleAvailable_                                                ? View::Classic
-                : v.equalsIgnoreCase("simple")                                    ? View::Simple
-                : v.equalsIgnoreCase("schematic") && makeSchematic_ != nullptr    ? View::Schematic
-                                                                                  : View::Classic,
+        setView(!simpleAvailable_                                              ? View::Classic
+                : v.equalsIgnoreCase("simple")                                 ? View::Simple
+                : v.equalsIgnoreCase("schematic") && makeSchematic_ != nullptr ? View::Schematic
+                                                                               : View::Classic,
                 false);
     }
 
@@ -264,11 +269,10 @@ private:
             classic_->setResizable(false, false); // the host window resizes, not the child
             addAndMakeVisible(*classic_);
             const int minW = juce::jmin(headerMinWidth(), classicW_ * 3);
-            setResizeLimits(juce::jmax(classicW_ / 2, minW), classicH_ / 2 + kHeaderH,
-                            juce::jmax(classicW_ * 3, minW), classicH_ * 3 + kHeaderH);
+            setResizeLimits(juce::jmax(classicW_ / 2, minW), classicH_ / 2 + kHeaderH, juce::jmax(classicW_ * 3, minW),
+                            classicH_ * 3 + kHeaderH);
             sizeTo(juce::jmax(classicW_, minW), classicH_ + kHeaderH);
-            if (presets_ != nullptr &&
-                juce::SystemStats::getEnvironmentVariable("BRISBANE_PRESET_SELFTEST", {}) == "1")
+            if (presets_ != nullptr && juce::SystemStats::getEnvironmentVariable("BRISBANE_PRESET_SELFTEST", {}) == "1")
                 presetSelftest();
         }
         // re-create the resize corner so it sits above the new view
@@ -322,8 +326,8 @@ private:
                 return;
             self->setView(View::Simple, true);
             // a layer's edge may name a shared module (no layer)
-            const bool ok = self->simple_ != nullptr &&
-                            (self->simple_->showSection(l, sct) || (l.isNotEmpty() && self->simple_->showSection({}, sct)));
+            const bool ok = self->simple_ != nullptr && (self->simple_->showSection(l, sct) ||
+                                                         (l.isNotEmpty() && self->simple_->showSection({}, sct)));
             if (testEnv())
                 std::fprintf(stderr, "BRISBANE_SCHEMATIC_OPEN %s \"%s\" %s\n", self->processor.getName().toRawUTF8(),
                              sct.toRawUTF8(), ok ? "PASS" : "FAIL");
@@ -369,10 +373,14 @@ private:
                 const float lo = prm->convertFrom0to1(0.0f), hi = prm->convertFrom0to1(1.0f);
                 switch (c.op)
                 {
-                case '=': return prm->convertTo0to1(c.value);
-                case '<': return 0.0f;
-                case '!': return std::abs(lo - c.value) < 1e-3f ? 1.0f : 0.0f;
-                default: break;
+                    case '=':
+                        return prm->convertTo0to1(c.value);
+                    case '<':
+                        return 0.0f;
+                    case '!':
+                        return std::abs(lo - c.value) < 1e-3f ? 1.0f : 0.0f;
+                    default:
+                        break;
                 }
                 return hi > c.value ? 1.0f : 0.0f;
             };
@@ -395,7 +403,8 @@ private:
                     conds++;
                     for (size_t cj = 0; cj < e.when.size(); ++cj)
                         if (cj != ci)
-                            state_.getParameter(juce::String(e.when[cj].param))->setValueNotifyingHost(holdValue(e.when[cj]));
+                            state_.getParameter(juce::String(e.when[cj].param))
+                                ->setValueNotifyingHost(holdValue(e.when[cj]));
                     auto* prm = state_.getParameter(juce::String(e.when[ci].param));
                     // both ends, the condition's own value (a middle position of a 3-way switch)
                     // and the middle of the range (a window such as > 0 and < 1)
@@ -454,10 +463,11 @@ private:
             if (self == nullptr || self->keys_ == nullptr)
                 return;
             for (int i = 0; i < n; ++i)
-                self->keys_->state.noteOff(juce::jlimit(1, 16, self->keys_->manuals[(size_t) i].channel()), 60 + i, 0.0f);
+                self->keys_->state.noteOff(juce::jlimit(1, 16, self->keys_->manuals[(size_t) i].channel()), 60 + i,
+                                           0.0f);
             const int got = self->keys_->noteOns.load() - before;
-            std::fprintf(stderr, "BRISBANE_KEYS %s %s manuals=%d notes=%d\n", name.toRawUTF8(), got >= n ? "PASS" : "FAIL",
-                         n, got);
+            std::fprintf(stderr, "BRISBANE_KEYS %s %s manuals=%d notes=%d\n", name.toRawUTF8(),
+                         got >= n ? "PASS" : "FAIL", n, got);
         });
     }
 
@@ -472,7 +482,8 @@ private:
             presetBox_.setSelectedId(presets_->current() + 1, juce::dontSendNotification);
         presetBox_.setVisible(!list.empty());
         if (testEnv() && simple)
-            std::fprintf(stderr, "BRISBANE_PRESETS_LIST %s count=%d\n", processor.getName().toRawUTF8(), (int) list.size());
+            std::fprintf(stderr, "BRISBANE_PRESETS_LIST %s count=%d\n", processor.getName().toRawUTF8(),
+                         (int) list.size());
     }
 
     // T-V46: BRISBANE_PRESET_SELFTEST=1 with the Classic view open: every factory memory loaded through the panel and
@@ -541,11 +552,12 @@ private:
             auto c = centreOf(self->classicBtn_), s = centreOf(self->simpleBtn_), m = centreOf(self->schematicBtn_);
             auto o = centreOf(self->optionsBtn_), kc = centreOf(self->contrastBtn_), z = centreOf(self->compactBtn_);
             const auto w = self->getTopLevelComponent()->getScreenBounds();
-            std::fprintf(stderr,
-                         "BRISBANE_EDITOR view=%s classic=%d,%d simple=%d,%d schematic=%d,%d options=%d,%d contrast=%d,%d "
-                         "size=%d,%d %s window=%d,%d,%d,%d\n",
-                         viewName(self->view()), c.x, c.y, s.x, s.y, m.x, m.y, o.x, o.y, kc.x, kc.y, z.x, z.y,
-                         self->compact_ ? "compact" : "normal", w.getX(), w.getY(), w.getWidth(), w.getHeight());
+            std::fprintf(
+                stderr,
+                "BRISBANE_EDITOR view=%s classic=%d,%d simple=%d,%d schematic=%d,%d options=%d,%d contrast=%d,%d "
+                "size=%d,%d %s window=%d,%d,%d,%d\n",
+                viewName(self->view()), c.x, c.y, s.x, s.y, m.x, m.y, o.x, o.y, kc.x, kc.y, z.x, z.y,
+                self->compact_ ? "compact" : "normal", w.getX(), w.getY(), w.getWidth(), w.getHeight());
             if (self->schematic_) // T-V47: screen centres of the layer buttons and of the shown blocks that open a module
             {
                 juce::String at;
@@ -559,9 +571,10 @@ private:
                         const auto p = self->schematic_->layerButtonCentre((int) k);
                         ls << " " << juce::String(layers[k]).replaceCharacter(' ', '_') << "=" << p.x << "," << p.y;
                     }
-                    std::fprintf(stderr, "BRISBANE_SCHEMATIC_LAYERS shown=%s%s\n",
-                                 juce::String(layers[(size_t) self->schematic_->layer()]).replaceCharacter(' ', '_').toRawUTF8(),
-                                 ls.toRawUTF8());
+                    std::fprintf(
+                        stderr, "BRISBANE_SCHEMATIC_LAYERS shown=%s%s\n",
+                        juce::String(layers[(size_t) self->schematic_->layer()]).replaceCharacter(' ', '_').toRawUTF8(),
+                        ls.toRawUTF8());
                 }
                 for (size_t i = 0; i < d.blocks.size(); ++i)
                     if (!d.blocks[i].section.empty() && self->schematic_->blockShown(i))
@@ -580,12 +593,13 @@ private:
         if (!testEnv() || !simple_)
             return;
         const auto r = simple_->report();
-        std::fprintf(stderr,
-                     "BRISBANE_SIMPLE %s params=%d faders=%d toggles=%d choices=%d sections=%d names-2line=%d "
-                     "names-small=%d names-cut=%d hidden=%d largest=%d layers=%d keyboards=%d onoff=%d size=%s width=%d\n",
-                     processor.getName().toRawUTF8(), r.params, r.faders, r.toggles, r.choices, r.sections, r.twoLine,
-                     r.smaller, r.cut, r.hidden, r.largest, r.layers, keyboard_ ? keyboard_->manuals() : 0, r.onoff,
-                     simple_->compact() ? "compact" : "normal", simple_->preferredWidth());
+        std::fprintf(
+            stderr,
+            "BRISBANE_SIMPLE %s params=%d faders=%d toggles=%d choices=%d sections=%d names-2line=%d "
+            "names-small=%d names-cut=%d hidden=%d largest=%d layers=%d keyboards=%d onoff=%d size=%s width=%d\n",
+            processor.getName().toRawUTF8(), r.params, r.faders, r.toggles, r.choices, r.sections, r.twoLine, r.smaller,
+            r.cut, r.hidden, r.largest, r.layers, keyboard_ ? keyboard_->manuals() : 0, r.onoff,
+            simple_->compact() ? "compact" : "normal", simple_->preferredWidth());
         for (auto& n : r.cutNames)
             std::fprintf(stderr, "BRISBANE_SIMPLE_CUT %s \"%s\"\n", processor.getName().toRawUTF8(), n.toRawUTF8());
         if (st && keyboard_ && keys_)
@@ -638,8 +652,8 @@ private:
 
     void askCustomRatio()
     {
-        auto* w = new juce::AlertWindow("Contrast", "Minimum contrast ratio (4.5 .. 21):", juce::MessageBoxIconType::NoIcon,
-                                        this);
+        auto* w = new juce::AlertWindow("Contrast",
+                                        "Minimum contrast ratio (4.5 .. 21):", juce::MessageBoxIconType::NoIcon, this);
         w->setLookAndFeel(&laf_);
         w->addTextEditor("ratio", juce::String(contrast_.ratio, 2));
         w->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));

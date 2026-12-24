@@ -10,8 +10,7 @@
 
 #include "BjContrast.h"
 
-namespace bj
-{
+namespace bj {
 
 struct WindowHooks
 {

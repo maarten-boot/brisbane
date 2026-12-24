@@ -22,22 +22,29 @@
 
 #include "BjModules.h"
 
-namespace bj::schematic
-{
+namespace bj::schematic {
 
-enum class Shape { Triangle, Env, Keys, Noise, Out, Box };
+enum class Shape
+{
+    Triangle,
+    Env,
+    Keys,
+    Noise,
+    Out,
+    Box
+};
 
 struct Block
 {
     std::string id, title;
     modules::Unit unit = modules::Unit::Other; // tint as in the Simple view
     Shape shape = Shape::Triangle;
-    float x = 0, y = 0;                        // top left, grid units
-    std::vector<std::string> ins, outs;        // port names, top to bottom
-    std::string section, layer;                // Simple view module to open on a click ("" = none)
-    float w = 0, h = 0;                        // 0 = default for the shape
-    bool output = false;                       // the synth's output (reachability starts here)
-    std::string openLayer;                     // with no layer: the Simple view layer a click opens (DX7 OP1..OP6)
+    float x = 0, y = 0;                 // top left, grid units
+    std::vector<std::string> ins, outs; // port names, top to bottom
+    std::string section, layer;         // Simple view module to open on a click ("" = none)
+    float w = 0, h = 0;                 // 0 = default for the shape
+    bool output = false;                // the synth's output (reachability starts here)
+    std::string openLayer;              // with no layer: the Simple view layer a click opens (DX7 OP1..OP6)
 
     const std::string& opens() const { return layer.empty() ? openLayer : layer; }
 
@@ -62,11 +69,16 @@ struct Cond
     {
         switch (op)
         {
-        case '>': return v > value;
-        case '<': return v < value;
-        case '=': return std::abs(v - value) < 1e-3f;
-        case '!': return std::abs(v - value) >= 1e-3f;
-        default: break;
+            case '>':
+                return v > value;
+            case '<':
+                return v < value;
+            case '=':
+                return std::abs(v - value) < 1e-3f;
+            case '!':
+                return std::abs(v - value) >= 1e-3f;
+            default:
+                break;
         }
         return false;
     }
@@ -75,10 +87,10 @@ struct Cond
 struct Edge
 {
     std::string from, fromPort, to, toPort;
-    std::vector<Cond> when;   // all must hold; empty = always
-    std::string label;        // shown in the hover text ("Osc Mod 1")
-    std::string section;      // Simple view module that holds the edge's switch ("" = the target block's)
-    bool onlyWhenOn = false;  // drawn only while its conditions hold (one of many alternatives, e.g. DX7 algorithms)
+    std::vector<Cond> when;  // all must hold; empty = always
+    std::string label;       // shown in the hover text ("Osc Mod 1")
+    std::string section;     // Simple view module that holds the edge's switch ("" = the target block's)
+    bool onlyWhenOn = false; // drawn only while its conditions hold (one of many alternatives, e.g. DX7 algorithms)
 };
 
 inline Edge onlyWhenOn(Edge e)
@@ -120,8 +132,8 @@ inline Block block(std::string id, std::string title, modules::Unit unit, Shape 
     return b;
 }
 
-inline Edge edge(std::string from, std::string fromPort, std::string to, std::string toPort, std::vector<Cond> when = {},
-                 std::string label = {}, std::string section = {})
+inline Edge edge(std::string from, std::string fromPort, std::string to, std::string toPort,
+                 std::vector<Cond> when = {}, std::string label = {}, std::string section = {})
 {
     Edge e;
     e.from = std::move(from);

@@ -15,8 +15,7 @@
 #include "BjContrast.h"
 #include "BjSchematic.h"
 
-namespace bj
-{
+namespace bj {
 
 class SchematicView : public juce::Component, public juce::SettableTooltipClient, private juce::Timer
 {
@@ -63,7 +62,8 @@ public:
     int layer() const { return layer_; }
     juce::Point<int> layerButtonCentre(int k) const
     {
-        return k >= 0 && k < layerBtns_.size() ? layerBtns_[k]->getScreenBounds().getCentre() : juce::Point<int>(-1, -1);
+        return k >= 0 && k < layerBtns_.size() ? layerBtns_[k]->getScreenBounds().getCentre()
+                                               : juce::Point<int>(-1, -1);
     }
     void setLayer(int k)
     {
@@ -248,8 +248,8 @@ private:
             return {r.getRight(), r.getCentreY()};
         // boxes: below the title line; triangles: the middle 60 %
         const bool tri = b.shape == schematic::Shape::Triangle;
-        const float top = tri ? r.getY() + r.getHeight() * 0.2f
-                              : r.getY() + std::max(r.getHeight() * 0.15f, titleSize() * 2.1f);
+        const float top =
+            tri ? r.getY() + r.getHeight() * 0.2f : r.getY() + std::max(r.getHeight() * 0.15f, titleSize() * 2.1f);
         const float span = tri ? r.getHeight() * 0.6f : std::max(0.0f, r.getBottom() - r.getHeight() * 0.12f - top);
         const float y = n == 1 ? r.getCentreY() : top + span * (float) k / (float) (n - 1);
         if (!out)
@@ -299,18 +299,18 @@ private:
         juce::Path outline;
         switch (b.shape)
         {
-        case schematic::Shape::Triangle:
-            outline.addTriangle(r.getTopLeft(), {r.getRight(), r.getCentreY()}, r.getBottomLeft());
-            break;
-        case schematic::Shape::Out:
-            outline.addEllipse(r);
-            break;
-        case schematic::Shape::Env:
-        case schematic::Shape::Keys:
-        case schematic::Shape::Noise:
-        case schematic::Shape::Box:
-            outline.addRectangle(r);
-            break;
+            case schematic::Shape::Triangle:
+                outline.addTriangle(r.getTopLeft(), {r.getRight(), r.getCentreY()}, r.getBottomLeft());
+                break;
+            case schematic::Shape::Out:
+                outline.addEllipse(r);
+                break;
+            case schematic::Shape::Env:
+            case schematic::Shape::Keys:
+            case schematic::Shape::Noise:
+            case schematic::Shape::Box:
+                outline.addRectangle(r);
+                break;
         }
         g.setColour(unitTint(b.unit, palette_));
         g.fillPath(outline);
@@ -350,7 +350,8 @@ private:
                 g.fillEllipse(pp.x - pr, pp.y - pr, 2 * pr, 2 * pr);
                 g.setColour(palette_.text);
                 g.drawEllipse(pp.x - pr, pp.y - pr, 2 * pr, 2 * pr, 1.4f);
-                if (b.shape == schematic::Shape::Out || (out && b.outs.size() == 1 && b.shape != schematic::Shape::Keys))
+                if (b.shape == schematic::Shape::Out ||
+                    (out && b.outs.size() == 1 && b.shape != schematic::Shape::Keys))
                     continue;
                 const float tw = scale_ * 1.1f;
                 if (out && b.shape == schematic::Shape::Triangle)
@@ -429,7 +430,7 @@ private:
         }
         if (fitted)
             size += 0.5f; // undo the loop's last step
-        else // floor: 9 pt, squeezed further, in as many lines as allowed
+        else              // floor: 9 pt, squeezed further, in as many lines as allowed
         {
             size = 9.0f;
             const int n = title.containsChar(' ') ? maxLines : 1;
@@ -442,14 +443,15 @@ private:
         auto y = area.getCentreY() - lh * (float) lines.size() * 0.5f;
         for (auto& l : lines)
         {
-            g.drawFittedText(l, juce::Rectangle<float>(area.getX(), y, area.getWidth(), lh).toNearestInt(), just, 1, scale);
+            g.drawFittedText(l, juce::Rectangle<float>(area.getX(), y, area.getWidth(), lh).toNearestInt(), just, 1,
+                             scale);
             y += lh;
         }
         g.setFont(juce::Font(titleSize(), juce::Font::bold));
     }
 
-    void drawTitle(juce::Graphics& g, const juce::String& title, juce::Rectangle<float> area,
-                   juce::Justification just, int lines)
+    void drawTitle(juce::Graphics& g, const juce::String& title, juce::Rectangle<float> area, juce::Justification just,
+                   int lines)
     {
         drawTitleFit(g, title, [area](int, float) { return area; }, just, lines);
     }
@@ -462,76 +464,83 @@ private:
         const juce::String title(b.title);
         switch (b.shape)
         {
-        case schematic::Shape::Triangle:
-        {
-            // title right of the input names, where the triangle is still tall enough
-            float lw = 0;
-            const juce::Font pf(portFontSize());
-            for (auto& in : b.ins)
-                lw = std::max(lw, pf.getStringWidthFloat(juce::String(in)));
-            const float left = r.getX() + std::max(r.getWidth() * 0.18f, lw + 12.0f);
-            // right edge: where the triangle is still as tall as the text lines plus a margin
-            auto areaFor = [r, left](int n, float size) {
-                const float hb = (float) n * size * 1.15f;
-                const float right = std::min(r.getRight() - r.getWidth() * 0.08f,
-                                             r.getX() + r.getWidth() * (1.0f - (hb + 4.0f) / r.getHeight()));
-                return juce::Rectangle<float>(left, r.getCentreY() - hb * 0.5f, std::max(0.0f, right - left), hb);
-            };
-            drawTitleFit(g, title, areaFor, juce::Justification::centredLeft, 2);
-            break;
-        }
-        case schematic::Shape::Out:
-            g.drawFittedText(title, r.reduced(2).toNearestInt(), juce::Justification::centred, 1, 0.7f);
-            break;
-        case schematic::Shape::Env:
-        {
-            drawTitle(g, title, r.reduced(scale_ * 0.12f).withHeight(ts * 1.3f), juce::Justification::centredLeft, 1);
-            auto a = juce::Rectangle<float>(r.getX() + r.getWidth() * 0.4f, r.getY() + ts * 1.5f, r.getWidth() * 0.45f,
-                                            r.getHeight() - ts * 1.5f - r.getHeight() * 0.15f);
-            juce::Path adsr;
-            adsr.startNewSubPath(a.getBottomLeft());
-            adsr.lineTo(a.getX() + a.getWidth() * 0.2f, a.getY());
-            adsr.lineTo(a.getX() + a.getWidth() * 0.4f, a.getY() + a.getHeight() * 0.45f);
-            adsr.lineTo(a.getX() + a.getWidth() * 0.75f, a.getY() + a.getHeight() * 0.45f);
-            adsr.lineTo(a.getBottomRight());
-            g.strokePath(adsr, juce::PathStrokeType(1.5f));
-            break;
-        }
-        case schematic::Shape::Noise:
-        {
-            drawTitle(g, title, r.reduced(scale_ * 0.12f).withHeight(ts * 1.3f), juce::Justification::centredLeft, 1);
-            auto a = r.reduced(r.getWidth() * 0.15f, r.getHeight() * 0.2f).withTrimmedTop(ts * 0.8f).withTrimmedRight(
-                r.getWidth() * 0.2f);
-            juce::Path n;
-            juce::Random rnd(7);
-            n.startNewSubPath(a.getX(), a.getCentreY());
-            for (int k = 1; k <= 24; ++k)
-                n.lineTo(a.getX() + a.getWidth() * (float) k / 24.0f, a.getY() + a.getHeight() * rnd.nextFloat());
-            g.strokePath(n, juce::PathStrokeType(1.0f));
-            break;
-        }
-        case schematic::Shape::Keys:
-        {
-            drawTitle(g, title, r.reduced(scale_ * 0.12f).withHeight(ts * 1.3f), juce::Justification::centredLeft, 1);
-            auto a = r.reduced(r.getWidth() * 0.1f, r.getHeight() * 0.15f).withTrimmedTop(ts).withWidth(r.getWidth() * 0.4f);
-            g.drawRect(a, 1.2f);
-            for (int k = 1; k < 5; ++k)
-                g.drawVerticalLine((int) (a.getX() + a.getWidth() * (float) k / 5.0f), a.getY(), a.getBottom());
-            for (int k : {1, 2, 4})
-                g.fillRect(a.getX() + a.getWidth() * ((float) k / 5.0f - 0.07f), a.getY(), a.getWidth() * 0.14f,
-                           a.getHeight() * 0.6f);
-            break;
-        }
-        case schematic::Shape::Box:
-            if (b.ins.empty() && b.outs.size() <= 1) // no port names: the whole box
-                drawTitle(g, title, r.reduced(4), juce::Justification::centred, 2);
-            else // above the ports (portPos starts them below this band)
+            case schematic::Shape::Triangle:
             {
-                const float band = std::max(r.getHeight() * 0.15f, ts * 2.1f) - ts * 0.55f;
-                drawTitle(g, title, r.reduced(4, 0).withTrimmedTop(2).withHeight(band - 2),
-                          juce::Justification::centred, 1);
+                // title right of the input names, where the triangle is still tall enough
+                float lw = 0;
+                const juce::Font pf(portFontSize());
+                for (auto& in : b.ins)
+                    lw = std::max(lw, pf.getStringWidthFloat(juce::String(in)));
+                const float left = r.getX() + std::max(r.getWidth() * 0.18f, lw + 12.0f);
+                // right edge: where the triangle is still as tall as the text lines plus a margin
+                auto areaFor = [r, left](int n, float size) {
+                    const float hb = (float) n * size * 1.15f;
+                    const float right = std::min(r.getRight() - r.getWidth() * 0.08f,
+                                                 r.getX() + r.getWidth() * (1.0f - (hb + 4.0f) / r.getHeight()));
+                    return juce::Rectangle<float>(left, r.getCentreY() - hb * 0.5f, std::max(0.0f, right - left), hb);
+                };
+                drawTitleFit(g, title, areaFor, juce::Justification::centredLeft, 2);
+                break;
             }
-            break;
+            case schematic::Shape::Out:
+                g.drawFittedText(title, r.reduced(2).toNearestInt(), juce::Justification::centred, 1, 0.7f);
+                break;
+            case schematic::Shape::Env:
+            {
+                drawTitle(g, title, r.reduced(scale_ * 0.12f).withHeight(ts * 1.3f), juce::Justification::centredLeft,
+                          1);
+                auto a =
+                    juce::Rectangle<float>(r.getX() + r.getWidth() * 0.4f, r.getY() + ts * 1.5f, r.getWidth() * 0.45f,
+                                           r.getHeight() - ts * 1.5f - r.getHeight() * 0.15f);
+                juce::Path adsr;
+                adsr.startNewSubPath(a.getBottomLeft());
+                adsr.lineTo(a.getX() + a.getWidth() * 0.2f, a.getY());
+                adsr.lineTo(a.getX() + a.getWidth() * 0.4f, a.getY() + a.getHeight() * 0.45f);
+                adsr.lineTo(a.getX() + a.getWidth() * 0.75f, a.getY() + a.getHeight() * 0.45f);
+                adsr.lineTo(a.getBottomRight());
+                g.strokePath(adsr, juce::PathStrokeType(1.5f));
+                break;
+            }
+            case schematic::Shape::Noise:
+            {
+                drawTitle(g, title, r.reduced(scale_ * 0.12f).withHeight(ts * 1.3f), juce::Justification::centredLeft,
+                          1);
+                auto a = r.reduced(r.getWidth() * 0.15f, r.getHeight() * 0.2f)
+                             .withTrimmedTop(ts * 0.8f)
+                             .withTrimmedRight(r.getWidth() * 0.2f);
+                juce::Path n;
+                juce::Random rnd(7);
+                n.startNewSubPath(a.getX(), a.getCentreY());
+                for (int k = 1; k <= 24; ++k)
+                    n.lineTo(a.getX() + a.getWidth() * (float) k / 24.0f, a.getY() + a.getHeight() * rnd.nextFloat());
+                g.strokePath(n, juce::PathStrokeType(1.0f));
+                break;
+            }
+            case schematic::Shape::Keys:
+            {
+                drawTitle(g, title, r.reduced(scale_ * 0.12f).withHeight(ts * 1.3f), juce::Justification::centredLeft,
+                          1);
+                auto a = r.reduced(r.getWidth() * 0.1f, r.getHeight() * 0.15f)
+                             .withTrimmedTop(ts)
+                             .withWidth(r.getWidth() * 0.4f);
+                g.drawRect(a, 1.2f);
+                for (int k = 1; k < 5; ++k)
+                    g.drawVerticalLine((int) (a.getX() + a.getWidth() * (float) k / 5.0f), a.getY(), a.getBottom());
+                for (int k : {1, 2, 4})
+                    g.fillRect(a.getX() + a.getWidth() * ((float) k / 5.0f - 0.07f), a.getY(), a.getWidth() * 0.14f,
+                               a.getHeight() * 0.6f);
+                break;
+            }
+            case schematic::Shape::Box:
+                if (b.ins.empty() && b.outs.size() <= 1) // no port names: the whole box
+                    drawTitle(g, title, r.reduced(4), juce::Justification::centred, 2);
+                else // above the ports (portPos starts them below this band)
+                {
+                    const float band = std::max(r.getHeight() * 0.15f, ts * 2.1f) - ts * 0.55f;
+                    drawTitle(g, title, r.reduced(4, 0).withTrimmedTop(2).withHeight(band - 2),
+                              juce::Justification::centred, 1);
+                }
+                break;
         }
     }
 
@@ -566,7 +575,8 @@ private:
             juce::StringArray notes;
             for (auto& n : d_.notes)
                 notes.add(juce::String(n));
-            g.drawText(notes.joinIntoString("  |  "), juce::Rectangle<float>(10, y + kLegendH, (float) getWidth() - 20, 20),
+            g.drawText(notes.joinIntoString("  |  "),
+                       juce::Rectangle<float>(10, y + kLegendH, (float) getWidth() - 20, 20),
                        juce::Justification::centredLeft, true);
         }
     }

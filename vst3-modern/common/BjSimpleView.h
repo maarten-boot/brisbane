@@ -25,8 +25,7 @@
 #include "BjContrast.h"
 #include "BjModules.h"
 
-namespace bj
-{
+namespace bj {
 
 // Long names (P4.7 follow-up): one line at 12 pt; else two lines split where they balance best (at a space,
 // after a '-' or '/', which stay on the first line, or inside camelCase);
@@ -269,8 +268,8 @@ public:
     {
         int params = 0, faders = 0, toggles = 0, choices = 0, sections = 0;
         int hidden = 0, largest = 0, layers = 0; // placeholders left out; controls in the largest module; layers
-        int onoff = 0; // toggles that are 0/1 int or float parameters (S-V21), not bools
-        int twoLine = 0, smaller = 0, cut = 0; // names: on two lines, below 12 pt, cut with an ellipsis
+        int onoff = 0;                           // toggles that are 0/1 int or float parameters (S-V21), not bools
+        int twoLine = 0, smaller = 0, cut = 0;   // names: on two lines, below 12 pt, cut with an ellipsis
         juce::StringArray cutNames;
     };
     Report report() const { return report_; }
@@ -331,7 +330,8 @@ public:
     void resized() override
     {
         viewport_.setBounds(getLocalBounds());
-        const int w = juce::jmax(m_.colW + 2 * m_.pad + 2 * m_.gap, viewport_.getWidth() - viewport_.getScrollBarThickness());
+        const int w =
+            juce::jmax(m_.colW + 2 * m_.pad + 2 * m_.gap, viewport_.getWidth() - viewport_.getScrollBarThickness());
         const int h = layoutRows(w, true);
         content_.setSize(w, h + m_.gap);
     }
@@ -403,8 +403,9 @@ private:
         std::unique_ptr<juce::ComboBoxParameterAttachment> ca;
         juce::Component* widget() const
         {
-            return slider ? (juce::Component*) slider.get()
-                          : toggle ? (juce::Component*) toggle.get() : (juce::Component*) choice.get();
+            return slider   ? (juce::Component*) slider.get()
+                   : toggle ? (juce::Component*) toggle.get()
+                            : (juce::Component*) choice.get();
         }
         int height(const Metrics& m) const { return slider ? m.faderH : toggle ? m.toggleH : m.choiceH; }
     };
@@ -462,7 +463,8 @@ private:
                 g.setColour(palette.text);
                 g.setFont(juce::Font(m->titleFont, juce::Font::bold));
                 g.drawText(s->title, bar.reduced(m->pad, 0), juce::Justification::centredLeft, true);
-                g.drawHorizontalLine(s->bounds.getY() + m->titleH, (float) s->bounds.getX(), (float) s->bounds.getRight());
+                g.drawHorizontalLine(s->bounds.getY() + m->titleH, (float) s->bounds.getX(),
+                                     (float) s->bounds.getRight());
                 if (s.get() == highlight)
                 {
                     g.setColour(palette.text);
@@ -474,8 +476,8 @@ private:
 
     static juce::String rangeText(juce::RangedAudioParameter* p)
     {
-        return "Range: " + p->getText(0.0f, 32) + " .. " + p->getText(1.0f, 32) + "\nDefault: " +
-               p->getText(p->getDefaultValue(), 32) + "\nDouble-click: default";
+        return "Range: " + p->getText(0.0f, 32) + " .. " + p->getText(1.0f, 32) +
+               "\nDefault: " + p->getText(p->getDefaultValue(), 32) + "\nDouble-click: default";
     }
 
     void build(juce::AudioProcessor& proc)
@@ -499,7 +501,8 @@ private:
         for (auto& l : grouping.layers)
             if (l.title.empty())
                 order.push_back(&l);
-        report_.layers = (int) order.size() - (grouping.layers.empty() || !grouping.layers.front().title.empty() ? 0 : 1);
+        report_.layers =
+            (int) order.size() - (grouping.layers.empty() || !grouping.layers.front().title.empty() ? 0 : 1);
         for (auto* lp : order)
         {
             layers_.push_back({juce::String(lp->title), {}, {}});
@@ -673,7 +676,7 @@ private:
             juce::Rectangle<int> cell(r.getX() + m_.pad + col * m_.colW, y, m_.colW, cellH(c));
             if (c.name)
                 c.name->setBounds(cell.removeFromTop(m_.nameH).reduced(1, 0));
-            c.widget()->setBounds(c.choice ? cell.reduced(2, m_.choiceInset)
+            c.widget()->setBounds(c.choice   ? cell.reduced(2, m_.choiceInset)
                                   : c.toggle ? cell.reduced(juce::jmax(2, (m_.colW - 48) / 2), 0)
                                              : cell.reduced(2, 0));
             rowH = juce::jmax(rowH, cellH(c));

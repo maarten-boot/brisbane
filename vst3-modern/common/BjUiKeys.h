@@ -11,8 +11,7 @@
 #include <functional>
 #include <vector>
 
-namespace bj
-{
+namespace bj {
 
 struct Manual
 {

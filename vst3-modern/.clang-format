@@ -1,0 +1,88 @@
+# Brisbane code style for vst3-modern (release preparation, round 1, 2026-12-24).
+# C++: the style of common/ (user decision 2026-12-24 "one style, all"): Allman braces, 4 spaces, 120 columns,
+# `float* p`, `(float) x`, short statements on their own line. The porter's code had no single style.
+# C (.c: BrightonShim.c, BrightonBackend.c, BrightonC.c, brighton/*.c): the Bristol tree's style
+# (bristol-0.60.11-modern/.clang-format), user decision 2026-12-24.
+# Generated files and hand-laid data tables: .clang-format-ignore.
+---
+Language: Cpp
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 120
+ContinuationIndentWidth: 4
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterCaseLabel: true
+  AfterClass: true
+  AfterControlStatement: Always
+  AfterEnum: true
+  AfterFunction: true
+  AfterNamespace: false
+  AfterStruct: true
+  AfterUnion: true
+  AfterExternBlock: true
+  BeforeCatch: true
+  BeforeElse: true
+  BeforeLambdaBody: false
+  BeforeWhile: false
+  SplitEmptyFunction: false
+  SplitEmptyRecord: false
+  SplitEmptyNamespace: false
+AlignAfterOpenBracket: Align
+PointerAlignment: Left
+SpaceAfterCStyleCast: true
+BreakStringLiterals: false
+AccessModifierOffset: -4
+IndentCaseLabels: true
+NamespaceIndentation: None
+FixNamespaceComments: false
+ReflowComments: false
+SortIncludes: Never
+IncludeBlocks: Preserve
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortLambdasOnASingleLine: All
+KeepEmptyLines:
+  AtEndOfFile: true
+  AtStartOfBlock: true
+  AtStartOfFile: true
+MaxEmptyLinesToKeep: 3
+---
+BasedOnStyle: LLVM
+Language: C   # not Cpp: C++ mode mangles identifiers operator, new, template
+IndentWidth: 4
+TabWidth: 4
+UseTab: ForContinuationAndIndentation
+ColumnLimit: 120
+ContinuationIndentWidth: 4
+BreakBeforeBraces: Allman
+AlwaysBreakAfterDefinitionReturnType: All
+IndentCaseLabels: true
+ReflowComments: false
+SortIncludes: Never
+IncludeBlocks: Preserve
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+PointerAlignment: Right
+SpaceBeforeParens: ControlStatements
+SpaceAfterCStyleCast: true
+BreakStringLiterals: false
+AlignAfterOpenBracket: DontAlign
+AlignOperands: DontAlign
+BreakBeforeBinaryOperators: All
+AlignConsecutiveMacros: Consecutive
+AlignTrailingComments: false
+AlignEscapedNewlines: DontAlign
+KeepEmptyLines:
+  AtEndOfFile: true
+  AtStartOfBlock: true
+  AtStartOfFile: true
+MaxEmptyLinesToKeep: 3

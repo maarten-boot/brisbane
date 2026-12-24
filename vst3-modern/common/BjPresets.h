@@ -18,8 +18,7 @@
 #include <functional>
 #include <vector>
 
-namespace bj
-{
+namespace bj {
 
 struct PresetMapEntry
 {
@@ -32,8 +31,7 @@ struct PresetMapEntry
 
 // From an editor's kDeviceSync table, whatever its fields: param, device, and optionally panel (missing = 0),
 // scale (missing = 1, < 0 = inverted switch).
-template <class T, size_t N>
-std::vector<PresetMapEntry> presetMap(const T (&table)[N])
+template <class T, size_t N> std::vector<PresetMapEntry> presetMap(const T (&table)[N])
 {
     std::vector<PresetMapEntry> r;
     for (const auto& e : table)
@@ -56,11 +54,11 @@ std::vector<PresetMapEntry> presetMap(const T (&table)[N])
 // What a synth's shim offers (C functions of its BrightonShim.c)
 struct PresetBackend
 {
-    void (*seed)() = nullptr;                                // factory memories into empty slots
-    void (*exportSlots)(float*, unsigned char*) = nullptr;   // all slots + occupied flags
-    int (*loadViaPanel)(int slot) = nullptr;                 // Brighton loadMemory; -1 without a panel
-    int slots = 1000, active = 0;                            // slots, device values per slot
-    std::function<std::vector<PresetMapEntry>()> map;        // from the editor's kDeviceSync
+    void (*seed)() = nullptr;                              // factory memories into empty slots
+    void (*exportSlots)(float*, unsigned char*) = nullptr; // all slots + occupied flags
+    int (*loadViaPanel)(int slot) = nullptr;               // Brighton loadMemory; -1 without a panel
+    int slots = 1000, active = 0;                          // slots, device values per slot
+    std::function<std::vector<PresetMapEntry>()> map;      // from the editor's kDeviceSync
     int (*deviceOf)(int index, float value, int* panel, int* device) = nullptr; // bj_memory.c walk; null: panel 0
     // optional, after the map: what the panel's Load does besides the device walk (e.g. OB-X sends the stored PW to
     // the engine); set(param, value in the parameter's units). extraParams: compared by the selftest too.
@@ -132,9 +130,10 @@ private:
         if (p == nullptr)
             return;
         // stepped panel controls keep their position (0..5) in the memory: the parameter's own range converts
-        const float x = m.invert ? (d > 0.5f ? 0.0f : 1.0f)
-                                 : juce::jlimit(0.0f, 1.0f, p->convertTo0to1(p->getNormalisableRange().snapToLegalValue(
-                                                                d / m.scale)));
+        const float x =
+            m.invert
+                ? (d > 0.5f ? 0.0f : 1.0f)
+                : juce::jlimit(0.0f, 1.0f, p->convertTo0to1(p->getNormalisableRange().snapToLegalValue(d / m.scale)));
         p->beginChangeGesture();
         p->setValueNotifyingHost(x);
         p->endChangeGesture();

@@ -20,24 +20,43 @@
 #include <string>
 #include <vector>
 
-namespace bj::modules
-{
+namespace bj::modules {
 
-enum class Unit { Other, Vco, Noise, Vcf, Vca, Env, Lfo, Mix, Effect };
+enum class Unit
+{
+    Other,
+    Vco,
+    Noise,
+    Vcf,
+    Vca,
+    Env,
+    Lfo,
+    Mix,
+    Effect
+};
 
 inline const char* unitName(Unit u)
 {
     switch (u)
     {
-    case Unit::Vco: return "VCO";
-    case Unit::Noise: return "NOISE";
-    case Unit::Vcf: return "VCF";
-    case Unit::Vca: return "VCA";
-    case Unit::Env: return "ENV";
-    case Unit::Lfo: return "LFO";
-    case Unit::Mix: return "MIX";
-    case Unit::Effect: return "FX";
-    case Unit::Other: break;
+        case Unit::Vco:
+            return "VCO";
+        case Unit::Noise:
+            return "NOISE";
+        case Unit::Vcf:
+            return "VCF";
+        case Unit::Vca:
+            return "VCA";
+        case Unit::Env:
+            return "ENV";
+        case Unit::Lfo:
+            return "LFO";
+        case Unit::Mix:
+            return "MIX";
+        case Unit::Effect:
+            return "FX";
+        case Unit::Other:
+            break;
     }
     return "";
 }
@@ -47,23 +66,32 @@ inline int unitOrder(Unit u)
 {
     switch (u)
     {
-    case Unit::Vco: return 0;
-    case Unit::Noise: return 1;
-    case Unit::Mix: return 2;
-    case Unit::Vcf: return 3;
-    case Unit::Vca: return 4;
-    case Unit::Env: return 5;
-    case Unit::Lfo: return 6;
-    case Unit::Effect: return 7;
-    case Unit::Other: break;
+        case Unit::Vco:
+            return 0;
+        case Unit::Noise:
+            return 1;
+        case Unit::Mix:
+            return 2;
+        case Unit::Vcf:
+            return 3;
+        case Unit::Vca:
+            return 4;
+        case Unit::Env:
+            return 5;
+        case Unit::Lfo:
+            return 6;
+        case Unit::Effect:
+            return 7;
+        case Unit::Other:
+            break;
     }
     return 8;
 }
 
 struct Token
 {
-    std::string text;  // as written
-    std::string lower; // lower case
+    std::string text;          // as written
+    std::string lower;         // lower case
     size_t begin = 0, end = 0; // in the (prettified) name
 };
 
@@ -180,9 +208,10 @@ inline bool isIn(const std::string& w, std::initializer_list<const char*> l)
 inline Unit wordUnit(const std::string& w, bool& strong)
 {
     strong = true;
-    if (isIn(w, {"osc", "oscillator", "vco", "dco", "saw", "sawtooth", "pulse", "square", "sqr", "tri", "triangle",
-                 "ramp", "sine", "sin", "sub", "detune", "tune", "tuning", "transpose", "sync", "octave", "coarse",
-                 "fine", "drawbar", "drawbars", "pw", "wave", "waveform", "waves", "footage", "op"}))
+    if (isIn(w, {"osc",      "oscillator", "vco",       "dco",      "saw",    "sawtooth", "pulse", "square",
+                 "sqr",      "tri",        "triangle",  "ramp",     "sine",   "sin",      "sub",   "detune",
+                 "tune",     "tuning",     "transpose", "sync",     "octave", "coarse",   "fine",  "drawbar",
+                 "drawbars", "pw",         "wave",      "waveform", "waves",  "footage",  "op"}))
         return Unit::Vco;
     if (isIn(w, {"noise"}))
         return Unit::Noise;
@@ -196,9 +225,9 @@ inline Unit wordUnit(const std::string& w, bool& strong)
         return Unit::Lfo;
     if (isIn(w, {"mix", "mixer", "balance", "pan", "panning", "volume", "master", "out", "output"}))
         return Unit::Mix;
-    if (isIn(w, {"reverb", "chorus", "leslie", "vibrachorus", "vibrato", "tremolo", "tremelo", "trem", "ensemble",
-                 "echo", "phaser", "flanger", "wah", "fx", "effect", "effects", "rotor", "overdrive", "scanner",
-                 "space", "fx-1", "fx-2", "fx-3", "fx-4"}))
+    if (isIn(w, {"reverb",   "chorus",    "leslie",  "vibrachorus", "vibrato", "tremolo", "tremelo", "trem",
+                 "ensemble", "echo",      "phaser",  "flanger",     "wah",     "fx",      "effect",  "effects",
+                 "rotor",    "overdrive", "scanner", "space",       "fx-1",    "fx-2",    "fx-3",    "fx-4"}))
         return Unit::Effect;
     strong = false;
     if (isIn(w, {"pwm"}))
@@ -225,11 +254,11 @@ inline bool isPlaceholder(const std::vector<Token>& ts)
 
 struct Place
 {
-    std::string layer;  // "" = global
+    std::string layer; // "" = global
     Unit unit = Unit::Other;
     std::string module; // title (unit + qualifier), or for OTHER the first-word key ("" until grouped)
     std::string label;
-    std::string pretty; // the prettified full name
+    std::string pretty;    // the prettified full name
     std::string firstWord; // OTHER grouping key (first word after the layer)
     size_t restBegin = 0;  // where the name after the layer starts (in pretty)
 };
@@ -358,9 +387,10 @@ inline Place place(const std::string& rawName, bool allowLayer = true)
     else if (p.unit != Unit::Other)
     {
         // the unit word names a module ("Osc", "VCF", "LFO"), not a control ("Cutoff", "Noise", "Chorus")
-        const bool nameWord = isIn(ts[uTok].lower, {"osc", "oscillator", "vco", "dco", "vcf", "filter", "filt",
-                                                    "vca", "amp", "env", "envelope", "lfo", "mg", "mix", "mixer",
-                                                    "adsr", "ar", "eg", "mod", "polymod", "wheelmod", "fx", "op"});
+        const bool nameWord =
+            isIn(ts[uTok].lower, {"osc", "oscillator", "vco",      "dco",     "vcf",      "filter", "filt",  "vca",
+                                  "amp", "env",        "envelope", "lfo",     "mg",       "mix",    "mixer", "adsr",
+                                  "ar",  "eg",         "mod",      "polymod", "wheelmod", "fx",     "op"});
         // qualifier: a number or single letter right after a module word ("Osc A", "VCO1", "Env2", "Mix 1")
         std::string q;
         size_t used = uTok + 1;
@@ -376,8 +406,8 @@ inline Place place(const std::string& rawName, bool allowLayer = true)
         p.module = std::string(unitName(p.unit)) + (q.empty() ? "" : " " + q);
         if (isIn(ts[uTok].lower, {"drawbar", "drawbars"}))
             p.module = uTok > k ? ts[k].text + " Drawbars" : "Drawbars";
-        if (p.unit == Unit::Mix && isIn(ts[uTok].lower, {"master", "volume", "balance", "pan", "panning", "out",
-                                                         "output"}))
+        if (p.unit == Unit::Mix &&
+            isIn(ts[uTok].lower, {"master", "volume", "balance", "pan", "panning", "out", "output"}))
             p.module = "OUT";
         if (p.unit == Unit::Lfo && isIn(ts[uTok].lower, {"mod", "polymod", "wheelmod", "modulation"}))
             p.module = ts[uTok].lower == "polymod" ? "PolyMod" : ts[uTok].lower == "wheelmod" ? "WheelMod" : "MOD";
@@ -483,8 +513,8 @@ inline Grouping group(const std::vector<std::string>& names, size_t maxModule = 
                 size[keyOf(i, keyLen[i])]++;
         std::vector<size_t> grow;
         for (size_t i = 0; i < np; ++i)
-            if (ps[i].unit == Unit::Other && keyLen[i] == n - 1 &&
-                (n == 1 || size[keyOf(i, keyLen[i])] > maxModule) && words[i].size() > n)
+            if (ps[i].unit == Unit::Other && keyLen[i] == n - 1 && (n == 1 || size[keyOf(i, keyLen[i])] > maxModule) &&
+                words[i].size() > n)
             {
                 grow.push_back(i);
                 cand[keyOf(i, n)]++;
@@ -508,7 +538,8 @@ inline Grouping group(const std::vector<std::string>& names, size_t maxModule = 
             {
                 std::string t, rest;
                 for (size_t j = 0; j < words[i].size(); ++j)
-                    (j < keyLen[i] ? t : rest) += (j < keyLen[i] ? (j ? " " : "") : (rest.empty() ? "" : " ")) + words[i][j];
+                    (j < keyLen[i] ? t : rest) +=
+                        (j < keyLen[i] ? (j ? " " : "") : (rest.empty() ? "" : " ")) + words[i][j];
                 ps[i].module = t;
                 ps[i].label = rest.empty() ? t : rest;
             }
@@ -521,8 +552,8 @@ inline Grouping group(const std::vector<std::string>& names, size_t maxModule = 
         for (auto& p : ps)
         {
             const std::string plain = unitName(p.unit);
-            if (p.unit != Unit::Other && p.unit != Unit::Env && p.module != plain && p.module.rfind(plain + " ", 0) == 0 &&
-                count[p.layer + "|" + p.module] == 1)
+            if (p.unit != Unit::Other && p.unit != Unit::Env && p.module != plain &&
+                p.module.rfind(plain + " ", 0) == 0 && count[p.layer + "|" + p.module] == 1)
             {
                 p.module = plain;
                 p.label = p.pretty.substr(p.restBegin);

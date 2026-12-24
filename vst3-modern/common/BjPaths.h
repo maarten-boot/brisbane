@@ -12,14 +12,14 @@ inline juce::File bjCacheRoot()
 #if JUCE_WINDOWS
     return juce::File::getSpecialLocation(juce::File::tempDirectory);
 #else
-   #if JUCE_MAC
+#if JUCE_MAC
     auto base = juce::File("~/Library/Caches");
-   #else
+#else
     auto base = juce::File("~/.cache");
     auto xdg = juce::SystemStats::getEnvironmentVariable("XDG_CACHE_HOME", {});
     if (juce::File::isAbsolutePath(xdg))
         base = juce::File(xdg);
-   #endif
+#endif
     auto root = base.getChildFile("brisbane");
     root.createDirectory();
     return root;

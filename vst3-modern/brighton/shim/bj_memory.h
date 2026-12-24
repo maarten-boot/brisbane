@@ -4,7 +4,7 @@
 
 #include "brighton.h"
 
-int bjMemoryTarget(const brightonApp *app, int defaultPanel, int index, float value, int *panel, int *device);
-int bjMemoryParamChange(void *win, const brightonApp *app, int defaultPanel, int index, brightonEvent *event);
+int bjMemoryTarget(const brightonApp* app, int defaultPanel, int index, float value, int* panel, int* device);
+int bjMemoryParamChange(void* win, const brightonApp* app, int defaultPanel, int index, brightonEvent* event);
 
 #endif

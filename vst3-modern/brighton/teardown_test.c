@@ -28,7 +28,8 @@ void bjPump(void *win);
 const uint32_t *bjFramebuffer(int *width, int *height);
 
 /* FNV-1a over the framebuffer */
-static uint64_t fbHash(void)
+static uint64_t
+fbHash(void)
 {
 	int w = 0, h = 0;
 	const uint32_t *fb = bjFramebuffer(&w, &h);
@@ -41,7 +42,8 @@ static uint64_t fbHash(void)
 	return x;
 }
 
-static void fbDump(const char *dir, int cycle)
+static void
+fbDump(const char *dir, int cycle)
 {
 	int w = 0, h = 0;
 	const uint32_t *fb = bjFramebuffer(&w, &h);
@@ -63,7 +65,8 @@ static void fbDump(const char *dir, int cycle)
 	fclose(f);
 }
 
-int main(int argc, char **argv)
+int
+main(int argc, char **argv)
 {
 	const char *root = argc > 1 ? argv[1] : getenv("BRIGHTON");
 	int cycles = argc > 2 ? atoi(argv[2]) : 1;
