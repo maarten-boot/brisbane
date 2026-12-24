@@ -38,3 +38,9 @@
   they were not used) sort after the rest. Only BassMaker and EmsSynthiAks change (diff of all name lists).
 - `check-bjmodules.cpp`: "family order" case (old classifier FAILs) and "Reserved" placeholder case. T-V54.
 - v3p3 BassMaker, EmsSynthiAks rebuilt: T-V39..T-V45, T-V47 PASS; screenshots show globals first.
+
+## 4. Crosscheck after P4.7 (user: "yes, do the crosscheck")
+- Scope S-V19..S-V21, T-V38..T-V54, Plan P4.7, README. Result in Crosscheck-2026-12-15.md "after P4.7".
+- Fixed docs: Spec 0.29 (sections wording, what the Simple view lacks, Bit One paragraph place), Plan boxes, README P4.7.
+- New gaps: G30 faders without keyboard focus (code), G31 Windows S-V21 uncompiled, G32 Bit One value display.
+  Plan "After the P4.7 crosscheck" lists the next steps.

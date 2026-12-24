@@ -268,7 +268,8 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     view saved in `apvts.state` property `bjView`, default from `<config>/standalone.conf` `view =`
   - [x] P4.7.3 MoogMinimoog first (`tmp/mm`), then all 40 by script (createEditor returns BjEditorHost)
   - [x] P4.7.4 tests T-V39..T-V41 on v3p3: 40/40 (2026-12-20); regression T-V29, T-V36/37, T-V15, T-V12 PASS. v3c/v3w on request
-  - [ ] later: per-synth layouts (section order and titles), compact view, panel keyboard in Simple view, memories
+  - [ ] later: per-synth layouts (section order and titles). (Compact view: S-V21; keyboard: on-screen keyboard;
+    memories: presets box — all done)
   - [x] long names (user 2026-12-20): 2 lines (space, '-', '/', camelCase), 12/11/10 pt, short forms, ellipsis last;
     sections also split at '-' (Solina, Sonic Six, SID got sections); T-V42 40/40, 0 cut
   - [x] BassMaker steps split per step (sections > 40 split by the next word); placeholders hidden by name (Spare, Dummy,
@@ -278,7 +279,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - [x] on-screen keyboard(s), collapsible, Simple view only, 1 or 2 manuals as the original (T-V45); pedalboards later
   - [x] effects audit 2026-12-21: every Brighton effect control is a host param (none missing); synths whose engine has
     an effect without a panel control (BitOne, Bme700, DX7, Granular, Jupiter-8, SID) would need new Brisbane-only params
-  - [~] presets dropdown (T-V46): `common/BjPresets.h`, `tools/add-presets.py` (34 synths with kDeviceSync),
+  - [x] presets dropdown (T-V46): `common/BjPresets.h`, `tools/add-presets.py` (34 synths with kDeviceSync),
     `tools/check-presets.sh`; on for 14 synths that pass. [x] shared `brighton/bj_memory.c` with Bristol's panel walk
     for the shims' loadMemory (Classic) and the preset list (2026-12-21; T-V46 14 PASS / 20 FAIL). Next: the 20 per
     synth (Findings "Memory loads on multi-panel synths": Roadrunner shift by 4, Obx oscPWPanel, ...), switch each box
@@ -290,7 +291,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     slots (1000 per synth in the shim, factory ones seeded at panel init; .mem files have no names → "Memory nnn");
     loading without the panel needs device → param mapping (inverse of each editor's kDeviceSync, 34 synths; Jupiter-8,
     BitOne, BassMaker, Mixer differ); test: Classic memory load vs Simple preset load give the same parameters
-  - [ ] Schematic view (user 2026-12-21: "a schematic view like LMW … how the synth/organ internally routes"): decided
+  - [x] Schematic view (user 2026-12-21: "a schematic view like LMW … how the synth/organ internally routes"): decided
     per-synth routing from `bristol<synth>.c` (shares P6.2), own drawing code (LMW is AGPL: idea only), third view
     button; batches: subtractive synths, organs, DX7 / matrix synths. After presets.
     2026-12-23 (user: live view, click opens the module; pilot Minimoog): Spec S-V20; `common/BjSchematic.h` (data,
@@ -320,6 +321,13 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - decided by default (user may change): Classic stays the default view; first step groups automatically
   - Mixer: Classic only (1533 parameters; user 2026-12-20: "reduce the mixer to 4 or 8 tracks or skip it for now", doubts a
     software mixer still helps) → decide in P7.5 (reduce, or drop)
+
+## After the P4.7 crosscheck (2026-12-24)
+- [ ] G30: Simple-view faders take keyboard focus (Tab + arrows, S-V19); add a key test
+- [ ] G31: rebuild v3w (first Windows compile of S-V20/S-V21 code), T-V20, T-V32; then v3c, packages
+- [ ] G32: decide Bit One value display (address ranges) and 0/1 addresses
+- [ ] full v3p3 rebuild + 40-synth T-V39..T-V47, T-V49..T-V52 (BjModules.h changed)
+- Open: G12/G13, G25 (user's Windows/FL Studio test), G29 (later)
 
 ## Release preparation (user 2026-12-21: "as we near the release")
 - [ ] Round 1: full clang-format pass, fixing code that deviates from the style. Each tree keeps its current brace style

@@ -357,3 +357,41 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
   and Rhodes `histout_` (range from constant presets), Hammond note loops (int, bounded).
 - T-V38 PASS (tools/check-bjwrap.cpp); mini-daw renders of the 7 instruments byte-identical before/after; audit 8/8.
 - Open: G12/G13, G25, G29.
+
+# Crosscheck after P4.7 (2026-12-24, after 768dceb)
+
+## Spec ↔ tests ↔ code
+- S-V19 ↔ T-V39..T-V46, T-V53, T-V54 ↔ `common/BjSimpleView.h`, `BjModules.h`, `BjKeyboardPanel.h`, `BjUiKeys.h`,
+  `BjPresets.h`, `brighton/bj_memory.c`: vertical faders, On/Off buttons, choice boxes; hover text name + range + default;
+  double-click default; names 12/11/10 pt + short forms + ellipsis; LMW tints = Spec values (`BjContrast.h unitDesign`,
+  gap #EEEEEE); placeholder words = Spec list incl. Reserved; state `bjView`/`bjKeys`/`bjPreset`, config `view`/`keyboard`;
+  Mixer `simpleAvailable=false` (no view buttons, no keyboard); presets in 39 processors.
+- S-V20 ↔ T-V47, T-V48 ↔ `BjSchematic.h`, `BjSchematicView.h`: 39 `brisbaneSchematic()` (all but Mixer); 10 Hz timer;
+  squeeze to 70 %, 9 pt floor; Tab / arrows / Return; highlight 2 s in the Simple view; `bjSchLayer`; fallback to Classic.
+- S-V21 ↔ T-V49..T-V52 ↔ `BjStandaloneApp.cpp`, `BjEditorHost.h`, `BjWindowHooks.h`: `_NET_WORKAREA`, retry 700 ms × 8,
+  native frame under `JUCE_LINUX || JUCE_BSD`, header Options only with the native title bar (Linux), Windows
+  `maximiseButtonPressed`, `bjSize` + config `size`, On/Off = range 0..1 with interval ≥ 1 or bool, not choices.
+- Tests T-V38..T-V54 each defined in Tests.md with a Spec item. S-N4: `modnotice.py --check` 0 of 659.
+
+## Doc mismatches, fixed (Spec 0.29)
+- S-V19 still said sections come "from an optional per-synth layout, else by the first word": no layout code exists;
+  grouping is by BjModules. Reworded (per-synth layouts: later).
+- S-V19 "Not in the Simple view (yet): panel keyboard, Brighton memory buttons": the on-screen keyboard and Preset box
+  replace them. Reworded. Bit One paragraph (added today) moved after the Effects sentence it had split.
+- Plan: Schematic view and presets boxes still open although done (39 + 39); "later" line listed compact view,
+  keyboard and memories (done). Fixed.
+- vst3-modern/README.md had nothing on P4.7: section "Changes in P4.7" added (files, state keys, tests).
+
+## Gaps
+- G30 (new, small, code): S-V19 "Tab moves between controls, arrow keys change the value" fails for faders: JUCE's
+  Slider defaults to `setWantsKeyboardFocus(false)` and BjSimpleView never turns it on, so Tab skips every fader and
+  arrows do nothing; the focus outline in `SimpleLookAndFeel::drawLinearSlider` is never drawn. Buttons and choice boxes
+  do take focus. Fix: `c->slider->setWantsKeyboardFocus(true)`; test: extend the selftest (T-V41) or an xdotool Tab +
+  Up check in check-simple-view.sh. T-V41 did not catch it (it moves values through the parameters, not keys).
+- G31 (new): S-V21 Windows path (`maximiseButtonPressed`, the `#if` guards, no header Options) never compiled: v3w is
+  older than S-V20/S-V21. Rebuild v3w + T-V20/T-V32 (Plan Next 4).
+- G32 (new, follow-up of today): Bit One Simple view shows 0..1 values for addresses whose Bristol range is 0..63 etc.
+  and keeps stepped 0/1 addresses as faders (Bristol treats them as continuous); decide whether to show ranges.
+- Builds: v3p3 only partly rebuilt after today's `BjModules.h` change (Bit One, BassMaker, Synthi); full rebuild + 40-synth
+  T-V39..T-V47 before release.
+- Open from before: G12/G13, G25 (Windows editor/sound, user's FL Studio test), G29 (editor upscaling, later).

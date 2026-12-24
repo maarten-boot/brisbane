@@ -174,6 +174,21 @@ ASAN_LOG_DIR=$PWD/tmp/t-v24/asan MINIDAW=$PWD/project-brisbane/tools/asan-minida
   `project-brisbane/tools/pack-win.sh <builddir> <out.zip>`: zip with `install.cmd` (plugins to `%CommonProgramFiles%\VST3\Brisbane`,
   apps to `%ProgramFiles%\Brisbane` + Start menu; `/uninstall`).
 
+## Changes in P4.7: Simple, Schematic and window views
+
+- Every editor is a `common/BjEditorHost.h` header (name, Preset, Compact/Normal, Classic | Simple | Schematic, Contrast,
+  Options on Linux apps) around one of three views. Classic = the Brighton panel. Mixer: Classic only.
+- Simple (`common/BjSimpleView.h`, Spec S-V19): built from the host parameters; layers and modules from the names
+  (`common/BjModules.h`, LMW unit tints, placeholders hidden), faders, On/Off buttons, choice boxes; on-screen keyboard
+  (`BjKeyboardPanel.h`, notes through `BjUiKeys.h`); Preset box from Bristol memories (`BjPresets.h`, `brighton/bj_memory.c`).
+- Schematic (`common/BjSchematic.h` data, `BjSchematicView.h` drawing, S-V20): per-synth `brisbaneSchematic()` in each
+  `PluginEditor.cpp` (39 synths, not Mixer); live lines from the parameters; a click opens the module in the Simple view.
+- Window (S-V21, standalone): fills the work area in Simple / Schematic, Classic fits the panel; Linux uses the window
+  manager's frame (EWMH maximise via dlopen'd libX11); hooks between window and editor in `common/BjWindowHooks.h`.
+- State properties: `bjView`, `bjSize`, `bjKeys`, `bjPreset`, `bjSchLayer`; `standalone.conf` keys `view`, `size`, `keyboard`.
+- Tests: `project-brisbane/tools/check-simple-view.sh`, `check-presets.sh`, `check-schematic-view.sh`,
+  `check-window-view.sh`, `check-bjmodules.cpp`, `check-schematic.cpp` (T-V39..T-V54).
+
 ## Synths
 
 | Folder | Plugin target | Original folder in `Bristol - VST3/` | PLUGIN_CODE |

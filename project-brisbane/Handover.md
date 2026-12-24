@@ -1,29 +1,29 @@
-# Brisbane: session handover (updated 2026-12-24, P4.7 open items done)
+# Brisbane: session handover (updated 2026-12-24, crosscheck after P4.7 done)
 
-Read this first in a new session. Then read Plan.md (P4.7, "Release preparation"), Spec.md S-V19 / S-V21 (0.28),
-Tests.md T-V49..T-V54, and Conversation-2026-12-24.md.
+Read this first in a new session. Then read Plan.md ("After the P4.7 crosscheck", "Release preparation"), the last
+section of Crosscheck-2026-12-15.md ("after P4.7"), Spec.md S-V19..S-V21 (0.29), Tests.md T-V49..T-V54, and
+Conversation-2026-12-24.md.
 
-## Where the work stopped (2026-12-24, second session)
-- Committed on `modernise` (push pending by user: `git push origin modernise`), working tree clean:
-  - 8cccf8e "Crumar Bit One parameter names": `synths/CrumarBitOne/Source/BitOneNames.h` (200 names from Bristol's
-    README data-entry list); host names "Lower VCF Cutoff" etc., ids a_pN/b_pN unchanged (states/automation keep);
-    B1_INACTIVE → "Unused nnn", internal/one-shot → "Reserved …" (new placeholder word in `BjModules.h`, hidden in
-    Simple view); Bit One schematic section links remapped to module names. T-V53.
-  - 04d25fa "large module families after the global controls": `BjModules.h` group(): OTHER families of 8+ modules
-    (same first word + word count) last → BassMaker steps and Synthi pins after the globals. T-V54.
-- Tests on v3p3 (only Bit One, BassMaker, EmsSynthiAks rebuilt): T-V39..T-V47, T-V49..T-V52, T-V46, mini-daw PASS;
-  T-V44 (check-bjmodules) and T-V48 PASS. Grouping diff over all name lists: only BassMaker + Synthi change.
-- `common/BjModules.h` changed → the next full build recompiles every editor (no behaviour change elsewhere). v3p3 is
-  NOT fully rebuilt yet; v3c / v3w and packages still at the Simple-view level (before schematic, window/view, these).
-- Follow-ups noted in Plan (Bit One): value boxes show 0..1 instead of the address range; 0/1 addresses stay faders.
+## Where the work stopped (2026-12-24)
+- On `modernise`, push pending by user (`git push origin modernise`), working tree clean after the crosscheck commit.
+- Today: Bit One parameter names (8cccf8e, `synths/CrumarBitOne/Source/BitOneNames.h`, T-V53); large module families
+  last (04d25fa, `common/BjModules.h`, T-V54); crosscheck after P4.7 (docs only: Spec 0.29, Plan, README "Changes in
+  P4.7"). P4.7 open list is done except "per-synth layouts" (later).
+- Crosscheck gaps:
+  - G30 (code, small): Simple-view faders never take keyboard focus (JUCE Slider default) → Tab skips them, arrows
+    do nothing; fix `c->slider->setWantsKeyboardFocus(true)` in BjSimpleView.h addControl + a key test (xdotool Tab/Up
+    in check-simple-view.sh, or selftest).
+  - G31: Windows build of S-V20/S-V21 code never compiled (v3w older). Rebuild v3w, T-V20, T-V32.
+  - G32: Bit One values shown 0..1 (Bristol ranges 0..63 …); 0/1 addresses stay faders. User decision.
+- v3p3 only partly rebuilt after the BjModules.h change (Bit One, BassMaker, Synthi). Full rebuild + 40-synth runs
+  (T-V39..T-V47, T-V49..T-V52) before release. v3c / v3w / packages still at the Simple-view level.
 
 ## Next
 1. User pushes.
-2. Crosscheck Spec/Plan/code after P4.7 (last full: Crosscheck-2026-12-15.md) — suggested now, P4.7 list is done.
-3. Release preparation: clang-format round + always {} (memory: pre-release formatting); full v3p3 rebuild + 40-synth
-   regressions after each round.
-4. On request: rebuild v3c/v3w (first Windows compile of S-V21 code: maximiseButtonPressed path, #if guards) and new
-   packages (pack-linux.sh, pack-win.sh).
+2. G30 fix + test (small), then full v3p3 rebuild + 40-synth regressions.
+3. Release preparation: clang-format round + always {} (memory: pre-release formatting); full rebuild + regressions
+   after each round.
+4. G31: rebuild v3w and v3c, new packages (pack-linux.sh, pack-win.sh). Ask user about G32.
 - Rule: never edit tracked files while a build compiles from the tree (stop it, or use a worktree).
 - tmp leftovers from earlier sessions, ask before deleting: check-schematic-b1, sch-static.sh, sch-syntax.sh,
   wire-sch.sh, t-p47c, logs (*-b1.log, *-sv.log, v3c-*.log, v3p3-off.log, mm-simple.log), __pycache__.
