@@ -365,3 +365,5 @@ Scripts live in `project-brisbane/tools/`.
   39/40: RhodesBassPiano no-simple-2 (the switch came, after the 30 s wait; G35), reruns 3/3 and CYCLES=12 ×3 PASS.
 - Package build 875a344 (2026-12-25, G31): v3c ABI/IDs/exports 40/40, Simple view 3/3, tarball install PASS; v3w T-V20
   9/9, T-V32 41/41, T-V33 PASS.
+- T-V7 before release 2026-12-25 (875a344, G36): v3c 40/40 (47 tests each), v3w under Wine 40/40, v3p3 extensive (`-e`,
+  537 tests each) 40/40. Output tmp/val.

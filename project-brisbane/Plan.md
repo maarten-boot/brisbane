@@ -331,7 +331,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   releases both layers, as Bristol's engine (52/52)
 - [x] full v3p3 rebuild + regressions after G33/G34 (2026-12-25, tmp/fmt3): all PASS, audit 44/44; Rhodes Simple once (G35)
 - [ ] G35: watch RhodesBassPiano Simple-view switch delay (> 30 s once per full suite, two rounds; not reproduced alone)
-- [ ] G36: T-V7 validator before release (last 2026-12-16): v3c default, v3w Wine default, v3p3 extensive (crosscheck 2026-12-25)
+- [x] G36: T-V7 validator before release (2026-12-25, 875a344): v3c 40/40 (47 tests), v3w Wine 40/40, v3p3 extensive 40/40 (537)
 - [ ] G37: release checklist (user decision): version/tag, release notes, where to publish (S-L4), CI/release cleanup rule
 - [ ] User: last preview of `tmp/brisbane-u2404.tar.gz` (875a344) before the release
 - Open: G12/G13, G25 (user's Windows/FL Studio test), G29 (later)

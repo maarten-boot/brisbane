@@ -48,3 +48,4 @@
   checklist undefined: user).
 - User: "if you build the tar bundle again i can do a last preview": the tarball from 875a344 is current (no code change
   since); no rebuild.
+- G36 closed: validator v3c 40/40, v3w (Wine) 40/40, v3p3 extensive 40/40 (537 tests each).

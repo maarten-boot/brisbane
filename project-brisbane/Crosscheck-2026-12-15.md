@@ -440,7 +440,8 @@ Scope: changes since the P4.7 crosscheck (768dceb): G30..G35, format rounds 1+2,
 - Findings.md: G33 and G34 port fixes added.
 
 ## Gaps
-- G36 (new): T-V7 validator not rerun since 2026-12-16 (see above). Running.
+- G36 (new): T-V7 validator not rerun since 2026-12-16. CLOSED 2026-12-25: v3c 40/40 (47 tests), v3w Wine 40/40,
+  v3p3 extensive 40/40 (537 tests, EmsSynthiAks too).
 - G37 (new, user decision): no release checklist: version number / tag name (only upstream tags exist), release notes
   or changelog, where the packages are published (GitHub release? S-L4 "GitHub publication" is still under Later), and
   the CLAUDE.md CI/release cleanup rule once releases exist.
