@@ -359,3 +359,5 @@ Scripts live in `project-brisbane/tools/`.
 - Regression 2026-12-25 after G33 + G34 (v3p3 full rebuild 64 min, 0 errors, 0 -Wmissing-field-initializers; tmp/fmt3):
   T-V47 40/40, T-V46 39/39, T-V49..T-V52 40/40, mini-daw 39 + Mixer SKIP, T-V12 audit 44/44, T-V55 400/400; T-V39..T-V45
   39/40: RhodesBassPiano no-simple-2 (the switch came, after the 30 s wait; G35), reruns 3/3 and CYCLES=12 ×3 PASS.
+- Package build 875a344 (2026-12-25, G31): v3c ABI/IDs/exports 40/40, Simple view 3/3, tarball install PASS; v3w T-V20
+  9/9, T-V32 41/41, T-V33 PASS.

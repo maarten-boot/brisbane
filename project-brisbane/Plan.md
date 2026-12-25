@@ -324,7 +324,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
 
 ## After the P4.7 crosscheck (2026-12-24)
 - [x] G30: Simple-view faders take keyboard focus (Tab + arrows, S-V19); selftest checks focus + Up key (2026-12-24)
-- [ ] G31: rebuild v3w (first Windows compile of S-V20/S-V21 code), T-V20, T-V32; then v3c, packages
+- [x] G31: v3w + v3c rebuilt at 875a344 (2026-12-25): T-V20, T-V32, ABI/IDs/exports, T-V33, tarball install PASS; packages
 - [x] G32: Bit One values in Bristol ranges (text only, 0..1 storage kept); 0/1 addresses stay faders (2026-12-24, T-V55)
 - [x] G33: Bit One preset-box load race fixed (2026-12-25): memory loads skip footage exclusivity, as Bristol; audit checks
 - [x] G34: Jupiter8 audit 49/52 fixed (2026-12-25): bisect → fd05ade; 3 stale test checks updated; MIDI Release now

@@ -1,11 +1,11 @@
-# Brisbane: session handover (updated 2026-12-25: format rounds 1+2 done; G33, G34 fixed; v3p3 regressions PASS)
+# Brisbane: session handover (updated 2026-12-25: format rounds 1+2 done; G33, G34 fixed; v3p3 regressions PASS; G31 packages)
 
 Read this first in a new session. Then read Plan.md ("After the P4.7 crosscheck", "Release preparation"), the last
 entries of Crosscheck-2026-12-15.md, Spec.md S-V19..S-V21 (0.30), Tests.md (last regression entries), and
 Conversation-2026-12-25.md.
 
 ## Where the work stopped (2026-12-25)
-- On `modernise`; to push: `git push origin modernise` (docs commit after 8e45437). Tree clean.
+- On `modernise`; to push: `git push origin modernise` (docs commit after 875a344). Tree clean.
 - Release preparation: **round 1 (clang-format) and round 2 (braces) DONE**, both blame-ignored, full rebuild +
   regressions after each (output `tmp/fmt1`, `tmp/fmt2`). vst3-modern `.clang-format`: Cpp = common/ style, C = Bristol
   config, `InsertBraces: true`, `BreakStringLiterals: false`; `.clang-format-ignore` for the data tables. Run
@@ -31,8 +31,10 @@ Conversation-2026-12-25.md.
    $T/run-audit-tests.sh tmp/v3p3 $R/audit > $R/audit.log 2>&1        # expect 44/44 now
    python3 $T/check-bitone-text.py $R/minidaw/CrumarBitOne/run2.report.txt
    ```
-3. G31: rebuild v3w and v3c, T-V20, T-V32, new packages (pack-linux.sh, pack-win.sh).
+3. G31 DONE (875a344): v3w, v3c, packages `tmp/brisbane-u2404.tar.gz` + `tmp/brisbane-win64.zip` (ID
+   modernise-188-g875a344), all checks PASS. Handed to the user; G25 (Windows/FL Studio) waits on their test.
 4. Crosscheck Spec/Plan/code before release; `modnotice.py --check`.
+- Host has 6 CPUs; the user allowed -j6 once (2026-12-25, no other builds). Default stays JOBS=2; ask again.
 - Known flake: RhodesBassPiano simple-view view-switch click (once in round 2; reruns PASS).
 - Rule: never edit tracked files while a build compiles from the tree (stop it, or use a worktree).
 - tmp leftovers from earlier sessions, ask before deleting: check-schematic-b1, sch-static.sh, sch-syntax.sh,

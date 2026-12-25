@@ -33,3 +33,11 @@
 - Build 64 min, 0 errors, 0 missing-initializer warnings. All PASS (audit 44/44 now) except Simple view Rhodes once:
   no-simple-2; log shows the Simple switch did happen, later than the 30 s wait, then no answer to the final Classic
   click. Reruns 3/3, CYCLES=12 ×3 PASS. Second round in a row (round 2: no-classic-2). Logged as G35 (watch).
+
+## 5. G31: v3w + v3c rebuilt (user: "start G31: rebuild v3w and v3c"; later "6 cpu's, -j6 if needed, no other builds")
+- ID modernise-188-g875a344. v3w (-j2): 7 min, 0 errors; T-V20 9/9, T-V32 40/40 + install.
+- v3c: started at -j2, restarted at -j6 (user, one-off): 26 min, 0 errors, GLIBC ≤ 2.39; ABI/IDs/exports 40/40,
+  Simple view on v3c 3/3 (Minimoog, DX7, Mixer classic-only).
+- Packages `tmp/brisbane-u2404.tar.gz` (158 MB), `tmp/brisbane-win64.zip` (290 MB): tarball install.sh in a fake HOME
+  40/40/40, uninstall leaves only mimeinfo.cache; T-V33 fresh Wine prefix: install rc 0, 40 + 40 byte-identical,
+  cache removed, uninstall rc 0, both folders gone.
