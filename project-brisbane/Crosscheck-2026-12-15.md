@@ -404,3 +404,9 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
   save/recall). Deterministic, also at 3fe157f (before format round 1). Last T-V12 44/44 was 2026-12-19/20. Bisect.
 - G33 update 2026-12-25: recurs (Memory 004 and 000: a_p26/a_p38 = DCO-1 8' / DCO-2 4', panel 1 vs preset box 0);
   always footage addresses 24..27 / 35..38 (bitoneHarmonics). Real race, not test noise: investigate next.
+- G33 FIXED 2026-12-25: cause: the preset box sets the parameters on the message thread; the audio thread's
+  pollHostParams applies them in ascending address order, so the exclusivity enable (95/96) cleared all footages but
+  the first (p26, p38 → 0) some time after load(); the selftest read before or after that. Bristol's memory load keeps
+  the stored footages (its exclusivity reads the scratchpad, which MEM_LOADING does not write; the 95/96 enable branch is
+  dead code: c is set to 2 before `if (c == 0)`). Fix: `PresetBackend::loadPhase` hook; Bit One applies a preset
+  batch and program-change loads with exclusivity off (`memLoading_`); edits keep it.

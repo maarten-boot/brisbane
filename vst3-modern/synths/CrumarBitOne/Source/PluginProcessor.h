@@ -66,8 +66,8 @@ public:
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
     bj::Presets presets{apvts,
                         {bjMemoryEnsureSeeded, bjMemExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
-                         brisbanePresetMap, brisbanePresetDeviceOf, brisbanePresetExtra,
-                         brisbanePresetExtraParams()}}; // P4.7 presets (Simple view)
+                         brisbanePresetMap, brisbanePresetDeviceOf, brisbanePresetExtra, brisbanePresetExtraParams(),
+                         [this](bool start) { presetLoadPhase(start); }}}; // P4.7 presets (Simple view)
 
     void handleBrightonMsg(int controller, int oper, int value, int chan);
     bool syncingToGui = false;
@@ -152,6 +152,22 @@ private:
     int ageCounter_ = 0;
     double sampleRate_ = 44100.0;
     std::atomic<bool> panic_{false};
+    // G33: a preset-box load sets ~300 parameters on the message thread; pollHostParams applies them as a memory
+    // load (Bristol MEM_LOADING: no footage exclusivity), until the poll after the load ended
+    std::atomic<bool> presetLoading_{false}, presetLoadDone_{false};
+    bool memLoading_ = false; // audio thread: applyAddress is applying a memory, not an edit
+    void presetLoadPhase(bool start)
+    {
+        if (start)
+        {
+            presetLoadDone_.store(false);
+            presetLoading_.store(true);
+        }
+        else
+        {
+            presetLoadDone_.store(true);
+        }
+    }
 
     // Host parameter snapshots: engineSnapshot detects host
     // automation to apply to the engine; panelMirror tracks what

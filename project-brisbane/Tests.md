@@ -347,3 +347,8 @@ Scripts live in `project-brisbane/tools/`.
   T-V49..T-V52 40/40, mini-daw 39 + Mixer SKIP, T-V55 400/400, T-V12 43/44 (G34 again, same 3 checks); T-V39..T-V45
   39/40: RhodesBassPiano no-classic-2 once (view-switch click), 3 reruns PASS; T-V46 38/39: Bit One G33 (Memory 004
   a_p26/a_p38), reruns 2 PASS 1 FAIL (Memory 000 a_p26/a_p38): G33 is a real race in the DCO footage addresses.
+- G33 fix 2026-12-25 (T-V46, T-V12): Bit One audit test new checks "preset load keeps footages" (presets.load(0) + one
+  render: 24, 26, 35, 38 stay on) and "footage edit exclusive" (25 on after the load clears 24, 26). With the fix
+  disabled the first is BROKEN (26, 38 → 0, the T-V46 symptom); with it both WORK. T-V46 Bit One 8/8 PASS (was 3 FAIL
+  in 6); Bit One T-V39..T-V45, T-V47, mini-daw, T-V55 PASS. Other synths: BjPresets.h changed (new optional hook,
+  no behaviour change) → recompiled at the next full build.

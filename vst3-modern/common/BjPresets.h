@@ -66,6 +66,9 @@ struct PresetBackend
     // the engine); set(param, value in the parameter's units). extraParams: compared by the selftest too.
     std::function<void(const float* slot, const std::function<void(const char*, float)>& set)> extra;
     std::vector<juce::String> extraParams;
+    // optional: called with true before load() sets the parameters and with false after (G33: Bit One applies a
+    // memory's parameter batch as Bristol's load does, without the interactive side effects)
+    std::function<void(bool start)> loadPhase;
 };
 
 class Presets
@@ -113,6 +116,10 @@ public:
             return false;
         }
         const float* v = &slots_[(size_t) slot * (size_t) b_.active];
+        if (b_.loadPhase)
+        {
+            b_.loadPhase(true);
+        }
         if (map_.empty())
         {
             map_ = b_.map();
@@ -144,6 +151,10 @@ public:
                 m.param = id;
                 apply(m, x);
             });
+        }
+        if (b_.loadPhase)
+        {
+            b_.loadPhase(false);
         }
         state_.state.setProperty("bjPreset", slot, nullptr);
         return true;

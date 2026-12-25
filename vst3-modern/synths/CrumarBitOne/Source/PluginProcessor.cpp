@@ -305,7 +305,9 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw, bool /*fromPa
             }
             applyEngineMsg(layer, osc, parm, v);
             const int exclAddr = addr >= 35 ? 96 : 95;
-            if (rawAddr(layer, exclAddr) > 0.0f)
+            // G33: a memory load keeps the stored footages (Bristol: exclusivity reads the scratchpad, which a
+            // load does not write)
+            if (!memLoading_ && rawAddr(layer, exclAddr) > 0.0f)
             {
                 for (int i = 0; i < 4; ++i)
                 {
@@ -481,7 +483,7 @@ void BitOneProcessor::applyAddress(int layer, int addr, float raw, bool /*fromPa
         case 95:
         case 96: // harmonic exclusivity enable
         {
-            if (v == 0)
+            if (v == 0 || memLoading_) // G33: not while loading a memory (see bitoneHarmonics above)
             {
                 return;
             }
@@ -1343,6 +1345,9 @@ void BitOneProcessor::handleBrightonMsg(int controller, int oper, int value, int
 // setAddrParam/reverseMap, so they are not re-applied here.
 void BitOneProcessor::pollHostParams()
 {
+    // G33: read "done" before "loading": a load that ends during this poll is finished by the next one
+    const bool loadDone = presetLoadDone_.load();
+    memLoading_ = presetLoading_.load();
     for (int l = 0; l < 2; ++l)
     {
         for (int addr = 0; addr < 200; ++addr)
@@ -1355,6 +1360,12 @@ void BitOneProcessor::pollHostParams()
             }
         }
     }
+    if (memLoading_ && loadDone)
+    {
+        presetLoading_.store(false);
+        presetLoadDone_.store(false);
+    }
+    memLoading_ = false;
     const float km = rawParam("keyMode");
     if (km != globalSnapshot_[0])
     {
@@ -1837,6 +1848,7 @@ void BitOneProcessor::applySlotToLayer(int layer, int slot, int fromAddr)
         return; // FRE: previous contents keep sounding, as Bristol
     }
     const float* mem = &slots[(size_t) slot * BJ_MEM_ACTIVE];
+    memLoading_ = true; // G33: a memory load, as Bristol's (no footage exclusivity)
     for (int addr = fromAddr - 1; addr >= 0; --addr)
     {
         const auto& r = kBitOneRange[addr];
@@ -1857,6 +1869,7 @@ void BitOneProcessor::applySlotToLayer(int layer, int slot, int fromAddr)
         // panelMirror left stale: editor injects into the panel.
         applyAddress(layer, addr, raw, false);
     }
+    memLoading_ = false;
     // Sequencer/chord pattern for the slot.
     std::vector<float> seqs((size_t) BJ_MEM_SLOTS * BJ_SEQ_FLOATS);
     std::vector<unsigned char> seqOcc(BJ_MEM_SLOTS);

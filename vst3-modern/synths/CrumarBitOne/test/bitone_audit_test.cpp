@@ -409,6 +409,31 @@ int main(int argc, char** argv)
         audit("slot0 note sounds", r > 0.01 && r < 0.9, detail);
     }
 
+    // ---- G33: a preset-box load keeps the stored footages (Bristol memory load: no exclusivity) ----
+    {
+        auto pPtr = std::make_unique<BitOneProcessor>();
+        BitOneProcessor& p = *pPtr;
+        p.setPlayConfigDetails(0, 2, kSr, kBlock);
+        p.prepareToPlay(kSr, kBlock);
+        p.presets.list(); // seeds the factory memories
+        // memory 000: DCO-1 32' + 8' (24, 26) and DCO-2 32' + 4' (35, 38) on, both exclusivity switches (95, 96) on
+        const bool loaded = p.presets.load(0);
+        render(p, 0.1, {}); // the audio thread applies the parameter batch
+        const bool keep = loaded && rawAddr(p, 0, 24) > 0.5f && rawAddr(p, 0, 26) > 0.5f && rawAddr(p, 0, 35) > 0.5f &&
+                          rawAddr(p, 0, 38) > 0.5f;
+        std::snprintf(detail, sizeof(detail), "loaded %d 24..27 %.2f %.2f %.2f %.2f 35..38 %.2f %.2f %.2f %.2f",
+                      (int) loaded, rawAddr(p, 0, 24), rawAddr(p, 0, 25), rawAddr(p, 0, 26), rawAddr(p, 0, 27),
+                      rawAddr(p, 0, 35), rawAddr(p, 0, 36), rawAddr(p, 0, 37), rawAddr(p, 0, 38));
+        audit("preset load keeps footages", keep, detail);
+        // an edit after the load: turning 25 on with exclusivity on clears the other footages of DCO-1
+        setAddr(p, 0, 25, 1.0f);
+        render(p, 0.1, {});
+        const bool excl = rawAddr(p, 0, 25) > 0.5f && rawAddr(p, 0, 24) < 0.5f && rawAddr(p, 0, 26) < 0.5f;
+        std::snprintf(detail, sizeof(detail), "24..27 %.2f %.2f %.2f %.2f", rawAddr(p, 0, 24), rawAddr(p, 0, 25),
+                      rawAddr(p, 0, 26), rawAddr(p, 0, 27));
+        audit("footage edit exclusive", excl, detail);
+    }
+
     // ---- clean baseline pitch/level/stereo parity ----
     {
         auto pPtr = std::make_unique<BitOneProcessor>();
