@@ -1,11 +1,11 @@
-# Brisbane: session handover (updated 2026-12-25: format rounds 1+2 done; G33, G34 fixed)
+# Brisbane: session handover (updated 2026-12-25: format rounds 1+2 done; G33, G34 fixed; v3p3 regressions PASS)
 
 Read this first in a new session. Then read Plan.md ("After the P4.7 crosscheck", "Release preparation"), the last
 entries of Crosscheck-2026-12-15.md, Spec.md S-V19..S-V21 (0.30), Tests.md (last regression entries), and
 Conversation-2026-12-25.md.
 
 ## Where the work stopped (2026-12-25)
-- On `modernise`; to push: `git push origin modernise` (commits after 724c8c5: ea71c5e G34 + this handover). Tree clean.
+- On `modernise`; to push: `git push origin modernise` (docs commit after 8e45437). Tree clean.
 - Release preparation: **round 1 (clang-format) and round 2 (braces) DONE**, both blame-ignored, full rebuild +
   regressions after each (output `tmp/fmt1`, `tmp/fmt2`). vst3-modern `.clang-format`: Cpp = common/ style, C = Bristol
   config, `InsertBraces: true`, `BreakStringLiterals: false`; `.clang-format-ignore` for the data tables. Run
@@ -17,12 +17,12 @@ Conversation-2026-12-25.md.
   Load double clicks, shown layer after a linked full load); port's MIDI Release now releases both layers (Bristol's
   engine: allNotesOff(audiomain, -1)). Audit 52/52.
 - BjPresets.h: `{}` initializers on optional members (removes 332 -Wmissing-field-initializers).
-- **BjPresets.h changed twice → all 40 synths recompile.** Only Jupiter8 + Bit One rebuilt and tested in v3p3
-  (audit, presets, Simple view, mini-daw PASS). The rest of v3p3 is at 2e3de5f-level code.
+- v3p3 fully rebuilt after G33/G34 (2026-12-25, 64 min, 0 errors; output tmp/fmt3): all regressions PASS, audit
+  44/44, T-V55 400/400; Simple view Rhodes once (G35, watch; reruns PASS).
 
 ## Next
 1. User pushes.
-2. Full v3p3 rebuild + regressions (expect ~70 min if JUCE objects stay; round 2 took 3.5 h):
+2. DONE (tmp/fmt3). Recipe for the next full rebuild + regressions (~64 min build, ~1 h tests): tmp/fmt3/run.sh, or
    ```
    T=project-brisbane/tools; R=tmp/fmt3; mkdir -p $R
    $T/build-vst3.sh $PWD/tmp/v3p3 > $R/build.log 2>&1

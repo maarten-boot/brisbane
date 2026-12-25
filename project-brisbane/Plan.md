@@ -329,7 +329,8 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
 - [x] G33: Bit One preset-box load race fixed (2026-12-25): memory loads skip footage exclusivity, as Bristol; audit checks
 - [x] G34: Jupiter8 audit 49/52 fixed (2026-12-25): bisect → fd05ade; 3 stale test checks updated; MIDI Release now
   releases both layers, as Bristol's engine (52/52)
-- [ ] full v3p3 rebuild + 40-synth T-V39..T-V47, T-V49..T-V52, T-V12 (BjPresets.h changed: G33 hook, {} initializers)
+- [x] full v3p3 rebuild + regressions after G33/G34 (2026-12-25, tmp/fmt3): all PASS, audit 44/44; Rhodes Simple once (G35)
+- [ ] G35: watch RhodesBassPiano Simple-view switch delay (> 30 s once per full suite, two rounds; not reproduced alone)
 - Open: G12/G13, G25 (user's Windows/FL Studio test), G29 (later)
 
 ## Release preparation (user 2026-12-21: "as we near the release")

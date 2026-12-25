@@ -28,3 +28,8 @@
 - Audit 52/52 ×3.
 - BjPresets.h: `extra`, `extraParams`, `loadPhase` get `{}` initializers: 332 -Wmissing-field-initializers in the last
   full build (166 synth TUs × extra/extraParams; loadPhase would have added more).
+
+## 4. Full v3p3 rebuild + regressions (user: "start the full v3p3 rebuild and regressions")
+- Build 64 min, 0 errors, 0 missing-initializer warnings. All PASS (audit 44/44 now) except Simple view Rhodes once:
+  no-simple-2; log shows the Simple switch did happen, later than the 30 s wait, then no answer to the final Classic
+  click. Reruns 3/3, CYCLES=12 ×3 PASS. Second round in a row (round 2: no-classic-2). Logged as G35 (watch).

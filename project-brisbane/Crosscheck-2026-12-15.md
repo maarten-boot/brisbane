@@ -415,3 +415,6 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
   double clicks (full load 11, then of its link 12 into lower); save/recall read a_ while a linked full load leaves the
   upper layer shown. Test fixed. That exposed midi chan/release (rms 0.0093, just under 0.01 by luck): the port's
   BRISTOL_ALL_NOTES_OFF released the lower layer only, Bristol's engine all (allNotesOff(audiomain, -1)); port fixed.
+- G35 (new, 2026-12-25, watch): RhodesBassPiano Simple view: in the full suite a Classic/Simple switch sometimes answers
+  after > 30 s (round 2: no-classic-2; after G34: no-simple-2, the view line came late). Not reproduced alone (3 runs +
+  CYCLES=12 ×3). Suspect host load; if it recurs: timestamps in check-simple-view.sh, stack of the app while it waits.
