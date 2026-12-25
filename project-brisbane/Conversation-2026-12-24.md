@@ -80,3 +80,5 @@
 - `InsertBraces: true` in both sections of vst3-modern/.clang-format. 468 files, +22261 (all `{`/`}` lines), 9 lines
   changed = trailing comment alignment. Stable in one pass. 4 commits, blame-ignored. modnotice --check clean.
 - Full v3p3 rebuild + regressions started (tmp/fmt2).
+- Round 2 regressions (2026-12-25): build 3.5 h (every target recompiled JUCE), 0 errors. All PASS except G34 (same),
+  G33 again (2 of 4 runs: footage addresses), Rhodes view-switch click once (3 reruns PASS).

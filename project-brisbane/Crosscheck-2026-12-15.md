@@ -402,3 +402,5 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
   (bitoneHarmonics, restricted harmonics) order against the async panel sync. Watch; investigate if it recurs.
 - G34 (new, 2026-12-24, code): BristolRolandJupiter8Tests 49/52 (panel arp/poly/hold/key; memory load/full/FRE; memory
   save/recall). Deterministic, also at 3fe157f (before format round 1). Last T-V12 44/44 was 2026-12-19/20. Bisect.
+- G33 update 2026-12-25: recurs (Memory 004 and 000: a_p26/a_p38 = DCO-1 8' / DCO-2 4', panel 1 vs preset box 0);
+  always footage addresses 24..27 / 35..38 (bitoneHarmonics). Real race, not test noise: investigate next.

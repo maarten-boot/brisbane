@@ -343,3 +343,7 @@ Scripts live in `project-brisbane/tools/`.
 - Regression 2026-12-24 after format round 1 (v3p3 full rebuild, 0 errors): T-V39..T-V45 40/40, T-V47 40/40, T-V46 39/39,
   T-V49..T-V52 40/40, mini-daw (T-V8..T-V11) 39 + Mixer SKIP, T-V55 400/400, T-V12 audit 43/44: Jupiter8 49/52 (G34;
   same failures built at 3fe157f, before the round: not caused by formatting).
+- Regression 2026-12-25 after format round 2 (v3p3 full rebuild 3.5 h, all JUCE objects recompiled, 0 errors): T-V47 40/40,
+  T-V49..T-V52 40/40, mini-daw 39 + Mixer SKIP, T-V55 400/400, T-V12 43/44 (G34 again, same 3 checks); T-V39..T-V45
+  39/40: RhodesBassPiano no-classic-2 once (view-switch click), 3 reruns PASS; T-V46 38/39: Bit One G33 (Memory 004
+  a_p26/a_p38), reruns 2 PASS 1 FAIL (Memory 000 a_p26/a_p38): G33 is a real race in the DCO footage addresses.

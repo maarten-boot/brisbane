@@ -326,7 +326,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
 - [x] G30: Simple-view faders take keyboard focus (Tab + arrows, S-V19); selftest checks focus + Up key (2026-12-24)
 - [ ] G31: rebuild v3w (first Windows compile of S-V20/S-V21 code), T-V20, T-V32; then v3c, packages
 - [x] G32: Bit One values in Bristol ranges (text only, 0..1 storage kept); 0/1 addresses stay faders (2026-12-24, T-V55)
-- [ ] G33: Bit One T-V46 flake (Memory 006 DCO 4' panel vs preset box); investigate if it recurs
+- [ ] G33: Bit One T-V46 race (DCO footage 24..27/35..38: panel 1, preset box 0); recurs (memories 000, 004, 006): investigate
 - [ ] G34: Jupiter8 audit test 49/52 (panel arp/poly/hold, memory load, save/recall); pre-existing before round 1; bisect
 - [ ] full v3p3 rebuild + 40-synth T-V39..T-V47, T-V49..T-V52 (BjModules.h changed)
 - Open: G12/G13, G25 (user's Windows/FL Studio test), G29 (later)
@@ -345,7 +345,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   `InsertBraces: true` + short-statement options off; `switch`/`case` labels need no braces of their own.
   - 2026-12-24: Bristol tree done in P2b.7. vst3-modern: 22261 brace lines in 468 files, nothing else but 9 trailing
     comments re-aligned; stable in one pass; S-N4 check clean. Commits 0a4cd21 1b0e9d2 5bd8656 2e3de5f (blame-ignored).
-  - [ ] full v3p3 rebuild + regressions (output tmp/fmt2)
+  - [x] full v3p3 rebuild + regressions (tmp/fmt2): PASS except G34 (pre-existing), G33 (recurs), one Rhodes view-switch flake
 - Each round its own commit, listed in `.git-blame-ignore-revs`; full build + regression tests after each.
 
 ## Phase 5 — Later (separate decisions)
