@@ -55,3 +55,5 @@
 - Plugins already report 0.1.0 (`project(BrisbaneVST3 VERSION 0.1.0)`, JucePlugin_VersionString); packages from
   875a344 stay valid (code unchanged since). CHANGELOG.md written; README status line.
 - Tag waits for the user's tarball preview.
+- User: "tarball looks fine, make the v0.1.0 tag": annotated tag v0.1.0 on 84fa542 (local; user pushes it and creates
+  the release).

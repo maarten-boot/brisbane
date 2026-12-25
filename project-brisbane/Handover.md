@@ -1,4 +1,4 @@
-# Brisbane: session handover (updated 2026-12-25: format rounds 1+2 done; G33, G34 fixed; v3p3 regressions PASS; G31 packages; crosscheck before release)
+# Brisbane: session handover (updated 2026-12-25: format rounds 1+2 done; G33, G34 fixed; v3p3 regressions PASS; G31 packages; crosscheck before release; tag v0.1.0)
 
 Read this first in a new session. Then read Plan.md ("After the P4.7 crosscheck", "Release preparation"), the last
 entries of Crosscheck-2026-12-15.md, Spec.md S-V19..S-V21 (0.30), Tests.md (last regression entries), and
@@ -34,12 +34,9 @@ Conversation-2026-12-25.md.
 3. G31 DONE (875a344): v3w, v3c, packages `tmp/brisbane-u2404.tar.gz` + `tmp/brisbane-win64.zip` (ID
    modernise-188-g875a344), all checks PASS. Handed to the user; G25 (Windows/FL Studio) waits on their test.
 4. Crosscheck before release DONE (048826d): Spec 0.31 (S-C6), docs fixed; G36 validator 40/40 ×3 (extensive on v3p3).
-5. Release v0.1.0 (G37, user decided): CHANGELOG.md done. Waiting for the user's tarball preview; then Claude makes the
-   local annotated tag `git tag -a v0.1.0 -m "Brisbane 0.1.0: first test release"` on the then-HEAD (code = 875a344),
-   user runs `git push origin v0.1.0` and
+5. Release v0.1.0: tag v0.1.0 made on 84fa542 (user's tarball preview OK). User: `git push origin v0.1.0`, then
    `gh release create v0.1.0 tmp/brisbane-u2404.tar.gz tmp/brisbane-win64.zip --title "Brisbane 0.1.0"
-   --notes-file <(sed -n '/^## 0.1.0/,$p' CHANGELOG.md)`. If the preview finds a code bug: fix, rebuild v3c + v3w
-   + packages, rerun their checks first.
+   --notes-file <(sed -n '/^## 0.1.0/,$p' CHANGELOG.md)`. After it: CLAUDE.md CI/release cleanup check (gh read-only).
 - Host has 6 CPUs; the user allowed -j6 once (2026-12-25, no other builds). Default stays JOBS=2; ask again.
 - Known flake: RhodesBassPiano simple-view view-switch click (once in round 2; reruns PASS).
 - Rule: never edit tracked files while a build compiles from the tree (stop it, or use a worktree).
