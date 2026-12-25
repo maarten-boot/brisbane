@@ -410,3 +410,8 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
   the stored footages (its exclusivity reads the scratchpad, which MEM_LOADING does not write; the 95/96 enable branch is
   dead code: c is set to 2 before `if (c == 0)`). Fix: `PresetBackend::loadPhase` hook; Bit One applies a preset
   batch and program-change loads with exclusivity off (`memLoading_`); edits keep it.
+- G34 FIXED 2026-12-25: bisect: f64237d 52/52, fd05ade 49/52. No code bug in fd05ade; the test held three stale
+  assumptions: Hold Upper → lower (Bristol bug fd05ade fixed); Load single then Load twice within 1 s chained two
+  double clicks (full load 11, then of its link 12 into lower); save/recall read a_ while a linked full load leaves the
+  upper layer shown. Test fixed. That exposed midi chan/release (rms 0.0093, just under 0.01 by luck): the port's
+  BRISTOL_ALL_NOTES_OFF released the lower layer only, Bristol's engine all (allNotesOff(audiomain, -1)); port fixed.

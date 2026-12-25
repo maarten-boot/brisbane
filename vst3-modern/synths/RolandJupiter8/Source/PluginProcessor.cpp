@@ -706,7 +706,9 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
     {
         if ((value & 0xffffff00) == 0x800) // BRISTOL_ALL_NOTES_OFF
         {
-            allNotesOff(layer, false);
+            // G34: both layers, as Bristol's engine (bristolsystem.c: allNotesOff(audiomain, -1), "ALL notes, ALL
+            // synths"); the panel's MIDI Release sends it on the lower layer's id only.
+            allNotesOff(-1, false);
         }
         else if ((value & 0xffffff00) == 0x900) // LOWKEY
         {
@@ -788,7 +790,7 @@ void JupiterProcessor::handleBrightonMsg(int controller, int oper, int value, in
                     setLayerParam(layer, "polyMode", 3.0f);
                 }
                 break;
-            case 16: // CHORD_ENABLE (Hold; lower layer, Bristol bug)
+            case 16: // CHORD_ENABLE (Hold; per layer since fd05ade fixed Bristol's Hold Upper -> lower bug)
                 L.chordOn = value != 0;
                 setParam(layer == 0 ? "holdLower" : "holdUpper", L.chordOn ? 1.0f : 0.0f);
                 break;

@@ -327,8 +327,9 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
 - [ ] G31: rebuild v3w (first Windows compile of S-V20/S-V21 code), T-V20, T-V32; then v3c, packages
 - [x] G32: Bit One values in Bristol ranges (text only, 0..1 storage kept); 0/1 addresses stay faders (2026-12-24, T-V55)
 - [x] G33: Bit One preset-box load race fixed (2026-12-25): memory loads skip footage exclusivity, as Bristol; audit checks
-- [ ] G34: Jupiter8 audit test 49/52 (panel arp/poly/hold, memory load, save/recall); pre-existing before round 1; bisect
-- [ ] full v3p3 rebuild + 40-synth T-V39..T-V47, T-V49..T-V52 (BjModules.h changed)
+- [x] G34: Jupiter8 audit 49/52 fixed (2026-12-25): bisect → fd05ade; 3 stale test checks updated; MIDI Release now
+  releases both layers, as Bristol's engine (52/52)
+- [ ] full v3p3 rebuild + 40-synth T-V39..T-V47, T-V49..T-V52, T-V12 (BjPresets.h changed: G33 hook, {} initializers)
 - Open: G12/G13, G25 (user's Windows/FL Studio test), G29 (later)
 
 ## Release preparation (user 2026-12-21: "as we near the release")

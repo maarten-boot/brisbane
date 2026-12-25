@@ -13,3 +13,18 @@
   and 95/96 skip exclusivity while `memLoading_`.
 - Audit test: 2 new checks (load keeps footages; edit stays exclusive). Negative check: fix off → BROKEN (26, 38 = 0).
 - T-V46 Bit One 8/8; T-V39..45, T-V47, mini-daw, T-V55, audit PASS.
+
+## 3. G34 Jupiter8 audit 49/52 (user: "bisect the Jupiter8 audit failure next")
+- Bisect (worktree, Jupiter8 + tests only): f64237d 52/52, fd05ade 49/52 → fd05ade (Jupiter8 presets + Classic fixes).
+- Not a code bug: three stale test assumptions:
+  - Hold: test expected Bristol's bug (Hold Upper → holdLower); fd05ade fixed it. Now holdUpper 1, holdLower 0.
+  - Memory load: Load single 13, then Load twice within 1 s = two chained double clicks: full load 11, then full load
+    of the link 12 (into lower since fd05ade). Old "shown layer" load gave the expected values by luck. Test now waits
+    out the 1 s window before the double click and before the FRE single load.
+  - Save/recall: a linked full load leaves the upper layer shown; single loads go there. Test reads the shown layer.
+- Then midi chan/release BROKEN (rms 0.0163; was 0.0093, just under 0.01 by luck): port's BRISTOL_ALL_NOTES_OFF
+  released only the lower layer; Bristol's engine releases all (bristolsystem.c allNotesOff(audiomain, -1)). Port fixed:
+  allNotesOff(-1, false). Release rms now 0.0000.
+- Audit 52/52 ×3.
+- BjPresets.h: `extra`, `extraParams`, `loadPhase` get `{}` initializers: 332 -Wmissing-field-initializers in the last
+  full build (166 synth TUs × extra/extraParams; loadPhase would have added more).

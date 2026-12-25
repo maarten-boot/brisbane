@@ -352,3 +352,7 @@ Scripts live in `project-brisbane/tools/`.
   disabled the first is BROKEN (26, 38 → 0, the T-V46 symptom); with it both WORK. T-V46 Bit One 8/8 PASS (was 3 FAIL
   in 6); Bit One T-V39..T-V45, T-V47, mini-daw, T-V55 PASS. Other synths: BjPresets.h changed (new optional hook,
   no behaviour change) → recompiled at the next full build.
+- G34 fix 2026-12-25 (T-V12): bisect f64237d 52/52 / fd05ade 49/52; Jupiter8 audit test updated (Hold Upper, 1 s
+  double-click window, shown layer) and port's MIDI Release releases both layers: audit 52/52 ×3. Jupiter8 + Bit One
+  rebuilt with BjPresets.h {} initializers (0 errors, 0 -Wmissing-field-initializers): T-V12 52/52 + Bit One 100/100,
+  T-V46 2/2, T-V39..T-V45 2/2, mini-daw 2/2. Other 38 synths: next full rebuild.

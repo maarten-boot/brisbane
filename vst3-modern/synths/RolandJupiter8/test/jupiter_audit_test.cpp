@@ -1144,8 +1144,10 @@ int main(int argc, char** argv)
             clickDev(64); // poly2
             const float poly2 = raw(bp, "a_polyMode");
             clickDev(63); // poly1
-            clickDev(93); // Hold Upper (Bristol bug: lower chord)
-            const float holdBug = raw(bp, "holdLower");
+            // Hold Upper: Bristol's dead c == 81 test sent it to the lower layer; fixed in fd05ade (G34)
+            clickDev(93);
+            const float holdUp = raw(bp, "holdUpper");
+            const float holdLow = raw(bp, "holdLower");
             clickDev(93);
             clickDev(94); // mod layer 1 toggle
             const float modEn = raw(bp, "modEnLower");
@@ -1159,12 +1161,13 @@ int main(int argc, char** argv)
             const float keyDual = raw(bp, "keyMode");
             std::snprintf(detail, sizeof(detail),
                           "arpRange %.0f arpDir %.0f->%.0f poly %.0f/%.0f/%.0f "
-                          "holdUpper->lower %.0f modEn %.0f key %.0f/%.0f/%.0f",
-                          arpRange, arpDir, arpOff, polySolo, polyUni, poly2, holdBug, modEn, keySplit, keyAll,
+                          "hold upper %.0f lower %.0f modEn %.0f key %.0f/%.0f/%.0f",
+                          arpRange, arpDir, arpOff, polySolo, polyUni, poly2, holdUp, holdLow, modEn, keySplit, keyAll,
                           keyDual);
             audit("panel arp/poly/hold/key",
                   arpRange == 0.0f && arpDir == 2.0f && arpOff == -1.0f && polySolo == 0.0f && polyUni == 1.0f &&
-                      poly2 == 3.0f && holdBug > 0.5f && keySplit == 1.0f && keyAll == 2.0f && keyDual == 0.0f,
+                      poly2 == 3.0f && holdUp > 0.5f && holdLow < 0.5f && keySplit == 1.0f && keyAll == 2.0f &&
+                      keyDual == 0.0f,
                   detail);
 
             // Arp rate slider, int/ext, volume/balance/tune knobs,
@@ -1281,8 +1284,11 @@ int main(int argc, char** argv)
             clickDev(108); // patch 3
             clickDev(114); // load (single: layer only)
             const float slot13Cut = raw(bp, "a_cutoff");
-            // Double-click load slot 11 (full, linked upper 12)
+            // Double-click load slot 11 (full: lower 11, linked upper 12). Wait out the window of the load above
+            // first (G34: else the first click already ends a double click and the second one starts another full
+            // load, of the linked memory 12).
             clickDev(106); // patch 1
+            juce::Thread::sleep(1100);
             clickDev(114);
             clickDev(114);
             const float slot11Cut = raw(bp, "a_cutoff");
@@ -1291,9 +1297,12 @@ int main(int argc, char** argv)
             // Empty slot FRE: bank 8 patch 8
             clickDev(122); // bank 8
             clickDev(113); // patch 8
-            const float beforeFre = raw(bp, "a_cutoff");
+            // G34: a linked full load leaves the upper layer shown, so the single loads below go to that layer
+            const char* shownCut = bjPanelLayer() == 0 ? "a_cutoff" : "b_cutoff";
+            const float beforeFre = raw(bp, shownCut);
+            juce::Thread::sleep(1100);
             clickDev(114);
-            const float afterFre = raw(bp, "a_cutoff");
+            const float afterFre = raw(bp, shownCut);
             std::snprintf(detail, sizeof(detail),
                           "slot13 cut %.3f slot11 %.3f slot12 %.3f dual %.0f "
                           "FRE %.3f->%.3f",
@@ -1309,16 +1318,16 @@ int main(int argc, char** argv)
             bp.syncingToGui = true;
             bjSetDevicePanel(g_win, 0, 30, 0.222f);
             bp.syncingToGui = false;
-            setParam(bp, "a_cutoff", 0.222f);
+            setParam(bp, shownCut, 0.222f);
             clickDev(123); // save (double-click)
             clickDev(123);
-            setParam(bp, "a_cutoff", 0.9f);
+            setParam(bp, shownCut, 0.9f);
             bp.syncingToGui = true;
             bjSetDevicePanel(g_win, 0, 30, 0.9f);
             bp.syncingToGui = false;
             juce::Thread::sleep(1100);
             clickDev(114); // load single
-            const float recalled = raw(bp, "a_cutoff");
+            const float recalled = raw(bp, shownCut);
             std::snprintf(detail, sizeof(detail), "saved cutoff 0.222 recalled %.3f", recalled);
             audit("memory save/recall", std::abs(recalled - 0.222f) < 0.02f, detail);
 

@@ -62,13 +62,14 @@ struct PresetBackend
     int slots = 1000, active = 0;                          // slots, device values per slot
     std::function<std::vector<PresetMapEntry>()> map;      // from the editor's kDeviceSync
     int (*deviceOf)(int index, float value, int* panel, int* device) = nullptr; // bj_memory.c walk; null: panel 0
+    // the optional members have {} initializers: synths that leave them out need no -Wmissing-field-initializers
     // optional, after the map: what the panel's Load does besides the device walk (e.g. OB-X sends the stored PW to
     // the engine); set(param, value in the parameter's units). extraParams: compared by the selftest too.
-    std::function<void(const float* slot, const std::function<void(const char*, float)>& set)> extra;
-    std::vector<juce::String> extraParams;
+    std::function<void(const float* slot, const std::function<void(const char*, float)>& set)> extra{};
+    std::vector<juce::String> extraParams{};
     // optional: called with true before load() sets the parameters and with false after (G33: Bit One applies a
     // memory's parameter batch as Bristol's load does, without the interactive side effects)
-    std::function<void(bool start)> loadPhase;
+    std::function<void(bool start)> loadPhase{};
 };
 
 class Presets
