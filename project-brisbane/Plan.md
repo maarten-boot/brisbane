@@ -332,7 +332,11 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
 - [x] full v3p3 rebuild + regressions after G33/G34 (2026-12-25, tmp/fmt3): all PASS, audit 44/44; Rhodes Simple once (G35)
 - [ ] G35: watch RhodesBassPiano Simple-view switch delay (> 30 s once per full suite, two rounds; not reproduced alone)
 - [x] G36: T-V7 validator before release (2026-12-25, 875a344): v3c 40/40 (47 tests), v3w Wine 40/40, v3p3 extensive 40/40 (537)
-- [ ] G37: release checklist (user decision): version/tag, release notes, where to publish (S-L4), CI/release cleanup rule
+- [ ] G37: release v0.1.0 (user 2026-12-25: version 0.1.0 / tag v0.1.0, CHANGELOG.md + the same as release notes, GitHub
+  release with tarball + zip; user runs push and `gh release create`)
+  - [x] CHANGELOG.md, README status; plugins already report 0.1.0 (CMake project VERSION); packages from 875a344 (no rebuild)
+  - [ ] after the user's tarball preview: annotated tag v0.1.0 (Claude, local), user pushes the tag, creates the release
+  - [ ] after the release: CLAUDE.md CI/release cleanup check (> 2 releases and artifacts > 14 days)
 - [ ] User: last preview of `tmp/brisbane-u2404.tar.gz` (875a344) before the release
 - Open: G12/G13, G25 (user's Windows/FL Studio test), G29 (later)
 

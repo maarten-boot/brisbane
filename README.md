@@ -4,7 +4,7 @@ Brisbane is a continuation of **Bristol/Brighton** 0.60.11, the synthesizer
 emulation package by Nick Copeland, and of the **VST3 port** of its emulations by
 Retromelon's TOYZ. The name is a play on Bristol and Brighton.
 
-Status: work in progress, no release yet.
+Status: first test release 0.1.0 (Linux and Windows packages); see [CHANGELOG.md](CHANGELOG.md).
 
 ## Goals
 1. The original Bristol builds and runs on a current Linux (gcc 15 / C23, PipeWire, JACK). **Done** (phases 1–2; phase 2b: clang-format style, clang build).

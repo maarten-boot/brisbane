@@ -34,8 +34,12 @@ Conversation-2026-12-25.md.
 3. G31 DONE (875a344): v3w, v3c, packages `tmp/brisbane-u2404.tar.gz` + `tmp/brisbane-win64.zip` (ID
    modernise-188-g875a344), all checks PASS. Handed to the user; G25 (Windows/FL Studio) waits on their test.
 4. Crosscheck before release DONE (048826d): Spec 0.31 (S-C6), docs fixed; G36 validator 40/40 ×3 (extensive on v3p3).
-5. Open: G37 release checklist (user: version/tag, release notes, where to publish); user's last tarball preview
-   (875a344, current); then the release steps.
+5. Release v0.1.0 (G37, user decided): CHANGELOG.md done. Waiting for the user's tarball preview; then Claude makes the
+   local annotated tag `git tag -a v0.1.0 -m "Brisbane 0.1.0: first test release"` on the then-HEAD (code = 875a344),
+   user runs `git push origin v0.1.0` and
+   `gh release create v0.1.0 tmp/brisbane-u2404.tar.gz tmp/brisbane-win64.zip --title "Brisbane 0.1.0"
+   --notes-file <(sed -n '/^## 0.1.0/,$p' CHANGELOG.md)`. If the preview finds a code bug: fix, rebuild v3c + v3w
+   + packages, rerun their checks first.
 - Host has 6 CPUs; the user allowed -j6 once (2026-12-25, no other builds). Default stays JOBS=2; ask again.
 - Known flake: RhodesBassPiano simple-view view-switch click (once in round 2; reruns PASS).
 - Rule: never edit tracked files while a build compiles from the tree (stop it, or use a worktree).

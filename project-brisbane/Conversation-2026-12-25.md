@@ -49,3 +49,9 @@
 - User: "if you build the tar bundle again i can do a last preview": the tarball from 875a344 is current (no code change
   since); no rebuild.
 - G36 closed: validator v3c 40/40, v3w (Wine) 40/40, v3p3 extensive 40/40 (537 tests each).
+
+## 7. Release 0.1.0 (user: "i'll test the tarball first; ok proceed")
+- User answers: version 0.1.0, tag v0.1.0; CHANGELOG.md + the same as release notes; GitHub release (user runs it).
+- Plugins already report 0.1.0 (`project(BrisbaneVST3 VERSION 0.1.0)`, JucePlugin_VersionString); packages from
+  875a344 stay valid (code unchanged since). CHANGELOG.md written; README status line.
+- Tag waits for the user's tarball preview.
