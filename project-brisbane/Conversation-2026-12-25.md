@@ -41,3 +41,10 @@
 - Packages `tmp/brisbane-u2404.tar.gz` (158 MB), `tmp/brisbane-win64.zip` (290 MB): tarball install.sh in a fake HOME
   40/40/40, uninstall leaves only mimeinfo.cache; T-V33 fresh Wine prefix: install rc 0, 40 + 40 byte-identical,
   cache removed, uninstall rc 0, both folders gone.
+
+## 6. Crosscheck before release (user: "start the crosscheck before release")
+- modnotice 0/1161; clang-format 0 in both trees. Spec 0.31: S-C6 (vst3-modern style), T-C8. README (goal 2 status),
+  vst3-modern/README ("Code style"), Findings (G33, G34). New G36 (validator last 12-16: rerun started), G37 (release
+  checklist undefined: user).
+- User: "if you build the tar bundle again i can do a last preview": the tarball from 875a344 is current (no code change
+  since); no rebuild.

@@ -25,6 +25,10 @@ Scripts live in `project-brisbane/tools/`.
 - T-C4 [S-C3] `CC=clang` build → 0 errors. Result: PASS 2026-12-15 (120 warnings, nearly all unused-variable/-function; 4 suspects in Findings.md)
 - T-C5 [S-C4] `.git-blame-ignore-revs` lists the 12 reformat commits; `mkdiff.sh -f` → 165 files changed (raw: 355). Result: PASS 2026-12-15
 - T-C7 [S-C5, S-C2] `InsertBraces` adds only brace lines; `-g0` objects identical before/after for default, `--enable-jack-session`, `--disable-jack` and `-DBRISTOL_DBG -DDEBUG -DIOCTL_DBG` builds. Result: PASS 2026-12-15 (0 of 222/222/222/219 differ)
+- T-C8 [S-C6] in `vst3-modern/`: `git ls-files '*.c' '*.h' '*.cpp' | xargs clang-format --dry-run` → 0 warnings; round 1 diff
+  empty after stripping whitespace, round 2 diff adds only `{`/`}` lines; `modnotice.py --check` clean; full v3p3 build and
+  the regression tests after each round. Result: PASS 2026-12-24/25 (rounds 1 and 2, Conversation-2026-12-24/25); again 0
+  warnings at the 2026-12-25 crosscheck.
 - T-C6 [S-B7] gcc 15 default build warnings ≤ Phase 2 (225). Result: PASS 156 (65 misleading-indentation gone after reformat, logged in `logs/p2b-misleading-indentation.log`)
 
 ## Runtime (phase 2)

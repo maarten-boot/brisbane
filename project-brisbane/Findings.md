@@ -340,3 +340,8 @@ clang 21 warnings (line numbers as of 7fe811a):
   38 synths with presets.
 - EmsSynthiAks PASS (Conversation-2026-12-22 §10): memory index = device = parameter d<i>; the list load replays the
   panel's Load button (sAksMemory c 1) and polls the memory diff. All 39 synths with memories have presets.
+- 2026-12-25 port fixes after the format rounds: CrumarBitOne preset-box loads raced the audio thread's parameter poll:
+  the footage-exclusivity enable (95/96) cleared a memory's stored footages after the first (G33). Bristol keeps them
+  (MEM_LOADING; its own enable branch is dead code: c set to 2 before `if (c == 0)`); loads now skip exclusivity.
+  RolandJupiter8: MIDI Release released only the lower layer; Bristol's engine releases all notes of all synths
+  (bristolsystem.c `allNotesOff(audiomain, -1)`); fixed (G34). The audit test's stale checks after fd05ade updated.

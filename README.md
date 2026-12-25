@@ -8,7 +8,8 @@ Status: work in progress, no release yet.
 
 ## Goals
 1. The original Bristol builds and runs on a current Linux (gcc 15 / C23, PipeWire, JACK). **Done** (phases 1–2; phase 2b: clang-format style, clang build).
-2. Linux VST3 builds of the synths (phases 3–4).
+2. VST3 builds of the 40 synths, plus a standalone app for each (phases 3–4). **Done** for Linux (Ubuntu 24.04+, Debian 13+,
+   Fedora 44+) and Windows x86_64, see `vst3-modern/README.md`; testing before the first release.
 3. macOS, later.
 4. A "super synth": documented modules and one dynamically configured engine holding all synths (phase 6).
 5. Finish the emulations Bristol left unfinished (phase 7).

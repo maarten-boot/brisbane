@@ -418,3 +418,31 @@ Spec 0.8 (S-V11, S-V13) against Plan, Tests, vst3-modern and tools; rebuilt `tmp
 - G35 (new, 2026-12-25, watch): RhodesBassPiano Simple view: in the full suite a Classic/Simple switch sometimes answers
   after > 30 s (round 2: no-classic-2; after G34: no-simple-2, the view line came late). Not reproduced alone (3 runs +
   CYCLES=12 ×3). Suspect host load; if it recurs: timestamps in check-simple-view.sh, stack of the app while it waits.
+
+# Crosscheck before release (2026-12-25, after 95938f7)
+
+Scope: changes since the P4.7 crosscheck (768dceb): G30..G35, format rounds 1+2, G31 (v3w, v3c, packages).
+
+## Spec ↔ tests ↔ code
+- S-C1..S-C5 (Bristol tree) ↔ T-C1, T-C7: `clang-format --dry-run` 0 warnings. vst3-modern: 0 warnings, but no Spec item
+  covered its style → S-C6 added (Spec 0.31), test T-C8.
+- S-N4 ↔ `modnotice.py --check`: 0 of 1161 modified files need a notice.
+- S-V19 Tab/arrow keys (G30) ↔ T-V41 selftest focus + Up key ↔ `BjSimpleView.h addControl`. Bit One ranges (G32) ↔ T-V55.
+  Preset load = Bristol load (G33: no footage exclusivity) ↔ T-V46, Bit One audit "preset load keeps footages".
+- S-V11 audit ↔ T-V12 44/44 (Jupiter8 test updated, G34). S-V12 ↔ v3c ABI 40/40 (GLIBC ≤ 2.39). S-V7, S-V17 Windows ↔
+  T-V20, T-V32, T-V33 PASS at 875a344. S-V5/S-V17 install ↔ tarball install.sh PASS.
+- S-V8 validator ↔ T-V7: last run 2026-12-16 (P4.2), before presets, Simple view, value text, window work, and S-V8 says
+  extensive mode runs per release → G36, run started (v3c default, v3w Wine default, v3p3 `-e`).
+
+## Doc mismatches, fixed
+- vst3-modern/README.md: nothing on the code style or `.clang-format`: section "Code style" added (incl. loadPhase).
+- README.md goal 2 had no status: Linux + Windows VST3 and apps done, testing before the first release.
+- Findings.md: G33 and G34 port fixes added.
+
+## Gaps
+- G36 (new): T-V7 validator not rerun since 2026-12-16 (see above). Running.
+- G37 (new, user decision): no release checklist: version number / tag name (only upstream tags exist), release notes
+  or changelog, where the packages are published (GitHub release? S-L4 "GitHub publication" is still under Later), and
+  the CLAUDE.md CI/release cleanup rule once releases exist.
+- Open: G35 (watch), G12/G13/G25 (user's Windows/FL Studio test), G29 (later); user's last preview of the tarball
+  (875a344, current: no code change since).

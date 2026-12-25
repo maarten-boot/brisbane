@@ -189,6 +189,16 @@ ASAN_LOG_DIR=$PWD/tmp/t-v24/asan MINIDAW=$PWD/project-brisbane/tools/asan-minida
 - Tests: `project-brisbane/tools/check-simple-view.sh`, `check-presets.sh`, `check-schematic-view.sh`,
   `check-window-view.sh`, `check-bjmodules.cpp`, `check-schematic.cpp` (T-V39..T-V54).
 
+## Code style (release preparation, 2026-12-24/25)
+
+- `.clang-format`: C++ files in the `common/` style (Allman, 4 spaces, 120 columns, `float* p`, `(float) x`), C files in
+  the Bristol tree's style; braces on every control body; long string literals are not split. `.clang-format-ignore`
+  lists the generated or hand-laid tables (BitmapManifest.h, blo_tables.h, Hammond tables).
+- Run `clang-format -i` on the files you touch. The bulk reformat commits are in `../.git-blame-ignore-revs`
+  (`git config blame.ignoreRevsFile .git-blame-ignore-revs`).
+- `common/BjPresets.h`: a synth may set `PresetBackend::loadPhase` to know when a preset load sets its parameters
+  (Bit One: no footage exclusivity during a load, as Bristol's memory load).
+
 ## Synths
 
 | Folder | Plugin target | Original folder in `Bristol - VST3/` | PLUGIN_CODE |
