@@ -57,3 +57,6 @@
 - Tag waits for the user's tarball preview.
 - User: "tarball looks fine, make the v0.1.0 tag": annotated tag v0.1.0 on 84fa542 (local; user pushes it and creates
   the release).
+- User pushed and released. Cleanup check (CLAUDE.md, read-only gh): 1 release (v0.1.0, Latest, not draft/pre; assets
+  brisbane-u2404.tar.gz 158397651 B, brisbane-win64.zip 290334122 B = local files), 0 workflows, 0 CI artifacts, no
+  .github/: nothing to clean.
