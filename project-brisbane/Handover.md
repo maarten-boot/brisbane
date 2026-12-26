@@ -1,4 +1,4 @@
-# Brisbane: session handover (updated 2026-12-26: G29 rolled out to all 40 synths; crosscheck done; Hammond HiDPI fixed)
+# Brisbane: session handover (updated 2026-12-26: G29 done on all 40; crosscheck done; v3p3, v3w, v3c built and checked)
 
 Read this first in a new session. Then Plan.md section "G29 Classic editor at the window's pixel size", Spec.md S-V22
 (0.32), Tests.md T-V56/T-V57, Findings.md "Editor upscaling (G29)", Conversation-2026-12-26.md (§3).
@@ -21,14 +21,13 @@ Read this first in a new session. Then Plan.md section "G29 Classic editor at th
   native Bristol tmp/bm builds.
 
 ## Next
-1. User pushes; user looks at screenshots, e.g. tmp/g29/full/cs/<S>/w2.png, w3.png (2x/3x), tmp/g29/full/csh (HiDPI).
+1. User pushes. tmp/g29 deleted (screenshots gone; rerun T-V57 to see them again).
 2. Done after the crosscheck: Spec 0.33 (measured re-render time), T-V56 value check, Hammond HiDPI (its plugin
    target had JUCE_USE_XRANDR=0; T-V57 HIDPI now 40/40 expected: Hammond 3/3, others unchanged).
-3. v3w (Windows) and v3c builds with the rollout; then a release (0.2.0?) if the user wants.
+3. v3w (check-vst3-win 9/9, standalone-win 41/41) and v3c (ABI 40/40) built at the G29 state. Next: a release
+   (0.2.0?) if the user wants; nit in Plan (int→float warning in toBrighton, clang).
 4. Labels stay Bristol's bitmaps (upscaled blueprints = G29b, not planned).
 5. Other candidates: G25 Windows/FL Studio (user); G35 (watch); Phase 6 / Phase 7.
-- Cleanup: tmp/g29 (~7 GB incl. the ASan builddir tmp/g29/asan) to delete after the user has looked; keep scripts?
-  (gui*.sh, stale.py: ad hoc, the tools replace them).
 - Full rebuild + regressions recipe (~96 min build since JUCE patch 2, ~1 h tests):
    ```
    T=project-brisbane/tools; R=tmp/<run>; mkdir -p $R

@@ -43,3 +43,8 @@
   changed; output LEDs skipped: flash phase toggles per redraw).
 - Hammond HiDPI: gdb showed Hammond never queries RANDR; its plugin target had JUCE_USE_XRANDR=0 / XINERAMA=0 (porter's,
   since import), so JUCE's fallback display path never reads the scale. Removed; Hammond HIDPI 3/3, regressions PASS.
+
+## 5. Builds (user: "pushed; build v3w and clean up tmp/g29", "then build v3c too")
+- tmp/g29 deleted (9.0 GB incl. ASan builddir). v3w 7 min: Windows checks 9/9 + 41/41. v3c 62 min: ABI 40/40.
+  (A first v3c queue started at once by mistake; stopped within seconds, then queued after v3w.)
+- Nit found: clang int→float warning in toBrighton (40 editors); deferred.

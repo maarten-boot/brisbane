@@ -374,6 +374,8 @@ Scripts live in `project-brisbane/tools/`.
   Fixed 2026-12-26 (crosscheck): Hammond's plugin target had `JUCE_USE_XRANDR=0` (porter's, test-target flags on the
   main target) → removed: HIDPI RUNS=3 3/3 (first 1616x578), 1x RUNS=2 2/2; Hammond simple, schematic, presets, window
   view, GUI smoke, standalone, mini-daw PASS.
+- Regression 2026-12-26 G29 rollout, other builds: v3w check-vst3-win 9/9 (wine load 40/40), check-standalone-win
+  41/41; v3c check-vst3-abi 40/40 (max GLIBC_2.39, GLIBCXX_3.4.32).
 - Regression 2026-12-26 MoogVoyager after G29 step 0 (v3p3 + tmp/keys): T-V15 GUI smoke PASS, T-V49..T-V52 PASS,
   T-V27 keys PASS (44 keys, OLD=1 fails), T-V23 teardown PASS (leaks=0).
 - Regression 2026-12-26 G29 rollout, native (tmp/keys): T-V27 37 PASS + 3 n/a (as 2026-12-19), T-V23 40/40 (leaks=0).

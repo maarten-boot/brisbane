@@ -373,7 +373,10 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - [x] HammondOrgan opened at scale 1 under HiDPI: its plugin target had `JUCE_USE_XRANDR=0`/`XINERAMA=0` (only
     the test targets of the other synths have them); removed, HIDPI PASS (2026-12-26)
   - [x] crosscheck 2026-12-26: Spec 0.33 re-render time as measured; T-V56 checks control values unchanged by a resize
-  - [ ] v3w build (Windows: JUCE patch Linux-only, scale from Windows DPI); v3c
+  - [x] v3w build (2026-12-26, incremental 7 min): check-vst3-win 9/9 (wine load 40/40), check-standalone-win 41/41
+  - [x] v3c build (62 min): ABI 40/40 (max GLIBC_2.39)
+  - [ ] nit: clang (v3w) -Wimplicit-int-float-conversion in `toBrighton` (`pos.x * w`), 2 lines x 40 editors: write
+    `(float) w`; next time the editors are touched (needs rebuilds of v3p3/v3w/v3c)
 - [ ] Windows/macOS check of HiDPI scale (user)
 
 ## Release preparation (user 2026-12-21: "as we near the release")
