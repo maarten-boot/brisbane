@@ -338,7 +338,14 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - [x] user's tarball preview OK (2026-12-25); annotated tag v0.1.0 on 84fa542 (Claude, local)
   - [x] user pushed the tag and created the GitHub release (2026-12-25, "Latest", 2 assets, sizes = local packages)
   - [x] cleanup check 2026-12-25: 1 release, 0 workflows, 0 artifacts: nothing to remove
-- [ ] User: last preview of `tmp/brisbane-u2404.tar.gz` (875a344) before the release
+- [x] User: last preview of `tmp/brisbane-u2404.tar.gz` (875a344) before the release (done 2026-12-25)
+- [ ] G38: release v0.2.0 (user 2026-12-27: "prepare release 0.2.0"; G29 + Hammond HiDPI + libbrighton fixes)
+  - [x] checks: modnotice 0/1161, clang-format both trees 0 deviations; nit fixed (int→float in 40 editors)
+  - [x] version 0.2.0 (vst3-modern/CMakeLists.txt), CHANGELOG.md 0.2.0, README status
+  - [ ] v3c + v3w rebuild at the release commit (version changes every module); validator v3c + v3w (T-V7);
+    check-vst3-abi, check-vst3-win, check-standalone-win; packages (pack-linux.sh, pack-win.sh) + install tests
+  - [ ] user previews packages; annotated tag v0.2.0 (Claude, local); user pushes tag, `gh release create`
+  - [ ] cleanup check after the release (CLAUDE.md: > 2 releases and artifacts > 14 days)
 - Open: G12/G13, G25 (user's Windows/FL Studio test), G29 (later)
 
 ## G29 Classic editor at the window's pixel size (S-V22; user 2026-12-26: "start on G29 editor upscaling")
@@ -375,8 +382,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - [x] crosscheck 2026-12-26: Spec 0.33 re-render time as measured; T-V56 checks control values unchanged by a resize
   - [x] v3w build (2026-12-26, incremental 7 min): check-vst3-win 9/9 (wine load 40/40), check-standalone-win 41/41
   - [x] v3c build (62 min): ABI 40/40 (max GLIBC_2.39)
-  - [ ] nit: clang (v3w) -Wimplicit-int-float-conversion in `toBrighton` (`pos.x * w`), 2 lines x 40 editors: write
-    `(float) w`; next time the editors are touched (needs rebuilds of v3p3/v3w/v3c)
+  - [x] nit: clang (v3w) -Wimplicit-int-float-conversion in `toBrighton`: `(float) w` (release prep, G38)
 - [ ] Windows/macOS check of HiDPI scale (user)
 
 ## Release preparation (user 2026-12-21: "as we near the release")

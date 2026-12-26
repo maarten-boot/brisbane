@@ -192,8 +192,8 @@ juce::Point<int> Poly800Editor::toBrighton(juce::Point<float> pos) const
 {
     int w = 0, h = 0;
     bjFramebuffer(&w, &h);
-    return {juce::jlimit(0, w - 1, (int) (pos.x * w / (float) juce::jmax(1, getWidth()))),
-            juce::jlimit(0, h - 1, (int) (pos.y * h / (float) juce::jmax(1, getHeight())))};
+    return {juce::jlimit(0, w - 1, (int) (pos.x * (float) w / (float) juce::jmax(1, getWidth()))),
+            juce::jlimit(0, h - 1, (int) (pos.y * (float) h / (float) juce::jmax(1, getHeight())))};
 }
 
 // G29: the editor's size in physical pixels: component transforms, the desktop scale and the display's own

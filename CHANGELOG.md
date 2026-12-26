@@ -4,6 +4,40 @@ All notable changes of Brisbane, against its two origins: Bristol/Brighton 0.60.
 of its emulations by Retromelon's TOYZ. Details: `project-brisbane/` (Plan.md, Spec.md, Tests.md, Findings.md, daily
 logs).
 
+## 0.2.0 (2026-12-27): sharp Classic view at any size
+
+### Packages
+- `brisbane-u2404.tar.gz` (Linux x86_64) and `brisbane-win64.zip` (Windows x86_64), as in 0.1.0: 40 VST3 plugins +
+  40 standalone apps each, same installers. Build ID: `BRISBANE_BUILD` string in every plugin and app.
+
+### VST3 plugins and apps
+- Classic view at the window's pixel size (G29): Brighton draws the panel again at the editor's real size, HiDPI
+  included, as Bristol does when its X11 window is resized, instead of the editor stretching a small image. Knobs,
+  keys and LEDs stay sharp; panel labels come from Bristol's bitmaps (Brighton-scaled). Window sizes from half to 3x
+  the panel; a new size is drawn ~120 ms after the resize stops (at once on a click); the same mouse gesture sets the
+  same value at every size; a resize changes no parameter.
+- Linux: a JUCE 7.0.12 fix (patched at configure time): after a shrink the window could keep its old picture until
+  the mouse moved (X events already read by Xlib were not dispatched).
+- Hammond Organ: the editor now follows the desktop's HiDPI scale like the others (JUCE's XRandR display code was
+  off for this plugin only).
+- Korg MS-20: the programmer-display buttons work at every size.
+
+### Bristol (native and shared Brighton library)
+- Heap overflows fixed that appear when a panel is drawn at a size other than its template's: `brightonStretch`
+  (panel edge one row outside the canvas) and `brightonRenderShadow` (shadow loops of narrow sliders, shadows past the
+  window edge). Also affects native Bristol when its window is resized.
+
+### Tests
+- New: Brighton at other sizes for all 40 synths (sizes, timing, same value for the same gesture, no value changed by
+  a resize; also under AddressSanitizer at 10 sizes 0.5x..4x), the standalone Classic view following window resizes
+  (1x and HiDPI). All earlier tests and the Windows and Ubuntu 24.04 container builds pass again. See
+  `project-brisbane/Tests.md` (T-V56, T-V57).
+
+### Known limitations
+- As 0.1.0, except the item on larger editors: not yet tested by users in a Windows host (G12, G13, G25); Mixer
+  Classic only; Bristol's unfinished emulations stay unfinished; no macOS build.
+- At 3x a panel takes 25..300 ms to draw again; the stretched picture shows until then.
+
 ## 0.1.0 (2026-12-25): first test release
 
 ### Packages

@@ -9,7 +9,7 @@
 #
 # Build a subset:  -DBRISBANE_SYNTHS="MoogMinimoog;Juno"
 cmake_minimum_required(VERSION 3.28) # LINK_GROUP (P3.2), FetchContent EXCLUDE_FROM_ALL (P3.5)
-project(BrisbaneVST3 VERSION 0.1.0 LANGUAGES C CXX)
+project(BrisbaneVST3 VERSION 0.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 # P4.5: the linker's dependency file lists "libBristol - <synth>_SharedCode.a"
