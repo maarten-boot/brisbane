@@ -341,6 +341,29 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
 - [ ] User: last preview of `tmp/brisbane-u2404.tar.gz` (875a344) before the release
 - Open: G12/G13, G25 (user's Windows/FL Studio test), G29 (later)
 
+## G29 Classic editor at the window's pixel size (S-V22; user 2026-12-26: "start on G29 editor upscaling")
+- Approach: Brighton re-renders at any size (`brightonWorldChanged`, as on an X11 resize); the porter's backend had a
+  fixed BJ_WIDTH x BJ_HEIGHT framebuffer and the editor stretched it (bilinear, max 2x; host allowed 3x).
+- [x] Step 0, MoogVoyager (2026-12-26, user: "yes, step 0 on MoogVoyager"):
+  - backend: heap framebuffer following the Brighton window, `bjResize(win, w, h)` (CONFIGURE + EXPOSE + pump),
+    `BResizeWindow` keeps it in step, freed in `bjDestroy`; `BRISBANE_AA` antialias experiment (default off)
+  - editor: target = component size x `getApproximateScaleFactorForComponent` x peer platform scale, capped 4x native;
+    applied by the 30 Hz timer once stable 120 ms and no button down, at once on mouse-down; `frame_` follows the
+    framebuffer; mouse maps to the framebuffer size; BjKeyRegion.h stays in native pixels; limits native/2..3x
+  - JUCE patch 2 (cmake/PatchJuce.cmake, Linux): each vblank tick dispatches X events Xlib already queued. Without it
+    a shrink was not seen until the next X input (stale picture ~1 in 4 runs on Xvfb; gdb: main thread idle in poll)
+  - T-V56 native render test, T-V57 `check-classic-scale.sh`; numbers: re-render 2x 45 ms, 3x 106 ms; sharpness
+    (mean gradient) bilinear 4.77 → native 8.65 at 2x; HiDPI scale 2 renders 1634x944 for an 817x472 panel
+  - Seen, not changed: panel labels and shading are Bristol bitmaps at native size (Brighton scales them, blocky but
+    readable); LCD dot matrix as Bristol; Explorer wood side panel SP0 overlaps the last key (Bristol layout), at
+    2x+ the key's lower part shows beside it; antialias types 1/3/5: no visible gain, up to 2x slower
+- [ ] Decision (user): roll out to all 40 as in step 0? Options for labels later: keep, or upscaled blueprints (G29b)
+- [ ] Rollout: the same backend change in the 39 other BrightonBackend.c (script; differences are app name and
+  extras), editor change in 40 PluginEditor.cpp (porter's copies, same shape); per-synth fixes where a panel keeps
+  absolute pixels (DX7/Bit One displays, keyboards, Hammond); `_render` for all; T-V56 + T-V57 40/40; full v3p3
+  rebuild + regressions; v3w build (Windows: JUCE patch is Linux-only, scale from Windows DPI); ASan run of T-V56
+- [ ] Windows/macOS check of HiDPI scale (user)
+
 ## Release preparation (user 2026-12-21: "as we near the release")
 - [x] Round 1: full clang-format pass, fixing code that deviates from the style. Each tree keeps its current brace style
   (`bristol-0.60.11-modern/.clang-format`); `vst3-modern/` needs a `.clang-format` in its current style first.

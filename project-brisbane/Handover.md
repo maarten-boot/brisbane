@@ -1,43 +1,48 @@
-# Brisbane: session handover (updated 2026-12-25: format rounds 1+2 done; G33, G34 fixed; v3p3 regressions PASS; G31 packages; crosscheck before release; v0.1.0 released)
+# Brisbane: session handover (updated 2026-12-26: G29 step 0 done on MoogVoyager; waiting for the rollout decision)
 
-Read this first in a new session. Then read Plan.md ("After the P4.7 crosscheck", "Release preparation"), the last
-entries of Crosscheck-2026-12-15.md, Spec.md S-V19..S-V21 (0.30), Tests.md (last regression entries), and
-Conversation-2026-12-25.md.
+Read this first in a new session. Then Plan.md section "G29 Classic editor at the window's pixel size", Spec.md S-V22
+(0.32), Tests.md T-V56/T-V57, Findings.md "Editor upscaling (G29)", Conversation-2026-12-26.md.
 
-## Where the work stopped (2026-12-25)
-- On `modernise`; to push: `git push origin modernise` (docs commits after 95938f7). Tree clean.
-- Release preparation: **round 1 (clang-format) and round 2 (braces) DONE**, both blame-ignored, full rebuild +
-  regressions after each (output `tmp/fmt1`, `tmp/fmt2`). vst3-modern `.clang-format`: Cpp = common/ style, C = Bristol
-  config, `InsertBraces: true`, `BreakStringLiterals: false`; `.clang-format-ignore` for the data tables. Run
-  `clang-format -i` on touched files before each commit (both trees).
-- **G33 fixed** (d0cbcc8): Bit One preset-box loads raced the audio-thread poll; the 95/96 footage-exclusivity enable
-  cleared stored footages. New optional `bj::PresetBackend::loadPhase(bool)` (common/BjPresets.h); Bit One skips
-  exclusivity while loading (as Bristol's MEM_LOADING). Audit checks added.
-- **G34 fixed** (ea71c5e): bisect → fd05ade; Jupiter8 audit test had 3 stale checks (Hold Upper bug now fixed, chained
-  Load double clicks, shown layer after a linked full load); port's MIDI Release now releases both layers (Bristol's
-  engine: allNotesOff(audiomain, -1)). Audit 52/52.
-- BjPresets.h: `{}` initializers on optional members (removes 332 -Wmissing-field-initializers).
-- v3p3 fully rebuilt after G33/G34 (2026-12-25, 64 min, 0 errors; output tmp/fmt3): all regressions PASS, audit
-  44/44, T-V55 400/400; Simple view Rhodes once (G35, watch; reruns PASS).
+## Where the work stopped (2026-12-26)
+- On `modernise`. v0.1.0 released 2026-12-25 (tag on 84fa542). G29 step 0 committed (see git log); user pushes.
+- G29 step 0 (MoogVoyager only):
+  - `vst3-modern/synths/MoogVoyager/Source/BrightonBackend.c`: heap framebuffer (`bj_fb`, `bj_fbw/h`), `bjFbAlloc`,
+    `bjResize(win, w, h)` (CONFIGURE + EXPOSE, pumps twice: brightonEventLoop returns after a configure),
+    `BResizeWindow` keeps the framebuffer in step, freed in `bjDestroy`; `BRISBANE_AA` antialias experiment.
+    `BrightonBridge.h`: `bjResize` declared.
+  - `PluginEditor.cpp/.h`: `targetSize()` (component size x approx scale x peer platform scale, cap 4x native),
+    `applyPendingResize(now)` from the 30 Hz timer (settle 120 ms, no button down) and on mouse-down; `frame_`
+    follows the framebuffer; `toBrighton` maps to the framebuffer size; BjKeyRegion.h stays native (scaled back);
+    resize limits native/2..3x.
+  - `vst3-modern/cmake/PatchJuce.cmake`: refactored (`_brisbane_patch_one`), patch 2 = Linux vblank tick dispatches
+    Xlib-queued X events (JUCE stall after a shrink). Applies to every synth at the next configure/build. Note: the
+    JUCE tree `tmp/juce-7.0.12` is already patched (v3p3 reconfigured); git diff of that tree shows whole files
+    (line endings), as for patch 1.
+  - `vst3-modern/brighton/render_test.c` + CMake `<target>_render` (only for backends containing `bjResize`).
+  - `project-brisbane/tools/check-classic-scale.sh` (T-V57).
+- Built: v3p3 `BristolMoogVoyager_VST3/_Standalone` (only these; other synths in v3p3 still have the old JUCE gui
+  objects until rebuilt), tmp/keys `BristolMoogVoyager_render/_keys/_teardown`.
+- Test output: tmp/g29 (renders r2/r3, aa1/aa3/aa5, compare-2x.png, gui runs, cs, cs-hidpi). Scratch scripts there:
+  gui.sh, gui-hidpi.sh, gui-gdb.sh, gui-strace.sh, stale.py (ad hoc; the tool replaces them).
 
 ## Next
-1. User pushes.
-2. DONE (tmp/fmt3). Recipe for the next full rebuild + regressions (~64 min build, ~1 h tests): tmp/fmt3/run.sh, or
+1. User pushes; user looks at tmp/g29/fx1/w2.png (2x), tmp/g29/hidpi3/w1.png (HiDPI), tmp/g29/compare-2x.png.
+2. Decision (user): roll out to all 40 as in step 0? Labels stay Bristol's native bitmaps (Brighton-scaled); an
+   upscaled-blueprint option would be a separate gap (G29b).
+3. Rollout plan (Plan G29): script the backend change into the 39 other BrightonBackend.c (diff vs MoogVoyager is
+   app name + extras), editor change into 40 PluginEditor.cpp; per-synth fixes (displays/keyboards with absolute
+   pixels); T-V56 all (build `_render` in tmp/keys with -DBRISBANE_TEARDOWN_TEST=ON), T-V57 40/40, full v3p3 rebuild
+   + regressions (recipe below), v3w build, ASan T-V56.
+4. Other candidates: user feedback on 0.1.0; G25 Windows/FL Studio (user); G35 (watch); Phase 6 / Phase 7.
+- Full rebuild + regressions recipe (~64 min build, ~1 h tests):
    ```
-   T=project-brisbane/tools; R=tmp/fmt3; mkdir -p $R
+   T=project-brisbane/tools; R=tmp/<run>; mkdir -p $R
    $T/build-vst3.sh $PWD/tmp/v3p3 > $R/build.log 2>&1
    for t in simple-view schematic-view presets window-view; do $T/check-$t.sh tmp/v3p3 $R/$t > $R/$t.log 2>&1; done
    $T/minidaw-vst3.sh tmp/v3p3 $R/minidaw > $R/minidaw.log 2>&1      # bash script
-   $T/run-audit-tests.sh tmp/v3p3 $R/audit > $R/audit.log 2>&1        # expect 44/44 now
+   $T/run-audit-tests.sh tmp/v3p3 $R/audit > $R/audit.log 2>&1        # expect 44/44
    python3 $T/check-bitone-text.py $R/minidaw/CrumarBitOne/run2.report.txt
    ```
-3. G31 DONE (875a344): v3w, v3c, packages `tmp/brisbane-u2404.tar.gz` + `tmp/brisbane-win64.zip` (ID
-   modernise-188-g875a344), all checks PASS. Handed to the user; G25 (Windows/FL Studio) waits on their test.
-4. Crosscheck before release DONE (048826d): Spec 0.31 (S-C6), docs fixed; G36 validator 40/40 ×3 (extensive on v3p3).
-5. Release v0.1.0 DONE (2026-12-25): GitHub release "Brisbane 0.1.0" with tarball + zip. Cleanup check: 1 release,
-   no CI: nothing to clean. Repeat the check after each release (rule: > 2 releases and artifacts > 14 days).
-6. Next candidates (user to choose): user feedback on 0.1.0; G25 Windows/FL Studio (user); G35 (watch); G29 editor
-   upscaling; Phase 6 (super synth) or Phase 7 (unfinished emulations, Findings suspects).
 - Host has 6 CPUs; the user allowed -j6 once (2026-12-25, no other builds). Default stays JOBS=2; ask again.
 - Known flake: RhodesBassPiano simple-view view-switch click (once in round 2; reruns PASS).
 - Rule: never edit tracked files while a build compiles from the tree (stop it, or use a worktree).
@@ -51,6 +56,8 @@ Conversation-2026-12-25.md.
   project-brisbane/tools/build-vst3.sh $TOP/tmp/<x>/b <Synth>` (~9 min first, then incremental).
 
 ## How to run the new tests
+- G29: `RUNS=3 tools/check-classic-scale.sh tmp/v3p3 tmp/<x> MoogVoyager` (+ `HIDPI=1`), needs `Bristol<S>_Standalone`;
+  `tmp/keys/synths/<S>/Bristol<S>_render vst3-modern/synths/<S> <outdir> [scales]` (T-V56).
 - `tools/check-window-view.sh <builddir> <outdir> [synth...]` (T-V49..T-V52): Xvfb 1920x1200 + xfwm4 + `strutwin`
   (40 px dock, work area 0 0 1920 1160); fill/frame/maximised, Compact→Normal, Classic not maximised, Options dialog,
   restart keeps Normal. Rebuild `Bristol<S>_Standalone` before a one-synth check.

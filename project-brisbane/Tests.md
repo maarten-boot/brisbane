@@ -341,6 +341,20 @@ Scripts live in `project-brisbane/tools/`.
   (float32 int(min + v·(max−min+1)) clamped; B1_INACTIVE 0). `tools/check-bitone-text.py <minidaw run2.report.txt>`
   (from `minidaw-vst3.sh <builddir> <outdir> CrumarBitOne`, AUTOMATE=1 default). PASS 2026-12-24 (v3p3: seen=400 bad=0;
   mini-daw PASS, T-V39..T-V45 PASS, Simple screenshot integers e.g. LFO-1 Frequency 13, Gain 10).
+- T-V56 [S-V22, G29] Brighton at other sizes, native (no JUCE): `<synth>_render <bitmap root> <outdir> [scale...]`
+  (vst3-modern/brighton/render_test.c; built with `-DBRISBANE_TEARDOWN_TEST=ON` for backends that have `bjResize`).
+  Per scale (default 1 1.5 2 3): `bjResize`, framebuffer and Brighton window = asked size, re-render time,
+  `<outdir>/render-<scale>.ppm`; then a drag from the centre of 6 rotaries to the same scaled offset must reach the same
+  value at every scale (±0.03). PASS 2026-12-26 MoogVoyager (tmp/keys): 1.5x 25 ms, 2x 45 ms, 3x 106 ms, values equal;
+  `BRISBANE_AA=1|3|5[:pct]` (antialias experiment) also PASS, 3x 113..202 ms.
+- T-V57 [S-V22, G29] Classic view follows window resizes: `tools/check-classic-scale.sh <builddir> <outdir> [synth...]`
+  (Xvfb 3600x2200 + xfwm4; standalone app, view classic; 1x, 2x, 3x, back to 2x of the panel, header fixed; each
+  screenshot after 1.5 s must show the header's Options button at the right edge and have the asked size; `HIDPI=1`:
+  display scale 2 via GSettings keyfile backend, 2x and back to 1x; `RUNS=n`). Negative control (same check, ad hoc
+  script tmp/g29/gui.sh, before the JUCE patch): stale picture after the shrink in 3 of 12 runs (old build 0 of 8).
+  PASS 2026-12-26 MoogVoyager (v3p3, JUCE patch 2): RUNS=6 6/6, HIDPI=1 RUNS=2 2/2; ad hoc 16/16 + 8/8 after the patch.
+- Regression 2026-12-26 MoogVoyager after G29 step 0 (v3p3 + tmp/keys): T-V15 GUI smoke PASS, T-V49..T-V52 PASS,
+  T-V27 keys PASS (44 keys, OLD=1 fails), T-V23 teardown PASS (leaks=0).
 - Regression 2026-12-24 at fc5a9ac (v3p3 full rebuild, G30 + G32): T-V39..T-V45 40/40 (selftest incl. focus/Up key),
   T-V47 40/40, T-V49..T-V52 40/40, T-V46 38/39 + Bit One flake (Memory 006 a_p27/a_p38 DCO 4' panel 1 vs simple 0;
   3 reruns PASS; G33). check-presets.sh default list fixed (grep missed the added schematic argument: ran 0 synths).

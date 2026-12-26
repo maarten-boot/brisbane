@@ -345,3 +345,23 @@ clang 21 warnings (line numbers as of 7fe811a):
   (MEM_LOADING; its own enable branch is dead code: c set to 2 before `if (c == 0)`); loads now skip exclusivity.
   RolandJupiter8: MIDI Release released only the lower layer; Bristol's engine releases all notes of all synths
   (bristolsystem.c `allNotesOff(audiomain, -1)`); fixed (G34). The audit test's stale checks after fd05ade updated.
+
+### Editor upscaling (G29, 2026-12-26)
+- The porter's editors stretch a fixed BJ_WIDTH x BJ_HEIGHT Brighton framebuffer (bilinear, editor limit 2x, the shared
+  header host allows 3x). Brighton itself re-renders panels and devices at any window size (`brightonWorldChanged`):
+  step 0 (MoogVoyager) renders at the editor's physical size. Mean gradient at 2x: 4.77 (bilinear) → 8.65.
+- What stays soft: Bristol ships panel labels (blueprints) and shading at native size, e.g. `explorershade.xpm`
+  817x472; Brighton scales them nearest-neighbour. Knobs (rotated from larger images), keys, LEDs (259x255) are sharp.
+- Brighton antialias (`-aliastype`/`-antialias`, types 1, 3, 5): no visible gain at 2x, re-render up to 2x slower.
+- The LCD's chunky dot matrix at 2x is Bristol's (dot size grows with the display; glossy overlay on the top rows);
+  bilinear only blurred it.
+- Explorer: wood side panel SP0 (930..990/1000) overlaps the keyboard panel (140..980); at 2x+ the last white key's
+  lower part shows beside it. Bristol layout, also on a Bristol X11 resize; not changed.
+- JUCE 7.0.12 (Linux): X events are read only when the X socket is readable. A round trip can move events into
+  Xlib's queue; they then wait for the next X input. After a shrink the window kept its old picture until the mouse
+  moved (Xvfb + xfwm4 + xdotool, ~1 in 4 runs with the step-0 editor, 0 of 8 before; prints, strace and gdb hide it;
+  gdb at the stall: main thread idle in poll, timer thread waiting). Patch 2 in `cmake/PatchJuce.cmake`: each vblank
+  tick dispatches already-queued events (16/16 + 8/8 fresh after).
+- HiDPI: `Component::getApproximateScaleFactorForComponent` leaves out the display scale; the peer's
+  `getPlatformScaleFactor()` must be multiplied in. JUCE takes the Linux scale from XSETTINGS, Ubuntu dconf or
+  GNOME `scaling-factor` (tests: GSettings keyfile backend), else dpi/96.
