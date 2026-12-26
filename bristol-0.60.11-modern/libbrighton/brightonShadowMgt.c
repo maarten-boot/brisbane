@@ -44,6 +44,14 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 	register int x, y, pf, py, po = 0, ys, xs, wr = 0, sfact = 0;
 	register brightonWindow *bwin = dev->bwin;
 	register brightonPalette *palette = bwin->display->palette;
+	/*
+	 * Brisbane G29: shadow pixels outside the window are skipped. At window
+	 * sizes other than the template's a shadow can reach past the edge, and a
+	 * device a few pixels wide made the "x != end" loops run away (heap
+	 * overflow, ASan). Loops now end with ">"; for the sizes Bristol drew
+	 * before, the same pixels are drawn.
+	 */
+	const int npix = bwin->slayer->width * bwin->slayer->height;
 
 	/*	printf("brightonRenderShadow(%x, %i, %i, %i, %i, %i, %i)\n", dev, */
 	/*		dev->x, dev->y, dev->width, dev->height, */
@@ -145,6 +153,11 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 				}
 
 				pf = (ys + y + yo + 1) * bwin->slayer->width + xs + x + 2 + xo;
+				if (pf < 0 || pf + 1 >= npix)
+				{
+					xo++;
+					continue;
+				}
 
 				bwin->slayer->pixels[pf] = brightonGetGC(bwin, palette[bwin->canvas->pixels[pf]].red * sfact / S_D4,
 					palette[bwin->canvas->pixels[pf]].green * sfact / S_D4,
@@ -217,7 +230,7 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 			sfact = S_D;
 
 			/*			for (x = xs; x < xs + width + po; x++) */
-			for (x = xs + width + po; x != xs + 4; x--)
+			for (x = xs + width + po; x > xs + 4; x--)
 			{
 				if (--sfact < 0)
 				{
@@ -229,6 +242,10 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 				 * Take whatever is in the canvas area, reduce its brightness,
 				 * put that into the shadow area.
 				 */
+				if (pf < 0 || pf >= npix)
+				{
+					continue;
+				}
 				if (flags)
 				{
 					bwin->slayer->pixels[pf] = -1;
@@ -252,7 +269,7 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 
 			sfact = S_D;
 
-			for (x = xs + width + po - wr; x != xs; x--)
+			for (x = xs + width + po - wr; x > xs; x--)
 			{
 				if (--sfact < 0)
 				{
@@ -286,6 +303,10 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 				 * Take whatever is in the canvas area, reduce its brightness,
 				 * put that into the shadow area.
 				 */
+				if (pf < 0 || pf >= npix)
+				{
+					continue;
+				}
 				if (flags)
 				{
 					bwin->slayer->pixels[pf] = -1;
@@ -344,7 +365,7 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 			sfact = S_D;
 
 			/*			for (x = xs; x < xs + width + po; x++) */
-			for (x = xs + width + po; x != xs + 4; x--)
+			for (x = xs + width + po; x > xs + 4; x--)
 			{
 				if (--sfact < 0)
 				{
@@ -356,6 +377,10 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 				 * Take whatever is in the canvas area, reduce its brightness,
 				 * put that into the shadow area.
 				 */
+				if (pf < 0 || pf >= npix)
+				{
+					continue;
+				}
 				if (flags)
 				{
 					bwin->slayer->pixels[pf] = -1;
@@ -380,7 +405,7 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 			sfact = S_D;
 
 			/*			for (x = xs; x < xs + width + po - wr; x++) */
-			for (x = xs + width + po - wr; x != xs; x--)
+			for (x = xs + width + po - wr; x > xs; x--)
 			{
 				if (--sfact < 0)
 				{
@@ -418,6 +443,10 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 				 * Take whatever is in the canvas area, reduce its brightness,
 				 * put that into the shadow area.
 				 */
+				if (pf < 0 || pf >= npix)
+				{
+					continue;
+				}
 				if (flags)
 				{
 					bwin->slayer->pixels[pf] = -1;

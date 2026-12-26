@@ -4,12 +4,13 @@
  * Native, no JUCE, no host. Creates the synth's Brighton window through the
  * porter's backend (bjCreate), then for each scale resizes it (bjResize), times
  * the re-render and writes the framebuffer as <outdir>/render-<scale>.ppm. Then,
- * per scale, it drags a few rotary devices from their centre to the same relative
+ * per scale, it presses a few rotary devices in the centre of Brighton's hit box (the press must select the device)
+ * and drags them to the same relative
  * point (scaled offset): the value reached must be the same at every scale
  * (mouse coordinates follow the framebuffer size).
  *
  * usage: <synth>_render <bitmap root> <outdir> [scale...]   (default 1 1.5 2 3)
- *   env BRISBANE_AA as in BrightonBackend.c (antialias experiment).
+ *   env BRISBANE_AA as in BrightonBackend.c (antialias experiment); RENDER_V=1 prints click geometry.
  * exit: 0 pass, 1 setup error, 3 fail (resize refused, wrong size, click values differ).
  *
  * Part of Brisbane (GPLv3); see ../../CREDITS.
@@ -33,6 +34,8 @@ void bjPump(void *win);
 void bjMouse(void *win, int type, int x, int y, int button);
 int bjResize(void *win, int width, int height);
 const uint32_t *bjFramebuffer(int *width, int *height);
+brightonILocations *brightonDeviceLocator(brightonIResource *panel, int x, int y);
+brightonIResource *brightonPanelLocator(brightonWindow *bwin, int x, int y);
 
 static void
 midi(int controller, int oper, int value)
@@ -91,7 +94,9 @@ pickRotaries(brightonWindow *bwin)
 		for (int i = 0; i < r->ndevices && nclick < MAXCLICK; i++)
 		{
 			brightonILocations *l = &r->devlocn[i];
-			if (l->type == 0 && l->dev != NULL && l->width > 0 && l->height > 0)
+			/* a rotary that a press in the middle of its hit box selects (not covered by another device) */
+			if (l->type == 0 && l->dev != NULL && l->aw > 0 && l->ah > 0
+				&& brightonDeviceLocator(r, l->ax + l->aw / 2, l->ay + l->ah / 2) == l)
 			{
 				clickPanel[nclick] = p;
 				clickDev[nclick] = i;
@@ -105,17 +110,37 @@ pickRotaries(brightonWindow *bwin)
 /* press on the device centre, drag right and a little up (Brighton rotaries follow the pointer's angle
  * around their centre), release; returns the value reached. Scale-invariant if the geometry scales. */
 static float
-clickValue(brightonWindow *bwin, int k, double scale)
+clickValue(brightonWindow *bwin, int k, double scale, int *hit)
 {
 	brightonIResource *r = &bwin->app->resources[clickPanel[k]];
 	brightonILocations *l = &r->devlocn[clickDev[k]];
-	int x = r->sx + (int) ((l->x + l->width / 2) * r->sw / 1000);
-	int y = r->sy + (int) ((l->y + l->height / 2) * r->sh / 1000);
+	/* the centre of Brighton's hit box for the device (brightonDeviceLocator: panel-relative ax/ay/aw/ah) */
+	int x = r->sx + l->ax + l->aw / 2;
+	int y = r->sy + l->ay + l->ah / 2;
 	int dx = (int) lround(20 * scale), dy = (int) lround(8 * scale);
+	if (getenv("RENDER_V"))
+	{
+		fprintf(stderr, "render:   dev %d: click %d,%d dev x %d y %d w %d h %d panel sx %d sy %d sw %d sh %d\n",
+			clickDev[k], x, y, l->dev->x, l->dev->y, l->dev->width, l->dev->height, r->sx, r->sy, r->sw, r->sh);
+	}
 	bjMouse(bwin, 0, x, y, 1);
+	*hit = bwin->activedev == l;
+	if (getenv("RENDER_V"))
+	{
+		brightonIResource *pr = brightonPanelLocator(bwin, x, y);
+		fprintf(stderr,
+			"render:   after press %.4f active %p locn %p; panel at point %ld (want %d), device %p, hit box %d,%d %dx%d\n",
+			l->dev->value, (void *) bwin->activedev, (void *) l, pr ? (long) (pr - bwin->app->resources) : -1L,
+			clickPanel[k], pr ? (void *) brightonDeviceLocator(pr, x - pr->sx, y - pr->sy) : NULL, l->ax, l->ay, l->aw,
+			l->ah);
+	}
 	for (int s = 1; s <= 4; s++)
 	{
 		bjMouse(bwin, 2, x + dx * s / 4, y - dy * s / 4, 1);
+		if (getenv("RENDER_V"))
+		{
+			fprintf(stderr, "render:   motion %d,%d -> %.4f\n", x + dx * s / 4, y - dy * s / 4, l->dev->value);
+		}
 	}
 	bjMouse(bwin, 1, x + dx, y - dy, 1);
 	return l->dev->value;
@@ -185,14 +210,15 @@ main(int argc, char **argv)
 		bjResize(bwin, (int) lround(w0 * s), (int) lround(h0 * s));
 		for (int k = 0; k < nclick; k++)
 		{
-			float v = clickValue(bwin, k, s);
+			int hit = 0;
+			float v = clickValue(bwin, k, s, &hit);
 			if (si == 0)
 			{
 				value1[k] = v;
 			}
-			int ok = fabsf(v - value1[k]) <= 0.03f;
-			fprintf(stderr, "render: scale %.2f click panel %d dev %2d: value %.4f  %s\n", s, clickPanel[k],
-				clickDev[k], v, ok ? "ok" : "FAIL");
+			int ok = hit && fabsf(v - value1[k]) <= 0.03f;
+			fprintf(stderr, "render: scale %.2f click panel %d dev %2d: value %.4f%s  %s\n", s, clickPanel[k],
+				clickDev[k], v, hit ? "" : " (press missed the device)", ok ? "ok" : "FAIL");
 			fails += !ok;
 		}
 	}

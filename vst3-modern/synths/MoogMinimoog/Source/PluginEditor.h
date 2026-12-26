@@ -14,7 +14,7 @@ public:
     ~MiniEditor() override;
 
     void paint(juce::Graphics& g) override;
-    void resized() override {}
+    void resized() override;
 
     void mouseDown(const juce::MouseEvent& e) override;
     void mouseUp(const juce::MouseEvent& e) override;
@@ -24,6 +24,8 @@ public:
 private:
     void timerCallback() override;
     juce::Point<int> toBrighton(juce::Point<float> pos) const;
+    juce::Point<int> targetSize() const;
+    void applyPendingResize(bool now);
     void syncParamsToGui();
 
     MiniProcessor& processor_;
@@ -35,6 +37,10 @@ private:
     // (P4.5, bjReleaseKeys).
     bool pressWasKeyboard_ = false;
     juce::Image frame_;
+    // G29: Brighton renders at the editor's physical pixel size; the timer applies a new size once it has
+    // been stable for kResizeSettleMs (a re-render takes ~50 ms at 2x), the old frame is stretched meanwhile.
+    static constexpr int kResizeSettleMs = 120;
+    juce::uint32 pendingSince_ = 0;
     std::map<juce::String, float> lastSynced_;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MiniEditor)

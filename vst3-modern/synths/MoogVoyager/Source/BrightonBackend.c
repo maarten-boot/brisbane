@@ -545,8 +545,12 @@ bjResize(void *win, int width, int height)
 	}
 	bjQueueEvent(BJ_X_CONFIGURE, BRIGHTON_CONFIGURE, 0, 0, width, height, 0);
 	bjQueueEvent(BJ_X_EXPOSE, BRIGHTON_EXPOSE, 0, 0, width, height, 0);
-	bjPump(win); /* brightonEventLoop returns after a configure event */
-	bjPump(win);
+	/* brightonEventLoop returns after each configure event; the re-render can queue more (expose, another
+	 * configure): drain, so that the next mouse event is not left behind them */
+	for (int i = 0; i < 16 && bj_qhead != bj_qtail; i++)
+	{
+		bjPump(win);
+	}
 	return 0;
 }
 

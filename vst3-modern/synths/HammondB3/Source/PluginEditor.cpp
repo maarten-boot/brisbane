@@ -128,7 +128,7 @@ HammondB3Editor::HammondB3Editor(HammondB3Processor& p) : AudioProcessorEditor(&
 
     frame_ = juce::Image(juce::Image::ARGB, BJ_WIDTH, BJ_HEIGHT, false);
     setResizable(true, true);
-    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 2, BJ_HEIGHT * 2);
+    setResizeLimits(BJ_WIDTH / 2, BJ_HEIGHT / 2, BJ_WIDTH * 3, BJ_HEIGHT * 3);
     if (auto* c = getConstrainer())
     {
         c->setFixedAspectRatio((double) BJ_WIDTH / (double) BJ_HEIGHT);
@@ -177,6 +177,10 @@ void HammondB3Editor::paint(juce::Graphics& g)
     }
     int w = 0, h = 0;
     const uint32_t* fb = bjFramebuffer(&w, &h);
+    if (frame_.getWidth() != w || frame_.getHeight() != h)
+    {
+        frame_ = juce::Image(juce::Image::ARGB, w, h, false);
+    }
     {
         juce::Image::BitmapData bd(frame_, juce::Image::BitmapData::writeOnly);
         for (int y = 0; y < h; ++y)
@@ -198,10 +202,64 @@ void HammondB3Editor::paint(juce::Graphics& g)
     g.drawImage(frame_, getLocalBounds().toFloat());
 }
 
+// G29: Brighton window pixels = the framebuffer's current size
 juce::Point<int> HammondB3Editor::toBrighton(juce::Point<float> pos) const
 {
-    return {juce::jlimit(0, BJ_WIDTH - 1, (int) (pos.x * BJ_WIDTH / (float) getWidth())),
-            juce::jlimit(0, BJ_HEIGHT - 1, (int) (pos.y * BJ_HEIGHT / (float) getHeight()))};
+    int w = 0, h = 0;
+    bjFramebuffer(&w, &h);
+    return {juce::jlimit(0, w - 1, (int) (pos.x * w / (float) juce::jmax(1, getWidth()))),
+            juce::jlimit(0, h - 1, (int) (pos.y * h / (float) juce::jmax(1, getHeight())))};
+}
+
+// G29: the editor's size in physical pixels: component transforms, the desktop scale and the display's own
+// scale (HiDPI); capped at 4x the native size. {0, 0} while there is nothing to render.
+juce::Point<int> HammondB3Editor::targetSize() const
+{
+    if (brightonWin_ == nullptr || getWidth() <= 0 || getHeight() <= 0)
+    {
+        return {0, 0};
+    }
+    double scale = juce::Component::getApproximateScaleFactorForComponent(this);
+    if (auto* peer = getPeer())
+    {
+        scale *= peer->getPlatformScaleFactor();
+    }
+    scale = juce::jlimit(0.25, 8.0, scale);
+    return {juce::jlimit(BJ_WIDTH / 4, BJ_WIDTH * 4, juce::roundToInt(getWidth() * scale)),
+            juce::jlimit(BJ_HEIGHT / 4, BJ_HEIGHT * 4, juce::roundToInt(getHeight() * scale))};
+}
+
+void HammondB3Editor::resized()
+{
+    // the timer applies the new size once it has settled
+    pendingSince_ = juce::Time::getMillisecondCounter();
+}
+
+void HammondB3Editor::applyPendingResize(bool now)
+{
+    const auto size = targetSize();
+    int fw = 0, fh = 0;
+    bjFramebuffer(&fw, &fh);
+    if (size.x <= 0 || (size.x == fw && size.y == fh))
+    {
+        return;
+    }
+    if (!now)
+    {
+        if (juce::Time::getMillisecondCounter() - pendingSince_ < (juce::uint32) kResizeSettleMs)
+        {
+            return;
+        }
+        if (juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
+        {
+            return; // not in the middle of a drag on the panel (or on the resize corner)
+        }
+    }
+    processor_.syncingToGui = true; // a re-render redraws devices, it does not change them
+    bjResize(brightonWin_, size.x, size.y);
+    processor_.syncingToGui = false;
+    bjLog((juce::String("editor: Brighton at ") + juce::String(size.x) + "x" + juce::String(size.y)).toRawUTF8());
+    repaint();
 }
 
 void HammondB3Editor::mouseDown(const juce::MouseEvent& e)
@@ -210,13 +268,20 @@ void HammondB3Editor::mouseDown(const juce::MouseEvent& e)
     {
         return;
     }
+    applyPendingResize(true); // the click must hit the panel as drawn
     auto pt = toBrighton(e.position);
     pressPoint_ = pt;
     // Keyboard panels in 765x400 pixels: upper x54..725
     // y143..227, lower x57..722 y236..320, pedalboard
     // x199..581 y329..396. First 12 keys of each manual
     // (x<165) are preset keys, not notes: exclude them.
-    pressWasKeyboard_ = bjKeyboardArea(pt.x, pt.y) != 0;
+    {
+        // BjKeyRegion.h is in native pixels
+        int fw = 0, fh = 0;
+        bjFramebuffer(&fw, &fh);
+        pressWasKeyboard_ =
+            bjKeyboardArea(pt.x * BJ_WIDTH / juce::jmax(1, fw), pt.y * BJ_HEIGHT / juce::jmax(1, fh)) != 0;
+    }
     int button = e.mods.isRightButtonDown() ? 3 : e.mods.isMiddleButtonDown() ? 2 : 1;
     bjMouse(brightonWin_, 0, pt.x, pt.y, button);
     repaint();
@@ -295,6 +360,7 @@ void HammondB3Editor::timerCallback()
         return;
     }
     bjPump(brightonWin_);
+    applyPendingResize(false);
     if (!juce::ModifierKeys::getCurrentModifiers().isAnyMouseButtonDown())
     {
         syncParamsToGui();

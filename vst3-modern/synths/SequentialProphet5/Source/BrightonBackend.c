@@ -23,19 +23,51 @@
 /* Framebuffer + event queue (single Brighton window, see bridge doc)  */
 /* ------------------------------------------------------------------ */
 
-static uint32_t bj_fb[BJ_WIDTH * BJ_HEIGHT];
+/* Brisbane G29: the framebuffer follows the Brighton window size (bjResize), so Brighton renders at the
+ * editor's pixel size instead of the editor upscaling a BJ_WIDTH x BJ_HEIGHT image. */
+static uint32_t *bj_fb = 0;
+static int bj_fbw = 0, bj_fbh = 0;
 static int bj_dirty = 1;
+
+static int
+bjFbAlloc(int w, int h)
+{
+	uint32_t *fb;
+	if (w < 1 || h < 1)
+	{
+		return -1;
+	}
+	if (bj_fb && w == bj_fbw && h == bj_fbh)
+	{
+		return 0;
+	}
+	fb = (uint32_t *) calloc((size_t) w * (size_t) h, sizeof(uint32_t));
+	if (fb == NULL)
+	{
+		return -1;
+	}
+	free(bj_fb);
+	bj_fb = fb;
+	bj_fbw = w;
+	bj_fbh = h;
+	bj_dirty = 1;
+	return 0;
+}
 
 const uint32_t *
 bjFramebuffer(int *width, int *height)
 {
+	if (bj_fb == NULL)
+	{
+		bjFbAlloc(BJ_WIDTH, BJ_HEIGHT);
+	}
 	if (width)
 	{
-		*width = BJ_WIDTH;
+		*width = bj_fbw;
 	}
 	if (height)
 	{
-		*height = BJ_HEIGHT;
+		*height = bj_fbh;
 	}
 	return bj_fb;
 }
@@ -202,11 +234,11 @@ BGetGeometry(brightonDisplay *display, brightonWindow *bwin)
 int
 BResizeWindow(brightonDisplay *display, brightonWindow *bwin, int width, int height)
 {
+	/* G29: libbrighton resizes itself only for bad sizes (brightonWorldChanged's KDE fix); keep the
+	 * framebuffer in step. */
 	(void) display;
 	(void) bwin;
-	(void) width;
-	(void) height;
-	return 0;
+	return bjFbAlloc(width, height);
 }
 
 int
@@ -296,7 +328,7 @@ BDrawArea(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int 
 		{
 			continue;
 		}
-		if (dy < 0 || dy >= BJ_HEIGHT)
+		if (dy < 0 || dy >= bj_fbh)
 		{
 			continue;
 		}
@@ -310,7 +342,7 @@ BDrawArea(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int 
 			{
 				continue;
 			}
-			if (dx < 0 || dx >= BJ_WIDTH)
+			if (dx < 0 || dx >= bj_fbw)
 			{
 				continue;
 			}
@@ -329,7 +361,7 @@ BDrawArea(brightonDisplay *display, brightonBitmap *bitmap, int sx, int sy, int 
 			{
 				BAllocColor(display, pal, pal->red, pal->green, pal->blue);
 			}
-			bj_fb[dy * BJ_WIDTH + dx] = (uint32_t) pal->pixel;
+			bj_fb[dy * bj_fbw + dx] = (uint32_t) pal->pixel;
 		}
 	}
 	bj_dirty = 1;
@@ -345,22 +377,22 @@ BCopyArea(brightonDisplay *display, int x, int y, int w, int h, int dx, int dy)
 	 * the general copy anyway for correctness. */
 	int row;
 	(void) display;
-	if (x == dx && y == dy)
+	if (bj_fb == NULL || (x == dx && y == dy))
 	{
 		return 0;
 	}
 	for (row = 0; row < h; row++)
 	{
 		int sy = y + row, ty = dy + row;
-		if (sy < 0 || sy >= BJ_HEIGHT || ty < 0 || ty >= BJ_HEIGHT)
+		if (sy < 0 || sy >= bj_fbh || ty < 0 || ty >= bj_fbh)
 		{
 			continue;
 		}
-		if (x < 0 || dx < 0 || x + w > BJ_WIDTH || dx + w > BJ_WIDTH)
+		if (x < 0 || dx < 0 || x + w > bj_fbw || dx + w > bj_fbw)
 		{
 			continue;
 		}
-		memmove(&bj_fb[ty * BJ_WIDTH + dx], &bj_fb[sy * BJ_WIDTH + x], (size_t) w * sizeof(uint32_t));
+		memmove(&bj_fb[ty * bj_fbw + dx], &bj_fb[sy * bj_fbw + x], (size_t) w * sizeof(uint32_t));
 	}
 	bj_dirty = 1;
 	return 0;
@@ -391,7 +423,7 @@ BSendEvent(brightonDisplay *display, brightonWindow *bwin, brightonEvent *event)
 	(void) display;
 	(void) bwin;
 	(void) event;
-	bjQueueEvent(BJ_X_EXPOSE, BRIGHTON_EXPOSE, 0, 0, BJ_WIDTH, BJ_HEIGHT, 0);
+	bjQueueEvent(BJ_X_EXPOSE, BRIGHTON_EXPOSE, 0, 0, bj_fbw, bj_fbh, 0);
 	return 0;
 }
 
@@ -404,6 +436,41 @@ extern brightonApp prophetApp;
 void bjTemplateSave(brightonApp *app);
 void bjTemplateRestore(brightonApp *app);
 static brightonWindow *bj_window = 0;
+
+/* Brisbane G29 (step 0, experiment): Brighton's antialiasing of stretched images, as Bristol's
+ * -aliastype/-antialias: BRISBANE_AA="<type>[:<percent>]", type 0..5 (1 texture, 3 all, 5 pre),
+ * percent as -antialias (default 30). Unset: none, as before. */
+static void
+bjAntialias(int *aa, float *aad)
+{
+	const char *e = getenv("BRISBANE_AA");
+	const char *c;
+	int pct = 30;
+	*aa = 0;
+	*aad = 0.0f;
+	if (e == NULL || *e == '\0')
+	{
+		return;
+	}
+	*aa = atoi(e);
+	if (*aa < 0 || *aa > 5)
+	{
+		*aa = 0;
+	}
+	if ((c = strchr(e, ':')) != NULL)
+	{
+		pct = atoi(c + 1);
+	}
+	if (pct < 1)
+	{
+		pct = 1;
+	}
+	if (pct > 99)
+	{
+		pct = 99;
+	}
+	*aad = *aa ? 1.0f - (float) pct / 100.0f : 0.0f;
+}
 /* Brisbane P4.4: editors of this synth in the process share the one
  * Brighton window; it is torn down when the last one closes. */
 static int bj_refs = 0;
@@ -412,6 +479,8 @@ void *
 bjCreate(const char *bitmapRoot)
 {
 	brightonWindow *win;
+	int aa;
+	float aad;
 	if (bj_window)
 	{
 		bj_refs++;
@@ -420,14 +489,19 @@ bjCreate(const char *bitmapRoot)
 	/* Brisbane P4.4 (G24): libbrighton keeps its own copy; no setenv,
 	 * which on Windows may free the string a cached getenv() returned. */
 	brightonSetHome(bitmapRoot);
-	memset(bj_fb, 0, sizeof(bj_fb));
+	if (bjFbAlloc(BJ_WIDTH, BJ_HEIGHT) != 0)
+	{
+		return NULL;
+	}
+	memset(bj_fb, 0, (size_t) bj_fbw * (size_t) bj_fbh * sizeof(uint32_t));
 	bj_qhead = bj_qtail = 0;
 	/* quality, library, aa, aad, gs, x, y — same call shape as
 	 * brighton.c main(); quality 4, no antialias scaling. */
 	/* Brisbane P4.4: start from the pristine panel template */
 	bjTemplateSave(&prophetApp);
 	bjTemplateRestore(&prophetApp);
-	win = brightonInterface(&prophetApp, 4, 0, 0, 0.0f, 0, 0, 0);
+	bjAntialias(&aa, &aad);
+	win = brightonInterface(&prophetApp, 4, 0, aa, aad, 0, 0, 0);
 	if (win == NULL)
 	{
 		return NULL;
@@ -441,6 +515,35 @@ bjCreate(const char *bitmapRoot)
 	bj_window = win;
 	bj_refs = 1;
 	return win;
+}
+
+/* Brisbane G29: render the panel at width x height pixels. libbrighton re-renders every panel and
+ * device at the new size (brightonConfigureNotify -> brightonWorldChanged), as on an X11 resize.
+ * Mouse coordinates are in these pixels afterwards. Returns 0 on success. */
+int
+bjResize(void *win, int width, int height)
+{
+	if (win == NULL || win != bj_window || width < 50 || height < 30)
+	{
+		return -1;
+	}
+	if (width == bj_fbw && height == bj_fbh)
+	{
+		return 0;
+	}
+	if (bjFbAlloc(width, height) != 0)
+	{
+		return -1;
+	}
+	bjQueueEvent(BJ_X_CONFIGURE, BRIGHTON_CONFIGURE, 0, 0, width, height, 0);
+	bjQueueEvent(BJ_X_EXPOSE, BRIGHTON_EXPOSE, 0, 0, width, height, 0);
+	/* brightonEventLoop returns after each configure event; the re-render can queue more (expose, another
+	 * configure): drain, so that the next mouse event is not left behind them */
+	for (int i = 0; i < 16 && bj_qhead != bj_qtail; i++)
+	{
+		bjPump(win);
+	}
+	return 0;
 }
 
 void
@@ -458,6 +561,9 @@ bjDestroy(void *win)
 	bj_refs = 0;
 	bjFreeSynth();
 	bj_qhead = bj_qtail = 0;
+	free(bj_fb);
+	bj_fb = 0;
+	bj_fbw = bj_fbh = 0;
 }
 
 void

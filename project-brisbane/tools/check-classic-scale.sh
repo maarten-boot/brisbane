@@ -11,13 +11,14 @@
 # Part of Brisbane (GPLv3); see ../../CREDITS.
 set -u
 B=$(cd "$1" && pwd); O=$2; shift 2
+SRC=$(cd "$(dirname "$0")/../../vst3-modern/synths" && pwd)
 mkdir -p "$O"; O=$(cd "$O" && pwd)
 [ $# -eq 0 ] && set -- $(ls "$B/synths")
 SETTLE=${SETTLE:-1.5} RUNS=${RUNS:-1} HIDPI=${HIDPI:-0}
 : > "$O/summary.txt"
 
 DISP=:$((90 + RANDOM % 9))
-Xvfb $DISP -screen 0 3600x2200x24 > "$O/xvfb.log" 2>&1 & XV=$!
+Xvfb $DISP -screen 0 4000x3200x24 > "$O/xvfb.log" 2>&1 & XV=$!
 sleep 1
 export DISPLAY=$DISP
 xfwm4 --compositor=off > "$O/wm.log" 2>&1 & WMP=$!
@@ -73,13 +74,21 @@ for s in "$@"; do
 		else
 			xdotool windowmove "$win" 0 0; sleep 1
 			read -r W0 H0 <<< "$(shot "$win" "$d/w1.png")"
+			PW=$(sed -n 's/^#define BJ_WIDTH \([0-9]*\).*/\1/p' "$SRC/$s/Source/BrightonBridge.h" 2>/dev/null)
+			PW=${PW:-$W0}
+			# fixed part above the panel: the header (30 px x scale), Mixer has one more strip
+			PH=$(sed -n 's/^#define BJ_HEIGHT \([0-9]*\).*/\1/p' "$SRC/$s/Source/BrightonBridge.h" 2>/dev/null)
+			PH=${PH:-$(((H0 - 30 * sc) / sc))}
 			fresh "$d/w1.png" $sc || bad="$bad w1-stale"
 			steps="w2:2 w3:3 shrink:2"
 			[ "$HIDPI" = 1 ] && steps="w2:2 shrink:1"
 			for step in $steps; do
 				n=${step%%:*} f=${step##*:}
-				# the header (30 px x scale) keeps its height; the panel scales
-				want="$((W0 * f)) $(((H0 - 30 * sc) * f + 30 * sc))"
+				# the fixed part keeps its height; the panel scales. A panel narrower than the
+				# header's minimum (RhodesBassPiano) starts at that minimum: scale its native width instead
+				pw=$((W0 / sc)); [ "$PW" -lt "$pw" ] && pw=$PW
+				ww=$((pw * sc * f)); [ "$ww" -lt "$W0" ] && ww=$W0
+				want="$ww $((PH * sc * f + H0 - PH * sc))"
 				xdotool windowsize "$win" $want; sleep "$SETTLE"
 				read -r W H <<< "$(shot "$win" "$d/$n.png")"
 				[ "$W $H" = "$want" ] || bad="$bad $n-size=${W}x$H"

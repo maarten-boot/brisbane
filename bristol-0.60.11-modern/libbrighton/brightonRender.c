@@ -1343,7 +1343,14 @@ brightonStretch(register brightonWindow *bwin, brightonBitmap *src, register bri
 	 * We now have the test bitmap, and it should have generated a palette.
 	 * render the bits onto our background, and copy it over.
 	 */
-	for (i = y; i < (y + height); i++)
+	/*
+	 * Brisbane G29: clip the end to the destination as well (only the start
+	 * was checked). Panel geometry is rounded per panel, so at window sizes
+	 * other than the template's a panel's right or bottom edge can lie one
+	 * row or column outside the canvas (heap overflow, CS80 at 3x). The
+	 * source mapping keeps the full width and height.
+	 */
+	for (i = y; i < (y + height) && i < dest->height; i++)
 	{
 		switch (flags & BRIGHTON_DIRECTION_MASK)
 		{
@@ -1375,7 +1382,7 @@ brightonStretch(register brightonWindow *bwin, brightonBitmap *src, register bri
 				break;
 		}
 
-		for (j = x; j < (x + width); j++)
+		for (j = x; j < (x + width) && j < dest->width; j++)
 		{
 			switch (flags & BRIGHTON_DIRECTION_MASK)
 			{
