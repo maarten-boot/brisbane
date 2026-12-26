@@ -73,8 +73,9 @@ target_compile_definitions(BristolHammondOrgan PUBLIC
     JUCE_DISPLAY_SPLASH_SCREEN=0
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
-    JUCE_USE_XRANDR=0
-    JUCE_USE_XINERAMA=0
+    # Brisbane G29: no JUCE_USE_XRANDR=0 / JUCE_USE_XINERAMA=0 here (as in
+    # the other synths): without XRandR JUCE never reads the display scale
+    # and the HiDPI editor opened at scale 1
     JUCE_VST3_CAN_REPLACE_VST2=0
     BJ_NO_GUI=$<BOOL:${BJ_NO_GUI}>
     BJ_ENABLE_LOG=$<BOOL:${BJ_ENABLE_LOG}>

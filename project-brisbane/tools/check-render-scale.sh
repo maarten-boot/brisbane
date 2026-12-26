@@ -17,7 +17,7 @@ for s in "$@"; do
 	[ -x "$b" ] || { echo "SKIP $s (no _render binary)" | tee -a "$O/summary.txt"; continue; }
 	mkdir -p "$O/$s"
 	( cd "$O/$s" && timeout 120 "$b" "$SRC/$s" "$O/$s" $SCALES > "$O/$s.log" 2>&1 ); rc=$?
-	t3=$(sed -n 's/^render: scale 3.00: .* \([0-9]*\) ms .*/\1/p' "$O/$s.log" | head -1)
+	t3=$(sed -n 's/^render: scale 3.00: .* \([0-9]*\) ms.*/\1/p' "$O/$s.log" | head -1)
 	clicks=$(grep -c 'click panel' "$O/$s.log")
 	bad=$(grep -c 'FAIL' "$O/$s.log")
 	if [ "$PNG" = 1 ]; then for f in "$O/$s"/*.ppm; do convert "$f" "${f%.ppm}.png" && rm -f "$f"; done; fi

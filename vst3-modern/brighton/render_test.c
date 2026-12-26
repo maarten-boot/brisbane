@@ -107,6 +107,41 @@ pickRotaries(brightonWindow *bwin)
 	}
 }
 
+/* every control's value (a resize must not change any: S-V22); returns the number that differ from snap */
+#define MAXDEV 4096
+static float snapValue[MAXDEV];
+static int
+devValues(brightonWindow *bwin, int store)
+{
+	int n = 0, diff = 0;
+	for (int p = 0; p < bwin->app->nresources; p++)
+	{
+		brightonIResource *r = &bwin->app->resources[p];
+		for (int i = 0; r->devlocn != NULL && i < r->ndevices && n < MAXDEV; i++, n++)
+		{
+			/* output-only devices (display, pic, vu, ledblock, led) are skipped: a flashing LED toggles its
+			 * phase on every redraw */
+			int t = r->devlocn[i].type;
+			float v = r->devlocn[i].dev != NULL && t != 3 && t != 4 && t != 6 && t != 8 && t != 12
+				? r->devlocn[i].dev->value
+				: 0.0f;
+			if (store)
+			{
+				snapValue[n] = v;
+			}
+			else if (v != snapValue[n] && !(v != v && snapValue[n] != snapValue[n]))
+			{
+				if (getenv("RENDER_V"))
+				{
+					fprintf(stderr, "render:   panel %d dev %d: %.4f -> %.4f\n", p, i, snapValue[n], v);
+				}
+				diff++;
+			}
+		}
+	}
+	return diff;
+}
+
 /* press on the device centre, drag right and a little up (Brighton rotaries follow the pointer's angle
  * around their centre), release; returns the value reached. Scale-invariant if the geometry scales. */
 static float
@@ -181,6 +216,7 @@ main(int argc, char **argv)
 	fprintf(stderr, "render: native %dx%d, create %.0f ms, aa %s\n", w0, h0, (now() - t) * 1000,
 		getenv("BRISBANE_AA") ? getenv("BRISBANE_AA") : "-");
 	pickRotaries(bwin);
+	devValues(bwin, 1);
 
 	/* pass 1: renders (before any click changes the panel) */
 	for (int si = 0; si < nscales; si++)
@@ -199,9 +235,10 @@ main(int argc, char **argv)
 		int sizeOk = fw == w && fh == h && bwin->width == w && bwin->height == h;
 		snprintf(path, sizeof(path), "%s/render-%.2f.ppm", argv[2], s);
 		writePpm(path);
-		fprintf(stderr, "render: scale %.2f: %dx%d (brighton %dx%d) %.0f ms  %s\n", s, fw, fh, bwin->width,
-			bwin->height, ms, sizeOk ? "ok" : "FAIL");
-		fails += !sizeOk;
+		int changed = devValues(bwin, 0);
+		fprintf(stderr, "render: scale %.2f: %dx%d (brighton %dx%d) %.0f ms, values changed %d  %s\n", s, fw, fh,
+			bwin->width, bwin->height, ms, changed, sizeOk && changed == 0 ? "ok" : "FAIL");
+		fails += !sizeOk || changed != 0;
 	}
 	/* pass 2: the same gesture at every scale must reach the same value */
 	for (int si = 0; si < nscales; si++)
