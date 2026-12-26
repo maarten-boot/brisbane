@@ -36,3 +36,10 @@
   RhodesBassPiano panel narrower than the header minimum) → test uses BrightonBridge.h size, screen 4000x3200: 40/40.
   HIDPI 39/40: HammondOrgan opens at scale 1 (others 2), not G29; open item.
 - Regressions all PASS; native Bristol (tmp/bm) builds. Open: Hammond HiDPI scale, v3w/v3c builds.
+
+## 4. Crosscheck after the rollout (user: "pushed; crosscheck, then look at Hammond HiDPI")
+- Spec S-V22 said re-render < 150 ms at 3x: measured 23..262 ms (10 of 40 over 150) → Spec 0.33 states the measured range.
+- "A resize never changes a parameter" had no test → T-V56 checks every control value after each resize (40/40, 0
+  changed; output LEDs skipped: flash phase toggles per redraw).
+- Hammond HiDPI: gdb showed Hammond never queries RANDR; its plugin target had JUCE_USE_XRANDR=0 / XINERAMA=0 (porter's,
+  since import), so JUCE's fallback display path never reads the scale. Removed; Hammond HIDPI 3/3, regressions PASS.

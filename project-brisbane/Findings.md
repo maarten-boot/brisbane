@@ -376,3 +376,9 @@ clang 21 warnings (line numbers as of 7fe811a):
   - Not size problems, seen on the way: some rotaries are covered by another device (Brighton's locator returns the
     first match: Solina, BassMaker, Aks, Poly800, Sonic6, Jupiter8, CS80 have such devices); Memorymoog's rotaries are
     smaller than their location box.
+- HammondOrgan at HiDPI (2026-12-26): the porter's CMakeLists put `JUCE_USE_XRANDR=0` and `JUCE_USE_XINERAMA=0` on the
+  plugin target itself (39 others: on the test target only). JUCE 7 Linux reads the display scale (XSettings, dconf,
+  `gsettings get org.gnome.desktop.interface scaling-factor`) only in its XRandR display branch; the fallback (work
+  area) uses scale 1. Found by gdb: Hammond never called `XQueryExtension("RANDR")`. Flags removed.
+- A flashing Brighton LED toggles `BRIGHTON_LED_FLASHING` in its value on every redraw (brightonLed.c), so device
+  values of output devices change on a resize; they are not parameters (T-V56 skips them).

@@ -344,7 +344,8 @@ Scripts live in `project-brisbane/tools/`.
 - T-V56 [S-V22, G29] Brighton at other sizes, native (no JUCE): `tools/check-render-scale.sh <builddir> <outdir>
   [synth...]` runs `<synth>_render <bitmap root> <outdir> [scale...]` (vst3-modern/brighton/render_test.c; built with
   `-DBRISBANE_TEARDOWN_TEST=ON`). Per scale (default 1 1.5 2 3; env SCALES): `bjResize`, framebuffer and Brighton window
-  = asked size, re-render time, `render-<scale>.ppm` (PNG=1: PNG); then up to 6 rotaries (those Brighton's
+  = asked size, re-render time, no control's value changed by the resize (output-only devices skipped: a flashing
+  LED toggles its phase per redraw), `render-<scale>.ppm` (PNG=1: PNG); then up to 6 rotaries (those Brighton's
   locator finds at the centre of their hit box) are pressed there (the press must select the device) and dragged to
   the same scaled offset: same value at every scale (±0.03). ASan: the same in a builddir with
   `-fsanitize=address` (tmp/g29/asan), `ASAN_OPTIONS=detect_leaks=1`, SCALES "1 0.5 0.75 1.25 1.5 2 2.5 3 3.33 4 1".
@@ -356,6 +357,8 @@ Scripts live in `project-brisbane/tools/`.
     6 synths under ASan) → fixed in libbrighton; (c) KorgMs20 backend: programmer-display press rectangle in native
     pixels → scaled. Then: tmp/keys 40/40 PASS (3x 33..385 ms; ArpAxxe, ArpOdyssey, VoxContinental have no rotary:
     sizes only); ASan 10 sizes 40/40 PASS, no ASan/LSan report.
+  - 2026-12-26 crosscheck: value check added (first run: BassMaker LED flash phase → output devices skipped); 40/40,
+    0 changed values; 3x re-render on a quiet host 23..262 ms, median 118 ms, 10 of 40 over 150 ms.
 - T-V57 [S-V22, G29] Classic view follows window resizes: `tools/check-classic-scale.sh <builddir> <outdir> [synth...]`
   (Xvfb 4000x3200 + xfwm4; standalone app, view classic; 1x, 2x, 3x, back to 2x of the panel (native size from
   BrightonBridge.h), fixed part above it (header; Mixer has one more strip) unchanged; each
@@ -368,6 +371,9 @@ Scripts live in `project-brisbane/tools/`.
   than the header minimum, 492, so window width x f overshot the 3x cap; test fixed). HIDPI=1: 39/40; HammondOrgan
   FAIL: its window opens at scale 1 (808x289) where all others open at 2 (header 30 px, so the button check misses
   and reports "stale"); resizing works. Not caused by G29 (no Hammond-specific editor code); open, Plan G29.
+  Fixed 2026-12-26 (crosscheck): Hammond's plugin target had `JUCE_USE_XRANDR=0` (porter's, test-target flags on the
+  main target) → removed: HIDPI RUNS=3 3/3 (first 1616x578), 1x RUNS=2 2/2; Hammond simple, schematic, presets, window
+  view, GUI smoke, standalone, mini-daw PASS.
 - Regression 2026-12-26 MoogVoyager after G29 step 0 (v3p3 + tmp/keys): T-V15 GUI smoke PASS, T-V49..T-V52 PASS,
   T-V27 keys PASS (44 keys, OLD=1 fails), T-V23 teardown PASS (leaks=0).
 - Regression 2026-12-26 G29 rollout, native (tmp/keys): T-V27 37 PASS + 3 n/a (as 2026-12-19), T-V23 40/40 (leaks=0).

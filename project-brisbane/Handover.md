@@ -1,4 +1,4 @@
-# Brisbane: session handover (updated 2026-12-26: G29 rolled out to all 40 synths, tests and regressions PASS)
+# Brisbane: session handover (updated 2026-12-26: G29 rolled out to all 40 synths; crosscheck done; Hammond HiDPI fixed)
 
 Read this first in a new session. Then Plan.md section "G29 Classic editor at the window's pixel size", Spec.md S-V22
 (0.32), Tests.md T-V56/T-V57, Findings.md "Editor upscaling (G29)", Conversation-2026-12-26.md (§3).
@@ -17,15 +17,13 @@ Read this first in a new session. Then Plan.md section "G29 Classic editor at th
     `tools/check-render-scale.sh` (T-V56); `tools/check-classic-scale.sh` (T-V57: native size from BrightonBridge.h,
     Xvfb 4000x3200).
 - Results: T-V56 40/40 (tmp/keys), ASan 10 sizes 0.5..4 40/40 clean (tmp/g29/asan, Debug -fsanitize=address);
-  T-V57 40/40, HIDPI 39/40; T-V27 37+3 n/a; T-V23 40/40; full v3p3 rebuild (96 min) + all regressions PASS;
+  T-V57 40/40, HIDPI 39/40 then Hammond fixed (3/3); T-V27 37+3 n/a; T-V23 40/40; full v3p3 rebuild (96 min) + all regressions PASS;
   native Bristol tmp/bm builds.
 
 ## Next
 1. User pushes; user looks at screenshots, e.g. tmp/g29/full/cs/<S>/w2.png, w3.png (2x/3x), tmp/g29/full/csh (HiDPI).
-2. Open: HammondOrgan standalone opens at scale 1 under HiDPI (GSettings scale 2), others at 2. Same editor code;
-   JUCE picks the peer scale at window creation (`juce_XWindowSystem_linux.cpp` getDisplayScale: XSettings, dconf,
-   gsettings child with 200 ms timeout, else dpi/96). Next step: log `peer->getPlatformScaleFactor()` and the
-   display scale in a Hammond DiagLog build; compare with Voyager.
+2. Done after the crosscheck: Spec 0.33 (measured re-render time), T-V56 value check, Hammond HiDPI (its plugin
+   target had JUCE_USE_XRANDR=0; T-V57 HIDPI now 40/40 expected: Hammond 3/3, others unchanged).
 3. v3w (Windows) and v3c builds with the rollout; then a release (0.2.0?) if the user wants.
 4. Labels stay Bristol's bitmaps (upscaled blueprints = G29b, not planned).
 5. Other candidates: G25 Windows/FL Studio (user); G35 (watch); Phase 6 / Phase 7.

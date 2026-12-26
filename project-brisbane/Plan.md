@@ -370,8 +370,9 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - [x] full v3p3 rebuild (96 min, JOBS=2, no new warnings in G29 lines); T-V57 40/40; HIDPI 39/40
   - [x] regression suite: all PASS (Tests.md, 2026-12-26)
   - [x] native Bristol build (tmp/bm) after the libbrighton fixes: OK
-  - [ ] HammondOrgan standalone opens at scale 1 under HiDPI (GSettings scale 2), the other 39 at 2: find why
-    (JUCE display scale at window creation; same editor code as the others)
+  - [x] HammondOrgan opened at scale 1 under HiDPI: its plugin target had `JUCE_USE_XRANDR=0`/`XINERAMA=0` (only
+    the test targets of the other synths have them); removed, HIDPI PASS (2026-12-26)
+  - [x] crosscheck 2026-12-26: Spec 0.33 re-render time as measured; T-V56 checks control values unchanged by a resize
   - [ ] v3w build (Windows: JUCE patch Linux-only, scale from Windows DPI); v3c
 - [ ] Windows/macOS check of HiDPI scale (user)
 
