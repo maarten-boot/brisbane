@@ -357,11 +357,22 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - Seen, not changed: panel labels and shading are Bristol bitmaps at native size (Brighton scales them, blocky but
     readable); LCD dot matrix as Bristol; Explorer wood side panel SP0 overlaps the last key (Bristol layout), at
     2x+ the key's lower part shows beside it; antialias types 1/3/5: no visible gain, up to 2x slower
-- [ ] Decision (user): roll out to all 40 as in step 0? Options for labels later: keep, or upscaled blueprints (G29b)
-- [ ] Rollout: the same backend change in the 39 other BrightonBackend.c (script; differences are app name and
-  extras), editor change in 40 PluginEditor.cpp (porter's copies, same shape); per-synth fixes where a panel keeps
-  absolute pixels (DX7/Bit One displays, keyboards, Hammond); `_render` for all; T-V56 + T-V57 40/40; full v3p3
-  rebuild + regressions; v3w build (Windows: JUCE patch is Linux-only, scale from Windows DPI); ASan run of T-V56
+- [x] Decision (user 2026-12-26: "yes, roll out to all 40"); labels stay (upscaled blueprints would be G29b)
+- [ ] Rollout (2026-12-26):
+  - [x] 39 backends: Voyager's diff applied with `patch` (11 of 12 hunks clean), the app-name hunk by script; 39
+    editors: diffs with class names substituted, 3 mouseDown shapes and the size comments by script; all 40 checked
+    for the same markers; `bjResize` drains the event queue (up to 16 pumps)
+  - [x] KorgMs20 backend: programmer-display rectangle compared in native pixels
+  - [x] libbrighton: `brightonStretch` end clipped to the destination; `brightonRenderShadow` loops end with `>` and
+    skip pixels outside the window (heap overflows at other sizes, ASan)
+  - [x] `_render` for every synth (no longer gated); `tools/check-render-scale.sh` (T-V56): 40/40, ASan 40/40
+  - [x] native regressions: T-V27 37 + 3 n/a, T-V23 40/40
+  - [x] full v3p3 rebuild (96 min, JOBS=2, no new warnings in G29 lines); T-V57 40/40; HIDPI 39/40
+  - [x] regression suite: all PASS (Tests.md, 2026-12-26)
+  - [x] native Bristol build (tmp/bm) after the libbrighton fixes: OK
+  - [ ] HammondOrgan standalone opens at scale 1 under HiDPI (GSettings scale 2), the other 39 at 2: find why
+    (JUCE display scale at window creation; same editor code as the others)
+  - [ ] v3w build (Windows: JUCE patch Linux-only, scale from Windows DPI); v3c
 - [ ] Windows/macOS check of HiDPI scale (user)
 
 ## Release preparation (user 2026-12-21: "as we near the release")

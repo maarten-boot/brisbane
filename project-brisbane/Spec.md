@@ -217,7 +217,9 @@ Version 0.32 (2026-12-26: S-V22 Classic view rendered at the window's pixel size
   < 150 ms at 3x. Mouse positions map to the rendered size: the same gesture gives the same value at every size. A
   resize never changes a parameter. Bitmaps Bristol ships at native size (panel labels, shading) are drawn by
   Brighton's own scaling; knobs, keys and LEDs come from larger images and stay sharp. Brighton's antialiasing stays
-  off (no visible gain, slower). Step 0: MoogVoyager; then all 40 (Plan G29).
+  off (no visible gain, slower). All 40 editors (2026-12-26; step 0 was MoogVoyager). Brighton must not write outside
+  its bitmaps at any size in this range (ASan, T-V56); panel code that compares mouse positions with fixed pixels
+  converts them to native pixels first.
 - Note: S-B1/S-B2 (no gnu17) apply to the VST3 C code once P3.2 builds it from the modernised tree; until then the pristine brighton copies need gnu17.
 
 ## S-L: Later (phase 5, separate decisions)

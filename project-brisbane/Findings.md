@@ -365,3 +365,14 @@ clang 21 warnings (line numbers as of 7fe811a):
 - HiDPI: `Component::getApproximateScaleFactorForComponent` leaves out the display scale; the peer's
   `getPlatformScaleFactor()` must be multiplied in. JUCE takes the Linux scale from XSETTINGS, Ubuntu dconf or
   GNOME `scaling-factor` (tests: GSettings keyfile backend), else dpi/96.
+- Rollout to 40 (2026-12-26), what other sizes exposed:
+  - `brightonStretch` (libbrighton/brightonRender.c) checked only the start point; a panel's right/bottom edge,
+    rounded per panel, can lie one row outside the canvas: heap overflow, glibc abort at teardown (YamahaCS80 at 3x).
+  - `brightonRenderShadow` (brightonShadowMgt.c): loops `for (x = start; x != end; x--)` run away when a slider is
+    only a few pixels wide (start ≤ end), and shadows near the edge were written outside the window (ArpAxxe, Solina,
+    Trilogy, HammondOrgan, Juno, Jupiter8 under ASan at 0.5x/4x). Now `>` and a bounds check.
+  - KorgMs20's backend (porter) handles programmer-display presses itself in a fixed native rectangle: at other
+    sizes it swallowed presses on a knob (the press never reached Brighton). Converted to native pixels.
+  - Not size problems, seen on the way: some rotaries are covered by another device (Brighton's locator returns the
+    first match: Solina, BassMaker, Aks, Poly800, Sonic6, Jupiter8, CS80 have such devices); Memorymoog's rotaries are
+    smaller than their location box.

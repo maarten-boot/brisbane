@@ -22,3 +22,17 @@
 - New tool `tools/check-classic-scale.sh` (T-V57): RUNS=6 6/6, HIDPI 2/2. Voyager regressions: T-V15, T-V49..52,
   T-V27, T-V23 PASS.
 - Docs: Spec 0.32 S-V22, Tests T-V56/T-V57, Plan "G29", Findings "Editor upscaling (G29)".
+
+## 3. G29 rollout to all 40 (user: "pushed; yes, roll out to all 40")
+- Backends: Voyager diff via `patch` (app-name hunk by script); editors: diffs with class names substituted, 3
+  mouseDown shapes + comments by script. `_render` for all synths, `tools/check-render-scale.sh`.
+- First T-V56: Memorymoog/SID value mismatch = test clicked outside the device at 1x (location box > device) →
+  click the hit-box centre, require the press to select; overlapped devices skipped. CS80 abort at teardown: ASan →
+  `brightonStretch` overflow at 3x (fixed). ASan at 10 sizes: `brightonRenderShadow` runaway loops / out-of-window
+  writes (fixed). KorgMs20 knob unclickable at 0.75x: the porter's backend swallows presses in a fixed native
+  rectangle (programmer display) → native pixels. Now 40/40, ASan 40/40 clean.
+- Native T-V27 37 + 3 n/a, T-V23 40/40. Full v3p3 build started (JOBS=2).
+- Full v3p3 build 96 min, OK. T-V57 first 38/40: test faults (Mixer 3x taller than screen + 60 px fixed part;
+  RhodesBassPiano panel narrower than the header minimum) → test uses BrightonBridge.h size, screen 4000x3200: 40/40.
+  HIDPI 39/40: HammondOrgan opens at scale 1 (others 2), not G29; open item.
+- Regressions all PASS; native Bristol (tmp/bm) builds. Open: Hammond HiDPI scale, v3w/v3c builds.

@@ -1,40 +1,37 @@
-# Brisbane: session handover (updated 2026-12-26: G29 step 0 done on MoogVoyager; waiting for the rollout decision)
+# Brisbane: session handover (updated 2026-12-26: G29 rolled out to all 40 synths, tests and regressions PASS)
 
 Read this first in a new session. Then Plan.md section "G29 Classic editor at the window's pixel size", Spec.md S-V22
-(0.32), Tests.md T-V56/T-V57, Findings.md "Editor upscaling (G29)", Conversation-2026-12-26.md.
+(0.32), Tests.md T-V56/T-V57, Findings.md "Editor upscaling (G29)", Conversation-2026-12-26.md (§3).
 
 ## Where the work stopped (2026-12-26)
-- On `modernise`. v0.1.0 released 2026-12-25 (tag on 84fa542). G29 step 0 committed (see git log); user pushes.
-- G29 step 0 (MoogVoyager only):
-  - `vst3-modern/synths/MoogVoyager/Source/BrightonBackend.c`: heap framebuffer (`bj_fb`, `bj_fbw/h`), `bjFbAlloc`,
-    `bjResize(win, w, h)` (CONFIGURE + EXPOSE, pumps twice: brightonEventLoop returns after a configure),
-    `BResizeWindow` keeps the framebuffer in step, freed in `bjDestroy`; `BRISBANE_AA` antialias experiment.
-    `BrightonBridge.h`: `bjResize` declared.
-  - `PluginEditor.cpp/.h`: `targetSize()` (component size x approx scale x peer platform scale, cap 4x native),
-    `applyPendingResize(now)` from the 30 Hz timer (settle 120 ms, no button down) and on mouse-down; `frame_`
-    follows the framebuffer; `toBrighton` maps to the framebuffer size; BjKeyRegion.h stays native (scaled back);
-    resize limits native/2..3x.
-  - `vst3-modern/cmake/PatchJuce.cmake`: refactored (`_brisbane_patch_one`), patch 2 = Linux vblank tick dispatches
-    Xlib-queued X events (JUCE stall after a shrink). Applies to every synth at the next configure/build. Note: the
-    JUCE tree `tmp/juce-7.0.12` is already patched (v3p3 reconfigured); git diff of that tree shows whole files
-    (line endings), as for patch 1.
-  - `vst3-modern/brighton/render_test.c` + CMake `<target>_render` (only for backends containing `bjResize`).
-  - `project-brisbane/tools/check-classic-scale.sh` (T-V57).
-- Built: v3p3 `BristolMoogVoyager_VST3/_Standalone` (only these; other synths in v3p3 still have the old JUCE gui
-  objects until rebuilt), tmp/keys `BristolMoogVoyager_render/_keys/_teardown`.
-- Test output: tmp/g29 (renders r2/r3, aa1/aa3/aa5, compare-2x.png, gui runs, cs, cs-hidpi). Scratch scripts there:
-  gui.sh, gui-hidpi.sh, gui-gdb.sh, gui-strace.sh, stale.py (ad hoc; the tool replaces them).
+- On `modernise`. v0.1.0 released 2026-12-25. G29 step 0 (Voyager) pushed; rollout committed (see git log); user pushes.
+- G29 rollout (all 40):
+  - every `synths/*/Source/BrightonBackend.c`: heap framebuffer, `bjFbAlloc`, `bjResize` (CONFIGURE + EXPOSE, then
+    pumps until the queue is empty, max 16), `BRISBANE_AA`; `BrightonBridge.h` declares `bjResize`.
+  - every `PluginEditor.cpp/.h`: `targetSize()`, `applyPendingResize(now)` (timer, settle 120 ms; mouse-down at once),
+    `frame_` follows the framebuffer, mouse mapped to it, BjKeyRegion check scaled back to native, limits native/2..3x.
+  - KorgMs20 backend: its programmer-display press rectangle is compared in native pixels.
+  - libbrighton (also native Bristol): `brightonStretch` end clipped (`brightonRender.c`), `brightonRenderShadow`
+    loops end with `>` + bounds check (`brightonShadowMgt.c`): heap overflows at other sizes, found with ASan.
+  - `vst3-modern/brighton/render_test.c` (`<S>_render`, now built for every synth with -DBRISBANE_TEARDOWN_TEST=ON);
+    `tools/check-render-scale.sh` (T-V56); `tools/check-classic-scale.sh` (T-V57: native size from BrightonBridge.h,
+    Xvfb 4000x3200).
+- Results: T-V56 40/40 (tmp/keys), ASan 10 sizes 0.5..4 40/40 clean (tmp/g29/asan, Debug -fsanitize=address);
+  T-V57 40/40, HIDPI 39/40; T-V27 37+3 n/a; T-V23 40/40; full v3p3 rebuild (96 min) + all regressions PASS;
+  native Bristol tmp/bm builds.
 
 ## Next
-1. User pushes; user looks at tmp/g29/fx1/w2.png (2x), tmp/g29/hidpi3/w1.png (HiDPI), tmp/g29/compare-2x.png.
-2. Decision (user): roll out to all 40 as in step 0? Labels stay Bristol's native bitmaps (Brighton-scaled); an
-   upscaled-blueprint option would be a separate gap (G29b).
-3. Rollout plan (Plan G29): script the backend change into the 39 other BrightonBackend.c (diff vs MoogVoyager is
-   app name + extras), editor change into 40 PluginEditor.cpp; per-synth fixes (displays/keyboards with absolute
-   pixels); T-V56 all (build `_render` in tmp/keys with -DBRISBANE_TEARDOWN_TEST=ON), T-V57 40/40, full v3p3 rebuild
-   + regressions (recipe below), v3w build, ASan T-V56.
-4. Other candidates: user feedback on 0.1.0; G25 Windows/FL Studio (user); G35 (watch); Phase 6 / Phase 7.
-- Full rebuild + regressions recipe (~64 min build, ~1 h tests):
+1. User pushes; user looks at screenshots, e.g. tmp/g29/full/cs/<S>/w2.png, w3.png (2x/3x), tmp/g29/full/csh (HiDPI).
+2. Open: HammondOrgan standalone opens at scale 1 under HiDPI (GSettings scale 2), others at 2. Same editor code;
+   JUCE picks the peer scale at window creation (`juce_XWindowSystem_linux.cpp` getDisplayScale: XSettings, dconf,
+   gsettings child with 200 ms timeout, else dpi/96). Next step: log `peer->getPlatformScaleFactor()` and the
+   display scale in a Hammond DiagLog build; compare with Voyager.
+3. v3w (Windows) and v3c builds with the rollout; then a release (0.2.0?) if the user wants.
+4. Labels stay Bristol's bitmaps (upscaled blueprints = G29b, not planned).
+5. Other candidates: G25 Windows/FL Studio (user); G35 (watch); Phase 6 / Phase 7.
+- Cleanup: tmp/g29 (~7 GB incl. the ASan builddir tmp/g29/asan) to delete after the user has looked; keep scripts?
+  (gui*.sh, stale.py: ad hoc, the tools replace them).
+- Full rebuild + regressions recipe (~96 min build since JUCE patch 2, ~1 h tests):
    ```
    T=project-brisbane/tools; R=tmp/<run>; mkdir -p $R
    $T/build-vst3.sh $PWD/tmp/v3p3 > $R/build.log 2>&1
@@ -56,8 +53,10 @@ Read this first in a new session. Then Plan.md section "G29 Classic editor at th
   project-brisbane/tools/build-vst3.sh $TOP/tmp/<x>/b <Synth>` (~9 min first, then incremental).
 
 ## How to run the new tests
-- G29: `RUNS=3 tools/check-classic-scale.sh tmp/v3p3 tmp/<x> MoogVoyager` (+ `HIDPI=1`), needs `Bristol<S>_Standalone`;
-  `tmp/keys/synths/<S>/Bristol<S>_render vst3-modern/synths/<S> <outdir> [scales]` (T-V56).
+- G29: `tools/check-classic-scale.sh tmp/v3p3 tmp/<x> [synth...]` (T-V57; `RUNS=n`, `HIDPI=1`), needs
+  `Bristol<S>_Standalone`; `tools/check-render-scale.sh tmp/keys tmp/<x> [synth...]` (T-V56; env SCALES, PNG=1;
+  `RENDER_V=1` on `<S>_render` prints click geometry); ASan: same on a `-fsanitize=address` builddir with
+  `ASAN_OPTIONS=detect_leaks=1`.
 - `tools/check-window-view.sh <builddir> <outdir> [synth...]` (T-V49..T-V52): Xvfb 1920x1200 + xfwm4 + `strutwin`
   (40 px dock, work area 0 0 1920 1160); fill/frame/maximised, Compact→Normal, Classic not maximised, Options dialog,
   restart keeps Normal. Rebuild `Bristol<S>_Standalone` before a one-synth check.
@@ -144,6 +143,9 @@ and "suggest /clear with an updated Handover.md at break points".
 - `minidaw-vst3.sh <builddir> <outdir> [synth | A+B ...]` (T-V8..T-V11, P4.3; T-V25 run 4): mini-daw on Xvfb, offline render; per synth
   4 runs (render, editor 3×, save; reopen + `params 1`; tweaked state; host automation with `param`, mini-daw ≥ 1.4.0, `AUTOMATE=0` off).
   `A+B`: stems (T-V9). Helper `audiocheck.py` (MIDI take, WAV stats, compare, tweak, paramscript). `KNOB_NA` default now empty.
+- `check-render-scale.sh <builddir> <outdir> [synth...]` (T-V56, G29): native `Bristol<S>_render` at other sizes
+  (sizes, re-render time, rotary drags give the same value at each size).
+- `check-classic-scale.sh <builddir> <outdir> [synth...]` (T-V57, G29): standalone Classic view follows resizes.
 - `check-brighton-teardown.sh <builddir> <outdir> [synth...]` (T-V23, P4.4): native `Bristol<synth>_teardown` (built with
   `-DBRISBANE_TEARDOWN_TEST=ON`, source `vst3-modern/brighton/teardown_test.c`) under ASan: create, `bjDestroy`, per cycle; reopened
   framebuffer must equal the first; env CYCLES, LEAKS=1 (leak per close: compare CYCLES=1 and 3), TIMEOUT, BJ_FBDUMP=<dir>.

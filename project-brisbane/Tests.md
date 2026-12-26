@@ -341,20 +341,39 @@ Scripts live in `project-brisbane/tools/`.
   (float32 int(min + v·(max−min+1)) clamped; B1_INACTIVE 0). `tools/check-bitone-text.py <minidaw run2.report.txt>`
   (from `minidaw-vst3.sh <builddir> <outdir> CrumarBitOne`, AUTOMATE=1 default). PASS 2026-12-24 (v3p3: seen=400 bad=0;
   mini-daw PASS, T-V39..T-V45 PASS, Simple screenshot integers e.g. LFO-1 Frequency 13, Gain 10).
-- T-V56 [S-V22, G29] Brighton at other sizes, native (no JUCE): `<synth>_render <bitmap root> <outdir> [scale...]`
-  (vst3-modern/brighton/render_test.c; built with `-DBRISBANE_TEARDOWN_TEST=ON` for backends that have `bjResize`).
-  Per scale (default 1 1.5 2 3): `bjResize`, framebuffer and Brighton window = asked size, re-render time,
-  `<outdir>/render-<scale>.ppm`; then a drag from the centre of 6 rotaries to the same scaled offset must reach the same
-  value at every scale (±0.03). PASS 2026-12-26 MoogVoyager (tmp/keys): 1.5x 25 ms, 2x 45 ms, 3x 106 ms, values equal;
-  `BRISBANE_AA=1|3|5[:pct]` (antialias experiment) also PASS, 3x 113..202 ms.
+- T-V56 [S-V22, G29] Brighton at other sizes, native (no JUCE): `tools/check-render-scale.sh <builddir> <outdir>
+  [synth...]` runs `<synth>_render <bitmap root> <outdir> [scale...]` (vst3-modern/brighton/render_test.c; built with
+  `-DBRISBANE_TEARDOWN_TEST=ON`). Per scale (default 1 1.5 2 3; env SCALES): `bjResize`, framebuffer and Brighton window
+  = asked size, re-render time, `render-<scale>.ppm` (PNG=1: PNG); then up to 6 rotaries (those Brighton's
+  locator finds at the centre of their hit box) are pressed there (the press must select the device) and dragged to
+  the same scaled offset: same value at every scale (±0.03). ASan: the same in a builddir with
+  `-fsanitize=address` (tmp/g29/asan), `ASAN_OPTIONS=detect_leaks=1`, SCALES "1 0.5 0.75 1.25 1.5 2 2.5 3 3.33 4 1".
+  - 2026-12-26 MoogVoyager (step 0): PASS, 2x 45 ms, 3x 106 ms; `BRISBANE_AA=1|3|5` also PASS, 3x 113..202 ms.
+  - 2026-12-26 rollout, 40 synths: first runs found (a) test faults: clicks outside the device (location box larger
+    than the device: a miss at 1x was the reference) → hit-box centre + press must select; overlapped devices → only
+    those the locator finds; (b) Bristol heap overflows at other sizes: `brightonStretch` (CS80 at 3x: panel edge one
+    row outside the canvas), `brightonRenderShadow` (sliders: runaway `x != end` loops, writes outside the window;
+    6 synths under ASan) → fixed in libbrighton; (c) KorgMs20 backend: programmer-display press rectangle in native
+    pixels → scaled. Then: tmp/keys 40/40 PASS (3x 33..385 ms; ArpAxxe, ArpOdyssey, VoxContinental have no rotary:
+    sizes only); ASan 10 sizes 40/40 PASS, no ASan/LSan report.
 - T-V57 [S-V22, G29] Classic view follows window resizes: `tools/check-classic-scale.sh <builddir> <outdir> [synth...]`
-  (Xvfb 3600x2200 + xfwm4; standalone app, view classic; 1x, 2x, 3x, back to 2x of the panel, header fixed; each
+  (Xvfb 4000x3200 + xfwm4; standalone app, view classic; 1x, 2x, 3x, back to 2x of the panel (native size from
+  BrightonBridge.h), fixed part above it (header; Mixer has one more strip) unchanged; each
   screenshot after 1.5 s must show the header's Options button at the right edge and have the asked size; `HIDPI=1`:
   display scale 2 via GSettings keyfile backend, 2x and back to 1x; `RUNS=n`). Negative control (same check, ad hoc
   script tmp/g29/gui.sh, before the JUCE patch): stale picture after the shrink in 3 of 12 runs (old build 0 of 8).
   PASS 2026-12-26 MoogVoyager (v3p3, JUCE patch 2): RUNS=6 6/6, HIDPI=1 RUNS=2 2/2; ad hoc 16/16 + 8/8 after the patch.
+  2026-12-26 rollout, 40 synths (full v3p3 rebuild): 40/40 PASS (first run: 38, the 2 FAILs were test faults:
+  Mixer's 3x is taller than the old screen and its fixed part is 60 px; RhodesBassPiano's panel, 290 px, is narrower
+  than the header minimum, 492, so window width x f overshot the 3x cap; test fixed). HIDPI=1: 39/40; HammondOrgan
+  FAIL: its window opens at scale 1 (808x289) where all others open at 2 (header 30 px, so the button check misses
+  and reports "stale"); resizing works. Not caused by G29 (no Hammond-specific editor code); open, Plan G29.
 - Regression 2026-12-26 MoogVoyager after G29 step 0 (v3p3 + tmp/keys): T-V15 GUI smoke PASS, T-V49..T-V52 PASS,
   T-V27 keys PASS (44 keys, OLD=1 fails), T-V23 teardown PASS (leaks=0).
+- Regression 2026-12-26 G29 rollout, native (tmp/keys): T-V27 37 PASS + 3 n/a (as 2026-12-19), T-V23 40/40 (leaks=0).
+- Regression 2026-12-26 G29 rollout, v3p3 full rebuild: simple view 40/40, schematic 40/40, presets 39/39, window view
+  40/40, audit 44/44, T-V15 GUI smoke 39 + 1 skip, mini-daw 39 + 1 skip, standalone 39 + 1 skip (skip = Mixer, as
+  before), T-V55 bitone-text PASS (400 seen, 0 bad).
 - Regression 2026-12-24 at fc5a9ac (v3p3 full rebuild, G30 + G32): T-V39..T-V45 40/40 (selftest incl. focus/Up key),
   T-V47 40/40, T-V49..T-V52 40/40, T-V46 38/39 + Bit One flake (Memory 006 a_p27/a_p38 DCO 4' panel 1 vs simple 0;
   3 reruns PASS; G33). check-presets.sh default list fixed (grep missed the added schematic argument: ran 0 synths).
