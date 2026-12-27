@@ -381,6 +381,9 @@ Scripts live in `project-brisbane/tools/`.
   screen, saved size per instance): mini-daw by hand. Run 3 also switches Simple → Classic while maximised: Classic
   comes back maximised. Result 2026-12-27 MoogVoyager (v3p3): PASS max 1920x1123, S1 1000x640 kept, restore 1000x640;
   T-V15 screen.png: plugin editor first open 1720x1060 (fits 90 % x 85 % of 1920x1200).
+  Full suite 2026-12-27 (0c2c972, tmp/g39): 38/40, Mixer (timing; rerun PASS), RhodesBassPiano (window kept JUCE's
+  frame size 878x664; small panel could not fill a maximised window): fixed; subset MoogVoyager, Mixer,
+  MoogMinimoog, HammondB3, YamahaDX7, RhodesBassPiano 6/6, T-V57 6/6, T-V49..T-V52 6/6 (tmp/g39/sub).
 - Regression 2026-12-26 G29 rollout, other builds: v3w check-vst3-win 9/9 (wine load 40/40), check-standalone-win
   41/41; v3c check-vst3-abi 40/40 (max GLIBC_2.39, GLIBCXX_3.4.32).
 - Regression 2026-12-26 MoogVoyager after G29 step 0 (v3p3 + tmp/keys): T-V15 GUI smoke PASS, T-V49..T-V52 PASS,

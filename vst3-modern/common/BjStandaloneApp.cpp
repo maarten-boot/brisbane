@@ -275,14 +275,18 @@ public:
             {
                 if (auto* ed = safe->editor())
                 {
-                    const auto n = t->naturalSize();
+                    const auto n = safe->onScreen(t->naturalSize(), *ed);
                     if (ed->getWidth() != n.x || ed->getHeight() != n.y)
                     {
                         ed->setSize(n.x, n.y);
                     }
-                    else if (auto* c = safe->getContentComponent()) // window larger than the content: shrink to it
+                    // window larger than the editor (JUCE's frame size kept after the switch to the native title
+                    // bar, an editor at its maximum, RhodesBassPiano): fit it to the editor plus JUCE's
+                    // notification bar above it
+                    if (auto* c = safe->getContentComponent();
+                        c != nullptr && (c->getWidth() != ed->getWidth() || c->getHeight() != ed->getBottom()))
                     {
-                        safe->setContentComponentSize(c->getWidth(), c->getHeight());
+                        safe->setContentComponentSize(ed->getWidth(), ed->getBottom());
                     }
                 }
             }
@@ -338,6 +342,27 @@ public:
                getScreenBounds().getHeight() >= wa.getHeight() - 80;
     }
 
+    // S-V23: an editor size that fits the work area with the window's frame (a size saved on a larger screen, or
+    // enlarged past the screen's edge, would otherwise open looking maximised); never below the editor's minimum
+    juce::Point<int> onScreen(juce::Point<int> n, juce::AudioProcessorEditor& ed)
+    {
+        const auto* display = juce::Desktop::getInstance().getDisplays().getDisplayForRect(getScreenBounds());
+        if (display == nullptr)
+        {
+            return n;
+        }
+        const auto wa = workArea(*display);
+        const int frameW = isUsingNativeTitleBar() ? 0 : getWidth() - ed.getWidth();
+        const int frameH = isUsingNativeTitleBar() ? 40 : getHeight() - ed.getHeight(); // the manager's title bar
+        int w = juce::jmin(n.x, wa.getWidth() - frameW - 80), h = juce::jmin(n.y, wa.getHeight() - frameH - 80);
+        if (auto* c = ed.getConstrainer())
+        {
+            w = juce::jmax(w, c->getMinimumWidth());
+            h = juce::jmax(h, c->getMinimumHeight());
+        }
+        return {w, h};
+    }
+
     // S-V23: the window bounds for the view's restore size (editor size plus the window's own frame), or empty
     juce::Rectangle<int> restoreBounds()
     {
@@ -347,11 +372,11 @@ public:
         {
             return {};
         }
-        const auto n = t->restoreSize();
-        if (n.x <= 0)
+        if (t->restoreSize().x <= 0)
         {
             return {};
         }
+        const auto n = onScreen(t->restoreSize(), *ed);
         return getBounds().withSize(n.x + getWidth() - ed->getWidth(), n.y + getHeight() - ed->getHeight());
     }
 

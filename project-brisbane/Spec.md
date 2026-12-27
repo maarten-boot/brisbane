@@ -231,7 +231,10 @@ Version 0.34 (2026-12-27: S-V23 Classic size remembered, first start maximised; 
     saved size: the window manager's or JUCE's restore size). Switching to Classic follows the same rule.
   - Plugin (host owns the window, no maximise): first open at the largest size that fits 90 % x 85 % of the primary
     display's work area (aspect kept, header added, native/2..3x); then the saved size.
-  - Saved sizes are clamped to the Classic limits (native/2..3x, at least the header width).
+  - Limits: at least native/2 and the header's width (of the Classic view's own buttons); no maximum beyond the Simple
+    view's (4000 x 3000), so a maximised window or a large saved size is filled: the panel inside stays at most 3x
+    (S-V22) and is centred on white. The standalone opens a saved size at most the work area less its frame and 80 px
+    (a size from a larger screen would otherwise open looking maximised).
   - Config `classic = native` (standalone.conf, also read by plugins) opens Classic at the panel's own size when no
     size is saved (S-V21 behaviour; T-V49, T-V57 use it).
 - Note: S-B1/S-B2 (no gnu17) apply to the VST3 C code once P3.2 builds it from the modernised tree; until then the pristine brighton copies need gnu17.

@@ -25,3 +25,12 @@
 - MoogVoyager: T-V58 PASS; first T-V49 run FAILED (Simple→Classic saved bjClassicMax=1 while still maximised) →
   setView guarded, app fit step pending until done; then T-V49..52, T-V57, simple, schematic, presets, T-V15 PASS.
 - Next: full v3p3 rebuild + regressions + T-V58 for all 40.
+
+## 5. G39 regressions; G40 movable modules (user: "no need for an intermediate release …; can we make the modules
+##    on the simple and schematic movable (like the LMW synth has)")
+- G39 stays for the next normal release (no 0.2.1).
+- Full rebuild (0c2c972) + regressions: all PASS except T-V58 Mixer (timing) and RhodesBassPiano; fixed (window fit
+  to the editor, Classic no own maximum with the panel <= 3x centred, header buttons before the view, saved size
+  clamped to the work area). Subset 6 synths PASS.
+- G40 choices: Simple = LMW rack (title-bar drag, reflow, order only); Schematic = single block, grid, overlap
+  refused; per instance + own default (standalone.conf); Reset in the right-click menu.

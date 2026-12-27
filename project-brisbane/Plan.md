@@ -357,7 +357,16 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - [x] MoogVoyager build; new test T-V58 `tools/check-classic-size.sh` (+ `wmmax.c`) PASS; T-V49..T-V52, T-V57,
     T-V39..T-V45, T-V47, T-V46, T-V15 PASS on Voyager. Found: a Simple→Classic switch laid Classic out in the still
     maximised window and saved bjClassicMax=1 (setView now guarded; the app's fit step counts as pending)
-  - [ ] full v3p3 rebuild + regressions; plugin check in mini-daw (T-V15 editor size); v3w (Windows title bar path)
+  - [x] full v3p3 rebuild (0c2c972) + regressions: all PASS except T-V58 38/40: Mixer (timing, PASS on rerun),
+    RhodesBassPiano: fixed 2026-12-27:
+    - the app's fit step shrank the window to JUCE's content component, which kept JUCE's own frame size (878x664)
+      after the switch to the native title bar when the editor sat at its maximum: now fits to the editor
+    - Classic's maximum was 3x the panel: a small panel (290x200) could not fill a maximised window (editor top
+      left in a white window): Classic now has the Simple view's limits, the panel stays <= 3x, centred
+    - header buttons are set before the view is built (Classic was 798 px wide after a switch from Simple, with
+      the Simple view's preset box counted; 492 px on a fresh start)
+    - saved sizes larger than the work area are reduced on open (looked maximised)
+  - [ ] full v3p3 rebuild + regressions again (with G40); plugin reopen at saved size in mini-daw; v3w (Windows)
 
 ## G29 Classic editor at the window's pixel size (S-V22; user 2026-12-26: "start on G29 editor upscaling")
 - Approach: Brighton re-renders at any size (`brightonWorldChanged`, as on an X11 resize); the porter's backend had a

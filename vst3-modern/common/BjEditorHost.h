@@ -45,6 +45,7 @@ public:
         Schematic
     };
     static constexpr int kHeaderH = 30;
+    static constexpr int kMaxW = 4000, kMaxH = 3000; // editor limits of the Simple view, also Classic (S-V23)
 
     // simpleAvailable = false: Classic only, no view buttons (Mixer: 1533 parameters, user 2026-12-20)
     // keys: the processor's on-screen keyboard notes (BjUiKeys.h); the Simple view shows the keyboard(s) under it.
@@ -176,6 +177,10 @@ public:
     {
         hooks_ = std::move(hooks);
         optionsBtn_.setVisible(hooks_.addWindowItems != nullptr);
+        if (classic_)
+        {
+            applyClassicLimits(); // the Options button widens the header
+        }
         resized();
         if (hooks_.viewWantsFill)
         {
@@ -229,10 +234,10 @@ public:
         {
             // keep the panel's aspect ratio, centred on white
             const double ar = (double) classicW_ / (double) juce::jmax(1, classicH_);
-            int w = r.getWidth(), hh = (int) std::lround(w / ar);
-            if (hh > r.getHeight())
+            int w = juce::jmin(r.getWidth(), classicW_ * 3), hh = (int) std::lround(w / ar);
+            if (hh > juce::jmin(r.getHeight(), classicH_ * 3))
             {
-                hh = r.getHeight();
+                hh = juce::jmin(r.getHeight(), classicH_ * 3);
                 w = (int) std::lround(hh * ar);
             }
             classic_->setBounds(r.withSizeKeepingCentre(w, hh));
@@ -244,6 +249,16 @@ public:
     View view() const { return simple_ ? View::Simple : schematic_ ? View::Schematic : View::Classic; }
 
 private:
+    // Classic: native/2..3x the panel, never narrower than the header's buttons (G39: the maximum too, else a panel
+    // narrower than its header at 3x, RhodesBassPiano, cannot reach the width naturalSize() asks for)
+    // S-V23: no maximum of its own beyond the Simple view's (a maximised window or a large screen); the panel inside
+    // stays at most 3x and centred on white (resized())
+    void applyClassicLimits()
+    {
+        const int minW = juce::jmin(headerMinWidth(), classicW_ * 3);
+        setResizeLimits(juce::jmax(classicW_ / 2, minW), classicH_ / 2 + kHeaderH, kMaxW, kMaxH);
+    }
+
     // S-V23: the saved Classic size (editor incl. header), or {0, 0}
     juce::Point<int> savedClassicSize() const
     {
@@ -309,6 +324,10 @@ private:
             return;
         }
         const bool simple = v == View::Simple;
+        // header buttons of the new view first: Classic's minimum width depends on them (G39: the Simple view's
+        // preset box made Classic 798 px wide after a switch, not on a fresh start)
+        fillPresets(v != View::Classic);
+        compactBtn_.setVisible(v != View::Classic);
         classic_.reset();
         simple_.reset();
         schematic_.reset();
@@ -327,7 +346,7 @@ private:
                 makeKeyboard();
             }
             const int kh = keyboard_ ? keyboard_->preferredHeight() : 0;
-            setResizeLimits(420, 260, 4000, 3000);
+            setResizeLimits(420, 260, kMaxW, kMaxH);
             // S-V21: the drawing scales to the window; Compact only starts smaller (in a DAW)
             sizeTo(compact_ ? 900 : 1200, (compact_ ? 470 : 620) + kHeaderH + kh);
             schematicReport();
@@ -344,7 +363,7 @@ private:
             const int kh = keyboard_ ? keyboard_->preferredHeight() : 0;
             const int w = juce::jlimit(600, 1500, simple_->preferredWidth());
             const int h = juce::jlimit(300 + kh, 900 + kh, simple_->heightForWidth(w) + kHeaderH + kh);
-            setResizeLimits(420, 260, 4000, 3000);
+            setResizeLimits(420, 260, kMaxW, kMaxH);
             sizeTo(w, h);
             report();
         }
@@ -356,13 +375,12 @@ private:
             classic_->setResizable(false, false); // the host window resizes, not the child
             addAndMakeVisible(*classic_);
             const int minW = juce::jmin(headerMinWidth(), classicW_ * 3);
-            setResizeLimits(juce::jmax(classicW_ / 2, minW), classicH_ / 2 + kHeaderH, juce::jmax(classicW_ * 3, minW),
-                            classicH_ * 3 + kHeaderH);
+            applyClassicLimits();
             const auto saved = savedClassicSize();
             if (saved.x > 0)
             {
-                sizeTo(juce::jlimit(juce::jmax(classicW_ / 2, minW), juce::jmax(classicW_ * 3, minW), saved.x),
-                       juce::jlimit(classicH_ / 2 + kHeaderH, classicH_ * 3 + kHeaderH, saved.y));
+                sizeTo(juce::jlimit(juce::jmax(classicW_ / 2, minW), kMaxW, saved.x),
+                       juce::jlimit(classicH_ / 2 + kHeaderH, kMaxH, saved.y));
             }
             else if (processor.wrapperType != juce::AudioProcessor::wrapperType_Standalone && classicWantsFill())
             {
@@ -388,8 +406,6 @@ private:
         // re-create the resize corner so it sits above the new view
         setResizable(false, false);
         setResizable(true, true);
-        fillPresets(v != View::Classic);
-        compactBtn_.setVisible(v != View::Classic);
         compactBtn_.setButtonText(compact_ ? "Compact" : "Normal");
         compactBtn_.setToggleState(compact_, juce::dontSendNotification);
         classicBtn_.setToggleState(v == View::Classic, juce::dontSendNotification);
