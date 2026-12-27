@@ -384,6 +384,15 @@ Scripts live in `project-brisbane/tools/`.
   Full suite 2026-12-27 (0c2c972, tmp/g39): 38/40, Mixer (timing; rerun PASS), RhodesBassPiano (window kept JUCE's
   frame size 878x664; small panel could not fill a maximised window): fixed; subset MoogVoyager, Mixer,
   MoogMinimoog, HammondB3, YamahaDX7, RhodesBassPiano 6/6, T-V57 6/6, T-V49..T-V52 6/6 (tmp/g39/sub).
+- T-V59 [S-V24, G40] layout model unit test: `g++ -std=c++17 -O1 -Wall -Wextra -I vst3-modern/common
+  project-brisbane/tools/check-layout.cpp -o tmp/check-layout`, then `tmp/check-layout`: escaping, order text, applying
+  a saved order (unknown skipped, missing kept in place, duplicates), moves, positions text, snap, overlap (touching
+  allowed). Result 2026-12-27: 23/23.
+- T-V60 [S-V24, G40] moving modules: `tools/check-layout-view.sh <builddir> <outdir> [synth...]` (Xvfb + xfwm4,
+  standalone): Simple: drag module 2 of the first layer before module 1 → order saved; Save layout as my default →
+  standalone.conf; restart keeps it; Factory layout → empty and kept over the own default; new instance (settings
+  removed) → own default; Forget my default. Schematic: block A onto block B refused; A below the drawing → pos
+  saved; restart keeps it; Reset layout → empty. Result 2026-12-27 MoogVoyager (v3p3): PASS.
 - Regression 2026-12-26 G29 rollout, other builds: v3w check-vst3-win 9/9 (wine load 40/40), check-standalone-win
   41/41; v3c check-vst3-abi 40/40 (max GLIBC_2.39, GLIBCXX_3.4.32).
 - Regression 2026-12-26 MoogVoyager after G29 step 0 (v3p3 + tmp/keys): T-V15 GUI smoke PASS, T-V49..T-V52 PASS,

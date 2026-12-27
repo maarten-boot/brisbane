@@ -367,6 +367,16 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
       the Simple view's preset box counted; 492 px on a fresh start)
     - saved sizes larger than the work area are reduced on open (looked maximised)
   - [ ] full v3p3 rebuild + regressions again (with G40); plugin reopen at saved size in mini-daw; v3w (Windows)
+- [ ] G40: movable modules in the Simple and Schematic views (S-V24; user 2026-12-27 "like the LMW synth has";
+  LMW rack model for Simple, single-block grid moves for Schematic, per instance + own default, right-click menu)
+  - [x] `common/BjLayout.h` (model, no JUCE) + unit test T-V59 `tools/check-layout.cpp` 23/23
+  - [x] `BjSimpleView.h` title-bar drag, marker, Esc, autoscroll, menu; `BjSchematicView.h` block drag, outline,
+    overlap refused, Shift+arrows, menu; `BjEditorHost.h` layout stores (bjSimpleOrder, bjSchPos, standalone.conf)
+  - [x] T-V60 `tools/check-layout-view.sh`: MoogVoyager PASS (move, kept, own default, factory, forget; schematic
+    overlap refused, move, kept, reset)
+  - [ ] full v3p3 rebuild + all regressions + T-V60 for all; plugin in mini-daw (layout kept in the project)
+  - Not done (LMW has them): multi-select / group moves (S6.23), keyboard moves of Simple modules other than the
+    menu, undo of layout moves, explicit row breaks in the Simple view (Brisbane flows by width)
 
 ## G29 Classic editor at the window's pixel size (S-V22; user 2026-12-26: "start on G29 editor upscaling")
 - Approach: Brighton re-renders at any size (`brightonWorldChanged`, as on an X11 resize); the porter's backend had a

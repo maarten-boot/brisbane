@@ -34,3 +34,5 @@
   clamped to the work area). Subset 6 synths PASS.
 - G40 choices: Simple = LMW rack (title-bar drag, reflow, order only); Schematic = single block, grid, overlap
   refused; per instance + own default (standalone.conf); Reset in the right-click menu.
+- G40 built: BjLayout.h + T-V59 23/23; Simple and Schematic drag, right-click menu, own default; T-V60 on
+  MoogVoyager PASS (test fix: start() overwrote standalone.conf with the own default in it).

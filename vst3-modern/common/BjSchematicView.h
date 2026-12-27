@@ -6,6 +6,10 @@
 // Keys: Tab / Shift+Tab or the arrow keys move between blocks, Return opens the focused one.
 // Layered synths (blocks with a layer name): one button per layer at the top; the drawing shows that layer's blocks
 // plus the shared ones (no layer). The choice is kept in the state ("bjSchLayer").
+// G40 (S-V24): a block moves by dragging it (0.1 grid unit steps; an outline shows where, solid when it fits, dashed
+// when it would cover another block, which a drop refuses; lines follow on the drop; Esc cancels); Shift+arrows nudge
+// the focused block by half a unit. A click without a drag (< 3 px) still opens its module. Right-click: Reset
+// layout, Factory layout, Save layout as my default, Forget my default. Positions kept through a layout::Store.
 // Part of Brisbane (GPLv3); see ../../CREDITS.
 #pragma once
 
@@ -13,6 +17,7 @@
 #include <functional>
 
 #include "BjContrast.h"
+#include "BjLayout.h"
 #include "BjSchematic.h"
 
 namespace bj {
@@ -28,6 +33,10 @@ public:
     SchematicView(juce::AudioProcessorValueTreeState& state, schematic::Diagram diagram)
         : state_(state), d_(std::move(diagram))
     {
+        for (auto& b : d_.blocks)
+        {
+            defaults_.push_back({b.x, b.y});
+        }
         setWantsKeyboardFocus(true);
         setTitle("Schematic");
         for (auto& b : d_.blocks)
@@ -62,6 +71,31 @@ public:
     }
 
     const schematic::Diagram& diagram() const { return d_; }
+
+    // G40: where the block positions are kept; applies the saved ones
+    void setLayoutStore(layout::Store store)
+    {
+        store_ = std::move(store);
+        if (store_.valid())
+        {
+            applyLayout(store_.load());
+        }
+    }
+
+    // G40: moved blocks as text ("" = all at their default place)
+    std::string layoutText() const
+    {
+        layout::Positions p;
+        for (size_t i = 0; i < d_.blocks.size(); ++i)
+        {
+            if (std::abs(d_.blocks[i].x - defaults_[i].first) > 0.01f ||
+                std::abs(d_.blocks[i].y - defaults_[i].second) > 0.01f)
+            {
+                p[d_.blocks[i].id] = {d_.blocks[i].x, d_.blocks[i].y};
+            }
+        }
+        return layout::positionsToText(p);
+    }
 
     // layers (empty: not layered), the shown one, and its buttons' screen centres (T-V47)
     const std::vector<std::string>& layers() const { return layers_; }
@@ -131,7 +165,10 @@ public:
     void paint(juce::Graphics& g) override
     {
         g.fillAll(palette_.bg);
-        computeTransform();
+        if (!dragging_) // the drawing does not rescale under a dragged block
+        {
+            computeTransform();
+        }
         // dashed (switched off) first, so a solid edge on the same path (other switch position) stays on top
         for (int pass = 0; pass < 2; ++pass)
         {
@@ -151,6 +188,26 @@ public:
             }
         }
         drawLegend(g);
+        if (dragging_) // G40: where the dragged block would go
+        {
+            const auto& b = d_.blocks[(size_t) dragBlock_];
+            const juce::Rectangle<float> r(ox_ + dragPos_.x * scale_, oy_ + dragPos_.y * scale_, b.width() * scale_,
+                                           b.height() * scale_);
+            g.setColour(palette_.text);
+            if (dragFits_)
+            {
+                g.drawRect(r, 2.0f);
+            }
+            else
+            {
+                juce::Path p;
+                p.addRectangle(r);
+                juce::Path dashed;
+                const float dash[] = {6.0f, 4.0f};
+                juce::PathStrokeType(2.0f).createDashedStroke(dashed, p, dash, 2);
+                g.fillPath(dashed);
+            }
+        }
     }
 
     void resized() override
@@ -167,8 +224,65 @@ public:
 
     void mouseMove(const juce::MouseEvent& e) override { setHover(e.position); }
     void mouseExit(const juce::MouseEvent&) override { setHover({-1000, -1000}); }
+
+    // G40: right-click menu; a press on a block may start a move
+    void mouseDown(const juce::MouseEvent& e) override
+    {
+        dragBlock_ = -1;
+        dragging_ = false;
+        if (e.mods.isPopupMenu())
+        {
+            showLayoutMenu();
+            return;
+        }
+        setHover(e.position);
+        if (hoverBlock_ >= 0)
+        {
+            computeTransform();
+            dragBlock_ = hoverBlock_;
+            const auto& b = d_.blocks[(size_t) dragBlock_];
+            grab_ = {(e.position.x - ox_) / scale_ - b.x, (e.position.y - oy_) / scale_ - b.y};
+        }
+    }
+
+    void mouseDrag(const juce::MouseEvent& e) override
+    {
+        if (dragBlock_ < 0)
+        {
+            return;
+        }
+        if (!dragging_)
+        {
+            if (e.getDistanceFromDragStart() < 3)
+            {
+                return;
+            }
+            dragging_ = true;
+            setWantsKeyboardFocus(true);
+            grabKeyboardFocus();
+        }
+        dragPos_ = {std::max(0.0f, layout::snap((e.position.x - ox_) / scale_ - grab_.x)),
+                    std::max(0.0f, layout::snap((e.position.y - oy_) / scale_ - grab_.y))};
+        dragFits_ = fits((size_t) dragBlock_, dragPos_.x, dragPos_.y);
+        repaint();
+    }
+
     void mouseUp(const juce::MouseEvent& e) override
     {
+        if (dragging_)
+        {
+            const auto i = (size_t) dragBlock_;
+            const bool ok = dragFits_;
+            dragging_ = false;
+            dragBlock_ = -1;
+            if (ok)
+            {
+                moveBlock(i, dragPos_.x, dragPos_.y);
+            }
+            repaint();
+            return;
+        }
+        dragBlock_ = -1;
         if (!e.mouseWasClicked())
         {
             return;
@@ -190,6 +304,29 @@ public:
         if (n == 0)
         {
             return false;
+        }
+        const int kc = k.getKeyCode();
+        if (k.getKeyCode() == juce::KeyPress::escapeKey && dragging_) // G40: cancel a move
+        {
+            dragging_ = false;
+            dragBlock_ = -1;
+            repaint();
+            return true;
+        }
+        if (k.getModifiers().isShiftDown() && focus_ >= 0 &&
+            (kc == juce::KeyPress::leftKey || kc == juce::KeyPress::rightKey || kc == juce::KeyPress::upKey ||
+             kc == juce::KeyPress::downKey)) // G40: nudge the focused block
+        {
+            const auto i = (size_t) focus_;
+            const float dx = kc == juce::KeyPress::leftKey ? -0.5f : kc == juce::KeyPress::rightKey ? 0.5f : 0.0f;
+            const float dy = kc == juce::KeyPress::upKey ? -0.5f : kc == juce::KeyPress::downKey ? 0.5f : 0.0f;
+            const float x = std::max(0.0f, layout::snap(d_.blocks[i].x + dx)),
+                        y = std::max(0.0f, layout::snap(d_.blocks[i].y + dy));
+            if (fits(i, x, y))
+            {
+                moveBlock(i, x, y);
+            }
+            return true;
         }
         const bool back = k.getModifiers().isShiftDown() || k.getKeyCode() == juce::KeyPress::leftKey ||
                           k.getKeyCode() == juce::KeyPress::upKey;
@@ -772,6 +909,112 @@ private:
             onOpen(layer, sec);
         }
     }
+
+    // ---- G40: moving blocks ----
+
+    // block i at (x, y) covers no block drawn together with it (its layer's and the shared ones; a shared block:
+    // every block); touching is fine
+    bool fits(size_t i, float x, float y) const
+    {
+        const auto& b = d_.blocks[i];
+        const layout::Rect r{x, y, b.width(), b.height()};
+        for (size_t k = 0; k < d_.blocks.size(); ++k)
+        {
+            const auto& o = d_.blocks[k];
+            if (k == i || (!b.layer.empty() && !o.layer.empty() && o.layer != b.layer))
+            {
+                continue;
+            }
+            if (layout::overlaps(r, {o.x, o.y, o.width(), o.height()}))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    void moveBlock(size_t i, float x, float y)
+    {
+        d_.blocks[i].x = x;
+        d_.blocks[i].y = y;
+        if (store_.valid())
+        {
+            store_.save(layoutText());
+        }
+        layoutReport();
+        repaint();
+    }
+
+    void applyLayout(const std::string& text)
+    {
+        const auto p = layout::positionsFromText(text);
+        for (size_t i = 0; i < d_.blocks.size(); ++i)
+        {
+            d_.blocks[i].x = defaults_[i].first;
+            d_.blocks[i].y = defaults_[i].second;
+        }
+        // saved positions one by one, each only where it fits (a block added in a later version may sit there)
+        for (size_t i = 0; i < d_.blocks.size(); ++i)
+        {
+            const auto it = p.find(d_.blocks[i].id);
+            if (it != p.end() && fits(i, it->second.first, it->second.second))
+            {
+                d_.blocks[i].x = it->second.first;
+                d_.blocks[i].y = it->second.second;
+            }
+        }
+        layoutReport();
+        repaint();
+    }
+
+    void showLayoutMenu()
+    {
+        juce::PopupMenu m;
+        const bool own = store_.valid() && !store_.myDefault().empty();
+        m.addItem(10, own ? "Reset layout (my default)" : "Reset layout", store_.valid());
+        if (own)
+        {
+            m.addItem(11, "Factory layout");
+        }
+        m.addItem(12, "Save layout as my default", store_.valid());
+        m.addItem(13, "Forget my default", own);
+        juce::Component::SafePointer<SchematicView> self(this);
+        m.showMenuAsync(juce::PopupMenu::Options(), [self](int r) {
+            if (self == nullptr || r == 0)
+            {
+                return;
+            }
+            auto& st = self->store_;
+            if (r == 10 || r == 11)
+            {
+                self->applyLayout(r == 10 ? st.myDefault() : std::string());
+                st.save(self->layoutText());
+            }
+            else if (r == 12)
+            {
+                st.saveMyDefault(self->layoutText());
+            }
+            else if (r == 13)
+            {
+                st.saveMyDefault({});
+            }
+        });
+    }
+
+    // T-V60: with BRISBANE_SIMPLE_REPORT=1: the moved blocks after each change ("BRISBANE_LAYOUT schematic pos=...")
+    void layoutReport() const
+    {
+        if (juce::SystemStats::getEnvironmentVariable("BRISBANE_SIMPLE_REPORT", {}) == "1")
+        {
+            std::fprintf(stderr, "BRISBANE_LAYOUT schematic pos=%s\n", layoutText().c_str());
+        }
+    }
+
+    layout::Store store_;
+    std::vector<std::pair<float, float>> defaults_; // the diagram's own block positions
+    int dragBlock_ = -1;
+    bool dragging_ = false, dragFits_ = false;
+    juce::Point<float> grab_, dragPos_;
 
     juce::AudioProcessorValueTreeState& state_;
     schematic::Diagram d_;

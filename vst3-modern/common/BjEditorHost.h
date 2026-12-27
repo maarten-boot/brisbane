@@ -249,6 +249,33 @@ public:
     View view() const { return simple_ ? View::Simple : schematic_ ? View::Schematic : View::Classic; }
 
 private:
+    // G40 (S-V24): a view's moved modules, per instance in the processor state (prop), else the own default from
+    // standalone.conf "<what> <synth name> = <text>". After "Factory layout" with an own default the state holds
+    // "factory" (no '|' or ':', so it parses as no layout) to keep the own default from coming back.
+    layout::Store layoutStore(const char* prop, const char* what)
+    {
+        layout::Store st;
+        const juce::Identifier id(prop);
+        const auto key = juce::String(what) + " " + processor.getName();
+        st.myDefault = [key] { return loadConfigValue(key).toStdString(); };
+        st.load = [this, id, key] {
+            const auto v = state_.state.getProperty(id).toString();
+            return (v.isEmpty() ? loadConfigValue(key) : v).toStdString();
+        };
+        st.save = [this, id, key](const std::string& text) {
+            if (text.empty() && loadConfigValue(key).isEmpty())
+            {
+                state_.state.removeProperty(id, nullptr);
+            }
+            else
+            {
+                state_.state.setProperty(id, text.empty() ? juce::String("factory") : juce::String(text), nullptr);
+            }
+        };
+        st.saveMyDefault = [key](const std::string& text) { saveConfigValue(key, juce::String(text)); };
+        return st;
+    }
+
     // Classic: native/2..3x the panel, never narrower than the header's buttons (G39: the maximum too, else a panel
     // narrower than its header at 3x, RhodesBassPiano, cannot reach the width naturalSize() asks for)
     // S-V23: no maximum of its own beyond the Simple view's (a maximised window or a large screen); the panel inside
@@ -340,6 +367,7 @@ private:
                 openSection(layer, section);
             };
             schematic_->onLayer = [this] { announce(); };
+            schematic_->setLayoutStore(layoutStore("bjSchPos", "schematic layout"));
             addAndMakeVisible(*schematic_);
             if (keys_ != nullptr)
             {
@@ -355,6 +383,7 @@ private:
         {
             simple_ = std::make_unique<SimpleView>(processor, compact_);
             simple_->setPalette(palette_);
+            simple_->setLayoutStore(layoutStore("bjSimpleOrder", "simple layout"));
             addAndMakeVisible(*simple_);
             if (keys_ != nullptr)
             {

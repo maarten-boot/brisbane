@@ -12,6 +12,10 @@
 // are left out (host and Classic view keep them).
 // Normal / Compact (S-V21): Compact has narrower columns, shorter faders and smaller boxes; names keep their sizes.
 // Drawn with the bj::Palette of BjContrast.h (white, black, one grey), so it is sharp at every size.
+// G40 (S-V24): a module moves by dragging its title bar inside its layer (a bar marks where it goes; Esc cancels;
+// the view scrolls near its edges); modules flow into rows as before, only the order changes. Right-click: Move
+// first / left / right / last (on a title), Reset layout, Factory layout, Save layout as my default, Forget my
+// default. The order is kept through a layout::Store (BjLayout.h) the editor gives.
 // Part of Brisbane (GPLv3); see ../../CREDITS.
 #pragma once
 
@@ -23,6 +27,7 @@
 #include <vector>
 
 #include "BjContrast.h"
+#include "BjLayout.h"
 #include "BjModules.h"
 
 namespace bj {
@@ -290,6 +295,7 @@ public:
     explicit SimpleView(juce::AudioProcessor& p, bool compact = false) : m_(metrics(compact)), compact_(compact)
     {
         content_.m = &m_;
+        content_.owner = this;
         viewport_.setViewedComponent(&content_, false);
         viewport_.setScrollBarsShown(true, false);
         addAndMakeVisible(viewport_);
@@ -332,6 +338,35 @@ public:
         content_.repaint();
     }
 
+    // G40: where the module order is kept; applies the saved one
+    void setLayoutStore(layout::Store store)
+    {
+        store_ = std::move(store);
+        if (store_.valid())
+        {
+            applyLayout(store_.load());
+        }
+    }
+
+    // G40: the current order as text ("" = the default order)
+    std::string layoutText() const
+    {
+        layout::Order o;
+        for (size_t li = 0; li < layers_.size(); ++li)
+        {
+            if (layers_[li].sections != defaults_[li])
+            {
+                std::vector<std::string> titles;
+                for (auto* sec : layers_[li].sections)
+                {
+                    titles.push_back(sec->title.toStdString());
+                }
+                o.push_back({layers_[li].title.toStdString(), titles});
+            }
+        }
+        return layout::orderToText(o);
+    }
+
     // P4.7 S-V20: a click in the Schematic view opens a module here: scroll to it, outline it for 2 s.
     // layer: the layer box title ("" = the global modules). False if there is no such module.
     bool showSection(const juce::String& layer, const juce::String& title)
@@ -372,6 +407,7 @@ public:
             juce::jmax(m_.colW + 2 * m_.pad + 2 * m_.gap, viewport_.getWidth() - viewport_.getScrollBarThickness());
         const int h = layoutRows(w, true);
         content_.setSize(w, h + m_.gap);
+        reportLayout();
     }
 
     void paint(juce::Graphics& g) override { g.fillAll(palette_.bg); }
@@ -482,6 +518,53 @@ private:
         const std::vector<std::unique_ptr<Section>>* sections = nullptr;
         const std::vector<LayerBox>* layers = nullptr;
         const Section* highlight = nullptr; // opened from the Schematic view
+        SimpleView* owner = nullptr;
+        juce::Rectangle<int> marker; // G40: where a dragged module goes
+        const Section* dragged = nullptr;
+        void mouseMove(const juce::MouseEvent& e) override
+        {
+            setMouseCursor(owner != nullptr && owner->titleAt(e.getPosition()) != nullptr
+                               ? juce::MouseCursor::DraggingHandCursor
+                               : juce::MouseCursor::NormalCursor);
+        }
+        void mouseDown(const juce::MouseEvent& e) override
+        {
+            if (owner != nullptr)
+            {
+                owner->dragDown(e);
+            }
+        }
+        void mouseDrag(const juce::MouseEvent& e) override
+        {
+            if (owner != nullptr)
+            {
+                owner->dragMove(e);
+            }
+        }
+        void mouseUp(const juce::MouseEvent& e) override
+        {
+            if (owner != nullptr)
+            {
+                owner->dragUp(e);
+            }
+        }
+        bool keyPressed(const juce::KeyPress& k) override
+        {
+            return owner != nullptr && k.getKeyCode() == juce::KeyPress::escapeKey && owner->dragCancel();
+        }
+        void paintOverChildren(juce::Graphics& g) override
+        {
+            if (dragged != nullptr)
+            {
+                g.setColour(palette.text);
+                g.drawRect(dragged->bounds, 2);
+            }
+            if (!marker.isEmpty())
+            {
+                g.setColour(palette.text);
+                g.fillRect(marker);
+            }
+        }
         void paint(juce::Graphics& g) override
         {
             g.fillAll(palette.gap());
@@ -583,6 +666,10 @@ private:
         report_.sections = (int) sections_.size();
         content_.sections = &sections_;
         content_.layers = &layers_;
+        for (auto& l : layers_)
+        {
+            defaults_.push_back(l.sections);
+        }
     }
 
     void addControl(Section& sec, juce::RangedAudioParameter* rp, const juce::String& label)
@@ -759,6 +846,291 @@ private:
             }
         }
     }
+
+    // ---- G40: moving modules ----
+
+    // the module whose title bar holds p (content coordinates), with its layer index
+    Section* titleAt(juce::Point<int> p, size_t* layerOut = nullptr) const
+    {
+        for (size_t li = 0; li < layers_.size(); ++li)
+        {
+            for (auto* sec : layers_[li].sections)
+            {
+                if (sec->bounds.withHeight(m_.titleH).contains(p))
+                {
+                    if (layerOut != nullptr)
+                    {
+                        *layerOut = li;
+                    }
+                    return sec;
+                }
+            }
+        }
+        return nullptr;
+    }
+
+    // insert index in the dragged module's layer for p, or -1 (not over that layer's modules)
+    int dropIndex(juce::Point<int> p, juce::Rectangle<int>* bar) const
+    {
+        auto& secs = layers_[dragLayer_].sections;
+        for (size_t i = 0; i < secs.size(); ++i)
+        {
+            const auto r = secs[i]->bounds.expanded(m_.gap / 2 + 1, m_.gap / 2 + 1);
+            if (r.contains(p))
+            {
+                const bool after = p.x > secs[i]->bounds.getCentreX();
+                if (bar != nullptr)
+                {
+                    const int x = after ? secs[i]->bounds.getRight() + m_.gap / 2 : secs[i]->bounds.getX() - m_.gap / 2;
+                    *bar = {x - 2, secs[i]->bounds.getY(), 4, secs[i]->bounds.getHeight()};
+                }
+                return (int) i + (after ? 1 : 0);
+            }
+        }
+        // below the last row of the layer: last place
+        if (!secs.empty())
+        {
+            int bottom = 0;
+            for (auto* sec : secs)
+            {
+                bottom = juce::jmax(bottom, sec->bounds.getBottom());
+            }
+            const auto& lb = layers_[dragLayer_].bounds;
+            const bool inLayer = layers_[dragLayer_].title.isEmpty() ? p.y > bottom && p.y < bottom + 4 * m_.titleH
+                                                                     : lb.contains(p) && p.y > bottom;
+            if (inLayer)
+            {
+                const auto& last = secs.back()->bounds;
+                if (bar != nullptr)
+                {
+                    *bar = {last.getRight() + m_.gap / 2 - 2, last.getY(), 4, last.getHeight()};
+                }
+                return (int) secs.size();
+            }
+        }
+        return -1;
+    }
+
+    void dragDown(const juce::MouseEvent& e)
+    {
+        dragSec_ = nullptr;
+        if (e.mods.isPopupMenu())
+        {
+            size_t li = 0;
+            auto* sec = titleAt(e.getPosition(), &li);
+            showLayoutMenu(sec, li);
+            return;
+        }
+        dragSec_ = titleAt(e.getPosition(), &dragLayer_);
+        dragging_ = false;
+    }
+
+    void dragMove(const juce::MouseEvent& e)
+    {
+        if (dragSec_ == nullptr)
+        {
+            return;
+        }
+        if (!dragging_)
+        {
+            if (e.getDistanceFromDragStart() < 4)
+            {
+                return;
+            }
+            dragging_ = true;
+            content_.dragged = dragSec_;
+            content_.setWantsKeyboardFocus(true);
+            content_.grabKeyboardFocus();
+        }
+        const auto ev = e.getEventRelativeTo(&viewport_);
+        viewport_.autoScroll(ev.x, ev.y, 30, 12);
+        juce::Rectangle<int> bar;
+        const int at = dropIndex(e.getPosition(), &bar);
+        const auto& secs = layers_[dragLayer_].sections;
+        const size_t from = (size_t) (std::find(secs.begin(), secs.end(), dragSec_) - secs.begin());
+        content_.marker = at < 0 || (size_t) at == from || (size_t) at == from + 1 ? juce::Rectangle<int>() : bar;
+        content_.repaint();
+    }
+
+    void dragUp(const juce::MouseEvent& e)
+    {
+        if (dragSec_ != nullptr && dragging_)
+        {
+            const int at = dropIndex(e.getPosition(), nullptr);
+            auto& secs = layers_[dragLayer_].sections;
+            const size_t from = (size_t) (std::find(secs.begin(), secs.end(), dragSec_) - secs.begin());
+            endDrag();
+            if (at >= 0 && layout::moveTo(secs, from, (size_t) at))
+            {
+                layoutChanged();
+            }
+            return;
+        }
+        endDrag();
+    }
+
+    bool dragCancel()
+    {
+        if (!dragging_)
+        {
+            return false;
+        }
+        endDrag();
+        return true;
+    }
+
+    void endDrag()
+    {
+        dragSec_ = nullptr;
+        dragging_ = false;
+        content_.dragged = nullptr;
+        content_.marker = {};
+        content_.setWantsKeyboardFocus(false);
+        content_.repaint();
+    }
+
+    void layoutChanged()
+    {
+        if (store_.valid())
+        {
+            store_.save(layoutText());
+        }
+        resized();
+        content_.repaint();
+    }
+
+    // a saved order (text) over the default one
+    void applyLayout(const std::string& text)
+    {
+        const auto order = layout::orderFromText(text);
+        for (size_t li = 0; li < layers_.size(); ++li)
+        {
+            layers_[li].sections = defaults_[li];
+            for (auto& [layer, titles] : order)
+            {
+                if (layer != layers_[li].title.toStdString())
+                {
+                    continue;
+                }
+                std::vector<std::string> names;
+                for (auto* sec : defaults_[li])
+                {
+                    names.push_back(sec->title.toStdString());
+                }
+                std::vector<Section*> secs;
+                for (auto i : layout::applyOrder(names, titles))
+                {
+                    secs.push_back(defaults_[li][i]);
+                }
+                layers_[li].sections = secs;
+            }
+        }
+        resized();
+        content_.repaint();
+    }
+
+    void showLayoutMenu(Section* sec, size_t li)
+    {
+        juce::PopupMenu m;
+        const auto& secs = layers_[li].sections;
+        const size_t at = sec == nullptr ? 0 : (size_t) (std::find(secs.begin(), secs.end(), sec) - secs.begin());
+        if (sec != nullptr)
+        {
+            m.addSectionHeader(sec->title);
+            m.addItem(1, "Move first", at > 0);
+            m.addItem(2, "Move left", at > 0);
+            m.addItem(3, "Move right", at + 1 < secs.size());
+            m.addItem(4, "Move last", at + 1 < secs.size());
+            m.addSeparator();
+        }
+        const bool own = store_.valid() && !store_.myDefault().empty();
+        m.addItem(10, own ? "Reset layout (my default)" : "Reset layout", store_.valid());
+        if (own)
+        {
+            m.addItem(11, "Factory layout");
+        }
+        m.addItem(12, "Save layout as my default", store_.valid());
+        m.addItem(13, "Forget my default", own);
+        juce::Component::SafePointer<SimpleView> self(this);
+        m.showMenuAsync(juce::PopupMenu::Options(), [self, sec, li, at](int r) {
+            if (self == nullptr || r == 0)
+            {
+                return;
+            }
+            auto& v = self->layers_[li].sections;
+            if (r >= 1 && r <= 4 && sec != nullptr && at < v.size() && v[at] == sec)
+            {
+                const size_t to = r == 1 ? 0 : r == 2 ? at - 1 : r == 3 ? at + 2 : v.size();
+                if (layout::moveTo(v, at, to))
+                {
+                    self->layoutChanged();
+                }
+                return;
+            }
+            auto& st = self->store_;
+            if (r == 10)
+            {
+                self->applyLayout(st.myDefault());
+                st.save(self->layoutText());
+            }
+            else if (r == 11)
+            {
+                self->applyLayout({});
+                st.save(self->layoutText());
+            }
+            else if (r == 12)
+            {
+                st.saveMyDefault(self->layoutText());
+            }
+            else if (r == 13)
+            {
+                st.saveMyDefault({});
+            }
+            self->reportLayout();
+        });
+    }
+
+    // T-V60: with BRISBANE_SIMPLE_REPORT=1, once laid out on screen: the order and the screen centres of the title
+    // bars, per layer index and module index ("BRISBANE_LAYOUT simple order=<text> at= 0.0=x,y 0.1=x,y ...")
+    void reportLayout()
+    {
+        if (juce::SystemStats::getEnvironmentVariable("BRISBANE_SIMPLE_REPORT", {}) != "1")
+        {
+            return;
+        }
+        juce::Component::SafePointer<SimpleView> self(this);
+        const int gen = ++reportGen_;
+        juce::Timer::callAfterDelay(300, [self, gen] {
+            if (self == nullptr || gen != self->reportGen_ || !self->isShowing())
+            {
+                return;
+            }
+            juce::String at;
+            for (size_t li = 0; li < self->layers_.size(); ++li)
+            {
+                const auto& secs = self->layers_[li].sections;
+                for (size_t i = 0; i < secs.size(); ++i)
+                {
+                    const auto c = self->content_.localPointToGlobal(
+                        secs[i]->bounds.withHeight(self->m_.titleH).reduced(self->m_.pad, 0).withWidth(12).getCentre());
+                    const bool visible =
+                        self->viewport_.getViewArea().contains(secs[i]->bounds.withHeight(self->m_.titleH).getCentre());
+                    if (visible)
+                    {
+                        at << " " << (int) li << "." << (int) i << "=" << c.x << "," << c.y;
+                    }
+                }
+            }
+            std::fprintf(stderr, "BRISBANE_LAYOUT simple order=%s at=%s\n", self->layoutText().c_str(), at.toRawUTF8());
+        });
+    }
+
+    layout::Store store_;
+    std::vector<std::vector<Section*>> defaults_; // per layer, the default order
+    Section* dragSec_ = nullptr;
+    size_t dragLayer_ = 0;
+    bool dragging_ = false;
+    int reportGen_ = 0;
 
     Metrics m_;
     bool compact_ = false;
