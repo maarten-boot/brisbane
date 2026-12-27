@@ -3,3 +3,16 @@
 ## 1. Release 0.2.0 (user: "pushed; prepare release 0.2.0")
 - Checks: modnotice 0/1161, clang-format both trees clean. Nit fixed: `(float) w` in toBrighton (40 editors).
 - Version 0.2.0, CHANGELOG 0.2.0, README status. Next: v3c + v3w at the release commit, validator, packages.
+
+## 2. Release 0.2.0 builds and checks (user: "read Handover.md and continue release 0.2.0")
+- v3c + v3w built at e3e285d (ID modernise-202-ge3e285d, not dirty): v3c 1 h 29, v3w 53 min, 0 errors.
+- v3c: ABI 40/40 (max GLIBC_2.39), IDs 40/40, exports 40/40.
+- Packages `tmp/r020/brisbane-u2404.tar.gz` (159 MB), `tmp/r020/brisbane-win64.zip` (290 MB), 40 plugins + 40 apps each.
+- Tarball install.sh in a fake HOME: 40 vst3 + 40 apps + 40 menu entries, rc 0; uninstall rc 0, only mimeinfo.cache left.
+- Validator v3c 40/40, v3w (Wine) 40/40; check-vst3-win 9/9; check-standalone-win 41/41; T-V33 zip install PASS.
+- Plan: G38 build/check item ticked; stale boxes ticked (P4.5 G29 sub-item, G29 rollout, P4.6.6).
+- Next: user previews packages; then annotated tag v0.2.0 on the docs commit (packages from e3e285d, code identical).
+
+## 3. Todo list (user: "what is still on the todo/planning list?")
+- Answered from Plan.md: G38 rest, user tests (G12/G13/G25, Windows HiDPI), G35 watch, P4.7 layouts, GUI direction,
+  Phase 5/6/7.

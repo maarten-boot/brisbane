@@ -1,33 +1,21 @@
-# Brisbane: session handover (updated 2026-12-26: G29 done on all 40; crosscheck done; v3p3, v3w, v3c built and checked)
+# Brisbane: session handover (updated 2026-12-27: release 0.2.0 built and checked, waiting for the user's preview)
 
-Read this first in a new session. Then Plan.md section "G29 Classic editor at the window's pixel size", Spec.md S-V22
-(0.32), Tests.md T-V56/T-V57, Findings.md "Editor upscaling (G29)", Conversation-2026-12-26.md (§3).
+Read this first in a new session. Then Plan.md G38 (release 0.2.0), Conversation-2026-12-27.md, CHANGELOG.md 0.2.0.
 
-## Where the work stopped (2026-12-26)
-- On `modernise`. v0.1.0 released 2026-12-25. G29 step 0 (Voyager) pushed; rollout committed (see git log); user pushes.
-- G29 rollout (all 40):
-  - every `synths/*/Source/BrightonBackend.c`: heap framebuffer, `bjFbAlloc`, `bjResize` (CONFIGURE + EXPOSE, then
-    pumps until the queue is empty, max 16), `BRISBANE_AA`; `BrightonBridge.h` declares `bjResize`.
-  - every `PluginEditor.cpp/.h`: `targetSize()`, `applyPendingResize(now)` (timer, settle 120 ms; mouse-down at once),
-    `frame_` follows the framebuffer, mouse mapped to it, BjKeyRegion check scaled back to native, limits native/2..3x.
-  - KorgMs20 backend: its programmer-display press rectangle is compared in native pixels.
-  - libbrighton (also native Bristol): `brightonStretch` end clipped (`brightonRender.c`), `brightonRenderShadow`
-    loops end with `>` + bounds check (`brightonShadowMgt.c`): heap overflows at other sizes, found with ASan.
-  - `vst3-modern/brighton/render_test.c` (`<S>_render`, now built for every synth with -DBRISBANE_TEARDOWN_TEST=ON);
-    `tools/check-render-scale.sh` (T-V56); `tools/check-classic-scale.sh` (T-V57: native size from BrightonBridge.h,
-    Xvfb 4000x3200).
-- Results: T-V56 40/40 (tmp/keys), ASan 10 sizes 0.5..4 40/40 clean (tmp/g29/asan, Debug -fsanitize=address);
-  T-V57 40/40, HIDPI 39/40 then Hammond fixed (3/3); T-V27 37+3 n/a; T-V23 40/40; full v3p3 rebuild (96 min) + all regressions PASS;
-  native Bristol tmp/bm builds.
+## Where the work stopped (2026-12-27)
+- On `modernise`. e3e285d = release prep (version 0.2.0, CHANGELOG, README). v3c + v3w built there
+  (ID modernise-202-ge3e285d, not dirty) and checked: ABI/IDs/exports 40/40, validator 40/40 + 40/40 (Wine),
+  T-V20 9/9, T-V32 41/41, tarball install PASS, T-V33 PASS (Tests.md last entry).
+- Packages for 0.2.0: `tmp/r020/brisbane-u2404.tar.gz`, `tmp/r020/brisbane-win64.zip` (same asset names as 0.1.0;
+  `tmp/brisbane-*.{tar.gz,zip}` are still the 0.1.0 ones). Logs in `tmp/r020/`.
 
 ## Next
-1. User pushes. tmp/g29 deleted (screenshots gone; rerun T-V57 to see them again).
-2. Done after the crosscheck: Spec 0.33 (measured re-render time), T-V56 value check, Hammond HiDPI (its plugin
-   target had JUCE_USE_XRANDR=0; T-V57 HIDPI now 40/40 expected: Hammond 3/3, others unchanged).
-3. v3w (check-vst3-win 9/9, standalone-win 41/41) and v3c (ABI 40/40) built at the G29 state. Next: a release
-   (0.2.0?) if the user wants; nit in Plan (int→float warning in toBrighton, clang).
-4. Labels stay Bristol's bitmaps (upscaled blueprints = G29b, not planned).
-5. Other candidates: G25 Windows/FL Studio (user); G35 (watch); Phase 6 / Phase 7.
+1. User previews the packages (and pushes the docs commit).
+2. Claude: annotated tag `v0.2.0` locally on the docs commit, message as v0.1.0's ("Packages built from e3e285d (code
+   identical)"). User: `git push origin v0.2.0`, then `gh release create v0.2.0 tmp/r020/brisbane-u2404.tar.gz
+   tmp/r020/brisbane-win64.zip --title "Brisbane 0.2.0" --notes-file <CHANGELOG 0.2.0 part>`.
+3. After the release: CLAUDE.md cleanup check (now 2 releases: nothing to clean unless > 2).
+4. Then: user tests G12/G13/G25 (Windows/FL Studio), Windows HiDPI; G35 watch; Phase 6/7 candidates (Plan).
 - Full rebuild + regressions recipe (~96 min build since JUCE patch 2, ~1 h tests):
    ```
    T=project-brisbane/tools; R=tmp/<run>; mkdir -p $R

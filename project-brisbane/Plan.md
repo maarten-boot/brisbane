@@ -229,7 +229,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - empty editors: full list = BassMaker, Bme700, VoxContinental300, YamahaCS80; fixed in P4.1 (user to confirm on 24.04 with new v3c)
   - Minimoog hanging notes (mouse): fixed 2026-12-18 (Findings; S-V15, T-V27), MoogMinimoog editor; user to confirm in a host
   - user 2026-12-19 (5cb7f51 tarball, Ubuntu 24.04): mouse keyboard OK, standalone OK, VST3 OK
-  - [ ] G29 (later): enlarged editor only upscales Brighton's image, hard to read on large screens; render at target size
+  - [x] G29 (done 2026-12-26, see G29 section): enlarged editor only upscales Brighton's image, hard to read on large screens; render at target size
   - build ID in every plugin (S-V16, T-V28; user asked 2026-12-18); no-op build no longer relinks all modules
   - [x] G15 Windows/macOS: case-only twin bitmaps overwrote each other on extraction (wrong button image on CS80/Bme700/
     BassMaker touch buttons, Vox300 panel). Fixed 2026-12-18: lowercase twin extracted as `<name>_lc.xpm` (4 manifests),
@@ -254,7 +254,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
       forced include on MinGW app targets; `check-standalone-win.sh` (T-V32): 40/40 + install PASS; T-V20 9/9 (stage check
       now allows `<prefix>/bin/*.exe`). Real Windows / FL Studio test: user (G12/G13/G25)
     - `tools/pack-win.sh` → `tmp/brisbane-win64.zip` (40 + 40, install.cmd; T-V33 Wine PASS); handed to the user
-  - [ ] P4.6.6 tests T-V29..T-V31: v3p3 39/40 + Mixer SKIP, contrast 40/40, T-V5 7/7, GUI smoke 39 + SKIP (2026-12-18);
+  - [x] P4.6.6 tests T-V29..T-V31: v3p3 39/40 + Mixer SKIP, contrast 40/40, T-V5 7/7, GUI smoke 39 + SKIP (2026-12-18);
     v3c with apps built 2026-12-18 (ABI 40/40, apps GLIBC ≤ 2.38 + libasound), tarball 40 + 40; user to try on Ubuntu 24.04;
     open: Windows `.exe` (P4.6.5); G26 closed (test race, 2026-12-19); by hand (user): Ubuntu 24.04 app menu, USB keyboard, mouse
   - decided by default (user may change): QWERTY playing later; native Bristol (`startBristol`) unchanged, no menu entries
@@ -342,8 +342,10 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
 - [ ] G38: release v0.2.0 (user 2026-12-27: "prepare release 0.2.0"; G29 + Hammond HiDPI + libbrighton fixes)
   - [x] checks: modnotice 0/1161, clang-format both trees 0 deviations; nit fixed (int→float in 40 editors)
   - [x] version 0.2.0 (vst3-modern/CMakeLists.txt), CHANGELOG.md 0.2.0, README status
-  - [ ] v3c + v3w rebuild at the release commit (version changes every module); validator v3c + v3w (T-V7);
+  - [x] v3c + v3w rebuild at the release commit (version changes every module); validator v3c + v3w (T-V7);
     check-vst3-abi, check-vst3-win, check-standalone-win; packages (pack-linux.sh, pack-win.sh) + install tests
+    (2026-12-27, e3e285d = modernise-202-ge3e285d: ABI/IDs/exports 40/40, validator 40/40 + 40/40 Wine, T-V20 9/9,
+    T-V32 41/41, tarball install PASS, T-V33 PASS; packages `tmp/r020/brisbane-u2404.tar.gz`, `tmp/r020/brisbane-win64.zip`)
   - [ ] user previews packages; annotated tag v0.2.0 (Claude, local); user pushes tag, `gh release create`
   - [ ] cleanup check after the release (CLAUDE.md: > 2 releases and artifacts > 14 days)
 - Open: G12/G13, G25 (user's Windows/FL Studio test), G29 (later)
@@ -365,7 +367,7 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     readable); LCD dot matrix as Bristol; Explorer wood side panel SP0 overlaps the last key (Bristol layout), at
     2x+ the key's lower part shows beside it; antialias types 1/3/5: no visible gain, up to 2x slower
 - [x] Decision (user 2026-12-26: "yes, roll out to all 40"); labels stay (upscaled blueprints would be G29b)
-- [ ] Rollout (2026-12-26):
+- [x] Rollout (2026-12-26):
   - [x] 39 backends: Voyager's diff applied with `patch` (11 of 12 hunks clean), the app-name hunk by script; 39
     editors: diffs with class names substituted, 3 mouseDown shapes and the size comments by script; all 40 checked
     for the same markers; `bjResize` drains the event queue (up to 16 pumps)

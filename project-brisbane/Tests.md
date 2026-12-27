@@ -408,3 +408,7 @@ Scripts live in `project-brisbane/tools/`.
   9/9, T-V32 41/41, T-V33 PASS.
 - T-V7 before release 2026-12-25 (875a344, G36): v3c 40/40 (47 tests each), v3w under Wine 40/40, v3p3 extensive (`-e`,
   537 tests each) 40/40. Output tmp/val.
+- Release 0.2.0 builds 2026-12-27 (e3e285d, ID modernise-202-ge3e285d, G38; output tmp/r020): v3c ABI 40/40 (max
+  GLIBC_2.39), IDs 40/40, exports 40/40, T-V7 40/40; v3w T-V7 under Wine 40/40, T-V20 9/9, T-V32 41/41; tarball
+  install.sh in a fake HOME PASS (40 + 40 + 40 menu entries, uninstall leaves only mimeinfo.cache); T-V33 PASS (fresh
+  prefix, install rc 0, 40 + 40 byte-identical, one file per bundle, cache removed, uninstall rc 0, both folders gone).
