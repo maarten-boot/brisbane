@@ -119,7 +119,7 @@ for s in "$@"; do
 	a=$(app_of "$s"); d=$O/$s; L=$d/run1.log
 	if [ -z "$a" ]; then echo "MISSING $s" | tee -a "$O/summary.txt"; fail=$((fail + 1)); continue; fi
 	rm -rf "$d"; mkdir -p "$d/home" "$d/cache" "$d/config/brisbane"
-	printf 'view = simple\n' > "$d/config/brisbane/standalone.conf"
+	printf 'view = simple\nclassic = native\n' > "$d/config/brisbane/standalone.conf"
 	f="" info=""
 	start "$a" "$d" "$L"
 	case " $CLASSIC_ONLY " in *" $s "*)

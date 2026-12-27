@@ -52,7 +52,7 @@ for s in "$@"; do
 		d=$O/$s; [ "$RUNS" -gt 1 ] && d=$O/$s/run$run
 		rm -rf "$d/home" "$d/config" "$d/cache"
 		mkdir -p "$d/home" "$d/config/brisbane" "$d/cache"
-		printf 'view = classic\n' > "$d/config/brisbane/standalone.conf"
+		printf 'view = classic\nclassic = native\n' > "$d/config/brisbane/standalone.conf"
 		sc=1 envx=
 		if [ "$HIDPI" = 1 ]; then
 			sc=2 envx=GSETTINGS_BACKEND=keyfile

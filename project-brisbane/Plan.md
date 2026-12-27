@@ -349,6 +349,15 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
   - [ ] user previews packages; annotated tag v0.2.0 (Claude, local); user pushes tag, `gh release create`
   - [ ] cleanup check after the release (CLAUDE.md: > 2 releases and artifacts > 14 days)
 - Open: G12/G13, G25 (user's Windows/FL Studio test), G29 (later)
+- [ ] G39: Classic view size remembered, first start maximised (S-V23; user 2026-12-27: "remember the size of the classic
+  view after resize, start full screen"; apps + plugins, first start full then last size, full = maximised)
+  - [x] code: `common/BjEditorHost.h` (bjClassicSize/bjClassicMax, plugin fit-to-screen, config classic = native),
+    `BjWindowHooks.h` (windowMaximised, windowPending, restoreSize), `BjStandaloneApp.cpp` (restore to saved size)
+  - [x] T-V49/T-V57 scripts set `classic = native` (old path stays tested)
+  - [x] MoogVoyager build; new test T-V58 `tools/check-classic-size.sh` (+ `wmmax.c`) PASS; T-V49..T-V52, T-V57,
+    T-V39..T-V45, T-V47, T-V46, T-V15 PASS on Voyager. Found: a Simple→Classic switch laid Classic out in the still
+    maximised window and saved bjClassicMax=1 (setView now guarded; the app's fit step counts as pending)
+  - [ ] full v3p3 rebuild + regressions; plugin check in mini-daw (T-V15 editor size); v3w (Windows title bar path)
 
 ## G29 Classic editor at the window's pixel size (S-V22; user 2026-12-26: "start on G29 editor upscaling")
 - Approach: Brighton re-renders at any size (`brightonWorldChanged`, as on an X11 resize); the porter's backend had a

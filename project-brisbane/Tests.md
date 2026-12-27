@@ -374,6 +374,13 @@ Scripts live in `project-brisbane/tools/`.
   Fixed 2026-12-26 (crosscheck): Hammond's plugin target had `JUCE_USE_XRANDR=0` (porter's, test-target flags on the
   main target) → removed: HIDPI RUNS=3 3/3 (first 1616x578), 1x RUNS=2 2/2; Hammond simple, schematic, presets, window
   view, GUI smoke, standalone, mini-daw PASS.
+- T-V58 [S-V23, G39] Classic size remembered: `tools/check-classic-size.sh <builddir> <outdir> [synth...]` (Xvfb
+  1920x1200 + xfwm4 + 40 px dock, standalone, view classic, helper `wmmax.c`): run 1 opens maximised (client = work
+  area), window manager restore + `xdotool windowsize` 1000x640 gives S1; run 2 opens at S1 (± 4 px), not maximised,
+  then maximised; run 3 opens maximised, restore gives S1; SIGTERM exit 0 each run. Plugin side (first open fits the
+  screen, saved size per instance): mini-daw by hand. Run 3 also switches Simple → Classic while maximised: Classic
+  comes back maximised. Result 2026-12-27 MoogVoyager (v3p3): PASS max 1920x1123, S1 1000x640 kept, restore 1000x640;
+  T-V15 screen.png: plugin editor first open 1720x1060 (fits 90 % x 85 % of 1920x1200).
 - Regression 2026-12-26 G29 rollout, other builds: v3w check-vst3-win 9/9 (wine load 40/40), check-standalone-win
   41/41; v3c check-vst3-abi 40/40 (max GLIBC_2.39, GLIBCXX_3.4.32).
 - Regression 2026-12-26 MoogVoyager after G29 step 0 (v3p3 + tmp/keys): T-V15 GUI smoke PASS, T-V49..T-V52 PASS,

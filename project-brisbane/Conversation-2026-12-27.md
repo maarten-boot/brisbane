@@ -16,3 +16,12 @@
 ## 3. Todo list (user: "what is still on the todo/planning list?")
 - Answered from Plan.md: G38 rest, user tests (G12/G13/G25, Windows HiDPI), G35 watch, P4.7 layouts, GUI direction,
   Phase 5/6/7.
+
+## 4. Release tag; G39 Classic size (user: "packages ok; remember the size of the classic view after resize, start full screen")
+- Tag v0.2.0 (annotated, local) on e2509a7; user pushes tag and creates the GitHub release.
+- G39 questions answered: apps + plugins; first start maximised, then the last size (maximised if left maximised);
+  full screen = maximised in the work area. Plugin: first open fits the screen (no maximise in a host).
+- Spec S-V23 (0.34), Plan G39. Code in common/ (all 40 synths). T-V49/T-V57 keep the old start via `classic = native`.
+- MoogVoyager: T-V58 PASS; first T-V49 run FAILED (Simple→Classic saved bjClassicMax=1 while still maximised) →
+  setView guarded, app fit step pending until done; then T-V49..52, T-V57, simple, schematic, presets, T-V15 PASS.
+- Next: full v3p3 rebuild + regressions + T-V58 for all 40.

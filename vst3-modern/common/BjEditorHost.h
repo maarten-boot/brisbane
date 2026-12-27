@@ -10,6 +10,10 @@
 // S-V21: a Normal / Compact button for the Simple view (saved as "bjSize", config "size = compact|normal", default
 // compact); in the standalone app (BjWindowHooks.h) an Options button with JUCE's window items (Linux, native frame)
 // and the window filling the work area in the Simple and Schematic views.
+// S-V23: the Classic view's size after a resize is remembered ("bjClassicSize" = "w h", editor size incl. header;
+// "bjClassicMax" = 1 when the standalone window was maximised). Without a saved size the standalone opens Classic
+// maximised and a plugin editor at the largest size that fits the screen's work area (aspect kept, up to 3x);
+// config "classic = native" opens it at the panel's own size instead (tests).
 // Env: BRISBANE_SIMPLE_REPORT=1 prints the Simple view's control counts to stderr (T-V39);
 // BRISBANE_SIMPLE_SELFTEST=1 also moves every control and checks its parameter (T-V41).
 // Part of Brisbane (GPLv3); see ../../CREDITS.
@@ -139,6 +143,12 @@ public:
         return {view() == View::Classic ? juce::jmax(natural_.x, headerMinWidth()) : natural_.x, natural_.y};
     }
 
+    // S-V23: Classic goes back from maximised to its saved size
+    juce::Point<int> restoreSize() const override
+    {
+        return view() == View::Classic ? savedClassicSize() : juce::Point<int>();
+    }
+
     // the width the header needs for its visible buttons (resized() lays them out), plus a little title
     int headerMinWidth() const
     {
@@ -169,7 +179,7 @@ public:
         resized();
         if (hooks_.viewWantsFill)
         {
-            hooks_.viewWantsFill(view() != View::Classic);
+            hooks_.viewWantsFill(view() != View::Classic || classicWantsFill());
         }
     }
 
@@ -226,6 +236,7 @@ public:
                 w = (int) std::lround(hh * ar);
             }
             classic_->setBounds(r.withSizeKeepingCentre(w, hh));
+            rememberClassicSize();
         }
     }
 
@@ -233,6 +244,47 @@ public:
     View view() const { return simple_ ? View::Simple : schematic_ ? View::Schematic : View::Classic; }
 
 private:
+    // S-V23: the saved Classic size (editor incl. header), or {0, 0}
+    juce::Point<int> savedClassicSize() const
+    {
+        const auto t = juce::StringArray::fromTokens(state_.state.getProperty("bjClassicSize").toString(), " ", "");
+        if (t.size() != 2 || t[0].getIntValue() <= 0 || t[1].getIntValue() <= 0)
+        {
+            return {};
+        }
+        return {t[0].getIntValue(), t[1].getIntValue()};
+    }
+
+    // S-V23: open Classic maximised: it was maximised last time, or no size is saved yet (unless "classic = native")
+    bool classicWantsFill() const
+    {
+        if (state_.state.getProperty("bjClassicMax").toString() == "1")
+        {
+            return true;
+        }
+        return savedClassicSize().x <= 0 && !loadConfigValue("classic").equalsIgnoreCase("native");
+    }
+
+    // S-V23: a resize of the shown Classic view (by the user, the host or the window manager) is remembered; our own
+    // sizeTo() and the app's maximise steps are not. Maximised keeps the size to go back to.
+    void rememberClassicSize()
+    {
+        if (sizing_ || !isShowing() || (hooks_.windowPending && hooks_.windowPending()))
+        {
+            return;
+        }
+        const bool max = hooks_.windowMaximised && hooks_.windowMaximised();
+        if (state_.state.getProperty("bjClassicMax").toString() != (max ? "1" : "0"))
+        {
+            state_.state.setProperty("bjClassicMax", max ? "1" : "0", nullptr);
+        }
+        const auto sz = juce::String(getWidth()) + " " + juce::String(getHeight());
+        if (!max && state_.state.getProperty("bjClassicSize").toString() != sz)
+        {
+            state_.state.setProperty("bjClassicSize", sz, nullptr);
+        }
+    }
+
     static const char* viewName(View v)
     {
         return v == View::Simple ? "simple" : v == View::Schematic ? "schematic" : "classic";
@@ -247,6 +299,7 @@ private:
 
     void setView(View v, bool remember, bool force = false)
     {
+        const juce::ScopedValueSetter<bool> guard(sizing_, true); // S-V23: a view change is no resize to remember
         if (remember)
         {
             state_.state.setProperty("bjView", viewName(v), nullptr);
@@ -305,7 +358,28 @@ private:
             const int minW = juce::jmin(headerMinWidth(), classicW_ * 3);
             setResizeLimits(juce::jmax(classicW_ / 2, minW), classicH_ / 2 + kHeaderH, juce::jmax(classicW_ * 3, minW),
                             classicH_ * 3 + kHeaderH);
-            sizeTo(juce::jmax(classicW_, minW), classicH_ + kHeaderH);
+            const auto saved = savedClassicSize();
+            if (saved.x > 0)
+            {
+                sizeTo(juce::jlimit(juce::jmax(classicW_ / 2, minW), juce::jmax(classicW_ * 3, minW), saved.x),
+                       juce::jlimit(classicH_ / 2 + kHeaderH, classicH_ * 3 + kHeaderH, saved.y));
+            }
+            else if (processor.wrapperType != juce::AudioProcessor::wrapperType_Standalone && classicWantsFill())
+            {
+                // S-V23: a plugin's first open: the largest size that fits the work area (the host adds its frame)
+                const auto* d = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay();
+                double k = 1.0;
+                if (d != nullptr)
+                {
+                    const double aw = d->userArea.getWidth() * 0.9, ah = d->userArea.getHeight() * 0.85 - kHeaderH;
+                    k = juce::jlimit(0.5, 3.0, juce::jmin(aw / classicW_, ah / classicH_));
+                }
+                sizeTo(juce::jmax((int) std::lround(classicW_ * k), minW), (int) std::lround(classicH_ * k) + kHeaderH);
+            }
+            else
+            {
+                sizeTo(juce::jmax(classicW_, minW), classicH_ + kHeaderH);
+            }
             if (presets_ != nullptr && juce::SystemStats::getEnvironmentVariable("BRISBANE_PRESET_SELFTEST", {}) == "1")
             {
                 presetSelftest();
@@ -325,7 +399,7 @@ private:
         repaint();
         if (hooks_.viewWantsFill)
         {
-            hooks_.viewWantsFill(v != View::Classic);
+            hooks_.viewWantsFill(v != View::Classic || classicWantsFill());
         }
         announce();
     }
@@ -337,6 +411,7 @@ private:
         natural_ = {w, h};
         if (!hooks_.viewWantsFill)
         {
+            const juce::ScopedValueSetter<bool> guard(sizing_, true);
             setSize(w, h);
         }
     }
@@ -816,6 +891,7 @@ private:
     std::unique_ptr<SchematicView> schematic_;
     std::unique_ptr<KeyboardPanel> keyboard_;
     int classicW_ = 700, classicH_ = 400;
+    bool sizing_ = false; // S-V23: our own setSize, not remembered
 };
 
 } // namespace bj

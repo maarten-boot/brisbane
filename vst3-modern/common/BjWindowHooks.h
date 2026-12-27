@@ -22,6 +22,9 @@ struct WindowHooks
     // the header's Contrast changed: the app's menus and dialogs follow
     std::function<void(const ContrastSetting&)> contrastChanged;
     std::function<bool()> windowBusy; // a maximise / restore step is still to run (test announce waits)
+    // S-V23: the window covers the work area (maximised), and a maximise / restore step of the app is running
+    std::function<bool()> windowMaximised;
+    std::function<bool()> windowPending;
 };
 
 class WindowHooksTarget
@@ -29,7 +32,8 @@ class WindowHooksTarget
 public:
     virtual ~WindowHooksTarget() = default;
     virtual void setWindowHooks(WindowHooks hooks) = 0;
-    virtual juce::Point<int> naturalSize() const = 0; // the current view's own size (Classic: panel + header)
+    virtual juce::Point<int> naturalSize() const = 0;           // the current view's own size (Classic: panel + header)
+    virtual juce::Point<int> restoreSize() const { return {}; } // S-V23: size to go back to from maximised, or none
 };
 
 } // namespace bj

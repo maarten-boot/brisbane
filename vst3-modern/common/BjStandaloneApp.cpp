@@ -16,6 +16,8 @@
 //     panel's size); Linux uses the window manager's frame (its maximise button; XFCE resize problems with
 //     JUCE's own title bar), JUCE's Options items then sit in the editor header (BjWindowHooks.h); Windows keeps
 //     JUCE's title bar and gets a maximise button (fill the work area / back). LMW StandaloneApp.cpp as model.
+//   - S-V23: Classic may open maximised too (first start, or maximised at the last close); the restore step goes back
+//     to the editor's saved Classic size (restoreSize()); the editor asks windowMaximised() to remember the state.
 // Part of Brisbane (GPLv3); see ../../CREDITS.
 #include <JuceHeader.h>
 #include <juce_audio_plugin_client/Standalone/juce_StandaloneFilterWindow.h>
@@ -269,7 +271,6 @@ public:
             {
                 return;
             }
-            --safe->pending_;
             if (auto* t = safe->hooksTarget())
             {
                 if (auto* ed = safe->editor())
@@ -285,6 +286,7 @@ public:
                     }
                 }
             }
+            --safe->pending_; // S-V23: after the fit, so the editor does not remember it as a resize
         });
     }
 
@@ -323,6 +325,36 @@ public:
 #endif
     }
 
+    // S-V23: the window covers the work area (maximised by us or by the window manager)
+    bool coversWorkArea()
+    {
+        const auto* display = juce::Desktop::getInstance().getDisplays().getDisplayForRect(getScreenBounds());
+        if (display == nullptr)
+        {
+            return false;
+        }
+        const auto wa = workArea(*display);
+        return getScreenBounds().getWidth() >= wa.getWidth() - 40 &&
+               getScreenBounds().getHeight() >= wa.getHeight() - 80;
+    }
+
+    // S-V23: the window bounds for the view's restore size (editor size plus the window's own frame), or empty
+    juce::Rectangle<int> restoreBounds()
+    {
+        auto* t = hooksTarget();
+        auto* ed = editor();
+        if (t == nullptr || ed == nullptr)
+        {
+            return {};
+        }
+        const auto n = t->restoreSize();
+        if (n.x <= 0)
+        {
+            return {};
+        }
+        return getBounds().withSize(n.x + getWidth() - ed->getWidth(), n.y + getHeight() - ed->getHeight());
+    }
+
     // a maximise / restore step still to run, or a view that wants the work area while the window manager has not
     // yet maximised the window
     bool busy()
@@ -352,6 +384,10 @@ public:
             return;
         }
         auto area = workArea(*display);
+        if (restoreBounds_.isEmpty())
+        {
+            restoreBounds_ = restoreBounds(); // S-V23: JUCE's title bar (Windows): its restore goes back to this
+        }
         if (auto* ed = editor(); ed != nullptr && ed->getConstrainer() != nullptr)
         {
             const int extraW = getWidth() - ed->getWidth(), extraH = getHeight() - ed->getHeight();
@@ -377,8 +413,11 @@ public:
             return;
         }
         const auto r = getBounds();
-        setBoundsConstrained(r.reduced(r.getWidth() / 20, r.getHeight() / 20));
-        ++pending_;
+        ++pending_; // S-V23: the steps below are no user resize (the editor does not remember them)
+        const auto back = restoreBounds();
+        setBoundsConstrained(back.isEmpty() ? r.reduced(r.getWidth() / 20, r.getHeight() / 20)
+                                            : back.withPosition(r.getX() + (r.getWidth() - back.getWidth()) / 2,
+                                                                r.getY() + (r.getHeight() - back.getHeight()) / 2));
         juce::Timer::callAfterDelay(300, [safe = juce::Component::SafePointer<BjWindow>(this)] {
             if (safe == nullptr)
             {
@@ -467,6 +506,8 @@ private:
             }
         };
         h.windowBusy = [safe] { return safe != nullptr && safe->busy(); };
+        h.windowMaximised = [safe] { return safe != nullptr && safe->coversWorkArea(); };
+        h.windowPending = [safe] { return safe != nullptr && safe->pending_ > 0; };
         h.contrastChanged = [safe](const bj::ContrastSetting& c) {
             if (safe != nullptr)
             {
