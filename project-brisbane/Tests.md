@@ -393,6 +393,13 @@ Scripts live in `project-brisbane/tools/`.
   standalone.conf; restart keeps it; Factory layout → empty and kept over the own default; new instance (settings
   removed) → own default; Forget my default. Schematic: block A onto block B refused; A below the drawing → pos
   saved; restart keeps it; Reset layout → empty. Result 2026-12-27 MoogVoyager (v3p3): PASS.
+  Full suite 2026-12-28 (b9db788, tmp/g40/full): 38 PASS, 1 skip (Mixer), HammondB3 FAIL (test: block A = tonewheels
+  is ~325 px tall, 150 px down covers PERC ENV/PERC, refused correctly) → the move now uses the lowest listed block
+  M. Untitled layers keyed "#<index>" (were all ""). Rerun HammondB3, MoogVoyager, RolandJupiter8, YamahaDX7: 4/4,
+  with the layer-key fix (tmp/g40/sub) HammondB3, MoogVoyager, RolandJupiter8 3/3.
+- Regression 2026-12-28 at b9db788 (v3p3 full rebuild, G39 fixes + G40, tmp/g40/full): T-V58 40/40, window view
+  40/40, T-V57 40/40, simple view 40/40, schematic 40/40, presets 39/39, mini-daw 39 + 1 skip, audit 44/44, T-V55
+  bitone PASS.
 - Regression 2026-12-26 G29 rollout, other builds: v3w check-vst3-win 9/9 (wine load 40/40), check-standalone-win
   41/41; v3c check-vst3-abi 40/40 (max GLIBC_2.39, GLIBCXX_3.4.32).
 - Regression 2026-12-26 MoogVoyager after G29 step 0 (v3p3 + tmp/keys): T-V15 GUI smoke PASS, T-V49..T-V52 PASS,

@@ -366,7 +366,9 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     - header buttons are set before the view is built (Classic was 798 px wide after a switch from Simple, with
       the Simple view's preset box counted; 492 px on a fresh start)
     - saved sizes larger than the work area are reduced on open (looked maximised)
-  - [ ] full v3p3 rebuild + regressions again (with G40); plugin reopen at saved size in mini-daw; v3w (Windows)
+  - [x] full v3p3 rebuild + regressions again (b9db788, with G40, tmp/g40/full): T-V58 40/40, window view 40/40,
+    T-V57 40/40
+  - [ ] plugin reopen at saved size in mini-daw (by hand); v3w (Windows) build for the title-bar path
 - [ ] G40: movable modules in the Simple and Schematic views (S-V24; user 2026-12-27 "like the LMW synth has";
   LMW rack model for Simple, single-block grid moves for Schematic, per instance + own default, right-click menu)
   - [x] `common/BjLayout.h` (model, no JUCE) + unit test T-V59 `tools/check-layout.cpp` 23/23
@@ -374,7 +376,12 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     overlap refused, Shift+arrows, menu; `BjEditorHost.h` layout stores (bjSimpleOrder, bjSchPos, standalone.conf)
   - [x] T-V60 `tools/check-layout-view.sh`: MoogVoyager PASS (move, kept, own default, factory, forget; schematic
     overlap refused, move, kept, reset)
-  - [ ] full v3p3 rebuild + all regressions + T-V60 for all; plugin in mini-daw (layout kept in the project)
+  - [x] full v3p3 rebuild + all regressions (b9db788, tmp/g40/full): T-V60 38 + 1 fail + 1 skip (Mixer), others all
+    PASS (simple 40/40, schematic 40/40, presets 39/39, mini-daw 39 + 1 skip, audit 44/44, bitone). HammondB3 fail
+    = test: it moved the first block (tonewheels, ~325 px tall) 150 px down onto PERC ENV/PERC, refused as it
+    should; the test now moves the lowest block. Found in the logs: untitled Simple layers all saved under "" →
+    keyed "#<index>". Subset (HammondB3, MoogVoyager, RolandJupiter8, YamahaDX7 + Mixer skip) PASS
+  - [ ] plugin in mini-daw (layout kept in the project, by hand)
   - Not done (LMW has them): multi-select / group moves (S6.23), keyboard moves of Simple modules other than the
     menu, undo of layout moves, explicit row breaks in the Simple view (Brisbane flows by width)
 

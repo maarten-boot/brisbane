@@ -11,8 +11,9 @@
 #     run 4: no saved state (settings file removed): the own default's order; right-click → Forget my default
 #            (Down x6): gone from standalone.conf
 #   Schematic (view = schematic, synths with a diagram):
-#     run 1: drag block A onto block B (centres from BRISBANE_SCHEMATIC_AT): refused (no new pos line); drag A
-#            DROP px below the lowest listed block: pos names A
+#     run 1: drag block A onto block B (centres from BRISBANE_SCHEMATIC_AT): refused (no new pos line); drag the
+#            lowest listed block M down by DROP px (free space; a tall block A, e.g. HammondB3's tonewheels,
+#            would cover the blocks below it there and be refused): pos names M
 #     run 2: the same pos at start; right-click empty space at the top left → Reset layout (Down, Return): pos empty
 # Each run ends with SIGTERM, exit code 0. CLASSIC_ONLY synths (default Mixer): SKIP.
 # env: CLASSIC_ONLY, DROP (150)
@@ -132,7 +133,7 @@ simple_part() {
 }
 
 schematic_part() {
-	local L at a1 b1 ida xa ya xb yb maxy n p
+	local L at a1 b1 ida idm xa ya xb yb xm maxy n p
 	L=$d/sch1.log; start schematic "$L"
 	if ! wait_count "$L" '^BRISBANE_SCHEMATIC_AT' 1; then
 		if grep -q '^BRISBANE_EDITOR view=classic' "$L"; then info="$info schematic=n/a"; else f="$f sch-no-at"; fi
@@ -144,16 +145,18 @@ schematic_part() {
 	if [ $# -lt 2 ]; then info="$info schematic=n/a(blocks<2)"; stop c1; return; fi
 	ida=${1%%=*}; a1=${1#*=}; b1=${2#*=}
 	xa=${a1%,*}; ya=${a1#*,}; xb=${b1%,*}; yb=${b1#*,}
-	maxy=0; for e in "$@"; do y=${e##*,}; [ "$y" -gt "$maxy" ] && maxy=$y; done
+	maxy=-1; for e in "$@"; do
+		y=${e##*,}; [ "$y" -gt "$maxy" ] && { maxy=$y; idm=${e%%=*}; xm=${e#*=}; xm=${xm%,*}; }
+	done
 	[ -z "$(last_pos "$L")" ] || f="$f sch-not-default"
 	n=$(grep -c '^BRISBANE_LAYOUT schematic ' "$L")
 	drag "$xa" "$ya" "$xb" "$yb"
 	[ "$(grep -c '^BRISBANE_LAYOUT schematic ' "$L")" -eq "$n" ] || f="$f sch-overlap-accepted"
-	drag "$xa" "$ya" "$xa" $((maxy + DROP))
+	drag "$xm" "$maxy" "$xm" $((maxy + DROP))
 	wait_count "$L" '^BRISBANE_LAYOUT schematic ' $((n + 1)) 40 || f="$f sch-no-move"
 	p=$(last_pos "$L")
-	case ";$p" in *";$ida:"*) ;; *) f="$f sch-not-moved($p)" ;; esac
-	info="$info block=$ida pos=[$p]"
+	case ";$p" in *";$idm:"*) ;; *) f="$f sch-not-moved($p)" ;; esac
+	info="$info block=$idm pos=[$p]"
 	import -window root "$d/schematic-moved.png" 2>/dev/null
 	stop c1
 	L=$d/sch2.log; start schematic "$L"

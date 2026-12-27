@@ -348,6 +348,13 @@ public:
         }
     }
 
+    // G40: a layer's key in the order text: its title; untitled layers "#<index>" (no synth has a layer titled so)
+    std::string layerKey(size_t li) const
+    {
+        const auto t = layers_[li].title.toStdString();
+        return t.empty() ? "#" + std::to_string(li) : t;
+    }
+
     // G40: the current order as text ("" = the default order)
     std::string layoutText() const
     {
@@ -361,7 +368,7 @@ public:
                 {
                     titles.push_back(sec->title.toStdString());
                 }
-                o.push_back({layers_[li].title.toStdString(), titles});
+                o.push_back({layerKey(li), titles});
             }
         }
         return layout::orderToText(o);
@@ -1008,7 +1015,7 @@ private:
             layers_[li].sections = defaults_[li];
             for (auto& [layer, titles] : order)
             {
-                if (layer != layers_[li].title.toStdString())
+                if (layer != layerKey(li))
                 {
                     continue;
                 }
