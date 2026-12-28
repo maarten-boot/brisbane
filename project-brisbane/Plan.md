@@ -4,7 +4,6 @@ Status: [ ] todo, [~] in progress. Spec refs in brackets. Finished phases 0-4 an
 `archive/Plan-2026-12.md` (search by id). An item that is done moves there; results go in Tests.md.
 
 ## Now
-- [ ] G39 Linux restore size (ccb1b9e): tests on all 40 (T-V58, T-V49, T-V61), then close [S-V23]
 - [ ] G39 + G40 plugin side in mini-daw, by hand: Classic size and moved layout kept in a saved project [S-V23, S-V24]
 - [ ] Next release, only when the user asks: `make dist`, checks as archive G38, CHANGELOG, tag; then the CI cleanup check
 

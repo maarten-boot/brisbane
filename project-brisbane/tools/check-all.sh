@@ -4,7 +4,8 @@
 #   quick (default): 5 typical synths; full: all 40
 #   tests, default all of: classic-size classic-scale window-view simple-view schematic-view layout-view presets
 #   (Linux apps) classic-size-win standalone-win (Windows apps, Wine) audit minidaw (one shard; full only by default)
-# env: SYNTHS (own list), SHARDS (3), LINUX_DIR (tmp/v3p3), WIN_DIR (tmp/v3w), OUT (tmp/check, emptied per test)
+# env: SYNTHS (own list), SHARDS (3), DISP0 (170: first X display; own range for each run side by side),
+#   LINUX_DIR (tmp/v3p3), WIN_DIR (tmp/v3w), OUT (tmp/check, emptied per test)
 # exit code 0 only when every test passed. Part of Brisbane (GPLv3); see ../../CREDITS.
 set -u
 T=$(cd "$(dirname "$0")" && pwd); TOP=$(cd "$T/../.." && pwd)
@@ -30,7 +31,7 @@ for t in "$@"; do
 	for i in $(seq 0 $((n - 1))); do
 		part=$(echo $list | tr ' ' '\n' | awk -v i=$i -v n=$n 'NR % n == i')
 		[ -z "$part" ] && [ -n "$list" ] && continue
-		(DISP=$((170 + i)) "$c" "$b" "$O/$t/$i" $part > "$O/$t/$i.log" 2>&1; echo $? > "$O/$t/$i.rc") &
+		(DISP=$((${DISP0:-170} + i)) "$c" "$b" "$O/$t/$i" $part > "$O/$t/$i.log" 2>&1; echo $? > "$O/$t/$i.rc") &
 	done
 	wait
 	p=$(cat "$O/$t"/*.log | grep -c '^PASS') f=$(cat "$O/$t"/*.log | grep -c '^\(FAIL\|MISSING\)')

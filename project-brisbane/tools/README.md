@@ -1,6 +1,7 @@
 # Tools
 
-Quick use: `make check`. Paths below are relative to this folder.
+Quick use: `make check`. Faster for all 40: one `make check-full CHECK=<test>` per test, side by side, each with
+`SHARDS=5` and its own `DISP0` (170, 180, 190): three size tests in 7 min. Paths below are relative to this folder.
 
 - `build-modern.sh <builddir> [configure args]`: out-of-tree configure, `make -k`, error/warning summary. Install prefix is `<builddir>/inst`.
   Typical: `project-brisbane/tools/build-modern.sh $PWD/tmp/bm && (cd tmp/bm && make install)`.

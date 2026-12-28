@@ -106,4 +106,6 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
 
 ## Results since the archive
 - 2026-12-28 T-V58 at ccb1b9e: EmsSynthiAks 12/12 with run 4 (start in Simple), Mixer PASS; the build
-  before the fix fails run 4 (MoogVoyager restored 1728x1044); all 40: to run.
+  before the fix fails run 4 (MoogVoyager restored 1728x1044).
+- 2026-12-28 all 40, `make check-full` with 3 tests side by side, apps at ccb1b9e: T-V58 classic-size 40/40,
+  T-V49 window-view 40/40, T-V61 classic-size-win (Wine) 40/40. 432 s in all.

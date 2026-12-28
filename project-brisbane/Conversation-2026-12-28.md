@@ -28,3 +28,7 @@
 - ccb1b9e: the window manager ignores sizes while maximised; the app corrects the size itself. tmp/r020 deleted.
 - Docs: small Handover, Plan and Tests; old text in `archive/`; `CLAUDE.md`; `tools/README.md`; `make check`.
 - User left early: tests on all 40 skipped today, first step of the next session.
+
+## 6. Size tests on all 40 (user: "small run first, then full if green")
+- SID + Mixer green, then all 40 green in three tests; results in Tests.md. G39 closed.
+- `check-all.sh`: new env `DISP0`, so tests can run side by side (about 7 min).
