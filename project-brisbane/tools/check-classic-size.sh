@@ -8,7 +8,8 @@
 #          change it): the size it got is S1
 #   run 2: not maximised, client size S1 (± TOL px); maximised by the window manager
 #   run 3: maximised again (left maximised); header Simple, then Classic: maximised again (a view switch follows
-#          the remembered state); the window manager's restore gives S1 again
+#          the remembered state); the window manager's restore gives S1 again; maximised, Simple, left so
+#   run 4: opens in Simple; Classic: maximised; restore gives S1 (not the size Simple had to go back to)
 # Each run ends with SIGTERM (as the close button: state saved), exit code 0.
 # env: STRUT (40), WANT ("1000 640"), TOL (4), SETTLE (seconds after a window change, 2)
 # Part of Brisbane (GPLv3); see ../../CREDITS.
@@ -89,10 +90,10 @@ check_size() {
 	{ near "${4:-0}" "$S1W" && near "${5:-0}" "$S1H"; } || f="$f $1-size($4x$5)"
 	info="$info $1=[$4x$5]"
 }
-run() { # run <n>: start, wait for the Classic editor and the window
+run() { # run <n> [view]: start, wait for the editor (default classic) and the window
 	L=$d/run$1.log
 	start "$a" "$d" "$L"
-	if ! wait_count "$L" '^BRISBANE_EDITOR view=classic' 1; then
+	if ! wait_count "$L" "^BRISBANE_EDITOR view=${2:-classic}" 1; then
 		f="$f run$1-no-editor"; w=""; return 1
 	fi
 	sleep $((SETTLE + 1))
@@ -147,8 +148,28 @@ for s in "$@"; do
 		"$O/wmmax" "$w" remove; sleep "$SETTLE"
 		check_size restore3
 		import -window root "$d/run3-restore.png" 2>/dev/null
+		sw=0
+		if [ -z "$f" ] && ! grep -q '^BRISBANE_EDITOR.* simple=-1,' "$L"; then
+			"$O/wmmax" "$w" add; sleep "$SETTLE"
+			sw=1; n=$(grep -c '^BRISBANE_EDITOR view=simple' "$L")
+			click "$L" simple || f="$f no-simple-button"
+			wait_count "$L" '^BRISBANE_EDITOR view=simple' $((n + 1)) || f="$f no-simple-again"
+			sleep "$SETTLE"
+		fi
 		end 3
 	elif [ -z "$f" ]; then stop; fi
+	# run 4: from Simple; restore in Classic gives S1
+	if [ -z "$f" ] && [ "${sw:-0}" = 1 ]; then
+		if run 4 simple; then
+			click "$L" classic || f="$f no-classic-button"
+			wait_count "$L" '^BRISBANE_EDITOR view=classic' 1 || f="$f no-classic4"
+			sleep $((SETTLE + 1))
+			check_max switch4
+			"$O/wmmax" "$w" remove; sleep "$SETTLE"
+			check_size restore4
+			end 4
+		else stop; fi
+	fi
 	if [ -z "$f" ]; then r=PASS; pass=$((pass + 1)); else r=FAIL; fail=$((fail + 1)); fi
 	echo "$r $s$info$f" | tee -a "$O/summary.txt"
 done

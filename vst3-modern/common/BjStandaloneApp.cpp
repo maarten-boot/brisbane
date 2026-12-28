@@ -230,7 +230,16 @@ public:
 
     void resized() override
     {
+        const bool wrongRestore = leftMaximisedWrong();
+        if (wrongRestore)
+        {
+            ++pending_; // the editor does not remember this size
+        }
         juce::StandaloneFilterWindow::resized();
+        if (wrongRestore)
+        {
+            fixRestoredSize();
+        }
         if (isUsingNativeTitleBar()) // JUCE's Options button belongs to its own title bar: the header has it
         {
             for (auto* c : getChildren())
@@ -382,6 +391,52 @@ public:
         return display == nullptr ? size : size.withCentre(workArea(*display).getCentre());
     }
 
+    // S-V23: the window manager just took the window out of maximised, to another size than Classic's saved one: it
+    // ignores sizes asked for while maximised (a switch from Simple to Classic) and now and then the one asked for
+    // while it opens the window. Tiled (still the full width or height) is the user's choice.
+    bool leftMaximisedWrong()
+    {
+        if (!isUsingNativeTitleBar() || !isShowing())
+        {
+            return false;
+        }
+        const bool was = covered_;
+        covered_ = coversWorkArea();
+        if (!was || covered_ || pending_ > 0)
+        {
+            return false;
+        }
+        const auto want = restoreBounds();
+        const auto* display = juce::Desktop::getInstance().getDisplays().getDisplayForRect(getScreenBounds());
+        if (want.isEmpty() || display == nullptr)
+        {
+            return false;
+        }
+        const auto wa = workArea(*display);
+        const bool tiled = getWidth() >= wa.getWidth() - 40 || getHeight() >= wa.getHeight() - 80;
+        return !tiled && (getWidth() != want.getWidth() || getHeight() != want.getHeight());
+    }
+
+    // after leftMaximisedWrong(), once the window manager is done: the saved size, centred (under the mouse when the
+    // user drags the window out of maximised)
+    void fixRestoredSize()
+    {
+        juce::Timer::callAfterDelay(100, [safe = juce::Component::SafePointer<BjWindow>(this)] {
+            if (safe == nullptr)
+            {
+                return;
+            }
+            --safe->pending_;
+            const auto want = safe->restoreBounds();
+            if (want.isEmpty() || safe->coversWorkArea())
+            {
+                return;
+            }
+            const bool dragging = juce::ModifierKeys::getCurrentModifiersRealtime().isAnyMouseButtonDown();
+            safe->setBounds(dragging ? safe->getBounds().withSize(want.getWidth(), want.getHeight()) : want);
+        });
+    }
+
     // a maximise / restore step still to run, or a view that wants the work area while the window manager has not
     // yet maximised the window
     bool busy()
@@ -428,31 +483,23 @@ public:
         setBounds(area);
     }
 
-    // The work area first; with the window manager's frame ask it to maximise (its restore button then goes back to
-    // a size 5 % smaller on each side, so the frame fits). Without a window manager (_NET_WORKAREA unset) the work
-    // area stays. As LMW.
+    // With the window manager's frame: give it the size its restore button goes back to (the saved one, else 5 %
+    // smaller on each side, so the frame fits), then ask it to maximise. Never the work area itself as a size: the
+    // window manager could keep that as the restore size (EmsSynthiAks, now and then). Without a window manager
+    // (_NET_WORKAREA unset) or with JUCE's title bar: fill the work area.
     void maximise()
     {
-        if (const auto saved = restoreBounds(); !saved.isEmpty())
-        {
-            restoreBounds_ = saved; // S-V23: Classic's saved size, not one left from another view
-        }
-        fillScreen();
+        const auto saved = restoreBounds();
 #if JUCE_LINUX || JUCE_BSD
-        if (!isUsingNativeTitleBar() || !linuxWorkArea())
+        const auto* display = juce::Desktop::getInstance().getDisplays().getDisplayForRect(getScreenBounds());
+        if (!isUsingNativeTitleBar() || !linuxWorkArea() || display == nullptr)
         {
+            fillScreen();
             return;
         }
-        if (isFullScreen())
-        {
-            return;
-        }
-        const auto r = getBounds();
+        const auto area = workArea(*display);
         ++pending_; // S-V23: the steps below are no user resize (the editor does not remember them)
-        const auto back = restoreBounds();
-        setBoundsConstrained(back.isEmpty() ? r.reduced(r.getWidth() / 20, r.getHeight() / 20)
-                                            : back.withPosition(r.getX() + (r.getWidth() - back.getWidth()) / 2,
-                                                                r.getY() + (r.getHeight() - back.getHeight()) / 2));
+        setBoundsConstrained(saved.isEmpty() ? area.reduced(area.getWidth() / 20, area.getHeight() / 20) : saved);
         juce::Timer::callAfterDelay(300, [safe = juce::Component::SafePointer<BjWindow>(this)] {
             if (safe == nullptr)
             {
@@ -467,6 +514,12 @@ public:
             safe->setFullScreen(true);
             safe->retryMaximise(8);
         });
+#else
+        if (!saved.isEmpty())
+        {
+            restoreBounds_ = saved; // S-V23: Classic's saved size, not one left from another view
+        }
+        fillScreen();
 #endif
     }
 
@@ -591,7 +644,8 @@ private:
     std::function<void(const bj::ContrastSetting&)> onContrast_;
     juce::Rectangle<int> restoreBounds_;
     bool wantFill_ = false;
-    int pending_ = 0; // S-V21: maximise / restore steps still to run (BRISBANE_EDITOR waits for them)
+    bool covered_ = false; // S-V23: the window covered the work area at the last resize
+    int pending_ = 0;      // S-V21: maximise / restore steps still to run (BRISBANE_EDITOR waits for them)
 };
 
 class BjStandaloneApp final : public juce::JUCEApplication, private juce::Timer
