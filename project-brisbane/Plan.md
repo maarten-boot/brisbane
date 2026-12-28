@@ -382,6 +382,11 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
     should; the test now moves the lowest block. Found in the logs: untitled Simple layers all saved under "" →
     keyed "#<index>". Subset (HammondB3, MoogVoyager, RolandJupiter8, YamahaDX7 + Mixer skip) PASS
   - [ ] plugin in mini-daw (layout kept in the project, by hand)
+- [x] Crosscheck G39 + G40 (2026-12-28): Spec S-V23/S-V24 against the code (limits, plugin fit 90 % x 85 %,
+  clamp work area - frame - 80, drag thresholds 4 / 3 px, snap 0.1, nudge 0.5, menu items, "factory", hooks): match;
+  Spec 0.36 wording (nudge refused onto a block, line wrap). CHANGELOG "Unreleased" lists G39 + G40.
+  Open: mini-daw by hand (G39 size + G40 layout in a saved project), v3w build (Windows title-bar path), next
+  release when the user asks (v3c + v3w, packages, tag).
   - Not done (LMW has them): multi-select / group moves (S6.23), keyboard moves of Simple modules other than the
     menu, undo of layout moves, explicit row breaks in the Simple view (Brisbane flows by width)
 

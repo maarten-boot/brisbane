@@ -1,43 +1,67 @@
-# Brisbane: session handover (updated 2026-12-27: release 0.2.0 built and checked, waiting for the user's preview)
+# Brisbane: session handover (updated 2026-12-28: G39 + G40 done and crosschecked, for the next release)
 
-Read this first in a new session. Then Plan.md G38 (release 0.2.0), Conversation-2026-12-27.md, CHANGELOG.md 0.2.0.
+Read this first in a new session. Then Plan.md G39 + G40 (end of "After the P4.7 crosscheck"), Spec S-V23/S-V24,
+Conversation-2026-12-28.md, CHANGELOG.md "Unreleased".
 
-## Where the work stopped (2026-12-27)
-- On `modernise`. e3e285d = release prep (version 0.2.0, CHANGELOG, README). v3c + v3w built there
-  (ID modernise-202-ge3e285d, not dirty) and checked: ABI/IDs/exports 40/40, validator 40/40 + 40/40 (Wine),
-  T-V20 9/9, T-V32 41/41, tarball install PASS, T-V33 PASS (Tests.md last entry).
-- Packages for 0.2.0: `tmp/r020/brisbane-u2404.tar.gz`, `tmp/r020/brisbane-win64.zip` (same asset names as 0.1.0;
-  `tmp/brisbane-*.{tar.gz,zip}` are still the 0.1.0 ones). Logs in `tmp/r020/`.
+## Where the work stopped (2026-12-28)
+- On `modernise`, nothing pushed by Claude. Release 0.2.0: tag `v0.2.0` (annotated, local, on e2509a7; packages
+  from e3e285d). User pushes it and creates the GitHub release from `tmp/r020/brisbane-u2404.tar.gz` +
+  `tmp/r020/brisbane-win64.zip` (keep tmp/r020 until the user says it is published).
+- After the tag (all in common/, all 40 synths; v3p3 only, no v3c/v3w yet):
+  - G39 (S-V23, 0c2c972 + 1aa7bb9): Classic size remembered (`bjClassicSize`, `bjClassicMax` in the processor state);
+    apps start maximised then the last size; plugins first open fit 90 % x 85 % of the screen. Window fits the
+    editor; Classic limits = Simple's (4000 x 3000), panel <= 3x centred; saved size clamped to the work area.
+  - G40 (S-V24, b9db788 + 6606cb6): movable modules. `common/BjLayout.h` (model, no JUCE); Simple view title-bar
+    drag (order only, `bjSimpleOrder`, untitled layers "#<index>"); Schematic block drag on a 0.1 grid
+    (`bjSchPos`, overlap refused, Shift+arrows); right-click menu (Move ..., Reset, Factory, Save as my default,
+    Forget); own default in standalone.conf "simple layout <synth>" / "schematic layout <synth>".
+- Full v3p3 rebuild at b9db788 + all regressions PASS (Tests.md 2026-12-28): T-V58 40/40, T-V60 38 + Mixer skip
+  (+ HammondB3 after a test fix), window view, T-V57, simple, schematic 40/40, presets 39/39, mini-daw 39 + 1 skip,
+  audit 44/44, bitone. 6606cb6 (layer key) checked on HammondB3, MoogVoyager, RolandJupiter8 only.
+- Crosscheck 2026-12-28 done: Spec 0.36, Plan, CHANGELOG "Unreleased".
 
 ## Next
-1. User previews the packages (and pushes the docs commit).
-2. Claude: annotated tag `v0.2.0` locally on the docs commit, message as v0.1.0's ("Packages built from e3e285d (code
-   identical)"). User: `git push origin v0.2.0`, then `gh release create v0.2.0 tmp/r020/brisbane-u2404.tar.gz
-   tmp/r020/brisbane-win64.zip --title "Brisbane 0.2.0" --notes-file <CHANGELOG 0.2.0 part>`.
-3. After the release: CLAUDE.md cleanup check (now 2 releases: nothing to clean unless > 2).
-4. Then: user tests G12/G13/G25 (Windows/FL Studio), Windows HiDPI; G35 watch; Phase 6/7 candidates (Plan).
-- Full rebuild + regressions recipe (~96 min build since JUCE patch 2, ~1 h tests):
+1. By hand in mini-daw: a plugin keeps its Classic size and a moved layout in a saved project (G39/G40 plugin side).
+2. v3w build (Windows title-bar path of G39 untested: `fillScreen` sets restoreBounds_; `check-standalone-win.sh`).
+3. Next release only when the user asks (no 0.2.1 for G39: user 2026-12-27): v3c + v3w builds, release checks as for
+   0.2.0 (Plan G38), packages, CHANGELOG "Unreleased" → version, tag.
+4. After the user publishes 0.2.0: CLAUDE.md CI/release cleanup check (`gh release list`: with 0.1.0 + 0.2.0 = 2,
+   nothing to clean; from the third release on: keep the newest 2, delete only on the user's confirmation).
+5. Other open items: Plan "Open:" lines (G12/G13, G25 user's Windows/FL Studio, Windows HiDPI, G35 watch), LMW
+   features not done in G40 (multi-select, keyboard moves of Simple modules, undo, explicit row breaks), GUI
+   direction, Phases 5–7.
+- Full rebuild + regressions recipe (~1 h build, ~3 h tests with the size/layout tests):
    ```
    T=project-brisbane/tools; R=tmp/<run>; mkdir -p $R
    $T/build-vst3.sh $PWD/tmp/v3p3 > $R/build.log 2>&1
-   for t in simple-view schematic-view presets window-view; do $T/check-$t.sh tmp/v3p3 $R/$t > $R/$t.log 2>&1; done
+   for t in layout-view classic-size window-view classic-scale simple-view schematic-view presets; do
+     $T/check-$t.sh tmp/v3p3 $R/$t > $R/$t.log 2>&1; done
    $T/minidaw-vst3.sh tmp/v3p3 $R/minidaw > $R/minidaw.log 2>&1      # bash script
    $T/run-audit-tests.sh tmp/v3p3 $R/audit > $R/audit.log 2>&1        # expect 44/44
    python3 $T/check-bitone-text.py $R/minidaw/CrumarBitOne/run2.report.txt
    ```
-- Host has 6 CPUs; the user allowed -j6 once (2026-12-25, no other builds). Default stays JOBS=2; ask again.
-- Known flake: RhodesBassPiano simple-view view-switch click (once in round 2; reruns PASS).
+- A subset build goes in its own dir (`build-vst3.sh $PWD/tmp/<x> SynthA SynthB`) so tmp/v3p3 keeps all 40.
+- Host has 6 CPUs; default JOBS=2 (ask before more).
+- Known flakes: RhodesBassPiano simple-view view-switch click; Mixer T-V58 timing (reruns PASS).
 - Rule: never edit tracked files while a build compiles from the tree (stop it, or use a worktree).
 - tmp leftovers from earlier sessions, ask before deleting: check-schematic-b1, sch-static.sh, sch-syntax.sh,
-  wire-sch.sh, t-p47c, logs (*-b1.log, *-sv.log, v3c-*.log, v3p3-off.log, mm-simple.log), __pycache__, fmt1, fmt2.
-  Keep: v3p3, v3c, v3w, pnames, packages, toolchains, juce-7.0.12, vst3sdk*, bm, mm, keys, check-schematic,
-  check-bjmodules.
+  wire-sch.sh, t-p47c, g30, g31, val, fmt1..fmt3, __pycache__, logs (t-sv-b1.log, v3c-abi.log, v3c-sch.log,
+  v3p3-b1.log, v3p3-off.log, v3p3-sv.log, mm-simple.log), tmp/brisbane-*.{tar.gz,zip} (0.1.0). Keep: v3p3, v3c, v3w,
+  r020 (+ r020-builds.txt), pnames, toolchains, juce-7.0.12, vst3sdk*, bm, mm, keys, check-schematic, check-bjmodules.
 - `tmp/pnames/CrumarBitOne.names` still holds the old numeric names (regenerate with mini-daw `params` if needed).
 - Bisect recipe that worked (G34): `git worktree add --detach tmp/<x>/src <commit>`, then from the worktree
   `JUCE_DIR=$TOP/tmp/juce-7.0.12 CMAKE_ARGS="-DBJ_BUILD_TESTS=ON -DBRISBANE_STANDALONE=OFF"
   project-brisbane/tools/build-vst3.sh $TOP/tmp/<x>/b <Synth>` (~9 min first, then incremental).
 
 ## How to run the new tests
+- G39: `tools/check-classic-size.sh <builddir> <outdir> [synth...]` (T-V58; env WANT "1000 640", TOL 4; helper
+  `tools/wmmax.c` = EWMH maximise add/remove, built by the script; xdotool 3.2016 has no windowstate). T-V49/T-V57
+  scripts write `classic = native` to keep the old start.
+- G40: `g++ -std=c++17 -O1 -Wall -Wextra -I vst3-modern/common project-brisbane/tools/check-layout.cpp -o
+  tmp/check-layout && tmp/check-layout` (T-V59, 23 checks); `tools/check-layout-view.sh <builddir> <outdir>
+  [synth...]` (T-V60; env DROP 150, CLASSIC_ONLY Mixer; menus driven by keys Down xN + Return).
+- Test hooks (BRISBANE_SIMPLE_REPORT=1): stderr `BRISBANE_LAYOUT simple order=... at= l.i=x,y`, `BRISBANE_LAYOUT
+  schematic pos=...`, plus `BRISBANE_EDITOR`, `BRISBANE_SCHEMATIC_AT`.
 - G29: `tools/check-classic-scale.sh tmp/v3p3 tmp/<x> [synth...]` (T-V57; `RUNS=n`, `HIDPI=1`), needs
   `Bristol<S>_Standalone`; `tools/check-render-scale.sh tmp/keys tmp/<x> [synth...]` (T-V56; env SCALES, PNG=1;
   `RENDER_V=1` on `<S>_render` prints click geometry); ASan: same on a `-fsanitize=address` builddir with

@@ -4,6 +4,19 @@ All notable changes of Brisbane, against its two origins: Bristol/Brighton 0.60.
 of its emulations by Retromelon's TOYZ. Details: `project-brisbane/` (Plan.md, Spec.md, Tests.md, Findings.md, daily
 logs).
 
+## Unreleased (next release)
+
+### VST3 plugins and apps
+- Classic view size remembered (G39): the standalone apps start maximised (window frame and task bar stay), then
+  open at the last size, or maximised again when left maximised. Plugins open at the largest size that fits the
+  screen the first time, then at the size saved in the host project. A small panel fills a large window (at most
+  3x, centred). `classic = native` in `~/.config/brisbane/standalone.conf` keeps the old start at the panel's size.
+- Movable modules (G40, after LMW's rack): in the Simple view drag a module by its title bar to another place in
+  its layer; in the Schematic view drag a block (a drop onto another block is refused; Shift + arrows nudge).
+  Right-click menu: Move first / left / right / last, Reset layout, Factory layout, Save layout as my default,
+  Forget my default. Layouts are kept per instance (app between runs, DAW project per plugin); the own default
+  goes in `standalone.conf`.
+
 ## 0.2.0 (2026-12-27): sharp Classic view at any size
 
 ### Packages
