@@ -413,6 +413,10 @@ public:
         {
             restoreBounds_ = restoreBounds(); // S-V23: JUCE's title bar (Windows): its restore goes back to this
         }
+        if (restoreBounds_.isEmpty()) // no saved size (first start, Simple, Schematic): 5 % smaller on each side
+        {
+            restoreBounds_ = area.reduced(area.getWidth() / 20, area.getHeight() / 20);
+        }
         if (auto* ed = editor(); ed != nullptr && ed->getConstrainer() != nullptr)
         {
             const int extraW = getWidth() - ed->getWidth(), extraH = getHeight() - ed->getHeight();
@@ -427,6 +431,10 @@ public:
     // area stays. As LMW.
     void maximise()
     {
+        if (const auto saved = restoreBounds(); !saved.isEmpty())
+        {
+            restoreBounds_ = saved; // S-V23: Classic's saved size, not one left from another view
+        }
         fillScreen();
 #if JUCE_LINUX || JUCE_BSD
         if (!isUsingNativeTitleBar() || !linuxWorkArea())
