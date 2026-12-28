@@ -1,6 +1,7 @@
 #!/bin/sh
 # Build vst3-modern (all 40 plugins, or a subset) with a local JUCE 7.0.12 copy.
 # usage: build-vst3.sh <builddir> [synth ...]      e.g. build-vst3.sh $PWD/tmp/v3 MoogMinimoog SID
+# env: WHAT (all, default: plugins + apps; vst: only the plugins; bin: only the standalone apps)
 # env: JOBS (parallel jobs, default 2: host rule, leave room for other builds), JUCE_DIR (default <top>/tmp/juce-7.0.12, cloned if missing), CMAKE_ARGS (extra configure args)
 # Keeps <builddir> (incremental). Logs: <builddir>/configure.log, <builddir>/build.log
 set -u
@@ -9,6 +10,13 @@ JUCE_COMMIT=4f43011b96eb0636104cb3e433894cda98243626 # tag 7.0.12
 JUCE_DIR=${JUCE_DIR:-$TOP/tmp/juce-7.0.12}
 B=$1; shift
 SYNTHS=$(echo "$*" | tr ' ' ';')
+WHAT=${WHAT:-all}
+case $WHAT in
+all) kind= ;;
+vst) kind=VST3 ;;
+bin) kind=Standalone ;;
+*) echo "WHAT=$WHAT: use all, vst or bin"; exit 2 ;;
+esac
 
 if [ ! -d "$JUCE_DIR" ]; then
 	git clone -q --depth 1 --branch 7.0.12 https://github.com/juce-framework/JUCE.git "$JUCE_DIR" || exit 2
@@ -21,9 +29,16 @@ mkdir -p "$B"
 cmake -S "$TOP/vst3-modern" -B "$B" -G Ninja -DFETCHCONTENT_SOURCE_DIR_JUCE="$JUCE_DIR" \
 	-DBRISBANE_SYNTHS="$SYNTHS" ${CMAKE_ARGS:-} > "$B/configure.log" 2>&1 ||
 	{ echo "configure FAILED"; tail -20 "$B/configure.log"; exit 2; }
-cmake --build "$B" -j"${JOBS:-2}" -- -k 0 > "$B/build.log" 2>&1; rc=$?
+targets=
+if [ -n "$kind" ]; then
+	targets=$(sed -n "s/^build \(Bristol[A-Za-z0-9]*_$kind\): phony.*/\1/p" "$B/build.ninja" | sort -u)
+	[ -n "$targets" ] || { echo "no $kind targets in $B"; exit 2; }
+fi
+# shellcheck disable=SC2086
+cmake --build "$B" -j"${JOBS:-2}" ${targets:+--target $targets} -- -k 0 > "$B/build.log" 2>&1; rc=$?
 n=$(find "$B/synths" -type f -path '*/VST3/*.vst3/Contents/x86_64-*/*' \( -name '*.so' -o -name '*.vst3' \) 2>/dev/null | wc -l)
-echo "build rc=$rc bundles=$n errors=$(grep -c ' error:' "$B/build.log") warnings=$(grep -c ' warning:' "$B/build.log")"
+a=$(find "$B/synths" -type f -path '*/Standalone/*' \( -name '*.exe' -o -perm -u+x \) 2>/dev/null | wc -l)
+echo "build rc=$rc what=$WHAT bundles=$n apps=$a errors=$(grep -c ' error:' "$B/build.log") warnings=$(grep -c ' warning:' "$B/build.log")"
 grep '^FAILED:' "$B/build.log" | head -20
 # S-V12: say which glibc the Linux modules need (host 26.04 builds need 2.43: local use only)
 g=$(find "$B/synths" -type f -path '*/VST3/*.vst3/Contents/x86_64-linux/*.so' -exec objdump -T {} + 2>/dev/null |

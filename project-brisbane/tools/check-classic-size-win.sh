@@ -4,7 +4,7 @@
 # <outdir> is emptied first. Shards run side by side with their own DISP and <outdir>.
 #  run 1: no saved size -> covers the work area; maximise button -> smaller; corner dragged by BY (S1); close
 #  run 2: size S1; maximise button -> work area; close
-#  run 3: work area; Simple and back to Classic: work area; maximise button -> S1; close
+#  run 3: work area; Simple and back to Classic: work area; maximise button -> S1, centred; close
 # Part of Brisbane (GPLv3); see ../../CREDITS.
 set -u
 B=$(cd "$1" && pwd); O=$2; shift 2
@@ -62,7 +62,8 @@ for s in "$@"; do
 	if start 3; then
 		g=$(geom); full $g || f="$f run3-not-full"
 		view simple && view classic; g=$(geom); full $g || f="$f run3-switch-not-full"
-		btn 1; g2=$(geom); read -r _ _ w h <<< "$g2"; { near $w $SW && near $h $SH; } || f="$f run3-restore"
+		btn 1; g2=$(geom); read -r x y w h <<< "$g2"; { near $w $SW && near $h $SH; } || f="$f run3-restore"
+		{ near $x $(((1920 - w) / 2)) && near $y $(((1200 - h) / 2)); } || f="$f run3-not-centred"
 		i1="$i1 run3=[$g] restored=[$g2]"; stop 3
 	fi
 	if [ -z "$f" ]; then r=PASS; pass=$((pass+1)); else r=FAIL; fail=$((fail+1)); fi

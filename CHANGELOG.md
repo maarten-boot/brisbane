@@ -16,6 +16,11 @@ logs).
   Right-click menu: Move first / left / right / last, Reset layout, Factory layout, Save layout as my default,
   Forget my default. Layouts are kept per instance (app between runs, DAW project per plugin); the own default
   goes in `standalone.conf`.
+- Windows apps: the title bar's maximise button also restores the window when no size was saved yet; the restored
+  Classic window is centred.
+
+### Build
+- Top-level `Makefile`: `make windows`, `make linux`, each also `-vst` (plugins) or `-bin` (apps), `make dist`.
 
 ## 0.2.0 (2026-12-27): sharp Classic view at any size
 

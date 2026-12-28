@@ -363,7 +363,7 @@ public:
         return {w, h};
     }
 
-    // S-V23: the window bounds for the view's restore size (editor size plus the window's own frame), or empty
+    // S-V23: the window bounds for the view's restore size (editor size plus the window's own frame), centred, or empty
     juce::Rectangle<int> restoreBounds()
     {
         auto* t = hooksTarget();
@@ -377,7 +377,9 @@ public:
             return {};
         }
         const auto n = onScreen(t->restoreSize(), *ed);
-        return getBounds().withSize(n.x + getWidth() - ed->getWidth(), n.y + getHeight() - ed->getHeight());
+        const auto size = getBounds().withSize(n.x + getWidth() - ed->getWidth(), n.y + getHeight() - ed->getHeight());
+        const auto* display = juce::Desktop::getInstance().getDisplays().getDisplayForRect(getScreenBounds());
+        return display == nullptr ? size : size.withCentre(workArea(*display).getCentre());
     }
 
     // a maximise / restore step still to run, or a view that wants the work area while the window manager has not

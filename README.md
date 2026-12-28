@@ -26,7 +26,17 @@ Status: test release 0.2.0 (Linux and Windows packages); see [CHANGELOG.md](CHAN
 Branch `main` holds the upstream imports only (tags `upstream-bristol-0.60.11`,
 `upstream-vst3-2026-12-13`); work happens on `modernise`.
 
-## Build (Linux)
+## Build plugins and apps
+From the top folder (`make` alone lists everything):
+```sh
+make windows        # Windows plugins + apps (windows-vst, windows-bin: only one of them)
+make linux          # Linux plugins + apps for Ubuntu 24.04+, Debian 13+, Fedora 44+ (linux-vst, linux-bin)
+make dist           # both, packed into tmp/dist/
+make windows-bin SYNTHS="MoogMinimoog SID"    # a subset; JOBS=4 for more parallel jobs
+```
+Windows needs llvm-mingw in `tmp/toolchains/`, Linux needs podman; details: [vst3-modern/README.md](vst3-modern/README.md).
+
+## Build the original Bristol (Linux)
 ```sh
 cd bristol-0.60.11-modern
 ./configure --prefix=$HOME/.local
