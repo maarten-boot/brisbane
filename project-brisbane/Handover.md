@@ -1,35 +1,27 @@
-# Brisbane: session handover (updated 2026-12-28: G39 + G40 done and crosschecked, for the next release)
+# Brisbane: session handover (updated 2026-12-28, after the Windows build, G39 Windows fix and the Makefile)
 
-Read this first in a new session. Then Plan.md G39 + G40 (end of "After the P4.7 crosscheck"), Spec S-V23/S-V24,
+Read this first in a new session. Then Plan.md G39-G41 (end of "After the P4.7 crosscheck"), Spec S-V23/S-V24,
 Conversation-2026-12-28.md, CHANGELOG.md "Unreleased".
 
 ## Where the work stopped (2026-12-28)
-- On `modernise`, nothing pushed by Claude. Release 0.2.0: tag `v0.2.0` (annotated, local, on e2509a7; packages
-  from e3e285d). User pushes it and creates the GitHub release from `tmp/r020/brisbane-u2404.tar.gz` +
-  `tmp/r020/brisbane-win64.zip` (keep tmp/r020 until the user says it is published).
-- After the tag (all in common/, all 40 synths; v3p3 only, no v3c/v3w yet):
-  - G39 (S-V23, 0c2c972 + 1aa7bb9): Classic size remembered (`bjClassicSize`, `bjClassicMax` in the processor state);
-    apps start maximised then the last size; plugins first open fit 90 % x 85 % of the screen. Window fits the
-    editor; Classic limits = Simple's (4000 x 3000), panel <= 3x centred; saved size clamped to the work area.
-  - G40 (S-V24, b9db788 + 6606cb6): movable modules. `common/BjLayout.h` (model, no JUCE); Simple view title-bar
-    drag (order only, `bjSimpleOrder`, untitled layers "#<index>"); Schematic block drag on a 0.1 grid
-    (`bjSchPos`, overlap refused, Shift+arrows); right-click menu (Move ..., Reset, Factory, Save as my default,
-    Forget); own default in standalone.conf "simple layout <synth>" / "schematic layout <synth>".
-- Full v3p3 rebuild at b9db788 + all regressions PASS (Tests.md 2026-12-28): T-V58 40/40, T-V60 38 + Mixer skip
-  (+ HammondB3 after a test fix), window view, T-V57, simple, schematic 40/40, presets 39/39, mini-daw 39 + 1 skip,
-  audit 44/44, bitone. 6606cb6 (layer key) checked on HammondB3, MoogVoyager, RolandJupiter8 only.
-- Crosscheck 2026-12-28 done: Spec 0.36, Plan, CHANGELOG "Unreleased".
+- On `modernise`, nothing pushed by Claude. Release 0.2.0 is published (2026-12-27; 2 releases, no CI artifacts).
+- After 0.2.0: G39 (Classic size remembered), G40 (movable modules), both in the last crosscheck; then:
+  - G39 Windows fix (3b66285, d7c184e): the maximise button restores on a first start; restored window centred.
+  - G41 (d7c184e): top-level `Makefile`: `make windows|linux|host`, each `-vst` / `-bin`, `all`, `dist`, `SYNTHS=`,
+    `JOBS=`; `WHAT=all|vst|bin` in build-vst3*.sh. Dirs: tmp/v3w, tmp/v3c (container), tmp/v3p3 (host), `-part` for subsets.
+- Builds: v3w apps, v3c all, v3p3 apps at d7c184e; v3w plugins 3b66285; v3p3 plugins older (b9db788-level).
+- Tests 2026-12-28: T-V61 40/40, T-V32 40/40 + install (Wine); Linux T-V58 39/40 (EmsSynthiAks intermittent),
+  window view: see Tests.md. Plugin regressions not rerun (only the app's window code changed).
 
 ## Next
-1. By hand in mini-daw: a plugin keeps its Classic size and a moved layout in a saved project (G39/G40 plugin side).
-2. v3w build (Windows title-bar path of G39 untested: `fillScreen` sets restoreBounds_; `check-standalone-win.sh`).
-3. Next release only when the user asks (no 0.2.1 for G39: user 2026-12-27): v3c + v3w builds, release checks as for
-   0.2.0 (Plan G38), packages, CHANGELOG "Unreleased" → version, tag.
-4. After the user publishes 0.2.0: CLAUDE.md CI/release cleanup check (`gh release list`: with 0.1.0 + 0.2.0 = 2,
-   nothing to clean; from the third release on: keep the newest 2, delete only on the user's confirmation).
-5. Other open items: Plan "Open:" lines (G12/G13, G25 user's Windows/FL Studio, Windows HiDPI, G35 watch), LMW
-   features not done in G40 (multi-select, keyboard moves of Simple modules, undo, explicit row breaks), GUI
-   direction, Phases 5–7.
+1. EmsSynthiAks, Linux: restore after Simple -> Classic while maximised sometimes stays full size (Plan, open).
+   Repeat: `DISP=130 tools/check-classic-size.sh tmp/v3p3 tmp/<x> EmsSynthiAks`, several times.
+2. By hand in mini-daw: a plugin keeps its Classic size and a moved layout in a saved project (G39/G40 plugin side).
+3. Next release only when the user asks: `make dist` at the release commit, release checks as for 0.2.0 (Plan G38),
+   CHANGELOG "Unreleased" -> version, tag. From the third release on: CLAUDE.md CI cleanup check.
+4. Other open items: Plan "Open:" lines (G12/G13, G25 user's Windows/FL Studio, Windows HiDPI, G35 watch), LMW
+   features not done in G40, GUI direction, Phases 5-7.
+- Test shards: T-V32, T-V49, T-V58, T-V61 take env DISP; run 3-4 side by side with their own <outdir>.
 - Full rebuild + regressions recipe (~1 h build, ~3 h tests with the size/layout tests):
    ```
    T=project-brisbane/tools; R=tmp/<run>; mkdir -p $R
@@ -54,6 +46,7 @@ Conversation-2026-12-28.md, CHANGELOG.md "Unreleased".
   project-brisbane/tools/build-vst3.sh $TOP/tmp/<x>/b <Synth>` (~9 min first, then incremental).
 
 ## How to run the new tests
+- G39 Windows: `tools/check-classic-size-win.sh tmp/v3w <outdir> [synth...]` (T-V61, Wine).
 - G39: `tools/check-classic-size.sh <builddir> <outdir> [synth...]` (T-V58; env WANT "1000 640", TOL 4; helper
   `tools/wmmax.c` = EWMH maximise add/remove, built by the script; xdotool 3.2016 has no windowstate). T-V49/T-V57
   scripts write `classic = native` to keep the old start.

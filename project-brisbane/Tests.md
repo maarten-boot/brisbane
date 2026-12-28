@@ -384,6 +384,13 @@ Scripts live in `project-brisbane/tools/`.
   Full suite 2026-12-27 (0c2c972, tmp/g39): 38/40, Mixer (timing; rerun PASS), RhodesBassPiano (window kept JUCE's
   frame size 878x664; small panel could not fill a maximised window): fixed; subset MoogVoyager, Mixer,
   MoogMinimoog, HammondB3, YamahaDX7, RhodesBassPiano 6/6, T-V57 6/6, T-V49..T-V52 6/6 (tmp/g39/sub).
+- T-V61 [S-V23, G39] Classic size on Windows: `tools/check-classic-size-win.sh <builddir> <outdir> [synth...]` (Wine,
+  Xvfb 1920x1200 + xfwm4, JUCE's title bar; env DISP for shards): run 1 opens full, maximise button restores, corner
+  dragged = S1; run 2 opens at S1, button fills; run 3 opens full, Simple and back stays full, button gives S1
+  centred. The test waits for an invisible full-screen window of Wine's explorer.exe that takes the clicks for some
+  seconds after a quick start (`wine-overlay=n`). Before the fix 3/3 FAIL (button did nothing on a first start).
+  Result 2026-12-28 (d7c184e, tmp/v3w): 40/40; T-V32 the same day 40/40 + install.
+  Linux at d7c184e (v3p3 apps): T-V58 39/40 (EmsSynthiAks run 3, 4/6 on repeats, see Plan), window view 40 PASS of 40.
 - T-V59 [S-V24, G40] layout model unit test: `g++ -std=c++17 -O1 -Wall -Wextra -I vst3-modern/common
   project-brisbane/tools/check-layout.cpp -o tmp/check-layout`, then `tmp/check-layout`: escaping, order text, applying
   a saved order (unknown skipped, missing kept in place, duplicates), moves, positions text, snap, overlap (touching

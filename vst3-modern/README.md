@@ -7,6 +7,9 @@ The delivered port stays untouched in `../Bristol - VST3/` as the reference.
 
 ## Build
 
+Shortest: `make windows`, `make linux`, `make host` in the top folder (`make` lists all; `-vst` / `-bin` = only the
+plugins / the apps). It calls the `build-vst3*.sh` scripts below (env `WHAT=all|vst|bin`, `JOBS`). By hand:
+
 ```sh
 # from the repository top level
 cmake -S vst3-modern -B tmp/v3 -G Ninja

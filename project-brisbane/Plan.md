@@ -385,8 +385,15 @@ No functional change. Bristol C code only (not the VST3/JUCE tree, not generated
 - [x] Crosscheck G39 + G40 (2026-12-28): Spec S-V23/S-V24 against the code (limits, plugin fit 90 % x 85 %,
   clamp work area - frame - 80, drag thresholds 4 / 3 px, snap 0.1, nudge 0.5, menu items, "factory", hooks): match;
   Spec 0.36 wording (nudge refused onto a block, line wrap). CHANGELOG "Unreleased" lists G39 + G40.
-  Open: mini-daw by hand (G39 size + G40 layout in a saved project), v3w build (Windows title-bar path), next
-  release when the user asks (v3c + v3w, packages, tag).
+  Open: mini-daw by hand (G39 size + G40 layout in a saved project), next release when the user asks (v3c + v3w,
+  packages, tag).
+- [x] G39 on Windows (2026-12-28, 3b66285 + d7c184e): the maximise button could not restore on a first start (no saved
+  size, restoreBounds_ empty); now the work area less 5 %, or the saved Classic size, centred. T-V61 40/40.
+- [x] G41 top-level Makefile (user 2026-12-28): windows / linux / host, each also -bin and -vst, all, dist, SYNTHS
+  subset in its own dirs. windows-bin, linux, host-bin, dist SYNTHS=SID run; the -vst targets not run on their own.
+- [ ] G39 on Linux, intermittent: EmsSynthiAks started maximised, Simple → Classic, then restore: sometimes stays
+  1920x1160 instead of the saved size (T-V58 run 3: 3 of 7 runs on 2026-12-28; the other 39 passed). Suspect the
+  timed steps in BjWindow::maximise() (300 ms) against a slow panel redraw.
   - Not done (LMW has them): multi-select / group moves (S6.23), keyboard moves of Simple modules other than the
     menu, undo of layout moves, explicit row breaks in the Simple view (Brisbane flows by width)
 

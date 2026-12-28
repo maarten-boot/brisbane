@@ -13,3 +13,13 @@
 - CHANGELOG "Unreleased" lists G39 + G40. Plan crosscheck entry with the open items.
 - tmp/g39, tmp/g40, tmp/check-layout removed (session output); tmp/r020 kept until 0.2.0 is published.
 - Handover.md rewritten (top part; tools for T-V58/T-V59/T-V60 added).
+
+## 3. Windows build, G39 on Windows (user: "continue")
+- 0.2.0 is published; two releases, no CI artifacts listed: nothing to clean.
+- v3w built, 0 errors. Found: maximise button dead on a first start (window stuck full). Fixed 3b66285, new T-V61.
+- T-V61 needed several rounds: Wine's own invisible window took the first clicks of a quick restart.
+
+## 4. Centred restore, Makefile (user: "center the restored window too; ... centralized makefile")
+- Restored Classic window centred; top-level `Makefile`; `WHAT=all|vst|bin` in build-vst3*.sh (d7c184e).
+- make linux 40 + 40, windows-bin 40, host-bin 40, 0 errors; make dist SYNTHS=SID packs both.
+- Open: EmsSynthiAks restore on Linux intermittent (Plan).
