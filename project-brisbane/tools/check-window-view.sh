@@ -23,7 +23,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 : > "$O/summary.txt"
 cc -O1 -Wall -o "$O/strutwin" "$HERE/strutwin.c" -lX11 || exit 1
 
-DISP=:$((90 + RANDOM % 9))
+DISP=:${DISP:-$((90 + RANDOM % 9))} # env DISP: a display number of its own per shard
 Xvfb $DISP -screen 0 1920x1200x24 > "$O/xvfb.log" 2>&1 & XV=$!
 sleep 1
 export DISPLAY=$DISP
