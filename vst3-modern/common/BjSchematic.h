@@ -92,12 +92,20 @@ struct Edge
     std::vector<Cond> when;  // all must hold; empty = always
     std::string label;       // shown in the hover text ("Osc Mod 1")
     std::string section;     // Simple view module that holds the edge's switch ("" = the target block's)
+    std::string layer;       // Simple view layer of that module ("" = the target block's)
     bool onlyWhenOn = false; // drawn only while its conditions hold (one of many alternatives, e.g. DX7 algorithms)
 };
 
 inline Edge onlyWhenOn(Edge e)
 {
     e.onlyWhenOn = true;
+    return e;
+}
+
+// the edge's switch sits in another layer's module (SID: "V1-Filt" in Voice 1, the line goes to the shared VCF)
+inline Edge openingIn(Edge e, std::string layer)
+{
+    e.layer = std::move(layer);
     return e;
 }
 
@@ -285,7 +293,11 @@ inline std::vector<std::string> check(const Diagram& d, const std::set<std::stri
             }
         }
         // an edge into a layer block may name a shared module (no layer): the click falls back to it
-        if (!e.section.empty() && !sections.count({t >= 0 ? d.blocks[(size_t) t].opens() : "", e.section}) &&
+        if (!e.section.empty() &&
+            !sections.count({!e.layer.empty() ? e.layer
+                             : t >= 0         ? d.blocks[(size_t) t].opens()
+                                              : "",
+                             e.section}) &&
             !sections.count({"", e.section}))
         {
             p.push_back("edge " + name + ": no Simple view module \"" + e.section + "\"");

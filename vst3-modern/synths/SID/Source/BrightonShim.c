@@ -35,6 +35,26 @@ bjSetMidiCallback(BjMidiFn fn)
 	bj_midi_fn = fn;
 }
 
+/* Brisbane G42 (S-V25): readable Classic panel. No shadows on the controls of
+ * the two panels with labels (0 synth, 2 mods; the keyboard keeps its own).
+ * Bristol's own tables stay as they are. */
+static void
+bjPlainPanel(void)
+{
+	static const int panels[] = {0, 2};
+	int i, j;
+
+	for (i = 0; i < 2; i++)
+	{
+		brightonResource *r = &sidApp.resources[panels[i]];
+
+		for (j = 0; j < r->ndevices; j++)
+		{
+			r->devlocn[j].flags |= BRIGHTON_NOSHADOW;
+		}
+	}
+}
+
 /* Called by the editor before bjCreate(): set up the single guiSynth
  * brightonSID.c's sidInit() expects to find. */
 void
@@ -62,6 +82,7 @@ bjInitSynth(void)
 	bj_synth.voices = BRISTOL_VOICECOUNT;
 	bj_synth.location = 0; /* sidConfigure: bank 1, location 1 */
 	bj_synth.resources = &sidApp;
+	bjPlainPanel();
 	strcpy(bj_synth.name, "sidney");
 }
 
@@ -627,6 +648,64 @@ bjSetMemoryLocation(int location)
  * included the same way brighton.c includes them. */
 #include "brightonKeyboards.h"
 #include "brightonVImages.h"
+
+/* Brisbane G42: controls for the editor to draw; places from Bristol's tables. Panels 0 synth, 2 mods, 1 keys
+ * (white keys first, then black). A white key is drawn at full height (Bristol's hit areas leave out the part
+ * between the black keys). */
+int
+bjControls(BjControl *out, int max)
+{
+	static const int panels[] = {0, 2, 1, 1};
+	brightonWindow *win = bj_synth.win;
+	int i, j, n = 0;
+
+	if (win == 0 || win->app == 0)
+	{
+		return 0;
+	}
+	for (i = 0; i < 4; i++)
+	{
+		const brightonResource *r = &sidApp.resources[panels[i]];
+		const brightonIResource *live = &win->app->resources[panels[i]];
+
+		for (j = 0; j < r->ndevices && n < max; j++)
+		{
+			const brightonLocations *l = &r->devlocn[j];
+			const brightonDevice *dev;
+			BjControl *c = &out[n];
+			int black = l->image != 0 && strstr(l->image, "Black") != 0;
+
+			if ((l->device < 0 || (l->device > 2 && l->device != BRIGHTON_MODWHEEL)) || (l->flags & BRIGHTON_WITHDRAWN) != 0
+				|| live->devlocn == 0 || (dev = live->devlocn[j].dev) == 0 || (i == 2 && black) || (i == 3 && !black))
+			{
+				continue;
+			}
+			c->type = i >= 2 ? 3 + black : l->device == BRIGHTON_MODWHEEL ? 5 : l->device;
+			c->x = (r->x + l->x * r->width / 1000.0f) * BJ_WIDTH / 1000.0f;
+			c->y = (r->y + (c->type == 3 ? 0 : l->y) * r->height / 1000.0f) * BJ_HEIGHT / 1000.0f;
+			c->w = l->width * r->width / 1000.0f * BJ_WIDTH / 1000.0f;
+			c->h = (c->type == 3 ? 1000 : l->height) * r->height / 1000.0f * BJ_HEIGHT / 1000.0f;
+			c->value = (c->type == 1 || c->type == 5) ? 1.0f - dev->value : c->type == 0 ? dev->value : (dev->value != 0);
+			c->image = c->type == 2 ? l->image2 : l->image;
+			n++;
+		}
+	}
+	return n;
+}
+
+/* Brisbane G42: the memory display's text, for the editor to draw in a real font */
+const char *
+bjDisplayText(void)
+{
+	brightonWindow *win = bj_synth.win;
+
+	if (win == 0 || win->app == 0 || win->app->resources[0].devlocn == 0
+		|| win->app->resources[0].devlocn[sidApp.resources[0].ndevices - 1].dev == 0)
+	{
+		return "";
+	}
+	return ((brightonDevice *) win->app->resources[0].devlocn[sidApp.resources[0].ndevices - 1].dev)->text;
+}
 
 /* P4.7 presets (Brisbane, BjPresets.h) */
 void

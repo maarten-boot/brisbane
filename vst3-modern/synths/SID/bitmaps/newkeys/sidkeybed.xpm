@@ -1,0 +1,9 @@
+/* XPM */
+/* Brisbane: from Bristol's nkbg.xpm, made by project-brisbane/tools/make-sidflat.py */
+static char * sidkeybed_xpm[] = {
+"4 4 1 2",
+"  	c #C8C8C8",
+"        ",
+"        ",
+"        ",
+"        "};

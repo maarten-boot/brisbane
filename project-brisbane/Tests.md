@@ -103,9 +103,18 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
 - T-V61 [S-V23, G39] Classic size on Windows: `tools/check-classic-size-win.sh <builddir> <outdir> [synth...]` (Wine, Xvfb 1920x1200 + xfwm4, JUCE's title bar; env DISP ...
 - T-V59 [S-V24, G40] layout model unit test: `g++ -std=c++17 -O1 -Wall -Wextra -I vst3-modern/common project-brisbane/tools/check-layout.cpp -o tmp/check-layout`, then ...
 - T-V60 [S-V24, G40] moving modules: `tools/check-layout-view.sh <builddir> <outdir> [synth...]` (Xvfb + xfwm4, standalone): Simple: drag module 2 of the first layer ...
+- T-V62 [S-V25, G42] SID readable: `tools/make-sidflat.py` (contrast of the texts on each colour, exit 1 below 4.5:1),
+  `tools/check-vst3-bitmaps.py SID`, `check-bjmodules` ("V1-" cases); simple-view shows layers=3 onoff=61,
+  schematic-view problems=0; Classic by eye at 1000 and 1920 px width.
 
 ## Results since the archive
 - 2026-12-28 T-V58 at ccb1b9e: EmsSynthiAks 12/12 with run 4 (start in Simple), Mixer PASS; the build
   before the fix fails run 4 (MoogVoyager restored 1728x1044).
 - 2026-12-28 all 40, `make check-full` with 3 tests side by side, apps at ccb1b9e: T-V58 classic-size 40/40,
   T-V49 window-view 40/40, T-V61 classic-size-win (Wine) 40/40. 432 s in all.
+- 2026-12-28 by hand (user, mini-daw): Classic size and moved Schematic layout kept in a saved project (S-V23, S-V24).
+- 2026-12-28 G42, SID (Ubuntu 24.04 build, final state: flat panel, real font, drawn controls, keys, wheel): T-V62
+  PASS; `check-all.sh` 9/9 (classic-size, classic-scale, window-view, simple-view, schematic-view, layout-view,
+  presets, minidaw, audit), T-V27 mouse keys, T-V23 teardown, T-V56 render scale PASS; mouse on knob, fader, button,
+  key, wheel, memory by eye. Module grouping of the other 39 unchanged (check-bjmodules dump); the other 39 not
+  rebuilt or run since the `common/` change (user: SID only for now).

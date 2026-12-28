@@ -902,7 +902,7 @@ private:
     {
         auto& e = d_.edges[i];
         const int t = schematic::blockIndex(d_, e.to);
-        const std::string layer = t < 0 ? std::string() : d_.blocks[(size_t) t].opens();
+        const std::string layer = !e.layer.empty() ? e.layer : t < 0 ? std::string() : d_.blocks[(size_t) t].opens();
         const auto sec = e.section.empty() ? sectionOfBlock(e.to) : e.section;
         if (!sec.empty() && onOpen)
         {

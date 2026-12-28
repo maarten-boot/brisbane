@@ -12,6 +12,7 @@ Work on branch `modernise`. **Claude never pushes**: give the user the push comm
 
 ## Build and test
 - `make` lists all: `make windows|linux|host`, `-vst` / `-bin`, `SYNTHS="A B"`. At most `JOBS=2`.
+- After every change build for Ubuntu 24.04 too: `make linux` (or with `SYNTHS=`), after the host build, not beside it.
 - `make check`: 5 synths. `make check-full`: all 40, before a release or once at the end of a change in `common/`.
   One test: `make check CHECK=classic-size SYNTHS=SID`.
 - Prove a new or changed test on 1-3 synths first; never go to 40 with a test that is not green there.

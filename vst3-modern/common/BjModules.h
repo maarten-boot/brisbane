@@ -366,6 +366,12 @@ inline Place place(const std::string& rawName, bool allowLayer = true)
             p.layer = "OP" + ts[1].text;
             k = 2;
         }
+        else if (t0.lower == "v" && ts.size() > 2 && std::isdigit((unsigned char) ts[1].text[0]) &&
+                 ts[1].begin == t0.end && n[ts[1].end] == '-')
+        {
+            p.layer = "Voice " + ts[1].text; // SID "V1-Tri" (G42)
+            k = 2;
+        }
     }
     p.restBegin = k < ts.size() ? ts[k].begin : n.size();
     const std::string rest = n.substr(p.restBegin);

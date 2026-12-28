@@ -4,7 +4,9 @@ Status: [ ] todo, [~] in progress. Spec refs in brackets. Finished phases 0-4 an
 `archive/Plan-2026-12.md` (search by id). An item that is done moves there; results go in Tests.md.
 
 ## Now
-- [ ] G39 + G40 plugin side in mini-daw, by hand: Classic size and moved layout kept in a saved project [S-V23, S-V24]
+- [ ] G42 SID readable: done for SID (Tests.md); open: the other 39 built and tested (common/ changed: BjModules,
+  BjSchematic, BjSchematicView), only when the user allows; Windows build; user check [S-V25]
+- [ ] Ask the user: the same look for other synths? Per synth: label table (SidLabels.h), bitmaps, 0/1 buttons
 - [ ] Next release, only when the user asks: `make dist`, checks as archive G38, CHANGELOG, tag; then the CI cleanup check
 
 ## Waiting or later

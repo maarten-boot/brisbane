@@ -32,3 +32,13 @@
 ## 6. Size tests on all 40 (user: "small run first, then full if green")
 - SID + Mixer green, then all 40 green in three tests; results in Tests.md. G39 closed.
 - `check-all.sh`: new env `DISP0`, so tests can run side by side (about 7 min).
+
+## 7. SID readable, G42 (user: shadows, 0/1 faders, three voices in one box, two-colour metal panels)
+- User checked in mini-daw: positions and changed schematic layout are kept.
+- New `sidflat.xpm` + no-shadow flag from the SID shim; buttons 0/1; layers Voice 1..3; Schematic clicks follow.
+- User: build always for Ubuntu 24.04 too (after the host build; also in CLAUDE.md).
+- User: grey body without metal look, real scalable fonts. `SidLabels.h` draws all texts; bitmaps without texts.
+  Gotcha: Brighton's XPM reader counts on GIMP's key order and takes its transparent colour from "None".
+- User: knobs, buttons and faders sharp too: `drawControls()` in `SidLabels.h`, Brighton's bitmaps for them empty.
+- User: piano keys and mod wheel sharp too: also drawn by `drawControls()`.
+- User: no shadow at the wheel, no relief on the body edges: sidshade replaced by an empty bitmap.

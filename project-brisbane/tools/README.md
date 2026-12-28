@@ -35,6 +35,7 @@ Quick use: `make check`. Faster for all 40: one `make check-full CHECK=<test>` p
   framebuffer must equal the first; env CYCLES, LEAKS=1 (leak per close: compare CYCLES=1 and 3), TIMEOUT, BJ_FBDUMP=<dir>.
 - `asan-minidaw.sh` (T-V24): MINIDAW wrapper for ASan plugin builds (libasan preloaded, reports in `$ASAN_LOG_DIR`, `ASAN_EXTRA`).
   ASan recipe: `vst3-modern/README.md` "Changes in P4.4".
+- `make-sidflat.py`: makes the SID's even-coloured, text-free panel bitmaps from Bristol's (G42).
 - `check-vst3-bitmaps.py [synth...]` (T-V22): static manifest/bitmap check, no build needed. `gui-smoke-vst3.sh` now also checks the
   extracted bitmap count (T-V15b, empty-editor detector) and keeps `screen.png` per plugin.
 - `pack-linux.sh <builddir> <out.tar.gz>` (P4.6): tarball `brisbane/` with vst3/, bin/ (apps), `install.sh` (~/.vst3, ~/.local/bin,

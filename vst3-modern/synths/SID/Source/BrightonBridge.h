@@ -82,6 +82,20 @@ extern "C"
     void bjMemorySeedFactory(void);
     void bjSetMemoryLocation(int location);
 
+    /* Brisbane G42: the knobs, faders, buttons, piano keys and wheel, for the editor to draw. Place and
+ * size in native pixels; value 0..1 (fader, wheel: 1 = top; button, key: 1 = on). White keys before black ones. Returns their number. */
+    typedef struct BjControl
+    {
+        int type; /* 0 knob, 1 fader, 2 button, 3 white key, 4 black key, 5 wheel */
+        float x, y, w, h;
+        float value;
+        const char* image; /* Bristol's bitmap (its colour): the knob's, the lit button's */
+    } BjControl;
+    int bjControls(BjControl* out, int max);
+
+    /* Brisbane G42: text of the memory display ("" without a panel) */
+    const char* bjDisplayText(void);
+
     const uint32_t* bjFramebuffer(int* width, int* height);
     /* Brisbane G29: render at width x height pixels (BJ_WIDTH x BJ_HEIGHT = native); 0 = ok. */
     int bjResize(void* win, int width, int height);

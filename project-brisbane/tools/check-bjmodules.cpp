@@ -76,6 +76,10 @@ int main(int argc, char** argv)
     expect("Page A Step 1 Note", "", "", "Page A Step 1 Note");
     expect("Glide", "", "", "Glide");
     expect("VCO1 FM 1", "", "VCO 1", "FM 1");
+    expect("V1-Tri", "Voice 1", "VCO", "Tri");
+    expect("V1-3-1-Sync", "Voice 1", "VCO", "3-1-Sync");
+    expect("V3-Attack", "Voice 3", "ENV", "Attack");
+    expect("LFO-PW-V1", "", "LFO", "PW-V1");
     expect("Opts Filter Tracking Amount", "", "VCF", "Filter Tracking Amount");
     if (!isPlaceholder(tokens("Withdrawn 11")) || !isPlaceholder(tokens("Page A Step 1 Pad2")) ||
         isPlaceholder(tokens("Padding Note")) || !isPlaceholder(tokens("OP1 OP Picture")) ||

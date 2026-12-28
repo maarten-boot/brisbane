@@ -19,6 +19,10 @@ logs).
 - Windows apps: the title bar's maximise button also restores the window when no size was saved yet; the restored
   Classic window is centred.
 - Linux apps: Classic goes back from maximised to its saved size, also after a start in the Simple view.
+- SID (G42): Classic panel without control shadows and metal look, with even colours, and all its texts and the
+  memory display in a real font and its knobs, faders, buttons, keys and wheel as shapes, sharp at every size; its
+  buttons are On/Off in the Simple view (0/1 for the host too, automation in between now snaps); one box per voice
+  in the Simple view, as in the Schematic.
 
 ### Build
 - Top-level `Makefile`: `make windows`, `make linux`, each also `-vst` (plugins) or `-bin` (apps), `make dist`; `make check` tests the built apps.

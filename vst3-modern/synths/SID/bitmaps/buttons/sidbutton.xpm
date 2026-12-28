@@ -1,0 +1,17 @@
+/* XPM */
+/* Brisbane: from Bristol's sidb.xpm, made by project-brisbane/tools/make-sidflat.py */
+static char * sidbutton_xpm[] = {
+"28 12 1 2",
+"  	c None",
+"                                                        ",
+"                                                        ",
+"                                                        ",
+"                                                        ",
+"                                                        ",
+"                                                        ",
+"                                                        ",
+"                                                        ",
+"                                                        ",
+"                                                        ",
+"                                                        ",
+"                                                        "};
