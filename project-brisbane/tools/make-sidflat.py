@@ -56,9 +56,7 @@ flat = [[CLEAR] * len(r) for r in sid]
 for x0, y0, x1, y1, col in PANELS:
     for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1):
-            # only above/beside the red panels' cut corner is Bristol's transparent area kept
-            corner = col == RED and y < 14 and x > x1 - 16 and sid[y][x] == CLEAR and x1 < 900
-            flat[y][x] = CLEAR if corner else col
+            flat[y][x] = col  # plain corners (Bristol cuts the red ones)
 save("blueprints/sidflat.xpm", flat, "sid.xpm")
 
 shade = [[CLEAR] * 1000 for _ in range(330)]

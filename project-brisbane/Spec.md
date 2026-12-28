@@ -265,7 +265,7 @@ Version 0.38 (2026-12-28: S-V25 readable SID Classic panel; S-V19 voice layers).
 - S-V25 SID, readable (G42, user 2026-12-28):
   - Classic panel: no shadows on the controls of the synth and mods panels (the keyboard keeps its own); the grey body
     and each coloured panel have one even colour, the areas behind MODULATION and VOLUME / MIDI even grey; no relief on the
-    edges or around the wheel and keys. White text on every panel colour and black on the body at least 4.5:1.
+    edges or around the wheel and keys; plain panel corners. White text on every panel colour and black on the body at least 4.5:1.
   - All texts, arrows and wave shapes, and the memory display's text, are drawn by the editor in a real font
     (`Source/SidLabels.h`), sharp at every size; a text too wide for its place gets narrower letters (down to 70 %).
     "ARPEG1/2" reads "ARP 1/2".

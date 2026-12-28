@@ -42,3 +42,4 @@
 - User: knobs, buttons and faders sharp too: `drawControls()` in `SidLabels.h`, Brighton's bitmaps for them empty.
 - User: piano keys and mod wheel sharp too: also drawn by `drawControls()`.
 - User: no shadow at the wheel, no relief on the body edges: sidshade replaced by an empty bitmap.
+- User: plain corners on the red panels (done), then "apply that to all other synths" (asked what exactly).
