@@ -15,7 +15,7 @@ B=$(cd "$1" && pwd); O=$2; shift 2
 mkdir -p "$O"; O=$(cd "$O" && pwd)
 [ $# -eq 0 ] && set -- MoogMinimoog
 
-DISP=:$((80 + RANDOM % 9))
+DISP=:${DISP:-$((80 + RANDOM % 9))}
 Xvfb $DISP -screen 0 1920x1200x24 > "$O/xvfb.log" 2>&1 & XV=$!
 sleep 1
 export DISPLAY=$DISP

@@ -17,7 +17,7 @@ mkdir -p "$O"; O=$(cd "$O" && pwd)
 SETTLE=${SETTLE:-1.5} RUNS=${RUNS:-1} HIDPI=${HIDPI:-0}
 : > "$O/summary.txt"
 
-DISP=:$((90 + RANDOM % 9))
+DISP=:${DISP:-$((90 + RANDOM % 9))}
 Xvfb $DISP -screen 0 4000x3200x24 > "$O/xvfb.log" 2>&1 & XV=$!
 sleep 1
 export DISPLAY=$DISP

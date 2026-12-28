@@ -18,9 +18,10 @@ logs).
   goes in `standalone.conf`.
 - Windows apps: the title bar's maximise button also restores the window when no size was saved yet; the restored
   Classic window is centred.
+- Linux apps: Classic goes back from maximised to its saved size, also after a start in the Simple view.
 
 ### Build
-- Top-level `Makefile`: `make windows`, `make linux`, each also `-vst` (plugins) or `-bin` (apps), `make dist`.
+- Top-level `Makefile`: `make windows`, `make linux`, each also `-vst` (plugins) or `-bin` (apps), `make dist`; `make check` tests the built apps.
 
 ## 0.2.0 (2026-12-27): sharp Classic view at any size
 

@@ -22,7 +22,7 @@ mkdir -p "$O"; O=$(cd "$O" && pwd)
 CYCLES=${CYCLES:-3} MINCOL=${MINCOL:-200} CLASSIC_ONLY=${CLASSIC_ONLY-Mixer} MAXCUT=${MAXCUT:-0}
 : > "$O/summary.txt"
 
-DISP=:$((90 + RANDOM % 9))
+DISP=:${DISP:-$((90 + RANDOM % 9))}
 Xvfb $DISP -screen 0 1920x1200x24 > "$O/xvfb.log" 2>&1 & XV=$!
 sleep 1
 export DISPLAY=$DISP

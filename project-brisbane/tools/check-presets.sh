@@ -14,7 +14,7 @@ TOP=$(cd "$(dirname "$0")/../.." && pwd)
 TMO=${TMO:-30}
 : > "$O/summary.txt"
 
-DISP=:$((70 + RANDOM % 9))
+DISP=:${DISP:-$((70 + RANDOM % 9))}
 Xvfb $DISP -screen 0 1920x1200x24 > "$O/xvfb.log" 2>&1 & XV=$!
 sleep 1
 export DISPLAY=$DISP

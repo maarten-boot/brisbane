@@ -229,7 +229,8 @@ Version 0.37 (2026-12-28: S-V23 JUCE title bar's restore size, centred). Version
   - Standalone: Classic opens maximised (S-V21 work area, window frame and task bars stay) when no size is saved yet or
     when it was maximised last time; otherwise at the saved size. Going back from maximised gives the saved size (no
     saved size: the window manager's restore size; with JUCE's title bar, Windows, the work area less 5 % on each
-    side). The restored window is centred in the work area. Switching to Classic follows the same rule.
+    side). The restored window is centred in the work area. The app corrects the size
+    itself when the window manager restores another one (not when tiled to the full width or height). Switching to Classic follows the same rule.
   - Plugin (host owns the window, no maximise): first open at the largest size that fits 90 % x 85 % of the primary
     display's work area (aspect kept, header added, native/2..3x); then the saved size.
   - Limits: at least native/2 and the header's width (of the Classic view's own buttons); no maximum beyond the Simple

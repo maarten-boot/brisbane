@@ -18,7 +18,7 @@ export JOBS
 .DEFAULT_GOAL := help
 .NOTPARALLEL:
 .PHONY: help all bin vst windows windows-bin windows-vst linux linux-bin linux-vst host host-bin host-vst \
-	dist dist-windows dist-linux list
+	dist dist-windows dist-linux list check check-full
 
 help:
 	@echo "make windows | windows-bin | windows-vst   Windows x86_64 (cross build): both, apps, plugins"
@@ -26,6 +26,7 @@ help:
 	@echo "make host    | host-bin    | host-vst      Linux for this machine only (its own glibc)"
 	@echo "make all     | bin         | vst           windows + linux"
 	@echo "make dist    | dist-windows | dist-linux   build, then pack into $(DIST)"
+	@echo "make check   | check-full                 test the built apps: 5 synths | all 40 (CHECK=\"classic-size\")"
 	@echo "make list                                  synth names"
 	@echo
 	@echo "options: JOBS=2   SYNTHS=\"MoogMinimoog SID\" (subset, own build dirs *-part)"
@@ -55,6 +56,10 @@ dist-windows: windows
 dist-linux: linux
 	mkdir -p $(DIST)
 	$(T)/pack-linux.sh $(LINUX_DIR) $(DIST)/brisbane-u2404.tar.gz
+
+# CHECK="classic-size presets": only those tests; quiet, logs in tmp/check
+check: ; @SYNTHS="$(SYNTHS)" $(T)/check-all.sh quick $(CHECK)
+check-full: ; @SYNTHS="$(SYNTHS)" $(T)/check-all.sh full $(CHECK)
 
 list:
 	@ls vst3-modern/synths

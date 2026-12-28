@@ -26,7 +26,7 @@ NOT_INSTR=${NOT_INSTR-Mixer}
 cc -O2 -o "$O/midisrc" "$T/midisrc.c" -lasound || exit 2
 [ $# -eq 0 ] && set -- $(ls "$B/synths")
 
-DISP=:$((90 + RANDOM % 9))
+DISP=:${DISP:-$((90 + RANDOM % 9))}
 Xvfb $DISP -screen 0 1920x1200x24 > "$O/xvfb.log" 2>&1 & XV=$!
 sleep 1
 export DISPLAY=$DISP

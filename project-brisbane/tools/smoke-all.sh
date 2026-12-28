@@ -18,7 +18,7 @@ mkdir -p "$O"
 export PATH=$P/bin:$PATH BRISTOL=$P/share/bristol BRIGHTON=$P/share/bristol
 export BRISTOL_CACHE=$O/cache BRISTOL_LOG_CONSOLE=true
 export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu/pipewire-0.3/jack:$P/lib
-DISP=:$((90 + RANDOM % 9))
+DISP=:${DISP:-$((90 + RANDOM % 9))}
 Xvfb $DISP -screen 0 1920x1200x24 > "$O/xvfb.log" 2>&1 & XV=$!
 export DISPLAY=$DISP
 sleep 1

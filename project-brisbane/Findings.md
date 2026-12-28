@@ -1,5 +1,7 @@
 # Bristol — Inspection Findings (2026-12-14)
 
+Daily logs before 2026-12-28 and the crosscheck of 2026-12-15 are in `archive/`.
+
 Scope: two source trees in `/home/mboot/share-local/workspace/Bristol`
 - `bristol-0.60.11/` — original Bristol (Nick Copeland, GPL), SourceForge tarball
 - `Bristol - VST3/` — Windows-only VST3 port of Brighton GUI (Retromelon's TOYZ), SourceForge archive

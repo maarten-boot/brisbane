@@ -34,7 +34,7 @@ if [ $# -eq 0 ]; then
 	set -- $(ls "$B/synths")
 fi
 
-DISP=:$((80 + RANDOM % 9))
+DISP=:${DISP:-$((80 + RANDOM % 9))}
 Xvfb $DISP -screen 0 1920x1200x24 > "$O/xvfb.log" 2>&1 & XV=$!
 sleep 1
 export DISPLAY=$DISP

@@ -23,3 +23,8 @@
 - Restored Classic window centred; top-level `Makefile`; `WHAT=all|vst|bin` in build-vst3*.sh (d7c184e).
 - make linux 40 + 40, windows-bin 40, host-bin 40, 0 errors; make dist SYNTHS=SID packs both.
 - Open: EmsSynthiAks restore on Linux intermittent (Plan).
+
+## 5. EmsSynthiAks restore, reorganisation to cut cost (user: "fix the EmsSynthiAks restore", "how can we reorg ...")
+- ccb1b9e: the window manager ignores sizes while maximised; the app corrects the size itself. tmp/r020 deleted.
+- Docs: small Handover, Plan and Tests; old text in `archive/`; `CLAUDE.md`; `tools/README.md`; `make check`.
+- User left early: tests on all 40 skipped today, first step of the next session.
