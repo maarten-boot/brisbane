@@ -6,7 +6,20 @@ Status: [ ] todo, [~] in progress. Spec refs in brackets. Finished phases 0-4 an
 ## Now
 - [ ] G42 SID readable: done for SID (Tests.md); open: the other 39 built and tested (common/ changed: BjModules,
   BjSchematic, BjSchematicView), only when the user allows; Windows build; user check [S-V25]
-- [ ] Ask the user: the same look for other synths? Per synth: label table (SidLabels.h), bitmaps, 0/1 buttons
+- [ ] G43 shared part of the SID look for the other 39 (user 2026-12-28: "Shared part, all 39"; all-40 builds
+  allowed). Labels in bitmaps and textured panels stay. Design, to check against the code first:
+  - Shared code, not 39 copies: a generic `bjControls()` in `vst3-modern/brighton/` walking every live panel
+    (`win->app->resources`, `devlocn[].dev`, image names from `brightonBitmap->name`); device types 0 rotary,
+    1 scale, 2 button, 9 hbutton, 10 lever, 11 modwheel, key panels (`BRIGHTON_KEY_PANEL`); others (7 drawbars,
+    touch, LED, display, pic) stay bitmaps at first. Drawing in `common/BjControls.h` (from SID's SidLabels.h).
+  - No shadows: one switch in `brightonRenderShadow()`; no device bitmaps drawn: a switch in the button / rotary /
+    scale / modwheel display routines (modernised tree, Brisbane comments) instead of empty bitmaps per synth.
+  - Each editor's paint: one call; SID moves to the shared code.
+  - On/Off: buttons that are 0..1 continuous host parameters become stepped 0/1 (per synth, as SID; find them from
+    the device tables) or a generic rule in the Simple view; keep ids and ranges (saved states).
+  - Knob colour from the bitmap name; scale/lever caps by their bitmap's size; keys: black/white from the name.
+  - Tests: new T-V63 (controls drawn = devices of those types, by eye on 3 synths); prove on 3 synths, then
+    `make linux` + check-full on all 40; Windows build at the end. [S-V26 to write]
 - [ ] Next release, only when the user asks: `make dist`, checks as archive G38, CHANGELOG, tag; then the CI cleanup check
 
 ## Waiting or later
