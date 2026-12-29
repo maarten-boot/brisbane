@@ -29,6 +29,7 @@
 #include "BjContrast.h"
 #include "BjLayout.h"
 #include "BjModules.h"
+#include "BjRadio.h"
 
 namespace bj {
 
@@ -228,6 +229,38 @@ public:
 class SimpleLookAndFeel : public ContrastLookAndFeel
 {
 public:
+    // Dropdowns in a narrow column (radio groups, BjRadio.h: "Poly1", "Square"): a smaller arrow zone than JUCE's
+    // 30 px, so the item text keeps the room.
+    static juce::Rectangle<int> arrowZone(int w, int h)
+    {
+        const int aw = juce::jlimit(10, 18, h - 8);
+        return {w - aw - 3, 0, aw, h};
+    }
+    void drawComboBox(juce::Graphics& g, int w, int h, bool, int, int, int, int, juce::ComboBox& b) override
+    {
+        const auto box = juce::Rectangle<int>(0, 0, w, h).toFloat().reduced(0.5f);
+        g.setColour(b.findColour(juce::ComboBox::backgroundColourId));
+        g.fillRoundedRectangle(box, 3.0f);
+        g.setColour(b.findColour(juce::ComboBox::outlineColourId));
+        g.drawRoundedRectangle(box, 3.0f, b.hasKeyboardFocus(true) ? 2.0f : 1.0f);
+        const auto a = arrowZone(w, h).toFloat();
+        juce::Path p;
+        p.startNewSubPath(a.getX() + 2.0f, a.getCentreY() - 2.5f);
+        p.lineTo(a.getCentreX(), a.getCentreY() + 2.5f);
+        p.lineTo(a.getRight() - 2.0f, a.getCentreY() - 2.5f);
+        g.setColour(b.findColour(juce::ComboBox::arrowColourId).withAlpha(b.isEnabled() ? 1.0f : 0.3f));
+        g.strokePath(p, juce::PathStrokeType(1.8f));
+    }
+    juce::Font getComboBoxFont(juce::ComboBox& b) override
+    {
+        return juce::Font(juce::jmin(14.0f, (float) b.getHeight() * 0.55f));
+    }
+    void positionComboBoxText(juce::ComboBox& b, juce::Label& l) override
+    {
+        l.setBounds(1, 1, arrowZone(b.getWidth(), b.getHeight()).getX() - 1, b.getHeight() - 2);
+        l.setFont(getComboBoxFont(b));
+        l.setMinimumHorizontalScale(0.7f);
+    }
     void drawLinearSlider(juce::Graphics& g, int x, int y, int w, int h, float pos, float, float,
                           juce::Slider::SliderStyle style, juce::Slider& s) override
     {
@@ -427,6 +460,11 @@ public:
         int bad = 0;
         for (auto& c : controls_)
         {
+            if (!c->radio.empty())
+            {
+                bad += radioSelftest(*c, log);
+                continue;
+            }
             auto* prm = c->param;
             const float before = prm->getValue();
             bool ok = true;
@@ -490,6 +528,32 @@ private:
         std::unique_ptr<juce::SliderParameterAttachment> sa;
         std::unique_ptr<juce::ButtonParameterAttachment> ba;
         std::unique_ptr<juce::ComboBoxParameterAttachment> ca;
+        std::vector<juce::RangedAudioParameter*> radio;             // BjRadio.h: the group's members, else empty
+        std::vector<std::unique_ptr<juce::ParameterAttachment>> ra; // one per member, after choice (destroyed first)
+        void showRadio()                                            // the first member that is on, or none
+        {
+            int on = -1;
+            for (size_t i = 0; i < radio.size() && on < 0; ++i)
+            {
+                on = radio[i]->getValue() > 0.5f ? (int) i : -1;
+            }
+            choice->setSelectedItemIndex(on, juce::dontSendNotification);
+        }
+        void pickRadio(int sel) // the others off first, then the chosen one on
+        {
+            if (sel < 0 || sel >= (int) radio.size())
+            {
+                return;
+            }
+            for (size_t i = 0; i < radio.size(); ++i)
+            {
+                if ((int) i != sel && radio[i]->getValue() > 0.5f)
+                {
+                    ra[i]->setValueAsCompleteGesture(0.0f);
+                }
+            }
+            ra[(size_t) sel]->setValueAsCompleteGesture(1.0f);
+        }
         juce::Component* widget() const
         {
             return slider   ? (juce::Component*) slider.get()
@@ -632,6 +696,37 @@ private:
                 allNames.push_back(rp->getName(64).toStdString());
             }
         }
+        // BjRadio.h: groups whose members all exist; member -> group
+        std::vector<RadioGroup> radios;
+        std::vector<std::vector<juce::RangedAudioParameter*>> radioParams;
+        std::map<juce::RangedAudioParameter*, size_t> radioOf;
+        if (auto* rg = dynamic_cast<const RadioGroups*>(&proc))
+        {
+            for (auto& grp : rg->radioGroups())
+            {
+                std::vector<juce::RangedAudioParameter*> ps;
+                for (auto& id : grp.paramIds)
+                {
+                    for (auto* rp : all)
+                    {
+                        if (rp->paramID == id)
+                        {
+                            ps.push_back(rp);
+                        }
+                    }
+                }
+                if (ps.size() == (size_t) grp.paramIds.size() && ps.size() == (size_t) grp.items.size() && !ps.empty())
+                {
+                    for (auto* rp : ps)
+                    {
+                        radioOf[rp] = radios.size();
+                    }
+                    radios.push_back(grp);
+                    radioParams.push_back(ps);
+                }
+            }
+        }
+        std::vector<bool> radioPlaced(radios.size(), false);
         const auto grouping = modules::group(allNames, (size_t) kMaxSectionControls);
         report_.hidden = (int) grouping.hidden.size();
         report_.largest = (int) grouping.largest;
@@ -665,7 +760,17 @@ private:
                 layers_.back().sections.push_back(sec);
                 for (size_t mi = 0; mi < m.params.size(); ++mi)
                 {
-                    addControl(*sec, all[m.params[mi]], juce::String(m.labels[mi]));
+                    auto* rp = all[m.params[mi]];
+                    const auto r = radioOf.find(rp);
+                    if (r == radioOf.end())
+                    {
+                        addControl(*sec, rp, juce::String(m.labels[mi]));
+                    }
+                    else if (!radioPlaced[r->second])
+                    {
+                        radioPlaced[r->second] = true; // one dropdown where the first member is
+                        addRadio(*sec, radios[r->second], radioParams[r->second]);
+                    }
                 }
             }
         }
@@ -725,6 +830,65 @@ private:
                 c->slider->updateText();
                 report_.faders++;
             }
+            finishControl(sec, std::move(c), full, tip);
+        }
+    }
+
+    // BjRadio.h: each item turns its member on and the others off; then the members as they were. 1 = failed.
+    static int radioSelftest(Control& c, juce::String& log)
+    {
+        std::vector<float> before;
+        for (auto* rp : c.radio)
+        {
+            before.push_back(rp->getValue());
+        }
+        bool ok = c.choice->getWantsKeyboardFocus();
+        for (int sel = 0; sel < (int) c.radio.size(); ++sel)
+        {
+            c.choice->setSelectedItemIndex(sel, juce::sendNotificationSync);
+            for (size_t i = 0; i < c.radio.size(); ++i)
+            {
+                ok = ok && std::abs(c.radio[i]->getValue() - ((int) i == sel ? 1.0f : 0.0f)) < 0.02f;
+            }
+        }
+        for (size_t i = 0; i < c.radio.size(); ++i)
+        {
+            c.radio[i]->beginChangeGesture();
+            c.radio[i]->setValueNotifyingHost(before[i]);
+            c.radio[i]->endChangeGesture();
+        }
+        c.showRadio();
+        if (!ok)
+        {
+            log << "BROKEN radio " << c.label << "\n";
+        }
+        return ok ? 0 : 1;
+    }
+
+    void addRadio(Section& sec, const RadioGroup& grp, const std::vector<juce::RangedAudioParameter*>& ps)
+    {
+        auto c = std::make_unique<Control>();
+        c->param = ps.front();
+        c->label = grp.label;
+        c->radio = ps;
+        c->choice = std::make_unique<juce::ComboBox>(c->label);
+        c->choice->addItemList(grp.items, 1);
+        const auto tip = grp.label + "\n" + grp.items.joinIntoString(" | ");
+        c->choice->setTooltip(tip);
+        auto* raw = c.get();
+        for (auto* rp : ps)
+        {
+            c->ra.push_back(std::make_unique<juce::ParameterAttachment>(*rp, [raw](float) { raw->showRadio(); }));
+        }
+        c->choice->onChange = [raw] { raw->pickRadio(raw->choice->getSelectedItemIndex()); };
+        c->showRadio();
+        report_.choices++;
+        finishControl(sec, std::move(c), grp.label, tip);
+    }
+
+    void finishControl(Section& sec, std::unique_ptr<Control> c, const juce::String& full, const juce::String& tip)
+    {
+        {
             c->name = std::make_unique<NameLabel>(c->label);
             c->name->setTooltip(tip);
             content_.addAndMakeVisible(*c->name);

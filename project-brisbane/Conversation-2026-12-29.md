@@ -14,3 +14,7 @@
 - Tests: Tests.md 2026-12-29 round 2 (all 40 builds, check-full, audit 44/44).
 - User: three-way toggles as shapes, AKS pins stay (after screenshots of Jupiter 8, AKS, Odyssey, BassMaker). Done:
   `BJ_CTL_SWITCH3` (value 2 top/left, 1 middle, 0 bottom/right, from sw3/4/5 bitmaps). Tests.md round 3.
+- User: SID Mode in the Simple view looked like a multi-select; use a dropdown. Done: `common/BjRadio.h`, SID Mode
+  and LFO Wave groups, narrow dropdown look; T-V64. On/Off: user chose per-synth lists, proof Minimoog, Jupiter 8,
+  MS-20. Presets: 548 .mem files, names all "no name"; user: drawbar names for organs (player names, Solina
+  registers) after On/Off, G44 in Plan.

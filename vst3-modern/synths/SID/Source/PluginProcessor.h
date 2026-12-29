@@ -2,6 +2,7 @@
 #pragma once
 #include <JuceHeader.h>
 #include "BjPresets.h"
+#include "BjRadio.h"
 #include "BjSchematic.h"
 bj::schematic::Diagram brisbaneSchematic(); // PluginEditor.cpp (P4.7 S-V20)
 #include "BjUiKeys.h"
@@ -29,7 +30,7 @@ bj::schematic::Diagram brisbaneSchematic(); // PluginEditor.cpp (P4.7 S-V20)
 std::vector<bj::PresetMapEntry> brisbanePresetMap(); // PluginEditor.cpp (P4.7)
 void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set); // PluginEditor.cpp
 
-class SidProcessor : public juce::AudioProcessor
+class SidProcessor : public juce::AudioProcessor, public bj::RadioGroups
 {
 public:
     SidProcessor();
@@ -38,6 +39,12 @@ public:
     void releaseResources() override {}
     void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
     juce::AudioProcessorEditor* createEditor() override;
+    // Simple view: the panel's memory buttons as dropdowns (BjRadio.h; brightonSID.c sidMode, sidLFO wave)
+    std::vector<bj::RadioGroup> radioGroups() const override
+    {
+        return {{"Mode", {"d69", "d70", "d71", "d72", "d73"}, {"Mono", "Poly1", "Poly2", "Arp1", "Arp2"}},
+                {"LFO Wave", {"d76", "d77", "d78", "d79"}, {"Noise", "Tri", "Ramp", "Square"}}};
+    }
 #if BJ_NO_GUI
     bool hasEditor() const override { return false; }
 #else

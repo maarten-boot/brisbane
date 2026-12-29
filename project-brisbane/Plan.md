@@ -6,7 +6,11 @@ Status: [ ] todo, [~] in progress. Spec refs in brackets. Finished phases 0-4 an
 ## Now
 - [ ] G42 SID readable: done (Tests.md; the other 39 rebuilt and green with G43); open: Windows build; user check [S-V25]
 - [ ] G43 shared flat controls [S-V26]: done for all 40 (Tests.md 2026-12-29: check-full, audit, T-V63). Open:
-  - On/Off rule in the Simple view (user: one generic rule; ids, ranges, states unchanged).
+  - On/Off rule in the Simple view (user 2026-12-29: per-synth lists of button parameters from the device tables
+    + Bristol's panel types; prove on Minimoog, Jupiter 8, MS-20). SID radio groups as dropdowns: done (T-V64).
+- [ ] G44 drawbar names for the organ presets (after On/Off; user 2026-12-29): Hammond B3, Hammond, Vox, Vox 300
+  drawbar strings ("88 8000 000"), player names on exact matches with the Hammond Leslie FAQ list, Solina from its
+  registers; name function per synth in `BjPresets.h`, default "Memory nnn".
   - SID onto the shared code (drop its own `bjControls()`/`drawControls()`, keep `SidLabels.h` texts); SID 12/12 again.
   - Levers, `jb*`, `sw1.`/`sw2.` buttons and three-way toggles drawn too (user 2026-12-29); AKS five-way pins stay.
   - Windows build (`make windows`) + T-V61/standalone-win on it; user check of a few synths.

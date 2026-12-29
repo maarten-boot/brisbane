@@ -110,6 +110,8 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   MoogMinimoog, RolandJupiter8, KorgMs20: knobs, faders, known buttons, keys, wheels drawn; patch jacks, digits,
   levers, other buttons still bitmaps; no shadows; SID unchanged. Then `make check-full` on all 40 and the native
   T-V23, T-V27, T-V56 (libbrighton display routines changed).
+- T-V64 [S-V21] radio groups: `check-simple-view.sh` selftest picks each item of a group's dropdown and reads all
+  members back (only the chosen one at 1), then restores; by eye the item text fits (SID simple.png).
 
 ## Results since the archive
 - 2026-12-28 T-V58 at ccb1b9e: EmsSynthiAks 12/12 with run 4 (start in Simple), Mixer PASS; the build
@@ -133,3 +135,5 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
 - 2026-12-29 G43 round 3 (three-way toggles, `BJ_CTL_SWITCH3`): T-V63 PASS by eye (Jupiter 8, Odyssey, BassMaker,
   Sonic Six: positions as Bristol's; Synthi AKS pins unchanged). Host and Ubuntu 24.04 all 40 rc=0; `make check-full`
   (8 tests, `tmp/v3c`) all PASS; audit on `tmp/v3p3` 44/44 (test apps rebuilt).
+- 2026-12-29 T-V64 SID radio groups: simple-view PASS (choices=2, selftest), Mode shows "Arp1", LFO Wave "Tri".
+  `make check` (7 GUI tests) on SID + the 5 quick synths, Ubuntu 24.04 build `tmp/v3c-part`: all PASS 6/6.
