@@ -27,6 +27,12 @@
 #include <math.h>
 
 #include "brightoninternals.h"
+#ifdef BRIGHTON_COMPAT_H /* Brisbane G43: the plugin build (vst3-modern/brighton/shim) */
+#include "bj_controls.h"
+#else
+#define bjFlat 0
+#define bjDrawnType(dev) (-1)
+#endif
 
 extern void brightonPanelLocation(brightonWindow *bwin, int panel, int index, int x, int y, int width, int height);
 
@@ -63,6 +69,15 @@ displayhbutton(brightonDevice *dev)
 
 	if (flags & BRIGHTON_WITHDRAWN)
 	{
+		return;
+	}
+
+	/* Brisbane G43 (S-V26): the editor draws this control (vst3-modern/brighton/bj_controls.c), not its bitmap */
+	if (bjDrawnType(dev) >= 0)
+	{
+		brightonFinalRender(dev->bwin, dev->x + dev->bwin->app->resources[dev->panel].sx,
+			dev->y + dev->bwin->app->resources[dev->panel].sy, dev->width, dev->height);
+		dev->lastvalue = dev->value;
 		return;
 	}
 

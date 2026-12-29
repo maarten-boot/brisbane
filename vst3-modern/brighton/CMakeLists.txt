@@ -49,7 +49,8 @@ list(REMOVE_ITEM _libbrighton_sources ${_bd}/libbrighton/brightonC.c)
 add_library(brisbane_brighton STATIC ${_libbrighton_sources} ${_bd}/libbvg/bvg.c
     ${CMAKE_CURRENT_SOURCE_DIR}/bj_template.c # P4.4 part B
     ${CMAKE_CURRENT_SOURCE_DIR}/bj_keys.c # P4.5: momentary mouse keyboard
-    ${CMAKE_CURRENT_SOURCE_DIR}/bj_memory.c) # P4.7: Bristol loadMemory panel walk
+    ${CMAKE_CURRENT_SOURCE_DIR}/bj_memory.c # P4.7: Bristol loadMemory panel walk
+    ${CMAKE_CURRENT_SOURCE_DIR}/bj_controls.c) # G43: controls drawn by the editor
 target_link_libraries(brisbane_brighton PRIVATE brisbane_brighton_cflags)
 # P3.3: hidden by default (the module's version script hides them too).
 set_target_properties(brisbane_brighton PROPERTIES C_VISIBILITY_PRESET hidden)

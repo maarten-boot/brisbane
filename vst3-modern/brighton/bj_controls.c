@@ -1,0 +1,258 @@
+/*
+ * Brisbane G43 (Plan), S-V26 (Spec): the controls of every Brighton panel as shapes; see shim/bj_controls.h.
+ *
+ * bjDrawnType() decides per device, from its type, flags and Bristol bitmap name, whether the editor
+ * draws it; libbrighton's display routines then leave its bitmap out (brightonRotary.c, brightonScale.c,
+ * brightonButton.c, brightonHButton.c, brightonModWheel.c) and brightonRenderShadow() draws no shadows.
+ * bjFlatControls() walks the live panels for the editor. Native Bristol does not use this file.
+ *
+ * Part of Brisbane (GPLv3); see ../../CREDITS.
+ */
+#include <math.h>
+#include <string.h>
+
+#include "brighton.h"
+#include "brightoninternals.h"
+#include "bj_controls.h"
+
+int bjFlat = 1;
+
+/* the file part of a bitmap path: "bitmaps/buttons/presson.xpm" -> "presson.xpm" */
+static const char *
+bjBase(const brightonBitmap *b)
+{
+	const char *s;
+
+	if (b == NULL || b->name == NULL)
+	{
+		return NULL;
+	}
+	s = strrchr(b->name, '/');
+	return s != NULL ? s + 1 : b->name;
+}
+
+static int
+bjIn(const brightonBitmap *b, const char *dir)
+{
+	return b != NULL && b->name != NULL && strstr(b->name, dir) != NULL;
+}
+
+static int
+bjStarts(const char *s, const char *prefix)
+{
+	return s != NULL && strncmp(s, prefix, strlen(prefix)) == 0;
+}
+
+/* user 2026-12-28: only the known button families become shapes; patch jacks, digits, pictures stay bitmaps */
+static int
+bjPlainButton(const brightonBitmap *b)
+{
+	static const char *const families[] = {"press", "touch", "klunk", "rocker", "sidb", "green.", "blue."};
+	const char *s = bjBase(b);
+	unsigned int i;
+
+	if (s == NULL || !bjIn(b, "buttons/"))
+	{
+		return 0;
+	}
+	for (i = 0; i < sizeof(families) / sizeof(families[0]); i++)
+	{
+		if (bjStarts(s, families[i]))
+		{
+			return 1;
+		}
+	}
+	return 0;
+}
+
+int
+bjDrawnType(const brightonDevice *dev)
+{
+	const brightonIResource *panel;
+	unsigned int flags;
+
+	if (!bjFlat || dev == NULL || dev->bwin == NULL || dev->bwin->app == NULL)
+	{
+		return -1;
+	}
+	panel = &dev->bwin->app->resources[dev->panel];
+	if (panel->devlocn == NULL)
+	{
+		return -1;
+	}
+	flags = panel->devlocn[dev->index].flags;
+	switch (dev->device)
+	{
+		case BRIGHTON_ROTARY:
+			return bjIn(dev->image, "knobs/") ? BJ_CTL_KNOB : -1;
+		case BRIGHTON_SCALE:
+			/* drawbars (HSCALE) keep their bitmaps */
+			return (flags & BRIGHTON_HSCALE) == 0 && bjIn(dev->image, "knobs/") ? BJ_CTL_FADER : -1;
+		case BRIGHTON_MODWHEEL:
+			return BJ_CTL_WHEEL;
+		case BRIGHTON_BUTTON:
+		case BRIGHTON_HBUTTON:
+			if (flags & (BRIGHTON_THREEWAY | BRIGHTON_FIVEWAY))
+			{
+				return -1;
+			}
+			if (bjIn(dev->image, "newkeys/"))
+			{
+				const char *s = bjBase(dev->image);
+
+				return bjStarts(s, "White") ? BJ_CTL_WHITE_KEY : bjStarts(s, "Black") ? BJ_CTL_BLACK_KEY : -1;
+			}
+			return bjPlainButton(dev->image) && (dev->image2 == NULL || bjPlainButton(dev->image2)) ? BJ_CTL_BUTTON
+																									: -1;
+		default:
+			return -1;
+	}
+}
+
+/* the average colour of a bitmap's opaque pixels within a centred box (fraction of its size); 0 = none */
+static unsigned int
+bjAverage(const brightonWindow *bwin, const brightonBitmap *b, float part)
+{
+	static struct
+	{
+		const brightonBitmap *b;
+		unsigned int colour;
+	} cache[128];
+	static int next;
+	const brightonPalette *palette = bwin->display != NULL ? bwin->display->palette : NULL;
+	double r = 0, g = 0, bl = 0;
+	int n = 0, x, y, i, x0, x1, y0, y1;
+	unsigned int c;
+
+	if (b == NULL || b->pixels == NULL || palette == NULL || b->width <= 0 || b->height <= 0)
+	{
+		return 0;
+	}
+	for (i = 0; i < 128; i++)
+	{
+		if (cache[i].b == b)
+		{
+			return cache[i].colour;
+		}
+	}
+	x0 = (int) (b->width * (1.0f - part) / 2);
+	x1 = b->width - x0;
+	y0 = (int) (b->height * (1.0f - part) / 2);
+	y1 = b->height - y0;
+	for (y = y0; y < y1; y++)
+	{
+		for (x = x0; x < x1; x++)
+		{
+			const int p = x + y * b->width;
+
+			if (!isblue(p, palette, b->pixels))
+			{
+				r += palette[b->pixels[p]].red;
+				g += palette[b->pixels[p]].green;
+				bl += palette[b->pixels[p]].blue;
+				n++;
+			}
+		}
+	}
+	c = n == 0 ? 0
+			   : 0xff000000u | ((unsigned int) (r / n / 257) << 16) | ((unsigned int) (g / n / 257) << 8)
+			| (unsigned int) (bl / n / 257);
+	cache[next].b = b;
+	cache[next].colour = c;
+	next = (next + 1) % 128;
+	return c;
+}
+
+/* the pointer's angle, radians clockwise from up, as displayrotary() turns Bristol's knob */
+static float
+bjKnobAngle(const brightonDevice *dev, unsigned int flags)
+{
+	const float v = dev->value < 0 ? 0 : dev->value > 1 ? 1 : dev->value;
+
+	return (flags & BRIGHTON_STEPPED) ? (2 * v - 1) * (float) M_PI / 3 : (2 * v - 1) * 7 * (float) M_PI / 8;
+}
+
+static int
+bjAdd(const brightonWindow *bwin, const brightonIResource *panel, const brightonDevice *dev, int type, BjFlatControl *c)
+{
+	const float W = (float) bwin->width, H = (float) bwin->height;
+	const unsigned int flags = panel->devlocn[dev->index].flags;
+
+	c->type = type;
+	c->x = (dev->x + panel->sx) / W;
+	c->y = (dev->y + panel->sy) / H;
+	c->w = dev->width / W;
+	c->h = dev->height / H;
+	c->horizontal = 0;
+	c->image = dev->image != NULL && dev->image->name != NULL ? dev->image->name : "";
+	c->colour = 0;
+	switch (type)
+	{
+		case BJ_CTL_KNOB:
+			c->value = bjKnobAngle(dev, flags);
+			c->colour = bjAverage(bwin, dev->image, 0.4f);
+			break;
+		case BJ_CTL_FADER:
+			/* brightonScale.c: VERTICAL names the cap, which then moves left-right; value 0 is top or left */
+			c->horizontal = (flags & BRIGHTON_VERTICAL) != 0;
+			c->value = c->horizontal ? dev->value : 1.0f - dev->value;
+			c->colour = bjAverage(bwin, dev->image, 0.6f);
+			break;
+		case BJ_CTL_WHEEL:
+			c->value = 1.0f - dev->value;
+			break;
+		case BJ_CTL_WHITE_KEY:
+			/* Bristol's hit area leaves out the part between the black keys: the whole panel height */
+			c->y = (float) panel->sy / H;
+			c->h = (float) panel->sh / H;
+			c->value = dev->value != 0;
+			break;
+		default:
+			c->value = dev->value != 0;
+			c->colour = bjAverage(bwin, dev->image2 != NULL ? dev->image2 : dev->image, 0.5f);
+			if (dev->image2 != NULL && dev->image2->name != NULL)
+			{
+				c->image = dev->image2->name;
+			}
+			break;
+	}
+	return 1;
+}
+
+int
+bjFlatControls(void *win, BjFlatControl *out, int max)
+{
+	const brightonWindow *bwin = (const brightonWindow *) win;
+	int p, j, pass, n = 0;
+
+	if (bwin == NULL || bwin->app == NULL || bwin->width == 0 || bwin->height == 0 || !bjFlat)
+	{
+		return 0;
+	}
+	/* black keys after the white ones, which are drawn at full height */
+	for (pass = 0; pass < 2; pass++)
+	{
+		for (p = 0; p < bwin->app->nresources; p++)
+		{
+			const brightonIResource *panel = &bwin->app->resources[p];
+
+			if ((panel->flags & BRIGHTON_WITHDRAWN) || panel->devlocn == NULL)
+			{
+				continue;
+			}
+			for (j = 0; j < panel->ndevices && n < max; j++)
+			{
+				const brightonDevice *dev = panel->devlocn[j].dev;
+				int type;
+
+				if (dev == NULL || (panel->devlocn[j].flags & BRIGHTON_WITHDRAWN) || (type = bjDrawnType(dev)) < 0
+					|| (type == BJ_CTL_BLACK_KEY) != (pass == 1))
+				{
+					continue;
+				}
+				n += bjAdd(bwin, panel, dev, type, &out[n]);
+			}
+		}
+	}
+	return n;
+}

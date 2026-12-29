@@ -14,6 +14,7 @@
 #include <JuceHeader.h>
 #include "../Source/PluginProcessor.h"
 #include "../Source/BrightonBridge.h"
+#include "../../../brighton/shim/bj_controls.h" // G43: bjFlat
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -380,6 +381,7 @@ int main(int argc, char** argv)
         g_proc = &p;
         bjSetMidiCallback(&onBrighton);
         bjInitSynth();
+        bjFlat = 0; // G43 (S-V26): these checks look at Brighton's own cap and button pixels
         g_win = bjCreate(root);
         audit("Brighton create", g_win != nullptr, "panel window");
         if (g_win != nullptr)

@@ -1,6 +1,7 @@
 /* Bristol VST3 port (c) Retromelon's TOYZ, GPLv3. Modified 2026 by the Brisbane project; see git history. */
 #include "PluginEditor.h"
 #include "BitmapManifest.h"
+#include "BjControls.h" // G43
 #include "BjLog.h"
 
 namespace {
@@ -175,6 +176,7 @@ void BassMakerEditor::paint(juce::Graphics& g)
     bjFramebufferClearDirty();
     g.setImageResamplingQuality(juce::Graphics::mediumResamplingQuality);
     g.drawImage(frame_, getLocalBounds().toFloat());
+    bj::drawControls(g, brightonWin_, getLocalBounds().toFloat()); // G43 (S-V26)
 }
 
 // G29: Brighton window pixels = the framebuffer's current size

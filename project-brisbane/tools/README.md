@@ -126,3 +126,4 @@ Quick use: `make check`. Faster for all 40: one `make check-full CHECK=<test>` p
 - The minimal runtime images (`brisbane-rt-*`) have no libasound: apps cannot be load-tested there without installing alsa-lib.
 - Do not run a test loop with `until grep ... ; do sleep; done` without a timeout in a background job: stale waiters stayed alive.
 
+- `make host`/`make linux` do not build the audit test apps: `check-all.sh` audit on `tmp/v3c` fails "MISSING"; build the `Bristol*Tests*` targets in `tmp/v3p3` (BJ_BUILD_TESTS=ON) and run `run-audit-tests.sh` there (G43).

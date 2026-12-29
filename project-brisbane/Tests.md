@@ -106,6 +106,10 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
 - T-V62 [S-V25, G42] SID readable: `tools/make-sidflat.py` (contrast of the texts on each colour, exit 1 below 4.5:1),
   `tools/check-vst3-bitmaps.py SID`, `check-bjmodules` ("V1-" cases); simple-view shows layers=3 onoff=61,
   schematic-view problems=0; Classic by eye at 1000 and 1920 px width.
+- T-V63 [S-V26, G43] shared flat controls: Classic screenshots (`check-classic-scale.sh`, w2.png) by eye on
+  MoogMinimoog, RolandJupiter8, KorgMs20: knobs, faders, known buttons, keys, wheels drawn; patch jacks, digits,
+  levers, other buttons still bitmaps; no shadows; SID unchanged. Then `make check-full` on all 40 and the native
+  T-V23, T-V27, T-V56 (libbrighton display routines changed).
 
 ## Results since the archive
 - 2026-12-28 T-V58 at ccb1b9e: EmsSynthiAks 12/12 with run 4 (start in Simple), Mixer PASS; the build
@@ -118,3 +122,8 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   presets, minidaw, audit), T-V27 mouse keys, T-V23 teardown, T-V56 render scale PASS; mouse on knob, fader, button,
   key, wheel, memory by eye. Module grouping of the other 39 unchanged (check-bjmodules dump); the other 39 not
   rebuilt or run since the `common/` change (user: SID only for now).
+- 2026-12-29 G43 (all 40, Ubuntu 24.04 build `tmp/v3c`): T-V63 PASS by eye (Minimoog, Jupiter 8, MS-20; also
+  Prophet-5, ARP 2600, Hammond B3, DX7, OB-X, Rhodes 73 from the check screenshots). `make check-full`: 10/11 tests,
+  all synths PASS; audit first MISSING (`tmp/v3c` has no test apps), then on `tmp/v3p3` 43/44: JunoTests4 checks
+  Brighton's own cap/button pixels, fixed with `bjFlat = 0` in `test/fix4_test.cpp` -> 22/22. Native T-V23, T-V27,
+  T-V56 PASS on SID, Minimoog, Jupiter 8, MS-20. SID unchanged by eye.

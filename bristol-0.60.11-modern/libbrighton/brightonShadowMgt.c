@@ -25,6 +25,12 @@
 #include <stdlib.h>
 
 #include "brightoninternals.h"
+#ifdef BRIGHTON_COMPAT_H /* Brisbane G43: the plugin build (vst3-modern/brighton/shim) */
+#include "bj_controls.h"
+#else
+#define bjFlat 0
+#define bjDrawnType(dev) (-1)
+#endif
 
 #define S_D  6
 #define S_D2 20
@@ -57,6 +63,12 @@ brightonRenderShadow(brightonDevice *dev, int flags)
 	/*		dev->x, dev->y, dev->width, dev->height, */
 	/*		dev->bwin->app->resources[dev->panel].sx, */
 	/*		dev->bwin->app->resources[dev->panel].sy); */
+
+	/* Brisbane G43 (S-V26): no shadows in the plugin editors */
+	if (bjFlat)
+	{
+		return (0);
+	}
 
 	if ((bwin->app->resources[dev->panel].flags & BRIGHTON_WITHDRAWN)
 		|| (dev->bwin->app->resources[dev->panel].devlocn[dev->index].flags & BRIGHTON_NOSHADOW) || (dev->device == -1))
