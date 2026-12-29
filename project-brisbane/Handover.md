@@ -6,7 +6,7 @@ Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive
 - Branch `modernise`, not pushed by Claude. Release 0.2.0 published 2026-12-27. CHANGELOG "Unreleased": G39-G43.
 - G43 shared flat controls (Spec S-V26, T-V63) done for all 40: libbrighton draws no shadows and leaves out the bitmaps
   of knobs, faders (not drawbars), levers, known button families (incl. Jupiter `jb*`, `sw1.`/`sw2.`), `newkeys/`
-  keys and mod wheels (`bjFlat`, `bjDrawnType()` in
+  keys, mod wheels and three-way toggles (AKS five-way pins stay) (`bjFlat`, `bjDrawnType()` in
   `vst3-modern/brighton/bj_controls.c`); editors draw them (`common/BjControls.h`, one call after `drawImage(frame_)`).
   Colours sampled from Bristol's bitmaps. Results: Tests.md 2026-12-29 (check-full all 40, audit, native tests).
 - SID still uses its own G42 code (`SidLabels.h`, `bjControls()` in its shim); unchanged by eye.
@@ -16,12 +16,12 @@ Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive
 ## Next
 1. On/Off rule in the Simple view (user: generic rule, ids/ranges/states unchanged).
 2. SID onto the shared code; SID 12/12 again.
-3. Three/five-way switches as shapes? Ask the user.
-4. `make windows` + Windows checks; user checks a few synths. Release only when the user asks.
+3. `make windows` + Windows checks; user checks a few synths. Release only when the user asks.
 
 ## How to test
 - By eye: `tools/check-classic-scale.sh tmp/v3c <out> <synth...>` -> `<out>/<synth>/w2.png`.
 - `LINUX_DIR=tmp/v3c make check-full`; audit: build `Bristol*Tests*` targets in `tmp/v3p3`, then
+  (targets: `cmake --build . --target help`, names `Bristol*Tests*` without `_artefacts`),
   `tools/run-audit-tests.sh $PWD/tmp/v3p3 $PWD/tmp/<out>` (check-all's audit fails MISSING on `tmp/v3c`).
 
 ## Gotchas

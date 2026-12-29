@@ -12,3 +12,5 @@
 - User: levers and Jupiter buttons as shapes too. Done: `BJ_CTL_LEVER` (lever with stick), `jb*` (body sampled,
   red lamp), `sw1.`/`sw2.` button families; guard in `brightonLever.c`. User allowed -j6 for today only.
 - Tests: Tests.md 2026-12-29 round 2 (all 40 builds, check-full, audit 44/44).
+- User: three-way toggles as shapes, AKS pins stay (after screenshots of Jupiter 8, AKS, Odyssey, BassMaker). Done:
+  `BJ_CTL_SWITCH3` (value 2 top/left, 1 middle, 0 bottom/right, from sw3/4/5 bitmaps). Tests.md round 3.

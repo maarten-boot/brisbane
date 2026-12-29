@@ -97,9 +97,14 @@ bjDrawnType(const brightonDevice *dev)
 			return BJ_CTL_WHEEL;
 		case BRIGHTON_BUTTON:
 		case BRIGHTON_HBUTTON:
-			if (flags & (BRIGHTON_THREEWAY | BRIGHTON_FIVEWAY))
+			if (flags & BRIGHTON_FIVEWAY)
 			{
-				return -1;
+				return -1; /* Synthi AKS pins: Bristol's bitmaps (user 2026-12-29) */
+			}
+			if (flags & BRIGHTON_THREEWAY)
+			{
+				/* brightonButton.c: only BRIGHTON_BUTTON knows three positions (user 2026-12-29) */
+				return dev->device == BRIGHTON_BUTTON ? BJ_CTL_SWITCH3 : -1;
 			}
 			if (bjIn(dev->image, "newkeys/"))
 			{
@@ -207,6 +212,12 @@ bjAdd(const brightonWindow *bwin, const brightonIResource *panel, const brighton
 			break;
 		case BJ_CTL_WHEEL:
 			c->value = 1.0f - dev->value;
+			break;
+		case BJ_CTL_SWITCH3:
+			/* brightonButton.c: value 2 shows image (sw5, bat at the top/left of the long side), 1 image2 (middle),
+			 * 0 imagec (bottom/right); VERTICAL turns the bitmap, which keeps top -> left */
+			c->horizontal = dev->width > dev->height;
+			c->value = dev->value > 1.5f ? 0.0f : dev->value > 0.5f ? 0.5f : 1.0f;
 			break;
 		case BJ_CTL_WHITE_KEY:
 			/* Bristol's hit area leaves out the part between the black keys: the whole panel height */

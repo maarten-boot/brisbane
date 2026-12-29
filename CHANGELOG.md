@@ -24,8 +24,9 @@ logs).
   buttons are On/Off in the Simple view (0/1 for the host too, automation in between now snaps); one box per voice
   in the Simple view, as in the Schematic.
 - All synths (G43): the Classic view has no shadows, and knobs, faders, levers, the common buttons (Jupiter's
-  coloured ones too), piano keys and mod wheels are drawn as shapes in Bristol's places and colours, sharp at every
-  size. Panel pictures, their labels, patch jacks, drawbars, three/five-way switches and displays stay as they were.
+  coloured ones too), piano keys, mod wheels and three-way toggles are drawn as shapes in Bristol's places and colours,
+  sharp at every size. Panel pictures, their labels, patch jacks, drawbars, the Synthi AKS matrix pins and displays
+  stay as they were.
 
 ### Build
 - Top-level `Makefile`: `make windows`, `make linux`, each also `-vst` (plugins) or `-bin` (apps), `make dist`; `make check` tests the built apps.

@@ -130,3 +130,6 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
 - 2026-12-29 G43 round 2 (levers, `jb*`, `sw1.`/`sw2.` buttons): T-V63 PASS by eye (Jupiter 8 buttons coloured, lit
   lamps red; CS-80 levers; Juno-6, Polysix). Host and Ubuntu 24.04 builds all 40 rc=0; `make check-full` (8 tests on
   `tmp/v3c`) all PASS; audit on `tmp/v3p3` 44/44. Native T-V23/27/56 not rerun (native Bristol build unchanged).
+- 2026-12-29 G43 round 3 (three-way toggles, `BJ_CTL_SWITCH3`): T-V63 PASS by eye (Jupiter 8, Odyssey, BassMaker,
+  Sonic Six: positions as Bristol's; Synthi AKS pins unchanged). Host and Ubuntu 24.04 all 40 rc=0; `make check-full`
+  (8 tests, `tmp/v3c`) all PASS; audit on `tmp/v3p3` 44/44 (test apps rebuilt).

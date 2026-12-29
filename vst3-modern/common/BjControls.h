@@ -115,6 +115,34 @@ inline void drawControl(juce::Graphics& g, const BjFlatControl& c, float W, floa
             g.fillRect(r.getX() + unit, my - unit, r.getWidth() - 2.0f * unit, 2.0f * unit);
             break;
         }
+        case BJ_CTL_SWITCH3:
+        {
+            // three-way toggle: dark slot with a grey edge, light bat at the top/left, middle or bottom/right
+            const float thin = juce::jmin(box.getWidth(), box.getHeight());
+            const auto slot = c.horizontal ? box.withSizeKeepingCentre(box.getWidth(), thin * 0.8f)
+                                           : box.withSizeKeepingCentre(thin * 0.8f, box.getHeight());
+            g.setColour(dark);
+            g.fillRoundedRectangle(slot, 1.5f * unit);
+            g.setColour(edge);
+            g.drawRoundedRectangle(slot, 1.5f * unit, 0.7f * unit);
+            const float inner = thin * 0.8f - 2.0f * unit,
+                        len = juce::jmax(inner, (c.horizontal ? slot.getWidth() : slot.getHeight()) * 0.38f);
+            const float t = juce::jlimit(0.0f, 1.0f, c.value);
+            const auto bat =
+                c.horizontal
+                    ? juce::Rectangle<float>(len, inner)
+                          .withCentre({slot.getX() + unit + len * 0.5f + t * (slot.getWidth() - 2.0f * unit - len),
+                                       slot.getCentreY()})
+                    : juce::Rectangle<float>(inner, len)
+                          .withCentre({slot.getCentreX(),
+                                       slot.getY() + unit + len * 0.5f + t * (slot.getHeight() - 2.0f * unit - len)});
+            g.setColour(light);
+            g.fillRoundedRectangle(bat, 1.2f * unit);
+            g.setColour(dark);
+            g.fillRect(c.horizontal ? bat.withSizeKeepingCentre(1.0f * unit, bat.getHeight() * 0.6f)
+                                    : bat.withSizeKeepingCentre(bat.getWidth() * 0.6f, 1.0f * unit));
+            break;
+        }
         default:
         {
             // a button: light body (Roland/Korg ones in their own colour), a lamp in Bristol's lit colour when on
