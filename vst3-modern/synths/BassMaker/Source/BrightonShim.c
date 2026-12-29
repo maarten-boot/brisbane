@@ -658,3 +658,11 @@ bjMemoryLoadViaPanel(int slot)
 	return 0;
 }
 
+/* Simple view On/Off (S-V21): a two-state button in Bristol's panel table */
+#include "bj_controls.h" /* bjAppIsSwitch */
+extern brightonApp bmApp;
+int
+bjDeviceIsSwitch(int panel, int device)
+{
+	return bjAppIsSwitch(&bmApp, panel, device);
+}

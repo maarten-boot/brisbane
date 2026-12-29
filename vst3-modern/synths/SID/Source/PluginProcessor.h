@@ -30,7 +30,7 @@ bj::schematic::Diagram brisbaneSchematic(); // PluginEditor.cpp (P4.7 S-V20)
 std::vector<bj::PresetMapEntry> brisbanePresetMap(); // PluginEditor.cpp (P4.7)
 void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set); // PluginEditor.cpp
 
-class SidProcessor : public juce::AudioProcessor, public bj::RadioGroups
+class SidProcessor : public juce::AudioProcessor, public bj::RadioGroups, public bj::SwitchParams
 {
 public:
     SidProcessor();
@@ -39,6 +39,11 @@ public:
     void releaseResources() override {}
     void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
     juce::AudioProcessorEditor* createEditor() override;
+    // Simple view On/Off (S-V21): parameters on two-state panel buttons
+    juce::StringArray switchParams() const override
+    {
+        return bj::switchParamsFrom(brisbanePresetMap(), bjDeviceIsSwitch);
+    }
     // Simple view: the panel's memory buttons as dropdowns (BjRadio.h; brightonSID.c sidMode, sidLFO wave)
     std::vector<bj::RadioGroup> radioGroups() const override
     {

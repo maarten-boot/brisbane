@@ -675,8 +675,9 @@ bjControls(BjControl *out, int max)
 			BjControl *c = &out[n];
 			int black = l->image != 0 && strstr(l->image, "Black") != 0;
 
-			if ((l->device < 0 || (l->device > 2 && l->device != BRIGHTON_MODWHEEL)) || (l->flags & BRIGHTON_WITHDRAWN) != 0
-				|| live->devlocn == 0 || (dev = live->devlocn[j].dev) == 0 || (i == 2 && black) || (i == 3 && !black))
+			if ((l->device < 0 || (l->device > 2 && l->device != BRIGHTON_MODWHEEL))
+				|| (l->flags & BRIGHTON_WITHDRAWN) != 0 || live->devlocn == 0 || (dev = live->devlocn[j].dev) == 0
+				|| (i == 2 && black) || (i == 3 && !black))
 			{
 				continue;
 			}
@@ -685,7 +686,9 @@ bjControls(BjControl *out, int max)
 			c->y = (r->y + (c->type == 3 ? 0 : l->y) * r->height / 1000.0f) * BJ_HEIGHT / 1000.0f;
 			c->w = l->width * r->width / 1000.0f * BJ_WIDTH / 1000.0f;
 			c->h = (c->type == 3 ? 1000 : l->height) * r->height / 1000.0f * BJ_HEIGHT / 1000.0f;
-			c->value = (c->type == 1 || c->type == 5) ? 1.0f - dev->value : c->type == 0 ? dev->value : (dev->value != 0);
+			c->value = (c->type == 1 || c->type == 5) ? 1.0f - dev->value
+				: c->type == 0                        ? dev->value
+													  : (dev->value != 0);
 			c->image = c->type == 2 ? l->image2 : l->image;
 			n++;
 		}
@@ -745,4 +748,12 @@ int
 bjMemoryDeviceOf(int index, float value, int *panel, int *device)
 {
 	return bjMemoryTarget(&sidApp, bj_synth.panel, index, value, panel, device);
+}
+
+/* Simple view On/Off (S-V21): a two-state button in Bristol's panel table */
+#include "bj_controls.h" /* bjAppIsSwitch */
+int
+bjDeviceIsSwitch(int panel, int device)
+{
+	return bjAppIsSwitch(&sidApp, panel, device);
 }

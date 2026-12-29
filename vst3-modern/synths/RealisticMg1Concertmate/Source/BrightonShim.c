@@ -655,3 +655,11 @@ bjMemoryDeviceOf(int index, float value, int *panel, int *device)
 {
 	return bjMemoryTarget(&realisticApp, bj_synth.panel, index, value, panel, device);
 }
+
+/* Simple view On/Off (S-V21): a two-state button in Bristol's panel table */
+#include "bj_controls.h" /* bjAppIsSwitch */
+int
+bjDeviceIsSwitch(int panel, int device)
+{
+	return bjAppIsSwitch(&realisticApp, panel, device);
+}

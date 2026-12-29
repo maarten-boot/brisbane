@@ -126,6 +126,7 @@ extern "C"
     void bjMemoryEnsureSeeded(void);
     int bjMemoryLoadViaPanel(int slot);
     int bjMemoryDeviceOf(int index, float value, int* panel, int* device);
+    int bjDeviceIsSwitch(int panel, int device); // Simple view On/Off (S-V21)
 
 #ifdef __cplusplus
 }

@@ -340,6 +340,7 @@ public:
         int params = 0, faders = 0, toggles = 0, choices = 0, sections = 0;
         int hidden = 0, largest = 0, layers = 0; // placeholders left out; controls in the largest module; layers
         int onoff = 0;                           // toggles that are 0/1 int or float parameters (S-V21), not bools
+        int switchList = 0, switchOnOff = 0;     // BjRadio.h SwitchParams: listed; shown On/Off because listed
         int twoLine = 0, smaller = 0, cut = 0;   // names: on two lines, below 12 pt, cut with an ellipsis
         juce::StringArray cutNames;
     };
@@ -727,6 +728,11 @@ private:
             }
         }
         std::vector<bool> radioPlaced(radios.size(), false);
+        if (auto* sp = dynamic_cast<const SwitchParams*>(&proc))
+        {
+            switches_ = sp->switchParams();
+            report_.switchList = switches_.size();
+        }
         const auto grouping = modules::group(allNames, (size_t) kMaxSectionControls);
         report_.hidden = (int) grouping.hidden.size();
         report_.largest = (int) grouping.largest;
@@ -792,13 +798,14 @@ private:
             c->param = rp;
             c->label = label;
             const auto tip = full + "\n" + rangeText(rp);
-            if (dynamic_cast<juce::AudioParameterBool*>(rp) != nullptr || isOnOff(rp))
+            if (dynamic_cast<juce::AudioParameterBool*>(rp) != nullptr || isOnOff(rp) || isPanelSwitch(rp))
             {
                 c->toggle = std::make_unique<OnOffButton>();
                 c->toggle->setTooltip(tip);
                 c->ba = std::make_unique<juce::ButtonParameterAttachment>(*rp, *c->toggle);
                 report_.toggles++;
                 report_.onoff += dynamic_cast<juce::AudioParameterBool*>(rp) == nullptr ? 1 : 0;
+                report_.switchOnOff += dynamic_cast<juce::AudioParameterBool*>(rp) == nullptr && !isOnOff(rp) ? 1 : 0;
             }
             else if (auto* ch = dynamic_cast<juce::AudioParameterChoice*>(rp))
             {
@@ -919,6 +926,17 @@ private:
         }
         const auto& r = rp->getNormalisableRange();
         return std::abs(r.start) < 1e-6f && std::abs(r.end - 1.0f) < 1e-6f && r.interval >= 1.0f;
+    }
+
+    // BjRadio.h SwitchParams: a 0..1 parameter the synth lists as a two-state panel button
+    bool isPanelSwitch(const juce::RangedAudioParameter* rp) const
+    {
+        if (dynamic_cast<const juce::AudioParameterChoice*>(rp) != nullptr || !switches_.contains(rp->paramID))
+        {
+            return false;
+        }
+        const auto& r = rp->getNormalisableRange();
+        return std::abs(r.start) < 1e-6f && std::abs(r.end - 1.0f) < 1e-6f;
     }
 
     static int sectionCols(const Section& s) { return juce::jmin(kMaxColsPerSection, (int) s.controls.size()); }
@@ -1309,6 +1327,7 @@ private:
     juce::Viewport viewport_;
     Content content_;
     std::vector<std::unique_ptr<Control>> controls_;
+    juce::StringArray switches_; // BjRadio.h SwitchParams
     std::vector<std::unique_ptr<Section>> sections_;
     mutable std::vector<LayerBox> layers_; // bounds set by layoutRows
     Report report_;

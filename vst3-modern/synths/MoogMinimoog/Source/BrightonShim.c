@@ -25,6 +25,7 @@
 #include "bj_memory.h"
 
 extern brightonApp miniApp;
+#include "bj_controls.h" /* bjAppIsSwitch */
 
 guimain global;
 static guiSynth bj_synth;
@@ -760,4 +761,11 @@ int
 bjMemoryDeviceOf(int index, float value, int *panel, int *device)
 {
 	return bjMemoryTarget(&miniApp, bj_synth.panel, index, value, panel, device);
+}
+
+/* Simple view On/Off (S-V21): a two-state button in Bristol's panel table */
+int
+bjDeviceIsSwitch(int panel, int device)
+{
+	return bjAppIsSwitch(&miniApp, panel, device);
 }

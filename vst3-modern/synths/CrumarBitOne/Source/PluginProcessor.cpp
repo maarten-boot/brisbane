@@ -2340,3 +2340,21 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
     return new BitOneProcessor();
 }
+
+juce::StringArray BitOneProcessor::switchParams() const
+{
+    juce::StringArray ids;
+    for (int a = 0; a < 200; ++a)
+    {
+        const BjRange& r = kBitOneRange[a];
+        if (r.type == 1 && r.minV == 0.0f && r.maxV == 1.0f && (r.flags & 0x001) == 0)
+        {
+            ids.add("a_p" + juce::String(a));
+            if (a < 100) // the upper layer has addresses 0..99
+            {
+                ids.add("b_p" + juce::String(a));
+            }
+        }
+    }
+    return ids;
+}

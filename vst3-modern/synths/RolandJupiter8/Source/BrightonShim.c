@@ -38,6 +38,7 @@
 
 guimain global;
 extern brightonApp jupiterApp;
+#include "bj_controls.h" /* bjAppIsSwitch */
 static guiSynth bj_synth;
 static BjMidiFn bj_midi_fn = 0;
 static int bj_suppress = 0;
@@ -806,4 +807,11 @@ bjMemoryDeviceOf(int index, float value, int *panel, int *device)
 		*device = index;
 	}
 	return 1;
+}
+
+/* Simple view On/Off (S-V21): a two-state button in Bristol's panel table */
+int
+bjDeviceIsSwitch(int panel, int device)
+{
+	return bjAppIsSwitch(&jupiterApp, panel, device);
 }

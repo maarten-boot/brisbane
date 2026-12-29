@@ -29,6 +29,21 @@ struct PresetMapEntry
     bool invert = false;
 };
 
+// Simple view On/Off (S-V21, BjRadio.h SwitchParams): the parameters of a preset map whose panel device is a
+// two-state button (isSwitch = the shim's bjDeviceIsSwitch).
+inline juce::StringArray switchParamsFrom(const std::vector<PresetMapEntry>& map, int (*isSwitch)(int, int))
+{
+    juce::StringArray ids;
+    for (const auto& e : map)
+    {
+        if (isSwitch(e.panel, e.device) != 0)
+        {
+            ids.addIfNotAlreadyThere(e.param);
+        }
+    }
+    return ids;
+}
+
 // From an editor's kDeviceSync table, whatever its fields: param, device, and optionally panel (missing = 0),
 // scale (missing = 1, < 0 = inverted switch).
 template <class T, size_t N> std::vector<PresetMapEntry> presetMap(const T (&table)[N])

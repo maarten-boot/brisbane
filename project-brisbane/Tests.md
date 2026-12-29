@@ -112,6 +112,8 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   T-V23, T-V27, T-V56 (libbrighton display routines changed).
 - T-V64 [S-V21] radio groups: `check-simple-view.sh` selftest picks each item of a group's dropdown and reads all
   members back (only the chosen one at 1), then restores; by eye the item text fits (SID simple.png).
+- T-V65 [S-V21] panel switches: `check-simple-view.sh` on all synths: params = faders + toggles + choices, selftest
+  PASS with the listed switches as On/Off; `BRISBANE_SIMPLE ... switches=X/Y` shows how many were made On/Off.
 
 ## Results since the archive
 - 2026-12-28 T-V58 at ccb1b9e: EmsSynthiAks 12/12 with run 4 (start in Simple), Mixer PASS; the build
@@ -137,3 +139,8 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   (8 tests, `tmp/v3c`) all PASS; audit on `tmp/v3p3` 44/44 (test apps rebuilt).
 - 2026-12-29 T-V64 SID radio groups: simple-view PASS (choices=2, selftest), Mode shows "Arp1", LFO Wave "Tri".
   `make check` (7 GUI tests) on SID + the 5 quick synths, Ubuntu 24.04 build `tmp/v3c-part`: all PASS 6/6.
+- 2026-12-29 T-V65 panel switches, all 39 wired: proof Minimoog 0/16, Jupiter 8 0/46, MS-20 0/0 (already On/Off).
+  Host + Ubuntu 24.04 all 40 rc=0; `make check-full` (8 tests, `tmp/v3c`) all PASS except simple-view Bit One (map
+  holds data-entry addresses, not panel devices: 15 Lower faders BROKEN); fixed (Bit One list from its range table),
+  simple-view + presets PASS. Audit `tmp/v3p3` 44/44. New On/Off: Memorymoog 61, Bit One 54, Voyager and Blue Ice 15,
+  CS-80 12, Sonic Six 11, ARP 2600 3, DX7 1; the other 31 had theirs already.

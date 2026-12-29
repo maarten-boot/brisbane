@@ -2,6 +2,7 @@
 #pragma once
 #include <JuceHeader.h>
 #include "BjPresets.h"
+#include "BjRadio.h"
 #include "BjSchematic.h"
 bj::schematic::Diagram brisbaneSchematic(); // PluginEditor.cpp (P4.7 S-V20)
 #include "BjUiKeys.h"
@@ -32,7 +33,7 @@ bj::schematic::Diagram brisbaneSchematic(); // PluginEditor.cpp (P4.7 S-V20)
 // is organ gain (contcontroller[4], default fully open).
 std::vector<bj::PresetMapEntry> brisbanePresetMap(); // PluginEditor.cpp (P4.7)
 
-class HammondProcessor : public juce::AudioProcessor
+class HammondProcessor : public juce::AudioProcessor, public bj::SwitchParams
 {
 public:
     HammondProcessor();
@@ -41,6 +42,11 @@ public:
     void releaseResources() override {}
     void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
     juce::AudioProcessorEditor* createEditor() override;
+    // Simple view On/Off (S-V21): parameters on two-state panel buttons
+    juce::StringArray switchParams() const override
+    {
+        return bj::switchParamsFrom(brisbanePresetMap(), bjDeviceIsSwitch);
+    }
 #if BJ_NO_GUI
     bool hasEditor() const override { return false; }
 #else

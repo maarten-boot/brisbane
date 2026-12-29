@@ -80,6 +80,7 @@ extern "C"
     const uint32_t* bjFramebuffer(int* width, int* height);
     /* Brisbane G29: render at width x height pixels (BJ_WIDTH x BJ_HEIGHT = native); 0 = ok. */
     int bjResize(void* win, int width, int height);
+    int bjDeviceIsSwitch(int panel, int device); // Simple view On/Off (S-V21)
     int bjFramebufferDirty(void);
     void bjFramebufferClearDirty(void);
 

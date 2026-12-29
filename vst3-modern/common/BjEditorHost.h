@@ -818,10 +818,10 @@ private:
         std::fprintf(
             stderr,
             "BRISBANE_SIMPLE %s params=%d faders=%d toggles=%d choices=%d sections=%d names-2line=%d "
-            "names-small=%d names-cut=%d hidden=%d largest=%d layers=%d keyboards=%d onoff=%d size=%s width=%d\n",
+            "names-small=%d names-cut=%d hidden=%d largest=%d layers=%d keyboards=%d onoff=%d switches=%d/%d size=%s width=%d\n",
             processor.getName().toRawUTF8(), r.params, r.faders, r.toggles, r.choices, r.sections, r.twoLine, r.smaller,
-            r.cut, r.hidden, r.largest, r.layers, keyboard_ ? keyboard_->manuals() : 0, r.onoff,
-            simple_->compact() ? "compact" : "normal", simple_->preferredWidth());
+            r.cut, r.hidden, r.largest, r.layers, keyboard_ ? keyboard_->manuals() : 0, r.onoff, r.switchOnOff,
+            r.switchList, simple_->compact() ? "compact" : "normal", simple_->preferredWidth());
         for (auto& n : r.cutNames)
         {
             std::fprintf(stderr, "BRISBANE_SIMPLE_CUT %s \"%s\"\n", processor.getName().toRawUTF8(), n.toRawUTF8());

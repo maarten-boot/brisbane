@@ -48,6 +48,10 @@ extern "C"
     /* The drawn controls of every visible panel of win (a brightonWindow *); returns how many. */
     int bjFlatControls(void* win, BjFlatControl* out, int max);
 
+    /* Simple view On/Off (S-V21, user 2026-12-29): 1 when device `device` of panel `panel` in Bristol's static panel
+     * table `app` (a brightonApp) is a two-state button (button/hbutton 0..1, not three/five-way, not a key). */
+    int bjAppIsSwitch(const void* app, int panel, int device);
+
 #ifndef __cplusplus
     struct BrightonDevice;
     /* BJ_CTL_... when bjFlat is set and the editor draws this device, else -1 (libbrighton draws it). */

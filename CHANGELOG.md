@@ -24,6 +24,8 @@ logs).
   buttons are On/Off in the Simple view (0/1 for the host too, automation in between now snaps); one box per voice
   in the Simple view, as in the Schematic.
 - SID Simple view: Mode and LFO Wave are one dropdown each instead of rows of On/Off buttons (radio groups).
+- Simple view: panel buttons that were faders are On/Off buttons now (Memorymoog, Bit One, Voyager, CS-80, Sonic
+  Six, ARP 2600, DX7).
 - All synths (G43): the Classic view has no shadows, and knobs, faders, levers, the common buttons (Jupiter's
   coloured ones too), piano keys, mod wheels and three-way toggles are drawn as shapes in Bristol's places and colours,
   sharp at every size. Panel pictures, their labels, patch jacks, drawbars, the Synthi AKS matrix pins and displays

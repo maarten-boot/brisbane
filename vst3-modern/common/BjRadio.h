@@ -22,4 +22,12 @@ struct RadioGroups
     virtual ~RadioGroups() = default;
     virtual std::vector<RadioGroup> radioGroups() const = 0;
 };
+// On/Off buttons (S-V21, user 2026-12-29): host parameters with a continuous 0..1 range that drive a two-state
+// panel button. The Simple view shows them as On/Off buttons like the 0/1 parameters; ids, ranges, states unchanged.
+// A synth lists them (its device tables + bjAppIsSwitch, vst3-modern/brighton/bj_controls.c).
+struct SwitchParams
+{
+    virtual ~SwitchParams() = default;
+    virtual juce::StringArray switchParams() const = 0;
+};
 } // namespace bj

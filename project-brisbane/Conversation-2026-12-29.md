@@ -18,3 +18,5 @@
   and LFO Wave groups, narrow dropdown look; T-V64. On/Off: user chose per-synth lists, proof Minimoog, Jupiter 8,
   MS-20. Presets: 548 .mem files, names all "no name"; user: drawbar names for organs (player names, Solina
   registers) after On/Off, G44 in Plan.
+- On/Off: 36 more synths wired; all-40 builds, check-full: Bit One simple-view FAIL (its map uses data-entry
+  addresses as devices); own list from its range table, PASS. Results Tests.md T-V65. Next G45 (user: start).

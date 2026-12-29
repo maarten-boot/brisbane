@@ -10,13 +10,14 @@ Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive
   `vst3-modern/brighton/bj_controls.c`); editors draw them (`common/BjControls.h`, one call after `drawImage(frame_)`).
   Colours sampled from Bristol's bitmaps. Results: Tests.md 2026-12-29 (check-full all 40, audit, native tests).
 - SID Simple view: Mode, LFO Wave as dropdowns (`common/BjRadio.h`, S-V21, T-V64).
+- Simple view On/Off for panel switches, per-synth lists (`bj::SwitchParams`, `bjAppIsSwitch`; Bit One own list), T-V65.
 - SID still uses its own G42 code (`SidLabels.h`, `bjControls()` in its shim); unchanged by eye.
-- Builds current (G43, all 40): `tmp/v3c` (Ubuntu 24.04, for others), `tmp/v3p3` (host, with audit test apps),
+- Builds current (On/Off, all 40; Bit One newer in `tmp/v3c-part`, `tmp/v3p3-part`): `tmp/v3c` (Ubuntu 24.04,
+  for others), `tmp/v3p3` (host, with audit test apps),
   `tmp/keys` native tests (SID, Minimoog, Jupiter 8, MS-20; round 1). `tmp/v3w` Windows: old, not G43.
 
 ## Next
-1. On/Off rule in the Simple view: per-synth lists (device tables + Bristol panel types); proof Minimoog,
-   Jupiter 8, MS-20 (Plan G43).
+1. G45 Preset dropdown in Classic + "Save as" by name (Plan G45): proof Minimoog, Jupiter 8, MS-20.
 1b. G44 organ preset names from drawbars (Plan).
 2. SID onto the shared code; SID 12/12 again.
 3. `make windows` + Windows checks; user checks a few synths. Release only when the user asks.

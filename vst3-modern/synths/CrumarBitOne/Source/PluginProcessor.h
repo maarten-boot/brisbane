@@ -2,6 +2,7 @@
 #pragma once
 #include <JuceHeader.h>
 #include "BjPresets.h"
+#include "BjRadio.h"
 #include "BjSchematic.h"
 bj::schematic::Diagram brisbaneSchematic(); // PluginEditor.cpp (P4.7 S-V20)
 #include "BjUiKeys.h"
@@ -30,7 +31,7 @@ int brisbanePresetDeviceOf(int index, float value, int* panel, int* device); // 
 void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set); // PluginEditor.cpp
 std::vector<juce::String> brisbanePresetExtraParams();                                           // PluginEditor.cpp
 
-class BitOneProcessor : public juce::AudioProcessor
+class BitOneProcessor : public juce::AudioProcessor, public bj::SwitchParams
 {
 public:
     BitOneProcessor();
@@ -41,6 +42,9 @@ public:
     void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
 
     juce::AudioProcessorEditor* createEditor() override;
+    // Simple view On/Off (S-V21): the map holds data-entry addresses, not panel devices; the two-state ones
+    // come from the bitoneRange table (PluginProcessor.cpp)
+    juce::StringArray switchParams() const override;
 #if BJ_NO_GUI
     bool hasEditor() const override { return false; }
 #else

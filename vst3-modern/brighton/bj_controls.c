@@ -279,3 +279,30 @@ bjFlatControls(void *win, BjFlatControl *out, int max)
 	}
 	return n;
 }
+
+int
+bjAppIsSwitch(const void *app, int panel, int device)
+{
+	const brightonApp *a = (const brightonApp *) app;
+	const brightonLocations *l;
+
+	if (a == NULL || panel < 0 || panel >= a->nresources || device < 0 || device >= a->resources[panel].ndevices
+		|| a->resources[panel].devlocn == NULL)
+	{
+		return 0;
+	}
+	l = &a->resources[panel].devlocn[device];
+	if (l->device != BRIGHTON_BUTTON && l->device != BRIGHTON_HBUTTON)
+	{
+		return 0;
+	}
+	if (l->flags & (BRIGHTON_THREEWAY | BRIGHTON_FIVEWAY | BRIGHTON_WITHDRAWN))
+	{
+		return 0;
+	}
+	if (l->image != NULL && strstr(l->image, "keys/") != NULL)
+	{
+		return 0;
+	}
+	return l->from == 0.0f && l->to == 1.0f;
+}

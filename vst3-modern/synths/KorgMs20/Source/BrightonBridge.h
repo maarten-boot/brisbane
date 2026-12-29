@@ -78,6 +78,7 @@ extern "C"
     void bjMemoryEnsureSeeded(void);
     int bjMemoryLoadViaPanel(int slot);
     int bjMemoryDeviceOf(int index, float value, int* panel, int* device);
+    int bjDeviceIsSwitch(int panel, int device); // Simple view On/Off (S-V21)
     /* Memory up/down scan (finished: display devices 96/97
  * never call back on clicks in libbrighton). */
     void bjMemoryScan(int dir);

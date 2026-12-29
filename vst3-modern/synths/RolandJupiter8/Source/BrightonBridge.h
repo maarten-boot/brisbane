@@ -83,6 +83,7 @@ extern "C"
     int bjMemoryLoadViaPanel(int slot);
     void bjModsPoll(void);
     int bjMemoryDeviceOf(int index, float value, int* panel, int* device);
+    int bjDeviceIsSwitch(int panel, int device); // Simple view On/Off (S-V21)
 
 #ifdef __cplusplus
 }
