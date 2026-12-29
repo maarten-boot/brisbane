@@ -8,7 +8,7 @@ Status: [ ] todo, [~] in progress. Spec refs in brackets. Finished phases 0-4 an
 - [ ] G43 shared flat controls [S-V26]: done for all 40 (Tests.md 2026-12-29: check-full, audit, T-V63). Open:
   - On/Off rule in the Simple view (user: one generic rule; ids, ranges, states unchanged).
   - SID onto the shared code (drop its own `bjControls()`/`drawControls()`, keep `SidLabels.h` texts); SID 12/12 again.
-  - Levers (Jupiter bender, etc.), three/five-way switches and other button families still bitmaps: ask the user.
+  - Levers, `jb*`, `sw1.`/`sw2.` buttons drawn too (user 2026-12-29). Three/five-way switches still bitmaps.
   - Windows build (`make windows`) + T-V61/standalone-win on it; user check of a few synths.
 - [ ] Next release, only when the user asks: `make dist`, checks as archive G38, CHANGELOG, tag; then the CI cleanup check
 

@@ -40,6 +40,7 @@ inline void drawControl(juce::Graphics& g, const BjFlatControl& c, float W, floa
             break;
         }
         case BJ_CTL_FADER:
+        case BJ_CTL_LEVER:
         {
             const float v = juce::jlimit(0.0f, 1.0f, c.value);
             juce::Rectangle<float> cap;
@@ -57,6 +58,20 @@ inline void drawControl(juce::Graphics& g, const BjFlatControl& c, float W, floa
                 cap = {box.getX() + 0.5f, box.getY() + (1.0f - v) * (box.getHeight() - ch), box.getWidth() - 1.0f, ch};
             }
             const juce::Colour capColour = controlColour(c.colour, light);
+            if (c.type == BJ_CTL_LEVER)
+            {
+                // a lever (CS-80): a stick from its centre out to the cap, as brightonLever.c stretches it
+                const auto m = box.getCentre();
+                const auto stick =
+                    c.horizontal ? juce::Rectangle<float>::leftTopRightBottom(
+                                       juce::jmin(m.x, cap.getCentreX()), cap.getY() + cap.getHeight() * 0.3f,
+                                       juce::jmax(m.x, cap.getCentreX()), cap.getBottom() - cap.getHeight() * 0.3f)
+                                 : juce::Rectangle<float>::leftTopRightBottom(
+                                       cap.getX() + cap.getWidth() * 0.3f, juce::jmin(m.y, cap.getCentreY()),
+                                       cap.getRight() - cap.getWidth() * 0.3f, juce::jmax(m.y, cap.getCentreY()));
+                g.setColour(capColour.darker(0.3f));
+                g.fillRect(stick);
+            }
             g.setColour(capColour);
             g.fillRoundedRectangle(cap, 1.5f * unit);
             // a dark cap gets a grey edge, as the knob's rim (Jupiter 8)
@@ -102,9 +117,10 @@ inline void drawControl(juce::Graphics& g, const BjFlatControl& c, float W, floa
         }
         default:
         {
-            // a button: light body, a lamp in Bristol's lit colour when on
+            // a button: light body (Roland/Korg ones in their own colour), a lamp in Bristol's lit colour when on
             const auto r = box.reduced(0.4f * unit, 0.6f * unit);
-            g.setColour(light);
+            const juce::Colour body = controlColour(c.body, light);
+            g.setColour(body);
             g.fillRoundedRectangle(r, 1.5f * unit);
             g.setColour(edge);
             g.drawRoundedRectangle(r, 1.5f * unit, 0.8f * unit);

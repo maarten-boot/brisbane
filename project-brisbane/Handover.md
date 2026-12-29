@@ -5,17 +5,18 @@ Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive
 ## State
 - Branch `modernise`, not pushed by Claude. Release 0.2.0 published 2026-12-27. CHANGELOG "Unreleased": G39-G43.
 - G43 shared flat controls (Spec S-V26, T-V63) done for all 40: libbrighton draws no shadows and leaves out the bitmaps
-  of knobs, faders (not drawbars), known button families, `newkeys/` keys and mod wheels (`bjFlat`, `bjDrawnType()` in
+  of knobs, faders (not drawbars), levers, known button families (incl. Jupiter `jb*`, `sw1.`/`sw2.`), `newkeys/`
+  keys and mod wheels (`bjFlat`, `bjDrawnType()` in
   `vst3-modern/brighton/bj_controls.c`); editors draw them (`common/BjControls.h`, one call after `drawImage(frame_)`).
   Colours sampled from Bristol's bitmaps. Results: Tests.md 2026-12-29 (check-full all 40, audit, native tests).
 - SID still uses its own G42 code (`SidLabels.h`, `bjControls()` in its shim); unchanged by eye.
 - Builds current (G43, all 40): `tmp/v3c` (Ubuntu 24.04, for others), `tmp/v3p3` (host, with audit test apps),
-  `tmp/keys` native tests (SID, Minimoog, Jupiter 8, MS-20 rebuilt). `tmp/v3w` Windows: old, not G43.
+  `tmp/keys` native tests (SID, Minimoog, Jupiter 8, MS-20; round 1). `tmp/v3w` Windows: old, not G43.
 
 ## Next
 1. On/Off rule in the Simple view (user: generic rule, ids/ranges/states unchanged).
 2. SID onto the shared code; SID 12/12 again.
-3. Ask the user: levers, three/five-way switches, other button families (Jupiter's coloured ones) as shapes too?
+3. Three/five-way switches as shapes? Ask the user.
 4. `make windows` + Windows checks; user checks a few synths. Release only when the user asks.
 
 ## How to test

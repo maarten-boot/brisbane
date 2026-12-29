@@ -127,3 +127,6 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   all synths PASS; audit first MISSING (`tmp/v3c` has no test apps), then on `tmp/v3p3` 43/44: JunoTests4 checks
   Brighton's own cap/button pixels, fixed with `bjFlat = 0` in `test/fix4_test.cpp` -> 22/22. Native T-V23, T-V27,
   T-V56 PASS on SID, Minimoog, Jupiter 8, MS-20. SID unchanged by eye.
+- 2026-12-29 G43 round 2 (levers, `jb*`, `sw1.`/`sw2.` buttons): T-V63 PASS by eye (Jupiter 8 buttons coloured, lit
+  lamps red; CS-80 levers; Juno-6, Polysix). Host and Ubuntu 24.04 builds all 40 rc=0; `make check-full` (8 tests on
+  `tmp/v3c`) all PASS; audit on `tmp/v3p3` 44/44. Native T-V23/27/56 not rerun (native Bristol build unchanged).

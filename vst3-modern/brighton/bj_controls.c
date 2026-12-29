@@ -47,7 +47,9 @@ bjStarts(const char *s, const char *prefix)
 static int
 bjPlainButton(const brightonBitmap *b)
 {
-	static const char *const families[] = {"press", "touch", "klunk", "rocker", "sidb", "green.", "blue."};
+	static const char *const families[] = {"press", "touch", "klunk", "rocker", "sidb", "green.", "blue.",
+		/* user 2026-12-29: the Jupiter buttons too (also Juno, Polysix, Poly-800) */
+		"jb", "sw1.", "sw2."};
 	const char *s = bjBase(b);
 	unsigned int i;
 
@@ -88,6 +90,9 @@ bjDrawnType(const brightonDevice *dev)
 		case BRIGHTON_SCALE:
 			/* drawbars (HSCALE) keep their bitmaps */
 			return (flags & BRIGHTON_HSCALE) == 0 && bjIn(dev->image, "knobs/") ? BJ_CTL_FADER : -1;
+		case BRIGHTON_LEVER:
+			/* user 2026-12-29: levers too (CS-80) */
+			return bjIn(dev->image, "knobs/") ? BJ_CTL_LEVER : -1;
 		case BRIGHTON_MODWHEEL:
 			return BJ_CTL_WHEEL;
 		case BRIGHTON_BUTTON:
@@ -186,6 +191,7 @@ bjAdd(const brightonWindow *bwin, const brightonIResource *panel, const brighton
 	c->horizontal = 0;
 	c->image = dev->image != NULL && dev->image->name != NULL ? dev->image->name : "";
 	c->colour = 0;
+	c->body = 0;
 	switch (type)
 	{
 		case BJ_CTL_KNOB:
@@ -193,7 +199,8 @@ bjAdd(const brightonWindow *bwin, const brightonIResource *panel, const brighton
 			c->colour = bjAverage(bwin, dev->image, 0.4f);
 			break;
 		case BJ_CTL_FADER:
-			/* brightonScale.c: VERTICAL names the cap, which then moves left-right; value 0 is top or left */
+		case BJ_CTL_LEVER:
+			/* brightonScale.c, brightonLever.c: VERTICAL names the cap, which then moves left-right; value 0 is top or left */
 			c->horizontal = (flags & BRIGHTON_VERTICAL) != 0;
 			c->value = c->horizontal ? dev->value : 1.0f - dev->value;
 			c->colour = bjAverage(bwin, dev->image, 0.6f);
@@ -213,6 +220,11 @@ bjAdd(const brightonWindow *bwin, const brightonIResource *panel, const brighton
 			if (dev->image2 != NULL && dev->image2->name != NULL)
 			{
 				c->image = dev->image2->name;
+			}
+			if (bjStarts(bjBase(dev->image), "jb"))
+			{
+				c->body = bjAverage(bwin, dev->image, 0.9f);
+				c->colour = 0xffff2a1au; /* the lit bitmap's average is mostly body: its red LED */
 			}
 			break;
 	}

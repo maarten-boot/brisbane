@@ -25,7 +25,8 @@ extern "C"
         BJ_CTL_BUTTON = 2,
         BJ_CTL_WHITE_KEY = 3,
         BJ_CTL_BLACK_KEY = 4,
-        BJ_CTL_WHEEL = 5
+        BJ_CTL_WHEEL = 5,
+        BJ_CTL_LEVER = 6
     };
 
     typedef struct BjFlatControl
@@ -35,6 +36,7 @@ extern "C"
         float value; /* knob: pointer angle, radians clockwise from up; fader/wheel 0..1 up (right); button/key 0/1 */
         int horizontal;      /* fader moving left-right */
         unsigned int colour; /* 0xAARRGGBB of Bristol's bitmap (knob cap, lit button); 0 = none */
+        unsigned int body;   /* 0xAARRGGBB of a button's body (Roland/Korg jb*), 0 = light grey */
         const char* image;   /* Bristol's bitmap name, or "" */
     } BjFlatControl;
 

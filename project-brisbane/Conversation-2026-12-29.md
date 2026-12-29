@@ -9,3 +9,6 @@
   `common/BjControls.h` (drawing), one call in 39 editors. Jupiter 8: grey rim on dark knobs and fader caps.
 - Tests: Tests.md 2026-12-29 (check-full all 40, audit, native T-V23/27/56). JunoTests4: `bjFlat = 0` in the test.
 - Gotcha: `make host` does not build the audit test apps; audit needs `tmp/v3p3` test targets built separately.
+- User: levers and Jupiter buttons as shapes too. Done: `BJ_CTL_LEVER` (lever with stick), `jb*` (body sampled,
+  red lamp), `sw1.`/`sw2.` button families; guard in `brightonLever.c`. User allowed -j6 for today only.
+- Tests: Tests.md 2026-12-29 round 2 (all 40 builds, check-full, audit 44/44).
