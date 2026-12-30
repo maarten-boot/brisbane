@@ -12,8 +12,8 @@ Status: [ ] todo, [~] in progress. Spec refs in brackets. Finished phases 0-4 an
   groups (T-V64). Open: Windows build (`make windows`) + T-V61/standalone-win on it; user check of a few synths.
 - [ ] G45 follow-ups (G45 itself done 2026-12-30, archive): user check of the "Save as..." dialog; Findings "Presets
   found with G45" (Odyssey load, J8 masks); host program list; rename/delete of user presets.
-- [~] G44 drawbar names (2026-12-30: 5 synths done, T-V67 PASS; open: all-40 rebuild + check-full, player list
-  from the FAQ (fetch failed; user to paste)) (user 2026-12-29): Hammond B3, Hammond, Vox, Vox 300
+- [~] G44 drawbar names (2026-12-30: done, all 40 check-full green, Tests.md; open: player list from the FAQ
+  (fetch failed; user to paste); user check by eye) (user 2026-12-29): Hammond B3, Hammond, Vox, Vox 300
   drawbar strings ("88 8000 000"), player names on exact matches with the Hammond Leslie FAQ list, Solina from its
   registers; name function per synth in `BjPresets.h` (shown via `Presets::label`), default "Memory nnn".
 - [x] Crosscheck 2026-12-30 (G42, G43, G45, switches, radio): docs match code; Spec 0.45, CHANGELOG G45 label.

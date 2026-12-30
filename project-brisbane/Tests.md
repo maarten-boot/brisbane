@@ -161,3 +161,8 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
 - 2026-12-30 G44 (T-V67, `tmp/v3c-part`, JOBS=6): presets PASS 5/5: HammondB3 '000 88 8080 004 | 84 8040 004',
   VoxContinental '000 8008 81', ArpSolinaStringEnsemble '000 Str16 Horn16 Horn8 BassHorn', HammondOrgan
   '001 74 3770 007', VoxContinental300 '000 840 01 85 | 8027 48' (all match the .mem files). Player names: none yet.
+- 2026-12-30 G44 all 40 (`tmp/v3p3` host + `tmp/v3c` Ubuntu 24.04, JOBS=6, 0 errors): check-full: classic-scale 40/40,
+  window-view 40/40, simple-view 40/40, schematic-view 40/40, layout-view 39 + 1 skip, presets 39/39 (T-V67 5/5 named),
+  minidaw 39 + 1 skip PASS. classic-size 37/40: ArpOdyssey, Arp2600, ArpAxxe (first three of the run) no-simple
+  no-classic-again; rerun alone 3/3 PASS (start-of-suite flake). Windows checks no-exe (no v3w); audit 0/40 (test
+  apps not built in v3p3, as known).

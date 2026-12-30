@@ -14,14 +14,16 @@ Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive
   shims call `bjMemoryNoteLoad`, `brighton/bj_memory.c`), all 39; names in state child `BjPresetNames`. T-V46, T-V66.
 - Simple view On/Off for panel switches, per-synth lists (`bj::SwitchParams`, `bjAppIsSwitch`; Bit One own list), T-V65.
 - SID still uses its own G42 code (`SidLabels.h`, `bjControls()` in its shim); unchanged by eye.
-- Builds: `tmp/v3c` (Ubuntu 24.04, G45, all 40, JOBS=6, 2026-12-30; `make check` Linux 7/7 PASS). `tmp/v3p3`,
-  `tmp/v3w` removed by `make clean`: rebuild `make host` (audit apps), `make windows` (Windows checks fail no-exe).
+- Builds (G44, all 40, JOBS=6, 2026-12-30): `tmp/v3c` (Ubuntu 24.04), `tmp/v3p3` (host; audit test apps not built).
+  `tmp/v3c-part`: SYNTHS= builds (test those with LINUX_DIR=tmp/v3c-part). `tmp/v3w` gone: `make windows` for Windows checks.
+- G44 organ preset names (S-V19, T-V67): `Presets::setAutoName`, `bj::drawbarDigits/organName/organPlayer`
+  (BjPresets.h), set in the processor ctors of B3, Hammond, Vox, Vox 300, Solina. Player table empty: FAQ not fetched.
 - `Makefile` local change `JOBS ?= 6` (user's ubu24): keep uncommitted, never commit it.
 - Crosscheck 2026-12-30 done (Conversation-2026-12-30.md): docs match code; Plan tidied (G45 in archive).
 
 ## Next
 0. User: try Save as by hand (dialog not covered by tests); Findings "Presets found with G45" (Odyssey, J8).
-1. G44 organ preset names from drawbars (Plan; shown through `Presets::label`, names next to G45 user names).
+1. G44: user checks names by eye; paste the Hammond-Leslie FAQ drawbar list -> fill `bj::organPlayer`.
 2. SID onto the shared code; SID 12/12 again.
 3. `make windows` + Windows checks; user checks a few synths. Release only when the user asks.
 

@@ -15,3 +15,4 @@
   Vox 300, Solina; T-V67 in check-presets (waits for BRISBANE_PRESET_LABEL). User: upper | lower, FAQ player names,
   Solina short tags. FAQ fetch failed (theatreorgans TLS, Scribd shell, archive.org blocked): player table empty.
   Note: SYNTHS= builds go to `tmp/v3c-part`, test with LINUX_DIR=tmp/v3c-part. 5/5 PASS (Tests.md).
+- G44 all 40 + check-full: green except 3 start-of-suite classic-size flakes (rerun PASS). Tests.md.
