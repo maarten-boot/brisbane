@@ -9,3 +9,4 @@
   `BjPresetNames`, SID fixup 109), S-V21 switches (`SwitchParams`/`bjAppIsSwitch` in 42 files), S-V26 families and
   three-way/levers in `bj_controls.c`: match. T-V46, T-V63..66 have results; T-V61 Windows not run for G43 (Plan).
   Fixed: Spec 0.45 S-V26 notes SID's own drawing until G42 moves (BjControls.h in 39 synths); CHANGELOG labels G45.
+- `make clean` by user removed tmp/v3c, v3p3, v3w; Handover updated (rebuild before checks). JOBS 6 stays local.
