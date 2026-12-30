@@ -78,7 +78,9 @@ public:
                          brisbanePresetMap,
                          bjMemoryDeviceOf,
                          brisbanePresetExtra,
-                         {}}}; // P4.7 presets (Simple view)
+                         {}},
+                        bjMemoryImport,
+                        bjMemoryLastLoad}; // P4.7 presets, G45 Save as
     void handleBrightonMsg(int controller, int oper, int value);
     bool syncingToGui = false;
     void requestPanic() { panic_.store(true); }

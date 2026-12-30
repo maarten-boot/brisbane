@@ -71,7 +71,9 @@ public:
     bj::Presets presets{apvts,
                         {bjMemoryEnsureSeeded, bjMemExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
                          brisbanePresetMap, brisbanePresetDeviceOf, brisbanePresetExtra, brisbanePresetExtraParams(),
-                         [this](bool start) { presetLoadPhase(start); }}}; // P4.7 presets (Simple view)
+                         [this](bool start) { presetLoadPhase(start); }},
+                        bjMemImport,
+                        bjMemoryLastLoad}; // P4.7 presets, G45 Save as
 
     void handleBrightonMsg(int controller, int oper, int value, int chan);
     bool syncingToGui = false;

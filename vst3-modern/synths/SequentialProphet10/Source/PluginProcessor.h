@@ -81,7 +81,9 @@ public:
                          brisbanePresetMap,
                          bjMemoryDeviceOf,
                          brisbanePresetExtra,
-                         {"mode"}}}; // P4.7 presets (Simple view): upper manual + Poly
+                         {"mode"}},
+                        bjMemoryImport,
+                        bjMemoryLastLoad}; // P4.7 presets, G45 Save as
 
     // Brighton dispatch seam: chan is BJ_SID_UPPER/BJ_SID_LOWER for
     // panel devices, or the manual MIDI channel for keyboard/mod.

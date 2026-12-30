@@ -174,6 +174,8 @@ SidProcessor::SidProcessor()
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjMemorySeedFactory();
+    // G45 Save as: brightonSID.c's Save sets memory 109 = 1 (new key mode layout; 0 = old files, shifted on load)
+    presets.setSaveFixup([](float* v) { v[109] = 1.0f; });
     bjLog("processor ctor: end");
 }
 

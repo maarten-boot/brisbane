@@ -683,6 +683,7 @@ loadMemory(guiSynth *synth, char *name, char *unused, int location, int active, 
 	}
 	count = active < BJ_MEMORY_ACTIVE ? active : BJ_MEMORY_ACTIVE;
 	memcpy(synth->mem.param, bj_mem_slots[location], count * sizeof(float));
+	bjMemoryNoteLoad(location); /* G45: the preset box follows the panel */
 	if (flags & BRISTOL_NOCALLS)
 	{
 		return 0;

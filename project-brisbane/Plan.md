@@ -7,7 +7,8 @@ Status: [ ] todo, [~] in progress. Spec refs in brackets. Finished phases 0-4 an
 - [ ] G42 SID readable: done (Tests.md; the other 39 rebuilt and green with G43); open: Windows build; user check [S-V25]
 - [ ] G43 shared flat controls [S-V26]: done for all 40 (Tests.md 2026-12-29: check-full, audit, T-V63). Open:
   - On/Off rule in the Simple view: done, per-synth lists, all 39 (T-V65). SID radio groups: done (T-V64).
-- [ ] G45 Preset dropdown in Classic + "Save as" by name (user 2026-12-29): next. Box also in Classic (load via the
+- [x] G45 Preset dropdown in Classic + "Save as" by name (2026-12-30 done, Tests.md; Findings: Odyssey load, J8
+  masks; open: host program list, rename/delete, user check of the dialog). Box also in Classic (load via the
   panel when open), follows panel loads; "Save as..." with a name: to the chosen user preset (asks before overwrite)
   or the next free slot, factory slots never; values = loaded slot overlaid with the current params (inverse of
   `Presets::load` through `brisbanePresetMap`), stored with `bjMemoryImport` (Jupiter 8, Bit One: own code); names

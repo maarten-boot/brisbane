@@ -10,6 +10,9 @@
 //   scale < 0 (inverted switch) parameter = device > 0.5 ? 0 : 1.
 // With the panel open, loadViaPanel() runs Brighton's own loadMemory (the panel's callbacks set the parameters, as
 // a click on the panel's Load does); the selftest (T-V46) loads each factory memory both ways and compares.
+// G45 "Save as" by name: the slot shown in the box (or slot 0) as the base, the mapped host parameters written over
+// it (the inverse of load), stored with the shim's bjMemoryImport into the next free slot or a named one; names
+// in the state (child BjPresetNames: slot -> name). Unnamed slots (factory, or saved with the panel) stay as they are.
 // Part of Brisbane (GPLv3); see ../../CREDITS.
 #pragma once
 
@@ -90,9 +93,113 @@ struct PresetBackend
 class Presets
 {
 public:
-    Presets(juce::AudioProcessorValueTreeState& s, PresetBackend b) : state_(s), b_(std::move(b)) {}
+    // G45: importSlots = the shim's bjMemoryImport (Save as), lastLoad = bj_memory.c's bjMemoryLastLoad (the box
+    // follows the panel's own Load); null: no Save as / no following
+    Presets(juce::AudioProcessorValueTreeState& s, PresetBackend b,
+            void (*importSlots)(const float*, const unsigned char*) = nullptr, int (*lastLoad)(int*) = nullptr)
+        : state_(s), b_(std::move(b)), import_(importSlots), lastLoad_(lastLoad)
+    {}
 
     bool available() const { return b_.exportSlots != nullptr && b_.map != nullptr && b_.active > 0; }
+
+    // G45: what the synth's own Save does to the memory besides copying the panel (SID: memory 109 = 1, new layout)
+    void setSaveFixup(std::function<void(float*)> f) { saveFixup_ = std::move(f); }
+    bool canSave() const { return available() && import_ != nullptr; }
+
+    // "012 My lead", or "Memory 012" without a name
+    juce::String label(int slot) const
+    {
+        const auto n = userName(slot);
+        return n.isEmpty() ? name(slot) : juce::String(slot).paddedLeft('0', 3) + " " + n;
+    }
+    juce::String userName(int slot) const
+    {
+        return names().getChildWithProperty("slot", slot).getProperty("name").toString();
+    }
+
+    // Save the current sound as `newName`: into `slot` when it is a named (user) slot, else the next free slot.
+    // Returns the slot, -1 if none is free or saving is not possible.
+    int saveAs(const juce::String& newName, int slot = -1)
+    {
+        if (!canSave() || newName.trim().isEmpty())
+        {
+            return -1;
+        }
+        refresh();
+        if (slot < 0 || slot >= b_.slots || userName(slot).isEmpty())
+        {
+            slot = -1;
+            for (int i = 1; i < b_.slots && slot < 0; ++i) // slot 0 is the default panel
+            {
+                slot = occ_[(size_t) i] ? -1 : i;
+            }
+            if (slot < 0)
+            {
+                return -1;
+            }
+        }
+        int base = current();
+        if (base < 0 || base >= b_.slots || !occ_[(size_t) base])
+        {
+            base = 0;
+        }
+        std::vector<float> v(slots_.begin() + (std::ptrdiff_t) ((size_t) base * (size_t) b_.active),
+                             slots_.begin() + (std::ptrdiff_t) ((size_t) (base + 1) * (size_t) b_.active));
+        if (!occ_[(size_t) base])
+        {
+            std::fill(v.begin(), v.end(), 0.0f);
+        }
+        capture(v);
+        fixedParams_.clear();
+        if (saveFixup_)
+        {
+            const auto before = v;
+            saveFixup_(v.data());
+            for (int i = 0; i < b_.active; ++i)
+            {
+                int panel = 0, device = i;
+                if (std::abs(v[(size_t) i] - before[(size_t) i]) > 1.0e-6f &&
+                    (b_.deviceOf == nullptr || b_.deviceOf(i, v[(size_t) i], &panel, &device) != 0))
+                {
+                    for (auto& m : map_)
+                    {
+                        if (m.panel == panel && m.device == device)
+                        {
+                            fixedParams_.add(m.param);
+                        }
+                    }
+                }
+            }
+        }
+        std::copy(v.begin(), v.end(), slots_.begin() + (std::ptrdiff_t) ((size_t) slot * (size_t) b_.active));
+        occ_[(size_t) slot] = 1;
+        import_(slots_.data(), occ_.data());
+        auto tree = names(true);
+        auto e = tree.getChildWithProperty("slot", slot);
+        if (!e.isValid())
+        {
+            e = juce::ValueTree("Name");
+            e.setProperty("slot", slot, nullptr);
+            tree.appendChild(e, nullptr);
+        }
+        e.setProperty("name", newName.trim(), nullptr);
+        state_.state.setProperty("bjPreset", slot, nullptr);
+        return slot;
+    }
+
+    // G45: the slot the panel's own Load set last, when it changed since the previous call (else -1)
+    int pollPanelLoad()
+    {
+        int count = 0;
+        const int slot = lastLoad_ != nullptr ? lastLoad_(&count) : -1;
+        if (count == loadsSeen_ || slot < 0)
+        {
+            return -1;
+        }
+        loadsSeen_ = count;
+        state_.state.setProperty("bjPreset", slot, nullptr);
+        return slot;
+    }
 
     // occupied slots, after seeding the factory ones
     std::vector<int> list()
@@ -132,6 +239,7 @@ public:
             return false;
         }
         const float* v = &slots_[(size_t) slot * (size_t) b_.active];
+        applied_.clear();
         if (b_.loadPhase)
         {
             b_.loadPhase(true);
@@ -177,6 +285,47 @@ public:
     }
 
 private:
+    // the inverse of apply(): the mapped parameters as device values into a memory image
+    void capture(std::vector<float>& v)
+    {
+        if (map_.empty())
+        {
+            map_ = b_.map();
+        }
+        for (int i = 0; i < b_.active; ++i)
+        {
+            int panel = 0, device = i;
+            if (!std::isfinite(v[(size_t) i]) ||
+                (b_.deviceOf != nullptr && b_.deviceOf(i, v[(size_t) i], &panel, &device) == 0))
+            {
+                continue;
+            }
+            for (auto& m : map_)
+            {
+                if (m.panel == panel && m.device == device)
+                {
+                    if (auto* p = state_.getParameter(m.param))
+                    {
+                        const float x = p->getValue();
+                        v[(size_t) i] = m.invert ? (x > 0.5f ? 0.0f : 1.0f) : p->convertFrom0to1(x) * m.scale;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    juce::ValueTree names(bool create = false) const
+    {
+        auto t = state_.state.getChildWithName("BjPresetNames");
+        if (!t.isValid() && create)
+        {
+            t = juce::ValueTree("BjPresetNames");
+            state_.state.appendChild(t, nullptr);
+        }
+        return t;
+    }
+
     void apply(const PresetMapEntry& m, float d)
     {
         auto* p = state_.getParameter(m.param);
@@ -184,6 +333,7 @@ private:
         {
             return;
         }
+        applied_.addIfNotAlreadyThere(m.param);
         // stepped panel controls keep their position (0..5) in the memory: the parameter's own range converts
         const float x =
             m.invert
@@ -264,6 +414,10 @@ public:
                 log << "BRISBANE_PRESET_DIFF " << name(slot) << " (panel/simple):" << diffs << "\n";
             }
         }
+        if (canSave())
+        {
+            bad += saveSelftest(log, tol);
+        }
         for (size_t i = 0; i < ids.size(); ++i)
         {
             if (auto* p = state_.getParameter(ids[i]))
@@ -273,6 +427,76 @@ public:
         }
         state_.state.removeProperty("bjPreset", nullptr);
         log << "checked " << juce::jmin(n, maxSlots) << " memories, " << (int) ids.size() << " mapped parameters\n";
+        return bad;
+    }
+
+    // G45: Save as into a free slot, load it back: every parameter the base memory's load set (the last load of
+    // the loop above; globals outside the memory are not saved) as saved; the name survives a state round trip
+    // (XML). Removes the slot and the name again.
+    int saveSelftest(juce::String& log, float tol)
+    {
+        const juce::StringArray ids = applied_;
+        const int base = current();
+        std::vector<float> a;
+        for (auto& id : ids)
+        {
+            a.push_back(value(id));
+        }
+        const int slot = saveAs("Brisbane selftest");
+        if (slot < 0)
+        {
+            log << "BRISBANE_PRESET_SAVE no free slot\n";
+            return 1;
+        }
+        int bad = 0;
+        // another memory first (a state the panel can have: radio groups stay one-on), so load() has to set them back
+        for (int other : list())
+        {
+            if (other != base && other != slot)
+            {
+                load(other);
+                break;
+            }
+        }
+        load(slot);
+        juce::String diffs;
+        for (int i = 0; i < ids.size(); ++i)
+        {
+            if (fixedParams_.contains(ids[i]))
+            {
+                continue; // changed on purpose by the synth's own Save (setSaveFixup)
+            }
+            const float b = value(ids[i]);
+            if (std::abs(a[(size_t) i] - b) > tol)
+            {
+                diffs << " " << ids[i] << "=" << juce::String(a[(size_t) i], 3) << "/" << juce::String(b, 3);
+            }
+        }
+        if (ids.isEmpty())
+        {
+            log << "BRISBANE_PRESET_SAVE nothing to compare (the memory sets no mapped parameter)\n";
+        }
+        if (diffs.isNotEmpty())
+        {
+            bad++;
+            log << "BRISBANE_PRESET_SAVE_DIFF (saved/loaded):" << diffs << "\n";
+        }
+        std::unique_ptr<juce::XmlElement> xml(state_.copyState().createXml());
+        const auto back = xml ? juce::ValueTree::fromXml(*xml) : juce::ValueTree();
+        const auto got =
+            back.getChildWithName("BjPresetNames").getChildWithProperty("slot", slot).getProperty("name").toString();
+        if (got != "Brisbane selftest" || !label(slot).endsWith("Brisbane selftest"))
+        {
+            bad++;
+            log << "BRISBANE_PRESET_SAVE_NAME '" << got << "' label '" << label(slot) << "'\n";
+        }
+        refresh();
+        occ_[(size_t) slot] = 0;
+        import_(slots_.data(), occ_.data());
+        auto tree = names();
+        tree.removeChild(tree.getChildWithProperty("slot", slot), nullptr);
+        log << "saved and loaded back slot " << slot << ", " << ids.size() << " parameters" << (bad ? " FAIL" : " ok")
+            << "\n";
         return bad;
     }
 
@@ -291,6 +515,12 @@ private:
 
     juce::AudioProcessorValueTreeState& state_;
     PresetBackend b_;
+    void (*import_)(const float*, const unsigned char*) = nullptr;
+    int (*lastLoad_)(int*) = nullptr;
+    int loadsSeen_ = 0;
+    juce::StringArray applied_; // parameters the last load() set
+    std::function<void(float*)> saveFixup_;
+    juce::StringArray fixedParams_; // parameters whose memory value the fixup changed in the last saveAs()
     std::vector<float> slots_;
     std::vector<unsigned char> occ_;
     std::vector<PresetMapEntry> map_;

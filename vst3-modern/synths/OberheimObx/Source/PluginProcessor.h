@@ -73,7 +73,9 @@ public:
                          brisbanePresetMap,
                          bjMemoryDeviceOf,
                          brisbanePresetExtra,
-                         {"osc1PW", "osc2PW"}}}; // P4.7 presets (Simple view)
+                         {"osc1PW", "osc2PW"}},
+                        bjMemoryImport,
+                        bjMemoryLastLoad}; // P4.7 presets, G45 Save as
 
     void handleBrightonMsg(int controller, int oper, int value);
     bool syncingToGui = false;

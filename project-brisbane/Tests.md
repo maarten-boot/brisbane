@@ -112,6 +112,11 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   T-V23, T-V27, T-V56 (libbrighton display routines changed).
 - T-V64 [S-V21] radio groups: `check-simple-view.sh` selftest picks each item of a group's dropdown and reads all
   members back (only the chosen one at 1), then restores; by eye the item text fits (SID simple.png).
+- T-V46 (G45) [S-V19] Save as: after the loads, `saveAs` into a free slot, load another memory, load it back; every
+  parameter the base memory's load set must come back (less those the synth's own Save changes); the name must
+  survive a state XML round trip; slot and name removed again. Log: `saved and loaded back slot N, P parameters ok`.
+- T-V66 [S-V19] Classic Preset box: `BRISBANE_PRESETS_LIST ... view=other save=1` in Classic (check-presets, simple-view
+  logs); by eye the header fits at Classic's minimum width (classic-size `run1-sized.png`).
 - T-V65 [S-V21] panel switches: `check-simple-view.sh` on all synths: params = faders + toggles + choices, selftest
   PASS with the listed switches as On/Off; `BRISBANE_SIMPLE ... switches=X/Y` shows how many were made On/Off.
 
@@ -144,3 +149,7 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   holds data-entry addresses, not panel devices: 15 Lower faders BROKEN); fixed (Bit One list from its range table),
   simple-view + presets PASS. Audit `tmp/v3p3` 44/44. New On/Off: Memorymoog 61, Bit One 54, Voyager and Blue Ice 15,
   CS-80 12, Sonic Six 11, ARP 2600 3, DX7 1; the other 31 had theirs already.
+- 2026-12-30 G45 Preset box + Save as (T-V46 G45, T-V66): proof Minimoog, MS-20, Jupiter 8 (presets, classic-size,
+  window-view, simple-view PASS; header by eye OK). All 40: host + Ubuntu 24.04 rc=0; check-full 8 tests PASS but
+  presets (save test too strict: globals, radio flip) -> fixed; SID Save as lost the mode (memory 109) -> fixup;
+  final presets 39/39 (round trip ok on all; Poly-800 nothing to compare), simple-view 40/40; audit 44/44.

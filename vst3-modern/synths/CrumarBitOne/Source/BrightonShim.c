@@ -32,6 +32,7 @@
 #include "brightonMini.h"
 #include "brightonKeys.h"
 #include "BrightonBridge.h"
+#include "bj_memory.h"
 #include "FactoryMemories.h"
 
 guimain global;
@@ -516,6 +517,10 @@ loadMemory(guiSynth *synth, char *algo, char *name, int location, int active, in
 		active = BJ_MEM_ACTIVE;
 	}
 	memcpy(&synth->mem.param[skip], bj_mem_slots[location], active * sizeof(float));
+	if (skip == 0)
+	{
+		bjMemoryNoteLoad(location); /* G45: the preset box follows the panel (lower layer) */
+	}
 	if (flags & BRISTOL_NOCALLS)
 	{
 		return 0;

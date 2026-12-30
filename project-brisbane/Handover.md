@@ -1,24 +1,26 @@
-# Brisbane: handover (2026-12-29)
+# Brisbane: handover (2026-12-30)
 
 Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive/`.
 
 ## State
-- Branch `modernise`, not pushed by Claude. Release 0.2.0 published 2026-12-27. CHANGELOG "Unreleased": G39-G43.
+- Branch `modernise`, not pushed by Claude. Release 0.2.0 published 2026-12-27. CHANGELOG "Unreleased": G39-G45.
 - G43 shared flat controls (Spec S-V26, T-V63) done for all 40: libbrighton draws no shadows and leaves out the bitmaps
   of knobs, faders (not drawbars), levers, known button families (incl. Jupiter `jb*`, `sw1.`/`sw2.`), `newkeys/`
   keys, mod wheels and three-way toggles (AKS five-way pins stay) (`bjFlat`, `bjDrawnType()` in
   `vst3-modern/brighton/bj_controls.c`); editors draw them (`common/BjControls.h`, one call after `drawImage(frame_)`).
   Colours sampled from Bristol's bitmaps. Results: Tests.md 2026-12-29 (check-full all 40, audit, native tests).
 - SID Simple view: Mode, LFO Wave as dropdowns (`common/BjRadio.h`, S-V21, T-V64).
+- G45 Preset box + "Save as..." in all views (`BjPresets.h` saveAs/label/pollPanelLoad, `BjEditorHost.h` askSaveAs;
+  shims call `bjMemoryNoteLoad`, `brighton/bj_memory.c`), all 39; names in state child `BjPresetNames`. T-V46, T-V66.
 - Simple view On/Off for panel switches, per-synth lists (`bj::SwitchParams`, `bjAppIsSwitch`; Bit One own list), T-V65.
 - SID still uses its own G42 code (`SidLabels.h`, `bjControls()` in its shim); unchanged by eye.
-- Builds current (On/Off, all 40; Bit One newer in `tmp/v3c-part`, `tmp/v3p3-part`): `tmp/v3c` (Ubuntu 24.04,
+- Builds current (G45, all 40): `tmp/v3c` (Ubuntu 24.04,
   for others), `tmp/v3p3` (host, with audit test apps),
   `tmp/keys` native tests (SID, Minimoog, Jupiter 8, MS-20; round 1). `tmp/v3w` Windows: old, not G43.
 
 ## Next
-1. G45 Preset dropdown in Classic + "Save as" by name (Plan G45): proof Minimoog, Jupiter 8, MS-20.
-1b. G44 organ preset names from drawbars (Plan).
+0. User: try Save as by hand (dialog not covered by tests); Findings "Presets found with G45" (Odyssey, J8).
+1. G44 organ preset names from drawbars (Plan; shown through `Presets::label`, names next to G45 user names).
 2. SID onto the shared code; SID 12/12 again.
 3. `make windows` + Windows checks; user checks a few synths. Release only when the user asks.
 

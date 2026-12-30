@@ -77,6 +77,7 @@ extern "C"
     /* P4.7 presets (BjPresets.h) */
     void bjMemoryEnsureSeeded(void);
     int bjMemoryLoadViaPanel(int slot);
+    int bjMemoryLastLoad(int* count); // G45 (bj_memory.c)
 
     const uint32_t* bjFramebuffer(int* width, int* height);
     /* Brisbane G29: render at width x height pixels (BJ_WIDTH x BJ_HEIGHT = native); 0 = ok. */

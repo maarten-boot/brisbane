@@ -81,6 +81,7 @@ extern "C"
  * loadMemory (the panel's callbacks fire, as its Load button does); -1 without a panel or for an empty slot. */
     void bjMemoryEnsureSeeded(void);
     int bjMemoryLoadViaPanel(int slot);
+    int bjMemoryLastLoad(int* count); // G45 (bj_memory.c)
     int bjMemoryDeviceOf(int index, float value, int* panel, int* device);
     int bjDeviceIsSwitch(int panel, int device); // Simple view On/Off (S-V21)
 

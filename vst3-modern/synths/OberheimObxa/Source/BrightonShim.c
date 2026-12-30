@@ -665,6 +665,7 @@ loadMemory(guiSynth *synth, char *name, char *unused, int location, int active, 
 	}
 	count = active < 45 ? active : 45;
 	memcpy(synth->mem.param, bj_mem_slots[location], count * sizeof(float));
+	bjMemoryNoteLoad(location); /* G45: the preset box follows the panel */
 	/* Materialize so obxaLoadMemory's own second-layer read
 	 * finds the file Bristol would have on disk. */
 	bjMaterialize(location);

@@ -125,6 +125,7 @@ extern "C"
     /* P4.7 presets (BjPresets.h) */
     void bjMemoryEnsureSeeded(void);
     int bjMemoryLoadViaPanel(int slot);
+    int bjMemoryLastLoad(int* count); // G45 (bj_memory.c)
     int bjMemoryDeviceOf(int index, float value, int* panel, int* device);
     int bjDeviceIsSwitch(int panel, int device); // Simple view On/Off (S-V21)
 

@@ -6,5 +6,8 @@
 
 int bjMemoryTarget(const brightonApp* app, int defaultPanel, int index, float value, int* panel, int* device);
 int bjMemoryParamChange(void* win, const brightonApp* app, int defaultPanel, int index, brightonEvent* event);
+/* G45: last slot a panel loaded (-1: none), *count = loads so far */
+void bjMemoryNoteLoad(int slot);
+int bjMemoryLastLoad(int* count);
 
 #endif

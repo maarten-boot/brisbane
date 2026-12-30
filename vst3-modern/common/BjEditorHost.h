@@ -49,7 +49,7 @@ public:
 
     // simpleAvailable = false: Classic only, no view buttons (Mixer: 1533 parameters, user 2026-12-20)
     // keys: the processor's on-screen keyboard notes (BjUiKeys.h); the Simple view shows the keyboard(s) under it.
-    // presets: the Bristol memories (BjPresets.h); the Simple view shows them in a Preset box in the header.
+    // presets: the Bristol memories (BjPresets.h): a Preset box and "Save as..." in the header, all views (G45).
     // schematic: the synth's routing (Source/Schematic.cpp); null = no Schematic button.
     EditorHost(juce::AudioProcessor& p, juce::AudioProcessorValueTreeState& state, ClassicFactory classic,
                bool simpleAvailable = true, UiKeys* keys = nullptr, Presets* presets = nullptr,
@@ -64,10 +64,26 @@ public:
             const int id = presetBox_.getSelectedId();
             if (presets_ != nullptr && id > 0)
             {
-                presets_->load(id - 1);
+                // G45: with the Classic panel open its own Load runs (display and lights follow)
+                if (!(classic_ && presets_->loadViaPanel(id - 1)))
+                {
+                    presets_->load(id - 1);
+                }
             }
         };
         addChildComponent(presetBox_);
+        saveBtn_.setTooltip("Save the current sound as a named preset");
+        saveBtn_.onClick = [this] { askSaveAs(); };
+        addChildComponent(saveBtn_);
+        // G45: the box follows the panel's own Load buttons
+        presetPoll_.onTick = [this] {
+            const int slot = presets_ != nullptr ? presets_->pollPanelLoad() : -1;
+            if (slot >= 0 && presetBox_.isVisible())
+            {
+                presetBox_.setSelectedId(slot + 1, juce::dontSendNotification);
+            }
+        };
+        presetPoll_.startTimer(250);
         presetLabel_.setText("Preset", juce::dontSendNotification); // full contrast (the box's own empty text is faded)
         presetLabel_.setJustificationType(juce::Justification::centredRight);
         presetLabel_.attachToComponent(&presetBox_, true);
@@ -170,6 +186,10 @@ public:
         {
             w += 218;
         }
+        if (saveBtn_.isVisible())
+        {
+            w += 84;
+        }
         return w;
     }
 
@@ -210,9 +230,14 @@ public:
             h.removeFromRight(8);
             compactBtn_.setBounds(h.removeFromRight(80));
         }
+        if (saveBtn_.isVisible())
+        {
+            h.removeFromRight(8);
+            saveBtn_.setBounds(h.removeFromRight(76));
+        }
         if (presetBox_.isVisible())
         {
-            h.removeFromRight(12);
+            h.removeFromRight(saveBtn_.isVisible() ? 4 : 12);
             presetBox_.setBounds(h.removeFromRight(150));
             h.removeFromRight(56); // the attached "Preset" label
         }
@@ -353,7 +378,7 @@ private:
         const bool simple = v == View::Simple;
         // header buttons of the new view first: Classic's minimum width depends on them (G39: the Simple view's
         // preset box made Classic 798 px wide after a switch, not on a fresh start)
-        fillPresets(v != View::Classic);
+        fillPresets(v == View::Simple);
         compactBtn_.setVisible(v != View::Classic);
         classic_.reset();
         simple_.reset();
@@ -671,25 +696,63 @@ private:
         });
     }
 
-    // Preset box: Simple view only (the Classic panel has its own memory buttons)
+    // Preset box and Save as: all views (G45; the Classic panel keeps its own memory buttons too)
     void fillPresets(bool simple)
     {
         presetBox_.clear(juce::dontSendNotification);
-        const auto list = simple && presets_ != nullptr ? presets_->list() : std::vector<int>{};
+        const auto list = presets_ != nullptr ? presets_->list() : std::vector<int>{};
         for (int slot : list)
         {
-            presetBox_.addItem(Presets::name(slot), slot + 1);
+            presetBox_.addItem(presets_->label(slot), slot + 1);
         }
         if (presets_ != nullptr && presets_->current() >= 0)
         {
             presetBox_.setSelectedId(presets_->current() + 1, juce::dontSendNotification);
         }
         presetBox_.setVisible(!list.empty());
-        if (testEnv() && simple)
+        saveBtn_.setVisible(!list.empty() && presets_->canSave());
+        if (testEnv())
         {
-            std::fprintf(stderr, "BRISBANE_PRESETS_LIST %s count=%d\n", processor.getName().toRawUTF8(),
-                         (int) list.size());
+            std::fprintf(stderr, "BRISBANE_PRESETS_LIST %s count=%d view=%s save=%d\n", processor.getName().toRawUTF8(),
+                         (int) list.size(), simple ? "simple" : "other", saveBtn_.isVisible() ? 1 : 0);
         }
+    }
+
+    // G45: name dialog; a named (user) preset in the box can be overwritten, else a new slot
+    void askSaveAs()
+    {
+        if (presets_ == nullptr || !presets_->canSave())
+        {
+            return;
+        }
+        const int cur = presets_->current();
+        const auto curName = cur >= 0 ? presets_->userName(cur) : juce::String();
+        auto* w = new juce::AlertWindow("Save as", "Name of the new preset:", juce::MessageBoxIconType::NoIcon, this);
+        w->addTextEditor("name", curName, {});
+        w->addButton("Save new", 1, juce::KeyPress(juce::KeyPress::returnKey));
+        if (curName.isNotEmpty())
+        {
+            w->addButton("Overwrite " + curName, 2);
+        }
+        w->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+        juce::Component::SafePointer<EditorHost> self(this);
+        w->enterModalState(true, juce::ModalCallbackFunction::create([self, w, cur](int r) {
+                               const std::unique_ptr<juce::AlertWindow> owned(w);
+                               const auto nm = w->getTextEditorContents("name").trim();
+                               if (self == nullptr || r == 0 || nm.isEmpty())
+                               {
+                                   return;
+                               }
+                               const int slot = self->presets_->saveAs(nm, r == 2 ? cur : -1);
+                               if (slot < 0)
+                               {
+                                   juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
+                                                                          "Save as", "No free memory slot left.");
+                                   return;
+                               }
+                               self->fillPresets(self->view() == View::Simple);
+                           }),
+                           false);
     }
 
     // T-V46: BRISBANE_PRESET_SELFTEST=1 with the Classic view open: every factory memory loaded through the panel and
@@ -930,6 +993,18 @@ private:
     int announceGen_ = 0;
     juce::ComboBox presetBox_;
     juce::Label presetLabel_;
+    juce::TextButton saveBtn_{"Save as..."};
+    struct Tick : juce::Timer
+    {
+        std::function<void()> onTick;
+        void timerCallback() override
+        {
+            if (onTick)
+            {
+                onTick();
+            }
+        }
+    } presetPoll_;
     juce::TooltipWindow tooltips_{this, 1500};
     std::unique_ptr<juce::AudioProcessorEditor> classic_;
     std::unique_ptr<SimpleView> simple_;

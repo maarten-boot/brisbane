@@ -384,3 +384,9 @@ clang 21 warnings (line numbers as of 7fe811a):
   area) uses scale 1. Found by gdb: Hammond never called `XQueryExtension("RANDR")`. Flags removed.
 - A flashing Brighton LED toggles `BRIGHTON_LED_FLASHING` in its value on every redraw (brightonLed.c), so device
   values of output devices change on a resize; they are not parameters (T-V56 skips them).
+
+## Presets found with G45 (2026-12-30)
+- ARP Odyssey: a memory load without the panel sets 6 of 60 mapped parameters (`saved and loaded back ... 6
+  parameters`). Likely the preset map's panel 0 vs the memory walk over the Odyssey's panels; T-V46 does not see it
+  (with the panel open the panel sets the rest). Open.
+- Jupiter 8: Bristol's Save also stores the function masks (`FUNCTION_SAVE`); Save as keeps the base memory's. Open.

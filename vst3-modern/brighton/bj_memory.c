@@ -81,3 +81,27 @@ bjMemoryParamChange(void *win, const brightonApp *app, int defaultPanel, int ind
 	brightonParamChange((brightonWindow *) win, panel, device, event);
 	return (1);
 }
+
+/*
+ * G45 (S-V19): the slot of the last memory a panel loaded, for the editor's preset box to follow the panel's own
+ * Load. The shims' loadMemory calls bjMemoryNoteLoad; bjMemoryLastLoad returns the slot (-1: none yet) and, in
+ * *count, how many loads there were (so a reload of the same slot is seen too).
+ */
+static int bj_mem_last = -1, bj_mem_loads = 0;
+
+void
+bjMemoryNoteLoad(int slot)
+{
+	bj_mem_last = slot;
+	bj_mem_loads++;
+}
+
+int
+bjMemoryLastLoad(int *count)
+{
+	if (count != NULL)
+	{
+		*count = bj_mem_loads;
+	}
+	return bj_mem_last;
+}

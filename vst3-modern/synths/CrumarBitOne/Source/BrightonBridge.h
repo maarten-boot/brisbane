@@ -69,6 +69,7 @@ extern "C"
     void bjMemoryEnsureSeeded(void);
     const float* bjMemoryPeek(int memory);
     int bjMemoryLoadViaPanel(int slot);
+    int bjMemoryLastLoad(int* count); // G45 (bj_memory.c)
     void bjAddrPoll(void);
     void bjSeqExport(float* seqs, unsigned char* seqOccupied);
     void bjSeqImport(const float* seqs, const unsigned char* seqOccupied);

@@ -63,7 +63,9 @@ public:
                        {"Lower", [] { return 1; }}}}; // P4.7 on-screen keyboards (ch 1 lower, ch 2 upper)
     bj::Presets presets{apvts,
                         {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
-                         brisbanePresetMap, bjMemoryDeviceOf}}; // P4.7 presets (Simple view)
+                         brisbanePresetMap, bjMemoryDeviceOf},
+                        bjMemoryImport,
+                        bjMemoryLastLoad}; // P4.7 presets, G45 Save as
     void handleBrightonMsg(int controller, int oper, int value);
     bool syncingToGui = false;
     void requestPanic() { panic_.store(true); }
