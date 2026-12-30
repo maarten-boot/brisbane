@@ -18,7 +18,7 @@ export JOBS
 .DEFAULT_GOAL := help
 .NOTPARALLEL:
 .PHONY: help all bin vst windows windows-bin windows-vst linux linux-bin linux-vst host host-bin host-vst \
-	dist dist-windows dist-linux list check check-full
+	dist dist-windows dist-linux list check check-full clean clean-windows clean-linux clean-host clean-dist
 
 help:
 	@echo "make windows | windows-bin | windows-vst   Windows x86_64 (cross build): both, apps, plugins"
@@ -28,6 +28,7 @@ help:
 	@echo "make dist    | dist-windows | dist-linux   build, then pack into $(DIST)"
 	@echo "make check   | check-full                 test the built apps: 5 synths | all 40 (CHECK=\"classic-size\")"
 	@echo "make list                                  synth names"
+	@echo "make clean | clean-windows | clean-linux | clean-host | clean-dist   remove build dirs (SYNTHS= -> *-part only)"
 	@echo
 	@echo "options: JOBS=2   SYNTHS=\"MoogMinimoog SID\" (subset, own build dirs *-part)"
 	@echo "results: $(WIN_DIR)  $(LINUX_DIR)  $(HOST_DIR)"
@@ -63,3 +64,10 @@ check-full: ; @SYNTHS="$(SYNTHS)" $(T)/check-all.sh full $(CHECK)
 
 list:
 	@ls vst3-modern/synths
+
+# only the build output dirs above; tmp/juce-*, tmp/toolchains and other tmp/ files stay
+clean: clean-windows clean-linux clean-host clean-dist
+clean-windows: ; rm -rf $(WIN_DIR)
+clean-linux:   ; rm -rf $(LINUX_DIR)
+clean-host:    ; rm -rf $(HOST_DIR)
+clean-dist:    ; rm -rf $(DIST)

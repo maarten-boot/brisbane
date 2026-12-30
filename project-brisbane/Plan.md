@@ -27,6 +27,9 @@ Status: [ ] todo, [~] in progress. Spec refs in brackets. Finished phases 0-4 an
 - [ ] G29: HiDPI scale on Windows / macOS (user) [S-V22]
 - [ ] G35: watch the RhodesBassPiano Simple-view switch delay (> 30 s once per full suite, not reproduced alone)
 - [ ] G40 extras LMW has: multi-select, keyboard moves of Simple modules, undo, explicit row breaks [S-V24]
+- [ ] G46 later (user 2026-12-30, OK for now): G43 drawn fader slot runs through panel labels (CS-80: box ~25 px
+  below its track, "CU|OFF", "F/ST"; Arp 2600 too). Idea: more abstract faders, 50 % smaller where they cover text;
+  small circle cap instead of a rectangle (seen on other synths, saves space). `common/BjControls.h` BJ_CTL_FADER.
 - [ ] P4.6 later: per-synth layouts (section order and titles) [S-V19]
 - [ ] T-R3b, T-R4: realtime checks on a local desktop / bare metal (user) [S-R4]
 
