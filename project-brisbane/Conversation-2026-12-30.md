@@ -10,3 +10,4 @@
   three-way/levers in `bj_controls.c`: match. T-V46, T-V63..66 have results; T-V61 Windows not run for G43 (Plan).
   Fixed: Spec 0.45 S-V26 notes SID's own drawing until G42 moves (BjControls.h in 39 synths); CHANGELOG labels G45.
 - `make clean` by user removed tmp/v3c, v3p3, v3w; Handover updated (rebuild before checks). JOBS 6 stays local.
+- `make linux` JOBS=6: 40 bundles + 40 apps, 0 errors, 1006 warnings. `make check`: Linux 7/7 PASS; Windows checks no-exe (no v3w). Tests.md.

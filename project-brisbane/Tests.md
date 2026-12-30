@@ -153,3 +153,6 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   window-view, simple-view PASS; header by eye OK). All 40: host + Ubuntu 24.04 rc=0; check-full 8 tests PASS but
   presets (save test too strict: globals, radio flip) -> fixed; SID Save as lost the mode (memory 109) -> fixup;
   final presets 39/39 (round trip ok on all; Poly-800 nothing to compare), simple-view 40/40; audit 44/44.
+- 2026-12-30 rebuild after `make clean` (`tmp/v3c`, all 40, JOBS=6, 0 errors): `make check` quick, 5 synths: classic-size,
+  classic-scale, window-view, simple-view, schematic-view, layout-view, presets PASS 5/5 each; classic-size-win and
+  standalone-win FAIL no-exe (no Windows build).

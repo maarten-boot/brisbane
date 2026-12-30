@@ -14,9 +14,8 @@ Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive
   shims call `bjMemoryNoteLoad`, `brighton/bj_memory.c`), all 39; names in state child `BjPresetNames`. T-V46, T-V66.
 - Simple view On/Off for panel switches, per-synth lists (`bj::SwitchParams`, `bjAppIsSwitch`; Bit One own list), T-V65.
 - SID still uses its own G42 code (`SidLabels.h`, `bjControls()` in its shim); unchanged by eye.
-- Builds: none. `make clean` (user, 2026-12-30) removed `tmp/v3c`, `tmp/v3p3`, `tmp/v3w`. Kept: `tmp/keys` native
-  tests, `tmp/check` (last results, all rc 0, 2026-12-30 night), `tmp/v3p3-audit`, `*-part`, dist tar/zip.
-  Before any check: `make linux` (~60 min) and/or `make host` (~96 min full at JOBS=2).
+- Builds: `tmp/v3c` (Ubuntu 24.04, G45, all 40, JOBS=6, 2026-12-30; `make check` Linux 7/7 PASS). `tmp/v3p3`,
+  `tmp/v3w` removed by `make clean`: rebuild `make host` (audit apps), `make windows` (Windows checks fail no-exe).
 - `Makefile` local change `JOBS ?= 6` (user's ubu24): keep uncommitted, never commit it.
 - Crosscheck 2026-12-30 done (Conversation-2026-12-30.md): docs match code; Plan tidied (G45 in archive).
 
