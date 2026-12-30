@@ -1,4 +1,4 @@
-# Brisbane: handover (2026-12-30)
+# Brisbane: handover (2026-12-30, after crosscheck)
 
 Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive/`.
 
@@ -17,6 +17,7 @@ Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive
 - Builds current (G45, all 40): `tmp/v3c` (Ubuntu 24.04,
   for others), `tmp/v3p3` (host, with audit test apps),
   `tmp/keys` native tests (SID, Minimoog, Jupiter 8, MS-20; round 1). `tmp/v3w` Windows: old, not G43.
+- Crosscheck 2026-12-30 done (Conversation-2026-12-30.md): docs match code; Plan tidied (G45 in archive).
 
 ## Next
 0. User: try Save as by hand (dialog not covered by tests); Findings "Presets found with G45" (Odyssey, J8).

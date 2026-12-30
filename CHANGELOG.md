@@ -24,7 +24,7 @@ logs).
   buttons are On/Off in the Simple view (0/1 for the host too, automation in between now snaps); one box per voice
   in the Simple view, as in the Schematic.
 - SID Simple view: Mode and LFO Wave are one dropdown each instead of rows of On/Off buttons (radio groups).
-- Preset box in every view, also Classic (the panel's own Load runs, the box follows the panel's buttons), and
+- Preset box in every view (G45), also Classic (the panel's own Load runs, the box follows the panel's buttons), and
   "Save as..." to store the current sound as a named preset (new slot, or overwrite one of your named presets).
 - Simple view: panel buttons that were faders are On/Off buttons now (Memorymoog, Bit One, Voyager, CS-80, Sonic
   Six, ARP 2600, DX7).
