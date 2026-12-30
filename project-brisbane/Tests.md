@@ -117,6 +117,8 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   survive a state XML round trip; slot and name removed again. Log: `saved and loaded back slot N, P parameters ok`.
 - T-V66 [S-V19] Classic Preset box: `BRISBANE_PRESETS_LIST ... view=other save=1` in Classic (check-presets, simple-view
   logs); by eye the header fits at Classic's minimum width (classic-size `run1-sized.png`).
+- T-V67 [S-V19, G44] organ/Solina preset names: check-presets prints `BRISBANE_PRESET_LABEL` (first preset); Hammond B3,
+  Hammond, Vox, Vox 300, Solina FAIL `no-name` on "Memory nnn"; label compared by hand with the .mem values.
 - T-V65 [S-V21] panel switches: `check-simple-view.sh` on all synths: params = faders + toggles + choices, selftest
   PASS with the listed switches as On/Off; `BRISBANE_SIMPLE ... switches=X/Y` shows how many were made On/Off.
 
@@ -156,3 +158,6 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
 - 2026-12-30 rebuild after `make clean` (`tmp/v3c`, all 40, JOBS=6, 0 errors): `make check` quick, 5 synths: classic-size,
   classic-scale, window-view, simple-view, schematic-view, layout-view, presets PASS 5/5 each; classic-size-win and
   standalone-win FAIL no-exe (no Windows build).
+- 2026-12-30 G44 (T-V67, `tmp/v3c-part`, JOBS=6): presets PASS 5/5: HammondB3 '000 88 8080 004 | 84 8040 004',
+  VoxContinental '000 8008 81', ArpSolinaStringEnsemble '000 Str16 Horn16 Horn8 BassHorn', HammondOrgan
+  '001 74 3770 007', VoxContinental300 '000 840 01 85 | 8027 48' (all match the .mem files). Player names: none yet.

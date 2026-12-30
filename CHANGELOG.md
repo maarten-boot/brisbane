@@ -26,6 +26,8 @@ logs).
 - SID Simple view: Mode and LFO Wave are one dropdown each instead of rows of On/Off buttons (radio groups).
 - Preset box in every view (G45), also Classic (the panel's own Load runs, the box follows the panel's buttons), and
   "Save as..." to store the current sound as a named preset (new slot, or overwrite one of your named presets).
+- Organ presets named by their drawbars (G44): Hammond B3 "88 8000 000 | 00 8400 000" (upper | lower), Hammond,
+  Vox Continental, Vox 300; Solina presets by their registers ("Str16 Horn8 BassHorn"). Your own names still come first.
 - Simple view: panel buttons that were faders are On/Off buttons now (Memorymoog, Bit One, Voyager, CS-80, Sonic
   Six, ARP 2600, DX7).
 - All synths (G43): the Classic view has no shadows, and knobs, faders, levers, the common buttons (Jupiter's

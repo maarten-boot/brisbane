@@ -107,6 +107,8 @@ HammondProcessor::HammondProcessor()
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjMemorySeedFactory();
+    // G44: preset names from the drawbars (memory 27..35, 0..7)
+    presets.setAutoName([](const float* v) { return bj::organName(bj::drawbarDigits(v, 27, 9, {2, 4, 3})); });
     bjLog("processor ctor: end");
 }
 

@@ -11,3 +11,7 @@
   Fixed: Spec 0.45 S-V26 notes SID's own drawing until G42 moves (BjControls.h in 39 synths); CHANGELOG labels G45.
 - `make clean` by user removed tmp/v3c, v3p3, v3w; Handover updated (rebuild before checks). JOBS 6 stays local.
 - `make linux` JOBS=6: 40 bundles + 40 apps, 0 errors, 1006 warnings. `make check`: Linux 7/7 PASS; Windows checks no-exe (no v3w). Tests.md.
+- G44 started: `Presets::setAutoName`, `bj::drawbarDigits/organName/organPlayer` (BjPresets.h); B3, Hammond, Vox,
+  Vox 300, Solina; T-V67 in check-presets (waits for BRISBANE_PRESET_LABEL). User: upper | lower, FAQ player names,
+  Solina short tags. FAQ fetch failed (theatreorgans TLS, Scribd shell, archive.org blocked): player table empty.
+  Note: SYNTHS= builds go to `tmp/v3c-part`, test with LINUX_DIR=tmp/v3c-part. 5/5 PASS (Tests.md).

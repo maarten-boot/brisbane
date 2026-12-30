@@ -86,6 +86,21 @@ SolinaProcessor::SolinaProcessor()
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjMemorySeedFactory();
+    // G44: preset names from the register buttons that are on (memory 6 String-16, 8 String-8, 7 Horn-16,
+    // 9 Horn-8, 0 BassString, 1 BassHorn)
+    presets.setAutoName([](const float* v) {
+        static const std::pair<int, const char*> kRegs[] = {{6, "Str16"}, {8, "Str8"},    {7, "Horn16"},
+                                                            {9, "Horn8"}, {0, "BassStr"}, {1, "BassHorn"}};
+        juce::StringArray on;
+        for (const auto& [i, tag] : kRegs)
+        {
+            if (v[i] > 0.5f)
+            {
+                on.add(tag);
+            }
+        }
+        return on.joinIntoString(" ");
+    });
     bjLog("processor ctor: end");
 }
 

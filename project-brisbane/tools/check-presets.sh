@@ -45,6 +45,7 @@ run() { # run <app> <dir> <view> <log> <pattern>
 	return $ok
 }
 
+NAMED="HammondB3 HammondOrgan VoxContinental VoxContinental300 ArpSolinaStringEnsemble"
 pass=0 fail=0
 for s in "$@"; do
 	a=$(app_of "$s"); d=$O/$s; mkdir -p "$d"; f=""
@@ -55,12 +56,15 @@ for s in "$@"; do
 	checked=$(grep -m1 '^checked ' "$d/run.log")
 	mapped=$(echo "$checked" | sed -n 's/.*, \([0-9]*\) mapped.*/\1/p')
 	[ "${mapped:-0}" -gt 0 ] || f="$f mapped=${mapped:-?}"
-	run "$a" "$d" simple "$d/run2.log" '^BRISBANE_PRESETS_LIST ' || f="$f no-list"
+	run "$a" "$d" simple "$d/run2.log" '^BRISBANE_PRESET_LABEL ' || f="$f no-list"
 	cnt=$(sed -n 's/^BRISBANE_PRESETS_LIST .* count=\([0-9]*\).*/\1/p' "$d/run2.log" | head -1)
 	[ "${cnt:-0}" -gt 0 ] || f="$f list=${cnt:-?}"
 	ndiff=$(grep -c '^BRISBANE_PRESET_DIFF' "$d/run.log")
+	# G44 (T-V67): organs and Solina name their memories from drawbars / registers
+	lab=$(sed -n 's/^BRISBANE_PRESET_LABEL //p' "$d/run2.log" | head -1)
+	case " $NAMED " in *" $s "*) case "$lab" in "" | Memory* | -) f="$f no-name" ;; esac ;; esac
 	if [ -z "$f" ]; then r=PASS; pass=$((pass + 1)); else r=FAIL; fail=$((fail + 1)); fi
-	echo "$r $s list=${cnt:-?} diffs=$ndiff ($checked)$f" | tee -a "$O/summary.txt"
+	echo "$r $s list=${cnt:-?} diffs=$ndiff label='$lab' ($checked)$f" | tee -a "$O/summary.txt"
 done
 echo "presets: pass=$pass fail=$fail" | tee -a "$O/summary.txt"
 [ $fail -eq 0 ]

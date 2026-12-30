@@ -13,6 +13,8 @@
 // G45 "Save as" by name: the slot shown in the box (or slot 0) as the base, the mapped host parameters written over
 // it (the inverse of load), stored with the shim's bjMemoryImport into the next free slot or a named one; names
 // in the state (child BjPresetNames: slot -> name). Unnamed slots (factory, or saved with the panel) stay as they are.
+// G44: a synth may name its memories from their values (setAutoName: organ drawbars "88 8000 000", Solina registers);
+// a user name wins, then the auto name, then "Memory 012". Auto names are not stored and never block Save as.
 // Part of Brisbane (GPLv3); see ../../CREDITS.
 #pragma once
 
@@ -90,6 +92,61 @@ struct PresetBackend
     std::function<void(bool start)> loadPhase{};
 };
 
+// G44 organ names: drawbar digits from memory values first..first+n-1 (0..8, Hammond 0..7), a space after each
+// group size in `groups` ({2, 4, 3}: "88 8000 000"); a value outside 0..9 gives "?".
+inline juce::String drawbarDigits(const float* v, int first, int n, std::initializer_list<int> groups)
+{
+    juce::String s;
+    int i = 0;
+    for (int g : groups)
+    {
+        if (s.isNotEmpty())
+        {
+            s << " ";
+        }
+        for (int k = 0; k < g && i < n; ++k, ++i)
+        {
+            const int d = (int) std::lround(v[first + i]);
+            s << (d >= 0 && d <= 9 ? juce::String(d) : juce::String("?"));
+        }
+    }
+    return s;
+}
+
+// G44: player names for famous upper-manual registrations ("88 8000 000"), exact match only. Source list: the
+// Hammond-Leslie FAQ (user 2026-12-30). Empty until the list is in (the FAQ could not be fetched); "" = no name.
+inline juce::String organPlayer(const juce::String& upper)
+{
+    struct Entry
+    {
+        const char* bars;
+        const char* who;
+    };
+    static const Entry kPlayers[] = {
+        {"", ""}, // filled from the FAQ list
+    };
+    for (const auto& e : kPlayers)
+    {
+        if (upper == e.bars && *e.who != 0)
+        {
+            return e.who;
+        }
+    }
+    return {};
+}
+
+// G44: "88 8000 000 | 00 8400 000" (upper | lower), the player's name first when the upper manual matches
+inline juce::String organName(const juce::String& upper, const juce::String& lower = {})
+{
+    const auto who = organPlayer(upper);
+    juce::String s = who.isEmpty() ? upper : who + " " + upper;
+    if (lower.isNotEmpty())
+    {
+        s << " | " << lower;
+    }
+    return s;
+}
+
 class Presets
 {
 public:
@@ -106,10 +163,17 @@ public:
     void setSaveFixup(std::function<void(float*)> f) { saveFixup_ = std::move(f); }
     bool canSave() const { return available() && import_ != nullptr; }
 
-    // "012 My lead", or "Memory 012" without a name
+    // G44: a name from the memory's own values (drawbars, registers); empty: none
+    void setAutoName(std::function<juce::String(const float* slot)> f) { autoName_ = std::move(f); }
+
+    // "012 My lead" (user name), "012 88 8000 000 | 00 8400 000" (G44 auto name), else "Memory 012"
     juce::String label(int slot) const
     {
-        const auto n = userName(slot);
+        auto n = userName(slot);
+        if (n.isEmpty() && autoName_ && slot >= 0 && (size_t) (slot + 1) * (size_t) b_.active <= slots_.size())
+        {
+            n = autoName_(slots_.data() + (size_t) slot * (size_t) b_.active);
+        }
         return n.isEmpty() ? name(slot) : juce::String(slot).paddedLeft('0', 3) + " " + n;
     }
     juce::String userName(int slot) const
@@ -520,6 +584,7 @@ private:
     int loadsSeen_ = 0;
     juce::StringArray applied_; // parameters the last load() set
     std::function<void(float*)> saveFixup_;
+    std::function<juce::String(const float*)> autoName_; // G44
     juce::StringArray fixedParams_; // parameters whose memory value the fixup changed in the last saveAs()
     std::vector<float> slots_;
     std::vector<unsigned char> occ_;

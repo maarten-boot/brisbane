@@ -73,6 +73,11 @@ VoxM2Processor::VoxM2Processor()
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjMemorySeedFactory();
+    // G44: preset names from the drawbars (memory 6..12 upper: 16' 8' 4', II III, flute reed; 0..5 lower:
+    // 8' 4' 2' IV, flute reed)
+    presets.setAutoName([](const float* v) {
+        return bj::organName(bj::drawbarDigits(v, 6, 7, {3, 2, 2}), bj::drawbarDigits(v, 0, 6, {4, 2}));
+    });
     bjLog("processor ctor: end");
 }
 

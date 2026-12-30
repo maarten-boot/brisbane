@@ -130,6 +130,10 @@ HammondB3Processor::HammondB3Processor()
       apvts(*this, nullptr, "PARAMETERS", createLayout())
 {
     bjMemorySeedFactory();
+    // G44: preset names from the drawbars (memory 9..17 upper, 0..8 lower, 0..8)
+    presets.setAutoName([](const float* v) {
+        return bj::organName(bj::drawbarDigits(v, 9, 9, {2, 4, 3}), bj::drawbarDigits(v, 0, 9, {2, 4, 3}));
+    });
     bjLog("processor ctor: end");
 }
 

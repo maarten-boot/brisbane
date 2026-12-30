@@ -715,6 +715,9 @@ private:
         {
             std::fprintf(stderr, "BRISBANE_PRESETS_LIST %s count=%d view=%s save=%d\n", processor.getName().toRawUTF8(),
                          (int) list.size(), simple ? "simple" : "other", saveBtn_.isVisible() ? 1 : 0);
+            // G44 (T-V67): the first preset's label, "Memory nnn" when the synth has no auto names
+            std::fprintf(stderr, "BRISBANE_PRESET_LABEL %s\n",
+                         list.empty() ? "-" : presets_->label(list.front()).toRawUTF8());
         }
     }
 
