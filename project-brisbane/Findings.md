@@ -390,4 +390,5 @@ clang 21 warnings (line numbers as of 7fe811a):
   parameters`). Not a load bug: the Save as test started from the last memory, factory slot 88, damaged in Bristol's
   tree (all -1); Bristol's own load sets 6 devices of it too (values outside from..to are skipped). Fixed in the test
   (2026-12-31): Save as starts from the memory that sets the most parameters; Odyssey 59 of 60.
-- Jupiter 8: Bristol's Save also stores the function masks (`FUNCTION_SAVE`); Save as keeps the base memory's. Open.
+- Jupiter 8: Bristol's Save also stores the function masks (`FUNCTION_SAVE`); Save as keeps the base memory's. Fixed
+  2026-12-31: `bjJupiterFunctionSave()` (brightonJupiter.c) in a save fixup writes memory 88 as Bristol's Save.

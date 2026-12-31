@@ -36,6 +36,8 @@ logs).
   stay as they were. The SID uses the same drawing now (looks as before).
 - Jupiter 8 (G47): its panel texts are drawn in a real font, sharp at every size, and the buttons painted in the
   panel picture no longer show beside the drawn ones.
+- Jupiter 8: Save as stores the function key settings, as Bristol's own Save does (it kept those of the memory it
+  started from).
 
 ### Build
 - Top-level `Makefile`: `make windows`, `make linux`, each also `-vst` (plugins) or `-bin` (apps), `make dist`; `make check` tests the built apps.

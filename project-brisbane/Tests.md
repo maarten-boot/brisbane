@@ -181,3 +181,6 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
 - 2026-12-31 T-V46 (G45) Odyssey "6 parameters": the Save as base was damaged slot 88; `saveSelftest` now starts from
   the memory that sets the most parameters (BjPresets.h). Host + Ubuntu 24.04 ArpOdyssey 0 errors; presets PASS:
   ArpOdyssey 59 parameters, RolandJupiter8 132 (Minimoog skip, not built in v3c).
+- 2026-12-31 T-V46 (G45) J8 Save as keeps the function masks: save fixup writes memory 88 from
+  `bjJupiterFunctionSave()`. Host + Ubuntu 24.04 RolandJupiter8 0 errors; presets PASS (132 parameters). The masks
+  themselves: by hand (no automatic check), open.

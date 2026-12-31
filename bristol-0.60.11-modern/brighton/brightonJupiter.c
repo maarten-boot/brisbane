@@ -848,6 +848,13 @@ static int exclude = 0;
 static int fPmask = 0x00;
 static int fBmask = 0x00;
 
+/* Brisbane G45: the function masks as the panel's Save stores them (FUNCTION_SAVE), for Save as (BjPresets.h) */
+int
+bjJupiterFunctionSave(void)
+{
+	return ((fBmask << 8) + fPmask);
+}
+
 typedef struct FArray
 {
 	int c;

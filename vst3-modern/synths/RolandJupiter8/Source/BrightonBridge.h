@@ -82,6 +82,7 @@ extern "C"
     const float* bjMemoryPeek(int memory);
     int bjMemoryLoadViaPanel(int slot);
     int bjMemoryLastLoad(int* count); // G45 (bj_memory.c)
+    int bjJupiterFunctionSave(void);  // G45 Save as: brightonJupiter.c's function masks
     void bjModsPoll(void);
     int bjMemoryDeviceOf(int index, float value, int* panel, int* device);
     int bjDeviceIsSwitch(int panel, int device); // Simple view On/Off (S-V21)

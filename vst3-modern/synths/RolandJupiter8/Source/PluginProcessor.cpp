@@ -115,6 +115,8 @@ JupiterProcessor::JupiterProcessor()
     layers_[0].glideValue = kFactoryMem[0][75]; // glideMode 0 = lower
     layers_[0].layerGain = 0.9f * 0.5f;
     layers_[1].layerGain = 0.9f * 0.5f;
+    // G45 Save as: brightonJupiter.c's Save stores the function masks in memory 88 (FUNCTION_SAVE = REAL_DEVS - 4)
+    presets.setSaveFixup([](float* v) { v[88] = (float) bjJupiterFunctionSave(); });
 }
 
 void JupiterProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)

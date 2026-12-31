@@ -14,3 +14,5 @@
   Tests.md 2026-12-31. Spec 0.48 (S-V27), T-V68, Plan, CHANGELOG, tools/README, Handover.
 - Committed G47 (7907e43). User: fix the Odyssey preset bug. Cause: T-V46 Save as took the last memory, damaged slot
   88 (all -1, Bristol loads 6 devices of it). Test now starts from the fullest memory: 59 of 60. Tests.md, Findings.
+- Committed Odyssey test fix (33d0383). User: fix the J8 Save as bug. `bjJupiterFunctionSave()` in brightonJupiter.c,
+  save fixup sets memory 88 (FUNCTION_SAVE) as Bristol's Save. Builds 0 errors, presets PASS; by hand open.
