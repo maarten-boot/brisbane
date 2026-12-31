@@ -14,16 +14,17 @@
 struct BjBitmap { const char* relPath; const char* symbol; };
 static const BjBitmap kBjBitmaps[] = {
     // Brisbane G42 (S-V25): the sid..._xpm symbols with Bristol's other names are ours
-    // (tools/make-sidflat.py): even colours, no texts, empty controls; the editor draws those (SidLabels.h)
+    // (tools/make-sidflat.py): even colours, no texts, empty keys and wheel. Knobs, faders and buttons are
+    // Bristol's own: libbrighton leaves them out (bjFlat) and common/BjControls.h draws them in their colours.
     {"bitmaps/blueprints/sid.xpm", "sidflat_xpm"},
     {"bitmaps/blueprints/sidshade.xpm", "sidnotext_xpm"},
     {"bitmaps/buttons/blue.xpm", "blue_xpm"},
     {"bitmaps/buttons/green.xpm", "green_xpm"},
-    {"bitmaps/buttons/polywhiteV.xpm", "sidcap_xpm"},
+    {"bitmaps/buttons/polywhiteV.xpm", "polywhiteV_xpm"},
     {"bitmaps/buttons/rockerred.xpm", "rockerred_xpm"},
-    {"bitmaps/buttons/sidb.xpm", "sidbutton_xpm"},
-    {"bitmaps/buttons/sidbon.xpm", "sidbutton_xpm"},
-    {"bitmaps/buttons/sidbongreen.xpm", "sidbutton_xpm"},
+    {"bitmaps/buttons/sidb.xpm", "sidb_xpm"},
+    {"bitmaps/buttons/sidbon.xpm", "sidbon_xpm"},
+    {"bitmaps/buttons/sidbongreen.xpm", "sidbongreen_xpm"},
     {"bitmaps/buttons/sw1.xpm", "sw1_xpm"},
     {"bitmaps/buttons/sw2.xpm", "sw2_xpm"},
     {"bitmaps/buttons/sw3.xpm", "sw3_xpm"},
@@ -65,10 +66,10 @@ static const BjBitmap kBjBitmaps[] = {
     {"bitmaps/knobs/extend.xpm", "extend_xpm"},
     {"bitmaps/knobs/hammondbar.xpm", "hammondbar_xpm"},
     {"bitmaps/knobs/knob.xpm", "knob_xpm"},
-    {"bitmaps/knobs/knobblue.xpm", "sidknob_xpm"},
-    {"bitmaps/knobs/knobgreen.xpm", "sidknob_xpm"},
-    {"bitmaps/knobs/knobred.xpm", "sidknob_xpm"},
-    {"bitmaps/knobs/knobyellow.xpm", "sidknob_xpm"},
+    {"bitmaps/knobs/knobblue.xpm", "knobblue_xpm"},
+    {"bitmaps/knobs/knobgreen.xpm", "knobgreen_xpm"},
+    {"bitmaps/knobs/knobred.xpm", "knobred_xpm"},
+    {"bitmaps/knobs/knobyellow.xpm", "knobyellow_xpm"},
     {"bitmaps/knobs/modwheel.xpm", "sidclear_xpm"},
     {"bitmaps/knobs/slider1.xpm", "slider1_xpm"},
     {"bitmaps/newkeys/BlackDown.xpm", "sidclear_xpm"},

@@ -1,7 +1,7 @@
-/* SidLabels.h - Brisbane G42 (Spec S-V25), GPLv3+: the controls and texts of the SID's Classic panel as shapes and a real font.
+/* SidLabels.h - Brisbane G42 (Spec S-V25), GPLv3+: the texts of the SID's Classic panel in a real font.
  * Bristol has them as pixels in its bitmaps; ours (tools/make-sidflat.py) have none, and the editor draws them here
- * over the Brighton picture, with the arrows, wave shapes and the memory display; the knobs, faders, buttons, piano keys and wheel too:
- * Brighton keeps their values and the mouse, its bitmaps for them are empty. Coordinates are native pixels
+ * over the Brighton picture, with the arrows, wave shapes and the memory display. The knobs, faders, buttons, piano
+ * keys and wheel are the shared G43 drawing (common/BjControls.h, S-V26). Coordinates are native pixels
  * (BJ_WIDTH x BJ_HEIGHT) and scale with the editor, so they are sharp at every size. */
 #pragma once
 #include <JuceHeader.h>
@@ -94,103 +94,6 @@ inline void drawWave(juce::Graphics& g, int shape, float x, float y)
         p.lineTo(r, b);
     }
     g.strokePath(p, juce::PathStrokeType(1.3f));
-}
-
-// Knobs, faders and buttons in Bristol's proportions: a knob turns 157.5 degrees each way from the top
-// (brightonRotary.c), a fader's cap is a quarter of its height (brightonScale.c).
-inline void drawControl(juce::Graphics& g, const BjControl& c)
-{
-    const juce::String image(c.image != nullptr ? c.image : "");
-    const juce::Colour dark(0xff181818), light(0xfff2f2f2), edge(0xff707070);
-    if (c.type == 0)
-    {
-        const float d = juce::jmin(c.w, c.h) - 0.8f;
-        const juce::Rectangle<float> r(c.x + 0.4f, c.y + 0.4f, d, d);
-        g.setColour(dark);
-        g.fillEllipse(r);
-        g.setColour(juce::Colour(image.contains("green")    ? 0xff4caf3f
-                                 : image.contains("blue")   ? 0xff4a93ad
-                                 : image.contains("yellow") ? 0xffcdb62f
-                                                            : 0xffd0585f));
-        g.fillEllipse(r.reduced(d * 0.2f));
-        const float a = juce::degreesToRadians((2.0f * juce::jlimit(0.0f, 1.0f, c.value) - 1.0f) * 157.5f);
-        const auto m = r.getCentre();
-        g.setColour(juce::Colours::white);
-        g.drawLine({m.getPointOnCircumference(d * 0.14f, a), m.getPointOnCircumference(d * 0.47f, a)}, 1.8f);
-    }
-    else if (c.type == 1)
-    {
-        g.setColour(juce::Colours::black);
-        g.fillRoundedRectangle(c.x + c.w / 2.0f - 1.0f, c.y, 2.0f, c.h, 1.0f);
-        const float ch = c.h / 4.0f;
-        const juce::Rectangle<float> cap(c.x + 0.5f, c.y + (1.0f - juce::jlimit(0.0f, 1.0f, c.value)) * (c.h - ch),
-                                         c.w - 1.0f, ch);
-        g.setColour(light);
-        g.fillRoundedRectangle(cap, 1.5f);
-        g.setColour(dark);
-        g.drawRoundedRectangle(cap, 1.5f, 0.7f);
-        g.fillRect(cap.withSizeKeepingCentre(cap.getWidth(), 1.2f));
-    }
-    else if (c.type == 3)
-    {
-        const juce::Rectangle<float> r(c.x + 0.3f, c.y, c.w - 0.6f, c.h - 0.6f);
-        g.setColour(c.value > 0.5f ? juce::Colour(0xffc4c4c4) : juce::Colours::white);
-        g.fillRoundedRectangle(r, 1.2f);
-        g.setColour(edge);
-        g.drawRoundedRectangle(r, 1.2f, 0.6f);
-    }
-    else if (c.type == 4)
-    {
-        // Bristol's black key picture is a white key wide, the key itself about 60 % of it
-        const juce::Rectangle<float> r(c.x + c.w * 0.2f, c.y, c.w * 0.6f, c.h);
-        g.setColour(c.value > 0.5f ? juce::Colour(0xff585858) : dark);
-        g.fillRoundedRectangle(r, 1.0f);
-        g.setColour(juce::Colour(0xff4a4a4a));
-        g.fillRect(r.reduced(r.getWidth() * 0.22f, 0.0f).withTrimmedBottom(r.getHeight() * 0.12f).withHeight(1.0f));
-    }
-    else if (c.type == 5)
-    {
-        // the wheel: ribs that roll with its value, a white mark at the value
-        const juce::Rectangle<float> r(c.x + 0.5f, c.y + 0.5f, c.w - 1.0f, c.h - 1.0f);
-        g.setColour(dark);
-        g.fillRoundedRectangle(r, 2.0f);
-        g.setColour(juce::Colour(0xff3c3c3c));
-        const float step = r.getHeight() / 14.0f, roll = std::fmod(c.value * step * 7.0f, step);
-        for (float y = r.getY() + roll; y < r.getBottom(); y += step)
-        {
-            g.fillRect(r.getX() + 1.5f, y, r.getWidth() - 3.0f, 0.9f);
-        }
-        const float my = r.getY() + 3.0f + (1.0f - juce::jlimit(0.0f, 1.0f, c.value)) * (r.getHeight() - 6.0f);
-        g.setColour(juce::Colours::white);
-        g.fillRect(r.getX() + 1.0f, my - 1.0f, r.getWidth() - 2.0f, 2.0f);
-    }
-    else
-    {
-        const juce::Rectangle<float> r(c.x + 0.4f, c.y + 0.6f, c.w - 0.8f, c.h - 1.2f);
-        g.setColour(light);
-        g.fillRoundedRectangle(r, 1.5f);
-        g.setColour(edge);
-        g.drawRoundedRectangle(r, 1.5f, 0.8f);
-        const auto lamp = r.withSizeKeepingCentre(r.getWidth() * 0.46f, r.getHeight() * 0.42f);
-        g.setColour(c.value <= 0.5f           ? dark
-                    : image.contains("green") ? juce::Colour(0xff10c020)
-                                              : juce::Colour(0xfff01818));
-        g.fillRoundedRectangle(lamp, 0.8f);
-    }
-}
-
-inline void drawControls(juce::Graphics& g, juce::Rectangle<float> bounds)
-{
-    juce::Graphics::ScopedSaveState state(g);
-    g.addTransform(
-        juce::AffineTransform::scale(bounds.getWidth() / (float) BJ_WIDTH, bounds.getHeight() / (float) BJ_HEIGHT)
-            .translated(bounds.getX(), bounds.getY()));
-    BjControl c[240];
-    const int n = bjControls(c, 240);
-    for (int i = 0; i < n; ++i)
-    {
-        drawControl(g, c[i]);
-    }
 }
 
 inline void drawLabels(juce::Graphics& g, juce::Rectangle<float> bounds, const juce::String& display)

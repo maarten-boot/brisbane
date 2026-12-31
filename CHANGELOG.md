@@ -33,7 +33,7 @@ logs).
 - All synths (G43): the Classic view has no shadows, and knobs, faders, levers, the common buttons (Jupiter's
   coloured ones too), piano keys, mod wheels and three-way toggles are drawn as shapes in Bristol's places and colours,
   sharp at every size. Panel pictures, their labels, patch jacks, drawbars, the Synthi AKS matrix pins and displays
-  stay as they were.
+  stay as they were. The SID uses the same drawing now (looks as before).
 
 ### Build
 - Top-level `Makefile`: `make windows`, `make linux`, each also `-vst` (plugins) or `-bin` (apps), `make dist`; `make check` tests the built apps.

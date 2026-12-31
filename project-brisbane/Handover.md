@@ -1,9 +1,9 @@
-# Brisbane: handover (2026-12-30, after crosscheck)
+# Brisbane: handover (2026-12-31, SID on shared controls)
 
 Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive/`.
 
 ## State
-- Branch `modernise`, not pushed by Claude. Release 0.2.0 published 2026-12-27. CHANGELOG "Unreleased": G39-G45.
+- Branch `modernise`, not pushed by Claude. Release 0.2.0 published 2026-12-27. CHANGELOG "Unreleased": G39-G45, SID onto G43.
 - G43 shared flat controls (Spec S-V26, T-V63) done for all 40: libbrighton draws no shadows and leaves out the bitmaps
   of knobs, faders (not drawbars), levers, known button families (incl. Jupiter `jb*`, `sw1.`/`sw2.`), `newkeys/`
   keys, mod wheels and three-way toggles (AKS five-way pins stay) (`bjFlat`, `bjDrawnType()` in
@@ -13,7 +13,9 @@ Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive
 - G45 Preset box + "Save as..." in all views (`BjPresets.h` saveAs/label/pollPanelLoad, `BjEditorHost.h` askSaveAs;
   shims call `bjMemoryNoteLoad`, `brighton/bj_memory.c`), all 39; names in state child `BjPresetNames`. T-V46, T-V66.
 - Simple view On/Off for panel switches, per-synth lists (`bj::SwitchParams`, `bjAppIsSwitch`; Bit One own list), T-V65.
-- SID still uses its own G42 code (`SidLabels.h`, `bjControls()` in its shim); unchanged by eye.
+- SID on the shared G43 drawing (2026-12-31): own `bjControls()` and drawing gone, `SidLabels.h` texts only; manifest
+  points knobs/buttons/fader caps at Bristol's bitmaps (colours); `bj_controls.c`: `polywhiteV` faders, `sidb*` lamp
+  colours (only SID uses both). SID built in `tmp/v3p3-part` + `tmp/v3c-part`; Tests.md 2026-12-31. Other 39 not rebuilt.
 - Builds (G44, all 40, JOBS=6, 2026-12-30): `tmp/v3c` (Ubuntu 24.04), `tmp/v3p3` (host; audit test apps not built).
   `tmp/v3c-part`: SYNTHS= builds (test those with LINUX_DIR=tmp/v3c-part). `tmp/v3w` gone: `make windows` for Windows checks.
 - G44 organ preset names (S-V19, T-V67): `Presets::setAutoName`, `bj::drawbarDigits/organName/organPlayer`
@@ -22,9 +24,9 @@ Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive
 - Crosscheck 2026-12-30 done (Conversation-2026-12-30.md): docs match code; Plan tidied (G45 in archive).
 
 ## Next
-0. User: try Save as by hand (dialog not covered by tests); Findings "Presets found with G45" (Odyssey, J8).
+0. Findings "Presets found with G45" (Odyssey, J8). Save as by hand: user OK 2026-12-31.
 1. G44: user checks names by eye; paste the Hammond-Leslie FAQ drawbar list -> fill `bj::organPlayer`.
-2. SID onto the shared code; SID 12/12 again.
+2. Optional: all 40 rebuild + check-full after the `bj_controls.c` change (only SID-specific branches added).
 3. `make windows` + Windows checks; user checks a few synths. Release only when the user asks.
 
 ## How to test

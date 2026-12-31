@@ -4,9 +4,9 @@
 sidflat.xpm     from sid.xpm: one colour per panel, grey areas under MODULATION and VOLUME / MIDI
 sidnotext.xpm   instead of sidshade.xpm (relief on the edges, around the wheel and keys, PITCH .. CENTRE): empty
 sidbody.xpm     instead of metal1.xpm: the even grey body
-sidknob.xpm, sidbutton.xpm, sidcap.xpm    empty, in the size of Bristol's knobs, buttons and fader caps
 sidclear.xpm    empty, for the piano keys and the wheel; sidkeybed.xpm  even grey bed under the keys
-The controls, texts, arrows and wave shapes are drawn by the editor (Source/SidLabels.h); BitmapManifest.h gives these
+Texts, arrows and wave shapes: the editor (Source/SidLabels.h); knobs, faders, buttons, keys, wheel: common/BjControls.h
+(G43, from Bristol's own knob and button bitmaps). BitmapManifest.h gives these
 files Bristol's names. White on every panel colour and black on the body are at least 4.5:1 (checked here).
 usage: make-sidflat.py      reads and writes vst3-modern/synths/SID/bitmaps/
 Part of Brisbane (GPLv3); see ../../CREDITS.
@@ -62,9 +62,6 @@ save("blueprints/sidflat.xpm", flat, "sid.xpm")
 shade = [[CLEAR] * 1000 for _ in range(330)]
 save("blueprints/sidnotext.xpm", shade, "sidshade.xpm")
 save("textures/sidbody.xpm", [[BODY] * 32 for _ in range(32)], "metal1.xpm")
-save("knobs/sidknob.xpm", [[CLEAR] * 128 for _ in range(128)], "knobred.xpm")
-save("buttons/sidbutton.xpm", [[CLEAR] * 28 for _ in range(12)], "sidb.xpm")
-save("buttons/sidcap.xpm", [[CLEAR] * 16 for _ in range(40)], "polywhiteV.xpm")
 save("newkeys/sidclear.xpm", [[CLEAR] * 4 for _ in range(4)], "newkeys/*.xpm")
 save("newkeys/sidkeybed.xpm", [[BODY] * 4 for _ in range(4)], "nkbg.xpm")
 

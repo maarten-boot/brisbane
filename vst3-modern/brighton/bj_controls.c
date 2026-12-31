@@ -89,7 +89,11 @@ bjDrawnType(const brightonDevice *dev)
 			return bjIn(dev->image, "knobs/") ? BJ_CTL_KNOB : -1;
 		case BRIGHTON_SCALE:
 			/* drawbars (HSCALE) keep their bitmaps */
-			return (flags & BRIGHTON_HSCALE) == 0 && bjIn(dev->image, "knobs/") ? BJ_CTL_FADER : -1;
+			/* SID (G42 onto G43): its fader caps are buttons/polywhiteV (Poly-800 uses that bitmap on buttons only) */
+			return (flags & BRIGHTON_HSCALE) == 0
+					&& (bjIn(dev->image, "knobs/") || bjIn(dev->image, "buttons/polywhiteV"))
+				? BJ_CTL_FADER
+				: -1;
 		case BRIGHTON_LEVER:
 			/* user 2026-12-29: levers too (CS-80) */
 			return bjIn(dev->image, "knobs/") ? BJ_CTL_LEVER : -1;
@@ -236,6 +240,11 @@ bjAdd(const brightonWindow *bwin, const brightonIResource *panel, const brighton
 			{
 				c->body = bjAverage(bwin, dev->image, 0.9f);
 				c->colour = 0xffff2a1au; /* the lit bitmap's average is mostly body: its red LED */
+			}
+			else if (bjStarts(bjBase(dev->image), "sidb"))
+			{
+				/* SID (G42): the lit bitmaps are pale photos; their lamps red, green for sidbongreen */
+				c->colour = strstr(c->image, "green") != NULL ? 0xff10c020u : 0xfff01818u;
 			}
 			break;
 	}

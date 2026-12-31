@@ -5,7 +5,7 @@ Status: [ ] todo, [~] in progress. Spec refs in brackets. Finished phases 0-4 an
 
 ## Now
 - [ ] G42 SID readable [S-V25]: done (Tests.md). Open:
-  - SID onto the shared G43 code (drop its own `bjControls()`/`drawControls()`, keep `SidLabels.h` texts); SID 12/12 again.
+  - SID onto the shared G43 code: done 2026-12-31 (Tests.md); other 39 not rebuilt (change hits only SID's bitmaps).
   - Windows build; user check.
 - [ ] G43 shared flat controls [S-V26]: done for all 40 (Tests.md 2026-12-29: check-full, audit, T-V63), incl. levers,
   `jb*`, `sw1.`/`sw2.` buttons, three-way toggles (AKS five-way pins stay), Simple view On/Off (T-V65), SID radio

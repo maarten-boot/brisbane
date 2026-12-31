@@ -4,6 +4,7 @@
 #include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjLog.h"
+#include "BjControls.h"
 #include "SidLabels.h"
 
 namespace {
@@ -215,7 +216,7 @@ void SidEditor::paint(juce::Graphics& g)
     bjFramebufferClearDirty();
     g.setImageResamplingQuality(juce::Graphics::mediumResamplingQuality);
     g.drawImage(frame_, getLocalBounds().toFloat());
-    bj::sid::drawControls(g, getLocalBounds().toFloat());                                        // G42
+    bj::drawControls(g, brightonWin_, getLocalBounds().toFloat());                               // G43 (S-V26)
     bj::sid::drawLabels(g, getLocalBounds().toFloat(), juce::String::fromUTF8(bjDisplayText())); // G42
 }
 

@@ -166,3 +166,9 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   minidaw 39 + 1 skip PASS. classic-size 37/40: ArpOdyssey, Arp2600, ArpAxxe (first three of the run) no-simple
   no-classic-again; rerun alone 3/3 PASS (start-of-suite flake). Windows checks no-exe (no v3w); audit 0/40 (test
   apps not built in v3p3, as known).
+- 2026-12-31 G42 onto G43 (SID only; host `tmp/v3p3-part` + Ubuntu 24.04 `tmp/v3c-part`, 0 errors): T-V63 SID by
+  eye (w2.png) PASS: knobs red/green/blue/yellow, faders, keys, wheel as G42; lamps red, Memory 1 green after a
+  fix (lit `sidb*` bitmaps are pale photos). `check-full` Linux 8/8 PASS (classic-size, classic-scale, window-view,
+  simple-view, schematic-view, layout-view, presets, minidaw); Windows no-exe; audit (`tmp/v3p3-part`) 1/1 PASS.
+  T-V62: make-sidflat.py contrast OK, no bitmap changed; check-vst3-bitmaps SID PASS.
+- 2026-12-31 T-V46 (G45) Save as dialog: user by hand, OK.
