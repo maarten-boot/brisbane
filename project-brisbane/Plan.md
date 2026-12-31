@@ -11,7 +11,7 @@ Status: [ ] todo, [~] in progress. Spec refs in brackets. Finished phases 0-4 an
   `jb*`, `sw1.`/`sw2.` buttons, three-way toggles (AKS five-way pins stay), Simple view On/Off (T-V65), SID radio
   groups (T-V64). Open: Windows build (`make windows`) + T-V61/standalone-win on it; user check of a few synths.
 - [ ] G45 follow-ups (G45 itself done 2026-12-30, archive): Save as dialog: user OK 2026-12-31; Findings "Presets
-  found with G45" (Odyssey load, J8 masks); host program list; rename/delete of user presets.
+  found with G45" (J8 masks; Odyssey was the test, fixed); host program list; rename/delete of user presets.
 - [~] G44 drawbar names (2026-12-30: done, all 40 check-full green, Tests.md; open: player list from the FAQ
   (fetch failed; user to paste); user check by eye) (user 2026-12-29): Hammond B3, Hammond, Vox, Vox 300
   drawbar strings ("88 8000 000"), player names on exact matches with the Hammond Leslie FAQ list, Solina from its

@@ -435,7 +435,7 @@ public:
         {
             before.push_back(value(id));
         }
-        int bad = 0, n = 0;
+        int bad = 0, n = 0, full = -1, fullCount = -1;
         // a mapped id that is no parameter would compare 0 with 0 (an empty pass)
         for (auto& id : ids)
         {
@@ -463,6 +463,11 @@ public:
                 a.push_back(value(id));
             }
             load(slot);
+            if (applied_.size() > fullCount)
+            {
+                full = slot;
+                fullCount = applied_.size();
+            }
             juce::String diffs;
             for (size_t i = 0; i < ids.size(); ++i)
             {
@@ -480,6 +485,12 @@ public:
         }
         if (canSave())
         {
+            // Save as from the memory that sets the most parameters: the last one can be a damaged factory memory
+            // (Odyssey slot 88, all -1: Bristol's load sets 6 devices of it)
+            if (full >= 0 && full != current())
+            {
+                load(full);
+            }
             bad += saveSelftest(log, tol);
         }
         for (size_t i = 0; i < ids.size(); ++i)

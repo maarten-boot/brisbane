@@ -178,3 +178,6 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
 - 2026-12-31 G47 Jupiter 8 (host `tmp/v3p3-part` + Ubuntu 24.04 `tmp/v3c-part`, 0 errors): T-V68 PASS by eye after 4
   rounds (strip halo, transparent boxes, HOLD/MOD brackets, f(n) height); LOWER/UPPER and DUAL/SPLIT sit as close as
   Bristol's own. check-vst3-bitmaps PASS; `check-full` Linux 8/8 PASS, Windows no-exe; audit 2/2 PASS.
+- 2026-12-31 T-V46 (G45) Odyssey "6 parameters": the Save as base was damaged slot 88; `saveSelftest` now starts from
+  the memory that sets the most parameters (BjPresets.h). Host + Ubuntu 24.04 ArpOdyssey 0 errors; presets PASS:
+  ArpOdyssey 59 parameters, RolandJupiter8 132 (Minimoog skip, not built in v3c).

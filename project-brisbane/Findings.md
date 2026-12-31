@@ -387,6 +387,7 @@ clang 21 warnings (line numbers as of 7fe811a):
 
 ## Presets found with G45 (2026-12-30)
 - ARP Odyssey: a memory load without the panel sets 6 of 60 mapped parameters (`saved and loaded back ... 6
-  parameters`). Likely the preset map's panel 0 vs the memory walk over the Odyssey's panels; T-V46 does not see it
-  (with the panel open the panel sets the rest). Open.
+  parameters`). Not a load bug: the Save as test started from the last memory, factory slot 88, damaged in Bristol's
+  tree (all -1); Bristol's own load sets 6 devices of it too (values outside from..to are skipped). Fixed in the test
+  (2026-12-31): Save as starts from the memory that sets the most parameters; Odyssey 59 of 60.
 - Jupiter 8: Bristol's Save also stores the function masks (`FUNCTION_SAVE`); Save as keeps the base memory's. Open.

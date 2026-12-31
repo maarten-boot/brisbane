@@ -12,3 +12,5 @@
   paint them out, real-font texts. G47 (G46 taken): `tools/make-j8flat.py` (44 buttons, 167 labels from detected
   word boxes, read by eye), `J8Labels.h`, `drawLabels()`; manifest points at our pictures. 4 rounds by eye; checks in
   Tests.md 2026-12-31. Spec 0.48 (S-V27), T-V68, Plan, CHANGELOG, tools/README, Handover.
+- Committed G47 (7907e43). User: fix the Odyssey preset bug. Cause: T-V46 Save as took the last memory, damaged slot
+  88 (all -1, Bristol loads 6 devices of it). Test now starts from the fullest memory: 59 of 60. Tests.md, Findings.
