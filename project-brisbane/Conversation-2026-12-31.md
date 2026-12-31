@@ -7,3 +7,8 @@
   to Bristol's bitmaps (colour sampling); empty `sidknob`/`sidbutton`/`sidcap` bitmaps removed (make-sidflat.py too).
   `bj_controls.c`: SCALE with `buttons/polywhiteV` is a drawn fader; `sidb*` lamps fixed red/green (first look: pale).
   Results: Tests.md 2026-12-31. Spec 0.47 (S-V25, S-V26), Plan, CHANGELOG, Handover.
+- Committed SID work (abe5dda). User: "verify on J8 and Odyssey" = Findings G45 preset bugs (both open), explained.
+- User: J8 texts grainy, buttons with an extra square. Cause: buttons painted in Bristol's panel picture. User chose:
+  paint them out, real-font texts. G47 (G46 taken): `tools/make-j8flat.py` (44 buttons, 167 labels from detected
+  word boxes, read by eye), `J8Labels.h`, `drawLabels()`; manifest points at our pictures. 4 rounds by eye; checks in
+  Tests.md 2026-12-31. Spec 0.48 (S-V27), T-V68, Plan, CHANGELOG, tools/README, Handover.

@@ -36,6 +36,8 @@ Quick use: `make check`. Faster for all 40: one `make check-full CHECK=<test>` p
 - `asan-minidaw.sh` (T-V24): MINIDAW wrapper for ASan plugin builds (libasan preloaded, reports in `$ASAN_LOG_DIR`, `ASAN_EXTRA`).
   ASan recipe: `vst3-modern/README.md` "Changes in P4.4".
 - `make-sidflat.py`: makes the SID's even-coloured, text-free panel bitmaps from Bristol's (G42).
+- `make-j8flat.py`: makes the Jupiter 8's panel pictures without painted buttons and pixel texts, and writes
+  `Source/J8Labels.h` (the texts' places) from its LABELS table (G47). Rerun after editing LABELS; do not edit the header.
 - `check-vst3-bitmaps.py [synth...]` (T-V22): static manifest/bitmap check, no build needed. `gui-smoke-vst3.sh` now also checks the
   extracted bitmap count (T-V15b, empty-editor detector) and keeps `screen.png` per plugin.
 - `pack-linux.sh <builddir> <out.tar.gz>` (P4.6): tarball `brisbane/` with vst3/, bin/ (apps), `install.sh` (~/.vst3, ~/.local/bin,

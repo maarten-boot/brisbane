@@ -34,6 +34,8 @@ logs).
   coloured ones too), piano keys, mod wheels and three-way toggles are drawn as shapes in Bristol's places and colours,
   sharp at every size. Panel pictures, their labels, patch jacks, drawbars, the Synthi AKS matrix pins and displays
   stay as they were. The SID uses the same drawing now (looks as before).
+- Jupiter 8 (G47): its panel texts are drawn in a real font, sharp at every size, and the buttons painted in the
+  panel picture no longer show beside the drawn ones.
 
 ### Build
 - Top-level `Makefile`: `make windows`, `make linux`, each also `-vst` (plugins) or `-bin` (apps), `make dist`; `make check` tests the built apps.

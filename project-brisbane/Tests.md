@@ -117,6 +117,9 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   survive a state XML round trip; slot and name removed again. Log: `saved and loaded back slot N, P parameters ok`.
 - T-V66 [S-V19] Classic Preset box: `BRISBANE_PRESETS_LIST ... view=other save=1` in Classic (check-presets, simple-view
   logs); by eye the header fits at Classic's minimum width (classic-size `run1-sized.png`).
+- T-V68 [S-V27, G47] Jupiter 8 readable: `tools/make-j8flat.py` (44 buttons, 167 labels; a rerun changes no file),
+  `tools/check-vst3-bitmaps.py RolandJupiter8`; Classic by eye (`check-classic-scale.sh`, w2.png): no painted button
+  beside a drawn one, every text sharp and in its place, brackets (HOLD, MOD) whole, no text left in the pictures.
 - T-V67 [S-V19, G44] organ/Solina preset names: check-presets prints `BRISBANE_PRESET_LABEL` (first preset); Hammond B3,
   Hammond, Vox, Vox 300, Solina FAIL `no-name` on "Memory nnn"; label compared by hand with the .mem values.
 - T-V65 [S-V21] panel switches: `check-simple-view.sh` on all synths: params = faders + toggles + choices, selftest
@@ -172,3 +175,6 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   simple-view, schematic-view, layout-view, presets, minidaw); Windows no-exe; audit (`tmp/v3p3-part`) 1/1 PASS.
   T-V62: make-sidflat.py contrast OK, no bitmap changed; check-vst3-bitmaps SID PASS.
 - 2026-12-31 T-V46 (G45) Save as dialog: user by hand, OK.
+- 2026-12-31 G47 Jupiter 8 (host `tmp/v3p3-part` + Ubuntu 24.04 `tmp/v3c-part`, 0 errors): T-V68 PASS by eye after 4
+  rounds (strip halo, transparent boxes, HOLD/MOD brackets, f(n) height); LOWER/UPPER and DUAL/SPLIT sit as close as
+  Bristol's own. check-vst3-bitmaps PASS; `check-full` Linux 8/8 PASS, Windows no-exe; audit 2/2 PASS.

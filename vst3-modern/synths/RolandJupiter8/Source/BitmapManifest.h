@@ -6,8 +6,10 @@
 // extraction writes it back to the hbuttons/rockerred.xpm path.
 struct BjBitmap { const char* relPath; const char* symbol; };
 static const BjBitmap kBjBitmaps[] = {
-    {"bitmaps/blueprints/jupiter.xpm", "jupiter_xpm"},
-    {"bitmaps/blueprints/jupitermods.xpm", "jupitermods_xpm"},
+    // Brisbane G47: ours, without the painted buttons and pixel texts (tools/make-j8flat.py); the editor draws the
+    // texts (J8Labels.h)
+    {"bitmaps/blueprints/jupiter.xpm", "jupiterflat_xpm"},
+    {"bitmaps/blueprints/jupitermods.xpm", "jupitermodsflat_xpm"},
     {"bitmaps/blueprints/jupitershade.xpm", "jupitershade_xpm"},
     {"bitmaps/buttons/green.xpm", "green_xpm"},
     {"bitmaps/buttons/jbb1.xpm", "jbb1_xpm"},

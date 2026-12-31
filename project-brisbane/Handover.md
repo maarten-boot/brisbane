@@ -1,9 +1,9 @@
-# Brisbane: handover (2026-12-31, SID on shared controls)
+# Brisbane: handover (2026-12-31, SID on shared controls, J8 readable)
 
 Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive/`.
 
 ## State
-- Branch `modernise`, not pushed by Claude. Release 0.2.0 published 2026-12-27. CHANGELOG "Unreleased": G39-G45, SID onto G43.
+- Branch `modernise`, not pushed by Claude. Release 0.2.0 published 2026-12-27. CHANGELOG "Unreleased": G39-G45, SID onto G43, G47.
 - G43 shared flat controls (Spec S-V26, T-V63) done for all 40: libbrighton draws no shadows and leaves out the bitmaps
   of knobs, faders (not drawbars), levers, known button families (incl. Jupiter `jb*`, `sw1.`/`sw2.`), `newkeys/`
   keys, mod wheels and three-way toggles (AKS five-way pins stay) (`bjFlat`, `bjDrawnType()` in
@@ -18,13 +18,15 @@ Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive
   colours (only SID uses both). SID built in `tmp/v3p3-part` + `tmp/v3c-part`; Tests.md 2026-12-31. Other 39 not rebuilt.
 - Builds (G44, all 40, JOBS=6, 2026-12-30): `tmp/v3c` (Ubuntu 24.04), `tmp/v3p3` (host; audit test apps not built).
   `tmp/v3c-part`: SYNTHS= builds (test those with LINUX_DIR=tmp/v3c-part). `tmp/v3w` gone: `make windows` for Windows checks.
+- G47 Jupiter 8 readable (S-V27, T-V68): `tools/make-j8flat.py` -> `jupiterflat.xpm`, `jupitermodsflat.xpm`,
+  `Source/J8Labels.h`; `drawLabels()` in J8's PluginEditor.cpp. Built in `*-part` dirs; Tests.md 2026-12-31. Not committed.
 - G44 organ preset names (S-V19, T-V67): `Presets::setAutoName`, `bj::drawbarDigits/organName/organPlayer`
   (BjPresets.h), set in the processor ctors of B3, Hammond, Vox, Vox 300, Solina. Player table empty: FAQ not fetched.
 - `Makefile` local change `JOBS ?= 6` (user's ubu24): keep uncommitted, never commit it.
 - Crosscheck 2026-12-30 done (Conversation-2026-12-30.md): docs match code; Plan tidied (G45 in archive).
 
 ## Next
-0. Findings "Presets found with G45" (Odyssey, J8). Save as by hand: user OK 2026-12-31.
+0. User: J8 by eye. Findings "Presets found with G45" (Odyssey load sets 6/60, J8 Save as masks): preset bugs, open.
 1. G44: user checks names by eye; paste the Hammond-Leslie FAQ drawbar list -> fill `bj::organPlayer`.
 2. Optional: all 40 rebuild + check-full after the `bj_controls.c` change (only SID-specific branches added).
 3. `make windows` + Windows checks; user checks a few synths. Release only when the user asks.

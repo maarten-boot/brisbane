@@ -10,7 +10,7 @@ Status: [ ] todo, [~] in progress. Spec refs in brackets. Finished phases 0-4 an
 - [ ] G43 shared flat controls [S-V26]: done for all 40 (Tests.md 2026-12-29: check-full, audit, T-V63), incl. levers,
   `jb*`, `sw1.`/`sw2.` buttons, three-way toggles (AKS five-way pins stay), Simple view On/Off (T-V65), SID radio
   groups (T-V64). Open: Windows build (`make windows`) + T-V61/standalone-win on it; user check of a few synths.
-- [ ] G45 follow-ups (G45 itself done 2026-12-30, archive): user check of the "Save as..." dialog; Findings "Presets
+- [ ] G45 follow-ups (G45 itself done 2026-12-30, archive): Save as dialog: user OK 2026-12-31; Findings "Presets
   found with G45" (Odyssey load, J8 masks); host program list; rename/delete of user presets.
 - [~] G44 drawbar names (2026-12-30: done, all 40 check-full green, Tests.md; open: player list from the FAQ
   (fetch failed; user to paste); user check by eye) (user 2026-12-29): Hammond B3, Hammond, Vox, Vox 300
@@ -24,6 +24,8 @@ Status: [ ] todo, [~] in progress. Spec refs in brackets. Finished phases 0-4 an
 - [ ] G29: HiDPI scale on Windows / macOS (user) [S-V22]
 - [ ] G35: watch the RhodesBassPiano Simple-view switch delay (> 30 s once per full suite, not reproduced alone)
 - [ ] G40 extras LMW has: multi-select, keyboard moves of Simple modules, undo, explicit row breaks [S-V24]
+- [x] G47 Jupiter 8 readable [S-V27] (user 2026-12-31): painted buttons out, texts in a real font (Tests.md
+  2026-12-31). Open: user check by eye; same for other synths only when asked.
 - [ ] G46 later (user 2026-12-30, OK for now): G43 drawn fader slot runs through panel labels (CS-80: box ~25 px
   below its track, "CU|OFF", "F/ST"; Arp 2600 too). Idea: more abstract faders, 50 % smaller where they cover text;
   small circle cap instead of a rectangle (seen on other synths, saves space). `common/BjControls.h` BJ_CTL_FADER.

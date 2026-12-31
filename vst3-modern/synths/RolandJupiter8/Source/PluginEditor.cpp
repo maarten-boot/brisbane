@@ -3,6 +3,7 @@
 #include "BjKeyRegion.h"
 #include "BitmapManifest.h"
 #include "BjControls.h" // G43
+#include "J8Labels.h"   // G47
 #include "BjLog.h"
 
 namespace {
@@ -147,6 +148,43 @@ JupiterEditor::~JupiterEditor()
     }
 }
 
+
+// G47: the panel texts in a real font, sharp at every size (their pixels are out of our pictures, make-j8flat.py).
+// Places from Bristol's panel table: panel 0 at 5, 30 (990 x 670), Mods at 5, 695 (175 x 300), thousandths.
+static void drawLabels(juce::Graphics& g, juce::Rectangle<float> bounds)
+{
+    static const float panelX[3] = {5.0f, 0.0f, 5.0f}, panelY[3] = {30.0f, 0.0f, 695.0f};
+    static const float panelW[3] = {990.0f, 0.0f, 175.0f}, panelH[3] = {670.0f, 0.0f, 300.0f};
+    for (const auto& l : bj::j8::kLabels)
+    {
+        const float sx = bounds.getWidth() * panelW[l.panel] / 1000.0f / bj::j8::kPictureW[l.panel];
+        const float sy = bounds.getHeight() * panelH[l.panel] / 1000.0f / bj::j8::kPictureH[l.panel];
+        const float ox = bounds.getX() + bounds.getWidth() * panelX[l.panel] / 1000.0f;
+        const float oy = bounds.getY() + bounds.getHeight() * panelY[l.panel] / 1000.0f;
+        const juce::Rectangle<float> box(ox + l.x0 * sx, oy + l.y0 * sy, (l.x1 - l.x0) * sx, (l.y1 - l.y0) * sy);
+        // Bristol's letters are 5 pixels high ("f(n)" has taller brackets)
+        float height = juce::jmin(box.getHeight(), 5.0f * sy) * 1.45f, room = box.getWidth() * 1.05f + sx;
+        if (l.tag)
+        {
+            g.setColour(juce::Colour(0xffff633f));
+            g.fillRoundedRectangle(box, box.getHeight() * 0.3f);
+            height = box.getHeight() * 1.0f;
+            room = box.getWidth() - sx;
+        }
+        g.setColour(juce::Colour(l.colour));
+        g.setFont(juce::Font(height, juce::Font::bold));
+        // narrower letters before an ellipsis: the lower strip's texts sit close, down to 60 %
+        const float w = g.getCurrentFont().getStringWidthFloat(l.text);
+        if (w > room)
+        {
+            g.setFont(g.getCurrentFont().withHorizontalScale(juce::jmax(0.6f, room / w)));
+        }
+        g.drawText(l.text,
+                   juce::Rectangle<float>(juce::jmax(room, w) + 2.0f, height * 1.2f).withCentre(box.getCentre()),
+                   juce::Justification::centred, false);
+    }
+}
+
 void JupiterEditor::paint(juce::Graphics& g)
 {
     if (brightonWin_ == nullptr)
@@ -187,6 +225,7 @@ void JupiterEditor::paint(juce::Graphics& g)
     g.setImageResamplingQuality(juce::Graphics::mediumResamplingQuality);
     g.drawImage(frame_, getLocalBounds().toFloat());
     bj::drawControls(g, brightonWin_, getLocalBounds().toFloat()); // G43 (S-V26)
+    drawLabels(g, getLocalBounds().toFloat());                     // G47
 }
 
 // G29: Brighton window pixels = the framebuffer's current size
