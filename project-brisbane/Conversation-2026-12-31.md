@@ -16,3 +16,6 @@
   88 (all -1, Bristol loads 6 devices of it). Test now starts from the fullest memory: 59 of 60. Tests.md, Findings.
 - Committed Odyssey test fix (33d0383). User: fix the J8 Save as bug. `bjJupiterFunctionSave()` in brightonJupiter.c,
   save fixup sets memory 88 (FUNCTION_SAVE) as Bristol's Save. Builds 0 errors, presets PASS; by hand open.
+- Committed J8 masks (c6cb40b); built Ubuntu 24.04 standalones SID, ArpOdyssey, RolandJupiter8 for review. User:
+  Save as by hand done, a saved item jumps back to another memory; font OK. Cause: peer layer load noted as last load.
+  Fix in J8 shim; T-V46 follow check (red without fix, green on 3 synths). Tests.md, Findings.

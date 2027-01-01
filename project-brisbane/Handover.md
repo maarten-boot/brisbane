@@ -26,7 +26,7 @@ Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive
 - Crosscheck 2026-12-30 done (Conversation-2026-12-30.md): docs match code; Plan tidied (G45 in archive).
 
 ## Next
-0. User: J8 by eye. Findings G45 preset bugs fixed (Odyssey test 33d0383; J8 masks fixup, uncommitted): user J8 by hand (function keys on, Save as, reload). Other 39 not rebuilt (check-full when asked).
+0. User: J8 by hand again: Save as, choose it in the box, it must stay (box follow fix + T-V46 follow check, uncommitted). Other 37 not rebuilt: check-full on all 40 owed (BjPresets.h).
 1. G44: user checks names by eye; paste the Hammond-Leslie FAQ drawbar list -> fill `bj::organPlayer`.
 2. Optional: all 40 rebuild + check-full after the `bj_controls.c` change (only SID-specific branches added).
 3. `make windows` + Windows checks; user checks a few synths. Release only when the user asks.

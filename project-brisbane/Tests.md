@@ -115,6 +115,8 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
 - T-V46 (G45) [S-V19] Save as: after the loads, `saveAs` into a free slot, load another memory, load it back; every
   parameter the base memory's load set must come back (less those the synth's own Save changes); the name must
   survive a state XML round trip; slot and name removed again. Log: `saved and loaded back slot N, P parameters ok`.
+  Follow (2026-12-31): after each panel load the box's slot (`bjMemoryLastLoad`) must be that slot, else
+  `BRISBANE_PRESET_FOLLOW`.
 - T-V66 [S-V19] Classic Preset box: `BRISBANE_PRESETS_LIST ... view=other save=1` in Classic (check-presets, simple-view
   logs); by eye the header fits at Classic's minimum width (classic-size `run1-sized.png`).
 - T-V68 [S-V27, G47] Jupiter 8 readable: `tools/make-j8flat.py` (44 buttons, 167 labels; a rerun changes no file),
@@ -184,3 +186,7 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
 - 2026-12-31 T-V46 (G45) J8 Save as keeps the function masks: save fixup writes memory 88 from
   `bjJupiterFunctionSave()`. Host + Ubuntu 24.04 RolandJupiter8 0 errors; presets PASS (132 parameters). The masks
   themselves: by hand (no automatic check), open.
+- 2026-12-31 T-V46 (G45) J8 by hand: Save as with function keys OK, but a saved memory jumped back to another one in
+  the box. Cause: the full load's peer layer (MEM_LINK) was noted as the last load. New follow check proved red on J8
+  without the fix (011->12, 012->11, 017->12, 018->12), then green: presets PASS RolandJupiter8, SID, ArpOdyssey (host
+  + Ubuntu 24.04 0 errors). J8 font by eye OK (T-V68).

@@ -38,6 +38,7 @@ logs).
   panel picture no longer show beside the drawn ones.
 - Jupiter 8: Save as stores the function key settings, as Bristol's own Save does (it kept those of the memory it
   started from).
+- Jupiter 8: the Preset box stays on the memory you load; it jumped to the memory linked to it (011 showed 012).
 
 ### Build
 - Top-level `Makefile`: `make windows`, `make linux`, each also `-vst` (plugins) or `-bin` (apps), `make dist`; `make check` tests the built apps.

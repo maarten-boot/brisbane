@@ -498,9 +498,12 @@ loadMemory(guiSynth *synth, char *algo, char *name, int location, int active, in
 		active = BJ_MEM_ACTIVE;
 	}
 	memcpy(&synth->mem.param[skip], bj_mem_slots[location], active * sizeof(float));
-	if (skip == 0)
+	/* G45: the preset box follows the panel (lower layer). Not the peer layer of a full load
+	 * (brisbaneJupiterFullLoad: 65 layer devices with BRISTOL_SEQFORCE): the box jumped to the
+	 * linked memory (11 -> 12). A single click Load (65 devices, no flags) still counts. */
+	if ((skip == 0) && !((flags & BRISTOL_SEQFORCE) && (active <= 65)))
 	{
-		bjMemoryNoteLoad(location); /* G45: the preset box follows the panel (lower layer) */
+		bjMemoryNoteLoad(location);
 	}
 	if (flags & BRISTOL_NOCALLS)
 	{

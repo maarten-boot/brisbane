@@ -457,6 +457,17 @@ public:
                 bad++;
                 continue;
             }
+            // G45: the box follows the panel's Load to this slot (J8 jumped to the linked memory)
+            if (lastLoad_ != nullptr)
+            {
+                int count = 0;
+                const int got = lastLoad_(&count);
+                if (got != slot)
+                {
+                    bad++;
+                    log << "BRISBANE_PRESET_FOLLOW " << name(slot) << ": box follows slot " << got << "\n";
+                }
+            }
             std::vector<float> a;
             for (auto& id : ids)
             {

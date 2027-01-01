@@ -392,3 +392,6 @@ clang 21 warnings (line numbers as of 7fe811a):
   (2026-12-31): Save as starts from the memory that sets the most parameters; Odyssey 59 of 60.
 - Jupiter 8: Bristol's Save also stores the function masks (`FUNCTION_SAVE`); Save as keeps the base memory's. Fixed
   2026-12-31: `bjJupiterFunctionSave()` (brightonJupiter.c) in a save fixup writes memory 88 as Bristol's Save.
+- Jupiter 8: the preset box jumped to the linked memory after a full load (011 -> 012; a Save as copy too, it keeps its
+  base's link): the shim noted the peer layer's load as the last one. Fixed 2026-12-31 (BrightonShim.c); T-V46 checks
+  the box follows the panel's load now.
