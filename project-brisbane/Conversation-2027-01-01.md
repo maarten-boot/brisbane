@@ -9,3 +9,5 @@
 - Committed J8 two-slot Save as (85637a7). User: J8 saving works. User: J8 VCO1/VCO2 range and wave buttons do not
   work. Reproduced on Xvfb: they toggle, lit lamp too dark to see. Probe builds: float contrast helper broken (1e29),
   doubles fixed. press lamps red + litColour. Tests.md, Findings. (User message about FM-6: wrong session, ignored.)
+- Committed e2655d1. User: J8 VCO buttons work; asked multiselect or radio: multiselect is Bristol's design
+  ("multiselectors"), hardware has rotary switches. All-40 rebuild + check-full + audit green (Tests.md).

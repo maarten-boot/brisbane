@@ -204,3 +204,6 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   was presson.xpm's average, dark red (52,30,31) on 0x181818, 1.1:1. Fix: `press*` lamps red 0xfff01818
   (bj_controls.c), `litColour` >= 3:1 keeping the hue (BjControls.h). By eye on Xvfb, maximised: clicks 8', ramp, 16'
   toggle red lamps. Host + Ubuntu 24.04 J8 0 errors; classic-size, presets PASS. Other press synths not rebuilt.
+- 2027-01-01 all 40 rebuilt after companion save + red press lamps (e2655d1; host `tmp/v3p3` + Ubuntu 24.04 `tmp/v3c`,
+  0 errors), `make check-full`: Linux 8/8 PASS (same counts as above); classic-size-win/standalone-win FAIL no-exe.
+  Audit 42/42 PASS, no new files in /tmp or source; BJ_BUILD_TESTS reset OFF.
