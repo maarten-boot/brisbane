@@ -199,3 +199,8 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   without the fix (b_* faders, a_ radios, keyMode), green with it: `slot 1 + companion 2, 134 parameters ok`. presets
   PASS RolandJupiter8, SID, ArpOdyssey, OberheimObxa, CrumarBitOne (strict off for those). Host + Ubuntu 24.04 J8
   0 errors. Overwrite path: by hand.
+- 2027-01-01 T-V46 J8 Save as both layers: user by hand OK ("saving now works as expected").
+- 2027-01-01 T-V63 J8 VCO1/VCO2 range + wave buttons "do not work": they toggled (parameters set), but the lit lamp
+  was presson.xpm's average, dark red (52,30,31) on 0x181818, 1.1:1. Fix: `press*` lamps red 0xfff01818
+  (bj_controls.c), `litColour` >= 3:1 keeping the hue (BjControls.h). By eye on Xvfb, maximised: clicks 8', ramp, 16'
+  toggle red lamps. Host + Ubuntu 24.04 J8 0 errors; classic-size, presets PASS. Other press synths not rebuilt.

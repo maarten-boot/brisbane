@@ -241,6 +241,11 @@ bjAdd(const brightonWindow *bwin, const brightonIResource *panel, const brighton
 				c->body = bjAverage(bwin, dev->image, 0.9f);
 				c->colour = 0xffff2a1au; /* the lit bitmap's average is mostly body: its red LED */
 			}
+			else if (bjStarts(bjBase(dev->image), "press"))
+			{
+				/* presson.xpm: a red LED in a dark frame, its average a dark red (J8 VCO buttons looked dead) */
+				c->colour = 0xfff01818u;
+			}
 			else if (bjStarts(bjBase(dev->image), "sidb"))
 			{
 				/* SID (G42): the lit bitmaps are pale photos; their lamps red, green for sidbongreen */

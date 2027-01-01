@@ -6,3 +6,6 @@
   layer; edits were on the upper layer (linked memory). User chose: both layers, 2 slots. `setSaveCompanion`
   (BjPresets.h), `brisbanePresetLayerImage` (J8), arp off restored on load. Strict save test (J8 only): red then green.
   Tried on SID/OB-Xa/Bit One: fails there, in Findings. Spec 0.49, Tests, CHANGELOG, Handover.
+- Committed J8 two-slot Save as (85637a7). User: J8 saving works. User: J8 VCO1/VCO2 range and wave buttons do not
+  work. Reproduced on Xvfb: they toggle, lit lamp too dark to see. Probe builds: float contrast helper broken (1e29),
+  doubles fixed. press lamps red + litColour. Tests.md, Findings. (User message about FM-6: wrong session, ignored.)

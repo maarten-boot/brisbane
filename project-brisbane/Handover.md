@@ -26,8 +26,10 @@ Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive
 - Crosscheck 2026-12-30 done (Conversation-2026-12-30.md): docs match code; Plan tidied (G45 in archive).
 
 ## Next
-0. User: J8 by hand: Save as after upper-layer edits, restart, load: both layers back ("<name> upper" slot), uncommitted. BjPresets.h changed again after the all-40 run: 35 not rebuilt.
+0. User: J8 VCO buttons by eye + ear (lamps red now, uncommitted). J8 Save as OK by user.
 0b. Findings 2027-01-01: strict Save as test fails on SID, OB-Xa, Bit One: user decides.
+0c. BjPresets.h, BjControls.h, bj_controls.c changed after the all-40 run: rebuild + check-full owed (press lamps in
+  27 synths).
 1. G44: user checks names by eye; paste the Hammond-Leslie FAQ drawbar list -> fill `bj::organPlayer`.
 3. `make windows` + Windows checks; user checks a few synths. Release only when the user asks.
 

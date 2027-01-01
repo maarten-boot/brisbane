@@ -14,6 +14,36 @@ inline juce::Colour controlColour(unsigned int argb, juce::Colour fallback)
     return argb != 0 ? juce::Colour(argb) : fallback;
 }
 
+// WCAG contrast ratio of two colours
+inline double relativeLuminance(juce::Colour c)
+{
+    const double v[3] = {c.getRed() / 255.0, c.getGreen() / 255.0, c.getBlue() / 255.0};
+    double l[3];
+    for (int i = 0; i < 3; ++i)
+    {
+        l[i] = v[i] <= 0.03928 ? v[i] / 12.92 : std::pow((v[i] + 0.055) / 1.055, 2.4);
+    }
+    return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+}
+
+inline double contrastRatio(juce::Colour a, juce::Colour b)
+{
+    const double x = relativeLuminance(a), y = relativeLuminance(b);
+    return (std::max(x, y) + 0.05) / (std::min(x, y) + 0.05);
+}
+
+// a lit lamp at least 3:1 against the unlit one (J8 VCO buttons looked dead with a dark red lamp, 2027-01-01; the
+// float version of this ratio came out 1e29 in the build: doubles)
+inline juce::Colour litColour(juce::Colour lit, juce::Colour off)
+{
+    lit = lit.withAlpha(1.0f);
+    for (int i = 0; i < 12 && contrastRatio(lit, off) < 3.0; ++i)
+    {
+        lit = lit.withBrightness(juce::jmin(1.0f, lit.getBrightness() + 0.1f)); // keeps the hue
+    }
+    return lit;
+}
+
 inline void drawControl(juce::Graphics& g, const BjFlatControl& c, float W, float H)
 {
     const juce::Rectangle<float> box(c.x * W, c.y * H, c.w * W, c.h * H);
@@ -153,7 +183,7 @@ inline void drawControl(juce::Graphics& g, const BjFlatControl& c, float W, floa
             g.setColour(edge);
             g.drawRoundedRectangle(r, 1.5f * unit, 0.8f * unit);
             const auto lamp = r.withSizeKeepingCentre(r.getWidth() * 0.46f, r.getHeight() * 0.42f);
-            g.setColour(c.value <= 0.5f ? dark : controlColour(c.colour, juce::Colour(0xfff01818)));
+            g.setColour(c.value <= 0.5f ? dark : litColour(controlColour(c.colour, juce::Colour(0xfff01818)), dark));
             g.fillRoundedRectangle(lamp, 0.8f * unit);
             break;
         }

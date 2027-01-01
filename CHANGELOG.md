@@ -41,6 +41,8 @@ logs).
 - Jupiter 8: the Preset box stays on the memory you load; it jumped to the memory linked to it (011 showed 012).
 - Jupiter 8: Save as keeps both layers: the upper one goes into a second preset, "<name> upper", linked to the first;
   edits of the upper layer were lost.
+- Drawn buttons show a bright red lamp when on (Bristol's press buttons, 27 synths): the lamp was a dark red that
+  looked off, so the Jupiter 8 VCO range and wave buttons seemed dead.
 
 ### Build
 - Top-level `Makefile`: `make windows`, `make linux`, each also `-vst` (plugins) or `-bin` (apps), `make dist`; `make check` tests the built apps.
