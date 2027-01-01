@@ -28,6 +28,7 @@ bj::schematic::Diagram brisbaneSchematic(); // PluginEditor.cpp (P4.7 S-V20)
 std::vector<bj::PresetMapEntry> brisbanePresetMap(); // PluginEditor.cpp (P4.7)
 void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set); // PluginEditor.cpp
 std::vector<juce::String> brisbanePresetExtraParams();                                           // PluginEditor.cpp
+void brisbanePresetLayerImage(float* v, const char* pre, juce::AudioProcessorValueTreeState& s); // PluginEditor.cpp
 
 class JupiterProcessor : public juce::AudioProcessor, public bj::SwitchParams
 {

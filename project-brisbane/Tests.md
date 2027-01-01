@@ -116,7 +116,8 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   parameter the base memory's load set must come back (less those the synth's own Save changes); the name must
   survive a state XML round trip; slot and name removed again. Log: `saved and loaded back slot N, P parameters ok`.
   Follow (2026-12-31): after each panel load the box's slot (`bjMemoryLastLoad`) must be that slot, else
-  `BRISBANE_PRESET_FOLLOW`.
+  `BRISBANE_PRESET_FOLLOW`. Strict (J8, `setStrictSaveTest`, 2027-01-01): every compared continuous parameter is moved
+  before the save; a companion slot (J8 upper layer) is logged `slot N + companion M`.
 - T-V66 [S-V19] Classic Preset box: `BRISBANE_PRESETS_LIST ... view=other save=1` in Classic (check-presets, simple-view
   logs); by eye the header fits at Classic's minimum width (classic-size `run1-sized.png`).
 - T-V68 [S-V27, G47] Jupiter 8 readable: `tools/make-j8flat.py` (44 buttons, 167 labels; a rerun changes no file),
@@ -190,3 +191,11 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   the box. Cause: the full load's peer layer (MEM_LINK) was noted as the last load. New follow check proved red on J8
   without the fix (011->12, 012->11, 017->12, 018->12), then green: presets PASS RolandJupiter8, SID, ArpOdyssey (host
   + Ubuntu 24.04 0 errors). J8 font by eye OK (T-V68).
+- 2027-01-01 all 40 rebuilt (host `tmp/v3p3` + Ubuntu 24.04 `tmp/v3c`, 0 errors), `make check-full`: Linux 8/8 PASS
+  (classic-size, classic-scale, window-view, simple-view, schematic-view 40; layout-view 39 + 1 skip; presets 39;
+  minidaw 39 + 1 skip); classic-size-win/standalone-win FAIL no-exe (no Windows build). Audit (BJ_BUILD_TESTS in
+  `tmp/v3p3`, reset OFF): 42/42 PASS.
+- 2027-01-01 T-V46 J8 Save as both layers: user found upper-layer fader edits lost after restart. Strict test red
+  without the fix (b_* faders, a_ radios, keyMode), green with it: `slot 1 + companion 2, 134 parameters ok`. presets
+  PASS RolandJupiter8, SID, ArpOdyssey, OberheimObxa, CrumarBitOne (strict off for those). Host + Ubuntu 24.04 J8
+  0 errors. Overwrite path: by hand.

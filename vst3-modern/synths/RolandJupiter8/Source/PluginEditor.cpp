@@ -514,6 +514,8 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap()
 }
 
 namespace {
+const int kArpDirOrder[4] = {1, 2, 0, 3}; // dir -> button (syncParamsToGui)
+
 // a radio group in a load: its buttons are dispatched in order, the last one set wins; -1 when none is set
 int jupiterRadio(const float* v, int first, int count)
 {
@@ -530,7 +532,6 @@ int jupiterRadio(const float* v, int first, int count)
 
 void jupiterLayerRadios(const float* v, const juce::String& pre, const std::function<void(const char*, float)>& set)
 {
-    static const int kArpDirOrder[4] = {1, 2, 0, 3}; // dir -> button (syncParamsToGui)
     const int range = jupiterRadio(v, 53, 4), button = jupiterRadio(v, 57, 4), poly = jupiterRadio(v, 61, 4);
     if (range >= 0)
     {
@@ -543,12 +544,59 @@ void jupiterLayerRadios(const float* v, const juce::String& pre, const std::func
             set((pre + "arpDir").toRawUTF8(), (float) d);
         }
     }
+    if (button < 0)
+    {
+        set((pre + "arpDir").toRawUTF8(), -1.0f); // no mode button lit: arpeggiator off (Save as writes that)
+    }
     if (poly >= 0)
     {
         set((pre + "polyMode").toRawUTF8(), (float) poly);
     }
 }
 } // namespace
+
+// G45 Save as, the inverse of a load: a layer's parameters ("a_" lower, "b_" upper) into memory devices 0..64 (the 53
+// voice devices, then the arp range, arp mode and poly mode buttons) and the key mode buttons 96..98
+void brisbanePresetLayerImage(float* v, const char* pre, juce::AudioProcessorValueTreeState& s)
+{
+    const juce::String p(pre);
+    auto get = [&s](const juce::String& id, float& out) {
+        auto* q = s.getParameter(id);
+        if (q != nullptr)
+        {
+            out = q->convertFrom0to1(q->getValue());
+        }
+        return q != nullptr;
+    };
+    auto radio = [v](int first, int count, int on) {
+        for (int i = 0; i < count; ++i)
+        {
+            v[first + i] = i == on ? 1.0f : 0.0f;
+        }
+    };
+    for (int d = 0; d < 53; ++d)
+    {
+        get(p + kDeviceIds[d], v[d]);
+    }
+    float x = 0.0f;
+    if (get(p + "arpRange", x))
+    {
+        radio(53, 4, (int) std::lround(x));
+    }
+    if (get(p + "arpDir", x))
+    {
+        const int dir = (int) std::lround(x);
+        radio(57, 4, dir >= 0 && dir < 4 ? kArpDirOrder[dir] : -1);
+    }
+    if (get(p + "polyMode", x))
+    {
+        radio(61, 4, (int) std::lround(x));
+    }
+    if (get("keyMode", x))
+    {
+        radio(96, 3, (int) std::lround(x));
+    }
+}
 
 std::vector<juce::String> brisbanePresetExtraParams()
 {

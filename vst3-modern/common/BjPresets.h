@@ -163,6 +163,18 @@ public:
     void setSaveFixup(std::function<void(float*)> f) { saveFixup_ = std::move(f); }
     bool canSave() const { return available() && import_ != nullptr; }
 
+    // G45 (J8): a sound over two memories (lower layer + linked upper layer). Save as puts the second one into another
+    // free slot, named "<name> <suffix>"; fill(main, mainSlot, companion, companionSlot) fills the companion image
+    // (a copy of the main one) and links the two.
+    void setSaveCompanion(std::function<void(float*, int, float*, int)> fill, const juce::String& suffix)
+    {
+        companion_ = std::move(fill);
+        companionSuffix_ = suffix;
+    }
+    // G45: the Save as selftest moves the compared continuous parameters before saving (on for J8; SID, OB-Xa and
+    // Bit One fail it, Findings 2027-01-01)
+    void setStrictSaveTest(bool on) { strictSave_ = on; }
+
     // G44: a name from the memory's own values (drawbars, registers); empty: none
     void setAutoName(std::function<juce::String(const float* slot)> f) { autoName_ = std::move(f); }
 
@@ -235,18 +247,50 @@ public:
                 }
             }
         }
+        lastCompanion_ = -1;
+        if (companion_)
+        {
+            // Overwrite: the slot's own companion again; else a free slot
+            int comp = (int) names().getChildWithProperty("slot", slot).getProperty("companion", -1);
+            if (comp < 0 || comp >= b_.slots || comp == slot || userName(comp).isEmpty())
+            {
+                comp = -1;
+                for (int i = 1; i < b_.slots && comp < 0; ++i)
+                {
+                    comp = occ_[(size_t) i] || i == slot ? -1 : i;
+                }
+            }
+            if (comp < 0)
+            {
+                return -1;
+            }
+            std::vector<float> c = v;
+            companion_(v.data(), slot, c.data(), comp);
+            std::copy(c.begin(), c.end(), slots_.begin() + (std::ptrdiff_t) ((size_t) comp * (size_t) b_.active));
+            occ_[(size_t) comp] = 1;
+            lastCompanion_ = comp;
+        }
         std::copy(v.begin(), v.end(), slots_.begin() + (std::ptrdiff_t) ((size_t) slot * (size_t) b_.active));
         occ_[(size_t) slot] = 1;
         import_(slots_.data(), occ_.data());
         auto tree = names(true);
-        auto e = tree.getChildWithProperty("slot", slot);
-        if (!e.isValid())
+        auto nameSlot = [&tree](int s, const juce::String& n) {
+            auto e = tree.getChildWithProperty("slot", s);
+            if (!e.isValid())
+            {
+                e = juce::ValueTree("Name");
+                e.setProperty("slot", s, nullptr);
+                tree.appendChild(e, nullptr);
+            }
+            e.setProperty("name", n, nullptr);
+            return e;
+        };
+        auto e = nameSlot(slot, newName.trim());
+        if (lastCompanion_ >= 0)
         {
-            e = juce::ValueTree("Name");
-            e.setProperty("slot", slot, nullptr);
-            tree.appendChild(e, nullptr);
+            nameSlot(lastCompanion_, newName.trim() + " " + companionSuffix_);
+            e.setProperty("companion", lastCompanion_, nullptr);
         }
-        e.setProperty("name", newName.trim(), nullptr);
         state_.state.setProperty("bjPreset", slot, nullptr);
         return slot;
     }
@@ -518,11 +562,26 @@ public:
 
     // G45: Save as into a free slot, load it back: every parameter the base memory's load set (the last load of
     // the loop above; globals outside the memory are not saved) as saved; the name survives a state round trip
-    // (XML). Removes the slot and the name again.
+    // (XML). Removes the slot and the name again. Every compared continuous parameter is moved first (J8: edits of the linked upper
+    // layer were lost, the base memory's values came back and the test did not see it).
     int saveSelftest(juce::String& log, float tol)
     {
         const juce::StringArray ids = applied_;
         const int base = current();
+        for (auto& id : ids)
+        {
+            // continuous ones only: buttons of a radio group moved one by one give states no panel can have
+            auto* p = strictSave_ ? state_.getParameter(id) : nullptr;
+            if (p != nullptr && !p->isBoolean() && !p->isDiscrete() &&
+                p->getNumSteps() == juce::AudioProcessor::getDefaultNumParameterSteps())
+            {
+                const float y = p->convertTo0to1(p->getNormalisableRange().snapToLegalValue(
+                    p->convertFrom0to1(p->getValue() < 0.5f ? 0.75f : 0.25f)));
+                p->beginChangeGesture();
+                p->setValueNotifyingHost(y);
+                p->endChangeGesture();
+            }
+        }
         std::vector<float> a;
         for (auto& id : ids)
         {
@@ -538,7 +597,7 @@ public:
         // another memory first (a state the panel can have: radio groups stay one-on), so load() has to set them back
         for (int other : list())
         {
-            if (other != base && other != slot)
+            if (other != base && other != slot && other != lastCompanion_)
             {
                 load(other);
                 break;
@@ -578,11 +637,17 @@ public:
         }
         refresh();
         occ_[(size_t) slot] = 0;
-        import_(slots_.data(), occ_.data());
         auto tree = names();
+        if (lastCompanion_ >= 0)
+        {
+            occ_[(size_t) lastCompanion_] = 0;
+            tree.removeChild(tree.getChildWithProperty("slot", lastCompanion_), nullptr);
+        }
+        import_(slots_.data(), occ_.data());
         tree.removeChild(tree.getChildWithProperty("slot", slot), nullptr);
-        log << "saved and loaded back slot " << slot << ", " << ids.size() << " parameters" << (bad ? " FAIL" : " ok")
-            << "\n";
+        log << "saved and loaded back slot " << slot
+            << (lastCompanion_ >= 0 ? " + companion " + juce::String(lastCompanion_) : juce::String()) << ", "
+            << ids.size() << " parameters" << (bad ? " FAIL" : " ok") << "\n";
         return bad;
     }
 
@@ -606,7 +671,11 @@ private:
     int loadsSeen_ = 0;
     juce::StringArray applied_; // parameters the last load() set
     std::function<void(float*)> saveFixup_;
-    std::function<juce::String(const float*)> autoName_; // G44
+    std::function<juce::String(const float*)> autoName_;      // G44
+    std::function<void(float*, int, float*, int)> companion_; // G45 J8
+    juce::String companionSuffix_;
+    bool strictSave_ = false;
+    int lastCompanion_ = -1;        // the companion slot of the last saveAs(), -1: none
     juce::StringArray fixedParams_; // parameters whose memory value the fixup changed in the last saveAs()
     std::vector<float> slots_;
     std::vector<unsigned char> occ_;

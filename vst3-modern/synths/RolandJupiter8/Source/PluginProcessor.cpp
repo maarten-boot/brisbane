@@ -115,8 +115,23 @@ JupiterProcessor::JupiterProcessor()
     layers_[0].glideValue = kFactoryMem[0][75]; // glideMode 0 = lower
     layers_[0].layerGain = 0.9f * 0.5f;
     layers_[1].layerGain = 0.9f * 0.5f;
-    // G45 Save as: brightonJupiter.c's Save stores the function masks in memory 88 (FUNCTION_SAVE = REAL_DEVS - 4)
-    presets.setSaveFixup([](float* v) { v[88] = (float) bjJupiterFunctionSave(); });
+    // G45 Save as: brightonJupiter.c's Save stores the function masks in memory 88 (FUNCTION_SAVE = REAL_DEVS - 4);
+    // the lower layer's buttons and the key mode as a load reads them
+    presets.setSaveFixup([this](float* v) {
+        v[88] = (float) bjJupiterFunctionSave();
+        brisbanePresetLayerImage(v, "a_", apvts);
+    });
+    // the upper layer into a second memory, linked both ways (MEM_LINK 90, MY_MEM 91), as two Bristol Saves
+    presets.setSaveCompanion(
+        [this](float* main, int mainSlot, float* upper, int upperSlot) {
+            brisbanePresetLayerImage(upper, "b_", apvts);
+            main[90] = (float) upperSlot;
+            main[91] = (float) mainSlot;
+            upper[90] = (float) mainSlot;
+            upper[91] = (float) upperSlot;
+        },
+        "upper");
+    presets.setStrictSaveTest(true);
 }
 
 void JupiterProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)

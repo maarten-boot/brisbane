@@ -395,3 +395,8 @@ clang 21 warnings (line numbers as of 7fe811a):
 - Jupiter 8: the preset box jumped to the linked memory after a full load (011 -> 012; a Save as copy too, it keeps its
   base's link): the shim noted the peer layer's load as the last one. Fixed 2026-12-31 (BrightonShim.c); T-V46 checks
   the box follows the panel's load now.
+- Jupiter 8: Save as lost edits of the upper layer (stored the lower layer and the old link). Fixed 2027-01-01: two
+  slots, "<name> upper" (S-V19).
+- Strict Save as test (move continuous parameters, then save/load) tried on others, 2027-01-01, off for them: SID
+  d21-23, d26, d35, d41, d110; OB-Xa osc1PW/osc2PW/oscPWPanel; Bit One keyMode come back as the base memory's. Likely
+  Save as loses these edits (derived or extra parameters not written back). Open: user decides.
