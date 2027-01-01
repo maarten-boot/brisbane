@@ -30,6 +30,7 @@ std::vector<bj::PresetMapEntry> brisbanePresetMap();                         // 
 int brisbanePresetDeviceOf(int index, float value, int* panel, int* device); // PluginEditor.cpp
 void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set); // PluginEditor.cpp
 std::vector<juce::String> brisbanePresetExtraParams();                                           // PluginEditor.cpp
+void brisbanePresetCaptureExtra(float* slot, const std::function<float(const char*)>& get);      // PluginEditor.cpp
 
 class BitOneProcessor : public juce::AudioProcessor, public bj::SwitchParams
 {
@@ -71,7 +72,7 @@ public:
     bj::Presets presets{apvts,
                         {bjMemoryEnsureSeeded, bjMemExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
                          brisbanePresetMap, brisbanePresetDeviceOf, brisbanePresetExtra, brisbanePresetExtraParams(),
-                         [this](bool start) { presetLoadPhase(start); }},
+                         [this](bool start) { presetLoadPhase(start); }, brisbanePresetCaptureExtra},
                         bjMemImport,
                         bjMemoryLastLoad}; // P4.7 presets, G45 Save as
 

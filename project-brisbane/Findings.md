@@ -399,7 +399,9 @@ clang 21 warnings (line numbers as of 7fe811a):
   slots, "<name> upper" (S-V19).
 - Strict Save as test (move continuous parameters, then save/load) tried on others, 2027-01-01, off for them: SID
   d21-23, d26, d35, d41, d110; OB-Xa osc1PW/osc2PW/oscPWPanel; Bit One keyMode come back as the base memory's. Likely
-  Save as loses these edits (derived or extra parameters not written back). Open: user decides.
+  Save as loses these edits (derived or extra parameters not written back). Fixed 2027-01-01: OB-Xa and Bit One did
+  lose them (`extra` had no inverse: `PresetBackend::captureExtra`; Bit One upper layer via companion); SID was the
+  test (Poly-1 gangs voices 2/3, d110 stepped: `setSaveDerived`). Tests.md 2027-01-01.
 - Drawn buttons (G43) with Bristol's `pressoff`/`presson` (27 synths): lit lamp dark red, looks unlit (J8 VCO
   buttons "do not work"). Fixed 2027-01-01: red LED colour, lamp >= 3:1 (BjControls.h `litColour`). A float WCAG
   contrast helper gave 1e29 in the build; doubles work.

@@ -557,6 +557,37 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
     }
 }
 
+// G45 Save as: the inverse of brisbanePresetExtra, as obxaSaveMemory stores them (PW raw 0..16383, buttons 0/1)
+void brisbanePresetCaptureExtra(float* slot, const std::function<float(const char*)>& get)
+{
+    auto on = [&get](const juce::String& id) { return get(id.toRawUTF8()) > 0.5f ? 1.0f : 0.0f; };
+    for (const auto& s : kDeviceSync)
+    {
+        if (s.layer && obxaButton(0, s.device))
+        {
+            slot[s.device] = on(juce::String("a_") + s.param);
+            slot[45 + s.device] = on(juce::String("b_") + s.param);
+        }
+        else if (!s.layer && s.panel == 2 && obxaButton(2, s.device) && s.device != 10 && s.device != 11)
+        {
+            slot[90 + s.device] = on(s.param);
+        }
+    }
+    slot[100] = on("transposeDown");
+    slot[101] = slot[100] != 0.0f ? 0.0f : on("transposeUp");
+    slot[16] = get("a_osc2Tune");
+    slot[61] = get("b_osc2Tune");
+    auto raw = [&get](const char* id) { return (float) std::lround(juce::jlimit(0.0f, 1.0f, get(id)) * 16383.0f); };
+    slot[15] = raw("a_osc1PW");
+    slot[60] = raw("b_osc1PW");
+    slot[107] = raw("a_osc2PW");
+    slot[108] = raw("b_osc2PW");
+    const int mode = (int) std::lround(get("mode"));
+    slot[104] = mode == 0 ? 1.0f : 0.0f;
+    slot[105] = mode == 1 ? 1.0f : 0.0f;
+    slot[106] = mode == 2 ? 1.0f : 0.0f;
+}
+
 // P4.7 S-V20: the Schematic view's routing: per layer (Layer A = upper, Layer B = lower) the OB-X style voice of
 // voice/voices/obxa_voice.cpp; the keys and the Mod LFO (wheel) shared. Mode Poly: layer A only, ten voices.
 bj::schematic::Diagram brisbaneSchematic()

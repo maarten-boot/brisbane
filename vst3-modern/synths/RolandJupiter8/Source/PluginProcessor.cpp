@@ -129,6 +129,7 @@ JupiterProcessor::JupiterProcessor()
             main[91] = (float) mainSlot;
             upper[90] = (float) mainSlot;
             upper[91] = (float) upperSlot;
+            return true;
         },
         "upper");
     presets.setStrictSaveTest(true);

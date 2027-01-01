@@ -533,6 +533,13 @@ void brisbanePresetExtra(const float* slot, const std::function<void(const char*
     }
 }
 
+// G45 Save as: key mode as bitoneMemoryShim's save (SAVE_MODE 196, SAVE_PEER 198: -1 in Single; the companion sets
+// the peer in Split/Double)
+void brisbanePresetCaptureExtra(float* slot, const std::function<float(const char*)>& get)
+{
+    slot[196] = (float) juce::jlimit(0, 2, (int) get("keyMode"));
+    slot[198] = -1.0f;
+}
 
 // P4.7 S-V20: the Schematic view's routing: per layer (Lower, Upper) the voice of voice/voices/bitone_voice.cpp.
 // Parameter ids are the data-entry addresses (a_pN lower, b_pN upper); the Simple view groups them by module (names: BitOneNames.h).

@@ -68,6 +68,7 @@ extern "C"
 #define BJ_MEMORY_ACTIVE BJ_MEM_ACTIVE
     void bjMemoryEnsureSeeded(void);
     const float* bjMemoryPeek(int memory);
+    int bjMemoryBase(void); // slot of memory 0 (Bristol mbi)
     int bjMemoryLoadViaPanel(int slot);
     int bjMemoryLastLoad(int* count); // G45 (bj_memory.c)
     void bjAddrPoll(void);

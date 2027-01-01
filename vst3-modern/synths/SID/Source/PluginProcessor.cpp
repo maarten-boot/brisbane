@@ -176,6 +176,18 @@ SidProcessor::SidProcessor()
     bjMemorySeedFactory();
     // G45 Save as: brightonSID.c's Save sets memory 109 = 1 (new key mode layout; 0 = old files, shifted on load)
     presets.setSaveFixup([](float* v) { v[109] = 1.0f; });
+    // G45 strict Save as selftest: in Poly-1 the load copies voice 1 (0..15) onto voices 2 and 3 (sidVoiceShim gangs
+    // them on the panel too); d110 is a withdrawn stepped scale (the load rounds it)
+    presets.setStrictSaveTest(true);
+    {
+        juce::StringArray derived{"d110"};
+        for (int i = 0; i < 16; ++i)
+        {
+            derived.add("d" + juce::String(20 + i));
+            derived.add("d" + juce::String(40 + i));
+        }
+        presets.setSaveDerived(derived);
+    }
     bjLog("processor ctor: end");
 }
 

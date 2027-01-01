@@ -11,3 +11,8 @@
   doubles fixed. press lamps red + litColour. Tests.md, Findings. (User message about FM-6: wrong session, ignored.)
 - Committed e2655d1. User: J8 VCO buttons work; asked multiselect or radio: multiselect is Bristol's design
   ("multiselectors"), hardware has rotary switches. All-40 rebuild + check-full + audit green (Tests.md).
+- /clear, read Handover. User: investigate + fix 0b (strict Save as SID, OB-Xa, Bit One). OB-Xa and Bit One real
+  losses (extra not captured; Bit One mode/peer/upper layer), SID test artefact. BjPresets.h captureExtra,
+  companion may decline, setSaveDerived; strict on for all three. 4 synths host + Ubuntu green, presets PASS (Tests.md).
+- User: rebuild all 40, check-full, commit. Host + Ubuntu 0 errors, check-full Linux 8/8, audit 44/44 (Tests.md).
+  Committed (Makefile left out).

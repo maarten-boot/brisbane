@@ -28,6 +28,7 @@ bj::schematic::Diagram brisbaneSchematic(); // PluginEditor.cpp (P4.7 S-V20)
 std::vector<bj::PresetMapEntry> brisbanePresetMap(); // PluginEditor.cpp (P4.7)
 void brisbanePresetExtra(const float* slot, const std::function<void(const char*, float)>& set); // PluginEditor.cpp
 std::vector<juce::String> brisbanePresetExtraParams();                                           // PluginEditor.cpp
+void brisbanePresetCaptureExtra(float* slot, const std::function<float(const char*)>& get);      // PluginEditor.cpp
 
 class ObxaProcessor : public juce::AudioProcessor, public bj::SwitchParams
 {
@@ -69,8 +70,17 @@ public:
     juce::AudioProcessorValueTreeState apvts;
     bj::UiKeys uiKeys; // P4.7 on-screen keyboard (Simple view)
     bj::Presets presets{apvts,
-                        {bjMemoryEnsureSeeded, bjMemoryExport, bjMemoryLoadViaPanel, BJ_MEMORY_SLOTS, BJ_MEMORY_ACTIVE,
-                         brisbanePresetMap, bjMemoryDeviceOf, brisbanePresetExtra, brisbanePresetExtraParams()},
+                        {bjMemoryEnsureSeeded,
+                         bjMemoryExport,
+                         bjMemoryLoadViaPanel,
+                         BJ_MEMORY_SLOTS,
+                         BJ_MEMORY_ACTIVE,
+                         brisbanePresetMap,
+                         bjMemoryDeviceOf,
+                         brisbanePresetExtra,
+                         brisbanePresetExtraParams(),
+                         {},
+                         brisbanePresetCaptureExtra},
                         bjMemoryImport,
                         bjMemoryLastLoad}; // P4.7 presets, G45 Save as
 

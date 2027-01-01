@@ -90,6 +90,9 @@ struct PresetBackend
     // optional: called with true before load() sets the parameters and with false after (G33: Bit One applies a
     // memory's parameter batch as Bristol's load does, without the interactive side effects)
     std::function<void(bool start)> loadPhase{};
+    // optional: the inverse of extra for Save as: writes what extra reads into the slot image; get(param) = the
+    // parameter's value in its units (OB-X PW raw, buttons, mode; Bit One key mode)
+    std::function<void(float* slot, const std::function<float(const char*)>& get)> captureExtra{};
 };
 
 // G44 organ names: drawbar digits from memory values first..first+n-1 (0..8, Hammond 0..7), a space after each
@@ -165,15 +168,17 @@ public:
 
     // G45 (J8): a sound over two memories (lower layer + linked upper layer). Save as puts the second one into another
     // free slot, named "<name> <suffix>"; fill(main, mainSlot, companion, companionSlot) fills the companion image
-    // (a copy of the main one) and links the two.
-    void setSaveCompanion(std::function<void(float*, int, float*, int)> fill, const juce::String& suffix)
+    // (a copy of the main one) and links the two; false: this sound needs none (Bit One Single), slot stays free.
+    void setSaveCompanion(std::function<bool(float*, int, float*, int)> fill, const juce::String& suffix)
     {
         companion_ = std::move(fill);
         companionSuffix_ = suffix;
     }
-    // G45: the Save as selftest moves the compared continuous parameters before saving (on for J8; SID, OB-Xa and
-    // Bit One fail it, Findings 2027-01-01)
+    // G45: the Save as selftest moves the compared continuous parameters before saving (J8, SID, OB-Xa, Bit One)
     void setStrictSaveTest(bool on) { strictSave_ = on; }
+    // G45: parameters the panel's load derives from others (SID Poly-1 voices 2/3 follow voice 1, OB-Xa PW knob =
+    // osc 1 PW): the Save as selftest neither moves nor compares them
+    void setSaveDerived(juce::StringArray ids) { derived_ = std::move(ids); }
 
     // G44: a name from the memory's own values (drawbars, registers); empty: none
     void setAutoName(std::function<juce::String(const float* slot)> f) { autoName_ = std::move(f); }
@@ -265,10 +270,12 @@ public:
                 return -1;
             }
             std::vector<float> c = v;
-            companion_(v.data(), slot, c.data(), comp);
-            std::copy(c.begin(), c.end(), slots_.begin() + (std::ptrdiff_t) ((size_t) comp * (size_t) b_.active));
-            occ_[(size_t) comp] = 1;
-            lastCompanion_ = comp;
+            if (companion_(v.data(), slot, c.data(), comp))
+            {
+                std::copy(c.begin(), c.end(), slots_.begin() + (std::ptrdiff_t) ((size_t) comp * (size_t) b_.active));
+                occ_[(size_t) comp] = 1;
+                lastCompanion_ = comp;
+            }
         }
         std::copy(v.begin(), v.end(), slots_.begin() + (std::ptrdiff_t) ((size_t) slot * (size_t) b_.active));
         occ_[(size_t) slot] = 1;
@@ -290,6 +297,10 @@ public:
         {
             nameSlot(lastCompanion_, newName.trim() + " " + companionSuffix_);
             e.setProperty("companion", lastCompanion_, nullptr);
+        }
+        else
+        {
+            e.removeProperty("companion", nullptr);
         }
         state_.state.setProperty("bjPreset", slot, nullptr);
         return slot;
@@ -420,6 +431,13 @@ private:
                     break;
                 }
             }
+        }
+        if (b_.captureExtra)
+        {
+            b_.captureExtra(v.data(), [this](const char* id) {
+                auto* p = state_.getParameter(id);
+                return p ? p->convertFrom0to1(p->getValue()) : 0.0f;
+            });
         }
     }
 
@@ -571,7 +589,7 @@ public:
         for (auto& id : ids)
         {
             // continuous ones only: buttons of a radio group moved one by one give states no panel can have
-            auto* p = strictSave_ ? state_.getParameter(id) : nullptr;
+            auto* p = strictSave_ && !derived_.contains(id) ? state_.getParameter(id) : nullptr;
             if (p != nullptr && !p->isBoolean() && !p->isDiscrete() &&
                 p->getNumSteps() == juce::AudioProcessor::getDefaultNumParameterSteps())
             {
@@ -607,9 +625,9 @@ public:
         juce::String diffs;
         for (int i = 0; i < ids.size(); ++i)
         {
-            if (fixedParams_.contains(ids[i]))
+            if (fixedParams_.contains(ids[i]) || derived_.contains(ids[i]))
             {
-                continue; // changed on purpose by the synth's own Save (setSaveFixup)
+                continue; // changed on purpose by the synth's own Save (setSaveFixup), or set by the load
             }
             const float b = value(ids[i]);
             if (std::abs(a[(size_t) i] - b) > tol)
@@ -672,9 +690,10 @@ private:
     juce::StringArray applied_; // parameters the last load() set
     std::function<void(float*)> saveFixup_;
     std::function<juce::String(const float*)> autoName_;      // G44
-    std::function<void(float*, int, float*, int)> companion_; // G45 J8
+    std::function<bool(float*, int, float*, int)> companion_; // G45 J8, Bit One
     juce::String companionSuffix_;
     bool strictSave_ = false;
+    juce::StringArray derived_;     // setSaveDerived
     int lastCompanion_ = -1;        // the companion slot of the last saveAs(), -1: none
     juce::StringArray fixedParams_; // parameters whose memory value the fixup changed in the last saveAs()
     std::vector<float> slots_;

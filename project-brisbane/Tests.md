@@ -207,3 +207,11 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
 - 2027-01-01 all 40 rebuilt after companion save + red press lamps (e2655d1; host `tmp/v3p3` + Ubuntu 24.04 `tmp/v3c`,
   0 errors), `make check-full`: Linux 8/8 PASS (same counts as above); classic-size-win/standalone-win FAIL no-exe.
   Audit 42/42 PASS, no new files in /tmp or source; BJ_BUILD_TESTS reset OFF.
+- 2027-01-01 T-V46 strict Save as on SID, OB-Xa, Bit One (Findings 2027-01-01): `captureExtra` (inverse of `extra`),
+  Bit One upper-layer companion (Split/Double), `setSaveDerived` (SID Poly-1 voices 2/3 + d110, OB-Xa PW knob),
+  Bit One keyMode whole steps. check-presets on `tmp/v3p3-part`: PASS SID (slot 1, 118 ok), OberheimObxa (slot 3,
+  106 ok), CrumarBitOne (slot 8 + companion 9, 131 ok), RolandJupiter8 (slot 1 + companion 2, 134 ok). Host + Ubuntu
+  24.04 (`tmp/v3c-part`) 0 errors. Then all 40 rebuilt (host `tmp/v3p3` + Ubuntu 24.04 `tmp/v3c`, 0 errors),
+  `LINUX_DIR=tmp/v3c make check-full`: Linux 8/8 PASS (presets 39/39, layout-view/minidaw 39 + 1 skip);
+  classic-size-win/standalone-win FAIL no-exe. Audit (BJ_BUILD_TESTS in `tmp/v3p3`, reset OFF): 44/44 PASS, nothing new
+  in /tmp or source.

@@ -146,6 +146,9 @@ ObxaProcessor::ObxaProcessor()
     // Mod enables from obxa11 mods: lower+upper on, PWM on.
     layers_[0].modPwm = true;
     layers_[1].modPwm = true;
+    // G45: strict Save as selftest; the PW knob follows osc 1 PW on a load (obxaLoadMemory)
+    presets.setStrictSaveTest(true);
+    presets.setSaveDerived({"a_oscPWPanel", "b_oscPWPanel"});
     bjLog("processor ctor: end");
 }
 

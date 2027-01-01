@@ -1,4 +1,4 @@
-# Brisbane: handover (2026-12-31, SID on shared controls, J8 readable)
+# Brisbane: handover (2027-01-01, strict Save as SID/OB-Xa/Bit One)
 
 Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive/`.
 
@@ -19,7 +19,7 @@ Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive
 - Builds (G44, all 40, JOBS=6, 2026-12-30): `tmp/v3c` (Ubuntu 24.04), `tmp/v3p3` (host; audit test apps not built).
   `tmp/v3c-part`: SYNTHS= builds (test those with LINUX_DIR=tmp/v3c-part). `tmp/v3w` gone: `make windows` for Windows checks.
 - G47 Jupiter 8 readable (S-V27, T-V68): `tools/make-j8flat.py` -> `jupiterflat.xpm`, `jupitermodsflat.xpm`,
-  `Source/J8Labels.h`; `drawLabels()` in J8's PluginEditor.cpp. Built in `*-part` dirs; Tests.md 2026-12-31. Not committed.
+  `Source/J8Labels.h`; `drawLabels()` in J8's PluginEditor.cpp. Committed.
 - G44 organ preset names (S-V19, T-V67): `Presets::setAutoName`, `bj::drawbarDigits/organName/organPlayer`
   (BjPresets.h), set in the processor ctors of B3, Hammond, Vox, Vox 300, Solina. Player table empty: FAQ not fetched.
 - `Makefile` local change `JOBS ?= 6` (user's ubu24): keep uncommitted, never commit it.
@@ -27,8 +27,9 @@ Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive
 
 ## Next
 0. J8 VCO buttons + Save as OK by user. VCO buttons multiselect = Bristol design (hardware: rotary); radio only if user asks.
-0b. Findings 2027-01-01: strict Save as test fails on SID, OB-Xa, Bit One: user decides.
-0c. All-40 rebuild + check-full after e2655d1: green (Tests.md 2027-01-01).
+0b. Strict Save as fixed for SID, OB-Xa, Bit One (BjPresets.h `captureExtra`, `setSaveDerived`; Bit One upper
+    companion). All 40 rebuilt, check-full + audit green (Tests.md 2027-01-01). Committed. Still: user checks Bit One
+    Split/Double Save as and OB-Xa buttons/mode by hand (strict test moves continuous parameters only).
 1. G44: user checks names by eye; paste the Hammond-Leslie FAQ drawbar list -> fill `bj::organPlayer`.
 3. `make windows` + Windows checks; user checks a few synths. Release only when the user asks.
 

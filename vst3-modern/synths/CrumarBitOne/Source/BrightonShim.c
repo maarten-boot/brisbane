@@ -785,6 +785,13 @@ bjMemoryPeek(int memory)
 	return bj_mem_slots[slot];
 }
 
+/* Brisbane G45: slot of memory 0 (Save as writes peers as memory numbers) */
+int
+bjMemoryBase(void)
+{
+	return bj_synth.mbi;
+}
+
 /* Brisbane P4.7: the processor rebuilt the address parameters from
  * engine messages (reverseMap), which misses values a load sets
  * (they kept the previous load's). Each pump diffs both layers'

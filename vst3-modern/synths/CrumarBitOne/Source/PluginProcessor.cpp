@@ -78,7 +78,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout BitOneProcessor::createLayou
     };
     // Panel globals (devices 200/201 mode, 202 stereo, 203 tune,
     // 206/207 volumes, 226 mod, 227 bend).
-    addFloat("keyMode", "Key Mode", 0.0f, 2.0f, 0.0f);
+    // whole steps (Single, Split, Double): the processor and the panel take (int); same 0..1 mapping as before
+    layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"keyMode", 1}, "Key Mode",
+                                                           juce::NormalisableRange<float>(0.0f, 2.0f, 1.0f), 0.0f));
     addFloat("stereo", "Stereo", 0.0f, 1.0f, 0.0f);
     addFloat("masterTune", "Master Tune", 0.0f, 1.0f, 0.5f);
     addFloat("volumeL", "Volume L", 0.0f, 1.0f, 0.8f);
@@ -148,6 +150,29 @@ BitOneProcessor::BitOneProcessor()
         }
     }
     globalSnapshot_ = {0.0f, 0.0f, 0.5f, 0.8f, 0.8f, 0.0f, 0.5f, 0.0f};
+    // G45 Save as in Split/Double: the upper layer into a second memory, linked as Bristol's two Saves (mode 196,
+    // peer 198 in both); Single needs none
+    presets.setSaveCompanion(
+        [this](float* lower, int lowerSlot, float* upper, int upperSlot) {
+            const int mode = juce::jlimit(0, 2, (int) apvts.getRawParameterValue("keyMode")->load());
+            if (mode == 0)
+            {
+                return false;
+            }
+            for (int a = 0; a < 100; ++a)
+            {
+                if (auto* p = apvts.getRawParameterValue("b_p" + juce::String(a)))
+                {
+                    upper[a] = p->load();
+                }
+            }
+            lower[198] = (float) (upperSlot - bjMemoryBase());
+            upper[196] = (float) mode;
+            upper[198] = (float) (lowerSlot - bjMemoryBase());
+            return true;
+        },
+        "upper");
+    presets.setStrictSaveTest(true);
 }
 
 void BitOneProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
