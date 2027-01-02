@@ -120,6 +120,9 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   before the save; a companion slot (J8 upper layer) is logged `slot N + companion M`.
 - T-V66 [S-V19] Classic Preset box: `BRISBANE_PRESETS_LIST ... view=other save=1` in Classic (check-presets, simple-view
   logs); by eye the header fits at Classic's minimum width (classic-size `run1-sized.png`).
+- T-V69 [S-V28, G48] readable texts, per synth (CS-80 first; planned): the shared tool reruns without changing a file;
+  `tools/check-vst3-bitmaps.py <synth>`; Classic by eye (`check-classic-scale.sh`, w2.png): every text sharp, in
+  its place, >= 4.5:1, none left in the pictures, no drawn fader over a text (G46).
 - T-V68 [S-V27, G47] Jupiter 8 readable: `tools/make-j8flat.py` (44 buttons, 167 labels; a rerun changes no file),
   `tools/check-vst3-bitmaps.py RolandJupiter8`; Classic by eye (`check-classic-scale.sh`, w2.png): no painted button
   beside a drawn one, every text sharp and in its place, brackets (HOLD, MOD) whole, no text left in the pictures.
@@ -215,3 +218,7 @@ One line per test: id [Spec] what, tool. Full steps, limits and results up to 20
   `LINUX_DIR=tmp/v3c make check-full`: Linux 8/8 PASS (presets 39/39, layout-view/minidaw 39 + 1 skip);
   classic-size-win/standalone-win FAIL no-exe. Audit (BJ_BUILD_TESTS in `tmp/v3p3`, reset OFF): 44/44 PASS, nothing new
   in /tmp or source.
+- 2027-01-02 Windows build all 40 (`make windows`, `tmp/v3w`, 4b88eb7): 40 bundles + 40 apps, 0 errors.
+  `LINUX_DIR=tmp/v3c make check-full`: Linux 8/8 PASS (same counts as 2027-01-01), classic-size-win 40/40 PASS (T-V61),
+  standalone-win 43/43 PASS (T-V32). check-full's audit MISSING on `tmp/v3c` (known); audit on `tmp/v3p3`: 44/44 PASS,
+  nothing new in /tmp or source.

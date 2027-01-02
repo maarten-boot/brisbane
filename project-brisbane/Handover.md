@@ -1,4 +1,4 @@
-# Brisbane: handover (2027-01-01, strict Save as SID/OB-Xa/Bit One)
+# Brisbane: handover (2027-01-02, Windows build green, G48 planned)
 
 Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive/`.
 
@@ -17,7 +17,7 @@ Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive
   points knobs/buttons/fader caps at Bristol's bitmaps (colours); `bj_controls.c`: `polywhiteV` faders, `sidb*` lamp
   colours (only SID uses both). SID built in `tmp/v3p3-part` + `tmp/v3c-part`; Tests.md 2026-12-31. Other 39 not rebuilt.
 - Builds (G44, all 40, JOBS=6, 2026-12-30): `tmp/v3c` (Ubuntu 24.04), `tmp/v3p3` (host; audit test apps not built).
-  `tmp/v3c-part`: SYNTHS= builds (test those with LINUX_DIR=tmp/v3c-part). `tmp/v3w` gone: `make windows` for Windows checks.
+  `tmp/v3c-part`: SYNTHS= builds (test those with LINUX_DIR=tmp/v3c-part). `tmp/v3w`: Windows all 40 (2027-01-02, 4b88eb7).
 - G47 Jupiter 8 readable (S-V27, T-V68): `tools/make-j8flat.py` -> `jupiterflat.xpm`, `jupitermodsflat.xpm`,
   `Source/J8Labels.h`; `drawLabels()` in J8's PluginEditor.cpp. Committed.
 - G44 organ preset names (S-V19, T-V67): `Presets::setAutoName`, `bj::drawbarDigits/organName/organPlayer`
@@ -31,7 +31,10 @@ Rules, commands and which file to read: top-level `CLAUDE.md`. History: `archive
     companion). All 40 rebuilt, check-full + audit green (Tests.md 2027-01-01). Committed. Still: user checks Bit One
     Split/Double Save as and OB-Xa buttons/mode by hand (strict test moves continuous parameters only).
 1. G44: user checks names by eye; paste the Hammond-Leslie FAQ drawbar list -> fill `bj::organPlayer`.
-3. `make windows` + Windows checks; user checks a few synths. Release only when the user asks.
+2. G48 readable texts all synths (S-V28, T-V69 planned): step 1 generalise `tools/make-j8flat.py` + shared label
+   drawer in `common/`; step 2 CS-80 (with G46). Overlaps open GUI direction decision (b).
+3. Windows build + check-full (Windows checks) + audit green 2027-01-02 (Tests.md). User checks a few synths
+   (Linux + Windows). Release only when the user asks.
 
 ## How to test
 - By eye: `tools/check-classic-scale.sh tmp/v3c <out> <synth...>` -> `<out>/<synth>/w2.png`.

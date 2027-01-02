@@ -6,10 +6,10 @@ Status: [ ] todo, [~] in progress. Spec refs in brackets. Finished phases 0-4 an
 ## Now
 - [ ] G42 SID readable [S-V25]: done (Tests.md). Open:
   - SID onto the shared G43 code: done 2026-12-31 (Tests.md); other 39 not rebuilt (change hits only SID's bitmaps).
-  - Windows build; user check.
+  - Windows build: done 2027-01-02 (Tests.md); user check.
 - [ ] G43 shared flat controls [S-V26]: done for all 40 (Tests.md 2026-12-29: check-full, audit, T-V63), incl. levers,
   `jb*`, `sw1.`/`sw2.` buttons, three-way toggles (AKS five-way pins stay), Simple view On/Off (T-V65), SID radio
-  groups (T-V64). Open: Windows build (`make windows`) + T-V61/standalone-win on it; user check of a few synths.
+  groups (T-V64). Windows build + T-V61/standalone-win: green 2027-01-02 (Tests.md). Open: user check of a few synths.
 - [ ] G45 follow-ups (G45 itself done 2026-12-30, archive): Save as dialog: user OK 2026-12-31; Findings "Presets
   found with G45" (both fixed 2026-12-31; J8 masks: user check by hand); host program list; rename/delete of user presets.
 - [~] G44 drawbar names (2026-12-30: done, all 40 check-full green, Tests.md; open: player list from the FAQ
@@ -17,6 +17,10 @@ Status: [ ] todo, [~] in progress. Spec refs in brackets. Finished phases 0-4 an
   drawbar strings ("88 8000 000"), player names on exact matches with the Hammond Leslie FAQ list, Solina from its
   registers; name function per synth in `BjPresets.h` (shown via `Presets::label`), default "Memory nnn".
 - [x] Crosscheck 2026-12-30 (G42, G43, G45, switches, radio): docs match code; Spec 0.45, CHANGELOG G45 label.
+- [ ] G48 readable texts, all synths [S-V28] (user 2027-01-02): panel texts in a real font as G47 did for J8, one synth
+  at a time, CS-80 first (with G46 there). Step 1: generalise `tools/make-j8flat.py` (per-synth text table: text, box,
+  colours) + a shared label drawer in `common/`. Step 2: CS-80 table, picture without text pixels, T-V69 on CS-80.
+  Then the next synth only when the user asks. Overlaps the open GUI direction decision (b) (see Open points).
 - [ ] Next release, only when the user asks: `make dist`, checks as archive G38, CHANGELOG, tag; then the CI cleanup check
 
 ## Waiting or later
