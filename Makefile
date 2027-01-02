@@ -1,7 +1,7 @@
 # Brisbane: one place to build the VST3 plugins ("vst") and the standalone apps ("bin"). Run "make" for the list.
 # Thin wrapper around project-brisbane/tools/*.sh. Part of Brisbane (GPLv3); see CREDITS.
 
-JOBS   ?= 2
+JOBS   ?= 6
 SYNTHS ?=
 OUT    ?= $(CURDIR)/tmp
 
